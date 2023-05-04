@@ -36,7 +36,7 @@ const Login = ({navigation, route}) => {
   };
   return (
     <View style={LoginStyles.mainView}>
-      <CustomText style={LoginStyles.customTextStyle} text={'Custom Text'} />
+      <CustomText txtStyle={LoginStyles.customTextStyle} text={'Custom Text'} />
       <CustomTextInput
         style={LoginStyles.customTIstyle}
         placeholder={'UserName'}
@@ -69,7 +69,7 @@ const Login = ({navigation, route}) => {
         handlePwdSecure={handlePwdEyeIcon}
       />
       <CustomButton
-        style={LoginStyles.customButton}
+        btnStyle={LoginStyles.customButton}
         text={'Custom Button'}
         textStyle={LoginStyles.buttonText}
         onClick={handleButton}

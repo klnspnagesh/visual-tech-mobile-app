@@ -1,10 +1,10 @@
 import {Text, View} from 'react-native';
 import React from 'react';
 
-const CustomText = ({style, ...props}) => {
+const CustomText = ({txtStyle, ...props}) => {
   return (
     <View>
-      <Text style={style}>{props.text}</Text>
+      <Text style={txtStyle}>{props.text}</Text>
     </View>
   );
 };
