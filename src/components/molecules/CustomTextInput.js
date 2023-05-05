@@ -22,7 +22,7 @@ const CustomTextInput = ({
 }) => {
   return (
     <View style={style}>
-      {iconName && <Icon name={iconName} size={iconSize} color={iconColor} />}
+      {iconName && <Icon name={iconName} size={iconSize} color={iconColor} style={{marginTop:3}} />}
       <View style={styles.inputanderror(pwdIcon)}>
         {isError === true && <Text style={errorStyle}>{errorText}</Text>}
         <TextInput
@@ -38,6 +38,7 @@ const CustomTextInput = ({
         <Icon
           name={pwdIcon}
           size={pwdSize}
+          style={{marginTop:9}}
           color={pwdIconColor}
           onPress={handlePwdSecure}
         />

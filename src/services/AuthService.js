@@ -1,1 +1,27 @@
+import RNFetchBlob from 'rn-fetch-blob';
+import {DEV_NINEPACK_URL} from '../utils/constants';
 
+export const loginAsync = async (username, password, companyId) => {
+  try {
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(
+        'GET',
+        DEV_NINEPACK_URL + `/auth/${username}/${password}/company/${companyId}`,
+        {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+      )
+      .then(resp => resp.json())
+      .then(async resJson => {
+        return resJson;
+      })
+      .catch(err => {
+        return err;
+      });
+
+    return res;
+  } catch (error) {}
+};
