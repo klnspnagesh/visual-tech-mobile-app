@@ -3,6 +3,7 @@ import {NavigationContainer} from '@react-navigation/native';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import Login from '../screens/login/Login';
 import BottomtabsNavigation from './BottomtabsNavigation';
+import ForgetPassword from '../screens/login/ForgetPassword';
 
 const Stack = createNativeStackNavigator();
 
@@ -17,7 +18,13 @@ const Navigation = () => {
             headerShown: false,
           }}
         />
-
+   <Stack.Screen
+          name="ForgetPassword"
+          component={ForgetPassword}
+          options={{
+            headerShown: false,
+          }}
+        />
         <Stack.Screen
           name="BottomtabsNavigation"
           component={BottomtabsNavigation}
