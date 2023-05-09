@@ -152,11 +152,15 @@ const Loginstyles = StyleSheet.create({
   },
   copyright: {
     textAlign: 'center',
-    fontSize: 16,
     fontWeight: '600',
-    letterSpacing: 0.5,
+    alignItems:'center',
+    marginTop:'-12%',
+    fontFamily: 'Sofia Pro',
+    fontStyle: 'normal',
+    marginBottom: '10%',
+    color: '#404040',
   },
-  textOne: {
+  header1: {
     position: 'absolute',
     width: 107,
     height: 34,
@@ -169,13 +173,13 @@ const Loginstyles = StyleSheet.create({
     lineHeight: 34,
     color: '#3A3D41',
   },
-  textTwo: {
+  header2: {
     position: 'absolute',
     width: 248,
     height: 18,
     left: 0,
     top: 37,
-    fontFamily: 'Sofia Pro Bold',
+    fontFamily: 'Sofia Pro',
     fontStyle: 'normal',
     fontWeight: '400',
     fontSize: 18,
@@ -253,7 +257,7 @@ const Loginstyles = StyleSheet.create({
     marginBottom: 50,
     marginTop: '19%',
   },
-  copyRightStyles: {
+  copyRight: {
     marginLeft:'10%',
     alignItems:'center',
     color: '#404040',

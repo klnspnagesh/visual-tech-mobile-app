@@ -158,7 +158,7 @@ const Login = ({navigation}) => {
 
             <View style={LoginStyles.copyrightView}>
               <Text style={LoginStyles.copyright}>
-                © 2022 9PackSoftware - All Rights Reserved.
+                © 2023 9PackSoftware - All Rights Reserved.
               </Text>
             </View>
           </View>

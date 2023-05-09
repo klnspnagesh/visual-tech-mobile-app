@@ -33,9 +33,9 @@ const ForgetPassword = ({navigation}) => {
       <View style={LoginStyles.container}>
         {/* <Header></Header> */}
         <View style={LoginStyles.bodyContainer}>
-          <CustomText txtStyle={LoginStyles.textOne} text={'Welcome,'} />
+          <CustomText txtStyle={LoginStyles.header1} text={'Welcome,'} />
           <CustomText
-            txtStyle={LoginStyles.textTwo}
+            txtStyle={LoginStyles.header2}
             text={'Please fill your email below.'}
           />
 
@@ -69,9 +69,8 @@ const ForgetPassword = ({navigation}) => {
             <TouchableOpacity onPress={() => navigation.goBack()}>
               <CustomText txtStyle={LoginStyles.cancelButton} text={'Cancel'} />
             </TouchableOpacity>
-            <View style={LoginStyles.footer} />
               <CustomText
-                txtStyle={LoginStyles.copyRightStyles}
+                txtStyle={LoginStyles.copyRight}
                 text={'© 2023 9PackSoftware - All Rights Reserved.'}
               />
             </View>
