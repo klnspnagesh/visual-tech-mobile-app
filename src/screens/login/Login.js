@@ -44,7 +44,7 @@ const Login = ({navigation}) => {
             navigate: navigation,
           });
         } else {
-          alert('Please Enter Valid Credentials');
+
         }
       } catch (error) {}
     }

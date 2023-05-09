@@ -1,10 +1,8 @@
 import React from 'react';
 import {
-  Text,
   Image,
   View,
   StatusBar,
-  StyleSheet,
   TouchableOpacity,
   KeyboardAvoidingView,
 } from 'react-native';
@@ -25,20 +23,19 @@ const ForgetPassword = ({navigation}) => {
         backgroundColor="#1a60a3"
         barStyle="dark-content"
       />
- 
+
       <View style={LoginStyles.highlight2}>
         <Image
           style={LoginStyles.logo}
-          source={require('../../../resource/logo5.png')}
-        /> 
-        
+          source={require('../../../resource/logo.png')}
+        />
       </View>
       <View style={LoginStyles.container}>
-      {/* <Header></Header> */}
+        {/* <Header></Header> */}
         <View style={LoginStyles.bodyContainer}>
-          <CustomText txtStyle={LoginStyles.welcome} text={'Welcome,'} />
+          <CustomText txtStyle={LoginStyles.textOne} text={'Welcome,'} />
           <CustomText
-            txtStyle={LoginStyles.welcomeBelow}
+            txtStyle={LoginStyles.textTwo}
             text={'Please fill your email below.'}
           />
 
@@ -49,13 +46,13 @@ const ForgetPassword = ({navigation}) => {
                 style={LoginStyles.customTIstyle}
                 placeholder={'Username/Email'}
                 value={username}
-                inputStyle={LoginStyles.placeHolderStyle}
+                inputStyle={LoginStyles.placeHolder}
                 onChangeText={text => {
                   setUsername(text);
                   text.length > 0 ? setUserError(false) : setUserError(true);
                 }}
                 iconName={'person'}
-                iconSize={22}
+                iconSize={25}
                 isError={userError}
                 errorText={'Username not valid'}
                 errorStyle={LoginStyles.errorStyle}
@@ -70,26 +67,18 @@ const ForgetPassword = ({navigation}) => {
               onClick={() => {}}
             />
             <TouchableOpacity onPress={() => navigation.goBack()}>
-              <CustomText
-                txtStyle={LoginStyles.cancelButton}
-                text={'Cancel'}
-              /> 
+              <CustomText txtStyle={LoginStyles.cancelButton} text={'Cancel'} />
             </TouchableOpacity>
             <View style={LoginStyles.footer} />
-            <View style={{alignItems: 'center'}}>
               <CustomText
-                txtStyle={LoginStyles.copyright2}
+                txtStyle={LoginStyles.textThree}
                 text={'© 2023 9PackSoftware - All Rights Reserved.'}
               />
             </View>
           </View>
         </View>
-      </View>
     </KeyboardAvoidingView>
   );
 };
 
 export default ForgetPassword;
-
-
- 

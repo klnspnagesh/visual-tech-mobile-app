@@ -9,7 +9,7 @@ const Loginstyles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'center',
-    marginBottom: '10%'
+    marginBottom: '10%',
   },
   inputContainer: {
     height: 140,
@@ -19,7 +19,7 @@ const Loginstyles = StyleSheet.create({
     borderRadius: 8,
   },
   customTIstyle: {
-    height: 35,
+    height: 40,
     backgroundColor: '#fff ',
     flexDirection: 'row',
     justifyContent: 'space-evenly',
@@ -156,7 +156,7 @@ const Loginstyles = StyleSheet.create({
     fontWeight: '600',
     letterSpacing: 0.5,
   },
-  welcome: {
+  textOne: {
     position: 'absolute',
     width: 107,
     height: 34,
@@ -169,7 +169,7 @@ const Loginstyles = StyleSheet.create({
     lineHeight: 34,
     color: '#3A3D41',
   },
-  welcomeBelow: {
+  textTwo: {
     position: 'absolute',
     width: 248,
     height: 18,
@@ -188,14 +188,13 @@ const Loginstyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 12,
-    width: 343,
     height: 44,
     backgroundColor: '#E9EBEC',
     borderRadius: 8,
     flex: 0,
     flexGrow: 0,
   },
-  placeHolderStyle:{
+  placeHolder:{
     fontFamily: 'Sofia Pro Bold',
     fontStyle: 'normal',
     fontWeight: '500',
@@ -205,7 +204,6 @@ const Loginstyles = StyleSheet.create({
   },
   resetPasswordButton: {
     marginTop:'3%',
-    width: 343,
     height: 42,
     backgroundColor: '#1A60A3',
     shadowColor: '#002A51',
@@ -221,8 +219,6 @@ const Loginstyles = StyleSheet.create({
   },
   cancelButton: {
     marginTop:'3%',
-    width: 37,
-    height: 14,
     fontFamily: 'Roboto',
     fontStyle: 'normal',
     fontWeight: '400',
@@ -233,12 +229,12 @@ const Loginstyles = StyleSheet.create({
     flexGrow: 0,
   },
   text: {
-    fontFamily: 'Sofia Pro',
+    fontFamily: 'Sofia Pro Bold',
     fontStyle: 'normal',
     fontWeight: '700',
     fontSize: 12,
     lineHeight: 12,
-    display: 'flex', 
+    display: 'flex',
     textAlign: 'center',
     letterSpacing: parseFloat('0.04em'), // convert string to number
     textTransform: 'uppercase',
@@ -257,26 +253,27 @@ const Loginstyles = StyleSheet.create({
     marginBottom: 50,
     marginTop: '19%',
   },
-  copyright2: {
+  textThree: {
+    marginLeft:'10%',
+    alignItems:'center',
     color: '#404040',
     fontWeight: '600',
     marginTop: '83%',
-  
+    fontFamily: 'Sofia Pro Bold',
+    fontStyle: 'normal',
   },
   footer:{
     position: 'absolute',
-    width: 240,
     height: 19,
     left: '50%',
     marginLeft: -119, // half of width
     top: 500.5,
-    fontFamily: 'Roboto',
+    fontFamily: 'Sofia Pro Bold',
     fontStyle: 'normal',
     fontWeight: '400',
     fontSize: 12,
     lineHeight: 14,
     color: '#404040',
-  
-  }
+  },
 });
 export default Loginstyles;
