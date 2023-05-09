@@ -253,14 +253,15 @@ const Loginstyles = StyleSheet.create({
     marginBottom: 50,
     marginTop: '19%',
   },
-  textThree: {
+  copyRightStyles: {
     marginLeft:'10%',
     alignItems:'center',
     color: '#404040',
     fontWeight: '600',
     marginTop: '83%',
-    fontFamily: 'Sofia Pro Bold',
+    fontFamily: 'Sofia Pro',
     fontStyle: 'normal',
+    marginBottom: '15%'
   },
   footer:{
     position: 'absolute',

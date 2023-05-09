@@ -71,7 +71,7 @@ const ForgetPassword = ({navigation}) => {
             </TouchableOpacity>
             <View style={LoginStyles.footer} />
               <CustomText
-                txtStyle={LoginStyles.textThree}
+                txtStyle={LoginStyles.copyRightStyles}
                 text={'© 2023 9PackSoftware - All Rights Reserved.'}
               />
             </View>
