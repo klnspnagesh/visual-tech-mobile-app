@@ -261,7 +261,7 @@ const Loginstyles = StyleSheet.create({
     marginTop: '83%',
     fontFamily: 'Sofia Pro',
     fontStyle: 'normal',
-    marginBottom: '15%'
+    marginBottom: '15%',
   },
   footer:{
     position: 'absolute',
