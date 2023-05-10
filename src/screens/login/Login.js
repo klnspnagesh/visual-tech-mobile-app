@@ -1,5 +1,11 @@
 import React from 'react';
-import {Text, View, StatusBar, KeyboardAvoidingView} from 'react-native';
+import {
+  Text,
+  View,
+  StatusBar,
+  TouchableOpacity,
+  KeyboardAvoidingView,
+} from 'react-native';
 
 import LoginStyles from './LoginStyles';
 import Colors from '../../utils/Colors';
@@ -38,7 +44,7 @@ const Login = ({navigation}) => {
             navigate: navigation,
           });
         } else {
-          alert('Please Enter Valid Credentials');
+
         }
       } catch (error) {}
     }
@@ -138,12 +144,21 @@ const Login = ({navigation}) => {
 
             <View style={LoginStyles.pinforgot}>
               <Text style={LoginStyles.pin}>Pin Login</Text>
-              <Text style={LoginStyles.fogotpasTxt}>Forgot Password?</Text>
+              <TouchableOpacity
+                onPress={() => {
+                  SubNavigation({
+                    to: 'ForgetPassword',
+                    params: '',
+                    navigate: navigation,
+                  });
+                }}>
+                <Text style={LoginStyles.fogotpasTxt}>Forgot Password?</Text>
+              </TouchableOpacity>
             </View>
 
             <View style={LoginStyles.copyrightView}>
               <Text style={LoginStyles.copyright}>
-                © 2022 9PackSoftware - All Rights Reserved.
+                © 2023 9PackSoftware - All Rights Reserved.
               </Text>
             </View>
           </View>
