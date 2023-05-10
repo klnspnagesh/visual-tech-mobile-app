@@ -1,5 +1,5 @@
 import React from 'react';
-import {View, Text} from 'react-native';
+import {View, StatusBar} from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import Workorder from '../screens/workorder/Workorder';
@@ -9,10 +9,13 @@ const Tab = createBottomTabNavigator();
 const BottomtabsNavigation = () => {
   return (
     <View style={{flex: 1, backgroundColor: 'white'}}>
+      <StatusBar
+        translucent={true}
+        backgroundColor={'white'}
+        barStyle="dark-content"
+      />
       <Tab.Navigator
-        screenOptions={{
-          tabBarStyle: {height: 70},
-        }}>
+       >
         <Tab.Screen
           name="Workorder"
           component={Workorder}
@@ -53,17 +56,6 @@ const BottomtabsNavigation = () => {
               ) : (
                 <Icon name="book-outline" size={30} color={'grey'} />
               ),
-            tabBarLabel: ({focused}) => (
-              <View style={{justifyContent: 'center', height: 30}}>
-                <Text
-                  style={{
-                    color: focused ? 'black' : 'grey',
-                    fontWeight: 'bold',
-                  }}>
-                  Media center
-                </Text>
-              </View>
-            ),
           }}
         />
       </Tab.Navigator>

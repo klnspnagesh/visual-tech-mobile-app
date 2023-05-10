@@ -1,4 +1,4 @@
-import {View, Text, TextInput, StyleSheet} from 'react-native';
+import {View, Text, TextInput, StyleSheet, Image} from 'react-native';
 import React from 'react';
 import Icon from 'react-native-vector-icons/Ionicons';
 
@@ -8,21 +8,25 @@ const CustomTextInput = ({
   inputStyle,
   errorStyle,
   errorText,
-  iconName,
-  iconSize,
   onChangeText,
   value,
-  iconColor,
   isError,
   secureText,
   pwdIcon,
   pwdSize,
   pwdIconColor,
   handlePwdSecure,
+  imageurl,
 }) => {
   return (
     <View style={style}>
-      {iconName && <Icon name={iconName} size={iconSize} color={iconColor} style={{marginTop:3}} />}
+      {imageurl && (
+        <Image
+          source={imageurl}
+          style={styles.imagestyle}
+          resizeMode="contain"
+        />
+      )}
       <View style={styles.inputanderror(pwdIcon)}>
         {isError === true && <Text style={errorStyle}>{errorText}</Text>}
         <TextInput
@@ -38,7 +42,7 @@ const CustomTextInput = ({
         <Icon
           name={pwdIcon}
           size={pwdSize}
-          style={{marginTop:9}}
+          style={{marginTop: 9}}
           color={pwdIconColor}
           onPress={handlePwdSecure}
         />
@@ -54,4 +58,9 @@ const styles = StyleSheet.create({
     width: pwdIcon ? '80%' : '90%',
     justifyContent: 'space-around',
   }),
+  imagestyle: {
+    height: 25,
+    width: 21,
+    marginTop: 5,
+  },
 });

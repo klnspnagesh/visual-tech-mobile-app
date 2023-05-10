@@ -1,3 +1,5 @@
-export const SubNavigation = (props) =>{
-    props.navigate.navigate(`${props.to}`);
+export const SubNavigation =(props) =>{
+    props.navigation.navigate(`${props.to}`,`${props.params}`);
 };
+
+
