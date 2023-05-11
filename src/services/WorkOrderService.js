@@ -1,5 +1,5 @@
 import RNFetchBlob from 'rn-fetch-blob';
-import {DEV_NINEPACK_URL,Content_Type,Accept} from '../utils/constants';
+import {DEV_NINEPACK_URL,CONTENT_TYPE,ACCEPT} from '../utils/constants';
 
 export const getWorkorderListsasync = async user => {
   try {
@@ -7,8 +7,8 @@ export const getWorkorderListsasync = async user => {
       trusty: true,
     })
       .fetch('GET', DEV_NINEPACK_URL + `/workorder/list/${user}`, {
-        'Content-Type': Content_Type,
-        Accept: Accept,
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
       })
       .then(resp => resp.json())
       .then(resJson => {
