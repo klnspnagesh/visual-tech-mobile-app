@@ -1,28 +1,21 @@
 import RNFetchBlob from 'rn-fetch-blob';
-import {DEV_NINEPACK_URL} from '../utils/constants';
-
+import {DEV_NINEPACK_URL,Content_Type,Accept} from '../utils/constants';
 
 export const getWorkorderListsasync = async user => {
-    console.log( DEV_NINEPACK_URL + `/workorder/list/${user}`, 'Nagesh');
-    try {
-      const res = await RNFetchBlob.config({
-        trusty: true,
+  try {
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch('GET', DEV_NINEPACK_URL + `/workorder/list/${user}`, {
+        'Content-Type': Content_Type,
+        Accept: Accept,
       })
-        .fetch('GET', DEV_NINEPACK_URL + `/workorder/list/${user}`, {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        })
-        .then(resp => resp.json())
-        .then(resJson => {
-          console.log(resJson,'sudheer');
-          return resJson;
-        })
-        .catch(_err => {
-          console.log(_err);
-        });
-  
-      return res;
-    } catch (error) {
-      console.log(error);
-    }
-  };
+      .then(resp => resp.json())
+      .then(resJson => {
+        return resJson;
+      })
+      .catch(_err => {});
+
+    return res;
+  } catch (error) {}
+};

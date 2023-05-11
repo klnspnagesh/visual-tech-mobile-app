@@ -17,6 +17,7 @@ import {loginAsync} from '../../services/AuthService';
 import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
 import CustomText from '../../components/atoms/CustomText';
 
+
 const Login = ({navigation}) => {
   const [username, setUsername] = React.useState('');
   const [companyId, setCompanyId] = React.useState('');
@@ -125,7 +126,7 @@ const Login = ({navigation}) => {
                   secureText={pwdEye}
                   pwdIcon={pwdEye === false ? 'eye' : 'eye-off'}
                   pwdSize={20}
-                  pwdIconColor={'grey'}
+                  pwdIconColor={Colors.gray3}
                   handlePwdSecure={handlePwdEyeIcon}
                 />
               </View>

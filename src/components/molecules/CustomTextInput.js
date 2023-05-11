@@ -42,7 +42,7 @@ const CustomTextInput = ({
         <Icon
           name={pwdIcon}
           size={pwdSize}
-          style={{marginTop: 9}}
+          style={styles.iconStyle}
           color={pwdIconColor}
           onPress={handlePwdSecure}
         />
@@ -62,5 +62,8 @@ const styles = StyleSheet.create({
     height: 25,
     width: 21,
     marginTop: 5,
+  },
+  iconStyle:{
+marginTop:9,
   },
 });

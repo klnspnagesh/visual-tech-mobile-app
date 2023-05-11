@@ -1,5 +1,10 @@
 import React from 'react';
-import {View, Text, TextInput, TouchableOpacity, FlatList} from 'react-native';
+import {
+  View,
+  TextInput,
+  TouchableOpacity,
+  FlatList,
+} from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {getWorkorderListsasync} from '../../services/WorkOrderService';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
@@ -7,6 +12,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import WoList from './WoList';
 import Loader from '../../utils/Loader';
 import WorkorderStyles from './WorkorderStyles';
+import CustomText from '../../components/atoms/CustomText';
 
 const Workorder = ({navigation, route}) => {
   const [workOrderList, setworkOrderList] = React.useState(true);
@@ -33,24 +39,39 @@ const Workorder = ({navigation, route}) => {
               <View style={WorkorderStyles.header3Views}>
                 <TouchableOpacity>
                   <View style={WorkorderStyles.wonmberView}>
-                    <Text style={WorkorderStyles.woDateStatusText}>
-                      WO Number
-                    </Text>
-                    <Icon name="options" size={18} color={'#3A3D41'} />
+                    <CustomText txtStyle={WorkorderStyles.woDateStatusText}
+                      text="WO Number"
+                    />
+                    <Icon
+                      name="options"
+                      size={18}
+                      color={'#3A3D41'}
+                      style={WorkorderStyles.calenderFiltericonStyle}
+                    />
                   </View>
                 </TouchableOpacity>
 
                 <TouchableOpacity>
                   <View style={WorkorderStyles.dateView}>
-                    <Text style={WorkorderStyles.woDateStatusText}>Date</Text>
-                    <Icon name="calendar" size={18} color={'#000'} />
+                    <CustomText txtStyle={WorkorderStyles.woDateStatusText} text="Date"/>
+                    <Icon
+                      name="calendar"
+                      size={18}
+                      color={'#3A3D41'}
+                      style={WorkorderStyles.calenderFiltericonStyle}
+                    />
                   </View>
                 </TouchableOpacity>
 
                 <TouchableOpacity>
                   <View style={WorkorderStyles.statusView}>
-                    <Text style={WorkorderStyles.woDateStatusText}>Status</Text>
-                    <Icon name="options" size={18} color={'#000'} />
+                    <CustomText txtStyle={WorkorderStyles.woDateStatusText} text="Status" />
+                    <Icon
+                      name="options"
+                      size={18}
+                      color={'#3A3D41'}
+                      style={WorkorderStyles.calenderFiltericonStyle}
+                    />
                   </View>
                 </TouchableOpacity>
               </View>
@@ -58,7 +79,7 @@ const Workorder = ({navigation, route}) => {
               <View style={WorkorderStyles.searchMainView}>
                 <View style={WorkorderStyles.SearchView}>
                   <View style={WorkorderStyles.SearchInsideView}>
-                    <Icon name="search" size={18} color={'grey'} />
+                    <Icon name="search" size={18} color={'#3A3D41'} />
                     <TextInput
                       style={WorkorderStyles.searchTxtInptView}
                       placeholder="Search "
@@ -82,9 +103,8 @@ const Workorder = ({navigation, route}) => {
             </View>
           ) : (
             <View style={WorkorderStyles.noWoView}>
-              <Text style={WorkorderStyles.noWoTxt}>
-                There are no Work orders to display
-              </Text>
+              <CustomText txtStyle={WorkorderStyles.noWoTxt}
+                text="There are no Work orders to display"/>
             </View>
           )}
         </View>

@@ -1,9 +1,10 @@
 import {StyleSheet} from 'react-native';
+import Colors from '../../utils/Colors';
 
 const Workorderstyles = StyleSheet.create({
   mainView: {
     flex: 1,
-    backgroundColor: 'white',
+    backgroundColor: Colors.white,
   },
   subView: {flex: 1},
   header3Views: {
@@ -14,7 +15,7 @@ const Workorderstyles = StyleSheet.create({
   wonmberView: {
     flexDirection: 'row',
     borderWidth: 1,
-    borderColor: '#DCDCDC',
+    borderColor: Colors.lightGrey,
     height: 36,
     justifyContent: 'center',
     alignItems: 'center',
@@ -25,7 +26,7 @@ const Workorderstyles = StyleSheet.create({
   dateView:{
       flexDirection: 'row',
       borderWidth: 1,
-      borderColor: '#DCDCDC',
+      borderColor: Colors.lightGrey,
       height: 36,
       justifyContent: 'center',
       alignItems: 'center',
@@ -36,7 +37,7 @@ const Workorderstyles = StyleSheet.create({
   statusView:{
     flexDirection: 'row',
     borderWidth: 1,
-    borderColor: '#DCDCDC',
+    borderColor: Colors.lightGrey,
     height: 36,
     justifyContent: 'center',
     alignItems: 'center',
@@ -45,7 +46,7 @@ const Workorderstyles = StyleSheet.create({
   },
   woDateStatusText: {
     fontSize: 12,
-    color: '#050709',
+    color: Colors.black3,
     fontFamily: 'Sofia Pro Bold',
     alignItems: 'center',
   },
@@ -53,7 +54,7 @@ const Workorderstyles = StyleSheet.create({
     paddingHorizontal: 8, marginTop: 5,
   },
   SearchView:{
-    backgroundColor: '#E9EBEC',
+    backgroundColor:Colors.searchbgColor,
     height: 40,
     borderRadius: 8,
     marginTop: 8,
@@ -70,19 +71,21 @@ const Workorderstyles = StyleSheet.create({
     alignItems: 'center',
     marginHorizontal: 15,
   },searchTxtInptView:{
-    color: '#050709',
+    color: Colors.black3,
     height: 35,
-    marginTop: 5,
+    marginTop: 6,
     fontSize: 14,
+    letterSpacing:0.25,
     fontFamily: 'Sofia Pro Bold',
   },
   noWoView:{flex: 2, justifyContent: 'center', alignItems: 'center'},
   noWoTxt:{
     textAlign: 'center',
     fontSize: 14,
-    color: '#60666C',
+    color:Colors.gray_7,
     fontFamily: 'Sofia Pro Regular',
   },
+  calenderFiltericonStyle:{marginTop:2,marginLeft:3},
   // ....................Listui..................
   listPageMainView:{flex: 1, backgroundColor: 'white'},
   woCustNameMainView:{
@@ -99,15 +102,14 @@ const Workorderstyles = StyleSheet.create({
   },
   woNameText:{
     fontSize: 16,
-    color: '#3A3D41',
+    color: Colors.black2,
     letterSpacing: 0.2,
     marginLeft: 3,
-    fontFamily: 'Sofia Pro Medium',
+    fontFamily: 'Sofia Pro Bold',
 },
 customerText:{
   fontSize: 16,
-  color: '#3a3d41',
-  fontWeight: '400',
+  color: Colors.black2,
   letterSpacing: 0.2,
   fontFamily: 'Sofia Pro Regular',
   width: 105,
@@ -117,7 +119,7 @@ reqDate:{
   fontFamily: 'Sofia Pro Regular',
   fontSize: 16,
   letterSpacing: 0.2,
-  color: '#3A3D41',
+  color: Colors.black2,
 },
 reqDateView:{flexDirection: 'row'},
 statusMainView:{
@@ -161,7 +163,7 @@ descTextView:{
   fontSize: 12,
   lineHeight: 18,
   letterSpacing: 0.2,
-  color: '#050709',
+  color: Colors.black3,
 },
 WoEquipLibText:{
   textDecorationLine: 'underline',
@@ -181,6 +183,42 @@ woEquipLibMainView:{
   flexDirection: 'row',
   justifyContent: 'space-around',
 },
+statusCompleted:{
+  backgroundColor:"#DEF2ED",
+  marginLeft: 3,
+    height: 20,
+    width: 96,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 5,
+},
+statusInProgress:{
+  backgroundColor:"#F6A609",
+  marginLeft: 3,
+    height: 20,
+    width: 96,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 5, 
+},
+statusToDo:{
+  backgroundColor:"blue",
+  marginLeft: 3,
+    height: 20,
+    width: 96,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 5, 
+},
+statusHold:{
+  backgroundColor:"red",
+  marginLeft: 3,
+    height: 20,
+    width: 96,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 5, 
+}
 
 });
 export default Workorderstyles;

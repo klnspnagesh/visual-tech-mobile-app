@@ -1,5 +1,4 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import React from 'react';
 
 export const saveUserInLocalStorageAsync = (user, key) =>
   AsyncStorage.setItem(key, JSON.stringify(user));
