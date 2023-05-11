@@ -1,5 +1,6 @@
 import RNFetchBlob from 'rn-fetch-blob';
-import {DEV_NINEPACK_URL} from '../utils/constants';
+import {DEV_NINEPACK_URL,CONTENT_TYPE,ACCEPT,EMP_NAME} from '../utils/constants';
+import {saveUserInLocalStorageAsync} from './LocalStorage';
 
 export const loginAsync = async (username, password, companyId) => {
   try {
@@ -10,12 +11,16 @@ export const loginAsync = async (username, password, companyId) => {
         'GET',
         DEV_NINEPACK_URL + `/auth/${username}/${password}/company/${companyId}`,
         {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
         },
       )
       .then(resp => resp.json())
       .then(async resJson => {
+        await saveUserInLocalStorageAsync(
+          resJson.data.technician_name,
+          EMP_NAME
+        );
         return resJson;
       })
       .catch(err => {

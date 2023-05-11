@@ -1,10 +1,10 @@
 import React from 'react';
 import {
-  Text,
   View,
   StatusBar,
   TouchableOpacity,
   KeyboardAvoidingView,
+  Alert,
 } from 'react-native';
 
 import LoginStyles from './LoginStyles';
@@ -14,37 +14,38 @@ import CustomButton from '../../components/atoms/CustomButton';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Header from '../../components/organisms/Header';
 import {loginAsync} from '../../services/AuthService';
+import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
+import CustomText from '../../components/atoms/CustomText';
+
 
 const Login = ({navigation}) => {
   const [username, setUsername] = React.useState('');
   const [companyId, setCompanyId] = React.useState('');
   const [password, setPassword] = React.useState('');
-  const [companyError, setCompanyError] = React.useState(false);
-  const [userError, setUserError] = React.useState(false);
-  const [pwdError, setPwdError] = React.useState(false);
-  const [pwdEye, setPwdEye] = React.useState(false);
+  const [pwdEye, setPwdEye] = React.useState(true);
+  const [isvalid, setisvalid] = React.useState(false);
 
   const handleButton = async () => {
-    if (!companyId) {
-      setCompanyError(true);
-    } else if (!username) {
-      setUserError(true);
-    } else if (!password) {
-      setPwdError(true);
+    if (
+      companyId.length === 0 ||
+      username.length === 0 ||
+      password.length === 0
+    ) {
+      setisvalid(true);
     } else {
-      setCompanyError(false);
-      setUserError(false);
-      setPwdError(false);
+      setisvalid(false);
       try {
         const res = await loginAsync(username, password, companyId);
         if (res.success === true) {
+          const jsonValue = res.data.techcode;
+          await saveUserInLocalStorageAsync(jsonValue, 'EmpID');
           SubNavigation({
             to: 'BottomtabsNavigation',
-            params: '',
-            navigate: navigation,
+            params: username,
+            navigation: navigation,
           });
         } else {
-
+          Alert.alert('Please Enter Valid Credentials');
         }
       } catch (error) {}
     }
@@ -65,12 +66,30 @@ const Login = ({navigation}) => {
       <View style={LoginStyles.container}>
         <Header />
         <View style={LoginStyles.bodyContainer}>
-          <Text style={LoginStyles.welcomeText}>Welcome,</Text>
-          <Text style={LoginStyles.signintocontinue}>Sign in to continue!</Text>
+          <CustomText txtStyle={LoginStyles.welcomeText} text="Welcome," />
+          <CustomText
+            txtStyle={LoginStyles.signintocontinue}
+            text="Sign in to continue!"
+          />
           <View />
+
+          {isvalid === true &&
+          (companyId.length === 0 ||
+            username.length === 0 ||
+            password.length === 0) ? (
+            <View style={LoginStyles.errorTextView}>
+              <CustomText
+                txtStyle={LoginStyles.errorText}
+                text="Please Enter Valid Credentials"
+              />
+            </View>
+          ) : (
+            ''
+          )}
+
           <View>
             <View style={LoginStyles.inputContainer}>
-              <View style={LoginStyles.inptContainerInsideView}>
+              <View>
                 <CustomTextInput
                   style={LoginStyles.customTIstyle}
                   placeholder={'Company ID'}
@@ -78,16 +97,9 @@ const Login = ({navigation}) => {
                   inputStyle={LoginStyles.inputStyle}
                   onChangeText={text => {
                     setCompanyId(text);
-                    text.length > 0
-                      ? setCompanyError(false)
-                      : setCompanyError(true);
+                    setisvalid(false);
                   }}
-                  iconName={'business'}
-                  iconSize={22}
-                  isError={companyError}
-                  errorText={'Company not valid'}
-                  errorStyle={LoginStyles.errorStyle}
-                  iconColor={'grey'}
+                  imageurl={require('../../assets/Images/company.png')}
                 />
                 <CustomTextInput
                   style={LoginStyles.customTIstyle}
@@ -96,14 +108,9 @@ const Login = ({navigation}) => {
                   inputStyle={LoginStyles.inputStyle}
                   onChangeText={text => {
                     setUsername(text);
-                    text.length > 0 ? setUserError(false) : setUserError(true);
+                    setisvalid(false);
                   }}
-                  iconName={'person'}
-                  iconSize={22}
-                  isError={userError}
-                  errorText={'Username not valid'}
-                  errorStyle={LoginStyles.errorStyle}
-                  iconColor={'grey'}
+                  imageurl={require('../../assets/Images/user.png')}
                 />
 
                 <CustomTextInput
@@ -113,18 +120,13 @@ const Login = ({navigation}) => {
                   inputStyle={LoginStyles.inputStyle}
                   onChangeText={text => {
                     setPassword(text);
-                    text.length > 0 ? setPwdError(false) : setPwdError(true);
+                    setisvalid(false);
                   }}
-                  iconName={'lock-closed'}
-                  iconSize={22}
-                  iconColor={'grey'}
-                  isError={pwdError}
-                  errorText={'Password not valid'}
-                  errorStyle={LoginStyles.errorStyle}
+                  imageurl={require('../../assets/Images/lock.png')}
                   secureText={pwdEye}
                   pwdIcon={pwdEye === false ? 'eye' : 'eye-off'}
                   pwdSize={20}
-                  pwdIconColor={'grey'}
+                  pwdIconColor={Colors.gray3}
                   handlePwdSecure={handlePwdEyeIcon}
                 />
               </View>
@@ -139,27 +141,29 @@ const Login = ({navigation}) => {
             </View>
 
             <View style={LoginStyles.rememberView}>
-              <Text style={LoginStyles.remembertxt}>Remember Me</Text>
+              <CustomText
+                txtStyle={LoginStyles.remembertxt}
+                text="Remember Me"
+              />
             </View>
 
             <View style={LoginStyles.pinforgot}>
-              <Text style={LoginStyles.pin}>Pin Login</Text>
+              <CustomText txtStyle={LoginStyles.pin} text="Pin Login"/>
               <TouchableOpacity
                 onPress={() => {
                   SubNavigation({
                     to: 'ForgetPassword',
                     params: '',
-                    navigate: navigation,
+                    navigation: navigation,
                   });
                 }}>
-                <Text style={LoginStyles.fogotpasTxt}>Forgot Password?</Text>
+                <CustomText txtStyle={LoginStyles.fogotpasTxt} text="Forgot Password?"/>
               </TouchableOpacity>
             </View>
 
             <View style={LoginStyles.copyrightView}>
-              <Text style={LoginStyles.copyright}>
-                © 2023 9PackSoftware - All Rights Reserved.
-              </Text>
+              <CustomText txtStyle={LoginStyles.copyright}text=
+                "© 2023 9PackSoftware - All Rights Reserved."/>
             </View>
           </View>
         </View>
