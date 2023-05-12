@@ -5,9 +5,10 @@ import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import Workorder from '../screens/workorder/Workorder';
 import Communication from '../screens/communication/Communication';
 import Mediacenter from '../screens/mediacenter/Mediacenter';
+import {COMMUNICATION, MEDIA_FILE, WORK_ORDER} from '../utils/constants';
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName) => {
-  if (tabName === 'work order') {
+  if (tabName === WORK_ORDER) {
     return (
       <Icon
         name={focused === true ? 'document' : 'document-outline'}
@@ -17,7 +18,7 @@ const handleBIcon = (focused, tabName) => {
     );
   }
 
-  if (tabName === 'communications') {
+  if (tabName === COMMUNICATION) {
     return (
       <Icon
         name={focused === true ? 'chatbubble' : 'chatbubble-outline'}
@@ -27,7 +28,7 @@ const handleBIcon = (focused, tabName) => {
     );
   }
 
-  if (tabName === 'media') {
+  if (tabName === MEDIA_FILE) {
     return (
       <Icon
         name={focused === true ? 'book' : 'book-outline'}
@@ -53,7 +54,7 @@ const BottomtabsNavigation = () => {
           options={{
             unmountOnBlur: true,
             headerShown: false,
-            tabBarIcon: ({focused}) => handleBIcon(focused, 'work order'),
+            tabBarIcon: ({focused}) => handleBIcon(focused, WORK_ORDER),
           }}
         />
         <Tab.Screen
@@ -62,7 +63,7 @@ const BottomtabsNavigation = () => {
           options={{
             unmountOnBlur: true,
             headerShown: false,
-            tabBarIcon: ({focused}) => handleBIcon(focused, 'communications'),
+            tabBarIcon: ({focused}) => handleBIcon(focused, COMMUNICATION),
           }}
         />
         <Tab.Screen
@@ -71,7 +72,7 @@ const BottomtabsNavigation = () => {
           options={{
             unmountOnBlur: true,
             headerShown: false,
-            tabBarIcon: ({focused}) => handleBIcon(focused, 'media'),
+            tabBarIcon: ({focused}) => handleBIcon(focused, MEDIA_FILE),
           }}
         />
       </Tab.Navigator>

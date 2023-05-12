@@ -35,19 +35,27 @@ const Workorder = ({navigation, route}) => {
     console.log('handleSearch');
   };
 
+  const acendingOrderSort = () => {
+    const sortedWList = workOrderList.sort(function (a, b) {
+      setWoNumFilter(true);
+      return a.id - b.id;
+    });
+    setWorkOrderList(sortedWList);
+  };
+
+  const decendingOrderSort = () => {
+    const sortedWlist = workOrderList.sort(function (a, b) {
+      setWoNumFilter(false);
+      return b.id - a.id;
+    });
+    setWorkOrderList(sortedWlist);
+  };
+
   const handleWOFilter = () => {
     if (woNumFilter === false) {
-      const sortedWList = workOrderList.sort(function (a, b) {
-        setWoNumFilter(true);
-        return a.id - b.id;
-      });
-      setWorkOrderList(sortedWList);
+      acendingOrderSort();
     } else {
-      const sortedWlist = workOrderList.sort(function (a, b) {
-        setWoNumFilter(false);
-        return b.id - a.id;
-      });
-      setWorkOrderList(sortedWlist);
+      decendingOrderSort();
     }
   };
 

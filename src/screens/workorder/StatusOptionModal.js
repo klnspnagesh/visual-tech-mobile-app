@@ -1,6 +1,5 @@
 import {
   Modal,
-  StyleSheet,
   Text,
   TouchableOpacity,
   TouchableWithoutFeedback,
@@ -8,6 +7,7 @@ import {
 } from 'react-native';
 import React from 'react';
 import Icon from 'react-native-vector-icons/Ionicons';
+import {StatusOptionModalStyle} from './StatusOptionModalStyle';
 
 let statusArr = [];
 
@@ -81,58 +81,68 @@ const StatusOptionModal = ({Visible, closeModal, handleWOListByStatus}) => {
         transparent={true}
         visible={Visible}
         onRequestClose={closeModal}>
-        <TouchableOpacity style={styles.container} onPress={closeModal}>
-          <View style={styles.mainView}>
+        <TouchableOpacity
+          style={StatusOptionModalStyle.container}
+          onPress={closeModal}>
+          <View style={StatusOptionModalStyle.mainView}>
             <TouchableWithoutFeedback>
-              <View style={styles.modalView}>
-                <View style={styles.modalParent}>
+              <View style={StatusOptionModalStyle.modalView}>
+                <View style={StatusOptionModalStyle.modalParent}>
                   <TouchableOpacity onPress={() => statusSelectFun('To Do')}>
-                    <View style={styles.statusView}>
-                      <Text style={styles.statusText}>To Do</Text>
+                    <View style={StatusOptionModalStyle.statusView}>
+                      <Text style={StatusOptionModalStyle.statusText}>
+                        To Do
+                      </Text>
                       <Icon
                         name={isTodo === true ? 'ellipse-outline' : 'ellipse'}
                         size={20}
                         color="grey"
-                        style={styles.statusIcon}
+                        style={StatusOptionModalStyle.statusIcon}
                       />
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity
                     onPress={() => statusSelectFun('In Progress')}>
-                    <View style={styles.statusView}>
-                      <Text style={styles.statusText}>In Progress</Text>
+                    <View style={StatusOptionModalStyle.statusView}>
+                      <Text style={StatusOptionModalStyle.statusText}>
+                        In Progress
+                      </Text>
                       <Icon
                         name={
                           isInProgress === true ? 'ellipse-outline' : 'ellipse'
                         }
                         size={20}
                         color="grey"
-                        style={styles.statusIcon}
+                        style={StatusOptionModalStyle.statusIcon}
                       />
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity onPress={() => statusSelectFun('Hold')}>
-                    <View style={styles.statusView}>
-                      <Text style={styles.statusText}>Hold</Text>
+                    <View style={StatusOptionModalStyle.statusView}>
+                      <Text style={StatusOptionModalStyle.statusText}>
+                        Hold
+                      </Text>
                       <Icon
                         name={isHold === true ? 'ellipse-outline' : 'ellipse'}
                         size={20}
                         color="grey"
-                        style={styles.statusIcon}
+                        style={StatusOptionModalStyle.statusIcon}
                       />
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity
                     onPress={() => statusSelectFun('Completed')}>
-                    <View style={styles.statusView}>
-                      <Text style={styles.statusText}>Completed</Text>
+                    <View style={StatusOptionModalStyle.statusView}>
+                      <Text style={StatusOptionModalStyle.statusText}>
+                        Completed
+                      </Text>
                       <Icon
                         name={
                           isCompleted === true ? 'ellipse-outline' : 'ellipse'
                         }
                         size={20}
                         color="grey"
-                        style={styles.statusIcon}
+                        style={StatusOptionModalStyle.statusIcon}
                       />
                     </View>
                   </TouchableOpacity>
@@ -147,25 +157,3 @@ const StatusOptionModal = ({Visible, closeModal, handleWOListByStatus}) => {
 };
 
 export default StatusOptionModal;
-
-const styles = StyleSheet.create({
-  statusIcon: {paddingVertical: 5, paddingRight: 5},
-  statusText: {
-    color: '#000',
-    fontSize: 17,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-  },
-  statusView: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    alignSelf: 'flex-end',
-    borderRadius: 8,
-  },
-  modalParent: {height: 150, justifyContent: 'space-around'},
-  modalView: {height: 150, width: 110, alignSelf: 'flex-end', marginTop: 140},
-  mainView: {width: '90%', height: 190, justifyContent: 'center'},
-  container: {flex: 1, backgroundColor: 'rgba(0,0,0,0.5)'},
-});
