@@ -1,116 +1,115 @@
-import React from 'react';
-import {
-  View,
-  TextInput,
-  TouchableOpacity,
-  FlatList,
-} from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
-import {getWorkorderListsasync} from '../../services/WorkOrderService';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
-import {SafeAreaView} from 'react-native-safe-area-context';
-import WoList from './WoList';
+import React, {useCallback, useEffect, useState} from 'react';
+import {SafeAreaView} from 'react-native';
+import Workorderstyles from './WorkorderStyles';
+import Header from '../../components/molecules/Header';
+import Filters from './Filters';
+import WorkorderList from './WorkorderList';
+import Search from './Search';
+import {workorderListAsync} from '../../services/AuthService';
+import DateTimePickerModal from 'react-native-modal-datetime-picker';
+import StatusOptionModal from './StatusOptionModal';
 import Loader from '../../utils/Loader';
-import WorkorderStyles from './WorkorderStyles';
-import CustomText from '../../components/atoms/CustomText';
+import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import moment from 'moment';
 
 const Workorder = ({navigation, route}) => {
-  const [workOrderList, setworkOrderList] = React.useState(true);
+  const [workOrderList, setWorkOrderList] = useState([]);
+  const [woNumFilter, setWoNumFilter] = useState(false);
+  const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
+  const [statusModal, setStausModal] = useState(false);
   const [loading, setLoading] = React.useState(true);
 
-  React.useEffect(() => {
-    (async () => {
-      setLoading(true);
-      try {
-        const user = await getUserFromStorageAsync('EmpID');
-        const res = await getWorkorderListsasync(user);
-        setworkOrderList(res.WorkOrderList);
-        setLoading(false);
-      } catch (error) {}
-    })();
+  const getWorkOrdersList = useCallback(async () => {
+    setLoading(true);
+    const user = await getUserFromStorageAsync('EmpID');
+    const res = await workorderListAsync(user);
+    setWorkOrderList(res.WorkOrderList);
+    setLoading(false);
   }, []);
 
+  useEffect(() => {
+    getWorkOrdersList();
+  }, [getWorkOrdersList]);
+
+  const handleSearch = () => {
+    console.log('handleSearch');
+  };
+
+  const handleWOFilter = () => {
+    if (woNumFilter === false) {
+      const sortedWList = workOrderList.sort(function (a, b) {
+        setWoNumFilter(true);
+        return a.id - b.id;
+      });
+      setWorkOrderList(sortedWList);
+    } else {
+      const sortedWlist = workOrderList.sort(function (a, b) {
+        setWoNumFilter(false);
+        return b.id - a.id;
+      });
+      setWorkOrderList(sortedWlist);
+    }
+  };
+
+  const hideDatePicker = () => {
+    setDatePickerVisibility(false);
+  };
+
+  const handleConfirm = date => {
+    console.warn(
+      'A date has been picked: ',
+      moment(date).format('YYYY-MM-DD[T]HH:mm:ss'),
+    );
+  };
+
+  const handleWODatefilter = () => {
+    setDatePickerVisibility(true);
+  };
+
+  const hadleStatus = () => {
+    setStausModal(true);
+  };
+
   return (
-    <SafeAreaView style={WorkorderStyles.mainView}>
+    <SafeAreaView style={Workorderstyles.mainView}>
+      <Header
+        IconWidth={20}
+        IconHeight={20}
+        headerText={'Work Orders'}
+        headerStyle={Workorderstyles.headerStyle}
+        textColor={'#000'}
+        textSize={20}
+      />
+      <Filters
+        handleWOnumberfilter={handleWOFilter}
+        handleWODatefilter={handleWODatefilter}
+        handleStatusFilter={hadleStatus}
+      />
+      <Search
+        onChangeText={handleSearch}
+        value={''}
+        width={'95%'}
+        height={42}
+      />
       {loading === false ? (
-        <View style={WorkorderStyles.subView}>
-          {workOrderList.length > 0 ? (
-            <View>
-              <View style={WorkorderStyles.header3Views}>
-                <TouchableOpacity>
-                  <View style={WorkorderStyles.wonmberView}>
-                    <CustomText txtStyle={WorkorderStyles.woDateStatusText}
-                      text="WO Number"
-                    />
-                    <Icon
-                      name="options"
-                      size={18}
-                      color={'#3A3D41'}
-                      style={WorkorderStyles.calenderFiltericonStyle}
-                    />
-                  </View>
-                </TouchableOpacity>
-
-                <TouchableOpacity>
-                  <View style={WorkorderStyles.dateView}>
-                    <CustomText txtStyle={WorkorderStyles.woDateStatusText} text="Date"/>
-                    <Icon
-                      name="calendar"
-                      size={18}
-                      color={'#3A3D41'}
-                      style={WorkorderStyles.calenderFiltericonStyle}
-                    />
-                  </View>
-                </TouchableOpacity>
-
-                <TouchableOpacity>
-                  <View style={WorkorderStyles.statusView}>
-                    <CustomText txtStyle={WorkorderStyles.woDateStatusText} text="Status" />
-                    <Icon
-                      name="options"
-                      size={18}
-                      color={'#3A3D41'}
-                      style={WorkorderStyles.calenderFiltericonStyle}
-                    />
-                  </View>
-                </TouchableOpacity>
-              </View>
-
-              <View style={WorkorderStyles.searchMainView}>
-                <View style={WorkorderStyles.SearchView}>
-                  <View style={WorkorderStyles.SearchInsideView}>
-                    <Icon name="search" size={18} color={'#3A3D41'} />
-                    <TextInput
-                      style={WorkorderStyles.searchTxtInptView}
-                      placeholder="Search "
-                    />
-                  </View>
-                </View>
-              </View>
-
-              <FlatList
-                data={workOrderList}
-                keyExtractor={item => item.id}
-                initialNumToRender={workOrderList.length}
-                renderItem={({item}) => (
-                  <WoList
-                    item={item}
-                    params={route.params}
-                    navigation={navigation}
-                  />
-                )}
-              />
-            </View>
-          ) : (
-            <View style={WorkorderStyles.noWoView}>
-              <CustomText txtStyle={WorkorderStyles.noWoTxt}
-                text="There are no Work orders to display"/>
-            </View>
-          )}
-        </View>
+        <WorkorderList
+          workorderList={workOrderList}
+          params={route.params}
+          navigation={navigation}
+        />
       ) : (
         <Loader />
       )}
+      <DateTimePickerModal
+        isVisible={isDatePickerVisible}
+        mode="date"
+        onConfirm={handleConfirm}
+        onCancel={hideDatePicker}
+      />
+      <StatusOptionModal
+        Visible={statusModal}
+        closeModal={() => setStausModal(false)}
+      />
     </SafeAreaView>
   );
 };

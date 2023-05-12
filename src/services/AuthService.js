@@ -30,3 +30,25 @@ export const loginAsync = async (username, password, companyId) => {
     return res;
   } catch (error) {}
 };
+
+export const workorderListAsync = async userId => {
+  try {
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch('GET', DEV_NINEPACK_URL + `/workorder/list/${userId}`, {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      })
+      .then(resp => resp.json())
+      .then(async resJson => {
+        console.log(resJson, 'hiii');
+        return resJson;
+      })
+      .catch(err => {
+        return err;
+      });
+
+    return res;
+  } catch (error) {}
+};
