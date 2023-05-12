@@ -1,10 +1,18 @@
-import {Text, TouchableOpacity} from 'react-native';
+import {Image, Text, TouchableOpacity} from 'react-native';
 import React from 'react';
 
-const CustomButton = ({btnStyle, textStyle, onClick, ...props}) => {
+const CustomButton = ({
+  btnStyle,
+  textStyle,
+  onClick,
+  imageUrl,
+  imageStyle,
+  ...props
+}) => {
   return (
     <TouchableOpacity style={btnStyle} onPress={onClick}>
       <Text style={textStyle}>{props.text}</Text>
+      {imageUrl && <Image source={imageUrl} style={imageStyle} />}
     </TouchableOpacity>
   );
 };

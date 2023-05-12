@@ -5,44 +5,43 @@ import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import Workorder from '../screens/workorder/Workorder';
 import Communication from '../screens/communication/Communication';
 import Mediacenter from '../screens/mediacenter/Mediacenter';
+import {COMMUNICATION, MEDIA_FILE, WORK_ORDER} from '../utils/constants';
 const Tab = createBottomTabNavigator();
-
 const handleBIcon = (focused, tabName) => {
-  switch (tabName) {
-    case 'work order':
-      focused ? (
-        <Icon name="document" size={30} color={'#3a3d41'} />
-      ) : (
-        <Icon name="document-outline" size={30} color={'grey'} />
-      );
-      break;
-    case 'communications':
-      focused ? (
-        <Icon name="chatbubble" size={30} color={'#3a3d41'} />
-      ) : (
-        <Icon name="chatbubble-outline" size={30} color={'grey'} />
-      );
-      break;
-    case 'media':
-      focused ? (
-        <Icon name="book" size={30} color={'#3a3d41'} />
-      ) : (
-        <Icon name="book-outline" size={30} color={'grey'} />
-      );
-      break;
-    default:
-      focused ? (
-        <Icon name="document" size={30} color={'#3a3d41'} />
-      ) : (
-        <Icon name="document-outline" size={30} color={'grey'} />
-      );
-      break;
+  if (tabName === WORK_ORDER) {
+    return (
+      <Icon
+        name={focused === true ? 'document' : 'document-outline'}
+        size={30}
+        color={focused === true ? '#3a3d41' : 'grey'}
+      />
+    );
+  }
+
+  if (tabName === COMMUNICATION) {
+    return (
+      <Icon
+        name={focused === true ? 'chatbubble' : 'chatbubble-outline'}
+        size={30}
+        color={focused === true ? '#3a3d41' : 'grey'}
+      />
+    );
+  }
+
+  if (tabName === MEDIA_FILE) {
+    return (
+      <Icon
+        name={focused === true ? 'book' : 'book-outline'}
+        size={30}
+        color={focused === true ? '#3a3d41' : 'grey'}
+      />
+    );
   }
 };
 
 const BottomtabsNavigation = () => {
   return (
-    <View style={styles.bottomTabView}>
+    <View style={styles.bottomTabContainer}>
       <StatusBar
         translucent={true}
         backgroundColor={'white'}
@@ -55,7 +54,7 @@ const BottomtabsNavigation = () => {
           options={{
             unmountOnBlur: true,
             headerShown: false,
-            tabBarIcon: ({focused}) => handleBIcon(focused, 'work order'),
+            tabBarIcon: ({focused}) => handleBIcon(focused, WORK_ORDER),
           }}
         />
         <Tab.Screen
@@ -64,7 +63,7 @@ const BottomtabsNavigation = () => {
           options={{
             unmountOnBlur: true,
             headerShown: false,
-            tabBarIcon: ({focused}) => handleBIcon(focused, 'communications'),
+            tabBarIcon: ({focused}) => handleBIcon(focused, COMMUNICATION),
           }}
         />
         <Tab.Screen
@@ -73,7 +72,7 @@ const BottomtabsNavigation = () => {
           options={{
             unmountOnBlur: true,
             headerShown: false,
-            tabBarIcon: ({focused}) => handleBIcon(focused, 'media'),
+            tabBarIcon: ({focused}) => handleBIcon(focused, MEDIA_FILE),
           }}
         />
       </Tab.Navigator>
@@ -84,7 +83,7 @@ const BottomtabsNavigation = () => {
 export default BottomtabsNavigation;
 
 const styles = StyleSheet.create({
-  bottomTabView: {
+  bottomTabContainer: {
     flex: 1,
     backgroundColor: 'white',
     paddingTop: StatusBar.currentHeight - 10,

@@ -6,9 +6,7 @@ import {
   KeyboardAvoidingView,
   Alert,
 } from 'react-native';
-
-import LoginStyles from './LoginStyles';
-import Colors from '../../utils/Colors';
+import LoginStyles from '../login/LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
 import CustomButton from '../../components/atoms/CustomButton';
 import {SubNavigation} from '../../navigation/SubNavigation';
@@ -16,7 +14,7 @@ import Header from '../../components/organisms/Header';
 import {loginAsync} from '../../services/AuthService';
 import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
 import CustomText from '../../components/atoms/CustomText';
-
+import Colors from '../../utils/Colors';
 
 const Login = ({navigation}) => {
   const [username, setUsername] = React.useState('');
@@ -148,7 +146,7 @@ const Login = ({navigation}) => {
             </View>
 
             <View style={LoginStyles.pinforgot}>
-              <CustomText txtStyle={LoginStyles.pin} text="Pin Login"/>
+              <CustomText txtStyle={LoginStyles.pin} text="Pin Login" />
               <TouchableOpacity
                 onPress={() => {
                   SubNavigation({
@@ -157,13 +155,18 @@ const Login = ({navigation}) => {
                     navigation: navigation,
                   });
                 }}>
-                <CustomText txtStyle={LoginStyles.fogotpasTxt} text="Forgot Password?"/>
+                <CustomText
+                  txtStyle={LoginStyles.fogotpasTxt}
+                  text="Forgot Password?"
+                />
               </TouchableOpacity>
             </View>
 
             <View style={LoginStyles.copyrightView}>
-              <CustomText txtStyle={LoginStyles.copyright}text=
-                "© 2023 9PackSoftware - All Rights Reserved."/>
+              <CustomText
+                txtStyle={LoginStyles.copyright}
+                text="© 2023 9PackSoftware - All Rights Reserved."
+              />
             </View>
           </View>
         </View>
