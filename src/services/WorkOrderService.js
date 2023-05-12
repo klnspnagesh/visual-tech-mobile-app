@@ -1,5 +1,7 @@
+import {Share} from 'react-native';
 import RNFetchBlob from 'rn-fetch-blob';
-import {DEV_NINEPACK_URL,CONTENT_TYPE,ACCEPT} from '../utils/constants';
+import {DEV_NINEPACK_URL, CONTENT_TYPE, ACCEPT} from '../utils/constants';
+import {getUserFromStorageAsync} from '../services/LocalStorage';
 
 export const getWorkorderListsasync = async user => {
   try {
@@ -18,4 +20,13 @@ export const getWorkorderListsasync = async user => {
 
     return res;
   } catch (error) {}
+};
+
+export const shareFun = async item => {
+  const User = await getUserFromStorageAsync('EmpID');
+  Share.share({
+    message:
+      DEV_NINEPACK_URL +
+      `/#/WorkDetails/${item.id}/${item.Customer.id}/${User}`,
+  }).catch();
 };

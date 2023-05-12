@@ -1,10 +1,28 @@
-import {Text, TouchableOpacity, View, Image} from 'react-native';
+import {
+  Text,
+  TouchableOpacity,
+  Linking,
+  Share,
+  View,
+  Image,
+} from 'react-native';
 import React from 'react';
 import Icon from 'react-native-vector-icons/Ionicons';
 import moment from 'moment';
 import Workorderstyles from './WorkorderStyles';
+import {SubNavigation} from '../../navigation/SubNavigation';
+import {shareFun} from '../../services/WorkOrderService';
+import {
+  TO_DO,
+  IN_PROGRESS,
+  COMPLITED,
+  CUSTOMER,
+  WORKFLOW,
+  EQUIPMENT,
+  LIBRARY,
+} from '../../utils/constants';
 
-const WoList = ({item}) => {
+const WoList = ({item, navigation}) => {
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
 
   return (
@@ -43,23 +61,22 @@ const WoList = ({item}) => {
           <View style={Workorderstyles.statusMainView}>
             <View
               style={
-                item.status === 'Completed'
+                item.status === COMPLITED
                   ? Workorderstyles.statusCompleted
-                  : item.status === 'In Progress'
+                  : item.status === IN_PROGRESS
                   ? Workorderstyles.statusInProgress
-                  : item.status === 'To Do'
+                  : item.status === TO_DO
                   ? Workorderstyles.statusToDo
                   : Workorderstyles.statusHold
-              }
-            >
+              }>
               <Text
                 style={{
                   color:
-                    item.status === 'Completed'
+                    item.status === COMPLITED
                       ? 'red'
-                      : item.status === 'In Progress'
+                      : item.status === IN_PROGRESS
                       ? 'green'
-                      : item.status === 'To Do'
+                      : item.status === TO_DO
                       ? 'yellow'
                       : 'blue',
                   fontSize: 10,
@@ -74,7 +91,14 @@ const WoList = ({item}) => {
               <Text style={Workorderstyles.reqDate}>
                 {moment(item.request_date).format('MM/DD/YYYY')}
               </Text>
-              <TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => {
+                  SubNavigation({
+                    to: CUSTOMER,
+                    params: '',
+                    navigation: navigation,
+                  });
+                }}>
                 <Icon
                   name="person"
                   size={18}
@@ -82,7 +106,12 @@ const WoList = ({item}) => {
                   style={Workorderstyles.iconsStyle}
                 />
               </TouchableOpacity>
-              <TouchableOpacity>
+              <TouchableOpacity
+                onPress={() =>
+                  Linking.openURL(
+                    `google.navigation:q=${item.Customer.latitude}+${item.Customer.longitude}`,
+                  )
+                }>
                 <Icon
                   name="location"
                   size={18}
@@ -90,7 +119,7 @@ const WoList = ({item}) => {
                   style={Workorderstyles.iconsStyle}
                 />
               </TouchableOpacity>
-              <TouchableOpacity>
+              <TouchableOpacity onPress={() => shareFun(item)}>
                 <Icon
                   name="share-social"
                   size={18}
@@ -124,7 +153,14 @@ const WoList = ({item}) => {
               </View>
 
               <View style={Workorderstyles.woEquipLibMainView}>
-                <TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => {
+                    SubNavigation({
+                      to: WORKFLOW,
+                      params: '',
+                      navigation: navigation,
+                    });
+                  }}>
                   <View style={Workorderstyles.woEqipLibInsideView}>
                     <Image
                       source={require('../../assets/Images/wrench.png')}
@@ -142,7 +178,14 @@ const WoList = ({item}) => {
                   </View>
                 </TouchableOpacity>
 
-                <TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => {
+                    SubNavigation({
+                      to: EQUIPMENT,
+                      params: '',
+                      navigation: navigation,
+                    });
+                  }}>
                   <View style={Workorderstyles.woEqipLibInsideView}>
                     <Image
                       source={require('../../assets/Images/Vector.png')}
@@ -160,7 +203,14 @@ const WoList = ({item}) => {
                   </View>
                 </TouchableOpacity>
 
-                <TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => {
+                    SubNavigation({
+                      to: LIBRARY,
+                      params: '',
+                      navigation: navigation,
+                    });
+                  }}>
                   <View style={Workorderstyles.woEqipLibInsideView}>
                     <Image
                       source={require('../../assets/Images/Library.png')}
