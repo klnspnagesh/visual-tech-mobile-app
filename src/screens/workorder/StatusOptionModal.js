@@ -11,7 +11,7 @@ import {StatusOptionModalStyle} from './StatusOptionModalStyle';
 
 let statusArr = [];
 
-const StatusOptionModal = ({Visible, closeModal, handleWOListByStatus}) => {
+const StatusOptionModal = ({Visible, closeModal}) => {
   const [isTodo, setIsTodo] = React.useState(false);
   const [isInProgress, setIsInProgress] = React.useState(false);
   const [isHold, setHold] = React.useState(false);
@@ -23,44 +23,36 @@ const StatusOptionModal = ({Visible, closeModal, handleWOListByStatus}) => {
         setIsTodo(!isTodo);
         if (isTodo === false) {
           statusArr = [...statusArr, status];
-          handleWOListByStatus(statusArr);
         } else {
           const newSArr = statusArr.filter(element => element !== status);
           statusArr = newSArr;
-          handleWOListByStatus(statusArr);
         }
         break;
       case 'In Progress':
         setIsInProgress(!isInProgress);
         if (isInProgress === false) {
           statusArr = [...statusArr, status];
-          handleWOListByStatus(statusArr);
         } else {
           const newSArr = statusArr.filter(element => element !== status);
           statusArr = newSArr;
-          handleWOListByStatus(statusArr);
         }
         break;
       case 'Hold':
         setHold(!isHold);
         if (isHold === false) {
           statusArr = [...statusArr, status];
-          handleWOListByStatus(statusArr);
         } else {
           const newSArr = statusArr.filter(element => element !== status);
           statusArr = newSArr;
-          handleWOListByStatus(statusArr);
         }
         break;
       case 'Completed':
         setCompleted(!isCompleted);
         if (isCompleted === false) {
           statusArr = [...statusArr, status];
-          handleWOListByStatus(statusArr);
         } else {
           const newSArr = statusArr.filter(element => element !== status);
           statusArr = newSArr;
-          handleWOListByStatus(statusArr);
         }
         break;
 
@@ -69,7 +61,7 @@ const StatusOptionModal = ({Visible, closeModal, handleWOListByStatus}) => {
         setIsInProgress(false);
         setHold(false);
         setCompleted(false);
-        handleWOListByStatus(statusArr);
+
         break;
     }
   };

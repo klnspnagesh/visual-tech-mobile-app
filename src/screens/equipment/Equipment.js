@@ -2,7 +2,7 @@ import React from 'react';
 import {Text, View, SafeAreaView} from 'react-native';
 import EquipmentStyles from '../../screens/equipment/EquipmentStyles';
 
-const Equipment = ({navigation}) => {
+const Equipment = () => {
   return (
     <SafeAreaView>
       <View>

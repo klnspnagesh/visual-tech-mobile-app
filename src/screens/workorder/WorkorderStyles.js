@@ -141,7 +141,7 @@ const Workorderstyles = StyleSheet.create({
   tag1View: {
     height: 22,
     width: 56,
-    backgroundColor: '#60666C',
+    backgroundColor:Colors.gray_7,
     justifyContent: 'center',
     alignItems: 'center',
     borderRadius: 4,
@@ -149,7 +149,7 @@ const Workorderstyles = StyleSheet.create({
   tag2View: {
     height: 22,
     width: 56,
-    backgroundColor: '#60666C',
+    backgroundColor: Colors.gray_7,
     justifyContent: 'center',
     alignItems: 'center',
     borderRadius: 4,
@@ -197,7 +197,7 @@ const Workorderstyles = StyleSheet.create({
     borderRadius: 5,
   },
   statusInProgress: {
-    backgroundColor: '#F6A609',
+    backgroundColor: '#FEF2DA',
     marginLeft: 3,
     height: 20,
     width: 96,
@@ -206,7 +206,7 @@ const Workorderstyles = StyleSheet.create({
     borderRadius: 5,
   },
   statusToDo: {
-    backgroundColor: 'blue',
+    backgroundColor: '#CCD2FF',
     marginLeft: 3,
     height: 20,
     width: 96,
@@ -223,12 +223,75 @@ const Workorderstyles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: 5,
   },
+  statusCompletedtxt: {
+    color: '#26A688',
+    fontSize: 10,
+    fontFamily: 'Sofia Pro Regular',
+    letterSpacing: 1.5,
+    fontWeight: 'bold',
+  },
+  statusInProgresstxt: {
+    color: '#F6A609',
+    fontSize: 10,
+    fontFamily: 'Sofia Pro Regular',
+    letterSpacing: 1.5,
+    fontWeight: 'bold',
+  },
+  statusToDotxt: {
+    color: Colors.blue7,
+    fontSize: 10,
+    fontFamily: 'Sofia Pro Regular',
+    letterSpacing: 1.5,
+    fontWeight: 'bold',
+  },
+  statusHoldtxt: {
+    color: 'white',
+    fontSize: 10,
+    fontFamily: 'Sofia Pro Regular',
+    letterSpacing: 1.5,
+    fontWeight: 'bold',
+  },
+  threedots: {
+    marginTop: 3,
+    marginLeft: 3,
+  },
+  wrenchIconstyle: {
+    height: 22,
+    width: 20,
+    marginRight: 5,
+  },
   headerStyle: {
     width: '95%',
     height: 50,
     flexDirection: 'row',
     alignSelf: 'center',
     justifyContent: 'space-between',
+  },
+  eqptIconStyle: {
+    height: 18,
+    width: 22,
+  },
+  libraryIcon: {
+    height: 22,
+    width: 11,
+    marginRight: 5,
+  },
+  imagesView: {
+    paddingHorizontal: 8,
+    marginTop: 5,
+    flexDirection: 'row',
+  },
+  imageStyle: {
+    height: 64,
+    width: 64,
+  },
+  imageStyle2: {
+    height: 64,
+    width: 64,
+    marginLeft: 7,
+  },
+  bottomView: {
+    marginTop: 5,
   },
 });
 export default Workorderstyles;

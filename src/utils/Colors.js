@@ -33,4 +33,5 @@ export default {
   grey12:'#404040',
   customBtnColor:'#1a60a3',
   customTxInpt:'#fff ',
+  tochableColor:'#DDDDDD',
 };

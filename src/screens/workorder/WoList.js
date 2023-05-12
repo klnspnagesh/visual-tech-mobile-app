@@ -2,9 +2,10 @@ import {
   Text,
   TouchableOpacity,
   Linking,
-  Share,
   View,
   Image,
+  TouchableHighlight,
+  Alert,
 } from 'react-native';
 import React from 'react';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -21,224 +22,313 @@ import {
   EQUIPMENT,
   LIBRARY,
 } from '../../utils/constants';
+import CustomText from '../../components/atoms/CustomText';
+import Colors from '../../utils/Colors';
+import {WoListImageModal} from '../workorder/WoListImageModal';
 
 const WoList = ({item, navigation}) => {
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
+  const [tagViewExpanded, settagViewExpanded] = React.useState(false);
+  const [ImageModalVisible, setImageModalVisible] = React.useState(false);
 
+  const statusStyles = () => {
+    if (item.status === COMPLITED) {
+      return Workorderstyles.statusCompleted;
+    } else if (item.status === IN_PROGRESS) {
+      return Workorderstyles.statusInProgress;
+    } else if (item.status === TO_DO) {
+      return Workorderstyles.statusToDo;
+    } else {
+      return Workorderstyles.statusHold;
+    }
+  };
+  const statusTxtStyle = () => {
+    if (item.status === COMPLITED) {
+      return Workorderstyles.statusCompletedtxt;
+    } else if (item.status === IN_PROGRESS) {
+      return Workorderstyles.statusInProgresstxt;
+    } else if (item.status === TO_DO) {
+      return Workorderstyles.statusToDotxt;
+    } else {
+      return Workorderstyles.statusHoldtxt;
+    }
+  };
   return (
     <View style={Workorderstyles.listPageMainView}>
-      <View key={item.id}>
-        <View>
-          <View style={Workorderstyles.woCustNameMainView}>
-            <View style={Workorderstyles.iconandWoNameView}>
-              <TouchableOpacity
-                onPress={() => setwoViewExpanded(!woViewExpanded)}>
+      <TouchableHighlight
+        activeOpacity={0.6}
+        underlayColor={Colors.tochableColor}
+        onPress={() => Alert.alert('List Page!')}>
+        <View key={item.id}>
+          <View>
+            <View style={Workorderstyles.woCustNameMainView}>
+              <View style={Workorderstyles.iconandWoNameView}>
+                <TouchableOpacity
+                  onPress={() => setwoViewExpanded(!woViewExpanded)}>
+                  <View>
+                    <Icon
+                      name={
+                        woViewExpanded === true
+                          ? 'chevron-down-outline'
+                          : 'chevron-forward-outline'
+                      }
+                      size={22}
+                      color={Colors.black2}
+                    />
+                  </View>
+                </TouchableOpacity>
                 <View>
-                  <Icon
-                    name={
-                      woViewExpanded === true
-                        ? 'chevron-down-outline'
-                        : 'chevron-forward-outline'
-                    }
-                    size={22}
-                    color={'#787a7c'}
+                  <CustomText
+                    txtStyle={Workorderstyles.woNameText}
+                    text={`Work Order Name#${item.id}`}
                   />
                 </View>
-              </TouchableOpacity>
+              </View>
               <View>
-                <Text style={Workorderstyles.woNameText}>
-                  Work Order Name#{item.id}
+                <Text numberOfLines={1} style={Workorderstyles.customerText}>
+                  {item.Customer.name}
                 </Text>
               </View>
             </View>
-            <View>
-              <Text numberOfLines={1} style={Workorderstyles.customerText}>
-                {item.Customer.name}
-              </Text>
+
+            <View style={Workorderstyles.statusMainView}>
+              <View style={statusStyles()}>
+                <CustomText
+                  txtStyle={statusTxtStyle()}
+                  text={item.status.toUpperCase()}
+                />
+              </View>
+              <View style={Workorderstyles.reqDateView}>
+                <CustomText
+                  txtStyle={Workorderstyles.reqDate}
+                  text={moment(item.request_date).format('MM/DD/YYYY')}
+                />
+                <TouchableOpacity
+                  onPress={() => {
+                    SubNavigation({
+                      to: CUSTOMER,
+                      params: '',
+                      navigation: navigation,
+                    });
+                  }}>
+                  <Icon
+                    name="person"
+                    size={18}
+                    color={Colors.black2}
+                    style={Workorderstyles.iconsStyle}
+                  />
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() =>
+                    Linking.openURL(
+                      `google.navigation:q=${item.Customer.latitude}+${item.Customer.longitude}`,
+                    )
+                  }>
+                  <Icon
+                    name="location"
+                    size={18}
+                    color={Colors.black2}
+                    style={Workorderstyles.iconsStyle}
+                  />
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => shareFun(item)}>
+                  <Icon
+                    name="share-social"
+                    size={18}
+                    color={Colors.black2}
+                    style={Workorderstyles.iconsStyle}
+                  />
+                </TouchableOpacity>
+              </View>
             </View>
+            {woViewExpanded === true && (
+              <View>
+                <View style={Workorderstyles.tagsMainView}>
+                  <View style={Workorderstyles.tag1View}>
+                    <CustomText
+                      txtStyle={Workorderstyles.tagText}
+                      text="TAG 1"
+                    />
+                  </View>
+                  <View style={Workorderstyles.tag2View}>
+                    <CustomText
+                      txtStyle={Workorderstyles.tagText}
+                      text="TAG 2"
+                    />
+                  </View>
+                  <View style={Workorderstyles.tag2View}>
+                    <CustomText
+                      txtStyle={Workorderstyles.tagText}
+                      text="TAG 3"
+                    />
+                  </View>
+
+                  <View style={Workorderstyles.tag2View}>
+                    <CustomText
+                      txtStyle={Workorderstyles.tagText}
+                      text="TAG 4"
+                    />
+                  </View>
+
+                  <View style={Workorderstyles.tag2View}>
+                    <CustomText
+                      txtStyle={Workorderstyles.tagText}
+                      text="TAG 5"
+                    />
+                  </View>
+                  {tagViewExpanded === true ? (
+                    ''
+                  ) : (
+                    <TouchableOpacity
+                      onPress={() => settagViewExpanded(!tagViewExpanded)}>
+                      <Icon
+                        name="ellipsis-horizontal-outline"
+                        size={22}
+                        color={Colors.black2}
+                        style={Workorderstyles.threedots}
+                      />
+                    </TouchableOpacity>
+                  )}
+                </View>
+
+                {tagViewExpanded === true && (
+                  <View>
+                    <View style={Workorderstyles.tagsMainView}>
+                      <View style={Workorderstyles.tag1View}>
+                        <CustomText
+                          txtStyle={Workorderstyles.tagText}
+                          text="TAG 6"
+                        />
+                      </View>
+                      <View style={Workorderstyles.tag2View}>
+                        <CustomText
+                          txtStyle={Workorderstyles.tagText}
+                          text="TAG 7"
+                        />
+                      </View>
+                      <View style={Workorderstyles.tag2View}>
+                        <CustomText
+                          txtStyle={Workorderstyles.tagText}
+                          text="TAG 8"
+                        />
+                      </View>
+
+                      <View style={Workorderstyles.tag2View}>
+                        <CustomText
+                          txtStyle={Workorderstyles.tagText}
+                          text="TAG 9"
+                        />
+                      </View>
+                      <TouchableOpacity
+                        onPress={() => settagViewExpanded(!tagViewExpanded)}>
+                        <Icon
+                          name="chevron-up-outline"
+                          size={22}
+                          color={Colors.black2}
+                        />
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                )}
+
+                <View style={Workorderstyles.woEquipLibMainView}>
+                  <TouchableOpacity
+                    onPress={() => {
+                      SubNavigation({
+                        to: WORKFLOW,
+                        params: '',
+                        navigation: navigation,
+                      });
+                    }}>
+                    <View style={Workorderstyles.woEqipLibInsideView}>
+                      <Image
+                        source={require('../../assets/Images/wrench.png')}
+                        style={Workorderstyles.wrenchIconstyle}
+                      />
+
+                      <CustomText
+                        txtStyle={Workorderstyles.WoEquipLibText}
+                        text="Workflow (1)"
+                      />
+                    </View>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    onPress={() => {
+                      SubNavigation({
+                        to: EQUIPMENT,
+                        params: '',
+                        navigation: navigation,
+                      });
+                    }}>
+                    <View style={Workorderstyles.woEqipLibInsideView}>
+                      <Image
+                        source={require('../../assets/Images/Vector.png')}
+                        style={Workorderstyles.eqptIconStyle}
+                      />
+                      <View>
+                        <CustomText
+                          txtStyle={Workorderstyles.WoEquipLibText}
+                          text={`Equipments (${item.Equipments.length})`}
+                        />
+                      </View>
+                    </View>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    onPress={() => {
+                      SubNavigation({
+                        to: LIBRARY,
+                        params: '',
+                        navigation: navigation,
+                      });
+                    }}>
+                    <View style={Workorderstyles.woEqipLibInsideView}>
+                      <Image
+                        source={require('../../assets/Images/Library.png')}
+                        style={Workorderstyles.libraryIcon}
+                      />
+
+                      <CustomText
+                        txtStyle={Workorderstyles.WoEquipLibText}
+                        text="Library (13)"
+                      />
+                    </View>
+                  </TouchableOpacity>
+                </View>
+
+                <View style={Workorderstyles.descriptionView}>
+                  <CustomText
+                    txtStyle={Workorderstyles.descTextView}
+                    text="This Work Order will be completed on an Ac uni located
+                    towards the back of the house"
+                  />
+                </View>
+                <View style={Workorderstyles.imagesView}>
+                  <TouchableOpacity onPress={() => setImageModalVisible(true)}>
+                    <Image
+                      source={require('../../assets/Images/acImage.png')}
+                      resizeMode="contain"
+                      style={Workorderstyles.imageStyle}
+                    />
+                  </TouchableOpacity>
+                  <Image
+                    source={require('../../assets/Images/acImage.png')}
+                    resizeMode="contain"
+                    style={Workorderstyles.imageStyle2}
+                  />
+                </View>
+                <View style={Workorderstyles.bottomView} />
+              </View>
+            )}
           </View>
-
-          <View style={Workorderstyles.statusMainView}>
-            <View
-              style={
-                item.status === COMPLITED
-                  ? Workorderstyles.statusCompleted
-                  : item.status === IN_PROGRESS
-                  ? Workorderstyles.statusInProgress
-                  : item.status === TO_DO
-                  ? Workorderstyles.statusToDo
-                  : Workorderstyles.statusHold
-              }>
-              <Text
-                style={{
-                  color:
-                    item.status === COMPLITED
-                      ? 'red'
-                      : item.status === IN_PROGRESS
-                      ? 'green'
-                      : item.status === TO_DO
-                      ? 'yellow'
-                      : 'blue',
-                  fontSize: 10,
-                  fontFamily: 'Sofia Pro Regular',
-                  letterSpacing: 1.5,
-                  fontWeight: 'bold',
-                }}>
-                {item.status.toUpperCase()}
-              </Text>
-            </View>
-            <View style={Workorderstyles.reqDateView}>
-              <Text style={Workorderstyles.reqDate}>
-                {moment(item.request_date).format('MM/DD/YYYY')}
-              </Text>
-              <TouchableOpacity
-                onPress={() => {
-                  SubNavigation({
-                    to: CUSTOMER,
-                    params: '',
-                    navigation: navigation,
-                  });
-                }}>
-                <Icon
-                  name="person"
-                  size={18}
-                  color={'#3a3d41'}
-                  style={Workorderstyles.iconsStyle}
-                />
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() =>
-                  Linking.openURL(
-                    `google.navigation:q=${item.Customer.latitude}+${item.Customer.longitude}`,
-                  )
-                }>
-                <Icon
-                  name="location"
-                  size={18}
-                  color={'#3a3d41'}
-                  style={Workorderstyles.iconsStyle}
-                />
-              </TouchableOpacity>
-              <TouchableOpacity onPress={() => shareFun(item)}>
-                <Icon
-                  name="share-social"
-                  size={18}
-                  color={'#3a3d41'}
-                  style={Workorderstyles.iconsStyle}
-                />
-              </TouchableOpacity>
-            </View>
-          </View>
-          {woViewExpanded === true && (
-            <View>
-              <View style={Workorderstyles.tagsMainView}>
-                <View style={Workorderstyles.tag1View}>
-                  <Text style={Workorderstyles.tagText}>TAG 1</Text>
-                </View>
-                <View style={Workorderstyles.tag2View}>
-                  <Text style={Workorderstyles.tagText}>TAG 2</Text>
-                </View>
-                <View style={Workorderstyles.tag2View}>
-                  <Text style={Workorderstyles.tagText}>TAG 3</Text>
-                </View>
-
-                <View style={Workorderstyles.tag2View}>
-                  <Text style={Workorderstyles.tagText}>TAG 4</Text>
-                </View>
-
-                <View style={Workorderstyles.tag2View}>
-                  <Text style={Workorderstyles.tagText}>TAG 5</Text>
-                </View>
-                <Icon name="chevron-forward" size={22} color={'#787a7c'} />
-              </View>
-
-              <View style={Workorderstyles.woEquipLibMainView}>
-                <TouchableOpacity
-                  onPress={() => {
-                    SubNavigation({
-                      to: WORKFLOW,
-                      params: '',
-                      navigation: navigation,
-                    });
-                  }}>
-                  <View style={Workorderstyles.woEqipLibInsideView}>
-                    <Image
-                      source={require('../../assets/Images/wrench.png')}
-                      style={{height: 22, width: 20}}
-                    />
-                    {/* <Icon
-                      name="settings"
-                      size={18}
-                      color={'#787a7d'}
-                      style={Workorderstyles.iconStyle}
-                    /> */}
-                    <Text style={Workorderstyles.WoEquipLibText}>
-                      Workflow (1)
-                    </Text>
-                  </View>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  onPress={() => {
-                    SubNavigation({
-                      to: EQUIPMENT,
-                      params: '',
-                      navigation: navigation,
-                    });
-                  }}>
-                  <View style={Workorderstyles.woEqipLibInsideView}>
-                    <Image
-                      source={require('../../assets/Images/Vector.png')}
-                      style={{height: 18, width: 22}}
-                    />
-                    {/* <Icon
-                      name="calendar"
-                      size={18}
-                      color={'#787a7d'}
-                      style={Workorderstyles.iconsStyle}
-                    /> */}
-                    <Text style={Workorderstyles.WoEquipLibText}>
-                      Equipment ({item.Equipments.length})
-                    </Text>
-                  </View>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  onPress={() => {
-                    SubNavigation({
-                      to: LIBRARY,
-                      params: '',
-                      navigation: navigation,
-                    });
-                  }}>
-                  <View style={Workorderstyles.woEqipLibInsideView}>
-                    <Image
-                      source={require('../../assets/Images/Library.png')}
-                      style={{height: 22, width: 11}}
-                    />
-                    {/* <Icon
-                      name="options"
-                      size={18}
-                      color={'#787a7d'}
-                      style={Workorderstyles.iconStyle}
-                    /> */}
-                    <Text style={Workorderstyles.WoEquipLibText}>
-                      Library (13)
-                    </Text>
-                  </View>
-                </TouchableOpacity>
-              </View>
-
-              <View style={Workorderstyles.descriptionView}>
-                <Text style={Workorderstyles.descTextView}>
-                  This Work Order will be completed on an Ac uni located towards
-                  the back of the house
-                </Text>
-              </View>
-            </View>
-          )}
         </View>
-      </View>
+      </TouchableHighlight>
+
+      <WoListImageModal
+        props={() => setImageModalVisible(false)}
+        props2={ImageModalVisible}
+      />
     </View>
   );
 };
