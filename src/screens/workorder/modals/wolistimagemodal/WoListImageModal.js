@@ -26,7 +26,7 @@ export const WoListImageModal = props => {
                   <Text style={WoListImgModalStyles.ImageGallerytxt}>Image Gallery</Text>
                   <TouchableOpacity onPress={props.props}>
                     <Image
-                      source={require('../../assets/Images/close.png')}
+                      source={require('../../../../assets/Images/close.png')}
                       resizeMode="contain"
                       style={WoListImgModalStyles.closeIcon}
                     />
@@ -35,7 +35,7 @@ export const WoListImageModal = props => {
 
                 <View style={WoListImgModalStyles.mainImgView}>
                   <Image
-                    source={require('../../assets/Images/acpic.png')}
+                    source={require('../../../../assets/Images/acpic.png')}
                     resizeMode="contain"
                     style={WoListImgModalStyles.imgStyle}
                   />
@@ -45,7 +45,7 @@ export const WoListImageModal = props => {
                   <TouchableOpacity>
                     <View style={WoListImgModalStyles.opnLibView}>
                       <Image
-                        source={require('../../assets/Images/Library.png')}
+                        source={require('../../../../assets/Images/Library.png')}
                         resizeMode="contain"
                         style={WoListImgModalStyles.libImgView}
                       />
@@ -55,7 +55,7 @@ export const WoListImageModal = props => {
                   <TouchableOpacity onPress={props.props}>
                     <View style={WoListImgModalStyles.opnLibView}>
                       <Image
-                        source={require('../../assets/Images/close.png')}
+                        source={require('../../../../assets/Images/close.png')}
                         resizeMode="contain"
                         style={WoListImgModalStyles.closeimage}
                       />

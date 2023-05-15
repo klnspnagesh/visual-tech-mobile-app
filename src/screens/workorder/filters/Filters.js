@@ -1,10 +1,10 @@
 import {View} from 'react-native';
 import React from 'react';
-import CustomButton from '../../components/atoms/CustomButton';
+import CustomButton from '../../../components/atoms/CustomButton';
 import {FilterStyles} from './FilterStyles';
 
-const FilterImg = '../../assets/Images/FilterIcon.png';
-const CalendarImg = '../../assets/Images/CalendarIcon.png';
+ const FilterImg = '../../../assets/Images/FilterIcon.png';
+ const CalendarImg = '../../../assets/Images/CalendarIcon.png';
 
 const Filters = ({
   handleWOnumberfilter,

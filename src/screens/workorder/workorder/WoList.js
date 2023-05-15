@@ -11,43 +11,44 @@ import React from 'react';
 import Icon from 'react-native-vector-icons/Ionicons';
 import moment from 'moment';
 import Workorderstyles from './WorkorderStyles';
-import {SubNavigation} from '../../navigation/SubNavigation';
-import {shareFun} from '../../services/WorkOrderService';
+import {SubNavigation} from '../../../navigation/SubNavigation';
+import {shareFun} from '../../../services/WorkOrderService';
 import {
-  TO_DO,
-  IN_PROGRESS,
-  COMPLITED,
-  CUSTOMER,
-  WORKFLOW,
+ Status,
+  TOP_TABS_NAVIGATION,
   EQUIPMENT,
   LIBRARY,
-} from '../../utils/constants';
-import CustomText from '../../components/atoms/CustomText';
-import Colors from '../../utils/Colors';
-import {WoListImageModal} from '../workorder/WoListImageModal';
+} from '../../../utils/constants';
+import CustomText from '../../../components/atoms/CustomText';
+import Colors from '../../../utils/Colors';
+import {WoListImageModal} from '../../workorder/modals/wolistimagemodal/WoListImageModal';
+import  CustomerModal  from '../../workorder/modals/customermodal/CustomerModal';
+import Strings from '../../../utils/Strings';
 
 const WoList = ({item, navigation}) => {
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
   const [tagViewExpanded, settagViewExpanded] = React.useState(false);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
+  const [CustomerModalVisible, setCustomerModalVisible] = React.useState(false);
+  const [custName, setCustName] = React.useState('');
 
   const statusStyles = () => {
-    if (item.status === COMPLITED) {
+    if (item.status === Status.COMPLETED) {
       return Workorderstyles.statusCompleted;
-    } else if (item.status === IN_PROGRESS) {
+    } else if (item.status === Status.IN_PROGRESS) {
       return Workorderstyles.statusInProgress;
-    } else if (item.status === TO_DO) {
+    } else if (item.status === Status.TO_DO) {
       return Workorderstyles.statusToDo;
     } else {
       return Workorderstyles.statusHold;
     }
   };
   const statusTxtStyle = () => {
-    if (item.status === COMPLITED) {
+    if (item.status === Status.COMPLETED) {
       return Workorderstyles.statusCompletedtxt;
-    } else if (item.status === IN_PROGRESS) {
+    } else if (item.status === Status.IN_PROGRESS) {
       return Workorderstyles.statusInProgresstxt;
-    } else if (item.status === TO_DO) {
+    } else if (item.status === Status.TO_DO) {
       return Workorderstyles.statusToDotxt;
     } else {
       return Workorderstyles.statusHoldtxt;
@@ -104,13 +105,7 @@ const WoList = ({item, navigation}) => {
                   text={moment(item.request_date).format('MM/DD/YYYY')}
                 />
                 <TouchableOpacity
-                  onPress={() => {
-                    SubNavigation({
-                      to: CUSTOMER,
-                      params: '',
-                      navigation: navigation,
-                    });
-                  }}>
+                onPress={() => {setCustomerModalVisible(true); setCustName(item.Customer.name);}}>
                   <Icon
                     name="person"
                     size={18}
@@ -121,7 +116,7 @@ const WoList = ({item, navigation}) => {
                 <TouchableOpacity
                   onPress={() =>
                     Linking.openURL(
-                      `google.navigation:q=${item.Customer.latitude}+${item.Customer.longitude}`,
+                      `google.navigation:q=17.385044+78.486671`,
                     )
                   }>
                   <Icon
@@ -181,10 +176,8 @@ const WoList = ({item, navigation}) => {
                   ) : (
                     <TouchableOpacity
                       onPress={() => settagViewExpanded(!tagViewExpanded)}>
-                      <Icon
-                        name="ellipsis-horizontal-outline"
-                        size={22}
-                        color={Colors.black2}
+                         <Image
+                        source={require('../../../assets/Images/3dots.png')}
                         style={Workorderstyles.threedots}
                       />
                     </TouchableOpacity>
@@ -235,14 +228,14 @@ const WoList = ({item, navigation}) => {
                   <TouchableOpacity
                     onPress={() => {
                       SubNavigation({
-                        to: WORKFLOW,
+                        to: TOP_TABS_NAVIGATION,
                         params: '',
                         navigation: navigation,
                       });
                     }}>
                     <View style={Workorderstyles.woEqipLibInsideView}>
                       <Image
-                        source={require('../../assets/Images/wrench.png')}
+                        source={require('../../../assets/Images/wrench.png')}
                         style={Workorderstyles.wrenchIconstyle}
                       />
 
@@ -263,7 +256,7 @@ const WoList = ({item, navigation}) => {
                     }}>
                     <View style={Workorderstyles.woEqipLibInsideView}>
                       <Image
-                        source={require('../../assets/Images/Vector.png')}
+                        source={require('../../../assets/Images/Vector.png')}
                         style={Workorderstyles.eqptIconStyle}
                       />
                       <View>
@@ -285,7 +278,7 @@ const WoList = ({item, navigation}) => {
                     }}>
                     <View style={Workorderstyles.woEqipLibInsideView}>
                       <Image
-                        source={require('../../assets/Images/Library.png')}
+                        source={require('../../../assets/Images/Library.png')}
                         style={Workorderstyles.libraryIcon}
                       />
 
@@ -300,20 +293,19 @@ const WoList = ({item, navigation}) => {
                 <View style={Workorderstyles.descriptionView}>
                   <CustomText
                     txtStyle={Workorderstyles.descTextView}
-                    text="This Work Order will be completed on an Ac uni located
-                    towards the back of the house"
+                    text={Strings.description}
                   />
                 </View>
                 <View style={Workorderstyles.imagesView}>
                   <TouchableOpacity onPress={() => setImageModalVisible(true)}>
                     <Image
-                      source={require('../../assets/Images/acImage.png')}
+                      source={require('../../../assets/Images/acImage.png')}
                       resizeMode="contain"
                       style={Workorderstyles.imageStyle}
                     />
                   </TouchableOpacity>
                   <Image
-                    source={require('../../assets/Images/acImage.png')}
+                    source={require('../../../assets/Images/acImage.png')}
                     resizeMode="contain"
                     style={Workorderstyles.imageStyle2}
                   />
@@ -328,6 +320,11 @@ const WoList = ({item, navigation}) => {
       <WoListImageModal
         props={() => setImageModalVisible(false)}
         props2={ImageModalVisible}
+      />
+        <CustomerModal
+        props={() => setCustomerModalVisible(false)}
+        props3={CustomerModalVisible}
+        customerName={custName}
       />
     </View>
   );

@@ -1,13 +1,13 @@
 import React, {useCallback, useEffect, useState} from 'react';
 import {SafeAreaView} from 'react-native';
-import Workorderstyles from './WorkorderStyles';
+import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Header from '../../components/molecules/Header';
-import Filters from './Filters';
-import WorkorderList from './WorkorderList';
-import Search from './Search';
+import Filters from '../workorder/filters/Filters';
+import WorkorderList from '../workorder/workorder/WorkorderList';
+import Search from './search/Search';
 import {workorderListAsync} from '../../services/AuthService';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
-import StatusOptionModal from './StatusOptionModal';
+import StatusOptionModal from '../workorder/modals/statusoptionmodal/StatusOptionModal';
 import Loader from '../../utils/Loader';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import moment from 'moment';
@@ -36,7 +36,7 @@ const Workorder = ({navigation, route}) => {
   };
 
   const acendingOrderSort = () => {
-    const sortedWList = workOrderList.sort(function (a, b) {
+    const sortedWList = [...workOrderList].sort(function (a, b) {
       setWoNumFilter(true);
       return a.id - b.id;
     });
@@ -44,7 +44,7 @@ const Workorder = ({navigation, route}) => {
   };
 
   const decendingOrderSort = () => {
-    const sortedWlist = workOrderList.sort(function (a, b) {
+    const sortedWlist = [...workOrderList].sort(function (a, b) {
       setWoNumFilter(false);
       return b.id - a.id;
     });

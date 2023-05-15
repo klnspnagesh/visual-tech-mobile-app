@@ -1,12 +1,13 @@
 import React from 'react';
 import {Text, View} from 'react-native';
-import WorkFlowStyles from '../../screens/workflow/WorkFlowStyles';
+import WorkorderStyles from './WorkFlowStyles';
 
-const WorkFlow = ({navigation}) => {
+
+const WorkFlow = () => {
   return (
-    <View style={WorkFlowStyles.listPageMainView}>
+    <View style={WorkorderStyles.mainView}>
       <View>
-        <Text style={WorkFlowStyles.header1}>This is work flow</Text>
+        <Text>This is work flow</Text>
       </View>
     </View>
   );

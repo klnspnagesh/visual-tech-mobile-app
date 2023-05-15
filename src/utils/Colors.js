@@ -12,7 +12,7 @@ export default {
   gray6_5: '#F7F7F7',
   gray7: '#BEC2C5',
   gray_7: '#60666C',
-
+ searchColor:'#37393C',
   gray9: '#898F95',
   gray_10: '#C4C4C4',
   blue_1: '#D1E9FF',
@@ -34,4 +34,5 @@ export default {
   customBtnColor:'#1a60a3',
   customTxInpt:'#fff ',
   tochableColor:'#DDDDDD',
+  shadowColor:'#c5c5c5',
 };

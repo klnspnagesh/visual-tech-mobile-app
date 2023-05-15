@@ -2,7 +2,7 @@ import React from 'react';
 import {Text, View} from 'react-native';
 import LibraryStyles from '../../screens/library/LibraryStyles';
 
-const Library = ({navigation}) => {
+const Library = ({_navigation}) => {
   return (
     <View style={LibraryStyles.listPageMainView}>
       <View>

@@ -2,7 +2,7 @@ import {FlatList, StyleSheet, View} from 'react-native';
 import React from 'react';
 import Workorderstyles from './WorkorderStyles';
 import WoList from './WoList';
-import CustomText from '../../components/atoms/CustomText';
+import CustomText from '../../../components/atoms/CustomText';
 
 const WorkorderList = ({workorderList, params, navigation}) => {
   return (

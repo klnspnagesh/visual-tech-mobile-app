@@ -10,7 +10,7 @@ import LoginStyles from './LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
 import CustomText from '../../components/atoms/CustomText';
 import CustomButton from '../../components/atoms/CustomButton';
-import Header from '../../components/organisms/Header';
+import LoginHeader from '../../components/organisms/LoginHeader';
 
 const ForgetPassword = ({navigation}) => {
   const [username, setUsername] = React.useState('');
@@ -23,7 +23,7 @@ const ForgetPassword = ({navigation}) => {
         barStyle="dark-content"
       />
 
-      <Header />
+      <LoginHeader />
 
       <View style={LoginStyles.bodyContainer}>
         <CustomText txtStyle={LoginStyles.welcomeText} text={'Welcome,'} />

@@ -1,5 +1,5 @@
 import React from 'react';
-import {View, StatusBar, StyleSheet} from 'react-native';
+import {View, StatusBar, StyleSheet, Image} from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import Workorder from '../screens/workorder/Workorder';
@@ -10,10 +10,13 @@ const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName) => {
   if (tabName === WORK_ORDER) {
     return (
-      <Icon
-        name={focused === true ? 'document' : 'document-outline'}
-        size={30}
-        color={focused === true ? '#3a3d41' : 'grey'}
+      <Image
+        source={
+          focused === true
+            ? require('../assets/Images/document.png')
+            : require('../assets/Images/doc.png')
+        }
+        style={styles.documentStyle}
       />
     );
   }
@@ -87,5 +90,9 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: 'white',
     paddingTop: StatusBar.currentHeight - 10,
+  },
+  documentStyle:{
+    height: 32,
+     width: 25,
   },
 });

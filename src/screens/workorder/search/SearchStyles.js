@@ -1,4 +1,5 @@
 import {StyleSheet} from 'react-native';
+import Colors from '../../../utils/Colors';
 
 export const SearchStyles = StyleSheet.create({
   container: (width, height) => ({
@@ -6,14 +7,16 @@ export const SearchStyles = StyleSheet.create({
     height: height,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#E9EBEC',
+    backgroundColor: Colors.searchbgColor,
     borderRadius: 10,
     paddingHorizontal: 10,
     alignSelf: 'center',
+    borderBottomWidth:2,
+    borderBottomColor:Colors.shadowColor,
   }),
   searchInput: {
     paddingLeft: 10,
-    color: '#37393C',
+    color:Colors.searchColor,
     fontFamily: 'Sofia Pro Bold',
   },
 });

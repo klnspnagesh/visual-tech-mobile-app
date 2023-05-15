@@ -8,6 +8,7 @@ import {
 import React from 'react';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {StatusOptionModalStyle} from './StatusOptionModalStyle';
+import { Status } from '../../../../utils/constants';
 
 let statusArr = [];
 
@@ -83,7 +84,7 @@ const StatusOptionModal = ({Visible, closeModal}) => {
                   <TouchableOpacity onPress={() => statusSelectFun('To Do')}>
                     <View style={StatusOptionModalStyle.statusView}>
                       <Text style={StatusOptionModalStyle.statusText}>
-                        To Do
+                        {Status.TO_DO}
                       </Text>
                       <Icon
                         name={isTodo === true ? 'ellipse-outline' : 'ellipse'}

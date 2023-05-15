@@ -3,8 +3,9 @@ import {StyleSheet} from 'react-native';
 export const StatusOptionModalStyle = StyleSheet.create({
   statusIcon: {paddingVertical: 5, paddingRight: 5},
   statusText: {
-    color: '#000',
-    fontSize: 17,
+    color: '#050709',
+    fontSize: 12,
+    fontFamily:'Sofia Pro Bold',
     paddingHorizontal: 10,
     paddingVertical: 5,
   },

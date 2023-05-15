@@ -1,4 +1,4 @@
-import {StyleSheet, View} from 'react-native';
+import {Alert, StyleSheet, View} from 'react-native';
 import React from 'react';
 import CustomText from '../atoms/CustomText';
 import CustomIcon from '../atoms/CustomIcon';
