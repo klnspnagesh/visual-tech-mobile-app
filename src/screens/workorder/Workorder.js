@@ -10,7 +10,6 @@ import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import StatusOptionModal from '../workorder/modals/statusoptionmodal/StatusOptionModal';
 import Loader from '../../utils/Loader';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
-import moment from 'moment';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
 
@@ -32,11 +31,6 @@ const Workorder = ({navigation, route}) => {
   useEffect(() => {
     getWorkOrdersList();
   }, [getWorkOrdersList]);
-
-  const handleSearch = () => {
-    console.log('handleSearch');
-  };
-
   const acendingOrderSort = () => {
     const sortedWList = [...workOrderList].sort(function (a, b) {
       setWoNumFilter(true);
@@ -65,13 +59,6 @@ const Workorder = ({navigation, route}) => {
     setDatePickerVisibility(false);
   };
 
-  const handleConfirm = date => {
-    console.warn(
-      'A date has been picked: ',
-      moment(date).format('YYYY-MM-DD[T]HH:mm:ss'),
-    );
-  };
-
   const handleWODatefilter = () => {
     setDatePickerVisibility(true);
   };
@@ -95,12 +82,7 @@ const Workorder = ({navigation, route}) => {
         handleWODatefilter={handleWODatefilter}
         handleStatusFilter={hadleStatus}
       />
-      <Search
-        onChangeText={handleSearch}
-        value={''}
-        width={'95%'}
-        height={42}
-      />
+      <Search value={''} width={'95%'} height={42} />
       {loading === false ? (
         <WorkorderList
           workorderList={workOrderList}
@@ -113,7 +95,6 @@ const Workorder = ({navigation, route}) => {
       <DateTimePickerModal
         isVisible={isDatePickerVisible}
         mode={Strings.date}
-        onConfirm={handleConfirm}
         onCancel={hideDatePicker}
       />
       <StatusOptionModal

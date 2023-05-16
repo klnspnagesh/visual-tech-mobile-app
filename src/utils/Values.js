@@ -29,6 +29,12 @@ export const LettersSpacing = {
   EMLARGE:1.5,
 };
 
+export const IconSizes = {
+ SMALL:20,
+ MEDIUM:22,
+ LARGE:25,
+};
+
 export const AttachmentDimensions = {
 HEIGHT:375,
 WIDTH:310,
