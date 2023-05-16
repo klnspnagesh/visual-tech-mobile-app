@@ -3,6 +3,7 @@ import React from 'react';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {SearchStyles} from './SearchStyles';
 import Colors from '../../../utils/Colors';
+import Strings from '../../../utils/Strings';
 
 const Search = ({onChangeText, value, width, height}) => {
   return (
@@ -12,7 +13,7 @@ const Search = ({onChangeText, value, width, height}) => {
         style={SearchStyles.searchInput}
         value={value}
         onChangeText={onChangeText}
-        placeholder="Search "
+        placeholder={Strings.search}
         placeholderTextColor={Colors.searchColor}
       />
     </View>

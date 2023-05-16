@@ -98,7 +98,7 @@ const StatusOptionModal = ({Visible, closeModal}) => {
                     onPress={() => statusSelectFun('In Progress')}>
                     <View style={StatusOptionModalStyle.statusView}>
                       <Text style={StatusOptionModalStyle.statusText}>
-                        In Progress
+                      {Status.IN_PROGRESS}
                       </Text>
                       <Icon
                         name={
@@ -113,7 +113,7 @@ const StatusOptionModal = ({Visible, closeModal}) => {
                   <TouchableOpacity onPress={() => statusSelectFun('Hold')}>
                     <View style={StatusOptionModalStyle.statusView}>
                       <Text style={StatusOptionModalStyle.statusText}>
-                        Hold
+                        {Status.HOLD}
                       </Text>
                       <Icon
                         name={isHold === true ? 'ellipse-outline' : 'ellipse'}
@@ -127,7 +127,7 @@ const StatusOptionModal = ({Visible, closeModal}) => {
                     onPress={() => statusSelectFun('Completed')}>
                     <View style={StatusOptionModalStyle.statusView}>
                       <Text style={StatusOptionModalStyle.statusText}>
-                        Completed
+                      {Status.COMPLETED}
                       </Text>
                       <Icon
                         name={

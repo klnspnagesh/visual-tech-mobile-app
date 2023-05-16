@@ -1,11 +1,12 @@
 import {StyleSheet} from 'react-native';
+import { FontsValues,FontsFamily } from '../../utils/Values';
 
 const CustomerStyles = StyleSheet.create({
   header1: {
     marginTop: 50,
-    fontSize: 20,
+    fontSize: FontsValues.MEDIUM,
     marginLeft: 3,
-    fontFamily: 'Sofia Pro',
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
     textAlign: 'center',
   },
   woCustNameMainView: {

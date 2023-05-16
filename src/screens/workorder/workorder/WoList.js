@@ -24,6 +24,7 @@ import Colors from '../../../utils/Colors';
 import {WoListImageModal} from '../../workorder/modals/wolistimagemodal/WoListImageModal';
 import  CustomerModal  from '../../workorder/modals/customermodal/CustomerModal';
 import Strings from '../../../utils/Strings';
+import { AttachmentDimensions } from '../../../utils/Values';
 
 const WoList = ({item, navigation}) => {
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
@@ -116,7 +117,7 @@ const WoList = ({item, navigation}) => {
                 <TouchableOpacity
                   onPress={() =>
                     Linking.openURL(
-                      `google.navigation:q=17.385044+78.486671`,
+                      `google.navigation:q=${item.Customer.latitude}+${item.Customer.longitude}`,
                     )
                   }>
                   <Icon
@@ -241,7 +242,7 @@ const WoList = ({item, navigation}) => {
 
                       <CustomText
                         txtStyle={Workorderstyles.WoEquipLibText}
-                        text="Workflow (1)"
+                        text={Strings.workFlow}
                       />
                     </View>
                   </TouchableOpacity>
@@ -284,7 +285,7 @@ const WoList = ({item, navigation}) => {
 
                       <CustomText
                         txtStyle={Workorderstyles.WoEquipLibText}
-                        text="Library (13)"
+                        text={Strings.library}
                       />
                     </View>
                   </TouchableOpacity>
@@ -300,13 +301,13 @@ const WoList = ({item, navigation}) => {
                   <TouchableOpacity onPress={() => setImageModalVisible(true)}>
                     <Image
                       source={require('../../../assets/Images/acImage.png')}
-                      resizeMode="contain"
+                      resizeMode={AttachmentDimensions.RESIZEMODE}
                       style={Workorderstyles.imageStyle}
                     />
                   </TouchableOpacity>
                   <Image
                     source={require('../../../assets/Images/acImage.png')}
-                    resizeMode="contain"
+                    resizeMode={AttachmentDimensions.RESIZEMODE}
                     style={Workorderstyles.imageStyle2}
                   />
                 </View>

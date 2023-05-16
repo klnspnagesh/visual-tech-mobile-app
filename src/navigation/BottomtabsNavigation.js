@@ -6,6 +6,9 @@ import Workorder from '../screens/workorder/Workorder';
 import Communication from '../screens/communication/Communication';
 import Mediacenter from '../screens/mediacenter/Mediacenter';
 import {COMMUNICATION, MEDIA_FILE, WORK_ORDER} from '../utils/constants';
+import Colors from '../utils/Colors';
+import Strings from '../utils/Strings';
+
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName) => {
   if (tabName === WORK_ORDER) {
@@ -26,7 +29,7 @@ const handleBIcon = (focused, tabName) => {
       <Icon
         name={focused === true ? 'chatbubble' : 'chatbubble-outline'}
         size={30}
-        color={focused === true ? '#3a3d41' : 'grey'}
+        color={focused === true ? Colors.black2 : Colors.gray3}
       />
     );
   }
@@ -36,7 +39,7 @@ const handleBIcon = (focused, tabName) => {
       <Icon
         name={focused === true ? 'book' : 'book-outline'}
         size={30}
-        color={focused === true ? '#3a3d41' : 'grey'}
+        color={focused === true ? Colors.black2 : Colors.gray3}
       />
     );
   }
@@ -47,12 +50,12 @@ const BottomtabsNavigation = () => {
     <View style={styles.bottomTabContainer}>
       <StatusBar
         translucent={true}
-        backgroundColor={'white'}
+        backgroundColor={Colors.white}
         barStyle="dark-content"
       />
       <Tab.Navigator>
         <Tab.Screen
-          name="Workorder"
+          name={Strings.workOrder}
           component={Workorder}
           options={{
             unmountOnBlur: true,
@@ -61,7 +64,7 @@ const BottomtabsNavigation = () => {
           }}
         />
         <Tab.Screen
-          name="Communication"
+          name={Strings.communication}
           component={Communication}
           options={{
             unmountOnBlur: true,
@@ -70,7 +73,7 @@ const BottomtabsNavigation = () => {
           }}
         />
         <Tab.Screen
-          name="Mediacenter"
+          name={Strings.mediaCenter}
           component={Mediacenter}
           options={{
             unmountOnBlur: true,
@@ -88,7 +91,7 @@ export default BottomtabsNavigation;
 const styles = StyleSheet.create({
   bottomTabContainer: {
     flex: 1,
-    backgroundColor: 'white',
+    backgroundColor: Colors.white,
     paddingTop: StatusBar.currentHeight - 10,
   },
   documentStyle:{

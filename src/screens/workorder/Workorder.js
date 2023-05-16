@@ -11,6 +11,8 @@ import StatusOptionModal from '../workorder/modals/statusoptionmodal/StatusOptio
 import Loader from '../../utils/Loader';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import moment from 'moment';
+import Strings from '../../utils/Strings';
+import Colors from '../../utils/Colors';
 
 const Workorder = ({navigation, route}) => {
   const [workOrderList, setWorkOrderList] = useState([]);
@@ -83,9 +85,9 @@ const Workorder = ({navigation, route}) => {
       <Header
         IconWidth={20}
         IconHeight={20}
-        headerText={'Work Orders'}
+        headerText={Strings.workOrders}
         headerStyle={Workorderstyles.headerStyle}
-        textColor={'#000'}
+        textColor={Colors.shadow}
         textSize={20}
       />
       <Filters
@@ -110,7 +112,7 @@ const Workorder = ({navigation, route}) => {
       )}
       <DateTimePickerModal
         isVisible={isDatePickerVisible}
-        mode="date"
+        mode={Strings.date}
         onConfirm={handleConfirm}
         onCancel={hideDatePicker}
       />

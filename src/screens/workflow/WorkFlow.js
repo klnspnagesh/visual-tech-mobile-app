@@ -1,13 +1,14 @@
 import React from 'react';
 import {Text, View} from 'react-native';
 import WorkorderStyles from './WorkFlowStyles';
+import Strings from '../../utils/Strings';
 
 
 const WorkFlow = () => {
   return (
     <View style={WorkorderStyles.mainView}>
       <View>
-        <Text>This is work flow</Text>
+        <Text>{Strings.hi}</Text>
       </View>
     </View>
   );

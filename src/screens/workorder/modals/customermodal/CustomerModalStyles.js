@@ -1,4 +1,6 @@
 import {StyleSheet, Dimensions} from 'react-native';
+import Colors from '../../../../utils/Colors';
+import { FontsValues,FontsFamily,LettersSpacing} from '../../../../utils/Values';
 
 const windowWidth = Dimensions.get('window').width;
 const windowHeight = Dimensions.get('window').height;
@@ -12,9 +14,9 @@ export const CustomerModalStyles = StyleSheet.create({
   },
   modalView: {
     margin: 20,
-    backgroundColor: 'white',
+    backgroundColor: Colors.white,
     marginTop: 10,
-    shadowColor: '#000',
+    shadowColor: Colors.shadow,
     height: (windowHeight * 20) / 100,
     width: (windowWidth * 95) / 100,
     shadowOffset: {
@@ -29,17 +31,21 @@ export const CustomerModalStyles = StyleSheet.create({
   ImageGalleryView: {
     padding: 10,
     flexDirection: 'row',
-    justifyContent: 'space-between',
   },
   ImageGallerytxt: {
     paddingHorizontal: 5,
-    color: '#050709',
-    fontFamily: 'Sofia Pro Bold',
-    fontSize: 16,
+    color: Colors.black3,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: FontsValues.SEMIMEDIUM,
   },
   closeIcon: {
     height: 20,
     width: 20,
+    marginTop: 2,
+  },
+  custImage: {
+    height: 28,
+    width: 28,
     marginTop: 2,
   },
   mainImgView: {
@@ -58,7 +64,7 @@ export const CustomerModalStyles = StyleSheet.create({
   opnLibView: {
     height: 38,
     width: 150,
-    backgroundColor: '#E9EBEC',
+    backgroundColor:Colors.searchbgColor,
     borderRadius: 8,
     justifyContent: 'center',
     alignItems: 'center',
@@ -69,10 +75,10 @@ export const CustomerModalStyles = StyleSheet.create({
     width: 20,
   },
   opnLibTxt: {
-    fontFamily: 'Sofia Pro Bold',
-    fontSize: 12,
-    color: '#050709',
-    letterSpacing: 0.2,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: FontsValues.SEMISMALL,
+    color: Colors.black3,
+    letterSpacing:LettersSpacing.NORMAL,
   },
   closeimage: {
     height: 20,

@@ -3,6 +3,10 @@ import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs
 import WorkFlow from '../screens/workflow/WorkFlow';
 import Library from '../screens/library/Library';
 import WorkOrderDetails from '../screens/workorderdetails/WorkOrderDetails';
+import Colors from '../utils/Colors';
+import Strings from '../utils/Strings';
+import { FontsValues,FontsFamily, LettersSpacing } from '../utils/Values';
+
 
 const Tab = createMaterialTopTabNavigator();
 
@@ -10,31 +14,31 @@ const TopTabsNavigation = () => {
   return (
     <Tab.Navigator
       screenOptions={{
-        tabBarActiveTintColor: 'black',
+        tabBarActiveTintColor: Colors.black2,
         tabBarLabelStyle: {
-          fontSize: 14,
-          fontWeight: '400',
-          fontFamily: 'Sofia Pro',
-          letterSpacing: 0.5,
+          fontSize: FontsValues.SMALL,
+          fontFamily: FontsFamily.SOFIAPROREGULAR,
+          letterSpacing: LettersSpacing.EMSMALLWide,
         },
-        tabBarStyle: {backgroundColor: 'white'},
+        tabBarStyle: {backgroundColor: Colors.white},
       }}>
       <Tab.Screen
-        name="WorkOrderDetails"
+        name={Strings.workOrderDetails}
         component={WorkOrderDetails}
-        options={{tabBarLabel: 'Details'}}
+        options={{tabBarLabel: Strings.details}}
       />
       <Tab.Screen
-        name="WorkFlow"
+        name={Strings.WorkFlow}
         component={WorkFlow}
-        options={{tabBarLabel: 'WorkFlows'}}
+        options={{tabBarLabel: Strings.WorkFlows}}
       />
       <Tab.Screen
-        name="Library"
+        name={Strings.Library}
         component={Library}
-        options={{tabBarLabel: 'Library'}}
+        options={{tabBarLabel: Strings.Library}}
       />
     </Tab.Navigator>
   );
 };
 export default TopTabsNavigation;
+

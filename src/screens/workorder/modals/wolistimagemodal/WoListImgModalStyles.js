@@ -1,4 +1,8 @@
 import {StyleSheet, Dimensions} from 'react-native';
+import Colors from '../../../../utils/Colors';
+import { FontsFamily,LettersSpacing, FontsValues } from '../../../../utils/Values';
+
+
 
 const windowWidth = Dimensions.get('window').width;
 const windowHeight = Dimensions.get('window').height;
@@ -12,9 +16,9 @@ export const WoListImgModalStyles = StyleSheet.create({
   },
   modalView: {
     margin: 20,
-    backgroundColor: 'white',
+    backgroundColor: Colors.white,
     marginTop: 10,
-    shadowColor: '#000',
+    shadowColor: Colors.shadow,
     height: (windowHeight * 65) / 100,
     width: (windowWidth * 95) / 100,
     shadowOffset: {
@@ -33,9 +37,9 @@ export const WoListImgModalStyles = StyleSheet.create({
   },
   ImageGallerytxt: {
     paddingHorizontal: 5,
-    color: '#050709',
-    fontFamily: 'Sofia Pro Bold',
-    fontSize: 18,
+    color: Colors.black3,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: FontsValues.MEDIUM,
   },
   closeIcon: {
     height: 20,
@@ -46,10 +50,6 @@ export const WoListImgModalStyles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  imgStyle: {
-    height: 375,
-    width: 310,
-  },
   bottomView: {
     flexDirection: 'row',
     justifyContent: 'space-evenly',
@@ -58,7 +58,7 @@ export const WoListImgModalStyles = StyleSheet.create({
   opnLibView: {
     height: 38,
     width: 150,
-    backgroundColor: '#E9EBEC',
+    backgroundColor:Colors.searchbgColor,
     borderRadius: 8,
     justifyContent: 'center',
     alignItems: 'center',
@@ -69,10 +69,10 @@ export const WoListImgModalStyles = StyleSheet.create({
     width: 20,
   },
   opnLibTxt: {
-    fontFamily: 'Sofia Pro Bold',
-    fontSize: 12,
-    color: '#050709',
-    letterSpacing: 0.2,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: FontsValues.SEMISMALL,
+    color: Colors.black3,
+    letterSpacing:LettersSpacing.NORMAL,
   },
   closeimage: {
     height: 20,

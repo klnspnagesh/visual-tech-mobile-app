@@ -8,6 +8,8 @@ import {
   Image,
 } from 'react-native';
 import { WoListImgModalStyles } from './WoListImgModalStyles';
+import Strings from '../../../../utils/Strings';
+import { AttachmentDimensions } from '../../../../utils/Values';
 
 
 export const WoListImageModal = props => {
@@ -27,7 +29,7 @@ export const WoListImageModal = props => {
                   <TouchableOpacity onPress={props.props}>
                     <Image
                       source={require('../../../../assets/Images/close.png')}
-                      resizeMode="contain"
+                      resizeMode={AttachmentDimensions.RESIZEMODE}
                       style={WoListImgModalStyles.closeIcon}
                     />
                   </TouchableOpacity>
@@ -36,8 +38,8 @@ export const WoListImageModal = props => {
                 <View style={WoListImgModalStyles.mainImgView}>
                   <Image
                     source={require('../../../../assets/Images/acpic.png')}
-                    resizeMode="contain"
-                    style={WoListImgModalStyles.imgStyle}
+                    resizeMode={AttachmentDimensions.RESIZEMODE}
+                    style={{height:AttachmentDimensions.HEIGHT,width:AttachmentDimensions.WIDTH}}
                   />
                 </View>
 
@@ -46,20 +48,20 @@ export const WoListImageModal = props => {
                     <View style={WoListImgModalStyles.opnLibView}>
                       <Image
                         source={require('../../../../assets/Images/Library.png')}
-                        resizeMode="contain"
+                        resizeMode={AttachmentDimensions.RESIZEMODE}
                         style={WoListImgModalStyles.libImgView}
                       />
-                      <Text style={WoListImgModalStyles.opnLibTxt}>Open Library</Text>
+                      <Text style={WoListImgModalStyles.opnLibTxt}>{Strings.OpenLibrary}</Text>
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity onPress={props.props}>
                     <View style={WoListImgModalStyles.opnLibView}>
                       <Image
                         source={require('../../../../assets/Images/close.png')}
-                        resizeMode="contain"
+                        resizeMode={AttachmentDimensions.RESIZEMODE}
                         style={WoListImgModalStyles.closeimage}
                       />
-                      <Text style={WoListImgModalStyles.opnLibTxt}>Close</Text>
+                      <Text style={WoListImgModalStyles.opnLibTxt}>{Strings.Close}</Text>
                     </View>
                   </TouchableOpacity>
                 </View>

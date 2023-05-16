@@ -1,17 +1,19 @@
 import React from 'react';
 import {View,Text,ActivityIndicator} from 'react-native';
 import LoginStyles from '../screens/login/LoginStyles';
+import Colors from './Colors';
+import Strings from './Strings';
 
 export default function Loader() {
   return (
-    <View style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
+    <View style={LoginStyles.loaderView}>
     <ActivityIndicator
-      color="#59A9F4"
+      color={Colors.loader}
       size="large"
       style={LoginStyles.activityIndicator}
     />
     <Text style={LoginStyles.loadingText}>
-      Just a moment, we are loading your content
+     {Strings.JustamomentweareloadingyourContent}
     </Text>
   </View>
   );

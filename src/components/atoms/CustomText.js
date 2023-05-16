@@ -1,5 +1,6 @@
 import {Text, View,StyleSheet} from 'react-native';
 import React from 'react';
+import { FontsFamily } from '../../utils/Values';
 
 const CustomText = ({txtStyle, ...props}) => {
   return (
@@ -13,6 +14,6 @@ export default CustomText;
 
 const styles = StyleSheet.create({
  maintxtStyle:{
-  fontFamily:'Sofia Pro Regular',
+  fontFamily:FontsFamily.SOFIAPROREGULAR,
  },
 });

@@ -1,4 +1,6 @@
 import {StyleSheet} from 'react-native';
+import { FontsValues,FontsFamily, AttachmentDimensions } from '../../../utils/Values';
+import Colors from '../../../utils/Colors';
 
 export const FilterStyles = StyleSheet.create({
   container: {
@@ -11,16 +13,16 @@ export const FilterStyles = StyleSheet.create({
     marginTop: 8,
   },
   txtStyle: {
-    color: '#050709',
-    fontSize: 12,
+    color: Colors.black3,
+    fontSize: FontsValues.SEMISMALL,
     paddingLeft: 3,
     paddingRight: 8,
-    fontFamily: 'Sofia Pro Bold',
+    fontFamily: FontsFamily.SOFIAPROBOLD,
   },
   IconStyle: {
     width: 16,
     height: 16,
-    resizeMode: 'contain',
+   resizeMode:AttachmentDimensions.RESIZEMODE,
   },
   filterView: {
     flexDirection: 'row',
@@ -28,7 +30,7 @@ export const FilterStyles = StyleSheet.create({
     height: 36,
     alignSelf: 'center',
     borderWidth: 1,
-    borderColor: '#DCDCDC',
+    borderColor:Colors.lightGrey,
     borderRadius: 10,
     paddingHorizontal: 10,
   },

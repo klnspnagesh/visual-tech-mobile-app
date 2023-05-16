@@ -1,15 +1,13 @@
-
 import React from 'react';
-import {Text, View, SafeAreaView} from 'react-native';
+import {Text, View} from 'react-native';
 import CustomerStyles from '../../screens/customer/CustomerStyles';
+import Strings from '../../utils/Strings';
 
 const Customer = () => {
   return (
-    <SafeAreaView>
-      <View>
-        <Text style={CustomerStyles.header1}>This is Customer info</Text>
-      </View>
-    </SafeAreaView>
+    <View>
+      <Text style={CustomerStyles.header1}>{Strings.hi}</Text>
+    </View>
   );
 };
 

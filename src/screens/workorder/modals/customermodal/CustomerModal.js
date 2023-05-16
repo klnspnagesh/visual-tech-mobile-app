@@ -8,6 +8,7 @@ import {
   Image,
 } from 'react-native';
 import {CustomerModalStyles} from './CustomerModalStyles';
+import { AttachmentDimensions } from '../../../../utils/Values';
 
 const CustomerModal = props => {
   return (
@@ -22,13 +23,18 @@ const CustomerModal = props => {
             <TouchableWithoutFeedback>
               <View style={CustomerModalStyles.modalView}>
                 <View style={CustomerModalStyles.ImageGalleryView}>
+                  <Image
+                    source={require('../../../../assets/Images/custImg.png')}
+                    resizeMode={AttachmentDimensions.RESIZEMODE}
+                    style={CustomerModalStyles.custImage}
+                  />
                   <Text style={CustomerModalStyles.ImageGallerytxt}>
                     {props.customerName}
                   </Text>
                   <TouchableOpacity onPress={props.props}>
                     <Image
                       source={require('../../../../assets/Images/arrow_main.png')}
-                      resizeMode="contain"
+                      resizeMode={AttachmentDimensions.RESIZEMODE}
                       style={CustomerModalStyles.closeIcon}
                     />
                   </TouchableOpacity>

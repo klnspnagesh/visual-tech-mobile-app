@@ -1,18 +1,20 @@
 import {StyleSheet} from 'react-native';
+import { FontsValues,FontsFamily } from '../../../../utils/Values';
+import Colors from '../../../../utils/Colors';
 
 export const StatusOptionModalStyle = StyleSheet.create({
   statusIcon: {paddingVertical: 5, paddingRight: 5},
   statusText: {
-    color: '#050709',
-    fontSize: 12,
-    fontFamily:'Sofia Pro Bold',
+    color: Colors.black3,
+    fontSize: FontsValues.SEMISMALL,
+    fontFamily:FontsFamily.SOFIAPROBOLD,
     paddingHorizontal: 10,
     paddingVertical: 5,
   },
   statusView: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    backgroundColor: '#fff',
+    backgroundColor: Colors.customTxInpt,
     alignItems: 'center',
     alignSelf: 'flex-end',
     borderRadius: 8,

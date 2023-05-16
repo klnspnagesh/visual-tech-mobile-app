@@ -1,6 +1,6 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../utils/Colors';
-
+import { FontsFamily } from '../../../utils/Values';
 export const SearchStyles = StyleSheet.create({
   container: (width, height) => ({
     width: width,
@@ -17,6 +17,6 @@ export const SearchStyles = StyleSheet.create({
   searchInput: {
     paddingLeft: 10,
     color:Colors.searchColor,
-    fontFamily: 'Sofia Pro Bold',
+    fontFamily: FontsFamily.SOFIAPROBOLD,
   },
 });

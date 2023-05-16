@@ -15,6 +15,7 @@ import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
 import CustomText from '../../components/atoms/CustomText';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
+import { BOTTOM_TAB_NAVIGATION,FORGET_PASSWORD } from '../../utils/constants';
 
 const Login = ({navigation}) => {
   const [username, setUsername] = React.useState('');
@@ -39,7 +40,7 @@ const Login = ({navigation}) => {
           const jsonValue = res.data.techcode;
           await saveUserInLocalStorageAsync(jsonValue, 'EmpID');
           SubNavigation({
-            to: 'BottomtabsNavigation',
+            to: BOTTOM_TAB_NAVIGATION,
             params: username,
             navigation: navigation,
           });
@@ -80,7 +81,7 @@ const Login = ({navigation}) => {
             <View style={LoginStyles.errorTextView}>
               <CustomText
                 txtStyle={LoginStyles.errorText}
-                text="Please Enter Valid Credentials"
+                text={Strings.pleaseEnterValidCredentials}
               />
             </View>
           ) : (
@@ -94,7 +95,7 @@ const Login = ({navigation}) => {
               <View>
                 <CustomTextInput
                   style={LoginStyles.customTIstyle}
-                  placeholder={'Company ID'}
+                  placeholder={Strings.companyID}
                   value={companyId}
                   inputStyle={LoginStyles.inputStyle}
                   onChangeText={text => {
@@ -105,7 +106,7 @@ const Login = ({navigation}) => {
                 />
                 <CustomTextInput
                   style={LoginStyles.customTIstyle}
-                  placeholder={'Username/Email'}
+                  placeholder={Strings.usernameEmail}
                   value={username}
                   inputStyle={LoginStyles.inputStyle}
                   onChangeText={text => {
@@ -117,7 +118,7 @@ const Login = ({navigation}) => {
 
                 <CustomTextInput
                   style={LoginStyles.customTIPswdstyle}
-                  placeholder={'Password'}
+                  placeholder={Strings.password}
                   value={password}
                   inputStyle={LoginStyles.inputStyle}
                   onChangeText={text => {
@@ -136,7 +137,7 @@ const Login = ({navigation}) => {
             <View style={LoginStyles.signinbutton}>
               <CustomButton
                 btnStyle={LoginStyles.customButton}
-                text={'SIGN IN'}
+                text={Strings.signin}
                 textStyle={LoginStyles.buttonText}
                 onClick={handleButton}
               />
@@ -154,7 +155,7 @@ const Login = ({navigation}) => {
               <TouchableOpacity
                 onPress={() => {
                   SubNavigation({
-                    to: 'ForgetPassword',
+                    to:FORGET_PASSWORD,
                     params: '',
                     navigation: navigation,
                   });
