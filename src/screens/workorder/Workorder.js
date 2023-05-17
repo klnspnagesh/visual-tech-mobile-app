@@ -20,6 +20,32 @@ const Workorder = ({navigation, route}) => {
   const [statusModal, setStausModal] = useState(false);
   const [loading, setLoading] = React.useState(true);
 
+  const [duplicatedWoList, setDuplicatedWoList] = React.useState([]);
+  const [search, setSearch] = useState('');
+
+  const searchFilterFunction = text => {
+    if (text) {
+      const searchResults = workOrderList.filter(item => {
+        return item.id.toString().toLowerCase().includes(text.toLowerCase());
+      });
+      setDuplicatedWoList(searchResults);
+      setSearch(text);
+    } else {
+      setDuplicatedWoList(workOrderList);
+      setSearch(text);
+    }
+  };
+
+  const handleSearch = async () => {
+    (async () => {
+      try {
+        const user = await getUserFromStorageAsync('EmpID');
+        const res = await workorderListAsync(user);
+        setDuplicatedWoList(res.WorkOrderList);
+      } catch (error) {}
+    })();
+  };
+
   const getWorkOrdersList = useCallback(async () => {
     setLoading(true);
     const user = await getUserFromStorageAsync('EmpID');
@@ -29,6 +55,8 @@ const Workorder = ({navigation, route}) => {
   }, []);
 
   useEffect(() => {
+    handleSearch();
+    setSearch('');
     getWorkOrdersList();
   }, [getWorkOrdersList]);
   const acendingOrderSort = () => {
@@ -82,10 +110,15 @@ const Workorder = ({navigation, route}) => {
         handleWODatefilter={handleWODatefilter}
         handleStatusFilter={hadleStatus}
       />
-      <Search value={''} width={'95%'} height={42} />
+      <Search
+        onChangeText={text => searchFilterFunction(text)}
+        value={search}
+        width={'95%'}
+        height={42}
+      />
       {loading === false ? (
         <WorkorderList
-          workorderList={workOrderList}
+          workorderList={duplicatedWoList}
           params={route.params}
           navigation={navigation}
         />
