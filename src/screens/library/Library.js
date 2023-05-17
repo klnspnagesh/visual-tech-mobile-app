@@ -1,12 +1,13 @@
 import React from 'react';
 import {Text, View} from 'react-native';
 import LibraryStyles from '../../screens/library/LibraryStyles';
+import Strings from '../../utils/Strings';
 
-const Library = ({navigation}) => {
+const Library = () => {
   return (
-    <View style={LibraryStyles.listPageMainView}>
+    <View style={LibraryStyles.MainView}>
       <View>
-        <Text style={LibraryStyles.header1}>This is Library</Text>
+      <Text>{Strings.hi}</Text>
       </View>
     </View>
   );

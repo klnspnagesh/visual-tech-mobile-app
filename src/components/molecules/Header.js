@@ -2,6 +2,8 @@ import {StyleSheet, View} from 'react-native';
 import React from 'react';
 import CustomText from '../atoms/CustomText';
 import CustomIcon from '../atoms/CustomIcon';
+import {  AttachmentDimensions, FontsFamily,LettersSpacing} from '../../utils/Values';
+import Colors from '../../utils/Colors';
 
 const SettingsIcon = '../../assets/Images/Vectorsettings.png';
 const SearchIcon = '../../assets/Images/Vectorsearch.png';
@@ -46,21 +48,21 @@ export default Header;
 
 const styles = StyleSheet.create({
   container: {width: '100%', height: 50},
-  borderLine: {
+  borderLine:{
     width: '100%',
     height: 2,
-    backgroundColor: '#1A60A3',
+    backgroundColor: Colors.blue7,
     marginVertical: 5,
   },
   iconStyle: {
     width: '10%',
     justifyContent: 'flex-end',
   },
-  headerTextStyle: (textColor, textSize, textWeight) => ({
+  headerTextStyle: (textColor, textSize ) => ({
     color: textColor,
     fontSize: textSize,
-    fontFamily: 'Sofia Pro Bold',
-    letterSpacing: 0.2,
+    fontFamily:  FontsFamily.SOFIAPROBOLD,
+    letterSpacing:LettersSpacing.NORMAL,
   }),
   headerVTStyle: {
     width: '85%',
@@ -70,6 +72,6 @@ const styles = StyleSheet.create({
   settingsIcon: (IconWidth, IconHeight) => ({
     width: IconWidth,
     height: IconHeight,
-    resizeMode: 'contain',
+    resizeMode: AttachmentDimensions.RESIZEMODE,
   }),
 });

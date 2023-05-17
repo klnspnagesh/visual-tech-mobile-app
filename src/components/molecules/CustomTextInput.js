@@ -1,6 +1,8 @@
 import {View, Text, TextInput, StyleSheet, Image} from 'react-native';
 import React from 'react';
 import Icon from 'react-native-vector-icons/Ionicons';
+import Colors from '../../utils/Colors';
+import { AttachmentDimensions } from '../../utils/Values';
 
 const CustomTextInput = ({
   placeholder,
@@ -24,14 +26,14 @@ const CustomTextInput = ({
         <Image
           source={imageurl}
           style={styles.imagestyle}
-          resizeMode="contain"
+        resizeMode={AttachmentDimensions.RESIZEMODE}
         />
       )}
       <View style={styles.inputanderror(pwdIcon)}>
         {isError === true && <Text style={errorStyle}>{errorText}</Text>}
         <TextInput
           placeholder={placeholder}
-          placeholderTextColor={'#aaa'}
+          placeholderTextColor={Colors.plcTxtColor}
           style={inputStyle}
           onChangeText={onChangeText}
           value={value}

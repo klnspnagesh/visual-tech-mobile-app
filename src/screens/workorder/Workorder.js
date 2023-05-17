@@ -1,16 +1,17 @@
 import React, {useCallback, useEffect, useState} from 'react';
 import {SafeAreaView} from 'react-native';
-import Workorderstyles from './WorkorderStyles';
+import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Header from '../../components/molecules/Header';
-import Filters from './Filters';
-import WorkorderList from './WorkorderList';
-import Search from './Search';
+import Filters from '../workorder/filters/Filters';
+import WorkorderList from '../workorder/workorder/WorkorderList';
+import Search from './search/Search';
 import {workorderListAsync} from '../../services/AuthService';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
-import StatusOptionModal from './StatusOptionModal';
+import StatusOptionModal from '../workorder/modals/statusoptionmodal/StatusOptionModal';
 import Loader from '../../utils/Loader';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
-import moment from 'moment';
+import Strings from '../../utils/Strings';
+import Colors from '../../utils/Colors';
 
 const Workorder = ({navigation, route}) => {
   const [workOrderList, setWorkOrderList] = useState([]);
@@ -30,13 +31,8 @@ const Workorder = ({navigation, route}) => {
   useEffect(() => {
     getWorkOrdersList();
   }, [getWorkOrdersList]);
-
-  const handleSearch = () => {
-    console.log('handleSearch');
-  };
-
   const acendingOrderSort = () => {
-    const sortedWList = workOrderList.sort(function (a, b) {
+    const sortedWList = [...workOrderList].sort(function (a, b) {
       setWoNumFilter(true);
       return a.id - b.id;
     });
@@ -44,7 +40,7 @@ const Workorder = ({navigation, route}) => {
   };
 
   const decendingOrderSort = () => {
-    const sortedWlist = workOrderList.sort(function (a, b) {
+    const sortedWlist = [...workOrderList].sort(function (a, b) {
       setWoNumFilter(false);
       return b.id - a.id;
     });
@@ -63,13 +59,6 @@ const Workorder = ({navigation, route}) => {
     setDatePickerVisibility(false);
   };
 
-  const handleConfirm = date => {
-    console.warn(
-      'A date has been picked: ',
-      moment(date).format('YYYY-MM-DD[T]HH:mm:ss'),
-    );
-  };
-
   const handleWODatefilter = () => {
     setDatePickerVisibility(true);
   };
@@ -83,9 +72,9 @@ const Workorder = ({navigation, route}) => {
       <Header
         IconWidth={20}
         IconHeight={20}
-        headerText={'Work Orders'}
+        headerText={Strings.workOrders}
         headerStyle={Workorderstyles.headerStyle}
-        textColor={'#000'}
+        textColor={Colors.shadow}
         textSize={20}
       />
       <Filters
@@ -93,12 +82,7 @@ const Workorder = ({navigation, route}) => {
         handleWODatefilter={handleWODatefilter}
         handleStatusFilter={hadleStatus}
       />
-      <Search
-        onChangeText={handleSearch}
-        value={''}
-        width={'95%'}
-        height={42}
-      />
+      <Search value={''} width={'95%'} height={42} />
       {loading === false ? (
         <WorkorderList
           workorderList={workOrderList}
@@ -110,8 +94,7 @@ const Workorder = ({navigation, route}) => {
       )}
       <DateTimePickerModal
         isVisible={isDatePickerVisible}
-        mode="date"
-        onConfirm={handleConfirm}
+        mode={Strings.date}
         onCancel={hideDatePicker}
       />
       <StatusOptionModal

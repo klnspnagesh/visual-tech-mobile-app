@@ -1,18 +1,20 @@
 import {StyleSheet} from 'react-native';
+import Colors from '../../utils/Colors';
+import { FontsValues,FontsFamily } from '../../utils/Values';
 
 const LibraryStyles = StyleSheet.create({
   header1: {
     marginTop: 50,
-    fontSize: 20,
+    fontSize: FontsValues.SEMILARGE,
     marginLeft: 3,
-    fontFamily: 'Sofia Pro',
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
     textAlign: 'center',
   },
-  woCustNameMainView: {
-    paddingHorizontal: 5,
-    marginTop: 5,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
+ MainView:{
+  flex:1,
+  backgroundColor:Colors.white,
+  justifyContent:'center',
+  alignItems:'center',
+ },
 });
 export default LibraryStyles;

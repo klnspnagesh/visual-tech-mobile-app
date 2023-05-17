@@ -1,19 +1,22 @@
 import {StyleSheet} from 'react-native';
-
+import Colors from '../../../utils/Colors';
+import { FontsFamily } from '../../../utils/Values';
 export const SearchStyles = StyleSheet.create({
   container: (width, height) => ({
     width: width,
     height: height,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#E9EBEC',
+    backgroundColor: Colors.searchbgColor,
     borderRadius: 10,
     paddingHorizontal: 10,
     alignSelf: 'center',
+    borderBottomWidth:2,
+    borderBottomColor:Colors.shadowColor,
   }),
   searchInput: {
     paddingLeft: 10,
-    color: '#37393C',
-    fontFamily: 'Sofia Pro Bold',
+    color:Colors.searchColor,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
   },
 });

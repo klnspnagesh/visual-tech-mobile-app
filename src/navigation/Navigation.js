@@ -16,7 +16,9 @@ import {
   WORKFLOW,
   EQUIPMENT,
   LIBRARY,
+  TOP_TABS_NAVIGATION,
 } from '../utils/constants';
+import TopTabsNavigation from '../navigation/TopTabsNavigation';
 
 const Stack = createNativeStackNavigator();
 
@@ -72,6 +74,10 @@ const Navigation = () => {
           options={{
             headerShown: false,
           }}
+        />
+        <Stack.Screen
+          name={TOP_TABS_NAVIGATION}
+          component={TopTabsNavigation}
         />
       </Stack.Navigator>
     </NavigationContainer>

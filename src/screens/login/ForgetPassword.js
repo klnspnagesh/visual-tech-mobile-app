@@ -10,7 +10,9 @@ import LoginStyles from './LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
 import CustomText from '../../components/atoms/CustomText';
 import CustomButton from '../../components/atoms/CustomButton';
-import Header from '../../components/organisms/Header';
+import LoginHeader from '../../components/organisms/LoginHeader';
+import Strings from '../../utils/Strings';
+import Colors from '../../utils/Colors';
 
 const ForgetPassword = ({navigation}) => {
   const [username, setUsername] = React.useState('');
@@ -19,24 +21,24 @@ const ForgetPassword = ({navigation}) => {
     <KeyboardAvoidingView style={LoginStyles.mainView}>
       <StatusBar
         translucent={true}
-        backgroundColor="#1a60a3"
+        backgroundColor={Colors.blue7}
         barStyle="dark-content"
       />
 
-      <Header />
+      <LoginHeader />
 
       <View style={LoginStyles.bodyContainer}>
-        <CustomText txtStyle={LoginStyles.welcomeText} text={'Welcome,'} />
+        <CustomText txtStyle={LoginStyles.welcomeText} text={Strings.welcome} />
         <CustomText
           txtStyle={LoginStyles.signintocontinue}
-          text="Please fill in your email below."
+          text={Strings.pleaseFillInYourEmailBelow}
         />
         <View />
         <View>
           <View style={LoginStyles.loginInputBox}>
             <CustomTextInput
               style={LoginStyles.customTIPswdstyle}
-              placeholder={'Username/Email'}
+              placeholder={Strings.usernameEmail}
               value={username}
               inputStyle={LoginStyles.inputStyle}
               onChangeText={text => {
@@ -48,16 +50,16 @@ const ForgetPassword = ({navigation}) => {
 
           <CustomButton
             btnStyle={LoginStyles.resetPasswordButton}
-            text={'RESET PASSWORD'}
+            text={Strings.resetPassword}
             textStyle={LoginStyles.text}
             onClick={() => {}}
           />
           <TouchableOpacity onPress={() => navigation.goBack()}>
-            <CustomText txtStyle={LoginStyles.cancelButton} text={'Cancel'} />
+            <CustomText txtStyle={LoginStyles.cancelButton} text={Strings.cancel} />
           </TouchableOpacity>
           <CustomText
             txtStyle={LoginStyles.copyRight}
-            text={'© 2023 9PackSoftware - All Rights Reserved.'}
+            text={Strings.copyRight}
           />
         </View>
       </View>

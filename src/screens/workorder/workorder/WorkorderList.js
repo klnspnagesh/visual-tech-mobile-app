@@ -2,7 +2,8 @@ import {FlatList, StyleSheet, View} from 'react-native';
 import React from 'react';
 import Workorderstyles from './WorkorderStyles';
 import WoList from './WoList';
-import CustomText from '../../components/atoms/CustomText';
+import CustomText from '../../../components/atoms/CustomText';
+import Strings from '../../../utils/Strings';
 
 const WorkorderList = ({workorderList, params, navigation}) => {
   return (
@@ -20,7 +21,7 @@ const WorkorderList = ({workorderList, params, navigation}) => {
         <View style={Workorderstyles.noWoView}>
           <CustomText
             txtStyle={Workorderstyles.noWoTxt}
-            text="There are no Work orders to display"
+            text={Strings.thereAreNoWorkOrderstoDisplay}
           />
         </View>
       )}

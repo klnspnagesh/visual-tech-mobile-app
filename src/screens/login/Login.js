@@ -4,17 +4,18 @@ import {
   StatusBar,
   TouchableOpacity,
   KeyboardAvoidingView,
-  Alert,
 } from 'react-native';
 import LoginStyles from '../login/LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
 import CustomButton from '../../components/atoms/CustomButton';
 import {SubNavigation} from '../../navigation/SubNavigation';
-import Header from '../../components/organisms/Header';
+import LoginHeader from '../../components/organisms/LoginHeader';
 import {loginAsync} from '../../services/AuthService';
 import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
 import CustomText from '../../components/atoms/CustomText';
 import Colors from '../../utils/Colors';
+import Strings from '../../utils/Strings';
+import { BOTTOM_TAB_NAVIGATION,FORGET_PASSWORD } from '../../utils/constants';
 
 const Login = ({navigation}) => {
   const [username, setUsername] = React.useState('');
@@ -22,6 +23,7 @@ const Login = ({navigation}) => {
   const [password, setPassword] = React.useState('');
   const [pwdEye, setPwdEye] = React.useState(true);
   const [isvalid, setisvalid] = React.useState(false);
+  const [errTxt, seterrTxt] = React.useState('');
 
   const handleButton = async () => {
     if (
@@ -31,19 +33,20 @@ const Login = ({navigation}) => {
     ) {
       setisvalid(true);
     } else {
-      setisvalid(false);
       try {
         const res = await loginAsync(username, password, companyId);
         if (res.success === true) {
+          setisvalid(false);
           const jsonValue = res.data.techcode;
           await saveUserInLocalStorageAsync(jsonValue, 'EmpID');
           SubNavigation({
-            to: 'BottomtabsNavigation',
+            to: BOTTOM_TAB_NAVIGATION,
             params: username,
             navigation: navigation,
           });
         } else {
-          Alert.alert('Please Enter Valid Credentials');
+          setisvalid(true);
+          seterrTxt(res.reason);
         }
       } catch (error) {}
     }
@@ -62,12 +65,12 @@ const Login = ({navigation}) => {
       />
 
       <View style={LoginStyles.container}>
-        <Header />
+        <LoginHeader />
         <View style={LoginStyles.bodyContainer}>
-          <CustomText txtStyle={LoginStyles.welcomeText} text="Welcome," />
+          <CustomText txtStyle={LoginStyles.welcomeText} text={Strings.welcome} />
           <CustomText
             txtStyle={LoginStyles.signintocontinue}
-            text="Sign in to continue!"
+            text={Strings.SignIntoContinue}
           />
           <View />
 
@@ -78,11 +81,13 @@ const Login = ({navigation}) => {
             <View style={LoginStyles.errorTextView}>
               <CustomText
                 txtStyle={LoginStyles.errorText}
-                text="Please Enter Valid Credentials"
+                text={Strings.pleaseEnterValidCredentials}
               />
             </View>
           ) : (
-            ''
+            <View style={LoginStyles.errorTextView}>
+              <CustomText txtStyle={LoginStyles.errorText} text={errTxt} />
+            </View>
           )}
 
           <View>
@@ -90,7 +95,7 @@ const Login = ({navigation}) => {
               <View>
                 <CustomTextInput
                   style={LoginStyles.customTIstyle}
-                  placeholder={'Company ID'}
+                  placeholder={Strings.companyID}
                   value={companyId}
                   inputStyle={LoginStyles.inputStyle}
                   onChangeText={text => {
@@ -101,7 +106,7 @@ const Login = ({navigation}) => {
                 />
                 <CustomTextInput
                   style={LoginStyles.customTIstyle}
-                  placeholder={'Username/Email'}
+                  placeholder={Strings.usernameEmail}
                   value={username}
                   inputStyle={LoginStyles.inputStyle}
                   onChangeText={text => {
@@ -113,7 +118,7 @@ const Login = ({navigation}) => {
 
                 <CustomTextInput
                   style={LoginStyles.customTIPswdstyle}
-                  placeholder={'Password'}
+                  placeholder={Strings.password}
                   value={password}
                   inputStyle={LoginStyles.inputStyle}
                   onChangeText={text => {
@@ -132,7 +137,7 @@ const Login = ({navigation}) => {
             <View style={LoginStyles.signinbutton}>
               <CustomButton
                 btnStyle={LoginStyles.customButton}
-                text={'SIGN IN'}
+                text={Strings.signin}
                 textStyle={LoginStyles.buttonText}
                 onClick={handleButton}
               />
@@ -141,23 +146,23 @@ const Login = ({navigation}) => {
             <View style={LoginStyles.rememberView}>
               <CustomText
                 txtStyle={LoginStyles.remembertxt}
-                text="Remember Me"
+                text={Strings.RememberMe}
               />
             </View>
 
             <View style={LoginStyles.pinforgot}>
-              <CustomText txtStyle={LoginStyles.pin} text="Pin Login" />
+              <CustomText txtStyle={LoginStyles.pin} text={Strings.PinLogin}/>
               <TouchableOpacity
                 onPress={() => {
                   SubNavigation({
-                    to: 'ForgetPassword',
+                    to:FORGET_PASSWORD,
                     params: '',
                     navigation: navigation,
                   });
                 }}>
                 <CustomText
                   txtStyle={LoginStyles.fogotpasTxt}
-                  text="Forgot Password?"
+                  text={Strings.ForgotPassword}
                 />
               </TouchableOpacity>
             </View>
@@ -165,7 +170,7 @@ const Login = ({navigation}) => {
             <View style={LoginStyles.copyrightView}>
               <CustomText
                 txtStyle={LoginStyles.copyright}
-                text="© 2023 9PackSoftware - All Rights Reserved."
+                text={Strings.copyRight}
               />
             </View>
           </View>

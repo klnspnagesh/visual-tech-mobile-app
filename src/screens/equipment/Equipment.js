@@ -1,15 +1,13 @@
 import React from 'react';
-import {Text, View, SafeAreaView} from 'react-native';
+import {Text, View} from 'react-native';
 import EquipmentStyles from '../../screens/equipment/EquipmentStyles';
+import Strings from '../../utils/Strings';
 
-const Equipment = ({navigation}) => {
+const Equipment = () => {
   return (
-    <SafeAreaView>
-      <View>
-        <Text style={EquipmentStyles.header1}>This is Equipment</Text>
-      </View>
-    </SafeAreaView>
+    <View style={EquipmentStyles.mainView}>
+      <Text style={EquipmentStyles.header1}>{Strings.hi}</Text>
+    </View>
   );
 };
-
 export default Equipment;

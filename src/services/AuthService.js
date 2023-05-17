@@ -22,10 +22,12 @@ export const loginAsync = async (username, password, companyId) => {
       )
       .then(resp => resp.json())
       .then(async resJson => {
-        await saveUserInLocalStorageAsync(
+        if (resJson.success) {
+          await saveUserInLocalStorageAsync(
           resJson.data.technician_name,
           EMP_NAME,
         );
+          }
         return resJson;
       })
       .catch(err => {
