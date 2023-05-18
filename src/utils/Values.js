@@ -40,3 +40,8 @@ HEIGHT:375,
 WIDTH:310,
 AttachmentDimensions:'contain',
 };
+
+export const SearchDimensions = {
+  HEIGHT:42,
+  WIDTH:'95%',
+  };

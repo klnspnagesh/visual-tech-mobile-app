@@ -12,7 +12,7 @@ import Loader from '../../utils/Loader';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
-
+import {FontsValues,IconSizes,SearchDimensions} from  '../../utils/Values';
 const Workorder = ({navigation, route}) => {
   const [workOrderList, setWorkOrderList] = useState([]);
   const [woNumFilter, setWoNumFilter] = useState(false);
@@ -26,12 +26,11 @@ const Workorder = ({navigation, route}) => {
   const searchFilterFunction = text => {
     if (text) {
       const searchResults = workOrderList.filter(item => {
-        return item.id.toString().toLowerCase().includes(text.toLowerCase());
+        return item?.id?.toString().toLowerCase().includes(text?.toLowerCase());
       });
-      setDuplicatedWoList(searchResults);
-      setSearch(text);
-    } else {
-      setDuplicatedWoList(workOrderList);
+      text
+        ? setDuplicatedWoList(searchResults)
+        : setDuplicatedWoList(workOrderList);
       setSearch(text);
     }
   };
@@ -39,7 +38,7 @@ const Workorder = ({navigation, route}) => {
   const handleSearch = async () => {
     (async () => {
       try {
-        const user = await getUserFromStorageAsync('EmpID');
+        const user = await getUserFromStorageAsync(Strings.EMPID);
         const res = await workorderListAsync(user);
         setDuplicatedWoList(res.WorkOrderList);
       } catch (error) {}
@@ -48,7 +47,7 @@ const Workorder = ({navigation, route}) => {
 
   const getWorkOrdersList = useCallback(async () => {
     setLoading(true);
-    const user = await getUserFromStorageAsync('EmpID');
+    const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await workorderListAsync(user);
     setWorkOrderList(res.WorkOrderList);
     setLoading(false);
@@ -98,12 +97,12 @@ const Workorder = ({navigation, route}) => {
   return (
     <SafeAreaView style={Workorderstyles.mainView}>
       <Header
-        IconWidth={20}
-        IconHeight={20}
+        IconWidth={IconSizes.SMALL}
+        IconHeight={IconSizes.SMALL}
         headerText={Strings.workOrders}
         headerStyle={Workorderstyles.headerStyle}
         textColor={Colors.shadow}
-        textSize={20}
+        textSize={FontsValues.SEMILARGE}
       />
       <Filters
         handleWOnumberfilter={handleWOFilter}
@@ -113,8 +112,8 @@ const Workorder = ({navigation, route}) => {
       <Search
         onChangeText={text => searchFilterFunction(text)}
         value={search}
-        width={'95%'}
-        height={42}
+        width={SearchDimensions.WIDTH}
+        height={SearchDimensions.HEIGHT}
       />
       {loading === false ? (
         <WorkorderList
