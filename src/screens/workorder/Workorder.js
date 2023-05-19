@@ -12,7 +12,7 @@ import Loader from '../../utils/Loader';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
-import {FontsValues,IconSizes,SearchDimensions} from  '../../utils/Values';
+import {FontsValues, IconSizes, SearchDimensions} from '../../utils/Values';
 const Workorder = ({navigation, route}) => {
   const [workOrderList, setWorkOrderList] = useState([]);
   const [woNumFilter, setWoNumFilter] = useState(false);
@@ -28,9 +28,7 @@ const Workorder = ({navigation, route}) => {
       const searchResults = workOrderList.filter(item => {
         return item?.id?.toString().toLowerCase().includes(text?.toLowerCase());
       });
-      text
-        ? setDuplicatedWoList(searchResults)
-        : setDuplicatedWoList(workOrderList);
+      setDuplicatedWoList(text ? searchResults : workOrderList);
     }
     setSearch(text);
   };
