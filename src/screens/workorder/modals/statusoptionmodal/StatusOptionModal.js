@@ -8,13 +8,13 @@ import {
 import React from 'react';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {StatusOptionModalStyle} from './StatusOptionModalStyle';
-import { Status } from '../../../../utils/constants';
+import {Status} from '../../../../utils/constants';
 import Colors from '../../../../utils/Colors';
-import { IconSizes } from '../../../../utils/Values';
+import {IconSizes} from '../../../../utils/Values';
 
 let statusArr = [];
 
-const StatusOptionModal = ({Visible, closeModal}) => {
+const StatusOptionModal = ({Visible, closeModal, handleWOListByStatus}) => {
   const [isTodo, setIsTodo] = React.useState(false);
   const [isInProgress, setIsInProgress] = React.useState(false);
   const [isHold, setHold] = React.useState(false);
@@ -67,6 +67,7 @@ const StatusOptionModal = ({Visible, closeModal}) => {
 
         break;
     }
+    handleWOListByStatus(statusArr);
   };
 
   return (
@@ -83,7 +84,8 @@ const StatusOptionModal = ({Visible, closeModal}) => {
             <TouchableWithoutFeedback>
               <View style={StatusOptionModalStyle.modalView}>
                 <View style={StatusOptionModalStyle.modalParent}>
-                  <TouchableOpacity onPress={() => statusSelectFun(Status.TO_DO)}>
+                  <TouchableOpacity
+                    onPress={() => statusSelectFun(Status.TO_DO)}>
                     <View style={StatusOptionModalStyle.statusView}>
                       <Text style={StatusOptionModalStyle.statusText}>
                         {Status.TO_DO}
@@ -100,7 +102,7 @@ const StatusOptionModal = ({Visible, closeModal}) => {
                     onPress={() => statusSelectFun(Status.IN_PROGRESS)}>
                     <View style={StatusOptionModalStyle.statusView}>
                       <Text style={StatusOptionModalStyle.statusText}>
-                      {Status.IN_PROGRESS}
+                        {Status.IN_PROGRESS}
                       </Text>
                       <Icon
                         name={
@@ -112,7 +114,8 @@ const StatusOptionModal = ({Visible, closeModal}) => {
                       />
                     </View>
                   </TouchableOpacity>
-                  <TouchableOpacity onPress={() => statusSelectFun(Status.HOLD)}>
+                  <TouchableOpacity
+                    onPress={() => statusSelectFun(Status.HOLD)}>
                     <View style={StatusOptionModalStyle.statusView}>
                       <Text style={StatusOptionModalStyle.statusText}>
                         {Status.HOLD}
@@ -129,7 +132,7 @@ const StatusOptionModal = ({Visible, closeModal}) => {
                     onPress={() => statusSelectFun(Status.COMPLETED)}>
                     <View style={StatusOptionModalStyle.statusView}>
                       <Text style={StatusOptionModalStyle.statusText}>
-                      {Status.COMPLETED}
+                        {Status.COMPLETED}
                       </Text>
                       <Icon
                         name={

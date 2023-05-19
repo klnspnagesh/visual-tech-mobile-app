@@ -12,9 +12,11 @@ import Loader from '../../utils/Loader';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
+import moment from 'moment';
 
 const Workorder = ({navigation, route}) => {
   const [workOrderList, setWorkOrderList] = useState([]);
+  const [woListforFilter, setWoListforFilter] = useState([]);
   const [woNumFilter, setWoNumFilter] = useState(false);
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [statusModal, setStausModal] = useState(false);
@@ -24,13 +26,16 @@ const Workorder = ({navigation, route}) => {
     setLoading(true);
     const user = await getUserFromStorageAsync('EmpID');
     const res = await workorderListAsync(user);
+    console.log(res);
     setWorkOrderList(res.WorkOrderList);
+    setWoListforFilter(res.WorkOrderList);
     setLoading(false);
   }, []);
 
   useEffect(() => {
     getWorkOrdersList();
   }, [getWorkOrdersList]);
+
   const acendingOrderSort = () => {
     const sortedWList = [...workOrderList].sort(function (a, b) {
       setWoNumFilter(true);
@@ -56,15 +61,38 @@ const Workorder = ({navigation, route}) => {
   };
 
   const hideDatePicker = () => {
-    setDatePickerVisibility(false);
+    setDatePickerVisibility(!isDatePickerVisible);
   };
 
-  const handleWODatefilter = () => {
-    setDatePickerVisibility(true);
+  const handleConfirm = date => {
+    console.warn(
+      'A date has been picked: ',
+      moment(date).format('YYYY-MM-DD[T]HH:mm:ss'),
+    );
+    const sortWOByDate = woListforFilter.filter(
+      item =>
+        moment(item.request_date).format('YYYY-MM-DD') ===
+          moment(date).format('YYYY-MM-DD') && item,
+    );
+    console.log(sortWOByDate);
+    setWorkOrderList(sortWOByDate);
+    hideDatePicker();
   };
 
   const hadleStatus = () => {
     setStausModal(true);
+  };
+
+  const handleWOListByStatus = status => {
+    if (status.length > 0) {
+      const WoListByStatus = woListforFilter.filter(item =>
+        status.includes(item.status),
+      );
+      console.log(WoListByStatus);
+      setWorkOrderList(WoListByStatus);
+    } else {
+      setWorkOrderList(woListforFilter);
+    }
   };
 
   return (
@@ -79,7 +107,7 @@ const Workorder = ({navigation, route}) => {
       />
       <Filters
         handleWOnumberfilter={handleWOFilter}
-        handleWODatefilter={handleWODatefilter}
+        handleWODatefilter={hideDatePicker}
         handleStatusFilter={hadleStatus}
       />
       <Search value={''} width={'95%'} height={42} />
@@ -96,10 +124,12 @@ const Workorder = ({navigation, route}) => {
         isVisible={isDatePickerVisible}
         mode={Strings.date}
         onCancel={hideDatePicker}
+        onConfirm={handleConfirm}
       />
       <StatusOptionModal
         Visible={statusModal}
         closeModal={() => setStausModal(false)}
+        handleWOListByStatus={handleWOListByStatus}
       />
     </SafeAreaView>
   );

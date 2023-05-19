@@ -1,14 +1,13 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../../utils/Colors';
-import { FontsFamily, FontsValues } from '../../../../utils/Values';
-
+import {FontsFamily, FontsValues} from '../../../../utils/Values';
 
 export const StatusOptionModalStyle = StyleSheet.create({
   statusIcon: {paddingVertical: 5, paddingRight: 5},
   statusText: {
     color: Colors.shadow,
     fontSize: FontsValues.SEMIMEDIUM,
-    fontFamily:FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     paddingHorizontal: 10,
     paddingVertical: 5,
   },
@@ -21,7 +20,13 @@ export const StatusOptionModalStyle = StyleSheet.create({
     borderRadius: 8,
   },
   modalParent: {height: 150, justifyContent: 'space-around'},
-  modalView: {height: 150, width: 110, alignSelf: 'flex-end', marginTop: 140},
+  modalView: {
+    height: 150,
+    width: 110,
+    alignSelf: 'flex-end',
+    marginTop: 140,
+    marginRight: 5,
+  },
   mainView: {width: '90%', height: 190, justifyContent: 'center'},
   container: {flex: 1, backgroundColor: 'rgba(0,0,0,0.5)'},
 });

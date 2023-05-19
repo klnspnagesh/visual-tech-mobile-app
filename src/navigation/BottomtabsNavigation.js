@@ -94,8 +94,8 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
     paddingTop: StatusBar.currentHeight - 10,
   },
-  documentStyle:{
+  documentStyle: {
     height: 32,
-     width: 25,
+    width: 25,
   },
 });
