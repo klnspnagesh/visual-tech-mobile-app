@@ -31,18 +31,8 @@ const Workorder = ({navigation, route}) => {
       text
         ? setDuplicatedWoList(searchResults)
         : setDuplicatedWoList(workOrderList);
-      setSearch(text);
     }
-  };
-
-  const handleSearch = async () => {
-    (async () => {
-      try {
-        const user = await getUserFromStorageAsync(Strings.EMPID);
-        const res = await workorderListAsync(user);
-        setDuplicatedWoList(res.WorkOrderList);
-      } catch (error) {}
-    })();
+    setSearch(text);
   };
 
   const getWorkOrdersList = useCallback(async () => {
@@ -50,28 +40,32 @@ const Workorder = ({navigation, route}) => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await workorderListAsync(user);
     setWorkOrderList(res.WorkOrderList);
+    (async () => {
+      try {
+        setDuplicatedWoList(res.WorkOrderList);
+      } catch (error) {}
+    })();
     setLoading(false);
   }, []);
 
   useEffect(() => {
-    handleSearch();
     setSearch('');
     getWorkOrdersList();
   }, [getWorkOrdersList]);
   const acendingOrderSort = () => {
-    const sortedWList = [...workOrderList].sort(function (a, b) {
+    const sortedWList = [...duplicatedWoList].sort(function (a, b) {
       setWoNumFilter(true);
       return a.id - b.id;
     });
-    setWorkOrderList(sortedWList);
+    setDuplicatedWoList(sortedWList);
   };
 
   const decendingOrderSort = () => {
-    const sortedWlist = [...workOrderList].sort(function (a, b) {
+    const sortedWlist = [...duplicatedWoList].sort(function (a, b) {
       setWoNumFilter(false);
       return b.id - a.id;
     });
-    setWorkOrderList(sortedWlist);
+    setDuplicatedWoList(sortedWlist);
   };
 
   const handleWOFilter = () => {
