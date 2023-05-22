@@ -2,6 +2,10 @@ export default {
   //............Local Strage Keys.............//
   EMPID: 'EmpID',
 
+  //............WoList in Cust Keys.............//
+  LATITUDE : 'latitude',
+  LONGITUDE :'longitude',
+
   //............Login.............//
   welcome: 'Welcome,',
   SignIntoContinue: 'Sign in to continue!',
