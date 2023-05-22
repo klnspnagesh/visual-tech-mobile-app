@@ -1,4 +1,8 @@
 export default {
+  //............Local Strage Keys.............//
+  EMPID: 'EmpID',
+
+  //............Login.............//
   welcome: 'Welcome,',
   SignIntoContinue: 'Sign in to continue!',
   RememberMe: 'Remember Me',

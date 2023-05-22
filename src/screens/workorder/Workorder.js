@@ -12,7 +12,7 @@ import Loader from '../../utils/Loader';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
-
+import {FontsValues, IconSizes, SearchDimensions} from '../../utils/Values';
 const Workorder = ({navigation, route}) => {
   const [workOrderList, setWorkOrderList] = useState([]);
   const [woNumFilter, setWoNumFilter] = useState(false);
@@ -20,39 +20,45 @@ const Workorder = ({navigation, route}) => {
   const [statusModal, setStausModal] = useState(false);
   const [loading, setLoading] = React.useState(true);
 
+  const [duplicatedWoList, setDuplicatedWoList] = React.useState([]);
+  const [search, setSearch] = useState('');
+
+  const searchFilterFunction = text => {
+    if (text) {
+      const searchResults = workOrderList.filter(item => {
+        return item?.id?.toString().toLowerCase().includes(text?.toLowerCase());
+      });
+      setDuplicatedWoList(text ? searchResults : workOrderList);
+    }
+    setSearch(text);
+  };
+
   const getWorkOrdersList = useCallback(async () => {
     setLoading(true);
-    const user = await getUserFromStorageAsync('EmpID');
+    const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await workorderListAsync(user);
     setWorkOrderList(res.WorkOrderList);
+    (async () => {
+      try {
+        setDuplicatedWoList(res.WorkOrderList);
+      } catch (error) {}
+    })();
     setLoading(false);
   }, []);
 
   useEffect(() => {
+    setSearch('');
     getWorkOrdersList();
   }, [getWorkOrdersList]);
-  const acendingOrderSort = () => {
-    const sortedWList = [...workOrderList].sort(function (a, b) {
+  const sortList = (typeofSort) => {
+    const sortedWList = [...duplicatedWoList].sort(function (a, b) {
       setWoNumFilter(true);
-      return a.id - b.id;
+      return typeofSort === 'asc' ? a.id - b.id : b.id - a.id;
     });
-    setWorkOrderList(sortedWList);
+    setDuplicatedWoList(sortedWList);
   };
-
-  const decendingOrderSort = () => {
-    const sortedWlist = [...workOrderList].sort(function (a, b) {
-      setWoNumFilter(false);
-      return b.id - a.id;
-    });
-    setWorkOrderList(sortedWlist);
-  };
-
   const handleWOFilter = () => {
-    if (woNumFilter === false) {
-      acendingOrderSort();
-    } else {
-      decendingOrderSort();
-    }
+    woNumFilter === false ? sortList('asc') : sortList('desc');
   };
 
   const hideDatePicker = () => {
@@ -70,22 +76,27 @@ const Workorder = ({navigation, route}) => {
   return (
     <SafeAreaView style={Workorderstyles.mainView}>
       <Header
-        IconWidth={20}
-        IconHeight={20}
+        IconWidth={IconSizes.SMALL}
+        IconHeight={IconSizes.SMALL}
         headerText={Strings.workOrders}
         headerStyle={Workorderstyles.headerStyle}
         textColor={Colors.shadow}
-        textSize={20}
+        textSize={FontsValues.SEMILARGE}
       />
       <Filters
         handleWOnumberfilter={handleWOFilter}
         handleWODatefilter={handleWODatefilter}
         handleStatusFilter={hadleStatus}
       />
-      <Search value={''} width={'95%'} height={42} />
+      <Search
+        onChangeText={text => searchFilterFunction(text)}
+        value={search}
+        width={SearchDimensions.WIDTH}
+        height={SearchDimensions.HEIGHT}
+      />
       {loading === false ? (
         <WorkorderList
-          workorderList={workOrderList}
+          workorderList={duplicatedWoList}
           params={route.params}
           navigation={navigation}
         />
