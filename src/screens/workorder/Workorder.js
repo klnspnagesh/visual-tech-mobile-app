@@ -50,28 +50,15 @@ const Workorder = ({navigation, route}) => {
     setSearch('');
     getWorkOrdersList();
   }, [getWorkOrdersList]);
-  const acendingOrderSort = () => {
+  const sortList = (typeofSort) => {
     const sortedWList = [...duplicatedWoList].sort(function (a, b) {
       setWoNumFilter(true);
-      return a.id - b.id;
+      return typeofSort === 'asc' ? a.id - b.id : b.id - a.id;
     });
     setDuplicatedWoList(sortedWList);
   };
-
-  const decendingOrderSort = () => {
-    const sortedWlist = [...duplicatedWoList].sort(function (a, b) {
-      setWoNumFilter(false);
-      return b.id - a.id;
-    });
-    setDuplicatedWoList(sortedWlist);
-  };
-
   const handleWOFilter = () => {
-    if (woNumFilter === false) {
-      acendingOrderSort();
-    } else {
-      decendingOrderSort();
-    }
+    woNumFilter === false ? sortList('asc') : sortList('desc');
   };
 
   const hideDatePicker = () => {
