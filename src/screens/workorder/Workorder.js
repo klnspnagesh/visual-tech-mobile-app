@@ -50,7 +50,7 @@ const Workorder = ({navigation, route}) => {
     setSearch('');
     getWorkOrdersList();
   }, [getWorkOrdersList]);
-  const sortList = (typeofSort) => {
+  const sortList = typeofSort => {
     const sortedWList = [...duplicatedWoList].sort(function (a, b) {
       setWoNumFilter(true);
       return typeofSort === 'asc' ? a.id - b.id : b.id - a.id;
@@ -82,6 +82,7 @@ const Workorder = ({navigation, route}) => {
         headerStyle={Workorderstyles.headerStyle}
         textColor={Colors.shadow}
         textSize={FontsValues.SEMILARGE}
+        navigation={navigation}
       />
       <Filters
         handleWOnumberfilter={handleWOFilter}

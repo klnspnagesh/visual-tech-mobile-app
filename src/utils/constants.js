@@ -26,4 +26,9 @@ export const WORK_ORDER = 'work order';
 export const COMMUNICATION = 'Communication';
 export const MEDIA_FILE = 'media file';
 
+export const WORK_ORDER_DETAILS = 'Details';
+export const WORK_FLOW = 'workflows';
+export const LIBRARYs = 'Library';
+
+
 

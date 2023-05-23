@@ -15,7 +15,8 @@ import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
 import CustomText from '../../components/atoms/CustomText';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
-import { BOTTOM_TAB_NAVIGATION,FORGET_PASSWORD } from '../../utils/constants';
+import {BOTTOM_TAB_NAVIGATION, FORGET_PASSWORD} from '../../utils/constants';
+
 
 const Login = ({navigation}) => {
   const [username, setUsername] = React.useState('');
@@ -67,7 +68,10 @@ const Login = ({navigation}) => {
       <View style={LoginStyles.container}>
         <LoginHeader />
         <View style={LoginStyles.bodyContainer}>
-          <CustomText txtStyle={LoginStyles.welcomeText} text={Strings.welcome} />
+          <CustomText
+            txtStyle={LoginStyles.welcomeText}
+            text={Strings.welcome}
+          />
           <CustomText
             txtStyle={LoginStyles.signintocontinue}
             text={Strings.SignIntoContinue}
@@ -151,11 +155,11 @@ const Login = ({navigation}) => {
             </View>
 
             <View style={LoginStyles.pinforgot}>
-              <CustomText txtStyle={LoginStyles.pin} text={Strings.PinLogin}/>
+              <CustomText txtStyle={LoginStyles.pin} text={Strings.PinLogin} />
               <TouchableOpacity
                 onPress={() => {
                   SubNavigation({
-                    to:FORGET_PASSWORD,
+                    to: FORGET_PASSWORD,
                     params: '',
                     navigation: navigation,
                   });

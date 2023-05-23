@@ -8,9 +8,17 @@ import {
   Image,
 } from 'react-native';
 import {CustomerModalStyles} from './CustomerModalStyles';
-import { AttachmentDimensions } from '../../../../utils/Values';
+import {AttachmentDimensions} from '../../../../utils/Values';
+import CustomText from '../../../../components/atoms/CustomText';
+import Strings from '../../../../utils/Strings';
 
-const CustomerModal = props => {
+const CustomerImg = '../../../../assets/Images/customerImg.png';
+const ForwardImg = '../../../../assets/Images/arrow_main.png';
+const CallImg = '../../../../assets/Images/callImg.png';
+const ChatImg = '../../../../assets/Images/chatImg.png';
+const LocationImg = '../../../../assets/Images/locationImg.png';
+
+const CustomerModal = ({...props}) => {
   return (
     <View>
       <Modal
@@ -18,30 +26,77 @@ const CustomerModal = props => {
         transparent={true}
         propagateSwipe={true}
         visible={props.props3}>
-        <TouchableOpacity style={CustomerModalStyles.mainView}>
+        <TouchableOpacity
+          style={CustomerModalStyles.mainView}
+          onPress={props.props}>
           <View>
             <TouchableWithoutFeedback>
               <View style={CustomerModalStyles.modalView}>
                 <View style={CustomerModalStyles.ImageGalleryView}>
-                  <Image
-                    source={require('../../../../assets/Images/custImg.png')}
-                    resizeMode={AttachmentDimensions.RESIZEMODE}
-                    style={CustomerModalStyles.custImage}
-                  />
-                  <Text style={CustomerModalStyles.ImageGallerytxt}>
-                    {props.customerName}
-                  </Text>
-                  <TouchableOpacity onPress={props.props}>
+                  <View style={CustomerModalStyles.fisrtView}>
                     <Image
-                      source={require('../../../../assets/Images/arrow_main.png')}
+                      source={require(CustomerImg)}
+                      resizeMode={AttachmentDimensions.RESIZEMODE}
+                      style={CustomerModalStyles.custImage}
+                    />
+                    <CustomText txtStyle={CustomerModalStyles.ImageGallerytxt}
+                      text={props.customerName}/>
+                  </View>
+
+                  <TouchableOpacity>
+                    <Image
+                      source={require(ForwardImg)}
                       resizeMode={AttachmentDimensions.RESIZEMODE}
                       style={CustomerModalStyles.closeIcon}
                     />
                   </TouchableOpacity>
                 </View>
 
-                <View style={CustomerModalStyles.mainImgView}>
-                  <Text>hi</Text>
+                <View>
+                  <Text
+                    numberOfLines={2}
+                    style={CustomerModalStyles.custdescTxtStyle}>
+                 {props.customerdesc}
+                  </Text>
+                </View>
+                <View>
+                  <View style={CustomerModalStyles.footerView}>
+                    <TouchableOpacity style={CustomerModalStyles.callView}>
+                      <Image
+                        source={require(CallImg)}
+                        resizeMode={AttachmentDimensions.RESIZEMODE}
+                        style={CustomerModalStyles.locationIcon}
+                      />
+                      <CustomText
+                        txtStyle={CustomerModalStyles.calltxtStyle}
+                        text={Strings.call}
+                      />
+                    </TouchableOpacity>
+
+                    <TouchableOpacity style={CustomerModalStyles.chatViewStyle}>
+                      <Image
+                        source={require(ChatImg)}
+                        resizeMode={AttachmentDimensions.RESIZEMODE}
+                        style={CustomerModalStyles.locationIcon}
+                      />
+                      <CustomText
+                        txtStyle={CustomerModalStyles.chatTxtStyle}
+                        text={Strings.message}
+                      />
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      style={CustomerModalStyles.locationViewStyle}>
+                      <Image
+                        source={require(LocationImg)}
+                        resizeMode={AttachmentDimensions.RESIZEMODE}
+                        style={CustomerModalStyles.locationIcon}
+                      />
+                      <CustomText
+                        txtStyle={CustomerModalStyles.locationTxtStyle}
+                        text={Strings.direction}
+                      />
+                    </TouchableOpacity>
+                  </View>
                 </View>
               </View>
             </TouchableWithoutFeedback>

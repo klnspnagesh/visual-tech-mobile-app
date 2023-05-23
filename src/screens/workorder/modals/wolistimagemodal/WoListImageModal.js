@@ -7,26 +7,29 @@ import {
   TouchableWithoutFeedback,
   Image,
 } from 'react-native';
-import { WoListImgModalStyles } from './WoListImgModalStyles';
+import {WoListImgModalStyles} from './WoListImgModalStyles';
 import Strings from '../../../../utils/Strings';
-import { AttachmentDimensions } from '../../../../utils/Values';
+import {AttachmentDimensions} from '../../../../utils/Values';
 
-
-export const WoListImageModal = props => {
+export const WoListImageModal = ({ImageModal, handleImage, img}) => {
   return (
     <View>
       <Modal
         animationType="fade"
         transparent={true}
         propagateSwipe={true}
-        visible={props.props2}>
-        <TouchableOpacity style={WoListImgModalStyles.mainView}>
+        visible={handleImage}>
+        <TouchableOpacity
+          onPress={ImageModal}
+          style={WoListImgModalStyles.mainView}>
           <View>
             <TouchableWithoutFeedback>
               <View style={WoListImgModalStyles.modalView}>
                 <View style={WoListImgModalStyles.ImageGalleryView}>
-                  <Text style={WoListImgModalStyles.ImageGallerytxt}>Image Gallery</Text>
-                  <TouchableOpacity onPress={props.props}>
+                  <Text style={WoListImgModalStyles.ImageGallerytxt}>
+                    Image Gallery
+                  </Text>
+                  <TouchableOpacity onPress={ImageModal}>
                     <Image
                       source={require('../../../../assets/Images/close.png')}
                       resizeMode={AttachmentDimensions.RESIZEMODE}
@@ -37,9 +40,12 @@ export const WoListImageModal = props => {
 
                 <View style={WoListImgModalStyles.mainImgView}>
                   <Image
-                    source={require('../../../../assets/Images/acpic.png')}
+                    source={{uri: img}}
                     resizeMode={AttachmentDimensions.RESIZEMODE}
-                    style={{height:AttachmentDimensions.HEIGHT,width:AttachmentDimensions.WIDTH}}
+                    style={{
+                      height: AttachmentDimensions.HEIGHT,
+                      width: AttachmentDimensions.WIDTH,
+                    }}
                   />
                 </View>
 
@@ -51,17 +57,21 @@ export const WoListImageModal = props => {
                         resizeMode={AttachmentDimensions.RESIZEMODE}
                         style={WoListImgModalStyles.libImgView}
                       />
-                      <Text style={WoListImgModalStyles.opnLibTxt}>{Strings.OpenLibrary}</Text>
+                      <Text style={WoListImgModalStyles.opnLibTxt}>
+                        {Strings.OpenLibrary}
+                      </Text>
                     </View>
                   </TouchableOpacity>
-                  <TouchableOpacity onPress={props.props}>
+                  <TouchableOpacity onPress={ImageModal}>
                     <View style={WoListImgModalStyles.opnLibView}>
                       <Image
                         source={require('../../../../assets/Images/close.png')}
                         resizeMode={AttachmentDimensions.RESIZEMODE}
                         style={WoListImgModalStyles.closeimage}
                       />
-                      <Text style={WoListImgModalStyles.opnLibTxt}>{Strings.Close}</Text>
+                      <Text style={WoListImgModalStyles.opnLibTxt}>
+                        {Strings.Close}
+                      </Text>
                     </View>
                   </TouchableOpacity>
                 </View>
@@ -73,5 +83,3 @@ export const WoListImageModal = props => {
     </View>
   );
 };
-
-

@@ -22,6 +22,26 @@ export const getWorkorderListsasync = async user => {
   } catch (error) {}
 };
 
+
+
+export const getWorkorderDetailsasync = async (sono,custNo,user) => {
+  try {
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch('GET',  DEV_NINEPACK_URL + `/workorder/details/${sono}/${custNo}/${user}`,
+      {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+      })
+      .then(resp => resp.json())
+      .then(resJson => {
+        return resJson;
+      })
+      .catch(_err => {});
+    return res;
+  } catch (error) {}
+};
 export const shareFun = async item => {
   const User = await getUserFromStorageAsync('EmpID');
   Share.share({
