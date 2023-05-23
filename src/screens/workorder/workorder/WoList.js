@@ -128,8 +128,12 @@ const WoList = ({item, navigation}) => {
                     />
                   </TouchableOpacity>
                 )}
-                {Strings.LATITUDE in item.Customer &&
-                Strings.LONGITUDE in item.Customer ? (
+                {(Strings.LATITUDE in item.Customer &&
+                  Strings.LONGITUDE in item.Customer) ||
+                (item.Customer.latitude !== undefined &&
+                  item.Customer.longitude !== undefined) ||
+                (item.Customer.latitude !== '' &&
+                  item.Customer.longitude !== '') ? (
                   <TouchableOpacity
                     onPress={() =>
                       Linking.openURL(
