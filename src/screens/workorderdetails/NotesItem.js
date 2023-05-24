@@ -3,7 +3,7 @@ import React, {useState} from 'react';
 import Icon from 'react-native-vector-icons/Ionicons';
 import moment from 'moment';
 import NotesHistoryModal from './NotesHistoryModal';
-import { WoDetailsStyles } from './WoDetailsStyles';
+import {WoDetailsStyles} from './WoDetailsStyles';
 import Strings from '../../utils/Strings';
 import {IconSizes} from '../../utils/Values';
 import Colors from '../../utils/Colors';
@@ -26,21 +26,16 @@ const NotesItem = ({item, navigation}) => {
         <TouchableOpacity
           style={WoDetailsStyles.IconNoteView}
           onPress={() => setnotesViewExpanded(!notesViewExpanded)}>
-          <View
-            style={WoDetailsStyles.IconNoteView}>
+          <View style={WoDetailsStyles.IconNoteView}>
             <View style={WoDetailsStyles.threeview}>
-              <Icon
-                name={
-                  notesViewExpanded === true
-                    ? 'chevron-down-outline'
-                    : 'chevron-forward-outline'
+              <Image
+                source={
+                  notesViewExpanded
+                    ? require('../../assets/Images/profile.png')
+                    : require('../../assets/Images/profile.png')
                 }
                 size={IconSizes.SMALL}
                 color={Colors.shadow}
-              />
-              <Image
-                source={require('../../assets/Images/profile.png')}
-                style={WoDetailsStyles.avatarStyle}
               />
               <Text style={WoDetailsStyles.NoteSubjectView} numberOfLines={1}>
                 {item.owner}
@@ -49,8 +44,7 @@ const NotesItem = ({item, navigation}) => {
 
             <View style={WoDetailsStyles.threeview}>
               <View>
-                <Text
-                  style={WoDetailsStyles.reqDatesTxt}>
+                <Text style={WoDetailsStyles.reqDatesTxt}>
                   {moment(item.date_created).format('MM/DD/YYYY')} -{' '}
                   {moment(item.date_created).format('hh:mm A')}
                 </Text>
@@ -58,7 +52,7 @@ const NotesItem = ({item, navigation}) => {
               <View>
                 <TouchableOpacity onPress={() => handlesModal()}>
                   <View>
-                    <Icon name={'ellipsis-vertical'} size={IconSizes.SMALL}/>
+                    <Icon name={'ellipsis-vertical'} size={IconSizes.SMALL} />
                   </View>
                 </TouchableOpacity>
               </View>
@@ -69,7 +63,9 @@ const NotesItem = ({item, navigation}) => {
         {notesViewExpanded === true && (
           <View>
             <View style={WoDetailsStyles.NotesDetailMainView}>
-              <Text style={WoDetailsStyles.NotesDetailTextView}>{item.content}</Text>
+              <Text style={WoDetailsStyles.NotesDetailTextView}>
+                {item.content}
+              </Text>
             </View>
           </View>
         )}
@@ -77,16 +73,19 @@ const NotesItem = ({item, navigation}) => {
           <View style={WoDetailsStyles.collapseView}>
             <View>
               <View style={WoDetailsStyles.editView}>
-                <TouchableOpacity onPress={() => setNoteshistoryModal(true)}>
-                  <View style={WoDetailsStyles.pencil}>
-                    <Icon
-                      name={'pencil'}
-                      size={IconSizes.VERYSMALL}
-                      style={WoDetailsStyles.pencilIcon}
+                <View style={WoDetailsStyles.pencil}>
+                  <TouchableOpacity  onPress={() => setNoteshistoryModal(true)}>
+                  <View style={WoDetailsStyles.iconandText}>
+                    <Image
+                      source={require('../../assets/Images/history.png')}
+                      style={WoDetailsStyles.histImage}
                     />
-                    <Text style={WoDetailsStyles.editText}>{Strings.HISTORY}</Text>
+                    <Text style={WoDetailsStyles.editText}>
+                      {Strings.HISTORY}
+                    </Text>
                   </View>
-                </TouchableOpacity>
+                  </TouchableOpacity>
+                </View>
               </View>
             </View>
           </View>
@@ -103,5 +102,3 @@ const NotesItem = ({item, navigation}) => {
 };
 
 export default NotesItem;
-
-

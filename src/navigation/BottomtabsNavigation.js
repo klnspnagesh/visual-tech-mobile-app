@@ -8,6 +8,7 @@ import Mediacenter from '../screens/mediacenter/Mediacenter';
 import {COMMUNICATION, MEDIA_FILE, WORK_ORDER} from '../utils/constants';
 import Colors from '../utils/Colors';
 import Strings from '../utils/Strings';
+import {IconSizes} from '../utils/Values';
 
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName) => {
@@ -27,9 +28,9 @@ const handleBIcon = (focused, tabName) => {
   if (tabName === COMMUNICATION) {
     return (
       <Icon
-        name={focused === true ? 'chatbubble' : 'chatbubble-outline'}
-        size={30}
-        color={focused === true ? Colors.black2 : Colors.gray3}
+        name={focused ? 'chatbubble' : 'chatbubble-outline'}
+        size={IconSizes.MEDIUMLARGE}
+        color={focused ? Colors.black2 : Colors.gray3}
       />
     );
   }
@@ -37,9 +38,9 @@ const handleBIcon = (focused, tabName) => {
   if (tabName === MEDIA_FILE) {
     return (
       <Icon
-        name={focused === true ? 'book' : 'book-outline'}
-        size={30}
-        color={focused === true ? Colors.black2 : Colors.gray3}
+        name={focused ? 'book' : 'book-outline'}
+        size={IconSizes.MEDIUMLARGE}
+        color={focused ? Colors.black2 : Colors.gray3}
       />
     );
   }
@@ -51,7 +52,7 @@ const BottomtabsNavigation = () => {
       <StatusBar
         translucent={true}
         backgroundColor={Colors.white}
-        barStyle="dark-content"
+        barStyle={Colors.DARKCONTENT}
       />
       <Tab.Navigator>
         <Tab.Screen

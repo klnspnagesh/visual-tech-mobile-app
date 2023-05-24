@@ -38,6 +38,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
   const [loading, setLoading] = React.useState(true);
 
+
   const funExpand = item => {
     switch (item) {
       case 'Details':
@@ -365,10 +366,12 @@ const WorkOrderDetails = ({route, navigation}) => {
               <FlatList
                 data={
                   WoData.notes !== null || WoData.notes !== ''
-                    ? WoData.notes.sort(
-                        (a, b) =>
-                          new Date(b.date_created) - new Date(a.date_created),
-                      )
+                    ? WoData.notes
+                        .slice(0, 3)
+                        .sort(
+                          (a, b) =>
+                            new Date(b.date_created) - new Date(a.date_created),
+                        )
                     : ''
                 }
                 extraData={WoData.notes}

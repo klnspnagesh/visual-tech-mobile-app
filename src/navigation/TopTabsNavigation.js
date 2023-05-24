@@ -32,7 +32,7 @@ const TopTabsNavigation = ({route}) => {
     if (tabName === WORK_ORDER_DETAILS) {
       return (
         <Image
-          source={focused === true ? require(FilledDoc) : require(UnFilledDoc)}
+          source={focused  ? require(FilledDoc) : require(UnFilledDoc)}
           size={IconSizes.SMALL}
         />
       );
@@ -42,7 +42,7 @@ const TopTabsNavigation = ({route}) => {
       return (
         <Image
           source={
-            focused === true ? require(FilledWrench) : require(UnFilledWrench)
+            focused  ? require(FilledWrench) : require(UnFilledWrench)
           }
           size={IconSizes.SMALL}
         />
@@ -52,7 +52,7 @@ const TopTabsNavigation = ({route}) => {
       return (
         <Image
           source={
-            focused === true ? require(FilledLibrary) : require(UnFilledLibrary)
+            focused  ? require(FilledLibrary) : require(UnFilledLibrary)
           }
           size={IconSizes.SMALL}
         />

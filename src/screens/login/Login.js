@@ -26,6 +26,14 @@ const Login = ({navigation}) => {
   const [isvalid, setisvalid] = React.useState(false);
   const [errTxt, seterrTxt] = React.useState('');
 
+  const clearTextInputs = () =>{
+    setCompanyId('');
+    setUsername('');
+    setPassword('');
+    setisvalid(false);
+    seterrTxt('');
+  };
+
   const handleButton = async () => {
     if (
       companyId.length === 0 ||
@@ -45,6 +53,7 @@ const Login = ({navigation}) => {
             params: username,
             navigation: navigation,
           });
+          clearTextInputs();
         } else {
           setisvalid(true);
           seterrTxt(res.reason);
