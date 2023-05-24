@@ -14,7 +14,7 @@ import Workorderstyles from './WorkorderStyles';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {shareFun} from '../../../services/WorkOrderService';
 import {
- Status,
+  Status,
   TOP_TABS_NAVIGATION,
   EQUIPMENT,
   LIBRARY,
@@ -22,9 +22,9 @@ import {
 import CustomText from '../../../components/atoms/CustomText';
 import Colors from '../../../utils/Colors';
 import {WoListImageModal} from '../../workorder/modals/wolistimagemodal/WoListImageModal';
-import  CustomerModal  from '../../workorder/modals/customermodal/CustomerModal';
+import CustomerModal from '../../workorder/modals/customermodal/CustomerModal';
 import Strings from '../../../utils/Strings';
-import { AttachmentDimensions } from '../../../utils/Values';
+import {AttachmentDimensions, IconSizes} from '../../../utils/Values';
 
 const WoList = ({item, navigation}) => {
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
@@ -82,7 +82,7 @@ const WoList = ({item, navigation}) => {
                 <View>
                   <CustomText
                     txtStyle={Workorderstyles.woNameText}
-                    text={`Work Order Name#${item.id}`}
+                    text={Strings.workOrderName + item.id}
                   />
                 </View>
               </View>
@@ -105,32 +105,62 @@ const WoList = ({item, navigation}) => {
                   txtStyle={Workorderstyles.reqDate}
                   text={moment(item.request_date).format('MM/DD/YYYY')}
                 />
-                <TouchableOpacity
-                onPress={() => {setCustomerModalVisible(true); setCustName(item.Customer.name);}}>
-                  <Icon
-                    name="person"
-                    size={18}
-                    color={Colors.black2}
-                    style={Workorderstyles.iconsStyle}
-                  />
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() =>
-                    Linking.openURL(
-                      `google.navigation:q=${item.Customer.latitude}+${item.Customer.longitude}`,
-                    )
-                  }>
-                  <Icon
-                    name="location"
-                    size={18}
-                    color={Colors.black2}
-                    style={Workorderstyles.iconsStyle}
-                  />
-                </TouchableOpacity>
+                {item.Customer.id === undefined || item.Customer.id === 0 ? (
+                  <TouchableOpacity>
+                    <Icon
+                      name="person"
+                      size={IconSizes.VERYSMALL}
+                      color={Colors.black4}
+                      style={Workorderstyles.iconsStyle}
+                    />
+                  </TouchableOpacity>
+                ) : (
+                  <TouchableOpacity
+                    onPress={() => {
+                      setCustomerModalVisible(true);
+                      setCustName(item.Customer.name);
+                    }}>
+                    <Icon
+                      name="person"
+                      size={IconSizes.VERYSMALL}
+                      color={Colors.black2}
+                      style={Workorderstyles.iconsStyle}
+                    />
+                  </TouchableOpacity>
+                )}
+                {(Strings.LATITUDE in item.Customer &&
+                  Strings.LONGITUDE in item.Customer) ||
+                (item.Customer.latitude !== undefined &&
+                  item.Customer.longitude !== undefined) ||
+                (item.Customer.latitude !== '' &&
+                  item.Customer.longitude !== '') ? (
+                  <TouchableOpacity
+                    onPress={() =>
+                      Linking.openURL(
+                        `google.navigation:q=${item.Customer.latitude}+${item.Customer.longitude}`,
+                      )
+                    }>
+                    <Icon
+                      name="location"
+                      size={IconSizes.VERYSMALL}
+                      color={Colors.black2}
+                      style={Workorderstyles.iconsStyle}
+                    />
+                  </TouchableOpacity>
+                ) : (
+                  <TouchableOpacity>
+                    <Icon
+                      name="location"
+                      size={IconSizes.VERYSMALL}
+                      color={Colors.black4}
+                      style={Workorderstyles.iconsStyle}
+                    />
+                  </TouchableOpacity>
+                )}
                 <TouchableOpacity onPress={() => shareFun(item)}>
                   <Icon
                     name="share-social"
-                    size={18}
+                    size={IconSizes.VERYSMALL}
                     color={Colors.black2}
                     style={Workorderstyles.iconsStyle}
                   />
@@ -177,7 +207,7 @@ const WoList = ({item, navigation}) => {
                   ) : (
                     <TouchableOpacity
                       onPress={() => settagViewExpanded(!tagViewExpanded)}>
-                         <Image
+                      <Image
                         source={require('../../../assets/Images/3dots.png')}
                         style={Workorderstyles.threedots}
                       />
@@ -322,7 +352,7 @@ const WoList = ({item, navigation}) => {
         props={() => setImageModalVisible(false)}
         props2={ImageModalVisible}
       />
-        <CustomerModal
+      <CustomerModal
         props={() => setCustomerModalVisible(false)}
         props3={CustomerModalVisible}
         customerName={custName}

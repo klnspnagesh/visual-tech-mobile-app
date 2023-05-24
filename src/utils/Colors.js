@@ -2,6 +2,7 @@ export default {
   white: '#FFFFFF',
   black: '#000000',
   black2: '#3A3D41',
+  black4: '#C6C8CA',
   gray1: '#333333',
   gray2: '#4F4F4F',
   gray_2: '#D3D7D9',
