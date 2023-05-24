@@ -104,6 +104,7 @@ const Workorder = ({navigation, route}) => {
         headerStyle={Workorderstyles.headerStyle}
         textColor={Colors.shadow}
         textSize={FontsValues.SEMILARGE}
+        navigation={navigation}
       />
       <Filters
         handleWOnumberfilter={handleWOFilter}

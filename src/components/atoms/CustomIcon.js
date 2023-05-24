@@ -1,12 +1,8 @@
-import {Image, TouchableOpacity} from 'react-native';
+import {Image} from 'react-native';
 import React from 'react';
 
-const CustomIcon = ({imageUrl, imageStyle, handleIcon}) => {
-  return (
-    <TouchableOpacity onPress={handleIcon}>
-      <Image source={imageUrl} style={imageStyle} />
-    </TouchableOpacity>
-  );
+const CustomIcon = ({imageUrl, imageStyle}) => {
+  return <Image source={imageUrl} style={imageStyle} />;
 };
 
 export default CustomIcon;

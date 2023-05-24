@@ -1,12 +1,439 @@
-import React from 'react';
-import {View, Text} from 'react-native';
-import { WoDetailsStyles } from './WoDetailsStyles';
+import React, {useEffect, useState} from 'react';
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  Image,
+  FlatList,
+  TextInput,
+} from 'react-native';
+import {
+  Collapse,
+  CollapseHeader,
+  CollapseBody,
+} from 'accordion-collapse-react-native';
+import Icon from 'react-native-vector-icons/Ionicons';
+import {WoDetailsStyles} from './WoDetailsStyles';
+import NotesItem from './NotesItem';
+import moment from 'moment';
+import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
+import Loader from '../../utils/Loader';
+import ColorModal from './ColorModal';
+import Strings from '../../utils/Strings';
+import Colors from '../../utils/Colors';
+import {IconSizes} from '../../utils/Values';
 
-const WorkOrderDetails = () => {
+const WorkOrderDetails = ({route, navigation}) => {
+  const {sono, custNo} = route.params;
+
+  const [WoData, setWoData] = useState(null);
+  const [DetailsExpanded, setDetailsExpanded] = React.useState(false);
+  const [NotesExpanded, setNotesExpanded] = React.useState(false);
+  const [EquipmentsExpanded, setEquipmentsExpanded] = React.useState(false);
+  const [CommunicationsExpanded, setCommunicationsExpanded] =
+    React.useState(false);
+  const [tagViewExpanded, settagViewExpanded] = React.useState(false);
+  const [ColorModalVisible, setColorModalVisible] = React.useState(false);
+  const [loading, setLoading] = React.useState(true);
+
+  const funExpand = item => {
+    switch (item) {
+      case 'Details':
+        setDetailsExpanded(!DetailsExpanded);
+        break;
+      case 'Notes':
+        setNotesExpanded(!NotesExpanded);
+        break;
+      case 'Equipments':
+        setEquipmentsExpanded(!EquipmentsExpanded);
+        break;
+      case 'Communications':
+        setCommunicationsExpanded(!CommunicationsExpanded);
+        break;
+      default:
+        break;
+    }
+  };
+
+  const getWorkOrdersDetails = React.useCallback(async () => {
+    setLoading(true);
+    const user = await getUserFromStorageAsync(Strings.EMPID);
+    const res = await getWorkorderDetailsasync(sono, user, custNo);
+    setWoData(res);
+    setLoading(false);
+  }, [sono, custNo]);
+
+  useEffect(() => {
+    getWorkOrdersDetails();
+  }, [getWorkOrdersDetails]);
+
+  if (!WoData) {
+    return (
+      <View style={WoDetailsStyles.loaderView}>
+        <Loader />
+      </View>
+    );
+  }
+
   return (
-    <View style={WoDetailsStyles.mainView}>
-      <Text>hi</Text>
-    </View>
+    <ScrollView style={WoDetailsStyles.mainView}>
+      {loading === true ? (
+        <Loader />
+      ) : (
+        <View>
+          <Collapse
+            isExpanded={!DetailsExpanded}
+            onToggle={isExpanded => setDetailsExpanded(isExpanded)}>
+            <CollapseHeader>
+              <TouchableOpacity
+                onPress={() => funExpand('Details')}
+                style={WoDetailsStyles.collapseHeaderView}>
+                <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
+                  <View style={WoDetailsStyles.iconTxtView}>
+                    <Icon
+                      name={
+                        DetailsExpanded === false
+                          ? 'chevron-down-outline'
+                          : 'chevron-forward-outline'
+                      }
+                      size={IconSizes.LARGE}
+                      color={Colors.shadow}
+                      style={WoDetailsStyles.iconStyle}
+                    />
+                    <Text style={WoDetailsStyles.headerTextStyle}>
+                      {Strings.DETAILS}
+                    </Text>
+                  </View>
+                </View>
+              </TouchableOpacity>
+            </CollapseHeader>
+            <CollapseBody>
+              <View style={WoDetailsStyles.detailsMainView}>
+                <View style={WoDetailsStyles.servicedateView}>
+                  <Text style={WoDetailsStyles.servicetypeText}>
+                    {WoData && WoData.WorkOrderDetails
+                      ? WoData.WorkOrderDetails.problem_code
+                      : ''}
+                  </Text>
+                  <Text style={WoDetailsStyles.reqDateTxt}>
+                    {WoData && WoData.WorkOrderDetails
+                      ? moment(WoData.WorkOrderDetails.request_date).format(
+                          'MM/DD/YYYY',
+                        )
+                      : ''}
+                  </Text>
+                </View>
+                <TouchableOpacity onPress={() => setColorModalVisible(true)}>
+                  <View style={WoDetailsStyles.DetailsRighttagView}>
+                    <Text style={WoDetailsStyles.DetailsRightTagTxt}>
+                      {Strings.TAGS}
+                    </Text>
+                    <Image
+                      source={require('../../assets/Images/Add_round.png')}
+                      style={WoDetailsStyles.DetailsAddImage}
+                    />
+                  </View>
+                </TouchableOpacity>
+              </View>
+              <View style={WoDetailsStyles.DetailsTagsView}>
+                <Text style={WoDetailsStyles.firstTagView}>
+                  {Strings.SPANISHPREFFERED}
+                </Text>
+                <Text style={WoDetailsStyles.secondTagView}>
+                  {Strings.GATECODE}
+                </Text>
+                <Text style={WoDetailsStyles.thirdTagView}>{Strings.TAG}</Text>
+                <TouchableOpacity
+                  onPress={() => settagViewExpanded(!tagViewExpanded)}>
+                  <Image
+                    source={require('../../assets/Images/3dots.png')}
+                    style={WoDetailsStyles.threedots}
+                  />
+                </TouchableOpacity>
+              </View>
+              <View>
+                {tagViewExpanded === true && (
+                  <View style={WoDetailsStyles.tagExpandedMainView}>
+                    <Text style={WoDetailsStyles.allTagsTxt}>
+                      {Strings.TAG}
+                    </Text>
+                    <Text style={WoDetailsStyles.allTagsTxt}>
+                      {Strings.TAG}
+                    </Text>
+                    <Text style={WoDetailsStyles.allTagsTxt}>
+                      {Strings.TAG}
+                    </Text>
+                    <Text style={WoDetailsStyles.allTagsTxt}>
+                      {Strings.TAG}
+                    </Text>
+                    <Text style={WoDetailsStyles.allTagsTxt}>
+                      {Strings.TAG}
+                    </Text>
+                  </View>
+                )}
+              </View>
+              <View style={WoDetailsStyles.descriptionView}>
+                <Text style={WoDetailsStyles.descTxt}>
+                  {Strings.DETAILSDESC}
+                </Text>
+              </View>
+
+              <View style={WoDetailsStyles.bottomView} />
+            </CollapseBody>
+          </Collapse>
+          <Collapse
+            isExpanded={!EquipmentsExpanded}
+            onToggle={isExpanded => setEquipmentsExpanded(isExpanded)}>
+            <CollapseHeader style={WoDetailsStyles.collapseHeaderbgColor}>
+              <TouchableOpacity
+                onPress={() => funExpand('Equipments')}
+                style={WoDetailsStyles.collapseHeaderView}>
+                <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
+                  <View style={WoDetailsStyles.iconTxtView}>
+                    <Icon
+                      name={
+                        EquipmentsExpanded === false
+                          ? 'chevron-down-outline'
+                          : 'chevron-forward-outline'
+                      }
+                      size={IconSizes.LARGE}
+                      color={Colors.shadow}
+                      style={WoDetailsStyles.iconStyle}
+                    />
+                    <Text style={WoDetailsStyles.headerTextStyle}>
+                      {Strings.EQUIPMENTS} (
+                      {WoData.WorkOrderDetails.equipments.length})
+                    </Text>
+                  </View>
+                  <View style={WoDetailsStyles.eqptView}>
+                    <TouchableOpacity>
+                      <Image
+                        source={require('../../assets/Images/arrow_main.png')}
+                      />
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </TouchableOpacity>
+            </CollapseHeader>
+            <CollapseBody>
+              {WoData &&
+              WoData.WorkOrderDetails &&
+              WoData.WorkOrderDetails.equipments.length > 0 ? (
+                <View>
+                  <View style={WoDetailsStyles.searchView}>
+                    <Icon
+                      name="search"
+                      size={IconSizes.SEMISMALL}
+                      color={Colors.black3}
+                    />
+                    <TextInput
+                      style={WoDetailsStyles.txtInputStyle}
+                      placeholder={Strings.SEARCHEQUIPMENT}
+                    />
+                  </View>
+                  {WoData.WorkOrderDetails?.equipments?.map(item => (
+                    <View>
+                      <View style={WoDetailsStyles.eqptMainView}>
+                        <View>
+                          <View>
+                            <Text
+                              numberofLines={1}
+                              style={WoDetailsStyles.eqptTxtView}>
+                              {item.equipment_name}
+                            </Text>
+                          </View>
+                        </View>
+                        <View style={WoDetailsStyles.srNoView}>
+                          <Text style={WoDetailsStyles.srNoTxt}>
+                            {Strings.SERIALNUMBER} {item.serial_number}
+                          </Text>
+                          <TouchableOpacity
+                            onPress={() => setColorModalVisible(true)}>
+                            <View style={WoDetailsStyles.tagImgView}>
+                              <Text style={WoDetailsStyles.tagImgTxt}>
+                                {Strings.TAGS}
+                              </Text>
+                              <Image
+                                source={require('../../assets/Images/Add_round.png')}
+                                style={WoDetailsStyles.addImgWhite}
+                              />
+                            </View>
+                          </TouchableOpacity>
+                        </View>
+                      </View>
+
+                      <View style={WoDetailsStyles.tagExpandedMainView}>
+                        <Text style={WoDetailsStyles.allTagsTxt}>
+                          {Strings.TAG}
+                        </Text>
+                        <Text style={WoDetailsStyles.allTagsTxt}>
+                          {Strings.TAG}
+                        </Text>
+                        <Text style={WoDetailsStyles.allTagsTxt}>
+                          {Strings.TAG}
+                        </Text>
+                        <Text style={WoDetailsStyles.allTagsTxt}>
+                          {Strings.TAG}
+                        </Text>
+                        <Text style={WoDetailsStyles.allTagsTxt}>
+                          {Strings.TAG}
+                        </Text>
+                      </View>
+                      <View style={WoDetailsStyles.tagExpandedImgMainView}>
+                        <TouchableOpacity>
+                          <Image
+                            source={require('../../assets/Images/acImage.png')}
+                            style={WoDetailsStyles.imgStyle}
+                          />
+                        </TouchableOpacity>
+                        <TouchableOpacity>
+                          <Image
+                            source={require('../../assets/Images/acImage.png')}
+                            style={WoDetailsStyles.imgStyle2}
+                          />
+                        </TouchableOpacity>
+                        <TouchableOpacity>
+                          <Image
+                            source={require('../../assets/Images/acImage.png')}
+                            style={WoDetailsStyles.imgStyle2}
+                          />
+                        </TouchableOpacity>
+                        <TouchableOpacity>
+                          <Image
+                            source={require('../../assets/Images/acImage.png')}
+                            style={WoDetailsStyles.imgStyle2}
+                          />
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                  ))}
+                </View>
+              ) : (
+                <Text style={WoDetailsStyles.noeqptTxt}>
+                  {Strings.NOEQUIPMENTS}
+                </Text>
+              )}
+            </CollapseBody>
+          </Collapse>
+          <View style={WoDetailsStyles.gapView} />
+          <Collapse
+            isExpanded={!NotesExpanded}
+            onToggle={isExpanded => setNotesExpanded(isExpanded)}>
+            <CollapseHeader style={WoDetailsStyles.collapseHeaderbgColor}>
+              <View style={WoDetailsStyles.notes}>
+                <TouchableOpacity
+                  onPress={() => funExpand('Notes')}
+                  style={WoDetailsStyles.collapseHeaderView}>
+                  <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
+                    <View style={WoDetailsStyles.iconTxtView}>
+                      <Icon
+                        name={
+                          NotesExpanded === false
+                            ? 'chevron-down-outline'
+                            : 'chevron-forward-outline'
+                        }
+                        size={IconSizes.LARGE}
+                        color={Colors.shadow}
+                        style={WoDetailsStyles.iconStyle}
+                      />
+                      <Text style={WoDetailsStyles.headerTextStyle}>
+                        {Strings.NOTES} ({WoData.notes.length})
+                      </Text>
+                    </View>
+                    <View style={WoDetailsStyles.notesMain}>
+                      <TouchableOpacity style={WoDetailsStyles.imageIconView}>
+                        <Image
+                          source={require('../../assets/Images/add_main.png')}
+                          style={WoDetailsStyles.addNoteIcon}
+                        />
+                        <TouchableOpacity />
+
+                        <TouchableOpacity>
+                          <Image
+                            source={require('../../assets/Images/arrow_main.png')}
+                          />
+                        </TouchableOpacity>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                </TouchableOpacity>
+              </View>
+            </CollapseHeader>
+            <CollapseBody>
+              <FlatList
+                data={
+                  WoData.notes !== null || WoData.notes !== ''
+                    ? WoData.notes.sort(
+                        (a, b) =>
+                          new Date(b.date_created) - new Date(a.date_created),
+                      )
+                    : ''
+                }
+                extraData={WoData.notes}
+                keyExtractor={item => item.id}
+                initialNumToRender={WoData.noteslength}
+                renderItem={({item}) => (
+                  <NotesItem item={item} params={route.params} />
+                )}
+              />
+            </CollapseBody>
+          </Collapse>
+          <Collapse
+            isExpanded={!CommunicationsExpanded}
+            onToggle={isExpanded => setCommunicationsExpanded(isExpanded)}>
+            <CollapseHeader>
+              <TouchableOpacity
+                onPress={() => funExpand('Communications')}
+                style={WoDetailsStyles.collapseHeaderView}>
+                <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
+                  <View style={WoDetailsStyles.iconTxtView}>
+                    <Icon
+                      name={
+                        CommunicationsExpanded === false
+                          ? 'chevron-down-outline'
+                          : 'chevron-forward-outline'
+                      }
+                      size={IconSizes.LARGE}
+                      color={Colors.shadow}
+                      style={WoDetailsStyles.iconStyle}
+                    />
+                    <Text style={WoDetailsStyles.headerTextStyle}>
+                      {Strings.COMMUNICATION}
+                    </Text>
+                  </View>
+                  <View style={WoDetailsStyles.communicationIcn}>
+                    <TouchableOpacity style={WoDetailsStyles.imageIconView}>
+                      <Image
+                        source={require('../../assets/Images/add_main.png')}
+                        style={WoDetailsStyles.addNoteIcon}
+                      />
+                      <TouchableOpacity />
+
+                      <TouchableOpacity>
+                        <Image
+                          source={require('../../assets/Images/arrow_main.png')}
+                        />
+                      </TouchableOpacity>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </TouchableOpacity>
+            </CollapseHeader>
+            <CollapseBody>
+              <View style={WoDetailsStyles.bottomView} />
+            </CollapseBody>
+          </Collapse>
+          <ColorModal
+            handlecolorModal={() => setColorModalVisible(false)}
+            handleCloseModal={ColorModalVisible}
+            navigation={navigation}
+          />
+        </View>
+      )}
+    </ScrollView>
   );
 };
+
 export default WorkOrderDetails;
