@@ -35,6 +35,7 @@ export const IconSizes = {
   SMALL: 20,
   MEDIUM: 22,
   LARGE: 25,
+  MEDIUMLARGE:30,
   EXTRALARGE: 60,
 };
 
