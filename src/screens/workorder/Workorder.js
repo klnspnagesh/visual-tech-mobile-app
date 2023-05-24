@@ -14,6 +14,7 @@ import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
 import moment from 'moment';
 import {FontsValues, IconSizes, SearchDimensions} from '../../utils/Values';
+import {WODateFilter} from '../../utils/constants';
 
 const Workorder = ({navigation, route}) => {
   const [workOrderList, setWorkOrderList] = useState([]);
@@ -40,7 +41,6 @@ const Workorder = ({navigation, route}) => {
     setLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await workorderListAsync(user);
-    console.log(res);
     setWorkOrderList(res.WorkOrderList);
     setWoListforFilter(res.WorkOrderList);
     (async () => {
@@ -71,16 +71,11 @@ const Workorder = ({navigation, route}) => {
   };
 
   const handleConfirm = date => {
-    console.warn(
-      'A date has been picked: ',
-      moment(date).format('YYYY-MM-DD[T]HH:mm:ss'),
-    );
     const sortWOByDate = woListforFilter.filter(
       item =>
-        moment(item.request_date).format('YYYY-MM-DD') ===
-          moment(date).format('YYYY-MM-DD') && item,
+        moment(item.request_date).format(WODateFilter) ===
+          moment(date).format(WODateFilter) && item,
     );
-    console.log(sortWOByDate);
     setWorkOrderList(sortWOByDate);
     hideDatePicker();
   };
@@ -94,7 +89,6 @@ const Workorder = ({navigation, route}) => {
       const WoListByStatus = woListforFilter.filter(item =>
         status.includes(item.status),
       );
-      console.log(WoListByStatus);
       setWorkOrderList(WoListByStatus);
     } else {
       setWorkOrderList(woListforFilter);
