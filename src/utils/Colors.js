@@ -52,4 +52,5 @@ export default {
   loader:'#59A9F4',
   plcTxtColor:'#aaa',
   modalbgColor:'rgba(0, 0, 0, 0.5)',
+  DARKCONTENT:'dark-content',
 };

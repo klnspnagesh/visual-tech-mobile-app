@@ -32,7 +32,7 @@ const WoList = ({item, navigation}) => {
   const [CustomerModalVisible, setCustomerModalVisible] = React.useState(false);
   const [custName, setCustName] = React.useState('');
   const [CustDesc, setCustDesc] = React.useState('');
-  const [WoImage,SetWoImage] = React.useState('');
+  const [WoImage, SetWoImage] = React.useState('');
 
   const statusStyles = () => {
     if (item.status === Status.COMPLETED) {
@@ -56,7 +56,6 @@ const WoList = ({item, navigation}) => {
       return Workorderstyles.statusHoldtxt;
     }
   };
-
 
   return (
     <View style={Workorderstyles.listPageMainView}>
@@ -342,43 +341,29 @@ const WoList = ({item, navigation}) => {
                 </View>
 
                 <View style={Workorderstyles.descriptionView}>
-                  {item.description.length > 0 ? (
-                    <CustomText
-                      txtStyle={Workorderstyles.descTextView}
-                      text={item.description}
-                    />
-                  ) : (
-                    <CustomText
-                      txtStyle={Workorderstyles.descTextView}
-                      text={Strings.custdescription}
-                    />
-                  )}
+                  <CustomText
+                    txtStyle={Workorderstyles.descTextView}
+                    text={item.description}
+                  />
                 </View>
 
                 <View style={Workorderstyles.imagesView}>
                   <View style={Workorderstyles.apiImage}>
-                    {item.attachments.length > 0 ? (
-                      item.attachments.map(it => (
-                        <View style={Workorderstyles.imageLeft}>
-                          <TouchableOpacity onPress={() => {setImageModalVisible(true); SetWoImage(it.thumbnail);}}>
-                            <Image
-                              key={it.ID}
-                              source={{uri: it.thumbnail}}
-                              style={Workorderstyles.imageStyle}
-                            />
-                          </TouchableOpacity>
-                        </View>
-                      ))
-                    ) : (
+                    {item.attachments.map(it => (
                       <View style={Workorderstyles.imageLeft}>
-                        <TouchableOpacity>
-                        <Image
-                          source={require('../../../assets/Images/noimage.jpg')}
-                          style={Workorderstyles.imageStyle}
-                        />
+                        <TouchableOpacity
+                          onPress={() => {
+                            setImageModalVisible(true);
+                            SetWoImage(it.thumbnail);
+                          }}>
+                          <Image
+                            key={it.ID}
+                            source={{uri: it.thumbnail}}
+                            style={Workorderstyles.imageStyle}
+                          />
                         </TouchableOpacity>
                       </View>
-                    )}
+                    ))}
                   </View>
                 </View>
                 <View style={Workorderstyles.bottomView} />
