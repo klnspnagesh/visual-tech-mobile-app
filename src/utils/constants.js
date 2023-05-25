@@ -4,13 +4,11 @@ export const CONTENT_TYPE = 'application/json';
 export const ACCEPT = 'application/json';
 export const EMP_NAME = 'EmpName';
 
-
-
 export const Status = {
   TO_DO: 'To Do',
   IN_PROGRESS: 'In Progress',
   COMPLETED: 'Completed',
-  HOLD:'Hold',
+  HOLD: 'Hold',
 };
 
 export const LOGIN = 'Login';
@@ -26,4 +24,8 @@ export const WORK_ORDER = 'work order';
 export const COMMUNICATION = 'Communication';
 export const MEDIA_FILE = 'media file';
 
-
+//Workorder filter values
+export const WORK_ORDER_DETAILS = 'Details';
+export const WORK_FLOW = 'workflows';
+export const LIBRARYs = 'Library';
+export const WODateFilter = 'YYYY-MM-DD';

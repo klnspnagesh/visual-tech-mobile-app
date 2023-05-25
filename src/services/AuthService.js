@@ -7,14 +7,17 @@ import {
 } from '../utils/constants';
 import {saveUserInLocalStorageAsync} from './LocalStorage';
 
-export const loginAsync = async (username, password, companyId) => {
+
+
+
+export const loginAsync = async (username, password,companyId) => {
   try {
     const res = await RNFetchBlob.config({
       trusty: true,
     })
       .fetch(
         'GET',
-        DEV_NINEPACK_URL + `/auth/${username}/${password}/company/${companyId}`,
+       DEV_NINEPACK_URL + `/auth/${username}/${password}/company/${companyId}?sponsor_id=12&ip_address=12&os=12&device=12&app_type=12`,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -54,7 +57,6 @@ export const workorderListAsync = async userId => {
       .catch(err => {
         return err;
       });
-
     return res;
   } catch (error) {}
 };

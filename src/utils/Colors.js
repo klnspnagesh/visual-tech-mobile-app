@@ -14,6 +14,7 @@ export default {
   gray7: '#BEC2C5',
   gray_7: '#60666C',
  searchColor:'#37393C',
+ bgColor:'#F2F2F2',
   gray9: '#898F95',
   gray_10: '#C4C4C4',
   blue_1: '#D1E9FF',
@@ -23,6 +24,7 @@ export default {
   blue_9: '#002A51',
   red: '#EB5757',
   shadow:'#000',
+  details:'#585A5B',
   background: '#FAFAFA',
   screenHeaderBorder: '#BEC2C5',
   searchContainer: '#EFF0F1',
@@ -49,4 +51,6 @@ export default {
   red2:'#Ff0000',
   loader:'#59A9F4',
   plcTxtColor:'#aaa',
+  modalbgColor:'rgba(0, 0, 0, 0.5)',
+  DARKCONTENT:'dark-content',
 };

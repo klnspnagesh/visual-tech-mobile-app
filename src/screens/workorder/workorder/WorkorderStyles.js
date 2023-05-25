@@ -1,12 +1,13 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../utils/Colors';
-import { FontsValues,LettersSpacing,FontsFamily } from '../../../utils/Values';
+import {FontsValues, LettersSpacing, FontsFamily} from '../../../utils/Values';
 
 const Workorderstyles = StyleSheet.create({
   mainView: {
     flex: 1,
     backgroundColor: Colors.white,
   },
+  custView: {width: 105},
   subView: {flex: 1},
   header3Views: {
     marginTop: 20,
@@ -79,7 +80,7 @@ const Workorderstyles = StyleSheet.create({
     height: 35,
     marginTop: 6,
     fontSize: FontsValues.SMALL,
-    letterSpacing:LettersSpacing.NORMAL,
+    letterSpacing: LettersSpacing.NORMAL,
     fontFamily: FontsFamily.SOFIAPROBOLD,
   },
   noWoView: {flex: 2, justifyContent: 'center', alignItems: 'center'},
@@ -87,7 +88,7 @@ const Workorderstyles = StyleSheet.create({
     textAlign: 'center',
     fontSize: FontsValues.SMALL,
     color: Colors.gray_7,
-    fontFamily:  FontsFamily.SOFIAPROREGULAR,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
   },
   calenderFiltericonStyle: {marginTop: 2, marginLeft: 3},
   // ....................Listui..................
@@ -108,22 +109,21 @@ const Workorderstyles = StyleSheet.create({
   woNameText: {
     fontSize: FontsValues.SEMIMEDIUM,
     color: Colors.black2,
-    letterSpacing:LettersSpacing.NORMAL,
+    letterSpacing: LettersSpacing.NORMAL,
     marginLeft: 3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
   },
   customerText: {
     fontSize: FontsValues.SEMIMEDIUM,
     color: Colors.black2,
-    letterSpacing:LettersSpacing.NORMAL,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    width: LettersSpacing.EMLARGE,
+    letterSpacing: LettersSpacing.NORMAL,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
   },
   reqDate: {
     marginRight: 10,
-    fontFamily:  FontsFamily.SOFIAPROREGULAR,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontSize: FontsValues.SEMIMEDIUM,
-    letterSpacing:LettersSpacing.NORMAL,
+    letterSpacing: LettersSpacing.NORMAL,
     color: Colors.black2,
   },
   reqDateView: {flexDirection: 'row'},
@@ -142,7 +142,7 @@ const Workorderstyles = StyleSheet.create({
   tag1View: {
     height: 22,
     width: 56,
-    backgroundColor:Colors.gray_7,
+    backgroundColor: Colors.gray_7,
     justifyContent: 'center',
     alignItems: 'center',
     borderRadius: 4,
@@ -158,15 +158,15 @@ const Workorderstyles = StyleSheet.create({
   },
   tagText: {
     fontSize: FontsValues.VERYSMALL,
-    color:Colors.white,
-    letterSpacing:LettersSpacing.EMLARGE,
+    color: Colors.white,
+    letterSpacing: LettersSpacing.EMLARGE,
   },
   descriptionView: {paddingHorizontal: 8},
   descTextView: {
-    fontFamily:  FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: FontsValues.SEMISMALL,
     lineHeight: 18,
-    letterSpacing:LettersSpacing.NORMAL,
+    letterSpacing: LettersSpacing.NORMAL,
     color: Colors.black3,
   },
   WoEquipLibText: {
@@ -188,7 +188,7 @@ const Workorderstyles = StyleSheet.create({
     justifyContent: 'space-around',
   },
   statusCompleted: {
-    backgroundColor:Colors.cmptdStatusbg,
+    backgroundColor: Colors.cmptdStatusbg,
     marginLeft: 3,
     height: 20,
     width: 96,
@@ -206,7 +206,7 @@ const Workorderstyles = StyleSheet.create({
     borderRadius: 5,
   },
   statusToDo: {
-    backgroundColor:Colors.todostatusbgColor,
+    backgroundColor: Colors.todostatusbgColor,
     marginLeft: 3,
     height: 20,
     width: 96,
@@ -226,7 +226,7 @@ const Workorderstyles = StyleSheet.create({
   statusCompletedtxt: {
     color: Colors.cmptdStatustxt,
     fontSize: FontsValues.VERYSMALL,
-    fontFamily:  FontsFamily.SOFIAPROREGULAR,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
     letterSpacing: LettersSpacing.EMTIGHT,
     fontWeight: 'bold',
   },
@@ -234,18 +234,18 @@ const Workorderstyles = StyleSheet.create({
     color: Colors.inprgsStatustxt,
     fontSize: FontsValues.VERYSMALL,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
-    letterSpacing: LettersSpacing. EMTIGHT,
+    letterSpacing: LettersSpacing.EMTIGHT,
     fontWeight: 'bold',
   },
   statusToDotxt: {
     color: Colors.blue7,
     fontSize: FontsValues.VERYSMALL,
-    fontFamily:  FontsFamily.SOFIAPROREGULAR,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
     letterSpacing: LettersSpacing.EMTIGHT,
     fontWeight: 'bold',
   },
   statusHoldtxt: {
-    color:Colors.white,
+    color: Colors.white,
     fontSize: FontsValues.VERYSMALL,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     letterSpacing: LettersSpacing.EMTIGHT,
@@ -253,8 +253,8 @@ const Workorderstyles = StyleSheet.create({
   },
   threedots: {
     marginLeft: 3,
-    height:23,
-    width:23,
+    height: 23,
+    width: 23,
   },
   wrenchIconstyle: {
     height: 22,
@@ -272,11 +272,13 @@ const Workorderstyles = StyleSheet.create({
     height: 18,
     width: 22,
   },
+  apiImage: {flex: 1, flexDirection: 'row'},
   libraryIcon: {
     height: 22,
     width: 11,
     marginRight: 5,
   },
+  imageLeft:{marginLeft: 4},
   imagesView: {
     paddingHorizontal: 8,
     marginTop: 5,

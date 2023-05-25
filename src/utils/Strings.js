@@ -3,8 +3,8 @@ export default {
   EMPID: 'EmpID',
 
   //............WoList in Cust Keys.............//
-  LATITUDE : 'latitude',
-  LONGITUDE :'longitude',
+  LATITUDE: 'latitude',
+  LONGITUDE: 'longitude',
 
   //............Login.............//
   welcome: 'Welcome,',
@@ -22,7 +22,8 @@ export default {
   resetPassword: 'RESET PASSWORD',
   cancel: 'Cancel',
   hi: 'hi',
-  JustamomentweareloadingyourContent:'Just a moment, we are loading your content',
+  JustamomentweareloadingyourContent:
+    'Just a moment, we are loading your content',
   //............wolist.............//
   workOrders: 'Work Orders',
   date: 'Date',
@@ -31,7 +32,7 @@ export default {
   library: 'Library (0)',
   search: 'Search ',
   workOrder: 'Workorder',
-  communication: 'Communication',
+  communication: 'Communications',
   mediaCenter: 'Mediacenter',
   workOrderDetails: 'WorkOrderDetails',
   thereAreNoWorkOrderstoDisplay: 'There are no Work orders to display',
@@ -48,4 +49,38 @@ export default {
   Library: 'Library',
   OpenLibrary: 'Open Library',
   Close: 'Close',
+  call: 'Call',
+  message: 'Message',
+  direction: 'Direction',
+  workOrdersDetails: 'Details',
+  custdescription:'Director of the Chain of Zaxbys. Please contact for any billing issues. If there are any issues please reach out. ',
+
+  // settings......
+  settings:'Settings',
+  changepswd:'Change Password',
+  logout:'Log Out',
+  updateapp:'Update App',
+  appversion:'App Version 1.2',
+  passwordReset:'Password Reset',
+  pswdtxt:'An email has been sent to cscott@9packsoftware.com. If this is a valid email you should recieve instructions on how to reset your password. Check your Spam or Junk folder if you do not find it in your inbox.',
+  DETAILSDESC:'       Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod temporincididunt ut labore et dolore magna aliqua. Utenim ad minim veniam, quis nostrud exercitationullamco.',
+  retrnhome:'RETURN TO HOME SCREEN',
+  DETAILS:'Details',
+  TAG:'tag',
+  TAGS:'TAG',
+  EQUIPMENTS:'Equipments',
+  SEARCHEQUIPMENT:'Search Equipment',
+  NOTES:'Notes',
+  COMMUNICATION:'Communication',
+  GATECODE:'Gate Code',
+  SPANISHPREFFERED:'Spanish Preferred',
+  SERIALNUMBER:'SERIAL NUMBER',
+  NOEQUIPMENTS:'No Equipments',
+  HISTORY:'History',
+  NOTEHISTORY:'Note History',
+  CATEGORYCREATION:'Category Creation:',
+  TAGNAME:'Tag Name:',
+  TAGCOLOR:'Tag Color:',
+  SAVE:'Save',
+  CANCEL:'Cancel',
 };
