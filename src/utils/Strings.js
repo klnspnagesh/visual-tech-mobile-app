@@ -3,8 +3,8 @@ export default {
   EMPID: 'EmpID',
 
   //............WoList in Cust Keys.............//
-  LATITUDE : 'latitude',
-  LONGITUDE :'longitude',
+  LATITUDE: 'latitude',
+  LONGITUDE: 'longitude',
 
   //............Login.............//
   welcome: 'Welcome,',
@@ -32,7 +32,7 @@ export default {
   library: 'Library (0)',
   search: 'Search ',
   workOrder: 'Workorder',
-  communication: 'Communication',
+  communication: 'Communications',
   mediaCenter: 'Mediacenter',
   workOrderDetails: 'WorkOrderDetails',
   thereAreNoWorkOrderstoDisplay: 'There are no Work orders to display',

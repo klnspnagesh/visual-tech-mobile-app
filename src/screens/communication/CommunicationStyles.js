@@ -1,1 +1,16 @@
+import {StyleSheet} from 'react-native';
+import Colors from '../../utils/Colors';
 
+export const CommunicationsStyles = StyleSheet.create({
+  mainView: {
+    flex: 1,
+    backgroundColor: Colors.white,
+  },
+  headerStyle: {
+    width: '95%',
+    height: 50,
+    flexDirection: 'row',
+    alignSelf: 'center',
+    justifyContent: 'space-between',
+  },
+});
