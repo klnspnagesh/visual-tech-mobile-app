@@ -91,7 +91,7 @@ const StatusOptionModal = ({Visible, closeModal, handleWOListByStatus}) => {
                         {Status.TO_DO}
                       </Text>
                       <Icon
-                        name={isTodo === true ? 'ellipse-outline' : 'ellipse'}
+                        name={isTodo === false ? 'ellipse-outline' : 'ellipse'}
                         size={IconSizes.SMALL}
                         color={Colors.grey35}
                         style={StatusOptionModalStyle.statusIcon}
@@ -106,7 +106,7 @@ const StatusOptionModal = ({Visible, closeModal, handleWOListByStatus}) => {
                       </Text>
                       <Icon
                         name={
-                          isInProgress === true ? 'ellipse-outline' : 'ellipse'
+                          isInProgress === false ? 'ellipse-outline' : 'ellipse'
                         }
                         size={IconSizes.SMALL}
                         color={Colors.grey35}
@@ -121,7 +121,7 @@ const StatusOptionModal = ({Visible, closeModal, handleWOListByStatus}) => {
                         {Status.HOLD}
                       </Text>
                       <Icon
-                        name={isHold === true ? 'ellipse-outline' : 'ellipse'}
+                        name={isHold === false ? 'ellipse-outline' : 'ellipse'}
                         size={IconSizes.SMALL}
                         color={Colors.grey35}
                         style={StatusOptionModalStyle.statusIcon}
@@ -136,7 +136,7 @@ const StatusOptionModal = ({Visible, closeModal, handleWOListByStatus}) => {
                       </Text>
                       <Icon
                         name={
-                          isCompleted === true ? 'ellipse-outline' : 'ellipse'
+                          isCompleted === false ? 'ellipse-outline' : 'ellipse'
                         }
                         size={IconSizes.SMALL}
                         color={Colors.grey35}
