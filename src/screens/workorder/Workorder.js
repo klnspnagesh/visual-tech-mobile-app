@@ -23,16 +23,14 @@ const Workorder = ({navigation, route}) => {
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [statusModal, setStausModal] = useState(false);
   const [loading, setLoading] = React.useState(true);
-
-  const [duplicatedWoList, setDuplicatedWoList] = React.useState([]);
   const [search, setSearch] = useState('');
 
   const searchFilterFunction = text => {
     if (text) {
-      const searchResults = workOrderList.filter(item => {
+      const searchResults = [...woListforFilter].filter(item => {
         return item?.id?.toString().toLowerCase().includes(text?.toLowerCase());
       });
-      setDuplicatedWoList(text ? searchResults : workOrderList);
+      setWorkOrderList(text ? searchResults : woListforFilter);
     }
     setSearch(text);
   };
@@ -43,11 +41,6 @@ const Workorder = ({navigation, route}) => {
     const res = await workorderListAsync(user);
     setWorkOrderList(res.WorkOrderList);
     setWoListforFilter(res.WorkOrderList);
-    (async () => {
-      try {
-        setDuplicatedWoList(res.WorkOrderList);
-      } catch (error) {}
-    })();
     setLoading(false);
   }, []);
 
@@ -55,14 +48,16 @@ const Workorder = ({navigation, route}) => {
     setSearch('');
     getWorkOrdersList();
   }, [getWorkOrdersList]);
+
   const sortList = typeofSort => {
-    const sortedWList = [...duplicatedWoList].sort(function (a, b) {
-      setWoNumFilter(true);
+    const sortedWList = [...woListforFilter].sort(function (a, b) {
+      setWoNumFilter(!woNumFilter);
       return typeofSort === 'asc' ? a.id - b.id : b.id - a.id;
     });
-    setDuplicatedWoList(sortedWList);
+    setWorkOrderList(sortedWList);
   };
   const handleWOFilter = () => {
+    console.log(woNumFilter);
     woNumFilter === false ? sortList('asc') : sortList('desc');
   };
 
@@ -71,7 +66,7 @@ const Workorder = ({navigation, route}) => {
   };
 
   const handleConfirm = date => {
-    const sortWOByDate = woListforFilter.filter(
+    const sortWOByDate = [...woListforFilter].filter(
       item =>
         moment(item.request_date).format(WODateFilter) ===
           moment(date).format(WODateFilter) && item,
@@ -86,7 +81,7 @@ const Workorder = ({navigation, route}) => {
 
   const handleWOListByStatus = status => {
     if (status.length > 0) {
-      const WoListByStatus = woListforFilter.filter(item =>
+      const WoListByStatus = [...woListforFilter].filter(item =>
         status.includes(item.status),
       );
       setWorkOrderList(WoListByStatus);
@@ -104,7 +99,6 @@ const Workorder = ({navigation, route}) => {
         headerStyle={Workorderstyles.headerStyle}
         textColor={Colors.shadow}
         textSize={FontsValues.SEMILARGE}
-        navigation={navigation}
       />
       <Filters
         handleWOnumberfilter={handleWOFilter}
@@ -119,7 +113,7 @@ const Workorder = ({navigation, route}) => {
       />
       {loading === false ? (
         <WorkorderList
-          workorderList={duplicatedWoList}
+          workorderList={workOrderList}
           params={route.params}
           navigation={navigation}
         />
