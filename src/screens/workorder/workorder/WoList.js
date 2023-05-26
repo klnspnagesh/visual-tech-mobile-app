@@ -34,7 +34,7 @@ const WoList = ({item, navigation}) => {
   const [custName, setCustName] = React.useState('');
   const [CustDesc, setCustDesc] = React.useState('');
   const [WoImage, SetWoImage] = React.useState('');
-
+console.log("LOG1",item);
   const statusStyles = () => {
     if (item.status === Status.COMPLETED) {
       return Workorderstyles.statusCompleted;
@@ -143,12 +143,8 @@ const WoList = ({item, navigation}) => {
                     />
                   </TouchableOpacity>
                 )}
-                {(Strings.LATITUDE in item.Customer &&
-                  Strings.LONGITUDE in item.Customer) ||
-                (item.Customer.latitude !== undefined &&
-                  item.Customer.longitude !== undefined) ||
-                (item.Customer.latitude !== '' &&
-                  item.Customer.longitude !== '') ? (
+                {item.Customer.latitude !== '' &&
+                  item.Customer.longitude !== '' ? (
                   <TouchableOpacity
                     onPress={() =>
                       Linking.openURL(

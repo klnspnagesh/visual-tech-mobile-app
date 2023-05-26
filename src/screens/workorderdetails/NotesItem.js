@@ -8,7 +8,7 @@ import Strings from '../../utils/Strings';
 import {IconSizes, YEARMONTHDATE} from '../../utils/Values';
 import Colors from '../../utils/Colors';
 
-const NotesItem = ({item, navigation}) => {
+const NotesItem = ({item, navigation,action}) => {
   const [notesViewExpanded, setnotesViewExpanded] = useState(true);
   const [NoteshistoryModal, setNoteshistoryModal] = useState(false);
   const [isArray, setIsArray] = useState('');
