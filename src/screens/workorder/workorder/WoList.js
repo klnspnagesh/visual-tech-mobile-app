@@ -25,6 +25,7 @@ import CustomerModal from '../../workorder/modals/customermodal/CustomerModal';
 import Strings from '../../../utils/Strings';
 import {IconSizes} from '../../../utils/Values';
 
+
 const WoList = ({item, navigation}) => {
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
   const [tagViewExpanded, settagViewExpanded] = React.useState(false);
@@ -95,7 +96,7 @@ const WoList = ({item, navigation}) => {
                 <View>
                   <CustomText
                     txtStyle={Workorderstyles.woNameText}
-                    text={Strings.workOrderName + item.id}
+                    text={Strings.WORKORDERNAME + item.id}
                   />
                 </View>
               </View>
@@ -291,7 +292,7 @@ const WoList = ({item, navigation}) => {
 
                       <CustomText
                         txtStyle={Workorderstyles.WoEquipLibText}
-                        text={Strings.workFlow}
+                    text={`${Strings.WORKFLOW} (${item.workflow_count})`}
                       />
                     </View>
                   </TouchableOpacity>
@@ -312,7 +313,7 @@ const WoList = ({item, navigation}) => {
                       <View>
                         <CustomText
                           txtStyle={Workorderstyles.WoEquipLibText}
-                          text="Equipments"
+                          text={ `Equipments (${item.equipment_count})`}
                         />
                       </View>
                     </View>
@@ -334,7 +335,7 @@ const WoList = ({item, navigation}) => {
 
                       <CustomText
                         txtStyle={Workorderstyles.WoEquipLibText}
-                        text={Strings.library}
+                        text={`${Strings.LIBRARY} (${item.library_count})`}
                       />
                     </View>
                   </TouchableOpacity>
@@ -349,7 +350,7 @@ const WoList = ({item, navigation}) => {
 
                 <View style={Workorderstyles.imagesView}>
                   <View style={Workorderstyles.apiImage}>
-                    {item.attachments.map(it => (
+                    {item.attachments.slice(0, 5).map(it => (
                       <View style={Workorderstyles.imageLeft}>
                         <TouchableOpacity
                           onPress={() => {

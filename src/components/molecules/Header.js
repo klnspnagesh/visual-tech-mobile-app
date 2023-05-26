@@ -6,9 +6,11 @@ import {
   AttachmentDimensions,
   FontsFamily,
   LettersSpacing,
+  HeaderValues,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
-import SettingsModal from './SettingsModal';
+import SettingsModal from '../organisms/SettingsModal';
+import { WINDOWWIDTH } from '../../utils/constants';
 
 const SettingsIcon = '../../assets/Images/Vectorsettings.png';
 const SearchIcon = '../../assets/Images/Vectorsearch.png';
@@ -62,9 +64,9 @@ const Header = ({
 export default Header;
 
 const styles = StyleSheet.create({
-  container: {width: '100%', height: 50},
+  container: {width: HeaderValues.WIDTH, height: HeaderValues.HEIGHT},
   borderLine: {
-    width: '100%',
+    width: WINDOWWIDTH,
     height: 2,
     backgroundColor: Colors.blue7,
     marginVertical: 5,

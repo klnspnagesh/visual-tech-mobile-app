@@ -6,16 +6,16 @@ import {
   TouchableWithoutFeedback,
   StyleSheet,
   Text,
-  Dimensions,
 } from 'react-native';
 import Colors from '../../utils/Colors';
-import {FontsFamily, FontsValues, LettersSpacing} from '../../utils/Values';
+import {FontsFamily, FontsValues, LettersSpacing,paddingValues} from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import CustomText from '../../components/atoms/CustomText';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
 import CustomButton from '../../components/atoms/CustomButton';
+import { WINDOWWIDTH } from '../../utils/constants';
 
-const windowWidth = Dimensions.get('window').width;
+
 
 const ColorModal = ({handlecolorModal, handleCloseModal}) => {
   return (
@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
     margin: 20,
     backgroundColor: Colors.white,
     height: '28%',
-    width: (windowWidth * 90) / 100,
+    width: (WINDOWWIDTH * 90) / 100,
     borderRadius: 10,
   },
   textdesc: {
@@ -115,7 +115,7 @@ const styles = StyleSheet.create({
     color: Colors.black3,
   },
   viewTxt: {
-    padding: 10,
+    padding: paddingValues.PADDING_10,
   },
   centeredView: {
     flex: 1,

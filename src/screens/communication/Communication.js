@@ -7,12 +7,10 @@ import {CommunicationsStyles} from './CommunicationStyles';
 import Colors from '../../utils/Colors';
 import Filters from '../workorder/filters/Filters';
 import Search from '../workorder/search/Search';
-import Loader from '../../utils/Loader';
-import StatusOptionModal from '../workorder/modals/statusoptionmodal/StatusOptionModal';
-import DateTimePickerModal from 'react-native-modal-datetime-picker';
+
 
 const Communication = () => {
-  const [loading, setLoading] = useState(true);
+
   const [search, setSearch] = useState('');
 
   return (
@@ -20,7 +18,7 @@ const Communication = () => {
       <Header
         IconWidth={IconSizes.SMALL}
         IconHeight={IconSizes.SMALL}
-        headerText={Strings.communication}
+        headerText={Strings.COMMUNICATION}
         headerStyle={CommunicationsStyles.headerStyle}
         textColor={Colors.shadow}
         textSize={FontsValues.SEMILARGE}
@@ -31,7 +29,6 @@ const Communication = () => {
       // handleStatusFilter={hadleStatus}
       />
       <Search
-        onChangeText={text => searchFilterFunction(text)}
         value={search}
         width={SearchDimensions.WIDTH}
         height={SearchDimensions.HEIGHT}

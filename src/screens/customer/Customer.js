@@ -6,7 +6,7 @@ import Strings from '../../utils/Strings';
 const Customer = () => {
   return (
     <View>
-      <Text style={CustomerStyles.header1}>{Strings.hi}</Text>
+      <Text style={CustomerStyles.header1}>{Strings.HI}</Text>
     </View>
   );
 };

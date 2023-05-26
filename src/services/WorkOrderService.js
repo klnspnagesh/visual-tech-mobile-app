@@ -1,14 +1,15 @@
 import {Share} from 'react-native';
 import RNFetchBlob from 'rn-fetch-blob';
-import {DEV_NINEPACK_URL, CONTENT_TYPE, ACCEPT,DEV_NINEPACK_URL_SHARE} from '../utils/constants';
+import {DEV_NINEPACK_URL, CONTENT_TYPE, ACCEPT,DEV_NINEPACK_URL_SHARE,APIMETHODS} from '../utils/constants';
 import {getUserFromStorageAsync} from '../services/LocalStorage';
+
 
 export const getWorkorderListsasync = async user => {
   try {
     const res = await RNFetchBlob.config({
       trusty: true,
     })
-      .fetch('GET', DEV_NINEPACK_URL + `/workorder/list/${user}`, {
+      .fetch(APIMETHODS.GET, DEV_NINEPACK_URL + `/workorder/list/${user}`, {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
       })
@@ -29,7 +30,7 @@ export const getWorkorderDetailsasync = async (sono,custNo,user) => {
     const res = await RNFetchBlob.config({
       trusty: true,
     })
-      .fetch('GET',  DEV_NINEPACK_URL + `/workorder/details/${sono}/${custNo}/${user}`,
+      .fetch(APIMETHODS.GET,  DEV_NINEPACK_URL + `/workorder/details/${sono}/${custNo}/${user}`,
       {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,

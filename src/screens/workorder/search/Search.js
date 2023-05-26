@@ -13,7 +13,7 @@ const Search = ({onChangeText, value, width, height}) => {
         style={SearchStyles.searchInput}
         value={value}
         onChangeText={onChangeText}
-        placeholder={Strings.search}
+        placeholder={Strings.SEARCH}
         placeholderTextColor={Colors.searchColor}
       />
     </View>

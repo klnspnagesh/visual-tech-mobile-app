@@ -28,17 +28,17 @@ const ForgetPassword = ({navigation}) => {
       <LoginHeader />
 
       <View style={LoginStyles.bodyContainer}>
-        <CustomText txtStyle={LoginStyles.welcomeText} text={Strings.welcome} />
+        <CustomText txtStyle={LoginStyles.welcomeText} text={Strings.WELCOME} />
         <CustomText
           txtStyle={LoginStyles.signintocontinue}
-          text={Strings.pleaseFillInYourEmailBelow}
+          text={Strings.PLEASEFILLYOUREMAILBELOW}
         />
         <View />
         <View>
           <View style={LoginStyles.loginInputBox}>
             <CustomTextInput
               style={LoginStyles.customTIPswdstyle}
-              placeholder={Strings.usernameEmail}
+              placeholder={Strings.USERNAMEEMAIL}
               value={username}
               inputStyle={LoginStyles.inputStyle}
               onChangeText={text => {
@@ -50,16 +50,16 @@ const ForgetPassword = ({navigation}) => {
 
           <CustomButton
             btnStyle={LoginStyles.resetPasswordButton}
-            text={Strings.resetPassword}
+            text={Strings.RESETPASSWORD}
             textStyle={LoginStyles.text}
             onClick={() => {}}
           />
           <TouchableOpacity onPress={() => navigation.goBack()}>
-            <CustomText txtStyle={LoginStyles.cancelButton} text={Strings.cancel} />
+            <CustomText txtStyle={LoginStyles.cancelButton} text={Strings.CANCEL} />
           </TouchableOpacity>
           <CustomText
             txtStyle={LoginStyles.copyRight}
-            text={Strings.copyRight}
+            text={Strings.COPYRIGHT}
           />
         </View>
       </View>

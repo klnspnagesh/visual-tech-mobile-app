@@ -5,18 +5,16 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
   StyleSheet,
-  Dimensions,
+
 } from 'react-native';
 import CustomButton from '../atoms/CustomButton';
 import Colors from '../../utils/Colors';
-import {FontsFamily, FontsValues, LettersSpacing} from '../../utils/Values';
+import {ChangePswdModal, FontsFamily, FontsValues, LettersSpacing, paddingValues} from '../../utils/Values';
 import CustomText from '../atoms/CustomText';
 import Strings from '../../utils/Strings';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LogoutNavigation } from '../../navigation/SubNavigation';
-import {LOGIN} from '../../utils/constants';
-
-const windowWidth = Dimensions.get('window').width;
+import {LOGIN,WINDOWWIDTH} from '../../utils/constants';
 
 const logoutFun = (navigation) => {
   AsyncStorage.clear();
@@ -41,20 +39,20 @@ const ChangePasswordModal = ({handlePswdModal, handleModal,navigation}) => {
                 <View>
                   <CustomText
                     txtStyle={styles.headertext}
-                    text={Strings.passwordReset}
+                    text={Strings.PASSWORDRESET}
                   />
                 </View>
                 <View style={styles.viewTxt}>
                   <CustomText
                     txtStyle={styles.textdesc}
-                    text={Strings.pswdtxt}
+                    text={Strings.PSWDTXT}
                   />
                 </View>
 
                 <View>
                   <CustomButton
                     btnStyle={styles.customButton}
-                    text={Strings.retrnhome}
+                    text={Strings.RETURNHOME}
                     textStyle={styles.buttonText}
                     onPress={() => logoutFun(navigation)}
                   />
@@ -87,8 +85,8 @@ const styles = StyleSheet.create({
   pswdmodalView: {
     margin: 20,
     backgroundColor: Colors.white,
-    height: '25%',
-    width: (windowWidth * 89) / 100,
+    height: ChangePswdModal.HEIGHT,
+    width: ChangePswdModal.WIDTH,
     borderRadius: 10,
   },
   textdesc: {
@@ -98,7 +96,7 @@ const styles = StyleSheet.create({
     color: Colors.black3,
   },
   viewTxt: {
-    padding: 10,
+    padding: paddingValues.PADDING_10,
   },
   centeredView: {
     flex: 1,

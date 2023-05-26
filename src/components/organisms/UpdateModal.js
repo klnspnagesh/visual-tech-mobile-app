@@ -5,7 +5,6 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
   StyleSheet,
-  Dimensions,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import CustomText from '../atoms/CustomText';
@@ -15,9 +14,10 @@ import {
     FontsValues,
     IconSizes,
   } from '../../utils/Values';
+  import { WINDOWWIDTH,WINDOWHEIGHT } from '../../utils/constants';
+  import { UpdateAppModal } from '../../utils/Values';
 
-const windowWidth = Dimensions.get('window').width;
-const windowHeight = Dimensions.get('window').height;
+
 
 const UpdateModal = ({handleUpdateModal, handleModal}) => {
   return (
@@ -73,9 +73,9 @@ const styles = StyleSheet.create({
   AppUpdatemodalView: {
     backgroundColor: Colors.white,
     borderRadius: 10,
-    marginTop: (windowHeight * 70) / 100,
-    height: (windowHeight * 30) / 100,
-    width: windowWidth,
+    marginTop: UpdateAppModal.MARGINTOP,
+    height: UpdateAppModal.HEIGHT,
+    width: UpdateAppModal.WIDTH,
   },
   iconView: {marginTop: 13, marginRight: 10},
   tickView: {alignSelf: 'center', justifyContent: 'center'},
@@ -91,6 +91,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   modalHeight: {
-    height: (windowHeight * 20) / 100,
+    height: (WINDOWHEIGHT * 20) / 100,
   },
 });
