@@ -7,7 +7,7 @@ const Library = () => {
   return (
     <View style={LibraryStyles.MainView}>
       <View>
-      <Text>{Strings.hi}</Text>
+      <Text>{Strings.HI}</Text>
       </View>
     </View>
   );

@@ -16,7 +16,7 @@ const Filters = ({
     <View style={FilterStyles.container}>
       <CustomButton
         btnStyle={FilterStyles.filterView}
-        text={Strings.WONumber}
+        text={Strings.WONUMBER}
         textStyle={FilterStyles.txtStyle}
         onClick={handleWOnumberfilter}
         imageUrl={require(FilterImg)}
@@ -24,7 +24,7 @@ const Filters = ({
       />
       <CustomButton
         btnStyle={FilterStyles.filterView}
-        text={Strings.date}
+        text={Strings.DATE}
         textStyle={FilterStyles.txtStyle}
         onClick={handleWODatefilter}
         imageUrl={require(CalendarImg)}
@@ -32,7 +32,7 @@ const Filters = ({
       />
       <CustomButton
         btnStyle={FilterStyles.filterView}
-        text={Strings.status}
+        text={Strings.STATUS}
         textStyle={FilterStyles.txtStyle}
         onClick={handleStatusFilter}
         imageUrl={require(FilterImg)}

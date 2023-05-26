@@ -4,7 +4,7 @@ import Strings from '../../utils/Strings';
 const Mediacenter = () => {
   return (
     <View>
-      <Text>{Strings.hi}</Text>
+      <Text>{Strings.HI}</Text>
     </View>
   );
 };

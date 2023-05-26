@@ -30,7 +30,7 @@ const handleBIcon = (focused, tabName) => {
       <Icon
         name={focused ? 'chatbubble' : 'chatbubble-outline'}
         size={IconSizes.MEDIUMLARGE}
-        color={focused ? Colors.black2 : Colors.gray3}
+        color={focused ? Colors. Icon_black : Colors.Icon_grey}
       />
     );
   }
@@ -40,13 +40,13 @@ const handleBIcon = (focused, tabName) => {
       <Icon
         name={focused ? 'book' : 'book-outline'}
         size={IconSizes.MEDIUMLARGE}
-        color={focused ? Colors.black2 : Colors.gray3}
+        color={focused ? Colors.Icon_black : Colors.Icon_grey}
       />
     );
   }
 };
 
-const BottomtabsNavigation = () => {
+const BottomtabsNavigation = ({navigation}) => {
   return (
     <View style={styles.bottomTabContainer}>
       <StatusBar
@@ -56,7 +56,7 @@ const BottomtabsNavigation = () => {
       />
       <Tab.Navigator>
         <Tab.Screen
-          name={Strings.workOrder}
+          name={Strings.WORKORDERS}
           component={Workorder}
           options={{
             unmountOnBlur: true,
@@ -65,7 +65,7 @@ const BottomtabsNavigation = () => {
           }}
         />
         <Tab.Screen
-          name={Strings.communication}
+          name={Strings.COMMUNICATION}
           component={Communication}
           options={{
             unmountOnBlur: true,
@@ -74,7 +74,7 @@ const BottomtabsNavigation = () => {
           }}
         />
         <Tab.Screen
-          name={Strings.mediaCenter}
+          name={Strings.MEDIACENTER}
           component={Mediacenter}
           options={{
             unmountOnBlur: true,

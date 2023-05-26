@@ -17,8 +17,10 @@ import {
   EQUIPMENT,
   LIBRARY,
   TOP_TABS_NAVIGATION,
+  DYNAMIC_HEADER,
 } from '../utils/constants';
 import TopTabsNavigation from '../navigation/TopTabsNavigation';
+import DynamicHeader from '../components/molecules/DynamicHeader';
 
 const Stack = createNativeStackNavigator();
 
@@ -78,6 +80,16 @@ const Navigation = () => {
         <Stack.Screen
           name={TOP_TABS_NAVIGATION}
           component={TopTabsNavigation}
+          options={{
+            headerShown: false,
+          }}
+        />
+         <Stack.Screen
+          name={DYNAMIC_HEADER}
+          component={DynamicHeader}
+          options={{
+            headerShown: false,
+          }}
         />
       </Stack.Navigator>
     </NavigationContainer>

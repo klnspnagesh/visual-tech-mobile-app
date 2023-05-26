@@ -13,7 +13,7 @@ export default function Loader() {
       style={LoginStyles.activityIndicator}
     />
     <Text style={LoginStyles.loadingText}>
-     {Strings.JustamomentweareloadingyourContent}
+     {Strings.JUSTAMOMENTWEARELOADINGYOURCONTENT}
     </Text>
   </View>
   );

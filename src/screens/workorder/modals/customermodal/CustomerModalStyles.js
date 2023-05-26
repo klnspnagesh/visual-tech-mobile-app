@@ -1,20 +1,22 @@
-import {StyleSheet, Dimensions} from 'react-native';
+import {StyleSheet} from 'react-native';
 import Colors from '../../../../utils/Colors';
 import {
   FontsValues,
   FontsFamily,
   LettersSpacing,
+  CustModal,
+  paddingValues
 } from '../../../../utils/Values';
 
-const windowWidth = Dimensions.get('window').width;
-const windowHeight = Dimensions.get('window').height;
+
+
 
 export const CustomerModalStyles = StyleSheet.create({
   mainView: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor:Colors.modalbgColor,
   },
   fisrtView: {flexDirection: 'row'},
   modalView: {
@@ -22,8 +24,8 @@ export const CustomerModalStyles = StyleSheet.create({
     backgroundColor: Colors.white,
     marginTop: 10,
     shadowColor: Colors.shadow,
-    height: (windowHeight * 20) / 100,
-    width: (windowWidth * 95) / 100,
+    height: CustModal.HEIGHT,
+    width: CustModal.WIDTH,
     shadowOffset: {
       width: 0,
       height: 2,
@@ -34,7 +36,7 @@ export const CustomerModalStyles = StyleSheet.create({
     borderRadius: 2,
   },
   ImageGalleryView: {
-    padding: 10,
+    padding:paddingValues.PADDING_10,
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
@@ -74,15 +76,15 @@ export const CustomerModalStyles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     position:'absolute',
-    top:32,
+    top:15,
   },
   callView:{
     flexDirection: 'row',
     borderColor: Colors.iconColor,
     borderTopWidth: 1,
     borderRightWidth: 1,
-    width: '33.33%',
-    height: '100%',
+    width: CustModal.CALLCHATLOCWIDTH,
+    height: CustModal.CALLCHATLOCHEIGHT,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -98,8 +100,8 @@ export const CustomerModalStyles = StyleSheet.create({
     flexDirection: 'row',
     borderColor: Colors.iconColor,
     borderTopWidth: 1,
-    width: '33.33%',
-    height: '100%',
+    width: CustModal.CALLCHATLOCWIDTH,
+    height: CustModal.CALLCHATLOCHEIGHT,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -116,8 +118,8 @@ export const CustomerModalStyles = StyleSheet.create({
     borderColor: Colors.iconColor,
     borderTopWidth: 1,
     borderLeftWidth: 1,
-    width: '33.33%',
-    height: '100%',
+    width: CustModal.CALLCHATLOCWIDTH,
+    height: CustModal.CALLCHATLOCHEIGHT,
     alignItems: 'center',
     justifyContent: 'center',
   },

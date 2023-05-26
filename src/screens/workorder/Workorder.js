@@ -57,7 +57,6 @@ const Workorder = ({navigation, route}) => {
     setWorkOrderList(sortedWList);
   };
   const handleWOFilter = () => {
-    console.log(woNumFilter);
     woNumFilter === false ? sortList('asc') : sortList('desc');
   };
 
@@ -95,10 +94,11 @@ const Workorder = ({navigation, route}) => {
       <Header
         IconWidth={IconSizes.SMALL}
         IconHeight={IconSizes.SMALL}
-        headerText={Strings.workOrders}
+        headerText={Strings.WORKORDER2}
         headerStyle={Workorderstyles.headerStyle}
         textColor={Colors.shadow}
         textSize={FontsValues.SEMILARGE}
+        navigation = {navigation}
       />
       <Filters
         handleWOnumberfilter={handleWOFilter}
@@ -122,7 +122,7 @@ const Workorder = ({navigation, route}) => {
       )}
       <DateTimePickerModal
         isVisible={isDatePickerVisible}
-        mode={Strings.date}
+        mode={Strings.DATE}
         onCancel={hideDatePicker}
         onConfirm={handleConfirm}
       />

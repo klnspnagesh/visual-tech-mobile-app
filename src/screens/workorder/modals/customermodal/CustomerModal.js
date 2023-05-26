@@ -69,7 +69,7 @@ const CustomerModal = ({...props}) => {
                       />
                       <CustomText
                         txtStyle={CustomerModalStyles.calltxtStyle}
-                        text={Strings.call}
+                        text={Strings.CALL}
                       />
                     </TouchableOpacity>
 
@@ -81,7 +81,7 @@ const CustomerModal = ({...props}) => {
                       />
                       <CustomText
                         txtStyle={CustomerModalStyles.chatTxtStyle}
-                        text={Strings.message}
+                        text={Strings.MESSAGE}
                       />
                     </TouchableOpacity>
                     <TouchableOpacity
@@ -93,7 +93,7 @@ const CustomerModal = ({...props}) => {
                       />
                       <CustomText
                         txtStyle={CustomerModalStyles.locationTxtStyle}
-                        text={Strings.direction}
+                        text={Strings.DIRECTION}
                       />
                     </TouchableOpacity>
                   </View>

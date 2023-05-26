@@ -8,7 +8,7 @@ const WorkFlow = () => {
   return (
     <View style={WorkorderStyles.mainView}>
       <View>
-        <Text>{Strings.hi}</Text>
+        <Text>{Strings.HI}</Text>
       </View>
     </View>
   );

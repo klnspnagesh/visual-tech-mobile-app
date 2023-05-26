@@ -5,12 +5,11 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
   StyleSheet,
-  Dimensions,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {LogoutNavigation} from '../../navigation/SubNavigation';
-import {LOGIN} from '../../utils/constants';
+import {LOGIN,WINDOWWIDTH} from '../../utils/constants';
 import ChangePasswordModal from './ChangePasswordModal';
 import UpdateModal from './UpdateModal';
 import {
@@ -23,7 +22,7 @@ import Colors from '../../utils/Colors';
 import CustomText from '../atoms/CustomText';
 import Strings from '../../utils/Strings';
 
-const windowWidth = Dimensions.get('window').width;
+
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const [changePswdModalVisible, setchangePswdModalVisible] =
@@ -49,7 +48,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
             <TouchableWithoutFeedback style={styles.settingsmodalView}>
               <View style={styles.settingsmodalView}>
                 <View style={styles.settingstxtView}>
-                  <CustomText txtStyle={styles.headertext} text={Strings.settings} />
+                  <CustomText txtStyle={styles.headertext} text={Strings.SETTINGS} />
                 </View>
 
                 <TouchableOpacity
@@ -57,7 +56,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                   <View style={styles.firstView}>
                     <CustomText
                       txtStyle={styles.innerTextView}
-                      text={Strings.changepswd}
+                      text={Strings.CHANGEPSWD}
                     />
                     <Icon
                       name="arrow-forward-outline"
@@ -72,7 +71,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                   <View style={styles.firstView}>
                     <CustomText
                       txtStyle={styles.innerTextView}
-                      text={Strings.logout}
+                      text={Strings.LOGOUT}
                     />
                     <Icon
                       name="arrow-forward-outline"
@@ -87,7 +86,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                   <View style={styles.firstView}>
                     <CustomText
                       txtStyle={styles.innerTextView}
-                      text={Strings.updateapp}
+                      text={Strings.UPDATEAPP}
                     />
                     <Icon
                       name="arrow-forward-outline"
@@ -102,7 +101,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                   <View style={styles.firstView}>
                     <CustomText
                       txtStyle={styles.innerTextView}
-                      text={Strings.appversion}
+                      text={Strings.APPVERSION}
                     />
                   </View>
                 </TouchableOpacity>
@@ -148,7 +147,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     height: 45,
-    width: (windowWidth * 78) / 100,
+    width: (WINDOWWIDTH * 78) / 100,
     borderRadius: 5,
     borderWidth: 1,
     borderColor: Colors.black3,
@@ -161,7 +160,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
     height: '38%',
-    width: (windowWidth * 85) / 100,
+    width: (WINDOWWIDTH * 85) / 100,
     borderRadius: 10,
   },
   innerTextView: {
