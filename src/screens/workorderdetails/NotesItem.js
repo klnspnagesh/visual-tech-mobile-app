@@ -5,7 +5,7 @@ import moment from 'moment';
 import NotesHistoryModal from './NotesHistoryModal';
 import {WoDetailsStyles} from './WoDetailsStyles';
 import Strings from '../../utils/Strings';
-import {IconSizes} from '../../utils/Values';
+import {IconSizes, YEARMONTHDATE} from '../../utils/Values';
 import Colors from '../../utils/Colors';
 
 const NotesItem = ({item, navigation}) => {
@@ -45,8 +45,8 @@ const NotesItem = ({item, navigation}) => {
             <View style={WoDetailsStyles.threeview}>
               <View>
                 <Text style={WoDetailsStyles.reqDatesTxt}>
-                  {moment(item.date_created).format('MM/DD/YYYY')} -{' '}
-                  {moment(item.date_created).format('hh:mm A')}
+                  {moment(item.date_created).format(YEARMONTHDATE.MMDDYYYY)} -{' '}
+                  {moment(item.date_created).format(YEARMONTHDATE.HHMMA)}
                 </Text>
               </View>
               <View>

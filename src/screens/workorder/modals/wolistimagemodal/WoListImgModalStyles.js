@@ -1,11 +1,11 @@
-import {StyleSheet, Dimensions} from 'react-native';
+import {StyleSheet} from 'react-native';
 import Colors from '../../../../utils/Colors';
-import { FontsFamily,LettersSpacing, FontsValues } from '../../../../utils/Values';
+import { FontsFamily,LettersSpacing, FontsValues,paddingValues } from '../../../../utils/Values';
+import { WINDOWHEIGHT,WINDOWWIDTH } from '../../../../utils/constants';
 
 
 
-const windowWidth = Dimensions.get('window').width;
-const windowHeight = Dimensions.get('window').height;
+
 
 export const WoListImgModalStyles = StyleSheet.create({
   mainView: {
@@ -19,8 +19,8 @@ export const WoListImgModalStyles = StyleSheet.create({
     backgroundColor: Colors.white,
     marginTop: 10,
     shadowColor: Colors.shadow,
-    height: (windowHeight * 65) / 100,
-    width: (windowWidth * 95) / 100,
+    height: (WINDOWHEIGHT * 65) / 100,
+    width: (WINDOWWIDTH* 95) / 100,
     shadowOffset: {
       width: 0,
       height: 2,
@@ -31,7 +31,7 @@ export const WoListImgModalStyles = StyleSheet.create({
     borderRadius: 16,
   },
   ImageGalleryView: {
-    padding: 10,
+    padding: paddingValues.PADDING_10,
     flexDirection: 'row',
     justifyContent: 'space-between',
   },

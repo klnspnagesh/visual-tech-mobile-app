@@ -4,6 +4,7 @@ import {
   StatusBar,
   TouchableOpacity,
   KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import LoginStyles from '../login/LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
@@ -16,6 +17,7 @@ import CustomText from '../../components/atoms/CustomText';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 import {BOTTOM_TAB_NAVIGATION, FORGET_PASSWORD} from '../../utils/constants';
+import { NetworkInfo } from 'react-native-network-info';
 
 
 const Login = ({navigation}) => {
@@ -25,6 +27,7 @@ const Login = ({navigation}) => {
   const [pwdEye, setPwdEye] = React.useState(true);
   const [isvalid, setisvalid] = React.useState(false);
   const [errTxt, seterrTxt] = React.useState('');
+  const [isNet, setisNet] = React.useState('');
 
   const clearTextInputs = () =>{
     setCompanyId('');
@@ -33,6 +36,13 @@ const Login = ({navigation}) => {
     setisvalid(false);
     seterrTxt('');
   };
+
+  let osType = Platform.OS;
+
+
+NetworkInfo.getIPAddress().then(ipAddress => {
+  setisNet(ipAddress);
+});
 
   const handleButton = async () => {
     if (
@@ -79,11 +89,11 @@ const Login = ({navigation}) => {
         <View style={LoginStyles.bodyContainer}>
           <CustomText
             txtStyle={LoginStyles.welcomeText}
-            text={Strings.welcome}
+            text={Strings.WELCOME}
           />
           <CustomText
             txtStyle={LoginStyles.signintocontinue}
-            text={Strings.SignIntoContinue}
+            text={Strings.SIGININTOCONTINUE}
           />
           <View />
 
@@ -94,7 +104,7 @@ const Login = ({navigation}) => {
             <View style={LoginStyles.errorTextView}>
               <CustomText
                 txtStyle={LoginStyles.errorText}
-                text={Strings.pleaseEnterValidCredentials}
+                text={Strings.PLEASEENTERVALIDCREDENTIALS}
               />
             </View>
           ) : (
@@ -108,7 +118,7 @@ const Login = ({navigation}) => {
               <View>
                 <CustomTextInput
                   style={LoginStyles.customTIstyle}
-                  placeholder={Strings.companyID}
+                  placeholder={Strings.COMPANYID}
                   value={companyId}
                   inputStyle={LoginStyles.inputStyle}
                   onChangeText={text => {
@@ -119,7 +129,7 @@ const Login = ({navigation}) => {
                 />
                 <CustomTextInput
                   style={LoginStyles.customTIstyle}
-                  placeholder={Strings.usernameEmail}
+                  placeholder={Strings.USERNAMEEMAIL}
                   value={username}
                   inputStyle={LoginStyles.inputStyle}
                   onChangeText={text => {
@@ -131,7 +141,7 @@ const Login = ({navigation}) => {
 
                 <CustomTextInput
                   style={LoginStyles.customTIPswdstyle}
-                  placeholder={Strings.password}
+                  placeholder={Strings.PASSWORD}
                   value={password}
                   inputStyle={LoginStyles.inputStyle}
                   onChangeText={text => {
@@ -150,7 +160,7 @@ const Login = ({navigation}) => {
             <View style={LoginStyles.signinbutton}>
               <CustomButton
                 btnStyle={LoginStyles.customButton}
-                text={Strings.signin}
+                text={Strings.SIGNIN}
                 textStyle={LoginStyles.buttonText}
                 onClick={handleButton}
               />
@@ -159,12 +169,12 @@ const Login = ({navigation}) => {
             <View style={LoginStyles.rememberView}>
               <CustomText
                 txtStyle={LoginStyles.remembertxt}
-                text={Strings.RememberMe}
+                text={Strings.REMEMBERME}
               />
             </View>
 
             <View style={LoginStyles.pinforgot}>
-              <CustomText txtStyle={LoginStyles.pin} text={Strings.PinLogin} />
+              <CustomText txtStyle={LoginStyles.pin} text={Strings.PINLOGIN} />
               <TouchableOpacity
                 onPress={() => {
                   SubNavigation({
@@ -175,7 +185,7 @@ const Login = ({navigation}) => {
                 }}>
                 <CustomText
                   txtStyle={LoginStyles.fogotpasTxt}
-                  text={Strings.ForgotPassword}
+                  text={Strings.FORGOTPASSWORD}
                 />
               </TouchableOpacity>
             </View>
@@ -183,7 +193,7 @@ const Login = ({navigation}) => {
             <View style={LoginStyles.copyrightView}>
               <CustomText
                 txtStyle={LoginStyles.copyright}
-                text={Strings.copyRight}
+                text={Strings.COPYRIGHT}
               />
             </View>
           </View>

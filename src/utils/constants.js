@@ -1,8 +1,20 @@
+import { Dimensions } from 'react-native';
 export const DEV_NINEPACK_URL = 'https://dev-api.9packsoftware.com';
 export const DEV_NINEPACK_URL_SHARE = 'https://dev-app.9packsoftware.com';
 export const CONTENT_TYPE = 'application/json';
 export const ACCEPT = 'application/json';
 export const EMP_NAME = 'EmpName';
+
+export const WINDOWWIDTH = Dimensions.get('window').width;
+export const WINDOWHEIGHT = Dimensions.get('window').height;
+
+
+export const APIMETHODS = {
+  GET: 'GET',
+  POST: 'POST',
+  PUT: 'PUT',
+  DELETE:'DELETE',
+};
 
 export const Status = {
   TO_DO: 'To Do',
@@ -19,6 +31,7 @@ export const CUSTOMER = 'Customer';
 export const WORKFLOW = 'WorkFlow';
 export const EQUIPMENT = 'Equipment';
 export const LIBRARY = 'Library';
+export const DYNAMIC_HEADER = 'DynamicHeader';
 
 export const WORK_ORDER = 'work order';
 export const COMMUNICATION = 'Communication';
@@ -29,3 +42,5 @@ export const WORK_ORDER_DETAILS = 'Details';
 export const WORK_FLOW = 'workflows';
 export const LIBRARYs = 'Library';
 export const WODateFilter = 'YYYY-MM-DD';
+
+export const WORKFLOWS = 'Workflow';

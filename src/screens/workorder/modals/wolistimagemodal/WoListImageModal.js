@@ -58,7 +58,7 @@ export const WoListImageModal = ({ImageModal, handleImage, img}) => {
                         style={WoListImgModalStyles.libImgView}
                       />
                       <Text style={WoListImgModalStyles.opnLibTxt}>
-                        {Strings.OpenLibrary}
+                        {Strings.OPENLIBRARY}
                       </Text>
                     </View>
                   </TouchableOpacity>
@@ -70,7 +70,7 @@ export const WoListImageModal = ({ImageModal, handleImage, img}) => {
                         style={WoListImgModalStyles.closeimage}
                       />
                       <Text style={WoListImgModalStyles.opnLibTxt}>
-                        {Strings.Close}
+                        {Strings.CLOSE}
                       </Text>
                     </View>
                   </TouchableOpacity>
