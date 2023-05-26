@@ -14,7 +14,7 @@ import {
     FontsValues,
     IconSizes,
   } from '../../utils/Values';
-  import { WINDOWWIDTH,WINDOWHEIGHT } from '../../utils/constants';
+  import {WINDOWHEIGHT } from '../../utils/constants';
   import { UpdateAppModal } from '../../utils/Values';
 
 
