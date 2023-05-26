@@ -34,7 +34,7 @@ const WoList = ({item, navigation}) => {
   const [custName, setCustName] = React.useState('');
   const [CustDesc, setCustDesc] = React.useState('');
   const [WoImage, SetWoImage] = React.useState('');
-console.log("LOG1",item);
+
   const statusStyles = () => {
     if (item.status === Status.COMPLETED) {
       return Workorderstyles.statusCompleted;

@@ -11,17 +11,22 @@ const WorkorderList = ({workorderList, params, navigation}) => {
       {workorderList.length > 0 ? (
         <FlatList
           data={workorderList}
-          keyExtractor={item => item.id}
+          keyExtractor={item => item?.id?.toString()}
           initialNumToRender={workorderList.length}
-          renderItem={({item}) => (
-            <WoList item={item} params={params} navigation={navigation} />
-          )}
+          renderItem={({item}) => {
+            if (!item) {
+              return null; // Skip rendering null items
+            }
+            return (
+              <WoList item={item} params={params} navigation={navigation} />
+            );
+          }}
         />
       ) : (
         <View style={Workorderstyles.noWoView}>
           <CustomText
             txtStyle={Workorderstyles.noWoTxt}
-            text={Strings.thereAreNoWorkOrderstoDisplay}
+            text={Strings.THEREARENOWOTODISPLAY}
           />
         </View>
       )}
