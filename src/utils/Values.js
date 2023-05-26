@@ -45,6 +45,10 @@ export const IconSizes = {
   EXTRALARGE: 60,
 };
 
+export const FlexProps = {
+  ROW: 'row',
+};
+
 export const AttachmentDimensions = {
   HEIGHT: 375,
   WIDTH: 310,
@@ -60,6 +64,7 @@ export const SearchDimensions = {
 export const YEARMONTHDATE = {
   MMDDYYYY: 'MM/DD/YYYY',
   HHMMA: 'hh:mm A',
+  YYYYMMDDHHMMSS:'YYYY-MM-DD[T]hh:mm:ss',
 };
 export const ChangePswdModal = {
   HEIGHT: '25%',

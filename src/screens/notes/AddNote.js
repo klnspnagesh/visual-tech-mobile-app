@@ -54,9 +54,9 @@ const AddNote = ({ navigation, route }) => {
     if (!Title && !Discription) {
       Error = Strings.TILEDESCRIPTIONERROR;
     }
-    if (Error === '') {
+    if (!Error) {
       const PresDate = new Date();
-      const CreatDate = moment(PresDate).format('YYYY-MM-DD[T]hh:mm:ss');
+      const CreatDate = moment(PresDate).format(Strings.YYYYMMDDHHMMSS);
 
       const Input = {
         note: Discription,
@@ -69,7 +69,7 @@ const AddNote = ({ navigation, route }) => {
 
       try {
         res = await addWONotesAsync(user, sono, Input);
-        if (res.success === true) {
+        if (res?.success) {
           setDiscription('');
           setTitle('');
           Alert.alert(Strings.NOTEADDED);
@@ -86,7 +86,7 @@ const AddNote = ({ navigation, route }) => {
       <View style={NotesStyles.headerView}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <View style={NotesStyles.arrowMargin}>
-            <Icon name={'arrow-back'} size={IconSizes.MEDIUM} color={Colors.shadow} />
+            <Icon name={Strings.ARROWBACK} size={IconSizes.MEDIUM} color={Colors.shadow} />
           </View>
         </TouchableOpacity>
 
@@ -103,13 +103,13 @@ const AddNote = ({ navigation, route }) => {
 
         <TouchableOpacity onPress={() => addNoteFun()}>
           <View style={NotesStyles.saveMargin}>
-            <Icon name="save" size={IconSizes.MEDIUM} color={Colors.shadow} />
+            <Icon name={Strings.ADD} size={IconSizes.MEDIUM} color={Colors.shadow} />
           </View>
         </TouchableOpacity>
       </View>
       <View  style={NotesStyles.headerPadding}>
         <View style={NotesStyles.headerFlex}>
-        <Text numberOfLines={1} style={NotesStyles.headerInfo}>{`Work Order #${route.params.sono}`}</Text>
+        <Text numberOfLines={1} style={NotesStyles.headerInfo}>{Strings.WORKORDER3 + `${route.params.sono}`}</Text>
         <Text numberOfLines={1} style={NotesStyles.headerNameInfo}>{` • ${route.params.customerName}.`}</Text>
         </View>
         <View>
@@ -122,7 +122,7 @@ const AddNote = ({ navigation, route }) => {
 
         <TextInput
           multiline={true}
-          placeholder=" Description"
+          placeholder={Strings.NOTEDESC}
           value={Discription}
           onChangeText={text => setDiscription(text)}
           style={NotesStyles.descTxt}

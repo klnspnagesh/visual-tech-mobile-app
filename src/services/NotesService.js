@@ -1,5 +1,5 @@
 import RNFetchBlob from 'rn-fetch-blob';
-import {DEV_NINEPACK_URL, CONTENT_TYPE, ACCEPT} from '../utils/constants';
+import {DEV_NINEPACK_URL, CONTENT_TYPE, ACCEPT,APIMETHODS} from '../utils/constants';
 
 export const addWONotesAsync = async (user, sono, inpObj) => {
   try {
@@ -8,7 +8,7 @@ export const addWONotesAsync = async (user, sono, inpObj) => {
     })
 
       .fetch(
-        'POST',
+        APIMETHODS.POST,
         DEV_NINEPACK_URL +
           `/technician/${user}/service_orders/${sono}/notes/create`,
         {
