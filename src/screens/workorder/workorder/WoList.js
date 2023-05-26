@@ -294,13 +294,13 @@ const WoList = ({item, navigation}) => {
                   </TouchableOpacity>
 
                   <TouchableOpacity
-                    onPress={() => {
-                      SubNavigation({
-                        to: EQUIPMENT,
-                        params: '',
-                        navigation: navigation,
-                      });
-                    }}>
+                      onPress={() => {
+                        SubNavigation({
+                          to: EQUIPMENT,
+                          params: {woId: item.id, custId: item.Customer.id},
+                          navigation: navigation,
+                        });
+                      }}>
                     <View style={Workorderstyles.woEqipLibInsideView}>
                       <Image
                         source={require('../../../assets/Images/Vector.png')}
