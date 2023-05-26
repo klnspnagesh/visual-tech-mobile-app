@@ -1,4 +1,4 @@
-import { WINDOWWIDTH,WINDOWHEIGHT } from './constants';
+import {WINDOWWIDTH, WINDOWHEIGHT} from './constants';
 export const FontsValues = {
   VERYSMALL: 10,
   SEMISMALL: 12,
@@ -14,10 +14,15 @@ export const FontsValues = {
 
 export const FontsFamily = {
   SOFIAPROBOLD: 'Sofia Pro Bold',
+  SOFIAPRO: 'Sofia Pro',
   SOFIAPROSEMIBOLD: 'Sofia Pro Semi Bold',
   SOFIAPROREGULAR: 'Sofia Pro Regular',
   SOFIAPROMEDIUM: 'Sofia Pro Medium',
   ROBOTO: 'Roboto',
+};
+
+export const FontStyle = {
+  NORMAL: 'normal',
 };
 
 export const LettersSpacing = {
@@ -36,8 +41,12 @@ export const IconSizes = {
   SMALL: 20,
   MEDIUM: 22,
   LARGE: 25,
-  MEDIUMLARGE:30,
+  MEDIUMLARGE: 30,
   EXTRALARGE: 60,
+};
+
+export const FlexProps = {
+  ROW: 'row',
 };
 
 export const AttachmentDimensions = {
@@ -49,37 +58,39 @@ export const AttachmentDimensions = {
 export const SearchDimensions = {
   HEIGHT: 42,
   WIDTH: '95%',
+  HEIGHT2: 35,
 };
 
 export const YEARMONTHDATE = {
-  MMDDYYYY :'MM/DD/YYYY',
-  HHMMA :'hh:mm A',
+  MMDDYYYY: 'MM/DD/YYYY',
+  HHMMA: 'hh:mm A',
+  YYYYMMDDHHMMSS:'YYYY-MM-DD[T]hh:mm:ss',
 };
 export const ChangePswdModal = {
-HEIGHT: '25%',
-WIDTH:(WINDOWWIDTH * 89) / 100,
+  HEIGHT: '25%',
+  WIDTH: (WINDOWWIDTH * 89) / 100,
 };
 
 export const UpdateAppModal = {
   MARGINTOP: (WINDOWHEIGHT * 70) / 100,
-    HEIGHT: (WINDOWHEIGHT * 30) / 100,
-    WIDTH: WINDOWWIDTH,
+  HEIGHT: (WINDOWHEIGHT * 30) / 100,
+  WIDTH: WINDOWWIDTH,
 };
 export const CustModal = {
   HEIGHT: (WINDOWHEIGHT * 20) / 100,
   WIDTH: (WINDOWWIDTH * 95) / 100,
-  CALLCHATLOCHEIGHT:'100%',
-  CALLCHATLOCWIDTH:'33.33%',
-
+  CALLCHATLOCHEIGHT: '100%',
+  CALLCHATLOCWIDTH: '33.33%',
 };
 export const HeaderValues = {
-HEIGHT:50,
-WIDTH:WINDOWWIDTH,
+  HEIGHT: 50,
+  WIDTH: WINDOWWIDTH,
 };
 
 export const paddingValues = {
-PADDING_10:10,
-  };
-
-
-
+  PADDING_10: 10,
+  PADDING_8: 8,
+  PADDING_5: 5,
+  PADDING_3: 3,
+  PADDING_18: 18,
+};

@@ -24,9 +24,11 @@ import ColorModal from './ColorModal';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
 import {IconSizes} from '../../utils/Values';
+import {SubNavigation} from '../../navigation/SubNavigation';
+import {EQUIPMENT, ADDNOTE, NOTES} from '../../utils/constants';
 
 const WorkOrderDetails = ({route, navigation}) => {
-  const {sono, custNo} = route.params;
+  const {sono, custNo, customerName, jobStatus} = route.params;
 
   const [WoData, setWoData] = useState(null);
   const [DetailsExpanded, setDetailsExpanded] = React.useState(false);
@@ -34,10 +36,10 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [EquipmentsExpanded, setEquipmentsExpanded] = React.useState(false);
   const [CommunicationsExpanded, setCommunicationsExpanded] =
     React.useState(false);
+  const [TechniciansExpanded, setTechniciansExpanded] = React.useState(false);
   const [tagViewExpanded, settagViewExpanded] = React.useState(false);
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
   const [loading, setLoading] = React.useState(true);
-
 
   const funExpand = item => {
     switch (item) {
@@ -52,6 +54,9 @@ const WorkOrderDetails = ({route, navigation}) => {
         break;
       case 'Communications':
         setCommunicationsExpanded(!CommunicationsExpanded);
+        break;
+      case 'Technicians':
+        setTechniciansExpanded(!TechniciansExpanded);
         break;
       default:
         break;
@@ -209,7 +214,14 @@ const WorkOrderDetails = ({route, navigation}) => {
                     </Text>
                   </View>
                   <View style={WoDetailsStyles.eqptView}>
-                    <TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() => {
+                        SubNavigation({
+                          to: EQUIPMENT,
+                          params: {woId: sono, custId: custNo},
+                          navigation: navigation,
+                        });
+                      }}>
                       <Image
                         source={require('../../assets/Images/arrow_main.png')}
                       />
@@ -344,14 +356,35 @@ const WorkOrderDetails = ({route, navigation}) => {
                       </Text>
                     </View>
                     <View style={WoDetailsStyles.notesMain}>
-                      <TouchableOpacity style={WoDetailsStyles.imageIconView}>
+                      <TouchableOpacity
+                        onPress={() => {
+                          SubNavigation({
+                            to: ADDNOTE,
+                            params: {
+                              sono: sono,
+                              jobStatus: jobStatus,
+                              custNo: custNo,
+                              customerName: customerName,
+                              action: 'WORKORDER_NOTE',
+                            },
+                            navigation: navigation,
+                          });
+                        }}
+                        style={WoDetailsStyles.imageIconView}>
                         <Image
                           source={require('../../assets/Images/add_main.png')}
                           style={WoDetailsStyles.addNoteIcon}
                         />
                         <TouchableOpacity />
 
-                        <TouchableOpacity>
+                        <TouchableOpacity
+                          onPress={() => {
+                            SubNavigation({
+                              to: NOTES,
+                              params: {woId: sono, custId: custNo},
+                              navigation: navigation,
+                            });
+                          }}>
                           <Image
                             source={require('../../assets/Images/arrow_main.png')}
                           />
@@ -378,7 +411,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                 keyExtractor={item => item.id}
                 initialNumToRender={WoData.noteslength}
                 renderItem={({item}) => (
-                  <NotesItem item={item} params={route.params} />
+                  <NotesItem item={item} params={route.params} action={false} />
                 )}
               />
             </CollapseBody>
@@ -419,6 +452,44 @@ const WorkOrderDetails = ({route, navigation}) => {
                           source={require('../../assets/Images/arrow_main.png')}
                         />
                       </TouchableOpacity>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </TouchableOpacity>
+            </CollapseHeader>
+            <CollapseBody>
+              <View style={WoDetailsStyles.bottomView} />
+            </CollapseBody>
+          </Collapse>
+          <Collapse
+            isExpanded={!TechniciansExpanded}
+            onToggle={isExpanded => setTechniciansExpanded(isExpanded)}>
+            <CollapseHeader>
+              <TouchableOpacity
+                onPress={() => funExpand('Technicians')}
+                style={WoDetailsStyles.collapseHeaderView}>
+                <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
+                  <View style={WoDetailsStyles.iconTxtView}>
+                    <Icon
+                      name={
+                        TechniciansExpanded === false
+                          ? 'chevron-down-outline'
+                          : 'chevron-forward-outline'
+                      }
+                      size={IconSizes.LARGE}
+                      color={Colors.shadow}
+                      style={WoDetailsStyles.iconStyle}
+                    />
+                    <Text style={WoDetailsStyles.headerTextStyle}>
+                      {Strings.TECHNICIANS}
+                    </Text>
+                  </View>
+                  <View style={WoDetailsStyles.communicationIcn}>
+                    <TouchableOpacity>
+                      <Image
+                        source={require('../../assets/Images/arrow_right.png')}
+                      />
+                      <TouchableOpacity />
                     </TouchableOpacity>
                   </View>
                 </View>

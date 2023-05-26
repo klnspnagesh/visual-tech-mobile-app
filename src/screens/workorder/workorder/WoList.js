@@ -143,12 +143,8 @@ const WoList = ({item, navigation}) => {
                     />
                   </TouchableOpacity>
                 )}
-                {(Strings.LATITUDE in item.Customer &&
-                  Strings.LONGITUDE in item.Customer) ||
-                (item.Customer.latitude !== undefined &&
-                  item.Customer.longitude !== undefined) ||
-                (item.Customer.latitude !== '' &&
-                  item.Customer.longitude !== '') ? (
+                {item?.Customer?.latitude &&
+                  item?.Customer?.longitude ? (
                   <TouchableOpacity
                     onPress={() =>
                       Linking.openURL(
@@ -298,13 +294,13 @@ const WoList = ({item, navigation}) => {
                   </TouchableOpacity>
 
                   <TouchableOpacity
-                    onPress={() => {
-                      SubNavigation({
-                        to: EQUIPMENT,
-                        params: '',
-                        navigation: navigation,
-                      });
-                    }}>
+                      onPress={() => {
+                        SubNavigation({
+                          to: EQUIPMENT,
+                          params: {woId: item.id, custId: item.Customer.id},
+                          navigation: navigation,
+                        });
+                      }}>
                     <View style={Workorderstyles.woEqipLibInsideView}>
                       <Image
                         source={require('../../../assets/Images/Vector.png')}
