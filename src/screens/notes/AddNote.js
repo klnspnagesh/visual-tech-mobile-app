@@ -1,45 +1,46 @@
-import React, { useRef } from 'react';
-import { View, Text, Alert, TouchableOpacity, TextInput, SafeAreaView } from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
-import { addWONotesAsync } from '../../services/NotesService';
-import { getUserFromStorageAsync } from '../../services/LocalStorage';
-import moment from 'moment';
-import NotesStyles from '../notes/NotesStyles';
+import React, {useRef} from 'react';
 import {
-    Status,
-  } from '../../utils/constants';
-  import {IconSizes} from '../../utils/Values';
-  import Colors from '../../utils/Colors';
-  import Strings from '../../utils/Strings';
+  View,
+  Text,
+  Alert,
+  TouchableOpacity,
+  TextInput,
+  SafeAreaView,
+} from 'react-native';
+import Icon from 'react-native-vector-icons/Ionicons';
+import {addWONotesAsync} from '../../services/NotesService';
+import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import moment from 'moment';
+import NotesStyles from '../notes/notesStyles';
+import {Status} from '../../utils/constants';
+import {IconSizes} from '../../utils/Values';
+import Colors from '../../utils/Colors';
+import Strings from '../../utils/Strings';
 
-const AddNote = ({ navigation, route }) => {
+const AddNote = ({navigation, route}) => {
   const [Discription, setDiscription] = React.useState('');
   const [Title, setTitle] = React.useState('');
   const panelRef = useRef(null);
 
-  const statusStyles = () => {
+  const getStatusStyles = () => {
+    let statusStyles = {};
+    let statusLineStyle = {};
     if (route.params.jobStatus === Status.COMPLETED) {
-      return NotesStyles.statusComplited;
+      statusStyles = NotesStyles.statusComplited;
+      statusLineStyle = NotesStyles.lineComplited;
     } else if (route.params.jobStatus === Status.IN_PROGRESS) {
-      return NotesStyles.statusInprgs;
+      statusStyles = NotesStyles.statusInprgs;
+      statusLineStyle = NotesStyles.lineInprgs;
     } else if (route.params.jobStatus === Status.TO_DO) {
-      return NotesStyles.statusTodo;
+      statusStyles = NotesStyles.statusTodo;
+      statusLineStyle = NotesStyles.lineTodo;
     } else {
-      return NotesStyles.statusHold;
+      statusStyles = NotesStyles.statusHold;
+      statusLineStyle = NotesStyles.lineHold;
     }
+    return {statusStyles, statusLineStyle};
   };
-  const statusLineStyle = () => {
-    if (route.params.jobStatus === Status.COMPLETED) {
-      return NotesStyles.lineComplited;
-    } else if (route.params.jobStatus === Status.IN_PROGRESS) {
-      return NotesStyles.lineInprgs;
-    } else if (route.params.jobStatus === Status.TO_DO) {
-      return NotesStyles.lineTodo;
-    } else {
-      return NotesStyles.lineHold;
-    }
-  };
-
+  const {statusStyles, statusLineStyle} = getStatusStyles();
 
   const addNoteFun = async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
@@ -64,7 +65,7 @@ const AddNote = ({ navigation, route }) => {
         title: Title,
       };
 
-      const { sono } = route.params;
+      const {sono} = route.params;
       let res;
 
       try {
@@ -77,7 +78,7 @@ const AddNote = ({ navigation, route }) => {
         }
       } catch (err) {}
     } else {
-        Alert.alert(Error);
+      Alert.alert(Error);
     }
   };
 
@@ -85,8 +86,12 @@ const AddNote = ({ navigation, route }) => {
     <SafeAreaView style={NotesStyles.mainView}>
       <View style={NotesStyles.headerView}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          <View style={NotesStyles.arrowMargin}>
-            <Icon name={Strings.ARROWBACK} size={IconSizes.MEDIUM} color={Colors.shadow} />
+          <View style={NotesStyles.arrowMargin3}>
+            <Icon
+              name={Strings.ARROWBACK}
+              size={IconSizes.MEDIUM}
+              color={Colors.shadow}
+            />
           </View>
         </TouchableOpacity>
 
@@ -102,24 +107,35 @@ const AddNote = ({ navigation, route }) => {
         </View>
 
         <TouchableOpacity onPress={() => addNoteFun()}>
-          <View style={NotesStyles.saveMargin}>
-            <Icon name={Strings.ADD} size={IconSizes.MEDIUM} color={Colors.shadow} />
+          <View style={NotesStyles.saveMargin2}>
+            <Icon
+              name={Strings.ADD}
+              size={IconSizes.MEDIUM}
+              color={Colors.shadow}
+            />
           </View>
         </TouchableOpacity>
       </View>
-      <View  style={NotesStyles.headerPadding}>
+      <View style={NotesStyles.headerPadding}>
         <View style={NotesStyles.headerFlex}>
-        <Text numberOfLines={1} style={NotesStyles.headerInfo}>{Strings.WORKORDER3 + `${route.params.sono}`}</Text>
-        <Text numberOfLines={1} style={NotesStyles.headerNameInfo}>{` • ${route.params.customerName}.`}</Text>
+          <Text numberOfLines={1} style={NotesStyles.headerInfo}>
+            {Strings.WORKORDER3 + `${route.params.sono}`}
+          </Text>
+          <Text
+            numberOfLines={1}
+            style={
+              NotesStyles.headerNameInfo
+            }>{` • ${route.params.customerName}.`}</Text>
         </View>
         <View>
-        <Text numberOfLines={1} style={statusStyles()}>{` ${route.params.jobStatus}`}</Text>
+          <Text
+            numberOfLines={1}
+            style={statusStyles}>{` ${route.params.jobStatus}`}</Text>
         </View>
       </View>
-      <View style={statusLineStyle()} />
+      <View style={statusLineStyle} />
 
       <View style={NotesStyles.descriptionView2}>
-
         <TextInput
           multiline={true}
           placeholder={Strings.NOTEDESC}

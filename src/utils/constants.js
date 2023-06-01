@@ -40,7 +40,7 @@ export const COMMUNICATION = 'Communication';
 export const MEDIA_FILE = 'media file';
 
 //Workorder filter values
-export const WORK_ORDER_DETAILS = 'Details';
+export const WORK_ORDER_DETAILS = 'Detail';
 export const WORK_FLOW = 'workflows';
 export const LIBRARYs = 'Library';
 export const WODateFilter = 'YYYY-MM-DD';

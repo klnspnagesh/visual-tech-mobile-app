@@ -4,6 +4,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import moment from 'moment';
 import NotesHistoryModal from './NotesHistoryModal';
 import {WoDetailsStyles} from './WoDetailsStyles';
+import NotesStyles from '../notes/notesStyles';
 import Strings from '../../utils/Strings';
 import {IconSizes, YEARMONTHDATE} from '../../utils/Values';
 import Colors from '../../utils/Colors';
@@ -67,6 +68,7 @@ const NotesItem = ({item, navigation}) => {
                 {item.content}
               </Text>
             </View>
+            <View style={NotesStyles.viewNoteBouttom} />
           </View>
         )}
         {isArray === item.id && (
@@ -74,16 +76,16 @@ const NotesItem = ({item, navigation}) => {
             <View>
               <View style={WoDetailsStyles.editView}>
                 <View style={WoDetailsStyles.pencil}>
-                  <TouchableOpacity  onPress={() => setNoteshistoryModal(true)}>
-                  <View style={WoDetailsStyles.iconandText}>
-                    <Image
-                      source={require('../../assets/Images/history.png')}
-                      style={WoDetailsStyles.histImage}
-                    />
-                    <Text style={WoDetailsStyles.editText}>
-                      {Strings.HISTORY}
-                    </Text>
-                  </View>
+                  <TouchableOpacity onPress={() => setNoteshistoryModal(true)}>
+                    <View style={WoDetailsStyles.iconandText}>
+                      <Image
+                        source={require('../../assets/Images/history.png')}
+                        style={WoDetailsStyles.histImage}
+                      />
+                      <Text style={WoDetailsStyles.editText}>
+                        {Strings.HISTORY}
+                      </Text>
+                    </View>
                   </TouchableOpacity>
                 </View>
               </View>

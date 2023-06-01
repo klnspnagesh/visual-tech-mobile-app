@@ -6,6 +6,14 @@ export default {
   LATITUDE: 'latitude',
   LONGITUDE: 'longitude',
 
+  //............Equipment search keys.............//
+  EQUIPMENTID: 'equipment_id',
+  EQUIPMENTNAME: 'equipment_name',
+  EQUIPMENTTYPE: 'equipment_type',
+  SERIALNUMBERS: 'serial_number',
+  EQUIPMENTMODAL: 'equipment_modal',
+
+  EQUIPMENTPAGE:'Equipment Page',
   //............Login.............//
   WELCOME: 'Welcome,',
   SIGININTOCONTINUE: 'Sign in to continue!',
@@ -90,9 +98,21 @@ export default {
   NOTEADDED: 'Note added successfully',
   NOTETITLE: 'Note Title ?',
   WORKORDER: 'Work Order #',
-  NOTEDESC:' Description',
+  NOTEDESC: ' Description',
 
   // IconS......
   ARROWBACK: 'arrow-back',
   ADD: 'save',
+  ELLIPSISVERTICAL: 'ellipsis-vertical',
+  HEVRONDOWNOUTLINE: 'chevron-down-outline',
+  CHEVRONFORWARDOUTLINE: 'chevron-forward-outline',
+
+  // Work order details......
+  WODETAILSDETAILS: 'Details',
+  WODETAILSNOTES: 'Notes',
+  WODETAILSEQUIPMENTS: 'Equipments',
+  WODETAILSCOMMUNICATIONS: 'Communications',
+  WODETAILSTECHNICIANS: 'Technicians',
+
+  WORKORDERNOTE: 'WORKORDER_NOTE',
 };

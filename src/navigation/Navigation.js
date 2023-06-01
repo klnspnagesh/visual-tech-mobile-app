@@ -50,7 +50,7 @@ const Navigation = () => {
           name={NOTES}
           component={Notes}
           options={{
-            headerShown: true,
+            headerShown: false,
           }}
         />
         <Stack.Screen
@@ -78,7 +78,7 @@ const Navigation = () => {
           name={EQUIPMENT}
           component={Equipment}
           options={{
-            headerShown: true,
+            headerShown: false,
           }}
         />
         <Stack.Screen

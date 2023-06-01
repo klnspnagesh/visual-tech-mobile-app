@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   Image,
   FlatList,
-  TextInput,
 } from 'react-native';
 import {
   Collapse,
@@ -23,9 +22,12 @@ import Loader from '../../utils/Loader';
 import ColorModal from './ColorModal';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
-import {IconSizes} from '../../utils/Values';
+import {IconSizes,YEARMONTHDATE,SearchDimensions} from '../../utils/Values';
+import Search from '../workorder/search/Search';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {EQUIPMENT, ADDNOTE, NOTES} from '../../utils/constants';
+import NotesStyles from '../notes/notesStyles';
+import {searchEquipmentFilter} from '../../utils/SearchUtils';
 
 const WorkOrderDetails = ({route, navigation}) => {
   const {sono, custNo, customerName, jobStatus} = route.params;
@@ -39,23 +41,26 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [TechniciansExpanded, setTechniciansExpanded] = React.useState(false);
   const [tagViewExpanded, settagViewExpanded] = React.useState(false);
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
+  const [workOrderList, setWorkOrderList] = React.useState([]);
+  const [woListforFilter, setWoListforFilter] = React.useState([]);
+  const [search, setSearch] = React.useState('');
   const [loading, setLoading] = React.useState(true);
 
   const funExpand = item => {
     switch (item) {
-      case 'Details':
+      case Strings.WODETAILSDETAILS:
         setDetailsExpanded(!DetailsExpanded);
         break;
-      case 'Notes':
+      case Strings.WODETAILSNOTES:
         setNotesExpanded(!NotesExpanded);
         break;
-      case 'Equipments':
+      case Strings.WODETAILSEQUIPMENTS:
         setEquipmentsExpanded(!EquipmentsExpanded);
         break;
-      case 'Communications':
+      case Strings.WODETAILSCOMMUNICATIONS:
         setCommunicationsExpanded(!CommunicationsExpanded);
         break;
-      case 'Technicians':
+      case Strings.WODETAILSTECHNICIANS:
         setTechniciansExpanded(!TechniciansExpanded);
         break;
       default:
@@ -63,15 +68,22 @@ const WorkOrderDetails = ({route, navigation}) => {
     }
   };
 
+  const searchFilterFunction = text => {
+    searchEquipmentFilter(text, woListforFilter, setWorkOrderList, setSearch);
+  };
+
   const getWorkOrdersDetails = React.useCallback(async () => {
     setLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await getWorkorderDetailsasync(sono, user, custNo);
+    setWorkOrderList(res?.WorkOrderDetails?.equipments);
+    setWoListforFilter(res?.WorkOrderDetails?.equipments);
     setWoData(res);
     setLoading(false);
   }, [sono, custNo]);
 
   useEffect(() => {
+    setSearch('');
     getWorkOrdersDetails();
   }, [getWorkOrdersDetails]);
 
@@ -85,7 +97,7 @@ const WorkOrderDetails = ({route, navigation}) => {
 
   return (
     <ScrollView style={WoDetailsStyles.mainView}>
-      {loading === true ? (
+      {loading ? (
         <Loader />
       ) : (
         <View>
@@ -94,15 +106,15 @@ const WorkOrderDetails = ({route, navigation}) => {
             onToggle={isExpanded => setDetailsExpanded(isExpanded)}>
             <CollapseHeader>
               <TouchableOpacity
-                onPress={() => funExpand('Details')}
+                onPress={() => funExpand(Strings.WODETAILSDETAILS)}
                 style={WoDetailsStyles.collapseHeaderView}>
                 <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                   <View style={WoDetailsStyles.iconTxtView}>
                     <Icon
                       name={
-                        DetailsExpanded === false
-                          ? 'chevron-down-outline'
-                          : 'chevron-forward-outline'
+                        !DetailsExpanded
+                          ? Strings.HEVRONDOWNOUTLINE
+                          : Strings.CHEVRONFORWARDOUTLINE
                       }
                       size={IconSizes.LARGE}
                       color={Colors.shadow}
@@ -126,7 +138,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                   <Text style={WoDetailsStyles.reqDateTxt}>
                     {WoData && WoData.WorkOrderDetails
                       ? moment(WoData.WorkOrderDetails.request_date).format(
-                          'MM/DD/YYYY',
+                        YEARMONTHDATE.MMDDYYYY,
                         )
                       : ''}
                   </Text>
@@ -194,23 +206,22 @@ const WorkOrderDetails = ({route, navigation}) => {
             onToggle={isExpanded => setEquipmentsExpanded(isExpanded)}>
             <CollapseHeader style={WoDetailsStyles.collapseHeaderbgColor}>
               <TouchableOpacity
-                onPress={() => funExpand('Equipments')}
+                onPress={() => funExpand(Strings.WODETAILSEQUIPMENTS)}
                 style={WoDetailsStyles.collapseHeaderView}>
                 <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                   <View style={WoDetailsStyles.iconTxtView}>
                     <Icon
                       name={
-                        EquipmentsExpanded === false
-                          ? 'chevron-down-outline'
-                          : 'chevron-forward-outline'
+                        !EquipmentsExpanded
+                        ? Strings.HEVRONDOWNOUTLINE
+                        : Strings.CHEVRONFORWARDOUTLINE
                       }
                       size={IconSizes.LARGE}
                       color={Colors.shadow}
                       style={WoDetailsStyles.iconStyle}
                     />
                     <Text style={WoDetailsStyles.headerTextStyle}>
-                      {Strings.EQUIPMENTS} (
-                      {WoData.WorkOrderDetails.equipments.length})
+                      {Strings.EQUIPMENTS} ({workOrderList.length})
                     </Text>
                   </View>
                   <View style={WoDetailsStyles.eqptView}>
@@ -231,22 +242,17 @@ const WorkOrderDetails = ({route, navigation}) => {
               </TouchableOpacity>
             </CollapseHeader>
             <CollapseBody>
-              {WoData &&
-              WoData.WorkOrderDetails &&
-              WoData.WorkOrderDetails.equipments.length > 0 ? (
-                <View>
-                  <View style={WoDetailsStyles.searchView}>
-                    <Icon
-                      name="search"
-                      size={IconSizes.SEMISMALL}
-                      color={Colors.black3}
-                    />
-                    <TextInput
-                      style={WoDetailsStyles.txtInputStyle}
-                      placeholder={Strings.SEARCHEQUIPMENT}
-                    />
+            <View style={NotesStyles.searchTop}>
+                  <Search
+            onChangeText={text => searchFilterFunction(text)}
+            value={search}
+            width={SearchDimensions.WIDTH}
+            height={SearchDimensions.HEIGHT}
+          />
                   </View>
-                  {WoData.WorkOrderDetails?.equipments?.map(item => (
+              {WoData && WoData.WorkOrderDetails && workOrderList.length > 0 ? (
+                <View>
+                  {workOrderList.map(item => (
                     <View>
                       <View style={WoDetailsStyles.eqptMainView}>
                         <View>
@@ -337,15 +343,15 @@ const WorkOrderDetails = ({route, navigation}) => {
             <CollapseHeader style={WoDetailsStyles.collapseHeaderbgColor}>
               <View style={WoDetailsStyles.notes}>
                 <TouchableOpacity
-                  onPress={() => funExpand('Notes')}
+                  onPress={() => funExpand(Strings.WODETAILSNOTES)}
                   style={WoDetailsStyles.collapseHeaderView}>
                   <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                     <View style={WoDetailsStyles.iconTxtView}>
                       <Icon
                         name={
-                          NotesExpanded === false
-                            ? 'chevron-down-outline'
-                            : 'chevron-forward-outline'
+                          !NotesExpanded
+                          ? Strings.HEVRONDOWNOUTLINE
+                          : Strings.CHEVRONFORWARDOUTLINE
                         }
                         size={IconSizes.LARGE}
                         color={Colors.shadow}
@@ -365,7 +371,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                               jobStatus: jobStatus,
                               custNo: custNo,
                               customerName: customerName,
-                              action: 'WORKORDER_NOTE',
+                              action: Strings.WORKORDERNOTE,
                             },
                             navigation: navigation,
                           });
@@ -381,7 +387,13 @@ const WorkOrderDetails = ({route, navigation}) => {
                           onPress={() => {
                             SubNavigation({
                               to: NOTES,
-                              params: {woId: sono, custId: custNo},
+                              params: {
+                                sono: sono,
+                                jobStatus: jobStatus,
+                                custNo: custNo,
+                                customerName: customerName,
+                                action: Strings.WORKORDERNOTE,
+                              },
                               navigation: navigation,
                             });
                           }}>
@@ -421,15 +433,15 @@ const WorkOrderDetails = ({route, navigation}) => {
             onToggle={isExpanded => setCommunicationsExpanded(isExpanded)}>
             <CollapseHeader>
               <TouchableOpacity
-                onPress={() => funExpand('Communications')}
+                onPress={() => funExpand(Strings.WODETAILSCOMMUNICATIONS)}
                 style={WoDetailsStyles.collapseHeaderView}>
                 <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                   <View style={WoDetailsStyles.iconTxtView}>
                     <Icon
                       name={
-                        CommunicationsExpanded === false
-                          ? 'chevron-down-outline'
-                          : 'chevron-forward-outline'
+                        !CommunicationsExpanded
+                        ? Strings.HEVRONDOWNOUTLINE
+                        : Strings.CHEVRONFORWARDOUTLINE
                       }
                       size={IconSizes.LARGE}
                       color={Colors.shadow}
@@ -466,15 +478,15 @@ const WorkOrderDetails = ({route, navigation}) => {
             onToggle={isExpanded => setTechniciansExpanded(isExpanded)}>
             <CollapseHeader>
               <TouchableOpacity
-                onPress={() => funExpand('Technicians')}
+                onPress={() => funExpand(Strings.WODETAILSTECHNICIANS)}
                 style={WoDetailsStyles.collapseHeaderView}>
                 <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                   <View style={WoDetailsStyles.iconTxtView}>
                     <Icon
                       name={
-                        TechniciansExpanded === false
-                          ? 'chevron-down-outline'
-                          : 'chevron-forward-outline'
+                        !TechniciansExpanded
+                        ? Strings.HEVRONDOWNOUTLINE
+                        : Strings.CHEVRONFORWARDOUTLINE
                       }
                       size={IconSizes.LARGE}
                       color={Colors.shadow}

@@ -21,8 +21,23 @@ export const FontsFamily = {
   ROBOTO: 'Roboto',
 };
 
+export const RadiusValues = {
+  RADIUS_8: 8,
+  RADIUS_10: 10,
+  RADIUS_5: 5,
+};
+
 export const FontStyle = {
   NORMAL: 'normal',
+};
+
+export const FontWeight = {
+  WEIGHT_800: '800',
+  WEIGHT_600: '600',
+  WEIGHT_400: '400',
+  WEIGHT_700: '700',
+  WEIGHT_300: '300',
+  BOLD: 'bold',
 };
 
 export const LettersSpacing = {
@@ -46,7 +61,7 @@ export const IconSizes = {
 };
 
 export const FlexProps = {
-  ROW: 'row',
+  DIRECTIONROW: 'row',
 };
 
 export const AttachmentDimensions = {
@@ -59,6 +74,11 @@ export const SearchDimensions = {
   HEIGHT: 42,
   WIDTH: '95%',
   HEIGHT2: 35,
+};
+
+export const ImageDimensions = {
+  HEIGHT: 64,
+  WIDTH: 64,
 };
 
 export const YEARMONTHDATE = {
@@ -93,4 +113,10 @@ export const paddingValues = {
   PADDING_5: 5,
   PADDING_3: 3,
   PADDING_18: 18,
+  PADDING_13: 13,
+};
+export const alignProps = {
+  ITEMSCENTER: 'center',
+  FLEXEND: 'flex-end',
+  SPACEBETWEEN : 'space-between',
 };
