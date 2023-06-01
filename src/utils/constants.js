@@ -32,13 +32,15 @@ export const WORKFLOW = 'WorkFlow';
 export const EQUIPMENT = 'Equipment';
 export const LIBRARY = 'Library';
 export const DYNAMIC_HEADER = 'DynamicHeader';
+export const NOTES = 'Notes';
+export const ADDNOTE = 'AddNote';
 
 export const WORK_ORDER = 'work order';
 export const COMMUNICATION = 'Communication';
 export const MEDIA_FILE = 'media file';
 
 //Workorder filter values
-export const WORK_ORDER_DETAILS = 'Details';
+export const WORK_ORDER_DETAILS = 'Detail';
 export const WORK_FLOW = 'workflows';
 export const LIBRARYs = 'Library';
 export const WODateFilter = 'YYYY-MM-DD';

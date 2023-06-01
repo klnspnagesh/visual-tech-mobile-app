@@ -8,16 +8,20 @@ import WorkFlow from '../screens/workflow/WorkFlow';
 import Library from '../screens/library/Library';
 import Equipment from '../screens/equipment/Equipment';
 import Customer from '../screens/customer/Customer';
+import Notes from '../screens/notes/Notes';
+import AddNote from '../screens/notes/AddNote';
 import {
   LOGIN,
   FORGET_PASSWORD,
   BOTTOM_TAB_NAVIGATION,
+  DYNAMIC_HEADER,
   CUSTOMER,
   WORKFLOW,
   EQUIPMENT,
   LIBRARY,
+  NOTES,
+  ADDNOTE,
   TOP_TABS_NAVIGATION,
-  DYNAMIC_HEADER,
 } from '../utils/constants';
 import TopTabsNavigation from '../navigation/TopTabsNavigation';
 import DynamicHeader from '../components/molecules/DynamicHeader';
@@ -42,6 +46,20 @@ const Navigation = () => {
             headerShown: false,
           }}
         />
+         <Stack.Screen
+          name={NOTES}
+          component={Notes}
+          options={{
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
+          name={ADDNOTE}
+          component={AddNote}
+          options={{
+            headerShown: false,
+          }}
+        />
         <Stack.Screen
           name={WORKFLOW}
           component={WorkFlow}
@@ -60,7 +78,7 @@ const Navigation = () => {
           name={EQUIPMENT}
           component={Equipment}
           options={{
-            headerShown: true,
+            headerShown: false,
           }}
         />
         <Stack.Screen

@@ -6,6 +6,14 @@ export default {
   LATITUDE: 'latitude',
   LONGITUDE: 'longitude',
 
+  //............Equipment search keys.............//
+  EQUIPMENTID: 'equipment_id',
+  EQUIPMENTNAME: 'equipment_name',
+  EQUIPMENTTYPE: 'equipment_type',
+  SERIALNUMBERS: 'serial_number',
+  EQUIPMENTMODAL: 'equipment_modal',
+
+  EQUIPMENTPAGE:'Equipment Page',
   //............Login.............//
   WELCOME: 'Welcome,',
   SIGININTOCONTINUE: 'Sign in to continue!',
@@ -18,10 +26,10 @@ export default {
   USERNAMEEMAIL: 'Username/Email',
   PASSWORD: 'Password',
   SIGNIN: 'SIGN IN',
-PLEASEFILLYOUREMAILBELOW: 'Please fill in your email below.',
+  PLEASEFILLYOUREMAILBELOW: 'Please fill in your email below.',
   RESETPASSWORD: 'RESET PASSWORD',
   HI: 'hi',
- JUSTAMOMENTWEARELOADINGYOURCONTENT:
+  JUSTAMOMENTWEARELOADINGYOURCONTENT:
     'Just a moment, we are loading your content',
   //............wolist.............//
   WORKORDERS: 'Work Orders',
@@ -41,7 +49,6 @@ PLEASEFILLYOUREMAILBELOW: 'Please fill in your email below.',
 
   // ..............Details......//
 
-
   WORKFLOW: 'WorkFlow',
   LIBRARY: 'Library',
   OPENLIBRARY: 'Open Library',
@@ -52,32 +59,60 @@ PLEASEFILLYOUREMAILBELOW: 'Please fill in your email below.',
   WORKORDERSDETAILS: 'Details',
 
   // settings......
-  SETTINGS:'Settings',
-  CHANGEPSWD:'Change Password',
-  LOGOUT:'Log Out',
-  UPDATEAPP:'Update App',
-  APPVERSION:'App Version 1.2',
-  PASSWORDRESET:'Password Reset',
-  PSWDTXT:'An email has been sent to cscott@9packsoftware.com. If this is a valid email you should recieve instructions on how to reset your password. Check your Spam or Junk folder if you do not find it in your inbox.',
-  DETAILSDESC:'       Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod temporincididunt ut labore et dolore magna aliqua. Utenim ad minim veniam, quis nostrud exercitationullamco.',
-  RETURNHOME:'RETURN TO HOME SCREEN',
-  DETAILS:'Details',
-  TAG:'tag',
-  TAGS:'TAG',
-  EQUIPMENTS:'Equipments',
-  SEARCHEQUIPMENT:'Search Equipment',
-  NOTES:'Notes',
-  COMMUNICATION:'Communication',
-  GATECODE:'Gate Code',
-  SPANISHPREFFERED:'Spanish Preferred',
-  SERIALNUMBER:'SERIAL NUMBER',
-  NOEQUIPMENTS:'No Equipments',
-  HISTORY:'History',
-  NOTEHISTORY:'Note History',
-  CATEGORYCREATION:'Category Creation:',
-  TAGNAME:'Tag Name:',
-  TAGCOLOR:'Tag Color:',
-  SAVE:'Save',
-  CANCEL:'Cancel',
-  WORKORDER3:'Work Order # ',
+  SETTINGS: 'Settings',
+  CHANGEPSWD: 'Change Password',
+  LOGOUT: 'Log Out',
+  UPDATEAPP: 'Update App',
+  APPVERSION: 'App Version 1.2',
+  PASSWORDRESET: 'Password Reset',
+  PSWDTXT:
+    'An email has been sent to cscott@9packsoftware.com. If this is a valid email you should recieve instructions on how to reset your password. Check your Spam or Junk folder if you do not find it in your inbox.',
+  DETAILSDESC:
+    '       Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod temporincididunt ut labore et dolore magna aliqua. Utenim ad minim veniam, quis nostrud exercitationullamco.',
+  RETURNHOME: 'RETURN TO HOME SCREEN',
+  DETAILS: 'Details',
+  TAG: 'tag',
+  TAGS: 'TAG',
+  EQUIPMENTS: 'Equipments',
+  SEARCHEQUIPMENT: 'Search Equipment',
+  NOTES: 'Notes',
+  COMMUNICATION: 'Communication',
+  TECHNICIANS: 'Technicians',
+  GATECODE: 'Gate Code',
+  SPANISHPREFFERED: 'Spanish Preferred',
+  SERIALNUMBER: 'SERIAL NUMBER',
+  NOEQUIPMENTS: 'No Equipments',
+  HISTORY: 'History',
+  NOTEHISTORY: 'Note History',
+  CATEGORYCREATION: 'Category Creation:',
+  TAGNAME: 'Tag Name:',
+  TAGCOLOR: 'Tag Color:',
+  SAVE: 'Save',
+  CANCEL: 'Cancel',
+  WORKORDER3: 'Work Order # ',
+
+  // Add note......
+  TITLEERROR: 'Title Should not be empty',
+  DESCRIPTIONERROR: 'Discription Should not be empty',
+  TILEDESCRIPTIONERROR: 'Title and Discription Should not be empty',
+  NOTEADDED: 'Note added successfully',
+  NOTETITLE: 'Note Title ?',
+  WORKORDER: 'Work Order #',
+  NOTEDESC: ' Description',
+
+  // IconS......
+  ARROWBACK: 'arrow-back',
+  ADD: 'save',
+  ELLIPSISVERTICAL: 'ellipsis-vertical',
+  HEVRONDOWNOUTLINE: 'chevron-down-outline',
+  CHEVRONFORWARDOUTLINE: 'chevron-forward-outline',
+
+  // Work order details......
+  WODETAILSDETAILS: 'Details',
+  WODETAILSNOTES: 'Notes',
+  WODETAILSEQUIPMENTS: 'Equipments',
+  WODETAILSCOMMUNICATIONS: 'Communications',
+  WODETAILSTECHNICIANS: 'Technicians',
+
+  WORKORDERNOTE: 'WORKORDER_NOTE',
 };

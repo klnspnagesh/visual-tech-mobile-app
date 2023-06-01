@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   Image,
   FlatList,
-  TextInput,
 } from 'react-native';
 import {
   Collapse,
@@ -23,10 +22,15 @@ import Loader from '../../utils/Loader';
 import ColorModal from './ColorModal';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
-import {IconSizes} from '../../utils/Values';
+import {IconSizes,YEARMONTHDATE,SearchDimensions} from '../../utils/Values';
+import Search from '../workorder/search/Search';
+import {SubNavigation} from '../../navigation/SubNavigation';
+import {EQUIPMENT, ADDNOTE, NOTES} from '../../utils/constants';
+import NotesStyles from '../notes/notesStyles';
+import {searchEquipmentFilter} from '../../utils/SearchUtils';
 
 const WorkOrderDetails = ({route, navigation}) => {
-  const {sono, custNo} = route.params;
+  const {sono, custNo, customerName, jobStatus} = route.params;
 
   const [WoData, setWoData] = useState(null);
   const [DetailsExpanded, setDetailsExpanded] = React.useState(false);
@@ -34,39 +38,52 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [EquipmentsExpanded, setEquipmentsExpanded] = React.useState(false);
   const [CommunicationsExpanded, setCommunicationsExpanded] =
     React.useState(false);
+  const [TechniciansExpanded, setTechniciansExpanded] = React.useState(false);
   const [tagViewExpanded, settagViewExpanded] = React.useState(false);
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
+  const [workOrderList, setWorkOrderList] = React.useState([]);
+  const [woListforFilter, setWoListforFilter] = React.useState([]);
+  const [search, setSearch] = React.useState('');
   const [loading, setLoading] = React.useState(true);
-
 
   const funExpand = item => {
     switch (item) {
-      case 'Details':
+      case Strings.WODETAILSDETAILS:
         setDetailsExpanded(!DetailsExpanded);
         break;
-      case 'Notes':
+      case Strings.WODETAILSNOTES:
         setNotesExpanded(!NotesExpanded);
         break;
-      case 'Equipments':
+      case Strings.WODETAILSEQUIPMENTS:
         setEquipmentsExpanded(!EquipmentsExpanded);
         break;
-      case 'Communications':
+      case Strings.WODETAILSCOMMUNICATIONS:
         setCommunicationsExpanded(!CommunicationsExpanded);
+        break;
+      case Strings.WODETAILSTECHNICIANS:
+        setTechniciansExpanded(!TechniciansExpanded);
         break;
       default:
         break;
     }
   };
 
+  const searchFilterFunction = text => {
+    searchEquipmentFilter(text, woListforFilter, setWorkOrderList, setSearch);
+  };
+
   const getWorkOrdersDetails = React.useCallback(async () => {
     setLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await getWorkorderDetailsasync(sono, user, custNo);
+    setWorkOrderList(res?.WorkOrderDetails?.equipments);
+    setWoListforFilter(res?.WorkOrderDetails?.equipments);
     setWoData(res);
     setLoading(false);
   }, [sono, custNo]);
 
   useEffect(() => {
+    setSearch('');
     getWorkOrdersDetails();
   }, [getWorkOrdersDetails]);
 
@@ -80,7 +97,7 @@ const WorkOrderDetails = ({route, navigation}) => {
 
   return (
     <ScrollView style={WoDetailsStyles.mainView}>
-      {loading === true ? (
+      {loading ? (
         <Loader />
       ) : (
         <View>
@@ -89,15 +106,15 @@ const WorkOrderDetails = ({route, navigation}) => {
             onToggle={isExpanded => setDetailsExpanded(isExpanded)}>
             <CollapseHeader>
               <TouchableOpacity
-                onPress={() => funExpand('Details')}
+                onPress={() => funExpand(Strings.WODETAILSDETAILS)}
                 style={WoDetailsStyles.collapseHeaderView}>
                 <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                   <View style={WoDetailsStyles.iconTxtView}>
                     <Icon
                       name={
-                        DetailsExpanded === false
-                          ? 'chevron-down-outline'
-                          : 'chevron-forward-outline'
+                        !DetailsExpanded
+                          ? Strings.HEVRONDOWNOUTLINE
+                          : Strings.CHEVRONFORWARDOUTLINE
                       }
                       size={IconSizes.LARGE}
                       color={Colors.shadow}
@@ -121,7 +138,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                   <Text style={WoDetailsStyles.reqDateTxt}>
                     {WoData && WoData.WorkOrderDetails
                       ? moment(WoData.WorkOrderDetails.request_date).format(
-                          'MM/DD/YYYY',
+                        YEARMONTHDATE.MMDDYYYY,
                         )
                       : ''}
                   </Text>
@@ -189,27 +206,33 @@ const WorkOrderDetails = ({route, navigation}) => {
             onToggle={isExpanded => setEquipmentsExpanded(isExpanded)}>
             <CollapseHeader style={WoDetailsStyles.collapseHeaderbgColor}>
               <TouchableOpacity
-                onPress={() => funExpand('Equipments')}
+                onPress={() => funExpand(Strings.WODETAILSEQUIPMENTS)}
                 style={WoDetailsStyles.collapseHeaderView}>
                 <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                   <View style={WoDetailsStyles.iconTxtView}>
                     <Icon
                       name={
-                        EquipmentsExpanded === false
-                          ? 'chevron-down-outline'
-                          : 'chevron-forward-outline'
+                        !EquipmentsExpanded
+                        ? Strings.HEVRONDOWNOUTLINE
+                        : Strings.CHEVRONFORWARDOUTLINE
                       }
                       size={IconSizes.LARGE}
                       color={Colors.shadow}
                       style={WoDetailsStyles.iconStyle}
                     />
                     <Text style={WoDetailsStyles.headerTextStyle}>
-                      {Strings.EQUIPMENTS} (
-                      {WoData.WorkOrderDetails.equipments.length})
+                      {Strings.EQUIPMENTS} ({workOrderList.length})
                     </Text>
                   </View>
                   <View style={WoDetailsStyles.eqptView}>
-                    <TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() => {
+                        SubNavigation({
+                          to: EQUIPMENT,
+                          params: {woId: sono, custId: custNo},
+                          navigation: navigation,
+                        });
+                      }}>
                       <Image
                         source={require('../../assets/Images/arrow_main.png')}
                       />
@@ -219,22 +242,17 @@ const WorkOrderDetails = ({route, navigation}) => {
               </TouchableOpacity>
             </CollapseHeader>
             <CollapseBody>
-              {WoData &&
-              WoData.WorkOrderDetails &&
-              WoData.WorkOrderDetails.equipments.length > 0 ? (
-                <View>
-                  <View style={WoDetailsStyles.searchView}>
-                    <Icon
-                      name="search"
-                      size={IconSizes.SEMISMALL}
-                      color={Colors.black3}
-                    />
-                    <TextInput
-                      style={WoDetailsStyles.txtInputStyle}
-                      placeholder={Strings.SEARCHEQUIPMENT}
-                    />
+            <View style={NotesStyles.searchTop}>
+                  <Search
+            onChangeText={text => searchFilterFunction(text)}
+            value={search}
+            width={SearchDimensions.WIDTH}
+            height={SearchDimensions.HEIGHT}
+          />
                   </View>
-                  {WoData.WorkOrderDetails?.equipments?.map(item => (
+              {WoData && WoData.WorkOrderDetails && workOrderList.length > 0 ? (
+                <View>
+                  {workOrderList.map(item => (
                     <View>
                       <View style={WoDetailsStyles.eqptMainView}>
                         <View>
@@ -325,15 +343,15 @@ const WorkOrderDetails = ({route, navigation}) => {
             <CollapseHeader style={WoDetailsStyles.collapseHeaderbgColor}>
               <View style={WoDetailsStyles.notes}>
                 <TouchableOpacity
-                  onPress={() => funExpand('Notes')}
+                  onPress={() => funExpand(Strings.WODETAILSNOTES)}
                   style={WoDetailsStyles.collapseHeaderView}>
                   <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                     <View style={WoDetailsStyles.iconTxtView}>
                       <Icon
                         name={
-                          NotesExpanded === false
-                            ? 'chevron-down-outline'
-                            : 'chevron-forward-outline'
+                          !NotesExpanded
+                          ? Strings.HEVRONDOWNOUTLINE
+                          : Strings.CHEVRONFORWARDOUTLINE
                         }
                         size={IconSizes.LARGE}
                         color={Colors.shadow}
@@ -344,14 +362,41 @@ const WorkOrderDetails = ({route, navigation}) => {
                       </Text>
                     </View>
                     <View style={WoDetailsStyles.notesMain}>
-                      <TouchableOpacity style={WoDetailsStyles.imageIconView}>
+                      <TouchableOpacity
+                        onPress={() => {
+                          SubNavigation({
+                            to: ADDNOTE,
+                            params: {
+                              sono: sono,
+                              jobStatus: jobStatus,
+                              custNo: custNo,
+                              customerName: customerName,
+                              action: Strings.WORKORDERNOTE,
+                            },
+                            navigation: navigation,
+                          });
+                        }}
+                        style={WoDetailsStyles.imageIconView}>
                         <Image
                           source={require('../../assets/Images/add_main.png')}
                           style={WoDetailsStyles.addNoteIcon}
                         />
                         <TouchableOpacity />
 
-                        <TouchableOpacity>
+                        <TouchableOpacity
+                          onPress={() => {
+                            SubNavigation({
+                              to: NOTES,
+                              params: {
+                                sono: sono,
+                                jobStatus: jobStatus,
+                                custNo: custNo,
+                                customerName: customerName,
+                                action: Strings.WORKORDERNOTE,
+                              },
+                              navigation: navigation,
+                            });
+                          }}>
                           <Image
                             source={require('../../assets/Images/arrow_main.png')}
                           />
@@ -378,7 +423,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                 keyExtractor={item => item.id}
                 initialNumToRender={WoData.noteslength}
                 renderItem={({item}) => (
-                  <NotesItem item={item} params={route.params} />
+                  <NotesItem item={item} params={route.params} action={false} />
                 )}
               />
             </CollapseBody>
@@ -388,15 +433,15 @@ const WorkOrderDetails = ({route, navigation}) => {
             onToggle={isExpanded => setCommunicationsExpanded(isExpanded)}>
             <CollapseHeader>
               <TouchableOpacity
-                onPress={() => funExpand('Communications')}
+                onPress={() => funExpand(Strings.WODETAILSCOMMUNICATIONS)}
                 style={WoDetailsStyles.collapseHeaderView}>
                 <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                   <View style={WoDetailsStyles.iconTxtView}>
                     <Icon
                       name={
-                        CommunicationsExpanded === false
-                          ? 'chevron-down-outline'
-                          : 'chevron-forward-outline'
+                        !CommunicationsExpanded
+                        ? Strings.HEVRONDOWNOUTLINE
+                        : Strings.CHEVRONFORWARDOUTLINE
                       }
                       size={IconSizes.LARGE}
                       color={Colors.shadow}
@@ -419,6 +464,44 @@ const WorkOrderDetails = ({route, navigation}) => {
                           source={require('../../assets/Images/arrow_main.png')}
                         />
                       </TouchableOpacity>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </TouchableOpacity>
+            </CollapseHeader>
+            <CollapseBody>
+              <View style={WoDetailsStyles.bottomView} />
+            </CollapseBody>
+          </Collapse>
+          <Collapse
+            isExpanded={!TechniciansExpanded}
+            onToggle={isExpanded => setTechniciansExpanded(isExpanded)}>
+            <CollapseHeader>
+              <TouchableOpacity
+                onPress={() => funExpand(Strings.WODETAILSTECHNICIANS)}
+                style={WoDetailsStyles.collapseHeaderView}>
+                <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
+                  <View style={WoDetailsStyles.iconTxtView}>
+                    <Icon
+                      name={
+                        !TechniciansExpanded
+                        ? Strings.HEVRONDOWNOUTLINE
+                        : Strings.CHEVRONFORWARDOUTLINE
+                      }
+                      size={IconSizes.LARGE}
+                      color={Colors.shadow}
+                      style={WoDetailsStyles.iconStyle}
+                    />
+                    <Text style={WoDetailsStyles.headerTextStyle}>
+                      {Strings.TECHNICIANS}
+                    </Text>
+                  </View>
+                  <View style={WoDetailsStyles.communicationIcn}>
+                    <TouchableOpacity>
+                      <Image
+                        source={require('../../assets/Images/arrow_right.png')}
+                      />
+                      <TouchableOpacity />
                     </TouchableOpacity>
                   </View>
                 </View>
