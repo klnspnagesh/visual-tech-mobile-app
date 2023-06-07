@@ -1,5 +1,9 @@
 import {StyleSheet} from 'react-native';
-import { FontsValues,FontsFamily, AttachmentDimensions } from '../../../utils/Values';
+import {
+  FontsValues,
+  FontsFamily,
+  AttachmentDimensions,
+} from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 
 export const FilterStyles = StyleSheet.create({
@@ -22,7 +26,7 @@ export const FilterStyles = StyleSheet.create({
   IconStyle: {
     width: 16,
     height: 16,
-   resizeMode:AttachmentDimensions.RESIZEMODE,
+    resizeMode: AttachmentDimensions.RESIZEMODE,
   },
   filterView: {
     flexDirection: 'row',
@@ -30,7 +34,7 @@ export const FilterStyles = StyleSheet.create({
     height: 36,
     alignSelf: 'center',
     borderWidth: 1,
-    borderColor:Colors.lightGrey,
+    borderColor: Colors.lightGrey,
     borderRadius: 10,
     paddingHorizontal: 10,
   },

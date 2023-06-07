@@ -13,4 +13,12 @@ export const CommunicationsStyles = StyleSheet.create({
     alignSelf: 'center',
     justifyContent: 'space-between',
   },
+  noCovStyle: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  listStyle: {
+    flex: 1,
+  },
 });
