@@ -9,7 +9,7 @@ import Library from '../screens/library/Library';
 import Equipment from '../screens/equipment/Equipment';
 import Customer from '../screens/customer/Customer';
 import Notes from '../screens/notes/Notes';
-import AddNote from '../screens/notes/AddNote';
+import AddEditNote from '../screens/notes/AddEditNote';
 import {
   LOGIN,
   FORGET_PASSWORD,
@@ -20,7 +20,7 @@ import {
   EQUIPMENT,
   LIBRARY,
   NOTES,
-  ADDNOTE,
+  ADDEDITNOTE,
   TOP_TABS_NAVIGATION,
 } from '../utils/constants';
 import TopTabsNavigation from '../navigation/TopTabsNavigation';
@@ -54,8 +54,8 @@ const Navigation = () => {
           }}
         />
         <Stack.Screen
-          name={ADDNOTE}
-          component={AddNote}
+          name={ADDEDITNOTE}
+          component={AddEditNote}
           options={{
             headerShown: false,
           }}

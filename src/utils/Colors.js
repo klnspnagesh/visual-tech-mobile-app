@@ -1,5 +1,6 @@
 export default {
   white: '#FFFFFF',
+  white2: '#FFF',
   black: '#000000',
   black2: '#3A3D41',
   Icon_black:'#3A3D41',
@@ -52,6 +53,7 @@ export default {
   inprgsStatustxt:'#F6A609',
   todostatustxt:'#CCD2FF',
   red2:'#Ff0000',
+  red3:'#ff0000',
   loader:'#59A9F4',
   plcTxtColor:'#aaa',
   modalbgColor:'rgba(0, 0, 0, 0.5)',

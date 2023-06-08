@@ -79,12 +79,17 @@ export const SearchDimensions = {
 export const ImageDimensions = {
   HEIGHT: 64,
   WIDTH: 64,
+  HEIGHTSALL:  20,
+  WIDTHSMALL: 20,
+  HEIGHTMEDIUM :40,
+  WIDTHMEDIUM :40,
 };
 
 export const YEARMONTHDATE = {
   MMDDYYYY: 'MM/DD/YYYY',
   HHMMA: 'hh:mm A',
   YYYYMMDDHHMMSS:'YYYY-MM-DD[T]hh:mm:ss',
+  MMDYYYYATHMM:'MMM D, YYYY [at] h:mm',
 };
 export const ChangePswdModal = {
   HEIGHT: '25%',
@@ -107,11 +112,15 @@ export const HeaderValues = {
   WIDTH: WINDOWWIDTH,
 };
 
+export const ModalPositions = {
+  ABSOLUTE: 'absolute',
+};
 export const paddingValues = {
   PADDING_10: 10,
   PADDING_8: 8,
   PADDING_5: 5,
   PADDING_3: 3,
+  PADDING_7: 7,
   PADDING_18: 18,
   PADDING_13: 13,
 };
@@ -119,4 +128,5 @@ export const alignProps = {
   ITEMSCENTER: 'center',
   FLEXEND: 'flex-end',
   SPACEBETWEEN : 'space-between',
+  SPACEAROUND: 'space-around',
 };

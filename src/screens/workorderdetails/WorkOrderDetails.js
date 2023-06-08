@@ -25,13 +25,14 @@ import Colors from '../../utils/Colors';
 import {IconSizes,YEARMONTHDATE,SearchDimensions} from '../../utils/Values';
 import Search from '../workorder/search/Search';
 import {SubNavigation} from '../../navigation/SubNavigation';
-import {EQUIPMENT, ADDNOTE, NOTES} from '../../utils/constants';
+import {EQUIPMENT, ADDEDITNOTE, NOTES} from '../../utils/constants';
 import NotesStyles from '../notes/notesStyles';
 import {searchEquipmentFilter} from '../../utils/SearchUtils';
+import {useIsFocused} from '@react-navigation/native';
 
 const WorkOrderDetails = ({route, navigation}) => {
   const {sono, custNo, customerName, jobStatus} = route.params;
-
+  const isFocused = useIsFocused();
   const [WoData, setWoData] = useState(null);
   const [DetailsExpanded, setDetailsExpanded] = React.useState(false);
   const [NotesExpanded, setNotesExpanded] = React.useState(false);
@@ -85,7 +86,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   useEffect(() => {
     setSearch('');
     getWorkOrdersDetails();
-  }, [getWorkOrdersDetails]);
+  }, [getWorkOrdersDetails,isFocused]);
 
   if (!WoData) {
     return (
@@ -365,13 +366,14 @@ const WorkOrderDetails = ({route, navigation}) => {
                       <TouchableOpacity
                         onPress={() => {
                           SubNavigation({
-                            to: ADDNOTE,
+                            to: ADDEDITNOTE,
                             params: {
                               sono: sono,
                               jobStatus: jobStatus,
                               custNo: custNo,
                               customerName: customerName,
                               action: Strings.WORKORDERNOTE,
+                              flag : true,
                             },
                             navigation: navigation,
                           });
@@ -409,16 +411,7 @@ const WorkOrderDetails = ({route, navigation}) => {
             </CollapseHeader>
             <CollapseBody>
               <FlatList
-                data={
-                  WoData.notes !== null || WoData.notes !== ''
-                    ? WoData.notes
-                        .slice(0, 3)
-                        .sort(
-                          (a, b) =>
-                            new Date(b.date_created) - new Date(a.date_created),
-                        )
-                    : ''
-                }
+                data={WoData?.notes?.sort((a, b) => b.id - a.id).slice(0, 3)}
                 extraData={WoData.notes}
                 keyExtractor={item => item.id}
                 initialNumToRender={WoData.noteslength}
