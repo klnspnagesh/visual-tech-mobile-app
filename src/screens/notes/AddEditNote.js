@@ -18,7 +18,8 @@ const AddEditNote = ({ navigation, route }) => {
 
   useEffect(() => {
     setDiscription(flag ? '' : route.params?.item?.content);
-  }, [flag, route.params?.item?.content]);
+    setTitle(route.params?.item?.title);
+  }, [flag, route.params?.item?.content,route.params?.item?.title]);
 
   const getStatusStyles = () => {
     const statusStylesMap = {
@@ -73,7 +74,7 @@ const AddEditNote = ({ navigation, route }) => {
           res = await addWONotesAsync(user, sono, Input);
         } else {
           // Edit note
-          res = await editWONotesAsync(user, sono, item.id, Input.note);
+          res = await editWONotesAsync(user, sono, item.id, Input);
         }
         if (res?.success) {
           setDiscription('');
@@ -109,7 +110,6 @@ const AddEditNote = ({ navigation, route }) => {
             onChangeText={setTitle}
             ref={panelRef}
             autoFocus={true}
-            editable={flag}
             style={NotesStyles.noteTitleView}
           />
         </View>
