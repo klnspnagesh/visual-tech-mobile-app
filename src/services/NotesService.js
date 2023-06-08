@@ -32,10 +32,8 @@ export const addWONotesAsync = async (user, sono, inpObj) => {
   } catch (error) {}
 };
 
-export const editWONotesAsync = async (user, sono, noteId, Discription) => {
-  const noteBody = {
-    note: Discription,
-  };
+export const editWONotesAsync = async (user, sono, noteId, inpObj) => {
+
   try {
     const res = await RNFetchBlob.config({
       trusty: true,
@@ -50,7 +48,7 @@ export const editWONotesAsync = async (user, sono, noteId, Discription) => {
           Accept: 'application/json',
         },
 
-        JSON.stringify(noteBody),
+        JSON.stringify(inpObj),
       )
 
       .then(resp => resp.json())
