@@ -1,5 +1,6 @@
 import {Dimensions, StyleSheet} from 'react-native';
 import {FontsFamily} from '../../../utils/Values';
+import Colors from '../../../utils/Colors';
 
 const windowWidth = Dimensions.get('window').width;
 const windowHeight = Dimensions.get('window').height;
@@ -7,7 +8,7 @@ const windowHeight = Dimensions.get('window').height;
 export const CommunicationRenderItemStyle = StyleSheet.create({
   openchatText: {
     fontSize: 16,
-    color: '#000',
+    color: Colors.black,
     fontFamily: FontsFamily.SOFIAPROBOLD,
   },
   openChatButton: {
@@ -18,19 +19,19 @@ export const CommunicationRenderItemStyle = StyleSheet.create({
   authorText: {
     marginLeft: 5,
     fontSize: 12,
-    color: 'grey',
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    color: Colors.details,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
   },
   margView: {marginTop: 2},
   secRowAlign: {flexDirection: 'row', alignItems: 'center'},
   convDateText: {
     fontSize: 14,
-    color: 'grey',
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    color: Colors.details,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
   },
   conversationName: {
     fontSize: 14,
-    color: 'black',
+    color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
   },
   rowAlign: {
@@ -45,12 +46,6 @@ export const CommunicationRenderItemStyle = StyleSheet.create({
     width: '98%',
     flexDirection: 'row',
     justifyContent: 'space-between',
-  },
-  covImgView: {
-    width: 35,
-    height: 35,
-    borderRadius: 35 / 2,
-    backgroundColor: '#DDDDDD',
   },
   converstaionAlignVIew: {
     alignSelf: 'center',

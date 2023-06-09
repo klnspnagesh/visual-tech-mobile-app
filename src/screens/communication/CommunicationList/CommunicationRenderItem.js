@@ -2,6 +2,17 @@ import {Text, TouchableOpacity, View, Image} from 'react-native';
 import React from 'react';
 import moment from 'moment/moment';
 import {CommunicationRenderItemStyle} from './CommunicationRenderItemStyle';
+import {
+  CHATSEP,
+  CHATSEPWITHW,
+  CONVERSATION_TIME,
+  DOC_FILE,
+  IMAGE_FILE,
+  LAST_MESSAGE_IS_IMAGE,
+  LAST_MESSAGE_IS_TEXT,
+  LAST_MESSAGE_IS_VIDEO,
+  VIDEO_FILE,
+} from '../../../utils/constants';
 
 const USER_ICON = require('../../../assets/Images/UserCircle.png');
 const CHAT_ICON = require('../../../assets/Images/focussed_Chat.png');
@@ -14,18 +25,18 @@ const CommunicationRenderItem = ({token, navigation, item}) => {
   const getlastMessageOfConv = React.useCallback(messages => {
     let lastmessage = messages.items[0];
     if (messages.items.length > 0) {
-      if (lastmessage.type === 'text') {
+      if (lastmessage.type === LAST_MESSAGE_IS_TEXT) {
         let msgBody = lastmessage.body;
         setLastMsg(msgBody);
       } else {
-        if (lastmessage.media.contentType === 'image/jpeg') {
-          let msgBody = 'Image file';
+        if (lastmessage.media.contentType === LAST_MESSAGE_IS_IMAGE) {
+          let msgBody = IMAGE_FILE;
           setLastMsg(msgBody);
-        } else if (lastmessage.media.contentType === 'video/mp4') {
-          let msgBody = 'Video file';
+        } else if (lastmessage.media.contentType === LAST_MESSAGE_IS_VIDEO) {
+          let msgBody = VIDEO_FILE;
           setLastMsg(msgBody);
         } else {
-          let msgBody = 'Document file';
+          let msgBody = DOC_FILE;
           setLastMsg(msgBody);
         }
       }
@@ -37,9 +48,9 @@ const CommunicationRenderItem = ({token, navigation, item}) => {
 
   const getCovMessages = React.useCallback(async () => {
     const itemSplit =
-      item?.friendlyName && item.friendlyName.includes('with')
-        ? item.friendlyName.split('with')
-        : item.friendlyName.split('With');
+      item?.friendlyName && item.friendlyName.includes(CHATSEP)
+        ? item.friendlyName.split(CHATSEP)
+        : item.friendlyName.split(CHATSEPWITHW);
     const ChatUser = itemSplit[1].replace(/ /g, '');
     setAuthor(ChatUser);
     let messages = await item.getMessages(1);
@@ -88,7 +99,7 @@ const CommunicationRenderItem = ({token, navigation, item}) => {
                 <View style={CommunicationRenderItemStyle.openChatButton}>
                   <View>
                     <Text style={CommunicationRenderItemStyle.convDateText}>
-                      {moment(item.date).utc().format('H:mm A')}
+                      {moment(item.date).utc().format(CONVERSATION_TIME)}
                     </Text>
                   </View>
                 </View>
@@ -132,10 +143,10 @@ const CommunicationRenderItem = ({token, navigation, item}) => {
                 <View style={CommunicationRenderItemStyle.openChatButton}>
                   <Text style={CommunicationRenderItemStyle.convDateText}>
                     {item.lastMessage === undefined
-                      ? moment(item.dateCreated).utc().format('H:mm A')
+                      ? moment(item.dateCreated).utc().format(CONVERSATION_TIME)
                       : moment(item.lastMessage.dateCreated)
                           .utc()
-                          .format('H:mm A')}
+                          .format(CONVERSATION_TIME)}
                   </Text>
                 </View>
               </View>

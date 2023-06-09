@@ -55,10 +55,29 @@ export const MEDIA_FILE = 'media file';
 export const WORK_ORDER_DETAILS = 'Detail';
 export const WORK_FLOW = 'workflows';
 export const LIBRARYs = 'Library';
-export const WODateFilter = 'YYYY-MM-DD';
-
+export const FilterDate = 'YYYY-MM-DD';
+export const FilterDate2 = 'YYYY MM DD';
+export const COVFILTERDATE = 'MMMM DD, YYYY';
+export const CHATS = 'chats';
+export const CALLS = 'calls';
+export const EMAILS = 'email';
+export const TWILIO_TOKEN = 'Ttoken';
+export const NO_CONVERSATIONS = 'No conversation yet';
+export const LAST_MESSAGE_IS_TEXT = 'text';
+export const LAST_MESSAGE_IS_IMAGE = 'image/jpeg';
+export const LAST_MESSAGE_IS_VIDEO = 'video/mp4';
+export const IMAGE_FILE = 'Image file';
+export const VIDEO_FILE = 'Video file';
+export const DOC_FILE = 'Document file';
+export const CHATSEP = 'with';
+export const CONVERSATION_TIME = 'H:mm A';
+export const CHATSEPWITHW = 'With';
 export const WORKFLOWS = 'Workflow';
 export const SERVICESID = 'ISc3df9f655e83415e9bf7ef48599575bd';
+
+export const CHAT_AUTH_ENDPOINT = '/communication/chat/auth';
+export const GET_TECH_ENDPOINT = '/technician/list';
+export const GET_EMAILS_ENDPOINT = '/technician/read/emails';
 
 export const EMAIL = '9packsoftware1234@gmail.com';
 export const PASSWORD = 'dpylfxkopzxdkizn';

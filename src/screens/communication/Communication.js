@@ -16,7 +16,17 @@ import {Client} from '@twilio/conversations';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import moment from 'moment';
 import CustomText from '../../components/atoms/CustomText';
-import {EMAIL, PASSWORD} from '../../utils/constants';
+import {
+  EMAIL,
+  PASSWORD,
+  FilterDate,
+  CHATS,
+  CALLS,
+  TWILIO_TOKEN,
+  NO_CONVERSATIONS,
+  FilterDate2,
+  COVFILTERDATE,
+} from '../../utils/constants';
 import {readMailsFromCust} from '../../services/AuthService';
 
 const Communication = ({route, navigation}) => {
@@ -26,6 +36,7 @@ const Communication = ({route, navigation}) => {
   const [cTypeModal, setCTypeModal] = React.useState(false);
   const [cStatusModal, setCStatusModal] = React.useState(false);
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
+  const [communicationList, setCommunicationList] = useState([]);
   const [filteredConv, setFilteredConv] = useState([]);
   const [noCoverstaions, setnoCoverstaions] = useState(false);
 
@@ -37,7 +48,7 @@ const Communication = ({route, navigation}) => {
       const DATA = Object.values(
         list.reduce((acc, item) => {
           const itemDate = item.date ? item.date : item.dateCreated;
-          const dateCreated = moment(itemDate).format('YYYY-MM-DD');
+          const dateCreated = moment(itemDate).format(FilterDate);
           if (!acc[dateCreated]) {
             acc[dateCreated] = {
               title: dateCreated,
@@ -45,20 +56,19 @@ const Communication = ({route, navigation}) => {
             };
           }
           if (
-            moment(dateCreated).format('YYYY MM DD') ===
-            moment(Today).format('YYYY MM DD')
+            moment(dateCreated).format(FilterDate2) ===
+            moment(Today).format(FilterDate2)
           ) {
             acc[dateCreated].title = 'Today';
             acc[dateCreated].data.push(item);
           } else if (
-            moment(dateCreated).format('YYYY MM DD') ===
-            moment(Yesterday).format('YYYY MM DD')
+            moment(dateCreated).format(FilterDate2) ===
+            moment(Yesterday).format(FilterDate2)
           ) {
             acc[dateCreated].title = 'Yesterday';
             acc[dateCreated].data.push(item);
           } else {
-            acc[dateCreated].title =
-              moment(dateCreated).format('MMMM DD, YYYY');
+            acc[dateCreated].title = moment(dateCreated).format(COVFILTERDATE);
             acc[dateCreated].data.push(item);
           }
           return acc;
@@ -66,6 +76,7 @@ const Communication = ({route, navigation}) => {
       );
       DATA.sort((a, b) => new Date(b.title) - new Date(a.title));
       setFilteredConv(DATA);
+      setCommunicationList(DATA);
       setLoading(false);
     } else {
       setnoCoverstaions(true);
@@ -75,7 +86,7 @@ const Communication = ({route, navigation}) => {
 
   const getConverstaionList = useCallback(async () => {
     setLoading(true);
-    const Ttoken = await getUserFromStorageAsync('Ttoken');
+    const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
     setToken(Ttoken);
     const client = TwilioClient(Ttoken);
     const conversationList = await client.getSubscribedConversations();
@@ -103,14 +114,24 @@ const Communication = ({route, navigation}) => {
   };
 
   const handleConfirm = date => {
+    setLoading(true);
+    const sortComByDate = [...communicationList].filter(
+      item =>
+        moment(item.title).format(FilterDate) ===
+          moment(date).format(FilterDate) && item,
+    );
+    setFilteredConv(sortComByDate);
     hideDatePicker();
+    setLoading(false);
   };
 
   const handleCTypeFilter = () => {
     setCTypeModal(true);
   };
 
-  const handleCDatefilter = () => {};
+  const handleCDatefilter = () => {
+    setDatePickerVisibility(true);
+  };
 
   const handleCStatusFilter = () => {
     setCStatusModal(true);
@@ -137,13 +158,13 @@ const Communication = ({route, navigation}) => {
 
   const handleCommListByType = type => {
     setFilteredConv([]);
-    if (type === 'chats') {
+    if (type === CHATS) {
       sortChatsByDate();
       setCTypeModal(false);
-    } else if (type === 'calls') {
+    } else if (type === CALLS) {
       setFilteredConv([]);
       setCTypeModal(false);
-    } else if (type === 'email') {
+    } else if (type === EMAIL) {
       sortEmailByDate();
       setCTypeModal(false);
     } else {
@@ -174,7 +195,7 @@ const Communication = ({route, navigation}) => {
         height={SearchDimensions.HEIGHT}
         onChangeText={text => searchFilterFunction(text)}
       />
-      {loading === false ? (
+      {!loading ? (
         <View style={CommunicationsStyles.listStyle}>
           {noCoverstaions !== true ? (
             <CommunicationList
@@ -186,7 +207,7 @@ const Communication = ({route, navigation}) => {
           ) : (
             <CustomText
               txtStyle={CommunicationsStyles.noCovStyle}
-              text={'No conversation yet'}
+              text={NO_CONVERSATIONS}
             />
           )}
         </View>

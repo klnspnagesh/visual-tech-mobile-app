@@ -6,6 +6,9 @@ import {
   EMP_NAME,
   APIMETHODS,
   SERVICESID,
+  CHAT_AUTH_ENDPOINT,
+  GET_TECH_ENDPOINT,
+  GET_EMAILS_ENDPOINT,
 } from '../utils/constants';
 import {saveUserInLocalStorageAsync} from './LocalStorage';
 
@@ -67,7 +70,7 @@ export const generateTokenAsync = async user => {
   })
     .fetch(
       APIMETHODS.POST,
-      DEV_NINEPACK_URL + '/communication/chat/auth',
+      DEV_NINEPACK_URL + CHAT_AUTH_ENDPOINT,
       {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
@@ -91,7 +94,7 @@ export const getContactsAsync = async () => {
   const res = await RNFetchBlob.config({
     trusty: true,
   })
-    .fetch(APIMETHODS.GET, DEV_NINEPACK_URL + '/technician/list', {
+    .fetch(APIMETHODS.GET, DEV_NINEPACK_URL + GET_TECH_ENDPOINT, {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
     })
@@ -116,7 +119,7 @@ export const readMailsFromCust = async inpObj => {
 
       .fetch(
         APIMETHODS.POST,
-        DEV_NINEPACK_URL + '/technician/read/emails',
+        DEV_NINEPACK_URL + GET_EMAILS_ENDPOINT,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
