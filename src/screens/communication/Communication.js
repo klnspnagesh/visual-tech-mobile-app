@@ -28,6 +28,7 @@ import {
   COVFILTERDATE,
   TODAY,
   YESTERDAY,
+  EMAILS,
 } from '../../utils/constants';
 import {readMailsFromCust} from '../../services/AuthService';
 
@@ -77,7 +78,6 @@ const Communication = ({route, navigation}) => {
           return acc;
         }, {}),
       );
-      // DATA.sort((a, b) => new Date(b.title - a.title));
       setFilteredConv(DATA);
       setCommunicationList(DATA);
       setLoading(false);
@@ -171,7 +171,7 @@ const Communication = ({route, navigation}) => {
     } else if (type === CALLS) {
       setFilteredConv([]);
       setCTypeModal(false);
-    } else if (type === EMAIL) {
+    } else if (type === EMAILS) {
       sortEmailByDate();
       setCTypeModal(false);
     } else {

@@ -25,31 +25,19 @@ const CommunicationTypeModal = ({Visible, closeModal, handleCommType}) => {
         setIsChats(!isChats);
         setIsCalls(false);
         setIsEmail(false);
-        if (!isChats) {
-          statusArr = CHATS;
-        } else {
-          statusArr = '';
-        }
+        !isChats ? (statusArr = CHATS) : (statusArr = '');
         break;
       case ComType.CALLS:
         setIsCalls(!isCalls);
         setIsChats(false);
         setIsEmail(false);
-        if (!isCalls) {
-          statusArr = CALLS;
-        } else {
-          statusArr = '';
-        }
+        !isCalls ? (statusArr = CALLS) : (statusArr = '');
         break;
       case ComType.EMAIL:
         setIsEmail(!isEmail);
         setIsChats(false);
         setIsCalls(false);
-        if (!isEmail) {
-          statusArr = EMAILS;
-        } else {
-          statusArr = '';
-        }
+        !isEmail ? (statusArr = EMAILS) : (statusArr = '');
         break;
       default:
         setIsChats(false);
@@ -81,7 +69,7 @@ const CommunicationTypeModal = ({Visible, closeModal, handleCommType}) => {
                         {ComType.CHATS}
                       </Text>
                       <Icon
-                        name={isChats === false ? 'ellipse-outline' : 'ellipse'}
+                        name={!isChats ? 'ellipse-outline' : 'ellipse'}
                         size={IconSizes.SMALL}
                         color={Colors.grey35}
                         style={CommunicationTypeModalStyle.statusIcon}
@@ -95,7 +83,7 @@ const CommunicationTypeModal = ({Visible, closeModal, handleCommType}) => {
                         {ComType.CALLS}
                       </Text>
                       <Icon
-                        name={isCalls === false ? 'ellipse-outline' : 'ellipse'}
+                        name={!isCalls ? 'ellipse-outline' : 'ellipse'}
                         size={IconSizes.SMALL}
                         color={Colors.grey35}
                         style={CommunicationTypeModalStyle.statusIcon}
@@ -109,7 +97,7 @@ const CommunicationTypeModal = ({Visible, closeModal, handleCommType}) => {
                         {ComType.EMAIL}
                       </Text>
                       <Icon
-                        name={isEmail === false ? 'ellipse-outline' : 'ellipse'}
+                        name={!isEmail ? 'ellipse-outline' : 'ellipse'}
                         size={IconSizes.SMALL}
                         color={Colors.grey35}
                         style={CommunicationTypeModalStyle.statusIcon}

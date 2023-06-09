@@ -1,5 +1,5 @@
 import {Dimensions, StyleSheet} from 'react-native';
-import {FontsFamily} from '../../../utils/Values';
+import {FontsFamily, FontsValues} from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 
 const windowWidth = Dimensions.get('window').width;
@@ -7,7 +7,7 @@ const windowHeight = Dimensions.get('window').height;
 
 export const CommunicationRenderItemStyle = StyleSheet.create({
   openchatText: {
-    fontSize: 16,
+    fontSize: FontsValues.SEMIMEDIUM,
     color: Colors.black,
     fontFamily: FontsFamily.SOFIAPROBOLD,
   },
@@ -18,19 +18,19 @@ export const CommunicationRenderItemStyle = StyleSheet.create({
   },
   authorText: {
     marginLeft: 5,
-    fontSize: 12,
+    fontSize: FontsValues.SEMISMALL,
     color: Colors.details,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
   },
   margView: {marginTop: 2},
   secRowAlign: {flexDirection: 'row', alignItems: 'center'},
   convDateText: {
-    fontSize: 14,
+    fontSize: FontsValues.SMALL,
     color: Colors.details,
     fontFamily: FontsFamily.SOFIAPROBOLD,
   },
   conversationName: {
-    fontSize: 14,
+    fontSize: FontsValues.SMALL,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
   },
