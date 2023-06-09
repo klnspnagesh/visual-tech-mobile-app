@@ -7,13 +7,7 @@ import {
 } from 'react-native';
 import React from 'react';
 import {CommunicationTypeModalStyle} from './CommunicationTypeModalStyle';
-import {
-  CALLS,
-  CHATS,
-  ComType,
-  EMAIL,
-  EMAILS,
-} from '../../../../utils/constants';
+import {CALLS, CHATS, ComType, EMAILS} from '../../../../utils/constants';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {IconSizes} from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
@@ -31,7 +25,7 @@ const CommunicationTypeModal = ({Visible, closeModal, handleCommType}) => {
         setIsChats(!isChats);
         setIsCalls(false);
         setIsEmail(false);
-        if (isChats === false) {
+        if (!isChats) {
           statusArr = CHATS;
         } else {
           statusArr = '';
@@ -41,7 +35,7 @@ const CommunicationTypeModal = ({Visible, closeModal, handleCommType}) => {
         setIsCalls(!isCalls);
         setIsChats(false);
         setIsEmail(false);
-        if (isCalls === false) {
+        if (!isCalls) {
           statusArr = CALLS;
         } else {
           statusArr = '';
@@ -51,7 +45,7 @@ const CommunicationTypeModal = ({Visible, closeModal, handleCommType}) => {
         setIsEmail(!isEmail);
         setIsChats(false);
         setIsCalls(false);
-        if (isEmail === false) {
+        if (!isEmail) {
           statusArr = EMAILS;
         } else {
           statusArr = '';

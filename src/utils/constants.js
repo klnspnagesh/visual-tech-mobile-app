@@ -75,7 +75,8 @@ export const CONVERSATION_TIME = 'H:mm A';
 export const CHATSEPWITHW = 'With';
 export const WORKFLOWS = 'Workflow';
 export const SERVICESID = 'ISc3df9f655e83415e9bf7ef48599575bd';
-
+export const TODAY = 'Today';
+export const YESTERDAY = 'Yesterday';
 export const CHAT_AUTH_ENDPOINT = '/communication/chat/auth';
 export const GET_TECH_ENDPOINT = '/technician/list';
 export const GET_EMAILS_ENDPOINT = '/technician/read/emails';

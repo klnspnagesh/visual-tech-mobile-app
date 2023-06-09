@@ -26,6 +26,8 @@ import {
   NO_CONVERSATIONS,
   FilterDate2,
   COVFILTERDATE,
+  TODAY,
+  YESTERDAY,
 } from '../../utils/constants';
 import {readMailsFromCust} from '../../services/AuthService';
 
@@ -48,7 +50,8 @@ const Communication = ({route, navigation}) => {
       const DATA = Object.values(
         list.reduce((acc, item) => {
           const itemDate = item.date ? item.date : item.dateCreated;
-          const dateCreated = moment(itemDate).format(FilterDate);
+          const dateCreated = moment(new Date(itemDate)).format(FilterDate);
+          console.log(dateCreated);
           if (!acc[dateCreated]) {
             acc[dateCreated] = {
               title: dateCreated,
@@ -59,13 +62,13 @@ const Communication = ({route, navigation}) => {
             moment(dateCreated).format(FilterDate2) ===
             moment(Today).format(FilterDate2)
           ) {
-            acc[dateCreated].title = 'Today';
+            acc[dateCreated].title = TODAY;
             acc[dateCreated].data.push(item);
           } else if (
             moment(dateCreated).format(FilterDate2) ===
             moment(Yesterday).format(FilterDate2)
           ) {
-            acc[dateCreated].title = 'Yesterday';
+            acc[dateCreated].title = YESTERDAY;
             acc[dateCreated].data.push(item);
           } else {
             acc[dateCreated].title = moment(dateCreated).format(COVFILTERDATE);
@@ -74,7 +77,7 @@ const Communication = ({route, navigation}) => {
           return acc;
         }, {}),
       );
-      DATA.sort((a, b) => new Date(b.title) - new Date(a.title));
+      // DATA.sort((a, b) => new Date(b.title - a.title));
       setFilteredConv(DATA);
       setCommunicationList(DATA);
       setLoading(false);
@@ -95,8 +98,10 @@ const Communication = ({route, navigation}) => {
       password: PASSWORD,
     };
     const res = await readMailsFromCust(inpObj);
-    const emailArr = res?.data.emails;
-    const conversationArr = conversationList.items;
+    const emailArr = res?.data.emails.sort((a, b) => new Date(b.date - a.date));
+    const conversationArr = conversationList.items.sort(
+      (a, b) => new Date(b.dateCreated - a.dateCreated),
+    );
     const dataArr = [...conversationArr, ...emailArr];
     sortByDateList(dataArr);
   }, []);
@@ -115,11 +120,11 @@ const Communication = ({route, navigation}) => {
 
   const handleConfirm = date => {
     setLoading(true);
+
     const sortComByDate = [...communicationList].filter(
-      item =>
-        moment(item.title).format(FilterDate) ===
-          moment(date).format(FilterDate) && item,
+      item => item.title === moment(date).format(COVFILTERDATE) && item,
     );
+    console.log(sortComByDate);
     setFilteredConv(sortComByDate);
     hideDatePicker();
     setLoading(false);
@@ -141,7 +146,9 @@ const Communication = ({route, navigation}) => {
     setLoading(true);
     const client = TwilioClient(token);
     const conversationList = await client.getSubscribedConversations();
-    const conversationArr = conversationList.items;
+    const conversationArr = conversationList.items.sort(
+      (a, b) => new Date(b.dateCreated - a.dateCreated),
+    );
     sortByDateList(conversationArr);
   };
 
@@ -152,7 +159,7 @@ const Communication = ({route, navigation}) => {
       password: PASSWORD,
     };
     const res = await readMailsFromCust(inpObj);
-    const emailArr = res?.data.emails;
+    const emailArr = res?.data.emails.sort((a, b) => new Date(b.date - a.date));
     sortByDateList(emailArr);
   };
 
