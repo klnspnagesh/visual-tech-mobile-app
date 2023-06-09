@@ -22,10 +22,15 @@ import Loader from '../../utils/Loader';
 import ColorModal from './ColorModal';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
-import {IconSizes,YEARMONTHDATE,SearchDimensions} from '../../utils/Values';
+import {IconSizes, YEARMONTHDATE, SearchDimensions} from '../../utils/Values';
 import Search from '../workorder/search/Search';
 import {SubNavigation} from '../../navigation/SubNavigation';
-import {EQUIPMENT, ADDEDITNOTE, NOTES} from '../../utils/constants';
+import {
+  EQUIPMENT,
+  ADDEDITNOTE,
+  NOTES,
+  BOTTOM_TAB_NAVIGATION,
+} from '../../utils/constants';
 import NotesStyles from '../notes/notesStyles';
 import {searchEquipmentFilter} from '../../utils/SearchUtils';
 import {useIsFocused} from '@react-navigation/native';
@@ -86,7 +91,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   useEffect(() => {
     setSearch('');
     getWorkOrdersDetails();
-  }, [getWorkOrdersDetails,isFocused]);
+  }, [getWorkOrdersDetails, isFocused]);
 
   if (!WoData) {
     return (
@@ -139,7 +144,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                   <Text style={WoDetailsStyles.reqDateTxt}>
                     {WoData && WoData.WorkOrderDetails
                       ? moment(WoData.WorkOrderDetails.request_date).format(
-                        YEARMONTHDATE.MMDDYYYY,
+                          YEARMONTHDATE.MMDDYYYY,
                         )
                       : ''}
                   </Text>
@@ -214,8 +219,8 @@ const WorkOrderDetails = ({route, navigation}) => {
                     <Icon
                       name={
                         !EquipmentsExpanded
-                        ? Strings.HEVRONDOWNOUTLINE
-                        : Strings.CHEVRONFORWARDOUTLINE
+                          ? Strings.HEVRONDOWNOUTLINE
+                          : Strings.CHEVRONFORWARDOUTLINE
                       }
                       size={IconSizes.LARGE}
                       color={Colors.shadow}
@@ -243,14 +248,14 @@ const WorkOrderDetails = ({route, navigation}) => {
               </TouchableOpacity>
             </CollapseHeader>
             <CollapseBody>
-            <View style={NotesStyles.searchTop}>
-                  <Search
-            onChangeText={text => searchFilterFunction(text)}
-            value={search}
-            width={SearchDimensions.WIDTH}
-            height={SearchDimensions.HEIGHT}
-          />
-                  </View>
+              <View style={NotesStyles.searchTop}>
+                <Search
+                  onChangeText={text => searchFilterFunction(text)}
+                  value={search}
+                  width={SearchDimensions.WIDTH}
+                  height={SearchDimensions.HEIGHT}
+                />
+              </View>
               {WoData && WoData.WorkOrderDetails && workOrderList.length > 0 ? (
                 <View>
                   {workOrderList.map(item => (
@@ -351,8 +356,8 @@ const WorkOrderDetails = ({route, navigation}) => {
                       <Icon
                         name={
                           !NotesExpanded
-                          ? Strings.HEVRONDOWNOUTLINE
-                          : Strings.CHEVRONFORWARDOUTLINE
+                            ? Strings.HEVRONDOWNOUTLINE
+                            : Strings.CHEVRONFORWARDOUTLINE
                         }
                         size={IconSizes.LARGE}
                         color={Colors.shadow}
@@ -373,7 +378,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                               custNo: custNo,
                               customerName: customerName,
                               action: Strings.WORKORDERNOTE,
-                              flag : true,
+                              flag: true,
                             },
                             navigation: navigation,
                           });
@@ -433,8 +438,8 @@ const WorkOrderDetails = ({route, navigation}) => {
                     <Icon
                       name={
                         !CommunicationsExpanded
-                        ? Strings.HEVRONDOWNOUTLINE
-                        : Strings.CHEVRONFORWARDOUTLINE
+                          ? Strings.HEVRONDOWNOUTLINE
+                          : Strings.CHEVRONFORWARDOUTLINE
                       }
                       size={IconSizes.LARGE}
                       color={Colors.shadow}
@@ -452,7 +457,12 @@ const WorkOrderDetails = ({route, navigation}) => {
                       />
                       <TouchableOpacity />
 
-                      <TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() =>
+                          navigation.navigate(BOTTOM_TAB_NAVIGATION, {
+                            screen: Strings.COMMUNICATION,
+                          })
+                        }>
                         <Image
                           source={require('../../assets/Images/arrow_main.png')}
                         />
@@ -478,8 +488,8 @@ const WorkOrderDetails = ({route, navigation}) => {
                     <Icon
                       name={
                         !TechniciansExpanded
-                        ? Strings.HEVRONDOWNOUTLINE
-                        : Strings.CHEVRONFORWARDOUTLINE
+                          ? Strings.HEVRONDOWNOUTLINE
+                          : Strings.CHEVRONFORWARDOUTLINE
                       }
                       size={IconSizes.LARGE}
                       color={Colors.shadow}

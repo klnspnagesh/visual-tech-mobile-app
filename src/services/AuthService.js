@@ -5,20 +5,22 @@ import {
   ACCEPT,
   EMP_NAME,
   APIMETHODS,
+  SERVICESID,
+  CHAT_AUTH_ENDPOINT,
+  GET_TECH_ENDPOINT,
+  GET_EMAILS_ENDPOINT,
 } from '../utils/constants';
 import {saveUserInLocalStorageAsync} from './LocalStorage';
 
-
-
-
-export const loginAsync = async (username, password,companyId) => {
+export const loginAsync = async (username, password, companyId) => {
   try {
     const res = await RNFetchBlob.config({
       trusty: true,
     })
       .fetch(
-       APIMETHODS.GET,
-       DEV_NINEPACK_URL + `/auth/${username}/${password}/company/${companyId}?sponsor_id=12&ip_address=12&os=12&device=12&app_type=12`,
+        APIMETHODS.GET,
+        DEV_NINEPACK_URL +
+          `/auth/${username}/${password}/company/${companyId}?sponsor_id=12&ip_address=12&os=12&device=12&app_type=12`,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -28,10 +30,10 @@ export const loginAsync = async (username, password,companyId) => {
       .then(async resJson => {
         if (resJson.success) {
           await saveUserInLocalStorageAsync(
-          resJson.data.technician_name,
-          EMP_NAME,
-        );
-          }
+            resJson.data.technician_name,
+            EMP_NAME,
+          );
+        }
         return resJson;
       })
       .catch(err => {
@@ -58,6 +60,79 @@ export const workorderListAsync = async userId => {
       .catch(err => {
         return err;
       });
+    return res;
+  } catch (error) {}
+};
+
+export const generateTokenAsync = async user => {
+  const res = await RNFetchBlob.config({
+    trusty: true,
+  })
+    .fetch(
+      APIMETHODS.POST,
+      DEV_NINEPACK_URL + CHAT_AUTH_ENDPOINT,
+      {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+      },
+      JSON.stringify({
+        serviceSid: SERVICESID,
+        identity: user,
+      }),
+    )
+    .then(resp => resp.json())
+    .then(resJson => {
+      return resJson.content;
+    })
+    .catch(err => {
+      return err.success;
+    });
+  return res;
+};
+
+export const getContactsAsync = async () => {
+  const res = await RNFetchBlob.config({
+    trusty: true,
+  })
+    .fetch(APIMETHODS.GET, DEV_NINEPACK_URL + GET_TECH_ENDPOINT, {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+    })
+    .then(resp => resp.json())
+    .then(resJson => {
+      if (resJson.result.data.technician.length > 0) {
+        const technicians = resJson.result.data.technician.filter(item => {
+          return item.name !== '' && item;
+        });
+        return technicians;
+      }
+    })
+    .catch(_err => {});
+  return res;
+};
+
+export const readMailsFromCust = async inpObj => {
+  try {
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+
+      .fetch(
+        APIMETHODS.POST,
+        DEV_NINEPACK_URL + GET_EMAILS_ENDPOINT,
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+        },
+
+        JSON.stringify(inpObj),
+      )
+
+      .then(resp => resp.json())
+      .then(resJson => {
+        return resJson;
+      })
+      .catch(_err => {});
     return res;
   } catch (error) {}
 };

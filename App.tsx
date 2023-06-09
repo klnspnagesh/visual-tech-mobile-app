@@ -1,9 +1,8 @@
-import React from 'react'
-import Navigation from './src/navigation/Navigation'
-
+import React from 'react';
+import Navigation from './src/navigation/Navigation';
+import {LogBox} from 'react-native';
 
 export default function App() {
-  return (
- <Navigation/>
-  )
+  LogBox.ignoreAllLogs();
+  return <Navigation />;
 }

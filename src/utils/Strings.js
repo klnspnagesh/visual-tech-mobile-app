@@ -13,7 +13,7 @@ export default {
   SERIALNUMBERS: 'serial_number',
   EQUIPMENTMODAL: 'equipment_modal',
 
-  EQUIPMENTPAGE:'Equipment Page',
+  EQUIPMENTPAGE: 'Equipment Page',
   //............Login.............//
   WELCOME: 'Welcome,',
   SIGININTOCONTINUE: 'Sign in to continue!',
@@ -121,4 +121,5 @@ export default {
   WODETAILSTECHNICIANS: 'Technicians',
 
   WORKORDERNOTE: 'WORKORDER_NOTE',
+  COMMUNICATION_TYPE: 'Communication Type',
 };

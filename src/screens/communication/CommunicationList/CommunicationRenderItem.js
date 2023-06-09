@@ -1,0 +1,161 @@
+import {Text, TouchableOpacity, View, Image} from 'react-native';
+import React from 'react';
+import moment from 'moment/moment';
+import {CommunicationRenderItemStyle} from './CommunicationRenderItemStyle';
+import {
+  CHATSEP,
+  CHATSEPWITHW,
+  CONVERSATION_TIME,
+  DOC_FILE,
+  IMAGE_FILE,
+  LAST_MESSAGE_IS_IMAGE,
+  LAST_MESSAGE_IS_TEXT,
+  LAST_MESSAGE_IS_VIDEO,
+  VIDEO_FILE,
+} from '../../../utils/constants';
+
+const USER_ICON = require('../../../assets/Images/UserCircle.png');
+const CHAT_ICON = require('../../../assets/Images/focussed_Chat.png');
+const EMAIL_ICON = require('../../../assets/Images/EmailIcon.png');
+
+const CommunicationRenderItem = ({token, navigation, item}) => {
+  const [author, setAuthor] = React.useState('');
+  const [lastMsg, setLastMsg] = React.useState('');
+
+  const getlastMessageOfConv = React.useCallback(messages => {
+    let lastmessage = messages.items[0];
+    if (messages.items.length > 0) {
+      if (lastmessage.type === LAST_MESSAGE_IS_TEXT) {
+        let msgBody = lastmessage.body;
+        setLastMsg(msgBody);
+      } else {
+        if (lastmessage.media.contentType === LAST_MESSAGE_IS_IMAGE) {
+          let msgBody = IMAGE_FILE;
+          setLastMsg(msgBody);
+        } else if (lastmessage.media.contentType === LAST_MESSAGE_IS_VIDEO) {
+          let msgBody = VIDEO_FILE;
+          setLastMsg(msgBody);
+        } else {
+          let msgBody = DOC_FILE;
+          setLastMsg(msgBody);
+        }
+      }
+    } else {
+      let msgBody = '';
+      setLastMsg(msgBody);
+    }
+  }, []);
+
+  const getCovMessages = React.useCallback(async () => {
+    const itemSplit =
+      item?.friendlyName && item.friendlyName.includes(CHATSEP)
+        ? item.friendlyName.split(CHATSEP)
+        : item.friendlyName.split(CHATSEPWITHW);
+    const ChatUser = itemSplit[1].replace(/ /g, '');
+    setAuthor(ChatUser);
+    let messages = await item.getMessages(1);
+    getlastMessageOfConv(messages);
+  }, [getlastMessageOfConv, item]);
+
+  React.useEffect(() => {
+    getCovMessages();
+  }, [getCovMessages]);
+
+  return (
+    <View>
+      {item?.from !== undefined ? (
+        <TouchableOpacity
+          style={CommunicationRenderItemStyle.coversationCardView}>
+          <View style={CommunicationRenderItemStyle.conversationMainView}>
+            <View style={CommunicationRenderItemStyle.conversationInnerView}>
+              <View style={CommunicationRenderItemStyle.converstaionAlignVIew}>
+                <Image
+                  source={USER_ICON}
+                  style={CommunicationRenderItemStyle.userIconStyle}
+                  resizeMode="contain"
+                />
+              </View>
+              <View style={CommunicationRenderItemStyle.covJustCon}>
+                <View style={CommunicationRenderItemStyle.rowViewWithSpace}>
+                  <View style={CommunicationRenderItemStyle.rowAlign}>
+                    <Text
+                      style={CommunicationRenderItemStyle.conversationName}
+                      numberOfLines={1}>
+                      {item.from}
+                    </Text>
+                  </View>
+                  <View style={CommunicationRenderItemStyle.secRowAlign}>
+                    <Image
+                      source={EMAIL_ICON}
+                      style={CommunicationRenderItemStyle.smallIconStyle}
+                      resizeMode="contain"
+                    />
+                    <Text
+                      style={
+                        CommunicationRenderItemStyle.authorText
+                      }>{`${item.subject}`}</Text>
+                  </View>
+                </View>
+                <View style={CommunicationRenderItemStyle.openChatButton}>
+                  <View>
+                    <Text style={CommunicationRenderItemStyle.convDateText}>
+                      {moment(item.date).utc().format(CONVERSATION_TIME)}
+                    </Text>
+                  </View>
+                </View>
+              </View>
+            </View>
+          </View>
+        </TouchableOpacity>
+      ) : (
+        <TouchableOpacity
+          style={CommunicationRenderItemStyle.coversationCardView}>
+          <View style={CommunicationRenderItemStyle.conversationMainView}>
+            <View style={CommunicationRenderItemStyle.conversationInnerView}>
+              <View style={CommunicationRenderItemStyle.converstaionAlignVIew}>
+                <Image
+                  source={USER_ICON}
+                  style={CommunicationRenderItemStyle.userIconStyle}
+                  resizeMode="contain"
+                />
+              </View>
+              <View style={CommunicationRenderItemStyle.covJustCon}>
+                <View style={CommunicationRenderItemStyle.rowViewWithSpace}>
+                  <View style={CommunicationRenderItemStyle.rowAlign}>
+                    <Text
+                      style={CommunicationRenderItemStyle.conversationName}
+                      numberOfLines={1}>
+                      {author}
+                    </Text>
+                  </View>
+                  <View style={CommunicationRenderItemStyle.secRowAlign}>
+                    <Image
+                      source={CHAT_ICON}
+                      style={CommunicationRenderItemStyle.smallIconStyle}
+                      resizeMode="contain"
+                    />
+                    <Text
+                      style={
+                        CommunicationRenderItemStyle.authorText
+                      }>{`${lastMsg}`}</Text>
+                  </View>
+                </View>
+                <View style={CommunicationRenderItemStyle.openChatButton}>
+                  <Text style={CommunicationRenderItemStyle.convDateText}>
+                    {item.lastMessage === undefined
+                      ? moment(item.dateCreated).utc().format(CONVERSATION_TIME)
+                      : moment(item.lastMessage.dateCreated)
+                          .utc()
+                          .format(CONVERSATION_TIME)}
+                  </Text>
+                </View>
+              </View>
+            </View>
+          </View>
+        </TouchableOpacity>
+      )}
+    </View>
+  );
+};
+
+export default CommunicationRenderItem;

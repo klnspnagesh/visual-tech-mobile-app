@@ -1,17 +1,185 @@
-import React, {useState} from 'react';
-import {SafeAreaView} from 'react-native';
+import React, {useCallback, useEffect, useState} from 'react';
+import {SafeAreaView, View} from 'react-native';
 import Header from '../../components/molecules/Header';
 import {FontsValues, IconSizes, SearchDimensions} from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import {CommunicationsStyles} from './CommunicationStyles';
 import Colors from '../../utils/Colors';
-import Filters from '../workorder/filters/Filters';
 import Search from '../workorder/search/Search';
+import Loader from '../../utils/Loader';
+import DateTimePickerModal from 'react-native-modal-datetime-picker';
+import CommunicationFilters from './filters/CommunicationFilters';
+import CommunicationTypeModal from './modals/CommunicationTypeModal/CommunicationTypeModal';
+import CommunicationStatusModal from './modals/CommunicationStatusModal/CommunicationStatusModal';
+import CommunicationList from './CommunicationList/CommunicationList';
+import {Client} from '@twilio/conversations';
+import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import moment from 'moment';
+import CustomText from '../../components/atoms/CustomText';
+import {
+  EMAIL,
+  PASSWORD,
+  FilterDate,
+  CHATS,
+  CALLS,
+  TWILIO_TOKEN,
+  NO_CONVERSATIONS,
+  FilterDate2,
+  COVFILTERDATE,
+  TODAY,
+  YESTERDAY,
+  EMAILS,
+} from '../../utils/constants';
+import {readMailsFromCust} from '../../services/AuthService';
 
+const Communication = ({route, navigation}) => {
+  const [search] = useState('');
+  const [token, setToken] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [cTypeModal, setCTypeModal] = React.useState(false);
+  const [cStatusModal, setCStatusModal] = React.useState(false);
+  const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
+  const [communicationList, setCommunicationList] = useState([]);
+  const [filteredConv, setFilteredConv] = useState([]);
+  const [noCoverstaions, setnoCoverstaions] = useState(false);
 
-const Communication = () => {
+  const sortByDateList = list => {
+    setLoading(true);
+    const Today = new Date();
+    const Yesterday = new Date().setDate(Today.getDate() - 1);
+    if (list.length > 0) {
+      const DATA = Object.values(
+        list.reduce((acc, item) => {
+          const itemDate = item.date ? item.date : item.dateCreated;
+          const dateCreated = moment(new Date(itemDate)).format(FilterDate);
+          console.log(dateCreated);
+          if (!acc[dateCreated]) {
+            acc[dateCreated] = {
+              title: dateCreated,
+              data: [],
+            };
+          }
+          if (
+            moment(dateCreated).format(FilterDate2) ===
+            moment(Today).format(FilterDate2)
+          ) {
+            acc[dateCreated].title = TODAY;
+            acc[dateCreated].data.push(item);
+          } else if (
+            moment(dateCreated).format(FilterDate2) ===
+            moment(Yesterday).format(FilterDate2)
+          ) {
+            acc[dateCreated].title = YESTERDAY;
+            acc[dateCreated].data.push(item);
+          } else {
+            acc[dateCreated].title = moment(dateCreated).format(COVFILTERDATE);
+            acc[dateCreated].data.push(item);
+          }
+          return acc;
+        }, {}),
+      );
+      setFilteredConv(DATA);
+      setCommunicationList(DATA);
+      setLoading(false);
+    } else {
+      setnoCoverstaions(true);
+      setLoading(false);
+    }
+  };
 
-  const [search, setSearch] = useState('');
+  const getConverstaionList = useCallback(async () => {
+    setLoading(true);
+    const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
+    setToken(Ttoken);
+    const client = TwilioClient(Ttoken);
+    const conversationList = await client.getSubscribedConversations();
+    let inpObj = {
+      user: EMAIL,
+      password: PASSWORD,
+    };
+    const res = await readMailsFromCust(inpObj);
+    const emailArr = res?.data.emails.sort((a, b) => new Date(b.date - a.date));
+    const conversationArr = conversationList.items.sort(
+      (a, b) => new Date(b.dateCreated - a.dateCreated),
+    );
+    const dataArr = [...conversationArr, ...emailArr];
+    sortByDateList(dataArr);
+  }, []);
+
+  const TwilioClient = Ttoken => {
+    return new Client(Ttoken);
+  };
+
+  useEffect(() => {
+    getConverstaionList();
+  }, [getConverstaionList]);
+
+  const hideDatePicker = () => {
+    setDatePickerVisibility(!isDatePickerVisible);
+  };
+
+  const handleConfirm = date => {
+    setLoading(true);
+
+    const sortComByDate = [...communicationList].filter(
+      item => item.title === moment(date).format(COVFILTERDATE) && item,
+    );
+    console.log(sortComByDate);
+    setFilteredConv(sortComByDate);
+    hideDatePicker();
+    setLoading(false);
+  };
+
+  const handleCTypeFilter = () => {
+    setCTypeModal(true);
+  };
+
+  const handleCDatefilter = () => {
+    setDatePickerVisibility(true);
+  };
+
+  const handleCStatusFilter = () => {
+    setCStatusModal(true);
+  };
+
+  const sortChatsByDate = async () => {
+    setLoading(true);
+    const client = TwilioClient(token);
+    const conversationList = await client.getSubscribedConversations();
+    const conversationArr = conversationList.items.sort(
+      (a, b) => new Date(b.dateCreated - a.dateCreated),
+    );
+    sortByDateList(conversationArr);
+  };
+
+  const sortEmailByDate = async () => {
+    setLoading(true);
+    let inpObj = {
+      user: EMAIL,
+      password: PASSWORD,
+    };
+    const res = await readMailsFromCust(inpObj);
+    const emailArr = res?.data.emails.sort((a, b) => new Date(b.date - a.date));
+    sortByDateList(emailArr);
+  };
+
+  const handleCommListByType = type => {
+    setFilteredConv([]);
+    if (type === CHATS) {
+      sortChatsByDate();
+      setCTypeModal(false);
+    } else if (type === CALLS) {
+      setFilteredConv([]);
+      setCTypeModal(false);
+    } else if (type === EMAILS) {
+      sortEmailByDate();
+      setCTypeModal(false);
+    } else {
+      getConverstaionList();
+      setCTypeModal(false);
+    }
+  };
+  const searchFilterFunction = () => {};
 
   return (
     <SafeAreaView style={CommunicationsStyles.mainView}>
@@ -23,36 +191,51 @@ const Communication = () => {
         textColor={Colors.shadow}
         textSize={FontsValues.SEMILARGE}
       />
-      <Filters
-      // handleWOnumberfilter={handleWOFilter}
-      // handleWODatefilter={hideDatePicker}
-      // handleStatusFilter={hadleStatus}
+      <CommunicationFilters
+        handleCTypefilter={handleCTypeFilter}
+        handleCDatefilter={handleCDatefilter}
+        handleCStatusFilter={handleCStatusFilter}
       />
       <Search
         value={search}
         width={SearchDimensions.WIDTH}
         height={SearchDimensions.HEIGHT}
+        onChangeText={text => searchFilterFunction(text)}
       />
-      {/* {loading === false ? (
-        <WorkorderList
-          workorderList={duplicatedWoList}
-          params={route.params}
-          navigation={navigation}
-        />
+      {!loading ? (
+        <View style={CommunicationsStyles.listStyle}>
+          {noCoverstaions !== true ? (
+            <CommunicationList
+              params={route.params}
+              navigation={navigation}
+              conversations={filteredConv}
+              token={token}
+            />
+          ) : (
+            <CustomText
+              txtStyle={CommunicationsStyles.noCovStyle}
+              text={NO_CONVERSATIONS}
+            />
+          )}
+        </View>
       ) : (
         <Loader />
-      )} */}
-      {/* <DateTimePickerModal
+      )}
+      <DateTimePickerModal
         isVisible={isDatePickerVisible}
-        mode={Strings.date}
+        mode={Strings.DATE}
         onCancel={hideDatePicker}
         onConfirm={handleConfirm}
-      /> */}
-      {/* <StatusOptionModal
-        Visible={statusModal}
-        closeModal={() => setStausModal(false)}
-        handleWOListByStatus={handleWOListByStatus}
-      /> */}
+      />
+      <CommunicationTypeModal
+        Visible={cTypeModal}
+        closeModal={() => setCTypeModal(false)}
+        handleCommType={handleCommListByType}
+      />
+      <CommunicationStatusModal
+        Visible={cStatusModal}
+        closeModal={() => setCStatusModal(false)}
+      />
     </SafeAreaView>
   );
 };
