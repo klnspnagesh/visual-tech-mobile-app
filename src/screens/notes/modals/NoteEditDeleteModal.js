@@ -8,9 +8,9 @@ import NoteDeleteModal from './NoteDeteleModal';
 import { WoDetailsStyles } from '../../workorderdetails/WoDetailsStyles';
 import Strings from '../../../utils/Strings';
 import styles from './NoteDeleteModalStyles';
-const HistoryImg = '../../../assets/Images/history.png';
-const DeleteImg = '../../../assets/Images/Delete.png';
-const PencilImg = '../../../assets/Images/pencil.png';
+import Icon from 'react-native-vector-icons/Ionicons';
+import { IconSizes } from '../../../utils/Values';
+
 
 const NoteEditDeleteModal = ({ visible, onClose, iconPosition, item, params, action }) => {
   const modalTopPosition = iconPosition - 29;
@@ -44,7 +44,7 @@ const NoteEditDeleteModal = ({ visible, onClose, iconPosition, item, params, act
                 });
               }}>
                 <View style={WoDetailsStyles.iconandText}>
-                  <Image source={require(PencilImg)} style={WoDetailsStyles.histImage} />
+                  <Icon name="pencil"  size={IconSizes.SMALL}/>
                   <Text style={WoDetailsStyles.editText}>{Strings.EDITION}</Text>
                 </View>
               </TouchableOpacity>
@@ -52,7 +52,7 @@ const NoteEditDeleteModal = ({ visible, onClose, iconPosition, item, params, act
             {action && (
               <TouchableOpacity onPress={() => setNoteDeleteModal(true)}>
                 <View style={WoDetailsStyles.iconandText}>
-                  <Image source={require(DeleteImg)} style={WoDetailsStyles.histImage} />
+                <Icon name="trash"   size={IconSizes.SMALL}/>
                   <Text style={WoDetailsStyles.deleteText}>{Strings.DELETION}</Text>
                 </View>
               </TouchableOpacity>
@@ -60,7 +60,7 @@ const NoteEditDeleteModal = ({ visible, onClose, iconPosition, item, params, act
 
             <TouchableOpacity onPress={() => setNoteshistoryModal(true)}>
               <View style={WoDetailsStyles.iconandText3}>
-                <Image source={require(HistoryImg)} style={WoDetailsStyles.histImage} />
+              <Icon name="book"   size={IconSizes.SMALL} style={WoDetailsStyles.mtop}/>
                 <Text style={WoDetailsStyles.editText}>{Strings.HISTORY}</Text>
               </View>
             </TouchableOpacity>
@@ -68,7 +68,7 @@ const NoteEditDeleteModal = ({ visible, onClose, iconPosition, item, params, act
         </TouchableOpacity>
       </Modal>
       <NotesHistoryModal
-        handleNotesHistoryModal={() => handleCloseFun()}
+        handleNotesHistoryModal={() =>{ handleCloseFun();onClose}}
         handleModal={NoteshistoryModal}
         navigation={navigation}
         params={item}

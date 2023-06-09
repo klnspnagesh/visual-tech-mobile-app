@@ -7,7 +7,7 @@ import moment from 'moment';
 import styles from './NoteDeleteModalStyles';
 const CloseImg = '../../../assets/Images/close.png';
 
-const NotesHistoryModal = ({ handleNotesHistoryModal, handleModal, params, dateCreated }) => {
+const NotesHistoryModal = ({ handleNotesHistoryModal, handleModal, params, dateCreated,onOpen }) => {
   return (
     <Modal animationType="fade" transparent={true} propagateSwipe={true} visible={handleModal}>
       <View onPress={handleNotesHistoryModal} style={styles.modalfirst}>
@@ -22,9 +22,13 @@ const NotesHistoryModal = ({ handleNotesHistoryModal, handleModal, params, dateC
                   </TouchableOpacity>
                 </View>
                 <View style={styles.bothViews}>
-                  <CustomText txtStyle={styles.headertext} text={params.owner} />
-                  <CustomText txtStyle={styles.headertext3} text={Strings.CREATED} />
+                  <View>
+                  <CustomText txtStyle={styles.headertext} text={params.title} />
+                  </View>
+                <View style={styles.dateandtext}>
+                <CustomText txtStyle={styles.headertext3} text={Strings.CREATED} />
                   <CustomText txtStyle={styles.headertext2} text={moment(dateCreated).format(YEARMONTHDATE.MMDYYYYATHMM)} />
+                </View>
                 </View>
                 <ScrollView style={styles.contentScrollView}>
                   <CustomText txtStyle={styles.contentheadertext} text={params.content} />

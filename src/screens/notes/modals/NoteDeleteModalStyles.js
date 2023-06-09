@@ -11,6 +11,7 @@ import {
   ImageDimensions,
   ModalPositions,
 } from '../../../utils/Values';
+import { WINDOWWIDTH } from '../../../utils/constants';
 
 export const NoteDeleteStyles = StyleSheet.create({
   mainView: {
@@ -144,34 +145,35 @@ export const NoteDeleteStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
     paddingTop: paddingValues.PADDING_10,
-    paddingHorizontal: paddingValues.PADDING_10,
+    paddingHorizontal: 20,
   },
   headertext2: {
     fontSize: FontsValues.SMALL,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
-    paddingTop: paddingValues.PADDING_7,
+    marginTop:5,
   },
   headertext3: {
     fontSize: FontsValues.SMALL,
     fontFamily: FontsFamily.SOFIAPRO,
     color: Colors.black3,
     paddingTop: 7,
-    marginLeft: 135,
   },
+  dateandtext:{flexDirection:FlexProps.DIRECTIONROW,marginRight:10,marginTop:5},
   contentheadertext: {
     fontSize: FontsValues.SMALL,
     letterSpacing: LettersSpacing.EMSMALLWide,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     color: Colors.black3,
     paddingTop: 5,
-    paddingHorizontal: paddingValues.PADDING_10,
+    paddingHorizontal: 20,
+    width:WINDOWWIDTH * 98 / 100,
   },
   img: {
     height: ImageDimensions.HEIGHTSALL,
     width:ImageDimensions.WIDTHSMALL,
-    marginTop: 15,
-    marginLeft: 225,
+    marginTop: 12,
+    marginRight:10,
   },
   close: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -184,8 +186,7 @@ export const NoteDeleteStyles = StyleSheet.create({
   },
   pswdmodalView: {
     backgroundColor: Colors.white,
-    width: 375,
-    maxHeight: '90%',
+    maxHeight: '30%',
     borderRadius: 10,
   },
   scrollViewContent: {
@@ -194,7 +195,6 @@ export const NoteDeleteStyles = StyleSheet.create({
     borderRadius: 10,
   },
   modalContent: {
-    width: 330,
     backgroundColor: Colors.white,
     height: 200,
     borderRadius: 10,
@@ -202,7 +202,6 @@ export const NoteDeleteStyles = StyleSheet.create({
   bothViews: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.SPACEBETWEEN,
-    marginBottom: 10,
   },
   contentScrollView: {
     flex: 1,

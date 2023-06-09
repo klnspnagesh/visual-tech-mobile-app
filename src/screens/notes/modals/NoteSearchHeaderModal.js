@@ -33,7 +33,7 @@ const NoteSearchHeaderModal = ({ visible, onClose, iconPosition, params }) => {
               });
             }}>
               <View style={WoDetailsStyles.iconandText2}>
-                <Image source={require(AddMainImg)} style={WoDetailsStyles.histImage} />
+                <Image source={require(AddMainImg)} style={WoDetailsStyles.addImage} />
                 <Text style={WoDetailsStyles.addText}>{Strings.ADDTION}</Text>
               </View>
             </TouchableOpacity>

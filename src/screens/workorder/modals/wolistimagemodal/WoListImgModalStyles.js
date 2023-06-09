@@ -1,6 +1,6 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../../utils/Colors';
-import { FontsFamily,LettersSpacing, FontsValues,paddingValues } from '../../../../utils/Values';
+import { FontsFamily,LettersSpacing, FontsValues,paddingValues,JustifyContentProps,FlexProps,alignProps } from '../../../../utils/Values';
 import { WINDOWHEIGHT,WINDOWWIDTH } from '../../../../utils/constants';
 
 
@@ -10,9 +10,9 @@ import { WINDOWHEIGHT,WINDOWWIDTH } from '../../../../utils/constants';
 export const WoListImgModalStyles = StyleSheet.create({
   mainView: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    backgroundColor: Colors.modalbgColor,
   },
   modalView: {
     margin: 20,
@@ -20,7 +20,7 @@ export const WoListImgModalStyles = StyleSheet.create({
     marginTop: 10,
     shadowColor: Colors.shadow,
     height: (WINDOWHEIGHT * 65) / 100,
-    width: (WINDOWWIDTH* 95) / 100,
+    width: (WINDOWWIDTH * 95) / 100,
     shadowOffset: {
       width: 0,
       height: 2,
@@ -32,8 +32,8 @@ export const WoListImgModalStyles = StyleSheet.create({
   },
   ImageGalleryView: {
     padding: paddingValues.PADDING_10,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   ImageGallerytxt: {
     paddingHorizontal: 5,
@@ -47,12 +47,12 @@ export const WoListImgModalStyles = StyleSheet.create({
     marginTop: 7,
   },
   mainImgView: {
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
   },
   bottomView: {
-    flexDirection: 'row',
-    justifyContent: 'space-evenly',
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEEVENLY,
     marginTop: 10,
   },
   opnLibView: {
@@ -60,9 +60,9 @@ export const WoListImgModalStyles = StyleSheet.create({
     width: 150,
     backgroundColor:Colors.searchbgColor,
     borderRadius: 8,
-    justifyContent: 'center',
-    alignItems: 'center',
-    flexDirection: 'row',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    flexDirection: FlexProps.DIRECTIONROW,
   },
   libImgView: {
     height: 20,

@@ -103,7 +103,7 @@ export default {
   NOTETITLE: 'Note Title ?',
   WORKORDER: 'Work Order #',
   NOTEDESC: ' Description',
-  CREATED: 'Created ',
+  CREATED: 'Created : ',
   AREYOUSUREDELETE :'      Are you sure you want to delete note?',
 
   // IconS......
@@ -122,4 +122,39 @@ export default {
 
   WORKORDERNOTE: 'WORKORDER_NOTE',
   COMMUNICATION_TYPE: 'Communication Type',
+  ARROWDOWN:'chevron-down-outline',
+  FORWARDARROW:'chevron-forward-outline',
+  CIRCLEOUTLINE:'checkmark-circle-outline',
+  ARROWUP:'chevron-up-outline',
+
+
+  //WrkFlows
+  INITIALWORKFLOW :'Initial Workflow',
+  CLOSINGWORKFLOW:'Closing Workflow',
+  GENERALWORKFLOW:'General Workflow',
+  WORKFLOWDESCRIPTION:'Complete these steps to complete the work order.',
+  TITLEOFSTEP:'Title of step',
+  REQUIRED:'Required',
+  BETWEEN0TO1000:'(Between 0 - 10000)',
+  ENTERDISTANCE:'Enter Distance',
+  ENTERPOWER:'Enter Power',
+  COMPLETEWORKORDER:'Complete Work Order',
+  UPDATEWOSTATUS:'Update Work Order Status',
+  PLEASECOMPLETEREMAINGWO:'Please Complete the Remaining Work Flows To Continue',
+  OPEN:'Open',
+  ENTERTEXT:'Enter text',
+  ATTACHMEDIAANDNOTE:'Attach Media & Note',
+  TAKEPHOTO:'Take Photo',
+  ATTACHDOCUMENT:'Attach Document',
+  RECORD:'Record',
+  NEWNOTE:'New Note',
+  IMAGEGALLERY:'Image Gallery',
+  IMAGE:'Image',
+  LOCATION:'Location',
+  GALLERY:'Gallery',
+  AUDIO:'Audio',
+  VIDEO:'Video',
+  CALENDER:'Calender',
 };
+
+

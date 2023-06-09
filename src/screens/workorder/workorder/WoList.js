@@ -5,6 +5,7 @@ import {
   View,
   Image,
   TouchableHighlight,
+  ScrollView,
 } from 'react-native';
 import React from 'react';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -25,8 +26,8 @@ import CustomerModal from '../../workorder/modals/customermodal/CustomerModal';
 import Strings from '../../../utils/Strings';
 import {IconSizes} from '../../../utils/Values';
 
-
 const WoList = ({item, navigation}) => {
+  const CustNo = item.Customer.id;
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
   const [tagViewExpanded, settagViewExpanded] = React.useState(false);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
@@ -34,7 +35,7 @@ const WoList = ({item, navigation}) => {
   const [custName, setCustName] = React.useState('');
   const [CustDesc, setCustDesc] = React.useState('');
   const [WoImage, SetWoImage] = React.useState('');
-
+  const [WoImageNum, SetWoImageNum] = React.useState('');
   const statusStyles = () => {
     if (item.status === Status.COMPLETED) {
       return Workorderstyles.statusCompleted;
@@ -57,7 +58,11 @@ const WoList = ({item, navigation}) => {
       return Workorderstyles.statusHoldtxt;
     }
   };
-
+  const navToImg = item => {
+    setImageModalVisible(true);
+    SetWoImage(item.thumbnail);
+    SetWoImageNum(item);
+  };
   return (
     <View style={Workorderstyles.listPageMainView}>
       <TouchableHighlight
@@ -143,8 +148,7 @@ const WoList = ({item, navigation}) => {
                     />
                   </TouchableOpacity>
                 )}
-                {item?.Customer?.latitude &&
-                  item?.Customer?.longitude ? (
+                {item?.Customer?.latitude && item?.Customer?.longitude ? (
                   <TouchableOpacity
                     onPress={() =>
                       Linking.openURL(
@@ -180,92 +184,35 @@ const WoList = ({item, navigation}) => {
             </View>
             {woViewExpanded === true && (
               <View>
-                <View style={Workorderstyles.tagsMainView}>
-                  <View style={Workorderstyles.tag1View}>
-                    <CustomText
-                      txtStyle={Workorderstyles.tagText}
-                      text="TAG 1"
-                    />
-                  </View>
-                  <View style={Workorderstyles.tag2View}>
-                    <CustomText
-                      txtStyle={Workorderstyles.tagText}
-                      text="TAG 2"
-                    />
-                  </View>
-                  <View style={Workorderstyles.tag2View}>
-                    <CustomText
-                      txtStyle={Workorderstyles.tagText}
-                      text="TAG 3"
-                    />
-                  </View>
-
-                  <View style={Workorderstyles.tag2View}>
-                    <CustomText
-                      txtStyle={Workorderstyles.tagText}
-                      text="TAG 4"
-                    />
-                  </View>
-
-                  <View style={Workorderstyles.tag2View}>
-                    <CustomText
-                      txtStyle={Workorderstyles.tagText}
-                      text="TAG 5"
-                    />
-                  </View>
-                  {tagViewExpanded === true ? (
-                    ''
-                  ) : (
-                    <TouchableOpacity
-                      onPress={() => settagViewExpanded(!tagViewExpanded)}>
-                      <Image
-                        source={require('../../../assets/Images/3dots.png')}
-                        style={Workorderstyles.threedots}
-                      />
-                    </TouchableOpacity>
-                  )}
+                <View style={Workorderstyles.tagView}>
+                  {item.tags.slice(0, 4).map((it, index) => (
+                    <View style={Workorderstyles.tagNameView} key={index}>
+                      <Text
+                        style={[
+                          Workorderstyles.tagnameColorStyle,
+                          {backgroundColor: it.color},
+                        ]}>
+                        {it.name ? it.name : 'Empty'}
+                      </Text>
+                    </View>
+                  ))}
                 </View>
 
-                {tagViewExpanded === true && (
-                  <View>
-                    <View style={Workorderstyles.tagsMainView}>
-                      <View style={Workorderstyles.tag1View}>
-                        <CustomText
-                          txtStyle={Workorderstyles.tagText}
-                          text="TAG 6"
-                        />
+                {tagViewExpanded && item.tags.length > 1 && (
+                  <View style={Workorderstyles.tagflexView}>
+                    {item.tags.slice(3).map((it, index) => (
+                      <View style={Workorderstyles.tagNameView} key={index}>
+                        <Text
+                          style={[
+                            Workorderstyles.tagnameColorStyle,
+                            {backgroundColor: it.color},
+                          ]}>
+                          {it.name ? it.name : 'Empty'}
+                        </Text>
                       </View>
-                      <View style={Workorderstyles.tag2View}>
-                        <CustomText
-                          txtStyle={Workorderstyles.tagText}
-                          text="TAG 7"
-                        />
-                      </View>
-                      <View style={Workorderstyles.tag2View}>
-                        <CustomText
-                          txtStyle={Workorderstyles.tagText}
-                          text="TAG 8"
-                        />
-                      </View>
-
-                      <View style={Workorderstyles.tag2View}>
-                        <CustomText
-                          txtStyle={Workorderstyles.tagText}
-                          text="TAG 9"
-                        />
-                      </View>
-                      <TouchableOpacity
-                        onPress={() => settagViewExpanded(!tagViewExpanded)}>
-                        <Icon
-                          name="chevron-up-outline"
-                          size={22}
-                          color={Colors.black2}
-                        />
-                      </TouchableOpacity>
-                    </View>
+                    ))}
                   </View>
                 )}
-
                 <View style={Workorderstyles.woEquipLibMainView}>
                   <TouchableOpacity
                     onPress={() => {
@@ -288,19 +235,19 @@ const WoList = ({item, navigation}) => {
 
                       <CustomText
                         txtStyle={Workorderstyles.WoEquipLibText}
-                    text={`${Strings.WORKFLOW} (${item.workflow_count})`}
+                        text={`${Strings.WORKFLOW} (${item.workflow_count})`}
                       />
                     </View>
                   </TouchableOpacity>
 
                   <TouchableOpacity
-                      onPress={() => {
-                        SubNavigation({
-                          to: EQUIPMENT,
-                          params: {woId: item.id, custId: item.Customer.id},
-                          navigation: navigation,
-                        });
-                      }}>
+                    onPress={() => {
+                      SubNavigation({
+                        to: EQUIPMENT,
+                        params: {woId: item.id, custId: item.Customer.id},
+                        navigation: navigation,
+                      });
+                    }}>
                     <View style={Workorderstyles.woEqipLibInsideView}>
                       <Image
                         source={require('../../../assets/Images/Vector.png')}
@@ -309,7 +256,7 @@ const WoList = ({item, navigation}) => {
                       <View>
                         <CustomText
                           txtStyle={Workorderstyles.WoEquipLibText}
-                          text={ `Equipments (${item.equipment_count})`}
+                          text={`Equipment (${item.equipment_count})`}
                         />
                       </View>
                     </View>
@@ -348,11 +295,7 @@ const WoList = ({item, navigation}) => {
                   <View style={Workorderstyles.apiImage}>
                     {item.attachments.slice(0, 5).map(it => (
                       <View style={Workorderstyles.imageLeft}>
-                        <TouchableOpacity
-                          onPress={() => {
-                            setImageModalVisible(true);
-                            SetWoImage(it.thumbnail);
-                          }}>
+                        <TouchableOpacity onPress={() => navToImg(it)}>
                           <Image
                             key={it.ID}
                             source={{uri: it.thumbnail}}
@@ -363,6 +306,7 @@ const WoList = ({item, navigation}) => {
                     ))}
                   </View>
                 </View>
+
                 <View style={Workorderstyles.bottomView} />
               </View>
             )}
@@ -374,6 +318,8 @@ const WoList = ({item, navigation}) => {
         ImageModal={() => setImageModalVisible(false)}
         handleImage={ImageModalVisible}
         img={WoImage}
+        Attachment={WoImageNum}
+        customerNum={CustNo}
       />
       <CustomerModal
         props={() => setCustomerModalVisible(false)}

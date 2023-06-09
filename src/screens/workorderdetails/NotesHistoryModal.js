@@ -8,7 +8,7 @@ import {
   ScrollView,
 } from 'react-native';
 import Colors from '../../utils/Colors';
-import {FontsFamily, FontsValues, LettersSpacing} from '../../utils/Values';
+import {FlexProps, FontsFamily, FontsValues, LettersSpacing, alignProps} from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import CustomText from '../../components/atoms/CustomText';
 import moment from 'moment';
@@ -70,8 +70,8 @@ const styles = StyleSheet.create({
   modalfirst: {
     flex: 1,
     justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    alignItems: alignProps.ITEMSCENTER,
+    backgroundColor: Colors.modalbgColor,
   },
   headertext: {
     fontSize: FontsValues.SEMIMEDIUM,
@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
     marginRight: 20,
   },
   close: {
-    flexDirection: 'row',
+    flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: 'space-between',
   },
   centeredView: {
@@ -116,13 +116,13 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   modalContent: {
-    width: 330,
-    backgroundColor: 'white',
+    width: 370,
+    backgroundColor: Colors.white,
     height: 200,
     borderRadius: 40,
   },
   bothViews: {
-    flexDirection: 'row',
+    flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: 'space-between',
     marginBottom: 10,
   },

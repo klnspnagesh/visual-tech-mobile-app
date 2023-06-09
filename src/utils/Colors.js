@@ -58,4 +58,9 @@ export default {
   plcTxtColor:'#aaa',
   modalbgColor:'rgba(0, 0, 0, 0.5)',
   DARKCONTENT:'dark-content',
+  TXTINPT:'#CCCCCC',
+  ToggleonColor:'#26A688',
+  ToggleOFFColor:'#E9EBEC',
+  ToggleSwitchbgColor:'#ecf0f1',
+  PickerbgColor:'#1f1f1f',
 };

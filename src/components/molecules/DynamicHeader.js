@@ -54,6 +54,7 @@ const DynamicHeader = ({route, navigation, title}) => {
           </TouchableOpacity>
 
           <Text style={styles.titleColor}>{title}</Text>
+
           <TouchableOpacity>
             <Icon
               name={'ellipsis-vertical'}

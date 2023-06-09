@@ -14,7 +14,7 @@ import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
 import moment from 'moment';
 import {FontsValues, IconSizes, SearchDimensions} from '../../utils/Values';
-import {FilterDate} from '../../utils/constants';
+import {WODateFilter} from '../../utils/constants';
 
 const Workorder = ({navigation, route}) => {
   const [workOrderList, setWorkOrderList] = useState([]);
@@ -67,8 +67,8 @@ const Workorder = ({navigation, route}) => {
   const handleConfirm = date => {
     const sortWOByDate = [...woListforFilter].filter(
       item =>
-        moment(item.request_date).format(FilterDate) ===
-          moment(date).format(FilterDate) && item,
+        moment(item.request_date).format(WODateFilter) ===
+          moment(date).format(WODateFilter) && item,
     );
     setWorkOrderList(sortWOByDate);
     hideDatePicker();
@@ -98,11 +98,11 @@ const Workorder = ({navigation, route}) => {
         headerStyle={Workorderstyles.headerStyle}
         textColor={Colors.shadow}
         textSize={FontsValues.SEMILARGE}
-        navigation={navigation}
+        navigation = {navigation}
       />
       <Filters
         handleWOnumberfilter={handleWOFilter}
-        handleFilterDate={hideDatePicker}
+        handleWODatefilter={hideDatePicker}
         handleStatusFilter={hadleStatus}
       />
       <Search

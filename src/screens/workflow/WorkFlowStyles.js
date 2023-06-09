@@ -1,10 +1,162 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../utils/Colors';
+import {FontsFamily, FontsValues, LettersSpacing,FlexProps,alignProps,JustifyContentProps} from '../../utils/Values';
+import {WINDOWWIDTH} from '../../utils/constants';
 
-const WorkFlowStyles = StyleSheet.create({
- mainView:{
-  flex:1,
-  backgroundColor:Colors.white,
- },
+export const WorkFlowStyles = StyleSheet.create({
+  mainView: {
+    flex: 1,
+    backgroundColor: Colors.white,
+  },
+  collapseHeaderView: {},
+  collapseHeaderIconTxtView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+  },
+  bottomView:{marginBottom: 50},
+  dropDownIcon:{marginLeft: 40},
+  iconTxtView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+  },
+  iconStyle: {marginTop: 2, marginLeft: 4},
+  headerTextStyle: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: FontsValues.MEDIUM,
+    color: Colors.shadow,
+    paddingLeft: 5,
+    marginTop: 1,
+  },
+  arrowstyle:{marginLeft:40},
+  imageIconView: {flexDirection: FlexProps.DIRECTIONROW},
+  notes: {justifyContent: JustifyContentProps.CONTENTCENTER},
+  notesMain: {alignSelf: alignProps.SELFCENTER, marginRight: 10},
+  gapView: {height: 5, backgroundColor: Colors.white},
+  tagsMainView: {
+    paddingHorizontal: 12,
+    marginTop: 5,
+    flexDirection: FlexProps.DIRECTIONROW,
+  },
+  tag1View: {
+    height: 22,
+    width: 56,
+    backgroundColor: Colors.gray_7,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems:alignProps.ITEMSCENTER,
+    borderRadius: 4,
+  },
+  tag2View: {
+    height: 22,
+    width: 56,
+    backgroundColor: Colors.gray_7,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems:alignProps.ITEMSCENTER,
+    borderRadius: 4,
+    marginLeft: 4,
+  },
+  tagText: {
+    fontSize: FontsValues.VERYSMALL,
+    color: Colors.white,
+    letterSpacing: LettersSpacing.EMLARGE,
+  },
+  threedots: {
+    marginLeft: 3,
+    height: 23,
+    width: 23,
+  },
+  descView:{paddingHorizontal: 34, flexDirection: FlexProps.DIRECTIONROW},
+  descTxt:{fontSize: FontsValues.SEMISMALL, letterSpacing: LettersSpacing.PXWIDE},
+  descTag:{
+    height: 22,
+    width: 50,
+    backgroundColor: Colors.gray_7,
+    borderRadius: 20,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+  },
+  descTagTxt:{color: Colors.white, fontSize:FontsValues.VERYSMALL, marginTop: 4},
+  tagImg:{height: 13, width: 13, marginTop: 4, marginLeft: 4},
+  titlemainView:{
+    marginTop: 10,
+    paddingHorizontal: 15,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+  },
+  titlemainView2:{
+    marginTop: 10,
+    paddingHorizontal: 10,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+  },
+  titleSubView:{flexDirection: FlexProps.DIRECTIONROW},
+  textInptView:{paddingHorizontal: 15, flexDirection: FlexProps.DIRECTIONROW},
+  titleSubView2:{flexDirection: FlexProps.DIRECTIONROW,justifyContent:JustifyContentProps.SPACEBETWEEN},
+  titleImgView:{height: 33, width: 33, borderRadius: 2},
+  txtIptSideTxt:{marginTop: 12, paddingLeft: 10,color:Colors.black3,fontFamily:FontsFamily.SOFIAPROBOLD},
+  textInpt:{
+    height: 38,
+    marginTop: 5,
+    width: 149,
+    borderWidth: 2,
+    borderRadius: 5,
+    borderColor:Colors.TXTINPT,
+    textAlign: 'center',
+  },
+  titleImgpenView:{height:30,width:30},
+  titleofStep:{
+    marginLeft: 6,
+    fontSize: FontsValues.SEMIMEDIUM,
+
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.black3,
+  },
+  titleofStepDropdown:{
+    marginLeft: 6,
+    fontSize: FontsValues.SEMIMEDIUM,
+
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color:Colors.black3,
+    marginTop:4,
+  },
+  cmpltBtnMainView:{
+    paddingHorizontal: 15,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems:alignProps.ITEMSCENTER,
+    marginTop:10,
+  },
+  cmpltBtnSubView:{
+    height: 35,
+    width: (WINDOWWIDTH * 50) / 100,
+    backgroundColor: Colors.bgColor,
+    borderRadius: 6,
+    borderWidth:1,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems:alignProps.ITEMSCENTER,
+    flexDirection: FlexProps.DIRECTIONROW,
+  },
+  dropDownMainView:{
+    paddingHorizontal: 15,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems:alignProps.ITEMSCENTER,
+  },
+  dropDownMainViewSub:{
+    paddingHorizontal: 15,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems:alignProps.ITEMSCENTER,
+    marginTop:8,
+  },
+  dropdownStatusTxt:{fontSize:FontsValues.SMALL,fontFamily:FontsFamily.SOFIAPROBOLD,color:Colors.black3},
+  dropDownSubView:{
+    height: 35,
+    width: (WINDOWWIDTH * 90) / 100,
+    backgroundColor: Colors.bgColor,
+    borderRadius: 10,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems:alignProps.ITEMSCENTER,
+    flexDirection: FlexProps.DIRECTIONROW,
+  },
+  required:{
+    marginLeft: 6,
+    fontSize: FontsValues.SEMISMALL,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+  },
 });
-export default WorkFlowStyles;

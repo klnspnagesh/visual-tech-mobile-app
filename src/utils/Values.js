@@ -57,6 +57,7 @@ export const IconSizes = {
   MEDIUM: 22,
   LARGE: 25,
   MEDIUMLARGE: 30,
+  MEDIUMSMALLLARGE:33,
   EXTRALARGE: 60,
 };
 
@@ -126,7 +127,15 @@ export const paddingValues = {
 };
 export const alignProps = {
   ITEMSCENTER: 'center',
+  SELFCENTER:'center',
   FLEXEND: 'flex-end',
   SPACEBETWEEN : 'space-between',
   SPACEAROUND: 'space-around',
+};
+export const JustifyContentProps = {
+  CONTENTCENTER: 'center',
+  SPACEBETWEEN : 'space-between',
+  SPACEAROUND: 'space-around',
+  SPACEEVENLY:'space-evenly',
+  FLEXEND: 'flex-end',
 };

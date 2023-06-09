@@ -1,16 +1,17 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity, Image } from 'react-native';
+import React, {useState, useEffect} from 'react';
+import {View, Text, TouchableOpacity, Image,StyleSheet} from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import moment from 'moment';
 import NoteEditDeleteModal from '../notes/modals/NoteEditDeleteModal';
-import { WoDetailsStyles } from './WoDetailsStyles';
-import { IconSizes, YEARMONTHDATE } from '../../utils/Values';
+import {WoDetailsStyles} from './WoDetailsStyles';
+import {IconSizes, YEARMONTHDATE} from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 
-const NotesItem = ({ item, params, action,refresh }) => {
+const NotesItem = ({item, params, action, refresh, selectedNoteId}) => {
   const [notesViewExpanded, setNotesViewExpanded] = useState(true);
-  const [notesHistoryModalVisible, setNotesHistoryModalVisible] = useState(false);
+  const [notesHistoryModalVisible, setNotesHistoryModalVisible] =
+    useState(false);
   const [selectedItemId, setSelectedItemId] = useState('');
   const [iconPosition, setIconPosition] = useState(0);
 
@@ -32,11 +33,16 @@ const NotesItem = ({ item, params, action,refresh }) => {
 
   return (
     <View>
-      <View key={item.id} style={WoDetailsStyles.NotesDisplayMainView}>
+      <View
+        key={item.id}
+        style={[
+          WoDetailsStyles.NotesDisplayMainView,
+
+          selectedNoteId === item.id && styles.SelectedNote,
+        ]}>
         <TouchableOpacity
           style={WoDetailsStyles.IconNoteView}
-          onPress={() => setNotesViewExpanded(!notesViewExpanded)}
-        >
+          onPress={() => setNotesViewExpanded(!notesViewExpanded)}>
           <View style={WoDetailsStyles.IconNoteView}>
             <View style={WoDetailsStyles.threeview}>
               <Image
@@ -49,7 +55,7 @@ const NotesItem = ({ item, params, action,refresh }) => {
                 color={Colors.shadow}
               />
               <Text style={WoDetailsStyles.NoteSubjectView} numberOfLines={1}>
-                {item.owner}
+                {item.title}
               </Text>
             </View>
 
@@ -63,12 +69,14 @@ const NotesItem = ({ item, params, action,refresh }) => {
               <View>
                 <TouchableOpacity
                   style={WoDetailsStyles.threeview}
-                  onPress={(event) =>
+                  onPress={event =>
                     handleOpenModal(item.id, event.nativeEvent.pageY)
-                  }
-                >
+                  }>
                   <View>
-                    <Icon name={Strings.ELLIPSISVERTICAL} size={IconSizes.SMALL} />
+                    <Icon
+                      name={Strings.ELLIPSISVERTICAL}
+                      size={IconSizes.SMALL}
+                    />
                   </View>
                 </TouchableOpacity>
               </View>
@@ -79,7 +87,9 @@ const NotesItem = ({ item, params, action,refresh }) => {
         {notesViewExpanded === true && (
           <View>
             <View style={WoDetailsStyles.NotesDetailMainView}>
-              <Text style={WoDetailsStyles.NotesDetailTextView}>{item.content}</Text>
+              <Text style={WoDetailsStyles.NotesDetailTextView}>
+                {item.content}
+              </Text>
             </View>
           </View>
         )}
@@ -97,5 +107,12 @@ const NotesItem = ({ item, params, action,refresh }) => {
     </View>
   );
 };
+const styles = StyleSheet.create({
+  SelectedNote: {
+    padding:20,
+    backgroundColor: Colors.tochableColor,
+  },
+
+});
 
 export default NotesItem;

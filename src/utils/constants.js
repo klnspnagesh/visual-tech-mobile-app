@@ -42,6 +42,7 @@ export const TOP_TABS_NAVIGATION = 'TopTabsNavigation';
 export const CUSTOMER = 'Customer';
 export const WORKFLOW = 'WorkFlow';
 export const EQUIPMENT = 'Equipment';
+export const PHOTOCAMERASCREEN = 'PhotoCamreScreen';
 export const LIBRARY = 'Library';
 export const DYNAMIC_HEADER = 'DynamicHeader';
 export const NOTES = 'Notes';
