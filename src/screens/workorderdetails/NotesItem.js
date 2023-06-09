@@ -1,32 +1,42 @@
-import {Image, Text, TouchableOpacity, View} from 'react-native';
-import React, {useState} from 'react';
+import React, { useState, useEffect } from 'react';
+import { View, Text, TouchableOpacity, Image } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import moment from 'moment';
-import NotesHistoryModal from './NotesHistoryModal';
-import {WoDetailsStyles} from './WoDetailsStyles';
-import NotesStyles from '../notes/notesStyles';
-import Strings from '../../utils/Strings';
-import {IconSizes, YEARMONTHDATE} from '../../utils/Values';
+import NoteEditDeleteModal from '../notes/modals/NoteEditDeleteModal';
+import { WoDetailsStyles } from './WoDetailsStyles';
+import { IconSizes, YEARMONTHDATE } from '../../utils/Values';
 import Colors from '../../utils/Colors';
+import Strings from '../../utils/Strings';
 
-const NotesItem = ({item, navigation}) => {
-  const [notesViewExpanded, setnotesViewExpanded] = useState(true);
-  const [NoteshistoryModal, setNoteshistoryModal] = useState(false);
-  const [isArray, setIsArray] = useState('');
+const NotesItem = ({ item, params, action,refresh }) => {
+  const [notesViewExpanded, setNotesViewExpanded] = useState(true);
+  const [notesHistoryModalVisible, setNotesHistoryModalVisible] = useState(false);
+  const [selectedItemId, setSelectedItemId] = useState('');
+  const [iconPosition, setIconPosition] = useState(0);
 
-  const handlesModal = () => {
-    setIsArray(item.id);
+  useEffect(() => {
+    setSelectedItemId('');
+    setNotesHistoryModalVisible(false);
+  }, [refresh]);
+
+  const handleOpenModal = (itemId, position) => {
+    setSelectedItemId(itemId);
+    setIconPosition(position);
+    setNotesHistoryModalVisible(true);
   };
-  const handleCloseFun = () => {
-    setNoteshistoryModal(false);
-    setIsArray('');
+
+  const handleCloseModal = () => {
+    setSelectedItemId('');
+    setNotesHistoryModalVisible(false);
   };
+
   return (
     <View>
       <View key={item.id} style={WoDetailsStyles.NotesDisplayMainView}>
         <TouchableOpacity
           style={WoDetailsStyles.IconNoteView}
-          onPress={() => setnotesViewExpanded(!notesViewExpanded)}>
+          onPress={() => setNotesViewExpanded(!notesViewExpanded)}
+        >
           <View style={WoDetailsStyles.IconNoteView}>
             <View style={WoDetailsStyles.threeview}>
               <Image
@@ -51,9 +61,14 @@ const NotesItem = ({item, navigation}) => {
                 </Text>
               </View>
               <View>
-                <TouchableOpacity onPress={() => handlesModal()}>
+                <TouchableOpacity
+                  style={WoDetailsStyles.threeview}
+                  onPress={(event) =>
+                    handleOpenModal(item.id, event.nativeEvent.pageY)
+                  }
+                >
                   <View>
-                    <Icon name={'ellipsis-vertical'} size={IconSizes.SMALL} />
+                    <Icon name={Strings.ELLIPSISVERTICAL} size={IconSizes.SMALL} />
                   </View>
                 </TouchableOpacity>
               </View>
@@ -64,40 +79,20 @@ const NotesItem = ({item, navigation}) => {
         {notesViewExpanded === true && (
           <View>
             <View style={WoDetailsStyles.NotesDetailMainView}>
-              <Text style={WoDetailsStyles.NotesDetailTextView}>
-                {item.content}
-              </Text>
-            </View>
-            <View style={NotesStyles.viewNoteBouttom} />
-          </View>
-        )}
-        {isArray === item.id && (
-          <View style={WoDetailsStyles.collapseView}>
-            <View>
-              <View style={WoDetailsStyles.editView}>
-                <View style={WoDetailsStyles.pencil}>
-                  <TouchableOpacity onPress={() => setNoteshistoryModal(true)}>
-                    <View style={WoDetailsStyles.iconandText}>
-                      <Image
-                        source={require('../../assets/Images/history.png')}
-                        style={WoDetailsStyles.histImage}
-                      />
-                      <Text style={WoDetailsStyles.editText}>
-                        {Strings.HISTORY}
-                      </Text>
-                    </View>
-                  </TouchableOpacity>
-                </View>
-              </View>
+              <Text style={WoDetailsStyles.NotesDetailTextView}>{item.content}</Text>
             </View>
           </View>
         )}
       </View>
-      <NotesHistoryModal
-        handleNotesHistoryModal={() => handleCloseFun()}
-        handleModal={NoteshistoryModal}
-        navigation={navigation}
-        params={item}
+      {/* Render the modal */}
+      <NoteEditDeleteModal
+        visible={notesHistoryModalVisible && selectedItemId === item.id}
+        onClose={handleCloseModal}
+        itemId={item.id}
+        item={item}
+        params={params}
+        action={action}
+        iconPosition={iconPosition}
       />
     </View>
   );

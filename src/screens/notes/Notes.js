@@ -1,21 +1,38 @@
-import React, {useEffect} from 'react';
-import {View, FlatList, Text, TouchableOpacity} from 'react-native';
+import React, { useEffect, useState, useCallback } from 'react';
+import { View, FlatList, Text, TouchableOpacity } from 'react-native';
 import Strings from '../../utils/Strings';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
-import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
+import { getUserFromStorageAsync } from '../../services/LocalStorage';
+import { getWorkorderDetailsasync } from '../../services/WorkOrderService';
 import Loader from '../../utils/Loader';
 import NotesStyles from '../notes/notesStyles';
 import NotesItem from '../workorderdetails/NotesItem';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../utils/Colors';
-import {IconSizes} from '../../utils/Values';
-import {Status} from '../../utils/constants';
+import { IconSizes } from '../../utils/Values';
+import { Status } from '../../utils/constants';
+import { useIsFocused } from '@react-navigation/native';
+import NoteSearchHeaderModal from './modals/NoteSearchHeaderModal';
 
-const Notes = ({route, navigation}) => {
-  const {sono, custNo} = route.params;
-  const [WoData, setWoData] = React.useState(null);
+const Notes = ({ route, navigation }) => {
+  const { sono, custNo } = route.params;
 
-  const getWorkOrdersDetails = React.useCallback(async () => {
+  const [WoData, setWoData] = useState(null);
+  const isFocused = useIsFocused();
+
+  const [notesSearchModalVisible, setNotesSearchModalVisible] = useState(false);
+  const [iconPosition, setIconPosition] = useState(0);
+  const [initialLoad, setInitialLoad] = useState(false); // New state variable
+
+  const handleOpenModal = position => {
+    setIconPosition(position);
+    setNotesSearchModalVisible(true);
+  };
+
+  const handleCloseModal = () => {
+    setNotesSearchModalVisible(false);
+  };
+
+  const getWorkOrdersDetails = useCallback(async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await getWorkorderDetailsasync(sono, user, custNo);
     setWoData(res);
@@ -36,8 +53,20 @@ const Notes = ({route, navigation}) => {
   };
 
   useEffect(() => {
-    getWorkOrdersDetails();
-  }, [getWorkOrdersDetails]);
+    setNotesSearchModalVisible(false);
+    if (!initialLoad || route?.params?.flag) {
+      getWorkOrdersDetails();
+      setInitialLoad(true);
+    }
+    // Refresh data when the screen is focused
+    if (isFocused) {
+      getWorkOrdersDetails();
+    }
+    // Clear the flag value after the first load
+    if (route?.params?.flag) {
+      navigation.setParams({ flag: false });
+    }
+  }, [getWorkOrdersDetails, isFocused, route?.params?.flag, initialLoad, navigation]);
 
   if (!WoData) {
     return (
@@ -61,12 +90,12 @@ const Notes = ({route, navigation}) => {
             <View style={NotesStyles.headerMainView}>
               <Text style={NotesStyles.headerText}>Notes</Text>
             </View>
-            <TouchableOpacity>
+            <TouchableOpacity onPress={event => handleOpenModal(event.nativeEvent.pageY)}>
               <View style={NotesStyles.iconViewTopMargin}>
                 <Icon
                   name={Strings.ELLIPSISVERTICAL}
                   size={IconSizes.SMALL}
-                  style={{color: Colors.black}}
+                  style={{ color: Colors.black }}
                 />
               </View>
             </TouchableOpacity>
@@ -84,23 +113,28 @@ const Notes = ({route, navigation}) => {
             </Text>
           </View>
           <View>
-            <Text style={[NotesStyles.jobStatusStyle, {color: getColor()}]}>
+            <Text style={[NotesStyles.jobStatusStyle, { color: getColor() }]}>
               {route.params.jobStatus}
             </Text>
           </View>
         </View>
-        <View
-          style={[NotesStyles.bottomLine, {borderBottomColor: getColor()}]}
-        />
+        <View style={[NotesStyles.bottomLine, { borderBottomColor: getColor() }]} />
       </View>
       <FlatList
-        data={WoData.notes}
+        data={WoData.notes.sort((a, b) => b.id - a.id)}
         extraData={WoData.notes}
         keyExtractor={item => item.id}
         initialNumToRender={WoData.noteslength}
-        renderItem={({item}) => (
-          <NotesItem item={item} params={route.params} action={true} />
+        renderItem={({ item }) => (
+          <NotesItem item={item} params={route.params} action={true} refresh={isFocused} />
         )}
+      />
+      <NoteSearchHeaderModal
+        visible={notesSearchModalVisible}
+        onClose={handleCloseModal}
+        params={route.params}
+        action={true}
+        iconPosition={iconPosition}
       />
     </View>
   );

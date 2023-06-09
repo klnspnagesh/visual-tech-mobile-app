@@ -45,7 +45,8 @@ export const EQUIPMENT = 'Equipment';
 export const LIBRARY = 'Library';
 export const DYNAMIC_HEADER = 'DynamicHeader';
 export const NOTES = 'Notes';
-export const ADDNOTE = 'AddNote';
+export const ADDEDITNOTE = 'AddEditNote';
+export const NOTEEDITDELETEMODAL = 'NoteEditDeleteModal';
 
 export const WORK_ORDER = 'work order';
 export const COMMUNICATION = 'Communication';

@@ -83,6 +83,10 @@ export default {
   SERIALNUMBER: 'SERIAL NUMBER',
   NOEQUIPMENTS: 'No Equipments',
   HISTORY: 'History',
+  ADDTION: 'Add',
+  DELETION: 'Delete',
+  EDITION: 'Edit',
+  NOTEUPDATE: 'Note updated successfully',
   NOTEHISTORY: 'Note History',
   CATEGORYCREATION: 'Category Creation:',
   TAGNAME: 'Tag Name:',
@@ -99,6 +103,8 @@ export default {
   NOTETITLE: 'Note Title ?',
   WORKORDER: 'Work Order #',
   NOTEDESC: ' Description',
+  CREATED: 'Created ',
+  AREYOUSUREDELETE :'      Are you sure you want to delete note?',
 
   // IconS......
   ARROWBACK: 'arrow-back',
