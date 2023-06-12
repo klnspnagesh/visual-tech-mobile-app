@@ -155,6 +155,7 @@ export default {
   AUDIO:'Audio',
   VIDEO:'Video',
   CALENDER:'Calender',
+  PHOTOSCREEN:'Photoscreen',
 };
 
 
