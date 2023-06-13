@@ -65,9 +65,4 @@ export default {
   ToggleSwitchbgColor:'#ecf0f1',
   PickerbgColor:'#1f1f1f',
 };
-export const ColorPage = {
-  todostatusbgColor:'#CCD2FF',
-  cmptdStatustxt:'#26A688',
-  inprgsStatustxt:'#F6A609',
-  todostatustxt:'#CCD2FF',
-};
+
