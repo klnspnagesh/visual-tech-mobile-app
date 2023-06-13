@@ -80,9 +80,6 @@ export default class ToggleSwitch extends React.Component {
           disabled={this.props.disabled}
           style={this.createToggleSwitchStyle()}
           activeOpacity={0.8}
-          // onPress={() => {
-          //   this.props.onToggle(!this.props.isOn);
-          // }}
         >
           <View style={styles.toggletext}>{this.props.text}</View>
 

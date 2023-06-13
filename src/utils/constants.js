@@ -35,6 +35,10 @@ export const ComStatus = {
   MISSEDCALLS: 'Missedcalls',
 };
 
+export const ModalProperties = {
+ANIMATIONFADE:'fade',
+};
+
 export const LOGIN = 'Login';
 export const FORGET_PASSWORD = 'ForgetPassword';
 export const BOTTOM_TAB_NAVIGATION = 'BottomtabsNavigation';

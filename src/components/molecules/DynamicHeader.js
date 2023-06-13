@@ -8,13 +8,10 @@ import {
   StyleSheet,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
+import {getStatusColor} from '../../utils/StatusColors';
 
 import {Image} from 'react-native';
-import {
-  BOTTOM_TAB_NAVIGATION,
-  WINDOWWIDTH,
-  Status,
-} from '../../utils/constants';
+import {BOTTOM_TAB_NAVIGATION, WINDOWWIDTH} from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Colors from '../../utils/Colors';
 import {FontsFamily, FontsValues, IconSizes} from '../../utils/Values';
@@ -23,16 +20,8 @@ import Strings from '../../utils/Strings';
 const DynamicHeader = ({route, navigation, title}) => {
   const getColor = () => {
     const jobStatus = route?.params?.jobStatus;
-
-    if (jobStatus === Status.TO_DO) {
-      return Colors.blue7;
-    } else if (jobStatus === Status.COMPLETED) {
-      return Colors.cmptdStatustxt;
-    } else if (jobStatus === Status.HOLD) {
-      return Colors.red2;
-    } else {
-      return Colors.inprgsStatustxt;
-    }
+    const color = getStatusColor(jobStatus);
+    return color;
   };
 
   return (

@@ -45,15 +45,9 @@ const AttachPickerModal = ({
         default:
           break;
       }
-      console.log(res, 'hi');
       setSelectedDocument(res);
       closeModal();
     } catch (err) {
-      if (DocumentPicker.isCancel(err)) {
-        // console.log('User cancelled document picking');
-      } else {
-        // console.log('Error occurred while picking document:', err);
-      }
     }
   };
 

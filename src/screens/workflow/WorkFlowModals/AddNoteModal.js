@@ -11,12 +11,13 @@ import CustomText from '../../../components/atoms/CustomText';
 import CustomTextInput from '../../../components/molecules/CustomTextInput';
 import CustomButton from '../../../components/atoms/CustomButton';
 import { WorkFlowModalStyles } from './WorkFlowModalStyles';
+import { ModalProperties } from '../../../utils/constants';
 
 const AddNoteModal = ({handleAddNoteModal, handleNoteCloseModal}) => {
   return (
     <View>
       <Modal
-        animationType="fade"
+        animationType={ModalProperties.ANIMATIONFADE}
         transparent={true}
         propagateSwipe={true}
         visible={handleNoteCloseModal}>

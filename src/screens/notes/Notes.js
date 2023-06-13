@@ -11,8 +11,7 @@ import Colors from '../../utils/Colors';
 import {IconSizes} from '../../utils/Values';
 import {useIsFocused} from '@react-navigation/native';
 import NoteSearchHeaderModal from './modals/NoteSearchHeaderModal';
-import {SubNavigation} from '../../navigation/SubNavigation';
-import {Status, NOTES} from '../../utils/constants';
+import { getStatusColor } from '../../utils/StatusColors';
 
 const Notes = ({route, navigation}) => {
   const {sono, custNo, selectedNoteId} = route.params;
@@ -23,7 +22,7 @@ const Notes = ({route, navigation}) => {
   const [notesSearchModalVisible, setNotesSearchModalVisible] = useState(false);
   const [iconPosition, setIconPosition] = useState(0);
   const [initialLoad, setInitialLoad] = useState(false);
-  const [selectedNoteId2, setSelectedNoteId2] = useState(null);
+  const [HighlightedNoteId, setHighlightedNoteId] = useState(null);
 
   const handleOpenModal = position => {
     setIconPosition(position);
@@ -42,16 +41,8 @@ const Notes = ({route, navigation}) => {
 
   const getColor = () => {
     const jobStatus = route?.params?.jobStatus;
-
-    if (jobStatus === Status.TO_DO) {
-      return Colors.blue7;
-    } else if (jobStatus === Status.COMPLETED) {
-      return Colors.cmptdStatustxt;
-    } else if (jobStatus === Status.HOLD) {
-      return Colors.red2;
-    } else {
-      return Colors.inprgsStatustxt;
-    }
+    const color = getStatusColor(jobStatus);
+    return color;
   };
 
   useEffect(() => {
@@ -68,7 +59,7 @@ const Notes = ({route, navigation}) => {
     if (route?.params?.flag) {
       navigation.setParams({flag: false});
     }
-    setSelectedNoteId2(selectedNoteId);
+    setHighlightedNoteId(selectedNoteId);
   }, [
     getWorkOrdersDetails,
     isFocused,
@@ -143,7 +134,7 @@ const Notes = ({route, navigation}) => {
             params={route.params}
             action={true}
             refresh={isFocused}
-            selectedNoteId={selectedNoteId2}
+            selectedNoteId={HighlightedNoteId}
           />
         )}
       />

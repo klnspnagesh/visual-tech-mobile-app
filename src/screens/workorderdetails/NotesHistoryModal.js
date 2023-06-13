@@ -8,7 +8,7 @@ import {
   ScrollView,
 } from 'react-native';
 import Colors from '../../utils/Colors';
-import {FlexProps, FontsFamily, FontsValues, LettersSpacing, alignProps} from '../../utils/Values';
+import {FlexProps, FontsFamily, FontsValues, LettersSpacing, alignProps,JustifyContentProps,MMDDYYYY} from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import CustomText from '../../components/atoms/CustomText';
 import moment from 'moment';
@@ -47,7 +47,7 @@ const NotesHistoryModal = ({handleNotesHistoryModal, handleModal, params}) => {
                   />
                   <CustomText
                     txtStyle={styles.headertext}
-                    text={moment(params.date_created).format('MM/DD/YYYY')}
+                    text={moment(params.date_created).format(MMDDYYYY)}
                   />
                 </View>
 
@@ -69,7 +69,7 @@ const NotesHistoryModal = ({handleNotesHistoryModal, handleModal, params}) => {
 const styles = StyleSheet.create({
   modalfirst: {
     flex: 1,
-    justifyContent: 'center',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.modalbgColor,
   },
@@ -97,12 +97,12 @@ const styles = StyleSheet.create({
   },
   close: {
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: 'space-between',
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   centeredView: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
   },
   pswdmodalView: {
     backgroundColor: Colors.white,
@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
   },
   scrollViewContent: {
     flexGrow: 1,
-    justifyContent: 'center',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
     borderRadius: 10,
   },
   modalContent: {
@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
   },
   bothViews: {
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: 'space-between',
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
     marginBottom: 10,
   },
   contentScrollView: {

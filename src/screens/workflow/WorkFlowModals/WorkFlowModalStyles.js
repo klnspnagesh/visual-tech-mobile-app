@@ -6,7 +6,7 @@ import {
   LettersSpacing,
   FlexProps,
   alignProps,
-  JustifyContentProps
+  JustifyContentProps,
 } from '../../../utils/Values';
 import {WINDOWWIDTH} from '../../../utils/constants';
 

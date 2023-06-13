@@ -39,7 +39,8 @@ const WorkFlow = ({route, navigation}) => {
     React.useState(false);
   const [CompleteWoModalVisible, setCompleteWoModalVisible] =
     React.useState(false);
-    const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] = React.useState(false);
+  const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
+    React.useState(false);
 
   const funExpand = item => {
     switch (item) {
@@ -71,7 +72,7 @@ const WorkFlow = ({route, navigation}) => {
                 <View style={WorkFlowStyles.iconTxtView}>
                   <Icon
                     name={
-                      GeneralFlowExpanded === false
+                      !GeneralFlowExpanded
                         ? Strings.ARROWDOWN
                         : Strings.FORWARDARROW
                     }
@@ -133,7 +134,7 @@ const WorkFlow = ({route, navigation}) => {
                 )}
               </View>
 
-              {tagViewExpanded === true && (
+              {tagViewExpanded && (
                 <View>
                   <View style={WorkFlowStyles.tagsMainView}>
                     <View style={WorkFlowStyles.tag1View}>
@@ -196,7 +197,6 @@ const WorkFlow = ({route, navigation}) => {
                     onColor={Colors.ToggleonColor}
                     offColor={Colors.ToggleOFFColor}
                     size="small"
-                    // onToggle={() => setToggleFun('MainToggle')}
                     icon={
                       <Icon
                         name={Strings.CIRCLEOUTLINE}
@@ -260,7 +260,6 @@ const WorkFlow = ({route, navigation}) => {
                     onColor={Colors.ToggleonColor}
                     offColor={Colors.ToggleOFFColor}
                     size="small"
-                    // onToggle={() => setToggleFun('MainToggle')}
                     icon={
                       <Icon
                         name={Strings.CIRCLEOUTLINE}
@@ -292,7 +291,6 @@ const WorkFlow = ({route, navigation}) => {
                     onColor={Colors.ToggleonColor}
                     offColor={Colors.ToggleOFFColor}
                     size="small"
-                    // onToggle={() => setToggleFun('MainToggle')}
                     icon={
                       <Icon
                         name={Strings.CIRCLEOUTLINE}
@@ -324,7 +322,6 @@ const WorkFlow = ({route, navigation}) => {
                     onColor={Colors.ToggleonColor}
                     offColor={Colors.ToggleOFFColor}
                     size="small"
-                    // onToggle={() => setToggleFun('MainToggle')}
                     icon={
                       <Icon
                         name={Strings.CIRCLEOUTLINE}
@@ -356,7 +353,6 @@ const WorkFlow = ({route, navigation}) => {
                     onColor={Colors.ToggleonColor}
                     offColor={Colors.ToggleOFFColor}
                     size="small"
-                    // onToggle={() => setToggleFun('MainToggle')}
                     icon={
                       <Icon
                         name={Strings.CIRCLEOUTLINE}
@@ -388,7 +384,6 @@ const WorkFlow = ({route, navigation}) => {
                     onColor={Colors.ToggleonColor}
                     offColor={Colors.ToggleOFFColor}
                     size="small"
-                    // onToggle={() => setToggleFun('MainToggle')}
                     icon={
                       <Icon
                         name={Strings.CIRCLEOUTLINE}
@@ -420,7 +415,6 @@ const WorkFlow = ({route, navigation}) => {
                     onColor={Colors.ToggleonColor}
                     offColor={Colors.ToggleOFFColor}
                     size="small"
-                    // onToggle={() => setToggleFun('MainToggle')}
                     icon={
                       <Icon
                         name={Strings.CIRCLEOUTLINE}
@@ -452,7 +446,6 @@ const WorkFlow = ({route, navigation}) => {
                     onColor={Colors.ToggleonColor}
                     offColor={Colors.ToggleOFFColor}
                     size="small"
-                    // onToggle={() => setToggleFun('MainToggle')}
                     icon={
                       <Icon
                         name={Strings.CIRCLEOUTLINE}
@@ -484,7 +477,6 @@ const WorkFlow = ({route, navigation}) => {
                     onColor={Colors.ToggleonColor}
                     offColor={Colors.ToggleOFFColor}
                     size="small"
-                    // onToggle={() => setToggleFun('MainToggle')}
                     icon={
                       <Icon
                         name={Strings.CIRCLEOUTLINE}
@@ -516,7 +508,6 @@ const WorkFlow = ({route, navigation}) => {
                     onColor={Colors.ToggleonColor}
                     offColor={Colors.ToggleOFFColor}
                     size="small"
-                    // onToggle={() => setToggleFun('MainToggle')}
                     icon={
                       <Icon
                         name={Strings.CIRCLEOUTLINE}
@@ -548,7 +539,6 @@ const WorkFlow = ({route, navigation}) => {
                     onColor={Colors.ToggleonColor}
                     offColor={Colors.ToggleOFFColor}
                     size="small"
-                    // onToggle={() => setToggleFun('MainToggle')}
                     icon={
                       <Icon
                         name={Strings.CIRCLEOUTLINE}
@@ -580,7 +570,6 @@ const WorkFlow = ({route, navigation}) => {
                     onColor={Colors.ToggleonColor}
                     offColor={Colors.ToggleOFFColor}
                     size="small"
-                    // onToggle={() => setToggleFun('MainToggle')}
                     icon={
                       <Icon
                         name={Strings.CIRCLEOUTLINE}
@@ -604,7 +593,7 @@ const WorkFlow = ({route, navigation}) => {
                 <View style={WorkFlowStyles.iconTxtView}>
                   <Icon
                     name={
-                      InitialWorkFlowExpanded === false
+                      !InitialWorkFlowExpanded
                         ? Strings.ARROWDOWN
                         : Strings.FORWARDARROW
                     }
@@ -667,7 +656,7 @@ const WorkFlow = ({route, navigation}) => {
                 )}
               </View>
 
-              {tagViewExpanded === true && (
+              {tagViewExpanded && (
                 <View>
                   <View style={WorkFlowStyles.tagsMainView}>
                     <View style={WorkFlowStyles.tag1View}>
@@ -707,7 +696,8 @@ const WorkFlow = ({route, navigation}) => {
                 </View>
               )}
               <View style={WorkFlowStyles.titlemainView}>
-                <TouchableOpacity  onPress={() => setSelectedDocPickerModalVisible(true)}>
+                <TouchableOpacity
+                  onPress={() => setSelectedDocPickerModalVisible(true)}>
                   <View style={WorkFlowStyles.titleSubView}>
                     <Image
                       source={require('../../assets/Images/attach.png')}
@@ -730,7 +720,6 @@ const WorkFlow = ({route, navigation}) => {
                     onColor={Colors.ToggleonColor}
                     offColor={Colors.ToggleOFFColor}
                     size="small"
-                    // onToggle={() => setToggleFun('MainToggle')}
                     icon={
                       <Icon
                         name={Strings.CIRCLEOUTLINE}
@@ -765,7 +754,6 @@ const WorkFlow = ({route, navigation}) => {
                     onColor={Colors.ToggleonColor}
                     offColor={Colors.ToggleOFFColor}
                     size="small"
-                    // onToggle={() => setToggleFun('MainToggle')}
                     icon={
                       <Icon
                         name={Strings.CIRCLEOUTLINE}
@@ -799,7 +787,6 @@ const WorkFlow = ({route, navigation}) => {
                     onColor={Colors.ToggleonColor}
                     offColor={Colors.ToggleOFFColor}
                     size="small"
-                    // onToggle={() => setToggleFun('MainToggle')}
                     icon={
                       <Icon
                         name={Strings.CIRCLEOUTLINE}
@@ -831,7 +818,6 @@ const WorkFlow = ({route, navigation}) => {
                     onColor={Colors.ToggleonColor}
                     offColor={Colors.ToggleOFFColor}
                     size="small"
-                    // onToggle={() => setToggleFun('MainToggle')}
                     icon={
                       <Icon
                         name={Strings.CIRCLEOUTLINE}
@@ -868,7 +854,6 @@ const WorkFlow = ({route, navigation}) => {
                       onColor={Colors.ToggleonColor}
                       offColor={Colors.ToggleOFFColor}
                       size="small"
-                      // onToggle={() => setToggleFun('MainToggle')}
                       icon={
                         <Icon
                           name={Strings.CIRCLEOUTLINE}
@@ -912,7 +897,6 @@ const WorkFlow = ({route, navigation}) => {
                     onColor={Colors.ToggleonColor}
                     offColor={Colors.ToggleOFFColor}
                     size="small"
-                    // onToggle={() => setToggleFun('MainToggle')}
                     icon={
                       <Icon
                         name={Strings.CIRCLEOUTLINE}
@@ -944,7 +928,6 @@ const WorkFlow = ({route, navigation}) => {
                     onColor={Colors.ToggleonColor}
                     offColor={Colors.ToggleOFFColor}
                     size="small"
-                    // onToggle={() => setToggleFun('MainToggle')}
                     icon={
                       <Icon
                         name={Strings.CIRCLEOUTLINE}
@@ -984,7 +967,6 @@ const WorkFlow = ({route, navigation}) => {
                     onColor={Colors.ToggleonColor}
                     offColor={Colors.ToggleOFFColor}
                     size="small"
-                    // onToggle={() => setToggleFun('MainToggle')}
                     icon={
                       <Icon
                         name={Strings.CIRCLEOUTLINE}
@@ -1021,7 +1003,6 @@ const WorkFlow = ({route, navigation}) => {
                     onColor={Colors.ToggleonColor}
                     offColor={Colors.ToggleOFFColor}
                     size="small"
-                    // onToggle={() => setToggleFun('MainToggle')}
                     icon={
                       <Icon
                         name={Strings.CIRCLEOUTLINE}
@@ -1108,7 +1089,6 @@ const WorkFlow = ({route, navigation}) => {
                     onColor={Colors.ToggleonColor}
                     offColor={Colors.ToggleOFFColor}
                     size="small"
-                    // onToggle={() => setToggleFun('MainToggle')}
                     icon={
                       <Icon
                         name={Strings.CIRCLEOUTLINE}
@@ -1140,7 +1120,6 @@ const WorkFlow = ({route, navigation}) => {
                     onColor={Colors.ToggleonColor}
                     offColor={Colors.ToggleOFFColor}
                     size="small"
-                    // onToggle={() => setToggleFun('MainToggle')}
                     icon={
                       <Icon
                         name={Strings.CIRCLEOUTLINE}
@@ -1172,7 +1151,6 @@ const WorkFlow = ({route, navigation}) => {
                     onColor={Colors.ToggleonColor}
                     offColor={Colors.ToggleOFFColor}
                     size="small"
-                    // onToggle={() => setToggleFun('MainToggle')}
                     icon={
                       <Icon
                         name={Strings.CIRCLEOUTLINE}
@@ -1204,7 +1182,6 @@ const WorkFlow = ({route, navigation}) => {
                     onColor={Colors.ToggleonColor}
                     offColor={Colors.ToggleOFFColor}
                     size="small"
-                    // onToggle={() => setToggleFun('MainToggle')}
                     icon={
                       <Icon
                         name={Strings.CIRCLEOUTLINE}
@@ -1229,7 +1206,7 @@ const WorkFlow = ({route, navigation}) => {
                   <View style={WorkFlowStyles.iconTxtView}>
                     <Icon
                       name={
-                        ClosingWorkFlowsExpanded === false
+                        !ClosingWorkFlowsExpanded
                           ? Strings.ARROWDOWN
                           : Strings.FORWARDARROW
                       }
@@ -1293,7 +1270,7 @@ const WorkFlow = ({route, navigation}) => {
                 )}
               </View>
 
-              {tagViewExpanded === true && (
+              {tagViewExpanded && (
                 <View>
                   <View style={WorkFlowStyles.tagsMainView}>
                     <View style={WorkFlowStyles.tag1View}>
@@ -1360,8 +1337,10 @@ const WorkFlow = ({route, navigation}) => {
           handleAttachMediaCloseModal={AttachMediaModalVisible}
           navigation={navigation}
         />
-         <AttachPickerModal
-          handleAttachPickerModal={() => setSelectedDocPickerModalVisible(false)}
+        <AttachPickerModal
+          handleAttachPickerModal={() =>
+            setSelectedDocPickerModalVisible(false)
+          }
           handleAttachPickerCloseModal={selectedDocPickerModalVisible}
           navigation={navigation}
         />
