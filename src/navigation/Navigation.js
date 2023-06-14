@@ -22,9 +22,15 @@ import {
   NOTES,
   ADDEDITNOTE,
   TOP_TABS_NAVIGATION,
+  ADDTECHNICIAN,
+  ADDCALL,
+  ADDEMAIL,
 } from '../utils/constants';
 import TopTabsNavigation from '../navigation/TopTabsNavigation';
 import DynamicHeader from '../components/molecules/DynamicHeader';
+import AddTechnician from '../screens/communication/Chats/AddTechnician';
+import AddCall from '../screens/communication/Calls/AddCall';
+import AddEmail from '../screens/communication/Emails/AddEmail';
 
 const Stack = createNativeStackNavigator();
 
@@ -46,7 +52,7 @@ const Navigation = () => {
             headerShown: false,
           }}
         />
-         <Stack.Screen
+        <Stack.Screen
           name={NOTES}
           component={Notes}
           options={{
@@ -102,11 +108,32 @@ const Navigation = () => {
             headerShown: false,
           }}
         />
-         <Stack.Screen
+        <Stack.Screen
           name={DYNAMIC_HEADER}
           component={DynamicHeader}
           options={{
             headerShown: false,
+          }}
+        />
+        <Stack.Screen
+          name={ADDTECHNICIAN}
+          component={AddTechnician}
+          options={{
+            headerShown: true,
+          }}
+        />
+        <Stack.Screen
+          name={ADDCALL}
+          component={AddCall}
+          options={{
+            headerShown: true,
+          }}
+        />
+        <Stack.Screen
+          name={ADDEMAIL}
+          component={AddEmail}
+          options={{
+            headerShown: true,
           }}
         />
       </Stack.Navigator>

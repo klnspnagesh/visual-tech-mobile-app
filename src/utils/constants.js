@@ -47,6 +47,9 @@ export const DYNAMIC_HEADER = 'DynamicHeader';
 export const NOTES = 'Notes';
 export const ADDEDITNOTE = 'AddEditNote';
 export const NOTEEDITDELETEMODAL = 'NoteEditDeleteModal';
+export const ADDTECHNICIAN = 'AddTechnician';
+export const ADDCALL = 'AddCall';
+export const ADDEMAIL = 'AddEmail';
 
 export const WORK_ORDER = 'work order';
 export const COMMUNICATION = 'Communication';

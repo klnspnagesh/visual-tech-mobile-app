@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useState} from 'react';
-import {SafeAreaView, View} from 'react-native';
+import {Image, SafeAreaView, View} from 'react-native';
 import Header from '../../components/molecules/Header';
 import {FontsValues, IconSizes, SearchDimensions} from '../../utils/Values';
 import Strings from '../../utils/Strings';
@@ -29,8 +29,18 @@ import {
   TODAY,
   YESTERDAY,
   EMAILS,
+  ADDEMAIL,
+  ADDCALL,
+  ADDTECHNICIAN,
 } from '../../utils/constants';
 import {readMailsFromCust} from '../../services/AuthService';
+import ActionButton from 'react-native-action-button';
+import {SubNavigation} from '../../navigation/SubNavigation';
+
+const CHAT_ICON = require('../../assets/Images/focussed_Chat.png');
+const EMAIL_ICON = require('../../assets/Images/EmailIcon.png');
+const CALL_ICON = require('../../assets/Images/Call_FAB.png');
+const FAB_OPEN_ICON = require('../../assets/Images/add_main.png');
 
 const Communication = ({route, navigation}) => {
   const [search] = useState('');
@@ -221,6 +231,70 @@ const Communication = ({route, navigation}) => {
       ) : (
         <Loader />
       )}
+      <ActionButton
+        buttonColor={Colors.FAB_BTNCOLOR}
+        useNativeFeedback={true}
+        fixNativeFeedbackRadius={true}
+        size={40}
+        renderIcon={active =>
+          !active ? (
+            <Image
+              source={FAB_OPEN_ICON}
+              style={CommunicationsStyles.actionButtonIcon}
+            />
+          ) : (
+            <Image
+              source={FAB_OPEN_ICON}
+              style={CommunicationsStyles.actionButtonIcon}
+            />
+          )
+        }>
+        <ActionButton.Item
+          buttonColor={Colors.FAB_BTNCOLOR}
+          onPress={() =>
+            SubNavigation({
+              to: ADDEMAIL,
+              params: '',
+              navigation: navigation,
+            })
+          }
+          size={30}>
+          <Image
+            source={EMAIL_ICON}
+            style={CommunicationsStyles.actionButtonIcon}
+          />
+        </ActionButton.Item>
+        <ActionButton.Item
+          buttonColor={Colors.FAB_BTNCOLOR}
+          onPress={() =>
+            SubNavigation({
+              to: ADDCALL,
+              params: '',
+              navigation: navigation,
+            })
+          }
+          size={30}>
+          <Image
+            source={CALL_ICON}
+            style={CommunicationsStyles.actionButtonIcon}
+          />
+        </ActionButton.Item>
+        <ActionButton.Item
+          buttonColor={Colors.FAB_BTNCOLOR}
+          onPress={() =>
+            SubNavigation({
+              to: ADDTECHNICIAN,
+              params: '',
+              navigation: navigation,
+            })
+          }
+          size={30}>
+          <Image
+            source={CHAT_ICON}
+            style={CommunicationsStyles.actionButtonIcon}
+          />
+        </ActionButton.Item>
+      </ActionButton>
       <DateTimePickerModal
         isVisible={isDatePickerVisible}
         mode={Strings.DATE}
