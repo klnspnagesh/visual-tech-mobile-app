@@ -139,3 +139,7 @@ export const JustifyContentProps = {
   SPACEEVENLY:'space-evenly',
   FLEXEND: 'flex-end',
 };
+export const ToggleSwitchPositions = {
+  ABSOLUTE: 'absolute',
+  RELATIVE:'relative',
+};

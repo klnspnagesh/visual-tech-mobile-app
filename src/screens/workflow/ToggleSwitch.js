@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View, TouchableOpacity, Animated, Image } from 'react-native';
 import PropTypes from 'prop-types';
-import { FlexProps, JustifyContentProps, alignProps } from '../../utils/Values';
+import { FlexProps, JustifyContentProps, ToggleSwitchPositions, alignProps } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 
 export default class ToggleSwitch extends React.Component {
@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 10,
   },
   innercircle: {
-    position: 'absolute',
+    position: ToggleSwitchPositions.ABSOLUTE,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignSelf: alignProps.SELFCENTER,
@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
     left: '0.2%',
   },
   toggletext: {
-    position: 'absolute',
+    position: ToggleSwitchPositions.ABSOLUTE,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignSelf: alignProps.SELFCENTER,
@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
   ticImage: {
     height: 32,
     width: 32,
-    position: 'relative',
+    position: ToggleSwitchPositions.RELATIVE,
     top: 1,
     right: 5,
   },
