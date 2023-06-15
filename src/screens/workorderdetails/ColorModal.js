@@ -8,7 +8,7 @@ import {
   Text,
 } from 'react-native';
 import Colors from '../../utils/Colors';
-import {FontsFamily, FontsValues, LettersSpacing,paddingValues} from '../../utils/Values';
+import {FontsFamily, FontsValues, LettersSpacing,paddingValues,alignProps, FlexProps,JustifyContentProps} from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import CustomText from '../../components/atoms/CustomText';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
@@ -88,8 +88,8 @@ export default ColorModal;
 const styles = StyleSheet.create({
   modalfirst: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.modalbgColor,
   },
   headertext: {
@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
   pswdmodalView: {
     margin: 20,
     backgroundColor: Colors.white,
-    height: '28%',
+    height: 220,
     width: (WINDOWWIDTH * 90) / 100,
     borderRadius: 10,
   },
@@ -119,8 +119,8 @@ const styles = StyleSheet.create({
   },
   centeredView: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
   },
   customButton: {
     marginTop: 10,
@@ -128,8 +128,8 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     backgroundColor: Colors.black3,
     height: 30,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
   },
   customButton2: {
@@ -138,8 +138,8 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     backgroundColor: Colors.white,
     height: 30,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
     borderColor:Colors.black3,
     borderWidth:1,
@@ -160,17 +160,17 @@ const styles = StyleSheet.create({
   },
   tagNameView:{paddingHorizontal: 8},
   tagNameTxt:{fontFamily: FontsFamily.SOFIAPROMEDIUM},
-  txtinpt:{justifyContent: 'center', alignItems: 'center'},
+  txtinpt:{justifyContent:JustifyContentProps.CONTENTCENTER, alignItems: alignProps.ITEMSCENTER},
   inptstyle:{
     marginTop: 4,
-    height: 30,
+    height: 40,
     width: '95%',
     borderColor: Colors.shadow,
     borderWidth: 1,
     borderRadius: 5,
   },
   buttons:{
-    flexDirection: 'row',
-    justifyContent: 'space-evenly',
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEEVENLY,
   },
 });

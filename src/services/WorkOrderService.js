@@ -43,6 +43,24 @@ export const getWorkorderDetailsasync = async (sono,custNo,user) => {
     return res;
   } catch (error) {}
 };
+export const getWorkorderAttachments = async (AttachId,customerNum,AssignedTo,user) => {
+  try {
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(APIMETHODS.GET,  DEV_NINEPACK_URL + `/attachment/${AttachId}?customer=${customerNum}&workorder=${AssignedTo}&equipment=0&technician=${user}&company=1`,
+      {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+      })
+      .then(resp => resp.json())
+      .then(resJson => {
+        return resJson;
+      })
+      .catch(_err => {});
+    return res;
+  } catch (error) {}
+};
 export const shareFun = async item => {
   const User = await getUserFromStorageAsync('EmpID');
   Share.share({

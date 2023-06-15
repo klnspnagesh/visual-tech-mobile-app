@@ -8,7 +8,7 @@ import {
   ScrollView,
 } from 'react-native';
 import Colors from '../../utils/Colors';
-import {FontsFamily, FontsValues, LettersSpacing} from '../../utils/Values';
+import {FlexProps, FontsFamily, FontsValues, LettersSpacing, alignProps,JustifyContentProps,MMDDYYYY} from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import CustomText from '../../components/atoms/CustomText';
 import moment from 'moment';
@@ -47,7 +47,7 @@ const NotesHistoryModal = ({handleNotesHistoryModal, handleModal, params}) => {
                   />
                   <CustomText
                     txtStyle={styles.headertext}
-                    text={moment(params.date_created).format('MM/DD/YYYY')}
+                    text={moment(params.date_created).format(MMDDYYYY)}
                   />
                 </View>
 
@@ -69,9 +69,9 @@ const NotesHistoryModal = ({handleNotesHistoryModal, handleModal, params}) => {
 const styles = StyleSheet.create({
   modalfirst: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    backgroundColor: Colors.modalbgColor,
   },
   headertext: {
     fontSize: FontsValues.SEMIMEDIUM,
@@ -96,13 +96,13 @@ const styles = StyleSheet.create({
     marginRight: 20,
   },
   close: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   centeredView: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
   },
   pswdmodalView: {
     backgroundColor: Colors.white,
@@ -112,18 +112,18 @@ const styles = StyleSheet.create({
   },
   scrollViewContent: {
     flexGrow: 1,
-    justifyContent: 'center',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
     borderRadius: 10,
   },
   modalContent: {
-    width: 330,
-    backgroundColor: 'white',
+    width: 370,
+    backgroundColor: Colors.white,
     height: 200,
     borderRadius: 40,
   },
   bothViews: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
     marginBottom: 10,
   },
   contentScrollView: {

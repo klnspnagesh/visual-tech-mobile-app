@@ -28,7 +28,7 @@ const FilledWrench = '../assets/Images/focusWrench.png';
 const UnFilledWrench = '../assets/Images/wrench2.png';
 
 const FilledLibrary = '../assets/Images/bookshelf.png';
-const UnFilledLibrary = '../assets/Images/Library.png';
+const UnFilledLibrary = '../assets/Images/library.png';
 
 const Tab = createMaterialTopTabNavigator();
 

@@ -1,17 +1,26 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, Alert, TouchableOpacity, TextInput, SafeAreaView } from 'react-native';
+import React, {useState, useEffect, useRef} from 'react';
+import {
+  View,
+  Text,
+  Alert,
+  TouchableOpacity,
+  TextInput,
+  SafeAreaView,
+} from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import { addWONotesAsync, editWONotesAsync } from '../../services/NotesService';
-import { getUserFromStorageAsync } from '../../services/LocalStorage';
+import {addWONotesAsync, editWONotesAsync} from '../../services/NotesService';
+import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import moment from 'moment';
 import NotesStyles from './notesStyles';
-import { Status } from '../../utils/constants';
-import { IconSizes } from '../../utils/Values';
+import {Status, NOTES} from '../../utils/constants';
+import {IconSizes} from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
+import {SubNavigation} from '../../navigation/SubNavigation';
 
-const AddEditNote = ({ navigation, route }) => {
-  const { sono, item, flag } = route.params;
+const AddEditNote = ({navigation, route}) => {
+  const {sono, item, jobStatus, custNo, customerName, flag, navBack} =
+    route.params;
   const [discription, setDiscription] = useState('');
   const [title, setTitle] = useState('');
   const panelRef = useRef(null);
@@ -19,7 +28,7 @@ const AddEditNote = ({ navigation, route }) => {
   useEffect(() => {
     setDiscription(flag ? '' : route.params?.item?.content);
     setTitle(route.params?.item?.title);
-  }, [flag, route.params?.item?.content,route.params?.item?.title]);
+  }, [flag, route.params?.item?.content, route.params?.item?.title]);
 
   const getStatusStyles = () => {
     const statusStylesMap = {
@@ -33,13 +42,15 @@ const AddEditNote = ({ navigation, route }) => {
       [Status.TO_DO]: NotesStyles.lineTodo,
     };
 
-    const statusStyles = statusStylesMap[route.params.jobStatus] || NotesStyles.statusHold;
-    const statusLineStyle = statusLineStyleMap[route.params.jobStatus] || NotesStyles.lineHold;
+    const statusStyles =
+      statusStylesMap[route.params.jobStatus] || NotesStyles.statusHold;
+    const statusLineStyle =
+      statusLineStyleMap[route.params.jobStatus] || NotesStyles.lineHold;
 
-    return { statusStyles, statusLineStyle };
+    return {statusStyles, statusLineStyle};
   };
 
-  const { statusStyles, statusLineStyle } = getStatusStyles();
+  const {statusStyles, statusLineStyle} = getStatusStyles();
 
   const addEditNoteFun = async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
@@ -80,7 +91,23 @@ const AddEditNote = ({ navigation, route }) => {
           setDiscription('');
           setTitle('');
           Alert.alert(flag ? Strings.NOTEADDED : Strings.NOTEUPDATE);
-          navigation.goBack();
+          navBack
+            ? SubNavigation({
+                navigation: navigation.goBack(),
+              })
+            : SubNavigation({
+                to: NOTES,
+                params: {
+                  sono: sono,
+                  jobStatus: jobStatus,
+                  custNo: custNo,
+                  customerName: customerName,
+                  action: Strings.WORKORDERNOTE,
+                  selectedNoteId: flag ? res?.data?.note?.id : item?.id,
+                },
+
+                navigation: navigation,
+              });
         }
       } catch (err) {
         // Handle error

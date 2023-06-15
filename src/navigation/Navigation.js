@@ -46,7 +46,7 @@ const Navigation = () => {
             headerShown: false,
           }}
         />
-         <Stack.Screen
+        <Stack.Screen
           name={NOTES}
           component={Notes}
           options={{
@@ -102,7 +102,7 @@ const Navigation = () => {
             headerShown: false,
           }}
         />
-         <Stack.Screen
+        <Stack.Screen
           name={DYNAMIC_HEADER}
           component={DynamicHeader}
           options={{

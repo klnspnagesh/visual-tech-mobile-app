@@ -36,7 +36,9 @@ import {searchEquipmentFilter} from '../../utils/SearchUtils';
 import {useIsFocused} from '@react-navigation/native';
 
 const WorkOrderDetails = ({route, navigation}) => {
-  const {sono, custNo, customerName, jobStatus} = route.params;
+  const {sono, custNo, customerName, jobStatus,selectedNoteId} = route.params;
+
+  const [selectedNoteId2, setSelectedNoteId2] = useState(null);
   const isFocused = useIsFocused();
   const [WoData, setWoData] = useState(null);
   const [DetailsExpanded, setDetailsExpanded] = React.useState(false);
@@ -48,6 +50,9 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [tagViewExpanded, settagViewExpanded] = React.useState(false);
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
   const [workOrderList, setWorkOrderList] = React.useState([]);
+  const [workOrderAttachments, setWorkOrderAttachments] = React.useState([]);
+  const [workOrderTechnician, setWorkOrderTechnician] = React.useState([]);
+  const [workodrDetailsTags, setworkodrDetailsTags] = React.useState([]);
   const [woListforFilter, setWoListforFilter] = React.useState([]);
   const [search, setSearch] = React.useState('');
   const [loading, setLoading] = React.useState(true);
@@ -83,6 +88,9 @@ const WorkOrderDetails = ({route, navigation}) => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await getWorkorderDetailsasync(sono, user, custNo);
     setWorkOrderList(res?.WorkOrderDetails?.equipments);
+    setWorkOrderTechnician(res?.WorkOrderDetails?.Technician);
+    setworkodrDetailsTags(res?.WorkOrderDetails?.tags);
+    setWorkOrderAttachments(res?.WorkOrderDetails?.attachments);
     setWoListforFilter(res?.WorkOrderDetails?.equipments);
     setWoData(res);
     setLoading(false);
@@ -91,7 +99,8 @@ const WorkOrderDetails = ({route, navigation}) => {
   useEffect(() => {
     setSearch('');
     getWorkOrdersDetails();
-  }, [getWorkOrdersDetails, isFocused]);
+    setSelectedNoteId2(selectedNoteId);
+  }, [getWorkOrdersDetails,isFocused,selectedNoteId]);
 
   if (!WoData) {
     return (
@@ -104,7 +113,9 @@ const WorkOrderDetails = ({route, navigation}) => {
   return (
     <ScrollView style={WoDetailsStyles.mainView}>
       {loading ? (
-        <Loader />
+        <View style={WoDetailsStyles.loaderStyle}>
+        <Loader/>
+        </View>
       ) : (
         <View>
           <Collapse
@@ -155,27 +166,22 @@ const WorkOrderDetails = ({route, navigation}) => {
                       {Strings.TAGS}
                     </Text>
                     <Image
-                      source={require('../../assets/Images/Add_round.png')}
+                      source={require('../../assets/Images/addround.png')}
                       style={WoDetailsStyles.DetailsAddImage}
                     />
                   </View>
                 </TouchableOpacity>
               </View>
               <View style={WoDetailsStyles.DetailsTagsView}>
-                <Text style={WoDetailsStyles.firstTagView}>
-                  {Strings.SPANISHPREFFERED}
-                </Text>
-                <Text style={WoDetailsStyles.secondTagView}>
-                  {Strings.GATECODE}
-                </Text>
-                <Text style={WoDetailsStyles.thirdTagView}>{Strings.TAG}</Text>
-                <TouchableOpacity
-                  onPress={() => settagViewExpanded(!tagViewExpanded)}>
-                  <Image
-                    source={require('../../assets/Images/3dots.png')}
-                    style={WoDetailsStyles.threedots}
-                  />
-                </TouchableOpacity>
+                {workodrDetailsTags.slice(0, 4).map(it => (
+                  <View
+                    style={WoDetailsStyles.alltagsView}>
+                    <Text
+                      style={[WoDetailsStyles.tagColorStyle,{ backgroundColor: it.color}]}>
+                      {it.name}
+                    </Text>
+                  </View>
+                ))}
               </View>
               <View>
                 {tagViewExpanded === true && (
@@ -200,7 +206,7 @@ const WorkOrderDetails = ({route, navigation}) => {
               </View>
               <View style={WoDetailsStyles.descriptionView}>
                 <Text style={WoDetailsStyles.descTxt}>
-                  {Strings.DETAILSDESC}
+                  {WoData.WorkOrderDetails.description}
                 </Text>
               </View>
 
@@ -281,7 +287,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                                 {Strings.TAGS}
                               </Text>
                               <Image
-                                source={require('../../assets/Images/Add_round.png')}
+                                source={require('../../assets/Images/addround.png')}
                                 style={WoDetailsStyles.addImgWhite}
                               />
                             </View>
@@ -307,30 +313,17 @@ const WorkOrderDetails = ({route, navigation}) => {
                         </Text>
                       </View>
                       <View style={WoDetailsStyles.tagExpandedImgMainView}>
-                        <TouchableOpacity>
-                          <Image
-                            source={require('../../assets/Images/acImage.png')}
-                            style={WoDetailsStyles.imgStyle}
-                          />
-                        </TouchableOpacity>
-                        <TouchableOpacity>
-                          <Image
-                            source={require('../../assets/Images/acImage.png')}
-                            style={WoDetailsStyles.imgStyle2}
-                          />
-                        </TouchableOpacity>
-                        <TouchableOpacity>
-                          <Image
-                            source={require('../../assets/Images/acImage.png')}
-                            style={WoDetailsStyles.imgStyle2}
-                          />
-                        </TouchableOpacity>
-                        <TouchableOpacity>
-                          <Image
-                            source={require('../../assets/Images/acImage.png')}
-                            style={WoDetailsStyles.imgStyle2}
-                          />
-                        </TouchableOpacity>
+                        {workOrderAttachments.map(it => (
+                          <View style={WoDetailsStyles.imageStyle}>
+                            <TouchableOpacity>
+                              <Image
+                                key={it.id}
+                                source={{uri: it.thumbnail}}
+                                style={WoDetailsStyles.imgStyle}
+                              />
+                            </TouchableOpacity>
+                          </View>
+                        ))}
                       </View>
                     </View>
                   ))}
@@ -378,9 +371,12 @@ const WorkOrderDetails = ({route, navigation}) => {
                               custNo: custNo,
                               customerName: customerName,
                               action: Strings.WORKORDERNOTE,
-                              flag: true,
+                              flag : true,
+                              navBack: 'true',
                             },
+
                             navigation: navigation,
+
                           });
                         }}
                         style={WoDetailsStyles.imageIconView}>
@@ -421,7 +417,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                 keyExtractor={item => item.id}
                 initialNumToRender={WoData.noteslength}
                 renderItem={({item}) => (
-                  <NotesItem item={item} params={route.params} action={false} />
+                  <NotesItem item={item} params={route.params} action={false} refresh={isFocused} selectedNoteId={selectedNoteId2} />
                 )}
               />
             </CollapseBody>
@@ -511,6 +507,46 @@ const WorkOrderDetails = ({route, navigation}) => {
               </TouchableOpacity>
             </CollapseHeader>
             <CollapseBody>
+              <View>
+                <View style={WoDetailsStyles.technicianView}>
+                  <Image
+                    source={require('../../assets/Images/customerImg.png')}
+                    style={WoDetailsStyles.avatarView}
+                  />
+                  <Text style={WoDetailsStyles.techNameTxt}>
+                    {workOrderTechnician.name}
+                  </Text>
+                </View>
+                <View style={WoDetailsStyles.techDescView}>
+                  <Text style={WoDetailsStyles.techdescTxt}>
+                    {Strings.DESCRIPTION}
+                  </Text>
+                </View>
+                <View style={WoDetailsStyles.callchatView}>
+                  <TouchableOpacity>
+                    <View style={WoDetailsStyles.callChat}>
+                      <Image
+                        source={require('../../assets/Images/callImg.png')}
+                        style={WoDetailsStyles.callChatImg}
+                      />
+                      <Text style={WoDetailsStyles.callchatTxt}>
+                        {Strings.CALL}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                  <TouchableOpacity>
+                    <View style={WoDetailsStyles.callChat}>
+                      <Image
+                        source={require('../../assets/Images/chatImg.png')}
+                        style={WoDetailsStyles.callChatImg}
+                      />
+                      <Text style={WoDetailsStyles.callchatTxt}>
+                        {Strings.MESSAGE}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                </View>
+              </View>
               <View style={WoDetailsStyles.bottomView} />
             </CollapseBody>
           </Collapse>
