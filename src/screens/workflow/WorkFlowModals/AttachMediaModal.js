@@ -65,7 +65,7 @@ const AttachMediaModal = ({
                     </View>
                     <View style={WorkFlowModalStyles.photoVideoAttachView}>
                       <Image
-                        source={require('../../../assets/Images/cam.png')}
+                        source={require('../../../assets/Images/videocam.png')}
                         style={WorkFlowModalStyles.attachmediacamIcons}
                       />
                       <Text style={WorkFlowModalStyles.recrdTxt}>

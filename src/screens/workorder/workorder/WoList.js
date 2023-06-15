@@ -57,7 +57,7 @@ const WoList = ({item, navigation}) => {
       return Workorderstyles.statusHoldtxt;
     }
   };
-  const navToImg = item => {
+  const navToImg = () => {
     setImageModalVisible(true);
     SetWoImage(item.thumbnail);
     SetWoImageNum(item);
@@ -249,7 +249,7 @@ const WoList = ({item, navigation}) => {
                     }}>
                     <View style={Workorderstyles.woEqipLibInsideView}>
                       <Image
-                        source={require('../../../assets/Images/Vector.png')}
+                        source={require('../../../assets/Images/vector.png')}
                         style={Workorderstyles.eqptIconStyle}
                       />
                       <View>
@@ -271,7 +271,7 @@ const WoList = ({item, navigation}) => {
                     }}>
                     <View style={Workorderstyles.woEqipLibInsideView}>
                       <Image
-                        source={require('../../../assets/Images/Library.png')}
+                        source={require('../../../assets/Images/library.png')}
                         style={Workorderstyles.libraryIcon}
                       />
 
@@ -294,7 +294,7 @@ const WoList = ({item, navigation}) => {
                   <View style={Workorderstyles.apiImage}>
                     {item.attachments.slice(0, 5).map(it => (
                       <View style={Workorderstyles.imageLeft}>
-                        <TouchableOpacity onPress={() => navToImg(it)}>
+                        <TouchableOpacity onPress={() => navToImg()}>
                           <Image
                             key={it.ID}
                             source={{uri: it.thumbnail}}

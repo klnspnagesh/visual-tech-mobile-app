@@ -166,7 +166,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                       {Strings.TAGS}
                     </Text>
                     <Image
-                      source={require('../../assets/Images/Add_round.png')}
+                      source={require('../../assets/Images/addround.png')}
                       style={WoDetailsStyles.DetailsAddImage}
                     />
                   </View>
@@ -287,7 +287,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                                 {Strings.TAGS}
                               </Text>
                               <Image
-                                source={require('../../assets/Images/Add_round.png')}
+                                source={require('../../assets/Images/addround.png')}
                                 style={WoDetailsStyles.addImgWhite}
                               />
                             </View>

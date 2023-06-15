@@ -4,8 +4,8 @@ import CustomButton from '../../../components/atoms/CustomButton';
 import {CommunicationFiltersStyle} from './CommunicationFiltersStyle';
 import Strings from '../../../utils/Strings';
 
-const FilterImg = '../../../assets/Images/FilterIcon.png';
-const CalendarImg = '../../../assets/Images/CalendarIcon.png';
+const FilterImg = '../../../assets/Images/filtericon.png';
+const CalendarImg = '../../../assets/Images/calendarIcon.png';
 
 const CommunicationFilters = ({
   handleCTypefilter,

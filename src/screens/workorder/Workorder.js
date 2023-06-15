@@ -94,7 +94,7 @@ const Workorder = ({navigation, route}) => {
       <Header
         IconWidth={IconSizes.SMALL}
         IconHeight={IconSizes.SMALL}
-        headerText={Strings.WORKORDER2}
+        headerText={Strings.WORKORDERS}
         headerStyle={Workorderstyles.headerStyle}
         textColor={Colors.shadow}
         textSize={FontsValues.SEMILARGE}

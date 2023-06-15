@@ -96,7 +96,7 @@ const WorkFlow = ({route, navigation}) => {
                 <View style={WorkFlowStyles.descTag}>
                   <Text style={WorkFlowStyles.descTagTxt}>{Strings.TAGS}</Text>
                   <Image
-                    source={require('../../assets/Images/Add_round.png')}
+                    source={require('../../assets/Images/addround.png')}
                     style={WorkFlowStyles.tagImg}
                   />
                 </View>
@@ -127,7 +127,7 @@ const WorkFlow = ({route, navigation}) => {
                   <TouchableOpacity
                     onPress={() => settagViewExpanded(!tagViewExpanded)}>
                     <Image
-                      source={require('../../assets/Images/3dots.png')}
+                      source={require('../../assets/Images/elipsehorizontal.png')}
                       style={WorkFlowStyles.threedots}
                     />
                   </TouchableOpacity>
@@ -618,7 +618,7 @@ const WorkFlow = ({route, navigation}) => {
                 <View style={WorkFlowStyles.descTag}>
                   <Text style={WorkFlowStyles.descTagTxt}>TAG</Text>
                   <Image
-                    source={require('../../assets/Images/Add_round.png')}
+                    source={require('../../assets/Images/addround.png')}
                     style={WorkFlowStyles.tagImg}
                   />
                 </View>
@@ -649,7 +649,7 @@ const WorkFlow = ({route, navigation}) => {
                   <TouchableOpacity
                     onPress={() => settagViewExpanded(!tagViewExpanded)}>
                     <Image
-                      source={require('../../assets/Images/3dots.png')}
+                      source={require('../../assets/Images/elipsehorizontal.png')}
                       style={WorkFlowStyles.threedots}
                     />
                   </TouchableOpacity>
@@ -734,7 +734,7 @@ const WorkFlow = ({route, navigation}) => {
                   onPress={() => setAttachMediaModalVisible(true)}>
                   <View style={WorkFlowStyles.titleSubView}>
                     <Image
-                      source={require('../../assets/Images/image3.png')}
+                      source={require('../../assets/Images/step2img.png')}
                       style={WorkFlowStyles.titleImgpenView}
                     />
                     <View>
@@ -799,7 +799,7 @@ const WorkFlow = ({route, navigation}) => {
               <View style={WorkFlowStyles.titlemainView}>
                 <View style={WorkFlowStyles.titleSubView}>
                   <Image
-                    source={require('../../assets/Images/FormMaster.png')}
+                    source={require('../../assets/Images/formmaster.png')}
                     style={WorkFlowStyles.titleImgView}
                   />
                   <View>
@@ -1163,7 +1163,7 @@ const WorkFlow = ({route, navigation}) => {
               <View style={WorkFlowStyles.titlemainView}>
                 <View style={WorkFlowStyles.titleSubView}>
                   <Image
-                    source={require('../../assets/Images/Vector.png')}
+                    source={require('../../assets/Images/vector.png')}
                     style={WorkFlowStyles.titleImgView}
                   />
                   <View>
@@ -1232,7 +1232,7 @@ const WorkFlow = ({route, navigation}) => {
                 <View style={WorkFlowStyles.descTag}>
                   <Text style={WorkFlowStyles.descTagTxt}>TAG</Text>
                   <Image
-                    source={require('../../assets/Images/Add_round.png')}
+                    source={require('../../assets/Images/addround.png')}
                     style={WorkFlowStyles.tagImg}
                   />
                 </View>
@@ -1263,7 +1263,7 @@ const WorkFlow = ({route, navigation}) => {
                   <TouchableOpacity
                     onPress={() => settagViewExpanded(!tagViewExpanded)}>
                     <Image
-                      source={require('../../assets/Images/3dots.png')}
+                      source={require('../../assets/Images/elipsehorizontal.png')}
                       style={WorkFlowStyles.threedots}
                     />
                   </TouchableOpacity>
