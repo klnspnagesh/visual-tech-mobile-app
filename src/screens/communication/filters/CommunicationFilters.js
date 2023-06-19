@@ -5,7 +5,7 @@ import {CommunicationFiltersStyle} from './CommunicationFiltersStyle';
 import Strings from '../../../utils/Strings';
 
 const FilterImg = '../../../assets/Images/FilterIcon.png';
-const CalendarImg = '../../../assets/Images/Calender.png';
+const CalendarImg = '../../../assets/Images/CalendarIcon.png';
 
 const CommunicationFilters = ({
   handleCTypefilter,
