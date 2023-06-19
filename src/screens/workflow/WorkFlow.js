@@ -799,7 +799,7 @@ const WorkFlow = ({route, navigation}) => {
               <View style={WorkFlowStyles.titlemainView}>
                 <View style={WorkFlowStyles.titleSubView}>
                   <Image
-                    source={require('../../assets/Images/formmaster.png')}
+                    source={require('../../assets/Images/FormMaster.png')}
                     style={WorkFlowStyles.titleImgView}
                   />
                   <View>
@@ -1163,7 +1163,7 @@ const WorkFlow = ({route, navigation}) => {
               <View style={WorkFlowStyles.titlemainView}>
                 <View style={WorkFlowStyles.titleSubView}>
                   <Image
-                    source={require('../../assets/Images/vector.png')}
+                    source={require('../../assets/Images/Vector.png')}
                     style={WorkFlowStyles.titleImgView}
                   />
                   <View>

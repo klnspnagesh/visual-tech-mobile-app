@@ -249,7 +249,7 @@ const WoList = ({item, navigation}) => {
                     }}>
                     <View style={Workorderstyles.woEqipLibInsideView}>
                       <Image
-                        source={require('../../../assets/Images/vector.png')}
+                        source={require('../../../assets/Images/Vector.png')}
                         style={Workorderstyles.eqptIconStyle}
                       />
                       <View>
@@ -271,7 +271,7 @@ const WoList = ({item, navigation}) => {
                     }}>
                     <View style={Workorderstyles.woEqipLibInsideView}>
                       <Image
-                        source={require('../../../assets/Images/library.png')}
+                        source={require('../../../assets/Images/Library.png')}
                         style={Workorderstyles.libraryIcon}
                       />
 

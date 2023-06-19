@@ -28,7 +28,7 @@ const FilledWrench = '../assets/Images/focusWrench.png';
 const UnFilledWrench = '../assets/Images/wrench2.png';
 
 const FilledLibrary = '../assets/Images/bookshelf.png';
-const UnFilledLibrary = '../assets/Images/library.png';
+const UnFilledLibrary = '../assets/Images/Library.png';
 
 const Tab = createMaterialTopTabNavigator();
 
@@ -39,7 +39,7 @@ const TopTabsNavigation = ({route, navigation}) => {
     if (tabName === WORK_ORDER_DETAILS) {
       return (
         <Image
-          source={focused  ? require(FilledDoc) : require(UnFilledDoc)}
+          source={focused ? require(FilledDoc) : require(UnFilledDoc)}
           size={IconSizes.SMALL}
         />
       );
@@ -48,9 +48,7 @@ const TopTabsNavigation = ({route, navigation}) => {
     if (tabName === WORK_FLOW) {
       return (
         <Image
-          source={
-            focused  ? require(FilledWrench) : require(UnFilledWrench)
-          }
+          source={focused ? require(FilledWrench) : require(UnFilledWrench)}
           size={IconSizes.SMALL}
         />
       );
@@ -58,9 +56,7 @@ const TopTabsNavigation = ({route, navigation}) => {
     if (tabName === LIBRARYs) {
       return (
         <Image
-          source={
-            focused  ? require(FilledLibrary) : require(UnFilledLibrary)
-          }
+          source={focused ? require(FilledLibrary) : require(UnFilledLibrary)}
           size={IconSizes.SMALL}
         />
       );
