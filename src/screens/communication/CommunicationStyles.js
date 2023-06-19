@@ -21,4 +21,11 @@ export const CommunicationsStyles = StyleSheet.create({
   listStyle: {
     flex: 1,
   },
+  actionButtonIcon: {
+    width: 19,
+    height: 19,
+    color: Colors.white,
+    resizeMode: 'contain',
+    tintColor: Colors.white,
+  },
 });

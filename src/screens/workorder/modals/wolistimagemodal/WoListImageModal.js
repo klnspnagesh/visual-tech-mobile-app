@@ -88,7 +88,7 @@ export const WoListImageModal = ({
                   <TouchableOpacity>
                     <View style={WoListImgModalStyles.opnLibView}>
                       <Image
-                        source={require('../../../../assets/Images/library.png')}
+                        source={require('../../../../assets/Images/Library.png')}
                         resizeMode={AttachmentDimensions.RESIZEMODE}
                         style={WoListImgModalStyles.libImgView}
                       />

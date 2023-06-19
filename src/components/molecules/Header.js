@@ -10,10 +10,10 @@ import {
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import SettingsModal from '../organisms/SettingsModal';
-import { WINDOWWIDTH } from '../../utils/constants';
+import {WINDOWWIDTH} from '../../utils/constants';
 
-const SettingsIcon = '../../assets/Images/vectorsettings.png';
-const SearchIcon = '../../assets/Images/vectorsearch.png';
+const SettingsIcon = '../../assets/Images/Vectorsettings.png';
+const SearchIcon = '../../assets/Images/Vectorsearch.png';
 
 const Header = ({
   IconWidth,

@@ -14,9 +14,9 @@ import {
   VIDEO_FILE,
 } from '../../../utils/constants';
 
-const USER_ICON = require('../../../assets/Images/usercircle.png');
+const USER_ICON = require('../../../assets/Images/UserCircle.png');
 const CHAT_ICON = require('../../../assets/Images/focussed_Chat.png');
-const EMAIL_ICON = require('../../../assets/Images/emailicon.png');
+const EMAIL_ICON = require('../../../assets/Images/EmailIcon.png');
 
 const CommunicationRenderItem = ({token, navigation, item}) => {
   const [author, setAuthor] = React.useState('');
