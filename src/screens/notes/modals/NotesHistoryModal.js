@@ -1,15 +1,15 @@
 import React from 'react';
 import { View, Modal, TouchableOpacity, Image, ScrollView } from 'react-native';
-import { YEARMONTHDATE } from '../../../utils/Values';
+import { ModalPositions, YEARMONTHDATE } from '../../../utils/Values';
 import Strings from '../../../utils/Strings';
 import CustomText from '../../../components/atoms/CustomText';
 import moment from 'moment';
 import styles from './NoteDeleteModalStyles';
-const CloseImg = '../../../assets/Images/close.png';
+const CloseImg = '../../../assets/Images/Close.png';
 
 const NotesHistoryModal = ({ handleNotesHistoryModal, handleModal, params, dateCreated,onOpen }) => {
   return (
-    <Modal animationType="fade" transparent={true} propagateSwipe={true} visible={handleModal}>
+    <Modal animationType={ModalPositions.FADE} transparent={true} propagateSwipe={true} visible={handleModal}>
       <View onPress={handleNotesHistoryModal} style={styles.modalfirst}>
         <View style={styles.centeredView}>
           <View style={styles.pswdmodalView}>

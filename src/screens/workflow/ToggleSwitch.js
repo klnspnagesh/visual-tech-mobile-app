@@ -88,7 +88,7 @@ export default class ToggleSwitch extends React.Component {
               <View style={styles.innercircle}>
                 <Image
                   style={styles.ticImage}
-                  source={require('../../assets/Images/toggleon.png')}
+                  source={require('../../assets/Images/ToggleOn.png')}
                 />
               </View>
             )}

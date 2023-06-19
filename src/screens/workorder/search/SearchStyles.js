@@ -1,21 +1,21 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../utils/Colors';
-import { FontsFamily } from '../../../utils/Values';
+import { FlexProps, FontsFamily, alignProps } from '../../../utils/Values';
 export const SearchStyles = StyleSheet.create({
   container: (width, height) => ({
     width: width,
     height: height,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.searchbgColor,
     borderRadius: 10,
     paddingHorizontal: 10,
-    alignSelf: 'center',
+    alignSelf: alignProps.SELFCENTER,
     borderBottomWidth:2,
     borderBottomColor:Colors.shadowColor,
   }),
   searchInput: {
-    paddingLeft: 10,
+     paddingLeft: 10,
     color:Colors.searchColor,
     fontFamily: FontsFamily.SOFIAPROBOLD,
   },

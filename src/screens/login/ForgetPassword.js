@@ -44,7 +44,7 @@ const ForgetPassword = ({navigation}) => {
               onChangeText={text => {
                 setUsername(text);
               }}
-              imageurl={require('../../assets/Images/user.png')}
+              imageurl={require('../../assets/Images/User.png')}
             />
           </View>
 

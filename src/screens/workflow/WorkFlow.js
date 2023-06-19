@@ -96,7 +96,7 @@ const WorkFlow = ({route, navigation}) => {
                 <View style={WorkFlowStyles.descTag}>
                   <Text style={WorkFlowStyles.descTagTxt}>{Strings.TAGS}</Text>
                   <Image
-                    source={require('../../assets/Images/addround.png')}
+                    source={require('../../assets/Images/AddRound.png')}
                     style={WorkFlowStyles.tagImg}
                   />
                 </View>
@@ -127,7 +127,7 @@ const WorkFlow = ({route, navigation}) => {
                   <TouchableOpacity
                     onPress={() => settagViewExpanded(!tagViewExpanded)}>
                     <Image
-                      source={require('../../assets/Images/elipsehorizontal.png')}
+                      source={require('../../assets/Images/ElipseHorizontal.png')}
                       style={WorkFlowStyles.threedots}
                     />
                   </TouchableOpacity>
@@ -618,7 +618,7 @@ const WorkFlow = ({route, navigation}) => {
                 <View style={WorkFlowStyles.descTag}>
                   <Text style={WorkFlowStyles.descTagTxt}>TAG</Text>
                   <Image
-                    source={require('../../assets/Images/addround.png')}
+                    source={require('../../assets/Images/AddRound.png')}
                     style={WorkFlowStyles.tagImg}
                   />
                 </View>
@@ -649,7 +649,7 @@ const WorkFlow = ({route, navigation}) => {
                   <TouchableOpacity
                     onPress={() => settagViewExpanded(!tagViewExpanded)}>
                     <Image
-                      source={require('../../assets/Images/elipsehorizontal.png')}
+                      source={require('../../assets/Images/ElipseHorizontal.png')}
                       style={WorkFlowStyles.threedots}
                     />
                   </TouchableOpacity>
@@ -700,7 +700,7 @@ const WorkFlow = ({route, navigation}) => {
                   onPress={() => setSelectedDocPickerModalVisible(true)}>
                   <View style={WorkFlowStyles.titleSubView}>
                     <Image
-                      source={require('../../assets/Images/attach.png')}
+                      source={require('../../assets/Images/AttachImg.png')}
                       style={WorkFlowStyles.titleImgView}
                     />
                     <View>
@@ -734,7 +734,7 @@ const WorkFlow = ({route, navigation}) => {
                   onPress={() => setAttachMediaModalVisible(true)}>
                   <View style={WorkFlowStyles.titleSubView}>
                     <Image
-                      source={require('../../assets/Images/step2img.png')}
+                      source={require('../../assets/Images/StepImg.png')}
                       style={WorkFlowStyles.titleImgpenView}
                     />
                     <View>
@@ -767,7 +767,7 @@ const WorkFlow = ({route, navigation}) => {
                 <TouchableOpacity onPress={() => setAddNoteModalVisible(true)}>
                   <View style={WorkFlowStyles.titleSubView}>
                     <Image
-                      source={require('../../assets/Images/stepspen.png')}
+                      source={require('../../assets/Images/EditIcon.png')}
                       style={WorkFlowStyles.titleImgpenView}
                     />
                     <View>
@@ -799,7 +799,7 @@ const WorkFlow = ({route, navigation}) => {
               <View style={WorkFlowStyles.titlemainView}>
                 <View style={WorkFlowStyles.titleSubView}>
                   <Image
-                    source={require('../../assets/Images/formmaster.png')}
+                    source={require('../../assets/Images/FormMaster.png')}
                     style={WorkFlowStyles.titleImgView}
                   />
                   <View>
@@ -987,7 +987,7 @@ const WorkFlow = ({route, navigation}) => {
               <View style={WorkFlowStyles.titlemainView}>
                 <View style={WorkFlowStyles.titleSubView}>
                   <Image
-                    source={require('../../assets/Images/statusList.png')}
+                    source={require('../../assets/Images/StatusList.png')}
                     style={WorkFlowStyles.titleImgView}
                   />
                   <View>
@@ -1101,7 +1101,7 @@ const WorkFlow = ({route, navigation}) => {
               <View style={WorkFlowStyles.titlemainView}>
                 <View style={WorkFlowStyles.titleSubView}>
                   <Image
-                    source={require('../../assets/Images/camera.png')}
+                    source={require('../../assets/Images/Camera.png')}
                     style={WorkFlowStyles.titleImgView}
                   />
                   <View>
@@ -1163,7 +1163,7 @@ const WorkFlow = ({route, navigation}) => {
               <View style={WorkFlowStyles.titlemainView}>
                 <View style={WorkFlowStyles.titleSubView}>
                   <Image
-                    source={require('../../assets/Images/vector.png')}
+                    source={require('../../assets/Images/Vector.png')}
                     style={WorkFlowStyles.titleImgView}
                   />
                   <View>
@@ -1232,7 +1232,7 @@ const WorkFlow = ({route, navigation}) => {
                 <View style={WorkFlowStyles.descTag}>
                   <Text style={WorkFlowStyles.descTagTxt}>TAG</Text>
                   <Image
-                    source={require('../../assets/Images/addround.png')}
+                    source={require('../../assets/Images/AddRound.png')}
                     style={WorkFlowStyles.tagImg}
                   />
                 </View>
@@ -1263,7 +1263,7 @@ const WorkFlow = ({route, navigation}) => {
                   <TouchableOpacity
                     onPress={() => settagViewExpanded(!tagViewExpanded)}>
                     <Image
-                      source={require('../../assets/Images/elipsehorizontal.png')}
+                      source={require('../../assets/Images/ElipseHorizontal.png')}
                       style={WorkFlowStyles.threedots}
                     />
                   </TouchableOpacity>

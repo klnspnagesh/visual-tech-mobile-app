@@ -31,7 +31,7 @@ const CompleteWoModal = ({handleCompleteWoModal, handleWoCloseModal}) => {
                   <CustomText txtStyle={WorkFlowModalStyles.headertext} text={Strings.UPDATEWOSTATUS} />
                   <TouchableOpacity onPress={handleCompleteWoModal}>
                     <Image
-                      source={require('../../../assets/Images/close.png')}
+                      source={require('../../../assets/Images/Close.png')}
                       style={WorkFlowModalStyles.closeImg}
                     />
                   </TouchableOpacity>

@@ -32,7 +32,7 @@ const AddNoteModal = ({handleAddNoteModal, handleNoteCloseModal}) => {
                   <CustomText txtStyle={WorkFlowModalStyles.headertextaddnote} text={Strings.NEWNOTE} />
                   <TouchableOpacity onPress={handleAddNoteModal}>
                     <Image
-                      source={require('../../../assets/Images/close.png')}
+                      source={require('../../../assets/Images/Close.png')}
                       style={WorkFlowModalStyles.closeImgaddnote}
                     />
                   </TouchableOpacity>
@@ -49,13 +49,13 @@ const AddNoteModal = ({handleAddNoteModal, handleNoteCloseModal}) => {
                     <CustomButton
                       btnStyle={WorkFlowModalStyles.addnotecustomButton2}
                       text={Strings.CANCEL}
-                      imageUrl={require('../../../assets/Images/close.png')}
+                      imageUrl={require('../../../assets/Images/Close.png')}
                       textStyle={WorkFlowModalStyles.addnotebuttonText2}
                       onClick={handleAddNoteModal}
                     />
                     <CustomButton
                       btnStyle={WorkFlowModalStyles.customButtonaddnote}
-                      imageUrl={require('../../../assets/Images/save.png')}
+                      imageUrl={require('../../../assets/Images/Save.png')}
                       text={Strings.SAVE}
                       textStyle={WorkFlowModalStyles.addnotebuttonText}
                     />

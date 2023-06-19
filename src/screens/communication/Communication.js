@@ -29,6 +29,7 @@ import {
   TODAY,
   YESTERDAY,
   EMAILS,
+  WINDOWWIDTH,
 } from '../../utils/constants';
 import {readMailsFromCust} from '../../services/AuthService';
 
@@ -198,9 +199,15 @@ const Communication = ({route, navigation}) => {
       />
       <Search
         value={search}
-        width={SearchDimensions.WIDTH}
-        height={SearchDimensions.HEIGHT}
         onChangeText={text => searchFilterFunction(text)}
+        width={(WINDOWWIDTH * 95) / 100}
+        height={SearchDimensions.HEIGHT}
+        borderWidth={1}
+        borderColor={'grey'}
+        placeholder={'Name '}
+        inputStyle={{fontFamily: 'SofiaProMedium'}}
+        borderBottomColor={'none'}
+        borderBottomWidth={1}
       />
       {!loading ? (
         <View style={CommunicationsStyles.listStyle}>

@@ -37,7 +37,7 @@ const DynamicHeader = ({route, navigation, title}) => {
               });
             }}>
             <Image
-              source={require('../../assets/Images/arrow_right.png')}
+              source={require('../../assets/Images/BackArrow.png')}
               style={styles.backbutton}
             />
           </TouchableOpacity>

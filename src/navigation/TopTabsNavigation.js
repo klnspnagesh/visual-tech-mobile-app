@@ -9,6 +9,8 @@ import {
   FontsFamily,
   LettersSpacing,
   IconSizes,
+  FlexProps,
+  JustifyContentProps,
 } from '../utils/Values';
 import {SafeAreaView, StyleSheet} from 'react-native';
 import {Image} from 'react-native';
@@ -21,14 +23,14 @@ import {
 import DynamicHeader from '../components/molecules/DynamicHeader';
 import Colors from '../utils/Colors';
 
-const FilledDoc = '../assets/Images/docfilled.png';
-const UnFilledDoc = '../assets/Images/docunfilled.png';
+const FilledDoc = '../assets/Images/DocFilled.png';
+const UnFilledDoc = '../assets/Images/DocUnfilled.png';
 
-const FilledWrench = '../assets/Images/focusWrench.png';
-const UnFilledWrench = '../assets/Images/wrench2.png';
+const FilledWrench = '../assets/Images/FocusWrench.png';
+const UnFilledWrench = '../assets/Images/WrenchImg.png';
 
-const FilledLibrary = '../assets/Images/bookshelf.png';
-const UnFilledLibrary = '../assets/Images/library.png';
+const FilledLibrary = '../assets/Images/BookShelf.png';
+const UnFilledLibrary = '../assets/Images/Library.png';
 
 const Tab = createMaterialTopTabNavigator();
 
@@ -39,7 +41,7 @@ const TopTabsNavigation = ({route, navigation}) => {
     if (tabName === WORK_ORDER_DETAILS) {
       return (
         <Image
-          source={focused  ? require(FilledDoc) : require(UnFilledDoc)}
+          source={focused ? require(FilledDoc) : require(UnFilledDoc)}
           size={IconSizes.SMALL}
         />
       );
@@ -48,9 +50,7 @@ const TopTabsNavigation = ({route, navigation}) => {
     if (tabName === WORK_FLOW) {
       return (
         <Image
-          source={
-            focused  ? require(FilledWrench) : require(UnFilledWrench)
-          }
+          source={focused ? require(FilledWrench) : require(UnFilledWrench)}
           size={IconSizes.SMALL}
         />
       );
@@ -58,9 +58,7 @@ const TopTabsNavigation = ({route, navigation}) => {
     if (tabName === LIBRARYs) {
       return (
         <Image
-          source={
-            focused  ? require(FilledLibrary) : require(UnFilledLibrary)
-          }
+          source={focused ? require(FilledLibrary) : require(UnFilledLibrary)}
           size={IconSizes.SMALL}
         />
       );
@@ -70,6 +68,7 @@ const TopTabsNavigation = ({route, navigation}) => {
   return (
     <SafeAreaView style={styles.MainView}>
       <DynamicHeader title={_title} route={route} navigation={navigation} />
+
       <Tab.Navigator
         screenOptions={{
           tabBarLabelStyle: {
@@ -77,11 +76,27 @@ const TopTabsNavigation = ({route, navigation}) => {
             fontFamily: FontsFamily.SOFIAPROBOLD,
             letterSpacing: LettersSpacing.NORMAL,
             fontSize: FontsValues.MEDIUM,
+            height: 40,
           },
           tabBarScrollEnabled: true,
           tabBarItemStyle: {
             width: 124,
-            flexDirection: 'row',
+            flexDirection: FlexProps.DIRECTIONROW,
+            height: 34,
+          },
+          tabBarIndicatorStyle: {
+            backgroundColor: Colors.LibText,
+            width: 100,
+            marginLeft: 18,
+            justifyContent:JustifyContentProps.CONTENTCENTER,
+            // marginBottom: 12,
+          },
+          tabBarStyle: {
+            elevation: 0,
+            shadowOpacity: 0,
+          },
+          tabBarIconStyle: {
+            height: 40,
           },
         }}>
         <Tab.Screen
@@ -104,6 +119,7 @@ const TopTabsNavigation = ({route, navigation}) => {
             headerShown: false,
             tabBarIcon: ({focused}) => handleBIcon(focused, WORK_FLOW),
           }}
+          initialParams={route.params}
           listeners={() => setTitle(WORKFLOWS)}
         />
 

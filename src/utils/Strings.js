@@ -46,10 +46,9 @@ export default {
     'This Work Order will be completed on an Ac uni located towards the back of the house',
   WONUMBER: 'WO Number',
   STATUS: 'Status',
-
   // ..............Details......//
 
-  WORKFLOW: 'WorkFlow',
+  WORKFLOW: 'WorkFlows',
   LIBRARY: 'Library',
   OPENLIBRARY: 'Open Library',
   CLOSE: 'Close',
@@ -73,11 +72,11 @@ export default {
   DETAILS: 'Details',
   TAG: 'tag',
   TAGS: 'TAG',
-  EQUIPMENTS: 'Equipments',
+  EQUIPMENTS: 'Equipment',
   SEARCHEQUIPMENT: 'Search Equipment',
   NOTES: 'Notes',
   COMMUNICATION: 'Communication',
-  TECHNICIANS: 'Technicians',
+  TECHNICIANS: 'Technician',
   GATECODE: 'Gate Code',
   SPANISHPREFFERED: 'Spanish Preferred',
   SERIALNUMBER: 'SERIAL NUMBER',
@@ -94,6 +93,7 @@ export default {
   SAVE: 'Save',
   CANCEL: 'Cancel',
   WORKORDER3: 'Work Order # ',
+  SEARCHEQPT:'Search Equipment  ',
 
   // Add note......
   TITLEERROR: 'Title Should not be empty',
