@@ -8,7 +8,7 @@ import { WoDetailsStyles } from '../../workorderdetails/WoDetailsStyles';
 import Strings from '../../../utils/Strings';
 import styles from './NoteDeleteModalStyles';
 const AddMainImg = '../../../assets/Images/add_main.png';
-const VectorSearchImg = '../../../assets/Images/Vectorsearch.png';
+const VectorSearchImg = '../../../assets/Images/vectorsearch.png';
 
 const NoteSearchHeaderModal = ({ visible, onClose, iconPosition, params }) => {
   const modalTopPosition = iconPosition - 29;
@@ -33,7 +33,7 @@ const NoteSearchHeaderModal = ({ visible, onClose, iconPosition, params }) => {
               });
             }}>
               <View style={WoDetailsStyles.iconandText2}>
-                <Image source={require(AddMainImg)} style={WoDetailsStyles.histImage} />
+                <Image source={require(AddMainImg)} style={WoDetailsStyles.addImage} />
                 <Text style={WoDetailsStyles.addText}>{Strings.ADDTION}</Text>
               </View>
             </TouchableOpacity>

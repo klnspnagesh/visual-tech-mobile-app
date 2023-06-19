@@ -1,6 +1,8 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../utils/Colors';
-import {FontsFamily, FontsValues,FlexProps, LettersSpacing,alignProps,FontWeight,paddingValues} from '../../utils/Values';
+import {FontsFamily, FontsValues,FlexProps, LettersSpacing,alignProps,FontWeight,paddingValues,JustifyContentProps} from '../../utils/Values';
+import { WINDOWHEIGHT } from '../../utils/constants';
+
 
 export const WoDetailsStyles = StyleSheet.create({
   mainView: {
@@ -10,7 +12,7 @@ export const WoDetailsStyles = StyleSheet.create({
   collapseHeaderView: {},
   collapseHeaderIconTxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: alignProps.SPACEBETWEEN,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   iconTxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -30,7 +32,7 @@ export const WoDetailsStyles = StyleSheet.create({
   detailsMainView: {
     paddingHorizontal: paddingValues.PADDING_10,
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: alignProps.SPACEBETWEEN,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   servicedateView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -54,7 +56,7 @@ export const WoDetailsStyles = StyleSheet.create({
     width: 55,
     backgroundColor: Colors.gray_7,
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: alignProps.ITEMSCENTER,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 10,
   },
@@ -64,7 +66,7 @@ export const WoDetailsStyles = StyleSheet.create({
     fontSize: FontsValues.VERYSMALL,
   },
   DetailsAddImage: {height: 13, width: 13, marginLeft: 4},
-  DetailsTagsView: {paddingHorizontal: paddingValues.PADDING_10, flexDirection: FlexProps.DIRECTIONROW},
+  DetailsTagsView: {paddingHorizontal: 3, flexDirection: FlexProps.DIRECTIONROW},
   firstTagView: {
     height: 20,
     width: 140,
@@ -73,6 +75,7 @@ export const WoDetailsStyles = StyleSheet.create({
     borderRadius: 5,
     color: Colors.white,
   },
+  imageStyle:{marginLeft:4},
   secondTagView: {
     height: 20,
     width: 90,
@@ -95,6 +98,7 @@ export const WoDetailsStyles = StyleSheet.create({
     marginLeft: 3,
     height: 20,
     width: 20,
+    marginTop:5,
   },
   tagExpandedMainView: {
     paddingHorizontal: 5,
@@ -155,10 +159,10 @@ export const WoDetailsStyles = StyleSheet.create({
     marginTop: 5,
     paddingHorizontal: 10,
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: alignProps.SPACEBETWEEN,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   imageIconView: {flexDirection: FlexProps.DIRECTIONROW},
-  notes: {justifyContent: alignProps.ITEMSCENTER},
+  notes: {justifyContent: JustifyContentProps.CONTENTCENTER},
   notesMain: {alignSelf: alignProps.ITEMSCENTER, marginRight: 10},
   eqptTxtView: {
     color: Colors.black3,
@@ -180,7 +184,7 @@ export const WoDetailsStyles = StyleSheet.create({
     width: 55,
     backgroundColor: Colors.gray_7,
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: alignProps.ITEMSCENTER,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 10,
   },
@@ -205,7 +209,7 @@ export const WoDetailsStyles = StyleSheet.create({
     marginTop: 1,
     position: 'absolute',
     alignSelf: alignProps.FLEXEND,
-    justifyContent: alignProps.FLEXEND,
+    justifyContent: JustifyContentProps.FLEXEND,
     top: 20,
     backgroundColor: Colors.white,
     right: 10,
@@ -215,9 +219,9 @@ export const WoDetailsStyles = StyleSheet.create({
     marginTop: 2,
     borderRadius:8,
   },
-  iconandText3:{flexDirection:FlexProps.DIRECTIONROW,marginStart:5},
-  iconandText2:{flexDirection:FlexProps.DIRECTIONROW,marginStart:3},
-  iconandText:{flexDirection:FlexProps.DIRECTIONROW,marginStart:8},
+  iconandText3:{flexDirection:FlexProps.DIRECTIONROW,paddingHorizontal:4},
+  iconandText2:{flexDirection:FlexProps.DIRECTIONROW},
+  iconandText:{flexDirection:FlexProps.DIRECTIONROW,paddingHorizontal:4},
   editView: {
     height: 30,
     width: 90,
@@ -227,7 +231,7 @@ export const WoDetailsStyles = StyleSheet.create({
     letterSpacing: LettersSpacing.EMSMALLWide,
   },
   editText: {
-    marginLeft: 6,
+paddingHorizontal:4,
     fontSize: FontsValues.SEMIMEDIUM,
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.details,
@@ -235,12 +239,12 @@ export const WoDetailsStyles = StyleSheet.create({
     marginTop:3,
   },
   deleteText: {
-    marginLeft: 7,
     fontSize: FontsValues.SEMIMEDIUM,
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.details,
     fontWeight: FontWeight.WEIGHT_600,
-    marginTop:3,
+    paddingHorizontal:4,
+
   },
   addText: {
     marginLeft: 1,
@@ -271,7 +275,7 @@ export const WoDetailsStyles = StyleSheet.create({
   IconNoteView: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: alignProps.SPACEBETWEEN,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
    marginLeft:2,
   },
   NotesDetailMainView: {
@@ -300,6 +304,37 @@ export const WoDetailsStyles = StyleSheet.create({
   },
   threeview: {flexDirection: FlexProps.DIRECTIONROW},
   pencilIcon: {color: Colors.black3, marginTop: 2},
-  histImage:{marginTop:8,height:15,weight:20},
+  histImage:{marginTop:2,height:15,weight:20},
+  addImage:{marginTop:6,height:15,weight:20},
   searchImage:{marginTop:8 ,marginStart:2  ,height:15,width:15},
+  technicianView:{paddingHorizontal: 10, flexDirection: FlexProps.DIRECTIONROW},
+  avatarView:{height: 30, width: 30},
+  techNameTxt:{
+    marginLeft: 10,
+    marginTop: 3,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: 18,
+    color: Colors.black3,
+  },
+  techDescView:{paddingHorizontal: 13},
+  techdescTxt:{
+    letterSpacing: 0.5,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+  },
+  callchatView:{justifyContent:JustifyContentProps.SPACEEVENLY,alignItems:alignProps.ITEMSCENTER,flexDirection:FlexProps.DIRECTIONROW},
+  callChat:{flexDirection:FlexProps.DIRECTIONROW,marginTop:5},
+  callChatImg:{height: 16, width: 16,marginTop:4,marginRight:5},
+  callchatTxt:{fontSize:FontsValues.SMALL,fontFamily:FontsFamily.SOFIAPROMEDIUM,color:Colors.black3},
+  alltagsView:{marginTop: 6, marginLeft: 8, flexDirection: FlexProps.DIRECTIONROW},
+  tagColorStyle:{
+    borderRadius: 5,
+    width: 80,
+    height: 20,
+    letterSpacing: 1,
+    color: Colors.white,
+    textAlign: 'center',
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+  },
+  loaderStyle:{marginTop:WINDOWHEIGHT * 40 / 100},
+  mtop:{marginTop:5},
 });

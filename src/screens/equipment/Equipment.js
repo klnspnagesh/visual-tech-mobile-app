@@ -105,7 +105,7 @@ const Equipment = ({route, navigation}) => {
                             {Strings.TAGS}
                           </Text>
                           <Image
-                            source={require('../../assets/Images/Add_round.png')}
+                            source={require('../../assets/Images/addround.png')}
                             style={EquipmentStyles.addImgWhite}
                           />
                         </View>
@@ -129,32 +129,6 @@ const Equipment = ({route, navigation}) => {
                     <Text style={EquipmentStyles.allTagsTxt}>
                       {Strings.TAG}
                     </Text>
-                  </View>
-                  <View style={EquipmentStyles.tagExpandedImgMainView}>
-                    <TouchableOpacity>
-                      <Image
-                        source={require('../../assets/Images/acImage.png')}
-                        style={EquipmentStyles.imgStyle}
-                      />
-                    </TouchableOpacity>
-                    <TouchableOpacity>
-                      <Image
-                        source={require('../../assets/Images/acImage.png')}
-                        style={EquipmentStyles.imgStyle2}
-                      />
-                    </TouchableOpacity>
-                    <TouchableOpacity>
-                      <Image
-                        source={require('../../assets/Images/acImage.png')}
-                        style={EquipmentStyles.imgStyle2}
-                      />
-                    </TouchableOpacity>
-                    <TouchableOpacity>
-                      <Image
-                        source={require('../../assets/Images/acImage.png')}
-                        style={EquipmentStyles.imgStyle2}
-                      />
-                    </TouchableOpacity>
                   </View>
                 </View>
               ))}
