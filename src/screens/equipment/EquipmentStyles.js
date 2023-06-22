@@ -177,7 +177,7 @@ export const EquipmentStyles = StyleSheet.create({
   eqptTxtView: {
     color: Colors.black3,
     fontSize: 16,
-    textTransform:"capitalize",
+    textTransform:'capitalize',
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: LettersSpacing.EMSMALLWide,
   },
@@ -189,7 +189,7 @@ export const EquipmentStyles = StyleSheet.create({
     fontSize: 12,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: 0.5,
-    marginTop:2
+    marginTop:2,
   },
   imageStyle: {
     height: 48,
@@ -317,6 +317,12 @@ export const EquipmentStyles = StyleSheet.create({
     fontSize: FontsValues.MEDIUM,
     color: Colors.black,
   },
+  equipImg:{
+    flexDirection: FlexProps.DIRECTIONROW, marginTop: 2,
+  },
+  equipImgView:{paddingLeft: 7},
+  iconView:{marginTop: 28, marginLeft: 5},
+  bottomStyle:{marginBottom:300},
 });
 
 export default EquipmentStyles;

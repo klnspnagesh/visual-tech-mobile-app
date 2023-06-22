@@ -96,7 +96,7 @@ const WorkFlow = ({route, navigation}) => {
                 <View style={WorkFlowStyles.descTag}>
                   <Text style={WorkFlowStyles.descTagTxt}>{Strings.TAGS}</Text>
                   <Image
-                    source={require('../../assets/Images/AddRound.png')}
+                    source={require('../../assets/Images/addround.png')}
                     style={WorkFlowStyles.tagImg}
                   />
                 </View>
@@ -127,7 +127,7 @@ const WorkFlow = ({route, navigation}) => {
                   <TouchableOpacity
                     onPress={() => settagViewExpanded(!tagViewExpanded)}>
                     <Image
-                      source={require('../../assets/Images/ElipseHorizontal.png')}
+                      source={require('../../assets/Images/elipsehorizontal.png')}
                       style={WorkFlowStyles.threedots}
                     />
                   </TouchableOpacity>
@@ -618,7 +618,7 @@ const WorkFlow = ({route, navigation}) => {
                 <View style={WorkFlowStyles.descTag}>
                   <Text style={WorkFlowStyles.descTagTxt}>TAG</Text>
                   <Image
-                    source={require('../../assets/Images/AddRound.png')}
+                    source={require('../../assets/Images/addround.png')}
                     style={WorkFlowStyles.tagImg}
                   />
                 </View>
@@ -649,7 +649,7 @@ const WorkFlow = ({route, navigation}) => {
                   <TouchableOpacity
                     onPress={() => settagViewExpanded(!tagViewExpanded)}>
                     <Image
-                      source={require('../../assets/Images/ElipseHorizontal.png')}
+                      source={require('../../assets/Images/elipsehorizontal.png')}
                       style={WorkFlowStyles.threedots}
                     />
                   </TouchableOpacity>
@@ -987,7 +987,7 @@ const WorkFlow = ({route, navigation}) => {
               <View style={WorkFlowStyles.titlemainView}>
                 <View style={WorkFlowStyles.titleSubView}>
                   <Image
-                    source={require('../../assets/Images/StatusList.png')}
+                    source={require('../../assets/Images/statusList.png')}
                     style={WorkFlowStyles.titleImgView}
                   />
                   <View>
@@ -1101,7 +1101,7 @@ const WorkFlow = ({route, navigation}) => {
               <View style={WorkFlowStyles.titlemainView}>
                 <View style={WorkFlowStyles.titleSubView}>
                   <Image
-                    source={require('../../assets/Images/Camera.png')}
+                    source={require('../../assets/Images/camera.png')}
                     style={WorkFlowStyles.titleImgView}
                   />
                   <View>
@@ -1232,7 +1232,7 @@ const WorkFlow = ({route, navigation}) => {
                 <View style={WorkFlowStyles.descTag}>
                   <Text style={WorkFlowStyles.descTagTxt}>TAG</Text>
                   <Image
-                    source={require('../../assets/Images/AddRound.png')}
+                    source={require('../../assets/Images/addround.png')}
                     style={WorkFlowStyles.tagImg}
                   />
                 </View>
@@ -1263,7 +1263,7 @@ const WorkFlow = ({route, navigation}) => {
                   <TouchableOpacity
                     onPress={() => settagViewExpanded(!tagViewExpanded)}>
                     <Image
-                      source={require('../../assets/Images/ElipseHorizontal.png')}
+                      source={require('../../assets/Images/elipsehorizontal.png')}
                       style={WorkFlowStyles.threedots}
                     />
                   </TouchableOpacity>

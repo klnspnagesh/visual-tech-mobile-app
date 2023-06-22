@@ -127,7 +127,7 @@ const Equipment = ({route, navigation}) => {
                               {Strings.TAGS}
                             </Text>
                             <Image
-                              source={require('../../assets/Images/AddRound.png')}
+                              source={require('../../assets/Images/addround.png')}
                               style={EquipmentStyles.addImgWhite}
                             />
                           </View>
@@ -156,7 +156,7 @@ const Equipment = ({route, navigation}) => {
                                   <TouchableOpacity
                                     onPress={() => setimageViewExpanded(true)}>
                                     <Image
-                                      source={require('../../assets/Images/ElipseHorizontal.png')}
+                                      source={require('../../assets/Images/elipsehorizontal.png')}
                                       style={EquipmentStyles.imagethreedots}
                                     />
                                   </TouchableOpacity>
@@ -171,9 +171,9 @@ const Equipment = ({route, navigation}) => {
                             (chunk, rowIndex) => (
                               <View
                                 key={rowIndex}
-                                style={{flexDirection: 'row', marginTop: 2}}>
+                                style={EquipmentStyles.equipImg}>
                                 {chunk.map((it, index) => (
-                                  <View style={{paddingLeft: 7}}>
+                                  <View style={EquipmentStyles.equipImgView}>
                                     <TouchableOpacity
                                       onPress={() => navToImg(it)}>
                                       <Image
@@ -193,7 +193,7 @@ const Equipment = ({route, navigation}) => {
                                       name="chevron-up-outline"
                                       size={22}
                                       color={Colors.black2}
-                                      style={{marginTop: 28, marginLeft: 5}}
+                                      style={EquipmentStyles.iconView}
                                     />
                                   </TouchableOpacity>
                                 )}
@@ -205,6 +205,7 @@ const Equipment = ({route, navigation}) => {
                     </View>
                   </View>
                 ))}
+                <View style={EquipmentStyles.bottomStyle}/>
               </ScrollView>
             ) : (
               <Text style={EquipmentStyles.noeqptTxt}>

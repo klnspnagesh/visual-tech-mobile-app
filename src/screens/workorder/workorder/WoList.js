@@ -219,7 +219,7 @@ const WoList = ({item, navigation}) => {
                   {item.tags.length > 4 && !tagViewExpanded && (
                     <TouchableOpacity onPress={() => settagViewExpanded(true)}>
                       <Image
-                        source={require('../../../assets/Images/ElipseHorizontal.png')}
+                        source={require('../../../assets/Images/elipsehorizontal.png')}
                         style={Workorderstyles.threedots}
                       />
                     </TouchableOpacity>
@@ -248,7 +248,7 @@ const WoList = ({item, navigation}) => {
                             </View>
                           ))}
                           {rowIndex ===
-                            chunkArray(item.tags.slice(3), 4).length - 1 && (
+                            chunkArray(item.tags.slice(4), 4).length - 1 && (
                             <TouchableOpacity
                               onPress={() => settagViewExpanded(false)}>
                               <Icon
@@ -282,7 +282,7 @@ const WoList = ({item, navigation}) => {
                     }}>
                     <View style={Workorderstyles.woEqipLibInsideView}>
                       <Image
-                        source={require('../../../assets/Images/Wrench.png')}
+                        source={require('../../../assets/Images/wrench.png')}
                         style={Workorderstyles.wrenchIconstyle}
                       />
 
@@ -362,7 +362,7 @@ const WoList = ({item, navigation}) => {
                         <TouchableOpacity
                           onPress={() => setimageViewExpanded(true)}>
                           <Image
-                            source={require('../../../assets/Images/ElipseHorizontal.png')}
+                            source={require('../../../assets/Images/elipsehorizontal.png')}
                             style={Workorderstyles.imagethreedots}
                           />
                         </TouchableOpacity>

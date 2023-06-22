@@ -39,7 +39,7 @@ const AttachMediaModal = ({
                   />
                   <TouchableOpacity onPress={handleAttachMediaModal}>
                     <Image
-                      source={require('../../../assets/Images/Close.png')}
+                      source={require('../../../assets/Images/close.png')}
                       style={WorkFlowModalStyles.closeImgaddnote}
                     />
                   </TouchableOpacity>
@@ -48,7 +48,7 @@ const AttachMediaModal = ({
                   <View style={WorkFlowModalStyles.photovideoattachIcon}>
                     <View style={WorkFlowModalStyles.photoVideoAttachView}>
                       <Image
-                        source={require('../../../assets/Images/Camera.png')}
+                        source={require('../../../assets/Images/camera.png')}
                         style={WorkFlowModalStyles.attachmediaIcons}
                       />
                       <Text style={WorkFlowModalStyles.photovideoattachTxt}>
@@ -57,7 +57,7 @@ const AttachMediaModal = ({
                     </View>
                     <View style={WorkFlowModalStyles.photoVideoAttachView}>
                       <Image
-                        source={require('../../../assets/Images/DocFilled.png')}
+                        source={require('../../../assets/Images/docfilled.png')}
                         style={WorkFlowModalStyles.attachmediaIcons}
                       />
                       <Text style={WorkFlowModalStyles.photovideoattachTxt}>
@@ -66,7 +66,7 @@ const AttachMediaModal = ({
                     </View>
                     <View style={WorkFlowModalStyles.photoVideoAttachView}>
                       <Image
-                        source={require('../../../assets/Images/VideoCam.png')}
+                        source={require('../../../assets/Images/videocam.png')}
                         style={WorkFlowModalStyles.attachmediacamIcons}
                       />
                       <Text style={WorkFlowModalStyles.recrdTxt}>
@@ -86,13 +86,13 @@ const AttachMediaModal = ({
                     <CustomButton
                       btnStyle={WorkFlowModalStyles.addnotecustomButton2}
                       text={Strings.CANCEL}
-                      imageUrl={require('../../../assets/Images/Close.png')}
+                      imageUrl={require('../../../assets/Images/close.png')}
                       textStyle={WorkFlowModalStyles.addnotebuttonText2}
                       onClick={handleAttachMediaModal}
                     />
                     <CustomButton
                       btnStyle={WorkFlowModalStyles.customButtonaddnote}
-                      imageUrl={require('../../../assets/Images/Save.png')}
+                      imageUrl={require('../../../assets/Images/save.png')}
                       text={Strings.SAVE}
                       textStyle={WorkFlowModalStyles.addnotebuttonText}
                     />
