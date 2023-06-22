@@ -65,7 +65,7 @@ export const WoDetailsStyles = StyleSheet.create({
   },
   WOtypeTxt: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: 16,
+    fontSize: FontsValues.SEMIMEDIUM,
     color: Colors.details,
   },
   DetailsRighttagView: {
@@ -131,7 +131,7 @@ export const WoDetailsStyles = StyleSheet.create({
   tagnameColorStyle: {
     borderRadius: 5,
     padding: 4,
-    fontSize: 12,
+    fontSize: FontsValues.SEMISMALL,
     letterSpacing: 1,
     color: Colors.white,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -216,19 +216,20 @@ export const WoDetailsStyles = StyleSheet.create({
   notesMain: {alignSelf: alignProps.ITEMSCENTER, marginRight: 10},
   eqptTxtView: {
     color: Colors.black3,
-    fontSize: FontsValues.SEMIMEDIUM,
+    fontSize: FontsValues.MEDIUM,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: LettersSpacing.EMSMALLWide,
+    textTransform:'capitalize',
   },
   srTxtView: {
     color: Colors.black3,
-    fontSize: 14,
+    fontSize: FontsValues.SMALL,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: LettersSpacing.EMSMALLWide,
   },
   eqptmodalTxtView: {
     color: Colors.black3,
-    fontSize: 14,
+    fontSize: FontsValues.SMALL,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
   },
   srNoView: {flexDirection: FlexProps.DIRECTIONROW, marginTop: 3},
@@ -284,7 +285,10 @@ export const WoDetailsStyles = StyleSheet.create({
     backgroundColor: Colors.grey45,
   },
   modalserialop: {marginLeft: 3, color: Colors.details},
+  modaloutput: {marginLeft: 3, color: Colors.details,marginTop:1},
+  modaloutputright:{marginLeft: 3, color: Colors.details,marginTop:1,marginRight:5},
   modalView: {flexDirection: FlexProps.DIRECTIONROW},
+  modalRightView: {flexDirection: FlexProps.DIRECTIONROW},
   upicon: {marginTop: 28, marginLeft: 5},
   spacingView: {marginTop: 10},
   pencil: {
@@ -341,7 +345,7 @@ export const WoDetailsStyles = StyleSheet.create({
   },
 
   NotesDetailTextView: {
-    fontSize: 12,
+    fontSize: FontsValues.SEMISMALL,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontStyle: FontWeight.NORMAL,
     letterSpacing: LettersSpacing.EMSMALLWide,
@@ -396,7 +400,7 @@ export const WoDetailsStyles = StyleSheet.create({
     marginLeft: 10,
     marginTop: 3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: 18,
+    fontSize: FontsValues.MEDIUM,
     color: Colors.black3,
   },
   techDescView: {paddingHorizontal: 13},

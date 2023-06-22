@@ -187,7 +187,7 @@ export const EquipmentStyles = StyleSheet.create({
     // marginTop: 3,
     color: Colors.black3,
     fontSize: 12,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     letterSpacing: 0.5,
     marginTop:2,
   },

@@ -61,15 +61,15 @@ const NotesItem = ({item, params, action, refresh, selectedNoteId}) => {
                 </Text>
                 {notesViewExpanded === true ? (
                   <Icon
-                    name="chevron-down-outline"
-                    size={16}
+                    name={Strings.CHEVRONDOWNOUTLINE}
+                    size={IconSizes.VERYSMALL}
                     color={Colors.black2}
                     style={WoDetailsStyles.itemExpandingView}
                   />
                 ) : (
                   <Icon
-                    name="chevron-back-outline"
-                    size={16}
+                    name={Strings.CHEVRONBACK}
+                    size={IconSizes.VERYSMALL}
                     color={Colors.black2}
                     style={WoDetailsStyles.itemExpandingView}
                   />

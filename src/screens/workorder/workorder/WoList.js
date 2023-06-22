@@ -92,7 +92,7 @@ const WoList = ({item, navigation}) => {
           });
         }}>
         <View key={item.id}>
-          <View>
+          <View style={Workorderstyles.woView}>
             <View style={Workorderstyles.woCustNameMainView}>
               <View style={Workorderstyles.iconandWoNameView}>
                 <View>

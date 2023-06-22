@@ -5,7 +5,7 @@ import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
 import Loader from '../../utils/Loader';
 import Strings from '../../utils/Strings';
-import {SearchDimensions} from '../../utils/Values';
+import {SearchDimensions,FontsFamily} from '../../utils/Values';
 import Search from '../workorder/search/Search';
 import NotesStyles from '../notes/notesStyles';
 import ColorModal from '../workorderdetails/ColorModal';
@@ -90,12 +90,15 @@ const Equipment = ({route, navigation}) => {
           <Search
             onChangeText={text => searchFilterFunction(text)}
             value={search}
-            width={(WINDOWWIDTH * 95) / 100}
             height={SearchDimensions.HEIGHT}
-            backgroundColor={Colors.white}
+            width={(WINDOWWIDTH * 95) / 100}
             borderWidth={1}
-            borderColor={'grey'}
-            placeholder={'Name '}
+            borderColor={Colors.searchbgColor}
+            placeholder={Strings.NAME}
+            inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
+            borderBottomWidth={1}
+            iconColor={Colors.shadowColor}
+            placeholderTextColor={Colors.detailsSearch}
           />
         </View>
         {loading ? (
@@ -117,9 +120,14 @@ const Equipment = ({route, navigation}) => {
                         </View>
                       </View>
                       <View style={EquipmentStyles.srNoView}>
+                        <View style={{flexDirection:'row'}}>
                         <Text style={EquipmentStyles.srNoTxt}>
-                          {Strings.SERIALNUMBER} {item.serial_number}
+                          {Strings.SERIALNUMBER}
                         </Text>
+                        <Text style={EquipmentStyles.srNoTxt}>
+                          {item.serial_number}
+                        </Text>
+                        </View>
                         <TouchableOpacity
                           onPress={() => setColorModalVisible(true)}>
                           <View style={EquipmentStyles.tagImgView}>
