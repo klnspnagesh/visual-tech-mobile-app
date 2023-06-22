@@ -12,11 +12,11 @@ import {AttachmentDimensions, ModalPositions} from '../../../../utils/Values';
 import CustomText from '../../../../components/atoms/CustomText';
 import Strings from '../../../../utils/Strings';
 
-const CustomerImg = '../../../../assets/Images/CustomerImg.png';
+const CustomerImg = '../../../../assets/Images/customerImg.png';
 const ForwardImg = '../../../../assets/Images/ForwardArrow.png';
 const CallImg = '../../../../assets/Images/Calling.png';
-const ChatImg = '../../../../assets/Images/ChatImg.png';
-const LocationImg = '../../../../assets/Images/LocationImg.png';
+const ChatImg = '../../../../assets/Images/chatImg.png';
+const LocationImg = '../../../../assets/Images/locationImg.png';
 
 const CustomerModal = ({...props}) => {
   return (

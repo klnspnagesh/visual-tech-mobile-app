@@ -50,8 +50,8 @@ const NotesItem = ({item, params, action, refresh, selectedNoteId}) => {
                 <Image
                   source={
                     notesViewExpanded
-                      ? require('../../assets/Images/Profile.png')
-                      : require('../../assets/Images/Profile.png')
+                      ? require('../../assets/Images/profile.png')
+                      : require('../../assets/Images/profile.png')
                   }
                   size={IconSizes.SMALL}
                   color={Colors.shadow}

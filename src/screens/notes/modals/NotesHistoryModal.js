@@ -5,7 +5,7 @@ import Strings from '../../../utils/Strings';
 import CustomText from '../../../components/atoms/CustomText';
 import moment from 'moment';
 import styles from './NoteDeleteModalStyles';
-const CloseImg = '../../../assets/Images/Close.png';
+const CloseImg = '../../../assets/Images/close.png';
 
 const NotesHistoryModal = ({ handleNotesHistoryModal, handleModal, params, dateCreated,onOpen }) => {
   return (

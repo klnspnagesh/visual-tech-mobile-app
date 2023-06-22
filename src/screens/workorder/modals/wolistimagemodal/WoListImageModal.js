@@ -7,7 +7,7 @@ import { getWorkorderAttachments } from '../../../../services/WorkOrderService';
 import Loader from '../../../../utils/Loader';
 import ImageZoom from 'react-native-image-pan-zoom';
 
-const closeImg = '../../../../assets/Images/Close.png';
+const closeImg = '../../../../assets/Images/close.png';
 const libraryImg = '../../../../assets/Images/Library.png';
 
 

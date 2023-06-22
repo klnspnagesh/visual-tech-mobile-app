@@ -12,8 +12,8 @@ import Colors from '../../utils/Colors';
 import SettingsModal from '../organisms/SettingsModal';
 import {WINDOWWIDTH} from '../../utils/constants';
 
-const SettingsIcon = '../../assets/Images/VectorSettings.png';
-const SearchIcon = '../../assets/Images/VectorSearch.png';
+const SettingsIcon = '../../assets/Images/Vectorsettings.png';
+const SearchIcon = '../../assets/Images/Vectorsearch.png';
 
 const Header = ({
   IconWidth,

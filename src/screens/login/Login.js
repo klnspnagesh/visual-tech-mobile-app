@@ -17,7 +17,7 @@ import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 import {BOTTOM_TAB_NAVIGATION, FORGET_PASSWORD} from '../../utils/constants';
 
-
+const CompanyImg = '../../assets/Images/company.png';
 
 const Login = ({navigation}) => {
   const [username, setUsername] = React.useState('');
@@ -122,7 +122,7 @@ const Login = ({navigation}) => {
                     setCompanyId(text);
                     setisvalid(false);
                   }}
-                  imageurl={require('../../assets/Images/Company.png')}
+                  imageurl={require(CompanyImg)}
                 />
                 <CustomTextInput
                   style={LoginStyles.customTIstyle}
@@ -133,7 +133,7 @@ const Login = ({navigation}) => {
                     setUsername(text);
                     setisvalid(false);
                   }}
-                  imageurl={require('../../assets/Images/User.png')}
+                  imageurl={require('../../assets/Images/user.png')}
                 />
 
                 <CustomTextInput
@@ -145,7 +145,7 @@ const Login = ({navigation}) => {
                     setPassword(text);
                     setisvalid(false);
                   }}
-                  imageurl={require('../../assets/Images/Lock.png')}
+                  imageurl={require('../../assets/Images/lock.png')}
                   secureText={pwdEye}
                   pwdIcon={pwdEye === false ? 'eye' : 'eye-off'}
                   pwdSize={20}

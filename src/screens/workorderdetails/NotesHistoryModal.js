@@ -34,7 +34,7 @@ const NotesHistoryModal = ({handleNotesHistoryModal, handleModal, params}) => {
                   />
                   <TouchableOpacity onPress={handleNotesHistoryModal}>
                     <Image
-                      source={require('../../assets/Images/Close.png')}
+                      source={require('../../assets/Images/close.png')}
                       style={styles.img}
                     />
                   </TouchableOpacity>

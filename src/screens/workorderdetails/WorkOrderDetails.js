@@ -186,7 +186,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                       {Strings.TAGS}
                     </Text>
                     <Image
-                      source={require('../../assets/Images/AddRound.png')}
+                      source={require('../../assets/Images/addround.png')}
                       style={WoDetailsStyles.DetailsAddImage}
                     />
                   </View>
@@ -222,7 +222,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                 {workodrDetailsTags.length > 4 && !tagViewExpanded && (
                   <TouchableOpacity onPress={() => settagViewExpanded(true)}>
                     <Image
-                      source={require('../../assets/Images/ElipseHorizontal.png')}
+                      source={require('../../assets/Images/elipsehorizontal.png')}
                       style={WoDetailsStyles.threedots}
                     />
                   </TouchableOpacity>
@@ -249,7 +249,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                           </View>
                         ))}
                         {rowIndex ===
-                          chunkArray(workodrDetailsTags.slice(3), 3).length -
+                          chunkArray(workodrDetailsTags.slice(4), 4).length -
                             1 && (
                           <TouchableOpacity
                             onPress={() => settagViewExpanded(false)}>
@@ -356,7 +356,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                                 {Strings.TAGS}
                               </Text>
                               <Image
-                                source={require('../../assets/Images/AddRound.png')}
+                                source={require('../../assets/Images/addround.png')}
                                 style={WoDetailsStyles.addImgWhite}
                               />
                             </View>
@@ -406,7 +406,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                                   <TouchableOpacity
                                     onPress={() => setimageViewExpanded(true)}>
                                     <Image
-                                      source={require('../../assets/Images/ElipseHorizontal.png')}
+                                      source={require('../../assets/Images/elipsehorizontal.png')}
                                       style={WoDetailsStyles.imagethreedots}
                                     />
                                   </TouchableOpacity>
@@ -642,7 +642,7 @@ const WorkOrderDetails = ({route, navigation}) => {
               <View>
                 <View style={WoDetailsStyles.technicianView}>
                   <Image
-                    source={require('../../assets/Images/CustomerImg.png')}
+                    source={require('../../assets/Images/customerImg.png')}
                     style={WoDetailsStyles.avatarView}
                   />
                   <Text style={WoDetailsStyles.techNameTxt}>
@@ -669,7 +669,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                   <TouchableOpacity>
                     <View style={WoDetailsStyles.callChat}>
                       <Image
-                        source={require('../../assets/Images/ChatImg.png')}
+                        source={require('../../assets/Images/chatImg.png')}
                         style={WoDetailsStyles.callChatImg}
                       />
                       <Text style={WoDetailsStyles.callchatTxt}>

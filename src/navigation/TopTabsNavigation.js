@@ -23,13 +23,13 @@ import {
 import DynamicHeader from '../components/molecules/DynamicHeader';
 import Colors from '../utils/Colors';
 
-const FilledDoc = '../assets/Images/DocFilled.png';
-const UnFilledDoc = '../assets/Images/DocUnfilled.png';
+const FilledDoc = '../assets/Images/docfilled.png';
+const UnFilledDoc = '../assets/Images/docunfilled.png';
 
-const FilledWrench = '../assets/Images/FocusWrench.png';
+const FilledWrench = '../assets/Images/focusWrench.png';
 const UnFilledWrench = '../assets/Images/WrenchImg.png';
 
-const FilledLibrary = '../assets/Images/BookShelf.png';
+const FilledLibrary = '../assets/Images/bookshelf.png';
 const UnFilledLibrary = '../assets/Images/Library.png';
 
 const Tab = createMaterialTopTabNavigator();
