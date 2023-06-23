@@ -79,7 +79,7 @@ export default {
   TECHNICIANS: 'Technician',
   GATECODE: 'Gate Code',
   SPANISHPREFFERED: 'Spanish Preferred',
-  SERIALNUMBER: 'SERIAL NUMBER',
+  SERIALNUMBER: 'SERIAL NUMBER :',
   NOEQUIPMENTS: 'No Equipments',
   HISTORY: 'History',
   ADDTION: 'Add',
@@ -110,8 +110,10 @@ export default {
   ARROWBACK: 'arrow-back',
   ADD: 'save',
   ELLIPSISVERTICAL: 'ellipsis-vertical',
-  HEVRONDOWNOUTLINE: 'chevron-down-outline',
+  CHEVRONDOWNOUTLINE: 'chevron-down-outline',
   CHEVRONFORWARDOUTLINE: 'chevron-forward-outline',
+  CHEVRONUPOUTLINE:'chevron-up-outline',
+  CHEVRONBACK:'chevron-back-outline',
 
   // Work order details......
   WODETAILSDETAILS: 'Details',
@@ -126,6 +128,10 @@ export default {
   FORWARDARROW:'chevron-forward-outline',
   CIRCLEOUTLINE:'checkmark-circle-outline',
   ARROWUP:'chevron-up-outline',
+  WOTYPE: 'Work Order Type:',
+  SERIAL:'Serial #:',
+  MODAL:'Model #:',
+  NAME:'Name',
 
 
   //WrkFlows

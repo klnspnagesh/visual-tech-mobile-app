@@ -86,7 +86,6 @@ const WorkOrderDetails = ({route, navigation}) => {
   const navToImg = it => {
     setImageModalVisible(true);
     SetWoImage(it);
-    // SetWoImageNum(it);
   };
 
   const searchFilterFunction = text => {
@@ -153,7 +152,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                     <Icon
                       name={
                         !DetailsExpanded
-                          ? Strings.HEVRONDOWNOUTLINE
+                          ? Strings.CHEVRONDOWNOUTLINE
                           : Strings.CHEVRONFORWARDOUTLINE
                       }
                       size={IconSizes.LARGE}
@@ -171,7 +170,7 @@ const WorkOrderDetails = ({route, navigation}) => {
               <View style={WoDetailsStyles.detailsMainView}>
                 <View style={WoDetailsStyles.servicedateView}>
                   <Text style={WoDetailsStyles.WOtypeTxt}>
-                    Work Order Type:
+                   {Strings.WOTYPE}
                   </Text>
                   <Text style={WoDetailsStyles.servicetypeText}>
                     {WoData && WoData.WorkOrderDetails
@@ -254,8 +253,8 @@ const WorkOrderDetails = ({route, navigation}) => {
                           <TouchableOpacity
                             onPress={() => settagViewExpanded(false)}>
                             <Icon
-                              name="chevron-up-outline"
-                              size={22}
+                              name={Strings.CHEVRONUPOUTLINE}
+                              size={IconSizes.MEDIUM}
                               color={Colors.black2}
                               style={WoDetailsStyles.chevronUpIcon}
                             />
@@ -289,7 +288,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                     <Icon
                       name={
                         !EquipmentsExpanded
-                          ? Strings.HEVRONDOWNOUTLINE
+                          ? Strings.CHEVRONDOWNOUTLINE
                           : Strings.CHEVRONFORWARDOUTLINE
                       }
                       size={IconSizes.LARGE}
@@ -369,18 +368,18 @@ const WorkOrderDetails = ({route, navigation}) => {
                           <Text
                             numberofLines={1}
                             style={WoDetailsStyles.srTxtView}>
-                            Serial #:
+                          {Strings.SERIAL}
                           </Text>
                           <Text style={WoDetailsStyles.modalserialop}>
                             {item.serial_number}
                           </Text>
                         </View>
 
-                        <View style={WoDetailsStyles.modalView}>
+                        <View style={WoDetailsStyles.modalRightView}>
                           <Text style={WoDetailsStyles.eqptmodalTxtView}>
-                            Model #:
+                          {Strings.MODAL}
                           </Text>
-                          <Text style={WoDetailsStyles.modalserialop}>
+                          <Text style={WoDetailsStyles.modaloutput}>
                             {item.equipment_modal}
                           </Text>
                         </View>
@@ -441,8 +440,8 @@ const WorkOrderDetails = ({route, navigation}) => {
                                   <TouchableOpacity
                                     onPress={() => setimageViewExpanded(false)}>
                                     <Icon
-                                      name="chevron-up-outline"
-                                      size={22}
+                                      name={Strings.CHEVRONUPOUTLINE}
+                                      size={IconSizes.MEDIUM}
                                       color={Colors.black2}
                                       style={WoDetailsStyles.upicon}
                                     />
@@ -482,7 +481,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                       <Icon
                         name={
                           !NotesExpanded
-                            ? Strings.HEVRONDOWNOUTLINE
+                            ? Strings.CHEVRONDOWNOUTLINE
                             : Strings.CHEVRONFORWARDOUTLINE
                         }
                         size={IconSizes.LARGE}
@@ -573,7 +572,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                     <Icon
                       name={
                         !CommunicationsExpanded
-                          ? Strings.HEVRONDOWNOUTLINE
+                          ? Strings.CHEVRONDOWNOUTLINE
                           : Strings.CHEVRONFORWARDOUTLINE
                       }
                       size={IconSizes.LARGE}
@@ -624,7 +623,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                     <Icon
                       name={
                         !TechniciansExpanded
-                          ? Strings.HEVRONDOWNOUTLINE
+                          ? Strings.CHEVRONDOWNOUTLINE
                           : Strings.CHEVRONFORWARDOUTLINE
                       }
                       size={IconSizes.LARGE}
