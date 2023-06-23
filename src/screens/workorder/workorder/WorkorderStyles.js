@@ -113,7 +113,7 @@ const Workorderstyles = StyleSheet.create({
   },
   woView:{marginTop:10},
   woNameText: {
-    fontSize: FontsValues.SEMILARGE,
+    fontSize: FontsValues.MEDIUM,
     color: Colors.black2,
     letterSpacing: LettersSpacing.NORMAL,
     marginLeft: 3,
