@@ -4,6 +4,7 @@ export const DEV_NINEPACK_URL_SHARE = 'https://dev-app.9packsoftware.com';
 export const CONTENT_TYPE = 'application/json';
 export const ACCEPT = 'application/json';
 export const EMP_NAME = 'EmpName';
+export const TOKEN = 'Token';
 
 export const WINDOWWIDTH = Dimensions.get('window').width;
 export const WINDOWHEIGHT = Dimensions.get('window').height;

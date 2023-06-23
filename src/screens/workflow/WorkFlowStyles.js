@@ -1,7 +1,7 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../utils/Colors';
 import {FontsFamily, FontsValues, LettersSpacing,FlexProps,alignProps,JustifyContentProps} from '../../utils/Values';
-import {WINDOWWIDTH} from '../../utils/constants';
+import {WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
 
 export const WorkFlowStyles = StyleSheet.create({
   mainView: {
@@ -18,7 +18,7 @@ export const WorkFlowStyles = StyleSheet.create({
   iconTxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
   },
-  iconStyle: {marginTop: 2, marginLeft: 4},
+  iconStyle: {marginTop: 1, marginLeft: 4},
   headerTextStyle: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: FontsValues.MEDIUM,
@@ -91,6 +91,7 @@ export const WorkFlowStyles = StyleSheet.create({
   textInptView:{paddingHorizontal: 15, flexDirection: FlexProps.DIRECTIONROW},
   titleSubView2:{flexDirection: FlexProps.DIRECTIONROW,justifyContent:JustifyContentProps.SPACEBETWEEN},
   titleImgView:{height: 33, width: 33, borderRadius: 2},
+  titleAttachImgView:{height: 33, width: 33, borderRadius: 2,marginTop:5},
   txtIptSideTxt:{marginTop: 12, paddingLeft: 10,color:Colors.black3,fontFamily:FontsFamily.SOFIAPROBOLD},
   textInpt:{
     height: 38,
@@ -104,7 +105,7 @@ export const WorkFlowStyles = StyleSheet.create({
   titleImgpenView:{height:30,width:30},
   titleofStep:{
     marginLeft: 6,
-    fontSize: FontsValues.SEMIMEDIUM,
+    fontSize: 15,
 
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
@@ -139,7 +140,7 @@ export const WorkFlowStyles = StyleSheet.create({
     alignItems:alignProps.ITEMSCENTER,
   },
   dropDownMainViewSub:{
-    paddingHorizontal: 15,
+    // paddingHorizontal: 10,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems:alignProps.ITEMSCENTER,
     marginTop:8,
@@ -147,9 +148,12 @@ export const WorkFlowStyles = StyleSheet.create({
   dropdownStatusTxt:{fontSize:FontsValues.SMALL,fontFamily:FontsFamily.SOFIAPROBOLD,color:Colors.black3},
   dropDownSubView:{
     height: 35,
-    width: (WINDOWWIDTH * 90) / 100,
-    backgroundColor: Colors.bgColor,
+    width: (WINDOWWIDTH * 80) / 100,
+    backgroundColor: Colors.white,
+    borderWidth:1,
+    borderBottomWidth:3,
     borderRadius: 10,
+    borderColor:Colors.bgColor,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems:alignProps.ITEMSCENTER,
     flexDirection: FlexProps.DIRECTIONROW,
@@ -159,4 +163,16 @@ export const WorkFlowStyles = StyleSheet.create({
     fontSize: FontsValues.SEMISMALL,
     fontFamily: FontsFamily.SOFIAPROBOLD,
   },
+  mainItemView:{
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    marginTop: 4,
+  },
+  textInptStyle:{marginTop: 5, paddingHorizontal: 8},
+  searchandtextView:{flexDirection:FlexProps.DIRECTIONROW},
+  searchinptStyle:{
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    marginLeft: 40,
+  },
+  loaderStyle: {marginTop: (WINDOWHEIGHT * 40) / 100},
 });

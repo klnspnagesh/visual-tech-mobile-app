@@ -9,6 +9,7 @@ import {
   CHAT_AUTH_ENDPOINT,
   GET_TECH_ENDPOINT,
   GET_EMAILS_ENDPOINT,
+  TOKEN,
 } from '../utils/constants';
 import {saveUserInLocalStorageAsync} from './LocalStorage';
 
@@ -32,6 +33,11 @@ export const loginAsync = async (username, password, companyId) => {
           await saveUserInLocalStorageAsync(
             resJson.data.technician_name,
             EMP_NAME,
+          );
+          await saveUserInLocalStorageAsync(
+            resJson.data.token,
+            TOKEN,
+            
           );
         }
         return resJson;
