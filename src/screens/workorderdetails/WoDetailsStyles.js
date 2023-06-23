@@ -216,7 +216,7 @@ export const WoDetailsStyles = StyleSheet.create({
   notesMain: {alignSelf: alignProps.ITEMSCENTER, marginRight: 10},
   eqptTxtView: {
     color: Colors.black3,
-    fontSize: FontsValues.MEDIUM,
+    fontSize: FontsValues.SMALLSEMI,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: LettersSpacing.EMSMALLWide,
     textTransform:'capitalize',
