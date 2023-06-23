@@ -8,7 +8,7 @@ import {
   ScrollView,
 } from 'react-native';
 import Colors from '../../utils/Colors';
-import {FlexProps, FontsFamily, FontsValues, LettersSpacing, alignProps,JustifyContentProps,MMDDYYYY} from '../../utils/Values';
+import {FlexProps, FontsFamily, FontsValues, LettersSpacing, alignProps,JustifyContentProps,MMDDYYYY, ModalPositions} from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import CustomText from '../../components/atoms/CustomText';
 import moment from 'moment';
@@ -18,7 +18,7 @@ import moment from 'moment';
 const NotesHistoryModal = ({handleNotesHistoryModal, handleModal, params}) => {
   return (
     <Modal
-      animationType="fade"
+      animationType={ModalPositions.FADE}
       transparent={true}
       propagateSwipe={true}
       visible={handleModal}>

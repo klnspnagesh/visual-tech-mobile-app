@@ -46,10 +46,9 @@ export default {
     'This Work Order will be completed on an Ac uni located towards the back of the house',
   WONUMBER: 'WO Number',
   STATUS: 'Status',
-
   // ..............Details......//
 
-  WORKFLOW: 'WorkFlow',
+  WORKFLOW: 'WorkFlows',
   LIBRARY: 'Library',
   OPENLIBRARY: 'Open Library',
   CLOSE: 'Close',
@@ -73,14 +72,14 @@ export default {
   DETAILS: 'Details',
   TAG: 'tag',
   TAGS: 'TAG',
-  EQUIPMENTS: 'Equipments',
+  EQUIPMENTS: 'Equipment',
   SEARCHEQUIPMENT: 'Search Equipment',
   NOTES: 'Notes',
   COMMUNICATION: 'Communication',
-  TECHNICIANS: 'Technicians',
+  TECHNICIANS: 'Technician',
   GATECODE: 'Gate Code',
   SPANISHPREFFERED: 'Spanish Preferred',
-  SERIALNUMBER: 'SERIAL NUMBER',
+  SERIALNUMBER: 'SERIAL NUMBER :',
   NOEQUIPMENTS: 'No Equipments',
   HISTORY: 'History',
   ADDTION: 'Add',
@@ -94,6 +93,7 @@ export default {
   SAVE: 'Save',
   CANCEL: 'Cancel',
   WORKORDER3: 'Work Order # ',
+  SEARCHEQPT:'Search Equipment  ',
 
   // Add note......
   TITLEERROR: 'Title Should not be empty',
@@ -110,8 +110,10 @@ export default {
   ARROWBACK: 'arrow-back',
   ADD: 'save',
   ELLIPSISVERTICAL: 'ellipsis-vertical',
-  HEVRONDOWNOUTLINE: 'chevron-down-outline',
+  CHEVRONDOWNOUTLINE: 'chevron-down-outline',
   CHEVRONFORWARDOUTLINE: 'chevron-forward-outline',
+  CHEVRONUPOUTLINE:'chevron-up-outline',
+  CHEVRONBACK:'chevron-back-outline',
 
   // Work order details......
   WODETAILSDETAILS: 'Details',
@@ -126,6 +128,10 @@ export default {
   FORWARDARROW:'chevron-forward-outline',
   CIRCLEOUTLINE:'checkmark-circle-outline',
   ARROWUP:'chevron-up-outline',
+  WOTYPE: 'Work Order Type:',
+  SERIAL:'Serial #:',
+  MODAL:'Model #:',
+  NAME:'Name',
 
 
   //WrkFlows

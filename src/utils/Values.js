@@ -73,7 +73,7 @@ export const AttachmentDimensions = {
 
 export const SearchDimensions = {
   HEIGHT: 42,
-  WIDTH: '95%',
+  WIDTH: '97%',
   HEIGHT2: 35,
 };
 
@@ -115,6 +115,7 @@ export const HeaderValues = {
 
 export const ModalPositions = {
   ABSOLUTE: 'absolute',
+  FADE:'fade',
 };
 export const paddingValues = {
   PADDING_10: 10,

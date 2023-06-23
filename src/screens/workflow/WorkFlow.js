@@ -700,7 +700,7 @@ const WorkFlow = ({route, navigation}) => {
                   onPress={() => setSelectedDocPickerModalVisible(true)}>
                   <View style={WorkFlowStyles.titleSubView}>
                     <Image
-                      source={require('../../assets/Images/attach.png')}
+                      source={require('../../assets/Images/AttachImg.png')}
                       style={WorkFlowStyles.titleImgView}
                     />
                     <View>
@@ -734,7 +734,7 @@ const WorkFlow = ({route, navigation}) => {
                   onPress={() => setAttachMediaModalVisible(true)}>
                   <View style={WorkFlowStyles.titleSubView}>
                     <Image
-                      source={require('../../assets/Images/step2img.png')}
+                      source={require('../../assets/Images/StepImg.png')}
                       style={WorkFlowStyles.titleImgpenView}
                     />
                     <View>
@@ -767,7 +767,7 @@ const WorkFlow = ({route, navigation}) => {
                 <TouchableOpacity onPress={() => setAddNoteModalVisible(true)}>
                   <View style={WorkFlowStyles.titleSubView}>
                     <Image
-                      source={require('../../assets/Images/stepspen.png')}
+                      source={require('../../assets/Images/EditIcon.png')}
                       style={WorkFlowStyles.titleImgpenView}
                     />
                     <View>

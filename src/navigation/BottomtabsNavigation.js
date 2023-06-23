@@ -19,6 +19,9 @@ import {
   saveUserInLocalStorageAsync,
 } from '../services/LocalStorage';
 import {generateTokenAsync} from '../services/AuthService';
+import {
+  FlexProps,
+} from '../utils/Values';
 
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName) => {
@@ -27,8 +30,8 @@ const handleBIcon = (focused, tabName) => {
       <Image
         source={
           focused === true
-            ? require('../assets/Images/document.png')
-            : require('../assets/Images/doc.png')
+            ? require('../assets/Images/FilledDocument.png')
+            : require('../assets/Images/UnFilledDoc.png')
         }
         style={styles.documentStyle}
       />
@@ -41,17 +44,21 @@ const handleBIcon = (focused, tabName) => {
         name={focused ? 'chatbubble' : 'chatbubble-outline'}
         size={IconSizes.MEDIUMLARGE}
         color={focused ? Colors.Icon_black : Colors.Icon_grey}
+        style={styles.iconStyle}
       />
     );
   }
 
   if (tabName === MEDIA_FILE) {
     return (
-      <Icon
-        name={focused ? 'book' : 'book-outline'}
-        size={IconSizes.MEDIUMLARGE}
-        color={focused ? Colors.Icon_black : Colors.Icon_grey}
-      />
+      <View>
+        <Icon
+          name={focused ? 'book' : 'book-outline'}
+          size={IconSizes.MEDIUMLARGE}
+          color={focused ? Colors.Icon_black : Colors.Icon_grey}
+          style={styles.iconStyle}
+        />
+      </View>
     );
   }
 };
@@ -74,7 +81,21 @@ const BottomtabsNavigation = ({navigation}) => {
         backgroundColor={Colors.white}
         barStyle={Colors.DARKCONTENT}
       />
-      <Tab.Navigator>
+      <Tab.Navigator
+        screenOptions={{
+          tabBarLabel: '',
+          tabBarItemStyle: {
+            flexDirection: FlexProps.DIRECTIONROW,
+          },
+          tabBarStyle: {
+            elevation: 1,
+            shadowOpacity: 1,
+            borderTopWidth: 1.2,
+          },
+          tabBarIconStyle: {
+            height: 40,
+          },
+        }}>
         <Tab.Screen
           name={Strings.WORKORDERS}
           component={Workorder}
@@ -116,7 +137,11 @@ const styles = StyleSheet.create({
     paddingTop: StatusBar.currentHeight - 10,
   },
   documentStyle: {
-    height: 32,
-    width: 25,
+    height: 30,
+    width: 24,
+    marginTop: 3,
+  },
+  iconStyle:{
+    marginTop:5,
   },
 });

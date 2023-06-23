@@ -12,6 +12,7 @@ import CustomText from '../../../components/atoms/CustomText';
 import CustomTextInput from '../../../components/molecules/CustomTextInput';
 import CustomButton from '../../../components/atoms/CustomButton';
 import {WorkFlowModalStyles} from './WorkFlowModalStyles';
+import { ModalPositions } from '../../../utils/Values';
 
 const AttachMediaModal = ({
   handleAttachMediaModal,
@@ -20,7 +21,7 @@ const AttachMediaModal = ({
   return (
     <View>
       <Modal
-        animationType="fade"
+        animationType={ModalPositions.FADE}
         transparent={true}
         propagateSwipe={true}
         visible={handleAttachMediaCloseModal}>

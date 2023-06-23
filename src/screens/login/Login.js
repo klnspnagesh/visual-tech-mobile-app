@@ -4,7 +4,6 @@ import {
   StatusBar,
   TouchableOpacity,
   KeyboardAvoidingView,
-  Platform,
 } from 'react-native';
 import LoginStyles from '../login/LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
@@ -17,8 +16,8 @@ import CustomText from '../../components/atoms/CustomText';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 import {BOTTOM_TAB_NAVIGATION, FORGET_PASSWORD} from '../../utils/constants';
-import { NetworkInfo } from 'react-native-network-info';
 
+const CompanyImg = '../../assets/Images/company.png';
 
 const Login = ({navigation}) => {
   const [username, setUsername] = React.useState('');
@@ -27,7 +26,7 @@ const Login = ({navigation}) => {
   const [pwdEye, setPwdEye] = React.useState(true);
   const [isvalid, setisvalid] = React.useState(false);
   const [errTxt, seterrTxt] = React.useState('');
-  const [isNet, setisNet] = React.useState('');
+
 
   const clearTextInputs = () =>{
     setCompanyId('');
@@ -37,12 +36,10 @@ const Login = ({navigation}) => {
     seterrTxt('');
   };
 
-  let osType = Platform.OS;
 
 
-NetworkInfo.getIPAddress().then(ipAddress => {
-  setisNet(ipAddress);
-});
+
+
 
   const handleButton = async () => {
     if (
@@ -125,7 +122,7 @@ NetworkInfo.getIPAddress().then(ipAddress => {
                     setCompanyId(text);
                     setisvalid(false);
                   }}
-                  imageurl={require('../../assets/Images/company.png')}
+                  imageurl={require(CompanyImg)}
                 />
                 <CustomTextInput
                   style={LoginStyles.customTIstyle}

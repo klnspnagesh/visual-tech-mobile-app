@@ -15,7 +15,7 @@ import {
 } from '../../../utils/constants';
 
 const USER_ICON = require('../../../assets/Images/UserCircle.png');
-const CHAT_ICON = require('../../../assets/Images/focussed_Chat.png');
+const CHAT_ICON = require('../../../assets/Images/FocussedChat.png');
 const EMAIL_ICON = require('../../../assets/Images/EmailIcon.png');
 
 const CommunicationRenderItem = ({token, navigation, item}) => {

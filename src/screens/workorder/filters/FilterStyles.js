@@ -3,6 +3,9 @@ import {
   FontsValues,
   FontsFamily,
   AttachmentDimensions,
+  alignProps,
+  FlexProps,
+  JustifyContentProps,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 
@@ -10,32 +13,45 @@ export const FilterStyles = StyleSheet.create({
   container: {
     width: '90%',
     height: 50,
-    flexDirection: 'row',
-    justifyContent: 'space-evenly',
-    alignSelf: 'center',
-    alignItems: 'center',
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEEVENLY,
+    alignSelf: alignProps.SELFCENTER,
+    alignItems: alignProps.ITEMSCENTER,
     marginTop: 8,
   },
   txtStyle: {
     color: Colors.black3,
-    fontSize: FontsValues.SEMISMALL,
+    fontSize: FontsValues.SMALL,
     paddingLeft: 3,
     paddingRight: 8,
     fontFamily: FontsFamily.SOFIAPROBOLD,
   },
   IconStyle: {
-    width: 16,
-    height: 16,
+    width: 22,
+    height:20,
+    marginTop:2,
+    resizeMode: AttachmentDimensions.RESIZEMODE,
+  },
+  calenderIconStyle:{
+    width: 18,
+    height:18,
+    resizeMode: AttachmentDimensions.RESIZEMODE,
+  },
+  filterIconStyle:{
+    width: 15,
+    height:15,
+    marginTop:2,
     resizeMode: AttachmentDimensions.RESIZEMODE,
   },
   filterView: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
     height: 36,
-    alignSelf: 'center',
+    alignSelf: alignProps.SELFCENTER,
     borderWidth: 1,
     borderColor: Colors.lightGrey,
     borderRadius: 10,
     paddingHorizontal: 10,
+
   },
 });

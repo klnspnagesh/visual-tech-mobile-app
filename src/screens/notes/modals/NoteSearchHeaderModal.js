@@ -7,7 +7,7 @@ import NotesHistoryModal from '../../notes/modals/NotesHistoryModal';
 import {WoDetailsStyles} from '../../workorderdetails/WoDetailsStyles';
 import Strings from '../../../utils/Strings';
 import styles from './NoteDeleteModalStyles';
-const AddMainImg = '../../../assets/Images/add_main.png';
+const AddMainImg = '../../../assets/Images/AddMain.png';
 const VectorSearchImg = '../../../assets/Images/Vectorsearch.png';
 
 const NoteSearchHeaderModal = ({visible, onClose, iconPosition, params}) => {

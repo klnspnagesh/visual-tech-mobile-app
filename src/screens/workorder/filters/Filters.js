@@ -4,8 +4,9 @@ import CustomButton from '../../../components/atoms/CustomButton';
 import {FilterStyles} from './FilterStyles';
 import Strings from '../../../utils/Strings';
 
-const FilterImg = '../../../assets/Images/FilterIcon.png';
-const CalendarImg = '../../../assets/Images/CalendarIcon.png';
+ const FilterImg = '../../../assets/Images/FilterStatus.jpg';
+ const CalendarImg = '../../../assets/Images/Calender.png';
+ const FilterMain = '../../../assets/Images/FilterIcon.png';
 
 const Filters = ({
   handleWOnumberfilter,
@@ -28,15 +29,15 @@ const Filters = ({
         textStyle={FilterStyles.txtStyle}
         onClick={handleWODatefilter}
         imageUrl={require(CalendarImg)}
-        imageStyle={FilterStyles.IconStyle}
+        imageStyle={FilterStyles.calenderIconStyle}
       />
       <CustomButton
         btnStyle={FilterStyles.filterView}
         text={Strings.STATUS}
         textStyle={FilterStyles.txtStyle}
         onClick={handleStatusFilter}
-        imageUrl={require(FilterImg)}
-        imageStyle={FilterStyles.IconStyle}
+        imageUrl={require(FilterMain)}
+        imageStyle={FilterStyles.filterIconStyle}
       />
     </View>
   );

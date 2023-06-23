@@ -176,19 +176,33 @@ export const EquipmentStyles = StyleSheet.create({
   notesMain: {alignSelf: alignProps.ITEMSCENTER, marginRight: 10},
   eqptTxtView: {
     color: Colors.black3,
-    fontSize: FontsValues.SEMIMEDIUM,
+    fontSize: 16,
+    textTransform:'capitalize',
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: LettersSpacing.EMSMALLWide,
   },
   srNoView: {flexDirection: FlexProps.DIRECTIONROW, marginTop: 3},
   srNoTxt: {
     marginRight: 5,
-    marginTop: 3,
+    // marginTop: 3,
     color: Colors.black3,
-    fontSize: FontsValues.VERYSMALL,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    letterSpacing: LettersSpacing.EMSMALLWide,
+    fontSize: 12,
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    letterSpacing: 0.5,
+    marginTop:2,
   },
+  imageStyle: {
+    height: 48,
+    width: 48,
+  },
+  imagetagView:{flexDirection: FlexProps.DIRECTIONROW,marginLeft:5,marginTop:2},
+  imageLeft: {marginLeft: 4},
+  imagesView: {
+    paddingHorizontal: 8,
+    marginTop: 5,
+    flexDirection: FlexProps.DIRECTIONROW,
+  },
+  apiImage: {flex: 1, flexDirection: FlexProps.DIRECTIONROW},
   tagImgView: {
     height: 20,
     width: 55,
@@ -303,6 +317,12 @@ export const EquipmentStyles = StyleSheet.create({
     fontSize: FontsValues.MEDIUM,
     color: Colors.black,
   },
+  equipImg:{
+    flexDirection: FlexProps.DIRECTIONROW, marginTop: 2,
+  },
+  equipImgView:{paddingLeft: 7},
+  iconView:{marginTop: 28, marginLeft: 5},
+  bottomStyle:{marginBottom:300},
 });
 
 export default EquipmentStyles;

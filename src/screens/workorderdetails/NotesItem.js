@@ -1,5 +1,5 @@
 import React, {useState, useEffect} from 'react';
-import {View, Text, TouchableOpacity, Image,StyleSheet} from 'react-native';
+import {View, Text, TouchableOpacity, Image, StyleSheet} from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import moment from 'moment';
 import NoteEditDeleteModal from '../notes/modals/NoteEditDeleteModal';
@@ -7,6 +7,7 @@ import {WoDetailsStyles} from './WoDetailsStyles';
 import {IconSizes, YEARMONTHDATE} from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
+
 
 const NotesItem = ({item, params, action, refresh, selectedNoteId}) => {
   const [notesViewExpanded, setNotesViewExpanded] = useState(true);
@@ -44,46 +45,62 @@ const NotesItem = ({item, params, action, refresh, selectedNoteId}) => {
           style={WoDetailsStyles.IconNoteView}
           onPress={() => setNotesViewExpanded(!notesViewExpanded)}>
           <View style={WoDetailsStyles.IconNoteView}>
-            <View style={WoDetailsStyles.threeview}>
-              <Image
-                source={
-                  notesViewExpanded
-                    ? require('../../assets/Images/profile.png')
-                    : require('../../assets/Images/profile.png')
-                }
-                size={IconSizes.SMALL}
-                color={Colors.shadow}
-              />
-              <Text style={WoDetailsStyles.NoteSubjectView} numberOfLines={1}>
-                {item.title}
-              </Text>
-            </View>
-
-            <View style={WoDetailsStyles.threeview}>
-              <View>
-                <Text style={WoDetailsStyles.reqDatesTxt}>
-                  {moment(item.date_created).format(YEARMONTHDATE.MMDDYYYY)} -{' '}
-                  {moment(item.date_created).format(YEARMONTHDATE.HHMMA)}
+            <View style={WoDetailsStyles.threeiconsView}>
+              <View style={WoDetailsStyles.oneView}>
+                <Image
+                  source={
+                    notesViewExpanded
+                      ? require('../../assets/Images/profile.png')
+                      : require('../../assets/Images/profile.png')
+                  }
+                  size={IconSizes.SMALL}
+                  color={Colors.shadow}
+                />
+                <Text style={WoDetailsStyles.NoteSubjectView} numberOfLines={1}>
+                  {item.title}
                 </Text>
+                {notesViewExpanded === true ? (
+                  <Icon
+                    name={Strings.CHEVRONDOWNOUTLINE}
+                    size={IconSizes.VERYSMALL}
+                    color={Colors.black2}
+                    style={WoDetailsStyles.itemExpandingView}
+                  />
+                ) : (
+                  <Icon
+                    name={Strings.CHEVRONBACK}
+                    size={IconSizes.VERYSMALL}
+                    color={Colors.black2}
+                    style={WoDetailsStyles.itemExpandingView}
+                  />
+                )}
               </View>
-              <View>
-                <TouchableOpacity
-                  style={WoDetailsStyles.threeview}
-                  onPress={event =>
-                    handleOpenModal(item.id, event.nativeEvent.pageY)
-                  }>
-                  <View>
-                    <Icon
-                      name={Strings.ELLIPSISVERTICAL}
-                      size={IconSizes.SMALL}
-                    />
-                  </View>
-                </TouchableOpacity>
+
+              <View style={WoDetailsStyles.oneView}>
+                <View style={WoDetailsStyles.itemDateView}>
+                  <Text style={WoDetailsStyles.reqDatesTxt}>
+                    {moment(item.date_created).format(YEARMONTHDATE.MMDDYYYY)} -{' '}
+                    {moment(item.date_created).format(YEARMONTHDATE.HHMMA)}
+                  </Text>
+                </View>
+                <View>
+                  <TouchableOpacity
+                    style={WoDetailsStyles.threeview}
+                    onPress={event =>
+                      handleOpenModal(item.id, event.nativeEvent.pageY)
+                    }>
+                    <View>
+                      <Icon
+                        name={Strings.ELLIPSISVERTICAL}
+                        size={IconSizes.SMALL}
+                      />
+                    </View>
+                  </TouchableOpacity>
+                </View>
               </View>
             </View>
           </View>
         </TouchableOpacity>
-
         {notesViewExpanded === true && (
           <View>
             <View style={WoDetailsStyles.NotesDetailMainView}>
@@ -94,7 +111,10 @@ const NotesItem = ({item, params, action, refresh, selectedNoteId}) => {
           </View>
         )}
       </View>
-      {/* Render the modal */}
+      <View style={WoDetailsStyles.lineCenterView}>
+        <View style={WoDetailsStyles.lineViewNotes}/>
+      </View>
+
       <NoteEditDeleteModal
         visible={notesHistoryModalVisible && selectedItemId === item.id}
         onClose={handleCloseModal}
@@ -109,10 +129,9 @@ const NotesItem = ({item, params, action, refresh, selectedNoteId}) => {
 };
 const styles = StyleSheet.create({
   SelectedNote: {
-    padding:20,
+    padding: 20,
     backgroundColor: Colors.tochableColor,
   },
-
 });
 
 export default NotesItem;

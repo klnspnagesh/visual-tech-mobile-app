@@ -29,6 +29,7 @@ import {
   TODAY,
   YESTERDAY,
   EMAILS,
+  WINDOWWIDTH,
   ADDEMAIL,
   ADDCALL,
   ADDTECHNICIAN,
@@ -37,10 +38,10 @@ import {readMailsFromCust} from '../../services/AuthService';
 import ActionButton from 'react-native-action-button';
 import {SubNavigation} from '../../navigation/SubNavigation';
 
-const CHAT_ICON = require('../../assets/Images/focussed_Chat.png');
+const CHAT_ICON = require('../../assets/Images/FocussedChat.png');
 const EMAIL_ICON = require('../../assets/Images/EmailIcon.png');
 const CALL_ICON = require('../../assets/Images/Call_FAB.png');
-const FAB_OPEN_ICON = require('../../assets/Images/add_main.png');
+const FAB_OPEN_ICON = require('../../assets/Images/AddMain.png');
 
 const Communication = ({route, navigation}) => {
   const [search] = useState('');
@@ -208,9 +209,15 @@ const Communication = ({route, navigation}) => {
       />
       <Search
         value={search}
-        width={SearchDimensions.WIDTH}
-        height={SearchDimensions.HEIGHT}
         onChangeText={text => searchFilterFunction(text)}
+        width={(WINDOWWIDTH * 95) / 100}
+        height={SearchDimensions.HEIGHT}
+        borderWidth={1}
+        borderColor={'grey'}
+        placeholder={'Name '}
+        inputStyle={{fontFamily: 'SofiaProMedium'}}
+        borderBottomColor={'none'}
+        borderBottomWidth={1}
       />
       {!loading ? (
         <View style={CommunicationsStyles.listStyle}>

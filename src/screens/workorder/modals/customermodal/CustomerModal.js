@@ -8,13 +8,13 @@ import {
   Image,
 } from 'react-native';
 import {CustomerModalStyles} from './CustomerModalStyles';
-import {AttachmentDimensions} from '../../../../utils/Values';
+import {AttachmentDimensions, ModalPositions} from '../../../../utils/Values';
 import CustomText from '../../../../components/atoms/CustomText';
 import Strings from '../../../../utils/Strings';
 
 const CustomerImg = '../../../../assets/Images/customerImg.png';
-const ForwardImg = '../../../../assets/Images/arrow_main.png';
-const CallImg = '../../../../assets/Images/callImg.png';
+const ForwardImg = '../../../../assets/Images/ForwardArrow.png';
+const CallImg = '../../../../assets/Images/Calling.png';
 const ChatImg = '../../../../assets/Images/chatImg.png';
 const LocationImg = '../../../../assets/Images/locationImg.png';
 
@@ -22,7 +22,7 @@ const CustomerModal = ({...props}) => {
   return (
     <View>
       <Modal
-        animationType="fade"
+        animationType={ModalPositions.FADE}
         transparent={true}
         propagateSwipe={true}
         visible={props.props3}>

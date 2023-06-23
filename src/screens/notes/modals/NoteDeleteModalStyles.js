@@ -11,14 +11,14 @@ import {
   ImageDimensions,
   ModalPositions,
 } from '../../../utils/Values';
-import { WINDOWWIDTH } from '../../../utils/constants';
+import {WINDOWWIDTH} from '../../../utils/constants';
 
 export const NoteDeleteStyles = StyleSheet.create({
   mainView: {
     flex: 1,
     justifyContent: alignProps.ITEMSCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    backgroundColor:Colors.modalbgColor,
+    backgroundColor: Colors.modalbgColor,
   },
   fisrtView: {flexDirection: FlexProps.DIRECTIONROW},
   modalView: {
@@ -38,7 +38,7 @@ export const NoteDeleteStyles = StyleSheet.create({
     borderRadius: 2,
   },
   ImageGalleryView: {
-    padding:paddingValues.PADDING_10,
+    padding: paddingValues.PADDING_10,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.SPACEBETWEEN,
   },
@@ -71,16 +71,16 @@ export const NoteDeleteStyles = StyleSheet.create({
     width: ImageDimensions.WIDTHMEDIUM,
     marginTop: 2,
   },
-  footerView:{
+  footerView: {
     width: '100%',
     height: 35,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.SPACEBETWEEN,
     alignItems: alignProps.ITEMSCENTER,
-    position:ModalPositions.ABSOLUTE,
-    top:15,
+    position: ModalPositions.ABSOLUTE,
+    top: 15,
   },
-  callView:{
+  callView: {
     flexDirection: FlexProps.DIRECTIONROW,
     borderColor: Colors.iconColor,
     borderTopWidth: 1,
@@ -90,15 +90,15 @@ export const NoteDeleteStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: alignProps.ITEMSCENTER,
   },
-  calltxtStyle:{
+  calltxtStyle: {
     fontSize: FontsValues.SEMISMALL,
     color: Colors.black3,
     marginLeft: 5,
     lineHeight: 18,
-    fontFamily:FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: LettersSpacing.NORMAL,
   },
-  chatViewStyle:{
+  chatViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
     borderColor: Colors.iconColor,
     borderTopWidth: 1,
@@ -107,15 +107,15 @@ export const NoteDeleteStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: alignProps.ITEMSCENTER,
   },
-  chatTxtStyle:{
+  chatTxtStyle: {
     fontSize: FontsValues.SEMISMALL,
     color: Colors.black3,
     marginLeft: 5,
     lineHeight: 18,
-    fontFamily:FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: LettersSpacing.NORMAL,
   },
-  locationViewStyle:{
+  locationViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
     borderColor: Colors.iconColor,
     borderTopWidth: 1,
@@ -125,12 +125,12 @@ export const NoteDeleteStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: alignProps.ITEMSCENTER,
   },
-  locationTxtStyle:{
+  locationTxtStyle: {
     fontSize: FontsValues.SEMISMALL,
     color: Colors.black3,
     marginLeft: 5,
     lineHeight: 18,
-    fontFamily:FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: LettersSpacing.NORMAL,
   },
   modalfirst: {
@@ -151,7 +151,7 @@ export const NoteDeleteStyles = StyleSheet.create({
     fontSize: FontsValues.SMALL,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
-    marginTop:5,
+    marginTop: 5,
   },
   headertext3: {
     fontSize: FontsValues.SMALL,
@@ -159,7 +159,11 @@ export const NoteDeleteStyles = StyleSheet.create({
     color: Colors.black3,
     paddingTop: 7,
   },
-  dateandtext:{flexDirection:FlexProps.DIRECTIONROW,marginRight:10,marginTop:5},
+  dateandtext: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    marginRight: 10,
+    marginTop: 5,
+  },
   contentheadertext: {
     fontSize: FontsValues.SMALL,
     letterSpacing: LettersSpacing.EMSMALLWide,
@@ -167,17 +171,17 @@ export const NoteDeleteStyles = StyleSheet.create({
     color: Colors.black3,
     paddingTop: 5,
     paddingHorizontal: 20,
-    width:WINDOWWIDTH * 98 / 100,
+    width: (WINDOWWIDTH * 98) / 100,
   },
   img: {
     height: ImageDimensions.HEIGHTSALL,
-    width:ImageDimensions.WIDTHSMALL,
+    width: ImageDimensions.WIDTHSMALL,
     marginTop: 12,
-    marginRight:10,
+    marginRight: 10,
   },
   close: {
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent:alignProps.SPACEBETWEEN,
+    justifyContent: alignProps.SPACEBETWEEN,
   },
   centeredView: {
     flex: 1,
@@ -188,6 +192,7 @@ export const NoteDeleteStyles = StyleSheet.create({
     backgroundColor: Colors.white,
     maxHeight: '30%',
     borderRadius: 10,
+    width: '95%',
   },
   scrollViewContent: {
     flexGrow: 1,
@@ -220,7 +225,7 @@ export const NoteDeleteStyles = StyleSheet.create({
     justifyContent: alignProps.ITEMSCENTER,
     alignContent: alignProps.ITEMSCENTER,
   },
-  buttonContainerView4:{ flexDirection: FlexProps.DIRECTIONROW, marginTop: 20 },
+  buttonContainerView4: {flexDirection: FlexProps.DIRECTIONROW, marginTop: 20},
   buttonContainer4: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.SPACEAROUND,
@@ -235,8 +240,8 @@ export const NoteDeleteStyles = StyleSheet.create({
   buttonText4: {
     color: Colors.white,
   },
-  cancelBgc4:{ backgroundColor: Colors.black },
-  deleteBgc4:{ backgroundColor: Colors.red3 },
+  cancelBgc4: {backgroundColor: Colors.black},
+  deleteBgc4: {backgroundColor: Colors.red3},
   modalContainer5: {
     flex: 1,
     backgroundColor: Colors.modalbgColor,

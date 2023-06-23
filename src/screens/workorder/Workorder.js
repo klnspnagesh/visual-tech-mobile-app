@@ -13,7 +13,7 @@ import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
 import moment from 'moment';
-import {FontsValues, IconSizes, SearchDimensions} from '../../utils/Values';
+import {FontsFamily, FontsValues, IconSizes, SearchDimensions} from '../../utils/Values';
 import {WODateFilter} from '../../utils/constants';
 
 const Workorder = ({navigation, route}) => {
@@ -110,6 +110,11 @@ const Workorder = ({navigation, route}) => {
         value={search}
         width={SearchDimensions.WIDTH}
         height={SearchDimensions.HEIGHT}
+        backgroundColor={Colors.searchbgColor}
+        placeholder={Strings.SEARCH}
+        inputStyle={{fontFamily:FontsFamily.SOFIAPROMEDIUM}}
+        borderBottomWidth={2}
+        borderBottomColor={Colors.shadowColor}
       />
       {loading === false ? (
         <WorkorderList
