@@ -23,6 +23,16 @@ export const Status = {
   HOLD: 'Hold',
 };
 
+export const DocumentPicker = {
+  IMAGE: 'image',
+  CALENDAR: 'calendar',
+  LOCATION: 'location',
+  AUDIO: 'audio',
+  VIDEO:'video',
+};
+
+
+
 export const ComType = {
   CHATS: 'Chats',
   CALLS: 'Calls',

@@ -1,7 +1,19 @@
 import React from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, Animated, Image } from 'react-native';
+import {
+  StyleSheet,
+  Text,
+  View,
+  TouchableOpacity,
+  Animated,
+  Image,
+} from 'react-native';
 import PropTypes from 'prop-types';
-import { FlexProps, JustifyContentProps, ToggleSwitchPositions, alignProps } from '../../utils/Values';
+import {
+  FlexProps,
+  JustifyContentProps,
+  ToggleSwitchPositions,
+  alignProps,
+} from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import Icon from 'react-native-vector-icons/Ionicons';
 
@@ -58,13 +70,13 @@ export default class ToggleSwitch extends React.Component {
     justifyContent: JustifyContentProps.CONTENTCENTER,
     position: 'absolute',
     backgroundColor: this.props.isOn,
-    transform: [{ translateX: this.offsetX }],
+    transform: [{translateX: this.offsetX}],
     width: this.dimensions.circleWidth,
     height: this.dimensions.circleHeight,
   });
 
   handleToggle = () => {
-    const { isOn, onToggle } = this.props;
+    const {isOn, onToggle} = this.props;
     if (onToggle) {
       onToggle(!isOn);
     }
@@ -75,7 +87,9 @@ export default class ToggleSwitch extends React.Component {
   }
 
   animateSwitch = () => {
-    const toValue = this.props.isOn ? this.dimensions.width - this.dimensions.translateX : 0;
+    const toValue = this.props.isOn
+      ? this.dimensions.width - this.dimensions.translateX
+      : 0;
 
     Animated.timing(this.offsetX, {
       toValue,
@@ -88,7 +102,9 @@ export default class ToggleSwitch extends React.Component {
     return (
       <View style={styles.container}>
         {this.props.label ? (
-          <Text style={[styles.labelStyle, this.props.labelStyle]}>{this.props.label}</Text>
+          <Text style={[styles.labelStyle, this.props.labelStyle]}>
+            {this.props.label}
+          </Text>
         ) : null}
         <TouchableOpacity
           disabled={this.props.disabled}
@@ -98,21 +114,20 @@ export default class ToggleSwitch extends React.Component {
           <View style={styles.toggletext}>{this.props.text}</View>
 
           <Animated.View style={this.createInsideCircleStyle()}>
-          {this.props.isOn ? (
-            <View style={[styles.innercircle]}>
-              <Image
-                style={styles.ticImage}
-                source={require('../../assets/Images/toggleon.png')}
-              />
-            </View>
-          ) : (
-            <View style={[styles.innercircle]}>
-              <View style={styles.closeIcon}>
-                <Icon name={'close'} color="black"/>
-               
+            {this.props.isOn ? (
+              <View style={[styles.innercircle]}>
+                <Image
+                  style={styles.ticImage}
+                  source={require('../../assets/Images/toggleon.png')}
+                />
               </View>
-            </View>
-          )}
+            ) : (
+              <View style={[styles.innercircle]}>
+                <View style={styles.closeIcon}>
+                  <Icon name={'close'} color={Colors.black} />
+                </View>
+              </View>
+            )}
           </Animated.View>
         </TouchableOpacity>
       </View>
@@ -139,8 +154,8 @@ const styles = StyleSheet.create({
     left: '0.2%',
   },
   innercircleoff: {
-     marginRight:30,
-     marginTop:2,
+    marginRight: 30,
+    marginTop: 2,
     // position: ToggleSwitchPositions.ABSOLUTE,
     // alignItems: alignProps.ITEMSCENTER,
     // justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -168,31 +183,30 @@ const styles = StyleSheet.create({
     right: 5,
   },
   closeIcon: {
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: alignProps.ITEMSCENTER,
+    justifyContent: JustifyContentProps.center,
     width: 23,
     height: 23,
-     marginRight:5,
-      borderWidth: 1,
+    marginRight: 5,
+    borderWidth: 1,
     borderRadius: 16.5,
-    backgroundColor:'white',
+    backgroundColor: Colors.white,
     // borderColor: 'black',
-   
-    marginTop:2
+
+    marginTop: 2,
     // marginRight:20
   },
   closeIconImage: {
     width: 20,
     height: 20,
-    backgroundColor:"white",
+    backgroundColor: Colors.white,
     // marginRight:30
-    
   },
   alignRight: {
-  //   position: 'absolute',
-  // alignItems: 'center',
-  // justifyContent: 'center',
-  // right: 0,
+    //   position: 'absolute',
+    // alignItems: 'center',
+    // justifyContent: 'center',
+    // right: 0,
   },
   alignLeft: {
     // position: 'absolute',

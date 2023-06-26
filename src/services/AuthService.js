@@ -81,6 +81,7 @@ export const workorderListAsync = async userId => {
 };
 
 export const generateTokenAsync = async user => {
+  
   const res = await RNFetchBlob.config({
     trusty: true,
   })
@@ -107,12 +108,14 @@ export const generateTokenAsync = async user => {
 };
 
 export const getContactsAsync = async () => {
+  const token = await getUserFromStorageAsync(TOKEN);
   const res = await RNFetchBlob.config({
     trusty: true,
   })
     .fetch(APIMETHODS.GET, DEV_NINEPACK_URL + GET_TECH_ENDPOINT, {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
+      Authorization: `Bearer ${token}`, // Add the authorization token here
     })
     .then(resp => resp.json())
     .then(resJson => {
@@ -127,8 +130,10 @@ export const getContactsAsync = async () => {
   return res;
 };
 
-export const readMailsFromCust = async inpObj => {
+
+export const readMailsFromCust = async (inpObj) => {
   try {
+    const token = await getUserFromStorageAsync(TOKEN);
     const res = await RNFetchBlob.config({
       trusty: true,
     })
@@ -139,6 +144,7 @@ export const readMailsFromCust = async inpObj => {
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
+          Authorization: `Bearer ${token}`, // Add the authorization token here
         },
 
         JSON.stringify(inpObj),
@@ -152,3 +158,4 @@ export const readMailsFromCust = async inpObj => {
     return res;
   } catch (error) {}
 };
+

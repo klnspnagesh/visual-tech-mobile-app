@@ -10,7 +10,6 @@ import Strings from '../../utils/Strings';
 
 
 const NotesItem = ({item, params, action, refresh, selectedNoteId}) => {
-  console.log(item, params, action, refresh, selectedNoteId)
   const [notesViewExpanded, setNotesViewExpanded] = useState(true);
   const [notesHistoryModalVisible, setNotesHistoryModalVisible] =
     useState(false);

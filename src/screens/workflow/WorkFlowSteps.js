@@ -14,7 +14,6 @@ import {Status, WINDOWWIDTH} from '../../utils/constants';
 
 const WorkFlowSteps = ({
   item,
-  label,
   checked: defaultChecked,
   onChange,
   navigation,
@@ -43,11 +42,7 @@ const WorkFlowSteps = ({
 
   const handleTextInputChange = text => {
     setTextInputValue(text);
-    if (text !== '') {
-      setIsToggleOn(true);
-    } else {
-      setIsToggleOn(false);
-    }
+    setIsToggleOn(text !== '' ? true : false);
   };
 
   const showDatePicker = () => {
@@ -59,7 +54,6 @@ const WorkFlowSteps = ({
   };
 
   const handleConfirm = date => {
-    console.warn('A date has been picked: ', date);
     hideDatePicker();
     setIsToggleOn(true);
   };
@@ -372,13 +366,13 @@ const WorkFlowSteps = ({
                   {checked ? (
                     <Icon
                       name="checkmark"
-                      size={24}
+                      size={IconSizes.LARGE}
                       style={WorkFlowStyles.checkMark}
                     />
                   ) : (
                     <Icon
                       name="stop"
-                      size={24}
+                      size={IconSizes.LARGE}
                       color={Colors.white}
                       style={WorkFlowStyles.checkMark}
                     />
