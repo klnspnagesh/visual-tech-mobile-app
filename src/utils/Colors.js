@@ -66,4 +66,10 @@ export default {
   ToggleSwitchbgColor: '#ecf0f1',
   PickerbgColor: '#1f1f1f',
   FAB_BTNCOLOR: '#4189CD',
+  PICKERNOTES:'#d55f29',
+  PICKERCALENDER:'#10b86f',
+  PICKERAUDIO:'#879fd2',
+  PICKERVIDEO:'#c697f2',
+  PICKERLOCATION:'#69ac5f',
+  PICKERIMAGE:'#f2629c',
 };

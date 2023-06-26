@@ -7,10 +7,11 @@ import {
   StyleSheet,
 } from 'react-native';
 import DocumentPicker from 'react-native-document-picker';
-import { FlexProps, alignProps,JustifyContentProps } from '../../../utils/Values';
+import { FlexProps, alignProps,JustifyContentProps,ModalPositions,IconSizes} from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import { WINDOWWIDTH } from '../../../utils/constants';
 import Strings from '../../../utils/Strings';
+import Icon from 'react-native-vector-icons/Ionicons';
 
 const AttachPickerModal = ({
   handleAttachPickerModal,
@@ -23,21 +24,21 @@ const AttachPickerModal = ({
     try {
       let res;
       switch (type) {
-        case 'image':
+        case DocumentPicker.IMAGE:
           res = await DocumentPicker.pick({
             type: [DocumentPicker.types.images],
           });
           break;
-        case 'calendar':
+        case DocumentPicker.CALENDER:
           break;
-        case 'location':
+        case DocumentPicker.LOCATION:
           break;
-        case 'audio':
+        case DocumentPicker.AUDIO:
           res = await DocumentPicker.pick({
             type: [DocumentPicker.types.audio],
           });
           break;
-        case 'video':
+        case DocumentPicker.VIDEO:
           res = await DocumentPicker.pick({
             type: [DocumentPicker.types.video],
           });
@@ -59,34 +60,42 @@ const AttachPickerModal = ({
       <Modal
         visible={handleAttachPickerCloseModal}
         transparent={true}
-        animationType="fade">
+        animationType={ModalPositions.FADE}>
         <TouchableOpacity
           style={styles.modalContainer}
           activeOpacity={1}
           onPress={handleAttachPickerModal}>
           <View style={styles.modalContent}>
             <View style={styles.mainView}>
-              <TouchableOpacity onPress={() => openDocumentPicker('image')}>
+              <TouchableOpacity onPress={() => openDocumentPicker(DocumentPicker.IMAGE)}>
                 <View>
-                  <View style={styles.viewStyles}/>
+                  <View style={styles.viewStyles}>
+                  <Icon name={'image'} color={Colors.PICKERIMAGE} size={IconSizes.MEDIUM}/>
+                  </View>
                   <Text style={styles.txtStyles}>{Strings.IMAGE}</Text>
                 </View>
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => openDocumentPicker('location')}>
+              <TouchableOpacity onPress={() => openDocumentPicker(DocumentPicker.LOCATION)}>
                 <View>
-                  <View style={styles.viewStyles}/>
+                <View style={styles.viewStyles}>
+                  <Icon name={'location'} color={Colors.PICKERLOCATION}  size={IconSizes.MEDIUM}/>
+                  </View>
                   <Text style={styles.txtStyles}>{Strings.LOCATION}</Text>
                 </View>
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => openDocumentPicker('video')}>
+              <TouchableOpacity onPress={() => openDocumentPicker(DocumentPicker.VIDEO)}>
                 <View>
-                  <View style={styles.viewStyles}/>
+                <View style={styles.viewStyles}>
+                  <Icon name={'logo-youtube'} color={Colors.PICKERVIDEO}  size={IconSizes.MEDIUM}/>
+                  </View>
                   <Text style={styles.txtStyles}>{Strings.VIDEO}</Text>
                 </View>
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => openDocumentPicker('audio')}>
+              <TouchableOpacity onPress={() => openDocumentPicker(DocumentPicker.AUDIO)}>
                 <View>
-                  <View style={styles.viewStyles}/>
+                <View style={styles.viewStyles}>
+                  <Icon name={'musical-note'} color={Colors.PICKERAUDIO}  size={IconSizes.MEDIUM}/>
+                  </View>
                   <Text style={styles.txtStyles}>{Strings.AUDIO}</Text>
                 </View>
               </TouchableOpacity>
@@ -95,13 +104,17 @@ const AttachPickerModal = ({
             <View style={styles.SecondmainView}>
               <TouchableOpacity>
                 <View>
-                  <View style={styles.view2Styles}/>
+                  <View style={styles.view2Styles}>
+                  <Icon name={'calendar-outline'} color={Colors.PICKERCALENDER}  size={IconSizes.MEDIUM}/>
+                    </View>
                   <Text style={styles.txtStyles}>{Strings.CALENDER}</Text>
                 </View>
               </TouchableOpacity>
               <TouchableOpacity>
                 <View>
-                  <View style={styles.SecondviewStyles}/>
+                  <View style={styles.SecondviewStyles}>
+                  <Icon name={'clipboard-outline'} color={Colors.PICKERNOTES}  size={IconSizes.MEDIUM}/>
+                    </View>
                   <Text style={styles.lstTxtStyle}>{Strings.NOTES}</Text>
                 </View>
               </TouchableOpacity>

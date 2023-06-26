@@ -9,8 +9,10 @@ import {
   CHAT_AUTH_ENDPOINT,
   GET_TECH_ENDPOINT,
   GET_EMAILS_ENDPOINT,
+  TOKEN,
 } from '../utils/constants';
 import {saveUserInLocalStorageAsync} from './LocalStorage';
+import { getUserFromStorageAsync } from './LocalStorage';
 
 export const loginAsync = async (username, password, companyId) => {
   try {
@@ -33,6 +35,10 @@ export const loginAsync = async (username, password, companyId) => {
             resJson.data.technician_name,
             EMP_NAME,
           );
+          await saveUserInLocalStorageAsync(
+            resJson.data.token,
+            TOKEN,
+          );
         }
         return resJson;
       })
@@ -46,25 +52,36 @@ export const loginAsync = async (username, password, companyId) => {
 
 export const workorderListAsync = async userId => {
   try {
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(APIMETHODS.GET, DEV_NINEPACK_URL + `/workorder/list/${userId}`, {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-      })
-      .then(resp => resp.json())
-      .then(async resJson => {
-        return resJson;
-      })
-      .catch(err => {
-        return err;
-      });
-    return res;
-  } catch (error) {}
+    const token = await getUserFromStorageAsync(TOKEN);
+
+
+    const headers = {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `Bearer ${token}`,
+    };
+
+
+    const url = DEV_NINEPACK_URL + `/workorder/list/${userId}`;
+
+    const response = await fetch(url, {
+      method: APIMETHODS.GET,
+      headers: headers,
+    });
+
+    if (!response.ok) {
+      throw new Error('Request failed with status ' + response.status);
+    }
+    const responseJson = await response.json();
+    return responseJson;
+  } catch (error) {
+    console.error(error);
+    throw error;
+  }
 };
 
 export const generateTokenAsync = async user => {
+  
   const res = await RNFetchBlob.config({
     trusty: true,
   })
@@ -91,12 +108,14 @@ export const generateTokenAsync = async user => {
 };
 
 export const getContactsAsync = async () => {
+  const token = await getUserFromStorageAsync(TOKEN);
   const res = await RNFetchBlob.config({
     trusty: true,
   })
     .fetch(APIMETHODS.GET, DEV_NINEPACK_URL + GET_TECH_ENDPOINT, {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
+      Authorization: `Bearer ${token}`, // Add the authorization token here
     })
     .then(resp => resp.json())
     .then(resJson => {
@@ -111,8 +130,10 @@ export const getContactsAsync = async () => {
   return res;
 };
 
-export const readMailsFromCust = async inpObj => {
+
+export const readMailsFromCust = async (inpObj) => {
   try {
+    const token = await getUserFromStorageAsync(TOKEN);
     const res = await RNFetchBlob.config({
       trusty: true,
     })
@@ -123,6 +144,7 @@ export const readMailsFromCust = async inpObj => {
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
+          Authorization: `Bearer ${token}`, // Add the authorization token here
         },
 
         JSON.stringify(inpObj),
@@ -136,3 +158,4 @@ export const readMailsFromCust = async inpObj => {
     return res;
   } catch (error) {}
 };
+

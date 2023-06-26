@@ -96,7 +96,6 @@ const WorkOrderDetails = ({route, navigation}) => {
     setLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await getWorkorderDetailsasync(sono, user, custNo);
-
     setWorkOrderList(res?.WorkOrderDetails?.equipments);
     setWorkOrderTechnician(res?.WorkOrderDetails?.Technician);
     setworkodrDetailsTags(res?.WorkOrderDetails?.tags);

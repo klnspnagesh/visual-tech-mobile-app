@@ -63,7 +63,7 @@ const Communication = ({route, navigation}) => {
         list.reduce((acc, item) => {
           const itemDate = item.date ? item.date : item.dateCreated;
           const dateCreated = moment(new Date(itemDate)).format(FilterDate);
-          console.log(dateCreated);
+
           if (!acc[dateCreated]) {
             acc[dateCreated] = {
               title: dateCreated,
@@ -135,7 +135,6 @@ const Communication = ({route, navigation}) => {
     const sortComByDate = [...communicationList].filter(
       item => item.title === moment(date).format(COVFILTERDATE) && item,
     );
-    console.log(sortComByDate);
     setFilteredConv(sortComByDate);
     hideDatePicker();
     setLoading(false);
@@ -215,7 +214,6 @@ const Communication = ({route, navigation}) => {
         borderWidth={1}
         borderColor={'grey'}
         placeholder={'Name '}
-        inputStyle={{fontFamily: 'SofiaProMedium'}}
         borderBottomColor={'none'}
         borderBottomWidth={1}
       />

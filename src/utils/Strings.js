@@ -162,6 +162,8 @@ export default {
   VIDEO:'Video',
   CALENDER:'Calender',
   PHOTOSCREEN:'Photoscreen',
+  NOWORKFLOWS:'No WorkFlows.',
+  NORELATEDSTEPS:'There are no Related Steps',
 };
 
 
