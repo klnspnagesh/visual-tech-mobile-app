@@ -10,7 +10,7 @@ import Colors from '../../utils/Colors';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import Search from '../workorder/search/Search';
 import {SearchDimensions} from '../../utils/Values';
-import {WINDOWWIDTH} from '../../utils/constants';
+import {Status, WINDOWWIDTH} from '../../utils/constants';
 
 const WorkFlowSteps = ({
   item,
@@ -19,20 +19,14 @@ const WorkFlowSteps = ({
   onChange,
   navigation,
 }) => {
-  // console.log(item, 'sudheer');
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
     React.useState(false);
-  const [DropDownViewExpanded, setDropDownViewExpanded] = React.useState(false);
   const [isToggleOn, setIsToggleOn] = React.useState(false);
   const [checked, setChecked] = React.useState(defaultChecked || false);
   const [isDatePickerVisible, setDatePickerVisibility] = React.useState(false);
   const [textInputValue, setTextInputValue] = React.useState('');
   const [isDropDownExpanded, setDropDownExpanded] = React.useState(false);
   const [selectedOption, setSelectedOption] = React.useState('');
-
-  // const handleToggle = () => {
-  //   setIsToggleOn(prevState => !prevState);
-  // };
 
   const handleToggle = () => {
     setIsToggleOn(prevState => !prevState);
@@ -44,15 +38,15 @@ const WorkFlowSteps = ({
     if (onChange) {
       onChange(newChecked);
     }
-    setIsToggleOn(newChecked); // Set the toggle state based on the newChecked value
+    setIsToggleOn(newChecked);
   };
 
   const handleTextInputChange = text => {
     setTextInputValue(text);
     if (text !== '') {
-      setIsToggleOn(true); // Turn on the toggle when the text input value is not empty
+      setIsToggleOn(true);
     } else {
-      setIsToggleOn(false); // Turn off the toggle when the text input value is empty
+      setIsToggleOn(false);
     }
   };
 
@@ -161,21 +155,11 @@ const WorkFlowSteps = ({
                   iconColor={Colors.iconColor}
                   placeholderTextColor={Colors.detailsSearch}
                 />
-                <View style={{marginLeft: 2}}>
+                <View style={WorkFlowStyles.customtxtinptView}>
                   <View
-                    style={{
-                      height: 42,
-                      width: (WINDOWWIDTH * 25) / 100,
-                      borderWidth: 1,
-                      borderColor: 'black',
-                      borderRadius: 10,
-                    }}>
+                    style={WorkFlowStyles.customTextInput}>
                     <Text
-                      style={{
-                        textAlign: 'center',
-                        marginTop: 10,
-                        color: 'black',
-                      }}>
+                      style={WorkFlowStyles.customText}>
                       Miles
                     </Text>
                   </View>
@@ -331,48 +315,48 @@ const WorkFlowSteps = ({
                 <TouchableOpacity
                   style={WorkFlowStyles.dropDownMainViewSub}
                   onPress={() => {
-                    setSelectedOption('Inprogress');
+                    setSelectedOption(Status.IN_PROGRESS);
                     setIsToggleOn(true);
                     setDropDownExpanded(false);
                   }}>
                   <View style={WorkFlowStyles.dropDownSubView}>
                     <Text style={WorkFlowStyles.dropdownStatusTxt}>
-                      Inprogress
+                     {Status.IN_PROGRESS}
                     </Text>
                   </View>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={WorkFlowStyles.dropDownMainViewSub}
                   onPress={() => {
-                    setSelectedOption('To Do');
+                    setSelectedOption(Status.TO_DO);
                     setIsToggleOn(true);
                     setDropDownExpanded(false);
                   }}>
                   <View style={WorkFlowStyles.dropDownSubView}>
-                    <Text style={WorkFlowStyles.dropdownStatusTxt}>To Do</Text>
+                    <Text style={WorkFlowStyles.dropdownStatusTxt}>{Status.TO_DO}</Text>
                   </View>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={WorkFlowStyles.dropDownMainViewSub}
                   onPress={() => {
-                    setSelectedOption('Hold');
+                    setSelectedOption(Status.HOLD);
                     setIsToggleOn(true);
                     setDropDownExpanded(false);
                   }}>
                   <View style={WorkFlowStyles.dropDownSubView}>
-                    <Text style={WorkFlowStyles.dropdownStatusTxt}>Hold</Text>
+                    <Text style={WorkFlowStyles.dropdownStatusTxt}>{Status.HOLD}</Text>
                   </View>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={WorkFlowStyles.dropDownMainViewSub}
                   onPress={() => {
-                    setSelectedOption('Completed');
+                    setSelectedOption(Status.COMPLETED);
                     setIsToggleOn(true);
                     setDropDownExpanded(false);
                   }}>
                   <View style={WorkFlowStyles.dropDownSubView}>
                     <Text style={WorkFlowStyles.dropdownStatusTxt}>
-                      Completed
+               {Status.COMPLETED}
                     </Text>
                   </View>
                 </TouchableOpacity>
@@ -384,41 +368,24 @@ const WorkFlowSteps = ({
             <View style={WorkFlowStyles.titleSubView}>
               <TouchableOpacity onPress={handleCheckbox} activeOpacity={0.8}>
                 <View
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    marginTop: 5,
-                    marginLeft: 4,
-                  }}>
+                  style={WorkFlowStyles.checkmarkView}>
                   {checked ? (
                     <Icon
                       name="checkmark"
                       size={24}
-                      style={{
-                        height: 24,
-                        width: 24,
-                        borderWidth: 1,
-                        // marginRight: 8,
-                      }}
+                      style={WorkFlowStyles.checkMark}
                     />
                   ) : (
                     <Icon
                       name="stop"
                       size={24}
-                      color="white"
-                      style={{
-                        height: 24,
-                        width: 24,
-                        borderWidth: 1,
-                        // borderRadius: 4,
-                        // marginRight: 8,
-                      }}
+                      color={Colors.white}
+                      style={WorkFlowStyles.checkMark}
                     />
                   )}
-                  {/* <Text>{label}</Text> */}
                 </View>
               </TouchableOpacity>
-              <View style={{marginLeft: 2}}>
+              <View style={WorkFlowStyles.woname}>
                 <Text style={WorkFlowStyles.titleofStep}>{item.name}</Text>
                 <Text style={WorkFlowStyles.required}>{Strings.REQUIRED}</Text>
               </View>
@@ -442,7 +409,7 @@ const WorkFlowSteps = ({
           </View>
         ) : (
           <View>
-            <Text>No Steps Related</Text>
+            <Text>{Strings.NORELATEDSTEPS}</Text>
           </View>
         )}
       </View>

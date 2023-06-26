@@ -175,4 +175,54 @@ export const WorkFlowStyles = StyleSheet.create({
     marginLeft: 40,
   },
   loaderStyle: {marginTop: (WINDOWHEIGHT * 40) / 100},
+  headerView:{
+    flex: 1,
+    flexDirection: FlexProps.DIRECTIONROW,
+    marginTop: 5,
+    paddingHorizontal: 5,
+  },
+  workflownameView:{
+    fontSize: 18,
+    color: Colors.black3,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    marginTop: 3,
+  },
+  workorderLabelView:{
+    paddingHorizontal: 20,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+  },
+  labelText:{
+    color: Colors. grey35,
+    width: (WINDOWWIDTH * 75) / 100,
+  },
+  noWorkFlowsView:{justifyContent: JustifyContentProps.CONTENTCENTER, alignItems: alignProps.ITEMSCENTER},
+  labelStyle:{paddingHorizontal: 18},
+  labelGap:{marginTop: 5},
+  customtxtinptView:{marginLeft: 2},
+  customTextInput:{
+    height: 42,
+    width: (WINDOWWIDTH * 25) / 100,
+    borderWidth: 1,
+    borderColor: Colors.black,
+    borderRadius: 10,
+  },
+  customText:{
+    textAlign: 'center',
+    marginTop: 10,
+    color: Colors.black,
+  },
+  checkmarkView:{
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
+    marginTop: 5,
+    marginLeft: 4,
+  },
+  checkMark:{
+    height: 24,
+    width: 24,
+    borderWidth: 1,
+
+  },
+  woname:{marginLeft: 2},
 });
