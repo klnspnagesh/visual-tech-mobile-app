@@ -17,6 +17,7 @@ const WorkFlowSteps = ({
   checked: defaultChecked,
   onChange,
   navigation,
+  route
 }) => {
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
     React.useState(false);
@@ -26,11 +27,9 @@ const WorkFlowSteps = ({
   const [textInputValue, setTextInputValue] = React.useState('');
   const [isDropDownExpanded, setDropDownExpanded] = React.useState(false);
   const [selectedOption, setSelectedOption] = React.useState('');
-
   const handleToggle = () => {
     setIsToggleOn(prevState => !prevState);
   };
-
   const handleCheckbox = () => {
     const newChecked = !checked;
     setChecked(newChecked);
@@ -61,6 +60,7 @@ const WorkFlowSteps = ({
   return (
     <View key={item.name}>
       <View key={item.name}>
+       
         {item.type === 'Content Only' ? (
           <View style={WorkFlowStyles.mainItemView}>
             <View>

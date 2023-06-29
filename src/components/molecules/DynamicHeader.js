@@ -16,8 +16,11 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import Colors from '../../utils/Colors';
 import {FontsFamily, FontsValues, IconSizes} from '../../utils/Values';
 import Strings from '../../utils/Strings';
+import WorkFlowHeaderModal from '../../screens/workflow/WorkFlowModals/WorkFlowHeaderModal';
 
 const DynamicHeader = ({route, navigation, title}) => {
+  const [WorkflowheaderModalVisible, setWorkflowheaderModalVisible] =
+    React.useState(false);
   const getColor = () => {
     const jobStatus = route?.params?.jobStatus;
     const color = getStatusColor(jobStatus);
@@ -44,7 +47,7 @@ const DynamicHeader = ({route, navigation, title}) => {
 
           <Text style={styles.titleColor}>{title}</Text>
 
-          <TouchableOpacity>
+          <TouchableOpacity onPress={() => setWorkflowheaderModalVisible(true)}>
             <Icon
               name={'ellipsis-vertical'}
               size={IconSizes.SMALL}
@@ -70,6 +73,12 @@ const DynamicHeader = ({route, navigation, title}) => {
           </View>
         </View>
         <View style={[styles.bottomLine, {borderBottomColor: getColor()}]} />
+        <WorkFlowHeaderModal
+          handleWorkFlowHeaderModal={() => setWorkflowheaderModalVisible(false)}
+          handleWorkflowHeaderCloseModal={WorkflowheaderModalVisible}
+          navigation={navigation}
+          route={route}
+        />
       </View>
     </SafeAreaView>
   );

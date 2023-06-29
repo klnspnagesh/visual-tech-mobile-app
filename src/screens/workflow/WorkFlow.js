@@ -14,10 +14,14 @@ import {getWorkFlowsAsync} from '../../services/WorkFlowService';
 import {WINDOWHEIGHT} from '../../utils/constants';
 import WorkFlowSteps from './WorkFlowSteps';
 import Loader from '../../utils/Loader';
+import WorkFlowTags from '../workflow/WorkFlowTags';
+import Workorderstyles from '../workorder/workorder/WorkorderStyles';
+import {useIsFocused} from '@react-navigation/native';
 
 const WorkFlow = ({route, navigation}) => {
   const sono = route.params.sono;
 
+  
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
   const [AddNoteModalVisible, setAddNoteModalVisible] = React.useState(false);
   const [AttachMediaModalVisible, setAttachMediaModalVisible] =
@@ -29,6 +33,7 @@ const WorkFlow = ({route, navigation}) => {
   const [workflows, setworkflows] = React.useState([]);
   const [expandedLabel, setExpandedLabel] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
+
 
   const toggleExpand = item => {
     let data = [...expandedLabel];
@@ -43,6 +48,7 @@ const WorkFlow = ({route, navigation}) => {
   const getWorkFlows = React.useCallback(async () => {
     setLoading(true);
     const res = await getWorkFlowsAsync(sono);
+    console.log(res,'hiiii')
     setworkflows(res.data.workorder_workflow);
     setLoading(false);
   }, [sono]);
@@ -50,6 +56,17 @@ const WorkFlow = ({route, navigation}) => {
   React.useEffect(() => {
     getWorkFlows();
   }, [getWorkFlows]);
+
+  function chunkArray(arr, size) {
+    const chunkedArr = [];
+    let index = 0;
+    while (index < arr.length) {
+      const chunk = arr.slice(index, index + size);
+      chunkedArr.push(chunk);
+      index += size;
+    }
+    return chunkedArr;
+  }
 
   return (
     <ScrollView style={WorkFlowStyles.mainView}>
@@ -75,17 +92,14 @@ const WorkFlow = ({route, navigation}) => {
                         color={Colors.shadow}
                         style={WorkFlowStyles.iconStyle}
                       />
-                      <Text
-                        style={WorkFlowStyles.workflownameView}>
+                      <Text style={WorkFlowStyles.workflownameView}>
                         {it.workflow_name}
                       </Text>
                     </View>
                   </TouchableOpacity>
-                  <View
-                    style={WorkFlowStyles.workorderLabelView}>
+                  <View style={WorkFlowStyles.workorderLabelView}>
                     <View>
-                      <Text
-                        style={WorkFlowStyles.labelText}>
+                      <Text style={WorkFlowStyles.labelText}>
                         {it.work_order_label}
                       </Text>
                     </View>
@@ -104,11 +118,28 @@ const WorkFlow = ({route, navigation}) => {
                       </TouchableOpacity>
                     </View>
                   </View>
+                  <View style={{flexDirection: 'row', paddingHorizontal: 15}}>
+                    {it.tags.slice(0, 2).map((item, index) => (
+                      <View>
+                        <View key={item.name}>
+                          <WorkFlowTags key={item} item={item} route={route} />
+                          <View style={WorkFlowStyles.labelGap} />
+                        </View>
+                      </View>
+                    ))}
+
+                    {/* <TouchableOpacity onPress={() => settagViewExpanded(true)}>
+                      <Image
+                        source={require('../../assets/Images/elipsehorizontal.png')}
+                        // style={Workorderstyles.threedots}
+                      />
+                    </TouchableOpacity> */}
+                  </View>
                   {expandedLabel.includes(it.workflow_id) === false && (
                     <View style={WorkFlowStyles.labelStyle}>
                       {it.Workflows_steps.map(item => (
                         <View key={item.name}>
-                          <WorkFlowSteps key={item} item={item} />
+                          <WorkFlowSteps key={item} item={item} route={route} />
                           <View style={WorkFlowStyles.labelGap} />
                         </View>
                       ))}

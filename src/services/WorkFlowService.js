@@ -8,6 +8,7 @@ import {
   TOKEN,
 } from '../utils/constants';
 import {getUserFromStorageAsync} from '../services/LocalStorage';
+import RNFetchBlob from 'rn-fetch-blob';
 
 export const getWorkFlowsAsync = async sono => {
   try {
@@ -31,6 +32,31 @@ export const getWorkFlowsAsync = async sono => {
     } else {
       throw new Error('Request failed with status ' + response.status);
     }
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+
+export const PostWorkFlowsAsync = async (inpObj) => {
+  console.log(inpObj, 'servicesinp');
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(APIMETHODS.POST, DEV_NINEPACK_URL + `/workorder_workflow`, {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `Bearer ${token}`,
+      }, JSON.stringify(inpObj))
+      .then((resp) => resp.json())
+      .then((resJson) => {
+        console.log(resJson,'apiresp')
+        return resJson;
+      })
+      .catch((_err) => {console.log(_err)});
+    return res;
   } catch (error) {
     console.error(error);
   }

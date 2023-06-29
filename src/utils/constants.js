@@ -23,7 +23,7 @@ export const Status = {
   HOLD: 'Hold',
 };
 
-export const DocumentPicker = {
+export const DocumentPickerTabs = {
   IMAGE: 'image',
   CALENDAR: 'calendar',
   LOCATION: 'location',
