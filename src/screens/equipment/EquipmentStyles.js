@@ -312,6 +312,7 @@ export const EquipmentStyles = StyleSheet.create({
   histImage: {marginTop: 8, height: 15, weight: 20},
   lineMargin: {marginBottom: 20},
   headerView: {flex: 1, marginTop: 5, alignItems: alignProps.ITEMSCENTER},
+  equipImgView2:{flexDirection:'row'},
   headerText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: FontsValues.MEDIUM,
@@ -323,6 +324,7 @@ export const EquipmentStyles = StyleSheet.create({
   equipImgView:{paddingLeft: 7},
   iconView:{marginTop: 28, marginLeft: 5},
   bottomStyle:{marginBottom:300},
-});
+},
+);
 
 export default EquipmentStyles;

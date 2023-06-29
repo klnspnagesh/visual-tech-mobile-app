@@ -79,3 +79,29 @@ export const shareFun = async item => {
       `/#/WorkDetails/${item.id}/${item.Customer.id}/${User}`,
   }).catch();
 };
+
+export const addNewTag = async inpObj => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(
+        APIMETHODS.POST,
+        DEV_NINEPACK_URL + '/tag',
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${token}`,
+        },
+
+        JSON.stringify(inpObj),
+      )
+      .then(resp => resp.json())
+      .then(resJson => {
+        return resJson;
+      })
+      .catch(_err => {});
+    return res;
+  } catch (error) {}
+};

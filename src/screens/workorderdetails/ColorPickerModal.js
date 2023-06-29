@@ -1,0 +1,233 @@
+import React from 'react';
+import {
+  View,
+  Modal,
+  TouchableOpacity,
+  TouchableWithoutFeedback,
+  StyleSheet,
+} from 'react-native';
+import Colors from '../../utils/Colors';
+import {
+  FontsFamily,
+  FontsValues,
+  LettersSpacing,
+  paddingValues,
+  alignProps,
+  JustifyContentProps,
+  FlexProps,
+  ModalPositions,
+} from '../../utils/Values';
+import Strings from '../../utils/Strings';
+import CustomTextInput from '../../components/molecules/CustomTextInput';
+import CustomButton from '../../components/atoms/CustomButton';
+import {WINDOWWIDTH} from '../../utils/constants';
+import {BitMapColorPicker as ColorPicker} from 'react-native-bitmap-color-picker';
+
+const ColorPickerModal = ({
+  handlecolorModal,
+  handleCloseModal,
+  navigation,
+  onColorChange,
+}) => {
+  const [oldColor, setOldColor] = React.useState(Colors.gray_7);
+  const colorPickerRef = React.useRef(null);
+
+  const changeColor = (colorRgb, resType) => {
+    if (resType === Strings.END) {
+      setOldColor(colorRgb);
+      onColorChange(colorRgb);
+    }
+  };
+
+  const handleSaveColor = () => {
+    handlecolorModal();
+    setOldColor(oldColor);
+    onColorChange(oldColor);
+  };
+  const handleCancelColor = () => {
+    handlecolorModal();
+    setOldColor(Colors.gray_7);
+    onColorChange(Colors.gray_7);
+  };
+
+  return (
+    <View>
+      <Modal
+        animationType={ModalPositions.FADE}
+        transparent={true}
+        propagateSwipe={true}
+        visible={handleCloseModal}>
+        <TouchableOpacity onPress={handlecolorModal} style={styles.modalfirst}>
+          <View style={styles.centeredView}>
+            <TouchableWithoutFeedback style={styles.pswdmodalView}>
+              <View style={styles.pswdmodalView}>
+                <View style={[styles.viewTxt]}>
+                  <View style={[styles.inputStyle2]}>
+                    <ColorPicker
+                      ref={colorPickerRef}
+                      oldColor={oldColor}
+                      onColorChange={changeColor}
+                      style={styles.colorPicker}
+                    />
+
+                    <View style={styles.loginInputBox}>
+                      <CustomTextInput
+                        style={styles.customTIPswdstyle}
+                        placeholder={oldColor}
+                        inputStyle={styles.inputStyle}
+                        value={Strings.HEX + oldColor}
+                        onChangeText={text => {}}
+                        editable={false}
+                      />
+                    </View>
+                  </View>
+                  <View style={styles.buttons}>
+                    <CustomButton
+                      btnStyle={styles.customButton}
+                      text={Strings.SAVE}
+                      textStyle={styles.buttonText}
+                      onClick={handleSaveColor}
+                      // onClick={() => setIsSelected(true)}
+                    />
+                    <CustomButton
+                      btnStyle={styles.customButton2}
+                      text={Strings.CANCEL}
+                      textStyle={styles.buttonText2}
+                      onClick={handleCancelColor}
+                      // onClick={handlecolorModal}
+                    />
+                  </View>
+                </View>
+              </View>
+            </TouchableWithoutFeedback>
+          </View>
+        </TouchableOpacity>
+      </Modal>
+    </View>
+  );
+};
+
+export default ColorPickerModal;
+const styles = StyleSheet.create({
+  modalfirst: {
+    flex: 1,
+
+    backgroundColor: Colors.modalbgColor,
+  },
+  headertext: {
+    fontSize: FontsValues.SEMIMEDIUM,
+    letterSpacing: LettersSpacing.EMSMALLWide,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.black3,
+    paddingTop: paddingValues.PADDING_10,
+    paddingHorizontal: paddingValues.PADDING_10,
+    textAlign: alignProps.ITEMSCENTER,
+  },
+  pswdmodalView: {
+    margin: 20,
+    marginTop: 300,
+    backgroundColor: Colors.white,
+    height: 330,
+    width: (WINDOWWIDTH * 75) / 100,
+    borderRadius: 4,
+  },
+  textdesc: {
+    fontSize: FontsValues.SEMISMALL,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    letterSpacing: LettersSpacing.EMSMALLWide,
+    color: Colors.black3,
+  },
+  viewTxt: {
+    padding: paddingValues.PADDING_10,
+  },
+  centeredView: {
+    flex: 1,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  customButton: {
+    marginTop: 10,
+    width: '40%',
+    alignSelf: alignProps.ITEMSCENTER,
+    backgroundColor: Colors.black3,
+    height: 35,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    borderRadius: 8,
+  },
+  customButton2: {
+    marginTop: 10,
+    width: '40%',
+    alignSelf: alignProps.ITEMSCENTER,
+    backgroundColor: Colors.white,
+    height: 35,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    borderRadius: 8,
+    borderColor: Colors.black3,
+    borderWidth: 1,
+  },
+  buttonText: {
+    fontSize: FontsValues.SEMISMALL,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.white,
+    letterSpacing: LettersSpacing.EMWIDER,
+    textTransform: alignProps.UPPERCASE,
+  },
+  buttonText2: {
+    fontSize: FontsValues.SEMISMALL,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.black3,
+    letterSpacing: LettersSpacing.EMWIDER,
+    textTransform: alignProps.UPPERCASE,
+  },
+  tagNameView: {paddingHorizontal: paddingValues.PADDING_8},
+  tagNameTxt: {fontFamily: FontsFamily.SOFIAPROMEDIUM},
+  txtinpt: {
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  inptstyle: {
+    marginTop: 4,
+    height: 30,
+    width: '95%',
+    borderColor: Colors.shadow,
+    borderWidth: 1,
+    borderRadius: 5,
+  },
+  buttons: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEEVENLY,
+  },
+  loginInputBox: {
+    marginTop: 10,
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: JustifyContentProps.CONTENTCENTER,
+    backgroundColor: Colors.searchbgColor,
+    borderRadius: 8,
+    marginBottom: 5,
+  },
+  customTIPswdstyle: {
+    height: 35,
+    backgroundColor: Colors.customTxInpt,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEEVENLY,
+    fontSize: FontsValues.SEMILARGE,
+    paddingHorizontal: paddingValues.PADDING_2,
+    marginTop: 5,
+    borderBottomColor: Colors.inptContainerColor,
+  },
+  inputStyle: {
+    paddingVertical: 0,
+    paddingHorizontal: 0,
+    color: Colors.gray_7,
+    fontSize: FontsValues.SMALLSEMI,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    marginBottom: 5,
+  },
+  inputStyle2: {
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  colorPicker: {width: 210, height: 210},
+});

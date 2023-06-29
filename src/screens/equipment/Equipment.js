@@ -5,7 +5,7 @@ import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
 import Loader from '../../utils/Loader';
 import Strings from '../../utils/Strings';
-import {SearchDimensions,FontsFamily} from '../../utils/Values';
+import {SearchDimensions, FontsFamily} from '../../utils/Values';
 import Search from '../workorder/search/Search';
 import NotesStyles from '../notes/notesStyles';
 import ColorModal from '../workorderdetails/ColorModal';
@@ -28,6 +28,9 @@ const Equipment = ({route, navigation}) => {
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
+  const [equipmentId, setEquipmentId] = React.useState('');
+  const [serviceId, setServiceId] = React.useState('');
+  const [workflowId, setWorkflowId] = React.useState('');
 
   const searchFilterFunction = text => {
     searchEquipmentFilter(text, woListforFilter, setWorkOrderList, setSearch);
@@ -43,7 +46,15 @@ const Equipment = ({route, navigation}) => {
     setLoading(false);
   }, [woId, custId]);
 
+  const handleClearAction = () => {
+    setServiceId('');
+    setEquipmentId('');
+    setWorkflowId('');
+  };
   useEffect(() => {
+    setServiceId('');
+    setEquipmentId('');
+    setWorkflowId('');
     setSearch('');
     getWorkOrdersDetails();
   }, [getWorkOrdersDetails]);
@@ -120,16 +131,19 @@ const Equipment = ({route, navigation}) => {
                         </View>
                       </View>
                       <View style={EquipmentStyles.srNoView}>
-                        <View style={{flexDirection:'row'}}>
-                        <Text style={EquipmentStyles.srNoTxt}>
-                          {Strings.SERIALNUMBER}
-                        </Text>
-                        <Text style={EquipmentStyles.srNoTxt}>
-                          {item.serial_number}
-                        </Text>
+                        <View style={EquipmentStyles.equipImgView2}>
+                          <Text style={EquipmentStyles.srNoTxt}>
+                            {Strings.SERIALNUMBER}
+                          </Text>
+                          <Text style={EquipmentStyles.srNoTxt}>
+                            {item.serial_number}
+                          </Text>
                         </View>
                         <TouchableOpacity
-                          onPress={() => setColorModalVisible(true)}>
+                          onPress={() => {
+                            setColorModalVisible(true);
+                            setEquipmentId(item?.alternate_equipment);
+                          }}>
                           <View style={EquipmentStyles.tagImgView}>
                             <Text style={EquipmentStyles.tagImgTxt}>
                               {Strings.TAGS}
@@ -142,7 +156,6 @@ const Equipment = ({route, navigation}) => {
                         </TouchableOpacity>
                       </View>
                     </View>
-
                     <View>
                       <View>
                         <View style={EquipmentStyles.imagesView}>
@@ -213,7 +226,7 @@ const Equipment = ({route, navigation}) => {
                     </View>
                   </View>
                 ))}
-                <View style={EquipmentStyles.bottomStyle}/>
+                <View style={EquipmentStyles.bottomStyle} />
               </ScrollView>
             ) : (
               <Text style={EquipmentStyles.noeqptTxt}>
@@ -228,6 +241,11 @@ const Equipment = ({route, navigation}) => {
           handlecolorModal={() => setColorModalVisible(false)}
           handleCloseModal={ColorModalVisible}
           navigation={navigation}
+          serviceId={serviceId}
+          equipmentId={equipmentId}
+          workflowId={workflowId}
+          onNewTagPush={''}
+          handleClearAction={handleClearAction}
         />
         <WoListImageModal
           ImageModal={() => setImageModalVisible(false)}

@@ -14,10 +14,11 @@ import {getWorkFlowsAsync} from '../../services/WorkFlowService';
 import {WINDOWHEIGHT} from '../../utils/constants';
 import WorkFlowSteps from './WorkFlowSteps';
 import Loader from '../../utils/Loader';
+import {useIsFocused} from '@react-navigation/native';
 
 const WorkFlow = ({route, navigation}) => {
   const sono = route.params.sono;
-
+  const isFocused = useIsFocused();
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
   const [AddNoteModalVisible, setAddNoteModalVisible] = React.useState(false);
   const [AttachMediaModalVisible, setAttachMediaModalVisible] =
@@ -29,6 +30,15 @@ const WorkFlow = ({route, navigation}) => {
   const [workflows, setworkflows] = React.useState([]);
   const [expandedLabel, setExpandedLabel] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
+  const [equipmentId, setEquipmentId] = React.useState('');
+  const [serviceId, setServiceId] = React.useState('');
+  const [workflowId, setWorkflowId] = React.useState('');
+
+  const handleClearAction = () => {
+    setServiceId('');
+    setEquipmentId('');
+    setWorkflowId('');
+  };
 
   const toggleExpand = item => {
     let data = [...expandedLabel];
@@ -48,8 +58,11 @@ const WorkFlow = ({route, navigation}) => {
   }, [sono]);
 
   React.useEffect(() => {
+    setServiceId('');
+    setEquipmentId('');
+    setWorkflowId('');
     getWorkFlows();
-  }, [getWorkFlows]);
+  }, [getWorkFlows, isFocused]);
 
   return (
     <ScrollView style={WorkFlowStyles.mainView}>
@@ -75,23 +88,24 @@ const WorkFlow = ({route, navigation}) => {
                         color={Colors.shadow}
                         style={WorkFlowStyles.iconStyle}
                       />
-                      <Text
-                        style={WorkFlowStyles.workflownameView}>
+                      <Text style={WorkFlowStyles.workflownameView}>
                         {it.workflow_name}
                       </Text>
                     </View>
                   </TouchableOpacity>
-                  <View
-                    style={WorkFlowStyles.workorderLabelView}>
+                  <View style={WorkFlowStyles.workorderLabelView}>
                     <View>
-                      <Text
-                        style={WorkFlowStyles.labelText}>
+                      <Text style={WorkFlowStyles.labelText}>
                         {it.work_order_label}
                       </Text>
                     </View>
                     <View>
                       <TouchableOpacity
-                        onPress={() => setColorModalVisible(true)}>
+                        onPress={() => {
+                          setColorModalVisible(true);
+                          setWorkflowId(it?.workflow_id);
+                          setServiceId(sono);
+                        }}>
                         <View style={WorkFlowStyles.descTag}>
                           <Text style={WorkFlowStyles.descTagTxt}>
                             {Strings.TAGS}
@@ -135,6 +149,11 @@ const WorkFlow = ({route, navigation}) => {
                 handlecolorModal={() => setColorModalVisible(false)}
                 handleCloseModal={ColorModalVisible}
                 navigation={navigation}
+                serviceId={serviceId}
+                equipmentId={equipmentId}
+                workflowId={workflowId}
+                onNewTagPush={''}
+                handleClearAction={handleClearAction}
               />
               <AddNoteModal
                 handleAddNoteModal={() => setAddNoteModalVisible(false)}

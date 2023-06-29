@@ -19,6 +19,7 @@ const CustomTextInput = ({
   pwdIconColor,
   handlePwdSecure,
   imageurl,
+  editable,
 }) => {
   return (
     <View style={style}>
@@ -38,6 +39,7 @@ const CustomTextInput = ({
           onChangeText={onChangeText}
           value={value}
           secureTextEntry={secureText}
+          editable={editable}
         />
       </View>
       {pwdIcon && (
