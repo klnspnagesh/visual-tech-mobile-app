@@ -13,8 +13,14 @@ import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
 import moment from 'moment';
-import {FontsFamily, FontsValues, IconSizes, SearchDimensions} from '../../utils/Values';
+import {
+  FontsFamily,
+  FontsValues,
+  IconSizes,
+  SearchDimensions,
+} from '../../utils/Values';
 import {WODateFilter} from '../../utils/constants';
+import {useIsFocused} from '@react-navigation/native';
 
 const Workorder = ({navigation, route}) => {
   const [workOrderList, setWorkOrderList] = useState([]);
@@ -24,6 +30,7 @@ const Workorder = ({navigation, route}) => {
   const [statusModal, setStausModal] = useState(false);
   const [loading, setLoading] = React.useState(true);
   const [search, setSearch] = useState('');
+  const isFocused = useIsFocused();
 
   const searchFilterFunction = text => {
     if (text) {
@@ -47,7 +54,7 @@ const Workorder = ({navigation, route}) => {
   useEffect(() => {
     setSearch('');
     getWorkOrdersList();
-  }, [getWorkOrdersList]);
+  }, [getWorkOrdersList, isFocused]);
 
   const sortList = typeofSort => {
     const sortedWList = [...woListforFilter].sort(function (a, b) {
@@ -98,7 +105,7 @@ const Workorder = ({navigation, route}) => {
         headerStyle={Workorderstyles.headerStyle}
         textColor={Colors.shadow}
         textSize={FontsValues.SEMILARGE}
-        navigation = {navigation}
+        navigation={navigation}
       />
       <Filters
         handleWOnumberfilter={handleWOFilter}
@@ -112,7 +119,7 @@ const Workorder = ({navigation, route}) => {
         height={SearchDimensions.HEIGHT}
         backgroundColor={Colors.searchbgColor}
         placeholder={Strings.SEARCH}
-        inputStyle={{fontFamily:FontsFamily.SOFIAPROMEDIUM}}
+        inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
         borderBottomWidth={2}
         borderBottomColor={Colors.shadowColor}
       />

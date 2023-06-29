@@ -8,20 +8,107 @@ import {
   Text,
 } from 'react-native';
 import Colors from '../../utils/Colors';
-import {FontsFamily, FontsValues, LettersSpacing,paddingValues,alignProps, FlexProps,JustifyContentProps} from '../../utils/Values';
+import {
+  FontsFamily,
+  FontsValues,
+  LettersSpacing,
+  paddingValues,
+  alignProps,
+  JustifyContentProps,
+  FlexProps,
+  ModalPositions,
+} from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import CustomText from '../../components/atoms/CustomText';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
 import CustomButton from '../../components/atoms/CustomButton';
-import { WINDOWWIDTH } from '../../utils/constants';
+import {WINDOWWIDTH} from '../../utils/constants';
+import ColorPickerModal from './ColorPickerModal';
+import {addNewTag} from '../../services/WorkOrderService';
+import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import LoginStyles from '../../screens/login/LoginStyles';
 
+const ColorModal = ({
+  handlecolorModal,
+  handleCloseModal,
+  navigation,
+  serviceId,
+  equipmentId,
+  workflowId,
+  onNewTagPush,
+  handleClearAction,
+}) => {
+  const [ColorPickerModalVisible, setColorPickerModalVisible] =
+    React.useState(false);
+  const [oldColor, setOldColor] = React.useState(Colors.gray_7);
+  const [title, setTitle] = React.useState('');
+  const [isvalid, setisvalid] = React.useState(false);
+  const [errTxt, seterrTxt] = React.useState('');
+  const handleColorChange = color => {
+    setOldColor(color);
+  };
 
+  const handleSaveColor = async () => {
+    const user = await getUserFromStorageAsync(Strings.EMPID);
+    let error = '';
+    let res = '';
+    if (!title) {
+      error = Strings.TAGERROR;
+    }
 
-const ColorModal = ({handlecolorModal, handleCloseModal}) => {
+    if (!error) {
+      try {
+        const Input = {
+          workflow: workflowId || 0,
+          workorder: serviceId || 0,
+          equipment: equipmentId || 0,
+          sponsor: 0,
+          technician: user,
+          name: title,
+          color: oldColor,
+        };
+        res = await addNewTag(Input);
+        if (res?.success) {
+          setTitle('');
+          handlecolorModal();
+          seterrTxt('');
+          let fakeRes = {
+            //When the NewTag is saved in databased, fakeRes push to tags list, later technician 2nd time visit wo details at that time newTag is comming from API.
+            color: oldColor,
+            id: 99999999, // 9999999 hard code vaule, id is not generated from API after saving so.
+            name: title,
+          };
+          if (serviceId) {
+            onNewTagPush(fakeRes); //Here concept like don't re-call WODetails API for one NewTag.
+          }
+          handleClearAction();
+        }
+      } catch (err) {}
+    } else {
+      setisvalid(true);
+      seterrTxt(error);
+    }
+    setOldColor(Colors.gray_7);
+  };
+  const handleCancelColor = () => {
+    handlecolorModal();
+    setTitle('');
+    setisvalid(false);
+    setOldColor(Colors.gray_7);
+    handleClearAction();
+  };
+
   return (
     <View>
       <Modal
-        animationType="fade"
+        useNativeDriver={true}
+        animationInTiming={250}
+        animationOutTiming={250}
+        backdropTransitionOutTiming={0}
+        hideModalContentWhileAnimating={true}
+        animationIn={ModalPositions.SLIDEINRIGHT}
+        animationOut={ModalPositions.SLIDEOUTRIGHT}
+        backdropOpacity={0.3}
         transparent={true}
         propagateSwipe={true}
         visible={handleCloseModal}>
@@ -37,41 +124,59 @@ const ColorModal = ({handlecolorModal, handleCloseModal}) => {
                 </View>
                 <View style={styles.viewTxt}>
                   <View style={styles.tagNameView}>
-                    <Text style={styles.tagNameTxt}>
-                      {Strings.TAGNAME}
-                    </Text>
+                    <Text style={styles.tagNameTxt}>{Strings.TAGNAME}</Text>
                   </View>
-
-                  <View
-                    style={styles.txtinpt}>
+                  {isvalid &&
+                    (title.length > 0 ? (
+                      ''
+                    ) : (
+                      <View style={LoginStyles.errorTextView}>
+                        <CustomText
+                          txtStyle={LoginStyles.errorText}
+                          text={errTxt}
+                        />
+                      </View>
+                    ))}
+                  <View style={styles.loginInputBox}>
                     <CustomTextInput
-                      style={styles.inptstyle}
+                      style={styles.customTIPswdstyle}
+                      placeholder={Strings.TAGNAMEPLACEHOLDER}
+                      inputStyle={styles.inputStyle}
+                      value={title}
+                      onChangeText={text => {
+                        setTitle(text);
+                        setisvalid(false);
+                      }}
                     />
                   </View>
                   <View style={styles.tagNameView}>
-                    <Text style={styles.tagNameTxt}>
-                      {Strings.TAGCOLOR}
-                    </Text>
+                    <Text style={styles.tagNameTxt}>{Strings.TAGCOLOR}</Text>
                   </View>
-
-                  <View
-                    style={styles.txtinpt}>
-                    <CustomTextInput
-                      style={styles.inptstyle}
-                    />
-                  </View>
-                  <View
-                    style={styles.buttons}>
+                  <TouchableOpacity
+                    onPress={() => setColorPickerModalVisible(true)}>
+                    <View style={styles.loginInputBox}>
+                      <CustomTextInput
+                        style={styles.customTIPswdstyle}
+                        placeholder={oldColor}
+                        inputStyle={styles.inputStyle}
+                        onChangeText={oldColor}
+                        imageurl={require('../../assets/Images/Wheel.png')}
+                        editable={false}
+                      />
+                    </View>
+                  </TouchableOpacity>
+                  <View style={styles.buttons}>
                     <CustomButton
                       btnStyle={styles.customButton}
                       text={Strings.SAVE}
                       textStyle={styles.buttonText}
+                      onClick={handleSaveColor}
                     />
                     <CustomButton
                       btnStyle={styles.customButton2}
                       text={Strings.CANCEL}
                       textStyle={styles.buttonText2}
-                      onClick={handlecolorModal}
+                      onClick={handleCancelColor}
                     />
                   </View>
                 </View>
@@ -80,16 +185,21 @@ const ColorModal = ({handlecolorModal, handleCloseModal}) => {
           </View>
         </TouchableOpacity>
       </Modal>
+      <ColorPickerModal
+        handlecolorModal={() => setColorPickerModalVisible(false)}
+        handleCloseModal={ColorPickerModalVisible}
+        navigation={navigation}
+        onColorChange={handleColorChange}
+      />
     </View>
   );
 };
 
 export default ColorModal;
+
 const styles = StyleSheet.create({
   modalfirst: {
     flex: 1,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.modalbgColor,
   },
   headertext: {
@@ -99,12 +209,12 @@ const styles = StyleSheet.create({
     color: Colors.black3,
     paddingTop: 10,
     paddingHorizontal: 10,
-    textAlign: 'center',
+    textAlign: alignProps.ITEMSCENTER,
   },
   pswdmodalView: {
     margin: 20,
     backgroundColor: Colors.white,
-    height: 220,
+    height: 275,
     width: (WINDOWWIDTH * 90) / 100,
     borderRadius: 10,
   },
@@ -118,14 +228,12 @@ const styles = StyleSheet.create({
     padding: paddingValues.PADDING_10,
   },
   centeredView: {
-    flex: 1,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
+    marginTop: 125,
   },
   customButton: {
     marginTop: 10,
     width: '40%',
-    alignSelf: 'center',
+    alignSelf: alignProps.ITEMSCENTER,
     backgroundColor: Colors.black3,
     height: 30,
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -135,42 +243,71 @@ const styles = StyleSheet.create({
   customButton2: {
     marginTop: 10,
     width: '40%',
-    alignSelf: 'center',
+    alignSelf: alignProps.ITEMSCENTER,
     backgroundColor: Colors.white,
     height: 30,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
-    borderColor:Colors.black3,
-    borderWidth:1,
+    borderColor: Colors.black3,
+    borderWidth: 1,
   },
   buttonText: {
     fontSize: FontsValues.SEMISMALL,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.white,
     letterSpacing: LettersSpacing.EMWIDER,
-    textTransform: 'uppercase',
+    textTransform: alignProps.UPPERCASE,
   },
   buttonText2: {
     fontSize: FontsValues.SEMISMALL,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
     letterSpacing: LettersSpacing.EMWIDER,
-    textTransform: 'uppercase',
+    textTransform: alignProps.UPPERCASE,
   },
-  tagNameView:{paddingHorizontal: 8},
-  tagNameTxt:{fontFamily: FontsFamily.SOFIAPROMEDIUM},
-  txtinpt:{justifyContent:JustifyContentProps.CONTENTCENTER, alignItems: alignProps.ITEMSCENTER},
-  inptstyle:{
+  tagNameView: {paddingHorizontal: 8},
+  tagNameTxt: {fontFamily: FontsFamily.SOFIAPROMEDIUM},
+  txtinpt: {
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  inptstyle: {
     marginTop: 4,
-    height: 40,
+    height: 30,
     width: '95%',
     borderColor: Colors.shadow,
     borderWidth: 1,
     borderRadius: 5,
   },
-  buttons:{
+  buttons: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
+  },
+  loginInputBox: {
+    marginTop: 10,
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
+    backgroundColor: Colors.searchbgColor,
+    borderRadius: 8,
+    marginBottom: 5,
+  },
+  customTIPswdstyle: {
+    height: 35,
+    backgroundColor: Colors.customTxInpt,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEEVENLY,
+    fontSize: FontsValues.SEMILARGE,
+    paddingHorizontal: 2,
+    marginTop: 5,
+    borderBottomColor: Colors.inptContainerColor,
+  },
+  inputStyle: {
+    paddingVertical: 0,
+    paddingHorizontal: 0,
+    color: Colors.gray_7,
+    fontSize: FontsValues.SMALLSEMI,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    marginBottom: 5,
   },
 });

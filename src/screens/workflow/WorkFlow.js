@@ -22,6 +22,7 @@ const WorkFlow = ({route, navigation}) => {
   const sono = route.params.sono;
 
   
+  const isFocused = useIsFocused();
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
   const [AddNoteModalVisible, setAddNoteModalVisible] = React.useState(false);
   const [AttachMediaModalVisible, setAttachMediaModalVisible] =
@@ -33,6 +34,15 @@ const WorkFlow = ({route, navigation}) => {
   const [workflows, setworkflows] = React.useState([]);
   const [expandedLabel, setExpandedLabel] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
+  const [equipmentId, setEquipmentId] = React.useState('');
+  const [serviceId, setServiceId] = React.useState('');
+  const [workflowId, setWorkflowId] = React.useState('');
+
+  const handleClearAction = () => {
+    setServiceId('');
+    setEquipmentId('');
+    setWorkflowId('');
+  };
 
 
   const toggleExpand = item => {
@@ -54,8 +64,11 @@ const WorkFlow = ({route, navigation}) => {
   }, [sono]);
 
   React.useEffect(() => {
+    setServiceId('');
+    setEquipmentId('');
+    setWorkflowId('');
     getWorkFlows();
-  }, [getWorkFlows]);
+  }, [getWorkFlows, isFocused]);
 
   function chunkArray(arr, size) {
     const chunkedArr = [];
@@ -105,7 +118,11 @@ const WorkFlow = ({route, navigation}) => {
                     </View>
                     <View>
                       <TouchableOpacity
-                        onPress={() => setColorModalVisible(true)}>
+                        onPress={() => {
+                          setColorModalVisible(true);
+                          setWorkflowId(it?.workflow_id);
+                          setServiceId(sono);
+                        }}>
                         <View style={WorkFlowStyles.descTag}>
                           <Text style={WorkFlowStyles.descTagTxt}>
                             {Strings.TAGS}
@@ -166,6 +183,11 @@ const WorkFlow = ({route, navigation}) => {
                 handlecolorModal={() => setColorModalVisible(false)}
                 handleCloseModal={ColorModalVisible}
                 navigation={navigation}
+                serviceId={serviceId}
+                equipmentId={equipmentId}
+                workflowId={workflowId}
+                onNewTagPush={''}
+                handleClearAction={handleClearAction}
               />
               <AddNoteModal
                 handleAddNoteModal={() => setAddNoteModalVisible(false)}

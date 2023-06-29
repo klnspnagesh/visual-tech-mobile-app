@@ -164,6 +164,11 @@ export default {
   PHOTOSCREEN:'Photoscreen',
   NOWORKFLOWS:'No WorkFlows.',
   NORELATEDSTEPS:'There are no Related Steps',
+
+  TAGERROR: 'Tag name should not be empty',
+  TAGNAMEPLACEHOLDER: 'Input tag name',
+  END:'end',
+  HEX: 'HEX: ',
 };
 
 

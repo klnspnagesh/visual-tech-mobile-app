@@ -116,6 +116,8 @@ export const HeaderValues = {
 export const ModalPositions = {
   ABSOLUTE: 'absolute',
   FADE:'fade',
+  SLIDEINRIGHT:'slideInRight',
+  SLIDEOUTRIGHT:'slideOutRight',
 };
 export const paddingValues = {
   PADDING_10: 10,
@@ -125,6 +127,7 @@ export const paddingValues = {
   PADDING_7: 7,
   PADDING_18: 18,
   PADDING_13: 13,
+  PADDING_2: 2,
 };
 export const alignProps = {
   ITEMSCENTER: 'center',
@@ -132,6 +135,7 @@ export const alignProps = {
   FLEXEND: 'flex-end',
   SPACEBETWEEN : 'space-between',
   SPACEAROUND: 'space-around',
+  UPPERCASE: 'uppercase',
 };
 export const JustifyContentProps = {
   CONTENTCENTER: 'center',

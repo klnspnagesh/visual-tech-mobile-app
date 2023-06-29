@@ -22,7 +22,12 @@ import Loader from '../../utils/Loader';
 import ColorModal from './ColorModal';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
-import {IconSizes, YEARMONTHDATE, SearchDimensions, FontsFamily} from '../../utils/Values';
+import {
+  IconSizes,
+  YEARMONTHDATE,
+  SearchDimensions,
+  FontsFamily,
+} from '../../utils/Values';
 import Search from '../workorder/search/Search';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {
@@ -60,6 +65,9 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
+  const [equipmentId, setEquipmentId] = React.useState('');
+  const [serviceId, setServiceId] = React.useState('');
+  const [workflowId, setWorkflowId] = React.useState('');
 
   const funExpand = item => {
     switch (item) {
@@ -91,6 +99,15 @@ const WorkOrderDetails = ({route, navigation}) => {
   const searchFilterFunction = text => {
     searchEquipmentFilter(text, woListforFilter, setWorkOrderList, setSearch);
   };
+  const handleNewTagPush = tag => {
+    setworkodrDetailsTags(prevTags => [...prevTags, tag]);
+    setServiceId('');
+  };
+  const handleClearAction = () => {
+    setServiceId('');
+    setEquipmentId('');
+    setWorkflowId('');
+  };
 
   const getWorkOrdersDetails = React.useCallback(async () => {
     setLoading(true);
@@ -105,6 +122,9 @@ const WorkOrderDetails = ({route, navigation}) => {
   }, [sono, custNo]);
 
   useEffect(() => {
+    setServiceId('');
+    setEquipmentId('');
+    setWorkflowId('');
     setSearch('');
     getWorkOrdersDetails();
     setSelectedNoteId2(selectedNoteId);
@@ -169,7 +189,7 @@ const WorkOrderDetails = ({route, navigation}) => {
               <View style={WoDetailsStyles.detailsMainView}>
                 <View style={WoDetailsStyles.servicedateView}>
                   <Text style={WoDetailsStyles.WOtypeTxt}>
-                   {Strings.WOTYPE}
+                    {Strings.WOTYPE}
                   </Text>
                   <Text style={WoDetailsStyles.servicetypeText}>
                     {WoData && WoData.WorkOrderDetails
@@ -178,7 +198,11 @@ const WorkOrderDetails = ({route, navigation}) => {
                   </Text>
                 </View>
 
-                <TouchableOpacity onPress={() => setColorModalVisible(true)}>
+                <TouchableOpacity
+                  onPress={() => {
+                    setColorModalVisible(true);
+                    setServiceId(sono);
+                  }}>
                   <View style={WoDetailsStyles.DetailsRighttagView}>
                     <Text style={WoDetailsStyles.DetailsRightTagTxt}>
                       {Strings.TAGS}
@@ -230,9 +254,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                 <View>
                   {chunkArray(workodrDetailsTags.slice(4), 4).map(
                     (chunk, rowIndex) => (
-                      <View
-                        key={rowIndex}
-                        style={WoDetailsStyles.detailsTags}>
+                      <View key={rowIndex} style={WoDetailsStyles.detailsTags}>
                         {chunk.map((it, index) => (
                           <View style={WoDetailsStyles.tagNameView} key={it.id}>
                             <Text
@@ -348,7 +370,10 @@ const WorkOrderDetails = ({route, navigation}) => {
                         </View>
                         <View style={WoDetailsStyles.srNoView}>
                           <TouchableOpacity
-                            onPress={() => setColorModalVisible(true)}>
+                            onPress={() => {
+                              setColorModalVisible(true);
+                              setEquipmentId(item?.alternate_equipment);
+                            }}>
                             <View style={WoDetailsStyles.tagImgView}>
                               <Text style={WoDetailsStyles.tagImgTxt}>
                                 {Strings.TAGS}
@@ -367,7 +392,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                           <Text
                             numberofLines={1}
                             style={WoDetailsStyles.srTxtView}>
-                          {Strings.SERIAL}
+                            {Strings.SERIAL}
                           </Text>
                           <Text style={WoDetailsStyles.modalserialop}>
                             {item.serial_number}
@@ -376,7 +401,7 @@ const WorkOrderDetails = ({route, navigation}) => {
 
                         <View style={WoDetailsStyles.modalRightView}>
                           <Text style={WoDetailsStyles.eqptmodalTxtView}>
-                          {Strings.MODAL}
+                            {Strings.MODAL}
                           </Text>
                           <Text style={WoDetailsStyles.modaloutput}>
                             {item.equipment_modal}
@@ -451,10 +476,8 @@ const WorkOrderDetails = ({route, navigation}) => {
                           )}
                         </View>
                       )}
-                      <View
-                        style={WoDetailsStyles.lineCenterView}>
-                        <View
-                          style={WoDetailsStyles.notelineView}/>
+                      <View style={WoDetailsStyles.lineCenterView}>
+                        <View style={WoDetailsStyles.notelineView} />
                       </View>
                     </View>
                   ))}
@@ -466,7 +489,7 @@ const WorkOrderDetails = ({route, navigation}) => {
               )}
             </CollapseBody>
           </Collapse>
-          <View style={WoDetailsStyles.spacingView}/>
+          <View style={WoDetailsStyles.spacingView} />
           <Collapse
             isExpanded={!NotesExpanded}
             onToggle={isExpanded => setNotesExpanded(isExpanded)}>
@@ -558,7 +581,7 @@ const WorkOrderDetails = ({route, navigation}) => {
               />
             </CollapseBody>
           </Collapse>
-          <View style={WoDetailsStyles.spacingView}/>
+          <View style={WoDetailsStyles.spacingView} />
           <Collapse
             isExpanded={!CommunicationsExpanded}
             onToggle={isExpanded => setCommunicationsExpanded(isExpanded)}>
@@ -609,7 +632,7 @@ const WorkOrderDetails = ({route, navigation}) => {
               <View style={WoDetailsStyles.bottomView} />
             </CollapseBody>
           </Collapse>
-          <View style={WoDetailsStyles.spacingView}/>
+          <View style={WoDetailsStyles.spacingView} />
           <Collapse
             isExpanded={!TechniciansExpanded}
             onToggle={isExpanded => setTechniciansExpanded(isExpanded)}>
@@ -684,6 +707,11 @@ const WorkOrderDetails = ({route, navigation}) => {
             handlecolorModal={() => setColorModalVisible(false)}
             handleCloseModal={ColorModalVisible}
             navigation={navigation}
+            serviceId={serviceId}
+            equipmentId={equipmentId}
+            workflowId={workflowId}
+            onNewTagPush={handleNewTagPush}
+            handleClearAction={handleClearAction}
           />
           <WoListImageModal
             ImageModal={() => setImageModalVisible(false)}
