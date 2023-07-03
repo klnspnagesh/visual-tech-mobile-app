@@ -23,6 +23,7 @@ const WorkFlowSteps = ({
 }) => {
   console.log(route,'steps')
   console.log(item, customerNum,'ksjfdhkj');
+  console.log(item,'sudheer')
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
     React.useState(false);
   const [isToggleOn, setIsToggleOn] = React.useState(false);

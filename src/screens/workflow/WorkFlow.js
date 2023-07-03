@@ -85,6 +85,8 @@ const WorkFlow = ({route, navigation}) => {
     setLoading(true);
     const res = await getWorkFlowsAsync(sono);
     console.log(res,'india')
+    console.log(res.data.workorder_workflow
+      ,'hiiii')
     setworkflows(res.data.workorder_workflow);
     setLoading(false);
   }, [sono]);

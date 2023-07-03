@@ -11,8 +11,8 @@ import {
   Alert,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {WorkFlowModalStyles} from './WorkFlowModalStyles';
-import {WINDOWWIDTH} from '../../../utils/constants';
+import { WorkFlowModalStyles } from './WorkFlowModalStyles';
+import { WINDOWWIDTH } from '../../../utils/constants';
 import Colors from '../../../utils/Colors';
 import {
   Status,
@@ -26,7 +26,10 @@ import {SubNavigation} from '../../../navigation/SubNavigation';
 import {
   PostWorkFlowsAsync,
   getSpecificWorkFlowsAsync,
+  getWorkFlowsAsync
 } from '../../../services/WorkFlowService';
+
+
 
 const AddWorkFlowModal = ({
   handleAddWorkFlowModal,
@@ -107,7 +110,8 @@ const AddWorkFlowModal = ({
         animationType="fade"
         transparent={true}
         propagateSwipe={true}
-        visible={handleAddWorkFlowCloseModal}>
+        visible={handleAddWorkFlowCloseModal}
+      >
         <TouchableOpacity
           onPress={handleAddWorkFlowModal}
           style={WorkFlowModalStyles.wfaddHeadermodalfirst}>
@@ -132,9 +136,10 @@ const AddWorkFlowModal = ({
               <Icon name={'chevron-down'} size={17} />
             </View>
             <TouchableWithoutFeedback
-              style={WorkFlowModalStyles.addworkflowHeadermodalView}>
+              style={WorkFlowModalStyles.addworkflowHeadermodalView}
+            >
               <View style={WorkFlowModalStyles.addworkflowHeadermodalView}>
-                <View style={{justifyContent: 'center', alignItems: 'center'}}>
+                <View style={{ justifyContent: 'center', alignItems: 'center' }}>
                   <View
                     style={{
                       paddingHorizontal: 10,
@@ -146,10 +151,11 @@ const AddWorkFlowModal = ({
                       width: (WINDOWWIDTH * 80) / 100,
                       borderRadius: 5,
                       // justifyContent:'center'
-                    }}>
+                    }}
+                  >
                     <Image
                       source={require('../../../assets/Images/SortAtoZ.png')}
-                      style={{marginTop: 1}}
+                      style={{ marginTop: 1 }}
                     />
                     <Text
                       style={{
@@ -173,10 +179,11 @@ const AddWorkFlowModal = ({
                       borderColor: Colors.searchbgColor,
                       borderRadius: 5,
                       // justifyContent:'center'
-                    }}>
+                    }}
+                  >
                     <Image
                       source={require('../../../assets/Images/SortZtoA.png')}
-                      style={{marginTop: 1}}
+                      style={{ marginTop: 1 }}
                     />
                     <Text
                       style={{
