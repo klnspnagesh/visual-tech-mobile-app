@@ -5,9 +5,7 @@ import {
   Modal,
   TouchableOpacity,
   TouchableWithoutFeedback,
-  Image,
 } from 'react-native';
-import Strings from '../../../utils/Strings';
 import {WorkFlowModalStyles} from './WorkFlowModalStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
 import AddWorkFlowModal from './AddWorkFlowModal';
@@ -16,10 +14,16 @@ const WorkFlowHeaderModal = ({
   handleWorkFlowHeaderModal,
   handleWorkflowHeaderCloseModal,
   navigation,
-  route
+  route,
 }) => {
+
   const [AddWorkFlowModalVisible, SetAddWorkFlowModalVisible] =
     React.useState(false);
+
+    const handleClick = ()=>{
+      SetAddWorkFlowModalVisible(true);
+      handleWorkFlowHeaderModal();
+    };
   return (
     <View>
       <Modal
@@ -45,7 +49,7 @@ const WorkFlowHeaderModal = ({
                       style={{marginTop: 9, marginLeft: 4}}
                     />
                   </TouchableOpacity>
-                  <Text style={{marginTop: 10, fontSize: 14, marginLeft: 6}}>
+                  <Text style={{marginTop: 10, fontSize: 14, marginLeft: 6,fontFamily:'SofiaPro',fontWeight:'bold',letterSpacing:0.5}}>
                     Share
                   </Text>
                 </View>
@@ -55,13 +59,14 @@ const WorkFlowHeaderModal = ({
                   }}>
                   <TouchableOpacity
                     style={{flexDirection: 'row'}}
-                    onPress={() => SetAddWorkFlowModalVisible(true)}>
+                    onPress={handleClick}>
+                    {/* // onPress={() => SetAddWorkFlowModalVisible(true)}> */}
                     <Icon
                       name={'add'}
                       size={20}
-                      style={{marginTop: 9, marginLeft: 4}}
+                      style={{marginTop: 9, marginLeft: 4,color:"#585A5B"}}
                     />
-                    <Text style={{marginTop: 10, fontSize: 14, marginLeft: 6}}>
+                    <Text style={{marginTop: 10, fontSize: 14, marginLeft: 5,fontFamily:'SofiaPro',fontWeight:'bold',letterSpacing:0.5}}>
                       Add WorkFlow
                     </Text>
                   </TouchableOpacity>
@@ -74,10 +79,10 @@ const WorkFlowHeaderModal = ({
                     <Icon
                       name={'search'}
                       size={18}
-                      style={{marginTop: 9, marginLeft: 4}}
+                      style={{marginTop: 10, marginLeft: 6}}
                     />
                   </TouchableOpacity>
-                  <Text style={{marginTop: 10, fontSize: 14, marginLeft: 6}}>
+                  <Text style={{marginTop: 10, fontSize: 14, marginLeft: 6,fontFamily:'SofiaPro',fontWeight:'bold',letterSpacing:0.5}}>
                     Search
                   </Text>
                 </View>

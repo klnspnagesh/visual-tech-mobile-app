@@ -4,6 +4,7 @@ import {
   StatusBar,
   TouchableOpacity,
   KeyboardAvoidingView,
+  ActivityIndicator,
 } from 'react-native';
 import LoginStyles from '../login/LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
@@ -26,20 +27,15 @@ const Login = ({navigation}) => {
   const [pwdEye, setPwdEye] = React.useState(true);
   const [isvalid, setisvalid] = React.useState(false);
   const [errTxt, seterrTxt] = React.useState('');
+  const [isLoading, setIsLoading] = React.useState(false);
 
-
-  const clearTextInputs = () =>{
+  const clearTextInputs = () => {
     setCompanyId('');
     setUsername('');
     setPassword('');
     setisvalid(false);
     seterrTxt('');
   };
-
-
-
-
-
 
   const handleButton = async () => {
     if (
@@ -50,6 +46,7 @@ const Login = ({navigation}) => {
       setisvalid(true);
     } else {
       try {
+        setIsLoading(true); // Start the loader
         const res = await loginAsync(username, password, companyId);
         if (res.success === true) {
           setisvalid(false);
@@ -65,7 +62,10 @@ const Login = ({navigation}) => {
           setisvalid(true);
           seterrTxt(res.reason);
         }
-      } catch (error) {}
+      } catch (error) {
+      } finally {
+        setIsLoading(false); // Stop the loader
+      }
     }
   };
 
@@ -109,6 +109,12 @@ const Login = ({navigation}) => {
               <CustomText txtStyle={LoginStyles.errorText} text={errTxt} />
             </View>
           )}
+          {/* 
+          {isLoading && (
+            <View style={LoginStyles.loaderContainer}>
+              <ActivityIndicator size="large" color={Colors.blue7} />
+            </View>
+          )} */}
 
           <View>
             <View style={LoginStyles.inputContainer}>
@@ -154,14 +160,20 @@ const Login = ({navigation}) => {
                 />
               </View>
             </View>
-            <View style={LoginStyles.signinbutton}>
-              <CustomButton
-                btnStyle={LoginStyles.customButton}
-                text={Strings.SIGNIN}
-                textStyle={LoginStyles.buttonText}
-                onClick={handleButton}
-              />
-            </View>
+            {!isLoading ? ( 
+              <View style={LoginStyles.signinbutton}>
+                <CustomButton
+                  btnStyle={LoginStyles.customButton}
+                  text={Strings.SIGNIN}
+                  textStyle={LoginStyles.buttonText}
+                  onClick={handleButton}
+                />
+              </View>
+            ) : (
+              <View style={{marginTop: 10}}>
+                <ActivityIndicator size="large" color={Colors.blue7} />
+              </View>
+            )}
 
             <View style={LoginStyles.rememberView}>
               <CustomText

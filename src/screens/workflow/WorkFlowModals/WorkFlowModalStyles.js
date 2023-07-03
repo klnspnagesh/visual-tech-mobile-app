@@ -24,6 +24,13 @@ export const WorkFlowModalStyles = StyleSheet.create({
     backgroundColor: Colors.modalbgColor,
     // marginRight:8
   },
+  wfaddHeadermodalfirst: {
+    flex: 1,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    backgroundColor: Colors.modalbgColor,
+    // marginRight:8
+  },
   wfHeadercenteredView: {
     flex: 1,
     marginTop: 34,
@@ -31,8 +38,10 @@ export const WorkFlowModalStyles = StyleSheet.create({
   },
   AddworkflowcenteredView: {
     flex: 1,
-    marginTop: 95,
-    marginRight: 10,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    // marginTop: 95,
+    // marginRight: 10,
   },
   wfHeadermodalView: {
     backgroundColor: Colors.white,
@@ -45,7 +54,7 @@ export const WorkFlowModalStyles = StyleSheet.create({
     height: 400,
     width: (WINDOWWIDTH * 85) / 100,
     borderRadius: 10,
-    marginTop:4
+    marginTop:4,
   },
   headertext: {
     fontSize: FontsValues.lARGE,

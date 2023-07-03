@@ -11,14 +11,18 @@ import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import Search from '../workorder/search/Search';
 import {SearchDimensions} from '../../utils/Values';
 import {Status, WINDOWWIDTH} from '../../utils/constants';
+import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 
 const WorkFlowSteps = ({
   item,
   checked: defaultChecked,
   onChange,
   navigation,
-  route
+  customerNum,
+  route,
 }) => {
+  console.log(route,'steps')
+  console.log(item, customerNum,'ksjfdhkj');
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
     React.useState(false);
   const [isToggleOn, setIsToggleOn] = React.useState(false);
@@ -27,6 +31,9 @@ const WorkFlowSteps = ({
   const [textInputValue, setTextInputValue] = React.useState('');
   const [isDropDownExpanded, setDropDownExpanded] = React.useState(false);
   const [selectedOption, setSelectedOption] = React.useState('');
+  const [ImageModalVisible, setImageModalVisible] = React.useState(false);
+  const [WoImage, SetWoImage] = React.useState('');
+
   const handleToggle = () => {
     setIsToggleOn(prevState => !prevState);
   };
@@ -57,44 +64,63 @@ const WorkFlowSteps = ({
     setIsToggleOn(true);
   };
 
+  const navToImg = it => {
+    setImageModalVisible(true);
+    SetWoImage(it);
+  };
   return (
     <View key={item.name}>
       <View key={item.name}>
-       
         {item.type === 'Content Only' ? (
-          <View style={WorkFlowStyles.mainItemView}>
-            <View>
-              <TouchableOpacity
-                onPress={() => setSelectedDocPickerModalVisible(true)}>
-                <View style={WorkFlowStyles.titleSubView}>
-                  <Image
-                    source={require('../../assets/Images/AttachImg.png')}
-                    style={WorkFlowStyles.titleAttachImgView}
-                  />
-                  <View>
-                    <Text style={WorkFlowStyles.titleofStep}>{item.name}</Text>
-                    <Text style={WorkFlowStyles.required}>
-                      {Strings.REQUIRED}
-                    </Text>
+          <View>
+            <View style={WorkFlowStyles.mainItemView}>
+              <View>
+                <TouchableOpacity
+                  onPress={() => setSelectedDocPickerModalVisible(true)}>
+                  <View style={WorkFlowStyles.titleSubView}>
+                    <Image
+                      source={require('../../assets/Images/AttachImg.png')}
+                      style={WorkFlowStyles.titleAttachImgView}
+                    />
+                    <View>
+                      <Text style={WorkFlowStyles.titleofStep}>
+                        {item.name}
+                      </Text>
+                      <Text style={WorkFlowStyles.required}>
+                        {Strings.REQUIRED}
+                      </Text>
+                    </View>
                   </View>
-                </View>
-              </TouchableOpacity>
+                </TouchableOpacity>
+              </View>
+
+              <View>
+                <ToggleSwitch
+                  disabled={false}
+                  isOn={item.attachment_list.length > 0}
+                  onColor={Colors.ToggleonColor}
+                  offColor={Colors.ToggleOFFColor}
+                  size="small"
+                  icon={
+                    <Icon
+                      name={Strings.CIRCLEOUTLINE}
+                      size={IconSizes.MEDIUMSMALLLARGE}
+                    />
+                  }
+                  onToggle={handleToggle}
+                />
+              </View>
             </View>
-            <View>
-              <ToggleSwitch
-                disabled={false}
-                isOn={isToggleOn}
-                onColor={Colors.ToggleonColor}
-                offColor={Colors.ToggleOFFColor}
-                size="small"
-                icon={
-                  <Icon
-                    name={Strings.CIRCLEOUTLINE}
-                    size={IconSizes.MEDIUMSMALLLARGE}
+
+            <View style={{marginTop: 5, flexDirection: 'row'}}>
+              {item.attachment_list.map(it => (
+                <TouchableOpacity onPress={() => navToImg(it)}>
+                  <Image
+                    source={{uri: it.thumbnail}}
+                    style={{height: 48, width: 48, marginLeft: 8}}
                   />
-                }
-                onToggle={handleToggle}
-              />
+                </TouchableOpacity>
+              ))}
             </View>
           </View>
         ) : item.type === 'Numeric ' ? (
@@ -150,12 +176,8 @@ const WorkFlowSteps = ({
                   placeholderTextColor={Colors.detailsSearch}
                 />
                 <View style={WorkFlowStyles.customtxtinptView}>
-                  <View
-                    style={WorkFlowStyles.customTextInput}>
-                    <Text
-                      style={WorkFlowStyles.customText}>
-                      Miles
-                    </Text>
+                  <View style={WorkFlowStyles.customTextInput}>
+                    <Text style={WorkFlowStyles.customText}>Miles</Text>
                   </View>
                 </View>
               </View>
@@ -315,7 +337,7 @@ const WorkFlowSteps = ({
                   }}>
                   <View style={WorkFlowStyles.dropDownSubView}>
                     <Text style={WorkFlowStyles.dropdownStatusTxt}>
-                     {Status.IN_PROGRESS}
+                      {Status.IN_PROGRESS}
                     </Text>
                   </View>
                 </TouchableOpacity>
@@ -327,7 +349,9 @@ const WorkFlowSteps = ({
                     setDropDownExpanded(false);
                   }}>
                   <View style={WorkFlowStyles.dropDownSubView}>
-                    <Text style={WorkFlowStyles.dropdownStatusTxt}>{Status.TO_DO}</Text>
+                    <Text style={WorkFlowStyles.dropdownStatusTxt}>
+                      {Status.TO_DO}
+                    </Text>
                   </View>
                 </TouchableOpacity>
                 <TouchableOpacity
@@ -338,7 +362,9 @@ const WorkFlowSteps = ({
                     setDropDownExpanded(false);
                   }}>
                   <View style={WorkFlowStyles.dropDownSubView}>
-                    <Text style={WorkFlowStyles.dropdownStatusTxt}>{Status.HOLD}</Text>
+                    <Text style={WorkFlowStyles.dropdownStatusTxt}>
+                      {Status.HOLD}
+                    </Text>
                   </View>
                 </TouchableOpacity>
                 <TouchableOpacity
@@ -350,7 +376,7 @@ const WorkFlowSteps = ({
                   }}>
                   <View style={WorkFlowStyles.dropDownSubView}>
                     <Text style={WorkFlowStyles.dropdownStatusTxt}>
-               {Status.COMPLETED}
+                      {Status.COMPLETED}
                     </Text>
                   </View>
                 </TouchableOpacity>
@@ -361,8 +387,7 @@ const WorkFlowSteps = ({
           <View style={WorkFlowStyles.mainItemView}>
             <View style={WorkFlowStyles.titleSubView}>
               <TouchableOpacity onPress={handleCheckbox} activeOpacity={0.8}>
-                <View
-                  style={WorkFlowStyles.checkmarkView}>
+                <View style={WorkFlowStyles.checkmarkView}>
                   {checked ? (
                     <Icon
                       name="checkmark"
@@ -412,12 +437,20 @@ const WorkFlowSteps = ({
         handleAttachPickerModal={() => setSelectedDocPickerModalVisible(false)}
         handleAttachPickerCloseModal={selectedDocPickerModalVisible}
         navigation={navigation}
+        route={route}
       />
       <DateTimePickerModal
         isVisible={isDatePickerVisible}
         mode="date"
         onConfirm={handleConfirm}
         onCancel={hideDatePicker}
+      />
+
+      <WoListImageModal
+        ImageModal={() => setImageModalVisible(false)}
+        handleImage={ImageModalVisible}
+        img={WoImage}
+        customerNum={customerNum}
       />
     </View>
   );
