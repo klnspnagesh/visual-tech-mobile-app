@@ -152,6 +152,7 @@ const ChatScreen = ({route, navigation}) => {
         borderBottomWidth={2}
         borderBottomColor={Colors.shadowColor}
       />
+      <View style={ChatScreenStyle.BorderLine} />
       {!loading ? (
         <View style={ChatScreenStyle.flatListView}>
           <FlatList

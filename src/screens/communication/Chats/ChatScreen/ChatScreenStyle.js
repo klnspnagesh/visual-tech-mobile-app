@@ -36,5 +36,11 @@ export const ChatScreenStyle = StyleSheet.create({
     justifyContent: 'space-around',
   },
   flatListView: {flex: 0.95, marginBottom: 10, marginTop: 10},
-  container: {flex: 1},
+  container: {flex: 1, backgroundColor: Colors.white},
+  BorderLine: {
+    width: '100%',
+    backgroundColor: Colors.blue7,
+    height: 2,
+    marginVertical: 5,
+  },
 });
