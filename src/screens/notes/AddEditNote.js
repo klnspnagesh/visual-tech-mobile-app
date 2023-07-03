@@ -17,18 +17,31 @@ import {IconSizes} from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 import {SubNavigation} from '../../navigation/SubNavigation';
+import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
 
 const AddEditNote = ({navigation, route}) => {
-  const {sono, item, jobStatus, custNo, customerName, flag, navBack} =
-    route.params;
+  const {sono, item, custNo, customerName, flag, navBack} = route.params;
   const [discription, setDiscription] = useState('');
   const [title, setTitle] = useState('');
   const panelRef = useRef(null);
+  const [prevStatus, setPrevStatus] = React.useState(route?.params?.jobStatus);
+
+  const getWorkOrdersDetails = React.useCallback(async () => {
+    const user = await getUserFromStorageAsync(Strings.EMPID);
+    const res = await getWorkorderDetailsasync(sono, user, custNo);
+    setPrevStatus(res?.WorkOrderDetails?.status);
+  }, [sono, custNo]);
 
   useEffect(() => {
+    getWorkOrdersDetails();
     setDiscription(flag ? '' : route.params?.item?.content);
     setTitle(route.params?.item?.title);
-  }, [flag, route.params?.item?.content, route.params?.item?.title]);
+  }, [
+    flag,
+    route.params?.item?.content,
+    route.params?.item?.title,
+    getWorkOrdersDetails,
+  ]);
 
   const getStatusStyles = () => {
     const statusStylesMap = {
@@ -42,10 +55,9 @@ const AddEditNote = ({navigation, route}) => {
       [Status.TO_DO]: NotesStyles.lineTodo,
     };
 
-    const statusStyles =
-      statusStylesMap[route.params.jobStatus] || NotesStyles.statusHold;
+    const statusStyles = statusStylesMap[prevStatus] || NotesStyles.statusHold;
     const statusLineStyle =
-      statusLineStyleMap[route.params.jobStatus] || NotesStyles.lineHold;
+      statusLineStyleMap[prevStatus] || NotesStyles.lineHold;
 
     return {statusStyles, statusLineStyle};
   };
@@ -99,7 +111,7 @@ const AddEditNote = ({navigation, route}) => {
                 to: NOTES,
                 params: {
                   sono: sono,
-                  jobStatus: jobStatus,
+                  jobStatus: prevStatus,
                   custNo: custNo,
                   customerName: customerName,
                   action: Strings.WORKORDERNOTE,
@@ -162,7 +174,7 @@ const AddEditNote = ({navigation, route}) => {
         </View>
         <View>
           <Text numberOfLines={1} style={statusStyles}>
-            {` ${route.params.jobStatus}`}
+            {` ${prevStatus}`}
           </Text>
         </View>
       </View>

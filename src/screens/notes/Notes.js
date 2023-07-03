@@ -11,7 +11,7 @@ import Colors from '../../utils/Colors';
 import {IconSizes} from '../../utils/Values';
 import {useIsFocused} from '@react-navigation/native';
 import NoteSearchHeaderModal from './modals/NoteSearchHeaderModal';
-import { getStatusColor } from '../../utils/StatusColors';
+import {getStatusColor} from '../../utils/StatusColors';
 
 const Notes = ({route, navigation}) => {
   const {sono, custNo, selectedNoteId} = route.params;
@@ -23,6 +23,7 @@ const Notes = ({route, navigation}) => {
   const [iconPosition, setIconPosition] = useState(0);
   const [initialLoad, setInitialLoad] = useState(false);
   const [HighlightedNoteId, setHighlightedNoteId] = useState(null);
+  const [prevStatus, setPrevStatus] = React.useState(route?.params?.jobStatus);
 
   const handleOpenModal = position => {
     setIconPosition(position);
@@ -37,11 +38,11 @@ const Notes = ({route, navigation}) => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await getWorkorderDetailsasync(sono, user, custNo);
     setWoData(res);
+    setPrevStatus(res?.WorkOrderDetails?.status);
   }, [sono, custNo]);
 
   const getColor = () => {
-    const jobStatus = route?.params?.jobStatus;
-    const color = getStatusColor(jobStatus);
+    const color = getStatusColor(prevStatus);
     return color;
   };
 
@@ -110,12 +111,12 @@ const Notes = ({route, navigation}) => {
               {route.params.sono}
             </Text>
             <Text numberOfLines={1} style={NotesStyles.custName}>
-              .{route.params.customerName}
+            • {route.params.customerName}
             </Text>
           </View>
           <View>
             <Text style={[NotesStyles.jobStatusStyle, {color: getColor()}]}>
-              {route.params.jobStatus}
+              {prevStatus}
             </Text>
           </View>
         </View>

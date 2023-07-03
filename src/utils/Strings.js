@@ -169,6 +169,11 @@ export default {
   TAGNAMEPLACEHOLDER: 'Input tag name',
   END:'end',
   HEX: 'HEX: ',
+
+  STATUSALERT1:'Are you sure that you want to',
+  STATUSALERT2:'make the workorder from',
+  STATUSALERT3:'TO DO to IN PROGRESS',
+
 };
 
 

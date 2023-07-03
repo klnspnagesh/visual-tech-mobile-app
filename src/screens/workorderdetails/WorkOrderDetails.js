@@ -42,7 +42,7 @@ import {useIsFocused} from '@react-navigation/native';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 
 const WorkOrderDetails = ({route, navigation}) => {
-  const {sono, custNo, customerName, jobStatus, selectedNoteId} = route.params;
+  const {sono, custNo, customerName, selectedNoteId} = route.params;
 
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
   const isFocused = useIsFocused();
@@ -68,6 +68,8 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [equipmentId, setEquipmentId] = React.useState('');
   const [serviceId, setServiceId] = React.useState('');
   const [workflowId, setWorkflowId] = React.useState('');
+  const [prevStatus, setPrevStatus] = React.useState(route?.params?.jobStatus);
+
 
   const funExpand = item => {
     switch (item) {
@@ -116,6 +118,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     setWorkOrderList(res?.WorkOrderDetails?.equipments);
     setWorkOrderTechnician(res?.WorkOrderDetails?.Technician);
     setworkodrDetailsTags(res?.WorkOrderDetails?.tags);
+    setPrevStatus(res?.WorkOrderDetails?.status);
     setWoListforFilter(res?.WorkOrderDetails?.equipments);
     setWoData(res);
     setLoading(false);
@@ -517,18 +520,18 @@ const WorkOrderDetails = ({route, navigation}) => {
                     <View style={WoDetailsStyles.notesMain}>
                       <TouchableOpacity
                         onPress={() => {
+
                           SubNavigation({
                             to: ADDEDITNOTE,
                             params: {
                               sono: sono,
-                              jobStatus: jobStatus,
+                              jobStatus: prevStatus,
                               custNo: custNo,
                               customerName: customerName,
                               action: Strings.WORKORDERNOTE,
                               flag: true,
                               navBack: 'true',
                             },
-
                             navigation: navigation,
                           });
                         }}
@@ -545,7 +548,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                               to: NOTES,
                               params: {
                                 sono: sono,
-                                jobStatus: jobStatus,
+                                jobStatus: prevStatus,
                                 custNo: custNo,
                                 customerName: customerName,
                                 action: Strings.WORKORDERNOTE,

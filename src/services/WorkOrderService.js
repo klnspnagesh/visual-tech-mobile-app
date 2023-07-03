@@ -105,3 +105,24 @@ export const addNewTag = async inpObj => {
     return res;
   } catch (error) {}
 };
+
+export const wostatusasync = async (sono, status) => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch('PUT', DEV_NINEPACK_URL + `/workorder/update/${sono}/${status}`, {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `Bearer ${token}`,
+      })
+
+      .then(resp => resp.json())
+      .then(resJson => {
+        return resJson;
+      })
+      .catch(_err => {});
+    return res;
+  } catch (error) {}
+};

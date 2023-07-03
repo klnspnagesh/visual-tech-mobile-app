@@ -67,8 +67,12 @@ const TopTabsNavigation = ({route, navigation}) => {
 
   return (
     <SafeAreaView style={styles.MainView}>
-      <DynamicHeader title={_title} route={route} navigation={navigation} />
-
+      <DynamicHeader
+        title={_title}
+        route={route}
+        navigation={navigation}
+        reload={''}
+      />
       <Tab.Navigator
         screenOptions={{
           tabBarLabelStyle: {
@@ -88,7 +92,7 @@ const TopTabsNavigation = ({route, navigation}) => {
             backgroundColor: Colors.LibText,
             width: 100,
             marginLeft: 18,
-            justifyContent:JustifyContentProps.CONTENTCENTER,
+            justifyContent: JustifyContentProps.CONTENTCENTER,
             // marginBottom: 12,
           },
           tabBarStyle: {
