@@ -1,11 +1,142 @@
-import {View, Text} from 'react-native';
-import React from 'react';
+import React, {useCallback, useEffect, useState} from 'react';
+import CustomText from '../../../components/atoms/CustomText';
+import TopTabs from './TopTabs/TopTabs';
+import {AddTechnicianStyles} from './AddTechnicianStyles';
+import {SafeAreaView} from 'react-native-safe-area-context';
+import Search from '../../workorder/search/Search';
+import {SearchDimensions} from '../../../utils/Values';
+import Strings from '../../../utils/Strings';
+import {Alert, View} from 'react-native';
+import BottomButtons from './BottomButtons/BottomButtons';
+import {
+  addParticipant,
+  createConversationAsync,
+  getContactsAsync,
+} from '../../../services/AuthService';
+import {CHATSCREEN, EMP_NAME} from '../../../utils/constants';
+import {getUserFromStorageAsync} from '../../../services/LocalStorage';
+import TechnicianList from './TechnicianList/TechnicianList';
+import Loader from '../../../utils/Loader';
+import {SubNavigation} from '../../../navigation/SubNavigation';
 
-const AddTechnician = () => {
+const AddTechnician = ({route, navigation}) => {
+  const [search] = useState('');
+  const [chatId, setChatId] = useState('');
+  const [techList, setTechList] = useState([]);
+  const [addMemembers, setAddMemembers] = useState(false);
+  const [recentCalls, setRecentCalls] = useState(true);
+  const [cantacts, setCantacts] = useState(true);
+  const [groups, setGroups] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const getTechnician = useCallback(async () => {
+    setLoading(true);
+    const res = await getContactsAsync();
+    const user = await getUserFromStorageAsync(EMP_NAME);
+    const technicianList = res.filter(item => item.name !== user);
+    setTechList(technicianList);
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    getTechnician();
+  }, [getTechnician]);
+
+  const addTechnicianFun = async item => {
+    setLoading(true);
+    const name = item.name;
+    if (chatId.length === 0) {
+      const user = await getUserFromStorageAsync(EMP_NAME);
+      const res = await createConversationAsync(name);
+      if (res.sucess) {
+        setChatId(res.token);
+        const addSender = await addParticipant(res.token, user);
+        if (addSender.sucess) {
+          const addReceiver = await addParticipant(res.token, name);
+          if (addReceiver.sucess) {
+            Alert.alert(addReceiver.sucess);
+            setLoading(false);
+          }
+        }
+      }
+    } else {
+      const addReceiver = await addParticipant(chatId, name);
+      if (addReceiver.sucess) {
+        Alert.alert(addReceiver.sucess);
+        setLoading(false);
+      }
+    }
+  };
+
+  const cancelButtonFun = () => {
+    navigation.goBack();
+  };
+
+  const beeginChatFun = () => {
+    SubNavigation({
+      to: CHATSCREEN,
+      params: {chatId: chatId},
+      navigation: navigation,
+    });
+    setChatId('');
+  };
+
   return (
-    <View>
-      <Text>AddTechnician</Text>
-    </View>
+    <SafeAreaView style={AddTechnicianStyles.container}>
+      <TopTabs
+        addMemembers={addMemembers}
+        recentCalls={recentCalls}
+        onClickRecentCalls={() => {
+          setRecentCalls(!recentCalls);
+          setAddMemembers(!addMemembers);
+        }}
+        onClickAddMembers={() => {
+          setRecentCalls(!recentCalls);
+          setAddMemembers(!addMemembers);
+        }}
+      />
+      <View style={AddTechnicianStyles.customTextView}>
+        <CustomText
+          text={'OTHER MEMBERS OF YOUR ORGANIZATION'}
+          txtStyle={AddTechnicianStyles.customTextStyle}
+        />
+      </View>
+      <Search
+        value={search}
+        placeholder={Strings.ADD_MEM_SEARCH}
+        width={SearchDimensions.WIDTH}
+        height={SearchDimensions.HEIGHT}
+      />
+      {addMemembers ? (
+        <>
+          {!loading ? (
+            <TechnicianList
+              cantacts={cantacts}
+              groups={groups}
+              techList={techList}
+              addTechnicianFun={item => addTechnicianFun(item)}
+              onClickCantacts={() => {
+                setCantacts(!cantacts);
+                setGroups(!groups);
+              }}
+              onClickGroups={() => {
+                setCantacts(!cantacts);
+                setGroups(!groups);
+              }}
+            />
+          ) : (
+            <Loader />
+          )}
+        </>
+      ) : (
+        <View style={AddTechnicianStyles.recentCallsStyle} />
+      )}
+      <BottomButtons
+        cancelButtonFun={cancelButtonFun}
+        beginChatFun={beeginChatFun}
+        addMemembers={addMemembers}
+      />
+    </SafeAreaView>
   );
 };
 

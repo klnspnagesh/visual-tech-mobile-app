@@ -74,4 +74,5 @@ export default {
   PICKERIMAGE: '#f2629c',
   INBLACK: 'black',
   INWHITE: 'white',
+  CHAT_TABS_BGC: '#F3F4F4',
 };

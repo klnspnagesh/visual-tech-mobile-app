@@ -10,9 +10,11 @@ import {
   GET_TECH_ENDPOINT,
   GET_EMAILS_ENDPOINT,
   TOKEN,
+  CREATECHAT_ENDPOINT,
+  ADDPARCIPANT_ENDPOINT,
 } from '../utils/constants';
 import {saveUserInLocalStorageAsync} from './LocalStorage';
-import { getUserFromStorageAsync } from './LocalStorage';
+import {getUserFromStorageAsync} from './LocalStorage';
 
 export const loginAsync = async (username, password, companyId) => {
   try {
@@ -35,10 +37,7 @@ export const loginAsync = async (username, password, companyId) => {
             resJson.data.technician_name,
             EMP_NAME,
           );
-          await saveUserInLocalStorageAsync(
-            resJson.data.token,
-            TOKEN,
-          );
+          await saveUserInLocalStorageAsync(resJson.data.token, TOKEN);
         }
         return resJson;
       })
@@ -47,20 +46,20 @@ export const loginAsync = async (username, password, companyId) => {
       });
 
     return res;
-  } catch (error) {}
+  } catch (error) {
+    console.log(error);
+  }
 };
 
 export const workorderListAsync = async userId => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
 
-
     const headers = {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
       Authorization: `Bearer ${token}`,
     };
-
 
     const url = DEV_NINEPACK_URL + `/workorder/list/${userId}`;
 
@@ -81,7 +80,6 @@ export const workorderListAsync = async userId => {
 };
 
 export const generateTokenAsync = async user => {
-  
   const res = await RNFetchBlob.config({
     trusty: true,
   })
@@ -130,8 +128,7 @@ export const getContactsAsync = async () => {
   return res;
 };
 
-
-export const readMailsFromCust = async (inpObj) => {
+export const readMailsFromCust = async inpObj => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const res = await RNFetchBlob.config({
@@ -159,3 +156,49 @@ export const readMailsFromCust = async (inpObj) => {
   } catch (error) {}
 };
 
+export const createConversationAsync = async name => {
+  const res = await RNFetchBlob.config({
+    trusty: true,
+  })
+    .fetch(
+      APIMETHODS.POST,
+      DEV_NINEPACK_URL + CREATECHAT_ENDPOINT,
+      {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+      },
+      JSON.stringify({
+        name: `Support Chat with ${name}`,
+      }),
+    )
+    .then(resp => resp.json())
+    .then(resJson => {
+      return resJson.content;
+    })
+    .catch(_err => {});
+  return res;
+};
+
+export const addParticipant = async (token, user) => {
+  const res = await RNFetchBlob.config({
+    trusty: true,
+  })
+    .fetch(
+      APIMETHODS.POST,
+      DEV_NINEPACK_URL + ADDPARCIPANT_ENDPOINT,
+      {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+      },
+      JSON.stringify({
+        chatID: token,
+        identity: user,
+      }),
+    )
+    .then(resp => resp.json())
+    .then(resJson => {
+      return resJson.content;
+    })
+    .catch(_err => {});
+  return res;
+};

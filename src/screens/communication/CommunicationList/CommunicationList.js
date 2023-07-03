@@ -3,8 +3,6 @@ import React from 'react';
 import CommunicationRenderItem from './CommunicationRenderItem';
 import CustomText from '../../../components/atoms/CustomText';
 import {CommunicationListStyles} from './CommunicationListStyles';
-import ActionButton from 'react-native-action-button';
-import Icon from 'react-native-vector-icons/Ionicons';
 
 const CommunicationList = ({conversations, params, navigation, token}) => {
   const renderHeader = ({section}) => {
@@ -18,6 +16,7 @@ const CommunicationList = ({conversations, params, navigation, token}) => {
 
   return (
     <View>
+      {console.log(conversations)}
       <SectionList
         sections={conversations}
         keyExtractor={item => item.sid}

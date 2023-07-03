@@ -114,11 +114,11 @@ const Workorder = ({navigation, route}) => {
       />
       <Search
         onChangeText={text => searchFilterFunction(text)}
+        placeholder={Strings.SEARCH}
         value={search}
         width={SearchDimensions.WIDTH}
         height={SearchDimensions.HEIGHT}
         backgroundColor={Colors.searchbgColor}
-        placeholder={Strings.SEARCH}
         inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
         borderBottomWidth={2}
         borderBottomColor={Colors.shadowColor}

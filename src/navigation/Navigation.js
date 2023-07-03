@@ -25,12 +25,14 @@ import {
   ADDTECHNICIAN,
   ADDCALL,
   ADDEMAIL,
+  CHATSCREEN,
 } from '../utils/constants';
 import TopTabsNavigation from '../navigation/TopTabsNavigation';
 import DynamicHeader from '../components/molecules/DynamicHeader';
 import AddTechnician from '../screens/communication/Chats/AddTechnician';
 import AddCall from '../screens/communication/Calls/AddCall';
 import AddEmail from '../screens/communication/Emails/AddEmail';
+import ChatScreen from '../screens/communication/Chats/ChatScreen/ChatScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -119,7 +121,7 @@ const Navigation = () => {
           name={ADDTECHNICIAN}
           component={AddTechnician}
           options={{
-            headerShown: true,
+            headerShown: false,
           }}
         />
         <Stack.Screen
@@ -134,6 +136,13 @@ const Navigation = () => {
           component={AddEmail}
           options={{
             headerShown: true,
+          }}
+        />
+        <Stack.Screen
+          name={CHATSCREEN}
+          component={ChatScreen}
+          options={{
+            headerShown: false,
           }}
         />
       </Stack.Navigator>
