@@ -1,4 +1,4 @@
-import {StyleSheet} from 'react-native';
+import {StyleSheet, Dimensions} from 'react-native';
 import Colors from '../../../utils/Colors';
 import {
   FontsValues,
@@ -10,13 +10,22 @@ import {
   FlexProps,
   ImageDimensions,
   ModalPositions,
+  JustifyContentProps,
+  FontWeight,
 } from '../../../utils/Values';
 import {WINDOWWIDTH} from '../../../utils/constants';
+
+const windowWidth = Dimensions.get('window').width;
 
 export const NoteDeleteStyles = StyleSheet.create({
   mainView: {
     flex: 1,
     justifyContent: alignProps.ITEMSCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    backgroundColor: Colors.modalbgColor,
+  },
+  mainView3: {
+    flex: 1,
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.modalbgColor,
   },
@@ -37,6 +46,22 @@ export const NoteDeleteStyles = StyleSheet.create({
     elevation: 5,
     borderRadius: 2,
   },
+  modalView3: {
+    margin: 20,
+    backgroundColor: Colors.white,
+    marginTop: 90,
+    shadowColor: Colors.shadow,
+    height: 200,
+    width: CustModal.WIDTH,
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    borderRadius: 3,
+  },
   ImageGalleryView: {
     padding: paddingValues.PADDING_10,
     flexDirection: FlexProps.DIRECTIONROW,
@@ -56,6 +81,12 @@ export const NoteDeleteStyles = StyleSheet.create({
     fontSize: FontsValues.SEMIMEDIUM,
     marginTop: 10,
     marginLeft: 5,
+  },
+  ImageGallerytxt3: {
+    color: Colors.black3,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: FontsValues.MEDIUM,
+    textAlign: alignProps.ITEMSCENTER,
   },
   closeIcon: {
     height: 20,
@@ -265,6 +296,43 @@ export const NoteDeleteStyles = StyleSheet.create({
     height: 35,
     justifyContent: alignProps.ITEMSCENTER,
     alignContent: alignProps.ITEMSCENTER,
+  },
+  buttonsMainView: {
+    marginTop: 20,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEEVENLY,
+  },
+  button1View: {
+    height: 40,
+    width: (windowWidth * 40) / 100,
+    backgroundColor: Colors.inptContainerColor,
+    borderRadius: 5,
+  },
+  button1Text: {
+    color: Colors.INBLACK,
+    textAlign: alignProps.ITEMSCENTER,
+    fontSize: 18,
+    fontWeight: FontWeight.BOLD,
+    marginTop: 8,
+    borderRadius: 5,
+  },
+  button2View: {
+    height: 40,
+    width: (windowWidth * 40) / 100,
+    backgroundColor: Colors.INBLACK,
+    borderRadius: 5,
+  },
+  button2Text: {
+    color: Colors.INWHITE,
+    textAlign: alignProps.ITEMSCENTER,
+    fontSize: 18,
+    fontWeight: FontWeight.BOLD,
+    marginTop: 8,
+  },
+  button4Text: {marginTop: 30},
+  textViewAlert: {
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
   },
 });
 

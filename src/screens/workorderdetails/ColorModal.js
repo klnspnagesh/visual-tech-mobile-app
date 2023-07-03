@@ -298,7 +298,7 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
     fontSize: FontsValues.SEMILARGE,
-    paddingHorizontal: 2,
+    paddingHorizontal: 10,
     marginTop: 5,
     borderBottomColor: Colors.inptContainerColor,
   },
