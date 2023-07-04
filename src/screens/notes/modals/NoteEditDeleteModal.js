@@ -28,7 +28,7 @@ const NoteEditDeleteModal = ({ visible, onClose, iconPosition, item, params, act
     <View>
       <Modal visible={visible} animationType="fade" transparent>
         <TouchableOpacity activeOpacity={1} style={styles.modalContainer5} onPress={onClose}>
-          <View style={[actionStyles, { top: modalTopPosition }]}>
+        <View style={[actionStyles, { top: modalTopPosition,height: userID == item.owner ? 85 : 65  }]}>
 
             {action && (
               <TouchableOpacity onPress={() => {
@@ -49,7 +49,7 @@ const NoteEditDeleteModal = ({ visible, onClose, iconPosition, item, params, act
                 </View>
               </TouchableOpacity>
             )}
-            {action && (
+            {userID == item.owner && (
               <TouchableOpacity onPress={() => setNoteDeleteModal(true)}>
                 <View style={WoDetailsStyles.iconandText}>
                 <Icon name="trash"   size={IconSizes.SMALL}/>
