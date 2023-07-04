@@ -17,7 +17,7 @@ import {
   TOP_TABS_NAVIGATION,
   EQUIPMENT,
   LIBRARY,
-  WORK_FLOW,
+  TABWORKFLOW
 } from '../../../utils/constants';
 import CustomText from '../../../components/atoms/CustomText';
 import Colors from '../../../utils/Colors';
@@ -267,19 +267,18 @@ const WoList = ({item, navigation}) => {
 
                 <View style={Workorderstyles.woEquipLibMainView}>
                   <TouchableOpacity
-                    onPress={() => {
-                      SubNavigation({
-                        to: TOP_TABS_NAVIGATION,
-                        screen: WORK_FLOW,
+                   onPress={() => {
+                    navigation.navigate(TOP_TABS_NAVIGATION,
+                      {
+                        screen: TABWORKFLOW,
                         params: {
                           sono: item.id,
                           custNo: item.Customer.id,
                           customerName: item.Customer.name,
                           jobStatus: item.status,
-                        },
-                        navigation: navigation,
-                      });
-                    }}>
+                        }
+                      })
+                  }}>
                     <View style={Workorderstyles.woEqipLibInsideView}>
                       <Image
                         source={require('../../../assets/Images/wrench.png')}
@@ -317,11 +316,11 @@ const WoList = ({item, navigation}) => {
 
                   <TouchableOpacity
                     onPress={() => {
-                      SubNavigation({
-                        to: LIBRARY,
-                        params: '',
-                        navigation: navigation,
-                      });
+                      navigation.navigate(TOP_TABS_NAVIGATION,
+                        {
+                          screen: LIBRARY,
+                          params: ''
+                        })
                     }}>
                     <View style={Workorderstyles.woEqipLibInsideView}>
                       <Image
