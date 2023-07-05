@@ -8,14 +8,20 @@ import {IconSizes, YEARMONTHDATE} from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 
-
-const NotesItem = ({item, params, action, refresh, selectedNoteId}) => {
+const NotesItem = ({
+  item,
+  params,
+  action,
+  refresh,
+  selectedNoteId,
+  lock,
+  id,
+}) => {
   const [notesViewExpanded, setNotesViewExpanded] = useState(true);
   const [notesHistoryModalVisible, setNotesHistoryModalVisible] =
     useState(false);
   const [selectedItemId, setSelectedItemId] = useState('');
   const [iconPosition, setIconPosition] = useState(0);
-
   useEffect(() => {
     setSelectedItemId('');
     setNotesHistoryModalVisible(false);
@@ -26,12 +32,10 @@ const NotesItem = ({item, params, action, refresh, selectedNoteId}) => {
     setIconPosition(position);
     setNotesHistoryModalVisible(true);
   };
-
   const handleCloseModal = () => {
     setSelectedItemId('');
     setNotesHistoryModalVisible(false);
   };
-
   return (
     <View>
       <View
@@ -59,6 +63,7 @@ const NotesItem = ({item, params, action, refresh, selectedNoteId}) => {
                 <Text style={WoDetailsStyles.NoteSubjectView} numberOfLines={1}>
                   {item.title}
                 </Text>
+                {item?.owner === +id && <Text>(You)</Text>}
                 {notesViewExpanded === true ? (
                   <Icon
                     name={Strings.CHEVRONDOWNOUTLINE}
@@ -84,18 +89,22 @@ const NotesItem = ({item, params, action, refresh, selectedNoteId}) => {
                   </Text>
                 </View>
                 <View>
-                  <TouchableOpacity
-                    style={WoDetailsStyles.threeview}
-                    onPress={event =>
-                      handleOpenModal(item.id, event.nativeEvent.pageY)
-                    }>
-                    <View>
-                      <Icon
-                        name={Strings.ELLIPSISVERTICAL}
-                        size={IconSizes.SMALL}
-                      />
-                    </View>
-                  </TouchableOpacity>
+                  {lock ? (
+                    <View style={WoDetailsStyles.eventStyle} />
+                  ) : (
+                    <TouchableOpacity
+                      style={WoDetailsStyles.threeview}
+                      onPress={event =>
+                        handleOpenModal(item.id, event.nativeEvent.pageY)
+                      }>
+                      <View>
+                        <Icon
+                          name={Strings.ELLIPSISVERTICAL}
+                          size={IconSizes.SMALL}
+                        />
+                      </View>
+                    </TouchableOpacity>
+                  )}
                 </View>
               </View>
             </View>
@@ -111,19 +120,29 @@ const NotesItem = ({item, params, action, refresh, selectedNoteId}) => {
           </View>
         )}
       </View>
-      <View style={WoDetailsStyles.lineCenterView}>
-        <View style={WoDetailsStyles.lineViewNotes}/>
-      </View>
+      {lock ? (
+        <View style={WoDetailsStyles.lineCenterView2}>
+          <View style={WoDetailsStyles.lineViewNotes2} />
+        </View>
+      ) : (
+        <View style={WoDetailsStyles.lineCenterView}>
+          <View style={WoDetailsStyles.lineViewNotes} />
+        </View>
+      )}
 
-      <NoteEditDeleteModal
-        visible={notesHistoryModalVisible && selectedItemId === item.id}
-        onClose={handleCloseModal}
-        itemId={item.id}
-        item={item}
-        params={params}
-        action={action}
-        iconPosition={iconPosition}
-      />
+      {lock ? (
+        <View />
+      ) : (
+        <NoteEditDeleteModal
+          visible={notesHistoryModalVisible && selectedItemId === item.id}
+          onClose={handleCloseModal}
+          itemId={item.id}
+          item={item}
+          params={params}
+          action={action}
+          iconPosition={iconPosition}
+        />
+      )}
     </View>
   );
 };
