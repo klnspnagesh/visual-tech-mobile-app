@@ -53,7 +53,6 @@ const WorkFlow = ({route, navigation}) => {
   const getWorkFlows = React.useCallback(async () => {
     setLoading(true);
     const res = await getWorkFlowsAsync(sono);
-    console.log(res,'res');
     setworkflows(res.data.workorder_workflow);
     setLoading(false);
   }, [sono]);
@@ -75,8 +74,8 @@ const WorkFlow = ({route, navigation}) => {
         <View>
           {workflows.length > 0 ? (
             <View>
-              {workflows.map(it => (
-                <View>
+              {workflows.map((it,index) => (
+                <View key={index}>
                   <TouchableOpacity onPress={() => toggleExpand(it)}>
                     <View style={WorkFlowStyles.headerView}>
                       <Icon

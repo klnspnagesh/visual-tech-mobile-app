@@ -23,6 +23,7 @@ const NotesStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.SPACEBETWEEN,
   },
+  mainViewButtom:{marginTop:7,marginBottom:10},
   iconTxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
   },
@@ -136,6 +137,13 @@ const NotesStyles = StyleSheet.create({
     fontSize: FontsValues.SMALL,
     letterSpacing: LettersSpacing.NORMAL,
     color: Colors.black3,
+  },
+  descTxt2: {
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: FontsValues.SMALL,
+    letterSpacing: LettersSpacing.NORMAL,
+    color: Colors.black3,
+    margin:9,
   },
   bottomView: {marginTop: 10},
   searchView: {
@@ -444,6 +452,7 @@ const NotesStyles = StyleSheet.create({
   headerMainView: {flex: 1, marginTop: 5, alignItems: alignProps.ITEMSCENTER},
   iconViewTopMargin: {marginRight:10,marginTop:10},
   searchTop:{marginTop:7},
+  searchTop2:{marginTop:15},
   headerText:{
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: FontsValues.MEDIUM,

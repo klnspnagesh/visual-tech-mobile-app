@@ -118,8 +118,8 @@ const Equipment = ({route, navigation}) => {
           <View>
             {WoData && WoData.WorkOrderDetails && workOrderList.length > 0 ? (
               <ScrollView>
-                {workOrderList.map(item => (
-                  <View>
+                {workOrderList.map((item,index) => (
+                  <View key={index}>
                     <View style={EquipmentStyles.eqptMainView}>
                       <View>
                         <View>

@@ -30,7 +30,6 @@ const FirstFourItems = ({ items }) => {
       horizontal
       keyExtractor={item => item.id}
     />
-   
   );
 };
 

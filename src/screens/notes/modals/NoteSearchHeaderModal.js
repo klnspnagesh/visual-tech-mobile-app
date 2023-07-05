@@ -3,12 +3,11 @@ import {View, Text, Modal, TouchableOpacity, Image} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {ADDEDITNOTE} from '../../../utils/constants';
 import {SubNavigation} from '../../../navigation/SubNavigation';
-import NotesHistoryModal from '../../notes/modals/NotesHistoryModal';
 import {WoDetailsStyles} from '../../workorderdetails/WoDetailsStyles';
 import Strings from '../../../utils/Strings';
 import styles from './NoteDeleteModalStyles';
 const AddMainImg = '../../../assets/Images/AddMain.png';
-const VectorSearchImg = '../../../assets/Images/Vectorsearch.png';
+import NotesSearchModal from '../../notes/modals/NotesSearchModal';
 
 const NoteSearchHeaderModal = ({visible, onClose, iconPosition, params}) => {
   const modalTopPosition = iconPosition - 29;
@@ -26,7 +25,7 @@ const NoteSearchHeaderModal = ({visible, onClose, iconPosition, params}) => {
           activeOpacity={1}
           style={styles.modalContainer3}
           onPress={onClose}>
-          <View style={[styles.modalContent3, {top: modalTopPosition}]}>
+          <View style={[styles.modalContent4, {top: modalTopPosition}]}>
             <TouchableOpacity
               onPress={() => {
                 SubNavigation({
@@ -38,13 +37,16 @@ const NoteSearchHeaderModal = ({visible, onClose, iconPosition, params}) => {
               <View style={WoDetailsStyles.iconandText2}>
                 <Image
                   source={require(AddMainImg)}
-                  style={WoDetailsStyles.addImage}
+                  style={WoDetailsStyles.addImage2}
                 />
-                <Text style={WoDetailsStyles.addText}>{Strings.ADDTION}</Text>
+                <Text style={WoDetailsStyles.addText2}>{Strings.ADDTION}</Text>
               </View>
             </TouchableOpacity>
+            {/*Note*** Need this below functionality for global search in Future as referance*/}
 
-            <TouchableOpacity>
+            {/*
+            const VectorSearchImg = '../../../assets/Images/Vectorsearch.png';
+            <TouchableOpacity onPress={() =>setNoteshistoryModal(true)}>
               <View style={WoDetailsStyles.iconandText3}>
                 <Image
                   source={require(VectorSearchImg)}
@@ -52,16 +54,16 @@ const NoteSearchHeaderModal = ({visible, onClose, iconPosition, params}) => {
                 />
                 <Text style={WoDetailsStyles.editText}>{Strings.SEARCH}</Text>
               </View>
-            </TouchableOpacity>
+            </TouchableOpacity> */}
           </View>
         </TouchableOpacity>
       </Modal>
-      <NotesHistoryModal
+
+      <NotesSearchModal
         handleNotesHistoryModal={() => handleCloseFun()}
         handleModal={NoteshistoryModal}
         navigation={navigation}
-        params={''}
-        dateCreated={''}
+        params={params}
       />
     </View>
   );

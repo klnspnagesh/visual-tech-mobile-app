@@ -350,8 +350,8 @@ const WoList = ({item, navigation}) => {
 
                 <View style={Workorderstyles.imagesView}>
                   <View style={Workorderstyles.apiImage}>
-                    {item.attachments.slice(0, 6).map(it => (
-                      <View style={Workorderstyles.imageLeft}>
+                    {item.attachments.slice(0, 6).map((it,index) => (
+                      <View style={Workorderstyles.imageLeft} key={index}>
                         <TouchableOpacity onPress={() => navToImg(it)}>
                           <Image
                             key={it.ID}

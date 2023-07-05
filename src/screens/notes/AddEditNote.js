@@ -186,7 +186,7 @@ const AddEditNote = ({navigation, route}) => {
           placeholder={Strings.NOTEDESC}
           value={discription}
           onChangeText={setDiscription}
-          style={NotesStyles.descTxt}
+          style={NotesStyles.descTxt2}
         />
       </View>
     </SafeAreaView>
