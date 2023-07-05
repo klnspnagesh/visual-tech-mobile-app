@@ -17,7 +17,7 @@ import {WINDOWWIDTH} from '../../utils/constants';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 
 const Equipment = ({route, navigation}) => {
-  const {woId, custId} = route.params;
+  const {woId, custId} = route.params.params;
 
   const [WoData, setWoData] = useState(null);
   const [workOrderList, setWorkOrderList] = React.useState([]);

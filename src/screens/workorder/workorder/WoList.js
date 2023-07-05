@@ -319,7 +319,12 @@ const WoList = ({item, navigation}) => {
                       navigation.navigate(TOP_TABS_NAVIGATION,
                         {
                           screen: LIBRARY,
-                          params: '',
+                          params: {
+                            sono: item.id,
+                            custNo: item.Customer.id,
+                            customerName: item.Customer.name,
+                            jobStatus: item.status,
+                          },
                         });
                     }}>
                     <View style={Workorderstyles.woEqipLibInsideView}>

@@ -14,7 +14,7 @@ import NoteSearchHeaderModal from './modals/NoteSearchHeaderModal';
 import {getStatusColor} from '../../utils/StatusColors';
 
 const Notes = ({route, navigation}) => {
-  const {sono, custNo, selectedNoteId} = route.params;
+  const {sono, custNo, customerName, jobStatus, selectedNoteId} = route.params.params;
 
   const [WoData, setWoData] = useState(null);
   const isFocused = useIsFocused();
@@ -23,7 +23,7 @@ const Notes = ({route, navigation}) => {
   const [iconPosition, setIconPosition] = useState(0);
   const [initialLoad, setInitialLoad] = useState(false);
   const [HighlightedNoteId, setHighlightedNoteId] = useState(null);
-  const [prevStatus, setPrevStatus] = React.useState(route?.params?.jobStatus);
+  const [prevStatus, setPrevStatus] = React.useState(jobStatus);
 
   const handleOpenModal = position => {
     setIconPosition(position);
@@ -108,10 +108,10 @@ const Notes = ({route, navigation}) => {
           <View style={NotesStyles.direction}>
             <Text style={NotesStyles.wotxtStyle}>
               {Strings.WORKORDER3}
-              {route.params.sono}
+              {sono}
             </Text>
             <Text numberOfLines={1} style={NotesStyles.custName}>
-            • {route.params.customerName}
+            • {customerName}
             </Text>
           </View>
           <View>
@@ -125,7 +125,7 @@ const Notes = ({route, navigation}) => {
         />
       </View>
       <FlatList
-        data={WoData.notes.sort((a, b) => b.id - a.id)}
+        data={WoData?.notes?.sort((a, b) => b.id - a.id)}
         extraData={WoData.notes}
         keyExtractor={item => item.id}
         initialNumToRender={WoData.noteslength}

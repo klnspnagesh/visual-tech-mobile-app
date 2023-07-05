@@ -42,6 +42,7 @@ import {useIsFocused} from '@react-navigation/native';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 
 const WorkOrderDetails = ({route, navigation}) => {
+
   const {sono, custNo, customerName, selectedNoteId} = route.params.params;
 
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
