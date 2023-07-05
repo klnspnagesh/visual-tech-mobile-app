@@ -13,6 +13,10 @@ export default {
   SERIALNUMBERS: 'serial_number',
   EQUIPMENTMODAL: 'equipment_modal',
 
+  //............Note search keys.............//
+  CONTENT: 'content',
+  TITLE: 'title',
+
   EQUIPMENTPAGE: 'Equipment Page',
   //............Login.............//
   WELCOME: 'Welcome,',
@@ -82,11 +86,12 @@ export default {
   SERIALNUMBER: 'SERIAL NUMBER :',
   NOEQUIPMENTS: 'No Equipments',
   HISTORY: 'History',
-  ADDTION: 'Add',
+  ADDTION: 'Add Note',
   DELETION: 'Delete',
   EDITION: 'Edit',
   NOTEUPDATE: 'Note updated successfully',
   NOTEHISTORY: 'Note History',
+  NOTEHISEARCH: 'Search for a Note',
   CATEGORYCREATION: 'Category Creation:',
   TAGNAME: 'Tag Name:',
   TAGCOLOR: 'Tag Color:',
@@ -171,8 +176,7 @@ export default {
   END: 'end',
   HEX: 'HEX: ',
 
-  STATUSALERT1:'Are you sure that you want to',
-  STATUSALERT2:'make the workorder from',
-  STATUSALERT3:'TO DO to IN PROGRESS',
-
+  STATUSALERT1: 'Are you sure that you want to',
+  STATUSALERT2: 'make the workorder from',
+  STATUSALERT3: 'TO DO to IN PROGRESS',
 };

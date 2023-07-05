@@ -57,7 +57,7 @@ export const IconSizes = {
   MEDIUM: 22,
   LARGE: 25,
   MEDIUMLARGE: 30,
-  MEDIUMSMALLLARGE:33,
+  MEDIUMSMALLLARGE: 33,
   EXTRALARGE: 60,
 };
 
@@ -75,22 +75,23 @@ export const SearchDimensions = {
   HEIGHT: 42,
   WIDTH: '97%',
   HEIGHT2: 35,
+  WIDTH2: '90%',
 };
 
 export const ImageDimensions = {
   HEIGHT: 64,
   WIDTH: 64,
-  HEIGHTSALL:  20,
+  HEIGHTSALL: 20,
   WIDTHSMALL: 20,
-  HEIGHTMEDIUM :40,
-  WIDTHMEDIUM :40,
+  HEIGHTMEDIUM: 40,
+  WIDTHMEDIUM: 40,
 };
 
 export const YEARMONTHDATE = {
   MMDDYYYY: 'MM/DD/YYYY',
   HHMMA: 'hh:mm A',
-  YYYYMMDDHHMMSS:'YYYY-MM-DD[T]hh:mm:ss',
-  MMDYYYYATHMM:'MMM D, YYYY [at] h:mm',
+  YYYYMMDDHHMMSS: 'YYYY-MM-DD[T]hh:mm:ss',
+  MMDYYYYATHMM: 'MMM D, YYYY [at] h:mm',
 };
 export const ChangePswdModal = {
   HEIGHT: '25%',
@@ -115,9 +116,9 @@ export const HeaderValues = {
 
 export const ModalPositions = {
   ABSOLUTE: 'absolute',
-  FADE:'fade',
-  SLIDEINRIGHT:'slideInRight',
-  SLIDEOUTRIGHT:'slideOutRight',
+  FADE: 'fade',
+  SLIDEINRIGHT: 'slideInRight',
+  SLIDEOUTRIGHT: 'slideOutRight',
 };
 export const paddingValues = {
   PADDING_10: 10,
@@ -131,20 +132,20 @@ export const paddingValues = {
 };
 export const alignProps = {
   ITEMSCENTER: 'center',
-  SELFCENTER:'center',
+  SELFCENTER: 'center',
   FLEXEND: 'flex-end',
-  SPACEBETWEEN : 'space-between',
+  SPACEBETWEEN: 'space-between',
   SPACEAROUND: 'space-around',
   UPPERCASE: 'uppercase',
 };
 export const JustifyContentProps = {
   CONTENTCENTER: 'center',
-  SPACEBETWEEN : 'space-between',
+  SPACEBETWEEN: 'space-between',
   SPACEAROUND: 'space-around',
-  SPACEEVENLY:'space-evenly',
+  SPACEEVENLY: 'space-evenly',
   FLEXEND: 'flex-end',
 };
 export const ToggleSwitchPositions = {
   ABSOLUTE: 'absolute',
-  RELATIVE:'relative',
+  RELATIVE: 'relative',
 };
