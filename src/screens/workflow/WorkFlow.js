@@ -17,7 +17,7 @@ import Loader from '../../utils/Loader';
 import {useIsFocused} from '@react-navigation/native';
 
 const WorkFlow = ({route, navigation}) => {
-  const sono = route.params.sono;
+  const sono = route.params.params.sono;
   const isFocused = useIsFocused();
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
   const [AddNoteModalVisible, setAddNoteModalVisible] = React.useState(false);
@@ -53,6 +53,7 @@ const WorkFlow = ({route, navigation}) => {
   const getWorkFlows = React.useCallback(async () => {
     setLoading(true);
     const res = await getWorkFlowsAsync(sono);
+    console.log(res,'res');
     setworkflows(res.data.workorder_workflow);
     setLoading(false);
   }, [sono]);

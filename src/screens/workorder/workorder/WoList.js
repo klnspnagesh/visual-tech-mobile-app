@@ -17,7 +17,7 @@ import {
   TOP_TABS_NAVIGATION,
   EQUIPMENT,
   LIBRARY,
-  TABWORKFLOW
+  TABWORKFLOW,
 } from '../../../utils/constants';
 import CustomText from '../../../components/atoms/CustomText';
 import Colors from '../../../utils/Colors';
@@ -276,8 +276,8 @@ const WoList = ({item, navigation}) => {
                           custNo: item.Customer.id,
                           customerName: item.Customer.name,
                           jobStatus: item.status,
-                        }
-                      })
+                        },
+                      });
                   }}>
                     <View style={Workorderstyles.woEqipLibInsideView}>
                       <Image
@@ -319,8 +319,8 @@ const WoList = ({item, navigation}) => {
                       navigation.navigate(TOP_TABS_NAVIGATION,
                         {
                           screen: LIBRARY,
-                          params: ''
-                        })
+                          params: '',
+                        });
                     }}>
                     <View style={Workorderstyles.woEqipLibInsideView}>
                       <Image
