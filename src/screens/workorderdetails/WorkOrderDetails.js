@@ -69,7 +69,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [serviceId, setServiceId] = React.useState('');
   const [workflowId, setWorkflowId] = React.useState('');
   const [prevStatus, setPrevStatus] = React.useState(route?.params?.jobStatus);
-
+  const [id, setId] = React.useState(null);
 
   const funExpand = item => {
     switch (item) {
@@ -115,6 +115,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     setLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await getWorkorderDetailsasync(sono, user, custNo);
+    setId(user);
     setWorkOrderList(res?.WorkOrderDetails?.equipments);
     setWorkOrderTechnician(res?.WorkOrderDetails?.Technician);
     setworkodrDetailsTags(res?.WorkOrderDetails?.tags);
@@ -579,6 +580,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                     action={false}
                     refresh={isFocused}
                     selectedNoteId={selectedNoteId2}
+                    id={id}
                   />
                 )}
               />
