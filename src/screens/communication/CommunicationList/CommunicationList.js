@@ -16,7 +16,6 @@ const CommunicationList = ({conversations, params, navigation, token}) => {
 
   return (
     <View>
-      {console.log(conversations)}
       <SectionList
         sections={conversations}
         keyExtractor={item => item.sid}

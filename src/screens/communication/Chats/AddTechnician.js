@@ -13,7 +13,7 @@ import {
   createConversationAsync,
   getContactsAsync,
 } from '../../../services/AuthService';
-import {CHATSCREEN, EMP_NAME} from '../../../utils/constants';
+import {CALL_TYPE, CHATSCREEN, EMP_NAME} from '../../../utils/constants';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import TechnicianList from './TechnicianList/TechnicianList';
 import Loader from '../../../utils/Loader';
@@ -45,25 +45,30 @@ const AddTechnician = ({route, navigation}) => {
   const addTechnicianFun = async item => {
     setLoading(true);
     const name = item.name;
-    if (chatId.length === 0) {
-      const user = await getUserFromStorageAsync(EMP_NAME);
-      const res = await createConversationAsync(name);
-      if (res.sucess) {
-        setChatId(res.token);
-        const addSender = await addParticipant(res.token, user);
-        if (addSender.sucess) {
-          const addReceiver = await addParticipant(res.token, name);
-          if (addReceiver.sucess) {
-            Alert.alert(addReceiver.sucess);
-            setLoading(false);
+    if (route.params.type === CALL_TYPE) {
+      Alert.alert('Call Added');
+      setLoading(false);
+    } else {
+      if (chatId.length === 0) {
+        const user = await getUserFromStorageAsync(EMP_NAME);
+        const res = await createConversationAsync(name);
+        if (res.sucess) {
+          setChatId(res.token);
+          const addSender = await addParticipant(res.token, user);
+          if (addSender.sucess) {
+            const addReceiver = await addParticipant(res.token, name);
+            if (addReceiver.sucess) {
+              Alert.alert(addReceiver.sucess);
+              setLoading(false);
+            }
           }
         }
-      }
-    } else {
-      const addReceiver = await addParticipant(chatId, name);
-      if (addReceiver.sucess) {
-        Alert.alert(addReceiver.sucess);
-        setLoading(false);
+      } else {
+        const addReceiver = await addParticipant(chatId, name);
+        if (addReceiver.sucess) {
+          Alert.alert(addReceiver.sucess);
+          setLoading(false);
+        }
       }
     }
   };
@@ -72,13 +77,17 @@ const AddTechnician = ({route, navigation}) => {
     navigation.goBack();
   };
 
-  const beeginChatFun = () => {
-    SubNavigation({
-      to: CHATSCREEN,
-      params: {chatId: chatId},
-      navigation: navigation,
-    });
-    setChatId('');
+  const beeginChatFun = async () => {
+    if (route.params.type === CALL_TYPE) {
+      Alert.alert('Call Button Clicked');
+    } else {
+      SubNavigation({
+        to: CHATSCREEN,
+        params: {chatId: chatId},
+        navigation: navigation,
+      });
+      setChatId('');
+    }
   };
 
   return (
@@ -135,6 +144,7 @@ const AddTechnician = ({route, navigation}) => {
         cancelButtonFun={cancelButtonFun}
         beginChatFun={beeginChatFun}
         addMemembers={addMemembers}
+        type={route.params.type}
       />
     </SafeAreaView>
   );
