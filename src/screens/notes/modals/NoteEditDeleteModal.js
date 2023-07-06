@@ -19,7 +19,7 @@ const NoteEditDeleteModal = ({ visible, onClose, iconPosition, item, params, act
   const [noteDeleteModal, setNoteDeleteModal] = React.useState(false);
   const [userID,setuserID] = React.useState();
   const noteEditDeleteHeight = 85;
-  const noteEditModalHeight = 65;
+  const noteEditModalHeight = 50;
 
   const handleCloseFun = () => {
     setNoteshistoryModal(false);
@@ -38,7 +38,7 @@ const NoteEditDeleteModal = ({ visible, onClose, iconPosition, item, params, act
       <Modal visible={visible} animationType="fade" transparent>
         <TouchableOpacity activeOpacity={1} style={styles.modalContainer5} onPress={onClose}>
           <View style={[actionStyles, { top: modalTopPosition,height: userID === item.owner ? noteEditDeleteHeight : noteEditModalHeight }]}>
-            {action && (
+          {userID === item.owner && (
               <TouchableOpacity onPress={() => {
                 const { date_created, ...newItem } = item;
                 SubNavigation({
