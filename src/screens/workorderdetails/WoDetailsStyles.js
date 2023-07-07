@@ -23,6 +23,7 @@ export const WoDetailsStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
+  eventStyle:{justifyContent:JustifyContentProps.CONTENTCENTER},
   chevronUpIcon: {marginLeft: 5, marginTop: 8},
   detailsTags: {flexDirection: FlexProps.DIRECTIONROW, marginLeft: 2},
   iconTxtView: {
@@ -301,6 +302,11 @@ export const WoDetailsStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     marginTop: 5,
   },
+  lineCenterView2: {
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    marginTop: 5,
+  },
   iconandText3: {flexDirection: FlexProps.DIRECTIONROW, paddingHorizontal: 4},
   iconandText2: {flexDirection: FlexProps.DIRECTIONROW},
   iconandText: {flexDirection: FlexProps.DIRECTIONROW, paddingHorizontal: 4},
@@ -334,6 +340,13 @@ export const WoDetailsStyles = StyleSheet.create({
     color: Colors.details,
     fontWeight: FontWeight.WEIGHT_600,
     marginTop: 3,
+  },
+  addText2: {
+    marginRight: 5,
+    fontSize: FontsValues.SMALL,
+    letterSpacing: LettersSpacing.EMSMALLWide,
+    color: Colors.details,
+    fontWeight: FontWeight.WEIGHT_600,
   },
   avatarStyle: {
     width: 20,
@@ -390,6 +403,7 @@ export const WoDetailsStyles = StyleSheet.create({
   pencilIcon: {color: Colors.black3, marginTop: 2},
   histImage: {marginTop: 2, height: 15, weight: 20},
   addImage: {marginTop: 6, height: 15, weight: 20},
+  addImage2: {marginTop: 3, height: 14, weight: 19,marginLeft:1,marginRight:1},
   searchImage: {marginTop: 8, marginStart: 2, height: 15, width: 15},
   technicianView: {
     paddingHorizontal: 10,
@@ -447,6 +461,11 @@ export const WoDetailsStyles = StyleSheet.create({
   lineViewNotes: {
     height: 2,
     width: (WINDOWWIDTH * 98) / 100,
+    backgroundColor: Colors.grey45,
+  },
+  lineViewNotes2: {
+    height: 2,
+    width: (WINDOWWIDTH * 84) / 100,
     backgroundColor: Colors.grey45,
   },
 });

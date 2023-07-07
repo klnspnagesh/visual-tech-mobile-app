@@ -20,7 +20,7 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
 
 const AddEditNote = ({navigation, route}) => {
-  const {sono, item, custNo, customerName, flag, navBack} = route.params;
+  const {sono, item, custNo, customerName, flag, navBack} = route.params.params;
   const [discription, setDiscription] = useState('');
   const [title, setTitle] = useState('');
   const panelRef = useRef(null);
@@ -169,7 +169,7 @@ const AddEditNote = ({navigation, route}) => {
             {`${Strings.WORKORDER3}${sono}`}
           </Text>
           <Text numberOfLines={1} style={NotesStyles.headerNameInfo}>
-            {` • ${route.params.customerName}.`}
+            {` • ${customerName}.`}
           </Text>
         </View>
         <View>
@@ -186,7 +186,7 @@ const AddEditNote = ({navigation, route}) => {
           placeholder={Strings.NOTEDESC}
           value={discription}
           onChangeText={setDiscription}
-          style={NotesStyles.descTxt}
+          style={NotesStyles.descTxt2}
         />
       </View>
     </SafeAreaView>

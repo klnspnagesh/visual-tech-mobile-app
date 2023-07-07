@@ -8,13 +8,15 @@ import NotesStyles from '../notes/notesStyles';
 import NotesItem from '../workorderdetails/NotesItem';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../utils/Colors';
-import {IconSizes} from '../../utils/Values';
+import {IconSizes,SearchDimensions,FontsFamily} from '../../utils/Values';
 import {useIsFocused} from '@react-navigation/native';
 import NoteSearchHeaderModal from './modals/NoteSearchHeaderModal';
 import {getStatusColor} from '../../utils/StatusColors';
+import Search from '../workorder/search/Search';
+import {searchNotesFilter} from '../../utils/SearchUtils';
 
 const Notes = ({route, navigation}) => {
-  const {sono, custNo, selectedNoteId} = route.params;
+  const {sono, custNo, customerName, jobStatus, selectedNoteId} = route.params.params;
 
   const [WoData, setWoData] = useState(null);
   const isFocused = useIsFocused();
@@ -23,7 +25,11 @@ const Notes = ({route, navigation}) => {
   const [iconPosition, setIconPosition] = useState(0);
   const [initialLoad, setInitialLoad] = useState(false);
   const [HighlightedNoteId, setHighlightedNoteId] = useState(null);
-  const [prevStatus, setPrevStatus] = React.useState(route?.params?.jobStatus);
+  const [prevStatus, setPrevStatus] = React.useState(jobStatus);
+  const [search, setSearch] = React.useState('');
+  const [noteList, setNoteList] = React.useState([]);
+  const [noteListforFilter, setNoteListforFilter] = React.useState(null);
+  const [id, setId] = React.useState(null);
 
   const handleOpenModal = position => {
     setIconPosition(position);
@@ -38,12 +44,19 @@ const Notes = ({route, navigation}) => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await getWorkorderDetailsasync(sono, user, custNo);
     setWoData(res);
+    setId(user);
     setPrevStatus(res?.WorkOrderDetails?.status);
+    setNoteListforFilter(res?.notes);
+    setNoteList(res?.notes);
   }, [sono, custNo]);
 
   const getColor = () => {
     const color = getStatusColor(prevStatus);
     return color;
+  };
+
+  const searchFilterFunction = text => {
+    searchNotesFilter(text, noteListforFilter, setNoteList, setSearch);
   };
 
   useEffect(() => {
@@ -61,6 +74,7 @@ const Notes = ({route, navigation}) => {
       navigation.setParams({flag: false});
     }
     setHighlightedNoteId(selectedNoteId);
+    setSearch('');
   }, [
     getWorkOrdersDetails,
     isFocused,
@@ -77,41 +91,41 @@ const Notes = ({route, navigation}) => {
       </View>
     );
   }
-
   return (
     <View style={NotesStyles.mainView}>
       <View style={NotesStyles.marginViewTop}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <View style={NotesStyles.iconMainView}>
+        <View style={NotesStyles.iconMainView}>
+          <TouchableOpacity onPress={() => navigation.goBack()}>
             <Icon
               name={Strings.ARROWBACK}
               size={IconSizes.MEDIUM}
               color={Colors.shadow}
               style={NotesStyles.IconLeftMargin}
             />
-            <View style={NotesStyles.headerMainView}>
-              <Text style={NotesStyles.headerText}>Notes</Text>
-            </View>
-            <TouchableOpacity
-              onPress={event => handleOpenModal(event.nativeEvent.pageY)}>
-              <View style={NotesStyles.iconViewTopMargin}>
-                <Icon
-                  name={Strings.ELLIPSISVERTICAL}
-                  size={IconSizes.SMALL}
-                  style={{color: Colors.black}}
-                />
-              </View>
-            </TouchableOpacity>
+          </TouchableOpacity>
+          <View style={NotesStyles.headerMainView}>
+            <Text style={NotesStyles.headerText}>Notes ({noteList.length})</Text>
           </View>
-        </TouchableOpacity>
+          <TouchableOpacity
+            onPress={event => handleOpenModal(event.nativeEvent.pageY)}>
+            <View style={NotesStyles.iconViewTopMargin}>
+              <Icon
+                name={Strings.ELLIPSISVERTICAL}
+                size={IconSizes.SMALL}
+                style={{color: Colors.black}}
+              />
+            </View>
+          </TouchableOpacity>
+        </View>
+
         <View style={NotesStyles.woView}>
           <View style={NotesStyles.direction}>
             <Text style={NotesStyles.wotxtStyle}>
               {Strings.WORKORDER3}
-              {route.params.sono}
+              {sono}
             </Text>
             <Text numberOfLines={1} style={NotesStyles.custName}>
-            • {route.params.customerName}
+            • {customerName}
             </Text>
           </View>
           <View>
@@ -124,11 +138,22 @@ const Notes = ({route, navigation}) => {
           style={[NotesStyles.bottomLine, {borderBottomColor: getColor()}]}
         />
       </View>
+      <View  style={NotesStyles.mainViewButtom}><Search
+        onChangeText={text => searchFilterFunction(text)}
+        value={search}
+        width={SearchDimensions.WIDTH}
+        height={SearchDimensions.HEIGHT}
+        backgroundColor={Colors.searchbgColor}
+        placeholder={Strings.SEARCH}
+        inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
+        borderBottomWidth={5}
+        borderBottomColor={Colors.shadowColor}
+      /></View>
       <FlatList
-        data={WoData.notes.sort((a, b) => b.id - a.id)}
+        data={noteList?.sort((a, b) => b.id - a.id)}
         extraData={WoData.notes}
         keyExtractor={item => item.id}
-        initialNumToRender={WoData.noteslength}
+        initialNumToRender={noteList.length}
         renderItem={({item}) => (
           <NotesItem
             item={item}
@@ -136,6 +161,7 @@ const Notes = ({route, navigation}) => {
             action={true}
             refresh={isFocused}
             selectedNoteId={HighlightedNoteId}
+            id={id}
           />
         )}
       />
