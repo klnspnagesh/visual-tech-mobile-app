@@ -3,10 +3,8 @@ import React from 'react';
 import CommunicationRenderItem from './CommunicationRenderItem';
 import CustomText from '../../../components/atoms/CustomText';
 import {CommunicationListStyles} from './CommunicationListStyles';
-import ActionButton from 'react-native-action-button';
-import Icon from 'react-native-vector-icons/Ionicons';
 
-const CommunicationList = ({conversations, params, navigation, token}) => {
+const CommunicationList = ({conversations, navigation, token}) => {
   const renderHeader = ({section}) => {
     return (
       <CustomText

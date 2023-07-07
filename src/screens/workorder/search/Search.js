@@ -1,7 +1,7 @@
-import { TextInput, View } from 'react-native';
+import {TextInput, View} from 'react-native';
 import React from 'react';
 import Icon from 'react-native-vector-icons/Ionicons';
-import { SearchStyles } from './SearchStyles';
+import {SearchStyles} from './SearchStyles';
 import Colors from '../../../utils/Colors';
 
 const Search = ({
