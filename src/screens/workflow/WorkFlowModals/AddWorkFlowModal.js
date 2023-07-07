@@ -7,29 +7,20 @@ import {
   TouchableWithoutFeedback,
   Image,
   ScrollView,
-  StyleSheet,
   Alert,
+  TextInput,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import { WorkFlowModalStyles } from './WorkFlowModalStyles';
-import { WINDOWWIDTH } from '../../../utils/constants';
-import Colors from '../../../utils/Colors';
-import {
-  Status,
-  TOP_TABS_NAVIGATION,
-  EQUIPMENT,
-  LIBRARY,
-  WORK_FLOW,
-} from '../../../utils/constants';
-import {SubNavigation} from '../../../navigation/SubNavigation';
+import {WorkFlowModalStyles} from './WorkFlowModalStyles';
+import {TOP_TABS_NAVIGATION} from '../../../utils/constants';
 
 import {
   PostWorkFlowsAsync,
   getSpecificWorkFlowsAsync,
-  getWorkFlowsAsync
 } from '../../../services/WorkFlowService';
-
-
+import Strings from '../../../utils/Strings';
+import Colors from '../../../utils/Colors';
+import {ModalPositions} from '../../../utils/Values';
 
 const AddWorkFlowModal = ({
   handleAddWorkFlowModal,
@@ -38,23 +29,39 @@ const AddWorkFlowModal = ({
   route,
   navigation,
 }) => {
-  const {sono, custNo, customerName, jobStatus} = route.params;
+  const {sono, custNo} = route.params;
 
   const [selectedOption, setSelectedOption] = React.useState(null);
-  const [selectednote, setSelectednote] = React.useState(null);
-  const [selectedlabel, setSelectedlabel] = React.useState(null);
   const [specificWorkFlow, setspecificWorkFlow] = React.useState([]);
   const [specificoption, setspecificoption] = React.useState([]);
+  const [searchQuery, setSearchQuery] = React.useState('');
+  const [filteredWorkflows, setFilteredWorkflows] = React.useState([]);
 
   const getSpecificWorkFlows = React.useCallback(async () => {
     const res = await getSpecificWorkFlowsAsync();
-    console.log(res, 'sudh');
     setspecificWorkFlow(res.data.workflow);
   }, []);
 
   React.useEffect(() => {
     getSpecificWorkFlows();
   }, [getSpecificWorkFlows]);
+
+  const sortWorkflows = React.useCallback(
+    order => {
+      let sortedWorkflows = [...specificWorkFlow];
+      if (order === 'asc') {
+        sortedWorkflows = sortedWorkflows.sort((a, b) =>
+          a.workflow_name.localeCompare(b.workflow_name),
+        );
+      } else {
+        sortedWorkflows = sortedWorkflows.sort((a, b) =>
+          b.workflow_name.localeCompare(a.workflow_name),
+        );
+      }
+      setspecificWorkFlow(sortedWorkflows);
+    },
+    [specificWorkFlow],
+  );
 
   const PostWorkFlows = React.useCallback(async () => {
     const inpObj = {
@@ -66,33 +73,36 @@ const AddWorkFlowModal = ({
     console.log(inpObj, 'InputObject');
 
     const res = await PostWorkFlowsAsync(inpObj);
-    console.log(res, 'output');
-  }, [selectedOption, sono,specificoption]);
-
-  const handleButtonClick = () => {
-    if (!selectedOption) {
-      Alert.alert('Please select a workflow.');
-      return; // No option selected, return without performing any actions
-    }
-    PostWorkFlows();
-    handleAddWorkFlowModal();
-    handleWorkFlowHeaderModal();
-    navigation.replace(TOP_TABS_NAVIGATION, {
-      screen: 'WorkFlow',
-      params: {
+    console.log(res, 'output post api');
+    if (res.success){
+       navigation.replace(
+      TOP_TABS_NAVIGATION,
+      // screen: Strings.WORKFLOW,
+      {
         sono: route.params.sono,
         custNo: route.params.custNo,
         customerName: route.params.customerName,
         jobStatus: route.params.jobStatus,
-        reload: true, // Add a reload flag to indicate screen reload
+        screenName: Strings.WORKFLOW,
       },
-    });
+    );
+    }
+  }, [selectedOption, sono, specificoption]);
+
+  const handleButtonClick = () => {
+    if (!selectedOption) {
+      Alert.alert('Please select a workflow.');
+      return;
+    }
+    PostWorkFlows();
+    handleAddWorkFlowModal();
+    handleWorkFlowHeaderModal();
   };
 
   const handleOptionSelect = option => {
-    console.log(option,'sudheer')
-    setspecificoption(option)
-    
+    console.log(option, 'sudheer');
+    setspecificoption(option);
+
     setSelectedOption(prevOption => {
       if (prevOption?.workflow_id === option.workflow_id) {
         // If the option is already selected, deselect it
@@ -104,188 +114,143 @@ const AddWorkFlowModal = ({
     });
   };
 
+  const handleSearchQueryChange = query => {
+    setSearchQuery(query);
+    const filteredOptions = specificWorkFlow.filter(option =>
+      option.workflow_name.toLowerCase().includes(query.toLowerCase()),
+    );
+    setFilteredWorkflows(filteredOptions);
+  };
+
   return (
     <View>
       <Modal
-        animationType="fade"
+        animationType={ModalPositions.FADE}
         transparent={true}
         propagateSwipe={true}
-        visible={handleAddWorkFlowCloseModal}
-      >
+        visible={handleAddWorkFlowCloseModal}>
         <TouchableOpacity
           onPress={handleAddWorkFlowModal}
           style={WorkFlowModalStyles.wfaddHeadermodalfirst}>
           <View style={WorkFlowModalStyles.AddworkflowcenteredView}>
-            <View
-              style={{
-                flexDirection: 'row',
-                backgroundColor: 'white',
-                borderRadius: 5,
-                height: 30,
-                justifyContent: 'center',
-                padding: 5,
-              }}>
-              <Text
-                style={{
-                  fontSize: 12,
-                  fontFamily: 'Sofia Pro',
-                  color: '#3A3D41',
-                }}>
-                Please select which workflow you would like to use.
+            <View style={WorkFlowModalStyles.smallModalView}>
+              <Text style={WorkFlowModalStyles.smallModalTxt}>
+                {Strings.ADDWORKFLOWMODALDESC}
               </Text>
               <Icon name={'chevron-down'} size={17} />
             </View>
             <TouchableWithoutFeedback
-              style={WorkFlowModalStyles.addworkflowHeadermodalView}
-            >
+              style={WorkFlowModalStyles.addworkflowHeadermodalView}>
               <View style={WorkFlowModalStyles.addworkflowHeadermodalView}>
-                <View style={{ justifyContent: 'center', alignItems: 'center' }}>
-                  <View
-                    style={{
-                      paddingHorizontal: 10,
-                      flexDirection: 'row',
-                      marginTop: 10,
-                      height: 32,
-                      borderWidth: 1,
-                      borderColor: Colors.searchbgColor,
-                      width: (WINDOWWIDTH * 80) / 100,
-                      borderRadius: 5,
-                      // justifyContent:'center'
-                    }}
-                  >
-                    <Image
-                      source={require('../../../assets/Images/SortAtoZ.png')}
-                      style={{ marginTop: 1 }}
-                    />
-                    <Text
-                      style={{
-                        marginLeft: 10,
-                        marginTop: 5,
-                        color: 'black',
-                        fontFamily: 'Sofia Pro',
-                        letterSpacing: 0.5,
-                      }}>
-                      Sort A to Z
-                    </Text>
-                  </View>
-                  <View
-                    style={{
-                      paddingHorizontal: 10,
-                      flexDirection: 'row',
-                      marginTop: 10,
-                      height: 30,
-                      borderWidth: 1,
-                      width: (WINDOWWIDTH * 80) / 100,
-                      borderColor: Colors.searchbgColor,
-                      borderRadius: 5,
-                      // justifyContent:'center'
-                    }}
-                  >
-                    <Image
-                      source={require('../../../assets/Images/SortZtoA.png')}
-                      style={{ marginTop: 1 }}
-                    />
-                    <Text
-                      style={{
-                        marginLeft: 10,
-                        marginTop: 5,
-                        color: 'black',
-                        fontFamily: 'Sofia Pro',
-                        letterSpacing: 0.5,
-                      }}>
-                      Sort Z to A
-                    </Text>
-                  </View>
+                <View style={WorkFlowModalStyles.sortingViews}>
+                  <TouchableOpacity onPress={() => sortWorkflows('asc')}>
+                    <View style={WorkFlowModalStyles.sortAtoZView}>
+                      <Image
+                        source={require('../../../assets/Images/SortAtoZ.png')}
+                        style={WorkFlowModalStyles.sortImg}
+                      />
+                      <Text style={WorkFlowModalStyles.sortTxtView}>
+                        {Strings.ATOZ}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={() => sortWorkflows('desc')}>
+                    <View style={WorkFlowModalStyles.sortAtoZView}>
+                      <Image
+                        source={require('../../../assets/Images/SortZtoA.png')}
+                        style={WorkFlowModalStyles.sortImg}
+                      />
+                      <Text style={WorkFlowModalStyles.sortTxtView}>
+                        {Strings.ZTOA}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
 
-                  <View
-                    style={{
-                      paddingHorizontal: 10,
-                      flexDirection: 'row',
-                      marginTop: 10,
-                      height: 30,
-                      borderRadius: 5,
-                      borderWidth: 1,
-                      borderColor: Colors.searchbgColor,
-                      width: (WINDOWWIDTH * 80) / 100,
-                      // justifyContent:'center'
-                    }}>
+                  <View style={WorkFlowModalStyles.searchworkflownameView}>
                     <Icon
                       name={'search'}
                       size={20}
-                      style={{marginTop: 3, color: 'black'}}
+                      style={WorkFlowModalStyles.searchIcon}
                     />
-                    <Text style={{marginLeft: 10, marginTop: 5}}>
-                      Enter Search
-                    </Text>
+                    <TextInput
+                      style={WorkFlowModalStyles.searchInput}
+                      value={searchQuery}
+                      onChangeText={handleSearchQueryChange}
+                      placeholder={Strings.ENTERSEARCH}
+                      placeholderTextColor={Colors.black}
+                    />
                   </View>
                 </View>
 
-                <View style={{flex: 1}}>
-                  <ScrollView contentContainerStyle={{paddingHorizontal: 10}}>
-                    {specificWorkFlow.map(option => (
-                      <TouchableOpacity
-                        key={option.workflow_name}
-                        style={styles.checkboxContainer}
-                        onPress={() => handleOptionSelect(option)}>
-                        <View
-                          style={[
-                            styles.checkbox,
-                            selectedOption?.workflow_id ===
-                              option.workflow_id && styles.checkboxSelected,
-                          ]}>
-                          {selectedOption?.workflow_id ===
-                            option.workflow_id && (
-                            <Icon
-                              name="checkmark"
-                              size={20}
-                              color="white"
-                              style={styles.tickmark}
-                            />
-                          )}
-                        </View>
-                        <Text
-                          style={{
-                            fontSize: 16,
-                            fontFamily: 'Sofia Pro Bold',
-                            color: '#050709',
-                          }}>
-                          {option.workflow_name}
-                        </Text>
-                      </TouchableOpacity>
-                    ))}
+                <View style={WorkFlowModalStyles.scrollMain}>
+                  <ScrollView
+                    contentContainerStyle={WorkFlowModalStyles.scrollPadding}>
+                    {(searchQuery !== '' ? filteredWorkflows : specificWorkFlow)
+                      .length > 0 ? (
+                      (searchQuery !== ''
+                        ? filteredWorkflows
+                        : specificWorkFlow
+                      ).map(option => (
+                        <TouchableOpacity
+                          key={option.workflow_name}
+                          style={WorkFlowModalStyles.checkboxContainer}
+                          onPress={() => handleOptionSelect(option)}>
+                          <View style={WorkFlowModalStyles.nameandcheckBoxView}>
+                            <View>
+                              <Text style={WorkFlowModalStyles.flowname}>
+                                {option.workflow_name}
+                              </Text>
+                            </View>
 
-                    <View style={{marginTop: 10, paddingHorizontal: 20}}>
-                      <View
-                        style={{
-                          flexDirection: 'row',
-                          justifyContent: 'space-around',
-                        }}>
-                        <TouchableOpacity onPress={handleButtonClick}>
-                          <View
-                            style={{
-                              height: 30,
-                              width: 80,
-                              backgroundColor: 'grey',
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                              borderRadius: 8,
-                            }}>
-                            <Text>Add</Text>
+                            <View style={WorkFlowModalStyles.checkboxTop}>
+                              <View
+                                style={[
+                                  WorkFlowModalStyles.checkbox,
+                                  selectedOption?.workflow_id ===
+                                    option.workflow_id &&
+                                    WorkFlowModalStyles.checkboxSelected,
+                                ]}>
+                                {selectedOption?.workflow_id ===
+                                  option.workflow_id && (
+                                  <Icon
+                                    name={Strings.CHECKMARK}
+                                    size={20}
+                                    color={Colors.white}
+                                    style={WorkFlowModalStyles.tickmark}
+                                  />
+                                )}
+                              </View>
+                            </View>
                           </View>
                         </TouchableOpacity>
-                        <View
-                          style={{
-                            height: 30,
-                            width: 80,
-                            backgroundColor: 'black',
-                            justifyContent: 'center',
-                            alignItems: 'center',
-                            borderRadius: 8,
-                          }}>
-                          <Text style={{color: 'white'}}>Cancel</Text>
+                      ))
+                    ) : (
+                      <Text style={WorkFlowModalStyles.noMatchesFoundText}>
+                        {Strings.NOMATCHESFOUND}
+                      </Text>
+                    )}
+                    {(searchQuery !== '' ? filteredWorkflows : specificWorkFlow)
+                      .length > 0 && (
+                      <View>
+                        <View style={WorkFlowModalStyles.AddCancelBtnView}>
+                          <TouchableOpacity onPress={handleButtonClick}>
+                            <View style={WorkFlowModalStyles.AddView}>
+                              <Text style={WorkFlowModalStyles.buttonTxt}>
+                                {Strings.ADDWORKFLOW}
+                              </Text>
+                            </View>
+                          </TouchableOpacity>
+
+                          <TouchableOpacity onPress={handleAddWorkFlowModal}>
+                            <View style={WorkFlowModalStyles.cancelView}>
+                              <Text style={WorkFlowModalStyles.buttonTxt}>
+                                {Strings.CANCEL}
+                              </Text>
+                            </View>
+                          </TouchableOpacity>
                         </View>
                       </View>
-                    </View>
+                    )}
                   </ScrollView>
                 </View>
               </View>
@@ -296,29 +261,5 @@ const AddWorkFlowModal = ({
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  checkboxContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginVertical: 5,
-  },
-  checkbox: {
-    width: 20,
-    height: 20,
-    borderWidth: 1,
-    borderColor: Colors.searchbgColor,
-    borderRadius: 4,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 10,
-  },
-  checkboxSelected: {
-    backgroundColor: Colors.searchbgColor,
-  },
-  tickmark: {
-    alignSelf: 'center',
-  },
-});
 
 export default AddWorkFlowModal;

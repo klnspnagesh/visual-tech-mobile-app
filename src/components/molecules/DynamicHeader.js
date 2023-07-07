@@ -33,6 +33,7 @@ import SoStatusModal from './SoStatusModal';
 import WorkFlowHeaderModal from '../../screens/workflow/WorkFlowModals/WorkFlowHeaderModal';
 
 const DynamicHeader = ({route, navigation, title}) => {
+  const params = route.params.params !== undefined ?route.params.params:route.params;
   const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(route?.params?.jobStatus);
   const [action, setAction] = React.useState(false);
@@ -84,10 +85,10 @@ const DynamicHeader = ({route, navigation, title}) => {
           <View style={styles.direction}>
             <Text style={styles.wotxtStyle}>
               {Strings.WORKORDER3}
-              {route.params.sono}
+              {params.sono}
             </Text>
             <Text numberOfLines={1} style={styles.custName}>
-              • {route.params.customerName}
+              • {params.customerName}
             </Text>
           </View>
           {action ? (

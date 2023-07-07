@@ -1,6 +1,14 @@
 import React from 'react';
-import {View, Modal, TouchableOpacity, Text, StyleSheet} from 'react-native';
+import {
+  View,
+  Modal,
+  TouchableOpacity,
+  Text,
+  StyleSheet,
+  Alert,
+} from 'react-native';
 import DocumentPicker from 'react-native-document-picker';
+import RNFS from 'react-native-fs';
 import {
   FlexProps,
   alignProps,
@@ -13,18 +21,23 @@ import {WINDOWWIDTH, DocumentPickerTabs} from '../../../utils/constants';
 import Strings from '../../../utils/Strings';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
+import {PostAttachMediaAsync} from '../../../services/WorkFlowService';
+import {TOP_TABS_NAVIGATION, WORK_FLOW} from '../../../utils/constants';
 
 const AttachPickerModal = ({
   handleAttachPickerModal,
   handleAttachPickerCloseModal,
-  nvaigation,
-  route
+  navigation,
+  route,
+  selectedStep,
 }) => {
-  // console.log(route.params.sono,'picket')
-  const {sono, custNo, customerName, jobStatus} = route.params;
+  const {sono, custNo} = route.params;
+  console.log(selectedStep, 'testtt');
 
+  console.log(sono, custNo, 'picket');
 
-  const [selectedDocument, setSelectedDocument] = React.useState(null);
+  const [selectedDocument, setSelectedDocument] = React.useState([]);
+  const [loading, setLoading] = React.useState(true);
 
   const openDocumentPicker = async type => {
     try {
@@ -52,8 +65,11 @@ const AttachPickerModal = ({
         default:
           break;
       }
-      setSelectedDocument(res);
-      console.log(res);
+      console.log(res, 'jiji');
+      setSelectedDocument(res[0]);
+      // PostAttachMediaAsync
+      // console.log(selectedDocument, 'hi');
+      PostAttachmentMedia(res[0]);
       closeModal();
     } catch (err) {}
   };
@@ -64,19 +80,67 @@ const AttachPickerModal = ({
     }
   };
 
-//for post api we require  "file_type": "string",
-  // "filename": "string",
-  // "content": "string",
-  // "technician": {},
-  // "customer": {},
-  // "workorder": {},
-  // "equipment": {},
-  // "workflow": {},
-  // "step": {}
+  const PostAttachmentMedia = React.useCallback(
+    async item => {
+      const user = await getUserFromStorageAsync(Strings.EMPID);
+      const base64Content = await RNFS.readFile(item.uri, 'base64');
+      console.log(base64Content, 'image');
 
+      const inpObj = {
+        file_type: item.type,
+        filename: item.name,
+        content: base64Content,
+        technician: user,
+        customer: custNo,
+        workorder: sono,
+        equipment: 0,
+        workorder_workflow: selectedStep.work_order_workflow_id,
+        workorder_step: selectedStep.workorder_step_id,
+      };
+      // {
+      //   filename: item.name,
+      //   content: base64Content,
+      //   technician: user,
+      //   customer: custNo,
+      //   workorder: sono,
+      //   equipment: 0,
+      //   workorder_workflow: selectedStep.work_order_workflow_id,
+      //   workorder_step: selectedStep.workorder_step_id,
+      // };
+      console.log(inpObj, 'InputObject');
+      setLoading(true);
+      const res = await PostAttachMediaAsync(inpObj);
+      console.log(res, 'output');
 
+      if (res.success) {
+        Alert.alert('Added Successfully');
+        navigation.navigate(TOP_TABS_NAVIGATION, {
+          sono: route.params.sono,
+          custNo: route.params.custNo,
+          customerName: route.params.customerName,
+          jobStatus: route.params.jobStatus,
+          screenName: Strings.WORKFLOW,
+          status: 'attachmentadded',
+        });
+      }
 
-
+      // if (res.success) {
+      //   Alert.alert('Added Successfully');
+      //   reloadPage();
+      // }
+    },
+    [
+      custNo,
+      sono,
+      selectedStep.work_order_workflow_id,
+      selectedStep.workorder_step_id,
+      navigation,
+      route.params.sono,
+      route.params.custNo,
+      route.params.customerName,
+      route.params.jobStatus,
+    ],
+  );
 
   return (
     <View>
@@ -91,7 +155,9 @@ const AttachPickerModal = ({
           <View style={styles.modalContent}>
             <View style={styles.mainView}>
               <TouchableOpacity
-                onPress={() =>{openDocumentPicker(DocumentPickerTabs.IMAGE),closeModal()}}>
+                onPress={() => {
+                  openDocumentPicker(DocumentPickerTabs.IMAGE);
+                }}>
                 <View>
                   <View style={styles.viewStyles}>
                     <Icon
@@ -100,7 +166,7 @@ const AttachPickerModal = ({
                       size={IconSizes.MEDIUM}
                     />
                   </View>
-                  <Text style={styles.txtStyles}>{Strings.IMAGE}</Text>
+                  <Text style={styles.txtStyles}>hiii</Text>
                 </View>
               </TouchableOpacity>
               <TouchableOpacity
@@ -192,7 +258,6 @@ const styles = StyleSheet.create({
     height: 200,
     width: WINDOWWIDTH,
     paddingHorizontal: 20,
-    // padding: 20,
     borderTopLeftRadius: 50,
     borderTopRightRadius: 50,
   },

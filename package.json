@@ -30,6 +30,7 @@
     "react-native-camera": "^4.2.1",
     "react-native-document-picker": "^9.0.1",
     "react-native-dropdown-picker": "^5.4.6",
+    "react-native-fs": "^2.20.0",
     "react-native-image-pan-zoom": "^2.1.12",
     "react-native-modal-datetime-picker": "^15.0.0",
     "react-native-network-info": "^5.2.1",
@@ -38,6 +39,7 @@
     "react-native-screens": "^3.20.0",
     "react-native-tab-view": "^3.5.1",
     "react-native-vector-icons": "^9.2.0",
+    "react-native-walkthrough-tooltip": "^1.5.0",
     "rn-fetch-blob": "^0.12.0"
   },
   "devDependencies": {

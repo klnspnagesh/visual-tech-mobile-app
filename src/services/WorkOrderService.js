@@ -29,6 +29,7 @@ export const getWorkorderDetailsasync = async (sono, user, custNo) => {
       .fetch(APIMETHODS.GET, url, headers)
       .then(resp => resp.json())
       .then(resJson => {
+        console.log(resJson,'hiiii')
         return resJson;
       })
       .catch(_err => {});
@@ -125,4 +126,33 @@ export const wostatusasync = async (sono, status) => {
       .catch(_err => {});
     return res;
   } catch (error) {}
+};
+
+export const deleteTagAsync = async (tagId) => {
+  // console.log(sono,workflow,'noparams')
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const headers = {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `Bearer ${token}`,
+    };
+    const url = DEV_NINEPACK_URL + `/tag/${tagId}`;
+
+    console.log(url)
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(APIMETHODS.DELETE, url, headers)
+      .then(resp => resp.json())
+      .then(resJson => {
+        console.log(resJson,'tag');
+        return resJson;
+      })
+      .catch(_err => {});
+
+    return res;
+  } catch (error) {
+    console.log(error)
+  }
 };

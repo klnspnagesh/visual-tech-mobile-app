@@ -122,6 +122,7 @@ const Workorder = ({navigation, route}) => {
         inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
         borderBottomWidth={2}
         borderBottomColor={Colors.shadowColor}
+        isIconVisible={true}
       />
       {loading === false ? (
         <WorkorderList

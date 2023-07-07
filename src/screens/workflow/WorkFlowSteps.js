@@ -1,5 +1,5 @@
 import React from 'react';
-import {View, Text, TouchableOpacity, Image} from 'react-native';
+import {View, Text, TouchableOpacity, Image, ScrollView} from 'react-native';
 import {WorkFlowStyles} from './WorkFlowStyles';
 import Strings from '../../utils/Strings';
 import {IconSizes} from '../../utils/Values';
@@ -12,6 +12,7 @@ import Search from '../workorder/search/Search';
 import {SearchDimensions} from '../../utils/Values';
 import {Status, WINDOWWIDTH} from '../../utils/constants';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
+import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 
 const WorkFlowSteps = ({
   item,
@@ -21,9 +22,9 @@ const WorkFlowSteps = ({
   customerNum,
   route,
 }) => {
-  console.log(route,'steps')
-  console.log(item, customerNum,'ksjfdhkj');
-  console.log(item,'sudheer')
+  // console.log(route,'steps')
+  console.log(item, customerNum, 'ksjfdhkj');
+  // console.log(item,'sudheer')
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
     React.useState(false);
   const [isToggleOn, setIsToggleOn] = React.useState(false);
@@ -34,6 +35,7 @@ const WorkFlowSteps = ({
   const [selectedOption, setSelectedOption] = React.useState('');
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
+  const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
 
   const handleToggle = () => {
     setIsToggleOn(prevState => !prevState);
@@ -69,6 +71,17 @@ const WorkFlowSteps = ({
     setImageModalVisible(true);
     SetWoImage(it);
   };
+
+  function chunkArray(arr, size) {
+    const chunkedArr = [];
+    let index = 0;
+    while (index < arr.length) {
+      const chunk = arr.slice(index, index + size);
+      chunkedArr.push(chunk);
+      index += size;
+    }
+    return chunkedArr;
+  }
   return (
     <View key={item.name}>
       <View key={item.name}>
@@ -77,25 +90,30 @@ const WorkFlowSteps = ({
             <View style={WorkFlowStyles.mainItemView}>
               <View>
                 <TouchableOpacity
-                  onPress={() => setSelectedDocPickerModalVisible(true)}>
+                  onPress={() => {
+                    setSelectedDocPickerModalVisible(true);
+                      console.log(item, 'nagesh');
+                  }}>
                   <View style={WorkFlowStyles.titleSubView}>
                     <Image
                       source={require('../../assets/Images/AttachImg.png')}
                       style={WorkFlowStyles.titleAttachImgView}
                     />
-                    <View>
+                    <View style={{flexDirection:'row'}}>
                       <Text style={WorkFlowStyles.titleofStep}>
                         {item.name}
                       </Text>
-                      <Text style={WorkFlowStyles.required}>
-                        {Strings.REQUIRED}
-                      </Text>
+                     
                     </View>
                   </View>
                 </TouchableOpacity>
               </View>
 
-              <View>
+              <View style={{flexDirection:'row'}}>
+              <View style={{flexDirection:'row',marginTop:8,marginRight:4}}>
+                {/* <Text style={WorkFlowStyles.titleofStep}>{item.name}</Text> */}
+                <Text style={WorkFlowStyles.required}>*</Text>
+              </View>
                 <ToggleSwitch
                   disabled={false}
                   isOn={item.attachment_list.length > 0}
@@ -112,17 +130,87 @@ const WorkFlowSteps = ({
                 />
               </View>
             </View>
-
-            <View style={{marginTop: 5, flexDirection: 'row'}}>
-              {item.attachment_list.map(it => (
-                <TouchableOpacity onPress={() => navToImg(it)}>
-                  <Image
-                    source={{uri: it.thumbnail}}
-                    style={{height: 48, width: 48, marginLeft: 8}}
-                  />
-                </TouchableOpacity>
-              ))}
-            </View>
+            <ScrollView style={{flex: 1}}>
+              <TouchableOpacity>
+                <View style={{marginTop: 5, flexDirection: 'row'}}>
+                  {item.attachment_list.slice(0, 5).map(it => (
+                    <TouchableOpacity onPress={() => navToImg(it)} key={it.id}>
+                      <Image
+                        source={{uri: it.thumbnail}}
+                        style={{height: 48, width: 48, marginLeft: 8}}
+                      />
+                    </TouchableOpacity>
+                  ))}
+                  {item.attachment_list.length > 3 && !imageViewExpanded && (
+                    <TouchableOpacity
+                      onPress={() => setimageViewExpanded(true)}>
+                      <Image
+                        source={require('../../assets/Images/elipsehorizontal.png')}
+                        style={Workorderstyles.imagethreedots}
+                      />
+                    </TouchableOpacity>
+                  )}
+                </View>
+                {/* {imageViewExpanded && item.attachment_list.length > 1 && (
+                  <View style={Workorderstyles.imagetagView}>
+                    <View style={Workorderstyles.imgExpanded}>
+                    {item.attachment_list.slice(5).map((it, index) => (
+  <TouchableOpacity key={index}>
+    <Image
+      source={{ uri: it.thumbnail }}
+      style={{ height: 48, width: 48, marginLeft: 8 }}
+    />
+  </TouchableOpacity>
+))}
+                      <TouchableOpacity
+                        onPress={() => setimageViewExpanded(false)}>
+                        <Icon
+                          name="chevron-up-outline"
+                          size={22}
+                          color={Colors.black2}
+                          style={Workorderstyles.imgLstIcon}
+                        />
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                )} */}
+                        {imageViewExpanded && item.attachment_list.length > 1 && (
+                  <View style={Workorderstyles.expandimagetagView}>
+                    {chunkArray(item.attachment_list.slice(5), 5).map(
+                      (chunk, rowIndex) => (
+                        <View
+                          key={rowIndex}
+                          style={Workorderstyles.secondimgExpanded}>
+                          {chunk.map((it, index) => (
+                            <View
+                              style={Workorderstyles.specificImg}
+                              key={it.ID}>
+                              <TouchableOpacity onPress={() => navToImg(it)}>
+                                <Image
+                                  source={{uri: it.thumbnail}}
+                                  style={Workorderstyles.imageStyle}
+                                />
+                              </TouchableOpacity>
+                            </View>
+                          ))}
+                        </View>
+                      ),
+                    )}
+                    {imageViewExpanded === true && (
+                      <TouchableOpacity
+                        onPress={() => setimageViewExpanded(false)}>
+                        <Icon
+                          name="chevron-up-outline"
+                          size={22}
+                          color={Colors.black2}
+                          style={Workorderstyles.imgLstIcon}
+                        />
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                )}
+              </TouchableOpacity>
+            </ScrollView>
           </View>
         ) : item.type === 'Numeric ' ? (
           <View>
@@ -134,14 +222,16 @@ const WorkFlowSteps = ({
                     style={WorkFlowStyles.titleImgView}
                   />
                 </View>
-                <View>
+                <View style={{flexDirection:'row'}}>
                   <Text style={WorkFlowStyles.titleofStep}>{item.name}</Text>
-                  <Text style={WorkFlowStyles.required}>
-                    {Strings.REQUIRED}
-                  </Text>
+                
                 </View>
               </View>
-              <View>
+              <View style={{flexDirection:'row'}}>
+              <View style={{flexDirection:'row',marginTop:10,marginRight:4}}>
+                {/* <Text style={WorkFlowStyles.titleofStep}>{item.name}</Text> */}
+                <Text style={WorkFlowStyles.required}>*</Text>
+              </View>
                 <ToggleSwitch
                   disabled={false}
                   isOn={isToggleOn}
@@ -167,13 +257,13 @@ const WorkFlowSteps = ({
                   value={textInputValue}
                   // onBlur={handleToggle}
                   width={(WINDOWWIDTH * 60) / 100}
-                  height={SearchDimensions.HEIGHT}
+                  height={30}
                   borderWidth={1}
                   borderColor={Colors.searchbgColor}
                   placeholder={'Enter Distance  '}
                   inputStyle={WorkFlowStyles.searchinptStyle}
                   borderBottomWidth={1}
-                  iconColor={Colors.iconColor}
+                  // iconColor={Colors.iconColor}
                   placeholderTextColor={Colors.detailsSearch}
                 />
                 <View style={WorkFlowStyles.customtxtinptView}>
@@ -191,12 +281,16 @@ const WorkFlowSteps = ({
                 source={require('../../assets/Images/FormMaster.png')}
                 style={WorkFlowStyles.titleImgView}
               />
-              <View>
+              <View style={{flexDirection:'row'}}>
                 <Text style={WorkFlowStyles.titleofStep}>{item.name}</Text>
-                <Text style={WorkFlowStyles.required}>{Strings.REQUIRED}</Text>
+                {/* <Text style={WorkFlowStyles.required}>*</Text> */}
               </View>
             </View>
-            <View>
+            <View style={{flexDirection:'row'}}>
+            <View style={{flexDirection:'row',marginTop:10,marginRight:4}}>
+                {/* <Text style={WorkFlowStyles.titleofStep}>{item.name}</Text> */}
+                <Text style={WorkFlowStyles.required}>*</Text>
+              </View>
               <ToggleSwitch
                 disabled={false}
                 isOn={isToggleOn}
@@ -221,15 +315,17 @@ const WorkFlowSteps = ({
                   source={require('../../assets/Images/InputData.png')}
                   style={WorkFlowStyles.titleImgView}
                 />
-                <View>
+                <View style={{flexDirection:'row'}}>
                   <Text style={WorkFlowStyles.titleofStep}>{item.name}</Text>
-                  <Text style={WorkFlowStyles.required}>
-                    {Strings.REQUIRED}
-                  </Text>
+                 
                 </View>
               </View>
             </TouchableOpacity>
-            <View>
+            <View style={{flexDirection:'row'}}>
+            <View style={{flexDirection:'row',marginTop:10,marginRight:4}}>
+                {/* <Text style={WorkFlowStyles.titleofStep}>{item.name}</Text> */}
+                <Text style={WorkFlowStyles.required}>*</Text>
+              </View>
               <ToggleSwitch
                 disabled={false}
                 isOn={isToggleOn}
@@ -278,15 +374,20 @@ const WorkFlowSteps = ({
               <View style={WorkFlowStyles.titleSubView}>
                 <Image
                   source={require('../../assets/Images/statusList.png')}
-                  style={WorkFlowStyles.titleImgView}
+                  style={WorkFlowStyles.titleImgViewdropdown}
                 />
-                <View>
+                <View style={{marginRight:6}}>
+                 
                   <Text style={WorkFlowStyles.titleofStepDropdown}>
                     {item.name}
                   </Text>
                 </View>
               </View>
-              <View>
+              <View style={{flexDirection:'row'}}>
+              <View style={{flexDirection:'row',marginTop:10,marginRight:4}}>
+                {/* <Text style={WorkFlowStyles.titleofStep}>{item.name}</Text> */}
+                <Text style={WorkFlowStyles.required}>*</Text>
+              </View>
                 <ToggleSwitch
                   disabled={false}
                   isOn={isToggleOn}
@@ -407,10 +508,14 @@ const WorkFlowSteps = ({
               </TouchableOpacity>
               <View style={WorkFlowStyles.woname}>
                 <Text style={WorkFlowStyles.titleofStep}>{item.name}</Text>
-                <Text style={WorkFlowStyles.required}>{Strings.REQUIRED}</Text>
+       
               </View>
             </View>
-            <View>
+            <View style={{flexDirection:'row'}}>
+            <View style={{flexDirection:'row',marginTop:10,marginRight:4}}>
+                {/* <Text style={WorkFlowStyles.titleofStep}>{item.name}</Text> */}
+                <Text style={WorkFlowStyles.required}>*</Text>
+              </View>
               <ToggleSwitch
                 disabled={false}
                 isOn={isToggleOn}
@@ -439,6 +544,7 @@ const WorkFlowSteps = ({
         handleAttachPickerCloseModal={selectedDocPickerModalVisible}
         navigation={navigation}
         route={route}
+        selectedStep={item}
       />
       <DateTimePickerModal
         isVisible={isDatePickerVisible}

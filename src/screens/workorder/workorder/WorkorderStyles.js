@@ -1,6 +1,7 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../utils/Colors';
 import {FontsValues, LettersSpacing, FontsFamily,FlexProps,alignProps,FontWeight,JustifyContentProps} from '../../../utils/Values';
+import { WINDOWWIDTH } from '../../../utils/constants';
 
 const Workorderstyles = StyleSheet.create({
   mainView: {
@@ -111,11 +112,11 @@ const Workorderstyles = StyleSheet.create({
     color: Colors.red,
     letterSpacing: LettersSpacing.EMSMALLWide,
   },
-  woView:{marginTop:10},
+  woView:{alignSelf:'center',marginTop:10,borderWidth:2,borderColor:Colors.bgColor,width:WINDOWWIDTH*96/100,borderRadius:10,paddingVertical:5},
   woNameText: {
     fontSize: FontsValues.MEDIUM,
     color: Colors.black2,
-    letterSpacing: LettersSpacing.NORMAL,
+    letterSpacing: LettersSpacing.MEDIUM,
     marginLeft: 3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
   },
@@ -132,7 +133,7 @@ const Workorderstyles = StyleSheet.create({
     letterSpacing: LettersSpacing.NORMAL,
     color: Colors.Icon_black,
   },
-  reqDateView: {flexDirection: FlexProps.DIRECTIONROW,alignSelf:alignProps.ITEMSCENTER},
+  reqDateView: {flexDirection: FlexProps.DIRECTIONROW,alignSelf:alignProps.ITEMSCENTER,marginTop:4},
   statusMainView: {
     paddingHorizontal: 8,
     flexDirection: FlexProps.DIRECTIONROW,
@@ -147,7 +148,8 @@ const Workorderstyles = StyleSheet.create({
   },
   tagNameView:{marginTop: 3,marginLeft:7},
   tagView:{flexDirection: FlexProps.DIRECTIONROW,marginLeft:1},
-  imagetagView:{flexDirection: FlexProps.DIRECTIONROW,marginLeft:5,marginTop:2},
+  imagetagView:{flexDirection: FlexProps.DIRECTIONROW,marginLeft:6,marginTop:2,width:'90%',flexWrap:'wrap'},
+  expandimagetagView:{flexDirection: FlexProps.DIRECTIONROW,marginLeft:5,width:'90%',flexWrap:'wrap'},
   tag1View: {
     height: 24,
     width: 56,
@@ -266,8 +268,9 @@ marginTop:3,
     width: 18,
    marginTop:3,
   },
-  specificImg:{paddingLeft: 7},
+  specificImg:{paddingLeft: 4.5},
   imgExpanded:{flexDirection: FlexProps.DIRECTIONROW, marginTop: 2},
+  secondimgExpanded:{flexDirection: FlexProps.DIRECTIONROW, marginTop: 5},
   tagFirstView:{marginLeft:2,marginTop:1},
   ChevronupIcon:{marginTop: 8},
   contact: {
@@ -276,10 +279,10 @@ marginTop:3,
   marginRight:4,
   },
   imagethreedots: {
-    marginLeft: 5,
+    marginLeft: 2,
     height: 23,
     width: 23,
-    marginTop:27,
+    marginTop:26,
   },
   wrenchIconstyle: {
     height: 23,
@@ -307,13 +310,15 @@ marginTop:3,
   },
   imageLeft: {marginLeft: 4},
   imagesView: {
-    paddingHorizontal: 8,
-    marginTop: 5,
+    paddingHorizontal: 5,
+     marginTop: 2,
     flexDirection: FlexProps.DIRECTIONROW,
+    // height:60
   },
   imageStyle: {
     height: 48,
     width: 48,
+    resizeMode:'cover',
   },
   imageStyle2: {
     height: 64,

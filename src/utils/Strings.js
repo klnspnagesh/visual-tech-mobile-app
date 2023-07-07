@@ -38,7 +38,7 @@ export default {
   //............wolist.............//
   WORKORDERS: 'Work Orders',
   DATE: 'Date',
-  WORKORDERNAME: 'Work Order Name#',
+  WORKORDERNAME: 'Work Order # ',
   WORKFLOWS: 'Workflow (0)',
   LIBRARY2: 'Library (0)',
   SEARCH: 'Search ',
@@ -117,8 +117,9 @@ export default {
   ELLIPSISVERTICAL: 'ellipsis-vertical',
   CHEVRONDOWNOUTLINE: 'chevron-down-outline',
   CHEVRONFORWARDOUTLINE: 'chevron-forward-outline',
-  CHEVRONUPOUTLINE: 'chevron-up-outline',
-  CHEVRONBACK: 'chevron-back-outline',
+  CHEVRONUPOUTLINE:'chevron-up-outline',
+  CHEVRONBACK:'chevron-back-outline',
+  CHECKMARK:'checkmark',
 
   // Work order details......
   WODETAILSDETAILS: 'Details',
@@ -175,7 +176,17 @@ export default {
   END: 'end',
   HEX: 'HEX: ',
 
-  STATUSALERT1: 'Are you sure that you want to',
-  STATUSALERT2: 'make the workorder from',
-  STATUSALERT3: 'TO DO to IN PROGRESS',
+  STATUSALERT1:'Are you sure that you want to',
+  STATUSALERT2:'make the workorder from',
+  STATUSALERT3:'TO DO to IN PROGRESS',
+
+
+  ADDWORKFLOWMODALDESC:'Please select which workflow you would like to use.',
+  ATOZ:'Sort A to Z',
+  ZTOA:'Sort Z to A',
+  ENTERSEARCH:'Enter Search',
+  SELECTWORKFLOW:'Please select a workflow.',
+  NOMATCHESFOUND:'No matches found',
+  ADDWORKFLOW:'Add'
+
 };

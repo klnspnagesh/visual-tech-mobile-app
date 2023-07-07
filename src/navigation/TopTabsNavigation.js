@@ -35,6 +35,10 @@ const UnFilledLibrary = '../assets/Images/Library.png';
 const Tab = createMaterialTopTabNavigator();
 
 const TopTabsNavigation = ({route, navigation}) => {
+  const params =
+    route.params.params !== undefined ? route.params.params : route.params;
+  console.log(params, 'toptabs');
+
   const [_title, setTitle] = React.useState(WORK_ORDER_DETAILS);
 
   const handleBIcon = (focused, tabName) => {
@@ -73,7 +77,10 @@ const TopTabsNavigation = ({route, navigation}) => {
         navigation={navigation}
         reload={''}
       />
+
+
       <Tab.Navigator
+      initialRouteName={route.params?.screenName ? Strings.WORKFLOW : Strings.DETAILS }
         screenOptions={{
           tabBarLabelStyle: {
             textTransform: 'none',
@@ -105,25 +112,27 @@ const TopTabsNavigation = ({route, navigation}) => {
         }}>
         <Tab.Screen
           name={Strings.DETAILS}
-          component={WorkOrderDetails}
+          component={() => (
+            <WorkOrderDetails route={route.params.params !== undefined ? route.params : route} navigation={navigation} />
+          )}
           options={{
             unmountOnBlur: true,
             headerShown: false,
             tabBarIcon: ({focused}) => handleBIcon(focused, WORK_ORDER_DETAILS),
           }}
-          initialParams={route.params}
+          // initialParams={params}
           listeners={() => setTitle(WORK_ORDER_DETAILS)}
         />
 
         <Tab.Screen
           name={Strings.WORKFLOW}
-          component={WorkFlow}
+          component={() => <WorkFlow route={route.params.params !== undefined ? route.params : route} navigation={navigation} />}
           options={{
             unmountOnBlur: true,
             headerShown: false,
             tabBarIcon: ({focused}) => handleBIcon(focused, WORK_FLOW),
           }}
-          initialParams={route.params}
+          // initialParams={params}
           listeners={() => setTitle(WORKFLOWS)}
         />
 

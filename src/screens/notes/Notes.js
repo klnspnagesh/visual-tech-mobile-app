@@ -148,6 +148,7 @@ const Notes = ({route, navigation}) => {
         inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
         borderBottomWidth={5}
         borderBottomColor={Colors.shadowColor}
+        isIconVisible={true}
       /></View>
       <FlatList
         data={noteList.sort((a, b) => b.id - a.id)}

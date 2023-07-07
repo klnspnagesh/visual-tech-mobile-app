@@ -18,7 +18,7 @@ export const WorkFlowStyles = StyleSheet.create({
   iconTxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
   },
-  iconStyle: {marginTop: 1, marginLeft: 4},
+  iconStyle: {marginTop: 4, marginLeft: 4},
   headerTextStyle: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: FontsValues.MEDIUM,
@@ -91,6 +91,7 @@ export const WorkFlowStyles = StyleSheet.create({
   textInptView:{paddingHorizontal: 15, flexDirection: FlexProps.DIRECTIONROW},
   titleSubView2:{flexDirection: FlexProps.DIRECTIONROW,justifyContent:JustifyContentProps.SPACEBETWEEN},
   titleImgView:{height: 33, width: 33, borderRadius: 2},
+  titleImgViewdropdown:{height: 33, width: 33, borderRadius: 2},
   titleAttachImgView:{height: 33, width: 33, borderRadius: 2,marginTop:5},
   txtIptSideTxt:{marginTop: 12, paddingLeft: 10,color:Colors.black3,fontFamily:FontsFamily.SOFIAPROBOLD},
   textInpt:{
@@ -105,15 +106,15 @@ export const WorkFlowStyles = StyleSheet.create({
   titleImgpenView:{height:30,width:30},
   titleofStep:{
     marginLeft: 6,
-    fontSize: 15,
-
+    fontSize: 14,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
+  
+    alignSelf:'center'
   },
   titleofStepDropdown:{
-    marginLeft: 6,
-    fontSize: FontsValues.SEMIMEDIUM,
-
+   marginLeft:6,
+    fontSize: 14,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color:Colors.black3,
     marginTop:4,
@@ -160,19 +161,24 @@ export const WorkFlowStyles = StyleSheet.create({
   },
   required:{
     marginLeft: 6,
-    fontSize: FontsValues.SEMISMALL,
+    fontSize: 24,
     fontFamily: FontsFamily.SOFIAPROBOLD,
+    color:'red',
+    lineHeight:25,
+    alignSelf:'center',
+    marginTop:3
   },
   mainItemView:{
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     marginTop: 4,
   },
-  textInptStyle:{marginTop: 5, paddingHorizontal: 8},
+  textInptStyle:{marginTop: 5, paddingVertical: 0},
   searchandtextView:{flexDirection:FlexProps.DIRECTIONROW},
   searchinptStyle:{
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     marginLeft: 40,
+    paddingVertical:0
   },
   loaderStyle: {marginTop: (WINDOWHEIGHT * 40) / 100},
   headerView:{
@@ -186,6 +192,7 @@ export const WorkFlowStyles = StyleSheet.create({
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     marginTop: 3,
+    letterSpacing:0.3
   },
   workorderLabelView:{
     paddingHorizontal: 20,
@@ -201,16 +208,18 @@ export const WorkFlowStyles = StyleSheet.create({
   labelGap:{marginTop: 5},
   customtxtinptView:{marginLeft: 2},
   customTextInput:{
-    height: 42,
+    height: 30,
     width: (WINDOWWIDTH * 25) / 100,
-    borderWidth: 1,
-    borderColor: Colors.black,
+     borderWidth: 1,
+    borderColor: Colors.bgColor,
     borderRadius: 10,
+    justifyContent:'center'
   },
   customText:{
     textAlign: 'center',
-    marginTop: 10,
-    color: Colors.black,
+    // marginTop: 10,
+    color: Colors.detailsSearch,
+    fontFamily:'Sofia Pro Medium'
   },
   checkmarkView:{
     flexDirection: FlexProps.DIRECTIONROW,
@@ -224,5 +233,5 @@ export const WorkFlowStyles = StyleSheet.create({
     borderWidth: 1,
 
   },
-  woname:{marginLeft: 2},
+  woname:{marginLeft: 2,flexDirection:'row'},
 });

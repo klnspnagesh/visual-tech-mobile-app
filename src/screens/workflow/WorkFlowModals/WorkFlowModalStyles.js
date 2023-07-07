@@ -24,6 +24,9 @@ export const WorkFlowModalStyles = StyleSheet.create({
     backgroundColor: Colors.modalbgColor,
     // marginRight:8
   },
+  searchInput:{
+    height:35,
+  },
   wfaddHeadermodalfirst: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -70,6 +73,19 @@ export const WorkFlowModalStyles = StyleSheet.create({
     height: 165,
     width: (WINDOWWIDTH * 95) / 100,
     borderRadius: 10,
+  },
+  DelWfmodalView: {
+    backgroundColor: Colors.white,
+    height: 140,
+    width: (WINDOWWIDTH * 95) / 100,
+    borderRadius: 10,
+  },
+  DelTAGmodalView: {
+    backgroundColor: Colors.white,
+    height: 140,
+    width: (WINDOWWIDTH * 85) / 100,
+    borderRadius: 10,
+    justifyContent:'space-evenly'
   },
   centeredView: {
     flex: 1,
@@ -121,6 +137,33 @@ export const WorkFlowModalStyles = StyleSheet.create({
     fontSize: FontsValues.SEMILARGE,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
+  },
+  deleteWoTxt: {
+    textAlign: 'center',
+    fontSize: FontsValues.MEDIUM,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.black3,
+  },
+  deletetagTxt: {
+    textAlign: 'center',
+    fontSize: FontsValues.MEDIUM,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    color: Colors.black3,
+ 
+  },
+  deleteWoTxtname: {
+    textAlign: 'center',
+    fontSize: FontsValues.MEDIUM,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: 'red',
+    marginTop:10
+  },
+  deletetagname: {
+    textAlign: 'center',
+    fontSize: FontsValues.MEDIUM,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: 'red',
+ 
   },
   closeImg: {
     height: 20,
@@ -254,4 +297,121 @@ export const WorkFlowModalStyles = StyleSheet.create({
     color: Colors.black3,
     marginRight: 8,
   },
+  //AddworkFlowModal Styles
+  smallModalView:{
+    flexDirection: FlexProps.DIRECTIONROW,
+    backgroundColor: Colors.white,
+    borderRadius: 5,
+    height: 30,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    padding: 5,
+  },
+  smallModalTxt:{
+    fontSize: 12,
+    fontFamily: FontsFamily.SOFIAPRO,
+    color: Colors.Icon_black,
+  },
+  sortingViews:{justifyContent: JustifyContentProps.CONTENTCENTER, alignItems: alignProps.ITEMSCENTER},
+  sortAtoZView:{
+    paddingHorizontal: 10,
+    flexDirection: FlexProps.DIRECTIONROW,
+    marginTop: 10,
+    height: 32,
+    borderWidth: 1,
+    borderColor: Colors.searchbgColor,
+    width: (WINDOWWIDTH * 80) / 100,
+    borderRadius: 5,
+  },
+  sortTxtView:{
+    marginLeft: 10,
+    marginTop: 5,
+    color: Colors.black,
+    fontFamily: FontsFamily.SOFIAPRO,
+    letterSpacing: 0.5,
+  },
+  sortImg:{marginTop: 1},
+  AddView:{
+    height: 30,
+    width: 80,
+    backgroundColor: Colors.blue7,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    borderRadius: 8,
+  },
+  cancelView:{
+    height: 30,
+    width: 80,
+    backgroundColor: Colors.grey35,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    borderRadius: 8,
+  },
+  buttonTxt:{color: Colors.white,letterSpacing:0.5,fontFamily:FontsFamily.SOFIAPROMEDIUM},
+  AddCancelBtnView:{
+    marginTop:10,
+    paddingHorizontal:20,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEAROUND,
+  },
+  checkboxContainer: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
+    marginVertical: 5,
+  },
+  checkbox: {
+    width: 20,
+    height: 20,
+    borderWidth: 1,
+    borderColor: Colors.searchbgColor,
+    borderRadius: 4,
+    justifyContent:JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    // marginRight: 10,
+  },
+  checkboxSelected: {
+    backgroundColor: Colors.blue7,
+  },
+  tickmark: {
+    alignSelf: alignProps.SELFCENTER,
+  },
+  checkboxTop:{marginTop: 2},
+  flowname:{
+    fontSize: 16,
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    color: Colors.black3,
+  },
+  nameandcheckBoxView:{
+    flex: 1,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+  },
+  scrollPadding:{paddingHorizontal: 10},
+  scrollMain:{flex: 1},
+  searchworkflownameView:{
+    paddingHorizontal: 10,
+    flexDirection: FlexProps.DIRECTIONROW,
+    marginTop: 10,
+    height: 34,
+    borderRadius: 5,
+    borderWidth: 1,
+    borderColor: Colors.searchbgColor,
+    width: (WINDOWWIDTH * 80) / 100,
+    // justifyContent:'center'
+  },
+  searchIcon:{marginTop: 3, color: Colors.grey35},
+  searchTxt:{marginLeft: 10, marginTop: 5},
+  noMatchesFoundText: {
+    alignSelf: alignProps.ITEMSCENTER,
+    marginTop: 20,
+    fontSize: 16,
+    color: Colors.gray,
+  },
+  headerModal:{
+    flexDirection: 'row',
+  },
+  woheadericon:{marginTop: 9, marginLeft: 4},
+  sharetxt:{marginTop: 10, fontSize: 14, marginLeft: 6,fontFamily:'SofiaPro',fontWeight:'bold',letterSpacing:0.5},
+  addIcon:{marginTop: 9, marginLeft: 4,color:"#585A5B"},
+  headermodalsearchicon:{marginTop: 10, marginLeft: 6},
+
 });

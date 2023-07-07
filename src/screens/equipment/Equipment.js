@@ -110,6 +110,7 @@ const Equipment = ({route, navigation}) => {
             borderBottomWidth={1}
             iconColor={Colors.shadowColor}
             placeholderTextColor={Colors.detailsSearch}
+            isIconVisible={true}
           />
         </View>
         {loading ? (

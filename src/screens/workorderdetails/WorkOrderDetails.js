@@ -240,7 +240,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                         {backgroundColor: it.color},
                       ]}>
                       {it.name && it.name.length > 8
-                        ? it.name.substring(0, 8) + '...'
+                        ? it.name.substring(0, 8) 
                         : it.name || 'Empty'}
                     </Text>
                   </View>
@@ -267,7 +267,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                                 {backgroundColor: it.color},
                               ]}>
                               {it.name && it.name.length > 8
-                                ? it.name.substring(0, 8) + '...'
+                                ? it.name.substring(0, 8)
                                 : it.name || 'Empty'}
                             </Text>
                           </View>
@@ -356,6 +356,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                   borderBottomWidth={1}
                   iconColor={Colors.iconColor}
                   placeholderTextColor={Colors.detailsSearch}
+                  isIconVisible={true}
                 />
               </View>
               {WoData && WoData.WorkOrderDetails && workOrderList.length > 0 ? (
