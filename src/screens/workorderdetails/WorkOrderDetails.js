@@ -42,7 +42,8 @@ import {useIsFocused} from '@react-navigation/native';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 
 const WorkOrderDetails = ({route, navigation}) => {
-  const {sono, custNo, customerName, selectedNoteId} = route.params;
+
+  const {sono, custNo, customerName, selectedNoteId} = route.params.params;
 
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
   const isFocused = useIsFocused();
@@ -232,7 +233,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                 </View>
               </View>
               <View style={WoDetailsStyles.DetailsTagsView}>
-                {workodrDetailsTags.slice(0, 4).map(it => (
+                {workodrDetailsTags?.slice(0, 4)?.map(it => (
                   <View style={WoDetailsStyles.tagNameView} key={it.id}>
                     <Text
                       style={[
@@ -245,7 +246,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                     </Text>
                   </View>
                 ))}
-                {workodrDetailsTags.length > 4 && !tagViewExpanded && (
+                {workodrDetailsTags?.length > 4 && !tagViewExpanded && (
                   <TouchableOpacity onPress={() => settagViewExpanded(true)}>
                     <Image
                       source={require('../../assets/Images/elipsehorizontal.png')}
@@ -293,7 +294,7 @@ const WorkOrderDetails = ({route, navigation}) => {
 
               <View style={WoDetailsStyles.descriptionView}>
                 <Text style={WoDetailsStyles.descTxt}>
-                  {WoData.WorkOrderDetails.description}
+                  {WoData?.WorkOrderDetails?.description}
                 </Text>
               </View>
 
@@ -321,7 +322,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                       style={WoDetailsStyles.iconStyle}
                     />
                     <Text style={WoDetailsStyles.headerTextStyle}>
-                      {Strings.EQUIPMENTS} ({workOrderList.length})
+                      {Strings.EQUIPMENTS} ({workOrderList?.length})
                     </Text>
                   </View>
                   <View style={WoDetailsStyles.eqptView}>
@@ -516,7 +517,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                         style={WoDetailsStyles.iconStyle}
                       />
                       <Text style={WoDetailsStyles.headerTextStyle}>
-                        {Strings.NOTES} ({WoData.notes.length})
+                        {Strings.NOTES} ({WoData?.notes?.length})
                       </Text>
                     </View>
                     <View style={WoDetailsStyles.notesMain}>
@@ -673,12 +674,12 @@ const WorkOrderDetails = ({route, navigation}) => {
                     style={WoDetailsStyles.avatarView}
                   />
                   <Text style={WoDetailsStyles.techNameTxt}>
-                    {workOrderTechnician.name}
+                    {workOrderTechnician?.name}
                   </Text>
                 </View>
                 <View style={WoDetailsStyles.techDescView}>
                   <Text style={WoDetailsStyles.techdescTxt}>
-                    {workOrderTechnician.description}
+                    {workOrderTechnician?.description}
                   </Text>
                 </View>
                 <View style={WoDetailsStyles.callchatView}>

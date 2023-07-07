@@ -16,7 +16,7 @@ import Search from '../workorder/search/Search';
 import {searchNotesFilter} from '../../utils/SearchUtils';
 
 const Notes = ({route, navigation}) => {
-  const {sono, custNo, selectedNoteId} = route.params;
+  const {sono, custNo, customerName, jobStatus, selectedNoteId} = route.params.params;
 
   const [WoData, setWoData] = useState(null);
   const isFocused = useIsFocused();
@@ -25,7 +25,7 @@ const Notes = ({route, navigation}) => {
   const [iconPosition, setIconPosition] = useState(0);
   const [initialLoad, setInitialLoad] = useState(false);
   const [HighlightedNoteId, setHighlightedNoteId] = useState(null);
-  const [prevStatus, setPrevStatus] = React.useState(route?.params?.jobStatus);
+  const [prevStatus, setPrevStatus] = React.useState(jobStatus);
   const [search, setSearch] = React.useState('');
   const [noteList, setNoteList] = React.useState([]);
   const [noteListforFilter, setNoteListforFilter] = React.useState(null);
@@ -122,10 +122,10 @@ const Notes = ({route, navigation}) => {
           <View style={NotesStyles.direction}>
             <Text style={NotesStyles.wotxtStyle}>
               {Strings.WORKORDER3}
-              {route.params.sono}
+              {sono}
             </Text>
             <Text numberOfLines={1} style={NotesStyles.custName}>
-              • {route.params.customerName}
+            • {customerName}
             </Text>
           </View>
           <View>
@@ -151,7 +151,7 @@ const Notes = ({route, navigation}) => {
         isIconVisible={true}
       /></View>
       <FlatList
-        data={noteList.sort((a, b) => b.id - a.id)}
+        data={noteList?.sort((a, b) => b.id - a.id)}
         extraData={WoData.notes}
         keyExtractor={item => item.id}
         initialNumToRender={noteList.length}

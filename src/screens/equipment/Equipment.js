@@ -17,7 +17,7 @@ import {WINDOWWIDTH} from '../../utils/constants';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 
 const Equipment = ({route, navigation}) => {
-  const {woId, custId} = route.params;
+  const {woId, custId} = route.params.params;
 
   const [WoData, setWoData] = useState(null);
   const [workOrderList, setWorkOrderList] = React.useState([]);
@@ -119,8 +119,8 @@ const Equipment = ({route, navigation}) => {
           <View>
             {WoData && WoData.WorkOrderDetails && workOrderList.length > 0 ? (
               <ScrollView>
-                {workOrderList.map(item => (
-                  <View>
+                {workOrderList.map((item,index) => (
+                  <View key={index}>
                     <View style={EquipmentStyles.eqptMainView}>
                       <View>
                         <View>
