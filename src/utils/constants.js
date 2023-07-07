@@ -28,10 +28,8 @@ export const DocumentPicker = {
   CALENDAR: 'calendar',
   LOCATION: 'location',
   AUDIO: 'audio',
-  VIDEO:'video',
+  VIDEO: 'video',
 };
-
-
 
 export const ComType = {
   CHATS: 'Chats',
@@ -47,7 +45,7 @@ export const ComStatus = {
 };
 
 export const ModalProperties = {
-ANIMATIONFADE:'fade',
+  ANIMATIONFADE: 'fade',
 };
 
 export const LOGIN = 'Login';
@@ -66,7 +64,7 @@ export const NOTEEDITDELETEMODAL = 'NoteEditDeleteModal';
 export const ADDTECHNICIAN = 'AddTechnician';
 export const ADDCALL = 'AddCall';
 export const ADDEMAIL = 'AddEmail';
-
+export const CHATSCREEN = 'ChatScreen';
 export const WORK_ORDER = 'work order';
 export const COMMUNICATION = 'Communication';
 export const MEDIA_FILE = 'media file';
@@ -103,3 +101,10 @@ export const GET_EMAILS_ENDPOINT = '/technician/read/emails';
 
 export const EMAIL = '9packsoftware1234@gmail.com';
 export const PASSWORD = 'dpylfxkopzxdkizn';
+export const RECENT_CALLS = 'Recent Calls';
+export const ADD_MEMBERS = 'Add Members';
+export const CANCEL = 'CANCEL';
+export const BEGIN_CHAT = 'BEGIN CHAT';
+export const CREATECHAT_ENDPOINT = '/communication/create';
+export const ADDPARCIPANT_ENDPOINT = '/communication/conversation';
+export const INPUT_EMPTY = 'Input should not be empty';

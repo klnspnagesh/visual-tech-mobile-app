@@ -1,7 +1,8 @@
 export default {
   //............Local Strage Keys.............//
   EMPID: 'EmpID',
-
+  MSG_TEXT: 'text',
+  MSG_MEDIA: 'media',
   //............WoList in Cust Keys.............//
   LATITUDE: 'latitude',
   LONGITUDE: 'longitude',
@@ -169,7 +170,8 @@ export default {
   PHOTOSCREEN: 'Photoscreen',
   NOWORKFLOWS: 'No WorkFlows.',
   NORELATEDSTEPS: 'There are no Related Steps',
-
+  ADD_MEM_SEARCH: 'Type a name or number.',
+  SUPPORT_CHAT: 'Support Chat',
   TAGERROR: 'Tag name should not be empty',
   TAGNAMEPLACEHOLDER: 'Input tag name',
   END: 'end',

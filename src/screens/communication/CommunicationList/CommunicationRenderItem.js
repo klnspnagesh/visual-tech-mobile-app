@@ -3,6 +3,7 @@ import React from 'react';
 import moment from 'moment/moment';
 import {CommunicationRenderItemStyle} from './CommunicationRenderItemStyle';
 import {
+  CHATSCREEN,
   CHATSEP,
   CHATSEPWITHW,
   CONVERSATION_TIME,
@@ -13,6 +14,7 @@ import {
   LAST_MESSAGE_IS_VIDEO,
   VIDEO_FILE,
 } from '../../../utils/constants';
+import {SubNavigation} from '../../../navigation/SubNavigation';
 
 const USER_ICON = require('../../../assets/Images/UserCircle.png');
 const CHAT_ICON = require('../../../assets/Images/FocussedChat.png');
@@ -29,10 +31,16 @@ const CommunicationRenderItem = ({token, navigation, item}) => {
         let msgBody = lastmessage.body;
         setLastMsg(msgBody);
       } else {
-        if (lastmessage.media.contentType === LAST_MESSAGE_IS_IMAGE) {
+        if (
+          lastmessage.media.contentType.startsWith('image/') ===
+          LAST_MESSAGE_IS_IMAGE.startsWith('image/')
+        ) {
           let msgBody = IMAGE_FILE;
           setLastMsg(msgBody);
-        } else if (lastmessage.media.contentType === LAST_MESSAGE_IS_VIDEO) {
+        } else if (
+          lastmessage.media.contentType.startsWith('video/') ===
+          LAST_MESSAGE_IS_VIDEO.startsWith('video/')
+        ) {
           let msgBody = VIDEO_FILE;
           setLastMsg(msgBody);
         } else {
@@ -61,6 +69,13 @@ const CommunicationRenderItem = ({token, navigation, item}) => {
     getCovMessages();
   }, [getCovMessages]);
 
+  const navigateToChatScreen = sid => {
+    SubNavigation({
+      to: CHATSCREEN,
+      params: {chatId: sid},
+      navigation: navigation,
+    });
+  };
   return (
     <View>
       {item?.from !== undefined ? (
@@ -109,7 +124,8 @@ const CommunicationRenderItem = ({token, navigation, item}) => {
         </TouchableOpacity>
       ) : (
         <TouchableOpacity
-          style={CommunicationRenderItemStyle.coversationCardView}>
+          style={CommunicationRenderItemStyle.coversationCardView}
+          onPress={() => navigateToChatScreen(item.sid)}>
           <View style={CommunicationRenderItemStyle.conversationMainView}>
             <View style={CommunicationRenderItemStyle.conversationInnerView}>
               <View style={CommunicationRenderItemStyle.converstaionAlignVIew}>

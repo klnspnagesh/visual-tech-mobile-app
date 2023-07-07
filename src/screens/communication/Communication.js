@@ -29,7 +29,6 @@ import {
   TODAY,
   YESTERDAY,
   EMAILS,
-  WINDOWWIDTH,
   ADDEMAIL,
   ADDCALL,
   ADDTECHNICIAN,
@@ -63,7 +62,6 @@ const Communication = ({route, navigation}) => {
         list.reduce((acc, item) => {
           const itemDate = item.date ? item.date : item.dateCreated;
           const dateCreated = moment(new Date(itemDate)).format(FilterDate);
-
           if (!acc[dateCreated]) {
             acc[dateCreated] = {
               title: dateCreated,
@@ -103,14 +101,14 @@ const Communication = ({route, navigation}) => {
     const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
     setToken(Ttoken);
     const client = TwilioClient(Ttoken);
-    const conversationList = await client.getSubscribedConversations();
+    const conversationList = (await client.getSubscribedConversations()).items;
     let inpObj = {
       user: EMAIL,
       password: PASSWORD,
     };
     const res = await readMailsFromCust(inpObj);
     const emailArr = res?.data.emails.sort((a, b) => new Date(b.date - a.date));
-    const conversationArr = conversationList.items.sort(
+    const conversationArr = conversationList.sort(
       (a, b) => new Date(b.dateCreated - a.dateCreated),
     );
     const dataArr = [...conversationArr, ...emailArr];
@@ -208,12 +206,12 @@ const Communication = ({route, navigation}) => {
       />
       <Search
         value={search}
-        onChangeText={text => searchFilterFunction(text)}
-        width={(WINDOWWIDTH * 95) / 100}
+        placeholder={Strings.SEARCH}
+        width={SearchDimensions.WIDTH}
         height={SearchDimensions.HEIGHT}
+        onChangeText={text => searchFilterFunction(text)}
         borderWidth={1}
         borderColor={'grey'}
-        placeholder={'Name '}
         borderBottomColor={'none'}
         borderBottomWidth={1}
       />
