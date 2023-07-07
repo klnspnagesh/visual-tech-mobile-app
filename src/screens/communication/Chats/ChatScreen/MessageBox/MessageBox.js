@@ -3,6 +3,7 @@ import React from 'react';
 import {MessageBoxStyle} from './MessageBoxStyle';
 import moment from 'moment';
 import AttachmentView from '../AttachmentView/AttachmentView';
+import Strings from '../../../../../utils/Strings';
 
 const UserIcon = require('../../../../../assets/Images/UserCircle.png');
 
@@ -22,12 +23,12 @@ const MessageBox = ({item, userId}) => {
               {moment(item.dateCreated).format('h:mma')}
             </Text>
           </View>
-          {item.type === 'text' && (
+          {item.type === Strings.MSG_TEXT && (
             <Text style={MessageBoxStyle.MsgText(userId, item)}>
               {item.body}
             </Text>
           )}
-          {item.type === 'media' && <AttachmentView item={item} />}
+          {item.type === Strings.MSG_MEDIA && <AttachmentView item={item} />}
         </View>
         {item.author !== userId && (
           <Image

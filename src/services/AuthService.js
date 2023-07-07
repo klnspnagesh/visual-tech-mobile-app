@@ -37,7 +37,7 @@ export const loginAsync = async (username, password, companyId) => {
             resJson.data.technician_name,
             EMP_NAME,
           );
-          await saveUserInLocalStorageAsync(resJson.data.token, TOKEN);
+          await saveUserInLocalStorageAsync(resJson?.data.token, TOKEN);
         }
         return resJson;
       })
@@ -46,9 +46,7 @@ export const loginAsync = async (username, password, companyId) => {
       });
 
     return res;
-  } catch (error) {
-    console.log(error);
-  }
+  } catch (error) {}
 };
 
 export const workorderListAsync = async userId => {

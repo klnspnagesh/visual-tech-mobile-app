@@ -1,7 +1,8 @@
 export default {
   //............Local Strage Keys.............//
   EMPID: 'EmpID',
-
+  MSG_TEXT: 'text',
+  MSG_MEDIA: 'media',
   //............WoList in Cust Keys.............//
   LATITUDE: 'latitude',
   LONGITUDE: 'longitude',
@@ -171,8 +172,7 @@ export default {
   END: 'end',
   HEX: 'HEX: ',
 
-  STATUSALERT1:'Are you sure that you want to',
-  STATUSALERT2:'make the workorder from',
-  STATUSALERT3:'TO DO to IN PROGRESS',
-
+  STATUSALERT1: 'Are you sure that you want to',
+  STATUSALERT2: 'make the workorder from',
+  STATUSALERT3: 'TO DO to IN PROGRESS',
 };

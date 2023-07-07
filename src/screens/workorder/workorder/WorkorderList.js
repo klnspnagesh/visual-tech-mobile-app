@@ -6,7 +6,6 @@ import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
 
 const WorkorderList = ({workorderList, params, navigation}) => {
-  console.log(workorderList, 'nagesh');
   return (
     <View style={styles.container}>
       {workorderList.length > 0 ? (
