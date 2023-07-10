@@ -20,8 +20,7 @@ export const getWorkorderDetailsasync = async (sono, user, custNo) => {
     };
 
     const url =
-      DEV_NINEPACK_URL +
-      `/workorder/details/${sono}/${user}/${custNo}`;
+      DEV_NINEPACK_URL + `/workorder/details/${sono}/${user}/${custNo}`;
 
     const res = await RNFetchBlob.config({
       trusty: true,
@@ -29,7 +28,6 @@ export const getWorkorderDetailsasync = async (sono, user, custNo) => {
       .fetch(APIMETHODS.GET, url, headers)
       .then(resp => resp.json())
       .then(resJson => {
-        console.log(resJson,'hiiii')
         return resJson;
       })
       .catch(_err => {});
@@ -40,11 +38,12 @@ export const getWorkorderDetailsasync = async (sono, user, custNo) => {
 
 export const getWorkorderAttachments = async (
   imageId,
+  stepId,
+  workFlowId,
   custNum,
   woId,
   eqptId,
   user,
-  companyId,
 ) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
@@ -53,11 +52,9 @@ export const getWorkorderAttachments = async (
       Accept: ACCEPT,
       Authorization: `Bearer ${token}`,
     };
-
     const url =
       DEV_NINEPACK_URL +
-      `/attachment/${imageId}?customer=${custNum}&workorder=${woId}&equipment=${eqptId}&technician=${user}&company=${companyId}`;
-
+      `/attachment/${imageId}?workorder_step=${stepId}&workorder_workflow=${workFlowId}&customer=${custNum}&workorder=${woId}&equipment=${eqptId}&technician=${user}`;
     const res = await RNFetchBlob.config({
       trusty: true,
     })
@@ -77,7 +74,7 @@ export const shareFun = async item => {
   Share.share({
     message:
       DEV_NINEPACK_URL_SHARE +
-      `/#/WorkDetails/${item.id}/${item.Customer.id}/${User}`,
+      `#/WoDetails/${item.id}/${item.Customer.id}/${User}`,
   }).catch();
 };
 
@@ -128,8 +125,7 @@ export const wostatusasync = async (sono, status) => {
   } catch (error) {}
 };
 
-export const deleteTagAsync = async (tagId) => {
-  // console.log(sono,workflow,'noparams')
+export const deleteTagAsync = async tagId => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
@@ -138,21 +134,17 @@ export const deleteTagAsync = async (tagId) => {
       Authorization: `Bearer ${token}`,
     };
     const url = DEV_NINEPACK_URL + `/tag/${tagId}`;
-
-    console.log(url)
     const res = await RNFetchBlob.config({
       trusty: true,
     })
       .fetch(APIMETHODS.DELETE, url, headers)
       .then(resp => resp.json())
       .then(resJson => {
-        console.log(resJson,'tag');
         return resJson;
       })
       .catch(_err => {});
 
     return res;
   } catch (error) {
-    console.log(error)
   }
 };

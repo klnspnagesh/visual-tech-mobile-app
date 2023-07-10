@@ -7,11 +7,12 @@ import {
   TouchableWithoutFeedback,
   Alert,
 } from 'react-native';
-import CustomText from '../../../components/atoms/CustomText';
 import CustomButton from '../../../components/atoms/CustomButton';
 import Strings from '../../../utils/Strings';
 import {WorkFlowModalStyles} from './WorkFlowModalStyles';
 import {deleteWorkFlowAsync} from '../../../services/WorkFlowService';
+import Colors from '../../../utils/Colors';
+import { ModalPositions } from '../../../utils/Values';
 
 const DeleteWorkFlowModal = ({
   route,
@@ -24,18 +25,16 @@ const DeleteWorkFlowModal = ({
 
   const DeleteWorkFlows = async () => {
     const res = await deleteWorkFlowAsync(sono, workflow);
-    console.log(res, 'response after deleting the workflow');
-    if (res.success){
+    if (res.success) {
       Alert.alert('Deleted Successfully');
       handleDeleteWorkFlowModal();
     }
-
   };
 
   return (
     <View>
       <Modal
-        animationType="fade"
+        animationType={ModalPositions.FADE}
         transparent={true}
         propagateSwipe={true}
         visible={handleDeleteWorkflowCloseModal}>
@@ -47,24 +46,24 @@ const DeleteWorkFlowModal = ({
               <View style={WorkFlowModalStyles.DelWfmodalView}>
                 <View style={WorkFlowModalStyles.completeWoView}>
                   <Text style={WorkFlowModalStyles.deleteWoTxt}>
-                    Are you sure you want to delete the
+                    {Strings.DELETEDESC}
                   </Text>
                   <Text style={WorkFlowModalStyles.deleteWoTxtname}>
                     {workflowname}
-                    <Text style={{color: 'black'}}>{' '}?</Text>
+                    <Text style={{color: Colors.black}}> ?</Text>
                   </Text>
                 </View>
                 <View>
                   <View style={WorkFlowModalStyles.buttons}>
                     <CustomButton
                       btnStyle={WorkFlowModalStyles.customButton2}
-                      text="Delete"
+                      text={Strings.DELETION}
                       textStyle={WorkFlowModalStyles.buttonText2}
                       onClick={DeleteWorkFlows}
                     />
                     <CustomButton
                       btnStyle={WorkFlowModalStyles.customButton}
-                      text="Cancel"
+                      text={Strings.CANCEL}
                       textStyle={WorkFlowModalStyles.buttonText}
                     />
                   </View>

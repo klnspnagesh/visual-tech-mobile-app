@@ -16,7 +16,7 @@ import Search from '../workorder/search/Search';
 import {searchNotesFilter} from '../../utils/SearchUtils';
 
 const Notes = ({route, navigation}) => {
-  const {sono, custNo, customerName, jobStatus, selectedNoteId} = route.params.params;
+  const {sono, custNo, customerName, jobStatus, selectedNoteId} = route.params;
 
   const [WoData, setWoData] = useState(null);
   const isFocused = useIsFocused();

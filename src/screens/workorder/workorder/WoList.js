@@ -42,7 +42,6 @@ const WoList = ({item, navigation}) => {
   const [DeleteTag, SetDeleteTag] = React.useState({});
   const [tagsArr, setTagsArr] = React.useState(item.tags);
 
-
   const statusStyles = () => {
     if (item.status === Status.COMPLETED) {
       return Workorderstyles.statusCompleted;
@@ -67,7 +66,6 @@ const WoList = ({item, navigation}) => {
   };
 
   const tagUpdated = value => {
-    console.log(value);
     const updateTagArr = tagsArr.filter(it => it.id !== value.id);
     setTagsArr(updateTagArr);
   };
@@ -87,7 +85,6 @@ const WoList = ({item, navigation}) => {
   }
 
   const handleTagPress = tag => {
-    console.log(tag, 'hiii');
     setDeleteTagModalVisible(true);
     SetDeleteTag(tag);
   };
@@ -109,7 +106,6 @@ const WoList = ({item, navigation}) => {
             navigation: navigation,
           });
         }}>
-    
         <View key={item.id}>
           <View style={Workorderstyles.woView}>
             <View style={Workorderstyles.woCustNameMainView}>
@@ -121,17 +117,12 @@ const WoList = ({item, navigation}) => {
                   />
                 </View>
               </View>
-              <View></View>
-              {/* <View style={{marginTop:4}}>
-              <View style={statusStyles()}>
-                <CustomText txtStyle={statusTxtStyle()} text={item.status} />
-              </View>
-              </View> */}
-              <TouchableOpacity style={{flexDirection:'row',alignItems:'center'}}
+              <TouchableOpacity
+                style={Workorderstyles.statusTouchableOpacity}
                 onPress={() => setwoViewExpanded(!woViewExpanded)}>
-                  <View style={statusStyles()}>
-                <CustomText txtStyle={statusTxtStyle()} text={item.status} />
-              </View>
+                <View style={statusStyles()}>
+                  <CustomText txtStyle={statusTxtStyle()} text={item.status} />
+                </View>
                 <View>
                   <Icon
                     name={
@@ -141,7 +132,7 @@ const WoList = ({item, navigation}) => {
                     }
                     size={22}
                     color={Colors.black2}
-                    style={{marginTop:2}}
+                    style={Workorderstyles.lastIconView}
                   />
                 </View>
               </TouchableOpacity>
@@ -153,9 +144,6 @@ const WoList = ({item, navigation}) => {
                   {item.Customer.name}
                 </Text>
               </View>
-              {/* <View style={statusStyles()}>
-                <CustomText txtStyle={statusTxtStyle()} text={item.status} />
-              </View> */}
             </View>
 
             <View style={Workorderstyles.statusMainView}>
@@ -240,7 +228,7 @@ const WoList = ({item, navigation}) => {
                             {backgroundColor: it.color},
                           ]}>
                           {it.name && it.name.length > 8
-                            ? it.name.substring(0, 10) 
+                            ? it.name.substring(0, 10)
                             : it.name || 'Empty'}
                         </Text>
                       </View>
@@ -298,9 +286,8 @@ const WoList = ({item, navigation}) => {
 
                 <View style={Workorderstyles.woEquipLibMainView}>
                   <TouchableOpacity
-                   onPress={() => {
-                    navigation.navigate(TOP_TABS_NAVIGATION,
-                      {
+                    onPress={() => {
+                      navigation.navigate(TOP_TABS_NAVIGATION, {
                         screen: TABWORKFLOW,
                         params: {
                           sono: item.id,
@@ -309,7 +296,7 @@ const WoList = ({item, navigation}) => {
                           jobStatus: item.status,
                         },
                       });
-                  }}>
+                    }}>
                     <View style={Workorderstyles.woEqipLibInsideView}>
                       <Image
                         source={require('../../../assets/Images/wrench.png')}
@@ -347,16 +334,15 @@ const WoList = ({item, navigation}) => {
 
                   <TouchableOpacity
                     onPress={() => {
-                      navigation.navigate(TOP_TABS_NAVIGATION,
-                        {
-                          screen: LIBRARY,
-                          params: {
-                            sono: item.id,
-                            custNo: item.Customer.id,
-                            customerName: item.Customer.name,
-                            jobStatus: item.status,
-                          },
-                        });
+                      navigation.navigate(TOP_TABS_NAVIGATION, {
+                        screen: LIBRARY,
+                        params: {
+                          sono: item.id,
+                          custNo: item.Customer.id,
+                          customerName: item.Customer.name,
+                          jobStatus: item.status,
+                        },
+                      });
                     }}>
                     <View style={Workorderstyles.woEqipLibInsideView}>
                       <Image
@@ -381,7 +367,7 @@ const WoList = ({item, navigation}) => {
 
                 <View style={Workorderstyles.imagesView}>
                   <View style={Workorderstyles.apiImage}>
-                    {item.attachments.slice(0, 6).map((it,index) => (
+                    {item.attachments.slice(0, 6).map((it, index) => (
                       <View style={Workorderstyles.imageLeft} key={index}>
                         <TouchableOpacity onPress={() => navToImg(it)}>
                           <Image
@@ -423,7 +409,6 @@ const WoList = ({item, navigation}) => {
                                   style={Workorderstyles.imageStyle}
                                 />
                               </TouchableOpacity>
-                              
                             </View>
                           ))}
                         </View>
@@ -446,7 +431,6 @@ const WoList = ({item, navigation}) => {
             )}
           </View>
         </View>
-   
       </TouchableHighlight>
 
       <WoListImageModal

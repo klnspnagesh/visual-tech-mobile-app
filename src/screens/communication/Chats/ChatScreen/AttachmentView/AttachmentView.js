@@ -19,7 +19,6 @@ const AttachmentView = ({item}) => {
 
   return (
     <View>
-      {console.log(mediaUrl)}
       {item.media.contentType.startsWith('image/') ? (
         <Image
           source={{uri: mediaUrl}}

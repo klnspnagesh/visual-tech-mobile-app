@@ -22,7 +22,7 @@ import Strings from '../../../utils/Strings';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {PostAttachMediaAsync} from '../../../services/WorkFlowService';
-import {TOP_TABS_NAVIGATION, WORK_FLOW} from '../../../utils/constants';
+import {TOP_TABS_NAVIGATION} from '../../../utils/constants';
 
 const AttachPickerModal = ({
   handleAttachPickerModal,
@@ -32,12 +32,9 @@ const AttachPickerModal = ({
   selectedStep,
 }) => {
   const {sono, custNo} = route.params;
-  console.log(selectedStep, 'testtt');
 
-  console.log(sono, custNo, 'picket');
 
   const [selectedDocument, setSelectedDocument] = React.useState([]);
-  const [loading, setLoading] = React.useState(true);
 
   const openDocumentPicker = async type => {
     try {
@@ -65,10 +62,7 @@ const AttachPickerModal = ({
         default:
           break;
       }
-      console.log(res, 'jiji');
       setSelectedDocument(res[0]);
-      // PostAttachMediaAsync
-      // console.log(selectedDocument, 'hi');
       PostAttachmentMedia(res[0]);
       closeModal();
     } catch (err) {}
@@ -84,7 +78,6 @@ const AttachPickerModal = ({
     async item => {
       const user = await getUserFromStorageAsync(Strings.EMPID);
       const base64Content = await RNFS.readFile(item.uri, 'base64');
-      console.log(base64Content, 'image');
 
       const inpObj = {
         file_type: item.type,
@@ -97,20 +90,9 @@ const AttachPickerModal = ({
         workorder_workflow: selectedStep.work_order_workflow_id,
         workorder_step: selectedStep.workorder_step_id,
       };
-      // {
-      //   filename: item.name,
-      //   content: base64Content,
-      //   technician: user,
-      //   customer: custNo,
-      //   workorder: sono,
-      //   equipment: 0,
-      //   workorder_workflow: selectedStep.work_order_workflow_id,
-      //   workorder_step: selectedStep.workorder_step_id,
-      // };
-      console.log(inpObj, 'InputObject');
-      setLoading(true);
+
+
       const res = await PostAttachMediaAsync(inpObj);
-      console.log(res, 'output');
 
       if (res.success) {
         Alert.alert('Added Successfully');
@@ -123,11 +105,6 @@ const AttachPickerModal = ({
           status: 'attachmentadded',
         });
       }
-
-      // if (res.success) {
-      //   Alert.alert('Added Successfully');
-      //   reloadPage();
-      // }
     },
     [
       custNo,

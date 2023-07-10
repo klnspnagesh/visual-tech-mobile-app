@@ -17,7 +17,8 @@ import DeleteWorkFlowModal from './WorkFlowModals/DeleteWorkFlowModal';
 const WorkFlow = ({route, navigation}) => {
   const sono = route.params.sono;
   const customerNum = route.params.custNo;
-  console.log(route);
+  const {addedWorkflow} = route.params;
+  console.log(addedWorkflow, 'kkkkk');
 
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
   const [tagViewExpanded, setTagViewExpanded] = React.useState({});
@@ -33,7 +34,8 @@ const WorkFlow = ({route, navigation}) => {
   const [delworkflowname, setdelWorkflowname] = React.useState('');
   const [DeleteWorkFlowModalVisible, SetDeleteWorkFlowModalVisible] =
     React.useState(false);
-  const [workodrDetailsTags, setworkodrDetailsTags] = React.useState([]);
+  const [workorderDetailsTags, setworkodrDetailsTags] = React.useState([]);
+  const [workorderworkflowTags, setworkorderworkflowTags] = React.useState([]);
 
   React.useEffect(() => {
     getUpdatedWF();
@@ -43,11 +45,10 @@ const WorkFlow = ({route, navigation}) => {
     if (route.params?.screenName) {
       setLoading(true);
       const res = await getWorkFlowsAsync(sono);
-      console.log(res.data.workorder_workflow, 'reloading');
       setworkflows(res.data.workorder_workflow);
       setLoading(false);
     }
-  }, [route.params?.screenName, sono,]);
+  }, [route.params?.screenName, sono]);
 
   const handleClearAction = () => {
     setServiceId('');
@@ -71,14 +72,12 @@ const WorkFlow = ({route, navigation}) => {
   };
 
   const handleDeleteWorkflow = (workflow_id, workflow_name) => {
-    console.log(workflow_id, workflow_name, 'inside');
     setdelWorkflowId(workflow_id);
     setdelWorkflowname(workflow_name);
     SetDeleteWorkFlowModalVisible(true, workflow_id);
   };
 
   const toggleExpands = item => {
-    console.log(item, 'vijay');
     setTagViewExpanded(prevState => ({
       ...prevState,
       [item.workflow_id]: !prevState[item.workflow_id],
@@ -88,8 +87,8 @@ const WorkFlow = ({route, navigation}) => {
   const getWorkFlows = React.useCallback(async () => {
     setLoading(true);
     const res = await getWorkFlowsAsync(sono);
-    console.log(res, 'india');
     setworkflows(res.data.workorder_workflow);
+    setworkorderworkflowTags(res.data.workorder_workflow.tags);
     setLoading(false);
   }, [sono]);
 
@@ -111,15 +110,6 @@ const WorkFlow = ({route, navigation}) => {
     return chunkedArr;
   }
 
-  // {workflows.map(it => {
-  //   console.log(it.workflow_id); // Add this line to log the value
-  //   return (
-  //     <View key={it.workflow_id}>
-  //       {/* Rest of the code */}
-  //     </View>
-  //   );
-  // })}
-
   return (
     <ScrollView style={WorkFlowStyles.mainView}>
       {loading ? (
@@ -130,19 +120,21 @@ const WorkFlow = ({route, navigation}) => {
         <View>
           {workflows.length > 0 ? (
             <View>
-              {workflows.map(it => (
-                <View key={it.workflow_id}>
+              {workflows.map((it, index) => (
+                <View
+                  key={it.workflow_id}
+                  style={
+                    workflows.length - 1 === index
+                      ? WorkFlowStyles.highlightedWorkflow
+                      : null
+                  }>
                   <TouchableOpacity onPress={() => toggleIconExpand(it)}>
                     <View>
-                      <View
-                        style={{
-                          flexDirection: 'row',
-                          justifyContent: 'space-between',
-                        }}>
-                        <View style={{flexDirection: 'row'}}>
+                      <View style={WorkFlowStyles.iconView}>
+                        <View style={WorkFlowStyles.nameStyle}>
                           <Icon
                             name={
-                              expandedLabel.includes(
+                              !expandedLabel.includes(
                                 it.work_order_workflow_id,
                               ) === false
                                 ? Strings.ARROWDOWN
@@ -159,8 +151,8 @@ const WorkFlow = ({route, navigation}) => {
                           </View>
                         </View>
 
-                        <View style={{flexDirection: 'row', marginRight: 10}}>
-                          <View style={{marginTop: 8, marginRight: 5}}>
+                        <View style={WorkFlowStyles.addTagView}>
+                          <View style={WorkFlowStyles.addTagsecondView}>
                             <TouchableOpacity
                               onPress={() => {
                                 setColorModalVisible(true);
@@ -191,7 +183,7 @@ const WorkFlow = ({route, navigation}) => {
                                 name="trash"
                                 size={18}
                                 color={Colors.red}
-                                style={{marginTop: 9}}
+                                style={WorkFlowStyles.delIconView}
                               />
                             </TouchableOpacity>
                           </View>
@@ -207,17 +199,17 @@ const WorkFlow = ({route, navigation}) => {
                     </View>
                   </View>
                   <View>
-                    <View style={{flexDirection: 'row', paddingHorizontal: 15}}>
-                      {it.tags.slice(0, 4).map(it => (
-                        <View style={WoDetailsStyles.tagNameView} key={it.id}>
+                    <View style={WorkFlowStyles.tagsView}>
+                      {it.tags.slice(0, 4).map(tagnames => (
+                        <View style={WoDetailsStyles.tagNameView} key={tagnames.id}>
                           <Text
                             style={[
                               WoDetailsStyles.tagnameColorStyle,
-                              {backgroundColor: it.color},
+                              {backgroundColor: tagnames.color},
                             ]}>
-                            {it.name && it.name.length > 8
-                              ? it.name.substring(0, 8) 
-                              : it.name || 'Empty'}
+                            {tagnames.name && tagnames.name.length > 8
+                              ? tagnames.name.substring(0, 8)
+                              : tagnames.name || 'Empty'}
                           </Text>
                         </View>
                       ))}
@@ -232,13 +224,13 @@ const WorkFlow = ({route, navigation}) => {
                         )}
                     </View>
                     {tagViewExpanded[it.workflow_id] && it.tags.length > 4 && (
-                      <View style={{paddingHorizontal: 13}}>
+                      <View style={WorkFlowStyles.tagsexpand}>
                         {chunkArray(it.tags.slice(4), 4).map(
                           (chunk, rowIndex) => (
                             <View
                               key={rowIndex}
                               style={WoDetailsStyles.detailsTags}>
-                              {chunk.map((it, index) => (
+                              {chunk.map((it) => (
                                 <View
                                   style={WoDetailsStyles.tagNameView}
                                   key={it.id}>
@@ -272,7 +264,7 @@ const WorkFlow = ({route, navigation}) => {
                       </View>
                     )}
                   </View>
-                  {!expandedLabel.includes(it.work_order_workflow_id) && (
+                  {expandedLabel.includes(it.work_order_workflow_id) && (
                     <View style={WorkFlowStyles.labelStyle}>
                       {it.Workflows_steps.map(item => (
                         <View key={item.name}>

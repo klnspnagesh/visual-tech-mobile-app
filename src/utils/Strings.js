@@ -189,6 +189,7 @@ export default {
   ENTERSEARCH:'Enter Search',
   SELECTWORKFLOW:'Please select a workflow.',
   NOMATCHESFOUND:'No matches found',
-  ADDWORKFLOW:'Add'
+  ADDWORKFLOW:'Add',
+  DELETEDESC:'Are you sure you want to delete the',
 
 };

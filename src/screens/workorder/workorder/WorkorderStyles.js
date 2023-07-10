@@ -112,7 +112,7 @@ const Workorderstyles = StyleSheet.create({
     color: Colors.red,
     letterSpacing: LettersSpacing.EMSMALLWide,
   },
-  woView:{alignSelf:'center',marginTop:10,borderWidth:2,borderColor:Colors.bgColor,width:WINDOWWIDTH*96/100,borderRadius:10,paddingVertical:5},
+  woView:{alignSelf:alignProps.SELFCENTER,marginTop:10,borderWidth:2,borderColor:Colors.bgColor,width:WINDOWWIDTH * 96 / 100,borderRadius:10,paddingVertical:5},
   woNameText: {
     fontSize: FontsValues.MEDIUM,
     color: Colors.black2,
@@ -341,5 +341,7 @@ marginTop:3,
   custNameView:{marginLeft: 3},
   threeIconsRow:{flexDirection:FlexProps.DIRECTIONROW},
   upIcon:{marginLeft: 5, marginTop: 8},
+  statusTouchableOpacity:{flexDirection: FlexProps.DIRECTIONROW, alignItems: alignProps.ITEMSCENTER},
+  lastIconView:{marginTop: 2},
 });
 export default Workorderstyles;

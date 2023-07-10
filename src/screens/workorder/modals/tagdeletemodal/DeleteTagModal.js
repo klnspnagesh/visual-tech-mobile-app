@@ -7,12 +7,12 @@ import {
   TouchableWithoutFeedback,
   Alert,
 } from 'react-native';
-// import CustomText from '../../../components/atoms/CustomText';
 import CustomButton from '../../../../components/atoms/CustomButton';
 import Strings from '../../../../utils/Strings';
 import {WorkFlowModalStyles} from '../../../workflow/WorkFlowModals/WorkFlowModalStyles';
-// import {deleteWorkFlowAsync} from '../../../services/WorkFlowService';
-import { deleteTagAsync } from '../../../../services/WorkOrderService';
+import {deleteTagAsync} from '../../../../services/WorkOrderService';
+import Colors from '../../../../utils/Colors';
+import {ModalPositions} from '../../../../utils/Values';
 
 const DeleteTagModal = ({
   route,
@@ -21,25 +21,20 @@ const DeleteTagModal = ({
   tagname,
   tagupdate,
 }) => {
-    console.log(tagname,'name')
-  //   const sono = route.params.sono;
-
-    const DeleteTag = async () => {
-        const tagId = tagname.id
-      const res = await deleteTagAsync(tagId);
-      console.log(res, 'response after deleting the workflow');
-      if (res.success){
-        Alert.alert('Deleted Successfully');
-        handleDeleteTagModal();
-        tagupdate(tagname);
-      }
-
-    };
+  const DeleteTag = async () => {
+    const tagId = tagname.id;
+    const res = await deleteTagAsync(tagId);
+    if (res.success) {
+      Alert.alert('Deleted Successfully');
+      handleDeleteTagModal();
+      tagupdate(tagname);
+    }
+  };
 
   return (
     <View>
       <Modal
-        animationType="fade"
+        animationType={ModalPositions.FADE}
         transparent={true}
         propagateSwipe={true}
         visible={handleDeleteTagCloseModal}>
@@ -51,12 +46,12 @@ const DeleteTagModal = ({
               <View style={WorkFlowModalStyles.DelTAGmodalView}>
                 <View style={WorkFlowModalStyles.completeWoView}>
                   <Text style={WorkFlowModalStyles.deletetagTxt}>
-                    Are you sure you want to delete 
+                    {Strings.DELETEDESC}
                   </Text>
                   <View>
                     <Text style={WorkFlowModalStyles.deletetagname}>
-                      {tagname.name} 
-                      <Text style={{color: 'black'}}> ?</Text>
+                      {tagname.name}
+                      <Text style={{color: Colors.black}}> ?</Text>
                     </Text>
                   </View>
                 </View>
@@ -64,13 +59,13 @@ const DeleteTagModal = ({
                   <View style={WorkFlowModalStyles.buttons}>
                     <CustomButton
                       btnStyle={WorkFlowModalStyles.customButton2}
-                      text="Delete"
+                      text={Strings.DELETION}
                       textStyle={WorkFlowModalStyles.buttonText2}
-                        onClick={DeleteTag}
+                      onClick={DeleteTag}
                     />
                     <CustomButton
                       btnStyle={WorkFlowModalStyles.customButton}
-                      text="Cancel"
+                      text={Strings.CANCEL}
                       textStyle={WorkFlowModalStyles.buttonText}
                       onClick={handleDeleteTagModal}
                     />

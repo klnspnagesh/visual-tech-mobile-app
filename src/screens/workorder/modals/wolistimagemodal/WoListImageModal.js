@@ -18,28 +18,33 @@ export const WoListImageModal = ({
 }) => {
   const [workOrderAttachImage, setWorkOrderAttachImage] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
-
   const imageId = img.id;
+  const  stepId = img.workorder_step_id;
+  const workFlowId = img.workorder_workflow_id;
   const custNum = img.customer_id;
   const woId = img.workorder_id;
   const eqptId = img.equipment_id;
   const user = img.technician_id;
-  const companyId = img.company_id;
+
+
+
 
   const getWoAttachments = React.useCallback(async () => {
     setLoading(true);
-
     const res = await getWorkorderAttachments(
       imageId,
+      stepId ,
+      workFlowId,
       custNum,
       woId,
       eqptId,
       user,
-      companyId
     );
     setWorkOrderAttachImage(res.data);
     setLoading(false);
-  }, [imageId, custNum, woId, eqptId, user, companyId]);
+  }, [imageId,stepId,workFlowId, custNum, woId, eqptId, user]);
+
+
 
   React.useEffect(() => {
     getWoAttachments();

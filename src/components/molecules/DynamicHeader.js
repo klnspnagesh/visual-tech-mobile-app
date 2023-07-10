@@ -33,9 +33,9 @@ import SoStatusModal from './SoStatusModal';
 import WorkFlowHeaderModal from '../../screens/workflow/WorkFlowModals/WorkFlowHeaderModal';
 
 const DynamicHeader = ({route, navigation, title}) => {
-  const params = route.params.params !== undefined ?route.params.params:route.params;
+   const params = route;
   const [isInSelection, setIsInSelection] = React.useState(false);
-  const [prevStatus, setPrevStatus] = React.useState(route?.params?.jobStatus);
+  const [prevStatus, setPrevStatus] = React.useState(route?.jobStatus);
   const [action, setAction] = React.useState(false);
   const [WorkflowheaderModalVisible, setWorkflowheaderModalVisible] =
   React.useState(false);
@@ -116,9 +116,9 @@ const DynamicHeader = ({route, navigation, title}) => {
       <SoStatusModal
         props={() => setIsInSelection(false)}
         props3={isInSelection}
-        status={route?.params?.jobStatus}
+        status={route?.jobStatus}
         navigation={navigation}
-        sono={route?.params?.sono}
+        sono={route?.sono}
         handleNewStatusPush={handleNewStatusPush}
       />
     </SafeAreaView>

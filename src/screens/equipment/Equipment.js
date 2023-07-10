@@ -17,7 +17,7 @@ import {WINDOWWIDTH} from '../../utils/constants';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 
 const Equipment = ({route, navigation}) => {
-  const {woId, custId} = route.params.params;
+  const {woId, custId} = route.params;
 
   const [WoData, setWoData] = useState(null);
   const [workOrderList, setWorkOrderList] = React.useState([]);
@@ -194,7 +194,7 @@ const Equipment = ({route, navigation}) => {
                               <View
                                 key={rowIndex}
                                 style={EquipmentStyles.equipImg}>
-                                {chunk.map((it, index) => (
+                                {chunk.map((it) => (
                                   <View style={EquipmentStyles.equipImgView}>
                                     <TouchableOpacity
                                       onPress={() => navToImg(it)}>
@@ -252,11 +252,8 @@ const Equipment = ({route, navigation}) => {
           ImageModal={() => setImageModalVisible(false)}
           handleImage={ImageModalVisible}
           img={WoImage}
-          // Attachment={WoImageNum}
-          // customerNum={CustNo}
         />
       </View>
-      {/* )} */}
     </View>
   );
 };

@@ -1,64 +1,44 @@
-import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import React from 'react';
+import { View, Text, TouchableOpacity, Alert, TextInput } from 'react-native';
 
 const Library = () => {
-  const [selectedOption, setSelectedOption] = useState(null);
+  const [textInputValue1, setTextInputValue1] = React.useState('');
+  const [textInputValue2, setTextInputValue2] = React.useState('');
 
-  const options = [
-    { value: 'option1', label: 'Option 1' },
-    { value: 'option2', label: 'Option 2' },
-    { value: 'option3', label: 'Option 3' },
-  ];
+  const handleTextInputChange1 = text => {
+    setTextInputValue1(text);
+  };
 
-  const handleOptionSelect = (option) => {
-    setSelectedOption(option.value);
+  const handleTextInputChange2 = text => {
+    setTextInputValue2(text);
+  };
+
+  const handleCompleteWorkorder = () => {
+    if (textInputValue1 !== '' && textInputValue2 !== '') {
+      Alert.alert('Entered Data', `Input 1: ${textInputValue1}\nInput 2: ${textInputValue2}`);
+    } else {
+      Alert.alert('Incomplete Data', 'Please fill in all fields');
+    }
   };
 
   return (
     <View>
-      {options.map((option) => (
-        <TouchableOpacity
-          key={option.value}
-          style={styles.radioButton}
-          onPress={() => handleOptionSelect(option)}
-        >
-          <View style={[styles.radioOuter, selectedOption === option.value && styles.radioOuterSelected]}>
-            {selectedOption === option.value && <View style={styles.radioInner} />}
-          </View>
-          <Text style={styles.radioLabel}>{option.label}</Text>
-        </TouchableOpacity>
-      ))}
+      <Text>Workorder Form</Text>
+      <TextInput
+        onChangeText={handleTextInputChange1}
+        value={textInputValue1}
+        placeholder="Enter Data 1"
+      />
+      <TextInput
+        onChangeText={handleTextInputChange2}
+        value={textInputValue2}
+        placeholder="Enter Data 2"
+      />
+      <TouchableOpacity onPress={handleCompleteWorkorder}>
+        <Text>Complete Workorder</Text>
+      </TouchableOpacity>
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  radioButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginVertical: 10,
-  },
-  radioOuter: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    borderWidth: 2,
-    borderColor: 'grey',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  radioOuterSelected: {
-    backgroundColor: '#000',
-  },
-  radioInner: {
-    // width: 12,
-    // height: 12,
-    borderRadius: 6,
-    backgroundColor: 'red', // Fill color of the selected radio button
-  },
-  radioLabel: {
-    marginLeft: 10,
-  },
-});
 
 export default Library;

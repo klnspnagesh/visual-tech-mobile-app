@@ -20,7 +20,7 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
 
 const AddEditNote = ({navigation, route}) => {
-  const {sono, item, custNo, customerName, flag, navBack} = route.params.params;
+  const {sono, item, custNo, customerName, flag, navBack} = route.params;
   const [discription, setDiscription] = useState('');
   const [title, setTitle] = useState('');
   const panelRef = useRef(null);

@@ -156,14 +156,6 @@ const styles = StyleSheet.create({
   innercircleoff: {
     marginRight: 30,
     marginTop: 2,
-    // position: ToggleSwitchPositions.ABSOLUTE,
-    // alignItems: alignProps.ITEMSCENTER,
-    // justifyContent: JustifyContentProps.CONTENTCENTER,
-    // alignSelf: alignProps.SELFCENTER,
-    // width: 33,
-    // height: 33,
-    // bottom: '0.2%',
-    // left: '0.2%',
   },
   toggletext: {
     position: ToggleSwitchPositions.ABSOLUTE,
@@ -200,17 +192,5 @@ const styles = StyleSheet.create({
     height: 20,
     backgroundColor: Colors.white,
     // marginRight:30
-  },
-  alignRight: {
-    //   position: 'absolute',
-    // alignItems: 'center',
-    // justifyContent: 'center',
-    // right: 0,
-  },
-  alignLeft: {
-    // position: 'absolute',
-    // alignItems: 'center',
-    // justifyContent: 'center',
-    // left: 0,
   },
 });

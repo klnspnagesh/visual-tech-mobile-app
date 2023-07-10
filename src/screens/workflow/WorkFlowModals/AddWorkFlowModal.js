@@ -29,9 +29,9 @@ const AddWorkFlowModal = ({
   route,
   navigation,
 }) => {
-  const {sono, custNo} = route.params;
+  const {sono} = route;
 
-  const [selectedOption, setSelectedOption] = React.useState(null);
+  const [selectedOption, setSelectedOption] = React.useState(0);
   const [specificWorkFlow, setspecificWorkFlow] = React.useState([]);
   const [specificoption, setspecificoption] = React.useState([]);
   const [searchQuery, setSearchQuery] = React.useState('');
@@ -70,24 +70,37 @@ const AddWorkFlowModal = ({
       note: specificoption.workflow_name,
       label: specificoption.workflow_name,
     };
-    console.log(inpObj, 'InputObject');
 
     const res = await PostWorkFlowsAsync(inpObj);
-    console.log(res, 'output post api');
-    if (res.success){
-       navigation.replace(
-      TOP_TABS_NAVIGATION,
-      // screen: Strings.WORKFLOW,
-      {
-        sono: route.params.sono,
-        custNo: route.params.custNo,
-        customerName: route.params.customerName,
-        jobStatus: route.params.jobStatus,
-        screenName: Strings.WORKFLOW,
-      },
-    );
+    if (res.success) {
+      setSelectedOption(0);
+      navigation.navigate(
+        TOP_TABS_NAVIGATION,
+        // screen: Strings.WORKFLOW,
+        {
+          sono: route.sono,
+          custNo: route.custNo,
+          customerName: route.customerName,
+          jobStatus: route.jobStatus,
+          screenName: Strings.WORKFLOW,
+          addedWorkflow: specificoption,
+        },
+      );
+      Alert.alert(
+        'Workflow Added',
+        `Added workflow: ${specificoption.workflow_id}`,
+      );
     }
-  }, [selectedOption, sono, specificoption]);
+  }, [
+    navigation,
+    route.custNo,
+    route.customerName,
+    route.jobStatus,
+    route.sono,
+    selectedOption.workflow_id,
+    sono,
+    specificoption,
+  ]);
 
   const handleButtonClick = () => {
     if (!selectedOption) {
@@ -100,18 +113,18 @@ const AddWorkFlowModal = ({
   };
 
   const handleOptionSelect = option => {
-    console.log(option, 'sudheer');
     setspecificoption(option);
 
     setSelectedOption(prevOption => {
       if (prevOption?.workflow_id === option.workflow_id) {
         // If the option is already selected, deselect it
-        return null;
+        return 0;
       } else {
         // If the option is not selected, select it
         return option;
       }
     });
+    setspecificoption(option);
   };
 
   const handleSearchQueryChange = query => {
@@ -198,7 +211,7 @@ const AddWorkFlowModal = ({
                           <View style={WorkFlowModalStyles.nameandcheckBoxView}>
                             <View>
                               <Text style={WorkFlowModalStyles.flowname}>
-                                {option.workflow_name}
+                                {option?.workflow_name}
                               </Text>
                             </View>
 

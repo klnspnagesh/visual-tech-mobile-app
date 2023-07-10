@@ -7,6 +7,7 @@ import {
   FlexProps,
   alignProps,
   JustifyContentProps,
+  FontWeight,
 } from '../../../utils/Values';
 import {WINDOWWIDTH} from '../../../utils/constants';
 
@@ -22,17 +23,15 @@ export const WorkFlowModalStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.FLEXEND,
     alignItems: alignProps.FLEXEND,
     backgroundColor: Colors.modalbgColor,
-    // marginRight:8
   },
-  searchInput:{
-    height:35,
+  searchInput: {
+    height: 35,
   },
   wfaddHeadermodalfirst: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.modalbgColor,
-    // marginRight:8
   },
   wfHeadercenteredView: {
     flex: 1,
@@ -43,8 +42,6 @@ export const WorkFlowModalStyles = StyleSheet.create({
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    // marginTop: 95,
-    // marginRight: 10,
   },
   wfHeadermodalView: {
     backgroundColor: Colors.white,
@@ -57,7 +54,7 @@ export const WorkFlowModalStyles = StyleSheet.create({
     height: 400,
     width: (WINDOWWIDTH * 85) / 100,
     borderRadius: 10,
-    marginTop:4,
+    marginTop: 4,
   },
   headertext: {
     fontSize: FontsValues.lARGE,
@@ -85,7 +82,7 @@ export const WorkFlowModalStyles = StyleSheet.create({
     height: 140,
     width: (WINDOWWIDTH * 85) / 100,
     borderRadius: 10,
-    justifyContent:'space-evenly'
+    justifyContent: JustifyContentProps.SPACEEVENLY,
   },
   centeredView: {
     flex: 1,
@@ -149,21 +146,19 @@ export const WorkFlowModalStyles = StyleSheet.create({
     fontSize: FontsValues.MEDIUM,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: Colors.black3,
- 
   },
   deleteWoTxtname: {
     textAlign: 'center',
     fontSize: FontsValues.MEDIUM,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    color: 'red',
-    marginTop:10
+    color: Colors.red,
+    marginTop: 10,
   },
   deletetagname: {
     textAlign: 'center',
     fontSize: FontsValues.MEDIUM,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    color: 'red',
- 
+    color: Colors.red,
   },
   closeImg: {
     height: 20,
@@ -297,8 +292,7 @@ export const WorkFlowModalStyles = StyleSheet.create({
     color: Colors.black3,
     marginRight: 8,
   },
-  //AddworkFlowModal Styles
-  smallModalView:{
+  smallModalView: {
     flexDirection: FlexProps.DIRECTIONROW,
     backgroundColor: Colors.white,
     borderRadius: 5,
@@ -306,13 +300,16 @@ export const WorkFlowModalStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     padding: 5,
   },
-  smallModalTxt:{
+  smallModalTxt: {
     fontSize: 12,
     fontFamily: FontsFamily.SOFIAPRO,
     color: Colors.Icon_black,
   },
-  sortingViews:{justifyContent: JustifyContentProps.CONTENTCENTER, alignItems: alignProps.ITEMSCENTER},
-  sortAtoZView:{
+  sortingViews: {
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  sortAtoZView: {
     paddingHorizontal: 10,
     flexDirection: FlexProps.DIRECTIONROW,
     marginTop: 10,
@@ -322,15 +319,15 @@ export const WorkFlowModalStyles = StyleSheet.create({
     width: (WINDOWWIDTH * 80) / 100,
     borderRadius: 5,
   },
-  sortTxtView:{
+  sortTxtView: {
     marginLeft: 10,
     marginTop: 5,
     color: Colors.black,
     fontFamily: FontsFamily.SOFIAPRO,
     letterSpacing: 0.5,
   },
-  sortImg:{marginTop: 1},
-  AddView:{
+  sortImg: {marginTop: 1},
+  AddView: {
     height: 30,
     width: 80,
     backgroundColor: Colors.blue7,
@@ -338,7 +335,7 @@ export const WorkFlowModalStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
   },
-  cancelView:{
+  cancelView: {
     height: 30,
     width: 80,
     backgroundColor: Colors.grey35,
@@ -346,10 +343,14 @@ export const WorkFlowModalStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
   },
-  buttonTxt:{color: Colors.white,letterSpacing:0.5,fontFamily:FontsFamily.SOFIAPROMEDIUM},
-  AddCancelBtnView:{
-    marginTop:10,
-    paddingHorizontal:20,
+  buttonTxt: {
+    color: Colors.white,
+    letterSpacing: 0.5,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+  },
+  AddCancelBtnView: {
+    marginTop: 10,
+    paddingHorizontal: 20,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEAROUND,
   },
@@ -364,9 +365,8 @@ export const WorkFlowModalStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.searchbgColor,
     borderRadius: 4,
-    justifyContent:JustifyContentProps.CONTENTCENTER,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    // marginRight: 10,
   },
   checkboxSelected: {
     backgroundColor: Colors.blue7,
@@ -374,20 +374,20 @@ export const WorkFlowModalStyles = StyleSheet.create({
   tickmark: {
     alignSelf: alignProps.SELFCENTER,
   },
-  checkboxTop:{marginTop: 2},
-  flowname:{
+  checkboxTop: {marginTop: 2},
+  flowname: {
     fontSize: 16,
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     color: Colors.black3,
   },
-  nameandcheckBoxView:{
+  nameandcheckBoxView: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  scrollPadding:{paddingHorizontal: 10},
-  scrollMain:{flex: 1},
-  searchworkflownameView:{
+  scrollPadding: {paddingHorizontal: 10},
+  scrollMain: {flex: 1},
+  searchworkflownameView: {
     paddingHorizontal: 10,
     flexDirection: FlexProps.DIRECTIONROW,
     marginTop: 10,
@@ -396,22 +396,27 @@ export const WorkFlowModalStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.searchbgColor,
     width: (WINDOWWIDTH * 80) / 100,
-    // justifyContent:'center'
   },
-  searchIcon:{marginTop: 3, color: Colors.grey35},
-  searchTxt:{marginLeft: 10, marginTop: 5},
+  searchIcon: {marginTop: 3, color: Colors.grey35},
+  searchTxt: {marginLeft: 10, marginTop: 5},
   noMatchesFoundText: {
     alignSelf: alignProps.ITEMSCENTER,
     marginTop: 20,
     fontSize: 16,
-    color: Colors.gray,
+    color: Colors.gray1,
   },
-  headerModal:{
-    flexDirection: 'row',
+  headerModal: {
+    flexDirection: FlexProps.DIRECTIONROW,
   },
-  woheadericon:{marginTop: 9, marginLeft: 4},
-  sharetxt:{marginTop: 10, fontSize: 14, marginLeft: 6,fontFamily:'SofiaPro',fontWeight:'bold',letterSpacing:0.5},
-  addIcon:{marginTop: 9, marginLeft: 4,color:"#585A5B"},
-  headermodalsearchicon:{marginTop: 10, marginLeft: 6},
-
+  woheadericon: {marginTop: 9, marginLeft: 4},
+  sharetxt: {
+    marginTop: 10,
+    fontSize: 14,
+    marginLeft: 6,
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontWeight: FontWeight.BOLD,
+    letterSpacing: 0.5,
+  },
+  addIcon: {marginTop: 9, marginLeft: 4, color: Colors.details},
+  headermodalsearchicon: {marginTop: 10, marginLeft: 6},
 });

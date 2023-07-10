@@ -35,9 +35,7 @@ const UnFilledLibrary = '../assets/Images/Library.png';
 const Tab = createMaterialTopTabNavigator();
 
 const TopTabsNavigation = ({route, navigation}) => {
-  const params =
-    route.params.params !== undefined ? route.params.params : route.params;
-  console.log(params, 'toptabs');
+
 
   const [_title, setTitle] = React.useState(WORK_ORDER_DETAILS);
 
@@ -100,7 +98,6 @@ const TopTabsNavigation = ({route, navigation}) => {
             width: 100,
             marginLeft: 18,
             justifyContent: JustifyContentProps.CONTENTCENTER,
-            // marginBottom: 12,
           },
           tabBarStyle: {
             elevation: 0,
@@ -112,6 +109,7 @@ const TopTabsNavigation = ({route, navigation}) => {
         }}>
         <Tab.Screen
           name={Strings.DETAILS}
+          // eslint-disable-next-line react/no-unstable-nested-components
           component={() => (
             <WorkOrderDetails route={route.params.params !== undefined ? route.params : route} navigation={navigation} />
           )}
@@ -126,6 +124,7 @@ const TopTabsNavigation = ({route, navigation}) => {
 
         <Tab.Screen
           name={Strings.WORKFLOW}
+          // eslint-disable-next-line react/no-unstable-nested-components
           component={() => <WorkFlow route={route.params.params !== undefined ? route.params : route} navigation={navigation} />}
           options={{
             unmountOnBlur: true,

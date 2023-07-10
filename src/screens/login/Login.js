@@ -46,7 +46,7 @@ const Login = ({navigation}) => {
       setisvalid(true);
     } else {
       try {
-        setIsLoading(true); // Start the loader
+        setIsLoading(true);
         const res = await loginAsync(username, password, companyId);
         if (res.success === true) {
           setisvalid(false);
@@ -64,7 +64,7 @@ const Login = ({navigation}) => {
         }
       } catch (error) {
       } finally {
-        setIsLoading(false); // Stop the loader
+        setIsLoading(false);
       }
     }
   };
@@ -109,13 +109,6 @@ const Login = ({navigation}) => {
               <CustomText txtStyle={LoginStyles.errorText} text={errTxt} />
             </View>
           )}
-          {/* 
-          {isLoading && (
-            <View style={LoginStyles.loaderContainer}>
-              <ActivityIndicator size="large" color={Colors.blue7} />
-            </View>
-          )} */}
-
           <View>
             <View style={LoginStyles.inputContainer}>
               <View>
