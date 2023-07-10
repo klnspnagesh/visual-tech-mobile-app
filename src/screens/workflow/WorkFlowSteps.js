@@ -316,32 +316,6 @@ const WorkFlowSteps = ({
               />
             </View>
           </View>
-        ) : item.type === 'Numeric ' ? (
-          <View>
-            <View style={WorkFlowStyles.titleSubView}>
-              <Image
-                source={require('../../assets/Images/InputData.png')}
-                style={WorkFlowStyles.titleImgView}
-              />
-              <View>
-                <Text style={WorkFlowStyles.titleofStep}>{item.name}</Text>
-                <Text style={WorkFlowStyles.required}>{Strings.REQUIRED}</Text>
-              </View>
-            </View>
-          </View>
-        ) : item.type === 'Numeric ' ? (
-          <View>
-            <View style={WorkFlowStyles.titleSubView}>
-              <Image
-                source={require('../../assets/Images/InputData.png')}
-                style={WorkFlowStyles.titleImgView}
-              />
-              <View>
-                <Text style={WorkFlowStyles.titleofStep}>{item.name}</Text>
-                <Text style={WorkFlowStyles.required}>{Strings.REQUIRED}</Text>
-              </View>
-            </View>
-          </View>
         ) : item.type === 'Multiple Choice' ? (
           <View>
             <View style={WorkFlowStyles.mainItemView}>
