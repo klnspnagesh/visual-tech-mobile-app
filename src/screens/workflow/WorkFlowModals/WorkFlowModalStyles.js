@@ -363,7 +363,7 @@ export const WorkFlowModalStyles = StyleSheet.create({
     width: 20,
     height: 20,
     borderWidth: 1,
-    borderColor: Colors.searchbgColor,
+    borderColor: Colors.gray6,
     borderRadius: 4,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,

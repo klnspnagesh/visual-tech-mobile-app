@@ -12,7 +12,7 @@ import Strings from '../../../utils/Strings';
 import {WorkFlowModalStyles} from './WorkFlowModalStyles';
 import {deleteWorkFlowAsync} from '../../../services/WorkFlowService';
 import Colors from '../../../utils/Colors';
-import { ModalPositions } from '../../../utils/Values';
+import {ModalPositions} from '../../../utils/Values';
 
 const DeleteWorkFlowModal = ({
   route,
@@ -25,8 +25,8 @@ const DeleteWorkFlowModal = ({
 
   const DeleteWorkFlows = async () => {
     const res = await deleteWorkFlowAsync(sono, workflow);
-    if (res.success) {
-      Alert.alert('Deleted Successfully');
+    if (res.success === true) {
+      Alert.alert(Strings.DELETESUCCESS);
       handleDeleteWorkFlowModal();
     }
   };

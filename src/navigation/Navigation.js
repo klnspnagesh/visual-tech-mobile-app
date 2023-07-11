@@ -35,19 +35,16 @@ import AddEmail from '../screens/communication/Emails/AddEmail';
 import ChatScreen from '../screens/communication/Chats/ChatScreen/ChatScreen';
 import InternetConnectionAlert from 'react-native-internet-connection-alert';
 import {getUserFromStorageAsync} from '../services/LocalStorage';
+import Strings from '../utils/Strings';
+import Colors from '../utils/Colors';
 
 const Stack = createNativeStackNavigator();
 
 const Navigation = () => {
   const [user, setUser] = React.useState('');
   const checkUser = async () => {
-    // eslint-disable-next-line no-shadow
     let user = await getUserFromStorageAsync('EmpID');
-    if (user !== undefined) {
-      setUser(user);
-    } else {
-      setUser(undefined);
-    }
+    setUser(user !== undefined ? user : undefined);
   };
 
   React.useEffect(() => {
@@ -58,12 +55,13 @@ const Navigation = () => {
     <InternetConnectionAlert
       onChange={connectionState => {}}
       title=""
-      message={'you are currently offline'}
+      message={Strings.NOINTERNET}
       closeInterval={4000}
-      inactiveStatusBarBackgroundColor="#1A60A3">
+      inactiveStatusBarBackgroundColor={Colors.blue7}>
       {user !== '' && (
         <NavigationContainer>
-          <Stack.Navigator initialRouteName={user ? BOTTOM_TAB_NAVIGATION : LOGIN}>
+          <Stack.Navigator
+            initialRouteName={user ? BOTTOM_TAB_NAVIGATION : LOGIN}>
             <Stack.Screen
               name={LOGIN}
               component={Login}

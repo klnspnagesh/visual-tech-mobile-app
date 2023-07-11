@@ -130,7 +130,7 @@ const WoList = ({item, navigation}) => {
                         ? 'chevron-down-outline'
                         : 'chevron-back-outline'
                     }
-                    size={22}
+                    size={IconSizes.MEDIUM}
                     color={Colors.black2}
                     style={Workorderstyles.lastIconView}
                   />
@@ -273,7 +273,7 @@ const WoList = ({item, navigation}) => {
                             onPress={() => settagViewExpanded(false)}>
                             <Icon
                               name="chevron-up-outline"
-                              size={22}
+                              size={IconSizes.MEDIUM}
                               color={Colors.black2}
                               style={Workorderstyles.ChevronupIcon}
                             />
@@ -419,7 +419,7 @@ const WoList = ({item, navigation}) => {
                         onPress={() => setimageViewExpanded(false)}>
                         <Icon
                           name="chevron-up-outline"
-                          size={22}
+                          size={IconSizes.MEDIUM}
                           color={Colors.black2}
                           style={Workorderstyles.imgLstIcon}
                         />

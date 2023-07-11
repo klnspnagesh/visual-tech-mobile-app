@@ -20,7 +20,7 @@ import {
 } from '../../../services/WorkFlowService';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
-import {ModalPositions} from '../../../utils/Values';
+import {IconSizes, ModalPositions} from '../../../utils/Values';
 
 const AddWorkFlowModal = ({
   handleAddWorkFlowModal,
@@ -74,22 +74,14 @@ const AddWorkFlowModal = ({
     const res = await PostWorkFlowsAsync(inpObj);
     if (res.success) {
       setSelectedOption(0);
-      navigation.navigate(
-        TOP_TABS_NAVIGATION,
-        // screen: Strings.WORKFLOW,
-        {
-          sono: route.sono,
-          custNo: route.custNo,
-          customerName: route.customerName,
-          jobStatus: route.jobStatus,
-          screenName: Strings.WORKFLOW,
-          addedWorkflow: specificoption,
-        },
-      );
-      Alert.alert(
-        'Workflow Added',
-        `Added workflow: ${specificoption.workflow_id}`,
-      );
+      navigation.navigate(TOP_TABS_NAVIGATION, {
+        sono: route.sono,
+        custNo: route.custNo,
+        customerName: route.customerName,
+        jobStatus: route.jobStatus,
+        screenName: Strings.WORKFLOW,
+        addedWorkflow: specificoption,
+      });
     }
   }, [
     navigation,
@@ -104,7 +96,7 @@ const AddWorkFlowModal = ({
 
   const handleButtonClick = () => {
     if (!selectedOption) {
-      Alert.alert('Please select a workflow.');
+      Alert.alert(Strings.SELECTWORKFLOW);
       return;
     }
     PostWorkFlows();
@@ -150,7 +142,7 @@ const AddWorkFlowModal = ({
               <Text style={WorkFlowModalStyles.smallModalTxt}>
                 {Strings.ADDWORKFLOWMODALDESC}
               </Text>
-              <Icon name={'chevron-down'} size={17} />
+              <Icon name={'chevron-down'} size={IconSizes.VERYSMALL} />
             </View>
             <TouchableWithoutFeedback
               style={WorkFlowModalStyles.addworkflowHeadermodalView}>
@@ -182,7 +174,7 @@ const AddWorkFlowModal = ({
                   <View style={WorkFlowModalStyles.searchworkflownameView}>
                     <Icon
                       name={'search'}
-                      size={20}
+                      size={IconSizes.SMALL}
                       style={WorkFlowModalStyles.searchIcon}
                     />
                     <TextInput
@@ -227,7 +219,7 @@ const AddWorkFlowModal = ({
                                   option.workflow_id && (
                                   <Icon
                                     name={Strings.CHECKMARK}
-                                    size={20}
+                                    size={IconSizes.SMALL}
                                     color={Colors.white}
                                     style={WorkFlowModalStyles.tickmark}
                                   />

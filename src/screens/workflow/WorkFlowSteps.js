@@ -9,7 +9,7 @@ import ToggleSwitch from './ToggleSwitch';
 import Colors from '../../utils/Colors';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import Search from '../workorder/search/Search';
-import {Status, WINDOWWIDTH} from '../../utils/constants';
+import {ContentTypes, Status, WINDOWWIDTH} from '../../utils/constants';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 
@@ -21,7 +21,6 @@ const WorkFlowSteps = ({
   customerNum,
   route,
 }) => {
-
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
     React.useState(false);
   const [isToggleOn, setIsToggleOn] = React.useState(false);
@@ -48,7 +47,7 @@ const WorkFlowSteps = ({
 
   const handleTextInputChange = text => {
     setTextInputValue(text);
-    setIsToggleOn(text !== '' ? true : false);
+    setIsToggleOn(text !== '');
   };
 
   const showDatePicker = () => {
@@ -82,7 +81,7 @@ const WorkFlowSteps = ({
   return (
     <View key={item.name}>
       <View key={item.name}>
-        {item.type === 'Content Only' ? (
+        {item.type === ContentTypes.CONTENT_TYPE ? (
           <View>
             <View style={WorkFlowStyles.mainItemView}>
               <View>
@@ -105,8 +104,7 @@ const WorkFlowSteps = ({
               </View>
 
               <View style={WorkFlowStyles.nameStyle}>
-                <View
-                  style={WorkFlowStyles.nameStyle}>
+                <View style={WorkFlowStyles.nameStyle}>
                   <Text style={WorkFlowStyles.required}>*</Text>
                 </View>
                 <ToggleSwitch
@@ -114,7 +112,7 @@ const WorkFlowSteps = ({
                   isOn={item.attachment_list.length > 0}
                   onColor={Colors.ToggleonColor}
                   offColor={Colors.ToggleOFFColor}
-                  size="small"
+                  size={Strings.SMALL}
                   icon={
                     <Icon
                       name={Strings.CIRCLEOUTLINE}
@@ -185,7 +183,7 @@ const WorkFlowSteps = ({
               </TouchableOpacity>
             </ScrollView>
           </View>
-        ) : item.type === 'Numeric ' ? (
+        ) : item.type === ContentTypes.NUMERIC ? (
           <View>
             <View style={WorkFlowStyles.mainItemView}>
               <View style={WorkFlowStyles.iconTxtView}>
@@ -200,9 +198,7 @@ const WorkFlowSteps = ({
                 </View>
               </View>
               <View style={WorkFlowStyles.nameStyle}>
-                <View
-                  style={WorkFlowStyles.starView}>
-                  {/* <Text style={WorkFlowStyles.titleofStep}>{item.name}</Text> */}
+                <View style={WorkFlowStyles.starView}>
                   <Text style={WorkFlowStyles.required}>*</Text>
                 </View>
                 <ToggleSwitch
@@ -210,7 +206,7 @@ const WorkFlowSteps = ({
                   isOn={isToggleOn}
                   onColor={Colors.ToggleonColor}
                   offColor={Colors.ToggleOFFColor}
-                  size="small"
+                  size={Strings.SMALL}
                   icon={
                     <Icon
                       name={Strings.CIRCLEOUTLINE}
@@ -225,29 +221,27 @@ const WorkFlowSteps = ({
               <View style={WorkFlowStyles.searchandtextView}>
                 <Search
                   onChangeText={handleTextInputChange}
-                  // onChangeText={text => setTextInputValue(text)}
-                  //   value={search}
                   value={textInputValue}
-                  // onBlur={handleToggle}
                   width={(WINDOWWIDTH * 60) / 100}
                   height={30}
                   borderWidth={1}
                   borderColor={Colors.searchbgColor}
-                  placeholder={'Enter Distance  '}
+                  placeholder={Strings.ENTERDISTANCE}
                   inputStyle={WorkFlowStyles.searchinptStyle}
                   borderBottomWidth={1}
-                  // iconColor={Colors.iconColor}
                   placeholderTextColor={Colors.detailsSearch}
                 />
                 <View style={WorkFlowStyles.customtxtinptView}>
                   <View style={WorkFlowStyles.customTextInput}>
-                    <Text style={WorkFlowStyles.customText}>Miles</Text>
+                    <Text style={WorkFlowStyles.customText}>
+                      {Strings.MILES}
+                    </Text>
                   </View>
                 </View>
               </View>
             </View>
           </View>
-        ) : item.type === 'Complete a Form' ? (
+        ) : item.type === ContentTypes.COMPLETEFORM ? (
           <View style={WorkFlowStyles.mainItemView}>
             <View style={WorkFlowStyles.titleSubView}>
               <Image
@@ -256,13 +250,10 @@ const WorkFlowSteps = ({
               />
               <View style={WorkFlowStyles.nameStyle}>
                 <Text style={WorkFlowStyles.titleofStep}>{item.name}</Text>
-                {/* <Text style={WorkFlowStyles.required}>*</Text> */}
               </View>
             </View>
             <View style={WorkFlowStyles.nameStyle}>
-              <View
-                style={WorkFlowStyles.starView}>
-                {/* <Text style={WorkFlowStyles.titleofStep}>{item.name}</Text> */}
+              <View style={WorkFlowStyles.starView}>
                 <Text style={WorkFlowStyles.required}>*</Text>
               </View>
               <ToggleSwitch
@@ -270,7 +261,7 @@ const WorkFlowSteps = ({
                 isOn={isToggleOn}
                 onColor={Colors.ToggleonColor}
                 offColor={Colors.ToggleOFFColor}
-                size="small"
+                size={Strings.SMALL}
                 icon={
                   <Icon
                     name={Strings.CIRCLEOUTLINE}
@@ -281,7 +272,7 @@ const WorkFlowSteps = ({
               />
             </View>
           </View>
-        ) : item.type === 'Date' ? (
+        ) : item.type === ContentTypes.DATE ? (
           <View style={WorkFlowStyles.mainItemView}>
             <TouchableOpacity onPress={showDatePicker}>
               <View style={WorkFlowStyles.titleSubView}>
@@ -295,9 +286,7 @@ const WorkFlowSteps = ({
               </View>
             </TouchableOpacity>
             <View style={WorkFlowStyles.nameStyle}>
-              <View
-                style={WorkFlowStyles.starView}>
-                {/* <Text style={WorkFlowStyles.titleofStep}>{item.name}</Text> */}
+              <View style={WorkFlowStyles.starView}>
                 <Text style={WorkFlowStyles.required}>*</Text>
               </View>
               <ToggleSwitch
@@ -305,7 +294,7 @@ const WorkFlowSteps = ({
                 isOn={isToggleOn}
                 onColor={Colors.ToggleonColor}
                 offColor={Colors.ToggleOFFColor}
-                size="small"
+                size={Strings.SMALL}
                 icon={
                   <Icon
                     name={Strings.CIRCLEOUTLINE}
@@ -316,7 +305,7 @@ const WorkFlowSteps = ({
               />
             </View>
           </View>
-        ) : item.type === 'Multiple Choice' ? (
+        ) : item.type === ContentTypes.MULTIPLECHOICE ? (
           <View>
             <View style={WorkFlowStyles.mainItemView}>
               <View style={WorkFlowStyles.titleSubView}>
@@ -331,9 +320,7 @@ const WorkFlowSteps = ({
                 </View>
               </View>
               <View style={WorkFlowStyles.nameStyle}>
-                <View
-                  style={WorkFlowStyles.starView}>
-                  {/* <Text style={WorkFlowStyles.titleofStep}>{item.name}</Text> */}
+                <View style={WorkFlowStyles.starView}>
                   <Text style={WorkFlowStyles.required}>*</Text>
                 </View>
                 <ToggleSwitch
@@ -341,7 +328,7 @@ const WorkFlowSteps = ({
                   isOn={isToggleOn}
                   onColor={Colors.ToggleonColor}
                   offColor={Colors.ToggleOFFColor}
-                  size="small"
+                  size={Strings.SMALL}
                   icon={
                     <Icon
                       name={Strings.CIRCLEOUTLINE}
@@ -433,7 +420,7 @@ const WorkFlowSteps = ({
               </View>
             )}
           </View>
-        ) : item.type === 'Yes/No' ? (
+        ) : item.type === ContentTypes.YESNO ? (
           <View style={WorkFlowStyles.mainItemView}>
             <View style={WorkFlowStyles.titleSubView}>
               <TouchableOpacity onPress={handleCheckbox} activeOpacity={0.8}>
@@ -459,9 +446,7 @@ const WorkFlowSteps = ({
               </View>
             </View>
             <View style={WorkFlowStyles.nameStyle}>
-              <View
-                style={WorkFlowStyles.starView}>
-                {/* <Text style={WorkFlowStyles.titleofStep}>{item.name}</Text> */}
+              <View style={WorkFlowStyles.starView}>
                 <Text style={WorkFlowStyles.required}>*</Text>
               </View>
               <ToggleSwitch
@@ -469,7 +454,7 @@ const WorkFlowSteps = ({
                 isOn={isToggleOn}
                 onColor={Colors.ToggleonColor}
                 offColor={Colors.ToggleOFFColor}
-                size="small"
+                size={Strings.SMALL}
                 icon={
                   <Icon
                     name={Strings.CIRCLEOUTLINE}

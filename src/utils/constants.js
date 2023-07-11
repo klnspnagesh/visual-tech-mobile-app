@@ -23,6 +23,24 @@ export const Status = {
   HOLD: 'Hold',
 };
 
+export const PickerTypes = {
+  PICKERIMAGE: 'DocumentPickerTabs.PICKIMAGE',
+  CALENDER: 'DocumentPickerTabs.CALENDER',
+  LOCATION: 'DocumentPickerTabs.LOCATION',
+  // AUDIO: DocumentPickerTabs.AUDIO,
+  // VIDEO: DocumentPickerTabs.VIDEO,
+};
+
+export const ContentTypes = {
+  CONTENT_TYPE: 'Content Only',
+  NUMERIC: 'Numeric ',
+  COMPLETEFORM: 'Complete a Form',
+  DATE: 'Date',
+  MULTIPLECHOICE: 'Multiple Choice',
+  YESNO: 'Yes/No',
+  // VIDEO: DocumentPickerTabs.VIDEO,
+};
+
 export const DocumentPickerTabs = {
   IMAGE: 'image',
   CALENDAR: 'calendar',
@@ -73,7 +91,7 @@ export const MEDIA_FILE = 'media file';
 export const WORK_ORDER_DETAILS = 'Detail';
 export const WORK_FLOW = 'workflows';
 export const LIBRARYs = 'Library';
-export const TABWORKFLOW= 'WorkFlows';
+export const TABWORKFLOW = 'WorkFlows';
 export const FilterDate = 'YYYY-MM-DD';
 export const FilterDate2 = 'YYYY MM DD';
 export const COVFILTERDATE = 'MMMM DD, YYYY';

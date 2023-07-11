@@ -153,7 +153,7 @@ const Login = ({navigation}) => {
                 />
               </View>
             </View>
-            {!isLoading ? ( 
+            {!isLoading ? (
               <View style={LoginStyles.signinbutton}>
                 <CustomButton
                   btnStyle={LoginStyles.customButton}

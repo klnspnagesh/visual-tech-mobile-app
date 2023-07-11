@@ -23,6 +23,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {PostAttachMediaAsync} from '../../../services/WorkFlowService';
 import {TOP_TABS_NAVIGATION} from '../../../utils/constants';
+import {PickerTypes} from '../../../utils/constants';
 
 const AttachPickerModal = ({
   handleAttachPickerModal,
@@ -33,28 +34,27 @@ const AttachPickerModal = ({
 }) => {
   const {sono, custNo} = route.params;
 
-
   const [selectedDocument, setSelectedDocument] = React.useState([]);
 
   const openDocumentPicker = async type => {
     try {
       let res;
       switch (type) {
-        case DocumentPickerTabs.IMAGE:
+        case PickerTypes.PICKERIMAGE:
           res = await DocumentPicker.pick({
             type: [DocumentPicker.types.images],
           });
           break;
-        case DocumentPickerTabs.CALENDER:
+        case PickerTypes.CALENDER:
           break;
-        case DocumentPickerTabs.LOCATION:
+        case PickerTypes.LOCATION:
           break;
-        case DocumentPickerTabs.AUDIO:
+        case PickerTypes.AUDIO:
           res = await DocumentPicker.pick({
             type: [DocumentPicker.types.audio],
           });
           break;
-        case DocumentPickerTabs.VIDEO:
+        case PickerTypes.VIDEO:
           res = await DocumentPicker.pick({
             type: [DocumentPicker.types.video],
           });
@@ -91,11 +91,10 @@ const AttachPickerModal = ({
         workorder_step: selectedStep.workorder_step_id,
       };
 
-
       const res = await PostAttachMediaAsync(inpObj);
 
       if (res.success) {
-        Alert.alert('Added Successfully');
+        Alert.alert(Strings.ADDEDSUCCESS);
         navigation.navigate(TOP_TABS_NAVIGATION, {
           sono: route.params.sono,
           custNo: route.params.custNo,
@@ -133,7 +132,7 @@ const AttachPickerModal = ({
             <View style={styles.mainView}>
               <TouchableOpacity
                 onPress={() => {
-                  openDocumentPicker(DocumentPickerTabs.IMAGE);
+                  openDocumentPicker(PickerTypes.PICKERIMAGE);
                 }}>
                 <View>
                   <View style={styles.viewStyles}>
@@ -143,7 +142,7 @@ const AttachPickerModal = ({
                       size={IconSizes.MEDIUM}
                     />
                   </View>
-                  <Text style={styles.txtStyles}>hiii</Text>
+                  <Text style={styles.txtStyles}>{Strings.IMAGE}</Text>
                 </View>
               </TouchableOpacity>
               <TouchableOpacity
@@ -274,7 +273,11 @@ const styles = StyleSheet.create({
     borderRadius: 25,
     marginLeft: 20,
   },
-  txtStyles: {color: Colors.white, textAlign: 'center'},
-  lstTxtStyle: {color: Colors.white, textAlign: 'center', marginLeft: 20},
+  txtStyles: {color: Colors.white, textAlign: alignProps.ITEMSCENTER},
+  lstTxtStyle: {
+    color: Colors.white,
+    textAlign: alignProps.ITEMSCENTER,
+    marginLeft: 20,
+  },
 });
 export default AttachPickerModal;

@@ -25,7 +25,7 @@ const DeleteTagModal = ({
     const tagId = tagname.id;
     const res = await deleteTagAsync(tagId);
     if (res.success) {
-      Alert.alert('Deleted Successfully');
+      Alert.alert(Strings.DELETESUCCESS);
       handleDeleteTagModal();
       tagupdate(tagname);
     }

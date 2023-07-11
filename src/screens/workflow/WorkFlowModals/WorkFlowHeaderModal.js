@@ -9,7 +9,7 @@ import {
 import {WorkFlowModalStyles} from './WorkFlowModalStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
 import AddWorkFlowModal from './AddWorkFlowModal';
-import { ModalPositions } from '../../../utils/Values';
+import {IconSizes, ModalPositions} from '../../../utils/Values';
 
 const WorkFlowHeaderModal = ({
   handleWorkFlowHeaderModal,
@@ -17,14 +17,13 @@ const WorkFlowHeaderModal = ({
   navigation,
   route,
 }) => {
-
   const [AddWorkFlowModalVisible, SetAddWorkFlowModalVisible] =
     React.useState(false);
 
-    const handleClick = ()=>{
-      SetAddWorkFlowModalVisible(true);
-      handleWorkFlowHeaderModal();
-    };
+  const handleClick = () => {
+    SetAddWorkFlowModalVisible(true);
+    handleWorkFlowHeaderModal();
+  };
   return (
     <View>
       <Modal
@@ -39,27 +38,23 @@ const WorkFlowHeaderModal = ({
             <TouchableWithoutFeedback
               style={WorkFlowModalStyles.wfHeadermodalView}>
               <View style={WorkFlowModalStyles.wfHeadermodalView}>
-                <View
-                  style={WorkFlowModalStyles.headerModal}>
+                <View style={WorkFlowModalStyles.headerModal}>
                   <TouchableOpacity>
                     <Icon
                       name={'share-social'}
-                      size={18}
+                      size={IconSizes.SEMISMALL}
                       style={WorkFlowModalStyles.woheadericon}
                     />
                   </TouchableOpacity>
-                  <Text style={WorkFlowModalStyles.sharetxt}>
-                    Share
-                  </Text>
+                  <Text style={WorkFlowModalStyles.sharetxt}>Share</Text>
                 </View>
-                <View
-                  style={WorkFlowModalStyles.headerModal}>
+                <View style={WorkFlowModalStyles.headerModal}>
                   <TouchableOpacity
                     style={WorkFlowModalStyles.headerModal}
                     onPress={handleClick}>
                     <Icon
                       name={'add'}
-                      size={20}
+                      size={IconSizes.SMALL}
                       style={WorkFlowModalStyles.addIcon}
                     />
                     <Text style={WorkFlowModalStyles.sharetxt}>
@@ -67,18 +62,15 @@ const WorkFlowHeaderModal = ({
                     </Text>
                   </TouchableOpacity>
                 </View>
-                <View
-                  style={WorkFlowModalStyles.headerModal}>
+                <View style={WorkFlowModalStyles.headerModal}>
                   <TouchableOpacity>
                     <Icon
                       name={'search'}
-                      size={18}
+                      size={IconSizes.SEMISMALL}
                       style={WorkFlowModalStyles.headermodalsearchicon}
                     />
                   </TouchableOpacity>
-                  <Text style={WorkFlowModalStyles.sharetxt}>
-                    Search
-                  </Text>
+                  <Text style={WorkFlowModalStyles.sharetxt}>Search</Text>
                 </View>
               </View>
             </TouchableWithoutFeedback>

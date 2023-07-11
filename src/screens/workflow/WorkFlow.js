@@ -17,8 +17,6 @@ import DeleteWorkFlowModal from './WorkFlowModals/DeleteWorkFlowModal';
 const WorkFlow = ({route, navigation}) => {
   const sono = route.params.sono;
   const customerNum = route.params.custNo;
-  const {addedWorkflow} = route.params;
-  console.log(addedWorkflow, 'kkkkk');
 
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
   const [tagViewExpanded, setTagViewExpanded] = React.useState({});
@@ -35,7 +33,6 @@ const WorkFlow = ({route, navigation}) => {
   const [DeleteWorkFlowModalVisible, SetDeleteWorkFlowModalVisible] =
     React.useState(false);
   const [workorderDetailsTags, setworkodrDetailsTags] = React.useState([]);
-  const [workorderworkflowTags, setworkorderworkflowTags] = React.useState([]);
 
   React.useEffect(() => {
     getUpdatedWF();
@@ -87,8 +84,7 @@ const WorkFlow = ({route, navigation}) => {
   const getWorkFlows = React.useCallback(async () => {
     setLoading(true);
     const res = await getWorkFlowsAsync(sono);
-    setworkflows(res.data.workorder_workflow);
-    setworkorderworkflowTags(res.data.workorder_workflow.tags);
+    setworkflows(res?.data?.workorder_workflow);
     setLoading(false);
   }, [sono]);
 
@@ -201,7 +197,9 @@ const WorkFlow = ({route, navigation}) => {
                   <View>
                     <View style={WorkFlowStyles.tagsView}>
                       {it.tags.slice(0, 4).map(tagnames => (
-                        <View style={WoDetailsStyles.tagNameView} key={tagnames.id}>
+                        <View
+                          style={WoDetailsStyles.tagNameView}
+                          key={tagnames.id}>
                           <Text
                             style={[
                               WoDetailsStyles.tagnameColorStyle,
@@ -230,7 +228,7 @@ const WorkFlow = ({route, navigation}) => {
                             <View
                               key={rowIndex}
                               style={WoDetailsStyles.detailsTags}>
-                              {chunk.map((it) => (
+                              {chunk.map(it => (
                                 <View
                                   style={WoDetailsStyles.tagNameView}
                                   key={it.id}>
@@ -316,18 +314,6 @@ const WorkFlow = ({route, navigation}) => {
           {/* <AddNoteModal
             handleAddNoteModal={() => setAddNoteModalVisible(false)}
             handleNoteCloseModal={AddNoteModalVisible}
-            navigation={navigation}
-          /> */}
-          {/* <AttachMediaModal
-            handleAttachMediaModal={() => setAttachMediaModalVisible(false)}
-            handleAttachMediaCloseModal={AttachMediaModalVisible}
-            navigation={navigation}
-          /> */}
-          {/* <AttachPickerModal
-            handleAttachPickerModal={() =>
-              setSelectedDocPickerModalVisible(false)
-            }
-            handleAttachPickerCloseModal={selectedDocPickerModalVisible}
             navigation={navigation}
           /> */}
           <CompleteWoModal
