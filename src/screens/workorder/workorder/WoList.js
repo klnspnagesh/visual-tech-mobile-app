@@ -36,6 +36,7 @@ const WoList = ({item, navigation}) => {
   const [custName, setCustName] = React.useState('');
   const [CustDesc, setCustDesc] = React.useState('');
   const [WoImage, SetWoImage] = React.useState('');
+  const [workOrderAttachments, setWorkOrderAttachments] = React.useState('');
 
   const statusStyles = () => {
     if (item.status === Status.COMPLETED) {
@@ -62,7 +63,9 @@ const WoList = ({item, navigation}) => {
   const navToImg = it => {
     setImageModalVisible(true);
     SetWoImage(it);
+    setWorkOrderAttachments(item.attachments);
   };
+
   function chunkArray(arr, size) {
     const chunkedArr = [];
     let index = 0;
@@ -296,7 +299,7 @@ const WoList = ({item, navigation}) => {
                     onPress={() => {
                       SubNavigation({
                         to: EQUIPMENT,
-                        params: {woId: item.id, custId: item.Customer.id},
+                        params: {woId: item.id, custId: item.Customer.id,orderAttachments: item.attachments},
                         navigation: navigation,
                       });
                     }}>
@@ -420,8 +423,10 @@ const WoList = ({item, navigation}) => {
       <WoListImageModal
         ImageModal={() => setImageModalVisible(false)}
         handleImage={ImageModalVisible}
-        img={WoImage}
+        activeObject={WoImage}
         customerNum={CustNo}
+        workOrderAttachments={workOrderAttachments}
+        SetActiveObject={SetWoImage}
       />
       <CustomerModal
         props={() => setCustomerModalVisible(false)}

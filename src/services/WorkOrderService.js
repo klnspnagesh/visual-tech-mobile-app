@@ -43,7 +43,8 @@ export const getWorkorderAttachments = async (
   woId,
   eqptId,
   user,
-  companyId,
+  wowf_id,
+  wos_id
 ) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
@@ -55,7 +56,7 @@ export const getWorkorderAttachments = async (
 
     const url =
       DEV_NINEPACK_URL +
-      `/attachment/${imageId}?customer=${custNum}&workorder=${woId}&equipment=${eqptId}&technician=${user}&company=${companyId}`;
+      `/attachment/${imageId}?workorder_step=${wos_id}&workorder_workflow=${wowf_id}&customer=${custNum}&workorder=${woId}&equipment=${eqptId}&technician=${user}`;
 
     const res = await RNFetchBlob.config({
       trusty: true,
