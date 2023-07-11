@@ -25,14 +25,24 @@ import Colors from '../utils/Colors';
 
 const FilledDoc = '../assets/Images/docfilled.png';
 const UnFilledDoc = '../assets/Images/docunfilled.png';
-
 const FilledWrench = '../assets/Images/focusWrench.png';
 const UnFilledWrench = '../assets/Images/WrenchImg.png';
-
 const FilledLibrary = '../assets/Images/bookshelf.png';
 const UnFilledLibrary = '../assets/Images/Library.png';
 
 const Tab = createMaterialTopTabNavigator();
+const renderWoDetails = (route, navigation) => (
+  <WorkOrderDetails
+    route={route.params.params !== undefined ? route.params : route}
+    navigation={navigation}
+  />
+);
+const renderWorkFlows = (route, navigation) => (
+  <WorkFlow
+    route={route.params.params !== undefined ? route.params : route}
+    navigation={navigation}
+  />
+);
 
 const TopTabsNavigation = ({route, navigation}) => {
   const [_title, setTitle] = React.useState(WORK_ORDER_DETAILS);
@@ -73,7 +83,11 @@ const TopTabsNavigation = ({route, navigation}) => {
         navigation={navigation}
         reload={''}
       />
+
       <Tab.Navigator
+        initialRouteName={
+          route.params?.screenName ? Strings.WORKFLOW : Strings.DETAILS
+        }
         screenOptions={{
           tabBarLabelStyle: {
             textTransform: 'none',
@@ -93,7 +107,6 @@ const TopTabsNavigation = ({route, navigation}) => {
             width: 100,
             marginLeft: 18,
             justifyContent: JustifyContentProps.CONTENTCENTER,
-            // marginBottom: 12,
           },
           tabBarStyle: {
             elevation: 0,
@@ -105,25 +118,35 @@ const TopTabsNavigation = ({route, navigation}) => {
         }}>
         <Tab.Screen
           name={Strings.DETAILS}
-          component={WorkOrderDetails}
+          // component={() => (
+          //   <WorkOrderDetails
+          //     route={route.params.params !== undefined ? route.params : route}
+          //     navigation={navigation}
+          //   />
+          // )}
+          component={() => renderWoDetails(route, navigation)}
           options={{
             unmountOnBlur: true,
             headerShown: false,
             tabBarIcon: ({focused}) => handleBIcon(focused, WORK_ORDER_DETAILS),
           }}
-          initialParams={route.params}
           listeners={() => setTitle(WORK_ORDER_DETAILS)}
         />
 
         <Tab.Screen
           name={Strings.WORKFLOW}
-          component={WorkFlow}
+          // component={() => (
+          //   <WorkFlow
+          //     route={route.params.params !== undefined ? route.params : route}
+          //     navigation={navigation}
+          //   />
+          // )}
+          component={() => renderWorkFlows(route, navigation)}
           options={{
             unmountOnBlur: true,
             headerShown: false,
             tabBarIcon: ({focused}) => handleBIcon(focused, WORK_FLOW),
           }}
-          initialParams={route.params}
           listeners={() => setTitle(WORKFLOWS)}
         />
 

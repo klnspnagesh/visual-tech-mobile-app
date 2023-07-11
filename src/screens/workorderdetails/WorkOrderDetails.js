@@ -40,10 +40,10 @@ import {
 import {searchEquipmentFilter} from '../../utils/SearchUtils';
 import {useIsFocused} from '@react-navigation/native';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
+import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
 
 const WorkOrderDetails = ({route, navigation}) => {
-
-  const {sono, custNo, customerName, selectedNoteId} = route.params.params;
+  const {sono, custNo, customerName, selectedNoteId} = route.params;
 
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
   const isFocused = useIsFocused();
@@ -71,6 +71,10 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [workflowId, setWorkflowId] = React.useState('');
   const [prevStatus, setPrevStatus] = React.useState(route?.params?.jobStatus);
   const [id, setId] = React.useState(null);
+  const [DeleteTagModalVisible, setDeleteTagModalVisible] =
+    React.useState(false);
+  const [DeleteTag, SetDeleteTag] = React.useState({});
+  // const [tagsArr, setTagsArr] = React.useState(item.tags);
 
   const funExpand = item => {
     switch (item) {
@@ -110,6 +114,16 @@ const WorkOrderDetails = ({route, navigation}) => {
     setServiceId('');
     setEquipmentId('');
     setWorkflowId('');
+  };
+
+  const handleTagPress = tag => {
+    setDeleteTagModalVisible(true);
+    SetDeleteTag(tag);
+  };
+
+  const tagUpdated = value => {
+    const updateTagArr = workodrDetailsTags.filter(it => it.id !== value.id);
+    setworkodrDetailsTags(updateTagArr);
   };
 
   const getWorkOrdersDetails = React.useCallback(async () => {
@@ -233,20 +247,22 @@ const WorkOrderDetails = ({route, navigation}) => {
                 </View>
               </View>
               <View style={WoDetailsStyles.DetailsTagsView}>
-                {workodrDetailsTags?.slice(0, 4)?.map(it => (
-                  <View style={WoDetailsStyles.tagNameView} key={it.id}>
-                    <Text
-                      style={[
-                        WoDetailsStyles.tagnameColorStyle,
-                        {backgroundColor: it.color},
-                      ]}>
-                      {it.name && it.name.length > 8
-                        ? it.name.substring(0, 8) + '...'
-                        : it.name || 'Empty'}
-                    </Text>
-                  </View>
+                {workodrDetailsTags.slice(0, 4).map(it => (
+                  <TouchableOpacity onPress={() => handleTagPress(it)}>
+                    <View style={WoDetailsStyles.tagNameView} key={it.id}>
+                      <Text
+                        style={[
+                          WoDetailsStyles.tagnameColorStyle,
+                          {backgroundColor: it.color},
+                        ]}>
+                        {it.name && it.name.length > 8
+                          ? it.name.substring(0, 8)
+                          : it.name || 'Empty'}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
                 ))}
-                {workodrDetailsTags?.length > 4 && !tagViewExpanded && (
+                {workodrDetailsTags.length > 4 && !tagViewExpanded && (
                   <TouchableOpacity onPress={() => settagViewExpanded(true)}>
                     <Image
                       source={require('../../assets/Images/elipsehorizontal.png')}
@@ -268,7 +284,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                                 {backgroundColor: it.color},
                               ]}>
                               {it.name && it.name.length > 8
-                                ? it.name.substring(0, 8) + '...'
+                                ? it.name.substring(0, 8)
                                 : it.name || 'Empty'}
                             </Text>
                           </View>
@@ -294,7 +310,7 @@ const WorkOrderDetails = ({route, navigation}) => {
 
               <View style={WoDetailsStyles.descriptionView}>
                 <Text style={WoDetailsStyles.descTxt}>
-                  {WoData?.WorkOrderDetails?.description}
+                  {WoData.WorkOrderDetails.description}
                 </Text>
               </View>
 
@@ -322,7 +338,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                       style={WoDetailsStyles.iconStyle}
                     />
                     <Text style={WoDetailsStyles.headerTextStyle}>
-                      {Strings.EQUIPMENTS} ({workOrderList?.length})
+                      {Strings.EQUIPMENTS} ({workOrderList.length})
                     </Text>
                   </View>
                   <View style={WoDetailsStyles.eqptView}>
@@ -357,6 +373,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                   borderBottomWidth={1}
                   iconColor={Colors.iconColor}
                   placeholderTextColor={Colors.detailsSearch}
+                  isIconVisible={true}
                 />
               </View>
               {WoData && WoData.WorkOrderDetails && workOrderList.length > 0 ? (
@@ -516,13 +533,12 @@ const WorkOrderDetails = ({route, navigation}) => {
                         style={WoDetailsStyles.iconStyle}
                       />
                       <Text style={WoDetailsStyles.headerTextStyle}>
-                        {Strings.NOTES} ({WoData?.notes?.length})
+                        {Strings.NOTES} ({WoData.notes.length})
                       </Text>
                     </View>
                     <View style={WoDetailsStyles.notesMain}>
                       <TouchableOpacity
                         onPress={() => {
-
                           SubNavigation({
                             to: ADDEDITNOTE,
                             params: {
@@ -673,12 +689,12 @@ const WorkOrderDetails = ({route, navigation}) => {
                     style={WoDetailsStyles.avatarView}
                   />
                   <Text style={WoDetailsStyles.techNameTxt}>
-                    {workOrderTechnician?.name}
+                    {workOrderTechnician.name}
                   </Text>
                 </View>
                 <View style={WoDetailsStyles.techDescView}>
                   <Text style={WoDetailsStyles.techdescTxt}>
-                    {workOrderTechnician?.description}
+                    {workOrderTechnician.description}
                   </Text>
                 </View>
                 <View style={WoDetailsStyles.callchatView}>
@@ -723,6 +739,13 @@ const WorkOrderDetails = ({route, navigation}) => {
             ImageModal={() => setImageModalVisible(false)}
             handleImage={ImageModalVisible}
             img={WoImage}
+          />
+          <DeleteTagModal
+            handleDeleteTagModal={() => setDeleteTagModalVisible(false)}
+            handleDeleteTagCloseModal={DeleteTagModalVisible}
+            navigation={navigation}
+            tagname={DeleteTag}
+            tagupdate={value => tagUpdated(value)}
           />
         </View>
       )}

@@ -1,9 +1,9 @@
 import React from 'react';
 import { View, Text, Modal, TouchableOpacity, TouchableWithoutFeedback, Image } from 'react-native';
-import { WoListImgModalStyles } from './WoListImgModalStyles';
-import Strings from '../../../../utils/Strings';
 import { AttachmentDimensions, ModalPositions } from '../../../../utils/Values';
 import { getWorkorderAttachments } from '../../../../services/WorkOrderService';
+import {WoListImgModalStyles} from './WoListImgModalStyles';
+import Strings from '../../../../utils/Strings';
 import Loader from '../../../../utils/Loader';
 import ImageZoom from 'react-native-image-pan-zoom';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -125,12 +125,10 @@ export const WoListImageModal = ({
         animationType={ModalPositions.FADE}
         transparent={true}
         propagateSwipe={true}
-        visible={handleImage}
-      >
+        visible={handleImage}>
         <TouchableOpacity
           onPress={ImageModal}
-          style={WoListImgModalStyles.mainView}
-        >
+          style={WoListImgModalStyles.mainView}>
           <TouchableWithoutFeedback>
             <View style={WoListImgModalStyles.modalView}>
               <View style={WoListImgModalStyles.ImageGalleryView}>

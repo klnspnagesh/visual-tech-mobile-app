@@ -33,120 +33,144 @@ import AddTechnician from '../screens/communication/Chats/AddTechnician';
 import AddCall from '../screens/communication/Calls/AddCall';
 import AddEmail from '../screens/communication/Emails/AddEmail';
 import ChatScreen from '../screens/communication/Chats/ChatScreen/ChatScreen';
+import InternetConnectionAlert from 'react-native-internet-connection-alert';
+import {getUserFromStorageAsync} from '../services/LocalStorage';
+import Strings from '../utils/Strings';
+import Colors from '../utils/Colors';
 
 const Stack = createNativeStackNavigator();
 
 const Navigation = () => {
+  const [user, setUser] = React.useState('');
+  const checkUser = async () => {
+    let user = await getUserFromStorageAsync('EmpID');
+    setUser(user !== undefined ? user : undefined);
+  };
+
+  React.useEffect(() => {
+    checkUser();
+  }, []);
+
   return (
-    <NavigationContainer>
-      <Stack.Navigator>
-        <Stack.Screen
-          name={LOGIN}
-          component={Login}
-          options={{
-            headerShown: false,
-          }}
-        />
-        <Stack.Screen
-          name={FORGET_PASSWORD}
-          component={ForgetPassword}
-          options={{
-            headerShown: false,
-          }}
-        />
-        <Stack.Screen
-          name={NOTES}
-          component={Notes}
-          options={{
-            headerShown: false,
-          }}
-        />
-        <Stack.Screen
-          name={ADDEDITNOTE}
-          component={AddEditNote}
-          options={{
-            headerShown: false,
-          }}
-        />
-        <Stack.Screen
-          name={WORKFLOW}
-          component={WorkFlow}
-          options={{
-            headerShown: true,
-          }}
-        />
-        <Stack.Screen
-          name={LIBRARY}
-          component={Library}
-          options={{
-            headerShown: true,
-          }}
-        />
-        <Stack.Screen
-          name={EQUIPMENT}
-          component={Equipment}
-          options={{
-            headerShown: false,
-          }}
-        />
-        <Stack.Screen
-          name={CUSTOMER}
-          component={Customer}
-          options={{
-            headerShown: true,
-          }}
-        />
-        <Stack.Screen
-          name={BOTTOM_TAB_NAVIGATION}
-          component={BottomtabsNavigation}
-          options={{
-            headerShown: false,
-          }}
-        />
-        <Stack.Screen
-          name={TOP_TABS_NAVIGATION}
-          component={TopTabsNavigation}
-          options={{
-            headerShown: false,
-          }}
-        />
-        <Stack.Screen
-          name={DYNAMIC_HEADER}
-          component={DynamicHeader}
-          options={{
-            headerShown: false,
-          }}
-        />
-        <Stack.Screen
-          name={ADDTECHNICIAN}
-          component={AddTechnician}
-          options={{
-            headerShown: false,
-          }}
-        />
-        <Stack.Screen
-          name={ADDCALL}
-          component={AddCall}
-          options={{
-            headerShown: true,
-          }}
-        />
-        <Stack.Screen
-          name={ADDEMAIL}
-          component={AddEmail}
-          options={{
-            headerShown: true,
-          }}
-        />
-        <Stack.Screen
-          name={CHATSCREEN}
-          component={ChatScreen}
-          options={{
-            headerShown: false,
-          }}
-        />
-      </Stack.Navigator>
-    </NavigationContainer>
+    <InternetConnectionAlert
+      onChange={connectionState => {}}
+      title=""
+      message={Strings.NOINTERNET}
+      closeInterval={4000}
+      inactiveStatusBarBackgroundColor={Colors.blue7}>
+      {user !== '' && (
+        <NavigationContainer>
+          <Stack.Navigator
+            initialRouteName={user ? BOTTOM_TAB_NAVIGATION : LOGIN}>
+            <Stack.Screen
+              name={LOGIN}
+              component={Login}
+              options={{
+                headerShown: false,
+              }}
+            />
+            <Stack.Screen
+              name={FORGET_PASSWORD}
+              component={ForgetPassword}
+              options={{
+                headerShown: false,
+              }}
+            />
+            <Stack.Screen
+              name={NOTES}
+              component={Notes}
+              options={{
+                headerShown: false,
+              }}
+            />
+            <Stack.Screen
+              name={ADDEDITNOTE}
+              component={AddEditNote}
+              options={{
+                headerShown: false,
+              }}
+            />
+            <Stack.Screen
+              name={WORKFLOW}
+              component={WorkFlow}
+              options={{
+                headerShown: true,
+              }}
+            />
+            <Stack.Screen
+              name={LIBRARY}
+              component={Library}
+              options={{
+                headerShown: true,
+              }}
+            />
+            <Stack.Screen
+              name={EQUIPMENT}
+              component={Equipment}
+              options={{
+                headerShown: false,
+              }}
+            />
+            <Stack.Screen
+              name={CUSTOMER}
+              component={Customer}
+              options={{
+                headerShown: true,
+              }}
+            />
+            <Stack.Screen
+              name={BOTTOM_TAB_NAVIGATION}
+              component={BottomtabsNavigation}
+              options={{
+                headerShown: false,
+              }}
+            />
+            <Stack.Screen
+              name={TOP_TABS_NAVIGATION}
+              component={TopTabsNavigation}
+              options={{
+                headerShown: false,
+              }}
+            />
+            <Stack.Screen
+              name={DYNAMIC_HEADER}
+              component={DynamicHeader}
+              options={{
+                headerShown: false,
+              }}
+            />
+            <Stack.Screen
+              name={ADDTECHNICIAN}
+              component={AddTechnician}
+              options={{
+                headerShown: false,
+              }}
+            />
+            <Stack.Screen
+              name={ADDCALL}
+              component={AddCall}
+              options={{
+                headerShown: true,
+              }}
+            />
+            <Stack.Screen
+              name={ADDEMAIL}
+              component={AddEmail}
+              options={{
+                headerShown: true,
+              }}
+            />
+            <Stack.Screen
+              name={CHATSCREEN}
+              component={ChatScreen}
+              options={{
+                headerShown: false,
+              }}
+            />
+          </Stack.Navigator>
+        </NavigationContainer>
+      )}
+    </InternetConnectionAlert>
   );
 };
 export default Navigation;

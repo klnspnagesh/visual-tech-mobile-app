@@ -6,6 +6,8 @@ import {
   TouchableWithoutFeedback,
   StyleSheet,
   Text,
+  TextInput,
+  Image,
 } from 'react-native';
 import Colors from '../../utils/Colors';
 import {
@@ -154,15 +156,37 @@ const ColorModal = ({
                   </View>
                   <TouchableOpacity
                     onPress={() => setColorPickerModalVisible(true)}>
-                    <View style={styles.loginInputBox}>
-                      <CustomTextInput
+                    <View
+                      style={{
+                        height: 40,
+                        width: (WINDOWWIDTH * 84) / 100,
+                        backgroundColor: Colors.bgColor,
+                        borderRadius: 8,
+                        justifyContent: 'center',
+                      }}>
+                      <TextInput
+                        style={{height: 50}}
+                        editable={false}
+                        placeholder={oldColor}
+                        onChangeText={oldColor}>
+                        <Image
+                          source={require('../../assets/Images/Wheel.png')}
+                          style={{height: 20, width: 20, marginLeft: 20}}
+                        />
+                   
+                        <Text>{oldColor}</Text>
+                     
+                      
+                      </TextInput>
+                      {/* <CustomTextInput
                         style={styles.customTIPswdstyle}
                         placeholder={oldColor}
                         inputStyle={styles.inputStyle}
                         onChangeText={oldColor}
                         imageurl={require('../../assets/Images/Wheel.png')}
+                       
                         editable={false}
-                      />
+                      /> */}
                     </View>
                   </TouchableOpacity>
                   <View style={styles.buttons}>

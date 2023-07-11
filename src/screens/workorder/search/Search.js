@@ -20,21 +20,11 @@ const Search = ({
   placeholderTextColor,
   borderBottomColor,
   borderBottomWidth,
+  isIconVisible,
 }) => {
   return (
-    <View
-      style={[
-        SearchStyles.container(width, height),
-        {
-          backgroundColor,
-          borderWidth,
-          borderColor,
-          borderBottomColor,
-          borderBottomWidth,
-        },
-        containerStyle,
-      ]}>
-      <Icon name="search" size={18} color={iconColor || Colors.black2} />
+    <View style={[SearchStyles.container(width, height), { backgroundColor, borderWidth, borderColor,borderBottomColor,borderBottomWidth }, containerStyle]}>
+     {isIconVisible && <Icon name="search" size={18} color={iconColor || Colors.black2} />} 
       <TextInput
         value={value}
         onChangeText={onChangeText}

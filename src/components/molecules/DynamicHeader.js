@@ -30,11 +30,15 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 import SoStatusModal from './SoStatusModal';
+import WorkFlowHeaderModal from '../../screens/workflow/WorkFlowModals/WorkFlowHeaderModal';
 
 const DynamicHeader = ({route, navigation, title}) => {
+   const params = route;
   const [isInSelection, setIsInSelection] = React.useState(false);
-  const [prevStatus, setPrevStatus] = React.useState(route?.params?.jobStatus);
+  const [prevStatus, setPrevStatus] = React.useState(route?.jobStatus);
   const [action, setAction] = React.useState(false);
+  const [WorkflowheaderModalVisible, setWorkflowheaderModalVisible] =
+  React.useState(false);
 
   const handleNewStatusPush = newStatus => {
     setPrevStatus(newStatus);
@@ -68,7 +72,7 @@ const DynamicHeader = ({route, navigation, title}) => {
 
           <Text style={styles.titleColor}>{title}</Text>
 
-          <TouchableOpacity>
+          <TouchableOpacity onPress={() => setWorkflowheaderModalVisible(true)}>
             <Icon
               name={'ellipsis-vertical'}
               size={IconSizes.SMALL}
@@ -81,10 +85,10 @@ const DynamicHeader = ({route, navigation, title}) => {
           <View style={styles.direction}>
             <Text style={styles.wotxtStyle}>
               {Strings.WORKORDER3}
-              {route.params.sono}
+              {params.sono}
             </Text>
             <Text numberOfLines={1} style={styles.custName}>
-              • {route.params.customerName}
+              • {params.customerName}
             </Text>
           </View>
           {action ? (
@@ -102,13 +106,19 @@ const DynamicHeader = ({route, navigation, title}) => {
           )}
         </View>
         <View style={[styles.bottomLine, {borderBottomColor: getColor()}]} />
+        <WorkFlowHeaderModal
+          handleWorkFlowHeaderModal={() => setWorkflowheaderModalVisible(false)}
+          handleWorkflowHeaderCloseModal={WorkflowheaderModalVisible}
+          navigation={navigation}
+          route={route}
+        />
       </View>
       <SoStatusModal
         props={() => setIsInSelection(false)}
         props3={isInSelection}
-        status={route?.params?.jobStatus}
+        status={route?.jobStatus}
         navigation={navigation}
-        sono={route?.params?.sono}
+        sono={route?.sono}
         handleNewStatusPush={handleNewStatusPush}
       />
     </SafeAreaView>

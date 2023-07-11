@@ -70,7 +70,6 @@ const ChatScreen = ({route, navigation}) => {
   }, [messageAdded]);
 
   const attachmentFun = async () => {
-    console.log('Attach Clicked');
     const formData = new FormData();
 
     try {

@@ -1,6 +1,13 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../utils/Colors';
-import {FontsFamily, FontsValues, LettersSpacing,FlexProps,alignProps,JustifyContentProps} from '../../utils/Values';
+import {
+  FontsFamily,
+  FontsValues,
+  LettersSpacing,
+  FlexProps,
+  alignProps,
+  JustifyContentProps,
+} from '../../utils/Values';
 import {WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
 
 export const WorkFlowStyles = StyleSheet.create({
@@ -13,12 +20,12 @@ export const WorkFlowStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  bottomView:{marginBottom: 50},
-  dropDownIcon:{marginLeft: 40},
+  bottomView: {marginBottom: 50},
+  dropDownIcon: {marginLeft: 40},
   iconTxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
   },
-  iconStyle: {marginTop: 1, marginLeft: 4},
+  iconStyle: {marginTop: 4, marginLeft: 4},
   headerTextStyle: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: FontsValues.MEDIUM,
@@ -26,7 +33,7 @@ export const WorkFlowStyles = StyleSheet.create({
     paddingLeft: 5,
     marginTop: 1,
   },
-  arrowstyle:{marginLeft:40},
+  arrowstyle: {marginLeft: 40},
   imageIconView: {flexDirection: FlexProps.DIRECTIONROW},
   notes: {justifyContent: JustifyContentProps.CONTENTCENTER},
   notesMain: {alignSelf: alignProps.SELFCENTER, marginRight: 10},
@@ -41,7 +48,7 @@ export const WorkFlowStyles = StyleSheet.create({
     width: 56,
     backgroundColor: Colors.gray_7,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems:alignProps.ITEMSCENTER,
+    alignItems: alignProps.ITEMSCENTER,
     borderRadius: 4,
   },
   tag2View: {
@@ -49,7 +56,7 @@ export const WorkFlowStyles = StyleSheet.create({
     width: 56,
     backgroundColor: Colors.gray_7,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems:alignProps.ITEMSCENTER,
+    alignItems: alignProps.ITEMSCENTER,
     borderRadius: 4,
     marginLeft: 4,
   },
@@ -63,9 +70,12 @@ export const WorkFlowStyles = StyleSheet.create({
     height: 23,
     width: 23,
   },
-  descView:{paddingHorizontal: 34, flexDirection: FlexProps.DIRECTIONROW},
-  descTxt:{fontSize: FontsValues.SEMISMALL, letterSpacing: LettersSpacing.PXWIDE},
-  descTag:{
+  descView: {paddingHorizontal: 34, flexDirection: FlexProps.DIRECTIONROW},
+  descTxt: {
+    fontSize: FontsValues.SEMISMALL,
+    letterSpacing: LettersSpacing.PXWIDE,
+  },
+  descTag: {
     height: 22,
     width: 50,
     backgroundColor: Colors.gray_7,
@@ -73,156 +83,200 @@ export const WorkFlowStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
-  descTagTxt:{color: Colors.white, fontSize:FontsValues.VERYSMALL, marginTop: 4},
-  tagImg:{height: 13, width: 13, marginTop: 4, marginLeft: 4},
-  titlemainView:{
+  descTagTxt: {
+    color: Colors.white,
+    fontSize: FontsValues.VERYSMALL,
+    marginTop: 4,
+  },
+  tagImg: {height: 13, width: 13, marginTop: 4, marginLeft: 4},
+  titlemainView: {
     marginTop: 10,
     paddingHorizontal: 15,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  titlemainView2:{
+  titlemainView2: {
     marginTop: 10,
     paddingHorizontal: 10,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  titleSubView:{flexDirection: FlexProps.DIRECTIONROW},
-  textInptView:{paddingHorizontal: 15, flexDirection: FlexProps.DIRECTIONROW},
-  titleSubView2:{flexDirection: FlexProps.DIRECTIONROW,justifyContent:JustifyContentProps.SPACEBETWEEN},
-  titleImgView:{height: 33, width: 33, borderRadius: 2},
-  titleAttachImgView:{height: 33, width: 33, borderRadius: 2,marginTop:5},
-  txtIptSideTxt:{marginTop: 12, paddingLeft: 10,color:Colors.black3,fontFamily:FontsFamily.SOFIAPROBOLD},
-  textInpt:{
+  titleSubView: {flexDirection: FlexProps.DIRECTIONROW},
+  textInptView: {paddingHorizontal: 15, flexDirection: FlexProps.DIRECTIONROW},
+  titleSubView2: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+  },
+  titleImgView: {height: 33, width: 33, borderRadius: 2},
+  titleImgViewdropdown: {height: 33, width: 33, borderRadius: 2},
+  titleAttachImgView: {height: 33, width: 33, borderRadius: 2, marginTop: 5},
+  txtIptSideTxt: {
+    marginTop: 12,
+    paddingLeft: 10,
+    color: Colors.black3,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+  },
+  textInpt: {
     height: 38,
     marginTop: 5,
     width: 149,
     borderWidth: 2,
     borderRadius: 5,
-    borderColor:Colors.TXTINPT,
+    borderColor: Colors.TXTINPT,
     textAlign: 'center',
   },
-  titleImgpenView:{height:30,width:30},
-  titleofStep:{
+  titleImgpenView: {height: 30, width: 30},
+  titleofStep: {
     marginLeft: 6,
-    fontSize: 15,
-
+    fontSize: 14,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
-  },
-  titleofStepDropdown:{
-    marginLeft: 6,
-    fontSize: FontsValues.SEMIMEDIUM,
 
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    color:Colors.black3,
-    marginTop:4,
+    alignSelf: alignProps.SELFCENTER,
   },
-  cmpltBtnMainView:{
+  titleofStepDropdown: {
+    marginLeft: 6,
+    fontSize: 14,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.black3,
+     marginTop: 3,
+  },
+  cmpltBtnMainView: {
     paddingHorizontal: 15,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems:alignProps.ITEMSCENTER,
-    marginTop:10,
+    alignItems: alignProps.ITEMSCENTER,
+    marginTop: 10,
   },
-  cmpltBtnSubView:{
+  cmpltBtnSubView: {
     height: 35,
     width: (WINDOWWIDTH * 50) / 100,
     backgroundColor: Colors.bgColor,
     borderRadius: 6,
-    borderWidth:1,
+    borderWidth: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems:alignProps.ITEMSCENTER,
+    alignItems: alignProps.ITEMSCENTER,
     flexDirection: FlexProps.DIRECTIONROW,
   },
-  dropDownMainView:{
+  dropDownMainView: {
     paddingHorizontal: 15,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems:alignProps.ITEMSCENTER,
+    alignItems: alignProps.ITEMSCENTER,
   },
-  dropDownMainViewSub:{
+  dropDownMainViewSub: {
     // paddingHorizontal: 10,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems:alignProps.ITEMSCENTER,
-    marginTop:8,
+    alignItems: alignProps.ITEMSCENTER,
+    marginTop: 8,
   },
-  dropdownStatusTxt:{fontSize:FontsValues.SMALL,fontFamily:FontsFamily.SOFIAPROBOLD,color:Colors.black3},
-  dropDownSubView:{
+  dropdownStatusTxt: {
+    fontSize: FontsValues.SMALL,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.black3,
+  },
+  dropDownSubView: {
     height: 35,
     width: (WINDOWWIDTH * 80) / 100,
     backgroundColor: Colors.white,
-    borderWidth:1,
-    borderBottomWidth:3,
+    borderWidth: 1,
+    borderBottomWidth: 3,
     borderRadius: 10,
-    borderColor:Colors.bgColor,
+    borderColor: Colors.bgColor,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems:alignProps.ITEMSCENTER,
+    alignItems: alignProps.ITEMSCENTER,
     flexDirection: FlexProps.DIRECTIONROW,
   },
-  required:{
+  required: {
     marginLeft: 6,
-    fontSize: FontsValues.SEMISMALL,
+    fontSize: 24,
     fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.red,
+    lineHeight: 25,
+    alignSelf: alignProps.ITEMSCENTER,
+    marginTop: 3,
   },
-  mainItemView:{
+  mainItemView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     marginTop: 4,
   },
-  textInptStyle:{marginTop: 5, paddingHorizontal: 8},
-  searchandtextView:{flexDirection:FlexProps.DIRECTIONROW},
-  searchinptStyle:{
+  textInptStyle: {marginTop: 5, paddingVertical: 0},
+  searchandtextView: {flexDirection: FlexProps.DIRECTIONROW},
+  searchinptStyle: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     marginLeft: 40,
+    paddingVertical: 0,
   },
   loaderStyle: {marginTop: (WINDOWHEIGHT * 40) / 100},
-  headerView:{
+  headerView: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     marginTop: 5,
     paddingHorizontal: 5,
   },
-  workflownameView:{
+  workflownameView: {
     fontSize: 18,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     marginTop: 3,
+    letterSpacing: 0.3,
   },
-  workorderLabelView:{
+  workorderLabelView: {
     paddingHorizontal: 20,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  labelText:{
-    color: Colors. grey35,
+  labelText: {
+    color: Colors.grey35,
     width: (WINDOWWIDTH * 75) / 100,
   },
-  noWorkFlowsView:{justifyContent: JustifyContentProps.CONTENTCENTER, alignItems: alignProps.ITEMSCENTER},
-  labelStyle:{paddingHorizontal: 18},
-  labelGap:{marginTop: 5},
-  customtxtinptView:{marginLeft: 2},
-  customTextInput:{
-    height: 42,
+  noWorkFlowsView: {
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  labelStyle: {paddingHorizontal: 18},
+  labelGap: {marginTop: 5},
+  customtxtinptView: {marginLeft: 2},
+  customTextInput: {
+    height: 30,
     width: (WINDOWWIDTH * 25) / 100,
     borderWidth: 1,
-    borderColor: Colors.black,
+    borderColor: Colors.bgColor,
     borderRadius: 10,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
   },
-  customText:{
+  customText: {
     textAlign: 'center',
-    marginTop: 10,
-    color: Colors.black,
+    // marginTop: 10,
+    color: Colors.detailsSearch,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
   },
-  checkmarkView:{
+  checkmarkView: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     marginTop: 5,
     marginLeft: 4,
   },
-  checkMark:{
+  checkMark: {
     height: 24,
     width: 24,
     borderWidth: 1,
-
   },
-  woname:{marginLeft: 2},
+  woname: {marginLeft: 2, flexDirection: FlexProps.DIRECTIONROW},
+  nameStyle: {flexDirection: FlexProps.DIRECTIONROW},
+  starView:{flexDirection: FlexProps.DIRECTIONROW, marginTop: 10, marginRight: 4},
+  attachment:{height: 48, width: 48, marginLeft: 8},
+  attachmentView:{marginTop: 5, flexDirection: FlexProps.DIRECTIONROW},
+  iconView:{
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+  },
+  addTagView:{flexDirection: FlexProps.DIRECTIONROW, marginRight: 10},
+  addTagsecondView:{marginTop: 8, marginRight: 5},
+  delIconView:{marginTop: 9},
+  tagsexpand:{paddingHorizontal: 13},
+  tagsView:{flexDirection: FlexProps.DIRECTIONROW, paddingHorizontal: 15},
+  recentlyAddedWorkflow:Colors.red,
+  highlightedWorkflow:{
+    backgroundColor:'#f0f5f5',
+  },
 });

@@ -380,6 +380,7 @@ export const WoDetailsStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: FontsValues.SEMISMALL,
     marginTop: 1,
+    marginRight:4,
   },
   imagesView: {
     paddingHorizontal: 8,
