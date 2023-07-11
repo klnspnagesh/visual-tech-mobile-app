@@ -56,14 +56,14 @@ export const WoListImageModal = ({
       SetActiveObject('');
     }
     else {
-      setActiveIndex(workOrderAttachments.indexOf(activeObject));
+      setActiveIndex(workOrderAttachments?.indexOf(activeObject));
       if (activeIndex === lastIndex) {
         setHideNextArrow(false);
       }
       if (activeIndex === 0) {
         setHideBackArrow(false);
       }
-      if (workOrderAttachments.length === 1){
+      if (workOrderAttachments?.length === 1){
         setHideBackArrow(false);
         setHideNextArrow(false);
       }
