@@ -6,26 +6,21 @@ import Colors from '../../utils/Colors';
 import {IconSizes} from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import ColorModal from '../workorderdetails/ColorModal';
-import AddNoteModal from '../workflow/WorkFlowModals/AddNoteModal';
 import CompleteWoModal from '../workflow/WorkFlowModals/CompleteWoModal';
-import AttachMediaModal from './WorkFlowModals/AttachMediaModal';
-import AttachPickerModal from './WorkFlowModals/AttachPickerModal';
 import {getWorkFlowsAsync} from '../../services/WorkFlowService';
 import {WINDOWHEIGHT} from '../../utils/constants';
 import WorkFlowSteps from './WorkFlowSteps';
 import Loader from '../../utils/Loader';
-import {useIsFocused} from '@react-navigation/native';
+import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
+import DeleteWorkFlowModal from './WorkFlowModals/DeleteWorkFlowModal';
 
 const WorkFlow = ({route, navigation}) => {
-  const sono = route.params.params.sono;
-  const isFocused = useIsFocused();
+  const sono = route.params.sono;
+  const customerNum = route.params.custNo;
+
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
-  const [AddNoteModalVisible, setAddNoteModalVisible] = React.useState(false);
-  const [AttachMediaModalVisible, setAttachMediaModalVisible] =
-    React.useState(false);
+  const [tagViewExpanded, setTagViewExpanded] = React.useState({});
   const [CompleteWoModalVisible, setCompleteWoModalVisible] =
-    React.useState(false);
-  const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
     React.useState(false);
   const [workflows, setworkflows] = React.useState([]);
   const [expandedLabel, setExpandedLabel] = React.useState([]);
@@ -33,6 +28,24 @@ const WorkFlow = ({route, navigation}) => {
   const [equipmentId, setEquipmentId] = React.useState('');
   const [serviceId, setServiceId] = React.useState('');
   const [workflowId, setWorkflowId] = React.useState('');
+  const [delworkflowId, setdelWorkflowId] = React.useState('');
+  const [delworkflowname, setdelWorkflowname] = React.useState('');
+  const [DeleteWorkFlowModalVisible, SetDeleteWorkFlowModalVisible] =
+    React.useState(false);
+  const [workorderDetailsTags, setworkodrDetailsTags] = React.useState([]);
+
+  React.useEffect(() => {
+    getUpdatedWF();
+  }, [getUpdatedWF]);
+
+  const getUpdatedWF = React.useCallback(async () => {
+    if (route.params?.screenName) {
+      setLoading(true);
+      const res = await getWorkFlowsAsync(sono);
+      setworkflows(res.data.workorder_workflow);
+      setLoading(false);
+    }
+  }, [route.params?.screenName, sono]);
 
   const handleClearAction = () => {
     setServiceId('');
@@ -40,20 +53,38 @@ const WorkFlow = ({route, navigation}) => {
     setWorkflowId('');
   };
 
-  const toggleExpand = item => {
+  const handleNewTagPush = tag => {
+    setworkodrDetailsTags(prevTags => [...prevTags, tag]);
+    setServiceId('');
+  };
+
+  const toggleIconExpand = item => {
     let data = [...expandedLabel];
-    if (data.includes(item.workflow_id)) {
-      data = expandedLabel.filter(it => it !== item.workflow_id);
+    if (data.includes(item.work_order_workflow_id)) {
+      data = data.filter(it => it !== item.work_order_workflow_id);
     } else {
-      data = [...data, item.workflow_id];
+      data.push(item.work_order_workflow_id);
     }
     setExpandedLabel(data);
+  };
+
+  const handleDeleteWorkflow = (workflow_id, workflow_name) => {
+    setdelWorkflowId(workflow_id);
+    setdelWorkflowname(workflow_name);
+    SetDeleteWorkFlowModalVisible(true, workflow_id);
+  };
+
+  const toggleExpands = item => {
+    setTagViewExpanded(prevState => ({
+      ...prevState,
+      [item.workflow_id]: !prevState[item.workflow_id],
+    }));
   };
 
   const getWorkFlows = React.useCallback(async () => {
     setLoading(true);
     const res = await getWorkFlowsAsync(sono);
-    setworkflows(res.data.workorder_workflow);
+    setworkflows(res?.data?.workorder_workflow);
     setLoading(false);
   }, [sono]);
 
@@ -62,7 +93,18 @@ const WorkFlow = ({route, navigation}) => {
     setEquipmentId('');
     setWorkflowId('');
     getWorkFlows();
-  }, [getWorkFlows, isFocused]);
+  }, [getWorkFlows]);
+
+  function chunkArray(arr, size) {
+    const chunkedArr = [];
+    let index = 0;
+    while (index < arr.length) {
+      const chunk = arr.slice(index, index + size);
+      chunkedArr.push(chunk);
+      index += size;
+    }
+    return chunkedArr;
+  }
 
   return (
     <ScrollView style={WorkFlowStyles.mainView}>
@@ -74,23 +116,75 @@ const WorkFlow = ({route, navigation}) => {
         <View>
           {workflows.length > 0 ? (
             <View>
-              {workflows.map((it,index) => (
-                <View key={index}>
-                  <TouchableOpacity onPress={() => toggleExpand(it)}>
-                    <View style={WorkFlowStyles.headerView}>
-                      <Icon
-                        name={
-                          expandedLabel.includes(it.workflow_id) === false
-                            ? Strings.ARROWDOWN
-                            : Strings.FORWARDARROW
-                        }
-                        size={IconSizes.LARGE}
-                        color={Colors.shadow}
-                        style={WorkFlowStyles.iconStyle}
-                      />
-                      <Text style={WorkFlowStyles.workflownameView}>
-                        {it.workflow_name}
-                      </Text>
+              {workflows.map((it, index) => (
+                <View
+                  key={it.workflow_id}
+                  style={
+                    workflows.length - 1 === index
+                      ? WorkFlowStyles.highlightedWorkflow
+                      : null
+                  }>
+                  <TouchableOpacity onPress={() => toggleIconExpand(it)}>
+                    <View>
+                      <View style={WorkFlowStyles.iconView}>
+                        <View style={WorkFlowStyles.nameStyle}>
+                          <Icon
+                            name={
+                              !expandedLabel.includes(
+                                it.work_order_workflow_id,
+                              ) === false
+                                ? Strings.ARROWDOWN
+                                : Strings.FORWARDARROW
+                            }
+                            size={IconSizes.LARGE}
+                            color={Colors.shadow}
+                            style={WorkFlowStyles.iconStyle}
+                          />
+                          <View>
+                            <Text style={WorkFlowStyles.workflownameView}>
+                              {it.workflow_name}
+                            </Text>
+                          </View>
+                        </View>
+
+                        <View style={WorkFlowStyles.addTagView}>
+                          <View style={WorkFlowStyles.addTagsecondView}>
+                            <TouchableOpacity
+                              onPress={() => {
+                                setColorModalVisible(true);
+                                setWorkflowId(it?.workflow_id);
+                                setServiceId(sono);
+                              }}>
+                              <View style={WorkFlowStyles.descTag}>
+                                <Text style={WorkFlowStyles.descTagTxt}>
+                                  {Strings.TAGS}
+                                </Text>
+                                <Image
+                                  source={require('../../assets/Images/addround.png')}
+                                  style={WorkFlowStyles.tagImg}
+                                />
+                              </View>
+                            </TouchableOpacity>
+                          </View>
+
+                          <View>
+                            <TouchableOpacity
+                              onPress={() =>
+                                handleDeleteWorkflow(
+                                  it.workflow_id,
+                                  it.workflow_name,
+                                )
+                              }>
+                              <Icon
+                                name="trash"
+                                size={18}
+                                color={Colors.red}
+                                style={WorkFlowStyles.delIconView}
+                              />
+                            </TouchableOpacity>
+                          </View>
+                        </View>
+                      </View>
                     </View>
                   </TouchableOpacity>
                   <View style={WorkFlowStyles.workorderLabelView}>
@@ -99,30 +193,85 @@ const WorkFlow = ({route, navigation}) => {
                         {it.work_order_label}
                       </Text>
                     </View>
-                    <View>
-                      <TouchableOpacity
-                        onPress={() => {
-                          setColorModalVisible(true);
-                          setWorkflowId(it?.workflow_id);
-                          setServiceId(sono);
-                        }}>
-                        <View style={WorkFlowStyles.descTag}>
-                          <Text style={WorkFlowStyles.descTagTxt}>
-                            {Strings.TAGS}
-                          </Text>
-                          <Image
-                            source={require('../../assets/Images/addround.png')}
-                            style={WorkFlowStyles.tagImg}
-                          />
-                        </View>
-                      </TouchableOpacity>
-                    </View>
                   </View>
-                  {expandedLabel.includes(it.workflow_id) === false && (
+                  <View>
+                    <View style={WorkFlowStyles.tagsView}>
+                      {it.tags.slice(0, 4).map(tagnames => (
+                        <View
+                          style={WoDetailsStyles.tagNameView}
+                          key={tagnames.id}>
+                          <Text
+                            style={[
+                              WoDetailsStyles.tagnameColorStyle,
+                              {backgroundColor: tagnames.color},
+                            ]}>
+                            {tagnames.name && tagnames.name.length > 8
+                              ? tagnames.name.substring(0, 8)
+                              : tagnames.name || 'Empty'}
+                          </Text>
+                        </View>
+                      ))}
+                      {it.tags.length > 4 &&
+                        !tagViewExpanded[it.workflow_id] && (
+                          <TouchableOpacity onPress={() => toggleExpands(it)}>
+                            <Image
+                              source={require('../../assets/Images/elipsehorizontal.png')}
+                              style={WoDetailsStyles.threedots}
+                            />
+                          </TouchableOpacity>
+                        )}
+                    </View>
+                    {tagViewExpanded[it.workflow_id] && it.tags.length > 4 && (
+                      <View style={WorkFlowStyles.tagsexpand}>
+                        {chunkArray(it.tags.slice(4), 4).map(
+                          (chunk, rowIndex) => (
+                            <View
+                              key={rowIndex}
+                              style={WoDetailsStyles.detailsTags}>
+                              {chunk.map(it => (
+                                <View
+                                  style={WoDetailsStyles.tagNameView}
+                                  key={it.id}>
+                                  <Text
+                                    style={[
+                                      WoDetailsStyles.tagnameColorStyle,
+                                      {backgroundColor: it.color},
+                                    ]}>
+                                    {it.name && it.name.length > 8
+                                      ? it.name.substring(0, 8)
+                                      : it.name || 'Empty'}
+                                  </Text>
+                                </View>
+                              ))}
+                              {/* {!tagViewExpanded[it.workflow_id] && it.tags.length > 4 && ( */}
+                              {rowIndex ===
+                                chunkArray(it.tags.slice(4), 4).length - 1 && (
+                                <TouchableOpacity
+                                  onPress={() => toggleExpands(it)}>
+                                  <Icon
+                                    name={Strings.CHEVRONUPOUTLINE}
+                                    size={IconSizes.MEDIUM}
+                                    color={Colors.black2}
+                                    style={WoDetailsStyles.chevronUpIcon}
+                                  />
+                                </TouchableOpacity>
+                              )}
+                            </View>
+                          ),
+                        )}
+                      </View>
+                    )}
+                  </View>
+                  {expandedLabel.includes(it.work_order_workflow_id) && (
                     <View style={WorkFlowStyles.labelStyle}>
                       {it.Workflows_steps.map(item => (
                         <View key={item.name}>
-                          <WorkFlowSteps key={item} item={item} />
+                          <WorkFlowSteps
+                            key={item}
+                            item={item}
+                            route={route}
+                            customerNum={customerNum}
+                          />
                           <View style={WorkFlowStyles.labelGap} />
                         </View>
                       ))}
@@ -144,39 +293,6 @@ const WorkFlow = ({route, navigation}) => {
                 </TouchableOpacity>
                 <View style={WorkFlowStyles.bottomView} />
               </View>
-
-              <ColorModal
-                handlecolorModal={() => setColorModalVisible(false)}
-                handleCloseModal={ColorModalVisible}
-                navigation={navigation}
-                serviceId={serviceId}
-                equipmentId={equipmentId}
-                workflowId={workflowId}
-                onNewTagPush={''}
-                handleClearAction={handleClearAction}
-              />
-              <AddNoteModal
-                handleAddNoteModal={() => setAddNoteModalVisible(false)}
-                handleNoteCloseModal={AddNoteModalVisible}
-                navigation={navigation}
-              />
-              <AttachMediaModal
-                handleAttachMediaModal={() => setAttachMediaModalVisible(false)}
-                handleAttachMediaCloseModal={AttachMediaModalVisible}
-                navigation={navigation}
-              />
-              <AttachPickerModal
-                handleAttachPickerModal={() =>
-                  setSelectedDocPickerModalVisible(false)
-                }
-                handleAttachPickerCloseModal={selectedDocPickerModalVisible}
-                navigation={navigation}
-              />
-              <CompleteWoModal
-                handleCompleteWoModal={() => setCompleteWoModalVisible(false)}
-                handleWoCloseModal={CompleteWoModalVisible}
-                navigation={navigation}
-              />
             </View>
           ) : (
             <View style={WorkFlowStyles.noWorkFlowsView}>
@@ -185,6 +301,36 @@ const WorkFlow = ({route, navigation}) => {
               </View>
             </View>
           )}
+          <ColorModal
+            handlecolorModal={() => setColorModalVisible(false)}
+            handleCloseModal={ColorModalVisible}
+            navigation={navigation}
+            serviceId={serviceId}
+            equipmentId={equipmentId}
+            workflowId={workflowId}
+            onNewTagPush={handleNewTagPush}
+            handleClearAction={handleClearAction}
+          />
+          {/* <AddNoteModal
+            handleAddNoteModal={() => setAddNoteModalVisible(false)}
+            handleNoteCloseModal={AddNoteModalVisible}
+            navigation={navigation}
+          /> */}
+          <CompleteWoModal
+            handleCompleteWoModal={() => setCompleteWoModalVisible(false)}
+            handleWoCloseModal={CompleteWoModalVisible}
+            navigation={navigation}
+          />
+          <DeleteWorkFlowModal
+            handleDeleteWorkFlowModal={() =>
+              SetDeleteWorkFlowModalVisible(false)
+            }
+            handleDeleteWorkflowCloseModal={DeleteWorkFlowModalVisible}
+            navigation={navigation}
+            workflow={delworkflowId}
+            workflowname={delworkflowname}
+            route={route}
+          />
         </View>
       )}
     </ScrollView>

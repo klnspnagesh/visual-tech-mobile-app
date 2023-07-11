@@ -1,5 +1,5 @@
 import React from 'react';
-import {View, Text, TouchableOpacity, Image} from 'react-native';
+import {View, Text, TouchableOpacity, Image, ScrollView} from 'react-native';
 import {WorkFlowStyles} from './WorkFlowStyles';
 import Strings from '../../utils/Strings';
 import {IconSizes} from '../../utils/Values';
@@ -9,14 +9,17 @@ import ToggleSwitch from './ToggleSwitch';
 import Colors from '../../utils/Colors';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import Search from '../workorder/search/Search';
-import {SearchDimensions} from '../../utils/Values';
-import {Status, WINDOWWIDTH} from '../../utils/constants';
+import {ContentTypes, Status, WINDOWWIDTH} from '../../utils/constants';
+import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
+import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 
 const WorkFlowSteps = ({
   item,
   checked: defaultChecked,
   onChange,
   navigation,
+  customerNum,
+  route,
 }) => {
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
     React.useState(false);
@@ -26,11 +29,13 @@ const WorkFlowSteps = ({
   const [textInputValue, setTextInputValue] = React.useState('');
   const [isDropDownExpanded, setDropDownExpanded] = React.useState(false);
   const [selectedOption, setSelectedOption] = React.useState('');
+  const [ImageModalVisible, setImageModalVisible] = React.useState(false);
+  const [WoImage, SetWoImage] = React.useState('');
+  const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
 
   const handleToggle = () => {
     setIsToggleOn(prevState => !prevState);
   };
-
   const handleCheckbox = () => {
     const newChecked = !checked;
     setChecked(newChecked);
@@ -42,7 +47,7 @@ const WorkFlowSteps = ({
 
   const handleTextInputChange = text => {
     setTextInputValue(text);
-    setIsToggleOn(text !== '' ? true : false);
+    setIsToggleOn(text !== '');
   };
 
   const showDatePicker = () => {
@@ -58,46 +63,127 @@ const WorkFlowSteps = ({
     setIsToggleOn(true);
   };
 
+  const navToImg = it => {
+    setImageModalVisible(true);
+    SetWoImage(it);
+  };
+
+  function chunkArray(arr, size) {
+    const chunkedArr = [];
+    let index = 0;
+    while (index < arr.length) {
+      const chunk = arr.slice(index, index + size);
+      chunkedArr.push(chunk);
+      index += size;
+    }
+    return chunkedArr;
+  }
   return (
     <View key={item.name}>
       <View key={item.name}>
-        {item.type === 'Content Only' ? (
-          <View style={WorkFlowStyles.mainItemView}>
-            <View>
-              <TouchableOpacity
-                onPress={() => setSelectedDocPickerModalVisible(true)}>
-                <View style={WorkFlowStyles.titleSubView}>
-                  <Image
-                    source={require('../../assets/Images/AttachImg.png')}
-                    style={WorkFlowStyles.titleAttachImgView}
-                  />
-                  <View>
-                    <Text style={WorkFlowStyles.titleofStep}>{item.name}</Text>
-                    <Text style={WorkFlowStyles.required}>
-                      {Strings.REQUIRED}
-                    </Text>
+        {item.type === ContentTypes.CONTENT_TYPE ? (
+          <View>
+            <View style={WorkFlowStyles.mainItemView}>
+              <View>
+                <TouchableOpacity
+                  onPress={() => {
+                    setSelectedDocPickerModalVisible(true);
+                  }}>
+                  <View style={WorkFlowStyles.titleSubView}>
+                    <Image
+                      source={require('../../assets/Images/AttachImg.png')}
+                      style={WorkFlowStyles.titleAttachImgView}
+                    />
+                    <View style={WorkFlowStyles.nameStyle}>
+                      <Text style={WorkFlowStyles.titleofStep}>
+                        {item.name}
+                      </Text>
+                    </View>
                   </View>
+                </TouchableOpacity>
+              </View>
+
+              <View style={WorkFlowStyles.nameStyle}>
+                <View style={WorkFlowStyles.nameStyle}>
+                  <Text style={WorkFlowStyles.required}>*</Text>
                 </View>
+                <ToggleSwitch
+                  disabled={false}
+                  isOn={item.attachment_list.length > 0}
+                  onColor={Colors.ToggleonColor}
+                  offColor={Colors.ToggleOFFColor}
+                  size={Strings.SMALL}
+                  icon={
+                    <Icon
+                      name={Strings.CIRCLEOUTLINE}
+                      size={IconSizes.MEDIUMSMALLLARGE}
+                    />
+                  }
+                  onToggle={handleToggle}
+                />
+              </View>
+            </View>
+            <ScrollView>
+              <TouchableOpacity>
+                <View style={WorkFlowStyles.attachmentView}>
+                  {item.attachment_list.slice(0, 5).map(it => (
+                    <TouchableOpacity onPress={() => navToImg(it)}>
+                      <Image
+                        key={it.ID}
+                        source={{uri: it.thumbnail}}
+                        style={WorkFlowStyles.attachment}
+                      />
+                    </TouchableOpacity>
+                  ))}
+                  {item.attachment_list.length > 3 && !imageViewExpanded && (
+                    <TouchableOpacity
+                      onPress={() => setimageViewExpanded(true)}>
+                      <Image
+                        source={require('../../assets/Images/elipsehorizontal.png')}
+                        style={Workorderstyles.imagethreedots}
+                      />
+                    </TouchableOpacity>
+                  )}
+                </View>
+                {imageViewExpanded && item.attachment_list.length > 1 && (
+                  <View style={Workorderstyles.expandimagetagView}>
+                    {chunkArray(item.attachment_list.slice(5), 5).map(
+                      (chunk, rowIndex) => (
+                        <View
+                          key={rowIndex}
+                          style={Workorderstyles.secondimgExpanded}>
+                          {chunk.map((it, index) => (
+                            <View
+                              style={Workorderstyles.specificImg}
+                              key={it.ID}>
+                              <TouchableOpacity onPress={() => navToImg(it)}>
+                                <Image
+                                  source={{uri: it.thumbnail}}
+                                  style={Workorderstyles.imageStyle}
+                                />
+                              </TouchableOpacity>
+                            </View>
+                          ))}
+                        </View>
+                      ),
+                    )}
+                    {imageViewExpanded === true && (
+                      <TouchableOpacity
+                        onPress={() => setimageViewExpanded(false)}>
+                        <Icon
+                          name="chevron-up-outline"
+                          size={22}
+                          color={Colors.black2}
+                          style={Workorderstyles.imgLstIcon}
+                        />
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                )}
               </TouchableOpacity>
-            </View>
-            <View>
-              <ToggleSwitch
-                disabled={false}
-                isOn={isToggleOn}
-                onColor={Colors.ToggleonColor}
-                offColor={Colors.ToggleOFFColor}
-                size="small"
-                icon={
-                  <Icon
-                    name={Strings.CIRCLEOUTLINE}
-                    size={IconSizes.MEDIUMSMALLLARGE}
-                  />
-                }
-                onToggle={handleToggle}
-              />
-            </View>
+            </ScrollView>
           </View>
-        ) : item.type === 'Numeric ' ? (
+        ) : item.type === ContentTypes.NUMERIC ? (
           <View>
             <View style={WorkFlowStyles.mainItemView}>
               <View style={WorkFlowStyles.iconTxtView}>
@@ -107,20 +193,20 @@ const WorkFlowSteps = ({
                     style={WorkFlowStyles.titleImgView}
                   />
                 </View>
-                <View>
+                <View style={WorkFlowStyles.nameStyle}>
                   <Text style={WorkFlowStyles.titleofStep}>{item.name}</Text>
-                  <Text style={WorkFlowStyles.required}>
-                    {Strings.REQUIRED}
-                  </Text>
                 </View>
               </View>
-              <View>
+              <View style={WorkFlowStyles.nameStyle}>
+                <View style={WorkFlowStyles.starView}>
+                  <Text style={WorkFlowStyles.required}>*</Text>
+                </View>
                 <ToggleSwitch
                   disabled={false}
                   isOn={isToggleOn}
                   onColor={Colors.ToggleonColor}
                   offColor={Colors.ToggleOFFColor}
-                  size="small"
+                  size={Strings.SMALL}
                   icon={
                     <Icon
                       name={Strings.CIRCLEOUTLINE}
@@ -135,51 +221,47 @@ const WorkFlowSteps = ({
               <View style={WorkFlowStyles.searchandtextView}>
                 <Search
                   onChangeText={handleTextInputChange}
-                  // onChangeText={text => setTextInputValue(text)}
-                  //   value={search}
                   value={textInputValue}
-                  // onBlur={handleToggle}
                   width={(WINDOWWIDTH * 60) / 100}
-                  height={SearchDimensions.HEIGHT}
+                  height={30}
                   borderWidth={1}
                   borderColor={Colors.searchbgColor}
-                  placeholder={'Enter Distance  '}
+                  placeholder={Strings.ENTERDISTANCE}
                   inputStyle={WorkFlowStyles.searchinptStyle}
                   borderBottomWidth={1}
-                  iconColor={Colors.iconColor}
                   placeholderTextColor={Colors.detailsSearch}
                 />
                 <View style={WorkFlowStyles.customtxtinptView}>
-                  <View
-                    style={WorkFlowStyles.customTextInput}>
-                    <Text
-                      style={WorkFlowStyles.customText}>
-                      Miles
+                  <View style={WorkFlowStyles.customTextInput}>
+                    <Text style={WorkFlowStyles.customText}>
+                      {Strings.MILES}
                     </Text>
                   </View>
                 </View>
               </View>
             </View>
           </View>
-        ) : item.type === 'Complete a Form' ? (
+        ) : item.type === ContentTypes.COMPLETEFORM ? (
           <View style={WorkFlowStyles.mainItemView}>
             <View style={WorkFlowStyles.titleSubView}>
               <Image
                 source={require('../../assets/Images/FormMaster.png')}
                 style={WorkFlowStyles.titleImgView}
               />
-              <View>
+              <View style={WorkFlowStyles.nameStyle}>
                 <Text style={WorkFlowStyles.titleofStep}>{item.name}</Text>
-                <Text style={WorkFlowStyles.required}>{Strings.REQUIRED}</Text>
               </View>
             </View>
-            <View>
+            <View style={WorkFlowStyles.nameStyle}>
+              <View style={WorkFlowStyles.starView}>
+                <Text style={WorkFlowStyles.required}>*</Text>
+              </View>
               <ToggleSwitch
                 disabled={false}
                 isOn={isToggleOn}
                 onColor={Colors.ToggleonColor}
                 offColor={Colors.ToggleOFFColor}
-                size="small"
+                size={Strings.SMALL}
                 icon={
                   <Icon
                     name={Strings.CIRCLEOUTLINE}
@@ -190,7 +272,7 @@ const WorkFlowSteps = ({
               />
             </View>
           </View>
-        ) : item.type === 'Date' ? (
+        ) : item.type === ContentTypes.DATE ? (
           <View style={WorkFlowStyles.mainItemView}>
             <TouchableOpacity onPress={showDatePicker}>
               <View style={WorkFlowStyles.titleSubView}>
@@ -198,21 +280,21 @@ const WorkFlowSteps = ({
                   source={require('../../assets/Images/InputData.png')}
                   style={WorkFlowStyles.titleImgView}
                 />
-                <View>
+                <View style={WorkFlowStyles.nameStyle}>
                   <Text style={WorkFlowStyles.titleofStep}>{item.name}</Text>
-                  <Text style={WorkFlowStyles.required}>
-                    {Strings.REQUIRED}
-                  </Text>
                 </View>
               </View>
             </TouchableOpacity>
-            <View>
+            <View style={WorkFlowStyles.nameStyle}>
+              <View style={WorkFlowStyles.starView}>
+                <Text style={WorkFlowStyles.required}>*</Text>
+              </View>
               <ToggleSwitch
                 disabled={false}
                 isOn={isToggleOn}
                 onColor={Colors.ToggleonColor}
                 offColor={Colors.ToggleOFFColor}
-                size="small"
+                size={Strings.SMALL}
                 icon={
                   <Icon
                     name={Strings.CIRCLEOUTLINE}
@@ -223,39 +305,13 @@ const WorkFlowSteps = ({
               />
             </View>
           </View>
-        ) : item.type === 'Numeric ' ? (
-          <View>
-            <View style={WorkFlowStyles.titleSubView}>
-              <Image
-                source={require('../../assets/Images/InputData.png')}
-                style={WorkFlowStyles.titleImgView}
-              />
-              <View>
-                <Text style={WorkFlowStyles.titleofStep}>{item.name}</Text>
-                <Text style={WorkFlowStyles.required}>{Strings.REQUIRED}</Text>
-              </View>
-            </View>
-          </View>
-        ) : item.type === 'Numeric ' ? (
-          <View>
-            <View style={WorkFlowStyles.titleSubView}>
-              <Image
-                source={require('../../assets/Images/InputData.png')}
-                style={WorkFlowStyles.titleImgView}
-              />
-              <View>
-                <Text style={WorkFlowStyles.titleofStep}>{item.name}</Text>
-                <Text style={WorkFlowStyles.required}>{Strings.REQUIRED}</Text>
-              </View>
-            </View>
-          </View>
-        ) : item.type === 'Multiple Choice' ? (
+        ) : item.type === ContentTypes.MULTIPLECHOICE ? (
           <View>
             <View style={WorkFlowStyles.mainItemView}>
               <View style={WorkFlowStyles.titleSubView}>
                 <Image
                   source={require('../../assets/Images/statusList.png')}
-                  style={WorkFlowStyles.titleImgView}
+                  style={WorkFlowStyles.titleImgViewdropdown}
                 />
                 <View>
                   <Text style={WorkFlowStyles.titleofStepDropdown}>
@@ -263,13 +319,16 @@ const WorkFlowSteps = ({
                   </Text>
                 </View>
               </View>
-              <View>
+              <View style={WorkFlowStyles.nameStyle}>
+                <View style={WorkFlowStyles.starView}>
+                  <Text style={WorkFlowStyles.required}>*</Text>
+                </View>
                 <ToggleSwitch
                   disabled={false}
                   isOn={isToggleOn}
                   onColor={Colors.ToggleonColor}
                   offColor={Colors.ToggleOFFColor}
-                  size="small"
+                  size={Strings.SMALL}
                   icon={
                     <Icon
                       name={Strings.CIRCLEOUTLINE}
@@ -315,7 +374,7 @@ const WorkFlowSteps = ({
                   }}>
                   <View style={WorkFlowStyles.dropDownSubView}>
                     <Text style={WorkFlowStyles.dropdownStatusTxt}>
-                     {Status.IN_PROGRESS}
+                      {Status.IN_PROGRESS}
                     </Text>
                   </View>
                 </TouchableOpacity>
@@ -327,7 +386,9 @@ const WorkFlowSteps = ({
                     setDropDownExpanded(false);
                   }}>
                   <View style={WorkFlowStyles.dropDownSubView}>
-                    <Text style={WorkFlowStyles.dropdownStatusTxt}>{Status.TO_DO}</Text>
+                    <Text style={WorkFlowStyles.dropdownStatusTxt}>
+                      {Status.TO_DO}
+                    </Text>
                   </View>
                 </TouchableOpacity>
                 <TouchableOpacity
@@ -338,7 +399,9 @@ const WorkFlowSteps = ({
                     setDropDownExpanded(false);
                   }}>
                   <View style={WorkFlowStyles.dropDownSubView}>
-                    <Text style={WorkFlowStyles.dropdownStatusTxt}>{Status.HOLD}</Text>
+                    <Text style={WorkFlowStyles.dropdownStatusTxt}>
+                      {Status.HOLD}
+                    </Text>
                   </View>
                 </TouchableOpacity>
                 <TouchableOpacity
@@ -350,19 +413,18 @@ const WorkFlowSteps = ({
                   }}>
                   <View style={WorkFlowStyles.dropDownSubView}>
                     <Text style={WorkFlowStyles.dropdownStatusTxt}>
-               {Status.COMPLETED}
+                      {Status.COMPLETED}
                     </Text>
                   </View>
                 </TouchableOpacity>
               </View>
             )}
           </View>
-        ) : item.type === 'Yes/No' ? (
+        ) : item.type === ContentTypes.YESNO ? (
           <View style={WorkFlowStyles.mainItemView}>
             <View style={WorkFlowStyles.titleSubView}>
               <TouchableOpacity onPress={handleCheckbox} activeOpacity={0.8}>
-                <View
-                  style={WorkFlowStyles.checkmarkView}>
+                <View style={WorkFlowStyles.checkmarkView}>
                   {checked ? (
                     <Icon
                       name="checkmark"
@@ -381,16 +443,18 @@ const WorkFlowSteps = ({
               </TouchableOpacity>
               <View style={WorkFlowStyles.woname}>
                 <Text style={WorkFlowStyles.titleofStep}>{item.name}</Text>
-                <Text style={WorkFlowStyles.required}>{Strings.REQUIRED}</Text>
               </View>
             </View>
-            <View>
+            <View style={WorkFlowStyles.nameStyle}>
+              <View style={WorkFlowStyles.starView}>
+                <Text style={WorkFlowStyles.required}>*</Text>
+              </View>
               <ToggleSwitch
                 disabled={false}
                 isOn={isToggleOn}
                 onColor={Colors.ToggleonColor}
                 offColor={Colors.ToggleOFFColor}
-                size="small"
+                size={Strings.SMALL}
                 icon={
                   <Icon
                     name={Strings.CIRCLEOUTLINE}
@@ -412,12 +476,21 @@ const WorkFlowSteps = ({
         handleAttachPickerModal={() => setSelectedDocPickerModalVisible(false)}
         handleAttachPickerCloseModal={selectedDocPickerModalVisible}
         navigation={navigation}
+        route={route}
+        selectedStep={item}
       />
       <DateTimePickerModal
         isVisible={isDatePickerVisible}
         mode="date"
         onConfirm={handleConfirm}
         onCancel={hideDatePicker}
+      />
+
+      <WoListImageModal
+        ImageModal={() => setImageModalVisible(false)}
+        handleImage={ImageModalVisible}
+        img={WoImage}
+        customerNum={customerNum}
       />
     </View>
   );

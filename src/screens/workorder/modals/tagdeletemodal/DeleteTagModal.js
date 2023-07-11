@@ -1,0 +1,83 @@
+import React from 'react';
+import {
+  View,
+  Text,
+  Modal,
+  TouchableOpacity,
+  TouchableWithoutFeedback,
+  Alert,
+} from 'react-native';
+import CustomButton from '../../../../components/atoms/CustomButton';
+import Strings from '../../../../utils/Strings';
+import {WorkFlowModalStyles} from '../../../workflow/WorkFlowModals/WorkFlowModalStyles';
+import {deleteTagAsync} from '../../../../services/WorkOrderService';
+import Colors from '../../../../utils/Colors';
+import {ModalPositions} from '../../../../utils/Values';
+
+const DeleteTagModal = ({
+  route,
+  handleDeleteTagModal,
+  handleDeleteTagCloseModal,
+  tagname,
+  tagupdate,
+}) => {
+  const DeleteTag = async () => {
+    const tagId = tagname.id;
+    const res = await deleteTagAsync(tagId);
+    if (res.success) {
+      Alert.alert(Strings.DELETESUCCESS);
+      handleDeleteTagModal();
+      tagupdate(tagname);
+    }
+  };
+
+  return (
+    <View>
+      <Modal
+        animationType={ModalPositions.FADE}
+        transparent={true}
+        propagateSwipe={true}
+        visible={handleDeleteTagCloseModal}>
+        <TouchableOpacity
+          onPress={handleDeleteTagModal}
+          style={WorkFlowModalStyles.modalfirst}>
+          <View style={WorkFlowModalStyles.centeredView}>
+            <TouchableWithoutFeedback style={WorkFlowModalStyles.pswdmodalView}>
+              <View style={WorkFlowModalStyles.DelTAGmodalView}>
+                <View style={WorkFlowModalStyles.completeWoView}>
+                  <Text style={WorkFlowModalStyles.deletetagTxt}>
+                    {Strings.DELETEDESC}
+                  </Text>
+                  <View>
+                    <Text style={WorkFlowModalStyles.deletetagname}>
+                      {tagname.name}
+                      <Text style={{color: Colors.black}}> ?</Text>
+                    </Text>
+                  </View>
+                </View>
+                <View>
+                  <View style={WorkFlowModalStyles.buttons}>
+                    <CustomButton
+                      btnStyle={WorkFlowModalStyles.customButton2}
+                      text={Strings.DELETION}
+                      textStyle={WorkFlowModalStyles.buttonText2}
+                      onClick={DeleteTag}
+                    />
+                    <CustomButton
+                      btnStyle={WorkFlowModalStyles.customButton}
+                      text={Strings.CANCEL}
+                      textStyle={WorkFlowModalStyles.buttonText}
+                      onClick={handleDeleteTagModal}
+                    />
+                  </View>
+                </View>
+              </View>
+            </TouchableWithoutFeedback>
+          </View>
+        </TouchableOpacity>
+      </Modal>
+    </View>
+  );
+};
+
+export default DeleteTagModal;

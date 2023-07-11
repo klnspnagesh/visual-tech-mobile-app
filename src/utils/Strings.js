@@ -39,7 +39,7 @@ export default {
   //............wolist.............//
   WORKORDERS: 'Work Orders',
   DATE: 'Date',
-  WORKORDERNAME: 'Work Order Name#',
+  WORKORDERNAME: 'Work Order # ',
   WORKFLOWS: 'Workflow (0)',
   LIBRARY2: 'Library (0)',
   SEARCH: 'Search ',
@@ -120,6 +120,7 @@ export default {
   CHEVRONFORWARDOUTLINE: 'chevron-forward-outline',
   CHEVRONUPOUTLINE: 'chevron-up-outline',
   CHEVRONBACK: 'chevron-back-outline',
+  CHECKMARK: 'checkmark',
 
   // Work order details......
   WODETAILSDETAILS: 'Details',
@@ -147,7 +148,7 @@ export default {
   TITLEOFSTEP: 'Title of step',
   REQUIRED: 'Required',
   BETWEEN0TO1000: '(Between 0 - 10000)',
-  ENTERDISTANCE: 'Enter Distance',
+  ENTERDISTANCE: 'Enter Distance  ',
   ENTERPOWER: 'Enter Power',
   COMPLETEWORKORDER: 'Complete Work Order',
   UPDATEWOSTATUS: 'Update Work Order Status',
@@ -180,4 +181,18 @@ export default {
   STATUSALERT1: 'Are you sure that you want to',
   STATUSALERT2: 'make the workorder from',
   STATUSALERT3: 'TO DO to IN PROGRESS',
+
+  ADDWORKFLOWMODALDESC: 'Please select which workflow you would like to use.',
+  ATOZ: 'Sort A to Z',
+  ZTOA: 'Sort Z to A',
+  ENTERSEARCH: 'Enter Search',
+  SELECTWORKFLOW: 'Please select a workflow.',
+  NOMATCHESFOUND: 'No matches found',
+  ADDWORKFLOW: 'Add',
+  DELETEDESC: 'Are you sure you want to delete the',
+  DELETESUCCESS: 'Deleted Successfully',
+  ADDEDSUCCESS: 'Added Successfully',
+  NOINTERNET: 'you are currently offline',
+  SMALL: 'small',
+  MILES: 'Miles',
 };

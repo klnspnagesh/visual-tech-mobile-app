@@ -5,40 +5,56 @@ import {
   TouchableOpacity,
   Text,
   StyleSheet,
+  Alert,
 } from 'react-native';
 import DocumentPicker from 'react-native-document-picker';
-import { FlexProps, alignProps,JustifyContentProps,ModalPositions,IconSizes} from '../../../utils/Values';
+import RNFS from 'react-native-fs';
+import {
+  FlexProps,
+  alignProps,
+  JustifyContentProps,
+  ModalPositions,
+  IconSizes,
+} from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
-import { WINDOWWIDTH } from '../../../utils/constants';
+import {WINDOWWIDTH, DocumentPickerTabs} from '../../../utils/constants';
 import Strings from '../../../utils/Strings';
 import Icon from 'react-native-vector-icons/Ionicons';
+import {getUserFromStorageAsync} from '../../../services/LocalStorage';
+import {PostAttachMediaAsync} from '../../../services/WorkFlowService';
+import {TOP_TABS_NAVIGATION} from '../../../utils/constants';
+import {PickerTypes} from '../../../utils/constants';
 
 const AttachPickerModal = ({
   handleAttachPickerModal,
   handleAttachPickerCloseModal,
-  nvaigation,
+  navigation,
+  route,
+  selectedStep,
 }) => {
-  const [selectedDocument, setSelectedDocument] = React.useState(null);
+  const {sono, custNo} = route.params;
+
+  const [selectedDocument, setSelectedDocument] = React.useState([]);
 
   const openDocumentPicker = async type => {
     try {
       let res;
       switch (type) {
-        case DocumentPicker.IMAGE:
+        case PickerTypes.PICKERIMAGE:
           res = await DocumentPicker.pick({
             type: [DocumentPicker.types.images],
           });
           break;
-        case DocumentPicker.CALENDER:
+        case PickerTypes.CALENDER:
           break;
-        case DocumentPicker.LOCATION:
+        case PickerTypes.LOCATION:
           break;
-        case DocumentPicker.AUDIO:
+        case PickerTypes.AUDIO:
           res = await DocumentPicker.pick({
             type: [DocumentPicker.types.audio],
           });
           break;
-        case DocumentPicker.VIDEO:
+        case PickerTypes.VIDEO:
           res = await DocumentPicker.pick({
             type: [DocumentPicker.types.video],
           });
@@ -46,15 +62,62 @@ const AttachPickerModal = ({
         default:
           break;
       }
-      setSelectedDocument(res);
+      setSelectedDocument(res[0]);
+      PostAttachmentMedia(res[0]);
       closeModal();
-    } catch (err) {
-    }
+    } catch (err) {}
   };
 
   const closeModal = () => {
-    handleAttachPickerModal;
+    if (selectedDocument) {
+      handleAttachPickerModal();
+    }
   };
+
+  const PostAttachmentMedia = React.useCallback(
+    async item => {
+      const user = await getUserFromStorageAsync(Strings.EMPID);
+      const base64Content = await RNFS.readFile(item.uri, 'base64');
+
+      const inpObj = {
+        file_type: item.type,
+        filename: item.name,
+        content: base64Content,
+        technician: user,
+        customer: custNo,
+        workorder: sono,
+        equipment: 0,
+        workorder_workflow: selectedStep.work_order_workflow_id,
+        workorder_step: selectedStep.workorder_step_id,
+      };
+
+      const res = await PostAttachMediaAsync(inpObj);
+
+      if (res.success) {
+        Alert.alert(Strings.ADDEDSUCCESS);
+        navigation.navigate(TOP_TABS_NAVIGATION, {
+          sono: route.params.sono,
+          custNo: route.params.custNo,
+          customerName: route.params.customerName,
+          jobStatus: route.params.jobStatus,
+          screenName: Strings.WORKFLOW,
+          status: 'attachmentadded',
+        });
+      }
+    },
+    [
+      custNo,
+      sono,
+      selectedStep.work_order_workflow_id,
+      selectedStep.workorder_step_id,
+      navigation,
+      route.params.sono,
+      route.params.custNo,
+      route.params.customerName,
+      route.params.jobStatus,
+    ],
+  );
+
   return (
     <View>
       <Modal
@@ -67,34 +130,56 @@ const AttachPickerModal = ({
           onPress={handleAttachPickerModal}>
           <View style={styles.modalContent}>
             <View style={styles.mainView}>
-              <TouchableOpacity onPress={() => openDocumentPicker(DocumentPicker.IMAGE)}>
+              <TouchableOpacity
+                onPress={() => {
+                  openDocumentPicker(PickerTypes.PICKERIMAGE);
+                }}>
                 <View>
                   <View style={styles.viewStyles}>
-                  <Icon name={'image'} color={Colors.PICKERIMAGE} size={IconSizes.MEDIUM}/>
+                    <Icon
+                      name={'image'}
+                      color={Colors.PICKERIMAGE}
+                      size={IconSizes.MEDIUM}
+                    />
                   </View>
                   <Text style={styles.txtStyles}>{Strings.IMAGE}</Text>
                 </View>
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => openDocumentPicker(DocumentPicker.LOCATION)}>
+              <TouchableOpacity
+                onPress={() => openDocumentPicker(DocumentPickerTabs.LOCATION)}>
                 <View>
-                <View style={styles.viewStyles}>
-                  <Icon name={'location'} color={Colors.PICKERLOCATION}  size={IconSizes.MEDIUM}/>
+                  <View style={styles.viewStyles}>
+                    <Icon
+                      name={'location'}
+                      color={Colors.PICKERLOCATION}
+                      size={IconSizes.MEDIUM}
+                    />
                   </View>
                   <Text style={styles.txtStyles}>{Strings.LOCATION}</Text>
                 </View>
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => openDocumentPicker(DocumentPicker.VIDEO)}>
+              <TouchableOpacity
+                onPress={() => openDocumentPicker(DocumentPickerTabs.VIDEO)}>
                 <View>
-                <View style={styles.viewStyles}>
-                  <Icon name={'logo-youtube'} color={Colors.PICKERVIDEO}  size={IconSizes.MEDIUM}/>
+                  <View style={styles.viewStyles}>
+                    <Icon
+                      name={'logo-youtube'}
+                      color={Colors.PICKERVIDEO}
+                      size={IconSizes.MEDIUM}
+                    />
                   </View>
                   <Text style={styles.txtStyles}>{Strings.VIDEO}</Text>
                 </View>
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => openDocumentPicker(DocumentPicker.AUDIO)}>
+              <TouchableOpacity
+                onPress={() => openDocumentPicker(DocumentPickerTabs.AUDIO)}>
                 <View>
-                <View style={styles.viewStyles}>
-                  <Icon name={'musical-note'} color={Colors.PICKERAUDIO}  size={IconSizes.MEDIUM}/>
+                  <View style={styles.viewStyles}>
+                    <Icon
+                      name={'musical-note'}
+                      color={Colors.PICKERAUDIO}
+                      size={IconSizes.MEDIUM}
+                    />
                   </View>
                   <Text style={styles.txtStyles}>{Strings.AUDIO}</Text>
                 </View>
@@ -105,16 +190,24 @@ const AttachPickerModal = ({
               <TouchableOpacity>
                 <View>
                   <View style={styles.view2Styles}>
-                  <Icon name={'calendar-outline'} color={Colors.PICKERCALENDER}  size={IconSizes.MEDIUM}/>
-                    </View>
+                    <Icon
+                      name={'calendar-outline'}
+                      color={Colors.PICKERCALENDER}
+                      size={IconSizes.MEDIUM}
+                    />
+                  </View>
                   <Text style={styles.txtStyles}>{Strings.CALENDER}</Text>
                 </View>
               </TouchableOpacity>
               <TouchableOpacity>
                 <View>
                   <View style={styles.SecondviewStyles}>
-                  <Icon name={'clipboard-outline'} color={Colors.PICKERNOTES}  size={IconSizes.MEDIUM}/>
-                    </View>
+                    <Icon
+                      name={'clipboard-outline'}
+                      color={Colors.PICKERNOTES}
+                      size={IconSizes.MEDIUM}
+                    />
+                  </View>
                   <Text style={styles.lstTxtStyle}>{Strings.NOTES}</Text>
                 </View>
               </TouchableOpacity>
@@ -141,7 +234,6 @@ const styles = StyleSheet.create({
     height: 200,
     width: WINDOWWIDTH,
     paddingHorizontal: 20,
-    // padding: 20,
     borderTopLeftRadius: 50,
     borderTopRightRadius: 50,
   },
@@ -168,7 +260,7 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEAROUND,
   },
   SecondmainView: {
-    flexDirection:FlexProps.DIRECTIONROW,
+    flexDirection: FlexProps.DIRECTIONROW,
     paddingHorizontal: 20,
   },
   SecondviewStyles: {
@@ -181,7 +273,11 @@ const styles = StyleSheet.create({
     borderRadius: 25,
     marginLeft: 20,
   },
-  txtStyles: {color: Colors.white, textAlign: 'center'},
-  lstTxtStyle: {color: Colors.white, textAlign: 'center', marginLeft: 20},
+  txtStyles: {color: Colors.white, textAlign: alignProps.ITEMSCENTER},
+  lstTxtStyle: {
+    color: Colors.white,
+    textAlign: alignProps.ITEMSCENTER,
+    marginLeft: 20,
+  },
 });
 export default AttachPickerModal;

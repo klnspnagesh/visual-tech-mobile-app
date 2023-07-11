@@ -16,7 +16,7 @@ import Search from '../workorder/search/Search';
 import {searchNotesFilter} from '../../utils/SearchUtils';
 
 const Notes = ({route, navigation}) => {
-  const {sono, custNo, customerName, jobStatus, selectedNoteId} = route.params.params;
+  const {sono, custNo, customerName, jobStatus, selectedNoteId} = route.params;
 
   const [WoData, setWoData] = useState(null);
   const isFocused = useIsFocused();
@@ -148,6 +148,7 @@ const Notes = ({route, navigation}) => {
         inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
         borderBottomWidth={5}
         borderBottomColor={Colors.shadowColor}
+        isIconVisible={true}
       /></View>
       <FlatList
         data={noteList?.sort((a, b) => b.id - a.id)}

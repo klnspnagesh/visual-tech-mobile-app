@@ -70,7 +70,7 @@ export default class ToggleSwitch extends React.Component {
     justifyContent: JustifyContentProps.CONTENTCENTER,
     position: 'absolute',
     backgroundColor: this.props.isOn,
-    transform: [{translateX: this.offsetX}],
+    transform: [{translateX: this.props.isOn ? 15 : 0}],
     width: this.dimensions.circleWidth,
     height: this.dimensions.circleHeight,
   });
@@ -78,7 +78,7 @@ export default class ToggleSwitch extends React.Component {
   handleToggle = () => {
     const {isOn, onToggle} = this.props;
     if (onToggle) {
-      onToggle(!isOn);
+      onToggle(isOn);
     }
   };
 
@@ -115,14 +115,14 @@ export default class ToggleSwitch extends React.Component {
 
           <Animated.View style={this.createInsideCircleStyle()}>
             {this.props.isOn ? (
-              <View style={[styles.innercircle]}>
+              <View style={styles.innercircle}>
                 <Image
                   style={styles.ticImage}
                   source={require('../../assets/Images/toggleon.png')}
                 />
               </View>
             ) : (
-              <View style={[styles.innercircle]}>
+              <View style={styles.innercircle}>
                 <View style={styles.closeIcon}>
                   <Icon name={'close'} color={Colors.black} />
                 </View>
@@ -156,14 +156,6 @@ const styles = StyleSheet.create({
   innercircleoff: {
     marginRight: 30,
     marginTop: 2,
-    // position: ToggleSwitchPositions.ABSOLUTE,
-    // alignItems: alignProps.ITEMSCENTER,
-    // justifyContent: JustifyContentProps.CONTENTCENTER,
-    // alignSelf: alignProps.SELFCENTER,
-    // width: 33,
-    // height: 33,
-    // bottom: '0.2%',
-    // left: '0.2%',
   },
   toggletext: {
     position: ToggleSwitchPositions.ABSOLUTE,
@@ -184,7 +176,7 @@ const styles = StyleSheet.create({
   },
   closeIcon: {
     alignItems: alignProps.ITEMSCENTER,
-    justifyContent: JustifyContentProps.center,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
     width: 23,
     height: 23,
     marginRight: 5,
@@ -192,7 +184,6 @@ const styles = StyleSheet.create({
     borderRadius: 16.5,
     backgroundColor: Colors.white,
     // borderColor: 'black',
-
     marginTop: 2,
     // marginRight:20
   },
@@ -201,17 +192,5 @@ const styles = StyleSheet.create({
     height: 20,
     backgroundColor: Colors.white,
     // marginRight:30
-  },
-  alignRight: {
-    //   position: 'absolute',
-    // alignItems: 'center',
-    // justifyContent: 'center',
-    // right: 0,
-  },
-  alignLeft: {
-    // position: 'absolute',
-    // alignItems: 'center',
-    // justifyContent: 'center',
-    // left: 0,
   },
 });
