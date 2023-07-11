@@ -17,7 +17,7 @@ import Loader from '../../utils/Loader';
 import {useIsFocused} from '@react-navigation/native';
 
 const WorkFlow = ({route, navigation}) => {
-  const sono = route.params.sono;
+  const sono = route.params.params.sono;
   const isFocused = useIsFocused();
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
   const [AddNoteModalVisible, setAddNoteModalVisible] = React.useState(false);
@@ -74,8 +74,8 @@ const WorkFlow = ({route, navigation}) => {
         <View>
           {workflows.length > 0 ? (
             <View>
-              {workflows.map(it => (
-                <View>
+              {workflows.map((it,index) => (
+                <View key={index}>
                   <TouchableOpacity onPress={() => toggleExpand(it)}>
                     <View style={WorkFlowStyles.headerView}>
                       <Icon

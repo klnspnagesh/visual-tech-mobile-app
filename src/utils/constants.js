@@ -73,6 +73,7 @@ export const MEDIA_FILE = 'media file';
 export const WORK_ORDER_DETAILS = 'Detail';
 export const WORK_FLOW = 'workflows';
 export const LIBRARYs = 'Library';
+export const TABWORKFLOW= 'WorkFlows';
 export const FilterDate = 'YYYY-MM-DD';
 export const FilterDate2 = 'YYYY MM DD';
 export const COVFILTERDATE = 'MMMM DD, YYYY';

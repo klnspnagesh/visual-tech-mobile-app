@@ -56,23 +56,22 @@ const AddTechnician = ({route, navigation}) => {
           setChatId(res.token);
           const addSender = await addParticipant(res.token, user);
           if (addSender.sucess) {
-            const addReceiver = await addParticipant(res.token, name);
-            if (addReceiver.sucess) {
-              Alert.alert(addReceiver.sucess);
-              setLoading(false);
-            }
+            addParticipantFun(res.token, name);
           }
         }
       } else {
-        const addReceiver = await addParticipant(chatId, name);
-        if (addReceiver.sucess) {
-          Alert.alert(addReceiver.sucess);
-          setLoading(false);
-        }
+        addParticipantFun(chatId, name);
       }
     }
   };
 
+  const addParticipantFun = async (Chattoken, name) => {
+    const addReceiver = await addParticipant(Chattoken, name);
+    if (addReceiver.sucess) {
+      Alert.alert(addReceiver.sucess);
+      setLoading(false);
+    }
+  };
   const cancelButtonFun = () => {
     navigation.goBack();
   };

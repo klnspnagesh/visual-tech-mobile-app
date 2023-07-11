@@ -69,7 +69,7 @@ const TopTabsNavigation = ({route, navigation}) => {
     <SafeAreaView style={styles.MainView}>
       <DynamicHeader
         title={_title}
-        route={route}
+        route={route.params}
         navigation={navigation}
         reload={''}
       />

@@ -1,7 +1,8 @@
 export default {
   //............Local Strage Keys.............//
   EMPID: 'EmpID',
-
+  MSG_TEXT: 'text',
+  MSG_MEDIA: 'media',
   //............WoList in Cust Keys.............//
   LATITUDE: 'latitude',
   LONGITUDE: 'longitude',
