@@ -59,7 +59,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [workOrderList, setWorkOrderList] = React.useState([]);
   const [workOrderTechnician, setWorkOrderTechnician] = React.useState([]);
   const [workodrDetailsTags, setworkodrDetailsTags] = React.useState([]);
-
+  const [workOrderAttachments, setWorkOrderAttachments] = React.useState('');
   const [woListforFilter, setWoListforFilter] = React.useState([]);
   const [search, setSearch] = React.useState('');
   const [loading, setLoading] = React.useState(true);
@@ -101,6 +101,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   const navToImg = it => {
     setImageModalVisible(true);
     SetWoImage(it);
+    setWorkOrderAttachments(workOrderList.attachments);
   };
 
   const searchFilterFunction = text => {
@@ -736,10 +737,13 @@ const WorkOrderDetails = ({route, navigation}) => {
             handleClearAction={handleClearAction}
           />
           <WoListImageModal
-            ImageModal={() => setImageModalVisible(false)}
-            handleImage={ImageModalVisible}
-            img={WoImage}
-          />
+        ImageModal={() => setImageModalVisible(false)}
+        handleImage={ImageModalVisible}
+        activeObject={WoImage}
+        customerNum={custNo}
+        workOrderAttachments={workOrderAttachments}
+        SetActiveObject={SetWoImage}
+      />
           <DeleteTagModal
             handleDeleteTagModal={() => setDeleteTagModalVisible(false)}
             handleDeleteTagCloseModal={DeleteTagModalVisible}

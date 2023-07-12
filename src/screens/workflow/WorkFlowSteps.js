@@ -18,7 +18,7 @@ const WorkFlowSteps = ({
   checked: defaultChecked,
   onChange,
   navigation,
-  customerNum,
+  custNo,
   route,
 }) => {
   console.log(item, 'steps');
@@ -33,6 +33,7 @@ const WorkFlowSteps = ({
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
+  const [workOrderAttachments, setWorkOrderAttachments] = React.useState('');
 
   const handleToggle = () => {
     setIsToggleOn(prevState => !prevState);
@@ -67,6 +68,7 @@ const WorkFlowSteps = ({
   const navToImg = it => {
     setImageModalVisible(true);
     SetWoImage(it);
+    setWorkOrderAttachments(item.attachments);
   };
 
   function chunkArray(arr, size) {
@@ -487,11 +489,13 @@ const WorkFlowSteps = ({
         onCancel={hideDatePicker}
       />
 
-      <WoListImageModal
+<WoListImageModal
         ImageModal={() => setImageModalVisible(false)}
         handleImage={ImageModalVisible}
-        img={WoImage}
-        customerNum={customerNum}
+        activeObject={WoImage}
+        customerNum={custNo}
+        workOrderAttachments={workOrderAttachments}
+        SetActiveObject={SetWoImage}
       />
     </View>
   );
