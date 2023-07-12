@@ -12,11 +12,14 @@ import {
   TOKEN,
   CREATECHAT_ENDPOINT,
   ADDPARCIPANT_ENDPOINT,
+  VIDEO_TOKEN_ENDPOINT,
 } from '../utils/constants';
 import {saveUserInLocalStorageAsync} from './LocalStorage';
 import {getUserFromStorageAsync} from './LocalStorage';
+import DeviceInfo from 'react-native-device-info';
 
 export const loginAsync = async (username, password, companyId) => {
+  const deviceId = await DeviceInfo.getUniqueId();
   try {
     const res = await RNFetchBlob.config({
       trusty: true,
@@ -24,7 +27,7 @@ export const loginAsync = async (username, password, companyId) => {
       .fetch(
         APIMETHODS.GET,
         DEV_NINEPACK_URL +
-          `/auth/${username}/${password}/company/${companyId}?sponsor_id=12&ip_address=12&os=12&device=12&app_type=12`,
+          `/auth/${username}/${password}/company/${companyId}?sponsor_id=12&ip_address=12&os=12&device=${deviceId}&app_type=12`,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -198,5 +201,31 @@ export const addParticipant = async (token, user) => {
       return resJson.content;
     })
     .catch(_err => {});
+  return res;
+};
+
+export const generateVideoToken = async (user, room) => {
+  const res = await RNFetchBlob.config({
+    trusty: true,
+  })
+    .fetch(
+      APIMETHODS.POST,
+      DEV_NINEPACK_URL + VIDEO_TOKEN_ENDPOINT,
+      {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+      },
+      JSON.stringify({
+        room: room,
+        identity: user,
+      }),
+    )
+    .then(resp => resp.json())
+    .then(resJson => {
+      return resJson.content;
+    })
+    .catch(err => {
+      return err.success;
+    });
   return res;
 };
