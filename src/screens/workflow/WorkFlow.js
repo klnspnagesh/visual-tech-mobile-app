@@ -1,5 +1,12 @@
 import React from 'react';
-import {View, Text, ScrollView, TouchableOpacity, Image} from 'react-native';
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  Image,
+  Alert,
+} from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {WorkFlowStyles} from './WorkFlowStyles';
 import Colors from '../../utils/Colors';
@@ -7,7 +14,10 @@ import {IconSizes} from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import ColorModal from '../workorderdetails/ColorModal';
 import CompleteWoModal from '../workflow/WorkFlowModals/CompleteWoModal';
-import {getWorkFlowsAsync} from '../../services/WorkFlowService';
+import {
+  getWorkFlowsAsync,
+  deleteWorkFlowAsync,
+} from '../../services/WorkFlowService';
 import {WINDOWHEIGHT} from '../../utils/constants';
 import WorkFlowSteps from './WorkFlowSteps';
 import Loader from '../../utils/Loader';
@@ -29,12 +39,13 @@ const WorkFlow = ({route, navigation}) => {
   const [serviceId, setServiceId] = React.useState('');
   const [workflowId, setWorkflowId] = React.useState('');
   const [delworkflowId, setdelWorkflowId] = React.useState('');
-  const [delworkflowname, setdelWorkflowname] = React.useState('');
+  const [delworkordWrkflowId, setworkordWrkflowId] = React.useState('');
   const [deleteobj, setdeleteobj] = React.useState('');
   const [DeleteWorkFlowModalVisible, SetDeleteWorkFlowModalVisible] =
     React.useState(false);
   const [workorderDetailsTags, setworkodrDetailsTags] = React.useState([]);
-  const [workorderwfId, setworkorderwfId] = React.useState([]);
+  const [workorderwfId, setworkorderwfId] = React.useState('');
+  const [delWorkflowname, setdelWorkflowname] = React.useState('');
 
   React.useEffect(() => {
     getUpdatedWF();
@@ -73,8 +84,9 @@ const WorkFlow = ({route, navigation}) => {
 
   const handleDeleteWorkflow = it => {
     setdeleteobj(it);
-    // setdelWorkflowId(workflow_id);
-    // setdelWorkflowname(workflow_name);
+    setdelWorkflowId(it.workflow_id);
+    setworkordWrkflowId(it.work_order_workflow_id);
+    setdelWorkflowname(it.workflow_name);
     SetDeleteWorkFlowModalVisible(true, deleteobj);
   };
 
@@ -88,9 +100,27 @@ const WorkFlow = ({route, navigation}) => {
   const getWorkFlows = React.useCallback(async () => {
     setLoading(true);
     const res = await getWorkFlowsAsync(sono);
+    console.log(res, 'workflowstags');
     setworkflows(res?.data?.workorder_workflow);
     setLoading(false);
   }, [sono]);
+
+  const DeleteWorkFlows = React.useCallback(async () => {
+    const res = await deleteWorkFlowAsync(
+      delworkflowId,
+      delworkordWrkflowId,
+      sono,
+    );
+    console.log(res, 'delete');
+    if (res.success === true) {
+      Alert.alert(Strings.DELETESUCCESS);
+      const deletedWFArr = workflows.filter(
+        item => item.work_order_workflow_id !== delworkordWrkflowId,
+      );
+      setworkflows(deletedWFArr);
+      SetDeleteWorkFlowModalVisible(false);
+    }
+  }, [delworkflowId, delworkordWrkflowId, sono, workflows]);
 
   React.useEffect(() => {
     setServiceId('');
@@ -326,9 +356,9 @@ const WorkFlow = ({route, navigation}) => {
               SetDeleteWorkFlowModalVisible(false)
             }
             handleDeleteWorkflowCloseModal={DeleteWorkFlowModalVisible}
+            DeleteWorkFlowsFun={DeleteWorkFlows}
             navigation={navigation}
             workflow={delworkflowId}
-            workflowname={delworkflowname}
             delobject={deleteobj}
             route={route}
           />

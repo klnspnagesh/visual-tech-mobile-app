@@ -26,7 +26,6 @@ export const getWorkFlowsAsync = async sono => {
 
     if (response.ok) {
       const resJson = await response.json();
-      console.log(resJson, 'workflow');
       return resJson;
     } else {
       throw new Error('Request failed with status ' + response.status);
@@ -35,7 +34,6 @@ export const getWorkFlowsAsync = async sono => {
 };
 
 export const PostWorkFlowsAsync = async inpObj => {
-  console.log(inpObj, 'WORKFLOW INPUT SERVICES');
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const res = await RNFetchBlob.config({
@@ -53,10 +51,9 @@ export const PostWorkFlowsAsync = async inpObj => {
       )
       .then(resp => resp.json())
       .then(resJson => {
-        console.log(resJson, 'services');
+        console.log(resJson, 'postapi');
         return resJson;
-      })
-      .catch(_err => console.log(_err));
+      });
     return res;
   } catch (error) {}
 };
@@ -105,8 +102,7 @@ export const PostAttachMediaAsync = async inpObj => {
       .then(resp => resp.json())
       .then(resJson => {
         return resJson;
-      })
-      .catch(_err => console.log(_err));
+      });
     return res;
   } catch (error) {}
 };

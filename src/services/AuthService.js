@@ -39,7 +39,6 @@ export const loginAsync = async (username, password, companyId) => {
           );
           await saveUserInLocalStorageAsync(resJson?.data.token, TOKEN);
         }
-        console.log(resJson, 'loginsuccess');
         return resJson;
       })
       .catch(err => {
@@ -71,7 +70,6 @@ export const workorderListAsync = async userId => {
       throw new Error('Request failed with status ' + response.status);
     }
     const responseJson = await response.json();
-    console.log(responseJson, 'wolist');
     return responseJson;
   } catch (error) {
     throw error;
