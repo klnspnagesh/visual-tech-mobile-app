@@ -1,9 +1,7 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../../utils/Colors';
-import { FontsFamily,LettersSpacing, FontsValues,paddingValues,JustifyContentProps,FlexProps,alignProps } from '../../../../utils/Values';
+import { FontsFamily,LettersSpacing, FontsValues,paddingValues,JustifyContentProps,FlexProps,alignProps,IconSizes } from '../../../../utils/Values';
 import { WINDOWHEIGHT,WINDOWWIDTH } from '../../../../utils/constants';
-
-
 
 
 
@@ -85,9 +83,9 @@ export const WoListImgModalStyles = StyleSheet.create({
   arrowStyles:{
     height:36,
     width:36,
-    borderRadius:18,
+    borderRadius:IconSizes.SEMISMALL,
     backgroundColor:'#B2BEB5',
     alignSelf:'center',
-    padding:2,
+    padding:paddingValues.PADDING_2,
   },
 });

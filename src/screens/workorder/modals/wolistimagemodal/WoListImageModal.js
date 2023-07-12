@@ -7,6 +7,7 @@ import Strings from '../../../../utils/Strings';
 import Loader from '../../../../utils/Loader';
 import ImageZoom from 'react-native-image-pan-zoom';
 import Icon from 'react-native-vector-icons/Ionicons';
+import { IconSizes } from '../../../../utils/Values';
 
 const closeImg = '../../../../assets/Images/close.png';
 const libraryImg = '../../../../assets/Images/Library.png';
@@ -150,7 +151,7 @@ export const WoListImageModal = ({
                     style={WoListImgModalStyles.arrowStyles}>
                     <Icon
                       name={'chevron-back-outline'}
-                      size={30} />
+                      size={IconSizes.MEDIUMLARGE} />
                   </TouchableOpacity>
                 }
                 {loading ? (
@@ -180,7 +181,7 @@ export const WoListImageModal = ({
                     style={WoListImgModalStyles.arrowStyles}>
                     <Icon
                       name={'chevron-forward'}
-                      size={30} />
+                      size={IconSizes.MEDIUMLARGE} />
                   </TouchableOpacity>
                 }
               </View>
