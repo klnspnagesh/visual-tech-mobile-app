@@ -13,13 +13,13 @@ import {
   createConversationAsync,
   getContactsAsync,
 } from '../../../services/AuthService';
-import {CHATSCREEN, EMP_NAME} from '../../../utils/constants';
+import {CALL_TYPE, CHATSCREEN, EMP_NAME} from '../../../utils/constants';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import TechnicianList from './TechnicianList/TechnicianList';
 import Loader from '../../../utils/Loader';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 
-const AddTechnician = ({navigation}) => {
+const AddTechnician = ({route, navigation}) => {
   const [search] = useState('');
   const [chatId, setChatId] = useState('');
   const [techList, setTechList] = useState([]);
@@ -45,21 +45,25 @@ const AddTechnician = ({navigation}) => {
   const addTechnicianFun = async item => {
     setLoading(true);
     const name = item.name;
-    if (chatId.length === 0) {
-      const user = await getUserFromStorageAsync(EMP_NAME);
-      const res = await createConversationAsync(name);
-      if (res.sucess) {
-        setChatId(res.token);
-        const addSender = await addParticipant(res.token, user);
-        if (addSender.sucess) {
-          addParticipantFun(res.token, name);
-        }
-      }
+    if (route.params.type === CALL_TYPE) {
+      Alert.alert('Call Added');
+      setLoading(false);
     } else {
-      addParticipantFun(chatId, name);
+      if (chatId.length === 0) {
+        const user = await getUserFromStorageAsync(EMP_NAME);
+        const res = await createConversationAsync(name);
+        if (res.sucess) {
+          setChatId(res.token);
+          const addSender = await addParticipant(res.token, user);
+          if (addSender.sucess) {
+            addParticipantFun(res.token, name);
+          }
+        }
+      } else {
+        addParticipantFun(chatId, name);
+      }
     }
   };
-
   const addParticipantFun = async (Chattoken, name) => {
     const addReceiver = await addParticipant(Chattoken, name);
     if (addReceiver.sucess) {
@@ -71,13 +75,17 @@ const AddTechnician = ({navigation}) => {
     navigation.goBack();
   };
 
-  const beeginChatFun = () => {
-    SubNavigation({
-      to: CHATSCREEN,
-      params: {chatId: chatId},
-      navigation: navigation,
-    });
-    setChatId('');
+  const beeginChatFun = async () => {
+    if (route.params.type === CALL_TYPE) {
+      Alert.alert('Call Button Clicked');
+    } else {
+      SubNavigation({
+        to: CHATSCREEN,
+        params: {chatId: chatId},
+        navigation: navigation,
+      });
+      setChatId('');
+    }
   };
 
   return (
@@ -134,6 +142,7 @@ const AddTechnician = ({navigation}) => {
         cancelButtonFun={cancelButtonFun}
         beginChatFun={beeginChatFun}
         addMemembers={addMemembers}
+        type={route.params.type}
       />
     </SafeAreaView>
   );

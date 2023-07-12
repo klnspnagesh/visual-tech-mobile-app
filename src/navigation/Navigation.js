@@ -23,28 +23,28 @@ import {
   ADDEDITNOTE,
   TOP_TABS_NAVIGATION,
   ADDTECHNICIAN,
-  ADDCALL,
   ADDEMAIL,
   CHATSCREEN,
+  VIDEOROOM,
 } from '../utils/constants';
 import TopTabsNavigation from '../navigation/TopTabsNavigation';
 import DynamicHeader from '../components/molecules/DynamicHeader';
 import AddTechnician from '../screens/communication/Chats/AddTechnician';
-import AddCall from '../screens/communication/Calls/AddCall';
 import AddEmail from '../screens/communication/Emails/AddEmail';
 import ChatScreen from '../screens/communication/Chats/ChatScreen/ChatScreen';
 import InternetConnectionAlert from 'react-native-internet-connection-alert';
 import {getUserFromStorageAsync} from '../services/LocalStorage';
 import Strings from '../utils/Strings';
 import Colors from '../utils/Colors';
+import Videoroom from '../screens/communication/Calls/Videoroom';
 
 const Stack = createNativeStackNavigator();
 
 const Navigation = () => {
   const [user, setUser] = React.useState('');
   const checkUser = async () => {
-    let user = await getUserFromStorageAsync('EmpID');
-    setUser(user !== undefined ? user : undefined);
+    let userId = await getUserFromStorageAsync('EmpID');
+    setUser(userId !== undefined ? userId : undefined);
   };
 
   React.useEffect(() => {
@@ -147,8 +147,8 @@ const Navigation = () => {
               }}
             />
             <Stack.Screen
-              name={ADDCALL}
-              component={AddCall}
+              name={VIDEOROOM}
+              component={Videoroom}
               options={{
                 headerShown: true,
               }}
