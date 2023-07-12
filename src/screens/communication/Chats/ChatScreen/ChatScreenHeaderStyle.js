@@ -4,10 +4,10 @@ import {FontsFamily, FontsValues} from '../../../../utils/Values';
 
 export const ChatScreenHeaderStyle = StyleSheet.create({
   mainRow: {
-    flex: 0.06,
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'center',
+    height: 50,
   },
   backImg: {
     width: '10%',

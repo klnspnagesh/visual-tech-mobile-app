@@ -11,13 +11,20 @@ import BottomButtons from './BottomButtons/BottomButtons';
 import {
   addParticipant,
   createConversationAsync,
+  generateVideoToken,
   getContactsAsync,
 } from '../../../services/AuthService';
-import {CALL_TYPE, CHATSCREEN, EMP_NAME} from '../../../utils/constants';
+import {
+  CALL_TYPE,
+  CHATSCREEN,
+  EMP_NAME,
+  VIDEOROOM,
+} from '../../../utils/constants';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import TechnicianList from './TechnicianList/TechnicianList';
 import Loader from '../../../utils/Loader';
 import {SubNavigation} from '../../../navigation/SubNavigation';
+import CheckPermissions from '../../../components/organisms/CheckPermissions';
 
 const AddTechnician = ({route, navigation}) => {
   const [search] = useState('');
@@ -77,7 +84,18 @@ const AddTechnician = ({route, navigation}) => {
 
   const beeginChatFun = async () => {
     if (route.params.type === CALL_TYPE) {
-      Alert.alert('Call Button Clicked');
+      const roomName = 'vcall';
+      const userId = await getUserFromStorageAsync(EMP_NAME);
+      CheckPermissions(async () => {
+        const data = await generateVideoToken(userId, roomName);
+        if (data.token) {
+          const token = data.token;
+          navigation.navigate(VIDEOROOM, {
+            roomName,
+            token,
+          });
+        }
+      });
     } else {
       SubNavigation({
         to: CHATSCREEN,

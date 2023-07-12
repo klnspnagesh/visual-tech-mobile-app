@@ -4,7 +4,7 @@ import CommunicationRenderItem from './CommunicationRenderItem';
 import CustomText from '../../../components/atoms/CustomText';
 import {CommunicationListStyles} from './CommunicationListStyles';
 
-const CommunicationList = ({conversations, navigation, token}) => {
+const CommunicationList = ({conversations, params, navigation, token}) => {
   const renderHeader = ({section}) => {
     return (
       <CustomText

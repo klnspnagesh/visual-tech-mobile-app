@@ -20,19 +20,17 @@ import {
   EMAIL,
   PASSWORD,
   FilterDate,
-  CHATS,
-  CALLS,
   TWILIO_TOKEN,
   NO_CONVERSATIONS,
   FilterDate2,
   COVFILTERDATE,
   TODAY,
   YESTERDAY,
-  EMAILS,
   ADDEMAIL,
   ADDTECHNICIAN,
   CALL_TYPE,
   CHAT_TYPE,
+  ComType,
 } from '../../utils/constants';
 import {readMailsFromCust} from '../../services/AuthService';
 import ActionButton from 'react-native-action-button';
@@ -110,9 +108,11 @@ const Communication = ({route, navigation}) => {
       password: PASSWORD,
     };
     const res = await readMailsFromCust(inpObj);
-    const emailArr = res?.data.emails.sort((a, b) => new Date(b.date - a.date));
+    const emailArr = res?.data.emails.sort(
+      (a, b) => new Date(b.date) - new Date(a.date),
+    );
     const conversationArr = conversationList.sort(
-      (a, b) => new Date(b.dateCreated - a.dateCreated),
+      (a, b) => new Date(b.dateCreated) - new Date(a.dateCreated),
     );
     const dataArr = [...conversationArr, ...emailArr];
     sortByDateList(dataArr);
@@ -158,9 +158,9 @@ const Communication = ({route, navigation}) => {
     const client = TwilioClient(token);
     const conversationList = await client.getSubscribedConversations();
     const conversationArr = conversationList.items.sort(
-      (a, b) => new Date(b.dateCreated - a.dateCreated),
+      (a, b) => new Date(b.dateCreated) - new Date(a.dateCreated),
     );
-    sortByDateList(conversationArr);
+    return conversationArr;
   };
 
   const sortEmailByDate = async () => {
@@ -170,30 +170,33 @@ const Communication = ({route, navigation}) => {
       password: PASSWORD,
     };
     const res = await readMailsFromCust(inpObj);
-    const emailArr = res?.data.emails.sort((a, b) => new Date(b.date - a.date));
-    sortByDateList(emailArr);
+    const emailArr = res?.data.emails.sort(
+      (a, b) => new Date(b.date) - new Date(a.date),
+    );
+    return emailArr;
   };
 
   const callConfirmationFun = () => {
     setCallConfirmation(!callConfirmation);
   };
 
-  const handleCommListByType = type => {
-    setFilteredConv([]);
-    if (type === CHATS) {
-      sortChatsByDate();
-      setCTypeModal(false);
-    } else if (type === CALLS) {
-      setFilteredConv([]);
-      setCTypeModal(false);
-    } else if (type === EMAILS) {
-      sortEmailByDate();
-      setCTypeModal(false);
+  const handleCommListByType = async type => {
+    let ComTypeArr = [];
+    if (type.length > 0) {
+      if (type.includes(ComType.CHATS)) {
+        const CovArr = await sortChatsByDate();
+        ComTypeArr = [...ComTypeArr, ...CovArr];
+      }
+      if (type.includes(ComType.EMAIL)) {
+        const emailArr = await sortEmailByDate();
+        ComTypeArr = [...ComTypeArr, ...emailArr];
+      }
+      sortByDateList(ComTypeArr);
     } else {
       getConverstaionList();
-      setCTypeModal(false);
     }
   };
+
   const searchFilterFunction = () => {};
   const navToAddTechnicianCall = () => {
     SubNavigation({

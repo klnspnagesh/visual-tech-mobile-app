@@ -15,6 +15,7 @@ import Search from '../../../workorder/search/Search';
 import Strings from '../../../../utils/Strings';
 import {FontsFamily, SearchDimensions} from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
+import PushNotification from 'react-native-push-notification';
 
 const ChatScreen = ({route, navigation}) => {
   const FlatListRef = useRef(null);
@@ -27,12 +28,13 @@ const ChatScreen = ({route, navigation}) => {
   const [search, setSearch] = useState('');
 
   const getMessages = useCallback(async () => {
+    const {chatId} = route.params.params;
     setLoading(true);
     const user = await getUserFromStorageAsync(EMP_NAME);
     setUserId(user);
     const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
     const client = TwilioClient(Ttoken);
-    const conversation = await client.getConversationBySid(route.params.chatId);
+    const conversation = await client.getConversationBySid(chatId);
     setConversationId(conversation);
     const messagesCount = await conversation.getMessagesCount();
     if (messagesCount === 0) {
@@ -44,7 +46,7 @@ const ChatScreen = ({route, navigation}) => {
       setDupMsgArr(messagesList.items);
       setLoading(false);
     }
-  }, [route.params.chatId]);
+  }, [route.params.params]);
 
   const TwilioClient = Ttoken => {
     return new Client(Ttoken);
@@ -60,6 +62,11 @@ const ChatScreen = ({route, navigation}) => {
       Alert.alert(INPUT_EMPTY);
     } else {
       conversationId.sendMessage(message);
+      PushNotification.localNotification({
+        channelId: 'LOCALNOTIFY',
+        title: userId, // (optional)
+        message: message, // (required)
+      });
       setMessage('');
     }
   };
@@ -135,6 +142,7 @@ const ChatScreen = ({route, navigation}) => {
 
   return (
     <SafeAreaView style={ChatScreenStyle.container}>
+      {console.log(route, messagesArr, conversationId, 'line144')}
       <ChatScreenHeader
         userId={userId}
         conversation={conversationId}
