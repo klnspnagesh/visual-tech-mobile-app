@@ -28,6 +28,7 @@ export const getWorkorderDetailsasync = async (sono, user, custNo) => {
       .fetch(APIMETHODS.GET, url, headers)
       .then(resp => resp.json())
       .then(resJson => {
+        console.log(resJson, 'details');
         return resJson;
       })
       .catch(_err => {});
@@ -145,6 +146,5 @@ export const deleteTagAsync = async tagId => {
       .catch(_err => {});
 
     return res;
-  } catch (error) {
-  }
+  } catch (error) {}
 };

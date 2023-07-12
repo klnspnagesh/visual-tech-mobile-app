@@ -39,6 +39,7 @@ const ColorModal = ({
   workflowId,
   onNewTagPush,
   handleClearAction,
+  work_order_workflow_id,
 }) => {
   const [ColorPickerModalVisible, setColorPickerModalVisible] =
     React.useState(false);
@@ -63,12 +64,22 @@ const ColorModal = ({
         const Input = {
           workflow: workflowId || 0,
           workorder: serviceId || 0,
+          workorder_workflow: work_order_workflow_id || 0,
           equipment: equipmentId || 0,
           sponsor: 0,
           technician: user,
           name: title,
           color: oldColor,
         };
+        console.log(Input, 'inputmodal');
+        // {
+        //   "workorder_workflow": {},
+        //   "workorder_step": {},
+
+        //   "technician": {},//
+        //   "name": "string",
+        //   "color": "string"
+        // }
         res = await addNewTag(Input);
         if (res?.success) {
           setTitle('');
@@ -173,10 +184,8 @@ const ColorModal = ({
                           source={require('../../assets/Images/Wheel.png')}
                           style={{height: 20, width: 20, marginLeft: 20}}
                         />
-                   
+
                         <Text>{oldColor}</Text>
-                     
-                      
                       </TextInput>
                       {/* <CustomTextInput
                         style={styles.customTIPswdstyle}

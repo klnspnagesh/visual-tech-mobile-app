@@ -30,9 +30,11 @@ const WorkFlow = ({route, navigation}) => {
   const [workflowId, setWorkflowId] = React.useState('');
   const [delworkflowId, setdelWorkflowId] = React.useState('');
   const [delworkflowname, setdelWorkflowname] = React.useState('');
+  const [deleteobj, setdeleteobj] = React.useState('');
   const [DeleteWorkFlowModalVisible, SetDeleteWorkFlowModalVisible] =
     React.useState(false);
   const [workorderDetailsTags, setworkodrDetailsTags] = React.useState([]);
+  const [workorderwfId, setworkorderwfId] = React.useState([]);
 
   React.useEffect(() => {
     getUpdatedWF();
@@ -43,6 +45,7 @@ const WorkFlow = ({route, navigation}) => {
       setLoading(true);
       const res = await getWorkFlowsAsync(sono);
       setworkflows(res.data.workorder_workflow);
+      setworkorderwfId(res.data.workorder_workflow);
       setLoading(false);
     }
   }, [route.params?.screenName, sono]);
@@ -68,10 +71,11 @@ const WorkFlow = ({route, navigation}) => {
     setExpandedLabel(data);
   };
 
-  const handleDeleteWorkflow = (workflow_id, workflow_name) => {
-    setdelWorkflowId(workflow_id);
-    setdelWorkflowname(workflow_name);
-    SetDeleteWorkFlowModalVisible(true, workflow_id);
+  const handleDeleteWorkflow = it => {
+    setdeleteobj(it);
+    // setdelWorkflowId(workflow_id);
+    // setdelWorkflowname(workflow_name);
+    SetDeleteWorkFlowModalVisible(true, deleteobj);
   };
 
   const toggleExpands = item => {
@@ -169,12 +173,7 @@ const WorkFlow = ({route, navigation}) => {
 
                           <View>
                             <TouchableOpacity
-                              onPress={() =>
-                                handleDeleteWorkflow(
-                                  it.workflow_id,
-                                  it.workflow_name,
-                                )
-                              }>
+                              onPress={() => handleDeleteWorkflow(it)}>
                               <Icon
                                 name="trash"
                                 size={18}
@@ -308,6 +307,7 @@ const WorkFlow = ({route, navigation}) => {
             serviceId={serviceId}
             equipmentId={equipmentId}
             workflowId={workflowId}
+            work_order_workflow_id={workorderwfId}
             onNewTagPush={handleNewTagPush}
             handleClearAction={handleClearAction}
           />
@@ -329,6 +329,7 @@ const WorkFlow = ({route, navigation}) => {
             navigation={navigation}
             workflow={delworkflowId}
             workflowname={delworkflowname}
+            delobject={deleteobj}
             route={route}
           />
         </View>

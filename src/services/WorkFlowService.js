@@ -1,5 +1,3 @@
-
-
 import {
   DEV_NINEPACK_URL,
   CONTENT_TYPE,
@@ -28,36 +26,40 @@ export const getWorkFlowsAsync = async sono => {
 
     if (response.ok) {
       const resJson = await response.json();
+      console.log(resJson, 'workflow');
       return resJson;
     } else {
       throw new Error('Request failed with status ' + response.status);
     }
-  } catch (error) {
-  }
+  } catch (error) {}
 };
 
-
-export const PostWorkFlowsAsync = async (inpObj) => {
+export const PostWorkFlowsAsync = async inpObj => {
+  console.log(inpObj, 'WORKFLOW INPUT SERVICES');
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const res = await RNFetchBlob.config({
       trusty: true,
     })
-      .fetch(APIMETHODS.POST, DEV_NINEPACK_URL + '/workorder_workflow', {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `Bearer ${token}`,
-      }, JSON.stringify(inpObj))
-      .then((resp) => resp.json())
-      .then((resJson) => {
+      .fetch(
+        APIMETHODS.POST,
+        DEV_NINEPACK_URL + '/workorder_workflow',
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${token}`,
+        },
+        JSON.stringify(inpObj),
+      )
+      .then(resp => resp.json())
+      .then(resJson => {
+        console.log(resJson, 'services');
         return resJson;
       })
-      .catch((_err) => console.log(_err));
+      .catch(_err => console.log(_err));
     return res;
-  } catch (error) {
-  }
+  } catch (error) {}
 };
-
 
 export const getSpecificWorkFlowsAsync = async () => {
   try {
@@ -81,33 +83,39 @@ export const getSpecificWorkFlowsAsync = async () => {
     } else {
       throw new Error('Request failed with status ' + response.status);
     }
-  } catch (error) {
-  }
+  } catch (error) {}
 };
 
-export const PostAttachMediaAsync = async (inpObj) => {
+export const PostAttachMediaAsync = async inpObj => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const res = await RNFetchBlob.config({
       trusty: true,
     })
-      .fetch(APIMETHODS.POST, DEV_NINEPACK_URL + '/attachment', {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `Bearer ${token}`,
-      }, JSON.stringify(inpObj))
-      .then((resp) => resp.json())
-      .then((resJson) => {
+      .fetch(
+        APIMETHODS.POST,
+        DEV_NINEPACK_URL + '/attachment',
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${token}`,
+        },
+        JSON.stringify(inpObj),
+      )
+      .then(resp => resp.json())
+      .then(resJson => {
         return resJson;
       })
-      .catch((_err) => console.log(_err));
+      .catch(_err => console.log(_err));
     return res;
-  } catch (error) {
-  }
+  } catch (error) {}
 };
 
-
-export const deleteWorkFlowAsync = async (sono, workflow) => {
+export const deleteWorkFlowAsync = async (
+  workflow_id,
+  work_order_workflow_id,
+  sono,
+) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
@@ -115,7 +123,9 @@ export const deleteWorkFlowAsync = async (sono, workflow) => {
       Accept: ACCEPT,
       Authorization: `Bearer ${token}`,
     };
-    const url = DEV_NINEPACK_URL + `/workorder_workflow/workflow/${workflow}/workorder/${sono}`;
+    const url =
+      DEV_NINEPACK_URL +
+      `/workorder_workflow/workflow/${workflow_id}/workorder_workflow/${work_order_workflow_id}/workorder_id/${sono}`;
     const res = await RNFetchBlob.config({
       trusty: true,
     })
@@ -127,6 +137,5 @@ export const deleteWorkFlowAsync = async (sono, workflow) => {
       .catch(_err => {});
 
     return res;
-  } catch (error) {
-  }
+  } catch (error) {}
 };

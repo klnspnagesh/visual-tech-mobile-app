@@ -20,11 +20,23 @@ const DeleteWorkFlowModal = ({
   handleDeleteWorkflowCloseModal,
   workflow,
   workflowname,
+  delobject,
 }) => {
+  console.log(delobject.workflow_id, 'workflow del');
+  console.log(delobject.work_order_workflow_id, 'workflow del');
+  // console.log(delobject, 'object');
+  const workflow_id = delobject.workflow_id;
+  const work_order_workflow_id = delobject.work_order_workflow_id;
   const sono = route.params.sono;
+  console.log(sono, 'sono');
 
   const DeleteWorkFlows = async () => {
-    const res = await deleteWorkFlowAsync(sono, workflow);
+    const res = await deleteWorkFlowAsync(
+      workflow_id,
+      work_order_workflow_id,
+      sono,
+    );
+    console.log(res, 'delete');
     if (res.success === true) {
       Alert.alert(Strings.DELETESUCCESS);
       handleDeleteWorkFlowModal();

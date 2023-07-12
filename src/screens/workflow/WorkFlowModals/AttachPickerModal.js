@@ -92,7 +92,7 @@ const AttachPickerModal = ({
       };
 
       const res = await PostAttachMediaAsync(inpObj);
-
+      console.log(res, 'testing');
       if (res.success) {
         Alert.alert(Strings.ADDEDSUCCESS);
         navigation.navigate(TOP_TABS_NAVIGATION, {
