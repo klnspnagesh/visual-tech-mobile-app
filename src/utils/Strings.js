@@ -182,6 +182,23 @@ export default {
   STATUSALERT2: 'make the workorder from',
   STATUSALERT3: 'TO DO to IN PROGRESS',
 
+  REQUIRED2 : 'REQUIRED',
+  ADDFILTER: 'Add Filter',
+  GALLERY2: 'GALLERY',
+  INSTALLATIONAND : 'INSTALLATION AND',
+  OPERATION2 : 'OPERATION',
+  MANUALS2: 'MANUALS',
+  DOCUMENTS2 : 'DOCUMENTS',
+  SERVICE2 : 'SERVICE',
+  BULLETIONS2 : 'BULLETIONS',
+  PARTSMANUAL2 : 'PARTS MANUAL',
+  INTERACTIVE2 : 'INTERACTIVE',
+  PARTSDIAGRAMS2 : 'PARTS DIAGRAMS',
+  MAINTANCELOG : 'MAINTANCE LOG',
+  VIDEOBASED : 'VIDEO BASED',
+  CURRENTEQUIPMENT : 'CURRENT EQUIPMENT',
+  WORKORDERFILTER : 'Work Order Filter',
+
   ADDWORKFLOWMODALDESC: 'Please select which workflow you would like to use.',
   ATOZ: 'Sort A to Z',
   ZTOA: 'Sort Z to A',
@@ -195,4 +212,16 @@ export default {
   NOINTERNET: 'you are currently offline',
   SMALL: 'small',
   MILES: 'Miles',
+
+  FILTERALL : 'All',
+  FILTERALL2 : 'ALL',
+  FILTEROPEN : 'Open',
+  FILTEROPEN2 : 'OPEN',
+  FILTERREQUIRED : 'Required Steps',
+  FILTERREQUIRED2 : 'REQUIRED',
+
+  WODETAIL: 'Detail',
+  WOWORKFLOW : 'Workflow',
+  WOLIBRARY : 'Library',
+
 };

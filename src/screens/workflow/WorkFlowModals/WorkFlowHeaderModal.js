@@ -6,10 +6,10 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
 } from 'react-native';
-import {WorkFlowModalStyles} from './WorkFlowModalStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
+import {ModalPositions,IconSizes} from '../../../utils/Values';
+import { ToggleSwitchStyles } from '../ToggleSwitchStyles';
 import AddWorkFlowModal from './AddWorkFlowModal';
-import {IconSizes, ModalPositions} from '../../../utils/Values';
 
 const WorkFlowHeaderModal = ({
   handleWorkFlowHeaderModal,
@@ -18,12 +18,13 @@ const WorkFlowHeaderModal = ({
   route,
 }) => {
   const [AddWorkFlowModalVisible, SetAddWorkFlowModalVisible] =
-    React.useState(false);
+  React.useState(false);
 
   const handleClick = () => {
-    SetAddWorkFlowModalVisible(true);
-    handleWorkFlowHeaderModal();
-  };
+  SetAddWorkFlowModalVisible(true);
+  handleWorkFlowHeaderModal();
+};
+
   return (
     <View>
       <Modal
@@ -33,44 +34,44 @@ const WorkFlowHeaderModal = ({
         visible={handleWorkflowHeaderCloseModal}>
         <TouchableOpacity
           onPress={handleWorkFlowHeaderModal}
-          style={WorkFlowModalStyles.wfHeadermodalfirst}>
-          <View style={WorkFlowModalStyles.wfHeadercenteredView}>
+          style={ToggleSwitchStyles.wfHeadermodalfirst}>
+          <View style={ToggleSwitchStyles.wfHeadercenteredView}>
             <TouchableWithoutFeedback
-              style={WorkFlowModalStyles.wfHeadermodalView}>
-              <View style={WorkFlowModalStyles.wfHeadermodalView}>
-                <View style={WorkFlowModalStyles.headerModal}>
+              style={ToggleSwitchStyles.wfHeadermodalView}>
+              <View style={ToggleSwitchStyles.wfHeadermodalView}>
+                <View style={ToggleSwitchStyles.headerModal}>
                   <TouchableOpacity>
                     <Icon
                       name={'share-social'}
                       size={IconSizes.SEMISMALL}
-                      style={WorkFlowModalStyles.woheadericon}
+                      style={ToggleSwitchStyles.woheadericon}
                     />
                   </TouchableOpacity>
-                  <Text style={WorkFlowModalStyles.sharetxt}>Share</Text>
+                  <Text style={ToggleSwitchStyles.sharetxt}>Share</Text>
                 </View>
-                <View style={WorkFlowModalStyles.headerModal}>
-                  <TouchableOpacity
-                    style={WorkFlowModalStyles.headerModal}
+                <View style={ToggleSwitchStyles.headerModal}>
+                <TouchableOpacity
+                    style={ToggleSwitchStyles.headerModal}
                     onPress={handleClick}>
                     <Icon
                       name={'add'}
                       size={IconSizes.SMALL}
-                      style={WorkFlowModalStyles.addIcon}
+                      style={ToggleSwitchStyles.addIcon}
                     />
-                    <Text style={WorkFlowModalStyles.sharetxt}>
+                    <Text style={ToggleSwitchStyles.sharetxt}>
                       Add WorkFlow
                     </Text>
                   </TouchableOpacity>
                 </View>
-                <View style={WorkFlowModalStyles.headerModal}>
+                <View style={ToggleSwitchStyles.headerModal}>
                   <TouchableOpacity>
                     <Icon
                       name={'search'}
                       size={IconSizes.SEMISMALL}
-                      style={WorkFlowModalStyles.headermodalsearchicon}
+                      style={ToggleSwitchStyles.headermodalsearchicon}
                     />
                   </TouchableOpacity>
-                  <Text style={WorkFlowModalStyles.sharetxt}>Search</Text>
+                  <Text style={ToggleSwitchStyles.sharetxt}>Search</Text>
                 </View>
               </View>
             </TouchableWithoutFeedback>
@@ -85,6 +86,7 @@ const WorkFlowHeaderModal = ({
         navigation={navigation}
         route={route}
       />
+
     </View>
   );
 };

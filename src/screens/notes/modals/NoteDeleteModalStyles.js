@@ -211,7 +211,7 @@ export const NoteDeleteStyles = StyleSheet.create({
     color: Colors.black3,
     paddingTop: 5,
     paddingHorizontal: 14,
-    paddingEnd:27,
+    paddingEnd: 27,
     width: (WINDOWWIDTH * 98) / 100,
   },
   img: {
@@ -237,7 +237,7 @@ export const NoteDeleteStyles = StyleSheet.create({
   },
   centeredView2: {
     flex: 1,
-    marginTop:125,
+    marginTop: 125,
   },
   pswdmodalView: {
     backgroundColor: Colors.white,
@@ -249,7 +249,7 @@ export const NoteDeleteStyles = StyleSheet.create({
     backgroundColor: Colors.white,
     maxHeight: '75%',
     borderRadius: 10,
-    height:'75%',
+    height: '75%',
     width: '95%',
   },
   scrollViewContent: {
@@ -298,7 +298,11 @@ export const NoteDeleteStyles = StyleSheet.create({
     justifyContent: alignProps.ITEMSCENTER,
     alignContent: alignProps.ITEMSCENTER,
   },
-  buttonContainerView4: {flexDirection: FlexProps.DIRECTIONROW, marginTop: 20},
+  buttonContainerView4: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    marginTop: 15,
+    marginBottom: 20,
+  },
   buttonContainer4: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.SPACEAROUND,
@@ -380,7 +384,7 @@ export const NoteDeleteStyles = StyleSheet.create({
     width: (windowWidth * 85) / 100,
     backgroundColor: Colors.INBLACK,
     borderRadius: 5,
-    marginBottom:5,
+    marginBottom: 5,
   },
   button2Text: {
     color: Colors.INWHITE,
