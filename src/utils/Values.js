@@ -54,6 +54,7 @@ export const IconSizes = {
   VERYSMALL: 16,
   SEMISMALL: 18,
   SMALL: 20,
+  SMALL2: 14,
   MEDIUM: 22,
   LARGE: 25,
   MEDIUMLARGE: 30,
@@ -61,6 +62,18 @@ export const IconSizes = {
   EXTRALARGE: 60,
 };
 
+export const IconNames = {
+  CLOSE : 'close',
+  SAVE : 'save',
+  CHECKMARK : 'checkmark',
+  STOP: 'stop',
+  ELLIPSISVERTICAL:'ellipsis-vertical',
+  MDCHATBUBBLEELLIPSES: 'md-chatbubble-ellipses',
+  PERSON : 'person',
+  SHARESOCIAL: 'share-social',
+  SEARCH : 'search',
+
+};
 export const FlexProps = {
   DIRECTIONROW: 'row',
 };
