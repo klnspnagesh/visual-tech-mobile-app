@@ -3,7 +3,7 @@ import {View, Text, ScrollView, TouchableOpacity, Image} from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {WorkFlowStyles} from './WorkFlowStyles';
 import Colors from '../../utils/Colors';
-import {IconSizes} from '../../utils/Values';
+import {IconNames, IconSizes} from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import ColorModal from '../workorderdetails/ColorModal';
 import CompleteWoModal from '../workflow/WorkFlowModals/CompleteWoModal';
@@ -32,7 +32,8 @@ const WorkFlow = ({route, navigation}) => {
   const [delworkflowname, setdelWorkflowname] = React.useState('');
   const [DeleteWorkFlowModalVisible, SetDeleteWorkFlowModalVisible] =
     React.useState(false);
-  const [workorderDetailsTags, setworkodrDetailsTags] = React.useState([]);
+  const [workorderworkflowId, setWorkorderworkflowId] =
+    React.useState('');
 
   React.useEffect(() => {
     getUpdatedWF();
@@ -51,11 +52,19 @@ const WorkFlow = ({route, navigation}) => {
     setServiceId('');
     setEquipmentId('');
     setWorkflowId('');
+    setWorkorderworkflowId('');
   };
 
   const handleNewTagPush = tag => {
-    setworkodrDetailsTags(prevTags => [...prevTags, tag]);
-    setServiceId('');
+      const updatedWorkflows = workflows?.map(workflow => {
+      if (workflow.work_order_workflow_id === workorderworkflowId) {
+        const updatedTags = [...workflow.tags, tag];
+        return { ...workflow, tags: updatedTags };
+      }
+      return workflow;
+    });
+    setworkflows(updatedWorkflows);
+    setWorkorderworkflowId('');
   };
 
   const toggleIconExpand = item => {
@@ -154,6 +163,7 @@ const WorkFlow = ({route, navigation}) => {
                                 setColorModalVisible(true);
                                 setWorkflowId(it?.workflow_id);
                                 setServiceId(sono);
+                                setWorkorderworkflowId(it?.work_order_workflow_id);
                               }}>
                               <View style={WorkFlowStyles.descTag}>
                                 <Text style={WorkFlowStyles.descTagTxt}>
@@ -176,8 +186,8 @@ const WorkFlow = ({route, navigation}) => {
                                 )
                               }>
                               <Icon
-                                name="trash"
-                                size={18}
+                                name={IconNames.TRASH}
+                                size={IconSizes.SEMISMALL}
                                 color={Colors.red}
                                 style={WorkFlowStyles.delIconView}
                               />
@@ -207,7 +217,7 @@ const WorkFlow = ({route, navigation}) => {
                             ]}>
                             {tagnames.name && tagnames.name.length > 8
                               ? tagnames.name.substring(0, 8)
-                              : tagnames.name || 'Empty'}
+                              : tagnames.name || Strings.TAGEMPTY}
                           </Text>
                         </View>
                       ))}
@@ -228,22 +238,21 @@ const WorkFlow = ({route, navigation}) => {
                             <View
                               key={rowIndex}
                               style={WoDetailsStyles.detailsTags}>
-                              {chunk.map(it => (
+                              {chunk.map(tg => (
                                 <View
                                   style={WoDetailsStyles.tagNameView}
-                                  key={it.id}>
+                                  key={tg.id}>
                                   <Text
                                     style={[
                                       WoDetailsStyles.tagnameColorStyle,
-                                      {backgroundColor: it.color},
+                                      {backgroundColor: tg.color},
                                     ]}>
-                                    {it.name && it.name.length > 8
-                                      ? it.name.substring(0, 8)
-                                      : it.name || 'Empty'}
+                                    {tg.name && tg.name.length > 8
+                                      ? tg.name.substring(0, 8)
+                                      : tg.name || Strings.TAGEMPTY}
                                   </Text>
                                 </View>
                               ))}
-                              {/* {!tagViewExpanded[it.workflow_id] && it.tags.length > 4 && ( */}
                               {rowIndex ===
                                 chunkArray(it.tags.slice(4), 4).length - 1 && (
                                 <TouchableOpacity
@@ -284,7 +293,7 @@ const WorkFlow = ({route, navigation}) => {
                   onPress={() => setCompleteWoModalVisible(true)}>
                   <View style={WorkFlowStyles.cmpltBtnMainView}>
                     <View style={WorkFlowStyles.cmpltBtnSubView}>
-                      <Icon name={'clipboard'} size={22} />
+                      <Icon name={IconNames.CLIPBORD} size={IconSizes.MEDIUM} />
                       <Text style={WorkFlowStyles.dropdownStatusTxt}>
                         {Strings.COMPLETEWORKORDER}
                       </Text>
@@ -309,13 +318,10 @@ const WorkFlow = ({route, navigation}) => {
             equipmentId={equipmentId}
             workflowId={workflowId}
             onNewTagPush={handleNewTagPush}
+            workorderworkflowId={workorderworkflowId}
+            onNewTagPushWorkFlow={handleNewTagPush}
             handleClearAction={handleClearAction}
           />
-          {/* <AddNoteModal
-            handleAddNoteModal={() => setAddNoteModalVisible(false)}
-            handleNoteCloseModal={AddNoteModalVisible}
-            navigation={navigation}
-          /> */}
           <CompleteWoModal
             handleCompleteWoModal={() => setCompleteWoModalVisible(false)}
             handleWoCloseModal={CompleteWoModalVisible}

@@ -141,6 +141,7 @@ export default {
   NAME: 'Name',
 
   //WrkFlows
+  TAGEMPTY : 'Empty',
   INITIALWORKFLOW: 'Initial Workflow',
   CLOSINGWORKFLOW: 'Closing Workflow',
   GENERALWORKFLOW: 'General Workflow',
