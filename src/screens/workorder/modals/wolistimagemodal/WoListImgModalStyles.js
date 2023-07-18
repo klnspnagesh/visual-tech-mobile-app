@@ -72,6 +72,8 @@ export const WoListImgModalStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     flexDirection: FlexProps.DIRECTIONROW,
+    borderColor: 'black',
+    borderWidth: 1,
   },
   libImgView: {
     height: 20,

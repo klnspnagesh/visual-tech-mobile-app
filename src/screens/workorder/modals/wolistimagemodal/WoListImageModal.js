@@ -19,9 +19,9 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import {IconSizes} from '../../../../utils/Values';
 import {WebView} from 'react-native-webview';
 import Colors from '../../../../utils/Colors';
+import {WINDOWWIDTH} from '../../../../utils/constants';
 
 const closeImg = '../../../../assets/Images/close.png';
-const libraryImg = '../../../../assets/Images/Library.png';
 
 export const WoListImageModal = ({
   ImageModal,
@@ -32,6 +32,7 @@ export const WoListImageModal = ({
   Index,
   handleImageIndex,
 }) => {
+  const webviewRef = React.useRef(null);
   const [workOrderAttachImage, setWorkOrderAttachImage] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
   const [isPlaying, setIsPlaying] = React.useState(false);
@@ -133,13 +134,25 @@ export const WoListImageModal = ({
                         {workOrderAttachImage.file_type === 'video/mp4' ? (
                           <View
                             style={{
-                              height: 300,
-                              width: 300,
-                              paddingHorizontal: 15,
+                              justifyContent: 'center',
+                              alignItems: 'center',
                             }}>
-                            <WebView
-                              source={{uri: workOrderAttachImage.attachment}}
-                            />
+                            <View
+                              style={{
+                                height: 200,
+                                width: (WINDOWWIDTH * 95) / 100,
+                                paddingHorizontal: 15,
+                                marginTop: 30,
+                              }}>
+                              <WebView
+                                ref={webviewRef}
+                                source={{uri: workOrderAttachImage.attachment}}
+                                allowsFullscreenVideo={true}
+                                injectedJavaScript={`
+                                document.getElementsByTagName("video")[0].removeAttribute("autoplay"); // this one was the key for me!
+                            `}
+                              />
+                            </View>
                           </View>
                         ) : workOrderAttachImage.file_type === 'image/jpeg' ? (
                           <View
@@ -195,7 +208,9 @@ export const WoListImageModal = ({
                         size={IconSizes.MEDIUM}
                         style={WoListImgModalStyles.iconStyle}
                       />
-                      <Text style={{fontSize: 14}}>Previous</Text>
+                      <Text style={{fontSize: 14, color: 'black'}}>
+                        Previous
+                      </Text>
                     </View>
                   )}
                 </TouchableOpacity>
@@ -207,12 +222,14 @@ export const WoListImageModal = ({
                         WoListImgModalStyles.opnLibView,
                         {opacity: Index < lastIndex ? 1 : 0.5},
                       ]}>
-                      <Icon
-                        name={'chevron-forward'}
-                        size={IconSizes.MEDIUM}
-                        style={WoListImgModalStyles.iconStyle}
-                      />
-                      <Text style={{fontSize: 14}}>Next</Text>
+                      <Text style={{fontSize: 14, color: 'black'}}>Next</Text>
+                      <View style={{marginTop: 2}}>
+                        <Icon
+                          name={'chevron-forward'}
+                          size={IconSizes.MEDIUM}
+                          style={WoListImgModalStyles.iconStyle}
+                        />
+                      </View>
                     </View>
                   )}
                 </TouchableOpacity>
@@ -229,16 +246,23 @@ export const WoListImageModal = ({
                     justifyContent: 'center',
                     alignItems: 'center',
                     height: 30,
-                    width: 100,
+                    width: 120,
                     backgroundColor: Colors.searchbgColor,
                     borderRadius: 8,
+                    borderWidth: 1,
                   }}>
-                  <Icon
+                  {/* <Icon
                     name={'chevron-forward'}
                     size={IconSizes.MEDIUM}
                     style={WoListImgModalStyles.iconStyle}
+                  /> */}
+                  <Image
+                    source={require('../../../../assets/Images/Library.png')}
+                    style={{height: 15}}
                   />
-                  <Text style={{fontSize: 14}}>OpenLibrary</Text>
+                  <Text style={{fontSize: 14, color: 'black'}}>
+                    Open Library
+                  </Text>
                 </View>
               </View>
             </View>

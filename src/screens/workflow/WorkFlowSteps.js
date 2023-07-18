@@ -171,7 +171,7 @@ const WorkFlowSteps = ({
                     </View>
                   </TouchableOpacity>
 
-                  {item.attachment_list.length > 3 && !imageViewExpanded && (
+                  {/* {item.attachment_list.length > 3 && !imageViewExpanded && (
                     <TouchableOpacity
                       onPress={() => setimageViewExpanded(true)}>
                       <Image
@@ -179,7 +179,7 @@ const WorkFlowSteps = ({
                         style={Workorderstyles.imagethreedots}
                       />
                     </TouchableOpacity>
-                  )}
+                  )} */}
                 </View>
                 {imageViewExpanded && item.attachment_list.length > 1 && (
                   <View style={Workorderstyles.expandimagetagView}>
