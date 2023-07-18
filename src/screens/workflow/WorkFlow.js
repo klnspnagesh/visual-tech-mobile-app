@@ -24,7 +24,8 @@ import Loader from '../../utils/Loader';
 import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
 import DeleteWorkFlowModal from './WorkFlowModals/DeleteWorkFlowModal';
 
-const WorkFlow = ({route, navigation}) => {
+const WorkFlow = ({route, navigation, mediaUpdate}) => {
+  console.log(route.params.mediaUpdate, 'update');
   const sono = route.params.sono;
   const customerNum = route.params.custNo;
 
@@ -50,6 +51,10 @@ const WorkFlow = ({route, navigation}) => {
   React.useEffect(() => {
     getUpdatedWF();
   }, [getUpdatedWF]);
+
+  React.useEffect(() => {
+    console.log(route.params);
+  }, [route.params]);
 
   const getUpdatedWF = React.useCallback(async () => {
     if (route.params?.screenName) {
@@ -100,7 +105,6 @@ const WorkFlow = ({route, navigation}) => {
   const getWorkFlows = React.useCallback(async () => {
     setLoading(true);
     const res = await getWorkFlowsAsync(sono);
-    console.log(res, 'workflowstags');
     setworkflows(res?.data?.workorder_workflow);
     setLoading(false);
   }, [sono]);
@@ -111,7 +115,6 @@ const WorkFlow = ({route, navigation}) => {
       delworkordWrkflowId,
       sono,
     );
-    console.log(res, 'delete');
     if (res.success === true) {
       Alert.alert(Strings.DELETESUCCESS);
       const deletedWFArr = workflows.filter(

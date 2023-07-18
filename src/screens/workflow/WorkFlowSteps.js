@@ -1,5 +1,12 @@
 import React from 'react';
-import {View, Text, TouchableOpacity, Image, ScrollView} from 'react-native';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  Image,
+  ScrollView,
+  Alert,
+} from 'react-native';
 import {WorkFlowStyles} from './WorkFlowStyles';
 import Strings from '../../utils/Strings';
 import {IconSizes} from '../../utils/Values';
@@ -12,6 +19,7 @@ import Search from '../workorder/search/Search';
 import {ContentTypes, Status, WINDOWWIDTH} from '../../utils/constants';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
+import WorkFlowAttachments from './WorkFlowAttachments';
 
 const WorkFlowSteps = ({
   item,
@@ -20,10 +28,11 @@ const WorkFlowSteps = ({
   navigation,
   custNo,
   route,
+  mediaImg,
 }) => {
-  console.log(item, 'steps');
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
     React.useState(false);
+
   const [isToggleOn, setIsToggleOn] = React.useState(false);
   const [checked, setChecked] = React.useState(defaultChecked || false);
   const [isDatePickerVisible, setDatePickerVisibility] = React.useState(false);
@@ -34,6 +43,20 @@ const WorkFlowSteps = ({
   const [WoImage, SetWoImage] = React.useState('');
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
   const [workOrderAttachments, setWorkOrderAttachments] = React.useState('');
+  const [imageget, setimageget] = React.useState('');
+  // const [mainItem, setmainItem] = React.useState([item]);
+
+  // React.useEffect(() => {
+  //   handleimgChange();
+  // }, [item]);
+
+  const handleimgChange = img => {
+    console.log('mediaaaa', img);
+    console.log(item, 'item');
+    item = [...item.attachment_list, img];
+    console.log(item, item.length, 'vijat');
+    setimageget(img);
+  };
 
   const handleToggle = () => {
     setIsToggleOn(prevState => !prevState);
@@ -66,9 +89,17 @@ const WorkFlowSteps = ({
   };
 
   const navToImg = it => {
+    console.log(it, 'realimage');
     setImageModalVisible(true);
     SetWoImage(it);
-    setWorkOrderAttachments(item.attachments);
+    setWorkOrderAttachments(item.attachment_list);
+  };
+
+  const navToVideo = it => {
+    console.log(it, 'realvideo');
+    // setImageModalVisible(true);
+    // SetWoImage(it);
+    // setWorkOrderAttachments(item.attachment_list);
   };
 
   function chunkArray(arr, size) {
@@ -129,15 +160,17 @@ const WorkFlowSteps = ({
             <ScrollView>
               <TouchableOpacity>
                 <View style={WorkFlowStyles.attachmentView}>
-                  {item.attachment_list.slice(0, 5).map(it => (
-                    <TouchableOpacity onPress={() => navToImg(it)}>
-                      <Image
-                        key={it.ID}
-                        source={{uri: it.thumbnail}}
-                        style={WorkFlowStyles.attachment}
+                  <TouchableOpacity>
+                    <View key={item.attachment_list}>
+                      <WorkFlowAttachments
+                        key={item.attachment_list}
+                        media={item.attachment_list}
+                        route={route}
+                        data={imageget}
                       />
-                    </TouchableOpacity>
-                  ))}
+                    </View>
+                  </TouchableOpacity>
+
                   {item.attachment_list.length > 3 && !imageViewExpanded && (
                     <TouchableOpacity
                       onPress={() => setimageViewExpanded(true)}>
@@ -184,6 +217,17 @@ const WorkFlowSteps = ({
                   </View>
                 )}
               </TouchableOpacity>
+              {/* <View style={{marginTop: 50}}>
+                {item.attachment_list.map(it => (
+                  <TouchableOpacity onPress={() => navToVideo(it)}>
+                    <Image
+                      key={it.ID}
+                      source={{uri: it.thumbnail}}
+                      style={WorkFlowStyles.attachment}
+                    />
+                  </TouchableOpacity>
+                ))}
+              </View> */}
             </ScrollView>
           </View>
         ) : item.type === ContentTypes.NUMERIC ? (
@@ -481,6 +525,7 @@ const WorkFlowSteps = ({
         navigation={navigation}
         route={route}
         selectedStep={item}
+        handleimg={handleimgChange}
       />
       <DateTimePickerModal
         isVisible={isDatePickerVisible}
@@ -489,7 +534,7 @@ const WorkFlowSteps = ({
         onCancel={hideDatePicker}
       />
 
-<WoListImageModal
+      <WoListImageModal
         ImageModal={() => setImageModalVisible(false)}
         handleImage={ImageModalVisible}
         activeObject={WoImage}

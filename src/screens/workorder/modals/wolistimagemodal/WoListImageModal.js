@@ -1,17 +1,27 @@
 import React from 'react';
-import { View, Text, Modal, TouchableOpacity, TouchableWithoutFeedback, Image } from 'react-native';
-import { AttachmentDimensions, ModalPositions } from '../../../../utils/Values';
-import { getWorkorderAttachments } from '../../../../services/WorkOrderService';
+import {
+  View,
+  Text,
+  Modal,
+  TouchableOpacity,
+  TouchableWithoutFeedback,
+  Image,
+  ScrollView,
+  Alert,
+} from 'react-native';
+import {AttachmentDimensions, ModalPositions} from '../../../../utils/Values';
+import {getWorkorderAttachments} from '../../../../services/WorkOrderService';
 import {WoListImgModalStyles} from './WoListImgModalStyles';
 import Strings from '../../../../utils/Strings';
 import Loader from '../../../../utils/Loader';
 import ImageZoom from 'react-native-image-pan-zoom';
 import Icon from 'react-native-vector-icons/Ionicons';
-import { IconSizes } from '../../../../utils/Values';
+import {IconSizes} from '../../../../utils/Values';
+import {WebView} from 'react-native-webview';
+import Colors from '../../../../utils/Colors';
 
 const closeImg = '../../../../assets/Images/close.png';
 const libraryImg = '../../../../assets/Images/Library.png';
-
 
 export const WoListImageModal = ({
   ImageModal,
@@ -19,12 +29,13 @@ export const WoListImageModal = ({
   activeObject,
   workOrderAttachments,
   SetActiveObject,
+  Index,
+  handleImageIndex,
 }) => {
   const [workOrderAttachImage, setWorkOrderAttachImage] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
-  const [hideNextArrow, setHideNextArrow] = React.useState(true);
-  const [hideBackArrow, setHideBackArrow] = React.useState(true);
-  const [activeIndex, setActiveIndex] = React.useState('');
+  const [isPlaying, setIsPlaying] = React.useState(false);
+
   const lastIndex = workOrderAttachments?.length - 1;
   const imageId = activeObject?.id;
   const custNum = activeObject?.customer_id;
@@ -43,81 +54,41 @@ export const WoListImageModal = ({
       eqptId,
       user,
       wowf_id,
-      wos_id
+      wos_id,
     );
     setWorkOrderAttachImage(res.data);
     setLoading(false);
   }, [imageId, custNum, woId, eqptId, user, wowf_id, wos_id]);
 
   React.useEffect(() => {
-    if (handleImage === false) {
-      setActiveIndex('');
-      setHideNextArrow(true);
-      setHideBackArrow(true);
-      SetActiveObject('');
-    }
-    else {
-      setActiveIndex(workOrderAttachments?.indexOf(activeObject));
-      if (activeIndex === lastIndex) {
-        setHideNextArrow(false);
-      }
-      if (activeIndex === 0) {
-        setHideBackArrow(false);
-      }
-      if (workOrderAttachments?.length === 1){
-        setHideBackArrow(false);
-        setHideNextArrow(false);
-      }
-    }
     getWoAttachments();
-  }, [getWoAttachments, handleImage, workOrderAttachments, activeObject, lastIndex, activeIndex, SetActiveObject]);
+  }, [
+    getWoAttachments,
+    handleImage,
+    workOrderAttachments,
+    activeObject,
+    lastIndex,
+    SetActiveObject,
+  ]);
 
-  const getPreviousObject = async () => {
-    let currentIndex = activeIndex - 1;
-    if (currentIndex < lastIndex){
-      setActiveIndex(currentIndex);
-      setHideNextArrow(true);
-    }
-    const previousObject = workOrderAttachments[currentIndex];
-    if (previousObject !== undefined || previousObject !== null) {
-      SetActiveObject(previousObject);
-    }
-    let prevsimageId = activeObject?.id;
-    let prevscustNum = activeObject?.customer_id;
-    let prevswoId = activeObject?.workorder_id;
-    let prevseqptId = activeObject?.equipment_id;
-    let prevsuser = activeObject?.technician_id;
-    let prevswowf_id = activeObject?.workorder_workflow_id;
-    let prevswos_id = activeObject?.workorder_step_id;
-    const res = await getWorkorderAttachments(prevsimageId, prevscustNum, prevswoId, prevseqptId, prevsuser, prevswowf_id, prevswos_id);
-    setWorkOrderAttachImage(res.data);
-    if (currentIndex < 1){
-      setHideBackArrow(false);
+  const handleNext = () => {
+    if (Index < lastIndex) {
+      handleImageIndex(Index + 1);
+    } else {
+      Alert.alert('Alert', 'This is the last image.');
     }
   };
 
-  const getNextObject = async () => {
-    let currentIndex = activeIndex + 1;
-    if (currentIndex > activeIndex){
-       setActiveIndex(currentIndex);
-       setHideBackArrow(true);
+  const handlePrevious = () => {
+    if (Index > 0) {
+      handleImageIndex(Index - 1);
+    } else {
+      Alert.alert('Alert', 'This is the first image.');
     }
-    const nextObject = workOrderAttachments[currentIndex];
-    if (nextObject !== undefined || nextObject !== null) {
-      SetActiveObject(nextObject);
-    }
-    let nextimageId = activeObject?.id;
-    let nextcustNum = activeObject?.customer_id;
-    let nextwoId = activeObject?.workorder_id;
-    let nexteqptId = activeObject?.equipment_id;
-    let nextuser = activeObject?.technician_id;
-    let nextwowf_id = activeObject?.workorder_workflow_id;
-    let nextwos_id = activeObject?.workorder_step_id;
-    const res = await getWorkorderAttachments(nextimageId, nextcustNum, nextwoId, nexteqptId, nextuser, nextwowf_id, nextwos_id);
-    setWorkOrderAttachImage(res.data);
-    if (currentIndex === lastIndex){
-      setHideNextArrow(false);
-    }
+  };
+
+  const togglePlay = () => {
+    setIsPlaying(!isPlaying);
   };
 
   return (
@@ -145,71 +116,130 @@ export const WoListImageModal = ({
                 </TouchableOpacity>
               </View>
               <View style={WoListImgModalStyles.mainImgView}>
-                {hideBackArrow &&
-                  <TouchableOpacity
-                    onPress={() => getPreviousObject()}
-                    style={WoListImgModalStyles.arrowStyles}>
-                    <Icon
-                      name={'chevron-back-outline'}
-                      size={IconSizes.MEDIUMLARGE} />
-                  </TouchableOpacity>
-                }
                 {loading ? (
                   <Loader />
                 ) : (
                   <>
-                    <ImageZoom
-                      cropWidth={AttachmentDimensions.WIDTH}
-                      cropHeight={AttachmentDimensions.HEIGHT}
-                      imageWidth={AttachmentDimensions.WIDTH}
-                      imageHeight={AttachmentDimensions.HEIGHT}
-                    >
-                      <Image
-                        source={{ uri: workOrderAttachImage?.attachment }}
-                        resizeMode={AttachmentDimensions.RESIZEMODE}
+                    <ScrollView
+                      horizontal
+                      pagingEnabled
+                      showsHorizontalScrollIndicator={false}>
+                      <View
                         style={{
-                          height: AttachmentDimensions.HEIGHT,
-                          width: AttachmentDimensions.WIDTH,
-                        }}
-                      />
-                    </ImageZoom>
+                          flexDirection: 'row',
+                          // justifyContent: 'center',
+                          // alignItems: 'center',
+                        }}>
+                        {workOrderAttachImage.file_type === 'video/mp4' ? (
+                          <View
+                            style={{
+                              height: 300,
+                              width: 300,
+                              paddingHorizontal: 15,
+                            }}>
+                            <WebView
+                              source={{uri: workOrderAttachImage.attachment}}
+                            />
+                          </View>
+                        ) : workOrderAttachImage.file_type === 'image/jpeg' ? (
+                          <View
+                            style={{
+                              paddingHorizontal: 18,
+                              alignItems: 'center',
+                            }}>
+                            <ImageZoom
+                              cropWidth={AttachmentDimensions.WIDTH}
+                              cropHeight={AttachmentDimensions.HEIGHT}
+                              imageWidth={AttachmentDimensions.WIDTH}
+                              imageHeight={AttachmentDimensions.HEIGHT}>
+                              <Image
+                                source={{
+                                  uri: workOrderAttachImage.attachment,
+                                }}
+                                resizeMode="contain"
+                                style={{
+                                  height: AttachmentDimensions.HEIGHT,
+                                  width: AttachmentDimensions.WIDTH,
+
+                                  // marginLeft: 20,
+                                }}
+                              />
+                            </ImageZoom>
+                          </View>
+                        ) : workOrderAttachImage.file_type === 'audio/mpeg' ? (
+                          <View>
+                            <Text>audio</Text>
+                          </View>
+                        ) : (
+                          <View>
+                            <Text>unknown file type</Text>
+                          </View>
+                        )}
+                      </View>
+                    </ScrollView>
                   </>
                 )}
-                {hideNextArrow &&
-                  <TouchableOpacity
-                    onPress={() => getNextObject()}
-                    style={WoListImgModalStyles.arrowStyles}>
-                    <Icon
-                      name={'chevron-forward'}
-                      size={IconSizes.MEDIUMLARGE} />
-                  </TouchableOpacity>
-                }
               </View>
               <View style={WoListImgModalStyles.bottomView}>
-                <TouchableOpacity>
-                  <View style={WoListImgModalStyles.opnLibView}>
-                    <Image
-                      source={require(libraryImg)}
-                      resizeMode={AttachmentDimensions.RESIZEMODE}
-                      style={WoListImgModalStyles.libImgView}
-                    />
-                    <Text style={WoListImgModalStyles.opnLibTxt}>
-                      {Strings.OPENLIBRARY}
-                    </Text>
-                  </View>
+                <TouchableOpacity
+                  onPress={handlePrevious}
+                  disabled={Index > 0 ? false : true}>
+                  {Index > 0 && ( // Render the View only if Index > 0
+                    <View
+                      style={[
+                        WoListImgModalStyles.opnLibView,
+                        {opacity: Index > 0 ? 1 : 0.5},
+                      ]}>
+                      <Icon
+                        name={'chevron-back-outline'}
+                        size={IconSizes.MEDIUM}
+                        style={WoListImgModalStyles.iconStyle}
+                      />
+                      <Text style={{fontSize: 14}}>Previous</Text>
+                    </View>
+                  )}
                 </TouchableOpacity>
-                <TouchableOpacity onPress={ImageModal}>
-                  <View style={WoListImgModalStyles.opnLibView}>
-                    <Image
-                      source={require(closeImg)}
-                      resizeMode={AttachmentDimensions.RESIZEMODE}
-                      style={WoListImgModalStyles.closeimage}
-                    />
-                    <Text style={WoListImgModalStyles.opnLibTxt}>
-                      {Strings.CLOSE}
-                    </Text>
-                  </View>
+
+                <TouchableOpacity onPress={handleNext}>
+                  {Index < lastIndex && ( // Render the View only if Index < lastIndex
+                    <View
+                      style={[
+                        WoListImgModalStyles.opnLibView,
+                        {opacity: Index < lastIndex ? 1 : 0.5},
+                      ]}>
+                      <Icon
+                        name={'chevron-forward'}
+                        size={IconSizes.MEDIUM}
+                        style={WoListImgModalStyles.iconStyle}
+                      />
+                      <Text style={{fontSize: 14}}>Next</Text>
+                    </View>
+                  )}
                 </TouchableOpacity>
+              </View>
+              <View
+                style={{
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  marginBottom: 10,
+                }}>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    height: 30,
+                    width: 100,
+                    backgroundColor: Colors.searchbgColor,
+                    borderRadius: 8,
+                  }}>
+                  <Icon
+                    name={'chevron-forward'}
+                    size={IconSizes.MEDIUM}
+                    style={WoListImgModalStyles.iconStyle}
+                  />
+                  <Text style={{fontSize: 14}}>OpenLibrary</Text>
+                </View>
               </View>
             </View>
           </TouchableWithoutFeedback>

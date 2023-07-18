@@ -1,9 +1,16 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../../utils/Colors';
-import { FontsFamily,LettersSpacing, FontsValues,paddingValues,JustifyContentProps,FlexProps,alignProps,IconSizes } from '../../../../utils/Values';
-import { WINDOWHEIGHT,WINDOWWIDTH } from '../../../../utils/constants';
-
-
+import {
+  FontsFamily,
+  LettersSpacing,
+  FontsValues,
+  paddingValues,
+  JustifyContentProps,
+  FlexProps,
+  alignProps,
+  IconSizes,
+} from '../../../../utils/Values';
+import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../../utils/constants';
 
 export const WoListImgModalStyles = StyleSheet.create({
   mainView: {
@@ -15,7 +22,7 @@ export const WoListImgModalStyles = StyleSheet.create({
   modalView: {
     margin: 20,
     backgroundColor: Colors.white,
-    marginTop: 10,
+    // marginTop: 10,
     shadowColor: Colors.shadow,
     height: (WINDOWHEIGHT * 68) / 100,
     width: (WINDOWWIDTH * 95) / 100,
@@ -45,21 +52,22 @@ export const WoListImgModalStyles = StyleSheet.create({
     marginTop: 7,
   },
   mainImgView: {
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    flex:1,
+    // justifyContent: JustifyContentProps.CONTENTCENTER,
+    // alignItems: alignProps.ITEMSCENTER,
+    flex: 1,
     flexDirection: 'row',
   },
   bottomView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEEVENLY,
-    marginTop: 10,
-    marginBottom:10,
+    paddingHorizontal: 20,
+    justifyContent: JustifyContentProps.SPACEAROUND,
+    // marginTop: 10,
+    marginBottom: 10,
   },
   opnLibView: {
-    height: 38,
-    width: 150,
-    backgroundColor:Colors.searchbgColor,
+    height: 30,
+    width: 100,
+    backgroundColor: Colors.searchbgColor,
     borderRadius: 8,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
@@ -73,19 +81,19 @@ export const WoListImgModalStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: FontsValues.SEMISMALL,
     color: Colors.black3,
-    letterSpacing:LettersSpacing.NORMAL,
+    letterSpacing: LettersSpacing.NORMAL,
   },
   closeimage: {
     height: 20,
     width: 20,
     marginTop: 2,
   },
-  arrowStyles:{
-    height:36,
-    width:36,
-    borderRadius:IconSizes.SEMISMALL,
-    backgroundColor:'#B2BEB5',
-    alignSelf:'center',
-    padding:paddingValues.PADDING_2,
+  arrowStyles: {
+    height: 36,
+    width: 36,
+    borderRadius: IconSizes.SEMISMALL,
+    backgroundColor: '#B2BEB5',
+    alignSelf: 'center',
+    padding: paddingValues.PADDING_2,
   },
 });

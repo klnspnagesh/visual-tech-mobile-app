@@ -278,17 +278,21 @@ const WorkOrderDetails = ({route, navigation}) => {
                     (chunk, rowIndex) => (
                       <View key={rowIndex} style={WoDetailsStyles.detailsTags}>
                         {chunk.map((it, index) => (
-                          <View style={WoDetailsStyles.tagNameView} key={it.id}>
-                            <Text
-                              style={[
-                                WoDetailsStyles.tagnameColorStyle,
-                                {backgroundColor: it.color},
-                              ]}>
-                              {it.name && it.name.length > 8
-                                ? it.name.substring(0, 8)
-                                : it.name || 'Empty'}
-                            </Text>
-                          </View>
+                          <TouchableOpacity onPress={() => handleTagPress(it)}>
+                            <View
+                              style={WoDetailsStyles.tagNameView}
+                              key={it.id}>
+                              <Text
+                                style={[
+                                  WoDetailsStyles.tagnameColorStyle,
+                                  {backgroundColor: it.color},
+                                ]}>
+                                {it.name && it.name.length > 8
+                                  ? it.name.substring(0, 8)
+                                  : it.name || 'Empty'}
+                              </Text>
+                            </View>
+                          </TouchableOpacity>
                         ))}
                         {rowIndex ===
                           chunkArray(workodrDetailsTags.slice(4), 4).length -
@@ -737,13 +741,13 @@ const WorkOrderDetails = ({route, navigation}) => {
             handleClearAction={handleClearAction}
           />
           <WoListImageModal
-        ImageModal={() => setImageModalVisible(false)}
-        handleImage={ImageModalVisible}
-        activeObject={WoImage}
-        customerNum={custNo}
-        workOrderAttachments={workOrderAttachments}
-        SetActiveObject={SetWoImage}
-      />
+            ImageModal={() => setImageModalVisible(false)}
+            handleImage={ImageModalVisible}
+            activeObject={WoImage}
+            customerNum={custNo}
+            workOrderAttachments={workOrderAttachments}
+            SetActiveObject={SetWoImage}
+          />
           <DeleteTagModal
             handleDeleteTagModal={() => setDeleteTagModalVisible(false)}
             handleDeleteTagCloseModal={DeleteTagModalVisible}

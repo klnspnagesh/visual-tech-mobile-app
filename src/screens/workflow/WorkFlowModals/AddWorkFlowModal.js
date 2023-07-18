@@ -79,7 +79,6 @@ const AddWorkFlowModal = ({
     };
 
     const res = await PostWorkFlowsAsync(inpObj);
-    console.log(res, 'page');
     if (res.success) {
       navigation.navigate(TOP_TABS_NAVIGATION, {
         sono: route.sono,
@@ -110,7 +109,6 @@ const AddWorkFlowModal = ({
       Alert.alert(Strings.SELECTWORKFLOW);
       return;
     }
-    console.log(selectedOptions, 'selectedcheckbox');
     PostWorkFlows();
   };
 

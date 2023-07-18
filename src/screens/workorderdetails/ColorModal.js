@@ -8,6 +8,7 @@ import {
   Text,
   TextInput,
   Image,
+  Alert,
 } from 'react-native';
 import Colors from '../../utils/Colors';
 import {
@@ -40,6 +41,7 @@ const ColorModal = ({
   onNewTagPush,
   handleClearAction,
   work_order_workflow_id,
+  handleNewTagPushwork,
 }) => {
   const [ColorPickerModalVisible, setColorPickerModalVisible] =
     React.useState(false);
@@ -71,7 +73,6 @@ const ColorModal = ({
           name: title,
           color: oldColor,
         };
-        console.log(Input, 'inputmodal');
         // {
         //   "workorder_workflow": {},
         //   "workorder_step": {},
@@ -85,15 +86,21 @@ const ColorModal = ({
           setTitle('');
           handlecolorModal();
           seterrTxt('');
+          Alert.alert(Strings.ADDEDSUCCESS);
           let fakeRes = {
             //When the NewTag is saved in databased, fakeRes push to tags list, later technician 2nd time visit wo details at that time newTag is comming from API.
             color: oldColor,
             id: 99999999, // 9999999 hard code vaule, id is not generated from API after saving so.
             name: title,
+            workorderwflowid: work_order_workflow_id,
+            workorderstep: 0,
           };
-          if (serviceId) {
-            onNewTagPush(fakeRes); //Here concept like don't re-call WODetails API for one NewTag.
-          }
+          // if (serviceId) {
+          onNewTagPush(fakeRes); //Here concept like don't re-call WODetails API for one NewTag.
+          // } else if (work_order_workflow_id) {
+          //   handleNewTagPushwork(fakeRes); //Here concept like don't re-call WODetails API for one NewTag.
+          // }
+
           handleClearAction();
         }
       } catch (err) {}
@@ -193,7 +200,6 @@ const ColorModal = ({
                         inputStyle={styles.inputStyle}
                         onChangeText={oldColor}
                         imageurl={require('../../assets/Images/Wheel.png')}
-                       
                         editable={false}
                       /> */}
                     </View>

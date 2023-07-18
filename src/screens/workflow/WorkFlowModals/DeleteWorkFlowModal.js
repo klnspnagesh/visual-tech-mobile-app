@@ -21,7 +21,6 @@ const DeleteWorkFlowModal = ({
   delobject,
   DeleteWorkFlowsFun,
 }) => {
-  console.log(delobject, 'obj');
   return (
     <View>
       <Modal
