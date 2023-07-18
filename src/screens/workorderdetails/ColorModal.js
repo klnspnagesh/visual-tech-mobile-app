@@ -8,7 +8,6 @@ import {
   Text,
   TextInput,
   Image,
-  Alert,
 } from 'react-native';
 import Colors from '../../utils/Colors';
 import {
@@ -40,8 +39,8 @@ const ColorModal = ({
   workflowId,
   onNewTagPush,
   handleClearAction,
-  work_order_workflow_id,
-  handleNewTagPushwork,
+  workorderworkflowId,
+  onNewTagPushWorkFlow,
 }) => {
   const [ColorPickerModalVisible, setColorPickerModalVisible] =
     React.useState(false);
@@ -66,41 +65,30 @@ const ColorModal = ({
         const Input = {
           workflow: workflowId || 0,
           workorder: serviceId || 0,
-          workorder_workflow: work_order_workflow_id || 0,
           equipment: equipmentId || 0,
+          workorder_workflow: workorderworkflowId || 0,
           sponsor: 0,
           technician: user,
           name: title,
           color: oldColor,
         };
-        // {
-        //   "workorder_workflow": {},
-        //   "workorder_step": {},
-
-        //   "technician": {},//
-        //   "name": "string",
-        //   "color": "string"
-        // }
         res = await addNewTag(Input);
         if (res?.success) {
           setTitle('');
           handlecolorModal();
           seterrTxt('');
-          Alert.alert(Strings.ADDEDSUCCESS);
           let fakeRes = {
             //When the NewTag is saved in databased, fakeRes push to tags list, later technician 2nd time visit wo details at that time newTag is comming from API.
             color: oldColor,
-            id: 99999999, // 9999999 hard code vaule, id is not generated from API after saving so.
+            id: res?.data?.tag?.tag_id,
             name: title,
-            workorderwflowid: work_order_workflow_id,
-            workorderstep: 0,
+            workorder_workflow: workorderworkflowId,
+            workflow_id: res?.data?.tag?.workflow_id,
+            work_order_id: serviceId,
+            equipment_id: res?.data?.tag?.equipment_id,
           };
-          // if (serviceId) {
-          onNewTagPush(fakeRes); //Here concept like don't re-call WODetails API for one NewTag.
-          // } else if (work_order_workflow_id) {
-          //   handleNewTagPushwork(fakeRes); //Here concept like don't re-call WODetails API for one NewTag.
-          // }
-
+          serviceId && onNewTagPush(fakeRes);
+          workorderworkflowId && onNewTagPushWorkFlow(fakeRes);
           handleClearAction();
         }
       } catch (err) {}
@@ -174,34 +162,18 @@ const ColorModal = ({
                   </View>
                   <TouchableOpacity
                     onPress={() => setColorPickerModalVisible(true)}>
-                    <View
-                      style={{
-                        height: 40,
-                        width: (WINDOWWIDTH * 84) / 100,
-                        backgroundColor: Colors.bgColor,
-                        borderRadius: 8,
-                        justifyContent: 'center',
-                      }}>
+                    <View style={styles.imageWheelView}>
                       <TextInput
-                        style={{height: 50}}
+                        style={styles.imgWheelMargin}
                         editable={false}
                         placeholder={oldColor}
                         onChangeText={oldColor}>
                         <Image
                           source={require('../../assets/Images/Wheel.png')}
-                          style={{height: 20, width: 20, marginLeft: 20}}
+                          style={styles.imageWheelView2}
                         />
-
                         <Text>{oldColor}</Text>
                       </TextInput>
-                      {/* <CustomTextInput
-                        style={styles.customTIPswdstyle}
-                        placeholder={oldColor}
-                        inputStyle={styles.inputStyle}
-                        onChangeText={oldColor}
-                        imageurl={require('../../assets/Images/Wheel.png')}
-                        editable={false}
-                      /> */}
                     </View>
                   </TouchableOpacity>
                   <View style={styles.buttons}>
@@ -349,4 +321,13 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     marginBottom: 5,
   },
+  imageWheelView: {
+    height: 40,
+    width: (WINDOWWIDTH * 84) / 100,
+    backgroundColor: Colors.bgColor,
+    borderRadius: 8,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+  },
+  imageWheelView2: {height: 20, width: 20, marginLeft: 20},
+  imgWheelMargin: {height: 50},
 });

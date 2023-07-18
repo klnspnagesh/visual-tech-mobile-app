@@ -72,6 +72,8 @@ export const IconNames = {
   PERSON : 'person',
   SHARESOCIAL: 'share-social',
   SEARCH : 'search',
+  TRASH: 'trash',
+  CLIPBORD:'clipboard',
 
 };
 export const FlexProps = {
