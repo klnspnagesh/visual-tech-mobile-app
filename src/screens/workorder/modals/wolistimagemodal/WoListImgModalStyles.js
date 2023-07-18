@@ -1,9 +1,7 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../../utils/Colors';
-import { FontsFamily,LettersSpacing, FontsValues,paddingValues,JustifyContentProps,FlexProps,alignProps } from '../../../../utils/Values';
+import { FontsFamily,LettersSpacing, FontsValues,paddingValues,JustifyContentProps,FlexProps,alignProps,IconSizes } from '../../../../utils/Values';
 import { WINDOWHEIGHT,WINDOWWIDTH } from '../../../../utils/constants';
-
-
 
 
 
@@ -19,7 +17,7 @@ export const WoListImgModalStyles = StyleSheet.create({
     backgroundColor: Colors.white,
     marginTop: 10,
     shadowColor: Colors.shadow,
-    height: (WINDOWHEIGHT * 65) / 100,
+    height: (WINDOWHEIGHT * 68) / 100,
     width: (WINDOWWIDTH * 95) / 100,
     shadowOffset: {
       width: 0,
@@ -49,11 +47,14 @@ export const WoListImgModalStyles = StyleSheet.create({
   mainImgView: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
+    flex:1,
+    flexDirection: 'row',
   },
   bottomView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
     marginTop: 10,
+    marginBottom:10,
   },
   opnLibView: {
     height: 38,
@@ -78,5 +79,13 @@ export const WoListImgModalStyles = StyleSheet.create({
     height: 20,
     width: 20,
     marginTop: 2,
+  },
+  arrowStyles:{
+    height:36,
+    width:36,
+    borderRadius:IconSizes.SEMISMALL,
+    backgroundColor:'#B2BEB5',
+    alignSelf:'center',
+    padding:paddingValues.PADDING_2,
   },
 });

@@ -53,14 +53,14 @@ const NoteDeleteModal = ({...props}) => {
             </View>
             <View style={styles.buttonContainerView4}>
               <View style={styles.buttonContainer4}>
-                <TouchableOpacity onPress={props.props}>
-                  <View style={[styles.button4, styles.cancelBgc4]}>
-                    <Text style={styles.buttonText4}>CANCEL</Text>
+                <TouchableOpacity onPress={() => deleteNote(props.noteId)}>
+                  <View style={NoteDelete2Styles.button2View}>
+                    <Text style={NoteDelete2Styles.button2Text}>Yes</Text>
                   </View>
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => deleteNote(props.noteId)}>
-                  <View style={[styles.button4, styles.deleteBgc4]}>
-                    <Text style={styles.buttonText4}>DELETE</Text>
+                <TouchableOpacity onPress={props.props}>
+                  <View style={NoteDelete2Styles.button1View}>
+                    <Text style={NoteDelete2Styles.button1Text}>No</Text>
                   </View>
                 </TouchableOpacity>
               </View>

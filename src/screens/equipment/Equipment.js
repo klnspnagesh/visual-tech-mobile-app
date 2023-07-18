@@ -31,6 +31,7 @@ const Equipment = ({route, navigation}) => {
   const [equipmentId, setEquipmentId] = React.useState('');
   const [serviceId, setServiceId] = React.useState('');
   const [workflowId, setWorkflowId] = React.useState('');
+  const [workOrderAttachments, setWorkOrderAttachments] = React.useState('');
 
   const searchFilterFunction = text => {
     searchEquipmentFilter(text, woListforFilter, setWorkOrderList, setSearch);
@@ -62,6 +63,7 @@ const Equipment = ({route, navigation}) => {
   const navToImg = it => {
     setImageModalVisible(true);
     SetWoImage(it);
+    setWorkOrderAttachments(workOrderList.attachments);
   };
 
   function chunkArray(arr, size) {
@@ -248,11 +250,14 @@ const Equipment = ({route, navigation}) => {
           onNewTagPush={''}
           handleClearAction={handleClearAction}
         />
-        <WoListImageModal
-          ImageModal={() => setImageModalVisible(false)}
-          handleImage={ImageModalVisible}
-          img={WoImage}
-        />
+  <WoListImageModal
+        ImageModal={() => setImageModalVisible(false)}
+        handleImage={ImageModalVisible}
+        activeObject={WoImage}
+        customerNum={custId}
+        workOrderAttachments={workOrderAttachments}
+        SetActiveObject={SetWoImage}
+      />
       </View>
     </View>
   );
