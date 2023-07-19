@@ -53,7 +53,6 @@ const WorkFlow = ({route, navigation, mediaUpdate}) => {
   const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
   const [DeleteTag, SetDeleteTag] = React.useState({});
   const [TagFullName, SetTagFullName] = React.useState({});
-  // const [tagsArr, setTagsArr] = React.useState(item.tags);
 
   React.useEffect(() => {
     getUpdatedWF();
@@ -166,11 +165,8 @@ const WorkFlow = ({route, navigation, mediaUpdate}) => {
   };
 
   const handlerClick = tag => {
-    //handler for Long Click
     setTagNameModalVisible(true);
     SetTagFullName(tag);
-
-    // alert('Button Pressed');
   };
 
   return (
@@ -410,7 +406,6 @@ const WorkFlow = ({route, navigation, mediaUpdate}) => {
             handleDeleteTagCloseModal={DeleteTagModalVisible}
             navigation={navigation}
             tagname={DeleteTag}
-            // tagupdate={value => tagUpdated(value)}
           />
         </View>
       )}
