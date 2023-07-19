@@ -15,6 +15,7 @@ import {
   JustifyContentProps,
   ModalPositions,
   IconSizes,
+  IconNames,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {WINDOWWIDTH, DocumentPickerTabs} from '../../../utils/constants';
@@ -22,7 +23,6 @@ import Strings from '../../../utils/Strings';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {PostAttachMediaAsync} from '../../../services/WorkFlowService';
-import {TOP_TABS_NAVIGATION} from '../../../utils/constants';
 import {PickerTypes} from '../../../utils/constants';
 import Loader from '../../../utils/Loader';
 
@@ -37,7 +37,6 @@ const AttachPickerModal = ({
   const {sono, custNo} = route.params;
 
   const [selectedDocument, setSelectedDocument] = React.useState([]);
-  const [mediaImg, setmediaImg] = React.useState({});
   const [loading, setLoading] = React.useState(false);
 
   const openDocumentPicker = async type => {
@@ -100,13 +99,9 @@ const AttachPickerModal = ({
       };
 
       const res = await PostAttachMediaAsync(inpObj);
-      console.log(res, 'testing');
       if (res.success) {
         Alert.alert(Strings.ADDEDSUCCESS);
-        // setmediaImg(res?.data?.attachment);
         handleimg(res?.data?.attachment);
-
-        // console.log(route.params.screenName, 'sudheer');
       }
     },
     [
@@ -141,7 +136,7 @@ const AttachPickerModal = ({
                     <View>
                       <View style={styles.viewStyles}>
                         <Icon
-                          name={'image'}
+                          name={IconNames.GALLERYIMAGE}
                           color={Colors.PICKERIMAGE}
                           size={IconSizes.MEDIUM}
                         />
@@ -156,7 +151,7 @@ const AttachPickerModal = ({
                     <View>
                       <View style={styles.viewStyles}>
                         <Icon
-                          name={'location'}
+                          name={IconNames.LOCATION}
                           color={Colors.PICKERLOCATION}
                           size={IconSizes.MEDIUM}
                         />
@@ -169,7 +164,7 @@ const AttachPickerModal = ({
                     <View>
                       <View style={styles.viewStyles}>
                         <Icon
-                          name={'logo-youtube'}
+                          name={IconNames.YOUTUBE}
                           color={Colors.PICKERVIDEO}
                           size={IconSizes.MEDIUM}
                         />
@@ -182,7 +177,7 @@ const AttachPickerModal = ({
                     <View>
                       <View style={styles.viewStyles}>
                         <Icon
-                          name={'musical-note'}
+                          name={IconNames.MUSICALNOTE}
                           color={Colors.PICKERAUDIO}
                           size={IconSizes.MEDIUM}
                         />
@@ -197,7 +192,7 @@ const AttachPickerModal = ({
                     <View>
                       <View style={styles.view2Styles}>
                         <Icon
-                          name={'calendar-outline'}
+                          name={IconNames.CALENDAROUTLINE}
                           color={Colors.PICKERCALENDER}
                           size={IconSizes.MEDIUM}
                         />
@@ -209,7 +204,7 @@ const AttachPickerModal = ({
                     <View>
                       <View style={styles.SecondviewStyles}>
                         <Icon
-                          name={'clipboard-outline'}
+                          name={IconNames.CLIPBORDOUTLINE}
                           color={Colors.PICKERNOTES}
                           size={IconSizes.MEDIUM}
                         />

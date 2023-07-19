@@ -33,7 +33,6 @@ const AddWorkFlowModal = ({
 
   const [selectedOptions, setSelectedOptions] = React.useState([]);
   const [specificWorkFlow, setspecificWorkFlow] = React.useState([]);
-  const [specificoption, setspecificoption] = React.useState([]);
   const [searchQuery, setSearchQuery] = React.useState('');
   const [filteredWorkflows, setFilteredWorkflows] = React.useState([]);
 

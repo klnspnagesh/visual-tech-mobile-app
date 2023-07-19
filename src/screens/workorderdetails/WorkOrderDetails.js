@@ -22,6 +22,7 @@ import Loader from '../../utils/Loader';
 import ColorModal from './ColorModal';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
+import TagNameModal from '../workorder/modals/tagdeletemodal/TagNameModal';
 import {
   IconSizes,
   YEARMONTHDATE,
@@ -74,6 +75,8 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
     React.useState(false);
   const [DeleteTag, SetDeleteTag] = React.useState({});
+  const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
+  const [TagFullName, SetTagFullName] = React.useState({});
   // const [tagsArr, setTagsArr] = React.useState(item.tags);
 
   const funExpand = item => {
@@ -117,9 +120,17 @@ const WorkOrderDetails = ({route, navigation}) => {
     setWorkflowId('');
   };
 
-  const handleTagPress = tag => {
+  const handlerLongClick = tag => {
     setDeleteTagModalVisible(true);
     SetDeleteTag(tag);
+  };
+
+  const handlerClick = tag => {
+    //handler for Long Click
+    setTagNameModalVisible(true);
+    SetTagFullName(tag);
+
+    // alert('Button Pressed');
   };
 
   const tagUpdated = value => {
@@ -249,7 +260,9 @@ const WorkOrderDetails = ({route, navigation}) => {
               </View>
               <View style={WoDetailsStyles.DetailsTagsView}>
                 {workodrDetailsTags.slice(0, 4).map(it => (
-                  <TouchableOpacity onPress={() => handleTagPress(it)}>
+                  <TouchableOpacity
+                    onLongPress={() => handlerLongClick(it)}
+                    onPress={() => handlerClick(it)}>
                     <View style={WoDetailsStyles.tagNameView} key={it.id}>
                       <Text
                         style={[
@@ -278,7 +291,9 @@ const WorkOrderDetails = ({route, navigation}) => {
                     (chunk, rowIndex) => (
                       <View key={rowIndex} style={WoDetailsStyles.detailsTags}>
                         {chunk.map((it, index) => (
-                          <TouchableOpacity onPress={() => handleTagPress(it)}>
+                          <TouchableOpacity
+                            onLongPress={() => handlerLongClick(it)}
+                            onPress={() => handlerClick(it)}>
                             <View
                               style={WoDetailsStyles.tagNameView}
                               key={it.id}>
@@ -754,6 +769,13 @@ const WorkOrderDetails = ({route, navigation}) => {
             navigation={navigation}
             tagname={DeleteTag}
             tagupdate={value => tagUpdated(value)}
+          />
+          <TagNameModal
+            handleTagNameModal={() => setTagNameModalVisible(false)}
+            handleTagNameCloseModal={TagNameModalVisible}
+            navigation={navigation}
+            tagfullname={TagFullName}
+            // tagupdate={value => tagUpdated(value)}
           />
         </View>
       )}

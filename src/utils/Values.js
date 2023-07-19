@@ -63,18 +63,26 @@ export const IconSizes = {
 };
 
 export const IconNames = {
-  CLOSE : 'close',
-  SAVE : 'save',
-  CHECKMARK : 'checkmark',
+  CLOSE: 'close',
+  SAVE: 'save',
+  CHECKMARK: 'checkmark',
   STOP: 'stop',
-  ELLIPSISVERTICAL:'ellipsis-vertical',
+  ELLIPSISVERTICAL: 'ellipsis-vertical',
   MDCHATBUBBLEELLIPSES: 'md-chatbubble-ellipses',
-  PERSON : 'person',
+  PERSON: 'person',
   SHARESOCIAL: 'share-social',
-  SEARCH : 'search',
+  SEARCH: 'search',
   TRASH: 'trash',
-  CLIPBORD:'clipboard',
-
+  CLIPBORD: 'clipboard',
+  MUSICALNOTE: 'musical-note',
+  YOUTUBE: 'logo-youtube',
+  CALENDAROUTLINE: 'calendar-outline',
+  CLIPBORDOUTLINE: 'clipboard-outline',
+  LOCATION: 'location',
+  GALLERYIMAGE: 'image',
+  CHEVRONFORWARD: 'chevron-forward',
+  CHEVRONBACKOUTLINE: 'chevron-back-outline',
+  CHEVRONUPOUTLINE: 'chevron-up-outline',
 };
 export const FlexProps = {
   DIRECTIONROW: 'row',

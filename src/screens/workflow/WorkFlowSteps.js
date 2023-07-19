@@ -1,12 +1,5 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  Image,
-  ScrollView,
-  Alert,
-} from 'react-native';
+import {View, Text, TouchableOpacity, Image, ScrollView} from 'react-native';
 import {WorkFlowStyles} from './WorkFlowStyles';
 import Strings from '../../utils/Strings';
 import {IconSizes} from '../../utils/Values';
@@ -51,10 +44,7 @@ const WorkFlowSteps = ({
   // }, [item]);
 
   const handleimgChange = img => {
-    console.log('mediaaaa', img);
-    console.log(item, 'item');
     item = [...item.attachment_list, img];
-    console.log(item, item.length, 'vijat');
     setimageget(img);
   };
 
@@ -89,17 +79,9 @@ const WorkFlowSteps = ({
   };
 
   const navToImg = it => {
-    console.log(it, 'realimage');
     setImageModalVisible(true);
     SetWoImage(it);
     setWorkOrderAttachments(item.attachment_list);
-  };
-
-  const navToVideo = it => {
-    console.log(it, 'realvideo');
-    // setImageModalVisible(true);
-    // SetWoImage(it);
-    // setWorkOrderAttachments(item.attachment_list);
   };
 
   function chunkArray(arr, size) {

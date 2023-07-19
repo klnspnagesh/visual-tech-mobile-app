@@ -8,8 +8,16 @@ import {
   Image,
   ScrollView,
   Alert,
+  StyleSheet,
 } from 'react-native';
-import {AttachmentDimensions, ModalPositions} from '../../../../utils/Values';
+import {
+  AttachmentDimensions,
+  FlexProps,
+  IconNames,
+  JustifyContentProps,
+  ModalPositions,
+  alignProps,
+} from '../../../../utils/Values';
 import {getWorkorderAttachments} from '../../../../services/WorkOrderService';
 import {WoListImgModalStyles} from './WoListImgModalStyles';
 import Strings from '../../../../utils/Strings';
@@ -19,7 +27,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import {IconSizes} from '../../../../utils/Values';
 import {WebView} from 'react-native-webview';
 import Colors from '../../../../utils/Colors';
-import {WINDOWWIDTH} from '../../../../utils/constants';
+import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../../utils/constants';
 
 const closeImg = '../../../../assets/Images/close.png';
 
@@ -35,7 +43,6 @@ export const WoListImageModal = ({
   const webviewRef = React.useRef(null);
   const [workOrderAttachImage, setWorkOrderAttachImage] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
-  const [isPlaying, setIsPlaying] = React.useState(false);
 
   const lastIndex = workOrderAttachments?.length - 1;
   const imageId = activeObject?.id;
@@ -88,10 +95,6 @@ export const WoListImageModal = ({
     }
   };
 
-  const togglePlay = () => {
-    setIsPlaying(!isPlaying);
-  };
-
   return (
     <View>
       <Modal
@@ -125,25 +128,12 @@ export const WoListImageModal = ({
                       horizontal
                       pagingEnabled
                       showsHorizontalScrollIndicator={false}>
-                      <View
-                        style={{
-                          flexDirection: 'row',
-                          // justifyContent: 'center',
-                          // alignItems: 'center',
-                        }}>
-                        {workOrderAttachImage.file_type === 'video/mp4' ? (
-                          <View
-                            style={{
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                            }}>
-                            <View
-                              style={{
-                                height: 200,
-                                width: (WINDOWWIDTH * 95) / 100,
-                                paddingHorizontal: 15,
-                                marginTop: 30,
-                              }}>
+                      <View style={styles.container}>
+                        {workOrderAttachImage?.file_type?.startsWith(
+                          'video/',
+                        ) ? (
+                          <View style={styles.videoView}>
+                            <View style={styles.webViewStyle}>
                               <WebView
                                 ref={webviewRef}
                                 source={{uri: workOrderAttachImage.attachment}}
@@ -154,12 +144,10 @@ export const WoListImageModal = ({
                               />
                             </View>
                           </View>
-                        ) : workOrderAttachImage.file_type === 'image/jpeg' ? (
-                          <View
-                            style={{
-                              paddingHorizontal: 18,
-                              alignItems: 'center',
-                            }}>
+                        ) : workOrderAttachImage?.file_type?.startsWith(
+                            'image/',
+                          ) ? (
+                          <View style={styles.imageView}>
                             <ImageZoom
                               cropWidth={AttachmentDimensions.WIDTH}
                               cropHeight={AttachmentDimensions.HEIGHT}
@@ -173,19 +161,17 @@ export const WoListImageModal = ({
                                 style={{
                                   height: AttachmentDimensions.HEIGHT,
                                   width: AttachmentDimensions.WIDTH,
-
-                                  // marginLeft: 20,
                                 }}
                               />
                             </ImageZoom>
                           </View>
                         ) : workOrderAttachImage.file_type === 'audio/mpeg' ? (
                           <View>
-                            <Text>audio</Text>
+                            <Text>{Strings.AUDIOPICKER}</Text>
                           </View>
                         ) : (
                           <View>
-                            <Text>unknown file type</Text>
+                            <Text>{Strings.UNKNOWNFILE}</Text>
                           </View>
                         )}
                       </View>
@@ -197,35 +183,25 @@ export const WoListImageModal = ({
                 <TouchableOpacity
                   onPress={handlePrevious}
                   disabled={Index > 0 ? false : true}>
-                  {Index > 0 && ( // Render the View only if Index > 0
-                    <View
-                      style={[
-                        WoListImgModalStyles.opnLibView,
-                        {opacity: Index > 0 ? 1 : 0.5},
-                      ]}>
+                  {Index > 0 && (
+                    <View style={WoListImgModalStyles.opnLibView}>
                       <Icon
-                        name={'chevron-back-outline'}
+                        name={IconNames.CHEVRONBACKOUTLINE}
                         size={IconSizes.MEDIUM}
                         style={WoListImgModalStyles.iconStyle}
                       />
-                      <Text style={{fontSize: 14, color: 'black'}}>
-                        Previous
-                      </Text>
+                      <Text style={styles.previousTxt}>{Strings.PREVIOUS}</Text>
                     </View>
                   )}
                 </TouchableOpacity>
 
                 <TouchableOpacity onPress={handleNext}>
-                  {Index < lastIndex && ( // Render the View only if Index < lastIndex
-                    <View
-                      style={[
-                        WoListImgModalStyles.opnLibView,
-                        {opacity: Index < lastIndex ? 1 : 0.5},
-                      ]}>
-                      <Text style={{fontSize: 14, color: 'black'}}>Next</Text>
-                      <View style={{marginTop: 2}}>
+                  {Index < lastIndex && (
+                    <View style={WoListImgModalStyles.opnLibView}>
+                      <Text style={styles.previousTxt}>{Strings.NEXT}</Text>
+                      <View style={styles.forwardIcon}>
                         <Icon
-                          name={'chevron-forward'}
+                          name={IconNames.CHEVRONFORWARD}
                           size={IconSizes.MEDIUM}
                           style={WoListImgModalStyles.iconStyle}
                         />
@@ -234,35 +210,13 @@ export const WoListImageModal = ({
                   )}
                 </TouchableOpacity>
               </View>
-              <View
-                style={{
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  marginBottom: 10,
-                }}>
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    height: 30,
-                    width: 120,
-                    backgroundColor: Colors.searchbgColor,
-                    borderRadius: 8,
-                    borderWidth: 1,
-                  }}>
-                  {/* <Icon
-                    name={'chevron-forward'}
-                    size={IconSizes.MEDIUM}
-                    style={WoListImgModalStyles.iconStyle}
-                  /> */}
+              <View style={styles.libMainView}>
+                <View style={styles.librarysubView}>
                   <Image
                     source={require('../../../../assets/Images/Library.png')}
-                    style={{height: 15}}
+                    style={styles.libImage}
                   />
-                  <Text style={{fontSize: 14, color: 'black'}}>
-                    Open Library
-                  </Text>
+                  <Text style={styles.openlibTxt}>{Strings.OPENLIBRARY}</Text>
                 </View>
               </View>
             </View>
@@ -272,3 +226,42 @@ export const WoListImageModal = ({
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    flexDirection: FlexProps.DIRECTIONROW,
+  },
+  videoView: {
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  webViewStyle: {
+    height: (WINDOWHEIGHT * 40) / 100,
+    width: (WINDOWWIDTH * 95) / 100,
+    paddingHorizontal: 15,
+    marginTop: 30,
+  },
+  imageView: {
+    paddingHorizontal: 18,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  previousTxt: {fontSize: 14, color: Colors.black3},
+  forwardIcon: {marginTop: 2},
+  libMainView: {
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    marginBottom: 10,
+  },
+  librarysubView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    height: 30,
+    width: 120,
+    backgroundColor: Colors.searchbgColor,
+    borderRadius: 8,
+    borderWidth: 1,
+  },
+  libImage: {height: 15},
+  openlibTxt: {fontSize: 14, color: Colors.black3},
+});

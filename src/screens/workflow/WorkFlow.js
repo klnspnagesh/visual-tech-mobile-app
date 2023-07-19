@@ -14,6 +14,7 @@ import {IconNames, IconSizes} from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import ColorModal from '../workorderdetails/ColorModal';
 import CompleteWoModal from '../workflow/WorkFlowModals/CompleteWoModal';
+import TagNameModal from '../workorder/modals/tagdeletemodal/TagNameModal';
 import {
   getWorkFlowsAsync,
   deleteWorkFlowAsync,
@@ -23,9 +24,9 @@ import WorkFlowSteps from './WorkFlowSteps';
 import Loader from '../../utils/Loader';
 import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
 import DeleteWorkFlowModal from './WorkFlowModals/DeleteWorkFlowModal';
+import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
 
 const WorkFlow = ({route, navigation, mediaUpdate}) => {
-  console.log(route.params.mediaUpdate, 'update');
   const sono = route.params.sono;
   const customerNum = route.params.custNo;
 
@@ -44,18 +45,21 @@ const WorkFlow = ({route, navigation, mediaUpdate}) => {
   const [deleteobj, setdeleteobj] = React.useState('');
   const [DeleteWorkFlowModalVisible, SetDeleteWorkFlowModalVisible] =
     React.useState(false);
-  const [workorderDetailsTags, setworkodrDetailsTags] = React.useState([]);
   const [workorderwfId, setworkorderwfId] = React.useState('');
   const [delWorkflowname, setdelWorkflowname] = React.useState('');
   const [workorderworkflowId, setWorkorderworkflowId] = React.useState('');
+  const [DeleteTagModalVisible, setDeleteTagModalVisible] =
+    React.useState(false);
+  const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
+  const [DeleteTag, SetDeleteTag] = React.useState({});
+  const [TagFullName, SetTagFullName] = React.useState({});
+  // const [tagsArr, setTagsArr] = React.useState(item.tags);
 
   React.useEffect(() => {
     getUpdatedWF();
   }, [getUpdatedWF]);
 
-  React.useEffect(() => {
-    console.log(route.params);
-  }, [route.params]);
+  React.useEffect(() => {}, [route.params]);
 
   const getUpdatedWF = React.useCallback(async () => {
     if (route.params?.screenName) {
@@ -73,6 +77,10 @@ const WorkFlow = ({route, navigation, mediaUpdate}) => {
     setWorkflowId('');
     setWorkorderworkflowId('');
   };
+  // const tagUpdated = value => {
+  //   const updateTagArr = tagsArr.filter(it => it.id !== value.id);
+  //   setTagsArr(updateTagArr);
+  // };
 
   const handleNewTagPush = tag => {
     const updatedWorkflows = workflows?.map(workflow => {
@@ -151,6 +159,19 @@ const WorkFlow = ({route, navigation, mediaUpdate}) => {
     }
     return chunkedArr;
   }
+
+  const handlerLongClick = tag => {
+    setDeleteTagModalVisible(true);
+    SetDeleteTag(tag);
+  };
+
+  const handlerClick = tag => {
+    //handler for Long Click
+    setTagNameModalVisible(true);
+    SetTagFullName(tag);
+
+    // alert('Button Pressed');
+  };
 
   return (
     <ScrollView style={WorkFlowStyles.mainView}>
@@ -241,19 +262,23 @@ const WorkFlow = ({route, navigation, mediaUpdate}) => {
                   <View>
                     <View style={WorkFlowStyles.tagsView}>
                       {it.tags.slice(0, 4).map(tagnames => (
-                        <View
-                          style={WoDetailsStyles.tagNameView}
-                          key={tagnames.id}>
-                          <Text
-                            style={[
-                              WoDetailsStyles.tagnameColorStyle,
-                              {backgroundColor: tagnames.color},
-                            ]}>
-                            {tagnames.name && tagnames.name.length > 8
-                              ? tagnames.name.substring(0, 8)
-                              : tagnames.name || Strings.TAGEMPTY}
-                          </Text>
-                        </View>
+                        <TouchableOpacity
+                          onLongPress={() => handlerLongClick(tagnames)}
+                          onPress={() => handlerClick(tagnames)}>
+                          <View
+                            style={WoDetailsStyles.tagNameView}
+                            key={tagnames.id}>
+                            <Text
+                              style={[
+                                WoDetailsStyles.tagnameColorStyle,
+                                {backgroundColor: tagnames.color},
+                              ]}>
+                              {tagnames.name && tagnames.name.length > 8
+                                ? tagnames.name.substring(0, 8)
+                                : tagnames.name || Strings.TAGEMPTY}
+                            </Text>
+                          </View>
+                        </TouchableOpacity>
                       ))}
                       {it.tags.length > 4 &&
                         !tagViewExpanded[it.workflow_id] && (
@@ -372,6 +397,20 @@ const WorkFlow = ({route, navigation, mediaUpdate}) => {
             workflow={delworkflowId}
             delobject={deleteobj}
             route={route}
+          />
+          <TagNameModal
+            handleTagNameModal={() => setTagNameModalVisible(false)}
+            handleTagNameCloseModal={TagNameModalVisible}
+            navigation={navigation}
+            tagfullname={TagFullName}
+            // tagupdate={value => tagUpdated(value)}
+          />
+          <DeleteTagModal
+            handleDeleteTagModal={() => setDeleteTagModalVisible(false)}
+            handleDeleteTagCloseModal={DeleteTagModalVisible}
+            navigation={navigation}
+            tagname={DeleteTag}
+            // tagupdate={value => tagUpdated(value)}
           />
         </View>
       )}
