@@ -26,6 +26,7 @@ const TagNameModal = ({
   handleTagNameCloseModal,
   tagfullname,
 }) => {
+  console.log(tagfullname);
   return (
     <View>
       <Modal

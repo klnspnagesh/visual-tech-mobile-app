@@ -28,6 +28,7 @@ import {IconSizes} from '../../../../utils/Values';
 import {WebView} from 'react-native-webview';
 import Colors from '../../../../utils/Colors';
 import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../../utils/constants';
+import Sound from 'react-native-sound';
 
 const closeImg = '../../../../assets/Images/close.png';
 
@@ -40,6 +41,8 @@ export const WoListImageModal = ({
   Index,
   handleImageIndex,
 }) => {
+  // console.log(activeObject, 'active');
+
   const webviewRef = React.useRef(null);
   const [workOrderAttachImage, setWorkOrderAttachImage] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
@@ -165,10 +168,20 @@ export const WoListImageModal = ({
                               />
                             </ImageZoom>
                           </View>
-                        ) : workOrderAttachImage.file_type === 'audio/mpeg' ? (
-                          <View>
-                            <Text>{Strings.AUDIOPICKER}</Text>
-                          </View>
+                        ) : workOrderAttachImage.file_type?.startsWith(
+                            'audio/mp3',
+                          ) ? (
+                          <TouchableOpacity>
+                            <View style={styles.webViewaudioStyle}>
+                              <WebView
+                                ref={webviewRef}
+                                source={{uri: workOrderAttachImage.attachment}}
+                                injectedJavaScript={`
+                                document.getElementsByTagName("audio")[0].removeAttribute("autoplay"); // this one was the key for me!
+                            `}
+                              />
+                            </View>
+                          </TouchableOpacity>
                         ) : (
                           <View>
                             <Text>{Strings.UNKNOWNFILE}</Text>
@@ -236,6 +249,12 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
   },
   webViewStyle: {
+    height: (WINDOWHEIGHT * 40) / 100,
+    width: (WINDOWWIDTH * 95) / 100,
+    paddingHorizontal: 15,
+    marginTop: 30,
+  },
+  webViewaudioStyle: {
     height: (WINDOWHEIGHT * 40) / 100,
     width: (WINDOWWIDTH * 95) / 100,
     paddingHorizontal: 15,

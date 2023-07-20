@@ -6,10 +6,14 @@ import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {FlexProps, IconNames, IconSizes} from '../../utils/Values';
 import Colors from '../../utils/Colors';
+import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 
 const WorkFlowAttachments = ({media, data}) => {
   const [imagedata, setimagedata] = React.useState(media);
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
+  const [ImageModalVisible, setImageModalVisible] = React.useState(false);
+  const [imageindex, setImageindex] = React.useState(0);
+  const [WoImage, SetWoImage] = React.useState('');
 
   function chunkArray(arr, size) {
     const chunkedArr = [];
@@ -21,6 +25,12 @@ const WorkFlowAttachments = ({media, data}) => {
     }
     return chunkedArr;
   }
+
+  const navToImg = (it, index) => {
+    setImageModalVisible(true);
+    setImageindex(index);
+    SetWoImage(it);
+  };
 
   React.useEffect(() => {
     if (data && Object.keys(data).length > 0) {
@@ -34,7 +44,7 @@ const WorkFlowAttachments = ({media, data}) => {
       <View style={styles.mainView}>
         {imagedata.slice(0, 5).map(it => (
           <View style={styles.mainView}>
-            <TouchableOpacity key={it.ID}>
+            <TouchableOpacity key={it.ID} onPress={() => navToImg(it)}>
               <Image
                 source={{uri: it.thumbnail}}
                 style={WorkFlowStyles.attachment}
@@ -58,7 +68,7 @@ const WorkFlowAttachments = ({media, data}) => {
           <View style={Workorderstyles.expandimagetagView}>
             {chunkArray(imagedata.slice(5), 5).map((chunk, rowIndex) => (
               <View key={rowIndex} style={Workorderstyles.secondimgExpanded}>
-                {chunk.map((it, index) => (
+                {chunk.map(it => (
                   <View style={Workorderstyles.specificImg} key={it.ID}>
                     <TouchableOpacity>
                       <Image
@@ -83,6 +93,17 @@ const WorkFlowAttachments = ({media, data}) => {
           </View>
         )}
       </View>
+
+      <WoListImageModal
+        ImageModal={() => setImageModalVisible(false)}
+        handleImage={ImageModalVisible}
+        activeObject={WoImage}
+        // customerNum={CustNo}
+        workOrderAttachments={media}
+        SetActiveObject={SetWoImage}
+        Index={imageindex}
+        // handleImageIndex={handleImageIndex}
+      />
     </View>
   );
 };

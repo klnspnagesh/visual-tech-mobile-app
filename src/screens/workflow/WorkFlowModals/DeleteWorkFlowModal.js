@@ -13,11 +13,8 @@ import Colors from '../../../utils/Colors';
 import {ModalPositions} from '../../../utils/Values';
 
 const DeleteWorkFlowModal = ({
-  route,
   handleDeleteWorkFlowModal,
   handleDeleteWorkflowCloseModal,
-  workflow,
-  workflowname,
   delobject,
   DeleteWorkFlowsFun,
 }) => {

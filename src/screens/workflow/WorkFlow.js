@@ -26,7 +26,7 @@ import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
 import DeleteWorkFlowModal from './WorkFlowModals/DeleteWorkFlowModal';
 import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
 
-const WorkFlow = ({route, navigation, mediaUpdate}) => {
+const WorkFlow = ({route, navigation}) => {
   const sono = route.params.sono;
   const customerNum = route.params.custNo;
 
@@ -46,13 +46,13 @@ const WorkFlow = ({route, navigation, mediaUpdate}) => {
   const [DeleteWorkFlowModalVisible, SetDeleteWorkFlowModalVisible] =
     React.useState(false);
   const [workorderwfId, setworkorderwfId] = React.useState('');
-  const [delWorkflowname, setdelWorkflowname] = React.useState('');
   const [workorderworkflowId, setWorkorderworkflowId] = React.useState('');
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
     React.useState(false);
   const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
   const [DeleteTag, SetDeleteTag] = React.useState({});
   const [TagFullName, SetTagFullName] = React.useState({});
+  const [workflowData, setWorkflowData] = React.useState({});
 
   React.useEffect(() => {
     getUpdatedWF();
@@ -76,10 +76,6 @@ const WorkFlow = ({route, navigation, mediaUpdate}) => {
     setWorkflowId('');
     setWorkorderworkflowId('');
   };
-  // const tagUpdated = value => {
-  //   const updateTagArr = tagsArr.filter(it => it.id !== value.id);
-  //   setTagsArr(updateTagArr);
-  // };
 
   const handleNewTagPush = tag => {
     const updatedWorkflows = workflows?.map(workflow => {
@@ -107,7 +103,6 @@ const WorkFlow = ({route, navigation, mediaUpdate}) => {
     setdeleteobj(it);
     setdelWorkflowId(it.workflow_id);
     setworkordWrkflowId(it.work_order_workflow_id);
-    setdelWorkflowname(it.workflow_name);
     SetDeleteWorkFlowModalVisible(true, deleteobj);
   };
 
@@ -131,7 +126,7 @@ const WorkFlow = ({route, navigation, mediaUpdate}) => {
       delworkordWrkflowId,
       sono,
     );
-    if (res.success === true) {
+    if (res.success) {
       Alert.alert(Strings.DELETESUCCESS);
       const deletedWFArr = workflows.filter(
         item => item.work_order_workflow_id !== delworkordWrkflowId,
@@ -140,6 +135,14 @@ const WorkFlow = ({route, navigation, mediaUpdate}) => {
       SetDeleteWorkFlowModalVisible(false);
     }
   }, [delworkflowId, delworkordWrkflowId, sono, workflows]);
+
+  const handleWorkflowData = (stepName, data, date) => {
+    setWorkflowData(prevData => ({
+      ...prevData,
+      [stepName]: data,
+      date,
+    }));
+  };
 
   React.useEffect(() => {
     setServiceId('');
@@ -167,6 +170,26 @@ const WorkFlow = ({route, navigation, mediaUpdate}) => {
   const handlerClick = tag => {
     setTagNameModalVisible(true);
     SetTagFullName(tag);
+  };
+
+  const getWorkflowStepLength = workflow => {
+    return workflow.Workflows_steps.length;
+  };
+
+  const handleTagDeletePush = tagId => {
+    const updatedWorkflows = workflows.map(workflow => {
+      if (workflow.work_order_workflow_id === workorderworkflowId) {
+        const updatedTags = workflow.tags.filter(tag => tag.id !== tagId);
+
+        return {...workflow, tags: updatedTags};
+      }
+
+      return workflow;
+    });
+
+    setworkflows(updatedWorkflows);
+
+    setWorkorderworkflowId('');
   };
 
   return (
@@ -206,6 +229,12 @@ const WorkFlow = ({route, navigation, mediaUpdate}) => {
                           <View>
                             <Text style={WorkFlowStyles.workflownameView}>
                               {it.workflow_name}
+                            </Text>
+                          </View>
+
+                          <View>
+                            <Text style={WorkFlowStyles.stepsCount}>
+                              ({getWorkflowStepLength(it)})
                             </Text>
                           </View>
                         </View>
@@ -259,7 +288,10 @@ const WorkFlow = ({route, navigation, mediaUpdate}) => {
                     <View style={WorkFlowStyles.tagsView}>
                       {it.tags.slice(0, 4).map(tagnames => (
                         <TouchableOpacity
-                          onLongPress={() => handlerLongClick(tagnames)}
+                          onLongPress={() => {
+                            handlerLongClick(tagnames);
+                            setWorkorderworkflowId(it?.work_order_workflow_id);
+                          }}
                           onPress={() => handlerClick(tagnames)}>
                           <View
                             style={WoDetailsStyles.tagNameView}
@@ -294,19 +326,28 @@ const WorkFlow = ({route, navigation, mediaUpdate}) => {
                               key={rowIndex}
                               style={WoDetailsStyles.detailsTags}>
                               {chunk.map(tg => (
-                                <View
-                                  style={WoDetailsStyles.tagNameView}
-                                  key={tg.id}>
-                                  <Text
-                                    style={[
-                                      WoDetailsStyles.tagnameColorStyle,
-                                      {backgroundColor: tg.color},
-                                    ]}>
-                                    {tg.name && tg.name.length > 8
-                                      ? tg.name.substring(0, 8)
-                                      : tg.name || Strings.TAGEMPTY}
-                                  </Text>
-                                </View>
+                                <TouchableOpacity
+                                  onLongPress={() => {
+                                    handlerLongClick(tg);
+                                    setWorkorderworkflowId(
+                                      it?.work_order_workflow_id,
+                                    );
+                                  }}
+                                  onPress={() => handlerClick(tg)}>
+                                  <View
+                                    style={WoDetailsStyles.tagNameView}
+                                    key={tg.id}>
+                                    <Text
+                                      style={[
+                                        WoDetailsStyles.tagnameColorStyle,
+                                        {backgroundColor: tg.color},
+                                      ]}>
+                                      {tg.name && tg.name.length > 8
+                                        ? tg.name.substring(0, 8)
+                                        : tg.name || Strings.TAGEMPTY}
+                                    </Text>
+                                  </View>
+                                </TouchableOpacity>
                               ))}
                               {rowIndex ===
                                 chunkArray(it.tags.slice(4), 4).length - 1 && (
@@ -335,7 +376,9 @@ const WorkFlow = ({route, navigation, mediaUpdate}) => {
                             item={item}
                             route={route}
                             customerNum={customerNum}
+                            onChange={handleWorkflowData}
                           />
+
                           <View style={WorkFlowStyles.labelGap} />
                         </View>
                       ))}
@@ -399,13 +442,14 @@ const WorkFlow = ({route, navigation, mediaUpdate}) => {
             handleTagNameCloseModal={TagNameModalVisible}
             navigation={navigation}
             tagfullname={TagFullName}
-            // tagupdate={value => tagUpdated(value)}
           />
           <DeleteTagModal
             handleDeleteTagModal={() => setDeleteTagModalVisible(false)}
             handleDeleteTagCloseModal={DeleteTagModalVisible}
             navigation={navigation}
             tagname={DeleteTag}
+            onHandleTagDeletePush={handleTagDeletePush}
+            action={'workflow'}
           />
         </View>
       )}

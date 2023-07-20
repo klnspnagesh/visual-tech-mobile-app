@@ -29,7 +29,6 @@ import Loader from '../../../utils/Loader';
 const AttachPickerModal = ({
   handleAttachPickerModal,
   handleAttachPickerCloseModal,
-  navigation,
   route,
   selectedStep,
   handleimg,

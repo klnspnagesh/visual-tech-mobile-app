@@ -29,6 +29,7 @@ import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal
 import TagNameModal from '../modals/tagdeletemodal/TagNameModal';
 
 const WoList = ({item, navigation}) => {
+  console.log(item, 'test');
   const CustNo = item.Customer.id;
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
   const [tagViewExpanded, settagViewExpanded] = React.useState(false);
@@ -271,7 +272,7 @@ const WoList = ({item, navigation}) => {
                       <View
                         key={rowIndex}
                         style={Workorderstyles.threeIconsRow}>
-                        {chunk.map((it, index) => (
+                        {chunk.map(it => (
                           <TouchableOpacity
                             onLongPress={() => handlerLongClick(it)}
                             onPress={() => handlerClick(it, item.id)}>
@@ -433,7 +434,8 @@ const WoList = ({item, navigation}) => {
                             <View
                               style={Workorderstyles.specificImg}
                               key={it.ID}>
-                              <TouchableOpacity onPress={() => navToImg(it)}>
+                              <TouchableOpacity
+                                onPress={() => navToImg(it, index)}>
                                 <Image
                                   source={{uri: it.thumbnail}}
                                   style={Workorderstyles.imageStyle}
@@ -492,7 +494,6 @@ const WoList = ({item, navigation}) => {
         navigation={navigation}
         tagfullname={TagFullName}
         workordernum={Wonum}
-        // tagupdate={value => tagUpdated(value)}
       />
     </View>
   );

@@ -85,7 +85,6 @@ const AddWorkFlowModal = ({
         customerName: route.customerName,
         jobStatus: route.jobStatus,
         screenName: Strings.WORKFLOW,
-        // addedWorkflow: option,
       });
     }
     setSelectedOptions([]);
@@ -117,14 +116,12 @@ const AddWorkFlowModal = ({
     );
 
     if (isSelected) {
-      // If the option is already selected, remove it from the selectedOptions array
       setSelectedOptions(prevOptions =>
         prevOptions.filter(
           selectedOption => selectedOption.workflow_id !== option.workflow_id,
         ),
       );
     } else {
-      // If the option is not selected, add it to the selectedOptions array
       setSelectedOptions(prevOptions => [...prevOptions, option]);
     }
   };

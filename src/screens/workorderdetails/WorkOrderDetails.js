@@ -77,7 +77,6 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [DeleteTag, SetDeleteTag] = React.useState({});
   const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
   const [TagFullName, SetTagFullName] = React.useState({});
-  // const [tagsArr, setTagsArr] = React.useState(item.tags);
 
   const funExpand = item => {
     switch (item) {
@@ -126,11 +125,8 @@ const WorkOrderDetails = ({route, navigation}) => {
   };
 
   const handlerClick = tag => {
-    //handler for Long Click
     setTagNameModalVisible(true);
     SetTagFullName(tag);
-
-    // alert('Button Pressed');
   };
 
   const tagUpdated = value => {
@@ -775,7 +771,6 @@ const WorkOrderDetails = ({route, navigation}) => {
             handleTagNameCloseModal={TagNameModalVisible}
             navigation={navigation}
             tagfullname={TagFullName}
-            // tagupdate={value => tagUpdated(value)}
           />
         </View>
       )}
