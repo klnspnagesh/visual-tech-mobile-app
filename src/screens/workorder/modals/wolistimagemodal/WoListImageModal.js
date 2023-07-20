@@ -41,8 +41,6 @@ export const WoListImageModal = ({
   Index,
   handleImageIndex,
 }) => {
-  // console.log(activeObject, 'active');
-
   const webviewRef = React.useRef(null);
   const [workOrderAttachImage, setWorkOrderAttachImage] = React.useState([]);
   const [loading, setLoading] = React.useState(true);

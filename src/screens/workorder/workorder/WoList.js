@@ -29,7 +29,6 @@ import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal
 import TagNameModal from '../modals/tagdeletemodal/TagNameModal';
 
 const WoList = ({item, navigation}) => {
-  console.log(item, 'test');
   const CustNo = item.Customer.id;
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
   const [tagViewExpanded, settagViewExpanded] = React.useState(false);
