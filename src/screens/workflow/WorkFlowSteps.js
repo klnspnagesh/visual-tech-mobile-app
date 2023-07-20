@@ -12,6 +12,7 @@ import Search from '../workorder/search/Search';
 import {ContentTypes, Status, WINDOWWIDTH} from '../../utils/constants';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
+import WorkFlowAttachments from './WorkFlowAttachments';
 
 const WorkFlowSteps = ({
   item,
@@ -23,19 +24,48 @@ const WorkFlowSteps = ({
 }) => {
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
     React.useState(false);
+
   const [isToggleOn, setIsToggleOn] = React.useState(false);
   const [checked, setChecked] = React.useState(defaultChecked || false);
   const [isDatePickerVisible, setDatePickerVisibility] = React.useState(false);
-  const [textInputValue, setTextInputValue] = React.useState('');
   const [isDropDownExpanded, setDropDownExpanded] = React.useState(false);
   const [selectedOption, setSelectedOption] = React.useState('');
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
-  const [workOrderAttachments, setWorkOrderAttachments] = React.useState('');
+  const [workOrderAttachments, setWorkOrderAttachments] = React.useState(
+    item.attachment_list,
+  );
+  const [imageget, setimageget] = React.useState('');
+  const [textInputValues, setTextInputValues] = React.useState({});
+  const [selectedDate, setSelectedDate] = React.useState(new Date());
+
+  const handleTextInputChange = (key, text, date) => {
+    setTextInputValues(prevValues => ({...prevValues, [key]: text}));
+    setIsToggleOn(text !== '');
+    if (onChange) {
+      onChange(item.name, text, selectedDate);
+    }
+  };
+
+  const handleDateChange = date => {
+    setSelectedDate(date);
+  };
+
+  const handleimgChange = img => {
+    item = [...item.attachment_list, img];
+    setimageget(img);
+    setIsToggleOn(true);
+  };
 
   const handleToggle = () => {
-    setIsToggleOn(prevState => !prevState);
+    // Check if the attachment list has a length greater than one
+    const hasAttachments = item.attachment_list.length > 1;
+
+    // If there are attachments, then the toggle should be set to the opposite of its current value
+    if (hasAttachments) {
+      setIsToggleOn(prevState => !prevState);
+    }
   };
   const handleCheckbox = () => {
     const newChecked = !checked;
@@ -44,11 +74,6 @@ const WorkFlowSteps = ({
       onChange(newChecked);
     }
     setIsToggleOn(newChecked);
-  };
-
-  const handleTextInputChange = text => {
-    setTextInputValue(text);
-    setIsToggleOn(text !== '');
   };
 
   const showDatePicker = () => {
@@ -62,12 +87,13 @@ const WorkFlowSteps = ({
   const handleConfirm = date => {
     hideDatePicker();
     setIsToggleOn(true);
+    handleDateChange(date);
   };
 
   const navToImg = it => {
     setImageModalVisible(true);
     SetWoImage(it);
-    setWorkOrderAttachments(item.attachments);
+    setWorkOrderAttachments(item.attachment_list);
   };
 
   function chunkArray(arr, size) {
@@ -126,63 +152,49 @@ const WorkFlowSteps = ({
               </View>
             </View>
             <ScrollView>
-              <TouchableOpacity>
-                <View style={WorkFlowStyles.attachmentView}>
-                  {item.attachment_list.slice(0, 5).map(it => (
-                    <TouchableOpacity onPress={() => navToImg(it)}>
-                      <Image
-                        key={it.ID}
-                        source={{uri: it.thumbnail}}
-                        style={WorkFlowStyles.attachment}
-                      />
-                    </TouchableOpacity>
-                  ))}
-                  {item.attachment_list.length > 3 && !imageViewExpanded && (
+              <View style={WorkFlowStyles.attachmentView}>
+                <View key={item.attachment_list}>
+                  <WorkFlowAttachments
+                    key={item.attachment_list}
+                    media={item.attachment_list}
+                    route={route}
+                    data={imageget}
+                  />
+                </View>
+              </View>
+              {imageViewExpanded && item.attachment_list.length > 1 && (
+                <View style={Workorderstyles.expandimagetagView}>
+                  {chunkArray(item.attachment_list.slice(5), 5).map(
+                    (chunk, rowIndex) => (
+                      <View
+                        key={rowIndex}
+                        style={Workorderstyles.secondimgExpanded}>
+                        {chunk.map(it => (
+                          <View style={Workorderstyles.specificImg} key={it.ID}>
+                            <TouchableOpacity onPress={() => navToImg(it)}>
+                              <Image
+                                source={{uri: it.thumbnail}}
+                                style={Workorderstyles.imageStyle}
+                              />
+                            </TouchableOpacity>
+                          </View>
+                        ))}
+                      </View>
+                    ),
+                  )}
+                  {imageViewExpanded === true && (
                     <TouchableOpacity
-                      onPress={() => setimageViewExpanded(true)}>
-                      <Image
-                        source={require('../../assets/Images/elipsehorizontal.png')}
-                        style={Workorderstyles.imagethreedots}
+                      onPress={() => setimageViewExpanded(false)}>
+                      <Icon
+                        name="chevron-up-outline"
+                        size={22}
+                        color={Colors.black2}
+                        style={Workorderstyles.imgLstIcon}
                       />
                     </TouchableOpacity>
                   )}
                 </View>
-                {imageViewExpanded && item.attachment_list.length > 1 && (
-                  <View style={Workorderstyles.expandimagetagView}>
-                    {chunkArray(item.attachment_list.slice(5), 5).map(
-                      (chunk, rowIndex) => (
-                        <View
-                          key={rowIndex}
-                          style={Workorderstyles.secondimgExpanded}>
-                          {chunk.map((it, index) => (
-                            <View
-                              style={Workorderstyles.specificImg}
-                              key={it.ID}>
-                              <TouchableOpacity onPress={() => navToImg(it)}>
-                                <Image
-                                  source={{uri: it.thumbnail}}
-                                  style={Workorderstyles.imageStyle}
-                                />
-                              </TouchableOpacity>
-                            </View>
-                          ))}
-                        </View>
-                      ),
-                    )}
-                    {imageViewExpanded === true && (
-                      <TouchableOpacity
-                        onPress={() => setimageViewExpanded(false)}>
-                        <Icon
-                          name="chevron-up-outline"
-                          size={22}
-                          color={Colors.black2}
-                          style={Workorderstyles.imgLstIcon}
-                        />
-                      </TouchableOpacity>
-                    )}
-                  </View>
-                )}
-              </TouchableOpacity>
+              )}
             </ScrollView>
           </View>
         ) : item.type === ContentTypes.NUMERIC ? (
@@ -222,8 +234,10 @@ const WorkFlowSteps = ({
             <View style={WorkFlowStyles.textInptStyle}>
               <View style={WorkFlowStyles.searchandtextView}>
                 <Search
-                  onChangeText={handleTextInputChange}
-                  value={textInputValue}
+                  onChangeText={text =>
+                    handleTextInputChange(item.name, text, selectedDate)
+                  }
+                  value={textInputValues[item.name] || ''}
                   width={(WINDOWWIDTH * 60) / 100}
                   height={30}
                   borderWidth={1}
@@ -234,11 +248,13 @@ const WorkFlowSteps = ({
                   placeholderTextColor={Colors.detailsSearch}
                 />
                 <View style={WorkFlowStyles.customtxtinptView}>
-                  <View style={WorkFlowStyles.customTextInput}>
-                    <Text style={WorkFlowStyles.customText}>
-                      {Strings.MILES}
-                    </Text>
-                  </View>
+                  <TouchableOpacity>
+                    <View style={WorkFlowStyles.customTextInput}>
+                      <Text style={WorkFlowStyles.customText}>
+                        {Strings.MILES}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
                 </View>
               </View>
             </View>
@@ -480,15 +496,17 @@ const WorkFlowSteps = ({
         navigation={navigation}
         route={route}
         selectedStep={item}
+        handleimg={handleimgChange}
       />
       <DateTimePickerModal
         isVisible={isDatePickerVisible}
         mode="date"
         onConfirm={handleConfirm}
         onCancel={hideDatePicker}
+        date={selectedDate}
       />
 
-<WoListImageModal
+      <WoListImageModal
         ImageModal={() => setImageModalVisible(false)}
         handleImage={ImageModalVisible}
         activeObject={WoImage}

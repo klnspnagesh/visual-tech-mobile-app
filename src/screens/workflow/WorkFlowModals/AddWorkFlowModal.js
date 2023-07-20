@@ -31,9 +31,8 @@ const AddWorkFlowModal = ({
 }) => {
   const {sono} = route;
 
-  const [selectedOption, setSelectedOption] = React.useState(0);
+  const [selectedOptions, setSelectedOptions] = React.useState([]);
   const [specificWorkFlow, setspecificWorkFlow] = React.useState([]);
-  const [specificoption, setspecificoption] = React.useState([]);
   const [searchQuery, setSearchQuery] = React.useState('');
   const [filteredWorkflows, setFilteredWorkflows] = React.useState([]);
 
@@ -64,59 +63,67 @@ const AddWorkFlowModal = ({
   );
 
   const PostWorkFlows = React.useCallback(async () => {
+    let workFlowArr = [];
+    selectedOptions.forEach(async option => {
+      const workflowObj = {
+        workflow: option.workflow_id,
+        note: option.workflow_name,
+        label: option.workflow_name,
+      };
+      workFlowArr = [...workFlowArr, workflowObj];
+    });
     const inpObj = {
-      workorder: sono,
-      workflow: selectedOption.workflow_id,
-      note: specificoption.workflow_name,
-      label: specificoption.workflow_name,
+      workorder_id: sono,
+      workflows: [...workFlowArr],
     };
 
     const res = await PostWorkFlowsAsync(inpObj);
     if (res.success) {
-      setSelectedOption(0);
       navigation.navigate(TOP_TABS_NAVIGATION, {
         sono: route.sono,
         custNo: route.custNo,
         customerName: route.customerName,
         jobStatus: route.jobStatus,
         screenName: Strings.WORKFLOW,
-        addedWorkflow: specificoption,
       });
     }
+    setSelectedOptions([]);
+    handleAddWorkFlowModal();
+    handleWorkFlowHeaderModal();
   }, [
+    handleAddWorkFlowModal,
+    handleWorkFlowHeaderModal,
     navigation,
     route.custNo,
     route.customerName,
     route.jobStatus,
     route.sono,
-    selectedOption.workflow_id,
+    selectedOptions,
     sono,
-    specificoption,
   ]);
 
   const handleButtonClick = () => {
-    if (!selectedOption) {
+    if (selectedOptions.length === 0) {
       Alert.alert(Strings.SELECTWORKFLOW);
       return;
     }
     PostWorkFlows();
-    handleAddWorkFlowModal();
-    handleWorkFlowHeaderModal();
   };
 
   const handleOptionSelect = option => {
-    setspecificoption(option);
+    const isSelected = selectedOptions.some(
+      selectedOption => selectedOption.workflow_id === option.workflow_id,
+    );
 
-    setSelectedOption(prevOption => {
-      if (prevOption?.workflow_id === option.workflow_id) {
-        // If the option is already selected, deselect it
-        return 0;
-      } else {
-        // If the option is not selected, select it
-        return option;
-      }
-    });
-    setspecificoption(option);
+    if (isSelected) {
+      setSelectedOptions(prevOptions =>
+        prevOptions.filter(
+          selectedOption => selectedOption.workflow_id !== option.workflow_id,
+        ),
+      );
+    } else {
+      setSelectedOptions(prevOptions => [...prevOptions, option]);
+    }
   };
 
   const handleSearchQueryChange = query => {
@@ -211,12 +218,17 @@ const AddWorkFlowModal = ({
                               <View
                                 style={[
                                   WorkFlowModalStyles.checkbox,
-                                  selectedOption?.workflow_id ===
-                                    option.workflow_id &&
-                                    WorkFlowModalStyles.checkboxSelected,
+                                  selectedOptions.some(
+                                    selectedOption =>
+                                      selectedOption.workflow_id ===
+                                      option.workflow_id,
+                                  ) && WorkFlowModalStyles.checkboxSelected,
                                 ]}>
-                                {selectedOption?.workflow_id ===
-                                  option.workflow_id && (
+                                {selectedOptions.some(
+                                  selectedOption =>
+                                    selectedOption.workflow_id ===
+                                    option.workflow_id,
+                                ) && (
                                   <Icon
                                     name={Strings.CHECKMARK}
                                     size={IconSizes.SMALL}

@@ -7,6 +7,7 @@ import {
   FlexProps,
   alignProps,
   JustifyContentProps,
+  FontWeight,
 } from '../../utils/Values';
 import {WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
 
@@ -139,7 +140,7 @@ export const WorkFlowStyles = StyleSheet.create({
     fontSize: 14,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
-     marginTop: 3,
+    marginTop: 3,
   },
   cmpltBtnMainView: {
     paddingHorizontal: 15,
@@ -263,20 +264,29 @@ export const WorkFlowStyles = StyleSheet.create({
   },
   woname: {marginLeft: 2, flexDirection: FlexProps.DIRECTIONROW},
   nameStyle: {flexDirection: FlexProps.DIRECTIONROW},
-  starView:{flexDirection: FlexProps.DIRECTIONROW, marginTop: 10, marginRight: 4},
-  attachment:{height: 48, width: 48, marginLeft: 8},
-  attachmentView:{marginTop: 5, flexDirection: FlexProps.DIRECTIONROW},
-  iconView:{
+  starView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    marginTop: 10,
+    marginRight: 4,
+  },
+  attachment: {height: 48, width: 48, marginLeft: 8},
+  attachmentView: {marginTop: 5, flexDirection: FlexProps.DIRECTIONROW},
+  iconView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  addTagView:{flexDirection: FlexProps.DIRECTIONROW, marginRight: 10},
-  addTagsecondView:{marginTop: 8, marginRight: 5},
-  delIconView:{marginTop: 9},
-  tagsexpand:{paddingHorizontal: 13},
-  tagsView:{flexDirection: FlexProps.DIRECTIONROW, paddingHorizontal: 15},
-  recentlyAddedWorkflow:Colors.red,
-  highlightedWorkflow:{
-    backgroundColor:'#f0f5f5',
+  addTagView: {flexDirection: FlexProps.DIRECTIONROW, marginRight: 10},
+  addTagsecondView: {marginTop: 8, marginRight: 5},
+  delIconView: {marginTop: 9},
+  tagsexpand: {paddingHorizontal: 13},
+  tagsView: {flexDirection: FlexProps.DIRECTIONROW, paddingHorizontal: 15},
+  recentlyAddedWorkflow: Colors.red,
+  highlightedWorkflow: {
+    backgroundColor: '#f0f5f5',
+  },
+  stepsCount: {
+    marginTop: 8,
+    paddingHorizontal: 5,
+    fontWeight: FontWeight.BOLD,
   },
 });
