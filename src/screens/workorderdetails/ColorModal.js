@@ -82,10 +82,10 @@ const ColorModal = ({
             color: oldColor,
             id: res?.data?.tag?.tag_id,
             name: title,
-            workorder_workflow : workorderworkflowId,
+            workorder_workflow: workorderworkflowId,
             workflow_id: res?.data?.tag?.workflow_id,
-            work_order_id : serviceId,
-            equipment_id : res?.data?.tag?.equipment_id,
+            work_order_id: serviceId,
+            equipment_id: res?.data?.tag?.equipment_id,
           };
           serviceId && onNewTagPush(fakeRes);
           workorderworkflowId && onNewTagPushWorkFlow(fakeRes);
@@ -162,8 +162,7 @@ const ColorModal = ({
                   </View>
                   <TouchableOpacity
                     onPress={() => setColorPickerModalVisible(true)}>
-                    <View
-                      style={styles.imageWheelView}>
+                    <View style={styles.imageWheelView}>
                       <TextInput
                         style={styles.imgWheelMargin}
                         editable={false}

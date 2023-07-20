@@ -146,6 +146,5 @@ export const deleteTagAsync = async tagId => {
       .catch(_err => {});
 
     return res;
-  } catch (error) {
-  }
+  } catch (error) {}
 };

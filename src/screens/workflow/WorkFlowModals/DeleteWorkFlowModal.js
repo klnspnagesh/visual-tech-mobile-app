@@ -5,32 +5,19 @@ import {
   Modal,
   TouchableOpacity,
   TouchableWithoutFeedback,
-  Alert,
 } from 'react-native';
 import CustomButton from '../../../components/atoms/CustomButton';
 import Strings from '../../../utils/Strings';
 import {WorkFlowModalStyles} from './WorkFlowModalStyles';
-import {deleteWorkFlowAsync} from '../../../services/WorkFlowService';
 import Colors from '../../../utils/Colors';
 import {ModalPositions} from '../../../utils/Values';
 
 const DeleteWorkFlowModal = ({
-  route,
   handleDeleteWorkFlowModal,
   handleDeleteWorkflowCloseModal,
-  workflow,
-  workflowname,
+  delobject,
+  DeleteWorkFlowsFun,
 }) => {
-  const sono = route.params.sono;
-
-  const DeleteWorkFlows = async () => {
-    const res = await deleteWorkFlowAsync(sono, workflow);
-    if (res.success === true) {
-      Alert.alert(Strings.DELETESUCCESS);
-      handleDeleteWorkFlowModal();
-    }
-  };
-
   return (
     <View>
       <Modal
@@ -49,7 +36,7 @@ const DeleteWorkFlowModal = ({
                     {Strings.DELETEDESC}
                   </Text>
                   <Text style={WorkFlowModalStyles.deleteWoTxtname}>
-                    {workflowname}
+                    {delobject.workflow_name}
                     <Text style={{color: Colors.black}}> ?</Text>
                   </Text>
                 </View>
@@ -59,12 +46,13 @@ const DeleteWorkFlowModal = ({
                       btnStyle={WorkFlowModalStyles.customButton2}
                       text={Strings.DELETION}
                       textStyle={WorkFlowModalStyles.buttonText2}
-                      onClick={DeleteWorkFlows}
+                      onClick={DeleteWorkFlowsFun}
                     />
                     <CustomButton
                       btnStyle={WorkFlowModalStyles.customButton}
                       text={Strings.CANCEL}
                       textStyle={WorkFlowModalStyles.buttonText}
+                      onClick={handleDeleteWorkFlowModal}
                     />
                   </View>
                 </View>

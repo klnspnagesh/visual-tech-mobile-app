@@ -22,6 +22,7 @@ import Loader from '../../utils/Loader';
 import ColorModal from './ColorModal';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
+import TagNameModal from '../workorder/modals/tagdeletemodal/TagNameModal';
 import {
   IconSizes,
   YEARMONTHDATE,
@@ -74,7 +75,8 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
     React.useState(false);
   const [DeleteTag, SetDeleteTag] = React.useState({});
-  // const [tagsArr, setTagsArr] = React.useState(item.tags);
+  const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
+  const [TagFullName, SetTagFullName] = React.useState({});
 
   const funExpand = item => {
     switch (item) {
@@ -117,9 +119,14 @@ const WorkOrderDetails = ({route, navigation}) => {
     setWorkflowId('');
   };
 
-  const handleTagPress = tag => {
+  const handlerLongClick = tag => {
     setDeleteTagModalVisible(true);
     SetDeleteTag(tag);
+  };
+
+  const handlerClick = tag => {
+    setTagNameModalVisible(true);
+    SetTagFullName(tag);
   };
 
   const tagUpdated = value => {
@@ -249,7 +256,9 @@ const WorkOrderDetails = ({route, navigation}) => {
               </View>
               <View style={WoDetailsStyles.DetailsTagsView}>
                 {workodrDetailsTags.slice(0, 4).map(it => (
-                  <TouchableOpacity onPress={() => handleTagPress(it)}>
+                  <TouchableOpacity
+                    onLongPress={() => handlerLongClick(it)}
+                    onPress={() => handlerClick(it)}>
                     <View style={WoDetailsStyles.tagNameView} key={it.id}>
                       <Text
                         style={[
@@ -278,17 +287,23 @@ const WorkOrderDetails = ({route, navigation}) => {
                     (chunk, rowIndex) => (
                       <View key={rowIndex} style={WoDetailsStyles.detailsTags}>
                         {chunk.map((it, index) => (
-                          <View style={WoDetailsStyles.tagNameView} key={it.id}>
-                            <Text
-                              style={[
-                                WoDetailsStyles.tagnameColorStyle,
-                                {backgroundColor: it.color},
-                              ]}>
-                              {it.name && it.name.length > 8
-                                ? it.name.substring(0, 8)
-                                : it.name || 'Empty'}
-                            </Text>
-                          </View>
+                          <TouchableOpacity
+                            onLongPress={() => handlerLongClick(it)}
+                            onPress={() => handlerClick(it)}>
+                            <View
+                              style={WoDetailsStyles.tagNameView}
+                              key={it.id}>
+                              <Text
+                                style={[
+                                  WoDetailsStyles.tagnameColorStyle,
+                                  {backgroundColor: it.color},
+                                ]}>
+                                {it.name && it.name.length > 8
+                                  ? it.name.substring(0, 8)
+                                  : it.name || 'Empty'}
+                              </Text>
+                            </View>
+                          </TouchableOpacity>
                         ))}
                         {rowIndex ===
                           chunkArray(workodrDetailsTags.slice(4), 4).length -
@@ -737,19 +752,25 @@ const WorkOrderDetails = ({route, navigation}) => {
             handleClearAction={handleClearAction}
           />
           <WoListImageModal
-        ImageModal={() => setImageModalVisible(false)}
-        handleImage={ImageModalVisible}
-        activeObject={WoImage}
-        customerNum={custNo}
-        workOrderAttachments={workOrderAttachments}
-        SetActiveObject={SetWoImage}
-      />
+            ImageModal={() => setImageModalVisible(false)}
+            handleImage={ImageModalVisible}
+            activeObject={WoImage}
+            customerNum={custNo}
+            workOrderAttachments={workOrderAttachments}
+            SetActiveObject={SetWoImage}
+          />
           <DeleteTagModal
             handleDeleteTagModal={() => setDeleteTagModalVisible(false)}
             handleDeleteTagCloseModal={DeleteTagModalVisible}
             navigation={navigation}
             tagname={DeleteTag}
             tagupdate={value => tagUpdated(value)}
+          />
+          <TagNameModal
+            handleTagNameModal={() => setTagNameModalVisible(false)}
+            handleTagNameCloseModal={TagNameModalVisible}
+            navigation={navigation}
+            tagfullname={TagFullName}
           />
         </View>
       )}
