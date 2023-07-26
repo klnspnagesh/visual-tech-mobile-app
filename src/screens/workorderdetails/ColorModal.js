@@ -54,11 +54,8 @@ const ColorModal = ({
 
   const handleSaveColor = async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
-    let error = '';
     let res = '';
-    if (!title) {
-      error = Strings.TAGERROR;
-    }
+    const error = !title ? Strings.TAGERROR : '';
 
     if (!error) {
       try {
@@ -78,7 +75,7 @@ const ColorModal = ({
           handlecolorModal();
           seterrTxt('');
           let fakeRes = {
-            //When the NewTag is saved in databased, fakeRes push to tags list, later technician 2nd time visit wo details at that time newTag is comming from API.
+            //When the NewTag is saved in the database, fakeRes push to tags list, later technician 2nd time visit wo details at that time newTag is coming from API.
             color: oldColor,
             id: res?.data?.tag?.tag_id,
             name: title,
@@ -96,7 +93,7 @@ const ColorModal = ({
       setisvalid(true);
       seterrTxt(error);
     }
-    setOldColor(Colors.gray_7);
+    title && setOldColor(Colors.gray_7);
   };
   const handleCancelColor = () => {
     handlecolorModal();
@@ -138,7 +135,7 @@ const ColorModal = ({
                     (title.length > 0 ? (
                       ''
                     ) : (
-                      <View style={LoginStyles.errorTextView}>
+                      <View style={styles.inputViewStyle}>
                         <CustomText
                           txtStyle={LoginStyles.errorText}
                           text={errTxt}
@@ -164,15 +161,15 @@ const ColorModal = ({
                     onPress={() => setColorPickerModalVisible(true)}>
                     <View style={styles.imageWheelView}>
                       <TextInput
-                        style={styles.imgWheelMargin}
+                        style={[styles.viewImg, {backgroundColor: oldColor}]}
                         editable={false}
-                        placeholder={oldColor}
-                        onChangeText={oldColor}>
+                        placeholder={`${oldColor}`}
+                        onChangeText={() => {}}>
                         <Image
                           source={require('../../assets/Images/Wheel.png')}
-                          style={styles.imageWheelView2}
+                          style={{}}
                         />
-                        <Text>{oldColor}</Text>
+                        <Text>{` ${oldColor}`}</Text>
                       </TextInput>
                     </View>
                   </TouchableOpacity>
@@ -292,11 +289,12 @@ const styles = StyleSheet.create({
     borderRadius: 5,
   },
   buttons: {
+    marginTop: 15,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
   },
   loginInputBox: {
-    marginTop: 10,
+    marginTop: 8,
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.searchbgColor,
@@ -322,12 +320,17 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   imageWheelView: {
+    marginTop: 8,
     height: 40,
     width: (WINDOWWIDTH * 84) / 100,
     backgroundColor: Colors.bgColor,
     borderRadius: 8,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
+  inputViewStyle: {
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+  },
   imageWheelView2: {height: 20, width: 20, marginLeft: 20},
-  imgWheelMargin: {height: 50},
+  viewImg: {borderRadius: 8, color: Colors.INWHITE, paddingLeft: 8},
 });
