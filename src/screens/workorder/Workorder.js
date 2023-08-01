@@ -33,12 +33,18 @@ const Workorder = ({navigation, route}) => {
   const isFocused = useIsFocused();
 
   const searchFilterFunction = text => {
-    if (text) {
-      const searchResults = [...woListforFilter].filter(item => {
-        return item?.id?.toString().toLowerCase().includes(text?.toLowerCase());
-      });
-      setWorkOrderList(text ? searchResults : woListforFilter);
-    }
+    const lowercaseText = text.toLowerCase();
+    const searchResults = text
+      ? [...woListforFilter].filter(
+          item =>
+            item?.id?.toString().toLowerCase().includes(lowercaseText) ||
+            item?.description?.toLowerCase().includes(lowercaseText) ||
+            item?.tags?.some(tag =>
+              tag.name?.toLowerCase().includes(lowercaseText),
+            ),
+        )
+      : woListforFilter;
+    setWorkOrderList(searchResults);
     setSearch(text);
   };
 

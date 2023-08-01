@@ -38,12 +38,12 @@ export const getWorkorderDetailsasync = async (sono, user, custNo) => {
 
 export const getWorkorderAttachments = async (
   imageId,
-  stepId,
-  workFlowId,
   custNum,
   woId,
   eqptId,
   user,
+  wowf_id,
+  wos_id
 ) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
@@ -54,7 +54,8 @@ export const getWorkorderAttachments = async (
     };
     const url =
       DEV_NINEPACK_URL +
-      `/attachment/${imageId}?workorder_step=${stepId}&workorder_workflow=${workFlowId}&customer=${custNum}&workorder=${woId}&equipment=${eqptId}&technician=${user}`;
+      `/attachment/${imageId}?workorder_step=${wos_id}&workorder_workflow=${wowf_id}&customer=${custNum}&workorder=${woId}&equipment=${eqptId}&technician=${user}`;
+
     const res = await RNFetchBlob.config({
       trusty: true,
     })
@@ -145,6 +146,5 @@ export const deleteTagAsync = async tagId => {
       .catch(_err => {});
 
     return res;
-  } catch (error) {
-  }
+  } catch (error) {}
 };

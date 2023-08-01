@@ -15,16 +15,23 @@ import Colors from '../../../../utils/Colors';
 import {ModalPositions} from '../../../../utils/Values';
 
 const DeleteTagModal = ({
-  route,
   handleDeleteTagModal,
   handleDeleteTagCloseModal,
   tagname,
   tagupdate,
+  onHandleTagDeletePush,
+  action,
 }) => {
   const DeleteTag = async () => {
-    const tagId = tagname.id;
+    const tagId = tagname?.id;
     const res = await deleteTagAsync(tagId);
-    if (res.success) {
+
+    if (res.success && action === 'workflow') {
+      Alert.alert(Strings.DELETESUCCESS);
+      handleDeleteTagModal();
+      onHandleTagDeletePush(tagId);
+      tagupdate(tagname);
+    } else {
       Alert.alert(Strings.DELETESUCCESS);
       handleDeleteTagModal();
       tagupdate(tagname);

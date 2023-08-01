@@ -18,6 +18,7 @@ import {
   JustifyContentProps,
   FontWeight,
   IconSizes,
+  IconNames,
 } from '../../utils/Values';
 
 import {Image} from 'react-native';
@@ -31,15 +32,24 @@ import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 import SoStatusModal from './SoStatusModal';
 import WorkFlowHeaderModal from '../../screens/workflow/WorkFlowModals/WorkFlowHeaderModal';
+import DetailHeaderModal from '../../screens/workorderdetails/modals/DetailHeaderModal';
+const FilterMain = '../../assets/Images/FilterIcon.png';
+import WorkFlowFilterModal from '../../screens/workflow/WorkFlowModals/WorkFlowFilterModal';
+import LibraryFilterModal from '../../screens/library/modals/LibraryFilterModal';
 
 const DynamicHeader = ({route, navigation, title}) => {
-   const params = route;
   const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(route?.jobStatus);
   const [action, setAction] = React.useState(false);
-  const [WorkflowheaderModalVisible, setWorkflowheaderModalVisible] =
-  React.useState(false);
-
+  const [detailsHeaderModalVisable, setDetailsHeaderModalVisable] =
+    React.useState(false);
+  const [workFlowsHeaderModalVisable, setWorkFlowsHeaderModalVisable] =
+    React.useState(false);
+  const [libraryHeaderModalVisable, setLibraryHeaderModalVisable] =
+     React.useState(false);
+  const [filterIconVisable, setFilterIconVisable] = React.useState(false);
+  const [filterHeaderModalVisable, setFilterHeaderModalVisable] =
+    React.useState(false);
   const handleNewStatusPush = newStatus => {
     setPrevStatus(newStatus);
   };
@@ -48,10 +58,34 @@ const DynamicHeader = ({route, navigation, title}) => {
     const color = getStatusColor(prevStatus);
     return color;
   };
+  const getActionOnHeader = () => {
+    if (title === Strings.WODETAIL) {
+      setDetailsHeaderModalVisable(true);
+
+    }
+    if (title === Strings.WOWORKFLOW) {
+      setWorkFlowsHeaderModalVisable(true);
+
+    }
+    if (title === Strings.WOLIBRARY) {
+      setLibraryHeaderModalVisable(true);
+
+    }
+  };
 
   React.useEffect(() => {
     prevStatus === Status.TO_DO ? setAction(true) : setAction(false);
-  }, [prevStatus]);
+    if (title ===  Strings.WOWORKFLOW) {
+      setFilterIconVisable(true);
+    }
+    if (title === Strings.WOLIBRARY) {
+      setFilterIconVisable(false);
+    }
+    if (title === Strings.WODETAIL) {
+      setFilterIconVisable(false);
+    }
+  }, [prevStatus, title]);
+
   return (
     <SafeAreaView>
       <View style={styles.headerDetails}>
@@ -71,24 +105,51 @@ const DynamicHeader = ({route, navigation, title}) => {
           </TouchableOpacity>
 
           <Text style={styles.titleColor}>{title}</Text>
-
-          <TouchableOpacity onPress={() => setWorkflowheaderModalVisible(true)}>
-            <Icon
-              name={'ellipsis-vertical'}
-              size={IconSizes.SMALL}
-              style={{color: Colors.black}}
-            />
-          </TouchableOpacity>
+          <View style={styles.filterMainTop}>
+            {filterIconVisable && (
+              <View>
+                <TouchableOpacity
+                  onPress={() => setFilterHeaderModalVisable(true)}>
+                  <Image
+                    style={styles.filterMain}
+                    source={filterIconVisable && require(FilterMain)}
+                    color={Colors.shadow}
+                  />
+                </TouchableOpacity>
+              </View>
+            )}
+            {title !== Strings.WOLIBRARY ? (
+              <View>
+                <TouchableOpacity onPress={() => getActionOnHeader()}>
+                  <Icon
+                    name={IconNames.ELLIPSISVERTICAL}
+                    size={IconSizes.SMALL}
+                    style={{color: Colors.black}}
+                  />
+                </TouchableOpacity>
+              </View>
+            ) : (
+              <View>
+                <TouchableOpacity onPress={() => getActionOnHeader()}>
+                  <Image
+                    style={styles.filterMain}
+                    source={require(FilterMain)}
+                    color={Colors.shadow}
+                  />
+                </TouchableOpacity>
+              </View>
+            )}
+          </View>
         </View>
 
         <View style={styles.woView}>
           <View style={styles.direction}>
             <Text style={styles.wotxtStyle}>
               {Strings.WORKORDER3}
-              {params.sono}
+              {route?.sono}
             </Text>
             <Text numberOfLines={1} style={styles.custName}>
-              • {params.customerName}
+              • {route?.customerName}
             </Text>
           </View>
           {action ? (
@@ -107,10 +168,28 @@ const DynamicHeader = ({route, navigation, title}) => {
         </View>
         <View style={[styles.bottomLine, {borderBottomColor: getColor()}]} />
         <WorkFlowHeaderModal
-          handleWorkFlowHeaderModal={() => setWorkflowheaderModalVisible(false)}
-          handleWorkflowHeaderCloseModal={WorkflowheaderModalVisible}
+          handleWorkFlowHeaderModal={() =>
+            setWorkFlowsHeaderModalVisable(false)
+          }
+          handleWorkflowHeaderCloseModal={workFlowsHeaderModalVisable}
           navigation={navigation}
           route={route}
+        />
+        <DetailHeaderModal
+          handleWorkFlowHeaderModal={() => setDetailsHeaderModalVisable(false)}
+          handleWorkflowHeaderCloseModal={detailsHeaderModalVisable}
+          navigation={navigation}
+          route={route}
+        />
+        <WorkFlowFilterModal
+          modalVisible={filterHeaderModalVisable}
+          handleModal={() => setFilterHeaderModalVisable(false)}
+          navigation={navigation}
+        />
+        <LibraryFilterModal
+          ModalVisible={() => setLibraryHeaderModalVisable(false)}
+          handleModal={libraryHeaderModalVisable}
+          navigation={navigation}
         />
       </View>
       <SoStatusModal
@@ -168,4 +247,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: paddingValues.PADDING_10,
     marginTop: 2,
   },
+  filterMain: {
+    marginTop: 2,
+    marginRight: 3,
+    resizeMode: 'contain',
+    width: 20,
+    height: 20,
+  },
+  filterMainTop: {flexDirection: FlexProps.DIRECTIONROW},
 });

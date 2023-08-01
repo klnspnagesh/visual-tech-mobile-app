@@ -27,8 +27,8 @@ export const PickerTypes = {
   PICKERIMAGE: 'DocumentPickerTabs.PICKIMAGE',
   CALENDER: 'DocumentPickerTabs.CALENDER',
   LOCATION: 'DocumentPickerTabs.LOCATION',
-  // AUDIO: DocumentPickerTabs.AUDIO,
-  // VIDEO: DocumentPickerTabs.VIDEO,
+  PICKERAUDIO: 'DocumentPickerTabs.AUDIO',
+  PICKERVIDEO: 'DocumentPickerTabs.VIDEO',
 };
 
 export const ContentTypes = {

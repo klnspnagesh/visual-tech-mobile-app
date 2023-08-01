@@ -6,46 +6,95 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
   Image,
+  ScrollView,
+  Alert,
+  StyleSheet,
 } from 'react-native';
+import {
+  AttachmentDimensions,
+  FlexProps,
+  IconNames,
+  JustifyContentProps,
+  ModalPositions,
+  alignProps,
+} from '../../../../utils/Values';
+import {getWorkorderAttachments} from '../../../../services/WorkOrderService';
 import {WoListImgModalStyles} from './WoListImgModalStyles';
 import Strings from '../../../../utils/Strings';
-import {AttachmentDimensions, ModalPositions} from '../../../../utils/Values';
-import {getWorkorderAttachments} from '../../../../services/WorkOrderService';
 import Loader from '../../../../utils/Loader';
 import ImageZoom from 'react-native-image-pan-zoom';
+import Icon from 'react-native-vector-icons/Ionicons';
+import {IconSizes} from '../../../../utils/Values';
+import {WebView} from 'react-native-webview';
+import Colors from '../../../../utils/Colors';
+import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../../utils/constants';
+import Sound from 'react-native-sound';
 
 const closeImg = '../../../../assets/Images/close.png';
-const libraryImg = '../../../../assets/Images/Library.png';
 
-export const WoListImageModal = ({ImageModal, handleImage, img}) => {
+export const WoListImageModal = ({
+  ImageModal,
+  handleImage,
+  activeObject,
+  workOrderAttachments,
+  SetActiveObject,
+  Index,
+  handleImageIndex,
+}) => {
+  const webviewRef = React.useRef(null);
   const [workOrderAttachImage, setWorkOrderAttachImage] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
-  const imageId = img.id;
-  const stepId = img.workorder_step_id;
-  const workFlowId = img.workorder_workflow_id;
-  const custNum = img.customer_id;
-  const woId = img.workorder_id;
-  const eqptId = img.equipment_id;
-  const user = img.technician_id;
+
+  const lastIndex = workOrderAttachments?.length - 1;
+  const imageId = activeObject?.id;
+  const custNum = activeObject?.customer_id;
+  const woId = activeObject?.workorder_id;
+  const eqptId = activeObject?.equipment_id;
+  const user = activeObject?.technician_id;
+  const wowf_id = activeObject?.workorder_workflow_id;
+  const wos_id = activeObject?.workorder_step_id;
 
   const getWoAttachments = React.useCallback(async () => {
     setLoading(true);
     const res = await getWorkorderAttachments(
       imageId,
-      stepId,
-      workFlowId,
       custNum,
       woId,
       eqptId,
       user,
+      wowf_id,
+      wos_id,
     );
     setWorkOrderAttachImage(res.data);
     setLoading(false);
-  }, [imageId, stepId, workFlowId, custNum, woId, eqptId, user]);
+  }, [imageId, custNum, woId, eqptId, user, wowf_id, wos_id]);
 
   React.useEffect(() => {
     getWoAttachments();
-  }, [getWoAttachments]);
+  }, [
+    getWoAttachments,
+    handleImage,
+    workOrderAttachments,
+    activeObject,
+    lastIndex,
+    SetActiveObject,
+  ]);
+
+  const handleNext = () => {
+    if (Index < lastIndex) {
+      handleImageIndex(Index + 1);
+    } else {
+      Alert.alert('Alert', 'This is the last image.');
+    }
+  };
+
+  const handlePrevious = () => {
+    if (Index > 0) {
+      handleImageIndex(Index - 1);
+    } else {
+      Alert.alert('Alert', 'This is the first image.');
+    }
+  };
 
   return (
     <View>
@@ -71,52 +120,115 @@ export const WoListImageModal = ({ImageModal, handleImage, img}) => {
                   />
                 </TouchableOpacity>
               </View>
-              {loading ? (
-                <Loader />
-              ) : (
-                <View style={WoListImgModalStyles.mainImgView}>
-                  <ImageZoom
-                    cropWidth={AttachmentDimensions.WIDTH}
-                    cropHeight={AttachmentDimensions.HEIGHT}
-                    imageWidth={AttachmentDimensions.WIDTH}
-                    imageHeight={AttachmentDimensions.HEIGHT}>
-                    <Image
-                      source={{uri: workOrderAttachImage.attachment}}
-                      resizeMode={AttachmentDimensions.RESIZEMODE}
-                      style={{
-                        height: AttachmentDimensions.HEIGHT,
-                        width: AttachmentDimensions.WIDTH,
-                      }}
-                    />
-                  </ImageZoom>
-                </View>
-              )}
-
+              <View style={WoListImgModalStyles.mainImgView}>
+                {loading ? (
+                  <Loader />
+                ) : (
+                  <>
+                    <ScrollView
+                      horizontal
+                      pagingEnabled
+                      showsHorizontalScrollIndicator={false}>
+                      <View style={styles.container}>
+                        {workOrderAttachImage?.file_type?.startsWith(
+                          'video/',
+                        ) ? (
+                          <View style={styles.videoView}>
+                            <View style={styles.webViewStyle}>
+                              <WebView
+                                ref={webviewRef}
+                                source={{uri: workOrderAttachImage.attachment}}
+                                allowsFullscreenVideo={true}
+                                injectedJavaScript={`
+                                document.getElementsByTagName("video")[0].removeAttribute("autoplay"); // this one was the key for me!
+                            `}
+                              />
+                            </View>
+                          </View>
+                        ) : workOrderAttachImage?.file_type?.startsWith(
+                            'image/',
+                          ) ? (
+                          <View style={styles.imageView}>
+                            <ImageZoom
+                              cropWidth={AttachmentDimensions.WIDTH}
+                              cropHeight={AttachmentDimensions.HEIGHT}
+                              imageWidth={AttachmentDimensions.WIDTH}
+                              imageHeight={AttachmentDimensions.HEIGHT}>
+                              <Image
+                                source={{
+                                  uri: workOrderAttachImage.attachment,
+                                }}
+                                resizeMode="contain"
+                                style={{
+                                  height: AttachmentDimensions.HEIGHT,
+                                  width: AttachmentDimensions.WIDTH,
+                                }}
+                              />
+                            </ImageZoom>
+                          </View>
+                        ) : workOrderAttachImage.file_type?.startsWith(
+                            'audio/mp3',
+                          ) ? (
+                          <TouchableOpacity>
+                            <View style={styles.webViewaudioStyle}>
+                              <WebView
+                                ref={webviewRef}
+                                source={{uri: workOrderAttachImage.attachment}}
+                                injectedJavaScript={`
+                                document.getElementsByTagName("audio")[0].removeAttribute("autoplay"); // this one was the key for me!
+                            `}
+                              />
+                            </View>
+                          </TouchableOpacity>
+                        ) : (
+                          <View>
+                            <Text>{Strings.UNKNOWNFILE}</Text>
+                          </View>
+                        )}
+                      </View>
+                    </ScrollView>
+                  </>
+                )}
+              </View>
               <View style={WoListImgModalStyles.bottomView}>
-                <TouchableOpacity>
-                  <View style={WoListImgModalStyles.opnLibView}>
-                    <Image
-                      source={require(libraryImg)}
-                      resizeMode={AttachmentDimensions.RESIZEMODE}
-                      style={WoListImgModalStyles.libImgView}
-                    />
-                    <Text style={WoListImgModalStyles.opnLibTxt}>
-                      {Strings.OPENLIBRARY}
-                    </Text>
-                  </View>
+                <TouchableOpacity
+                  onPress={handlePrevious}
+                  disabled={Index > 0 ? false : true}>
+                  {Index > 0 && (
+                    <View style={WoListImgModalStyles.opnLibView}>
+                      <Icon
+                        name={IconNames.CHEVRONBACKOUTLINE}
+                        size={IconSizes.MEDIUM}
+                        style={WoListImgModalStyles.iconStyle}
+                      />
+                      <Text style={styles.previousTxt}>{Strings.PREVIOUS}</Text>
+                    </View>
+                  )}
                 </TouchableOpacity>
-                <TouchableOpacity onPress={ImageModal}>
-                  <View style={WoListImgModalStyles.opnLibView}>
-                    <Image
-                      source={require(closeImg)}
-                      resizeMode={AttachmentDimensions.RESIZEMODE}
-                      style={WoListImgModalStyles.closeimage}
-                    />
-                    <Text style={WoListImgModalStyles.opnLibTxt}>
-                      {Strings.CLOSE}
-                    </Text>
-                  </View>
+
+                <TouchableOpacity onPress={handleNext}>
+                  {Index < lastIndex && (
+                    <View style={WoListImgModalStyles.opnLibView}>
+                      <Text style={styles.previousTxt}>{Strings.NEXT}</Text>
+                      <View style={styles.forwardIcon}>
+                        <Icon
+                          name={IconNames.CHEVRONFORWARD}
+                          size={IconSizes.MEDIUM}
+                          style={WoListImgModalStyles.iconStyle}
+                        />
+                      </View>
+                    </View>
+                  )}
                 </TouchableOpacity>
+              </View>
+              <View style={styles.libMainView}>
+                <View style={styles.librarysubView}>
+                  <Image
+                    source={require('../../../../assets/Images/Library.png')}
+                    style={styles.libImage}
+                  />
+                  <Text style={styles.openlibTxt}>{Strings.OPENLIBRARY}</Text>
+                </View>
               </View>
             </View>
           </TouchableWithoutFeedback>
@@ -125,3 +237,48 @@ export const WoListImageModal = ({ImageModal, handleImage, img}) => {
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    flexDirection: FlexProps.DIRECTIONROW,
+  },
+  videoView: {
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  webViewStyle: {
+    height: (WINDOWHEIGHT * 40) / 100,
+    width: (WINDOWWIDTH * 95) / 100,
+    paddingHorizontal: 15,
+    marginTop: 30,
+  },
+  webViewaudioStyle: {
+    height: (WINDOWHEIGHT * 40) / 100,
+    width: (WINDOWWIDTH * 95) / 100,
+    paddingHorizontal: 15,
+    marginTop: 30,
+  },
+  imageView: {
+    paddingHorizontal: 18,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  previousTxt: {fontSize: 14, color: Colors.black3},
+  forwardIcon: {marginTop: 2},
+  libMainView: {
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    marginBottom: 10,
+  },
+  librarysubView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    height: 30,
+    width: 120,
+    backgroundColor: Colors.searchbgColor,
+    borderRadius: 8,
+    borderWidth: 1,
+  },
+  libImage: {height: 15},
+  openlibTxt: {fontSize: 14, color: Colors.black3},
+});

@@ -39,6 +39,8 @@ const ColorModal = ({
   workflowId,
   onNewTagPush,
   handleClearAction,
+  workorderworkflowId,
+  onNewTagPushWorkFlow,
 }) => {
   const [ColorPickerModalVisible, setColorPickerModalVisible] =
     React.useState(false);
@@ -52,11 +54,8 @@ const ColorModal = ({
 
   const handleSaveColor = async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
-    let error = '';
     let res = '';
-    if (!title) {
-      error = Strings.TAGERROR;
-    }
+    const error = !title ? Strings.TAGERROR : '';
 
     if (!error) {
       try {
@@ -64,6 +63,7 @@ const ColorModal = ({
           workflow: workflowId || 0,
           workorder: serviceId || 0,
           equipment: equipmentId || 0,
+          workorder_workflow: workorderworkflowId || 0,
           sponsor: 0,
           technician: user,
           name: title,
@@ -75,14 +75,17 @@ const ColorModal = ({
           handlecolorModal();
           seterrTxt('');
           let fakeRes = {
-            //When the NewTag is saved in databased, fakeRes push to tags list, later technician 2nd time visit wo details at that time newTag is comming from API.
+            //When the NewTag is saved in the database, fakeRes push to tags list, later technician 2nd time visit wo details at that time newTag is coming from API.
             color: oldColor,
-            id: 99999999, // 9999999 hard code vaule, id is not generated from API after saving so.
+            id: res?.data?.tag?.tag_id,
             name: title,
+            workorder_workflow: workorderworkflowId,
+            workflow_id: res?.data?.tag?.workflow_id,
+            work_order_id: serviceId,
+            equipment_id: res?.data?.tag?.equipment_id,
           };
-          if (serviceId) {
-            onNewTagPush(fakeRes); //Here concept like don't re-call WODetails API for one NewTag.
-          }
+          serviceId && onNewTagPush(fakeRes);
+          workorderworkflowId && onNewTagPushWorkFlow(fakeRes);
           handleClearAction();
         }
       } catch (err) {}
@@ -90,7 +93,7 @@ const ColorModal = ({
       setisvalid(true);
       seterrTxt(error);
     }
-    setOldColor(Colors.gray_7);
+    title && setOldColor(Colors.gray_7);
   };
   const handleCancelColor = () => {
     handlecolorModal();
@@ -132,7 +135,7 @@ const ColorModal = ({
                     (title.length > 0 ? (
                       ''
                     ) : (
-                      <View style={LoginStyles.errorTextView}>
+                      <View style={styles.inputViewStyle}>
                         <CustomText
                           txtStyle={LoginStyles.errorText}
                           text={errTxt}
@@ -156,37 +159,18 @@ const ColorModal = ({
                   </View>
                   <TouchableOpacity
                     onPress={() => setColorPickerModalVisible(true)}>
-                    <View
-                      style={{
-                        height: 40,
-                        width: (WINDOWWIDTH * 84) / 100,
-                        backgroundColor: Colors.bgColor,
-                        borderRadius: 8,
-                        justifyContent: 'center',
-                      }}>
+                    <View style={styles.imageWheelView}>
                       <TextInput
-                        style={{height: 50}}
+                        style={[styles.viewImg, {backgroundColor: oldColor}]}
                         editable={false}
-                        placeholder={oldColor}
-                        onChangeText={oldColor}>
+                        placeholder={`${oldColor}`}
+                        onChangeText={() => {}}>
                         <Image
                           source={require('../../assets/Images/Wheel.png')}
-                          style={{height: 20, width: 20, marginLeft: 20}}
+                          style={{}}
                         />
-                   
-                        <Text>{oldColor}</Text>
-                     
-                      
+                        <Text>{` ${oldColor}`}</Text>
                       </TextInput>
-                      {/* <CustomTextInput
-                        style={styles.customTIPswdstyle}
-                        placeholder={oldColor}
-                        inputStyle={styles.inputStyle}
-                        onChangeText={oldColor}
-                        imageurl={require('../../assets/Images/Wheel.png')}
-                       
-                        editable={false}
-                      /> */}
                     </View>
                   </TouchableOpacity>
                   <View style={styles.buttons}>
@@ -305,11 +289,12 @@ const styles = StyleSheet.create({
     borderRadius: 5,
   },
   buttons: {
+    marginTop: 15,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
   },
   loginInputBox: {
-    marginTop: 10,
+    marginTop: 8,
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.searchbgColor,
@@ -334,4 +319,18 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     marginBottom: 5,
   },
+  imageWheelView: {
+    marginTop: 8,
+    height: 40,
+    width: (WINDOWWIDTH * 84) / 100,
+    backgroundColor: Colors.bgColor,
+    borderRadius: 8,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+  },
+  inputViewStyle: {
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  imageWheelView2: {height: 20, width: 20, marginLeft: 20},
+  viewImg: {borderRadius: 8, color: Colors.INWHITE, paddingLeft: 8},
 });
