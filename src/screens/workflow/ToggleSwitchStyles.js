@@ -46,14 +46,14 @@ export const ToggleSwitchStyles = StyleSheet.create({
   wfHeadermodalView: {
     backgroundColor: Colors.white,
     height: 100,
-    width: (WINDOWWIDTH * 35) / 100,
+    width: 140,
     borderRadius: 10,
     marginTop: '2.5%',
   },
   addworkflowHeadermodalView: {
     backgroundColor: Colors.white,
     height: 400,
-    width: (WINDOWWIDTH * 85) / 100,
+    width: 140,
     borderRadius: 10,
     marginTop: 4,
   },

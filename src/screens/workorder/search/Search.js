@@ -3,6 +3,7 @@ import React from 'react';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {SearchStyles} from './SearchStyles';
 import Colors from '../../../utils/Colors';
+import { IconNames, IconSizes } from '../../../utils/Values';
 
 const Search = ({
   onChangeText,
@@ -24,7 +25,7 @@ const Search = ({
 }) => {
   return (
     <View style={[SearchStyles.container(width, height), { backgroundColor, borderWidth, borderColor,borderBottomColor,borderBottomWidth }, containerStyle]}>
-     {isIconVisible && <Icon name="search" size={18} color={iconColor || Colors.black2} />} 
+     {isIconVisible && <Icon name={IconNames.SEARCH} size={IconSizes.SEMISMALL} color={iconColor || Colors.black2} />}
       <TextInput
         value={value}
         onChangeText={onChangeText}

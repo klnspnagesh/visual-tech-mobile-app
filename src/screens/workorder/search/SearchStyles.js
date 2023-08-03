@@ -15,7 +15,8 @@ export const SearchStyles = StyleSheet.create({
     borderBottomColor:Colors.shadowColor,
   }),
   searchInput: {
-     paddingLeft: 10,
+    paddingLeft: 10,
+    paddingEnd:35,
     color:Colors.searchColor,
     fontFamily: FontsFamily.SOFIAPROBOLD,
   },
