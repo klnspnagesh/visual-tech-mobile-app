@@ -9,13 +9,31 @@ import {
 import {DetailModalStyles} from './DetailModalStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {IconNames, IconSizes, ModalPositions} from '../../../utils/Values';
+import CustomerModal from '../../workorder/modals/customermodal/CustomerModal';
+import {shareFun} from '../../../services/WorkOrderService';
+import {SubNavigation} from '../../../navigation/SubNavigation';
+import {TAGSEARCH, BOTTOM_TAB_NAVIGATION} from '../../../utils/constants';
+import Strings from '../../../utils/Strings';
 
 const DetailHeaderModal = ({
   handleWorkFlowHeaderModal,
   handleWorkflowHeaderCloseModal,
   navigation,
   route,
+  isFocused,
 }) => {
+  const [CustomerModalVisible, setCustomerModalVisible] = React.useState(false);
+  const [custName, setCustName] = React.useState('');
+  const [custId, setCustId] = React.useState('');
+  const [custDesc, setCustDesc] = React.useState('');
+  // Convert route into item
+  const item = {
+    id: route?.sono,
+    Customer: {id: route?.custNo},
+  };
+  React.useEffect(() => {
+    setCustomerModalVisible(false);
+  }, [isFocused]);
   return (
     <View>
       <Modal
@@ -30,28 +48,56 @@ const DetailHeaderModal = ({
             <TouchableWithoutFeedback
               style={DetailModalStyles.wfHeadermodalView}>
               <View style={DetailModalStyles.wfHeadermodalView}>
-                <View style={DetailModalStyles.headerModal}>
-                  <TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() =>
+                    navigation.navigate(BOTTOM_TAB_NAVIGATION, {
+                      screen: Strings.COMMUNICATION,
+                    })
+                  }>
+                  <View style={DetailModalStyles.headerModal}>
                     <Icon
                       name={IconNames.MDCHATBUBBLEELLIPSES}
                       size={IconSizes.SEMISMALL}
                       style={DetailModalStyles.woheadericon}
                     />
-                  </TouchableOpacity>
-                  <Text style={DetailModalStyles.sharetxt}>Chats</Text>
-                </View>
-                <View style={DetailModalStyles.headerModal}>
+                    <Text style={DetailModalStyles.sharetxt}>Chats</Text>
+                  </View>
+                </TouchableOpacity>
+
+                {route?.custNo === undefined || route?.custNo === 0 ? (
                   <TouchableOpacity>
-                    <Icon
-                      name={IconNames.PERSON}
-                      size={IconSizes.SEMISMALL}
-                      style={DetailModalStyles.woheadericon}
-                    />
+                    <View style={DetailModalStyles.headerModal}>
+                      <Icon
+                        name={IconNames.PERSON}
+                        size={IconSizes.SEMISMALL}
+                        style={DetailModalStyles.woheadericon}
+                      />
+                      <Text style={DetailModalStyles.sharetxt}>Contact</Text>
+                    </View>
                   </TouchableOpacity>
-                  <Text style={DetailModalStyles.sharetxt}>Contact</Text>
-                </View>
+                ) : (
+                  <TouchableOpacity
+                    onPress={() => {
+                      setCustomerModalVisible(true);
+                      setCustName(route?.customerName);
+                      setCustDesc(route?.customerDesc);
+                      setCustId(route?.custNo);
+                    }}>
+                    <View style={DetailModalStyles.headerModal}>
+                      <Icon
+                        name={IconNames.PERSON}
+                        size={IconSizes.SEMISMALL}
+                        style={DetailModalStyles.woheadericon}
+                      />
+                      <Text style={DetailModalStyles.sharetxt}>Contact</Text>
+                    </View>
+                  </TouchableOpacity>
+                )}
+
                 <View style={DetailModalStyles.headerModal}>
-                  <TouchableOpacity style={DetailModalStyles.headerModal}>
+                  <TouchableOpacity
+                    onPress={() => shareFun(item)}
+                    style={DetailModalStyles.headerModal}>
                     <Icon
                       name={IconNames.SHARESOCIAL}
                       size={IconSizes.SMALL}
@@ -60,21 +106,36 @@ const DetailHeaderModal = ({
                     <Text style={DetailModalStyles.sharetxt}>Share</Text>
                   </TouchableOpacity>
                 </View>
-                <View style={DetailModalStyles.headerModal}>
-                  <TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => {
+                    SubNavigation({
+                      to: TAGSEARCH,
+                      params: route,
+                      navigation: navigation,
+                    });
+                  }}>
+                  <View style={DetailModalStyles.headerModal}>
                     <Icon
                       name={IconNames.SEARCH}
                       size={IconSizes.SEMISMALL}
                       style={DetailModalStyles.headermodalsearchicon}
                     />
-                  </TouchableOpacity>
-                  <Text style={DetailModalStyles.sharetxt}>Search</Text>
-                </View>
+                    <Text style={DetailModalStyles.sharetxt}>Search</Text>
+                  </View>
+                </TouchableOpacity>
               </View>
             </TouchableWithoutFeedback>
           </View>
         </TouchableOpacity>
       </Modal>
+      <CustomerModal
+        props={() => setCustomerModalVisible(false)}
+        props3={CustomerModalVisible}
+        customerName={custName}
+        customerdesc={custDesc}
+        custNo={custId}
+        navigation={navigation}
+      />
     </View>
   );
 };

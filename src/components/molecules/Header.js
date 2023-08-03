@@ -7,10 +7,13 @@ import {
   FontsFamily,
   LettersSpacing,
   HeaderValues,
+  alignProps,
+  JustifyContentProps,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import SettingsModal from '../organisms/SettingsModal';
-import {WINDOWWIDTH} from '../../utils/constants';
+import {WINDOWWIDTH, TAGSEARCH} from '../../utils/constants';
+import {SubNavigation} from '../../navigation/SubNavigation';
 
 const SettingsIcon = '../../assets/Images/Vectorsettings.png';
 const SearchIcon = '../../assets/Images/Vectorsearch.png';
@@ -44,10 +47,19 @@ const Header = ({
           />
         </View>
         <View style={styles.iconStyle}>
-          <CustomIcon
-            imageUrl={require(SearchIcon)}
-            imageStyle={styles.settingsIcon(IconWidth, IconHeight)}
-          />
+          <TouchableOpacity
+            onPress={() => {
+              SubNavigation({
+                to: TAGSEARCH,
+                params: {action: true},
+                navigation: navigation,
+              });
+            }}>
+            <CustomIcon
+              imageUrl={require(SearchIcon)}
+              imageStyle={styles.settingsIcon(IconWidth, IconHeight)}
+            />
+          </TouchableOpacity>
         </View>
       </View>
       <View style={styles.borderLine} />
@@ -73,7 +85,7 @@ const styles = StyleSheet.create({
   },
   iconStyle: {
     width: '10%',
-    justifyContent: 'flex-end',
+    justifyContent: JustifyContentProps.FLEXEND,
   },
   headerTextStyle: (textColor, textSize) => ({
     color: textColor,
@@ -83,8 +95,8 @@ const styles = StyleSheet.create({
   }),
   headerVTStyle: {
     width: '85%',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
+    alignItems: alignProps.ITEMSCENTER,
+    justifyContent: JustifyContentProps.FLEXEND,
   },
   settingsIcon: (IconWidth, IconHeight) => ({
     width: IconWidth,

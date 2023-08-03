@@ -202,8 +202,8 @@ const styles = StyleSheet.create({
   settingsmodalView: {
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
-    height: '27%',
-    width: (WINDOWWIDTH * 70) / 100,
+    height: 200,
+    width: 275,
     borderRadius: 5,
   },
   innerTextView: {
@@ -223,7 +223,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 3,
     marginLeft: 3,
     marginBottom: 3,
-    width: (WINDOWWIDTH * 62) / 100,
+    width: 246,
   },
   titleSubView: {flexDirection: FlexProps.DIRECTIONROW},
   checkmarkView: {

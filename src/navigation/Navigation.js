@@ -26,8 +26,14 @@ import {
   ADDEMAIL,
   CHATSCREEN,
   VIDEOROOM,
+  TAGSEARCH,
+  INFO_CUSTOMER,
+  LIBRARY_CUSTOMER,
+  SETTINGS_CUSTOMER,
+  TOP_CUST_TABS_NAVIGATION,
 } from '../utils/constants';
 import TopTabsNavigation from '../navigation/TopTabsNavigation';
+import TopCustTabsNavigation from './TopCustTabsNavigation';
 import DynamicHeader from '../components/molecules/DynamicHeader';
 import AddTechnician from '../screens/communication/Chats/AddTechnician';
 import AddEmail from '../screens/communication/Emails/AddEmail';
@@ -37,14 +43,18 @@ import {getUserFromStorageAsync} from '../services/LocalStorage';
 import Strings from '../utils/Strings';
 import Colors from '../utils/Colors';
 import Videoroom from '../screens/communication/Calls/Videoroom';
+import TagSearch from '../screens/workorder/search/TagSearch';
+import CustInfo from '../screens/customer/info/CustInfo';
+import CustLibrary from '../screens/customer/library/CustLibrary';
+import CustSettings from '../screens/customer/settings/CustSettings';
 
 const Stack = createNativeStackNavigator();
 
 const Navigation = () => {
   const [user, setUser] = React.useState('');
   const checkUser = async () => {
-    let userId = await getUserFromStorageAsync('EmpID');
-    setUser(userId !== undefined ? userId : undefined);
+    let id = await getUserFromStorageAsync('EmpID');
+    setUser(id !== undefined ? id : undefined);
   };
 
   React.useEffect(() => {
@@ -105,6 +115,13 @@ const Navigation = () => {
               }}
             />
             <Stack.Screen
+              name={TAGSEARCH}
+              component={TagSearch}
+              options={{
+                headerShown: false,
+              }}
+            />
+            <Stack.Screen
               name={EQUIPMENT}
               component={Equipment}
               options={{
@@ -140,6 +157,27 @@ const Navigation = () => {
               }}
             />
             <Stack.Screen
+              name={INFO_CUSTOMER}
+              component={CustInfo}
+              options={{
+                headerShown: false,
+              }}
+            />
+            <Stack.Screen
+              name={LIBRARY_CUSTOMER}
+              component={CustLibrary}
+              options={{
+                headerShown: false,
+              }}
+            />
+            <Stack.Screen
+              name={SETTINGS_CUSTOMER}
+              component={CustSettings}
+              options={{
+                headerShown: false,
+              }}
+            />
+            <Stack.Screen
               name={ADDTECHNICIAN}
               component={AddTechnician}
               options={{
@@ -151,6 +189,13 @@ const Navigation = () => {
               component={Videoroom}
               options={{
                 headerShown: true,
+              }}
+            />
+            <Stack.Screen
+              name={TOP_CUST_TABS_NAVIGATION}
+              component={TopCustTabsNavigation}
+              options={{
+                headerShown: false,
               }}
             />
             <Stack.Screen

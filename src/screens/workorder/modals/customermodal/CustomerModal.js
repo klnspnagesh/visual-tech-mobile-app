@@ -7,11 +7,11 @@ import {
   TouchableWithoutFeedback,
   Image,
 } from 'react-native';
+import {useNavigation} from '@react-navigation/native';
 import {CustomerModalStyles} from './CustomerModalStyles';
 import {AttachmentDimensions, ModalPositions} from '../../../../utils/Values';
 import CustomText from '../../../../components/atoms/CustomText';
 import Strings from '../../../../utils/Strings';
-
 const CustomerImg = '../../../../assets/Images/customerImg.png';
 const ForwardImg = '../../../../assets/Images/ForwardArrow.png';
 const CallImg = '../../../../assets/Images/Calling.png';
@@ -19,6 +19,7 @@ const ChatImg = '../../../../assets/Images/chatImg.png';
 const LocationImg = '../../../../assets/Images/locationImg.png';
 
 const CustomerModal = ({...props}) => {
+  const navigation = useNavigation();
   return (
     <View>
       <Modal
@@ -39,11 +40,22 @@ const CustomerModal = ({...props}) => {
                       resizeMode={AttachmentDimensions.RESIZEMODE}
                       style={CustomerModalStyles.custImage}
                     />
-                    <CustomText txtStyle={CustomerModalStyles.ImageGallerytxt}
-                      text={props.customerName}/>
+                    <CustomText
+                      txtStyle={CustomerModalStyles.ImageGallerytxt}
+                      text={props.customerName}
+                    />
                   </View>
 
-                  <TouchableOpacity>
+                  <TouchableOpacity
+                   onPress={() => {
+                    navigation.navigate('TOP_CUST_TABS_NAVIGATION',
+                      {
+                        screen: 'INFO_CUSTOMER',
+                        params: {
+                 ...props,
+                        },
+                      });
+                  }}>
                     <Image
                       source={require(ForwardImg)}
                       resizeMode={AttachmentDimensions.RESIZEMODE}
@@ -56,7 +68,7 @@ const CustomerModal = ({...props}) => {
                   <Text
                     numberOfLines={2}
                     style={CustomerModalStyles.custdescTxtStyle}>
-                 {props.customerdesc}
+                    {props.customerdesc}
                   </Text>
                 </View>
                 <View>

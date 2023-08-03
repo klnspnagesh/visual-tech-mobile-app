@@ -36,6 +36,7 @@ import DetailHeaderModal from '../../screens/workorderdetails/modals/DetailHeade
 const FilterMain = '../../assets/Images/FilterIcon.png';
 import WorkFlowFilterModal from '../../screens/workflow/WorkFlowModals/WorkFlowFilterModal';
 import LibraryFilterModal from '../../screens/library/modals/LibraryFilterModal';
+import {useIsFocused} from '@react-navigation/native';
 
 const DynamicHeader = ({route, navigation, title}) => {
   const [isInSelection, setIsInSelection] = React.useState(false);
@@ -46,10 +47,11 @@ const DynamicHeader = ({route, navigation, title}) => {
   const [workFlowsHeaderModalVisable, setWorkFlowsHeaderModalVisable] =
     React.useState(false);
   const [libraryHeaderModalVisable, setLibraryHeaderModalVisable] =
-     React.useState(false);
+    React.useState(false);
   const [filterIconVisable, setFilterIconVisable] = React.useState(false);
   const [filterHeaderModalVisable, setFilterHeaderModalVisable] =
     React.useState(false);
+  const isFocused = useIsFocused();
   const handleNewStatusPush = newStatus => {
     setPrevStatus(newStatus);
   };
@@ -61,21 +63,18 @@ const DynamicHeader = ({route, navigation, title}) => {
   const getActionOnHeader = () => {
     if (title === Strings.WODETAIL) {
       setDetailsHeaderModalVisable(true);
-
     }
     if (title === Strings.WOWORKFLOW) {
       setWorkFlowsHeaderModalVisable(true);
-
     }
     if (title === Strings.WOLIBRARY) {
       setLibraryHeaderModalVisable(true);
-
     }
   };
 
   React.useEffect(() => {
     prevStatus === Status.TO_DO ? setAction(true) : setAction(false);
-    if (title ===  Strings.WOWORKFLOW) {
+    if (title === Strings.WOWORKFLOW) {
       setFilterIconVisable(true);
     }
     if (title === Strings.WOLIBRARY) {
@@ -83,8 +82,9 @@ const DynamicHeader = ({route, navigation, title}) => {
     }
     if (title === Strings.WODETAIL) {
       setFilterIconVisable(false);
+      setDetailsHeaderModalVisable(false);
     }
-  }, [prevStatus, title]);
+  }, [prevStatus, isFocused, title]);
 
   return (
     <SafeAreaView>
@@ -180,6 +180,7 @@ const DynamicHeader = ({route, navigation, title}) => {
           handleWorkflowHeaderCloseModal={detailsHeaderModalVisable}
           navigation={navigation}
           route={route}
+          isFocused={isFocused}
         />
         <WorkFlowFilterModal
           modalVisible={filterHeaderModalVisable}
