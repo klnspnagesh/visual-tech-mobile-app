@@ -30,7 +30,7 @@ import {IconSizes} from '../../../utils/Values';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import TagNameModal from '../modals/tagdeletemodal/TagNameModal';
 
-const WoList = ({item, navigation}) => {
+const WoList = ({item,params,navigation}) => {
   const CustNo = item.Customer.id;
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
   const [tagViewExpanded, settagViewExpanded] = React.useState(false);
@@ -125,6 +125,7 @@ const WoList = ({item, navigation}) => {
               customerName: item.Customer.name,
               customerDesc :item.Customer.description,
               jobStatus: item.status,
+              cookies : params?.cookies,
             },
             navigation: navigation,
           });
@@ -388,13 +389,12 @@ const WoList = ({item, navigation}) => {
                     onPress={() => {
                       navigation.navigate(TOP_TABS_NAVIGATION, {
                         screen: LIBRARY,
-                        params: {
-                          sono: item.id,
-                          custNo: item.Customer.id,
-                          customerName: item.Customer.name,
-                          customerDesc :item.Customer.description,
-                          jobStatus: item.status,
-                        },
+                        sono: item.id,
+                        custNo: item.Customer.id,
+                        customerName: item.Customer.name,
+                        customerDesc :item.Customer.description,
+                        jobStatus: item.status,
+                        navigation: navigation,
                       });
                     }}>
                     <View style={Workorderstyles.woEqipLibInsideView}>

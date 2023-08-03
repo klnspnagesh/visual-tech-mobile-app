@@ -148,3 +148,55 @@ export const deleteTagAsync = async tagId => {
     return res;
   } catch (error) {}
 };
+
+export const getCustomerInfoAsync = async (custId,userId) => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const headers = {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `Bearer ${token}`,
+    };
+
+    const url =
+      DEV_NINEPACK_URL + `/customer/${custId}/${userId}/info`;
+
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(APIMETHODS.GET, url, headers)
+      .then(resp => resp.json())
+      .then(resJson => {
+        return resJson;
+      })
+      .catch(_err => {});
+
+    return res;
+  } catch (error) {}
+};
+
+export const getPreviousWoList = async (user) => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const headers = {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `Bearer ${token}`,
+    };
+
+    const url =
+      DEV_NINEPACK_URL + `/workorder/previous/technician/${user}`;
+
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(APIMETHODS.GET, url, headers)
+      .then(resp => resp.json())
+      .then(resJson => {
+        return resJson;
+      })
+      .catch(_err => {});
+
+    return res;
+  } catch (error) {}
+};

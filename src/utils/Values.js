@@ -98,6 +98,7 @@ export const SearchDimensions = {
   HEIGHT: 42,
   WIDTH: '97%',
   HEIGHT2: 35,
+  HEIGHT39: 39,
   WIDTH2: '90%',
 };
 

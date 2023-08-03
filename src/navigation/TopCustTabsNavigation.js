@@ -14,7 +14,7 @@ import {
 } from '../utils/Values';
 import {SafeAreaView, StyleSheet} from 'react-native';
 import {Image} from 'react-native';
-import CustDynamicHeader from '../components/molecules/CustDynamicHeader';
+import DynamicHeader2 from '../components/molecules/DynamicHeader2';
 import Colors from '../utils/Colors';
 
 const FilledDoc = '../assets/Images/docfilled.png';
@@ -48,37 +48,38 @@ const TopCustTabsNavigation = ({route, navigation}) => {
   const [_title, setTitle] = React.useState(
     route?.params?.params?.customerName,
   );
+
   const handleBIcon = (focused, tabName) => {
-    switch (tabName) {
-      case Strings.TITLECUSTINFO:
-        return (
-          <Image
-            source={focused ? require(FilledDoc) : require(UnFilledDoc)}
-            size={IconSizes.SMALL}
-          />
-        );
-      case Strings.TITLELIBRARY:
-        return (
-          <Image
-            source={focused ? require(FilledLibrary) : require(UnFilledLibrary)}
-            size={IconSizes.SMALL}
-          />
-        );
-      case Strings.TITLECUSTSETTINGS:
-        return (
-          <Image
-            source={focused ? require(FilledWrench) : require(UnFilledWrench)}
-            size={IconSizes.SMALL}
-          />
-        );
-      default:
-        return null;
+    if (tabName === Strings.TITLECUSTINFO) {
+      return (
+        <Image
+          source={focused ? require(FilledDoc) : require(UnFilledDoc)}
+          size={IconSizes.SMALL}
+        />
+      );
+    }
+
+    if (tabName === Strings.TITLELIBRARY) {
+      return (
+        <Image
+          source={focused ? require(FilledLibrary) : require(UnFilledLibrary)}
+          size={IconSizes.SMALL}
+        />
+      );
+    }
+    if (tabName === Strings.TITLECUSTSETTINGS) {
+      return (
+        <Image
+          source={focused ? require(FilledWrench) : require(UnFilledWrench)}
+          size={IconSizes.SMALL}
+        />
+      );
     }
   };
 
   return (
     <SafeAreaView style={styles.MainView}>
-      <CustDynamicHeader
+      <DynamicHeader2
         title={_title}
         route={route.params}
         navigation={navigation}

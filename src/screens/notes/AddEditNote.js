@@ -8,7 +8,10 @@ import {
   SafeAreaView,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {addWONotesAsync, editWONotesAsync} from '../../services/NotesService';
+import {
+  addWorkFlowNotesAsync,
+  editWONotesAsync,
+} from '../../services/NotesService';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import moment from 'moment';
 import NotesStyles from './notesStyles';
@@ -20,7 +23,16 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
 
 const AddEditNote = ({navigation, route}) => {
-  const {sono, item, custNo, customerName, flag, navBack} = route.params;
+  const {
+    sono,
+    item,
+    custNo,
+    work_order_workflow_id,
+    workorder_step_id,
+    customerName,
+    flag,
+    navBack,
+  } = route.params;
   const [discription, setDiscription] = useState('');
   const [title, setTitle] = useState('');
   const panelRef = useRef(null);
@@ -94,7 +106,30 @@ const AddEditNote = ({navigation, route}) => {
         let res;
         if (flag) {
           // Add note
-          res = await addWONotesAsync(user, sono, Input);
+          const response = await addWorkFlowNotesAsync(
+            sono,
+            work_order_workflow_id,
+            workorder_step_id,
+            user,
+            Input,
+          );
+
+          const {data} = response;
+          res = {
+            data: {
+              note: {
+                id: data.id,
+                last_modified: data.created_date,
+                owner: data.created_by,
+                owner_id: data.created_by,
+                owner_avatar: null,
+                title: data.title,
+                workorder_id: data.workorder_id,
+              },
+            },
+            reason: 'Request process is successful',
+            success: true,
+          };
         } else {
           // Edit note
           res = await editWONotesAsync(user, sono, item.id, Input);
