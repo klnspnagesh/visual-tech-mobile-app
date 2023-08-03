@@ -97,10 +97,9 @@ const Library = ({route, navigation}) => {
     setLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await getPreviousWoList(user);
-    setPreviousWorkorders(res?.PreviousWorkorders);
+    setPreviousWorkorders(res?.PreviousWorkorders.filter((workorder) => workorder.id !== route?.params?.sono));
     setLoading(false);
-  }, []);
-
+  }, [route?.params?.sono]);
   React.useEffect(() => {
     setSearch('');
     getPreviousWorkorders();

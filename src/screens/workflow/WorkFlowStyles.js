@@ -266,7 +266,7 @@ export const WorkFlowStyles = StyleSheet.create({
   nameStyle: {flexDirection: FlexProps.DIRECTIONROW},
   starView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    marginTop: 10,
+
     marginRight: 4,
   },
   attachment: {height: 48, width: 48, marginLeft: 8},

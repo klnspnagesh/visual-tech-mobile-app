@@ -38,6 +38,8 @@ export const ContentTypes = {
   DATE: 'Date',
   MULTIPLECHOICE: 'Multiple Choice',
   YESNO: 'Yes/No',
+  CONTENTANDNOTE: 'Content and Note Only',
+  NOTEONLY: 'Note Only',
   // VIDEO: DocumentPickerTabs.VIDEO,
 };
 
@@ -90,14 +92,19 @@ export const CHATSCREEN = 'ChatScreen';
 export const WORK_ORDER = 'work order';
 export const COMMUNICATION = 'Communication';
 export const MEDIA_FILE = 'media file';
+export const PHOTOEDITORSCREEN = 'PhotoEditorScreen';
+export const VIDEOSCREEN = 'VideoScreen';
+export const VIDEOEDITORSCREEN = 'VideoEditorScreen';
+export const PHOTOVIDEOSCREEN = 'PhotoVideoScreen';
 export const TAGSEARCH = 'TagSearch';
-
 
 //Workorder filter values
 export const WORK_ORDER_DETAILS = 'Detail';
 export const WORK_FLOW = 'workflows';
 export const LIBRARYs = 'Library';
 export const TABWORKFLOW = 'WorkFlows';
+export const CAMERASCREEN = 'CameraScreen';
+
 export const FilterDate = 'YYYY-MM-DD';
 export const FilterDate2 = 'YYYY MM DD';
 export const COVFILTERDATE = 'MMMM DD, YYYY';

@@ -9,6 +9,7 @@ import {
   TOKEN,
 } from '../utils/constants';
 import {getUserFromStorageAsync} from '../services/LocalStorage';
+import CryptoJS from 'crypto-js';
 
 export const getWorkorderDetailsasync = async (sono, user, custNo) => {
   try {
@@ -38,12 +39,12 @@ export const getWorkorderDetailsasync = async (sono, user, custNo) => {
 
 export const getWorkorderAttachments = async (
   imageId,
+  wos_id,
+  wowf_id,
   custNum,
   woId,
   eqptId,
   user,
-  wowf_id,
-  wos_id
 ) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
@@ -72,10 +73,20 @@ export const getWorkorderAttachments = async (
 
 export const shareFun = async item => {
   const User = await getUserFromStorageAsync('EmpID');
+  const Password = await getUserFromStorageAsync('pswd');
+  const Company = await getUserFromStorageAsync('companyId');
+  const secretKeyforPin = '1234';
+  const encryptedPin = CryptoJS.AES.encrypt(
+    Password,
+    secretKeyforPin,
+  ).toString();
+
+  const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
+
   Share.share({
     message:
       DEV_NINEPACK_URL_SHARE +
-      `#/WoDetails/${item.id}/${item.Customer.id}/${User}`,
+      `#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/${Company}`,
   }).catch();
 };
 

@@ -8,7 +8,9 @@ import {FlexProps, IconNames, IconSizes} from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 
-const WorkFlowAttachments = ({media, data}) => {
+const WorkFlowAttachments = ({media, data, route}) => {
+  console.log(data, 'data and media');
+  const CustNo = route.params.custNo;
   const [imagedata, setimagedata] = React.useState(media);
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
@@ -32,9 +34,12 @@ const WorkFlowAttachments = ({media, data}) => {
     SetWoImage(it);
   };
 
+  const handleImageIndex = activeIndex => {
+    setImageindex(activeIndex);
+  };
+
   React.useEffect(() => {
     if (data && Object.keys(data).length > 0) {
-      Alert.alert(Strings.ADDEDSUCCESS);
       setimagedata(prevImageData => [...prevImageData, data]);
     }
   }, [data, media]);
@@ -70,7 +75,7 @@ const WorkFlowAttachments = ({media, data}) => {
               <View key={rowIndex} style={Workorderstyles.secondimgExpanded}>
                 {chunk.map(it => (
                   <View style={Workorderstyles.specificImg} key={it.ID}>
-                    <TouchableOpacity>
+                    <TouchableOpacity onPress={() => navToImg(it)}>
                       <Image
                         source={{uri: it.thumbnail}}
                         style={Workorderstyles.imageStyle}
@@ -98,11 +103,11 @@ const WorkFlowAttachments = ({media, data}) => {
         ImageModal={() => setImageModalVisible(false)}
         handleImage={ImageModalVisible}
         activeObject={WoImage}
-        // customerNum={CustNo}
+        customerNum={CustNo}
         workOrderAttachments={media}
         SetActiveObject={SetWoImage}
         Index={imageindex}
-        // handleImageIndex={handleImageIndex}
+        handleImageIndex={handleImageIndex}
       />
     </View>
   );

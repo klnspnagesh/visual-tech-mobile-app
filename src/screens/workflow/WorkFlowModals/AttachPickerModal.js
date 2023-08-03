@@ -35,7 +35,7 @@ const AttachPickerModal = ({
 }) => {
   const {sono, custNo} = route.params;
 
-  const [selectedDocument, setSelectedDocument] = React.useState([]);
+  const [selectedDocument, setSelectedDocument] = React.useState({});
   const [loading, setLoading] = React.useState(false);
 
   const openDocumentPicker = async type => {
@@ -46,6 +46,7 @@ const AttachPickerModal = ({
         case PickerTypes.PICKERIMAGE:
           res = await DocumentPicker.pick({
             type: [DocumentPicker.types.images],
+            allowMultiSelection: true,
           });
           break;
         case PickerTypes.CALENDER:
@@ -65,7 +66,15 @@ const AttachPickerModal = ({
         default:
           break;
       }
-
+      if (res && Object.keys(res).length > 0) {
+        console.log(res, Object.keys(res).length, '70line');
+        // If multiple images were selected, iterate through each one
+        for (const key in res) {
+          if (res.hasOwnProperty(key)) {
+            await PostAttachmentMedia(res[key]);
+          }
+        }
+      }
       setSelectedDocument(res[0]);
       PostAttachmentMedia(res[0]);
       setLoading(false);
@@ -89,7 +98,7 @@ const AttachPickerModal = ({
         file_type: item.type,
         filename: item.name,
         content: base64Content,
-        technician: user,
+        technician: JSON.parse(user),
         customer: custNo,
         workorder: sono,
         equipment: 0,

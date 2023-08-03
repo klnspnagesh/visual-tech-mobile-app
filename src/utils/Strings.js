@@ -233,9 +233,9 @@ export default {
   AUDIOPICKER: 'audio',
 
   TAGSEARCH : 'Tag Search',
-
   TITLECUSTINFO :'Info',
   TITLELIBRARY : 'Library',
   SINCECUST: 'Customer since Feb 26th, 1998',
   TITLECUSTSETTINGS: 'Settings',
+
 };

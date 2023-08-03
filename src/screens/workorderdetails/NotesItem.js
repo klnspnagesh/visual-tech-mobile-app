@@ -39,11 +39,10 @@ const NotesItem = ({
   return (
     <View>
       <View
-        key={item.id}
+        key={item?.id}
         style={[
           WoDetailsStyles.NotesDisplayMainView,
-
-          selectedNoteId === item.id && styles.SelectedNote,
+          selectedNoteId === item?.id && styles.SelectedNote,
         ]}>
         <TouchableOpacity
           style={WoDetailsStyles.IconNoteView}
@@ -61,7 +60,7 @@ const NotesItem = ({
                   color={Colors.shadow}
                 />
                 <Text style={WoDetailsStyles.NoteSubjectView} numberOfLines={1}>
-                  {item.title}
+                {item?.title}
                 </Text>
                 {item?.owner === +id && <Text>(You)</Text>}
                 {notesViewExpanded === true ? (
@@ -84,8 +83,8 @@ const NotesItem = ({
               <View style={WoDetailsStyles.oneView}>
                 <View style={WoDetailsStyles.itemDateView}>
                   <Text style={WoDetailsStyles.reqDatesTxt}>
-                    {moment(item.date_created).format(YEARMONTHDATE.MMDDYYYY)}-
-                    {moment(item.date_created).format(YEARMONTHDATE.HHMMA)}
+                    {moment(item?.date_created).format(YEARMONTHDATE.MMDDYYYY)}-
+                    {moment(item?.date_created).format(YEARMONTHDATE.HHMMA)}
                   </Text>
                 </View>
                 <View>
@@ -95,7 +94,7 @@ const NotesItem = ({
                     <TouchableOpacity
                       style={WoDetailsStyles.threeview}
                       onPress={event =>
-                        handleOpenModal(item.id, event.nativeEvent.pageY)
+                        handleOpenModal(item?.id, event.nativeEvent.pageY)
                       }>
                       <View>
                         <Icon
@@ -113,9 +112,15 @@ const NotesItem = ({
         {notesViewExpanded === true && (
           <View>
             <View style={WoDetailsStyles.NotesDetailMainView}>
-              <Text style={WoDetailsStyles.NotesDetailTextView}>
-                {item.content}
-              </Text>
+              {item?.content ? (
+                <Text style={WoDetailsStyles.NotesDetailTextView}>
+                  {item?.content}
+                </Text>
+              ) : (
+                <Text style={WoDetailsStyles.NotesDetailTextView}>
+                  {item?.notes}
+                </Text>
+              )}
             </View>
           </View>
         )}
@@ -134,9 +139,9 @@ const NotesItem = ({
         <View />
       ) : (
         <NoteEditDeleteModal
-          visible={notesHistoryModalVisible && selectedItemId === item.id}
+          visible={notesHistoryModalVisible && selectedItemId === item?.id}
           onClose={handleCloseModal}
-          itemId={item.id}
+          itemId={item?.id}
           item={item}
           params={params}
           action={action}

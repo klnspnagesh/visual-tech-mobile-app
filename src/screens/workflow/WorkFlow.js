@@ -29,6 +29,7 @@ import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
 const WorkFlow = ({route, navigation}) => {
   const sono = route.params.sono;
   const customerNum = route.params.custNo;
+  const JobStatusValue = route.params.jobStatus;
 
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
   const [tagViewExpanded, setTagViewExpanded] = React.useState({});
@@ -52,7 +53,6 @@ const WorkFlow = ({route, navigation}) => {
   const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
   const [DeleteTag, SetDeleteTag] = React.useState({});
   const [TagFullName, SetTagFullName] = React.useState({});
-  const [workflowData, setWorkflowData] = React.useState({});
 
   React.useEffect(() => {
     getUpdatedWF();
@@ -136,14 +136,6 @@ const WorkFlow = ({route, navigation}) => {
     }
   }, [delworkflowId, delworkordWrkflowId, sono, workflows]);
 
-  const handleWorkflowData = (stepName, data, date) => {
-    setWorkflowData(prevData => ({
-      ...prevData,
-      [stepName]: data,
-      date,
-    }));
-  };
-
   React.useEffect(() => {
     setServiceId('');
     setEquipmentId('');
@@ -186,9 +178,7 @@ const WorkFlow = ({route, navigation}) => {
 
       return workflow;
     });
-
     setworkflows(updatedWorkflows);
-
     setWorkorderworkflowId('');
   };
 
@@ -238,40 +228,44 @@ const WorkFlow = ({route, navigation}) => {
                             </Text>
                           </View>
                         </View>
+                        <View
+                          pointerEvents={
+                            JobStatusValue === 'Completed' ? 'none' : 'auto'
+                          }>
+                          <View style={WorkFlowStyles.addTagView}>
+                            <View style={WorkFlowStyles.addTagsecondView}>
+                              <TouchableOpacity
+                                onPress={() => {
+                                  setColorModalVisible(true);
+                                  setWorkflowId(it?.workflow_id);
+                                  setServiceId(sono);
+                                  setWorkorderworkflowId(
+                                    it?.work_order_workflow_id,
+                                  );
+                                }}>
+                                <View style={WorkFlowStyles.descTag}>
+                                  <Text style={WorkFlowStyles.descTagTxt}>
+                                    {Strings.TAGS}
+                                  </Text>
+                                  <Image
+                                    source={require('../../assets/Images/addround.png')}
+                                    style={WorkFlowStyles.tagImg}
+                                  />
+                                </View>
+                              </TouchableOpacity>
+                            </View>
 
-                        <View style={WorkFlowStyles.addTagView}>
-                          <View style={WorkFlowStyles.addTagsecondView}>
-                            <TouchableOpacity
-                              onPress={() => {
-                                setColorModalVisible(true);
-                                setWorkflowId(it?.workflow_id);
-                                setServiceId(sono);
-                                setWorkorderworkflowId(
-                                  it?.work_order_workflow_id,
-                                );
-                              }}>
-                              <View style={WorkFlowStyles.descTag}>
-                                <Text style={WorkFlowStyles.descTagTxt}>
-                                  {Strings.TAGS}
-                                </Text>
-                                <Image
-                                  source={require('../../assets/Images/addround.png')}
-                                  style={WorkFlowStyles.tagImg}
+                            <View>
+                              <TouchableOpacity
+                                onPress={() => handleDeleteWorkflow(it)}>
+                                <Icon
+                                  name={IconNames.TRASH}
+                                  size={IconSizes.SEMISMALL}
+                                  color={Colors.red}
+                                  style={WorkFlowStyles.delIconView}
                                 />
-                              </View>
-                            </TouchableOpacity>
-                          </View>
-
-                          <View>
-                            <TouchableOpacity
-                              onPress={() => handleDeleteWorkflow(it)}>
-                              <Icon
-                                name={IconNames.TRASH}
-                                size={IconSizes.SEMISMALL}
-                                color={Colors.red}
-                                style={WorkFlowStyles.delIconView}
-                              />
-                            </TouchableOpacity>
+                              </TouchableOpacity>
+                            </View>
                           </View>
                         </View>
                       </View>
@@ -284,7 +278,10 @@ const WorkFlow = ({route, navigation}) => {
                       </Text>
                     </View>
                   </View>
-                  <View>
+                  <View
+                    pointerEvents={
+                      JobStatusValue === 'Completed' ? 'none' : 'auto'
+                    }>
                     <View style={WorkFlowStyles.tagsView}>
                       {it.tags.slice(0, 4).map(tagnames => (
                         <TouchableOpacity
@@ -367,16 +364,20 @@ const WorkFlow = ({route, navigation}) => {
                       </View>
                     )}
                   </View>
-                  {expandedLabel.includes(it.work_order_workflow_id) && (
+                  {expandedLabel.includes(it?.work_order_workflow_id) && (
                     <View style={WorkFlowStyles.labelStyle}>
                       {it.Workflows_steps.map(item => (
-                        <View key={item.name}>
+                        <View key={item?.name}>
                           <WorkFlowSteps
                             key={item}
                             item={item}
                             route={route}
                             customerNum={customerNum}
-                            onChange={handleWorkflowData}
+                            // onChange={handleWorkflowData}
+                            navigation={navigation}
+                            workorder_workflow_step_notes={
+                              item.notes.workorder_workflow_step_notes
+                            } // Pass the updated notes as a prop
                           />
 
                           <View style={WorkFlowStyles.labelGap} />
@@ -386,7 +387,10 @@ const WorkFlow = ({route, navigation}) => {
                   )}
                 </View>
               ))}
-              <View>
+              <View
+                pointerEvents={
+                  JobStatusValue === 'Completed' ? 'none' : 'auto'
+                }>
                 <TouchableOpacity
                   onPress={() => setCompleteWoModalVisible(true)}>
                   <View style={WorkFlowStyles.cmpltBtnMainView}>
@@ -451,6 +455,14 @@ const WorkFlow = ({route, navigation}) => {
             onHandleTagDeletePush={handleTagDeletePush}
             action={'workflow'}
           />
+          {/* <Text style={{paddingHorizontal: 20}}>Entered Data:</Text>
+          <Text>{JSON.stringify(workflowData)}</Text> */}
+          {/* {workOrderStepsArray.map(it => (
+            <View>
+              <Text>{it.work_order_id}</Text>
+              <Text>{it.work_order_step_id}</Text>
+            </View>
+          ))} */}
         </View>
       )}
     </ScrollView>

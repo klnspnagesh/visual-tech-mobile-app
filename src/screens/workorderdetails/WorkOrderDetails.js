@@ -44,7 +44,8 @@ import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImage
 import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
 
 const WorkOrderDetails = ({route, navigation}) => {
-  const {sono, custNo, customerName, selectedNoteId} = route.params;
+  console.log(route, 'sudheer');
+  const {sono, custNo, customerName, selectedNoteId, jobStatus} = route.params;
 
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
   const isFocused = useIsFocused();
@@ -185,7 +186,7 @@ const WorkOrderDetails = ({route, navigation}) => {
           <Loader />
         </View>
       ) : (
-        <View>
+        <View pointerEvents={jobStatus === 'Completed' ? 'none' : 'auto'}>
           <Collapse
             isExpanded={!DetailsExpanded}
             onToggle={isExpanded => setDetailsExpanded(isExpanded)}>

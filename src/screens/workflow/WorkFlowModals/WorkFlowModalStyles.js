@@ -187,8 +187,8 @@ export const WorkFlowModalStyles = StyleSheet.create({
   },
   addnotemodalView: {
     backgroundColor: Colors.white,
-    height: 210,
-    width: (WINDOWWIDTH * 100) / 100,
+    height: 265,
+    width: (WINDOWWIDTH * 95) / 100,
     borderRadius: 20,
   },
   attachmediamodalView: {
@@ -244,10 +244,35 @@ export const WorkFlowModalStyles = StyleSheet.create({
   customTxtInptView: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    marginTop: 15,
   },
   customtxtnptTxt: {
+    height: 40,
+    width: '90%',
+    borderWidth: 1,
+    borderColor: Colors.TXTINPT,
+    paddingHorizontal: 10,
+    borderRadius: 5,
+  },
+  customtxtnptTxttitle: {
     height: 110,
+    width: '90%',
+    borderWidth: 1,
+    borderColor: Colors.TXTINPT,
+    paddingHorizontal: 10,
+    borderRadius: 5,
+    marginTop: 4,
+  },
+  customtxtnptdescTxt: {
+    height: 110,
+    width: '90%',
+    borderWidth: 1,
+    borderColor: Colors.TXTINPT,
+    paddingHorizontal: 10,
+    borderRadius: 5,
+    marginTop: 5,
+  },
+  customtxtnpttitleTxt: {
+    height: 40,
     width: '90%',
     borderWidth: 1,
     borderColor: Colors.TXTINPT,

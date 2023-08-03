@@ -29,6 +29,7 @@ import ColorPickerModal from './ColorPickerModal';
 import {addNewTag} from '../../services/WorkOrderService';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import LoginStyles from '../../screens/login/LoginStyles';
+import Workorder from '../workorder/Workorder';
 
 const ColorModal = ({
   handlecolorModal,
@@ -121,10 +122,20 @@ const ColorModal = ({
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback style={styles.pswdmodalView}>
               <View style={styles.pswdmodalView}>
-                <View>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                  }}>
+                  {/* 
+                  tagcreation move to left */}
                   <CustomText
                     txtStyle={styles.headertext}
-                    text={Strings.CATEGORYCREATION}
+                    text={`Tag Creation - WorkOrder`}
+                  />
+                  <CustomText
+                    txtStyle={styles.headertext}
+                    text={`#${serviceId}`}
                   />
                 </View>
                 <View style={styles.viewTxt}>

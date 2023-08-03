@@ -13,7 +13,6 @@ import {
   editWONotesAsync,
 } from '../../services/NotesService';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
-import moment from 'moment';
 import NotesStyles from './notesStyles';
 import {Status, NOTES} from '../../utils/constants';
 import {IconSizes} from '../../utils/Values';
@@ -93,25 +92,22 @@ const AddEditNote = ({navigation, route}) => {
     }
 
     if (!error) {
-      const PresDate = new Date();
-      const CreatDate = moment(PresDate).format(Strings.YYYYMMDDHHMMSS);
-
-      const Input = {
-        note: discription,
-        date_created: CreatDate,
-        title: title,
-      };
 
       try {
         let res;
         if (flag) {
+          const requestBody = {
+            content: discription,
+            title: title,
+            technician: user,
+          };
           // Add note
           const response = await addWorkFlowNotesAsync(
             sono,
             work_order_workflow_id,
             workorder_step_id,
             user,
-            Input,
+            requestBody,
           );
 
           const {data} = response;
@@ -131,8 +127,13 @@ const AddEditNote = ({navigation, route}) => {
             success: true,
           };
         } else {
+          const requestBody = {
+            note: discription,
+            title: title,
+            technician: user,
+          };
           // Edit note
-          res = await editWONotesAsync(user, sono, item.id, Input);
+          res = await editWONotesAsync(user, sono, item.id, requestBody);
         }
         if (res?.success) {
           setDiscription('');

@@ -28,7 +28,6 @@ import {IconSizes} from '../../../../utils/Values';
 import {WebView} from 'react-native-webview';
 import Colors from '../../../../utils/Colors';
 import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../../utils/constants';
-import Sound from 'react-native-sound';
 
 const closeImg = '../../../../assets/Images/close.png';
 
@@ -40,17 +39,19 @@ export const WoListImageModal = ({
   SetActiveObject,
   Index,
   handleImageIndex,
+  customerNum,
 }) => {
   const webviewRef = React.useRef(null);
   const [workOrderAttachImage, setWorkOrderAttachImage] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
+  const [attachmentsLoaded, setAttachmentsLoaded] = React.useState(false);
 
   const lastIndex = workOrderAttachments?.length - 1;
   const imageId = activeObject?.id;
-  const custNum = activeObject?.customer_id;
-  const woId = activeObject?.workorder_id;
-  const eqptId = activeObject?.equipment_id;
-  const user = activeObject?.technician_id;
+  const custNum = activeObject.customer_id;
+  const woId = activeObject.workorder_id;
+  const eqptId = activeObject.equipment_id ? activeObject.equipment_id : 0;
+  const user = activeObject.technician_id;
   const wowf_id = activeObject?.workorder_workflow_id;
   const wos_id = activeObject?.workorder_step_id;
 
@@ -58,27 +59,33 @@ export const WoListImageModal = ({
     setLoading(true);
     const res = await getWorkorderAttachments(
       imageId,
+      wos_id,
+      wowf_id,
       custNum,
       woId,
       eqptId,
       user,
-      wowf_id,
-      wos_id,
     );
     setWorkOrderAttachImage(res.data);
     setLoading(false);
   }, [imageId, custNum, woId, eqptId, user, wowf_id, wos_id]);
 
   React.useEffect(() => {
-    getWoAttachments();
-  }, [
-    getWoAttachments,
-    handleImage,
-    workOrderAttachments,
-    activeObject,
-    lastIndex,
-    SetActiveObject,
-  ]);
+    if (handleImage) {
+      getWoAttachments();
+    }
+  }, [getWoAttachments, handleImage]);
+
+  React.useEffect(() => {
+    setAttachmentsLoaded(false);
+  }, [handleImage]);
+
+  React.useEffect(() => {
+    if (!loading) {
+      setAttachmentsLoaded(true);
+      handleImageIndex(Index);
+    }
+  }, [loading, Index, handleImageIndex]);
 
   const handleNext = () => {
     if (Index < lastIndex) {
@@ -191,35 +198,41 @@ export const WoListImageModal = ({
                 )}
               </View>
               <View style={WoListImgModalStyles.bottomView}>
-                <TouchableOpacity
-                  onPress={handlePrevious}
-                  disabled={Index > 0 ? false : true}>
-                  {Index > 0 && (
-                    <View style={WoListImgModalStyles.opnLibView}>
-                      <Icon
-                        name={IconNames.CHEVRONBACKOUTLINE}
-                        size={IconSizes.MEDIUM}
-                        style={WoListImgModalStyles.iconStyle}
-                      />
-                      <Text style={styles.previousTxt}>{Strings.PREVIOUS}</Text>
-                    </View>
-                  )}
-                </TouchableOpacity>
-
-                <TouchableOpacity onPress={handleNext}>
-                  {Index < lastIndex && (
-                    <View style={WoListImgModalStyles.opnLibView}>
-                      <Text style={styles.previousTxt}>{Strings.NEXT}</Text>
-                      <View style={styles.forwardIcon}>
+                {!loading && Index > 0 && attachmentsLoaded && (
+                  <TouchableOpacity
+                    onPress={handlePrevious}
+                    disabled={Index > 0 ? false : true}>
+                    {Index > 0 && (
+                      <View style={WoListImgModalStyles.opnLibView}>
                         <Icon
-                          name={IconNames.CHEVRONFORWARD}
+                          name={IconNames.CHEVRONBACKOUTLINE}
                           size={IconSizes.MEDIUM}
                           style={WoListImgModalStyles.iconStyle}
                         />
+                        <Text style={styles.previousTxt}>
+                          {Strings.PREVIOUS}
+                        </Text>
                       </View>
-                    </View>
-                  )}
-                </TouchableOpacity>
+                    )}
+                  </TouchableOpacity>
+                )}
+
+                {!loading && Index < lastIndex && attachmentsLoaded && (
+                  <TouchableOpacity onPress={handleNext}>
+                    {Index < lastIndex && (
+                      <View style={WoListImgModalStyles.opnLibView}>
+                        <Text style={styles.previousTxt}>{Strings.NEXT}</Text>
+                        <View style={styles.forwardIcon}>
+                          <Icon
+                            name={IconNames.CHEVRONFORWARD}
+                            size={IconSizes.MEDIUM}
+                            style={WoListImgModalStyles.iconStyle}
+                          />
+                        </View>
+                      </View>
+                    )}
+                  </TouchableOpacity>
+                )}
               </View>
               <View style={styles.libMainView}>
                 <View style={styles.librarysubView}>

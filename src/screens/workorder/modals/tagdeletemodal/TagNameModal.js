@@ -51,8 +51,7 @@ const TagNameModal = ({
                     </TouchableOpacity>
                   </View>
                   <Text style={styles.tagFullName}>
-                    {Strings.TAGFULLNAME}
-                    {tagfullname.name}
+                    Name : {tagfullname.name}
                   </Text>
                 </View>
                 <View>

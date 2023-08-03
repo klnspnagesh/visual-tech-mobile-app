@@ -139,7 +139,7 @@ const Notes = ({route, navigation}) => {
       </View>
     );
   }
-  console.log();
+  console.log("NOTES: ROUTE>>>",route);
   return (
     <View style={NotesStyles.mainView}>
       <View style={NotesStyles.marginViewTop}>

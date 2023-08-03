@@ -23,7 +23,7 @@ export const WoDetailsStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  eventStyle:{justifyContent:JustifyContentProps.CONTENTCENTER},
+  eventStyle: {justifyContent: JustifyContentProps.CONTENTCENTER},
   chevronUpIcon: {marginLeft: 5, marginTop: 8},
   detailsTags: {flexDirection: FlexProps.DIRECTIONROW, marginLeft: 2},
   iconTxtView: {
@@ -473,6 +473,7 @@ export const WoDetailsStyles = StyleSheet.create({
     height: 2,
     width: (WINDOWWIDTH * 98) / 100,
     backgroundColor: Colors.grey45,
+    marginBottom: 2,
   },
   lineViewNotes2: {
     height: 2,
