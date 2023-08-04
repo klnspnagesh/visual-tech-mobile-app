@@ -19,7 +19,7 @@ import {getWorkFlowsAsync} from '../../services/WorkFlowService';
 const Notes = ({route, navigation}) => {
   const {sono, custNo, customerName, jobStatus, selectedNoteId, action} =
     route.params;
-
+  console.log(route.params, 'line22 notes');
   const [WoData, setWoData] = useState(null);
   const isFocused = useIsFocused();
 
@@ -139,7 +139,7 @@ const Notes = ({route, navigation}) => {
       </View>
     );
   }
-  console.log("NOTES: ROUTE>>>",route);
+  console.log('NOTES: ROUTE>>>', route);
   return (
     <View style={NotesStyles.mainView}>
       <View style={NotesStyles.marginViewTop}>
@@ -225,6 +225,7 @@ const Notes = ({route, navigation}) => {
         params={{...route?.params, work_order_workflow_id, workorder_step_id}}
         action={true}
         iconPosition={iconPosition}
+        screenName={action}
       />
     </View>
   );

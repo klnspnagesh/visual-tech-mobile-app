@@ -31,6 +31,7 @@ const AddEditNote = ({navigation, route}) => {
     customerName,
     flag,
     navBack,
+    action,
   } = route.params;
   const [discription, setDiscription] = useState('');
   const [title, setTitle] = useState('');
@@ -92,7 +93,6 @@ const AddEditNote = ({navigation, route}) => {
     }
 
     if (!error) {
-
       try {
         let res;
         if (flag) {
@@ -109,7 +109,7 @@ const AddEditNote = ({navigation, route}) => {
             user,
             requestBody,
           );
-
+          console.log(response, 'AddNotesPage');
           const {data} = response;
           res = {
             data: {
@@ -126,6 +126,7 @@ const AddEditNote = ({navigation, route}) => {
             reason: 'Request process is successful',
             success: true,
           };
+          console.log(res, 'res');
         } else {
           const requestBody = {
             note: discription,
@@ -135,6 +136,7 @@ const AddEditNote = ({navigation, route}) => {
           // Edit note
           res = await editWONotesAsync(user, sono, item.id, requestBody);
         }
+        console.log(action, navBack, "action: 'WORKFLOW_SETP_NOTE',");
         if (res?.success) {
           setDiscription('');
           setTitle('');
@@ -150,8 +152,11 @@ const AddEditNote = ({navigation, route}) => {
                   jobStatus: prevStatus,
                   custNo: custNo,
                   customerName: customerName,
-                  action: Strings.WORKORDERNOTE,
+                  // action: Strings.WORKORDERNOTE,
+                  work_order_workflow_id: work_order_workflow_id,
+                  workorder_step_id: workorder_step_id,
                   selectedNoteId: flag ? res?.data?.note?.id : item?.id,
+                  action: action,
                 },
 
                 navigation: navigation,

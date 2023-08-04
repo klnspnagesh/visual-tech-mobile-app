@@ -563,9 +563,11 @@ const WorkOrderDetails = ({route, navigation}) => {
                               jobStatus: prevStatus,
                               custNo: custNo,
                               customerName: customerName,
+                              work_order_workflow_id: 0,
+                              workorder_step_id: 0,
                               action: Strings.WORKORDERNOTE,
                               flag: true,
-                              navBack: 'true',
+                              // navBack: true,
                             },
                             navigation: navigation,
                           });

@@ -7,9 +7,11 @@ import {
   TouchableWithoutFeedback,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {ModalPositions,IconSizes} from '../../../utils/Values';
-import { ToggleSwitchStyles } from '../ToggleSwitchStyles';
+import {ModalPositions, IconSizes} from '../../../utils/Values';
+import {ToggleSwitchStyles} from '../ToggleSwitchStyles';
 import AddWorkFlowModal from './AddWorkFlowModal';
+import {shareFun} from '../../../services/WorkOrderService';
+// import {shareFun} from '../../../services/WorkOrderService';
 
 const WorkFlowHeaderModal = ({
   handleWorkFlowHeaderModal,
@@ -17,13 +19,19 @@ const WorkFlowHeaderModal = ({
   navigation,
   route,
 }) => {
+  const JobStatusValue = route.jobStatus;
+
+  const item = {
+    id: route?.sono,
+    Customer: {id: route?.custNo},
+  };
   const [AddWorkFlowModalVisible, SetAddWorkFlowModalVisible] =
-  React.useState(false);
+    React.useState(false);
 
   const handleClick = () => {
-  SetAddWorkFlowModalVisible(true);
-  handleWorkFlowHeaderModal();
-};
+    SetAddWorkFlowModalVisible(true);
+    handleWorkFlowHeaderModal();
+  };
 
   return (
     <View>
@@ -40,7 +48,7 @@ const WorkFlowHeaderModal = ({
               style={ToggleSwitchStyles.wfHeadermodalView}>
               <View style={ToggleSwitchStyles.wfHeadermodalView}>
                 <View style={ToggleSwitchStyles.headerModal}>
-                  <TouchableOpacity>
+                  <TouchableOpacity onPress={() => shareFun(item)}>
                     <Icon
                       name={'share-social'}
                       size={IconSizes.SEMISMALL}
@@ -49,8 +57,12 @@ const WorkFlowHeaderModal = ({
                   </TouchableOpacity>
                   <Text style={ToggleSwitchStyles.sharetxt}>Share</Text>
                 </View>
-                <View style={ToggleSwitchStyles.headerModal}>
-                <TouchableOpacity
+                <View
+                  style={ToggleSwitchStyles.headerModal}
+                  pointerEvents={
+                    JobStatusValue === 'Completed' ? 'none' : 'auto'
+                  }>
+                  <TouchableOpacity
                     style={ToggleSwitchStyles.headerModal}
                     onPress={handleClick}>
                     <Icon
@@ -86,7 +98,6 @@ const WorkFlowHeaderModal = ({
         navigation={navigation}
         route={route}
       />
-
     </View>
   );
 };

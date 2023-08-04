@@ -82,6 +82,8 @@ const WorkFlowSteps = ({
   const [base64Data, setBase64Data] = React.useState('');
   const cameraRef = useRef(null);
   const [RecVideo, setRecVideo] = React.useState(false);
+  const [StepnotesViewExpanded, setstepNotesViewExpanded] =
+    React.useState(true);
 
   const handleTextInputChange = (key, text, stepId) => {
     setTextInputValues(prevValues => ({...prevValues, [key]: text}));
@@ -109,11 +111,17 @@ const WorkFlowSteps = ({
     let fileName = data.uri.split('/').pop();
     console.log(fileName, 'line105');
 
-    PESDK.openEditor(data.uri).then(result => {
-      console.log(result, '87linesudheer');
-      setPhotoObj(result);
-      setcameraModalVisible(false);
-    });
+    PESDK.openEditor(data.uri)
+      .then(result => {
+        console.log(result, '87linesudheer');
+        setPhotoObj(result);
+        setcameraModalVisible(false);
+      })
+      .catch(err => {
+        console.log(err, 'line119');
+        setPhotoObj({});
+        setcameraModalVisible(false);
+      });
   };
 
   const Submit = async camera => {
@@ -388,7 +396,9 @@ const WorkFlowSteps = ({
               <View>
                 <View>
                   <FlatList
-                    data={workflownotes?.sort((a, b) => b.id - a.id)}
+                    data={workflownotes
+                      ?.sort((a, b) => b.id - a.id)
+                      .slice(0, 3)}
                     extraData={workflownotes}
                     keyExtractor={item => workflownotes.id}
                     initialNumToRender={workflownotes.noteslength}
@@ -582,8 +592,8 @@ const WorkFlowSteps = ({
                       jobStatus: route.params.jobStatus,
                       custNo: route.params.custNo,
                       customerName: route.params.customerName,
-                      work_order_workflow_id: work_order_workflow_id,
-                      workorder_step_id: workorder_step_id,
+                      work_order_workflow_id: item.work_order_workflow_id,
+                      workorder_step_id: item.workorder_step_id,
                       action: 'WORKFLOW_SETP_NOTE',
                     },
                     navigation: navigation,
@@ -604,7 +614,9 @@ const WorkFlowSteps = ({
                 }}>
                 <View>
                   <FlatList
-                    data={workflownotes?.sort((a, b) => b.id - a.id)}
+                    data={workflownotes
+                      ?.sort((a, b) => b.id - a.id)
+                      .slice(0, 3)}
                     extraData={workflownotes}
                     keyExtractor={item => workflownotes.id}
                     initialNumToRender={workflownotes.noteslength}
@@ -857,8 +869,8 @@ const WorkFlowSteps = ({
                         jobStatus: route.params.jobStatus,
                         custNo: route.params.custNo,
                         customerName: route.params.customerName,
-                        work_order_workflow_id: work_order_workflow_id,
-                        workorder_step_id: workorder_step_id,
+                        work_order_workflow_id: item.work_order_workflow_id,
+                        workorder_step_id: item.workorder_step_id,
                         action: 'WORKFLOW_SETP_NOTE',
                       },
                       navigation: navigation,
@@ -871,14 +883,18 @@ const WorkFlowSteps = ({
                 </TouchableOpacity>
               </View>
               {workflownotes && workflownotes.length > 0 ? (
-                <View
-                  style={{
-                    borderColor: 'grey',
-                    borderWidth: 1,
-                  }}>
-                  <View>
+                <View>
+                  <View
+                    style={{
+                      borderColor: 'grey',
+                      borderWidth: 1,
+                      borderRadius: 5,
+                      marginTop: 3,
+                    }}>
                     <FlatList
-                      data={workflownotes?.sort((a, b) => b.id - a.id)}
+                      data={workflownotes
+                        ?.sort((a, b) => b.id - a.id)
+                        .slice(0, 3)}
                       extraData={workflownotes}
                       keyExtractor={item => workflownotes.id}
                       initialNumToRender={workflownotes.noteslength}
@@ -897,7 +913,7 @@ const WorkFlowSteps = ({
                 </View>
               ) : (
                 <View>
-                  <Text style={{textAlign: 'center'}}>No Notes </Text>
+                  <Text style={{textAlign: 'center'}}>''</Text>
                 </View>
               )}
             </View>
@@ -967,6 +983,7 @@ const WorkFlowSteps = ({
         route={route}
         takePicture={takePicture}
         switchCameraFun={switchCameraFun}
+        cameraFlip={cameraSwitch}
       />
       <VideoModal
         handleVideoModal={() => setvideoModalVisible(false)}

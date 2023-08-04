@@ -60,7 +60,7 @@ const NotesItem = ({
                   color={Colors.shadow}
                 />
                 <Text style={WoDetailsStyles.NoteSubjectView} numberOfLines={1}>
-                {item?.title}
+                  {item?.title}
                 </Text>
                 {item?.owner === +id && <Text>(You)</Text>}
                 {notesViewExpanded === true ? (

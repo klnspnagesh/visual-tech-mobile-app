@@ -396,7 +396,7 @@ export const WoDetailsStyles = StyleSheet.create({
     paddingHorizontal: 5,
   },
   NoteSubjectView: {
-    width: 120,
+    width: 100,
     fontSize: FontsValues.SMALL,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontStyle: FontWeight.NORMAL,

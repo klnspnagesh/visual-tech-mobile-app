@@ -35,9 +35,7 @@ import WorkorderList from '../../workorder/workorder/WorkorderList';
 import {readMailsFromCust} from '../../../services/AuthService';
 import CommunicationList from '../../communication/CommunicationList/CommunicationList';
 import CustomText from '../../../components/atoms/CustomText';
-import {
-  getCustomerInfoAsync,
-} from '../../../services/WorkOrderService';
+import {getCustomerInfoAsync} from '../../../services/WorkOrderService';
 
 const CustInfo = ({route, navigation}) => {
   const isFocused = useIsFocused();
@@ -59,7 +57,8 @@ const CustInfo = ({route, navigation}) => {
   const [communicationList, setCommunicationList] = React.useState([]);
   const [info, setInfo] = React.useState('');
   const [contact, setContact] = React.useState('');
-  const [previousWorkordersCust, setPreviousWorkordersCust] = React.useState('');
+  const [previousWorkordersCust, setPreviousWorkordersCust] =
+    React.useState('');
 
   const funExpand = item => {
     switch (item) {
@@ -276,25 +275,31 @@ const CustInfo = ({route, navigation}) => {
                     <View style={WoDetailsStyles.marginView7}>
                       <View>
                         <TouchableOpacity>
-                          <Image
-                            source={require('../../../assets/Images/Call.png')}
-                            style={WoDetailsStyles.callIcon}
-                          />
-                        </TouchableOpacity>
-                      </View>
-                      <View>
-                        <TouchableOpacity>
-                          <Image
-                            source={require('../../../assets/Images/videocam.png')}
+                          <Icon
+                            name="call"
                             style={WoDetailsStyles.camIcon}
+                            size={20}
+                            color={'black'}
                           />
                         </TouchableOpacity>
                       </View>
                       <View>
                         <TouchableOpacity>
-                          <Image
-                            source={require('../../../assets/Images/EmailIcon.png')}
-                            style={WoDetailsStyles.emailIcon}
+                          <Icon
+                            name="videocam"
+                            style={WoDetailsStyles.camIcon}
+                            size={22}
+                            color={'black'}
+                          />
+                        </TouchableOpacity>
+                      </View>
+                      <View>
+                        <TouchableOpacity>
+                          <Icon
+                            name="mail"
+                            style={WoDetailsStyles.camIcon}
+                            size={20}
+                            color={'black'}
                           />
                         </TouchableOpacity>
                       </View>
@@ -386,7 +391,8 @@ const CustInfo = ({route, navigation}) => {
                         style={WoDetailsStyles.iconStyle}
                       />
                       <Text style={WoDetailsStyles.headerTextStyle}>
-                        {'Work Order History'} ({previousWorkordersCust?.length ?? 0})
+                        {'Work Order History'} (
+                        {previousWorkordersCust?.length ?? 0})
                       </Text>
                     </View>
 

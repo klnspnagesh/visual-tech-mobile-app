@@ -23,13 +23,9 @@ const CameraModal = ({
   route,
   takePicture,
   switchCameraFun,
+  cameraFlip,
 }) => {
-  const [cameraSwitch, setcameraSwitch] = React.useState(false);
   const cameraRef = React.useRef(null);
-
-  //   const switchCameraFun = () => {
-  //     setcameraSwitch(!cameraSwitch);
-  //   };
 
   return (
     <View>
@@ -42,7 +38,7 @@ const CameraModal = ({
           ref={cameraRef} // Set the cameraRef to access RNCamera methods
           style={styles.preview}
           type={
-            cameraSwitch === true
+            cameraFlip === true
               ? RNCamera.Constants.Type.back
               : RNCamera.Constants.Type.front
           }
