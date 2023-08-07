@@ -5,7 +5,6 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
   Image,
-  Alert,
 } from 'react-native';
 import Strings from '../../../utils/Strings';
 import CustomText from '../../../components/atoms/CustomText';
@@ -22,16 +21,9 @@ const AddNoteModal = ({
   handleNoteCloseModal,
   route,
   Item,
-  navigation,
-  workorder_workflow_step_notes,
-  onUpdateWorkflowSteps,
   handleAddedNote,
 }) => {
-  console.log(workorder_workflow_step_notes, 'nnnnn');
   const {sono} = route.params;
-  // console.log(Item, 'full');
-  // console.log(Item.work_order_workflow_id, 'workflowid');
-  // console.log(Item.workorder_step_id, 'workordstepid');
 
   const workordStepId = Item.workorder_step_id;
   const workordworkFlowId = Item.work_order_workflow_id;
@@ -42,7 +34,6 @@ const AddNoteModal = ({
 
   const WorkFlowaddNoteFun = async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
-    console.log(user, 'user');
     const Input = {
       content: discription,
       title: title,
@@ -60,20 +51,16 @@ const AddNoteModal = ({
           Input,
         );
         if (res?.success) {
-          console.log(res, 'line64');
           handleAddNoteModal();
           setDiscription('');
           setTitle('');
           setisvalid(false);
-          Alert.alert('Note Added Successfully');
           handleAddedNote(res.data);
         } else {
           setisvalid(true);
           seterrTxt(res.reason);
         }
-      } catch (err) {
-        // Handle error
-      }
+      } catch (err) {}
     }
   };
   return (
@@ -108,7 +95,7 @@ const AddNoteModal = ({
                     <View style={LoginStyles.errorTextView}>
                       <CustomText
                         txtStyle={LoginStyles.errorText}
-                        text={'Fields Should Not Be Empty'}
+                        text={Strings.FIELDSNOTEMPTY}
                       />
                     </View>
                   ) : (
@@ -124,7 +111,7 @@ const AddNoteModal = ({
                   <CustomTextInput
                     style={WorkFlowModalStyles.customtxtnpttitleTxt}
                     multiline
-                    placeholder="Enter Title"
+                    placeholder={Strings.ENTERINPTTITLE}
                     value={title}
                     onChangeText={text => {
                       setTitle(text);
@@ -135,7 +122,7 @@ const AddNoteModal = ({
                   <CustomTextInput
                     style={WorkFlowModalStyles.customtxtnptdescTxt}
                     multiline
-                    placeholder="Enter Description"
+                    placeholder={Strings.ENTERINPDESC}
                     value={discription}
                     onChangeText={text => {
                       setDiscription(text);
@@ -146,15 +133,15 @@ const AddNoteModal = ({
                   <View style={WorkFlowModalStyles.addnotebuttons}>
                     <CustomButton
                       btnStyle={WorkFlowModalStyles.addnotecustomButton2}
-                      text={Strings.CANCEL}
+                      text={Strings.SAVE}
                       textStyle={WorkFlowModalStyles.addnotebuttonText2}
-                      onClick={handleAddNoteModal}
+                      onClick={WorkFlowaddNoteFun}
                     />
                     <CustomButton
                       btnStyle={WorkFlowModalStyles.customButtonaddnote}
-                      text={Strings.SAVE}
+                      text={Strings.CANCEL}
                       textStyle={WorkFlowModalStyles.addnotebuttonText}
-                      onClick={WorkFlowaddNoteFun}
+                      onClick={handleAddNoteModal}
                     />
                   </View>
                 </View>

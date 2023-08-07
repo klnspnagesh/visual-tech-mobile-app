@@ -289,4 +289,34 @@ export const WorkFlowStyles = StyleSheet.create({
     paddingHorizontal: 5,
     fontWeight: FontWeight.BOLD,
   },
+  OnlyNotesView: {
+    flex: 1,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+  },
+  NOTESTEXT: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: FontsValues.SMALL,
+    color: Colors.shadow,
+    paddingLeft: 5,
+    marginTop: 1,
+    textAlign: 'center',
+  },
+  NotesForwardArrow: {marginTop: 4},
+  NotesFlatListView: {
+    borderColor: 'grey',
+    borderWidth: 1,
+    borderRadius: 5,
+  },
+  noteonlyView: {
+    flex: 1,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+  },
+  iconViews: {flexDirection: FlexProps.DIRECTIONROW},
+  editIconView: {
+    height: 30,
+    marginTop: 5,
+    marginLeft: 10,
+  },
 });

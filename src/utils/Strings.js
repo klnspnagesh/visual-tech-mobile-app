@@ -232,10 +232,31 @@ export default {
   UNKNOWNFILE: 'unknown file type',
   AUDIOPICKER: 'audio',
 
-  TAGSEARCH : 'Tag Search',
-  TITLECUSTINFO :'Info',
-  TITLELIBRARY : 'Library',
+  TAGSEARCH: 'Tag Search',
+  TITLECUSTINFO: 'Info',
+  TITLELIBRARY: 'Library',
   SINCECUST: 'Customer since Feb 26th, 1998',
   TITLECUSTSETTINGS: 'Settings',
 
+  //CAMERA PERMISSIONS
+  TITTLE: 'Permission to use camera',
+  MESSAGEDESC: 'We need your permission to use your camera',
+  BTNPOSITIVE: 'Ok',
+  BTNNEGITIVE: 'Cancel',
+  AUDIOTITLE: 'Permission to use audio recording',
+  AUDIODESC: 'We need your permission to use your audio',
+  CAPTURE: 'Capture',
+  READY: 'READY',
+
+  //error messages
+  ENTERALLFIELDS: 'Please Enter Title, Description and Take a Photo.',
+  ENTERTITLEPHOTO: 'Please Enter Title and Take a Photo.',
+  ENTERTITLEDESC: 'Please Enter Title and Description.',
+  ENTERTITLE: 'Please Enter Title.',
+  ENTERDESCPHOTO: 'Please Enter Description and Take a Photo.',
+  ENTERDESC: 'Please Enter Description.',
+  TAKEAPHOTO: 'Please Take a Photo.',
+  ENTERINPTTITLE: 'Enter Title',
+  ENTERINPDESC: 'Enter Description.',
+  FIELDSNOTEMPTY: 'Fields Should Not Be Empty',
 };

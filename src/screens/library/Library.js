@@ -1,10 +1,5 @@
 import React from 'react';
-import {
-  Text,
-  View,
-  TouchableOpacity,
-  ScrollView,
-} from 'react-native';
+import {Text, View, TouchableOpacity, ScrollView} from 'react-native';
 import {
   Collapse,
   CollapseHeader,
@@ -97,7 +92,11 @@ const Library = ({route, navigation}) => {
     setLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await getPreviousWoList(user);
-    setPreviousWorkorders(res?.PreviousWorkorders.filter((workorder) => workorder.id !== route?.params?.sono));
+    setPreviousWorkorders(
+      res?.PreviousWorkorders.filter(
+        workorder => workorder.id !== route?.params?.sono,
+      ),
+    );
     setLoading(false);
   }, [route?.params?.sono]);
   React.useEffect(() => {
@@ -107,7 +106,7 @@ const Library = ({route, navigation}) => {
 
   return (
     <View style={LibraryStyles.mainView}>
-       <View style={LibraryStyles.subView}/>
+      <View style={LibraryStyles.subView} />
       <Search
         onChangeText={text => searchFilterFunction(text)}
         placeholder={Strings.SEARCH}
@@ -186,28 +185,7 @@ const Library = ({route, navigation}) => {
               <View style={LibraryStyles.borderLine} />
             </TouchableOpacity>
           </CollapseHeader>
-          <CollapseBody>
-            <Text>hi</Text>
-            {/* <FlatList
-              data={galleryArr}
-              numColumns={3}
-              renderItem={({ item, index }) => (
-                <View>
-                  <Image
-                    source={{ uri: item.imgUrl ? item.imgUrl : item.videoUrl }}
-                    style={{
-                      marginLeft: 15,
-                      marginTop: 10,
-                      height: 120,
-                      width: (windowWidth * 28) / 100,
-                      borderRadius: 6,
-                    }}
-                  />
-                </View>
-              )}
-              keyExtractor={(item, index) => 'key' + index}
-            /> */}
-          </CollapseBody>
+          <CollapseBody></CollapseBody>
         </Collapse>
 
         <Collapse
@@ -499,16 +477,14 @@ const Library = ({route, navigation}) => {
                       color={Colors.shadow}
                       style={LibraryStyles.icon}
                     />
-                    <Text
-                      style={LibraryStyles.subText}>
+                    <Text style={LibraryStyles.subText}>
                       {'Work Order History'} ({previousWorkorders?.length ?? 0})
                     </Text>
                   </View>
 
                   <View style={LibraryStyles.onLine} />
                 </View>
-                <Text
-                  style={LibraryStyles.text}>
+                <Text style={LibraryStyles.text}>
                   {'Previous Work Orders of the some equipment.'}
                 </Text>
               </TouchableOpacity>
@@ -518,7 +494,7 @@ const Library = ({route, navigation}) => {
             {loading === false ? (
               <WorkorderList
                 workorderList={previousWorkorders}
-                params= {{...route?.params, cookies : true}}
+                params={{...route?.params, cookies: true}}
                 navigation={navigation}
               />
             ) : (

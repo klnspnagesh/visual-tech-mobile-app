@@ -2,7 +2,7 @@ import {View, Text, TextInput, StyleSheet, Image} from 'react-native';
 import React from 'react';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../utils/Colors';
-import { AttachmentDimensions } from '../../utils/Values';
+import {AttachmentDimensions} from '../../utils/Values';
 
 const CustomTextInput = ({
   placeholder,
@@ -20,6 +20,7 @@ const CustomTextInput = ({
   handlePwdSecure,
   imageurl,
   editable,
+  multiline,
 }) => {
   return (
     <View style={style}>
@@ -27,7 +28,7 @@ const CustomTextInput = ({
         <Image
           source={imageurl}
           style={styles.imagestyle}
-        resizeMode={AttachmentDimensions.RESIZEMODE}
+          resizeMode={AttachmentDimensions.RESIZEMODE}
         />
       )}
       <View style={styles.inputanderror(pwdIcon)}>
@@ -40,6 +41,7 @@ const CustomTextInput = ({
           value={value}
           secureTextEntry={secureText}
           editable={editable}
+          multiline={multiline}
         />
       </View>
       {pwdIcon && (
@@ -63,11 +65,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
   }),
   imagestyle: {
-    height: 25,
-    width: 21,
+    height: 23,
+    width: 20,
     marginTop: 5,
   },
-  iconStyle:{
-marginTop:9,
+  iconStyle: {
+    marginTop: 10,
   },
 });

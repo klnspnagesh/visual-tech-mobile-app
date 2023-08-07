@@ -1,20 +1,18 @@
 import React from 'react';
-import {
-  View,
-  Modal,
-  TouchableOpacity,
-  TouchableWithoutFeedback,
-  Image,
-  Text,
-  StyleSheet,
-} from 'react-native';
+import {View, Modal, TouchableOpacity, Text, StyleSheet} from 'react-native';
 
-import {WorkFlowModalStyles} from '../workflow/WorkFlowModals/WorkFlowModalStyles';
-import {ModalPositions} from '../../utils/Values';
-import {CAMERASCREEN, VIDEOSCREEN} from '../../../utils/constants';
+import {
+  FlexProps,
+  JustifyContentProps,
+  ModalPositions,
+  alignProps,
+} from '../../utils/Values';
+
 import {RNCamera} from 'react-native-camera';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {PESDK} from 'react-native-photoeditorsdk';
+import Strings from '../../utils/Strings';
+import Colors from '../../utils/Colors';
+import {WINDOWWIDTH} from '../../utils/constants';
 
 const CameraModal = ({
   handleCameraModal,
@@ -35,7 +33,7 @@ const CameraModal = ({
         propagateSwipe={true}
         visible={handleCameraCloseModal}>
         <RNCamera
-          ref={cameraRef} // Set the cameraRef to access RNCamera methods
+          ref={cameraRef}
           style={styles.preview}
           type={
             cameraFlip === true
@@ -44,78 +42,42 @@ const CameraModal = ({
           }
           flashMode={RNCamera.Constants.FlashMode.on}
           androidCameraPermissionOptions={{
-            title: 'Permission to use camera',
-            message: 'We need your permission to use your camera',
-            buttonPositive: 'Ok',
-            buttonNegative: 'Cancel',
+            title: Strings.TITLE,
+            message: Strings.MESSAGEDESC,
+            buttonPositive: Strings.BTNPOSITIVE,
+            buttonNegative: Strings.BTNNEGITIVE,
           }}
           androidRecordAudioPermissionOptions={{
-            title: 'Permission to use audio recording',
-            message: 'We need your permission to use your audio',
-            buttonPositive: 'Ok',
-            buttonNegative: 'Cancel',
+            title: Strings.AUDIOTITLE,
+            message: Strings.AUDIODESC,
+            buttonPositive: Strings.BTNPOSITIVE,
+            buttonNegative: Strings.BTNNEGITIVE,
           }}>
           {({camera, status, recordAudioPermissionStatus}) => {
-            if (status !== 'READY') return;
+            if (status !== Strings.READY) {
+              return;
+            }
             return (
-              <View
-                style={{
-                  flex: 1,
-                  justifyContent: 'flex-end',
-                  width: '100%',
-                }}>
-                <View
-                  style={{
-                    alignItems: 'center',
-                    alignSelf: 'flex-end',
-                    width: '9%',
-                    backgroundColor: 'rgba(0,0,0,0.5)',
-                    justifyContent: 'flex-start',
-                    position: 'absolute',
-                    top: '8%',
-                    right: '2%',
-                    borderRadius: 50,
-                  }}>
+              <View style={styles.container}>
+                <View style={styles.flipIconView}>
                   <Icon
                     name="sync"
                     size={30}
                     onPress={switchCameraFun}
-                    color={'#fff'}
+                    color={Colors.white}
                   />
                 </View>
 
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    justifyContent: 'space-evenly',
-                  }}>
+                <View style={styles.buttonsView}>
                   <View style={styles.capture}>
                     <TouchableOpacity onPress={() => takePicture(camera)}>
-                      <Text
-                        style={{
-                          color: 'white',
-                          fontSize: 18,
-                          fontWeight: 'bold',
-                          letterSpacing: 0.5,
-                        }}>
-                        {' '}
-                        Capture{' '}
-                      </Text>
+                      <Text style={styles.cancelbutton}>{Strings.CAPTURE}</Text>
                     </TouchableOpacity>
                   </View>
 
                   <View style={styles.capture}>
                     <TouchableOpacity onPress={handleCameraModal}>
-                      <Text
-                        style={{
-                          color: 'white',
-                          fontSize: 18,
-                          fontWeight: 'bold',
-                          letterSpacing: 0.5,
-                        }}>
-                        {' '}
-                        Cancel{' '}
-                      </Text>
+                      <Text style={styles.cancelbutton}>{Strings.CANCEL}</Text>
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -131,24 +93,45 @@ const CameraModal = ({
 export default CameraModal;
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    flexDirection: 'column',
-    backgroundColor: '#fff',
-  },
   preview: {
     flex: 1,
-    justifyContent: 'flex-end',
-    alignItems: 'center',
+    justifyContent: JustifyContentProps.FLEXEND,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  container: {
+    flex: 1,
+    justifyContent: JustifyContentProps.FLEXEND,
+    width: WINDOWWIDTH,
   },
   capture: {
     borderRadius: 10,
     height: 40,
     width: '30%',
     marginBottom: 20,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#1A60A3',
-    alignSelf: 'center',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    backgroundColor: Colors.blue7,
+    alignSelf: alignProps.ITEMSCENTER,
+  },
+  cancelbutton: {
+    color: Colors.white,
+    fontSize: 18,
+    fontWeight: 'bold',
+    letterSpacing: 0.5,
+  },
+  buttonsView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEEVENLY,
+  },
+  flipIconView: {
+    alignItems: alignProps.ITEMSCENTER,
+    alignSelf: alignProps.FLEXEND,
+    width: '9%',
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'flex-start',
+    position: ModalPositions.ABSOLUTE,
+    top: '8%',
+    right: '2%',
+    borderRadius: 50,
   },
 });

@@ -44,7 +44,6 @@ import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImage
 import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
 
 const WorkOrderDetails = ({route, navigation}) => {
-  console.log(route, 'sudheer');
   const {sono, custNo, customerName, selectedNoteId, jobStatus} = route.params;
 
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);

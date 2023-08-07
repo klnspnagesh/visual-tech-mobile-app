@@ -83,6 +83,9 @@ export const IconNames = {
   CHEVRONFORWARD: 'chevron-forward',
   CHEVRONBACKOUTLINE: 'chevron-back-outline',
   CHEVRONUPOUTLINE: 'chevron-up-outline',
+  CAMERA: 'camera',
+  DOCUMENT: 'document',
+  VIDEOCAM: 'videocam',
 };
 export const FlexProps = {
   DIRECTIONROW: 'row',

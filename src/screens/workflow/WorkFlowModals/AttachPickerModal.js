@@ -67,7 +67,6 @@ const AttachPickerModal = ({
           break;
       }
       if (res && Object.keys(res).length > 0) {
-        console.log(res, Object.keys(res).length, '70line');
         // If multiple images were selected, iterate through each one
         for (const key in res) {
           if (res.hasOwnProperty(key)) {

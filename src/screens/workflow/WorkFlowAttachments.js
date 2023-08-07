@@ -1,7 +1,6 @@
 import React from 'react';
-import {View, TouchableOpacity, Image, Alert, StyleSheet} from 'react-native';
+import {View, TouchableOpacity, Image, StyleSheet} from 'react-native';
 import {WorkFlowStyles} from './WorkFlowStyles';
-import Strings from '../../utils/Strings';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {FlexProps, IconNames, IconSizes} from '../../utils/Values';
@@ -9,7 +8,6 @@ import Colors from '../../utils/Colors';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 
 const WorkFlowAttachments = ({media, data, route}) => {
-  console.log(data, 'data and media');
   const CustNo = route.params.custNo;
   const [imagedata, setimagedata] = React.useState(media);
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);

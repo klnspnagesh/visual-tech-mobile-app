@@ -109,7 +109,7 @@ const AddEditNote = ({navigation, route}) => {
             user,
             requestBody,
           );
-          console.log(response, 'AddNotesPage');
+
           const {data} = response;
           res = {
             data: {
@@ -126,7 +126,6 @@ const AddEditNote = ({navigation, route}) => {
             reason: 'Request process is successful',
             success: true,
           };
-          console.log(res, 'res');
         } else {
           const requestBody = {
             note: discription,
@@ -136,11 +135,10 @@ const AddEditNote = ({navigation, route}) => {
           // Edit note
           res = await editWONotesAsync(user, sono, item.id, requestBody);
         }
-        console.log(action, navBack, "action: 'WORKFLOW_SETP_NOTE',");
+
         if (res?.success) {
           setDiscription('');
           setTitle('');
-          Alert.alert(flag ? Strings.NOTEADDED : Strings.NOTEUPDATE);
           navBack
             ? SubNavigation({
                 navigation: navigation.goBack(),
@@ -199,7 +197,7 @@ const AddEditNote = ({navigation, route}) => {
             <Icon
               name={Strings.ADD}
               size={IconSizes.MEDIUM}
-              color={flag ? Colors.shadow : Colors.red}
+              color={flag ? Colors.shadow : Colors.gray1}
             />
           </View>
         </TouchableOpacity>

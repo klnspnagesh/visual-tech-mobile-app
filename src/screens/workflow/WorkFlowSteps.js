@@ -1,4 +1,4 @@
-import React, {useRef} from 'react';
+import React from 'react';
 import {
   View,
   Text,
@@ -7,6 +7,7 @@ import {
   ScrollView,
   FlatList,
 } from 'react-native';
+import {useIsFocused} from '@react-navigation/native';
 import {WorkFlowStyles} from './WorkFlowStyles';
 import Strings from '../../utils/Strings';
 import {IconSizes} from '../../utils/Values';
@@ -18,7 +19,6 @@ import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import Search from '../workorder/search/Search';
 import NotesItem from '../workorderdetails/NotesItem';
 import {ContentTypes, Status, WINDOWWIDTH, NOTES} from '../../utils/constants';
-import {FontsFamily, FontsValues, paddingValues} from '../../utils/Values';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import WorkFlowAttachments from './WorkFlowAttachments';
@@ -30,6 +30,7 @@ import VideoModal from './VideoModal';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {VESDK} from 'react-native-videoeditorsdk';
 import RNFS from 'react-native-fs';
+import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
 
 const WorkFlowSteps = ({
   item,
@@ -40,10 +41,7 @@ const WorkFlowSteps = ({
   route,
   workorder_workflow_step_notes,
   onAddNote,
-  work_order_workflow_id,
-  workorder_step_id,
 }) => {
-  console.log(route, 'noteitem');
   const JobStatusValue = route.params.jobStatus;
 
   const [workflownotes, setworkflownotes] = React.useState(
@@ -67,24 +65,19 @@ const WorkFlowSteps = ({
   const [workOrderAttachments, setWorkOrderAttachments] = React.useState(
     item.attachment_list,
   );
-  const [WONotesAttach, setWONotesAttach] = React.useState(
-    item.attachment_list,
-  );
   const [imageget, setimageget] = React.useState('');
   const [textInputValues, setTextInputValues] = React.useState({});
   const [photoObj, setPhotoObj] = React.useState({});
   const [selectedDate, setSelectedDate] = React.useState(new Date());
   const [enteredData, setEnteredData] = React.useState({});
-  const [MediaModalVisible, setMediaModalVisible] = React.useState(false);
   const [cameraSwitch, setcameraSwitch] = React.useState(false);
   const [cameraModalVisible, setcameraModalVisible] = React.useState(false);
   const [videoModalVisible, setvideoModalVisible] = React.useState(false);
-  const [base64Data, setBase64Data] = React.useState('');
-  const cameraRef = useRef(null);
   const [RecVideo, setRecVideo] = React.useState(false);
   const [StepnotesViewExpanded, setstepNotesViewExpanded] =
     React.useState(true);
 
+  const isFocused = useIsFocused();
   const handleTextInputChange = (key, text, stepId) => {
     setTextInputValues(prevValues => ({...prevValues, [key]: text}));
     setIsToggleOn(text !== '');
@@ -95,7 +88,6 @@ const WorkFlowSteps = ({
   };
 
   const NoteSuccess = val => {
-    console.log(val, 'line126');
     let x = [...workflownotes, val];
     setworkflownotes(x);
   };
@@ -103,22 +95,13 @@ const WorkFlowSteps = ({
   const takePicture = async function (camera) {
     const options = {quality: 0.2, base64: true};
     const data = await camera.takePictureAsync(options);
-    const mimeType = data.base64.startsWith('/9j/')
-      ? 'image/jpeg'
-      : 'image/png';
-    console.log(mimeType, 'type');
-    console.log(data, 'line145');
-    let fileName = data.uri.split('/').pop();
-    console.log(fileName, 'line105');
 
     PESDK.openEditor(data.uri)
       .then(result => {
-        console.log(result, '87linesudheer');
         setPhotoObj(result);
         setcameraModalVisible(false);
       })
-      .catch(err => {
-        console.log(err, 'line119');
+      .catch(() => {
         setPhotoObj({});
         setcameraModalVisible(false);
       });
@@ -127,21 +110,17 @@ const WorkFlowSteps = ({
   const Submit = async camera => {
     if (camera) {
       setRecVideo(!RecVideo);
-      const {uri, codec = 'mp4'} = await camera.current.recordAsync();
+      const {uri} = await camera.current.recordAsync();
 
       VESDK.openEditor(uri).then(
         result => {
-          console.log(result, 'test');
           const fileUri = photoObj.video;
           RNFS.readFile(fileUri, 'base64')
             .then(res => {
-              console.log(res, 'result line75');
               setPhotoObj(result);
               setvideoModalVisible(false);
             })
-            .catch(err => {
-              console.log(err, 'Error line77');
-            });
+            .catch(() => {});
 
           // setVideoUrl(uri);
         },
@@ -152,8 +131,6 @@ const WorkFlowSteps = ({
   const Stop = camera => {
     setRecVideo(!RecVideo);
     camera.current.stopRecording();
-
-    //
   };
   const switchCameraFun = () => {
     setcameraSwitch(!cameraSwitch);
@@ -162,7 +139,6 @@ const WorkFlowSteps = ({
     sethandleAttachMediaModalVisible(!handleAttachMediaModalVisible);
     item;
   };
-
   const getEnteredDataForStepId = stepId => {
     return enteredData[stepId] || '';
   };
@@ -184,6 +160,25 @@ const WorkFlowSteps = ({
   };
   const handleToggle = () => {
     const hasAttachments = item.attachment_list.length > 1;
+    if (hasAttachments) {
+      setIsToggleOn(prevState => !prevState);
+    }
+  };
+
+  const contentNoteToggle = () => {
+    const contentNote = item.attachment_list.length > 0;
+    if (contentNote) {
+      setIsToggleOn(true);
+    }
+  };
+  // const handleNoteOnlyToggle = () => {
+  //   const Notepresent = workflownotes.length > 1;
+  //   if (Notepresent) {
+  //     setIsToggleOn(prevState => !prevState);
+  //   }
+  // };
+  const handleNoteOnlyToggle = () => {
+    const hasAttachments = workflownotes.length > 0;
     if (hasAttachments) {
       setIsToggleOn(prevState => !prevState);
     }
@@ -219,7 +214,6 @@ const WorkFlowSteps = ({
 
   const handlenoteImageFun = img => {
     item = [...item.attachment_list, img];
-    console.log(item, item.attachment_list, img, 'item212');
     setimageget(img);
     setIsToggleOn(true);
   };
@@ -267,7 +261,7 @@ const WorkFlowSteps = ({
               <View style={WorkFlowStyles.nameStyle}>
                 <ToggleSwitch
                   disabled={false}
-                  isOn={item.attachment_list.length > 0}
+                  isOn={item.attachment_list.length > 1}
                   onColor={Colors.ToggleonColor}
                   offColor={Colors.ToggleOFFColor}
                   size={Strings.SMALL}
@@ -277,14 +271,13 @@ const WorkFlowSteps = ({
                       size={IconSizes.MEDIUMSMALLLARGE}
                     />
                   }
-                  onToggle={handleToggle}
+                  onToggle={contentNoteToggle}
                 />
               </View>
             </View>
             <ScrollView>
               <View style={WorkFlowStyles.attachmentView}>
                 <View key={item.attachment_list}>
-                  {console.log(WONotesAttach, 'WONotesAttach')}
                   <WorkFlowAttachments
                     key={item.attachment_list}
                     media={item.attachment_list}
@@ -391,28 +384,6 @@ const WorkFlowSteps = ({
                       </Text>
                     </View>
                   </TouchableOpacity>
-                </View>
-              </View>
-              <View>
-                <View>
-                  <FlatList
-                    data={workflownotes
-                      ?.sort((a, b) => b.id - a.id)
-                      .slice(0, 3)}
-                    extraData={workflownotes}
-                    keyExtractor={item => workflownotes.id}
-                    initialNumToRender={workflownotes.noteslength}
-                    renderItem={({item}) => (
-                      <NotesItem
-                        item={item}
-                        params={route.params}
-                        action={false}
-                        // refresh={isFocused}
-                        selectedNoteId={selectedNoteId2}
-                        // id={id}
-                      />
-                    )}
-                  />
                 </View>
               </View>
             </View>
@@ -566,21 +537,8 @@ const WorkFlowSteps = ({
               )}
             </ScrollView>
 
-            <View
-              style={{
-                flex: 1,
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-              }}>
-              <Text
-                style={{
-                  fontFamily: FontsFamily.SOFIAPROBOLD,
-                  fontSize: FontsValues.SMALL,
-                  color: Colors.shadow,
-                  paddingLeft: paddingValues.PADDING_5,
-                  marginTop: 1,
-                  textAlign: 'center',
-                }}>
+            <View style={WorkFlowStyles.OnlyNotesView}>
+              <Text style={WorkFlowStyles.NOTESTEXT}>
                 Notes ({workflownotes.length})
               </Text>
               <TouchableOpacity
@@ -601,42 +559,34 @@ const WorkFlowSteps = ({
                 }}>
                 <Image
                   source={require('../../assets/Images/ForwardArrow.png')}
-                  style={{marginTop: 4}}
+                  style={WorkFlowStyles.NotesForwardArrow}
                 />
               </TouchableOpacity>
             </View>
             {workflownotes && workflownotes.length > 0 ? (
-              <View
-                style={{
-                  borderColor: 'grey',
-                  borderWidth: 1,
-                  borderRadius: 5,
-                }}>
+              <View style={WorkFlowStyles.NotesFlatListView}>
                 <View>
                   <FlatList
                     data={workflownotes
                       ?.sort((a, b) => b.id - a.id)
                       .slice(0, 3)}
                     extraData={workflownotes}
-                    keyExtractor={item => workflownotes.id}
+                    keyExtractor={workflownotes.id}
                     initialNumToRender={workflownotes.noteslength}
+                    // eslint-disable-next-line no-shadow
                     renderItem={({item}) => (
                       <NotesItem
                         item={item}
                         params={route.params}
                         action={false}
-                        // refresh={isFocused}
                         selectedNoteId={selectedNoteId2}
-                        // id={id}
                       />
                     )}
                   />
                 </View>
               </View>
             ) : (
-              <View>
-                <Text style={{textAlign: 'center'}}>No Notes </Text>
-              </View>
+              ''
             )}
           </View>
         ) : item.type === ContentTypes.MULTIPLECHOICE ? (
@@ -800,23 +750,21 @@ const WorkFlowSteps = ({
             </View>
           </View>
         ) : item.type === ContentTypes.NOTEONLY ? (
-          <View style={WorkFlowStyles.mainItemView}>
-            <View>
-              <View
-                style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+          <View>
+            <View style={WorkFlowStyles.mainItemView}>
+              <View>
                 <TouchableOpacity
                   onPress={() => {
                     sethandleAddNoteModalVisible(true, item);
-                    console.log(item, 'iiiii387');
                   }}>
                   <View style={WorkFlowStyles.titleSubView}>
                     <Icon
                       name={'pencil'}
-                      style={{height: 30, marginTop: 5, marginLeft: 10}}
+                      style={WorkFlowStyles.editIconView}
                       size={20}
                     />
-                    <View style={WorkFlowStyles.nameStyle}>
-                      <Text style={WorkFlowStyles.titleofStep}>
+                    <View>
+                      <Text style={WorkFlowStyles.titleofStepDropdown}>
                         {item.name}
                       </Text>
                     </View>
@@ -825,41 +773,51 @@ const WorkFlowSteps = ({
                     </View>
                   </View>
                 </TouchableOpacity>
-                <View style={WorkFlowStyles.nameStyle}>
-                  <ToggleSwitch
-                    disabled={false}
-                    isOn={isToggleOn}
-                    onColor={Colors.ToggleonColor}
-                    offColor={Colors.ToggleOFFColor}
-                    size={Strings.SMALL}
-                    icon={
-                      <Icon
-                        name={Strings.CIRCLEOUTLINE}
-                        size={IconSizes.MEDIUMSMALLLARGE}
-                      />
-                    }
-                    onToggle={handleToggle}
-                  />
-                </View>
               </View>
-
-              <View
-                style={{
-                  flex: 1,
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                }}>
-                <Text
-                  style={{
-                    fontFamily: FontsFamily.SOFIAPROBOLD,
-                    fontSize: FontsValues.SMALL,
-                    color: Colors.shadow,
-                    paddingLeft: paddingValues.PADDING_5,
-                    marginTop: 1,
-                    textAlign: 'center',
-                  }}>
-                  Notes ({workflownotes.length})
-                </Text>
+              <View style={WorkFlowStyles.nameStyle}>
+                <ToggleSwitch
+                  disabled={false}
+                  isOn={isToggleOn}
+                  onColor={Colors.ToggleonColor}
+                  offColor={Colors.ToggleOFFColor}
+                  size={Strings.SMALL}
+                  icon={
+                    <Icon
+                      name={Strings.CIRCLEOUTLINE}
+                      size={IconSizes.MEDIUMSMALLLARGE}
+                    />
+                  }
+                  onToggle={handleNoteOnlyToggle}
+                />
+              </View>
+            </View>
+            <View>
+              <View style={WorkFlowStyles.noteonlyView}>
+                <TouchableOpacity
+                  onPress={() =>
+                    setstepNotesViewExpanded(!StepnotesViewExpanded)
+                  }>
+                  <View style={WorkFlowStyles.iconViews}>
+                    {StepnotesViewExpanded === true ? (
+                      <Icon
+                        name={Strings.CHEVRONDOWNOUTLINE}
+                        size={IconSizes.SMALL}
+                        color={Colors.black2}
+                        style={WoDetailsStyles.itemExpandingView}
+                      />
+                    ) : (
+                      <Icon
+                        name={Strings.CHEVRONFORWARDOUTLINE}
+                        size={IconSizes.SMALL}
+                        color={Colors.black2}
+                        style={WoDetailsStyles.itemExpandingView}
+                      />
+                    )}
+                    <Text style={WorkFlowStyles.NOTESTEXT}>
+                      Notes ({workflownotes.length})
+                    </Text>
+                  </View>
+                </TouchableOpacity>
                 <TouchableOpacity
                   onPress={() => {
                     SubNavigation({
@@ -872,49 +830,49 @@ const WorkFlowSteps = ({
                         work_order_workflow_id: item.work_order_workflow_id,
                         workorder_step_id: item.workorder_step_id,
                         action: 'WORKFLOW_SETP_NOTE',
+                        isFocused: isFocused,
                       },
                       navigation: navigation,
                     });
                   }}>
                   <Image
                     source={require('../../assets/Images/ForwardArrow.png')}
-                    style={{marginTop: 4}}
+                    style={WorkFlowStyles.NotesForwardArrow}
                   />
                 </TouchableOpacity>
               </View>
-              {workflownotes && workflownotes.length > 0 ? (
+              {StepnotesViewExpanded === true ? (
                 <View>
-                  <View
-                    style={{
-                      borderColor: 'grey',
-                      borderWidth: 1,
-                      borderRadius: 5,
-                      marginTop: 3,
-                    }}>
-                    <FlatList
-                      data={workflownotes
-                        ?.sort((a, b) => b.id - a.id)
-                        .slice(0, 3)}
-                      extraData={workflownotes}
-                      keyExtractor={item => workflownotes.id}
-                      initialNumToRender={workflownotes.noteslength}
-                      renderItem={({item}) => (
-                        <NotesItem
-                          item={item}
-                          params={route.params}
-                          action={false}
-                          // refresh={isFocused}
-                          selectedNoteId={selectedNoteId2}
-                          // id={id}
+                  {workflownotes && workflownotes.length > 0 ? (
+                    <View>
+                      <View style={WorkFlowStyles.NotesFlatListView}>
+                        <FlatList
+                          data={workflownotes
+                            ?.sort((a, b) => b.id - a.id)
+                            .slice(0, 3)}
+                          extraData={workflownotes}
+                          keyExtractor={workflownotes.id}
+                          initialNumToRender={workflownotes.noteslength}
+                          // eslint-disable-next-line no-shadow
+                          renderItem={({item}) => (
+                            <NotesItem
+                              item={item}
+                              params={route.params}
+                              action={false}
+                              // refresh={isFocused}
+                              selectedNoteId={selectedNoteId2}
+                              // id={id}
+                            />
+                          )}
                         />
-                      )}
-                    />
-                  </View>
+                      </View>
+                    </View>
+                  ) : (
+                    ''
+                  )}
                 </View>
               ) : (
-                <View>
-                  <Text style={{textAlign: 'center'}}>''</Text>
-                </View>
+                ''
               )}
             </View>
           </View>
@@ -966,7 +924,6 @@ const WorkFlowSteps = ({
         route={route}
         Item={item}
         isVisible={handleAttachMediaModalVisible}
-        setMediaModalVisible={setMediaModalVisible}
         handleNextPageNavigation={handleTakeaPhoto}
         handleVideoPageNavigation={handleTakeaVideo}
         photoObj={photoObj}

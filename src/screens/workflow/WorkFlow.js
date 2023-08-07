@@ -53,6 +53,8 @@ const WorkFlow = ({route, navigation}) => {
   const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
   const [DeleteTag, SetDeleteTag] = React.useState({});
   const [TagFullName, SetTagFullName] = React.useState({});
+  const [workflowData, setWorkflowData] = React.useState({});
+  //the above workflowdata is required
 
   React.useEffect(() => {
     getUpdatedWF();
@@ -87,6 +89,16 @@ const WorkFlow = ({route, navigation}) => {
     });
     setworkflows(updatedWorkflows);
     setWorkorderworkflowId('');
+  };
+
+  const handleWorkflowData = (stepName, data, workorderstepId) => {
+    setWorkflowData(prevData => ({
+      ...prevData,
+      [stepName]: {
+        content_note: data,
+        work_order_step_id: workorderstepId,
+      },
+    }));
   };
 
   const toggleIconExpand = item => {
@@ -172,10 +184,8 @@ const WorkFlow = ({route, navigation}) => {
     const updatedWorkflows = workflows.map(workflow => {
       if (workflow.work_order_workflow_id === workorderworkflowId) {
         const updatedTags = workflow.tags.filter(tag => tag.id !== tagId);
-
         return {...workflow, tags: updatedTags};
       }
-
       return workflow;
     });
     setworkflows(updatedWorkflows);
@@ -373,7 +383,7 @@ const WorkFlow = ({route, navigation}) => {
                             item={item}
                             route={route}
                             customerNum={customerNum}
-                            // onChange={handleWorkflowData}
+                            onChange={handleWorkflowData}
                             navigation={navigation}
                             workorder_workflow_step_notes={
                               item.notes.workorder_workflow_step_notes
@@ -455,14 +465,8 @@ const WorkFlow = ({route, navigation}) => {
             onHandleTagDeletePush={handleTagDeletePush}
             action={'workflow'}
           />
-          {/* <Text style={{paddingHorizontal: 20}}>Entered Data:</Text>
+          {/* <Text>Entered Data:</Text>
           <Text>{JSON.stringify(workflowData)}</Text> */}
-          {/* {workOrderStepsArray.map(it => (
-            <View>
-              <Text>{it.work_order_id}</Text>
-              <Text>{it.work_order_step_id}</Text>
-            </View>
-          ))} */}
         </View>
       )}
     </ScrollView>

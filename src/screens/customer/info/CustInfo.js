@@ -197,7 +197,7 @@ const CustInfo = ({route, navigation}) => {
       </View>
     );
   }
-  console.log('Customer Info: Info >>', info);
+
   return (
     <ScrollView style={WoDetailsStyles.mainView}>
       {loading ? (
