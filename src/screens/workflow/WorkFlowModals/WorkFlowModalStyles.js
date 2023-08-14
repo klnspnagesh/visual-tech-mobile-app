@@ -172,8 +172,6 @@ export const WorkFlowModalStyles = StyleSheet.create({
   },
   modalfirstaddnote: {
     flex: 1,
-    // justifyContent: JustifyContentProps.CONTENTCENTER,
-    // alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.modalbgColor,
   },
   headertextaddnote: {
@@ -246,20 +244,15 @@ export const WorkFlowModalStyles = StyleSheet.create({
   customTxtInptView: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    // borderWidth: 1,
   },
   customtxtnptTxt: {
     height: 40,
-
-    // borderWidth: 1,
     borderColor: Colors.TXTINPT,
     paddingHorizontal: 10,
     borderRadius: 5,
   },
   customtxtnptTxttitle: {
     height: 110,
-
-    // borderWidth: 1,
     borderColor: Colors.TXTINPT,
     paddingHorizontal: 10,
     borderRadius: 5,
@@ -492,5 +485,5 @@ export const WorkFlowModalStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     marginTop: 3,
   },
-  iconView: {flexDirection: 'row'},
+  iconView: {flexDirection: FlexProps.DIRECTIONROW},
 });

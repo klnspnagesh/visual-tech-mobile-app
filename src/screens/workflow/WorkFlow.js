@@ -19,7 +19,7 @@ import {
   getWorkFlowsAsync,
   deleteWorkFlowAsync,
 } from '../../services/WorkFlowService';
-import {WINDOWHEIGHT} from '../../utils/constants';
+import {Status, WINDOWHEIGHT} from '../../utils/constants';
 import WorkFlowSteps from './WorkFlowSteps';
 import Loader from '../../utils/Loader';
 import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
@@ -240,7 +240,9 @@ const WorkFlow = ({route, navigation}) => {
                         </View>
                         <View
                           pointerEvents={
-                            JobStatusValue === 'Completed' ? 'none' : 'auto'
+                            JobStatusValue === Status.COMPLETED
+                              ? Status.NONE
+                              : Status.AUTO
                           }>
                           <View style={WorkFlowStyles.addTagView}>
                             <View style={WorkFlowStyles.addTagsecondView}>
@@ -290,7 +292,9 @@ const WorkFlow = ({route, navigation}) => {
                   </View>
                   <View
                     pointerEvents={
-                      JobStatusValue === 'Completed' ? 'none' : 'auto'
+                      JobStatusValue === Status.COMPLETED
+                        ? Status.NONE
+                        : Status.AUTO
                     }>
                     <View style={WorkFlowStyles.tagsView}>
                       {it.tags.slice(0, 4).map(tagnames => (
@@ -399,7 +403,9 @@ const WorkFlow = ({route, navigation}) => {
               ))}
               <View
                 pointerEvents={
-                  JobStatusValue === 'Completed' ? 'none' : 'auto'
+                  JobStatusValue === Status.COMPLETED
+                    ? Status.NONE
+                    : Status.AUTO
                 }>
                 <TouchableOpacity
                   onPress={() => setCompleteWoModalVisible(true)}>

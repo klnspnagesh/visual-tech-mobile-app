@@ -100,7 +100,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     }
   };
 
-  const navToImg = it => {
+  const NavigateToImage = it => {
     setImageModalVisible(true);
     SetWoImage(it);
     setWorkOrderAttachments(workOrderList.attachments);
@@ -452,7 +452,8 @@ const WorkOrderDetails = ({route, navigation}) => {
                           <View style={WoDetailsStyles.apiImage}>
                             {item.attachments.slice(0, 5).map(it => (
                               <View style={WoDetailsStyles.imageLeft}>
-                                <TouchableOpacity onPress={() => navToImg(it)}>
+                                <TouchableOpacity
+                                  onPress={() => NavigateToImage(it)}>
                                   <Image
                                     key={it.ID}
                                     source={{uri: it.thumbnail}}
@@ -486,7 +487,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                                 {chunk.map((it, index) => (
                                   <View style={WoDetailsStyles.specfImg}>
                                     <TouchableOpacity
-                                      onPress={() => navToImg(it)}>
+                                      onPress={() => NavigateToImage(it)}>
                                       <Image
                                         key={it.ID}
                                         source={{uri: it.thumbnail}}

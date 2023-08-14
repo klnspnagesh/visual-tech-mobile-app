@@ -487,9 +487,9 @@ export const WoDetailsStyles = StyleSheet.create({
   },
   noCovStyle: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    alignSelf: 'center',
+    alignItems: alignProps.ITEMSCENTER,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignSelf: alignProps.ITEMSCENTER,
   },
   text5: {
     fontFamily: FontsFamily.SOFIAPRO,
@@ -513,21 +513,21 @@ export const WoDetailsStyles = StyleSheet.create({
     paddingLeft: 35,
   },
   flexDirRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEAROUND,
     width: '97%',
     height: 60,
   },
-  flexDirRow1: {flexDirection: 'row', width: '70%'},
+  flexDirRow1: {flexDirection: FlexProps.DIRECTIONROW, width: '70%'},
 
   marginView5: {height: 45, width: 45},
   marginView6: {
     width: '30%',
     height: 60,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: alignProps.ITEMSCENTER,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
   },
-  marginView7: {flexDirection: 'row'},
+  marginView7: {flexDirection: FlexProps.DIRECTIONROW},
   camIcon: {
     height: 25,
     width: 30,
@@ -545,7 +545,7 @@ export const WoDetailsStyles = StyleSheet.create({
     marginTop: 4,
     marginRight: 5,
   },
-  flexAdd: {flexDirection: 'row'},
+  flexAdd: {flexDirection: FlexProps.DIRECTIONROW},
   text9: {width: (WINDOWWIDTH * 60) / 100, marginRight: 5},
   textView9: {width: (WINDOWWIDTH * 60) / 100, marginRight: 5},
 });

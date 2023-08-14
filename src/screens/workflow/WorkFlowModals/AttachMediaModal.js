@@ -11,7 +11,7 @@ import Strings from '../../../utils/Strings';
 import CustomText from '../../../components/atoms/CustomText';
 import CustomTextInput from '../../../components/molecules/CustomTextInput';
 import {WorkFlowModalStyles} from './WorkFlowModalStyles';
-import {ModalPositions} from '../../../utils/Values';
+import {IconSizes, ModalPositions} from '../../../utils/Values';
 import RNFS from 'react-native-fs';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {addWorkFlowNotesAsync} from '../../../services/NotesService';
@@ -21,6 +21,7 @@ import {PostAttachMediaAsync} from '../../../services/WorkFlowService';
 import Loader from '../../../utils/Loader';
 import Icon from 'react-native-vector-icons/Ionicons';
 import AttachPickerModal from './AttachPickerModal';
+import {MimeTypeEnum, base64Prefix} from '../../../utils/Values';
 
 const AttachMediaModal = ({
   handleAttachMediaModal,
@@ -114,7 +115,10 @@ const AttachMediaModal = ({
       const fileUri = photoObj.image;
       const fileName = fileUri.split('/').pop();
       const base64 = await RNFS.readFile(fileUri, 'base64');
-      const mimeType = base64.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
+      // const mimeType = base64.startsWith('/9j/') ? 'image/jpeg' : 'image/png'; for reference
+      const mimeType = base64.startsWith(base64Prefix)
+        ? MimeTypeEnum.JPEG
+        : MimeTypeEnum.PNG;
       const imageObj = {base64: base64, fileType: mimeType, fileName: fileName};
       setBase64Data(prevData => [...prevData, imageObj]);
     } catch (error) {}
@@ -185,7 +189,7 @@ const AttachMediaModal = ({
                       <View style={WorkFlowModalStyles.photoVideoAttachView}>
                         <Icon
                           name={IconNames.CAMERA}
-                          size={25}
+                          size={IconSizes.LARGE}
                           style={{color: Colors.black3}}
                         />
 
@@ -202,7 +206,7 @@ const AttachMediaModal = ({
                       <View style={WorkFlowModalStyles.photoVideoAttachView}>
                         <Icon
                           name={IconNames.DOCUMENT}
-                          size={25}
+                          size={IconSizes.LARGE}
                           style={{color: Colors.black3}}
                         />
 
@@ -325,7 +329,7 @@ const AttachMediaModal = ({
                     onPress={handleSaveNoteAndAttachment}>
                     <Icon
                       name={IconNames.SAVE}
-                      size={15}
+                      size={IconSizes.VERYSMALL}
                       style={WorkFlowModalStyles.saveIcon}
                     />
                     <Text style={WorkFlowModalStyles.addnotebuttonText2}>
@@ -337,7 +341,7 @@ const AttachMediaModal = ({
                     onPress={handleAttachMediaModal}>
                     <Icon
                       name={IconNames.CLOSE}
-                      size={15}
+                      size={IconSizes.VERYSMALL}
                       style={WorkFlowModalStyles.closeIcon}
                     />
                     <Text style={WorkFlowModalStyles.addnotebuttonText2}>

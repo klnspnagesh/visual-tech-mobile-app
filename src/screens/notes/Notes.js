@@ -8,7 +8,12 @@ import NotesStyles from '../notes/notesStyles';
 import NotesItem from '../workorderdetails/NotesItem';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../utils/Colors';
-import {IconSizes, SearchDimensions, FontsFamily} from '../../utils/Values';
+import {
+  IconSizes,
+  SearchDimensions,
+  FontsFamily,
+  NoteDifferentiation,
+} from '../../utils/Values';
 import {useIsFocused} from '@react-navigation/native';
 import NoteSearchHeaderModal from './modals/NoteSearchHeaderModal';
 import {getStatusColor} from '../../utils/StatusColors';
@@ -80,11 +85,11 @@ const Notes = ({route, navigation}) => {
         return acc;
       }, {}),
     );
-    if (action === 'WORKORDER_NOTE') {
+    if (action === NoteDifferentiation.WONOTE) {
       setNoteListforFilter(res?.notes);
       setNoteList(res?.notes);
     }
-    if (action === 'WORKFLOW_SETP_NOTE') {
+    if (action === NoteDifferentiation.WOSTEPNOTE) {
       setWorkOrderWorkFlowId(route?.params?.work_order_workflow_id);
       setWorkOrderStepId(route?.params?.workorder_step_id);
       setNoteListforFilter(target);

@@ -14,7 +14,13 @@ import {getWorkorderDetailsasync} from '../../../services/WorkOrderService';
 import Loader from '../../../utils/Loader';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
-import {IconSizes, SearchDimensions, FontsFamily} from '../../../utils/Values';
+import {CustomerProperties} from '../../../utils/constants';
+import {
+  IconSizes,
+  SearchDimensions,
+  FontsFamily,
+  IconNames,
+} from '../../../utils/Values';
 import Search from '../../workorder/search/Search';
 import {
   BOTTOM_TAB_NAVIGATION,
@@ -226,16 +232,12 @@ const CustInfo = ({route, navigation}) => {
                       style={WoDetailsStyles.iconStyle}
                     />
                     <Text style={WoDetailsStyles.headerTextStyle}>
-                      {'Primaries'}
+                      {Strings.PRIMARIES}
                     </Text>
                   </View>
                 </View>
-                <Text style={WoDetailsStyles.text5}>
-                  {'Primary Contact, Location, and any other'}
-                </Text>
-                <Text style={WoDetailsStyles.text6}>
-                  {'additinal info that may be important. (click here to edit)'}
-                </Text>
+                <Text style={WoDetailsStyles.text5}>{Strings.FIRSTLINE}</Text>
+                <Text style={WoDetailsStyles.text6}>{Strings.SECNDLINE}</Text>
               </TouchableOpacity>
             </CollapseHeader>
             <CollapseBody>
@@ -254,19 +256,19 @@ const CustInfo = ({route, navigation}) => {
                         style={WoDetailsStyles.techNameTxt}>
                         {contact?.name}
                       </Text>
-                      {contact?.type === 'primary' && (
+                      {contact?.type === CustomerProperties.PRIMARY && (
                         <Text style={[WoDetailsStyles.techdescTxt]}>
-                          {'Primary Contact'}
+                          {Strings.PRIMARYCONTACT}
                         </Text>
                       )}
-                      {contact?.type === 'secondary' && (
+                      {contact?.type === CustomerProperties.SECONDARY && (
                         <Text style={[WoDetailsStyles.techdescTxt]}>
-                          {'Secondary Contact'}
+                          {Strings.SECONDARYCONTACT}
                         </Text>
                       )}
                       {contact?.type === '' && (
                         <Text style={[WoDetailsStyles.techdescTxt]}>
-                          {'Primary Contact'}
+                          {Strings.PRIMARYCONTACT}
                         </Text>
                       )}
                     </View>
@@ -276,30 +278,30 @@ const CustInfo = ({route, navigation}) => {
                       <View>
                         <TouchableOpacity>
                           <Icon
-                            name="call"
+                            name={IconNames.CALL}
                             style={WoDetailsStyles.camIcon}
-                            size={20}
-                            color={'black'}
+                            size={IconSizes.SMALL}
+                            color={Colors.black}
                           />
                         </TouchableOpacity>
                       </View>
                       <View>
                         <TouchableOpacity>
                           <Icon
-                            name="videocam"
+                            name={IconNames.VIDEOCAMS}
                             style={WoDetailsStyles.camIcon}
-                            size={22}
-                            color={'black'}
+                            size={IconSizes.SMALL}
+                            color={Colors.black}
                           />
                         </TouchableOpacity>
                       </View>
                       <View>
                         <TouchableOpacity>
                           <Icon
-                            name="mail"
+                            name={IconNames.MAIL}
                             style={WoDetailsStyles.camIcon}
-                            size={20}
-                            color={'black'}
+                            size={IconSizes.SMALL}
+                            color={Colors.black}
                           />
                         </TouchableOpacity>
                       </View>
@@ -314,7 +316,7 @@ const CustInfo = ({route, navigation}) => {
                           WoDetailsStyles.techdescTxt,
                           {fontFamily: FontsFamily.SOFIAPROBOLD},
                         ]}>
-                        {'Phone Number :'}
+                        {Strings.PHNUMBER}
                       </Text>
                     </View>
 
@@ -331,7 +333,7 @@ const CustInfo = ({route, navigation}) => {
                           WoDetailsStyles.techdescTxt,
                           {fontFamily: FontsFamily.SOFIAPROBOLD},
                         ]}>
-                        {'Email Address  :'}
+                        {Strings.EMAILADDRESS}
                       </Text>
                     </View>
 
@@ -340,26 +342,6 @@ const CustInfo = ({route, navigation}) => {
                         numberOfLines={1}
                         style={[WoDetailsStyles.techdescTxt, {}]}>
                         {contact?.email}
-                      </Text>
-                    </View>
-                  </View>
-
-                  <View style={WoDetailsStyles.flexAdd}>
-                    <View>
-                      <Text
-                        style={[
-                          WoDetailsStyles.techdescTxt,
-                          {fontFamily: FontsFamily.SOFIAPROBOLD},
-                        ]}>
-                        {'Service Branch:'}
-                      </Text>
-                    </View>
-
-                    <View style={WoDetailsStyles.textView9}>
-                      <Text
-                        numberOfLines={3}
-                        style={[WoDetailsStyles.techdescTxt]}>
-                        {'Spring Field IL/MI Branch, Hi-tech city Zip-500081'}
                       </Text>
                     </View>
                   </View>
@@ -391,7 +373,7 @@ const CustInfo = ({route, navigation}) => {
                         style={WoDetailsStyles.iconStyle}
                       />
                       <Text style={WoDetailsStyles.headerTextStyle}>
-                        {'Work Order History'} (
+                        {Strings.WOHISTORY} (
                         {previousWorkordersCust?.length ?? 0})
                       </Text>
                     </View>
@@ -405,7 +387,7 @@ const CustInfo = ({route, navigation}) => {
                     </View>
                   </View>
                   <Text style={WoDetailsStyles.text7}>
-                    {'Previous Work Orders of the some equipment.'}
+                    {Strings.PREVIOUSWO}
                   </Text>
                 </TouchableOpacity>
               </View>

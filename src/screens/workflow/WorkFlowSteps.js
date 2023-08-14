@@ -42,6 +42,7 @@ const WorkFlowSteps = ({
   workorder_workflow_step_notes,
   onAddNote,
 }) => {
+  console.log(item, 'test');
   const JobStatusValue = route.params.jobStatus;
 
   const [workflownotes, setworkflownotes] = React.useState(
@@ -206,7 +207,7 @@ const WorkFlowSteps = ({
     handleDateChange(date);
   };
 
-  const navToImg = it => {
+  const NavigateToImage = it => {
     setImageModalVisible(true);
     SetWoImage(it);
     setWorkOrderAttachments(item.attachment_list);
@@ -295,7 +296,8 @@ const WorkFlowSteps = ({
                         style={Workorderstyles.secondimgExpanded}>
                         {chunk.map(it => (
                           <View style={Workorderstyles.specificImg} key={it.ID}>
-                            <TouchableOpacity onPress={() => navToImg(it)}>
+                            <TouchableOpacity
+                              onPress={() => NavigateToImage(it)}>
                               <Image
                                 source={{uri: it.thumbnail}}
                                 style={Workorderstyles.imageStyle}
@@ -511,7 +513,8 @@ const WorkFlowSteps = ({
                         style={Workorderstyles.secondimgExpanded}>
                         {chunk.map(it => (
                           <View style={Workorderstyles.specificImg} key={it.ID}>
-                            <TouchableOpacity onPress={() => navToImg(it)}>
+                            <TouchableOpacity
+                              onPress={() => NavigateToImage(it)}>
                               <Image
                                 source={{uri: it.thumbnail}}
                                 style={Workorderstyles.imageStyle}

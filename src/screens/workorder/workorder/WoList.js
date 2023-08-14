@@ -30,7 +30,7 @@ import {IconSizes} from '../../../utils/Values';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import TagNameModal from '../modals/tagdeletemodal/TagNameModal';
 
-const WoList = ({item,params,navigation}) => {
+const WoList = ({item, params, navigation}) => {
   const CustNo = item.Customer.id;
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
   const [tagViewExpanded, settagViewExpanded] = React.useState(false);
@@ -77,7 +77,7 @@ const WoList = ({item,params,navigation}) => {
     const updateTagArr = tagsArr.filter(it => it.id !== value.id);
     setTagsArr(updateTagArr);
   };
-  const navToImg = (it, index) => {
+  const NavigateToImage = (it, index) => {
     setImageModalVisible(true);
     setImageindex(index);
     SetWoImage(it);
@@ -123,9 +123,9 @@ const WoList = ({item,params,navigation}) => {
               sono: item.id,
               custNo: item.Customer.id,
               customerName: item.Customer.name,
-              customerDesc :item.Customer.description,
+              customerDesc: item.Customer.description,
               jobStatus: item.status,
-              cookies : params?.cookies,
+              cookies: params?.cookies,
             },
             navigation: navigation,
           });
@@ -164,21 +164,20 @@ const WoList = ({item,params,navigation}) => {
 
             <View style={Workorderstyles.woCustNameandstatusView}>
               <View style={Workorderstyles.custNameView}>
-              <TouchableOpacity
-                   onPress={() => {
-                    navigation.navigate(TOP_CUST_TABS_NAVIGATION,
-                      {
-                        screen: INFO_CUSTOMER,
-                        params: {
-                          customerName : item?.Customer?.name,
-                          customerdesc : item?.Customer?.description,
-                          custNo : item?.Customer?.id,
-                        },
-                      });
+                <TouchableOpacity
+                  onPress={() => {
+                    navigation.navigate(TOP_CUST_TABS_NAVIGATION, {
+                      screen: INFO_CUSTOMER,
+                      params: {
+                        customerName: item?.Customer?.name,
+                        customerdesc: item?.Customer?.description,
+                        custNo: item?.Customer?.id,
+                      },
+                    });
                   }}>
-                <Text numberOfLines={1} style={Workorderstyles.customerText}>
-                  {item?.Customer?.name}
-                </Text>
+                  <Text numberOfLines={1} style={Workorderstyles.customerText}>
+                    {item?.Customer?.name}
+                  </Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -191,7 +190,8 @@ const WoList = ({item,params,navigation}) => {
                 />
               </View>
               <View style={Workorderstyles.threeIconsRow}>
-                {item?.Customer?.id === undefined || item?.Customer?.id === 0 ? (
+                {item?.Customer?.id === undefined ||
+                item?.Customer?.id === 0 ? (
                   <TouchableOpacity>
                     <Icon
                       name="person"
@@ -334,7 +334,7 @@ const WoList = ({item,params,navigation}) => {
                           sono: item.id,
                           custNo: item.Customer.id,
                           customerName: item.Customer.name,
-                          customerDesc :item.Customer.description,
+                          customerDesc: item.Customer.description,
                           jobStatus: item.status,
                           screen: TABWORKFLOW,
                         },
@@ -365,7 +365,7 @@ const WoList = ({item,params,navigation}) => {
                           sono: item.id,
                           custNo: item.Customer.id,
                           customerName: item.Customer.name,
-                          customerDesc :item.Customer.description,
+                          customerDesc: item.Customer.description,
                           jobStatus: item.status,
                         },
                         navigation: navigation,
@@ -392,7 +392,7 @@ const WoList = ({item,params,navigation}) => {
                         sono: item.id,
                         custNo: item.Customer.id,
                         customerName: item.Customer.name,
-                        customerDesc :item.Customer.description,
+                        customerDesc: item.Customer.description,
                         jobStatus: item.status,
                         navigation: navigation,
                       });
@@ -422,7 +422,8 @@ const WoList = ({item,params,navigation}) => {
                   <View style={Workorderstyles.apiImage}>
                     {item.attachments.slice(0, 6).map((it, index) => (
                       <View style={Workorderstyles.imageLeft} key={index}>
-                        <TouchableOpacity onPress={() => navToImg(it, index)}>
+                        <TouchableOpacity
+                          onPress={() => NavigateToImage(it, index)}>
                           <Image
                             key={it.ID}
                             source={{uri: it.thumbnail}}
@@ -457,7 +458,7 @@ const WoList = ({item,params,navigation}) => {
                               style={Workorderstyles.specificImg}
                               key={it.ID}>
                               <TouchableOpacity
-                                onPress={() => navToImg(it, index)}>
+                                onPress={() => NavigateToImage(it, index)}>
                                 <Image
                                   source={{uri: it.thumbnail}}
                                   style={Workorderstyles.imageStyle}

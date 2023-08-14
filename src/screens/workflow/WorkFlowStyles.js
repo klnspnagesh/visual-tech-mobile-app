@@ -300,11 +300,11 @@ export const WorkFlowStyles = StyleSheet.create({
     color: Colors.shadow,
     paddingLeft: 5,
     marginTop: 1,
-    textAlign: 'center',
+    textAlign: alignProps.ITEMSCENTER,
   },
   NotesForwardArrow: {marginTop: 4},
   NotesFlatListView: {
-    borderColor: 'grey',
+    borderColor: Colors.gray4,
     borderWidth: 1,
     borderRadius: 5,
   },

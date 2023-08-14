@@ -26,7 +26,7 @@ const WorkFlowAttachments = ({media, data, route}) => {
     return chunkedArr;
   }
 
-  const navToImg = (it, index) => {
+  const NavigateToImage = (it, index) => {
     setImageModalVisible(true);
     setImageindex(index);
     SetWoImage(it);
@@ -47,7 +47,7 @@ const WorkFlowAttachments = ({media, data, route}) => {
       <View style={styles.mainView}>
         {imagedata.slice(0, 5).map(it => (
           <View style={styles.mainView}>
-            <TouchableOpacity key={it.ID} onPress={() => navToImg(it)}>
+            <TouchableOpacity key={it.ID} onPress={() => NavigateToImage(it)}>
               <Image
                 source={{uri: it.thumbnail}}
                 style={WorkFlowStyles.attachment}
@@ -73,7 +73,7 @@ const WorkFlowAttachments = ({media, data, route}) => {
               <View key={rowIndex} style={Workorderstyles.secondimgExpanded}>
                 {chunk.map(it => (
                   <View style={Workorderstyles.specificImg} key={it.ID}>
-                    <TouchableOpacity onPress={() => navToImg(it)}>
+                    <TouchableOpacity onPress={() => NavigateToImage(it)}>
                       <Image
                         source={{uri: it.thumbnail}}
                         style={Workorderstyles.imageStyle}

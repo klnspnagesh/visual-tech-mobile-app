@@ -11,7 +11,7 @@ import {ModalPositions, IconSizes} from '../../../utils/Values';
 import {ToggleSwitchStyles} from '../ToggleSwitchStyles';
 import AddWorkFlowModal from './AddWorkFlowModal';
 import {shareFun} from '../../../services/WorkOrderService';
-// import {shareFun} from '../../../services/WorkOrderService';
+import {Status} from '../../../utils/constants';
 
 const WorkFlowHeaderModal = ({
   handleWorkFlowHeaderModal,
@@ -60,7 +60,7 @@ const WorkFlowHeaderModal = ({
                 <View
                   style={ToggleSwitchStyles.headerModal}
                   pointerEvents={
-                    JobStatusValue === 'Completed' ? 'none' : 'auto'
+                    JobStatusValue === Status.COMPLETED ? 'none' : 'auto'
                   }>
                   <TouchableOpacity
                     style={ToggleSwitchStyles.headerModal}

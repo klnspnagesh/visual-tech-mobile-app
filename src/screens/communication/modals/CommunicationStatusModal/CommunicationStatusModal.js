@@ -88,7 +88,6 @@ const CommunicationStatusModal = ({
               <View style={CommunicationStatusModalStyle.modalView}>
                 <View style={CommunicationStatusModalStyle.modalParent}>
                   <TouchableOpacity>
-                    {/* onPress={() => statusSelectFun(ComStatus.READ)}> */}
                     <View style={CommunicationStatusModalStyle.statusView}>
                       <Text style={CommunicationStatusModalStyle.statusText}>
                         {ComStatus.READ}
@@ -102,7 +101,6 @@ const CommunicationStatusModal = ({
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity>
-                    {/* onPress={() => statusSelectFun(ComStatus.UNREAD)}> */}
                     <View style={CommunicationStatusModalStyle.statusView}>
                       <Text style={CommunicationStatusModalStyle.statusText}>
                         {ComStatus.UNREAD}
@@ -118,7 +116,6 @@ const CommunicationStatusModal = ({
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity>
-                    {/* onPress={() => statusSelectFun(ComStatus.VOICEMAILS)}> */}
                     <View style={CommunicationStatusModalStyle.statusView}>
                       <Text style={CommunicationStatusModalStyle.statusText}>
                         {ComStatus.VOICEMAILS}
@@ -132,7 +129,6 @@ const CommunicationStatusModal = ({
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity>
-                    {/* onPress={() => statusSelectFun(ComStatus.MISSEDCALLS)}> */}
                     <View style={CommunicationStatusModalStyle.statusView}>
                       <Text style={CommunicationStatusModalStyle.statusText}>
                         {ComStatus.MISSEDCALLS}

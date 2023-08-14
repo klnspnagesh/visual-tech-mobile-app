@@ -92,12 +92,12 @@ const AttachPickerModal = ({
     async item => {
       const user = await getUserFromStorageAsync(Strings.EMPID);
       const base64Content = await RNFS.readFile(item.uri, 'base64');
-
+      console.log(user, JSON.parse(user), 'vijay');
       const inpObj = {
         file_type: item.type,
         filename: item.name,
         content: base64Content,
-        technician: JSON.parse(user),
+        technician: user,
         customer: custNo,
         workorder: sono,
         equipment: 0,

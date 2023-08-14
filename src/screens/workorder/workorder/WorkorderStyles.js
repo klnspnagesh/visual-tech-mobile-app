@@ -146,9 +146,7 @@ const Workorderstyles = StyleSheet.create({
     letterSpacing: LettersSpacing.NORMAL,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     borderBottomWidth: 1,
-    borderBottomColor: '#1A60A3',
-    // textDecorationColor: '#1A60A3',
-    // textDecorationStyle: 'red',
+    borderBottomColor: Colors.blue7,
   },
   reqDate: {
     marginRight: 10,

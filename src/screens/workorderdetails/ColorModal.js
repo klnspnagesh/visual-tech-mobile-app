@@ -124,11 +124,9 @@ const ColorModal = ({
               <View style={styles.pswdmodalView}>
                 <View
                   style={{
-                    flexDirection: 'row',
-                    justifyContent: 'space-between',
+                    flexDirection: FlexProps.DIRECTIONROW,
+                    justifyContent: JustifyContentProps.SPACEBETWEEN,
                   }}>
-                  {/* 
-                  tagcreation move to left */}
                   <CustomText
                     txtStyle={styles.headertext}
                     text={`Tag Creation - WorkOrder`}

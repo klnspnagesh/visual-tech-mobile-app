@@ -83,9 +83,16 @@ export const IconNames = {
   CHEVRONFORWARD: 'chevron-forward',
   CHEVRONBACKOUTLINE: 'chevron-back-outline',
   CHEVRONUPOUTLINE: 'chevron-up-outline',
+  CHEVRONDOWN: 'chevron-down-outline',
   CAMERA: 'camera',
   DOCUMENT: 'document',
   VIDEOCAM: 'videocam',
+  CHEVRONFORWARDOUTLINE: 'chevron-forward-outline',
+  IMAGES: 'images',
+  ARROWFORWARD: 'arrow-forward-outline',
+  CALL: 'call',
+  VIDEOCAMS: 'videocam',
+  MAIL: 'mail',
 };
 export const FlexProps = {
   DIRECTIONROW: 'row',
@@ -176,3 +183,27 @@ export const ToggleSwitchPositions = {
   ABSOLUTE: 'absolute',
   RELATIVE: 'relative',
 };
+export const NoteDifferentiation = {
+  WONOTE: 'WORKORDER_NOTE',
+  WOSTEPNOTE: 'WORKFLOW_SETP_NOTE',
+};
+export const LibraryCategories = {
+  PHOTOS: 'photos',
+  GALLERY: 'Gallery',
+  DOCS: 'docs',
+  PARTS: 'parts',
+  MAINTENANCE: 'maintenance',
+  USER: 'user',
+  INSTALLATION: 'installation',
+  SERVICE: 'service',
+  INTERACTIVE: 'interactive',
+  VIDEO: 'video',
+  YOUTUBE: 'youtube',
+};
+
+export const MimeTypeEnum = {
+  JPEG: 'image/jpeg',
+  PNG: 'image/png',
+};
+
+export const base64Prefix = '/9j/';

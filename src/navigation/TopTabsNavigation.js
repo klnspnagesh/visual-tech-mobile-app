@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
+import React, {useEffect} from 'react';
+import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs';
 import WorkFlow from '../screens/workflow/WorkFlow';
 import Library from '../screens/library/Library';
 import WorkOrderDetails from '../screens/workorderdetails/WorkOrderDetails';
@@ -12,8 +12,8 @@ import {
   FlexProps,
   JustifyContentProps,
 } from '../utils/Values';
-import { SafeAreaView, StyleSheet } from 'react-native';
-import { Image } from 'react-native';
+import {SafeAreaView, StyleSheet} from 'react-native';
+import {Image} from 'react-native';
 import {
   WORK_ORDER_DETAILS,
   WORK_FLOW,
@@ -51,7 +51,7 @@ const renderLibrary = (route, navigation) => (
   />
 );
 
-const TopTabsNavigation = ({ route, navigation }) => {
+const TopTabsNavigation = ({route, navigation}) => {
   const [_title, setTitle] = React.useState(WORK_ORDER_DETAILS);
   const [params, setParams] = React.useState(route?.params);
 
@@ -84,10 +84,9 @@ const TopTabsNavigation = ({ route, navigation }) => {
   };
 
   useEffect(() => {
-    if (route.params.cookies === true) {
-      // If cookies is true, navigate to the WORKORDERDETILAS tab
+    if (route.params.cookies) {
       navigation.navigate(Strings.DETAILS);
-      setParams({ ...route?.params, cookies : false });
+      setParams({...route?.params, cookies: false});
     }
   }, [route.params.cookies, navigation, route.params]);
 
@@ -131,16 +130,14 @@ const TopTabsNavigation = ({ route, navigation }) => {
           tabBarIconStyle: {
             height: 40,
           },
-        }}
-      >
+        }}>
         <Tab.Screen
           name={Strings.DETAILS}
           component={() => renderWoDetails(route, navigation)}
           options={{
             unmountOnBlur: true,
             headerShown: false,
-            tabBarIcon: ({ focused }) =>
-              handleBIcon(focused, WORK_ORDER_DETAILS),
+            tabBarIcon: ({focused}) => handleBIcon(focused, WORK_ORDER_DETAILS),
           }}
           listeners={() => setTitle(WORK_ORDER_DETAILS)}
         />
@@ -151,7 +148,7 @@ const TopTabsNavigation = ({ route, navigation }) => {
           options={{
             unmountOnBlur: true,
             headerShown: false,
-            tabBarIcon: ({ focused }) => handleBIcon(focused, WORK_FLOW),
+            tabBarIcon: ({focused}) => handleBIcon(focused, WORK_FLOW),
           }}
           listeners={() => setTitle(WORKFLOWS)}
         />
@@ -162,7 +159,7 @@ const TopTabsNavigation = ({ route, navigation }) => {
           options={{
             unmountOnBlur: true,
             headerShown: false,
-            tabBarIcon: ({ focused }) => handleBIcon(focused, LIBRARYs),
+            tabBarIcon: ({focused}) => handleBIcon(focused, LIBRARYs),
           }}
           listeners={() => setTitle(LIBRARYs)}
         />

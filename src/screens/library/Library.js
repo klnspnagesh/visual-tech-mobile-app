@@ -16,12 +16,14 @@ import {
   JustifyContentProps,
   FlexProps,
   IconSizes,
+  IconNames,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import WorkorderList from '../workorder/workorder/WorkorderList';
 import Loader from '../../utils/Loader';
 import {getPreviousWoList} from '../../services/WorkOrderService';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import {LibraryCategories} from '../../utils/Values';
 
 const Library = ({route, navigation}) => {
   const isFocused = useIsFocused();
@@ -44,37 +46,37 @@ const Library = ({route, navigation}) => {
 
   const funExpand = item => {
     switch (item) {
-      case 'photos':
+      case LibraryCategories.PHOTOS:
         setpExpanded(!pExpanded);
         break;
-      case 'Gallery':
+      case LibraryCategories.GALLERY:
         setGalleryExpanded(!GalleryExpanded);
         break;
-      case 'docs':
+      case LibraryCategories.DOCS:
         setdExpanded(!dExpanded);
         break;
-      case 'parts':
+      case LibraryCategories.PARTS:
         setpartsExpanded(!partsExpanded);
         break;
-      case 'maintenance':
+      case LibraryCategories.MAINTENANCE:
         setmExpanded(!mExpanded);
         break;
-      case 'user':
+      case LibraryCategories.USER:
         setuExpanded(!uExpanded);
         break;
-      case 'installation':
+      case LibraryCategories.INSTALLATION:
         setIExpanded(!IExpanded);
         break;
-      case 'service':
+      case LibraryCategories.SERVICE:
         setSExpanded(!SExpanded);
         break;
-      case 'interactive':
+      case LibraryCategories.INTERACTIVE:
         setinterExpanded(!interExpanded);
         break;
-      case 'video':
+      case LibraryCategories.VIDEO:
         setvExpanded(!vExpanded);
         break;
-      case 'youtube':
+      case LibraryCategories.YOUTUBE:
         setyExpanded(!yExpanded);
         break;
       case Strings.WODETAILSNOTES:
@@ -125,28 +127,28 @@ const Library = ({route, navigation}) => {
           onToggle={isExpanded => setpExpanded(isExpanded)}>
           <CollapseHeader>
             <TouchableOpacity
-              onPress={() => funExpand('photos')}
+              onPress={() => funExpand(LibraryCategories.PHOTOS)}
               style={LibraryStyles.innerView}>
               <View style={[LibraryStyles.mainIconTxt]}>
                 <View style={[LibraryStyles.iconTxt]}>
                   <Icon
                     name={
                       pExpanded === true
-                        ? 'chevron-down-outline'
-                        : 'chevron-forward-outline'
+                        ? IconNames.CHEVRONDOWN
+                        : IconNames.CHEVRONFORWARD
                     }
-                    size={20}
-                    color={'#000'}
+                    size={IconSizes.SMALL}
+                    color={Colors.shadow}
                     style={LibraryStyles.forwardIcon}
                   />
                   <Icon
-                    name={'images'}
-                    size={18}
-                    color={'black'}
+                    name={IconNames.IMAGES}
+                    size={IconSizes.SEMISMALL}
+                    color={Colors.black}
                     style={LibraryStyles.forwardIcon}
                   />
                   <Text style={LibraryStyles.typeText}>
-                    Recently Viewed Items
+                    {Strings.RECENTLYVIEWD}
                   </Text>
                 </View>
               </View>
@@ -160,58 +162,60 @@ const Library = ({route, navigation}) => {
           isExpanded={GalleryExpanded}
           onToggle={isExpanded => setGalleryExpanded(isExpanded)}>
           <CollapseHeader>
-            <TouchableOpacity onPress={() => funExpand('Gallery')}>
+            <TouchableOpacity
+              onPress={() => funExpand(LibraryCategories.GALLERY)}>
               <View style={LibraryStyles.mainIconTxt}>
                 <View style={LibraryStyles.iconTxt}>
                   <Icon
                     name={
                       GalleryExpanded === true
-                        ? 'chevron-down-outline'
-                        : 'chevron-forward-outline'
+                        ? IconNames.CHEVRONDOWN
+                        : IconNames.CHEVRONFORWARD
                     }
-                    size={20}
-                    color={'#000'}
+                    size={IconSizes.SMALL}
+                    color={Colors.shadow}
                     style={LibraryStyles.forwardIcon}
                   />
                   <Icon
-                    name={'images'}
-                    size={18}
-                    color={'black'}
+                    name={IconNames.IMAGES}
+                    size={IconSizes.SEMISMALL}
+                    color={Colors.black}
                     style={LibraryStyles.forwardIcon}
                   />
-                  <Text style={LibraryStyles.typeText}>Gallery</Text>
+                  <Text style={LibraryStyles.typeText}>{Strings.GALLERY}</Text>
                 </View>
               </View>
               <View style={LibraryStyles.borderLine} />
             </TouchableOpacity>
           </CollapseHeader>
-          <CollapseBody></CollapseBody>
         </Collapse>
 
         <Collapse
           isExpanded={dExpanded}
           onToggle={isExpanded => setdExpanded(isExpanded)}>
           <CollapseHeader>
-            <TouchableOpacity onPress={() => funExpand('docs')}>
+            <TouchableOpacity onPress={() => funExpand(LibraryCategories.DOCS)}>
               <View style={LibraryStyles.mainIconTxt}>
                 <View style={LibraryStyles.iconTxt}>
                   <Icon
                     name={
                       dExpanded === true
-                        ? 'chevron-down-outline'
-                        : 'chevron-forward-outline'
+                        ? IconNames.CHEVRONDOWN
+                        : IconNames.CHEVRONFORWARD
                     }
-                    size={20}
-                    color={'#000'}
+                    size={IconSizes.SMALL}
+                    color={Colors.shadow}
                     style={LibraryStyles.forwardIcon}
                   />
                   <Icon
-                    name={'images'}
-                    size={18}
-                    color={'black'}
+                    name={IconNames.IMAGES}
+                    size={IconSizes.SEMISMALL}
+                    color={Colors.black}
                     style={LibraryStyles.forwardIcon}
                   />
-                  <Text style={LibraryStyles.typeText}>Documents</Text>
+                  <Text style={LibraryStyles.typeText}>
+                    {Strings.DOCUMENTS}
+                  </Text>
                 </View>
               </View>
             </TouchableOpacity>
@@ -224,26 +228,29 @@ const Library = ({route, navigation}) => {
           isExpanded={partsExpanded}
           onToggle={isExpanded => setpartsExpanded(isExpanded)}>
           <CollapseHeader>
-            <TouchableOpacity onPress={() => funExpand('parts')}>
+            <TouchableOpacity
+              onPress={() => funExpand(LibraryCategories.PARTS)}>
               <View style={LibraryStyles.mainIconTxt}>
                 <View style={LibraryStyles.iconTxt}>
                   <Icon
                     name={
                       partsExpanded === true
-                        ? 'chevron-down-outline'
-                        : 'chevron-forward-outline'
+                        ? IconNames.CHEVRONDOWN
+                        : IconNames.CHEVRONFORWARD
                     }
-                    size={20}
-                    color={'#000'}
+                    size={IconSizes.SMALL}
+                    color={Colors.shadow}
                     style={LibraryStyles.forwardIcon}
                   />
                   <Icon
-                    name={'images'}
-                    size={18}
-                    color={'black'}
+                    name={IconNames.IMAGES}
+                    size={IconSizes.SEMISMALL}
+                    color={Colors.black}
                     style={LibraryStyles.forwardIcon}
                   />
-                  <Text style={LibraryStyles.typeText}>Parts Manuals</Text>
+                  <Text style={LibraryStyles.typeText}>
+                    {Strings.PARTSMANUALS}
+                  </Text>
                 </View>
               </View>
               <View style={LibraryStyles.borderLine} />
@@ -256,26 +263,28 @@ const Library = ({route, navigation}) => {
           isExpanded={uExpanded}
           onToggle={isExpanded => setuExpanded(isExpanded)}>
           <CollapseHeader>
-            <TouchableOpacity onPress={() => funExpand('user')}>
+            <TouchableOpacity onPress={() => funExpand(LibraryCategories.USER)}>
               <View style={LibraryStyles.mainIconTxt}>
                 <View style={LibraryStyles.iconTxt}>
                   <Icon
                     name={
                       uExpanded === true
-                        ? 'chevron-down-outline'
-                        : 'chevron-forward-outline'
+                        ? IconNames.CHEVRONDOWN
+                        : IconNames.CHEVRONFORWARD
                     }
-                    size={20}
-                    color={'#000'}
+                    size={IconSizes.SMALL}
+                    color={Colors.shadow}
                     style={LibraryStyles.forwardIcon}
                   />
                   <Icon
-                    name={'images'}
-                    size={18}
-                    color={'black'}
+                    name={IconNames.IMAGES}
+                    size={IconSizes.SEMISMALL}
+                    color={Colors.black}
                     style={LibraryStyles.forwardIcon}
                   />
-                  <Text style={LibraryStyles.typeText}>User Manuals</Text>
+                  <Text style={LibraryStyles.typeText}>
+                    {Strings.USERMANUALS}
+                  </Text>
                 </View>
               </View>
               <View style={LibraryStyles.borderLine} />
@@ -288,27 +297,28 @@ const Library = ({route, navigation}) => {
           isExpanded={IExpanded}
           onToggle={isExpanded => setIExpanded(isExpanded)}>
           <CollapseHeader>
-            <TouchableOpacity onPress={() => funExpand('installation')}>
+            <TouchableOpacity
+              onPress={() => funExpand(LibraryCategories.INSTALLATION)}>
               <View style={LibraryStyles.mainIconTxt}>
                 <View style={LibraryStyles.iconTxt}>
                   <Icon
                     name={
                       IExpanded === true
-                        ? 'chevron-down-outline'
-                        : 'chevron-forward-outline'
+                        ? IconNames.CHEVRONDOWN
+                        : IconNames.CHEVRONFORWARD
                     }
-                    size={20}
-                    color={'#000'}
+                    size={IconSizes.SMALL}
+                    color={Colors.shadow}
                     style={LibraryStyles.forwardIcon}
                   />
                   <Icon
-                    name={'images'}
-                    size={18}
-                    color={'black'}
+                    name={IconNames.IMAGES}
+                    size={IconSizes.SEMISMALL}
+                    color={Colors.black}
                     style={LibraryStyles.forwardIcon}
                   />
                   <Text style={LibraryStyles.typeText}>
-                    Installation & Operation Manuals
+                    {Strings.INSTALLATION}
                   </Text>
                 </View>
               </View>
@@ -322,26 +332,29 @@ const Library = ({route, navigation}) => {
           isExpanded={SExpanded}
           onToggle={isExpanded => setSExpanded(isExpanded)}>
           <CollapseHeader>
-            <TouchableOpacity onPress={() => funExpand('service')}>
+            <TouchableOpacity
+              onPress={() => funExpand(LibraryCategories.SERVICE)}>
               <View style={LibraryStyles.mainIconTxt}>
                 <View style={LibraryStyles.iconTxt}>
                   <Icon
                     name={
                       SExpanded === true
-                        ? 'chevron-down-outline'
-                        : 'chevron-forward-outline'
+                        ? IconNames.CHEVRONDOWN
+                        : IconNames.CHEVRONFORWARD
                     }
-                    size={20}
-                    color={'#000'}
+                    size={IconSizes.SMALL}
+                    color={Colors.shadow}
                     style={LibraryStyles.forwardIcon}
                   />
                   <Icon
-                    name={'images'}
-                    size={18}
-                    color={'black'}
+                    name={IconNames.IMAGES}
+                    size={IconSizes.SEMISMALL}
+                    color={Colors.black}
                     style={LibraryStyles.forwardIcon}
                   />
-                  <Text style={LibraryStyles.typeText}>Service Bulletins</Text>
+                  <Text style={LibraryStyles.typeText}>
+                    {Strings.SERVICEBULLETINS}
+                  </Text>
                 </View>
               </View>
               <View style={LibraryStyles.borderLine} />
@@ -354,27 +367,28 @@ const Library = ({route, navigation}) => {
           isExpanded={interExpanded}
           onToggle={isExpanded => setinterExpanded(isExpanded)}>
           <CollapseHeader>
-            <TouchableOpacity onPress={() => funExpand('interactive')}>
+            <TouchableOpacity
+              onPress={() => funExpand(LibraryCategories.INTERACTIVE)}>
               <View style={LibraryStyles.mainIconTxt}>
                 <View style={LibraryStyles.iconTxt}>
                   <Icon
                     name={
                       interExpanded === true
-                        ? 'chevron-down-outline'
-                        : 'chevron-forward-outline'
+                        ? IconNames.CHEVRONDOWN
+                        : IconNames.CHEVRONFORWARD
                     }
-                    size={20}
-                    color={'#000'}
+                    size={IconSizes.SMALL}
+                    color={Colors.shadow}
                     style={LibraryStyles.forwardIcon}
                   />
                   <Icon
-                    name={'images'}
-                    size={18}
-                    color={'black'}
+                    name={IconNames.IMAGES}
+                    size={IconSizes.SEMISMALL}
+                    color={Colors.black}
                     style={LibraryStyles.forwardIcon}
                   />
                   <Text style={LibraryStyles.typeText}>
-                    Interactive Part Diagrams
+                    {Strings.INTERACTIVE}
                   </Text>
                 </View>
               </View>
@@ -388,26 +402,29 @@ const Library = ({route, navigation}) => {
           isExpanded={mExpanded}
           onToggle={isExpanded => setmExpanded(isExpanded)}>
           <CollapseHeader>
-            <TouchableOpacity onPress={() => funExpand('maintenance')}>
+            <TouchableOpacity
+              onPress={() => funExpand(LibraryCategories.MAINTENANCE)}>
               <View style={LibraryStyles.mainIconTxt}>
                 <View style={LibraryStyles.iconTxt}>
                   <Icon
                     name={
                       mExpanded === true
-                        ? 'chevron-down-outline'
-                        : 'chevron-forward-outline'
+                        ? IconNames.CHEVRONDOWN
+                        : IconNames.CHEVRONFORWARD
                     }
-                    size={20}
-                    color={'#000'}
+                    size={IconSizes.SMALL}
+                    color={Colors.shadow}
                     style={LibraryStyles.forwardIcon}
                   />
                   <Icon
-                    name={'images'}
-                    size={18}
-                    color={'black'}
+                    name={IconNames.IMAGES}
+                    size={IconSizes.SEMISMALL}
+                    color={Colors.black}
                     style={LibraryStyles.forwardIcon}
                   />
-                  <Text style={LibraryStyles.typeText}>Maintenance Log</Text>
+                  <Text style={LibraryStyles.typeText}>
+                    {Strings.MAINTANANCE}
+                  </Text>
                 </View>
               </View>
               <View style={LibraryStyles.borderLine} />
@@ -420,27 +437,28 @@ const Library = ({route, navigation}) => {
           isExpanded={vExpanded}
           onToggle={isExpanded => setvExpanded(isExpanded)}>
           <CollapseHeader>
-            <TouchableOpacity onPress={() => funExpand('video')}>
+            <TouchableOpacity
+              onPress={() => funExpand(LibraryCategories.VIDEO)}>
               <View style={LibraryStyles.mainIconTxt}>
                 <View style={LibraryStyles.iconTxt}>
                   <Icon
                     name={
                       vExpanded === true
-                        ? 'chevron-down-outline'
-                        : 'chevron-forward-outline'
+                        ? IconNames.CHEVRONDOWN
+                        : IconNames.CHEVRONFORWARDOUTLINE
                     }
-                    size={20}
-                    color={'#000'}
+                    size={IconSizes.SMALL}
+                    color={Colors.shadow}
                     style={LibraryStyles.forwardIcon}
                   />
                   <Icon
-                    name={'images'}
-                    size={18}
-                    color={'black'}
+                    name={IconNames.IMAGES}
+                    size={IconSizes.SEMISMALL}
+                    color={Colors.black}
                     style={LibraryStyles.forwardIcon}
                   />
                   <Text style={LibraryStyles.typeText}>
-                    Videos Based On Current Equipment
+                    {Strings.VIDEOSEQUIP}
                   </Text>
                 </View>
               </View>
@@ -484,9 +502,6 @@ const Library = ({route, navigation}) => {
 
                   <View style={LibraryStyles.onLine} />
                 </View>
-                <Text style={LibraryStyles.text}>
-                  {'Previous Work Orders of the some equipment.'}
-                </Text>
               </TouchableOpacity>
             </View>
           </CollapseHeader>

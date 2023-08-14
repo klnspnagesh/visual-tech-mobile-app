@@ -1,25 +1,22 @@
 import React, {useState} from 'react';
-import {
-  Text,
-  TouchableOpacity,
-  Image,
-  View,
-  ScrollView,
-} from 'react-native';
+import {Text, TouchableOpacity, Image, View} from 'react-native';
 import {CustSettingsStyles} from './CustSettingsStyles';
 import Colors from '../../../utils/Colors';
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
-import {IconSizes, FontsFamily, SearchDimensions} from '../../../utils/Values';
+import {
+  IconSizes,
+  FontsFamily,
+  SearchDimensions,
+  IconNames,
+} from '../../../utils/Values';
 import Icon from 'react-native-vector-icons/Ionicons';
 import UpdateModal from '../../../components/organisms/UpdateModal';
 import Search from '../../workorder/search/Search';
 
-
 const CustSettings = ({navigation}) => {
   const [updateModalVisible, setUpdateModalVisible] = useState(false);
   const [showPreferences, setShowPreferences] = useState(true);
-  const [search1, setSearch1] = useState('');
   const [search2, setSearch2] = useState('');
 
   const handlePreferencesPress = () => {
@@ -27,9 +24,6 @@ const CustSettings = ({navigation}) => {
     setUpdateModalVisible(false);
   };
   const searchFilterFunction = (text, action) => {
-    if (action === -1) {
-      setSearch1(text);
-    }
     if (action === -2) {
       setSearch2(text);
     }
@@ -45,10 +39,10 @@ const CustSettings = ({navigation}) => {
                 <View style={CustSettingsStyles.firstView}>
                   <CustomText
                     txtStyle={CustSettingsStyles.innerTextView}
-                    text={'Change Customer Preferences'}
+                    text={Strings.PREFERENCES}
                   />
                   <Icon
-                    name="arrow-forward-outline"
+                    name={IconNames.ARROWFORWARD}
                     size={IconSizes.SMALL}
                     style={CustSettingsStyles.iconSize}
                     color={Colors.shadow}
@@ -65,7 +59,7 @@ const CustSettings = ({navigation}) => {
                     text={Strings.UPDATEAPP}
                   />
                   <Icon
-                    name="arrow-forward-outline"
+                    name={IconNames.ARROWFORWARD}
                     size={IconSizes.SMALL}
                     style={CustSettingsStyles.iconSize}
                     color={Colors.shadow}
@@ -81,7 +75,7 @@ const CustSettings = ({navigation}) => {
                       CustSettingsStyles.headerTextStyle,
                       CustSettingsStyles.headerTextMargin,
                     ]}>
-                    {'Primaries'}
+                    {Strings.PRIMARIES}
                   </Text>
                 </View>
                 <View
@@ -100,14 +94,14 @@ const CustSettings = ({navigation}) => {
                           style={CustSettingsStyles.marginView5}
                         />
                       </View>
-                      <View style={{}}>
+                      <View>
                         <Text
                           numberOfLines={1}
                           style={CustSettingsStyles.techNameTxt}>
-                          {'Naga Giridhar'}
+                          {Strings.NAMEPRIMARY}
                         </Text>
                         <Text style={[CustSettingsStyles.techdescTxt]}>
-                          {'Primary Contact'}
+                          {Strings.PRIMARYCONTACT}
                         </Text>
                       </View>
                     </View>
@@ -115,25 +109,31 @@ const CustSettings = ({navigation}) => {
                       <View style={CustSettingsStyles.marginView7}>
                         <View>
                           <TouchableOpacity>
-                            <Image
-                              source={require('../../../assets/Images/Call.png')}
+                            <Icon
+                              name={IconNames.CALL}
                               style={CustSettingsStyles.callIcon}
+                              size={IconSizes.SMALL}
+                              color={Colors.black}
                             />
                           </TouchableOpacity>
                         </View>
                         <View>
                           <TouchableOpacity>
-                            <Image
-                              source={require('../../../assets/Images/videocam.png')}
+                            <Icon
+                              name={IconNames.VIDEOCAMS}
                               style={CustSettingsStyles.camIcon}
+                              size={IconSizes.LARGE}
+                              color={Colors.black}
                             />
                           </TouchableOpacity>
                         </View>
                         <View>
                           <TouchableOpacity>
-                            <Image
-                              source={require('../../../assets/Images/EmailIcon.png')}
+                            <Icon
+                              name={IconNames.MAIL}
                               style={CustSettingsStyles.emailIcon}
+                              size={IconSizes.SMALL}
+                              color={Colors.black}
                             />
                           </TouchableOpacity>
                         </View>
@@ -148,13 +148,13 @@ const CustSettings = ({navigation}) => {
                             CustSettingsStyles.techdescTxt,
                             {fontFamily: FontsFamily.SOFIAPROBOLD},
                           ]}>
-                          {'Phone Number :'}
+                          {Strings.PHNUMBER}
                         </Text>
                       </View>
 
                       <View>
                         <Text style={[CustSettingsStyles.techdescTxt]}>
-                          {'+1 9492-011-956'}
+                          {Strings.PHONE}
                         </Text>
                       </View>
                     </View>
@@ -165,7 +165,7 @@ const CustSettings = ({navigation}) => {
                             CustSettingsStyles.techdescTxt,
                             {fontFamily: FontsFamily.SOFIAPROBOLD},
                           ]}>
-                          {'Email Address  :'}
+                          {Strings.EMAIL}
                         </Text>
                       </View>
 
@@ -173,27 +173,7 @@ const CustSettings = ({navigation}) => {
                         <Text
                           numberOfLines={1}
                           style={[CustSettingsStyles.techdescTxt, {}]}>
-                          {'saigiridar.g@9packsoftware.com'}
-                        </Text>
-                      </View>
-                    </View>
-
-                    <View style={CustSettingsStyles.flexAdd}>
-                      <View>
-                        <Text
-                          style={[
-                            CustSettingsStyles.techdescTxt,
-                            {fontFamily: FontsFamily.SOFIAPROBOLD},
-                          ]}>
-                          {'Service Branch:'}
-                        </Text>
-                      </View>
-
-                      <View style={CustSettingsStyles.textView9}>
-                        <Text
-                          numberOfLines={2}
-                          style={[CustSettingsStyles.techdescTxt]}>
-                          {'Spring Field IL/MI Branch, Hi-tech city Zip-500081'}
+                          {Strings.FULLMAIL}
                         </Text>
                       </View>
                     </View>
@@ -201,102 +181,12 @@ const CustSettings = ({navigation}) => {
                   <View style={CustSettingsStyles.callchatView} />
                 </View>
 
-                <View style={CustSettingsStyles.headerView7}>
-                  <Text
-                    numberOfLines={1}
-                    style={CustSettingsStyles.techNameTxt}>
-                    {'Spring Field IL/MI Branch'}
-                  </Text>
-                </View>
                 <View style={CustSettingsStyles.flexOn}>
-                  <View style={CustSettingsStyles.flexAdd}>
-                    <View style={CustSettingsStyles.paddingStoreView}>
-                      <View style={CustSettingsStyles.flexAdd}>
-                        <View>
-                          <Text
-                            style={[
-                              CustSettingsStyles.techdescTxt,
-                              {fontFamily: FontsFamily.SOFIAPROBOLD},
-                            ]}>
-                            {'Store Number:'}
-                          </Text>
-                        </View>
-
-                        <View>
-                          <Text
-                            numberOfLines={2}
-                            style={[CustSettingsStyles.techdescTxt]}>
-                            {'125ZPS2712'}
-                          </Text>
-                        </View>
-                      </View>
-
-                      <View style={CustSettingsStyles.flexAdd}>
-                        <View>
-                          <Text
-                            style={[
-                              CustSettingsStyles.techdescTxt,
-                              {fontFamily: FontsFamily.SOFIAPROBOLD},
-                            ]}>
-                            {'Contact:'}
-                          </Text>
-                        </View>
-
-                        <View>
-                          <Text
-                            numberOfLines={2}
-                            style={[CustSettingsStyles.techdescTxt]}>
-                            {'Tom Hanks'}
-                          </Text>
-                        </View>
-                      </View>
-                    </View>
-
-                    <View style={{}}>
-                      <View
-                        style={CustSettingsStyles.imgTopView1}>
-                        <View>
-                          <TouchableOpacity>
-                            <Image
-                              source={require('../../../assets/Images/user.png')}
-                              style={CustSettingsStyles.img1}
-                            />
-                          </TouchableOpacity>
-                        </View>
-                        <View>
-                          <TouchableOpacity>
-                            <Image
-                              source={require('../../../assets/Images/locationImg.png')}
-                              style={CustSettingsStyles.img2}
-                            />
-                          </TouchableOpacity>
-                        </View>
-                        <View>
-                          <TouchableOpacity>
-                            <Image
-                              source={require('../../../assets/Images/bookshelf.png')}
-                              style={CustSettingsStyles.img3}
-                            />
-                          </TouchableOpacity>
-                        </View>
-                        <View>
-                          <TouchableOpacity
-                            onPress={() => setShowPreferences(true)}>
-                            <Image
-                              source={require('../../../assets/Images/ChatNotBackIcon.png')}
-                              style={CustSettingsStyles.img4}
-                            />
-                          </TouchableOpacity>
-                        </View>
-                      </View>
-                    </View>
-                  </View>
-
                   <View style={{}}>
                     <Text
                       numberOfLines={1}
                       style={CustSettingsStyles.techNameTxt}>
-                      {'Please Select new Primary Contact'}
+                      {Strings.PRIMARYCNTCT}
                     </Text>
                   </View>
 
@@ -312,29 +202,6 @@ const CustSettings = ({navigation}) => {
                     borderBottomColor={Colors.shadowColor}
                     isIconVisible={true}
                   />
-                  <ScrollView style={CustSettingsStyles.flexOn}/>
-
-                  <View style={{}}>
-                    <Text
-                      numberOfLines={2}
-                      style={CustSettingsStyles.techNameTxt}>
-                      {'Please Select new Primary Branch'}
-                    </Text>
-                  </View>
-
-                  <Search
-                    onChangeText={text => searchFilterFunction(text, -1)}
-                    placeholder={Strings.SEARCH}
-                    value={search1}
-                    width={SearchDimensions.WIDTH}
-                    height={SearchDimensions.HEIGHT}
-                    backgroundColor={Colors.searchbgColor}
-                    inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
-                    borderBottomWidth={2}
-                    borderBottomColor={Colors.shadowColor}
-                    isIconVisible={true}
-                  />
-                  <ScrollView style={CustSettingsStyles.scrollView}/>
                 </View>
               </View>
             )}

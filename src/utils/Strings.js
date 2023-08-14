@@ -259,4 +259,32 @@ export default {
   ENTERINPTTITLE: 'Enter Title',
   ENTERINPDESC: 'Enter Description.',
   FIELDSNOTEMPTY: 'Fields Should Not Be Empty',
+
+  //Library
+  RECENTLYVIEWD: 'Recently Viewed Items',
+  DOCUMENTS: 'Documents',
+  PARTSMANUALS: 'Parts Manuals',
+  USERMANUALS: 'User Manuals',
+  INSTALLATION: 'Installation & Operation Manuals',
+  SERVICEBULLETINS: 'Service Bulletins',
+  INTERACTIVE: 'Interactive Part Diagrams',
+  VIDEOSEQUIP: 'Videos Based On Current Equipment',
+  MAINTANANCE: 'Maintanance Log',
+
+  //customerScreens
+  PREFERENCES: 'Change Customer Preferences',
+  PRIMARIES: 'Primaries',
+  NAMEPRIMARY: 'TOM HAKINS',
+  PRIMARYCONTACT: 'Primary Contact',
+  PHNUMBER: 'Phone Number :',
+  PHONE: '+1 9492-011-956',
+  EMAIL: 'Email Address  :',
+  FULLMAIL: 'Tomhack.g@9packsoftware.com',
+  PRIMARYCNTCT: 'Please Select new Primary Contact',
+  FIRSTLINE: 'Primary Contact, Location, and any other',
+  SECNDLINE: 'additinal info that may be important. (click here to edit)',
+  PREVIOUSWO: 'Previous Work Orders of the same equipment.',
+  WOHISTORY: 'Work Order History',
+  EMAILADDRESS: 'Email Address  :',
+  SECONDARYCONTACT: 'Secondary Contact',
 };
