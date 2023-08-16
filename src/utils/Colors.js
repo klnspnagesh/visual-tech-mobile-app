@@ -6,6 +6,7 @@ export default {
   Icon_black: '#3A3D41',
   black4: '#C6C8CA',
   gray1: '#333333',
+  gray10: '#848C8F',
   gray2: '#4F4F4F',
   gray_2: '#D3D7D9',
   gray3: '#828282',

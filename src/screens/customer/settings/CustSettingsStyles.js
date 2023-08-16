@@ -1,0 +1,152 @@
+import {StyleSheet} from 'react-native';
+import Colors from '../../../utils/Colors';
+import {
+  FontsFamily,
+  FontsValues,
+  FlexProps,
+  LettersSpacing,
+  alignProps,
+  JustifyContentProps,
+  paddingValues,
+} from '../../../utils/Values';
+import {WINDOWWIDTH} from '../../../utils/constants';
+
+export const CustSettingsStyles = StyleSheet.create({
+  modalfirst: {
+    flex: 1,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    backgroundColor: Colors.modalbgColor,
+  },
+  headertext: {
+    fontSize: FontsValues.SEMILARGE,
+    letterSpacing: LettersSpacing.EMSMALLWide,
+    color: Colors.black3,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    paddingHorizontal: 10,
+  },
+  firstView: {
+    marginTop: 10,
+    alignSelf: alignProps.ITEMSCENTER,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    height: 40,
+    width: (WINDOWWIDTH * 95) / 100,
+    borderRadius: 5,
+    borderWidth: 1,
+    borderColor: Colors.black3,
+  },
+  settingstxtView: {
+    padding: 8,
+  },
+  iconSize: {marginTop: 9, marginRight: 13},
+  settingsmodalView: {
+    backgroundColor: Colors.white,
+    shadowColor: Colors.shadow,
+    height: '38%',
+    width: (WINDOWWIDTH * 85) / 100,
+    borderRadius: 10,
+  },
+  innerTextView: {
+    letterSpacing: LettersSpacing.EMSMALLWide,
+    fontSize: FontsValues.SMALLSEMI,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    marginTop: 8,
+    marginLeft: 5,
+    color: Colors.black3,
+  },
+  centeredView: {
+    flex: 1,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  headerTextStyle: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: FontsValues.MEDIUM,
+    color: Colors.shadow,
+    paddingLeft: paddingValues.PADDING_5,
+    marginTop: 1,
+  },
+  bottomLine: {
+    borderBottomWidth: 3,
+    width: (WINDOWWIDTH * 100) / 100,
+  },
+  flexDirRow: {flexDirection: 'row',justifyContent:'space-around',width:'99%',height:60},
+  flexDirRow1: {flexDirection: 'row',width:'70%'},
+
+  marginView5:{height: 45, width: 45},
+  marginView6: {width:'30%',height:60,alignItems:'center',justifyContent:'center'},
+  marginView7: {flexDirection: 'row'},
+  technicianView: {
+    marginLeft:15,
+    marginTop:10,
+    flexDirection: FlexProps.DIRECTIONROW,
+  },
+  techNameTxt: {
+    marginTop: 5,
+    marginLeft:7,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: FontsValues.SMALLSEMI,
+    color: Colors.black3,
+  },
+  techdescTxt: {
+    marginLeft:7,
+    letterSpacing: 0.5,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+  },
+  camIcon:{
+    height: 25,
+    width: 30,
+    marginTop: 4,
+    marginRight: 5,
+
+  },
+  callIcon:{
+    height: 25,
+    width: 30,
+    marginTop: 4,
+    marginRight: 5,
+  },
+  emailIcon:{
+    height: 25,
+    width: 33,
+    marginTop: 4,
+    marginRight: 5,
+  },
+  techDescView: {paddingHorizontal: 5},
+  bottomView: {marginTop: 10},
+  flexAdd:{flexDirection:'row'},
+  text9: {width: (WINDOWWIDTH * 60) / 100,marginRight:5},
+  textView9: {width: (WINDOWWIDTH * 60) / 100,marginRight:5},
+  flexOn:{flex: 1},
+  headerView7: {width: (WINDOWWIDTH * 90) / 100, marginRight: 5},
+  mainView: {backgroundColor: 'white', flex: 1},
+  headerTextMargin: {marginLeft: 5},
+  borderBottomColor : {borderBottomColor: '#848C8F'},
+  imgTopView1 : {
+    flexDirection: 'row',
+    paddingLeft: 45,
+    marginRight: 5,
+  },
+  img1: {
+    height: 35,
+    width: 30,
+    marginTop: 0,
+    marginRight: 5,
+  },
+  img2:{
+    height: 25,
+    width: 30,
+    marginTop: 4,
+    marginRight: 5,
+  },
+  img3:{height: 25, width: 33, marginTop: 4},
+  img4:{
+    height: 25,
+    width: 15,
+    marginTop: 5,
+    marginLeft: 5,
+  },
+  scrollView: {flex: 2, marginBottom: 35},
+  paddingStoreView: {paddingLeft: 15},
+});

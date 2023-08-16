@@ -15,6 +15,8 @@ import {shareFun} from '../../../services/WorkOrderService';
 import {
   Status,
   TOP_TABS_NAVIGATION,
+  TOP_CUST_TABS_NAVIGATION,
+  INFO_CUSTOMER,
   EQUIPMENT,
   LIBRARY,
   TABWORKFLOW,
@@ -121,6 +123,7 @@ const WoList = ({item, navigation}) => {
               sono: item.id,
               custNo: item.Customer.id,
               customerName: item.Customer.name,
+              customerDesc :item.Customer.description,
               jobStatus: item.status,
             },
             navigation: navigation,
@@ -160,9 +163,22 @@ const WoList = ({item, navigation}) => {
 
             <View style={Workorderstyles.woCustNameandstatusView}>
               <View style={Workorderstyles.custNameView}>
+              <TouchableOpacity
+                   onPress={() => {
+                    navigation.navigate(TOP_CUST_TABS_NAVIGATION,
+                      {
+                        screen: INFO_CUSTOMER,
+                        params: {
+                          customerName : item?.Customer?.name,
+                          customerdesc : item?.Customer?.description,
+                          custNo : item?.Customer?.id,
+                        },
+                      });
+                  }}>
                 <Text numberOfLines={1} style={Workorderstyles.customerText}>
-                  {item.Customer.name}
+                  {item?.Customer?.name}
                 </Text>
+                </TouchableOpacity>
               </View>
             </View>
 
@@ -174,7 +190,7 @@ const WoList = ({item, navigation}) => {
                 />
               </View>
               <View style={Workorderstyles.threeIconsRow}>
-                {item.Customer.id === undefined || item.Customer.id === 0 ? (
+                {item?.Customer?.id === undefined || item?.Customer?.id === 0 ? (
                   <TouchableOpacity>
                     <Icon
                       name="person"
@@ -187,8 +203,8 @@ const WoList = ({item, navigation}) => {
                   <TouchableOpacity
                     onPress={() => {
                       setCustomerModalVisible(true);
-                      setCustName(item.Customer.name);
-                      setCustDesc(item.description);
+                      setCustName(item?.Customer?.name);
+                      setCustDesc(item?.Customer?.description);
                     }}>
                     <Icon
                       name="person"
@@ -317,6 +333,7 @@ const WoList = ({item, navigation}) => {
                           sono: item.id,
                           custNo: item.Customer.id,
                           customerName: item.Customer.name,
+                          customerDesc :item.Customer.description,
                           jobStatus: item.status,
                           screen: TABWORKFLOW,
                         },
@@ -344,6 +361,11 @@ const WoList = ({item, navigation}) => {
                           woId: item.id,
                           custId: item.Customer.id,
                           orderAttachments: item.attachments,
+                          sono: item.id,
+                          custNo: item.Customer.id,
+                          customerName: item.Customer.name,
+                          customerDesc :item.Customer.description,
+                          jobStatus: item.status,
                         },
                         navigation: navigation,
                       });
@@ -370,6 +392,7 @@ const WoList = ({item, navigation}) => {
                           sono: item.id,
                           custNo: item.Customer.id,
                           customerName: item.Customer.name,
+                          customerDesc :item.Customer.description,
                           jobStatus: item.status,
                         },
                       });
@@ -479,6 +502,7 @@ const WoList = ({item, navigation}) => {
         props3={CustomerModalVisible}
         customerName={custName}
         customerdesc={CustDesc}
+        custNo={CustNo}
       />
       <DeleteTagModal
         handleDeleteTagModal={() => setDeleteTagModalVisible(false)}
