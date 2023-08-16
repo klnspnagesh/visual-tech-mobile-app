@@ -1,4 +1,4 @@
-import {View, Text, TouchableOpacity} from 'react-native';
+import {View, TouchableOpacity} from 'react-native';
 import React, {useEffect, useRef, useState} from 'react';
 import {
   TwilioVideoLocalView,
@@ -6,6 +6,8 @@ import {
   TwilioVideo,
 } from 'react-native-twilio-video-webrtc';
 import {VideoroomStyle} from './VideoroomStyle';
+import Icon from 'react-native-vector-icons/Ionicons';
+import Colors from '../../../utils/Colors';
 
 const Videoroom = ({route, navigation}) => {
   const {roomName, token} = route.params;
@@ -13,6 +15,7 @@ const Videoroom = ({route, navigation}) => {
   const [status, setStatus] = useState('disconnected');
   const [videoTracks, setVideoTracks] = useState(new Map());
   const twilioVideo = useRef(null);
+  const [showBtn, setShowBtn] = useState(false);
 
   useEffect(() => {
     twilioVideo.current.connect({
@@ -24,6 +27,7 @@ const Videoroom = ({route, navigation}) => {
       enableVideo: true,
       enableRemoteAudio: true,
     });
+    showButtonsFun();
     setStatus('connecting');
     _onRoomDidConnect();
     _onRoomDidFailToConnect();
@@ -45,25 +49,18 @@ const Videoroom = ({route, navigation}) => {
   };
 
   const _onRoomDidConnect = () => {
-    console.log('_onRoomDidConnect');
     setStatus('connected');
   };
 
   const _onRoomDidDisconnect = ({error}) => {
-    console.log('ERROR: ', error);
-
     setStatus('disconnected');
   };
 
   const _onRoomDidFailToConnect = error => {
-    console.log('ERROR: ', error);
-
     setStatus('disconnected');
   };
 
   const _onParticipantAddedVideoTrack = ({participant, track}) => {
-    console.log('onParticipantAddedVideoTrack: ', participant, track);
-
     setVideoTracks(
       new Map([
         ...videoTracks,
@@ -76,11 +73,8 @@ const Videoroom = ({route, navigation}) => {
   };
 
   const _onParticipantRemovedVideoTrack = ({participant, track}) => {
-    console.log('onParticipantRemovedVideoTrack: ', participant, track);
-
     const newVideoTracks = new Map(videoTracks);
     newVideoTracks.delete(track.trackSid);
-
     setVideoTracks(newVideoTracks);
   };
 
@@ -104,51 +98,66 @@ const Videoroom = ({route, navigation}) => {
       participant,
     );
   };
+  const showButtonsFun = () => {
+    setShowBtn(true);
+    setTimeout(() => {
+      setShowBtn(false);
+    }, 10000);
+  };
 
   return (
     <View style={VideoroomStyle.container}>
       {(status === 'connected' || status === 'connecting') && (
         <View style={VideoroomStyle.callContainer}>
-          {console.log(videoTracks)}
           {status === 'connected' && (
-            <View style={VideoroomStyle.remoteGrid}>
+            <TouchableOpacity
+              style={VideoroomStyle.remoteGrid}
+              onPress={showButtonsFun}>
               {Array.from(videoTracks, ([trackSid, trackIdentifier]) => {
-                console.log(videoTracks);
                 return (
                   <TwilioVideoParticipantView
                     scaleType="fill"
-                    style={VideoroomStyle.remoteVideo}
+                    style={VideoroomStyle.remoteVideo(videoTracks.size)}
                     key={trackSid}
                     trackIdentifier={trackIdentifier}
                   />
                 );
               })}
+            </TouchableOpacity>
+          )}
+          {showBtn && (
+            <View style={VideoroomStyle.optionsContainer}>
+              <TouchableOpacity
+                style={VideoroomStyle.optionButton}
+                onPress={_onMuteButtonPress}>
+                <Icon
+                  name={isAudioEnabled ? 'mic' : 'mic-off'}
+                  size={25}
+                  color={Colors.white}
+                />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={VideoroomStyle.optionEndButton}
+                onPress={_onEndButtonPress}>
+                <Icon
+                  name={'call'}
+                  size={25}
+                  color={Colors.white}
+                  style={{transform: [{rotate: '135deg'}]}}
+                />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={VideoroomStyle.optionButton}
+                onPress={_onFlipButtonPress}>
+                <Icon name={'camera-reverse'} size={25} color={Colors.white} />
+              </TouchableOpacity>
             </View>
           )}
-          <View style={VideoroomStyle.optionsContainer}>
-            <TouchableOpacity
-              style={VideoroomStyle.optionButton}
-              onPress={_onEndButtonPress}>
-              <Text style={VideoroomStyle.buttonText}>End</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={VideoroomStyle.optionButton}
-              onPress={_onMuteButtonPress}>
-              <Text style={VideoroomStyle.buttonText}>
-                {isAudioEnabled ? 'Mute' : 'Unmute'}
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={VideoroomStyle.optionButton}
-              onPress={_onFlipButtonPress}>
-              <Text style={VideoroomStyle.buttonText}>Flip</Text>
-            </TouchableOpacity>
-            <TwilioVideoLocalView
-              enabled={true}
-              style={VideoroomStyle.localVideo}
-              applyZOrder={true}
-            />
-          </View>
+          <TwilioVideoLocalView
+            enabled={true}
+            style={VideoroomStyle.localVideo}
+            applyZOrder={true}
+          />
         </View>
       )}
 

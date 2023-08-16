@@ -3,7 +3,12 @@ import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {ChatScreenStyle} from './ChatScreenStyle';
 import {Client} from '@twilio/conversations';
 import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
-import {EMP_NAME, INPUT_EMPTY, TWILIO_TOKEN} from '../../../../utils/constants';
+import {
+  CHATSCREEN,
+  EMP_NAME,
+  INPUT_EMPTY,
+  TWILIO_TOKEN,
+} from '../../../../utils/constants';
 import Loader from '../../../../utils/Loader';
 import CustomTextInput from '../../../../components/molecules/CustomTextInput';
 import CustomButton from '../../../../components/atoms/CustomButton';
@@ -15,9 +20,10 @@ import Search from '../../../workorder/search/Search';
 import Strings from '../../../../utils/Strings';
 import {FontsFamily, SearchDimensions} from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
-import PushNotification from 'react-native-push-notification';
+import {pushnotifcationasync} from '../../../../services/AuthService';
 
 const ChatScreen = ({route, navigation}) => {
+  console.log(route);
   const FlatListRef = useRef(null);
   const [messagesArr, setMessagesArr] = useState([]);
   const [dupMsgArr, setDupMsgArr] = useState([]);
@@ -28,7 +34,7 @@ const ChatScreen = ({route, navigation}) => {
   const [search, setSearch] = useState('');
 
   const getMessages = useCallback(async () => {
-    const {chatId} = route.params.params;
+    const {chatId} = route.params;
     setLoading(true);
     const user = await getUserFromStorageAsync(EMP_NAME);
     setUserId(user);
@@ -46,7 +52,7 @@ const ChatScreen = ({route, navigation}) => {
       setDupMsgArr(messagesList.items);
       setLoading(false);
     }
-  }, [route.params.params]);
+  }, [route.params]);
 
   const TwilioClient = Ttoken => {
     return new Client(Ttoken);
@@ -57,17 +63,41 @@ const ChatScreen = ({route, navigation}) => {
     setDupMsgArr(messages => [...messages, msg]);
   }, []);
 
-  const onSend = () => {
+  const onSend = async () => {
     if (message === '') {
       Alert.alert(INPUT_EMPTY);
     } else {
-      conversationId.sendMessage(message);
-      PushNotification.localNotification({
-        channelId: 'LOCALNOTIFY',
-        title: userId, // (optional)
-        message: message, // (required)
-      });
-      setMessage('');
+      const body = {
+        registration_ids: [
+          'd4Cqmr7BRvK5ugj-v_fqQ7:APA91bFvvvh35nTkCv1d-3qhEnSTzI15gnujgqBKUnSwOwcSb0QcZVmmZGeQR5Yt1IH6k654lWSOU0tT8rgSSpmI2Zp_4ck-HcufUgm7bu7tmuly8M07cunpyS8BAx0bhx6KQE5J73i5',
+        ],
+        notification: {
+          title: userId,
+          body: message,
+          sound: 'default',
+          priority: 'high',
+          show_in_foreground: true,
+          content_available: true,
+        },
+        data: {
+          type: CHATSCREEN,
+          sender: userId,
+          reciever: '175',
+          conversationId: conversationId.sid,
+        },
+      };
+      try {
+        const res = await pushnotifcationasync(body);
+        console.log(res, 'hi');
+        if (res.success === 1) {
+          conversationId.sendMessage(message);
+          setMessage('');
+        }
+      } catch (err) {
+        console.log(err, 'err');
+        conversationId.sendMessage(message);
+        setMessage('');
+      }
     }
   };
   const updateCoversation = useCallback(async () => {
@@ -142,7 +172,6 @@ const ChatScreen = ({route, navigation}) => {
 
   return (
     <SafeAreaView style={ChatScreenStyle.container}>
-      {console.log(route, messagesArr, conversationId, 'line144')}
       <ChatScreenHeader
         userId={userId}
         conversation={conversationId}
