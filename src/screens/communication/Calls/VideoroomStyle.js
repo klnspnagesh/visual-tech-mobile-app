@@ -1,5 +1,8 @@
-import {StyleSheet} from 'react-native';
+import {StyleSheet, Dimensions} from 'react-native';
 import {FontsFamily, FontsValues} from '../../../utils/Values';
+import Colors from '../../../utils/Colors';
+
+const {width, height} = Dimensions.get('window');
 
 export const VideoroomStyle = StyleSheet.create({
   container: {
@@ -30,15 +33,13 @@ export const VideoroomStyle = StyleSheet.create({
     marginTop: 100,
   },
   localVideo: {
-    // flex: 1,
-    width: 150,
-    height: 250,
+    width: 100,
+    height: 150,
+    borderRadius: 10,
     position: 'absolute',
     right: 10,
-    bottom: 10,
-
+    top: 10,
     zIndex: 1,
-    // transform: [{scale: 1.1}],
   },
   remoteGrid: {
     flex: 1,
@@ -46,25 +47,20 @@ export const VideoroomStyle = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
   },
-  remoteVideo: {
-    // flex: 1,
-    // flexGrow: 1,
-    width: 150,
-    height: 150,
-    // position: 'relative',
-    // overflow: 'visible',
-    // zIndex: 0,
-  },
+  remoteVideo: videoTracks => ({
+    width: videoTracks > 2 ? width / videoTracks - 1 : width,
+    height: height / videoTracks,
+  }),
   optionsContainer: {
     position: 'absolute',
     left: 0,
-    bottom: 0,
+    bottom: 10,
     right: 0,
     height: 100,
-    backgroundColor: 'blue',
+    width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
-    // overflow
+    justifyContent: 'space-around',
   },
   optionButton: {
     width: 60,
@@ -72,12 +68,24 @@ export const VideoroomStyle = StyleSheet.create({
     marginLeft: 10,
     marginRight: 10,
     borderRadius: 100 / 2,
-    backgroundColor: 'grey',
+    backgroundColor: Colors.blue7,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  optionEndButton: {
+    width: 60,
+    height: 60,
+    marginLeft: 10,
+    marginRight: 10,
+    borderRadius: 100 / 2,
+    backgroundColor: Colors.red,
     justifyContent: 'center',
     alignItems: 'center',
   },
   buttonText: {
     fontSize: FontsValues.SEMISMALL,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    color: Colors.white,
+    letterSpacing: 1.2,
   },
 });

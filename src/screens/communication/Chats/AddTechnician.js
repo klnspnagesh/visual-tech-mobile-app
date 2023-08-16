@@ -13,6 +13,7 @@ import {
   createConversationAsync,
   generateVideoToken,
   getContactsAsync,
+  pushnotifcationasync,
 } from '../../../services/AuthService';
 import {
   CALL_TYPE,
@@ -86,16 +87,42 @@ const AddTechnician = ({route, navigation}) => {
     if (route.params.type === CALL_TYPE) {
       const roomName = 'vcall';
       const userId = await getUserFromStorageAsync(EMP_NAME);
-      CheckPermissions(async () => {
-        const data = await generateVideoToken(userId, roomName);
-        if (data.token) {
-          const token = data.token;
-          navigation.navigate(VIDEOROOM, {
-            roomName,
-            token,
-          });
-        }
-      });
+      const body = {
+        registration_ids: [
+          'd7dZ04RGRFaaMmSboWYSo6:APA91bEeGAU3K3U9OTHvooODaJqGkoTGJErMAUgzQPjqV0P0bWyxh6kpwNttJ77BjLYaNzuvo16zVYa8YJHcSUB4d_hO2-DfXV_H9EIGhcyez4F_utMY4CJZWZbTrJR6j-34C8qOvM2s',
+        ],
+        notification: {
+          title: 'apr18th',
+          body: 'nagesh phone',
+          sound: 'default',
+          priority: 'high',
+          show_in_foreground: true,
+          content_available: true,
+        },
+        data: {
+          roomname: roomName,
+          type: VIDEOROOM,
+          sender: userId,
+          reciever: '175',
+        },
+      };
+      try {
+        const res = await pushnotifcationasync(body);
+        // if (res.success) {
+        CheckPermissions(async () => {
+          const data = await generateVideoToken(userId, roomName);
+          if (data.token) {
+            const token = data.token;
+            navigation.navigate(VIDEOROOM, {
+              roomName,
+              token,
+            });
+          }
+        });
+        // }
+      } catch (err) {
+        console.log(err);
+      }
     } else {
       SubNavigation({
         to: CHATSCREEN,

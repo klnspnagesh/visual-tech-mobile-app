@@ -136,3 +136,5 @@ export const CREATECHAT_ENDPOINT = '/communication/create';
 export const ADDPARCIPANT_ENDPOINT = '/communication/conversation';
 export const INPUT_EMPTY = 'Input should not be empty';
 export const VIDEO_TOKEN_ENDPOINT = '/communication/video/auth';
+export const FIREBASE_SERVER_KEY =
+  'key=AAAAPTKu404:APA91bGHbY6bSd30GcoaOHM4H5fk_5WjZxMMV-xpld2PkCs9rixfqlk3xlmVQs_3H8XVo_K9cq6MiiGsCSAOagQ3mCULV5kSlW0G2MU-yzwjOOgn69fXhjYTQir1UrgwuuQNncLZGNYk';

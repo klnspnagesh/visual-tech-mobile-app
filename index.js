@@ -2,36 +2,20 @@
  * @format
  */
 
-import {AppRegistry, Platform} from 'react-native';
+import {AppRegistry, PermissionsAndroid} from 'react-native';
 import App from './App';
 import {name as appName} from './app.json';
 import PushNotification, {Importance} from 'react-native-push-notification';
-
-PushNotification.configure({
-  onRegister: function (token) {
-    console.log('TOKEN:', token);
-  },
-  onNotification: function (notification) {
-    console.log('NOTIFICATION:', notification);
-  },
-  permissions: {
-    alert: true,
-    badge: true,
-    sound: true,
-  },
-  popInitialNotification: true,
-  requestPermissions: Platform.OS === 'ios',
-});
-
+// PermissionsAndroid.request(PermissionsAndroid.READ_PHONE_STATE);
+PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
 PushNotification.createChannel(
   {
-    channelId: 'LOCALNOTIFY', // (required)
-    channelName: 'My channel', // (required)
+    channelId: 'Sudheer', // (required)
+    channelName: 'your_channel_name', // (required)
     channelDescription: 'A channel to categorise your notifications', // (optional) default: undefined.
-    playSound: true, // (optional) default: true
     soundName: 'default', // (optional) See `soundName` parameter of `localNotification` function
-    importance: Importance.HIGH, // (optional) default: Importance.HIGH. Int value of the Android notification importance
-    vibrate: true, // (optional) default: true. Creates the default vibration pattern if true.
+    importance: Importance.HIGH, // (optional) default: 4. Int value of the Android notification importance
+    vibrate: true, // (optional) default: true. Creates the default vibration patten if true.
   },
   created => console.log(`createChannel returned '${created}'`), // (optional) callback returns whether the channel was created, false means it already existed.
 );

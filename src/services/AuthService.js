@@ -13,6 +13,7 @@ import {
   CREATECHAT_ENDPOINT,
   ADDPARCIPANT_ENDPOINT,
   VIDEO_TOKEN_ENDPOINT,
+  FIREBASE_SERVER_KEY,
 } from '../utils/constants';
 import {saveUserInLocalStorageAsync} from './LocalStorage';
 import {getUserFromStorageAsync} from './LocalStorage';
@@ -227,4 +228,32 @@ export const generateVideoToken = async (user, room) => {
       return err.success;
     });
   return res;
+};
+
+export const pushnotifcationasync = async inpObj => {
+  try {
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(
+        'POST',
+        'https://fcm.googleapis.com/fcm/send',
+        {
+          'Content-Type': 'application/json',
+          Authorization: FIREBASE_SERVER_KEY,
+        },
+        JSON.stringify(inpObj),
+      )
+
+      .then(resp => resp.json())
+      .then(resJson => {
+        return resJson;
+      })
+      .catch(_err => {
+        console.log(_err);
+      });
+    return res;
+  } catch (error) {
+    console.log(error);
+  }
 };
