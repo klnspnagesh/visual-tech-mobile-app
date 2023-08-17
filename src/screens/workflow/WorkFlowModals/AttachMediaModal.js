@@ -3,34 +3,172 @@ import {
   View,
   Modal,
   TouchableOpacity,
-  TouchableWithoutFeedback,
   Image,
   Text,
+  ScrollView,
 } from 'react-native';
 import Strings from '../../../utils/Strings';
 import CustomText from '../../../components/atoms/CustomText';
 import CustomTextInput from '../../../components/molecules/CustomTextInput';
-import CustomButton from '../../../components/atoms/CustomButton';
 import {WorkFlowModalStyles} from './WorkFlowModalStyles';
-import { ModalPositions } from '../../../utils/Values';
+import {IconSizes, ModalPositions} from '../../../utils/Values';
+import RNFS from 'react-native-fs';
+import {getUserFromStorageAsync} from '../../../services/LocalStorage';
+import {addWorkFlowNotesAsync} from '../../../services/NotesService';
+import {IconNames} from '../../../utils/Values';
+import Colors from '../../../utils/Colors';
+import {PostAttachMediaAsync} from '../../../services/WorkFlowService';
+import Loader from '../../../utils/Loader';
+import Icon from 'react-native-vector-icons/Ionicons';
+import AttachPickerModal from './AttachPickerModal';
+import {MimeTypeEnum, base64Prefix} from '../../../utils/Values';
 
 const AttachMediaModal = ({
   handleAttachMediaModal,
   handleAttachMediaCloseModal,
+  navigation,
+  isVisible,
+  handleNextPageNavigation,
+  handleVideoPageNavigation,
+  photoObj,
+  route,
+  Item,
+  handleAddedNote,
+  handleWorkflowAddedNote,
+  handlenoteimg,
+  action,
 }) => {
+  const {sono, custNo} = route.params;
+  const workordStepId = Item.workorder_step_id;
+  const workordworkFlowId = Item.work_order_workflow_id;
+
+  const [base64Data, setBase64Data] = React.useState([]);
+  const [title, setTitle] = React.useState('');
+  const [discription, setDiscription] = React.useState('');
+
+  const [loading, setLoading] = React.useState(false);
+  const [titleIsValid, setTitleIsValid] = React.useState(true);
+  const [descriptionIsValid, setDescriptionIsValid] = React.useState(true);
+  const [photoIsValid, setPhotoIsValid] = React.useState(true);
+  const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
+    React.useState(false);
+
+  const WorkFlowaddNoteFun = async () => {
+    const user = await getUserFromStorageAsync(Strings.EMPID);
+    const Input = {
+      content: discription,
+      title: title,
+      technician: user,
+    };
+    try {
+      const res = await addWorkFlowNotesAsync(
+        sono,
+        workordworkFlowId,
+        workordStepId,
+        user,
+        Input,
+      );
+      if (res?.success) {
+        setDiscription('');
+        setTitle('');
+
+        handleWorkflowAddedNote(res.data);
+        handleAttachMediaModal();
+        setBase64Data([]);
+        setLoading(false);
+      } else {
+      }
+    } catch (err) {}
+  };
+
+  const PostAttachmentMedia = async () => {
+    setLoading(true);
+    const user = await getUserFromStorageAsync(Strings.EMPID);
+
+    let indexNo = 0;
+    base64Data.map(async (item, index) => {
+      const inpObj = {
+        file_type: item.fileType,
+        filename: item.fileName,
+        content: item.base64,
+        technician: JSON.parse(user),
+        customer: custNo,
+        workorder: sono,
+        equipment: 0,
+        workorder_workflow: workordworkFlowId,
+        workorder_step: workordStepId,
+      };
+
+      const res = await PostAttachMediaAsync(inpObj);
+      if (res.success) {
+        handlenoteimg(res?.data?.attachment);
+        indexNo++;
+        if (base64Data.length === indexNo) {
+          WorkFlowaddNoteFun();
+        }
+      }
+    });
+  };
+
+  const convertToBase64 = React.useCallback(async () => {
+    try {
+      const fileUri = photoObj.image;
+      const fileName = fileUri.split('/').pop();
+      const base64 = await RNFS.readFile(fileUri, 'base64');
+      // const mimeType = base64.startsWith('/9j/') ? 'image/jpeg' : 'image/png'; for reference
+      const mimeType = base64.startsWith(base64Prefix)
+        ? MimeTypeEnum.JPEG
+        : MimeTypeEnum.PNG;
+      const imageObj = {base64: base64, fileType: mimeType, fileName: fileName};
+      setBase64Data(prevData => [...prevData, imageObj]);
+    } catch (error) {}
+  }, [photoObj.image]);
+
+  const handleSaveNoteAndAttachment = async () => {
+    let isValid = true;
+
+    if (title.length === 0) {
+      setTitleIsValid(false);
+      isValid = false;
+    } else {
+      setTitleIsValid(true);
+    }
+
+    if (discription.length === 0) {
+      setDescriptionIsValid(false);
+      isValid = false;
+    } else {
+      setDescriptionIsValid(true);
+    }
+
+    if (base64Data.length === 0) {
+      setPhotoIsValid(false);
+      isValid = false;
+    } else {
+      setPhotoIsValid(true);
+    }
+
+    if (isValid) {
+      await PostAttachmentMedia();
+    }
+  };
+
+  React.useEffect(() => {
+    if (photoObj?.image) {
+      convertToBase64();
+    }
+  }, [convertToBase64, photoObj]);
+
   return (
     <View>
       <Modal
         animationType={ModalPositions.FADE}
         transparent={true}
         propagateSwipe={true}
-        visible={handleAttachMediaCloseModal}>
-        <TouchableOpacity
-          onPress={handleAttachMediaModal}
-          style={WorkFlowModalStyles.modalfirstaddnote}>
+        visible={isVisible}>
+        <View style={WorkFlowModalStyles.modalfirstaddnote}>
           <View style={WorkFlowModalStyles.centeredViewaddnote}>
-            <TouchableWithoutFeedback
-              style={WorkFlowModalStyles.attachmediamodalView}>
+            {!loading ? (
               <View style={WorkFlowModalStyles.attachmediamodalView}>
                 <View style={WorkFlowModalStyles.txtView}>
                   <CustomText
@@ -44,65 +182,189 @@ const AttachMediaModal = ({
                     />
                   </TouchableOpacity>
                 </View>
+
                 <View>
                   <View style={WorkFlowModalStyles.photovideoattachIcon}>
+                    <TouchableOpacity onPress={handleNextPageNavigation}>
+                      <View style={WorkFlowModalStyles.photoVideoAttachView}>
+                        <Icon
+                          name={IconNames.CAMERA}
+                          size={IconSizes.LARGE}
+                          style={{color: Colors.black3}}
+                        />
+
+                        <Text style={WorkFlowModalStyles.photovideoattachTxt}>
+                          {Strings.TAKEPHOTO}
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      onPress={() => {
+                        setSelectedDocPickerModalVisible(true, workordStepId);
+                      }}>
+                      <View style={WorkFlowModalStyles.photoVideoAttachView}>
+                        <Icon
+                          name={IconNames.DOCUMENT}
+                          size={IconSizes.LARGE}
+                          style={{color: Colors.black3}}
+                        />
+
+                        <Text style={WorkFlowModalStyles.photovideoattachTxt}>
+                          {Strings.ATTACHDOCUMENT}
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
                     <View style={WorkFlowModalStyles.photoVideoAttachView}>
-                      <Image
-                        source={require('../../../assets/Images/camera.png')}
-                        style={WorkFlowModalStyles.attachmediaIcons}
-                      />
-                      <Text style={WorkFlowModalStyles.photovideoattachTxt}>
-                        {Strings.TAKEPHOTO}
-                      </Text>
-                    </View>
-                    <View style={WorkFlowModalStyles.photoVideoAttachView}>
-                      <Image
-                        source={require('../../../assets/Images/docfilled.png')}
-                        style={WorkFlowModalStyles.attachmediaIcons}
-                      />
-                      <Text style={WorkFlowModalStyles.photovideoattachTxt}>
-                        {Strings.ATTACHDOCUMENT}
-                      </Text>
-                    </View>
-                    <View style={WorkFlowModalStyles.photoVideoAttachView}>
-                      <Image
-                        source={require('../../../assets/Images/videocam.png')}
-                        style={WorkFlowModalStyles.attachmediacamIcons}
-                      />
-                      <Text style={WorkFlowModalStyles.recrdTxt}>
-                        {Strings.RECORD}
-                      </Text>
+                      <TouchableOpacity>
+                        {/* handleVideoPageNavigation */}
+                        <Icon
+                          name={IconNames.VIDEOCAM}
+                          size={25}
+                          style={{color: Colors.black3}}
+                        />
+                        <Text style={WorkFlowModalStyles.recrdTxt}>
+                          {Strings.RECORD}
+                        </Text>
+                      </TouchableOpacity>
                     </View>
                   </View>
                 </View>
-                <View style={WorkFlowModalStyles.customTxtInptView}>
-                  <CustomTextInput
-                    style={WorkFlowModalStyles.customtxtnptTxt}
-                    multiline
-                    placeholder={Strings.ENTERTEXT}
-                  />
 
-                  <View style={WorkFlowModalStyles.addnotebuttons}>
-                    <CustomButton
-                      btnStyle={WorkFlowModalStyles.addnotecustomButton2}
-                      text={Strings.CANCEL}
-                      imageUrl={require('../../../assets/Images/close.png')}
-                      textStyle={WorkFlowModalStyles.addnotebuttonText2}
-                      onClick={handleAttachMediaModal}
+                <View style={WorkFlowModalStyles.errMainView}>
+                  {!titleIsValid && !descriptionIsValid && !photoIsValid && (
+                    <Text style={WorkFlowModalStyles.errtxt}>
+                      {Strings.ENTERALLFIELDS}
+                    </Text>
+                  )}
+                  {!titleIsValid && descriptionIsValid && !photoIsValid && (
+                    <Text style={WorkFlowModalStyles.errtxt}>
+                      {Strings.ENTERTITLEPHOTO}
+                    </Text>
+                  )}
+                  {!titleIsValid && !descriptionIsValid && photoIsValid && (
+                    <Text style={WorkFlowModalStyles.errtxt}>
+                      {Strings.ENTERTITLEDESC}
+                    </Text>
+                  )}
+                  {!titleIsValid && descriptionIsValid && photoIsValid && (
+                    <Text style={WorkFlowModalStyles.errtxt}>
+                      {Strings.ENTERTITLE}
+                    </Text>
+                  )}
+                  {titleIsValid && !descriptionIsValid && !photoIsValid && (
+                    <Text style={WorkFlowModalStyles.errtxt}>
+                      {Strings.ENTERDESCPHOTO}
+                    </Text>
+                  )}
+                  {titleIsValid && !descriptionIsValid && photoIsValid && (
+                    <Text style={WorkFlowModalStyles.errtxt}>
+                      {Strings.ENTERDESC}
+                    </Text>
+                  )}
+                  {titleIsValid && descriptionIsValid && !photoIsValid && (
+                    <Text style={WorkFlowModalStyles.errtxt}>
+                      {Strings.TAKEAPHOTO}
+                    </Text>
+                  )}
+                </View>
+
+                <View style={WorkFlowModalStyles.txtinptMainView}>
+                  <View style={WorkFlowModalStyles.txtInptSubView}>
+                    <CustomTextInput
+                      style={WorkFlowModalStyles.customtxtnptTxt}
+                      placeholder={Strings.ENTERINPTTITLE}
+                      value={title}
+                      onChangeText={text => {
+                        setTitle(text);
+                      }}
                     />
-                    <CustomButton
-                      btnStyle={WorkFlowModalStyles.customButtonaddnote}
-                      imageUrl={require('../../../assets/Images/save.png')}
-                      text={Strings.SAVE}
-                      textStyle={WorkFlowModalStyles.addnotebuttonText}
+                    <View style={WorkFlowModalStyles.inptDivider} />
+                    <CustomTextInput
+                      style={WorkFlowModalStyles.customtxtnptTxttitle}
+                      multiline={true}
+                      value={discription}
+                      onChangeText={text => {
+                        setDiscription(text);
+                      }}
+                      placeholder={Strings.ENTERINPDESC}
                     />
                   </View>
+                </View>
+                <View style={WorkFlowModalStyles.firstView}>
+                  {base64Data.length > 0 ? (
+                    <View style={WorkFlowModalStyles.secondView}>
+                      <ScrollView
+                        horizontal
+                        showsHorizontalScrollIndicator={true}>
+                        {base64Data.length > 0 && (
+                          <View style={WorkFlowModalStyles.imgMainView}>
+                            <View style={WorkFlowModalStyles.imgSubView}>
+                              {base64Data.map((item, index) => (
+                                <TouchableOpacity>
+                                  <Image
+                                    key={index}
+                                    source={{
+                                      uri: photoObj?.image
+                                        ? `data:image/jpeg;base64,${item.base64}`
+                                        : `data:video/mp4;base64,${photoObj}`,
+                                    }}
+                                    style={WorkFlowModalStyles.imgStyle}
+                                  />
+                                </TouchableOpacity>
+                              ))}
+                            </View>
+                          </View>
+                        )}
+                      </ScrollView>
+                    </View>
+                  ) : (
+                    ''
+                  )}
+                </View>
+
+                <View style={WorkFlowModalStyles.saveandclosebtnsView}>
+                  <TouchableOpacity
+                    style={WorkFlowModalStyles.addnotecustomButton2}
+                    onPress={handleSaveNoteAndAttachment}>
+                    <Icon
+                      name={IconNames.SAVE}
+                      size={IconSizes.VERYSMALL}
+                      style={WorkFlowModalStyles.saveIcon}
+                    />
+                    <Text style={WorkFlowModalStyles.addnotebuttonText2}>
+                      {Strings.SAVE}
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={WorkFlowModalStyles.addnotecustomButton2}
+                    onPress={handleAttachMediaModal}>
+                    <Icon
+                      name={IconNames.CLOSE}
+                      size={IconSizes.VERYSMALL}
+                      style={WorkFlowModalStyles.closeIcon}
+                    />
+                    <Text style={WorkFlowModalStyles.addnotebuttonText2}>
+                      {Strings.CANCEL}
+                    </Text>
+                  </TouchableOpacity>
                 </View>
               </View>
-            </TouchableWithoutFeedback>
+            ) : (
+              <Loader />
+            )}
           </View>
-        </TouchableOpacity>
+        </View>
       </Modal>
+
+      <AttachPickerModal
+        handleAttachPickerModal={() => setSelectedDocPickerModalVisible(false)}
+        handleAttachPickerCloseModal={selectedDocPickerModalVisible}
+        navigation={navigation}
+        route={route}
+        selectedStep={Item}
+        // handleimg={handleimgChange}
+      />
     </View>
   );
 };

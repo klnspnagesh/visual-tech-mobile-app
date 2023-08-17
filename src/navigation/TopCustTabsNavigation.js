@@ -48,6 +48,7 @@ const TopCustTabsNavigation = ({route, navigation}) => {
   const [_title, setTitle] = React.useState(
     route?.params?.params?.customerName,
   );
+
   const handleBIcon = (focused, tabName) => {
     switch (tabName) {
       case Strings.TITLECUSTINFO:

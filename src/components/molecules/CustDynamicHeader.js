@@ -24,7 +24,7 @@ import Strings from '../../utils/Strings';
 const FilterMain = '../../assets/Images/FilterIcon.png';
 const BackArrow = '../../assets/Images/BackArrow.png';
 
-const DynamicHeader2 = ({route, navigation, title}) => {
+const CustDynamicHeader = ({route, navigation, title}) => {
   return (
     <SafeAreaView>
       <View style={styles.mainView}>
@@ -71,7 +71,7 @@ const DynamicHeader2 = ({route, navigation, title}) => {
     </SafeAreaView>
   );
 };
-export default DynamicHeader2;
+export default CustDynamicHeader;
 
 const styles = StyleSheet.create({
   line: {

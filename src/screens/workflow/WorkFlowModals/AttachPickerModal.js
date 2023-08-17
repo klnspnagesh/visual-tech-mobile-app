@@ -35,7 +35,7 @@ const AttachPickerModal = ({
 }) => {
   const {sono, custNo} = route.params;
 
-  const [selectedDocument, setSelectedDocument] = React.useState([]);
+  const [selectedDocument, setSelectedDocument] = React.useState({});
   const [loading, setLoading] = React.useState(false);
 
   const openDocumentPicker = async type => {
@@ -46,6 +46,7 @@ const AttachPickerModal = ({
         case PickerTypes.PICKERIMAGE:
           res = await DocumentPicker.pick({
             type: [DocumentPicker.types.images],
+            allowMultiSelection: true,
           });
           break;
         case PickerTypes.CALENDER:
@@ -65,7 +66,14 @@ const AttachPickerModal = ({
         default:
           break;
       }
-
+      if (res && Object.keys(res).length > 0) {
+        // If multiple images were selected, iterate through each one
+        for (const key in res) {
+          if (res.hasOwnProperty(key)) {
+            await PostAttachmentMedia(res[key]);
+          }
+        }
+      }
       setSelectedDocument(res[0]);
       PostAttachmentMedia(res[0]);
       setLoading(false);
@@ -84,7 +92,7 @@ const AttachPickerModal = ({
     async item => {
       const user = await getUserFromStorageAsync(Strings.EMPID);
       const base64Content = await RNFS.readFile(item.uri, 'base64');
-
+      console.log(user, JSON.parse(user), 'vijay');
       const inpObj = {
         file_type: item.type,
         filename: item.name,

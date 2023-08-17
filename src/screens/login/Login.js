@@ -49,6 +49,8 @@ const Login = ({navigation}) => {
         setIsLoading(true);
         const res = await loginAsync(username, password, companyId);
         if (res.success === true) {
+          await saveUserInLocalStorageAsync(password, 'pswd');
+          await saveUserInLocalStorageAsync(companyId, 'companyId');
           setisvalid(false);
           const jsonValue = res.data.techcode;
           await saveUserInLocalStorageAsync(jsonValue, 'EmpID');

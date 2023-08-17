@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect} from 'react';
 import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs';
 import WorkFlow from '../screens/workflow/WorkFlow';
 import Library from '../screens/library/Library';
@@ -44,8 +44,16 @@ const renderWorkFlows = (route, navigation) => (
   />
 );
 
+const renderLibrary = (route, navigation) => (
+  <Library
+    route={route.params.params !== undefined ? route.params : route}
+    navigation={navigation}
+  />
+);
+
 const TopTabsNavigation = ({route, navigation}) => {
   const [_title, setTitle] = React.useState(WORK_ORDER_DETAILS);
+  const [params, setParams] = React.useState(route?.params);
 
   const handleBIcon = (focused, tabName) => {
     if (tabName === WORK_ORDER_DETAILS) {
@@ -75,11 +83,18 @@ const TopTabsNavigation = ({route, navigation}) => {
     }
   };
 
+  useEffect(() => {
+    if (route.params.cookies) {
+      navigation.navigate(Strings.DETAILS);
+      setParams({...route?.params, cookies: false});
+    }
+  }, [route.params.cookies, navigation, route.params]);
+
   return (
     <SafeAreaView style={styles.MainView}>
       <DynamicHeader
         title={_title}
-        route={route.params}
+        route={params}
         navigation={navigation}
         reload={''}
       />
@@ -118,12 +133,6 @@ const TopTabsNavigation = ({route, navigation}) => {
         }}>
         <Tab.Screen
           name={Strings.DETAILS}
-          // component={() => (
-          //   <WorkOrderDetails
-          //     route={route.params.params !== undefined ? route.params : route}
-          //     navigation={navigation}
-          //   />
-          // )}
           component={() => renderWoDetails(route, navigation)}
           options={{
             unmountOnBlur: true,
@@ -135,12 +144,6 @@ const TopTabsNavigation = ({route, navigation}) => {
 
         <Tab.Screen
           name={Strings.WORKFLOW}
-          // component={() => (
-          //   <WorkFlow
-          //     route={route.params.params !== undefined ? route.params : route}
-          //     navigation={navigation}
-          //   />
-          // )}
           component={() => renderWorkFlows(route, navigation)}
           options={{
             unmountOnBlur: true,
@@ -152,7 +155,7 @@ const TopTabsNavigation = ({route, navigation}) => {
 
         <Tab.Screen
           name={Strings.LIBRARY}
-          component={Library}
+          component={() => renderLibrary(route, navigation)}
           options={{
             unmountOnBlur: true,
             headerShown: false,
@@ -164,6 +167,7 @@ const TopTabsNavigation = ({route, navigation}) => {
     </SafeAreaView>
   );
 };
+
 export default TopTabsNavigation;
 const styles = StyleSheet.create({
   MainView: {
