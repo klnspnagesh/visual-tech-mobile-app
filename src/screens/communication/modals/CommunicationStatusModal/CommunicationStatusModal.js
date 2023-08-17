@@ -87,8 +87,7 @@ const CommunicationStatusModal = ({
             <TouchableWithoutFeedback>
               <View style={CommunicationStatusModalStyle.modalView}>
                 <View style={CommunicationStatusModalStyle.modalParent}>
-                  <TouchableOpacity
-                    onPress={() => statusSelectFun(ComStatus.READ)}>
+                  <TouchableOpacity>
                     <View style={CommunicationStatusModalStyle.statusView}>
                       <Text style={CommunicationStatusModalStyle.statusText}>
                         {ComStatus.READ}
@@ -101,8 +100,7 @@ const CommunicationStatusModal = ({
                       />
                     </View>
                   </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => statusSelectFun(ComStatus.UNREAD)}>
+                  <TouchableOpacity>
                     <View style={CommunicationStatusModalStyle.statusView}>
                       <Text style={CommunicationStatusModalStyle.statusText}>
                         {ComStatus.UNREAD}
@@ -117,8 +115,7 @@ const CommunicationStatusModal = ({
                       />
                     </View>
                   </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => statusSelectFun(ComStatus.VOICEMAILS)}>
+                  <TouchableOpacity>
                     <View style={CommunicationStatusModalStyle.statusView}>
                       <Text style={CommunicationStatusModalStyle.statusText}>
                         {ComStatus.VOICEMAILS}
@@ -131,8 +128,7 @@ const CommunicationStatusModal = ({
                       />
                     </View>
                   </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => statusSelectFun(ComStatus.MISSEDCALLS)}>
+                  <TouchableOpacity>
                     <View style={CommunicationStatusModalStyle.statusView}>
                       <Text style={CommunicationStatusModalStyle.statusText}>
                         {ComStatus.MISSEDCALLS}

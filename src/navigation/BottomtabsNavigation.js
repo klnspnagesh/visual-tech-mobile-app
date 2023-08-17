@@ -19,9 +19,7 @@ import {
   saveUserInLocalStorageAsync,
 } from '../services/LocalStorage';
 import {generateTokenAsync} from '../services/AuthService';
-import {
-  FlexProps,
-} from '../utils/Values';
+import {FlexProps} from '../utils/Values';
 
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName) => {
@@ -78,8 +76,8 @@ const BottomtabsNavigation = ({navigation}) => {
     <View style={styles.bottomTabContainer}>
       <StatusBar
         translucent={true}
-        backgroundColor={Colors.white}
-        barStyle={Colors.DARKCONTENT}
+        backgroundColor={Colors.transparent}
+        barStyle={Colors.white}
       />
       <Tab.Navigator
         screenOptions={{
@@ -141,7 +139,7 @@ const styles = StyleSheet.create({
     width: 24,
     marginTop: 3,
   },
-  iconStyle:{
-    marginTop:5,
+  iconStyle: {
+    marginTop: 5,
   },
 });

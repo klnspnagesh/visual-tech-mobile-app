@@ -232,10 +232,59 @@ export default {
   UNKNOWNFILE: 'unknown file type',
   AUDIOPICKER: 'audio',
 
-  TAGSEARCH : 'Tag Search',
-
-  TITLECUSTINFO :'Info',
-  TITLELIBRARY : 'Library',
+  TAGSEARCH: 'Tag Search',
+  TITLECUSTINFO: 'Info',
+  TITLELIBRARY: 'Library',
   SINCECUST: 'Customer since Feb 26th, 1998',
   TITLECUSTSETTINGS: 'Settings',
+
+  //CAMERA PERMISSIONS
+  TITTLE: 'Permission to use camera',
+  MESSAGEDESC: 'We need your permission to use your camera',
+  BTNPOSITIVE: 'Ok',
+  BTNNEGITIVE: 'Cancel',
+  AUDIOTITLE: 'Permission to use audio recording',
+  AUDIODESC: 'We need your permission to use your audio',
+  CAPTURE: 'Capture',
+  READY: 'READY',
+
+  //error messages
+  ENTERALLFIELDS: 'Please Enter Title, Description and Take a Photo.',
+  ENTERTITLEPHOTO: 'Please Enter Title and Take a Photo.',
+  ENTERTITLEDESC: 'Please Enter Title and Description.',
+  ENTERTITLE: 'Please Enter Title.',
+  ENTERDESCPHOTO: 'Please Enter Description and Take a Photo.',
+  ENTERDESC: 'Please Enter Description.',
+  TAKEAPHOTO: 'Please Take a Photo.',
+  ENTERINPTTITLE: 'Enter Title',
+  ENTERINPDESC: 'Enter Description.',
+  FIELDSNOTEMPTY: 'Fields Should Not Be Empty',
+
+  //Library
+  RECENTLYVIEWD: 'Recently Viewed Items',
+  DOCUMENTS: 'Documents',
+  PARTSMANUALS: 'Parts Manuals',
+  USERMANUALS: 'User Manuals',
+  INSTALLATION: 'Installation & Operation Manuals',
+  SERVICEBULLETINS: 'Service Bulletins',
+  INTERACTIVE: 'Interactive Part Diagrams',
+  VIDEOSEQUIP: 'Videos Based On Current Equipment',
+  MAINTANANCE: 'Maintanance Log',
+
+  //customerScreens
+  PREFERENCES: 'Change Customer Preferences',
+  PRIMARIES: 'Primaries',
+  NAMEPRIMARY: 'TOM HAKINS',
+  PRIMARYCONTACT: 'Primary Contact',
+  PHNUMBER: 'Phone Number :',
+  PHONE: '+1 9492-011-956',
+  EMAIL: 'Email Address  :',
+  FULLMAIL: 'Tomhack.g@9packsoftware.com',
+  PRIMARYCNTCT: 'Please Select new Primary Contact',
+  FIRSTLINE: 'Primary Contact, Location, and any other',
+  SECNDLINE: 'additinal info that may be important. (click here to edit)',
+  PREVIOUSWO: 'Previous Work Orders of the same equipment.',
+  WOHISTORY: 'Work Order History',
+  EMAILADDRESS: 'Email Address  :',
+  SECONDARYCONTACT: 'Secondary Contact',
 };

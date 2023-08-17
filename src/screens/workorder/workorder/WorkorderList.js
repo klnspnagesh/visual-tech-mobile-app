@@ -8,11 +8,11 @@ import Strings from '../../../utils/Strings';
 const WorkorderList = ({workorderList, params, navigation}) => {
   return (
     <View style={styles.container}>
-      {workorderList.length > 0 ? (
+      {workorderList?.length > 0 ? (
         <FlatList
           data={workorderList}
           keyExtractor={item => item?.id?.toString()}
-          initialNumToRender={workorderList.length}
+          initialNumToRender={workorderList?.length}
           renderItem={({item}) => {
             if (!item) {
               return null; // Skip rendering null items
