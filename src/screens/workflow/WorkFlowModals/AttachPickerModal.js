@@ -32,6 +32,8 @@ const AttachPickerModal = ({
   route,
   selectedStep,
   handleimg,
+  handleMediaImg,
+  mediapicker,
 }) => {
   const {sono, custNo} = route.params;
 
@@ -66,14 +68,7 @@ const AttachPickerModal = ({
         default:
           break;
       }
-      if (res && Object.keys(res).length > 0) {
-        // If multiple images were selected, iterate through each one
-        for (const key in res) {
-          if (res.hasOwnProperty(key)) {
-            await PostAttachmentMedia(res[key]);
-          }
-        }
-      }
+
       setSelectedDocument(res[0]);
       PostAttachmentMedia(res[0]);
       setLoading(false);
@@ -107,7 +102,10 @@ const AttachPickerModal = ({
 
       const res = await PostAttachMediaAsync(inpObj);
       if (res.success) {
-        Alert.alert(Strings.ADDEDSUCCESS);
+        console.log(res, 'line 111');
+        mediapicker === 'true'
+          ? handleMediaImg(res?.data?.attachment)
+          : Alert.alert('clicked');
         handleimg(res?.data?.attachment);
       }
     },
@@ -117,6 +115,8 @@ const AttachPickerModal = ({
       selectedStep.work_order_workflow_id,
       selectedStep.workorder_step_id,
       handleimg,
+      handleMediaImg,
+      mediapicker,
     ],
   );
 

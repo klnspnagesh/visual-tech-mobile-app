@@ -2,7 +2,6 @@ apply plugin: "com.android.application"
 apply plugin: "com.facebook.react"
 apply plugin: 'ly.img.android.sdk'
 apply plugin: 'kotlin-android'
-
 imglyConfig {
     modules {
         include 'ui:text'

@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Image,
   Alert,
+  Button,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {WorkFlowStyles} from './WorkFlowStyles';
@@ -25,6 +26,19 @@ import Loader from '../../utils/Loader';
 import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
 import DeleteWorkFlowModal from './WorkFlowModals/DeleteWorkFlowModal';
 import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
+import {useIsFocused} from '@react-navigation/native';
+
+import ImagePicker from 'react-native-image-crop-picker';
+import TextRecognition from 'react-native-text-recognition';
+import Clipboard from '@react-native-clipboard/clipboard';
+
+const DEFAULT_HEIGHT = 500;
+const DEFAULT_WITH = 600;
+const defaultPickerOptions = {
+  cropping: true,
+  height: DEFAULT_HEIGHT,
+  width: DEFAULT_WITH,
+};
 
 const WorkFlow = ({route, navigation}) => {
   const sono = route.params.sono;
@@ -53,7 +67,13 @@ const WorkFlow = ({route, navigation}) => {
   const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
   const [DeleteTag, SetDeleteTag] = React.useState({});
   const [TagFullName, SetTagFullName] = React.useState({});
-  const [workflowData, setWorkflowData] = React.useState({});
+  const [workflowData, setWorkflowData] = React.useState({steps: []});
+
+  const [isLoading, setIsLoading] = React.useState(false);
+  const [progress, setProgress] = React.useState(0);
+  const [imgSrc, setImgSrc] = React.useState(null);
+  const [text, setText] = React.useState('');
+
   //the above workflowdata is required
 
   React.useEffect(() => {
@@ -79,6 +99,34 @@ const WorkFlow = ({route, navigation}) => {
     setWorkorderworkflowId('');
   };
 
+  const recognizeTextFromImage = async path => {
+    setIsLoading(true);
+
+    try {
+      const recognizedText = await TextRecognition.recognize(path);
+      navigation.navigate('OcrDetail', {resultText: recognizedText});
+      setText(recognizedText);
+    } catch (err) {
+      console.error(err);
+      setText('');
+    }
+
+    setIsLoading(false);
+    setProgress(0);
+  };
+
+  const recognizeFromCamera = async (options = defaultPickerOptions) => {
+    try {
+      const image = await ImagePicker.openCamera(options);
+      setImgSrc({uri: image.path});
+      await recognizeTextFromImage(image.path);
+    } catch (err) {
+      if (err.message !== 'User cancelled image selection') {
+        console.error(err);
+      }
+    }
+  };
+
   const handleNewTagPush = tag => {
     const updatedWorkflows = workflows?.map(workflow => {
       if (workflow.work_order_workflow_id === workorderworkflowId) {
@@ -94,12 +142,76 @@ const WorkFlow = ({route, navigation}) => {
   const handleWorkflowData = (stepName, data, workorderstepId) => {
     setWorkflowData(prevData => ({
       ...prevData,
+
       [stepName]: {
         content_note: data,
+
         work_order_step_id: workorderstepId,
       },
     }));
   };
+  // const handleWorkflowData = (stepName, data, workorderstepId, sono) => {
+  //   setWorkflowData(prevData => ({
+  //     ...prevData,
+  //     steps: [
+  //       ...prevData.steps,
+  //       {
+  //         work_order_id: sono,
+  //         work_order_step_id: workorderstepId,
+  //         content_note: data,
+  //       },
+  //     ],
+  //   }));
+  // };
+
+  // const handleWorkflowData = (stepName, data, workorderstepId) => {
+  //   setWorkflowData(prevData => ({
+  //     steps: [
+  //       ...prevData.steps,
+  //       {
+  //         work_order_id: 1744, // Replace with the actual work order ID
+  //         work_order_step_id: workorderstepId,
+  //         content_note: data,
+  //       },
+  //     ],
+  //   }));
+  // };
+
+  // const handleWorkflowData = (data, workorderstepId, sono) => {
+  //   setWorkflowData(prevData => ({
+  //     ...prevData,
+  //     steps: [
+  //       ...prevData.steps,
+  //       {
+  //         content_note: data,
+  //         work_order_step_id: workorderstepId,
+  //         work_order_id: sono,
+  //       },
+  //     ],
+  //   }));
+  // };
+
+  // const handleWorkflowData = (data, workorderstepId) => {
+  //   setWorkflowData(prevData => ({
+  //     ...prevData,
+  //     steps: [
+  //       ...prevData.steps,
+  //       {
+  //         work_order_id: 1744, // Replace with the actual work order ID
+  //         work_order_step_id: workorderstepId,
+  //         content_note: data,
+  //       },
+  //     ],
+  //   }));
+  // };
+
+  // const handleWorkflowData = (data, workorderstepId) => {
+  //   setWorkflowData(prevData => ({
+  //     ...prevData,
+  //     content_note: data,
+  //     work_order_step_id: workorderstepId,
+  //   }));
+  // };
 
   const toggleIconExpand = item => {
     let data = [...expandedLabel];
@@ -200,6 +312,7 @@ const WorkFlow = ({route, navigation}) => {
         </View>
       ) : (
         <View>
+          {console.log(workflowData, 'Nageshhhhhh')}
           {workflows.length > 0 ? (
             <View>
               {workflows.map((it, index) => (
@@ -418,6 +531,7 @@ const WorkFlow = ({route, navigation}) => {
                     </View>
                   </View>
                 </TouchableOpacity>
+
                 <View style={WorkFlowStyles.bottomView} />
               </View>
             </View>
@@ -445,6 +559,7 @@ const WorkFlow = ({route, navigation}) => {
             handleCompleteWoModal={() => setCompleteWoModalVisible(false)}
             handleWoCloseModal={CompleteWoModalVisible}
             navigation={navigation}
+            completeData={workflowData}
           />
           <DeleteWorkFlowModal
             handleDeleteWorkFlowModal={() =>
@@ -471,6 +586,7 @@ const WorkFlow = ({route, navigation}) => {
             onHandleTagDeletePush={handleTagDeletePush}
             action={'workflow'}
           />
+          {/* commented text will be used later  */}
           {/* <Text>Entered Data:</Text>
           <Text>{JSON.stringify(workflowData)}</Text> */}
         </View>

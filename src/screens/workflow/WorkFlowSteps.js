@@ -44,6 +44,8 @@ const WorkFlowSteps = ({
 }) => {
   console.log(item, 'test');
   const JobStatusValue = route.params.jobStatus;
+  const sono = route.params.sono;
+  console.log(item, 'jiii');
 
   const [workflownotes, setworkflownotes] = React.useState(
     workorder_workflow_step_notes,
@@ -69,6 +71,7 @@ const WorkFlowSteps = ({
   const [imageget, setimageget] = React.useState('');
   const [textInputValues, setTextInputValues] = React.useState({});
   const [photoObj, setPhotoObj] = React.useState({});
+  const [videoObj, setVideoObj] = React.useState({});
   const [selectedDate, setSelectedDate] = React.useState(new Date());
   const [enteredData, setEnteredData] = React.useState({});
   const [cameraSwitch, setcameraSwitch] = React.useState(false);
@@ -84,9 +87,11 @@ const WorkFlowSteps = ({
     setIsToggleOn(text !== '');
     setEnteredData(prevData => ({...prevData, [stepId]: text}));
     if (onChange) {
-      onChange(item.name, text, stepId);
+      onChange(item.name, text, stepId, sono);
     }
   };
+
+  // React.useEffect(() => {}, [isFocused]);
 
   const NoteSuccess = val => {
     let x = [...workflownotes, val];
@@ -110,25 +115,33 @@ const WorkFlowSteps = ({
 
   const Submit = async camera => {
     if (camera) {
-      setRecVideo(!RecVideo);
-      const {uri} = await camera.current.recordAsync();
+      try {
+        setRecVideo(!RecVideo);
+        const {uri} = await camera.current.recordAsync();
+        console.log(uri, 'line 114');
 
-      VESDK.openEditor(uri).then(
-        result => {
-          const fileUri = photoObj.video;
-          RNFS.readFile(fileUri, 'base64')
-            .then(res => {
+        VESDK.openEditor(uri)
+          .then(async result => {
+            try {
               setPhotoObj(result);
+              // setVideoObj(fileData);
               setvideoModalVisible(false);
-            })
-            .catch(() => {});
-
-          // setVideoUrl(uri);
-        },
-        error => {},
-      );
+            } catch (error) {
+              console.error('Error reading file:', error);
+              setPhotoObj({});
+              // setVideoObj({});
+              setcameraModalVisible(false);
+            }
+          })
+          .catch(error => {
+            console.error('VESDK error:', error);
+          });
+      } catch (error) {
+        console.error('Recording error:', error);
+      }
     }
   };
+
   const Stop = camera => {
     setRecVideo(!RecVideo);
     camera.current.stopRecording();
@@ -233,6 +246,7 @@ const WorkFlowSteps = ({
     <View
       key={item.name}
       pointerEvents={JobStatusValue === 'Completed' ? 'none' : 'auto'}>
+      {console.log(textInputValues, 'textValues')}
       <View key={item.name}>
         {item.type === ContentTypes.CONTENT_TYPE ? (
           <View>
@@ -373,7 +387,7 @@ const WorkFlowSteps = ({
                   height={30}
                   borderWidth={1}
                   borderColor={Colors.searchbgColor}
-                  placeholder={Strings.ENTERDISTANCE}
+                  placeholder={item.workorder_step_content_note}
                   inputStyle={WorkFlowStyles.searchinptStyle}
                   borderBottomWidth={1}
                   placeholderTextColor={Colors.detailsSearch}
@@ -933,6 +947,7 @@ const WorkFlowSteps = ({
         onaddednote={onAddNote}
         handleWorkflowAddedNote={NoteSuccess}
         handlenoteimg={handlenoteImageFun}
+        videoObj={videoObj}
         // selectedStep={item}
         // handleimg={handleimgChange}
       />
