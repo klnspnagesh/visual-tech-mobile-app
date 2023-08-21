@@ -29,7 +29,7 @@ import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
 import {useIsFocused} from '@react-navigation/native';
 
 import ImagePicker from 'react-native-image-crop-picker';
-import TextRecognition from 'react-native-text-recognition';
+// import TextRecognition from 'react-native-text-recognition';
 import Clipboard from '@react-native-clipboard/clipboard';
 
 const DEFAULT_HEIGHT = 500;
@@ -99,33 +99,33 @@ const WorkFlow = ({route, navigation}) => {
     setWorkorderworkflowId('');
   };
 
-  const recognizeTextFromImage = async path => {
-    setIsLoading(true);
+  // const recognizeTextFromImage = async path => {
+  //   setIsLoading(true);
 
-    try {
-      const recognizedText = await TextRecognition.recognize(path);
-      navigation.navigate('OcrDetail', {resultText: recognizedText});
-      setText(recognizedText);
-    } catch (err) {
-      console.error(err);
-      setText('');
-    }
+  //   try {
+  //     const recognizedText = await TextRecognition.recognize(path);
+  //     navigation.navigate('OcrDetail', {resultText: recognizedText});
+  //     setText(recognizedText);
+  //   } catch (err) {
+  //     console.error(err);
+  //     setText('');
+  //   }
 
-    setIsLoading(false);
-    setProgress(0);
-  };
+  //   setIsLoading(false);
+  //   setProgress(0);
+  // };
 
-  const recognizeFromCamera = async (options = defaultPickerOptions) => {
-    try {
-      const image = await ImagePicker.openCamera(options);
-      setImgSrc({uri: image.path});
-      await recognizeTextFromImage(image.path);
-    } catch (err) {
-      if (err.message !== 'User cancelled image selection') {
-        console.error(err);
-      }
-    }
-  };
+  // const recognizeFromCamera = async (options = defaultPickerOptions) => {
+  //   try {
+  //     const image = await ImagePicker.openCamera(options);
+  //     setImgSrc({uri: image.path});
+  //     await recognizeTextFromImage(image.path);
+  //   } catch (err) {
+  //     if (err.message !== 'User cancelled image selection') {
+  //       console.error(err);
+  //     }
+  //   }
+  // };
 
   const handleNewTagPush = tag => {
     const updatedWorkflows = workflows?.map(workflow => {

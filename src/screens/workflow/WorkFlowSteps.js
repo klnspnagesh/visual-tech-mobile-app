@@ -6,11 +6,12 @@ import {
   Image,
   ScrollView,
   FlatList,
+  Button,
 } from 'react-native';
 import {useIsFocused} from '@react-navigation/native';
 import {WorkFlowStyles} from './WorkFlowStyles';
 import Strings from '../../utils/Strings';
-import {IconSizes} from '../../utils/Values';
+import {FontsFamily, IconSizes} from '../../utils/Values';
 import Icon from 'react-native-vector-icons/Ionicons';
 import AttachPickerModal from './WorkFlowModals/AttachPickerModal';
 import ToggleSwitch from './ToggleSwitch';
@@ -31,6 +32,20 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import {VESDK} from 'react-native-videoeditorsdk';
 import RNFS from 'react-native-fs';
 import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
+import Voice from '@react-native-voice/voice';
+import ImagePicker from 'react-native-image-crop-picker';
+// import TextRecognition from 'react-native-text-recognition';
+import TextRecognition from '@react-native-ml-kit/text-recognition';
+import DocumentPicker from 'react-native-document-picker';
+// Import the function that handles content URIs
+
+const DEFAULT_HEIGHT = 500;
+const DEFAULT_WITH = 600;
+const defaultPickerOptions = {
+  cropping: true,
+  height: DEFAULT_HEIGHT,
+  width: DEFAULT_WITH,
+};
 
 const WorkFlowSteps = ({
   item,
@@ -80,6 +95,12 @@ const WorkFlowSteps = ({
   const [RecVideo, setRecVideo] = React.useState(false);
   const [StepnotesViewExpanded, setstepNotesViewExpanded] =
     React.useState(true);
+  const [isListening, setIsListening] = React.useState(false);
+  const [recognizedText, setRecognizedText] = React.useState('');
+  const [imgSrc, setImgSrc] = React.useState(null);
+  const [pickimgSrc, setpickImgSrc] = React.useState(null);
+  const [text, setText] = React.useState('');
+  const [progress, setProgress] = React.useState(0);
 
   const isFocused = useIsFocused();
   const handleTextInputChange = (key, text, stepId) => {
@@ -92,6 +113,25 @@ const WorkFlowSteps = ({
   };
 
   // React.useEffect(() => {}, [isFocused]);
+
+  const getContentUriFilePath = async contentUri => {
+    try {
+      const doc = await DocumentPicker.getDocumentDetailsAsync({
+        uri: contentUri,
+      });
+
+      if (doc.type === 'success') {
+        const filePath = doc.fileCopyUri;
+        return filePath;
+      } else {
+        console.log('Failed to get document details');
+        return null;
+      }
+    } catch (error) {
+      console.error('Error getting document details:', error);
+      return null;
+    }
+  };
 
   const NoteSuccess = val => {
     let x = [...workflownotes, val];
@@ -242,6 +282,132 @@ const WorkFlowSteps = ({
     }
     return chunkedArr;
   }
+
+  React.useEffect(() => {
+    // Set up voice recognition events when the component mounts
+    Voice.onSpeechStart = onSpeechStartHandler;
+    Voice.onSpeechRecognized = onSpeechRecognizedHandler;
+    Voice.onSpeechResults = onSpeechResultsHandler;
+    Voice.onSpeechError = onSpeechErrorHandler;
+
+    return () => {
+      // Clean up the voice recognition events when the component unmounts
+      Voice.destroy().then(Voice.removeAllListeners);
+    };
+  }, []);
+
+  // Event handlers for voice recognition
+  const onSpeechStartHandler = e => {
+    setIsListening(true);
+  };
+
+  const onSpeechRecognizedHandler = e => {
+    // Handle recognition started event
+  };
+
+  const onSpeechResultsHandler = e => {
+    const recognizedSpeech = e.value[0]; // Get the first recognized result
+    setRecognizedText(recognizedSpeech);
+    setIsListening(false);
+  };
+
+  const onSpeechErrorHandler = e => {
+    setIsListening(false);
+  };
+
+  const startListening = async () => {
+    try {
+      await Voice.start('en-US'); // Start voice recognition with the specified locale
+    } catch (e) {}
+  };
+
+  const recognizeTextFromImage = async path => {
+    console.log(path, 'path');
+    try {
+      const recognizedText = await TextRecognition.recognize(path);
+      console.log(recognizedText, '307');
+      setText(recognizedText.text);
+    } catch (err) {
+      console.error(err, '310');
+      setText('');
+    }
+    setProgress(0);
+  };
+
+  const recognizeFromCamera = async (options = defaultPickerOptions) => {
+    try {
+      const image = await ImagePicker.openCamera(options);
+      console.log(image, 'testingcameraimg');
+      setImgSrc({uri: image.path});
+      await recognizeTextFromImage(image.path);
+    } catch (err) {
+      if (err.message !== 'User cancelled image selection') {
+        console.error(err);
+      }
+    }
+  };
+
+  const openDocumentPicker = async type => {
+    try {
+      let res;
+      switch (type) {
+        case 'DocumentPickerTabs.PICKIMAGE':
+          res = await DocumentPicker.pick({
+            type: [DocumentPicker.types.images],
+            allowMultiSelection: false, // Allow single image selection for text recognition
+          });
+
+          if (res) {
+            console.log(res, 'Selected image');
+
+            // Convert content URI to file path
+            const filePath = await getContentUriFilePath(res.uri);
+            if (filePath) {
+              console.log('File path:', filePath);
+
+              // Set the picked image source and process it
+              setpickImgSrc({uri: filePath});
+              // await recognizeTextFromImage(filePath);
+              // processImage(filePath);
+            } else {
+              console.log('Failed to convert content URI to file path');
+            }
+          }
+
+          break;
+        default:
+          break;
+      }
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
+  const processImage = async imageUri => {
+    try {
+      const base64Data = await convertUriToBase64(imageUri);
+      const recognizedText = await TextRecognition.recognizeFromBase64(
+        base64Data,
+      );
+      console.log(recognizedText);
+    } catch (error) {
+      console.error('Error recognizing text:', error);
+    }
+  };
+
+  const convertUriToBase64 = async uri => {
+    const response = await fetch(uri);
+    const blob = await response.blob();
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        resolve(reader.result);
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  };
+
   return (
     <View
       key={item.name}
@@ -887,6 +1053,218 @@ const WorkFlowSteps = ({
                   ) : (
                     ''
                   )}
+                </View>
+              ) : (
+                ''
+              )}
+            </View>
+
+            <View style={{marginTop: 4}}>
+              <View>
+                <View style={WorkFlowStyles.titleSubView}>
+                  <View
+                    style={{
+                      flex: 1,
+                      flexDirection: 'row',
+                      justifyContent: 'space-between',
+                    }}>
+                    <View style={{flexDirection: 'row'}}>
+                      <Icon
+                        name={'mic-outline'}
+                        style={WorkFlowStyles.editIconView}
+                        size={28}
+                      />
+                      <View style={{marginTop: 5}}>
+                        <Text style={WorkFlowStyles.titleofStepDropdown}>
+                          Speech To Text
+                        </Text>
+                      </View>
+                      <View style={WorkFlowStyles.starView}>
+                        <Text style={WorkFlowStyles.required}>*</Text>
+                      </View>
+                    </View>
+                    <View>
+                      <View style={WorkFlowStyles.nameStyle}>
+                        <ToggleSwitch
+                          disabled={false}
+                          isOn={isToggleOn}
+                          onColor={Colors.ToggleonColor}
+                          offColor={Colors.ToggleOFFColor}
+                          size={Strings.SMALL}
+                          icon={
+                            <Icon
+                              name={Strings.CIRCLEOUTLINE}
+                              size={IconSizes.MEDIUMSMALLLARGE}
+                            />
+                          }
+                          onToggle={handleNoteOnlyToggle}
+                        />
+                      </View>
+                    </View>
+                  </View>
+                </View>
+
+                {/* <Button
+                  title={isListening ? 'Stop...' : 'Start Speaking'}
+                  onPress={startListening}
+                  disabled={isListening}
+                /> */}
+                <TouchableOpacity
+                  onPress={startListening}
+                  style={{alignSelf: 'center'}}>
+                  <View
+                    style={{
+                      height: 27,
+                      width: (WINDOWWIDTH * 90) / 100,
+                      backgroundColor: '#1A60A3',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      borderRadius: 5,
+                    }}>
+                    <Text
+                      style={{
+                        color: 'white',
+                        letterSpacing: 0.5,
+                        fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                      }}>
+                      {isListening ? 'Stop...' : 'Start  Speaking'}
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+
+                {recognizedText ? (
+                  <View>
+                    <Text
+                      style={{
+                        marginTop: 5,
+                        fontWeight: 'bold',
+                        fontSize: 14,
+                        letterSpacing: 0.5,
+                        fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                      }}>
+                      Recognized Text :
+                    </Text>
+                    <Text
+                      style={{
+                        marginTop: 4,
+                        paddingHorizontal: 12,
+                        fontSize: 14,
+                        letterSpacing: 0.5,
+                        borderWidth: 1,
+                        borderColor: 'grey',
+                        borderRadius: 4,
+                      }}>
+                      {recognizedText}
+                    </Text>
+                  </View>
+                ) : (
+                  ''
+                )}
+              </View>
+            </View>
+
+            <View style={{marginTop: 5}}>
+              <View>
+                <View style={WorkFlowStyles.titleSubView}>
+                  <Icon
+                    name={'scan-outline'}
+                    style={WorkFlowStyles.editIconView}
+                    size={28}
+                  />
+                  <View style={{marginTop: 5}}>
+                    <Text style={WorkFlowStyles.titleofStepDropdown}>
+                      Scan Data from Image
+                    </Text>
+                  </View>
+                  <View style={WorkFlowStyles.starView}>
+                    <Text style={WorkFlowStyles.required}>*</Text>
+                  </View>
+                </View>
+              </View>
+
+              {/* <Button
+                title="Take a Picture"
+                onPress={() => {
+                  recognizeFromCamera();
+                }}
+              /> */}
+              <View
+                style={{
+                  flex: 1,
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                }}>
+                <TouchableOpacity
+                  onPress={() => {
+                    recognizeFromCamera();
+                  }}>
+                  <View
+                    style={{
+                      height: 27,
+                      width: (WINDOWWIDTH * 40) / 100,
+                      backgroundColor: '#1A60A3',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      borderRadius: 5,
+                    }}>
+                    <Text
+                      style={{
+                        color: 'white',
+                        letterSpacing: 0.5,
+                        fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                      }}>
+                      Camera
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => {
+                    openDocumentPicker('DocumentPickerTabs.PICKIMAGE');
+                  }}>
+                  <View
+                    style={{
+                      height: 27,
+                      width: (WINDOWWIDTH * 40) / 100,
+                      backgroundColor: '#1A60A3',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      borderRadius: 5,
+                    }}>
+                    <Text
+                      style={{
+                        color: 'white',
+                        letterSpacing: 0.5,
+                        fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                      }}>
+                      Gallery
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+              </View>
+              {text ? (
+                <View>
+                  <Text
+                    style={{
+                      marginTop: 5,
+                      fontWeight: 'bold',
+                      fontSize: 14,
+                      letterSpacing: 0.5,
+                      fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                    }}>
+                    Recognized Data :
+                  </Text>
+                  <Text
+                    style={{
+                      marginTop: 4,
+                      paddingHorizontal: 12,
+                      fontSize: 14,
+                      letterSpacing: 0.5,
+                      borderWidth: 1,
+                      borderColor: 'grey',
+                      borderRadius: 4,
+                    }}>
+                    {text}
+                  </Text>
                 </View>
               ) : (
                 ''

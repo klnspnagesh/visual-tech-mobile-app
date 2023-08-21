@@ -384,9 +384,9 @@ const AttachMediaModal = ({
                                 {combinedImages.map(
                                   (item, index) =>
                                     item?.uri?.length > 0 && (
-                                      <TouchableOpacity
-                                        key={index}
-                                        onPress={() => navToImg(item, index)}>
+                                      <TouchableOpacity>
+                                        {/* key={index}//the commented code will be used in further implementation
+                                        onPress={() => navToImg(item, index)}> */}
                                         <Image
                                           source={{
                                             uri:
