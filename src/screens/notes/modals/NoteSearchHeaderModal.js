@@ -9,7 +9,13 @@ import styles from './NoteDeleteModalStyles';
 const AddMainImg = '../../../assets/Images/AddMain.png';
 import NotesSearchModal from '../../notes/modals/NotesSearchModal';
 
-const NoteSearchHeaderModal = ({visible, onClose, iconPosition, params}) => {
+const NoteSearchHeaderModal = ({
+  visible,
+  onClose,
+  iconPosition,
+  params,
+  screenName,
+}) => {
   const modalTopPosition = iconPosition - 29;
   const navigation = useNavigation();
   const [NoteshistoryModal, setNoteshistoryModal] = React.useState(false);
@@ -30,7 +36,7 @@ const NoteSearchHeaderModal = ({visible, onClose, iconPosition, params}) => {
               onPress={() => {
                 SubNavigation({
                   to: ADDEDITNOTE,
-                  params: {...params, flag: true}, // Add flag: true to params
+                  params: {...params, flag: true, action: screenName}, // Add flag: true to params
                   navigation: navigation,
                 });
               }}>

@@ -84,7 +84,8 @@ const DynamicHeader = ({route, navigation, title}) => {
       setFilterIconVisable(false);
       setDetailsHeaderModalVisable(false);
     }
-  }, [prevStatus, isFocused, title]);
+    setPrevStatus(route?.jobStatus);
+  }, [prevStatus, isFocused, title, route?.jobStatus]);
 
   return (
     <SafeAreaView>

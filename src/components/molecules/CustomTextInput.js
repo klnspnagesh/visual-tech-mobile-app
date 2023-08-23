@@ -20,6 +20,7 @@ const CustomTextInput = ({
   handlePwdSecure,
   imageurl,
   editable,
+  multiline,
 }) => {
   return (
     <View style={style}>
@@ -40,6 +41,7 @@ const CustomTextInput = ({
           value={value}
           secureTextEntry={secureText}
           editable={editable}
+          multiline={multiline}
         />
       </View>
       {pwdIcon && (
@@ -63,11 +65,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
   }),
   imagestyle: {
-    height: 25,
-    width: 21,
+    height: 23,
+    width: 20,
     marginTop: 5,
   },
   iconStyle: {
-    marginTop: 9,
+    marginTop: 10,
   },
 });

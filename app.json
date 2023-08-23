@@ -1,4 +1,5 @@
 {
   "name": "VTMAPP",
-  "displayName": "VTMAPP"
+  "displayName": "VTMAPP",
+  "plugins": ["react-native-imglysdk"]
 }

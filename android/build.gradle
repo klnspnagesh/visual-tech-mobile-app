@@ -13,14 +13,21 @@ buildscript {
     repositories {
         google()
         mavenCentral()
+         maven { url "https://artifactory.img.ly/artifactory/imgly" }
     }
     dependencies {
         classpath("com.android.tools.build:gradle:7.3.1")
         classpath("com.facebook.react:react-native-gradle-plugin")
+         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:1.6.10"
+        classpath 'ly.img.android.sdk:plugin:10.4.1'
 classpath 'com.google.gms:google-services:4.3.15'
-}
-}
-// plugins {
-//   id 'com.google.gms.google-services' version '4.3.15' apply false
 
-// }
+    }
+    allprojects {
+    repositories {
+        maven { url 'https://artifactory.img.ly/artifactory/imgly' }
+    }
+}
+  
+}
+
