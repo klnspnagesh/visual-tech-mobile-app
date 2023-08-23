@@ -21,6 +21,8 @@ export const Status = {
   IN_PROGRESS: 'In Progress',
   COMPLETED: 'Completed',
   HOLD: 'Hold',
+  NONE: 'none',
+  AUTO: 'auto',
 };
 
 export const PickerTypes = {
@@ -38,6 +40,8 @@ export const ContentTypes = {
   DATE: 'Date',
   MULTIPLECHOICE: 'Multiple Choice',
   YESNO: 'Yes/No',
+  CONTENTANDNOTE: 'Content and Note Only',
+  NOTEONLY: 'Note Only',
   // VIDEO: DocumentPickerTabs.VIDEO,
 };
 
@@ -66,12 +70,17 @@ export const ModalProperties = {
   ANIMATIONFADE: 'fade',
 };
 
+export const CustomerProperties = {
+  PRIMARY: 'primary',
+  SECONDARY: 'secondary',
+};
+
 export const LOGIN = 'Login';
 export const FORGET_PASSWORD = 'ForgetPassword';
 export const BOTTOM_TAB_NAVIGATION = 'BottomtabsNavigation';
 export const TOP_TABS_NAVIGATION = 'TopTabsNavigation';
 export const TOP_CUST_TABS_NAVIGATION = 'TOP_CUST_TABS_NAVIGATION';
-export const INFO_CUSTOMER  = 'INFO_CUSTOMER';
+export const INFO_CUSTOMER = 'INFO_CUSTOMER';
 export const LIBRARY_CUSTOMER = 'LIBRARY_CUSTOMER';
 export const SETTINGS_CUSTOMER = 'SETTINGS_CUSTOMER';
 export const CUSTOMER = 'Customer';
@@ -90,14 +99,19 @@ export const CHATSCREEN = 'ChatScreen';
 export const WORK_ORDER = 'work order';
 export const COMMUNICATION = 'Communication';
 export const MEDIA_FILE = 'media file';
+export const PHOTOEDITORSCREEN = 'PhotoEditorScreen';
+export const VIDEOSCREEN = 'VideoScreen';
+export const VIDEOEDITORSCREEN = 'VideoEditorScreen';
+export const PHOTOVIDEOSCREEN = 'PhotoVideoScreen';
 export const TAGSEARCH = 'TagSearch';
-
 
 //Workorder filter values
 export const WORK_ORDER_DETAILS = 'Detail';
 export const WORK_FLOW = 'workflows';
 export const LIBRARYs = 'Library';
 export const TABWORKFLOW = 'WorkFlows';
+export const CAMERASCREEN = 'CameraScreen';
+
 export const FilterDate = 'YYYY-MM-DD';
 export const FilterDate2 = 'YYYY MM DD';
 export const COVFILTERDATE = 'MMMM DD, YYYY';

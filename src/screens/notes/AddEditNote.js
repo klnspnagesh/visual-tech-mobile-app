@@ -8,9 +8,11 @@ import {
   SafeAreaView,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {addWONotesAsync, editWONotesAsync} from '../../services/NotesService';
+import {
+  addWorkFlowNotesAsync,
+  editWONotesAsync,
+} from '../../services/NotesService';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
-import moment from 'moment';
 import NotesStyles from './notesStyles';
 import {Status, NOTES} from '../../utils/constants';
 import {IconSizes} from '../../utils/Values';
@@ -20,7 +22,17 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
 
 const AddEditNote = ({navigation, route}) => {
-  const {sono, item, custNo, customerName, flag, navBack} = route.params;
+  const {
+    sono,
+    item,
+    custNo,
+    work_order_workflow_id,
+    workorder_step_id,
+    customerName,
+    flag,
+    navBack,
+    action,
+  } = route.params;
   const [discription, setDiscription] = useState('');
   const [title, setTitle] = useState('');
   const panelRef = useRef(null);
@@ -81,28 +93,52 @@ const AddEditNote = ({navigation, route}) => {
     }
 
     if (!error) {
-      const PresDate = new Date();
-      const CreatDate = moment(PresDate).format(Strings.YYYYMMDDHHMMSS);
-
-      const Input = {
-        note: discription,
-        date_created: CreatDate,
-        title: title,
-      };
-
       try {
         let res;
         if (flag) {
+          const requestBody = {
+            content: discription,
+            title: title,
+            technician: user,
+          };
           // Add note
-          res = await addWONotesAsync(user, sono, Input);
+          const response = await addWorkFlowNotesAsync(
+            sono,
+            work_order_workflow_id,
+            workorder_step_id,
+            user,
+            requestBody,
+          );
+
+          const {data} = response;
+          res = {
+            data: {
+              note: {
+                id: data.id,
+                last_modified: data.created_date,
+                owner: data.created_by,
+                owner_id: data.created_by,
+                owner_avatar: null,
+                title: data.title,
+                workorder_id: data.workorder_id,
+              },
+            },
+            reason: 'Request process is successful',
+            success: true,
+          };
         } else {
+          const requestBody = {
+            note: discription,
+            title: title,
+            technician: user,
+          };
           // Edit note
-          res = await editWONotesAsync(user, sono, item.id, Input);
+          res = await editWONotesAsync(user, sono, item.id, requestBody);
         }
+
         if (res?.success) {
           setDiscription('');
           setTitle('');
-          Alert.alert(flag ? Strings.NOTEADDED : Strings.NOTEUPDATE);
           navBack
             ? SubNavigation({
                 navigation: navigation.goBack(),
@@ -114,8 +150,11 @@ const AddEditNote = ({navigation, route}) => {
                   jobStatus: prevStatus,
                   custNo: custNo,
                   customerName: customerName,
-                  action: Strings.WORKORDERNOTE,
+                  // action: Strings.WORKORDERNOTE,
+                  work_order_workflow_id: work_order_workflow_id,
+                  workorder_step_id: workorder_step_id,
                   selectedNoteId: flag ? res?.data?.note?.id : item?.id,
+                  action: action,
                 },
 
                 navigation: navigation,
@@ -158,7 +197,7 @@ const AddEditNote = ({navigation, route}) => {
             <Icon
               name={Strings.ADD}
               size={IconSizes.MEDIUM}
-              color={flag ? Colors.shadow : Colors.red}
+              color={flag ? Colors.shadow : Colors.gray1}
             />
           </View>
         </TouchableOpacity>

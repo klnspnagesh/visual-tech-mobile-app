@@ -60,7 +60,7 @@ const Equipment = ({route, navigation}) => {
     getWorkOrdersDetails();
   }, [getWorkOrdersDetails]);
 
-  const navToImg = it => {
+  const NavigateToImage = it => {
     setImageModalVisible(true);
     SetWoImage(it);
     setWorkOrderAttachments(workOrderList.attachments);
@@ -121,7 +121,7 @@ const Equipment = ({route, navigation}) => {
           <View>
             {WoData && WoData.WorkOrderDetails && workOrderList.length > 0 ? (
               <ScrollView>
-                {workOrderList.map((item,index) => (
+                {workOrderList.map((item, index) => (
                   <View key={index}>
                     <View style={EquipmentStyles.eqptMainView}>
                       <View>
@@ -165,7 +165,8 @@ const Equipment = ({route, navigation}) => {
                           <View style={EquipmentStyles.apiImage}>
                             {item.attachments.slice(0, 5).map(it => (
                               <View style={EquipmentStyles.imageLeft}>
-                                <TouchableOpacity onPress={() => navToImg(it)}>
+                                <TouchableOpacity
+                                  onPress={() => NavigateToImage(it)}>
                                   <Image
                                     key={it.ID}
                                     source={{uri: it.thumbnail}}
@@ -196,10 +197,10 @@ const Equipment = ({route, navigation}) => {
                               <View
                                 key={rowIndex}
                                 style={EquipmentStyles.equipImg}>
-                                {chunk.map((it) => (
+                                {chunk.map(it => (
                                   <View style={EquipmentStyles.equipImgView}>
                                     <TouchableOpacity
-                                      onPress={() => navToImg(it)}>
+                                      onPress={() => NavigateToImage(it)}>
                                       <Image
                                         key={it.ID}
                                         source={{uri: it.thumbnail}}
@@ -250,14 +251,14 @@ const Equipment = ({route, navigation}) => {
           onNewTagPush={''}
           handleClearAction={handleClearAction}
         />
-  <WoListImageModal
-        ImageModal={() => setImageModalVisible(false)}
-        handleImage={ImageModalVisible}
-        activeObject={WoImage}
-        customerNum={custId}
-        workOrderAttachments={workOrderAttachments}
-        SetActiveObject={SetWoImage}
-      />
+        <WoListImageModal
+          ImageModal={() => setImageModalVisible(false)}
+          handleImage={ImageModalVisible}
+          activeObject={WoImage}
+          customerNum={custId}
+          workOrderAttachments={workOrderAttachments}
+          SetActiveObject={SetWoImage}
+        />
       </View>
     </View>
   );

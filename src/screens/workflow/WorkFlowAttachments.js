@@ -1,14 +1,14 @@
 import React from 'react';
-import {View, TouchableOpacity, Image, Alert, StyleSheet} from 'react-native';
+import {View, TouchableOpacity, Image, StyleSheet} from 'react-native';
 import {WorkFlowStyles} from './WorkFlowStyles';
-import Strings from '../../utils/Strings';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {FlexProps, IconNames, IconSizes} from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 
-const WorkFlowAttachments = ({media, data}) => {
+const WorkFlowAttachments = ({media, data, route}) => {
+  const CustNo = route.params.custNo;
   const [imagedata, setimagedata] = React.useState(media);
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
@@ -26,15 +26,18 @@ const WorkFlowAttachments = ({media, data}) => {
     return chunkedArr;
   }
 
-  const navToImg = (it, index) => {
+  const NavigateToImage = (it, index) => {
     setImageModalVisible(true);
     setImageindex(index);
     SetWoImage(it);
   };
 
+  const handleImageIndex = activeIndex => {
+    setImageindex(activeIndex);
+  };
+
   React.useEffect(() => {
     if (data && Object.keys(data).length > 0) {
-      Alert.alert(Strings.ADDEDSUCCESS);
       setimagedata(prevImageData => [...prevImageData, data]);
     }
   }, [data, media]);
@@ -44,7 +47,7 @@ const WorkFlowAttachments = ({media, data}) => {
       <View style={styles.mainView}>
         {imagedata.slice(0, 5).map(it => (
           <View style={styles.mainView}>
-            <TouchableOpacity key={it.ID} onPress={() => navToImg(it)}>
+            <TouchableOpacity key={it.ID} onPress={() => NavigateToImage(it)}>
               <Image
                 source={{uri: it.thumbnail}}
                 style={WorkFlowStyles.attachment}
@@ -70,7 +73,7 @@ const WorkFlowAttachments = ({media, data}) => {
               <View key={rowIndex} style={Workorderstyles.secondimgExpanded}>
                 {chunk.map(it => (
                   <View style={Workorderstyles.specificImg} key={it.ID}>
-                    <TouchableOpacity>
+                    <TouchableOpacity onPress={() => NavigateToImage(it)}>
                       <Image
                         source={{uri: it.thumbnail}}
                         style={Workorderstyles.imageStyle}
@@ -98,11 +101,11 @@ const WorkFlowAttachments = ({media, data}) => {
         ImageModal={() => setImageModalVisible(false)}
         handleImage={ImageModalVisible}
         activeObject={WoImage}
-        // customerNum={CustNo}
+        customerNum={CustNo}
         workOrderAttachments={media}
         SetActiveObject={SetWoImage}
         Index={imageindex}
-        // handleImageIndex={handleImageIndex}
+        handleImageIndex={handleImageIndex}
       />
     </View>
   );

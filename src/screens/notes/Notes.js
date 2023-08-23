@@ -8,16 +8,22 @@ import NotesStyles from '../notes/notesStyles';
 import NotesItem from '../workorderdetails/NotesItem';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../utils/Colors';
-import {IconSizes,SearchDimensions,FontsFamily} from '../../utils/Values';
+import {
+  IconSizes,
+  SearchDimensions,
+  FontsFamily,
+  NoteDifferentiation,
+} from '../../utils/Values';
 import {useIsFocused} from '@react-navigation/native';
 import NoteSearchHeaderModal from './modals/NoteSearchHeaderModal';
 import {getStatusColor} from '../../utils/StatusColors';
 import Search from '../workorder/search/Search';
 import {searchNotesFilter} from '../../utils/SearchUtils';
+import {getWorkFlowsAsync} from '../../services/WorkFlowService';
 
 const Notes = ({route, navigation}) => {
-  const {sono, custNo, customerName, jobStatus, selectedNoteId} = route.params;
-
+  const {sono, custNo, customerName, jobStatus, selectedNoteId, action} =
+    route.params;
   const [WoData, setWoData] = useState(null);
   const isFocused = useIsFocused();
 
@@ -30,6 +36,8 @@ const Notes = ({route, navigation}) => {
   const [noteList, setNoteList] = React.useState([]);
   const [noteListforFilter, setNoteListforFilter] = React.useState(null);
   const [id, setId] = React.useState(null);
+  const [work_order_workflow_id, setWorkOrderWorkFlowId] = React.useState(0);
+  const [workorder_step_id, setWorkOrderStepId] = React.useState(0);
 
   const handleOpenModal = position => {
     setIconPosition(position);
@@ -43,12 +51,57 @@ const Notes = ({route, navigation}) => {
   const getWorkOrdersDetails = useCallback(async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await getWorkorderDetailsasync(sono, user, custNo);
-    setWoData(res);
+    const responseWorkFlows = await getWorkFlowsAsync(sono);
+    setWoData(res?.notes);
     setId(user);
     setPrevStatus(res?.WorkOrderDetails?.status);
-    setNoteListforFilter(res?.notes);
-    setNoteList(res?.notes);
-  }, [sono, custNo]);
+
+    const source =
+      responseWorkFlows?.data?.workorder_workflow
+        .find(
+          workflow =>
+            workflow?.work_order_workflow_id ===
+            route?.params?.work_order_workflow_id,
+        )
+        ?.Workflows_steps.find(
+          step => step?.workorder_step_id === route?.params?.workorder_step_id,
+        )?.notes?.workorder_workflow_step_notes || [];
+
+    // mappingProperties source to target optimized
+    const mappingProperties = [
+      {sourceKey: 'id', targetKey: 'id'},
+      {sourceKey: 'modified_date', targetKey: 'date_created'},
+      {sourceKey: 'created_by', targetKey: 'owner'},
+      {sourceKey: 'notes', targetKey: 'content'},
+      {sourceKey: 'title', targetKey: 'title'},
+      {sourceKey: 'workorder_step_id', targetKey: 'workorder_step_id'},
+      {sourceKey: 'workorder_workflow_id', targetKey: 'workorder_workflow_id'},
+      {sourceKey: 'type', targetKey: 'type'},
+    ];
+
+    const target = source.map(item =>
+      mappingProperties.reduce((acc, {sourceKey, targetKey}) => {
+        acc[targetKey] = item[sourceKey];
+        return acc;
+      }, {}),
+    );
+    if (action === NoteDifferentiation.WONOTE) {
+      setNoteListforFilter(res?.notes);
+      setNoteList(res?.notes);
+    }
+    if (action === NoteDifferentiation.WOSTEPNOTE) {
+      setWorkOrderWorkFlowId(route?.params?.work_order_workflow_id);
+      setWorkOrderStepId(route?.params?.workorder_step_id);
+      setNoteListforFilter(target);
+      setNoteList(target);
+    }
+  }, [
+    sono,
+    custNo,
+    action,
+    route?.params?.work_order_workflow_id,
+    route?.params?.workorder_step_id,
+  ]);
 
   const getColor = () => {
     const color = getStatusColor(prevStatus);
@@ -82,8 +135,8 @@ const Notes = ({route, navigation}) => {
     initialLoad,
     navigation,
     selectedNoteId,
+    route.params.isFocused,
   ]);
-
   if (!WoData) {
     return (
       <View style={NotesStyles.loaderView}>
@@ -104,7 +157,9 @@ const Notes = ({route, navigation}) => {
             />
           </TouchableOpacity>
           <View style={NotesStyles.headerMainView}>
-            <Text style={NotesStyles.headerText}>Notes ({noteList.length})</Text>
+            <Text style={NotesStyles.headerText}>
+              Notes ({noteList.length})
+            </Text>
           </View>
           <TouchableOpacity
             onPress={event => handleOpenModal(event.nativeEvent.pageY)}>
@@ -125,7 +180,7 @@ const Notes = ({route, navigation}) => {
               {sono}
             </Text>
             <Text numberOfLines={1} style={NotesStyles.custName}>
-            • {customerName}
+              • {customerName}
             </Text>
           </View>
           <View>
@@ -138,21 +193,23 @@ const Notes = ({route, navigation}) => {
           style={[NotesStyles.bottomLine, {borderBottomColor: getColor()}]}
         />
       </View>
-      <View  style={NotesStyles.mainViewButtom}><Search
-        onChangeText={text => searchFilterFunction(text)}
-        value={search}
-        width={SearchDimensions.WIDTH}
-        height={SearchDimensions.HEIGHT}
-        backgroundColor={Colors.searchbgColor}
-        placeholder={Strings.SEARCH}
-        inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
-        borderBottomWidth={5}
-        borderBottomColor={Colors.shadowColor}
-        isIconVisible={true}
-      /></View>
+      <View style={NotesStyles.mainViewButtom}>
+        <Search
+          onChangeText={text => searchFilterFunction(text)}
+          value={search}
+          width={SearchDimensions.WIDTH}
+          height={SearchDimensions.HEIGHT}
+          backgroundColor={Colors.searchbgColor}
+          placeholder={Strings.SEARCH}
+          inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
+          borderBottomWidth={5}
+          borderBottomColor={Colors.shadowColor}
+          isIconVisible={true}
+        />
+      </View>
       <FlatList
         data={noteList?.sort((a, b) => b.id - a.id)}
-        extraData={WoData.notes}
+        extraData={noteList}
         keyExtractor={item => item.id}
         initialNumToRender={noteList.length}
         renderItem={({item}) => (
@@ -169,9 +226,10 @@ const Notes = ({route, navigation}) => {
       <NoteSearchHeaderModal
         visible={notesSearchModalVisible}
         onClose={handleCloseModal}
-        params={route.params}
+        params={{...route?.params, work_order_workflow_id, workorder_step_id}}
         action={true}
         iconPosition={iconPosition}
+        screenName={action}
       />
     </View>
   );

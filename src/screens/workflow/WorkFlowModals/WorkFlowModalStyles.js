@@ -172,8 +172,6 @@ export const WorkFlowModalStyles = StyleSheet.create({
   },
   modalfirstaddnote: {
     flex: 1,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.modalbgColor,
   },
   headertextaddnote: {
@@ -187,8 +185,8 @@ export const WorkFlowModalStyles = StyleSheet.create({
   },
   addnotemodalView: {
     backgroundColor: Colors.white,
-    height: 210,
-    width: (WINDOWWIDTH * 100) / 100,
+    height: 265,
+    width: (WINDOWWIDTH * 95) / 100,
     borderRadius: 20,
   },
   attachmediamodalView: {
@@ -213,6 +211,7 @@ export const WorkFlowModalStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
+    borderWidth: 1,
   },
   addnotecustomButton2: {
     marginTop: 10,
@@ -224,6 +223,7 @@ export const WorkFlowModalStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
+    borderWidth: 1,
   },
   addnotebuttonText: {
     fontSize: FontsValues.SEMISMALL,
@@ -244,10 +244,30 @@ export const WorkFlowModalStyles = StyleSheet.create({
   customTxtInptView: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    marginTop: 15,
   },
   customtxtnptTxt: {
+    height: 40,
+    borderColor: Colors.TXTINPT,
+    paddingHorizontal: 10,
+    borderRadius: 5,
+  },
+  customtxtnptTxttitle: {
     height: 110,
+    borderColor: Colors.TXTINPT,
+    paddingHorizontal: 10,
+    borderRadius: 5,
+  },
+  customtxtnptdescTxt: {
+    height: 110,
+    width: '90%',
+    borderWidth: 1,
+    borderColor: Colors.TXTINPT,
+    paddingHorizontal: 10,
+    borderRadius: 5,
+    marginTop: 5,
+  },
+  customtxtnpttitleTxt: {
+    height: 40,
     width: '90%',
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
@@ -275,6 +295,7 @@ export const WorkFlowModalStyles = StyleSheet.create({
   photovideoattachIcon: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
+    marginTop: 5,
   },
   photoVideoAttachView: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -282,13 +303,12 @@ export const WorkFlowModalStyles = StyleSheet.create({
   },
   photovideoattachTxt: {
     fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: Colors.black3,
   },
   recrdTxt: {
-    marginTop: 7,
     fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: Colors.black3,
     marginRight: 8,
   },
@@ -419,4 +439,51 @@ export const WorkFlowModalStyles = StyleSheet.create({
   },
   addIcon: {marginTop: 9, marginLeft: 4, color: Colors.details},
   headermodalsearchicon: {marginTop: 10, marginLeft: 6},
+  errtxt: {color: Colors.red, textAlign: 'center'},
+  txtinptMainView: {
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  txtInptSubView: {
+    width: (WINDOWWIDTH * 90) / 100,
+    borderWidth: 1,
+    borderColor: Colors.gray4,
+    borderRadius: 4,
+  },
+  inptDivider: {
+    borderWidth: 0.5,
+    borderColor: Colors.gray4,
+  },
+  errMainView: {flex: 1, marginTop: 3},
+  saveIcon: {marginRight: 5},
+  closeIcon: {marginRight: 3, marginTop: 2},
+  saveandclosebtnsView: {
+    flex: 2,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEEVENLY,
+  },
+  saveandclosebtnsViewaddnote: {
+    flex: 1,
+    marginTop: 18,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEAROUND,
+  },
+  imgStyle: {
+    width: 60,
+    height: 90,
+    marginRight: 5,
+  },
+  firstView: {flex: 2},
+  secondView: {flex: 1, marginTop: 8},
+  imgMainView: {
+    flex: 1,
+    flexDirection: FlexProps.DIRECTIONROW,
+    paddingHorizontal: 10,
+  },
+  imgSubView: {
+    flex: 1,
+    flexDirection: FlexProps.DIRECTIONROW,
+    marginTop: 3,
+  },
+  iconView: {flexDirection: FlexProps.DIRECTIONROW},
 });

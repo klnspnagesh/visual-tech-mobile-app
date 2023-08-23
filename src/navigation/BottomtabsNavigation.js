@@ -200,8 +200,8 @@ const BottomtabsNavigation = ({navigation}) => {
     <View style={styles.bottomTabContainer}>
       <StatusBar
         translucent={true}
-        backgroundColor={Colors.white}
-        barStyle={Colors.DARKCONTENT}
+        backgroundColor={Colors.transparent}
+        barStyle={Colors.white}
       />
       <Tab.Navigator
         screenOptions={{
