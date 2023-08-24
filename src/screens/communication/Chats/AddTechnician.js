@@ -26,11 +26,13 @@ import TechnicianList from './TechnicianList/TechnicianList';
 import Loader from '../../../utils/Loader';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import CheckPermissions from '../../../components/organisms/CheckPermissions';
+import Colors from '../../../utils/Colors';
 
 const AddTechnician = ({route, navigation}) => {
-  const [search] = useState('');
+  const [search, setSearch] = useState('');
   const [chatId, setChatId] = useState('');
   const [techList, setTechList] = useState([]);
+  const [tempTechList, setTempTechList] = useState([]);
   const [addMemembers, setAddMemembers] = useState(false);
   const [recentCalls, setRecentCalls] = useState(true);
   const [cantacts, setCantacts] = useState(true);
@@ -43,6 +45,7 @@ const AddTechnician = ({route, navigation}) => {
     const user = await getUserFromStorageAsync(EMP_NAME);
     const technicianList = res.filter(item => item.name !== user);
     setTechList(technicianList);
+    setTempTechList(technicianList);
     setLoading(false);
   }, []);
 
@@ -50,6 +53,18 @@ const AddTechnician = ({route, navigation}) => {
     getTechnician();
   }, [getTechnician]);
 
+  const handleSearchTechNameFun = text => {
+    const lowercaseText = text.toLowerCase();
+    const tempTechArr = [...techList];
+    const searchResults =
+      text.length > 0
+        ? tempTechArr.filter(item =>
+            item?.name?.toString().toLowerCase().includes(lowercaseText),
+          )
+        : tempTechList;
+    setTechList(searchResults);
+    setSearch(text);
+  };
   const addTechnicianFun = async item => {
     setLoading(true);
     const name = item.name;
@@ -158,6 +173,9 @@ const AddTechnician = ({route, navigation}) => {
         placeholder={Strings.ADD_MEM_SEARCH}
         width={SearchDimensions.WIDTH}
         height={SearchDimensions.HEIGHT}
+        backgroundColor={Colors.searchbgColor}
+        isIconVisible={true}
+        onChangeText={text => handleSearchTechNameFun(text)}
       />
       {addMemembers ? (
         <>
