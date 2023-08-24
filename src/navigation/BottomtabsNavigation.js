@@ -1,11 +1,5 @@
 import React, {useCallback, useEffect} from 'react';
-import {
-  View,
-  StatusBar,
-  StyleSheet,
-  Image,
-  PermissionsAndroid,
-} from 'react-native';
+import {View, StatusBar, StyleSheet, Image} from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import Workorder from '../screens/workorder/Workorder';
@@ -16,6 +10,7 @@ import {
   COMMUNICATION,
   EMP_NAME,
   MEDIA_FILE,
+  VIDEOROOM,
   WORK_ORDER,
 } from '../utils/constants';
 import Colors from '../utils/Colors';
@@ -30,7 +25,7 @@ import {FlexProps} from '../utils/Values';
 import PushNotification from 'react-native-push-notification';
 import {firebase} from '@react-native-firebase/messaging';
 import _checkPermissions from '../services/CheckPermissions';
-import RNCallKeep from 'react-native-callkeep';
+import {SubNavigation} from './SubNavigation';
 
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName) => {
@@ -88,22 +83,35 @@ const BottomtabsNavigation = ({navigation}) => {
       },
       onNotification: async function (notification) {
         if (notification.userInteraction === true) {
-          const userId = await getUserFromStorageAsync(EMP_NAME);
-          const {roomname} = notification.data;
-          _checkPermissions(async () => {
-            console.log(
-              'Notification caused app to open from background state:',
-              notification,
-            );
-            const data = await generateVideoToken(userId, roomname);
-            if (data.token) {
-              const token = data.token;
-              navigation.navigate(notification.data.type, {
-                roomname,
-                token,
-              });
-            }
-          });
+          if (notification.data.type === VIDEOROOM) {
+            const userId = await getUserFromStorageAsync(EMP_NAME);
+            const {roomname} = notification.data;
+            _checkPermissions(async () => {
+              console.log(
+                'Notification caused app to open from background state:',
+                notification,
+              );
+              const data = await generateVideoToken(userId, roomname);
+              if (data.token) {
+                const token = data.token;
+                navigation.navigate(notification.data.type, {
+                  roomname,
+                  token,
+                });
+                SubNavigation({
+                  to: VIDEOROOM,
+                  params: {chatId: notification.data.conversationId},
+                  navigation: navigation,
+                });
+              }
+            });
+          } else {
+            SubNavigation({
+              to: CHATSCREEN,
+              params: {chatId: notification.data.conversationId},
+              navigation: navigation,
+            });
+          }
         }
       },
       permissions: {
@@ -115,70 +123,14 @@ const BottomtabsNavigation = ({navigation}) => {
       requestPermissions: true,
     });
     firebase.messaging().onMessage(async message => {
-      if (message?.data?.type === CHATSCREEN) {
-        PushNotification.localNotification({
-          channelId: 'Sudheer',
-          title: message?.notification?.title,
-          message: message?.notification?.body,
-          data: message?.data,
-          vibrate: true,
-          foreground: true,
-          invokeApp: false,
-        });
-      } else {
-        const options = {
-          ios: {
-            appName: 'My app name',
-          },
-          android: {
-            alertTitle: 'Permissions required',
-            alertDescription:
-              'This application needs to access your phone accounts',
-            cancelButton: 'Cancel',
-            okButton: 'ok',
-            imageName: 'phone_account_icon',
-            additionalPermissions: [
-              PermissionsAndroid.PERMISSIONS.READ_PHONE_STATE,
-            ],
-            // Required to get audio in background when using Android 11
-            foregroundService: {
-              channelId: 'com.company.my',
-              channelName: 'Foreground service for my app',
-              notificationTitle: message?.notification?.title,
-              notificationIcon: 'Path to the resource icon of the notification',
-            },
-          },
-        };
-        RNCallKeep.setup(options);
-        RNCallKeep.displayIncomingCall(
-          message?.data?.reciever,
-          message?.data?.roomname,
-          message?.data?.reciever,
-          false,
-          false,
-          options,
-        );
-      }
-      RNCallKeep.addEventListener('answerCall', async ({callUUID}) => {
-        const userId = await getUserFromStorageAsync(EMP_NAME);
-        const {roomname} = message.data;
-        _checkPermissions(async () => {
-          console.log(
-            'Notification caused app to open from background state:',
-            message,
-          );
-          const data = await generateVideoToken(userId, roomname);
-          if (data.token) {
-            const token = data.token;
-            navigation.navigate(message.data.type, {
-              roomname,
-              token,
-            });
-          }
-        });
-      });
-      RNCallKeep.addEventListener('endCall', ({callUUID}) => {
-        RNCallKeep.rejectCall(callUUID);
+      PushNotification.localNotification({
+        channelId: 'Sudheer',
+        title: message?.notification?.title,
+        message: message?.notification?.body,
+        data: message?.data,
+        vibrate: true,
+        foreground: true,
+        invokeApp: false,
       });
     });
 

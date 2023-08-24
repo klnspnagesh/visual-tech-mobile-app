@@ -69,7 +69,7 @@ const ChatScreen = ({route, navigation}) => {
     } else {
       const body = {
         registration_ids: [
-          'd4Cqmr7BRvK5ugj-v_fqQ7:APA91bFvvvh35nTkCv1d-3qhEnSTzI15gnujgqBKUnSwOwcSb0QcZVmmZGeQR5Yt1IH6k654lWSOU0tT8rgSSpmI2Zp_4ck-HcufUgm7bu7tmuly8M07cunpyS8BAx0bhx6KQE5J73i5',
+          'dxwxrqJPRgGbcs27iudalj:APA91bHY_Gjrs_z3-o4DbT6kaUO1InxuuiZ5O2Ds_NMgIKt4Qnzyy4EPFMHFeYerejyH52KwQw3JBTcDZFJmJ3vTvgL-dAjTp7EWeXXjGtQRcCJykTRjQRffAcbrOye-I_5ktVyB2tH-',
         ],
         notification: {
           title: userId,
@@ -89,7 +89,7 @@ const ChatScreen = ({route, navigation}) => {
       try {
         const res = await pushnotifcationasync(body);
         console.log(res, 'hi');
-        if (res.success === 1) {
+        if (res.success >= 0) {
           conversationId.sendMessage(message);
           setMessage('');
         }
@@ -151,13 +151,14 @@ const ChatScreen = ({route, navigation}) => {
 
   const searchFilterFunction = text => {
     if (text) {
-      const searchResults = [...dupMsgArr].filter(item => {
+      const searchArr = [...dupMsgArr];
+      const searchResults = searchArr.filter(item => {
         return item?.body
           ?.toString()
           .toLowerCase()
           .includes(text?.toLowerCase());
       });
-      setMessagesArr(text ? searchResults : messagesArr);
+      setMessagesArr(text.length > 0 ? searchResults : messagesArr);
     }
     setSearch(text);
   };
