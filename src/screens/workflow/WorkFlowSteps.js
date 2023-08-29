@@ -31,6 +31,7 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import {VESDK} from 'react-native-videoeditorsdk';
 import RNFS from 'react-native-fs';
 import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
+import { getWorkFlowsAsync } from '../../services/WorkFlowService';
 
 const WorkFlowSteps = ({
   item,
@@ -41,6 +42,7 @@ const WorkFlowSteps = ({
   route,
   workorder_workflow_step_notes,
   onAddNote,
+  sono,
 }) => {
   console.log(item, 'test');
   const JobStatusValue = route.params.jobStatus;
@@ -87,6 +89,22 @@ const WorkFlowSteps = ({
       onChange(item.name, text, stepId);
     }
   };
+
+  const getWorkOrdersDetails = React.useCallback(async () => {
+    const responseWorkFlows = await getWorkFlowsAsync(sono);
+    const source =
+      responseWorkFlows?.data?.workorder_workflow
+        .find(
+          workflow =>
+            workflow?.work_order_workflow_id ===
+            item?.work_order_workflow_id,
+        )
+        ?.Workflows_steps.find(
+          step => step?.workorder_step_id === item?.workorder_step_id,
+        )?.notes?.workorder_workflow_step_notes || [];
+
+        setworkflownotes(source);
+  }, [item?.work_order_workflow_id, item?.workorder_step_id,sono]);
 
   const NoteSuccess = val => {
     let x = [...workflownotes, val];
@@ -229,6 +247,11 @@ const WorkFlowSteps = ({
     }
     return chunkedArr;
   }
+
+  React.useEffect(() => {
+    getWorkOrdersDetails();
+  }, [getWorkOrdersDetails, isFocused]);
+
   return (
     <View
       key={item.name}

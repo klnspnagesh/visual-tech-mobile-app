@@ -76,4 +76,6 @@ export default {
   INBLACK: 'black',
   INWHITE: 'white',
   CHAT_TABS_BGC: '#F3F4F4',
+  DEFAULTGREY:'grey',
+  DEFAULTNONE:'none',
 };

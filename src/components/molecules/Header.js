@@ -17,6 +17,7 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 
 const SettingsIcon = '../../assets/Images/Vectorsettings.png';
 const SearchIcon = '../../assets/Images/Vectorsearch.png';
+const BackArrowIcon = '../../assets/Images/BackArrow.png';
 
 const Header = ({
   IconWidth,
@@ -27,18 +28,28 @@ const Header = ({
   textSize,
   textWeight,
   navigation,
+  hideSettings,
 }) => {
   const [SettingsModalVisible, setSettingsModalVisible] = React.useState(false);
   return (
     <View style={styles.container}>
       <View style={headerStyle}>
         <View style={styles.iconStyle}>
-          <TouchableOpacity onPress={() => setSettingsModalVisible(true)}>
-            <CustomIcon
-              imageUrl={require(SettingsIcon)}
-              imageStyle={styles.settingsIcon(IconWidth, IconHeight)}
-            />
-          </TouchableOpacity>
+          {hideSettings ? (
+            <TouchableOpacity onPress={() => navigation.goBack()}>
+              <CustomIcon
+                imageUrl={require(BackArrowIcon)}
+                imageStyle={styles.settingsIcon(23, 23)}
+              />
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity onPress={() => setSettingsModalVisible(true)}>
+              <CustomIcon
+                imageUrl={require(SettingsIcon)}
+                imageStyle={styles.settingsIcon(IconWidth, IconHeight)}
+              />
+            </TouchableOpacity>
+          )}
         </View>
         <View style={styles.headerVTStyle}>
           <CustomText
