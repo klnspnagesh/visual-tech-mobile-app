@@ -57,7 +57,8 @@ const AttachMediaModal = ({
   const [loading, setLoading] = React.useState(false);
   const [titleIsValid, setTitleIsValid] = React.useState(true);
   const [descriptionIsValid, setDescriptionIsValid] = React.useState(true);
-  const [photoIsValid, setPhotoIsValid] = React.useState(true);
+  const [isNoteOnly, setIsNoteOnly] = React.useState(false);
+  const [isNoteWithAttach, setIsNoteWithAttach] = React.useState(false);
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
     React.useState(false);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
@@ -135,7 +136,7 @@ const AttachMediaModal = ({
         handlenoteimg(res?.data?.attachment);
         indexNo++;
         if (base64Data.length === indexNo) {
-          WorkFlowaddNoteFun();
+
         }
       }
     });
@@ -200,14 +201,13 @@ const AttachMediaModal = ({
     }
 
     if (base64Data.length === 0) {
-      setPhotoIsValid(false);
-      isValid = false;
+      setIsNoteWithAttach(false);
     } else {
-      setPhotoIsValid(true);
+      setIsNoteWithAttach(true);
     }
 
     if (isValid) {
-      await PostAttachmentMedia();
+      isNoteWithAttach ? await PostAttachmentMedia() : await WorkFlowaddNoteFun();
     }
   };
 
@@ -311,41 +311,28 @@ const AttachMediaModal = ({
                 </View>
 
                 <View style={WorkFlowModalStyles.errMainView}>
-                  {!titleIsValid && !descriptionIsValid && !photoIsValid && (
+                  {!titleIsValid && !descriptionIsValid &&  (
                     <Text style={WorkFlowModalStyles.errtxt}>
                       {Strings.ENTERALLFIELDS}
                     </Text>
                   )}
-                  {!titleIsValid && descriptionIsValid && !photoIsValid && (
-                    <Text style={WorkFlowModalStyles.errtxt}>
-                      {Strings.ENTERTITLEPHOTO}
-                    </Text>
-                  )}
-                  {!titleIsValid && !descriptionIsValid && photoIsValid && (
+
+                  {!titleIsValid && !descriptionIsValid && (
                     <Text style={WorkFlowModalStyles.errtxt}>
                       {Strings.ENTERTITLEDESC}
                     </Text>
                   )}
-                  {!titleIsValid && descriptionIsValid && photoIsValid && (
+                  {!titleIsValid && descriptionIsValid &&  (
                     <Text style={WorkFlowModalStyles.errtxt}>
                       {Strings.ENTERTITLE}
                     </Text>
                   )}
-                  {titleIsValid && !descriptionIsValid && !photoIsValid && (
-                    <Text style={WorkFlowModalStyles.errtxt}>
-                      {Strings.ENTERDESCPHOTO}
-                    </Text>
-                  )}
-                  {titleIsValid && !descriptionIsValid && photoIsValid && (
+                  {titleIsValid && !descriptionIsValid &&  (
                     <Text style={WorkFlowModalStyles.errtxt}>
                       {Strings.ENTERDESC}
                     </Text>
                   )}
-                  {titleIsValid && descriptionIsValid && !photoIsValid && (
-                    <Text style={WorkFlowModalStyles.errtxt}>
-                      {Strings.TAKEAPHOTO}
-                    </Text>
-                  )}
+
                 </View>
 
                 <View style={WorkFlowModalStyles.txtinptMainView}>
