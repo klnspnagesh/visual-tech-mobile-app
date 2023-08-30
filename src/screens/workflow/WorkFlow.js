@@ -505,6 +505,7 @@ const WorkFlow = ({route, navigation}) => {
                             workorder_workflow_step_notes={
                               item.notes.workorder_workflow_step_notes
                             } // Pass the updated notes as a prop
+                            sono={sono}
                           />
 
                           <View style={WorkFlowStyles.labelGap} />

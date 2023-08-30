@@ -60,6 +60,8 @@ export const IconSizes = {
   MEDIUMLARGE: 30,
   MEDIUMSMALLLARGE: 33,
   EXTRALARGE: 60,
+  SIZE40: 40,
+  SIZE30:30,
 };
 
 export const IconNames = {
@@ -93,6 +95,7 @@ export const IconNames = {
   CALL: 'call',
   VIDEOCAMS: 'videocam',
   MAIL: 'mail',
+  PENCIL: 'pencil',
 };
 export const FlexProps = {
   DIRECTIONROW: 'row',

@@ -104,13 +104,16 @@ export default {
   // Add note......
   TITLEERROR: 'Title Should not be empty',
   DESCRIPTIONERROR: 'Discription Should not be empty',
-  TILEDESCRIPTIONERROR: 'Title and Discription Should not be empty',
+  TILEDESCRIPTIONERROR: 'Title and Description Should not be empty',
   NOTEADDED: 'Note added successfully',
   NOTETITLE: 'Note Title ?',
   WORKORDER: 'Work Order #',
   NOTEDESC: ' Description',
   CREATED: 'Created : ',
   AREYOUSUREDELETE: '      Are you sure you want to delete note?',
+  NOTECONNOTBESAVEDDESC1:'This note cannot be saved without entering both a',
+  NOTECONNOTBESAVEDDESC2: 'Description and a Title. Please enter both or discard',
+  NOTECONNOTBESAVEDDESC3:'the note to continue.',
 
   // IconS......
   ARROWBACK: 'arrow-back',
@@ -287,4 +290,8 @@ export default {
   WOHISTORY: 'Work Order History',
   EMAILADDRESS: 'Email Address  :',
   SECONDARYCONTACT: 'Secondary Contact',
+
+  NOTECANNOTBESAVED:'Note Cannot be saved.',
+  RETURNTONOTE:'Return to Note',
+  DISCARD:'Discard',
 };

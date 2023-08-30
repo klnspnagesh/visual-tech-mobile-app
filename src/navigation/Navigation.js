@@ -20,6 +20,7 @@ import {
   EQUIPMENT,
   LIBRARY,
   NOTES,
+  SUPPORT_CHATS,
   ADDEDITNOTE,
   TOP_TABS_NAVIGATION,
   ADDTECHNICIAN,
@@ -47,6 +48,7 @@ import TagSearch from '../screens/workorder/search/TagSearch';
 import CustInfo from '../screens/customer/info/CustInfo';
 import CustLibrary from '../screens/customer/library/CustLibrary';
 import CustSettings from '../screens/customer/settings/CustSettings';
+import SupportChats from '../screens/workorderdetails/modals/SupportChats';
 
 const Stack = createNativeStackNavigator();
 
@@ -89,6 +91,13 @@ const Navigation = () => {
             <Stack.Screen
               name={NOTES}
               component={Notes}
+              options={{
+                headerShown: false,
+              }}
+            />
+            <Stack.Screen
+              name={SUPPORT_CHATS}
+              component={SupportChats}
               options={{
                 headerShown: false,
               }}

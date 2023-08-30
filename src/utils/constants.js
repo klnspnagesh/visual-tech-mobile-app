@@ -90,6 +90,7 @@ export const PHOTOCAMERASCREEN = 'PhotoCamreScreen';
 export const LIBRARY = 'Library';
 export const DYNAMIC_HEADER = 'DynamicHeader';
 export const NOTES = 'Notes';
+export const SUPPORT_CHATS = 'SUPPORT_CHATS';
 export const ADDEDITNOTE = 'AddEditNote';
 export const NOTEEDITDELETEMODAL = 'NoteEditDeleteModal';
 export const ADDTECHNICIAN = 'AddTechnician';

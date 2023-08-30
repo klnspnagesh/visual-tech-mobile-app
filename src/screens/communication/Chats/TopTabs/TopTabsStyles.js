@@ -4,11 +4,11 @@ import {FontsFamily, FontsValues} from '../../../../utils/Values';
 
 export const TopTabsStyles = StyleSheet.create({
   container: {
-    flex: 0.05,
     width: '100%',
+    height: 30,
     flexDirection: 'row',
     justifyContent: 'space-around',
-    alignItems: 'center',
+    alignItems: 'flex-end',
   },
   addbtnStyle: addMemembers => ({
     backgroundColor: addMemembers ? Colors.CHAT_TABS_BGC : Colors.white,

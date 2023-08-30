@@ -12,8 +12,8 @@ import {IconNames, IconSizes, ModalPositions} from '../../../utils/Values';
 import CustomerModal from '../../workorder/modals/customermodal/CustomerModal';
 import {shareFun} from '../../../services/WorkOrderService';
 import {SubNavigation} from '../../../navigation/SubNavigation';
-import {TAGSEARCH, BOTTOM_TAB_NAVIGATION} from '../../../utils/constants';
-import Strings from '../../../utils/Strings';
+import {TAGSEARCH,SUPPORT_CHATS} from '../../../utils/constants';
+
 
 const DetailHeaderModal = ({
   handleWorkFlowHeaderModal,
@@ -48,12 +48,14 @@ const DetailHeaderModal = ({
             <TouchableWithoutFeedback
               style={DetailModalStyles.wfHeadermodalView}>
               <View style={DetailModalStyles.wfHeadermodalView}>
-                <TouchableOpacity
-                  onPress={() =>
-                    navigation.navigate(BOTTOM_TAB_NAVIGATION, {
-                      screen: Strings.COMMUNICATION,
-                    })
-                  }>
+              <TouchableOpacity
+                  onPress={() => {
+                    SubNavigation({
+                      to: SUPPORT_CHATS,
+                      params: '',
+                      navigation: navigation,
+                    });
+                  }}>
                   <View style={DetailModalStyles.headerModal}>
                     <Icon
                       name={IconNames.MDCHATBUBBLEELLIPSES}

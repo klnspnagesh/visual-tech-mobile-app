@@ -46,6 +46,7 @@ const defaultPickerOptions = {
   height: DEFAULT_HEIGHT,
   width: DEFAULT_WITH,
 };
+import { getWorkFlowsAsync } from '../../services/WorkFlowService';
 
 const WorkFlowSteps = ({
   item,
@@ -56,10 +57,10 @@ const WorkFlowSteps = ({
   route,
   workorder_workflow_step_notes,
   onAddNote,
+  sono,
 }) => {
   console.log(item, 'test');
   const JobStatusValue = route.params.jobStatus;
-  const sono = route.params.sono;
   console.log(item, 'jiii');
 
   const [workflownotes, setworkflownotes] = React.useState(
@@ -108,7 +109,7 @@ const WorkFlowSteps = ({
     setIsToggleOn(text !== '');
     setEnteredData(prevData => ({...prevData, [stepId]: text}));
     if (onChange) {
-      onChange(item.name, text, stepId, sono);
+      onChange(item.name, text, stepId, route?.params?.sono);
     }
   };
 
@@ -132,6 +133,22 @@ const WorkFlowSteps = ({
       return null;
     }
   };
+
+  const getWorkOrdersDetails = React.useCallback(async () => {
+    const responseWorkFlows = await getWorkFlowsAsync(sono);
+    const source =
+      responseWorkFlows?.data?.workorder_workflow
+        .find(
+          workflow =>
+            workflow?.work_order_workflow_id ===
+            item?.work_order_workflow_id,
+        )
+        ?.Workflows_steps.find(
+          step => step?.workorder_step_id === item?.workorder_step_id,
+        )?.notes?.workorder_workflow_step_notes || [];
+
+        setworkflownotes(source);
+  }, [item?.work_order_workflow_id, item?.workorder_step_id,sono]);
 
   const NoteSuccess = val => {
     let x = [...workflownotes, val];
@@ -407,6 +424,9 @@ const WorkFlowSteps = ({
       reader.readAsDataURL(blob);
     });
   };
+  React.useEffect(() => {
+    getWorkOrdersDetails();
+  }, [getWorkOrdersDetails, isFocused]);
 
   return (
     <View
