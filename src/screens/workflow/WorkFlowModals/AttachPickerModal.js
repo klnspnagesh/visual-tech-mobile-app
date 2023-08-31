@@ -87,7 +87,6 @@ const AttachPickerModal = ({
     async item => {
       const user = await getUserFromStorageAsync(Strings.EMPID);
       const base64Content = await RNFS.readFile(item.uri, 'base64');
-      console.log(user, JSON.parse(user), 'vijay');
       const inpObj = {
         file_type: item.type,
         filename: item.name,
@@ -102,7 +101,6 @@ const AttachPickerModal = ({
 
       const res = await PostAttachMediaAsync(inpObj);
       if (res.success) {
-        console.log(res, 'line 111');
         mediapicker === 'true'
           ? handleMediaImg(res?.data?.attachment)
           : Alert.alert('clicked');

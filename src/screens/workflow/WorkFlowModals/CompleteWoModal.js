@@ -18,7 +18,6 @@ const CompleteWoModal = ({
   handleWoCloseModal,
   completeData,
 }) => {
-  console.log(completeData, 'line16');
 
   // const UpdateWorkFlows = React.useCallback(async () => {
 

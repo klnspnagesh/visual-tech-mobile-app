@@ -6,12 +6,11 @@ import {
   Image,
   ScrollView,
   FlatList,
-  Button,
 } from 'react-native';
 import {useIsFocused} from '@react-navigation/native';
 import {WorkFlowStyles} from './WorkFlowStyles';
 import Strings from '../../utils/Strings';
-import {FontsFamily, IconSizes} from '../../utils/Values';
+import { IconNames, IconSizes} from '../../utils/Values';
 import Icon from 'react-native-vector-icons/Ionicons';
 import AttachPickerModal from './WorkFlowModals/AttachPickerModal';
 import ToggleSwitch from './ToggleSwitch';
@@ -59,9 +58,8 @@ const WorkFlowSteps = ({
   onAddNote,
   sono,
 }) => {
-  console.log(item, 'test');
+
   const JobStatusValue = route.params.jobStatus;
-  console.log(item, 'jiii');
 
   const [workflownotes, setworkflownotes] = React.useState(
     workorder_workflow_step_notes,
@@ -121,15 +119,13 @@ const WorkFlowSteps = ({
         uri: contentUri,
       });
 
-      if (doc.type === 'success') {
+      if (doc.type === Strings.SUCCESS) {
         const filePath = doc.fileCopyUri;
         return filePath;
       } else {
-        console.log('Failed to get document details');
         return null;
       }
     } catch (error) {
-      console.error('Error getting document details:', error);
       return null;
     }
   };
@@ -175,7 +171,6 @@ const WorkFlowSteps = ({
       try {
         setRecVideo(!RecVideo);
         const {uri} = await camera.current.recordAsync();
-        console.log(uri, 'line 114');
 
         VESDK.openEditor(uri)
           .then(async result => {
@@ -184,17 +179,14 @@ const WorkFlowSteps = ({
               // setVideoObj(fileData);
               setvideoModalVisible(false);
             } catch (error) {
-              console.error('Error reading file:', error);
               setPhotoObj({});
               // setVideoObj({});
               setcameraModalVisible(false);
             }
           })
           .catch(error => {
-            console.error('VESDK error:', error);
           });
       } catch (error) {
-        console.error('Recording error:', error);
       }
     }
   };
@@ -242,6 +234,7 @@ const WorkFlowSteps = ({
       setIsToggleOn(true);
     }
   };
+  // Required for ref
   // const handleNoteOnlyToggle = () => {
   //   const Notepresent = workflownotes.length > 1;
   //   if (Notepresent) {
@@ -339,13 +332,10 @@ const WorkFlowSteps = ({
   };
 
   const recognizeTextFromImage = async path => {
-    console.log(path, 'path');
     try {
       const recognizedText = await TextRecognition.recognize(path);
-      console.log(recognizedText, '307');
       setText(recognizedText.text);
     } catch (err) {
-      console.error(err, '310');
       setText('');
     }
     setProgress(0);
@@ -354,11 +344,10 @@ const WorkFlowSteps = ({
   const recognizeFromCamera = async (options = defaultPickerOptions) => {
     try {
       const image = await ImagePicker.openCamera(options);
-      console.log(image, 'testingcameraimg');
       setImgSrc({uri: image.path});
       await recognizeTextFromImage(image.path);
     } catch (err) {
-      if (err.message !== 'User cancelled image selection') {
+      if (err.message !== Strings.USERCALLEDIMGSECTION) {
         console.error(err);
       }
     }
@@ -368,26 +357,22 @@ const WorkFlowSteps = ({
     try {
       let res;
       switch (type) {
-        case 'DocumentPickerTabs.PICKIMAGE':
+        case Strings.DOCPICKERTABS:
           res = await DocumentPicker.pick({
             type: [DocumentPicker.types.images],
             allowMultiSelection: false, // Allow single image selection for text recognition
           });
 
           if (res) {
-            console.log(res, 'Selected image');
-
             // Convert content URI to file path
             const filePath = await getContentUriFilePath(res.uri);
             if (filePath) {
-              console.log('File path:', filePath);
 
               // Set the picked image source and process it
               setpickImgSrc({uri: filePath});
               // await recognizeTextFromImage(filePath);
               // processImage(filePath);
             } else {
-              console.log('Failed to convert content URI to file path');
             }
           }
 
@@ -396,7 +381,6 @@ const WorkFlowSteps = ({
           break;
       }
     } catch (err) {
-      console.log(err);
     }
   };
 
@@ -406,9 +390,7 @@ const WorkFlowSteps = ({
       const recognizedText = await TextRecognition.recognizeFromBase64(
         base64Data,
       );
-      console.log(recognizedText);
     } catch (error) {
-      console.error('Error recognizing text:', error);
     }
   };
 
@@ -432,7 +414,7 @@ const WorkFlowSteps = ({
     <View
       key={item.name}
       pointerEvents={JobStatusValue === 'Completed' ? 'none' : 'auto'}>
-      {console.log(textInputValues, 'textValues')}
+      {}
       <View key={item.name}>
         {item.type === ContentTypes.CONTENT_TYPE ? (
           <View>
@@ -512,8 +494,8 @@ const WorkFlowSteps = ({
                     <TouchableOpacity
                       onPress={() => setimageViewExpanded(false)}>
                       <Icon
-                        name="chevron-up-outline"
-                        size={22}
+                        name={IconNames.CHEVRONUPOUTLINE}
+                        size={IconSizes.MEDIUM}
                         color={Colors.black2}
                         style={Workorderstyles.imgLstIcon}
                       />
@@ -729,8 +711,8 @@ const WorkFlowSteps = ({
                     <TouchableOpacity
                       onPress={() => setimageViewExpanded(false)}>
                       <Icon
-                        name="chevron-up-outline"
-                        size={22}
+                        name={IconNames.CHEVRONUPOUTLINE}
+                        size={IconSizes.MEDIUM}
                         color={Colors.black2}
                         style={Workorderstyles.imgLstIcon}
                       />
@@ -755,7 +737,7 @@ const WorkFlowSteps = ({
                       customerName: route.params.customerName,
                       work_order_workflow_id: item.work_order_workflow_id,
                       workorder_step_id: item.workorder_step_id,
-                      action: 'WORKFLOW_SETP_NOTE',
+                      action: Strings.WORKFLOWSTEPSNOTE,
                     },
                     navigation: navigation,
                   });
@@ -831,7 +813,7 @@ const WorkFlowSteps = ({
               <View style={WorkFlowStyles.dropDownMainView}>
                 <View style={WorkFlowStyles.dropDownSubView}>
                   <Text style={WorkFlowStyles.dropdownStatusTxt}>
-                    {selectedOption || 'Select Here to Open Drop Down'}
+                    {selectedOption || Strings.SELECTOPENDROPDOWN}
                   </Text>
                   {isDropDownExpanded ? (
                     <Icon
@@ -842,7 +824,7 @@ const WorkFlowSteps = ({
                   ) : (
                     <Icon
                       style={WorkFlowStyles.arrowstyle}
-                      name={'chevron-back-outline'}
+                      name={IconNames.CHEVRONBACKOUTLINE}
                       size={IconSizes.MEDIUM}
                     />
                   )}
@@ -914,13 +896,13 @@ const WorkFlowSteps = ({
                 <View style={WorkFlowStyles.checkmarkView}>
                   {checked ? (
                     <Icon
-                      name="checkmark"
+                      name={IconNames.CHECKMARK}
                       size={IconSizes.LARGE}
                       style={WorkFlowStyles.checkMark}
                     />
                   ) : (
                     <Icon
-                      name="stop"
+                      name={IconNames.STOP}
                       size={IconSizes.LARGE}
                       color={Colors.white}
                       style={WorkFlowStyles.checkMark}
@@ -962,9 +944,9 @@ const WorkFlowSteps = ({
                   }}>
                   <View style={WorkFlowStyles.titleSubView}>
                     <Icon
-                      name={'pencil'}
+                      name={IconNames.PENCIL}
                       style={WorkFlowStyles.editIconView}
-                      size={20}
+                      size={IconSizes.SMALL}
                     />
                     <View>
                       <Text style={WorkFlowStyles.titleofStepDropdown}>
@@ -1032,7 +1014,7 @@ const WorkFlowSteps = ({
                         customerName: route.params.customerName,
                         work_order_workflow_id: item.work_order_workflow_id,
                         workorder_step_id: item.workorder_step_id,
-                        action: 'WORKFLOW_SETP_NOTE',
+                        action: Strings.WORKFLOWSTEPSNOTE,
                         isFocused: isFocused,
                       },
                       navigation: navigation,
@@ -1079,24 +1061,20 @@ const WorkFlowSteps = ({
               )}
             </View>
 
-            <View style={{marginTop: 4}}>
+            <View style={WorkFlowStyles.titleMargin}>
               <View>
                 <View style={WorkFlowStyles.titleSubView}>
                   <View
-                    style={{
-                      flex: 1,
-                      flexDirection: 'row',
-                      justifyContent: 'space-between',
-                    }}>
-                    <View style={{flexDirection: 'row'}}>
+                    style={WorkFlowStyles.titleSubView3}>
+                    <View style={WorkFlowStyles.titleFlexView}>
                       <Icon
-                        name={'mic-outline'}
+                        name={IconNames.MICOUTLINE}
                         style={WorkFlowStyles.editIconView}
-                        size={28}
+                        size={IconSizes.EXTRAL}
                       />
-                      <View style={{marginTop: 5}}>
+                      <View style={WorkFlowStyles.speechView}>
                         <Text style={WorkFlowStyles.titleofStepDropdown}>
-                          Speech To Text
+                          {Strings.SPEECHTOTEXT}
                         </Text>
                       </View>
                       <View style={WorkFlowStyles.starView}>
@@ -1131,23 +1109,12 @@ const WorkFlowSteps = ({
                 /> */}
                 <TouchableOpacity
                   onPress={startListening}
-                  style={{alignSelf: 'center'}}>
+                  style={WorkFlowStyles.speechSelf}>
                   <View
-                    style={{
-                      height: 27,
-                      width: (WINDOWWIDTH * 90) / 100,
-                      backgroundColor: '#1A60A3',
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      borderRadius: 5,
-                    }}>
+                    style={WorkFlowStyles.listionView}>
                     <Text
-                      style={{
-                        color: 'white',
-                        letterSpacing: 0.5,
-                        fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                      }}>
-                      {isListening ? 'Stop...' : 'Start  Speaking'}
+                      style={WorkFlowStyles.listionText}>
+                      {isListening ? Strings.STOPDOTDOTDOT : Strings.STARTSPEAK}
                     </Text>
                   </View>
                 </TouchableOpacity>
@@ -1155,25 +1122,11 @@ const WorkFlowSteps = ({
                 {recognizedText ? (
                   <View>
                     <Text
-                      style={{
-                        marginTop: 5,
-                        fontWeight: 'bold',
-                        fontSize: 14,
-                        letterSpacing: 0.5,
-                        fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                      }}>
-                      Recognized Text :
+                      style={WorkFlowStyles.reconiseText}>
+                      {Strings.RECOGNIZEDOFTEXT}
                     </Text>
                     <Text
-                      style={{
-                        marginTop: 4,
-                        paddingHorizontal: 12,
-                        fontSize: 14,
-                        letterSpacing: 0.5,
-                        borderWidth: 1,
-                        borderColor: 'grey',
-                        borderRadius: 4,
-                      }}>
+                      style={WorkFlowStyles.reconiseText2}>
                       {recognizedText}
                     </Text>
                   </View>
@@ -1183,17 +1136,17 @@ const WorkFlowSteps = ({
               </View>
             </View>
 
-            <View style={{marginTop: 5}}>
+            <View style={WorkFlowStyles.scanView}>
               <View>
                 <View style={WorkFlowStyles.titleSubView}>
                   <Icon
-                    name={'scan-outline'}
+                    name={IconNames.SCANOUTLINE}
                     style={WorkFlowStyles.editIconView}
-                    size={28}
+                    size={IconSizes.EXTRAL}
                   />
-                  <View style={{marginTop: 5}}>
+                  <View style={WorkFlowStyles.scanSubView}>
                     <Text style={WorkFlowStyles.titleofStepDropdown}>
-                      Scan Data from Image
+                      {Strings.SCANDATAFROMIMG}
                     </Text>
                   </View>
                   <View style={WorkFlowStyles.starView}>
@@ -1209,53 +1162,27 @@ const WorkFlowSteps = ({
                 }}
               /> */}
               <View
-                style={{
-                  flex: 1,
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                }}>
+                style={WorkFlowStyles.reconizeFromCamView}>
                 <TouchableOpacity
                   onPress={() => {
                     recognizeFromCamera();
                   }}>
                   <View
-                    style={{
-                      height: 27,
-                      width: (WINDOWWIDTH * 40) / 100,
-                      backgroundColor: '#1A60A3',
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      borderRadius: 5,
-                    }}>
+                    style={WorkFlowStyles.camMainView}>
                     <Text
-                      style={{
-                        color: 'white',
-                        letterSpacing: 0.5,
-                        fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                      }}>
+                      style={WorkFlowStyles.camText}>
                       Camera
                     </Text>
                   </View>
                 </TouchableOpacity>
                 <TouchableOpacity
                   onPress={() => {
-                    openDocumentPicker('DocumentPickerTabs.PICKIMAGE');
+                    openDocumentPicker(Strings.DOCPICKERTABS);
                   }}>
                   <View
-                    style={{
-                      height: 27,
-                      width: (WINDOWWIDTH * 40) / 100,
-                      backgroundColor: '#1A60A3',
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      borderRadius: 5,
-                    }}>
+                    style={WorkFlowStyles.galleryView}>
                     <Text
-                      style={{
-                        color: 'white',
-                        letterSpacing: 0.5,
-                        fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                      }}>
+                      style={WorkFlowStyles.galleryText}>
                       Gallery
                     </Text>
                   </View>
@@ -1264,25 +1191,11 @@ const WorkFlowSteps = ({
               {text ? (
                 <View>
                   <Text
-                    style={{
-                      marginTop: 5,
-                      fontWeight: 'bold',
-                      fontSize: 14,
-                      letterSpacing: 0.5,
-                      fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                    }}>
-                    Recognized Data :
+                    style={WorkFlowStyles.recognizedData}>
+                    {Strings.RECOGNIZDATA}
                   </Text>
                   <Text
-                    style={{
-                      marginTop: 4,
-                      paddingHorizontal: 12,
-                      fontSize: 14,
-                      letterSpacing: 0.5,
-                      borderWidth: 1,
-                      borderColor: 'grey',
-                      borderRadius: 4,
-                    }}>
+                    style={WorkFlowStyles.emptyText}>
                     {text}
                   </Text>
                 </View>

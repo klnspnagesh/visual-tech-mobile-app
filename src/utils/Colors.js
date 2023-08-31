@@ -78,4 +78,5 @@ export default {
   CHAT_TABS_BGC: '#F3F4F4',
   DEFAULTGREY:'grey',
   DEFAULTNONE:'none',
+  DARKREF:'#f0f5f5',
 };

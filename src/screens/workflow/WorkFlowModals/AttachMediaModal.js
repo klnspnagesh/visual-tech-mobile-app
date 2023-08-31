@@ -41,9 +41,6 @@ const AttachMediaModal = ({
   handlenoteimg,
   action,
 }) => {
-  console.log(route, 'route');
-  console.log(photoObj, 'line40');
-  console.log(videoObj, 'line42');
   const {sono, custNo} = route.params;
   const workordStepId = Item.workorder_step_id;
   const workordworkFlowId = Item.work_order_workflow_id;
@@ -52,12 +49,10 @@ const AttachMediaModal = ({
   const [title, setTitle] = React.useState('');
   const [mediathumbnail, setmediathumbnail] = React.useState([]);
   const [discription, setDiscription] = React.useState('');
-  const webviewRef = React.useRef(null);
 
   const [loading, setLoading] = React.useState(false);
   const [titleIsValid, setTitleIsValid] = React.useState(true);
   const [descriptionIsValid, setDescriptionIsValid] = React.useState(true);
-  const [isNoteOnly, setIsNoteOnly] = React.useState(false);
   const [isNoteWithAttach, setIsNoteWithAttach] = React.useState(false);
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
     React.useState(false);
@@ -100,9 +95,7 @@ const AttachMediaModal = ({
   //    setWorkOrderAttachments(it.uri);
   // };
   const handleimgChange = img => {
-    console.log(img, 'vijay');
     setmediathumbnail([...mediathumbnail, img.thumbnail]);
-    console.log([...mediathumbnail, img.thumbnail][0], 'vijay');
 
     // const newThumbnail = {
     //   base64: img.thumbnail,
@@ -136,14 +129,12 @@ const AttachMediaModal = ({
         handlenoteimg(res?.data?.attachment);
         indexNo++;
         if (base64Data.length === indexNo) {
-
         }
       }
     });
   };
 
   const convertToBase64 = React.useCallback(async () => {
-    console.log(photoObj, 'line144');
     try {
       if (photoObj?.image) {
         const fileUri = photoObj.image;
@@ -171,12 +162,9 @@ const AttachMediaModal = ({
           fileType: 'video/mp4',
           fileName: fileName,
         };
-        console.log(imageObj, 'nageshkl');
         setBase64Data(prevData => [...prevData, imageObj]);
       }
-    } catch (error) {
-      console.log(error, '121line');
-    }
+    } catch (error) {}
   }, [photoObj]);
 
   // const handleSaveNoteAndAttachment = async () => {
@@ -207,12 +195,13 @@ const AttachMediaModal = ({
     }
 
     if (isValid) {
-      isNoteWithAttach ? await PostAttachmentMedia() : await WorkFlowaddNoteFun();
+      isNoteWithAttach
+        ? await PostAttachmentMedia()
+        : await WorkFlowaddNoteFun();
     }
   };
 
   const combinedImages = [
-    console.log(base64Data, 'nageshk'),
     ...base64Data.map(item => ({
       uri:
         item.fileType !== 'video/mp4'
@@ -227,7 +216,6 @@ const AttachMediaModal = ({
     })),
   ];
   const navToImg = (it, index) => {
-    console.log(it, 'image');
     setImageModalVisible(true);
     setImageindex(index);
     SetWoImage(it);
@@ -311,7 +299,7 @@ const AttachMediaModal = ({
                 </View>
 
                 <View style={WorkFlowModalStyles.errMainView}>
-                  {!titleIsValid && !descriptionIsValid &&  (
+                  {!titleIsValid && !descriptionIsValid && (
                     <Text style={WorkFlowModalStyles.errtxt}>
                       {Strings.ENTERALLFIELDS}
                     </Text>
@@ -322,17 +310,16 @@ const AttachMediaModal = ({
                       {Strings.ENTERTITLEDESC}
                     </Text>
                   )}
-                  {!titleIsValid && descriptionIsValid &&  (
+                  {!titleIsValid && descriptionIsValid && (
                     <Text style={WorkFlowModalStyles.errtxt}>
                       {Strings.ENTERTITLE}
                     </Text>
                   )}
-                  {titleIsValid && !descriptionIsValid &&  (
+                  {titleIsValid && !descriptionIsValid && (
                     <Text style={WorkFlowModalStyles.errtxt}>
                       {Strings.ENTERDESC}
                     </Text>
                   )}
-
                 </View>
 
                 <View style={WorkFlowModalStyles.txtinptMainView}>
@@ -360,7 +347,10 @@ const AttachMediaModal = ({
 
                 <View style={WorkFlowModalStyles.firstView}>
                   {combinedImages.length > 0
-                    ? (console.log(combinedImages, 'kkkk'),
+                    ? (console.assert(
+                        'Logger Info trace in WorkFlowaddNoteFun : ',
+                        combinedImages,
+                      ),
                       (
                         <View style={WorkFlowModalStyles.secondView}>
                           <ScrollView
@@ -393,7 +383,9 @@ const AttachMediaModal = ({
                       ))
                     : ''}
                 </View>
-                {/* <View style={WorkFlowModalStyles.secondView}>
+                {/*
+Required code for future ref
+                <View style={WorkFlowModalStyles.secondView}>
                   <ScrollView horizontal showsHorizontalScrollIndicator={true}>
                     <View style={WorkFlowModalStyles.imgMainView}>
                       <View style={WorkFlowModalStyles.imgSubView}>

@@ -312,7 +312,7 @@ const WorkFlow = ({route, navigation}) => {
         </View>
       ) : (
         <View>
-          {console.log(workflowData, 'Nageshhhhhh')}
+          {}
           {workflows.length > 0 ? (
             <View>
               {workflows.map((it, index) => (
