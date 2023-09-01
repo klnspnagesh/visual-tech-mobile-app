@@ -24,7 +24,7 @@ export const loginAsync = async (username, password, companyId) => {
       .fetch(
         APIMETHODS.GET,
         DEV_NINEPACK_URL +
-          `/auth/${username}/${password}/company/${companyId}?sponsor_id=12&ip_address=12&os=12&device=12&app_type=12`,
+        `/auth/${username}/${password}/company/${companyId}?sponsor_id=12&ip_address=12&os=12&device=12&app_type=virtual tech mobile`,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
