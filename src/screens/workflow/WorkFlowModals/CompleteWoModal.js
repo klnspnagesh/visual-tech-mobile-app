@@ -11,7 +11,6 @@ import CustomText from '../../../components/atoms/CustomText';
 import CustomButton from '../../../components/atoms/CustomButton';
 import Strings from '../../../utils/Strings';
 import {WorkFlowModalStyles} from './WorkFlowModalStyles';
-import {updateWorkFlowAsync} from '../../../services/WorkFlowService';
 
 const CompleteWoModal = ({
   handleCompleteWoModal,
@@ -19,17 +18,6 @@ const CompleteWoModal = ({
   completeData,
 }) => {
 
-  // const UpdateWorkFlows = React.useCallback(async () => {
-
-  //   const requestBody = {
-  //     note: discription,
-  //     title: title,
-  //     technician: user,
-  //   };
-  //   const res = await updateWorkFlowAsync(sono);
-  //   // setworkflows(res?.data?.workorder_workflow);
-  //   // setLoading(false);
-  // }, [sono]);
 
   return (
     <View>

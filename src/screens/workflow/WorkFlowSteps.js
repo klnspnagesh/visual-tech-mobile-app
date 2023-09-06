@@ -29,7 +29,6 @@ import CameraModal from './CameraModal';
 import VideoModal from './VideoModal';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {VESDK} from 'react-native-videoeditorsdk';
-import RNFS from 'react-native-fs';
 import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
 import Voice from '@react-native-voice/voice';
 import ImagePicker from 'react-native-image-crop-picker';
@@ -102,16 +101,16 @@ const WorkFlowSteps = ({
   const [progress, setProgress] = React.useState(0);
 
   const isFocused = useIsFocused();
-  const handleTextInputChange = (key, text, stepId) => {
-    setTextInputValues(prevValues => ({...prevValues, [key]: text}));
-    setIsToggleOn(text !== '');
-    setEnteredData(prevData => ({...prevData, [stepId]: text}));
+  const handleTextInputChange = (key, text2, stepId) => {
+    setTextInputValues(prevValues => ({...prevValues, [key]: text2}));
+    textInputValues;
+    setIsToggleOn(text2 !== '');
+    setEnteredData(prevData => ({...prevData, [stepId]: text2}));
     if (onChange) {
       onChange(item.name, text, stepId, route?.params?.sono);
     }
+    setSelectedNoteId2(null);
   };
-
-  // React.useEffect(() => {}, [isFocused]);
 
   const getContentUriFilePath = async contentUri => {
     try {
@@ -180,7 +179,7 @@ const WorkFlowSteps = ({
               setvideoModalVisible(false);
             } catch (error) {
               setPhotoObj({});
-              // setVideoObj({});
+              setVideoObj({});
               setcameraModalVisible(false);
             }
           })
@@ -208,6 +207,7 @@ const WorkFlowSteps = ({
 
   const handleDateChange = date => {
     setSelectedDate(date);
+    selectedDate;
   };
 
   const handleimgChange = img => {
@@ -327,24 +327,26 @@ const WorkFlowSteps = ({
 
   const startListening = async () => {
     try {
-      await Voice.start('en-US'); // Start voice recognition with the specified locale
+      await Voice.start('en-US');
     } catch (e) {}
   };
 
   const recognizeTextFromImage = async path => {
     try {
-      const recognizedText = await TextRecognition.recognize(path);
-      setText(recognizedText.text);
+      const recognizedText2 = await TextRecognition.recognize(path);
+      setText(recognizedText2.text);
     } catch (err) {
       setText('');
     }
     setProgress(0);
+    progress;
   };
 
   const recognizeFromCamera = async (options = defaultPickerOptions) => {
     try {
       const image = await ImagePicker.openCamera(options);
       setImgSrc({uri: image.path});
+      imgSrc;
       await recognizeTextFromImage(image.path);
     } catch (err) {
       if (err.message !== Strings.USERCALLEDIMGSECTION) {
@@ -360,18 +362,14 @@ const WorkFlowSteps = ({
         case Strings.DOCPICKERTABS:
           res = await DocumentPicker.pick({
             type: [DocumentPicker.types.images],
-            allowMultiSelection: false, // Allow single image selection for text recognition
+            allowMultiSelection: false,
           });
 
           if (res) {
-            // Convert content URI to file path
             const filePath = await getContentUriFilePath(res.uri);
             if (filePath) {
-
-              // Set the picked image source and process it
               setpickImgSrc({uri: filePath});
-              // await recognizeTextFromImage(filePath);
-              // processImage(filePath);
+              pickimgSrc;
             } else {
             }
           }
@@ -384,28 +382,6 @@ const WorkFlowSteps = ({
     }
   };
 
-  const processImage = async imageUri => {
-    try {
-      const base64Data = await convertUriToBase64(imageUri);
-      const recognizedText = await TextRecognition.recognizeFromBase64(
-        base64Data,
-      );
-    } catch (error) {
-    }
-  };
-
-  const convertUriToBase64 = async uri => {
-    const response = await fetch(uri);
-    const blob = await response.blob();
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        resolve(reader.result);
-      };
-      reader.onerror = reject;
-      reader.readAsDataURL(blob);
-    });
-  };
   React.useEffect(() => {
     getWorkOrdersDetails();
   }, [getWorkOrdersDetails, isFocused]);
@@ -543,10 +519,10 @@ const WorkFlowSteps = ({
             <View style={WorkFlowStyles.textInptStyle}>
               <View style={WorkFlowStyles.searchandtextView}>
                 <Search
-                  onChangeText={text =>
+                  onChangeText={text2 =>
                     handleTextInputChange(
                       item.name,
-                      text,
+                      text2,
                       item.workorder_step_id,
                     )
                   }
@@ -1044,9 +1020,7 @@ const WorkFlowSteps = ({
                               item={item}
                               params={route.params}
                               action={false}
-                              // refresh={isFocused}
                               selectedNoteId={selectedNoteId2}
-                              // id={id}
                             />
                           )}
                         />

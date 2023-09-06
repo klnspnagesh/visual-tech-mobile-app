@@ -21,8 +21,6 @@ import {PostAttachMediaAsync} from '../../../services/WorkFlowService';
 import Loader from '../../../utils/Loader';
 import Icon from 'react-native-vector-icons/Ionicons';
 import AttachPickerModal from './AttachPickerModal';
-import {MimeTypeEnum, base64Prefix} from '../../../utils/Values';
-import {WebView} from 'react-native-webview';
 import {WoListImageModal} from '../../workorder/modals/wolistimagemodal/WoListImageModal';
 
 const AttachMediaModal = ({
@@ -57,9 +55,8 @@ const AttachMediaModal = ({
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
     React.useState(false);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
-  const [imageindex, setImageindex] = React.useState(0);
   const [WoImage, SetWoImage] = React.useState('');
-  const [workOrderAttachments, setWorkOrderAttachments] = React.useState('');
+
 
   const WorkFlowaddNoteFun = async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
@@ -89,21 +86,9 @@ const AttachMediaModal = ({
     } catch (err) {}
   };
 
-  // const handleImageIndex = activeIndex => {
-  //   setImageindex(activeIndex);
-  //   // SetWoImage(workOrderAttachments[activeIndex]);
-  //    setWorkOrderAttachments(it.uri);
-  // };
   const handleimgChange = img => {
     setmediathumbnail([...mediathumbnail, img.thumbnail]);
 
-    // const newThumbnail = {
-    //   base64: img.thumbnail,
-    //   fileType: 'image/jpeg', // Adjust the file type if needed
-    //   fileName: 'mediathumbnail.jpg', // Adjust the file name if needed
-    // };
-
-    // setBase64Data(prevData => [...prevData, newThumbnail]);
   };
 
   const PostAttachmentMedia = async () => {
@@ -167,10 +152,6 @@ const AttachMediaModal = ({
     } catch (error) {}
   }, [photoObj]);
 
-  // const handleSaveNoteAndAttachment = async () => {
-  //   await PostAttachmentMedia();
-  // };
-
   const handleSaveNoteAndAttachment = async () => {
     let isValid = true;
 
@@ -207,20 +188,14 @@ const AttachMediaModal = ({
         item.fileType !== 'video/mp4'
           ? `data:image/jpeg;base64,${item.base64}`
           : `data:video/mp4;base64,${item.base64}`,
-      type: item.fileType, // You might want to store the file type
+      type: item.fileType,
     })),
 
     ...mediathumbnail.map(item => ({
       uri: item,
-      type: 'image/jpeg', // You might need to adjust the type
+      type: 'image/jpeg',
     })),
   ];
-  const navToImg = (it, index) => {
-    setImageModalVisible(true);
-    setImageindex(index);
-    SetWoImage(it);
-    setWorkOrderAttachments(it.uri);
-  };
 
   React.useEffect(() => {
     convertToBase64();
@@ -362,8 +337,6 @@ const AttachMediaModal = ({
                                   (item, index) =>
                                     item?.uri?.length > 0 && (
                                       <TouchableOpacity>
-                                        {/* key={index}//the commented code will be used in further implementation
-                                        onPress={() => navToImg(item, index)}> */}
                                         <Image
                                           source={{
                                             uri:
@@ -383,45 +356,6 @@ const AttachMediaModal = ({
                       ))
                     : ''}
                 </View>
-                {/*
-Required code for future ref
-                <View style={WorkFlowModalStyles.secondView}>
-                  <ScrollView horizontal showsHorizontalScrollIndicator={true}>
-                    <View style={WorkFlowModalStyles.imgMainView}>
-                      <View style={WorkFlowModalStyles.imgSubView}>
-                        {combinedImages.map((item, index) => (
-                          <TouchableOpacity
-                            key={index}
-                            onPress={() => navToImg(item, index)}>
-                            {item.type === 'image/jpeg' ||
-                            item.type === 'image/png' ? (
-                              <Image
-                                source={{uri: item.uri}}
-                                style={WorkFlowModalStyles.imgStyle}
-                              />
-                            ) : (
-                              <Image
-                                source={{
-                                  uri: `data:image/jpeg;base64,${videoObj}`,
-                                }}
-                                style={{height: 40, width: 40}}
-                              />
-                            )}
-                          </TouchableOpacity>
-                        ))}
-                      </View>
-                    </View>
-                  </ScrollView>
-                </View> */}
-
-                {/* <View style={{flex: 1}}>
-                    <Image
-                      source={{
-                        uri: mediathumbnail,
-                      }}
-                      style={WorkFlowModalStyles.imgStyle}
-                    />
-                  </View> */}
 
                 <View style={WorkFlowModalStyles.saveandclosebtnsView}>
                   <TouchableOpacity
@@ -465,17 +399,15 @@ Required code for future ref
         selectedStep={Item}
         mediapicker="true"
         handleMediaImg={handleimgChange}
-        // handleimg={handleimgChange}
       />
       <WoListImageModal
         ImageModal={() => setImageModalVisible(false)}
         handleImage={ImageModalVisible}
         activeObject={WoImage}
         customerNum={custNo}
-        workOrderAttachments={workOrderAttachments}
+        workOrderAttachments={0}
         SetActiveObject={SetWoImage}
-        Index={imageindex}
-        //  handleImageIndex={handleImageIndex}
+        Index={0}
       />
     </View>
   );
