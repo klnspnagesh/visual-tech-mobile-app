@@ -32,10 +32,8 @@ import {VESDK} from 'react-native-videoeditorsdk';
 import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
 import Voice from '@react-native-voice/voice';
 import ImagePicker from 'react-native-image-crop-picker';
-// import TextRecognition from 'react-native-text-recognition';
 import TextRecognition from '@react-native-ml-kit/text-recognition';
 import DocumentPicker from 'react-native-document-picker';
-// Import the function that handles content URIs
 
 const DEFAULT_HEIGHT = 500;
 const DEFAULT_WITH = 600;
@@ -175,7 +173,6 @@ const WorkFlowSteps = ({
           .then(async result => {
             try {
               setPhotoObj(result);
-              // setVideoObj(fileData);
               setvideoModalVisible(false);
             } catch (error) {
               setPhotoObj({});
@@ -234,13 +231,7 @@ const WorkFlowSteps = ({
       setIsToggleOn(true);
     }
   };
-  // Required for ref
-  // const handleNoteOnlyToggle = () => {
-  //   const Notepresent = workflownotes.length > 1;
-  //   if (Notepresent) {
-  //     setIsToggleOn(prevState => !prevState);
-  //   }
-  // };
+
   const handleNoteOnlyToggle = () => {
     const hasAttachments = workflownotes.length > 0;
     if (hasAttachments) {
@@ -1076,11 +1067,6 @@ const WorkFlowSteps = ({
                   </View>
                 </View>
 
-                {/* <Button
-                  title={isListening ? 'Stop...' : 'Start Speaking'}
-                  onPress={startListening}
-                  disabled={isListening}
-                /> */}
                 <TouchableOpacity
                   onPress={startListening}
                   style={WorkFlowStyles.speechSelf}>
@@ -1129,12 +1115,6 @@ const WorkFlowSteps = ({
                 </View>
               </View>
 
-              {/* <Button
-                title="Take a Picture"
-                onPress={() => {
-                  recognizeFromCamera();
-                }}
-              /> */}
               <View
                 style={WorkFlowStyles.reconizeFromCamView}>
                 <TouchableOpacity
@@ -1198,7 +1178,6 @@ const WorkFlowSteps = ({
         mode="date"
         onConfirm={handleConfirm}
         onCancel={hideDatePicker}
-        // date={selectedDate}
       />
 
       <WoListImageModal
@@ -1233,8 +1212,6 @@ const WorkFlowSteps = ({
         handleWorkflowAddedNote={NoteSuccess}
         handlenoteimg={handlenoteImageFun}
         videoObj={videoObj}
-        // selectedStep={item}
-        // handleimg={handleimgChange}
       />
       <CameraModal
         handleCameraModal={() => setcameraModalVisible(false)}
