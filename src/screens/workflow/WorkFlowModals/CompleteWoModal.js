@@ -15,7 +15,6 @@ import {WorkFlowModalStyles} from './WorkFlowModalStyles';
 const CompleteWoModal = ({
   handleCompleteWoModal,
   handleWoCloseModal,
-  completeData,
 }) => {
 
 
