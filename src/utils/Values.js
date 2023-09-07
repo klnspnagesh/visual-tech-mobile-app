@@ -57,6 +57,7 @@ export const IconSizes = {
   SMALL2: 14,
   MEDIUM: 22,
   LARGE: 25,
+  EXTRAL:28,
   MEDIUMLARGE: 30,
   MEDIUMSMALLLARGE: 33,
   EXTRALARGE: 60,
@@ -65,6 +66,8 @@ export const IconSizes = {
 };
 
 export const IconNames = {
+  SCANOUTLINE:'scan-outline',
+  MICOUTLINE: 'mic-outline',
   CLOSE: 'close',
   SAVE: 'save',
   CHECKMARK: 'checkmark',

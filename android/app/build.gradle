@@ -2,7 +2,6 @@ apply plugin: "com.android.application"
 apply plugin: "com.facebook.react"
 apply plugin: 'ly.img.android.sdk'
 apply plugin: 'kotlin-android'
-
 imglyConfig {
     modules {
         include 'ui:text'
@@ -189,6 +188,8 @@ dependencies {
 
 
 implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.6.10"
+
+
 
     debugImplementation("com.facebook.flipper:flipper:${FLIPPER_VERSION}")
     debugImplementation("com.facebook.flipper:flipper-network-plugin:${FLIPPER_VERSION}") {

@@ -1,5 +1,5 @@
-import React from 'react';
-import {Text, View, TouchableOpacity, ScrollView} from 'react-native';
+import React, {useState} from 'react';
+import {View, Text, ScrollView, TouchableOpacity} from 'react-native';
 import {
   Collapse,
   CollapseHeader,

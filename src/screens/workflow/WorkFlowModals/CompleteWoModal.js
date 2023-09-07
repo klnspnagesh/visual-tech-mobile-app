@@ -10,9 +10,14 @@ import {
 import CustomText from '../../../components/atoms/CustomText';
 import CustomButton from '../../../components/atoms/CustomButton';
 import Strings from '../../../utils/Strings';
-import { WorkFlowModalStyles } from './WorkFlowModalStyles';
+import {WorkFlowModalStyles} from './WorkFlowModalStyles';
 
-const CompleteWoModal = ({handleCompleteWoModal, handleWoCloseModal}) => {
+const CompleteWoModal = ({
+  handleCompleteWoModal,
+  handleWoCloseModal,
+}) => {
+
+
   return (
     <View>
       <Modal
@@ -26,9 +31,11 @@ const CompleteWoModal = ({handleCompleteWoModal, handleWoCloseModal}) => {
           <View style={WorkFlowModalStyles.centeredView}>
             <TouchableWithoutFeedback style={WorkFlowModalStyles.pswdmodalView}>
               <View style={WorkFlowModalStyles.pswdmodalView}>
-                <View
-                  style={WorkFlowModalStyles.txtView}>
-                  <CustomText txtStyle={WorkFlowModalStyles.headertext} text={Strings.UPDATEWOSTATUS} />
+                <View style={WorkFlowModalStyles.txtView}>
+                  <CustomText
+                    txtStyle={WorkFlowModalStyles.headertext}
+                    text={Strings.UPDATEWOSTATUS}
+                  />
                   <TouchableOpacity onPress={handleCompleteWoModal}>
                     <Image
                       source={require('../../../assets/Images/close.png')}
@@ -37,7 +44,9 @@ const CompleteWoModal = ({handleCompleteWoModal, handleWoCloseModal}) => {
                   </TouchableOpacity>
                 </View>
                 <View style={WorkFlowModalStyles.completeWoView}>
-                    <Text style={WorkFlowModalStyles.completeWoTxt}>{Strings.PLEASECOMPLETEREMAINGWO}</Text>
+                  <Text style={WorkFlowModalStyles.completeWoTxt}>
+                    {Strings.PLEASECOMPLETEREMAINGWO}
+                  </Text>
                 </View>
                 <View>
                   <View style={WorkFlowModalStyles.buttons}>
@@ -64,4 +73,3 @@ const CompleteWoModal = ({handleCompleteWoModal, handleWoCloseModal}) => {
 };
 
 export default CompleteWoModal;
-
