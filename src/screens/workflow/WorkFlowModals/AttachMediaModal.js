@@ -21,7 +21,7 @@ import {PostAttachMediaAsync} from '../../../services/WorkFlowService';
 import Loader from '../../../utils/Loader';
 import Icon from 'react-native-vector-icons/Ionicons';
 import AttachPickerModal from './AttachPickerModal';
-import {MimeTypeEnum, base64Prefix} from '../../../utils/Values';
+import {WoListImageModal} from '../../workorder/modals/wolistimagemodal/WoListImageModal';
 
 const AttachMediaModal = ({
   handleAttachMediaModal,
@@ -31,6 +31,7 @@ const AttachMediaModal = ({
   handleNextPageNavigation,
   handleVideoPageNavigation,
   photoObj,
+  videoObj,
   route,
   Item,
   handleAddedNote,
@@ -44,14 +45,18 @@ const AttachMediaModal = ({
 
   const [base64Data, setBase64Data] = React.useState([]);
   const [title, setTitle] = React.useState('');
+  const [mediathumbnail, setmediathumbnail] = React.useState([]);
   const [discription, setDiscription] = React.useState('');
 
   const [loading, setLoading] = React.useState(false);
   const [titleIsValid, setTitleIsValid] = React.useState(true);
   const [descriptionIsValid, setDescriptionIsValid] = React.useState(true);
-  const [photoIsValid, setPhotoIsValid] = React.useState(true);
+  const [isNoteWithAttach, setIsNoteWithAttach] = React.useState(false);
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
     React.useState(false);
+  const [ImageModalVisible, setImageModalVisible] = React.useState(false);
+  const [WoImage, SetWoImage] = React.useState('');
+
 
   const WorkFlowaddNoteFun = async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
@@ -81,6 +86,11 @@ const AttachMediaModal = ({
     } catch (err) {}
   };
 
+  const handleimgChange = img => {
+    setmediathumbnail([...mediathumbnail, img.thumbnail]);
+
+  };
+
   const PostAttachmentMedia = async () => {
     setLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
@@ -104,7 +114,6 @@ const AttachMediaModal = ({
         handlenoteimg(res?.data?.attachment);
         indexNo++;
         if (base64Data.length === indexNo) {
-          WorkFlowaddNoteFun();
         }
       }
     });
@@ -112,17 +121,36 @@ const AttachMediaModal = ({
 
   const convertToBase64 = React.useCallback(async () => {
     try {
-      const fileUri = photoObj.image;
-      const fileName = fileUri.split('/').pop();
-      const base64 = await RNFS.readFile(fileUri, 'base64');
-      // const mimeType = base64.startsWith('/9j/') ? 'image/jpeg' : 'image/png'; for reference
-      const mimeType = base64.startsWith(base64Prefix)
-        ? MimeTypeEnum.JPEG
-        : MimeTypeEnum.PNG;
-      const imageObj = {base64: base64, fileType: mimeType, fileName: fileName};
-      setBase64Data(prevData => [...prevData, imageObj]);
+      if (photoObj?.image) {
+        const fileUri = photoObj.image;
+        const fileName = fileUri.split('/').pop();
+        const base64 = await RNFS.readFile(fileUri, 'base64');
+        const mimeType = base64.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
+        const imageObj = {
+          base64: base64,
+          fileType: mimeType,
+          fileName: fileName,
+        };
+        setBase64Data(prevData => [...prevData, imageObj]);
+      } else if (photoObj?.video) {
+        const fileUri = photoObj.video;
+        const fileName = fileUri.split('/').pop();
+        // Check if the file exists before reading
+        const fileExists = await RNFS.exists(fileUri);
+        if (!fileExists) {
+          console.error('Edited video file does not exist:', fileUri);
+          return;
+        }
+        const base64 = await RNFS.readFile(fileUri, 'base64');
+        const imageObj = {
+          base64: base64,
+          fileType: 'video/mp4',
+          fileName: fileName,
+        };
+        setBase64Data(prevData => [...prevData, imageObj]);
+      }
     } catch (error) {}
-  }, [photoObj.image]);
+  }, [photoObj]);
 
   const handleSaveNoteAndAttachment = async () => {
     let isValid = true;
@@ -142,22 +170,36 @@ const AttachMediaModal = ({
     }
 
     if (base64Data.length === 0) {
-      setPhotoIsValid(false);
-      isValid = false;
+      setIsNoteWithAttach(false);
     } else {
-      setPhotoIsValid(true);
+      setIsNoteWithAttach(true);
     }
 
     if (isValid) {
-      await PostAttachmentMedia();
+      isNoteWithAttach
+        ? await PostAttachmentMedia()
+        : await WorkFlowaddNoteFun();
     }
   };
 
+  const combinedImages = [
+    ...base64Data.map(item => ({
+      uri:
+        item.fileType !== 'video/mp4'
+          ? `data:image/jpeg;base64,${item.base64}`
+          : `data:video/mp4;base64,${item.base64}`,
+      type: item.fileType,
+    })),
+
+    ...mediathumbnail.map(item => ({
+      uri: item,
+      type: 'image/jpeg',
+    })),
+  ];
+
   React.useEffect(() => {
-    if (photoObj?.image) {
-      convertToBase64();
-    }
-  }, [convertToBase64, photoObj]);
+    convertToBase64();
+  }, [convertToBase64]);
 
   return (
     <View>
@@ -216,7 +258,7 @@ const AttachMediaModal = ({
                       </View>
                     </TouchableOpacity>
                     <View style={WorkFlowModalStyles.photoVideoAttachView}>
-                      <TouchableOpacity>
+                      <TouchableOpacity onPress={handleVideoPageNavigation}>
                         {/* handleVideoPageNavigation */}
                         <Icon
                           name={IconNames.VIDEOCAM}
@@ -232,39 +274,25 @@ const AttachMediaModal = ({
                 </View>
 
                 <View style={WorkFlowModalStyles.errMainView}>
-                  {!titleIsValid && !descriptionIsValid && !photoIsValid && (
+                  {!titleIsValid && !descriptionIsValid && (
                     <Text style={WorkFlowModalStyles.errtxt}>
                       {Strings.ENTERALLFIELDS}
                     </Text>
                   )}
-                  {!titleIsValid && descriptionIsValid && !photoIsValid && (
-                    <Text style={WorkFlowModalStyles.errtxt}>
-                      {Strings.ENTERTITLEPHOTO}
-                    </Text>
-                  )}
-                  {!titleIsValid && !descriptionIsValid && photoIsValid && (
+
+                  {!titleIsValid && !descriptionIsValid && (
                     <Text style={WorkFlowModalStyles.errtxt}>
                       {Strings.ENTERTITLEDESC}
                     </Text>
                   )}
-                  {!titleIsValid && descriptionIsValid && photoIsValid && (
+                  {!titleIsValid && descriptionIsValid && (
                     <Text style={WorkFlowModalStyles.errtxt}>
                       {Strings.ENTERTITLE}
                     </Text>
                   )}
-                  {titleIsValid && !descriptionIsValid && !photoIsValid && (
-                    <Text style={WorkFlowModalStyles.errtxt}>
-                      {Strings.ENTERDESCPHOTO}
-                    </Text>
-                  )}
-                  {titleIsValid && !descriptionIsValid && photoIsValid && (
+                  {titleIsValid && !descriptionIsValid && (
                     <Text style={WorkFlowModalStyles.errtxt}>
                       {Strings.ENTERDESC}
-                    </Text>
-                  )}
-                  {titleIsValid && descriptionIsValid && !photoIsValid && (
-                    <Text style={WorkFlowModalStyles.errtxt}>
-                      {Strings.TAKEAPHOTO}
                     </Text>
                   )}
                 </View>
@@ -291,36 +319,42 @@ const AttachMediaModal = ({
                     />
                   </View>
                 </View>
+
                 <View style={WorkFlowModalStyles.firstView}>
-                  {base64Data.length > 0 ? (
-                    <View style={WorkFlowModalStyles.secondView}>
-                      <ScrollView
-                        horizontal
-                        showsHorizontalScrollIndicator={true}>
-                        {base64Data.length > 0 && (
-                          <View style={WorkFlowModalStyles.imgMainView}>
-                            <View style={WorkFlowModalStyles.imgSubView}>
-                              {base64Data.map((item, index) => (
-                                <TouchableOpacity>
-                                  <Image
-                                    key={index}
-                                    source={{
-                                      uri: photoObj?.image
-                                        ? `data:image/jpeg;base64,${item.base64}`
-                                        : `data:video/mp4;base64,${photoObj}`,
-                                    }}
-                                    style={WorkFlowModalStyles.imgStyle}
-                                  />
-                                </TouchableOpacity>
-                              ))}
+                  {combinedImages.length > 0
+                    ? (console.assert(
+                        'Logger Info trace in WorkFlowaddNoteFun : ',
+                        combinedImages,
+                      ),
+                      (
+                        <View style={WorkFlowModalStyles.secondView}>
+                          <ScrollView
+                            horizontal
+                            showsHorizontalScrollIndicator={true}>
+                            <View style={WorkFlowModalStyles.imgMainView}>
+                              <View style={WorkFlowModalStyles.imgSubView}>
+                                {combinedImages.map(
+                                  (item, index) =>
+                                    item?.uri?.length > 0 && (
+                                      <TouchableOpacity>
+                                        <Image
+                                          source={{
+                                            uri:
+                                              item?.type !== 'video/mp4'
+                                                ? item.uri
+                                                : 'https://picsum.photos/id/237/200/300',
+                                          }}
+                                          style={WorkFlowModalStyles.imgStyle}
+                                        />
+                                      </TouchableOpacity>
+                                    ),
+                                )}
+                              </View>
                             </View>
-                          </View>
-                        )}
-                      </ScrollView>
-                    </View>
-                  ) : (
-                    ''
-                  )}
+                          </ScrollView>
+                        </View>
+                      ))
+                    : ''}
                 </View>
 
                 <View style={WorkFlowModalStyles.saveandclosebtnsView}>
@@ -363,7 +397,17 @@ const AttachMediaModal = ({
         navigation={navigation}
         route={route}
         selectedStep={Item}
-        // handleimg={handleimgChange}
+        mediapicker="true"
+        handleMediaImg={handleimgChange}
+      />
+      <WoListImageModal
+        ImageModal={() => setImageModalVisible(false)}
+        handleImage={ImageModalVisible}
+        activeObject={WoImage}
+        customerNum={custNo}
+        workOrderAttachments={0}
+        SetActiveObject={SetWoImage}
+        Index={0}
       />
     </View>
   );

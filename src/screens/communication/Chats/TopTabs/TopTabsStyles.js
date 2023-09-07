@@ -1,14 +1,14 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../../utils/Colors';
-import {FontsFamily, FontsValues} from '../../../../utils/Values';
+import {FlexProps, FontsFamily, FontsValues, JustifyContentProps, alignProps} from '../../../../utils/Values';
 
 export const TopTabsStyles = StyleSheet.create({
   container: {
     width: '100%',
     height: 30,
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    alignItems: 'flex-end',
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEAROUND,
+    alignItems: alignProps.FLEXEND,
   },
   addbtnStyle: addMemembers => ({
     backgroundColor: addMemembers ? Colors.CHAT_TABS_BGC : Colors.white,
@@ -16,8 +16,8 @@ export const TopTabsStyles = StyleSheet.create({
     borderColor: addMemembers ? Colors.black3 : Colors.details,
     width: '45%',
     height: 25,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
     borderRadius: 16,
   }),
   addtextStyle: addMemembers => ({
@@ -34,8 +34,8 @@ export const TopTabsStyles = StyleSheet.create({
     borderColor: recentcalls ? Colors.black3 : Colors.details,
     width: '45%',
     height: 25,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
     borderRadius: 16,
   }),
   recenttextStyle: recentcalls => ({

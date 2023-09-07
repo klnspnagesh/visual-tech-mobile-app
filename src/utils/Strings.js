@@ -294,4 +294,17 @@ export default {
   NOTECANNOTBESAVED:'Note Cannot be saved.',
   RETURNTONOTE:'Return to Note',
   DISCARD:'Discard',
+
+  SUCCESS: 'success',
+  FAILTOGETDOC:'Failed to get document details',
+  USERCALLEDIMGSECTION:'User cancelled image selection',
+  DOCPICKERTABS:'DocumentPickerTabs.PICKIMAGE',
+  WORKFLOWSTEPSNOTE:'WORKFLOW_SETP_NOTE',
+  SELECTOPENDROPDOWN:'Select Here to Open Drop Down',
+  SPEECHTOTEXT: 'Speech To Text',
+  STOPDOTDOTDOT:'Stop...',
+  STARTSPEAK : 'Start  Speaking',
+  RECOGNIZEDOFTEXT : 'Recognized Text :',
+  SCANDATAFROMIMG : 'Scan Data from Image',
+  RECOGNIZDATA : 'Recognized Data :',
 };

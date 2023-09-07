@@ -134,3 +134,28 @@ export const deleteWorkFlowAsync = async (
     return res;
   } catch (error) {}
 };
+
+export const updateWorkFlowAsync = async inpObj => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(
+        APIMETHODS.PUT,
+        DEV_NINEPACK_URL + `/workorder_workflow/update/steps`,
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${token}`,
+        },
+        JSON.stringify(inpObj),
+      )
+      .then(resp => resp.json())
+      .then(resJson => {
+        return resJson;
+      })
+      .catch(_err => {});
+    return res;
+  } catch (error) {}
+};

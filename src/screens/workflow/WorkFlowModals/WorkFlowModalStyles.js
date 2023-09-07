@@ -191,7 +191,7 @@ export const WorkFlowModalStyles = StyleSheet.create({
   },
   attachmediamodalView: {
     backgroundColor: Colors.white,
-    height: 400,
+    height: 500,
     width: (WINDOWWIDTH * 95) / 100,
     borderRadius: 20,
   },
