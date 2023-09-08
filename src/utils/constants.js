@@ -147,3 +147,4 @@ export const BEGIN_CHAT = 'BEGIN CHAT';
 export const CREATECHAT_ENDPOINT = '/communication/create';
 export const ADDPARCIPANT_ENDPOINT = '/communication/conversation';
 export const INPUT_EMPTY = 'Input should not be empty';
+export const STATIC_EMIAL = 'mailto:recipient@example.com';

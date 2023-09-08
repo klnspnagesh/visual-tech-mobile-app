@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
   Image,
+  Linking,
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {CustomerModalStyles} from './CustomerModalStyles';
@@ -47,15 +48,14 @@ const CustomerModal = ({...props}) => {
                   </View>
 
                   <TouchableOpacity
-                   onPress={() => {
-                    navigation.navigate('TOP_CUST_TABS_NAVIGATION',
-                      {
+                    onPress={() => {
+                      navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
                         screen: 'INFO_CUSTOMER',
                         params: {
-                 ...props,
+                          ...props,
                         },
                       });
-                  }}>
+                    }}>
                     <Image
                       source={require(ForwardImg)}
                       resizeMode={AttachmentDimensions.RESIZEMODE}
@@ -73,7 +73,11 @@ const CustomerModal = ({...props}) => {
                 </View>
                 <View>
                   <View style={CustomerModalStyles.footerView}>
-                    <TouchableOpacity style={CustomerModalStyles.callView}>
+                    <TouchableOpacity
+                      style={CustomerModalStyles.callView}
+                      onPress={() => {
+                        Linking.openURL(`tel:${props.Phone}`);
+                      }}>
                       <Image
                         source={require(CallImg)}
                         resizeMode={AttachmentDimensions.RESIZEMODE}

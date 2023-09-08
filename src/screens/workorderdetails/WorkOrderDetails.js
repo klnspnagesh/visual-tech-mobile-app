@@ -376,7 +376,7 @@ const WorkOrderDetails = ({route, navigation}) => {
             </CollapseHeader>
             <CollapseBody>
               <View>
-                <Search
+                {/* <Search
                   onChangeText={text => searchFilterFunction(text)}
                   value={search}
                   width={(WINDOWWIDTH * 95) / 100}
@@ -390,6 +390,20 @@ const WorkOrderDetails = ({route, navigation}) => {
                   iconColor={Colors.iconColor}
                   placeholderTextColor={Colors.detailsSearch}
                   isIconVisible={true}
+                /> */}
+                <Search
+                  onChangeText={text => searchFilterFunction(text)}
+                  placeholder={Strings.SEARCHEQPT}
+                  placeholderTextColor={Colors.detailsSearch}
+                  value={search}
+                  width={(WINDOWWIDTH * 95) / 100}
+                  height={SearchDimensions.HEIGHT}
+                  backgroundColor={Colors.searchbgColor}
+                  inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
+                  borderBottomWidth={2}
+                  borderBottomColor={Colors.shadowColor}
+                  isIconVisible={true}
+                  iconColor={Colors.iconColor}
                 />
               </View>
               {WoData && WoData.WorkOrderDetails && workOrderList.length > 0 ? (

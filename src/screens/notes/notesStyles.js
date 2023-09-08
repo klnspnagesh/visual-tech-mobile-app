@@ -18,12 +18,13 @@ const NotesStyles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
+  flaListView: {flex: 1},
   collapseHeaderView: {},
   collapseHeaderIconTxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.SPACEBETWEEN,
   },
-  mainViewButtom:{marginTop:7,marginBottom:10},
+  mainViewButtom: {marginTop: 7, marginBottom: 10},
   iconTxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
   },
@@ -143,7 +144,7 @@ const NotesStyles = StyleSheet.create({
     fontSize: FontsValues.SMALL,
     letterSpacing: LettersSpacing.NORMAL,
     color: Colors.black3,
-    margin:9,
+    margin: 9,
   },
   bottomView: {marginTop: 10},
   searchView: {
@@ -446,14 +447,17 @@ const NotesStyles = StyleSheet.create({
     paddingHorizontal: paddingValues.PADDING_10,
     marginTop: 2,
   },
-  marginViewTop: {marginTop:40},
-  iconMainView: {flexDirection:FlexProps.DIRECTIONROW,justifyContent:alignProps.SPACEBETWEEN},
-  IconLeftMargin:{marginLeft:15,marginTop:8},
+  marginViewTop: {marginTop: 40},
+  iconMainView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: alignProps.SPACEBETWEEN,
+  },
+  IconLeftMargin: {marginLeft: 15, marginTop: 8},
   headerMainView: {flex: 1, marginTop: 5, alignItems: alignProps.ITEMSCENTER},
-  iconViewTopMargin: {marginRight:10,marginTop:10},
-  searchTop:{marginTop:7},
-  searchTop2:{marginTop:15},
-  headerText:{
+  iconViewTopMargin: {marginRight: 10, marginTop: 10},
+  searchTop: {marginTop: 7},
+  searchTop2: {marginTop: 15},
+  headerText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: FontsValues.MEDIUM,
     color: Colors.black,

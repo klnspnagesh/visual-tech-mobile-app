@@ -19,7 +19,7 @@ import {
   IconSizes,
   SearchDimensions,
 } from '../../utils/Values';
-import {WODateFilter} from '../../utils/constants';
+import {FilterDate} from '../../utils/constants';
 import {useIsFocused} from '@react-navigation/native';
 
 const Workorder = ({navigation, route}) => {
@@ -80,8 +80,8 @@ const Workorder = ({navigation, route}) => {
   const handleConfirm = date => {
     const sortWOByDate = [...woListforFilter].filter(
       item =>
-        moment(item.request_date).format(WODateFilter) ===
-          moment(date).format(WODateFilter) && item,
+        moment(item.request_date).format(FilterDate) ===
+          moment(date).format(FilterDate) && item,
     );
     setWorkOrderList(sortWOByDate);
     hideDatePicker();
