@@ -58,13 +58,6 @@ const NoteSearchHeaderModal = ({
           </View>
         </TouchableOpacity>
       </Modal>
-
-      {/* <NotesSearchModal
-        handleNotesHistoryModal={() => handleCloseFun()}
-        handleModal={NoteshistoryModal}
-        navigation={navigation}
-        params={params}
-      /> */}
     </View>
   );
 };

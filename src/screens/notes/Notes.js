@@ -137,13 +137,6 @@ const Notes = ({route, navigation}) => {
     selectedNoteId,
     route.params.isFocused,
   ]);
-  // if (!WoData) {
-  //   return (
-  //     <View style={NotesStyles.loaderView}>
-  //       <Loader />
-  //     </View>
-  //   );
-  // }
   return (
     <View style={NotesStyles.mainView}>
       <View style={NotesStyles.marginViewTop}>

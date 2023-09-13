@@ -196,25 +196,13 @@ const Communication = ({route, navigation}) => {
 
   const searchFilterFunction = async text => {
     setLoading(true);
+    setnoCoverstaions(false);
     const lowercaseText = text.toLowerCase();
     setSearch(text);
-    const client = TwilioClient(token);
-    const conversationList = await client.getSubscribedConversations();
-    const conversationArr = conversationList.items.sort(
-      (a, b) => new Date(b.dateCreated) - new Date(a.dateCreated),
-    );
-    let inpObj = {
-      user: EMAIL,
-      password: PASSWORD,
-    };
-    const res = await readMailsFromCust(inpObj);
-    const emailArr = res?.data.emails.sort(
-      (a, b) => new Date(b.date) - new Date(a.date),
-    );
-    const searchArrr = [...conversationArr, ...emailArr];
     const searchResults =
       text.length > 0
-        ? searchArrr.filter(it =>
+        ? text.length > 2 &&
+          tempSearchArr.filter(it =>
             it?.sid
               ? it?.friendlyName
                   ?.toString()

@@ -39,13 +39,6 @@ const NotesSearchModal = ({
     getWorkOrdersDetails();
   }, [getWorkOrdersDetails]);
 
-  // if (!WoData) {
-  //   return (
-  //     <View style={NotesStyles.loaderView}>
-  //       <Loader />
-  //     </View>
-  //   );
-  // }
   return (
     <Modal
       animationType={ModalPositions.FADE}
