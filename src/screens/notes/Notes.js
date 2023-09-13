@@ -137,13 +137,6 @@ const Notes = ({route, navigation}) => {
     selectedNoteId,
     route.params.isFocused,
   ]);
-  if (!WoData) {
-    return (
-      <View style={NotesStyles.loaderView}>
-        <Loader />
-      </View>
-    );
-  }
   return (
     <View style={NotesStyles.mainView}>
       <View style={NotesStyles.marginViewTop}>
@@ -207,22 +200,32 @@ const Notes = ({route, navigation}) => {
           isIconVisible={true}
         />
       </View>
-      <FlatList
-        data={noteList?.sort((a, b) => b.id - a.id)}
-        extraData={noteList}
-        keyExtractor={item => item.id}
-        initialNumToRender={noteList.length}
-        renderItem={({item}) => (
-          <NotesItem
-            item={item}
-            params={route.params}
-            action={true}
-            refresh={isFocused}
-            selectedNoteId={HighlightedNoteId}
-            id={id}
+      <View style={NotesStyles.flaListView}>
+        {WoData ? (
+          <FlatList
+            data={noteList?.sort((a, b) => b.id - a.id)}
+            extraData={noteList}
+            keyExtractor={item => item.id}
+            initialNumToRender={noteList.length}
+            renderItem={({item}) => (
+              <NotesItem
+                item={item}
+                params={route.params}
+                action={true}
+                refresh={isFocused}
+                selectedNoteId={HighlightedNoteId}
+                id={id}
+              />
+            )}
           />
+        ) : (
+          // Display Loader when WoData is null
+
+          <View style={NotesStyles.loaderView}>
+            <Loader />
+          </View>
         )}
-      />
+      </View>
       <NoteSearchHeaderModal
         visible={notesSearchModalVisible}
         onClose={handleCloseModal}

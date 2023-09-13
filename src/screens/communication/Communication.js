@@ -43,7 +43,7 @@ const CALL_ICON = require('../../assets/Images/Call_FAB.png');
 const FAB_OPEN_ICON = require('../../assets/Images/AddMain.png');
 
 const Communication = ({route, navigation}) => {
-  const [search] = useState('');
+  const [search, setSearch] = useState('');
   const [token, setToken] = useState('');
   const [loading, setLoading] = useState(false);
   const [cTypeModal, setCTypeModal] = React.useState(false);
@@ -52,6 +52,7 @@ const Communication = ({route, navigation}) => {
   const [communicationList, setCommunicationList] = useState([]);
   const [filteredConv, setFilteredConv] = useState([]);
   const [noCoverstaions, setnoCoverstaions] = useState(false);
+  const [tempSearchArr, setTempSearchArr] = useState([]);
 
   const sortByDateList = list => {
     setLoading(true);
@@ -107,11 +108,14 @@ const Communication = ({route, navigation}) => {
       password: PASSWORD,
     };
     const res = await readMailsFromCust(inpObj);
-    const emailArr = res?.data.emails.sort((a, b) => new Date(b.date - a.date));
+    const emailArr = res?.data.emails.sort(
+      (a, b) => new Date(b.date) - new Date(a.date),
+    );
     const conversationArr = conversationList.sort(
-      (a, b) => new Date(b.dateCreated - a.dateCreated),
+      (a, b) => new Date(b.dateCreated) - new Date(a.dateCreated),
     );
     const dataArr = [...conversationArr, ...emailArr];
+    setTempSearchArr(dataArr);
     sortByDateList(dataArr);
   }, []);
 
@@ -155,7 +159,7 @@ const Communication = ({route, navigation}) => {
     const client = TwilioClient(token);
     const conversationList = await client.getSubscribedConversations();
     const conversationArr = conversationList.items.sort(
-      (a, b) => new Date(b.dateCreated - a.dateCreated),
+      (a, b) => new Date(b.dateCreated) - new Date(a.dateCreated),
     );
     sortByDateList(conversationArr);
   };
@@ -167,7 +171,9 @@ const Communication = ({route, navigation}) => {
       password: PASSWORD,
     };
     const res = await readMailsFromCust(inpObj);
-    const emailArr = res?.data.emails.sort((a, b) => new Date(b.date - a.date));
+    const emailArr = res?.data.emails.sort(
+      (a, b) => new Date(b.date) - new Date(a.date),
+    );
     sortByDateList(emailArr);
   };
 
@@ -187,7 +193,26 @@ const Communication = ({route, navigation}) => {
       setCTypeModal(false);
     }
   };
-  const searchFilterFunction = () => {};
+
+  const searchFilterFunction = async text => {
+    setLoading(true);
+    setnoCoverstaions(false);
+    const lowercaseText = text.toLowerCase();
+    setSearch(text);
+    const searchResults =
+      text.length > 0
+        ? text.length > 2 &&
+          tempSearchArr.filter(it =>
+            it?.sid
+              ? it?.friendlyName
+                  ?.toString()
+                  .toLowerCase()
+                  .includes(lowercaseText)
+              : it?.from?.toString().toLowerCase().includes(lowercaseText),
+          )
+        : tempSearchArr;
+    sortByDateList(searchResults);
+  };
 
   return (
     <SafeAreaView style={CommunicationsStyles.mainView}>

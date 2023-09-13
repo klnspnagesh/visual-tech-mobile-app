@@ -7,7 +7,6 @@ import {WoDetailsStyles} from '../../workorderdetails/WoDetailsStyles';
 import Strings from '../../../utils/Strings';
 import styles from './NoteDeleteModalStyles';
 const AddMainImg = '../../../assets/Images/AddMain.png';
-import NotesSearchModal from '../../notes/modals/NotesSearchModal';
 
 const NoteSearchHeaderModal = ({
   visible,
@@ -18,11 +17,6 @@ const NoteSearchHeaderModal = ({
 }) => {
   const modalTopPosition = iconPosition - 29;
   const navigation = useNavigation();
-  const [NoteshistoryModal, setNoteshistoryModal] = React.useState(false);
-
-  const handleCloseFun = () => {
-    setNoteshistoryModal(false);
-  };
 
   return (
     <View>
@@ -64,13 +58,6 @@ const NoteSearchHeaderModal = ({
           </View>
         </TouchableOpacity>
       </Modal>
-
-      <NotesSearchModal
-        handleNotesHistoryModal={() => handleCloseFun()}
-        handleModal={NoteshistoryModal}
-        navigation={navigation}
-        params={params}
-      />
     </View>
   );
 };

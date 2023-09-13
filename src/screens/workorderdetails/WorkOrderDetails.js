@@ -378,18 +378,17 @@ const WorkOrderDetails = ({route, navigation}) => {
               <View>
                 <Search
                   onChangeText={text => searchFilterFunction(text)}
+                  placeholder={Strings.SEARCHEQPT}
+                  placeholderTextColor={Colors.detailsSearch}
                   value={search}
                   width={(WINDOWWIDTH * 95) / 100}
                   height={SearchDimensions.HEIGHT}
-                  borderWidth={1}
-                  borderColor={Colors.searchbgColor}
-                  placeholder={Strings.SEARCHEQPT}
+                  backgroundColor={Colors.searchbgColor}
                   inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
-                  borderBottomColor={'none'}
-                  borderBottomWidth={1}
-                  iconColor={Colors.iconColor}
-                  placeholderTextColor={Colors.detailsSearch}
+                  borderBottomWidth={2}
+                  borderBottomColor={Colors.shadowColor}
                   isIconVisible={true}
+                  iconColor={Colors.iconColor}
                 />
               </View>
               {WoData && WoData.WorkOrderDetails && workOrderList.length > 0 ? (

@@ -1,5 +1,13 @@
 import React, {useState} from 'react';
-import {View, Text, ScrollView, TouchableOpacity, Image} from 'react-native';
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  Image,
+  Linking,
+  Alert,
+} from 'react-native';
 import {
   Collapse,
   CollapseHeader,
@@ -14,7 +22,7 @@ import {getWorkorderDetailsasync} from '../../../services/WorkOrderService';
 import Loader from '../../../utils/Loader';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
-import {CustomerProperties} from '../../../utils/constants';
+import {CustomerProperties, STATIC_EMIAL} from '../../../utils/constants';
 import {
   IconSizes,
   SearchDimensions,
@@ -56,7 +64,6 @@ const CustInfo = ({route, navigation}) => {
   const [token, setToken] = React.useState('');
   const [woListforFilter, setWoListforFilter] = React.useState([]);
   const [search, setSearch] = React.useState('');
-  const [workOrderList2, setWorkOrderList2] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
   const [loadingConv, setLoadingConv] = React.useState(false);
   const [noCoverstaions, setnoCoverstaions] = React.useState(false);
@@ -109,7 +116,6 @@ const CustInfo = ({route, navigation}) => {
     setInfo(res?.data);
     setContact(res?.data?.contact);
     setPreviousWorkordersCust(res?.data?.previous_workorders_cust);
-    setWorkOrderList2(res?.PreviousWorkorders);
     setLoading(false);
   }, [route?.params?.custNo]);
 
@@ -204,6 +210,15 @@ const CustInfo = ({route, navigation}) => {
     );
   }
 
+  const openEmailApp = () => {
+    const email = STATIC_EMIAL;
+    Linking.openURL(email)
+      .then(() => {})
+      .catch(err => {
+        Alert.alert(err);
+      });
+  };
+
   return (
     <ScrollView style={WoDetailsStyles.mainView}>
       {loading ? (
@@ -276,7 +291,10 @@ const CustInfo = ({route, navigation}) => {
                   <View style={WoDetailsStyles.marginView6}>
                     <View style={WoDetailsStyles.marginView7}>
                       <View>
-                        <TouchableOpacity>
+                        <TouchableOpacity
+                          onPress={() => {
+                            Linking.openURL(`tel:${info.telephone}`);
+                          }}>
                           <Icon
                             name={IconNames.CALL}
                             style={WoDetailsStyles.camIcon}
@@ -296,7 +314,7 @@ const CustInfo = ({route, navigation}) => {
                         </TouchableOpacity>
                       </View>
                       <View>
-                        <TouchableOpacity>
+                        <TouchableOpacity onPress={openEmailApp}>
                           <Icon
                             name={IconNames.MAIL}
                             style={WoDetailsStyles.camIcon}
