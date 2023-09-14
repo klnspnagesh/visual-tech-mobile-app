@@ -355,7 +355,7 @@ const Workorderstyles = StyleSheet.create({
     width: 11,
     marginRight: 3,
   },
-  imageLeft: {padding: 8},
+  imageLeft: {padding: 2},
   mediaimageLeft: {paddingHorizontal: 4, paddingVertical: 2},
   imagesView: {
     paddingHorizontal: 5,
