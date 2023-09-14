@@ -137,6 +137,7 @@ export const YESTERDAY = 'Yesterday';
 export const CHAT_AUTH_ENDPOINT = '/communication/chat/auth';
 export const GET_TECH_ENDPOINT = '/technician/list';
 export const GET_EMAILS_ENDPOINT = '/technician/read/emails';
+export const GET_MEDIA_CENTER_GALLERY = '/attachment/library/124/date/0';
 
 export const EMAIL = '9packsoftware1234@gmail.com';
 export const PASSWORD = 'dpylfxkopzxdkizn';

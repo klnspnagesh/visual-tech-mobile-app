@@ -306,6 +306,7 @@ const Workorderstyles = StyleSheet.create({
     marginTop: 3,
   },
   specificImg: {paddingLeft: 4.5},
+  mediaspecificImg: {paddingHorizontal: 4, paddingVertical: 2},
   imgExpanded: {flexDirection: FlexProps.DIRECTIONROW, marginTop: 2},
   secondimgExpanded: {flexDirection: FlexProps.DIRECTIONROW, marginTop: 5},
   tagFirstView: {marginLeft: 2, marginTop: 1},
@@ -326,6 +327,10 @@ const Workorderstyles = StyleSheet.create({
     height: 20,
     width: 20,
     marginTop: 26,
+  },
+  mediaimgthreedots: {
+    height: 20,
+    width: 20,
   },
   wrenchIconstyle: {
     height: 23,
@@ -350,7 +355,8 @@ const Workorderstyles = StyleSheet.create({
     width: 11,
     marginRight: 3,
   },
-  imageLeft: {marginLeft: 4},
+  imageLeft: {padding: 8},
+  mediaimageLeft: {paddingHorizontal: 4, paddingVertical: 2},
   imagesView: {
     paddingHorizontal: 5,
     marginTop: 2,
@@ -388,5 +394,11 @@ const Workorderstyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
   },
   lastIconView: {marginTop: 2},
+  mediaImageStyle: {
+    height: 100,
+    width: 100,
+    resizeMode: 'cover',
+    borderRadius: 5,
+  },
 });
 export default Workorderstyles;

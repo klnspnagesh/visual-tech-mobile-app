@@ -1,6 +1,12 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../utils/Colors';
-import {FontsValues, FontsFamily, paddingValues, FlexProps, alignProps} from '../../utils/Values';
+import {
+  FontsValues,
+  FontsFamily,
+  paddingValues,
+  FlexProps,
+  alignProps,
+} from '../../utils/Values';
 
 const LibraryStyles = StyleSheet.create({
   header1: {
@@ -22,31 +28,32 @@ const LibraryStyles = StyleSheet.create({
   },
   forwardIcon: {marginTop: 2, marginLeft: 4},
   iconTxt: {flexDirection: FlexProps.DIRECTIONROW},
-  mainIconTxt: {flexDirection:FlexProps.DIRECTIONROW},
+  mainIconTxt: {flexDirection: FlexProps.DIRECTIONROW},
   bottomLine: {height: 10},
-  bottomLineTop:{marginBottom: 80},
-  text:{
+  bottomLineTop: {marginBottom: 80},
+  text: {
     fontFamily: FontsFamily.SOFIAPRO,
     fontSize: 14,
     letterSpacing: 0.9,
     color: Colors.shadow,
     paddingLeft: 35,
   },
-  onLine:{
+  onLine: {
     alignSelf: alignProps.ITEMSCENTER,
     marginRight: 10,
   },
-  subText:{
+  subText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: FontsValues.MEDIUM,
     color: Colors.shadow,
     paddingLeft: paddingValues.PADDING_5,
     marginTop: 1,
   },
-  icon:{marginTop: 2, marginLeft: 4},
-  collapseView:{marginTop:5},
-  mainView:{flex: 1, backgroundColor: Colors.INWHITE},
-  subView:{marginTop:8},
+  icon: {marginTop: 2, marginLeft: 4},
+  collapseView: {marginTop: 5},
+  mainView: {flex: 1, backgroundColor: Colors.INWHITE},
+  subView: {marginTop: 8},
   innerView: {marginTop: 8},
+  secondView: {marginTop: 12},
 });
 export default LibraryStyles;
