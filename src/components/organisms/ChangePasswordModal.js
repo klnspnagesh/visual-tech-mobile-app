@@ -19,7 +19,7 @@ import CustomText from '../atoms/CustomText';
 import Strings from '../../utils/Strings';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LogoutNavigation } from '../../navigation/SubNavigation';
-import { LOGIN, WINDOWWIDTH } from '../../utils/constants';
+import { LOGIN } from '../../utils/constants';
 
 const logoutFun = (navigation) => {
   AsyncStorage.clear();
@@ -33,8 +33,7 @@ const ChangePasswordModal = ({ handlePswdModal, handleModal, navigation, when })
   const closeModalAndNavigateBack = () => {
     handlePswdModal(); // Close the current modal
 
-    if (when === 'FORGET_PASSWORD') {
-      console.log('Button pressed'); // Add this line for debugging
+    if (when === Strings.FORGETPASSWORD) {
       navigation.goBack(); // Navigate back if 'FORGET_PASSWORD'
     }
   };

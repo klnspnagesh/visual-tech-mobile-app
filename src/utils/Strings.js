@@ -307,4 +307,7 @@ export default {
   RECOGNIZEDOFTEXT : 'Recognized Text :',
   SCANDATAFROMIMG : 'Scan Data from Image',
   RECOGNIZDATA : 'Recognized Data :',
+
+  LIBRARYHIST:'Work Order History',
+  FORGETPASSWORD:'FORGET_PASSWORD',
 };
