@@ -5,16 +5,21 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
   StyleSheet,
-
 } from 'react-native';
 import CustomButton from '../atoms/CustomButton';
 import Colors from '../../utils/Colors';
-import {ChangePswdModal, FontsFamily, FontsValues, LettersSpacing, paddingValues} from '../../utils/Values';
+import {
+  ChangePswdModal,
+  FontsFamily,
+  FontsValues,
+  LettersSpacing,
+  paddingValues,
+} from '../../utils/Values';
 import CustomText from '../atoms/CustomText';
 import Strings from '../../utils/Strings';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LogoutNavigation } from '../../navigation/SubNavigation';
-import {LOGIN,WINDOWWIDTH} from '../../utils/constants';
+import { LOGIN, WINDOWWIDTH } from '../../utils/constants';
 
 const logoutFun = (navigation) => {
   AsyncStorage.clear();
@@ -24,29 +29,28 @@ const logoutFun = (navigation) => {
   });
 };
 
-const ChangePasswordModal = ({handlePswdModal, handleModal,navigation}) => {
+const ChangePasswordModal = ({ handlePswdModal, handleModal, navigation, when }) => {
+  const closeModalAndNavigateBack = () => {
+    handlePswdModal(); // Close the current modal
+
+    if (when === 'FORGET_PASSWORD') {
+      console.log('Button pressed'); // Add this line for debugging
+      navigation.goBack(); // Navigate back if 'FORGET_PASSWORD'
+    }
+  };
+
   return (
     <View>
-      <Modal
-        animationType="fade"
-        transparent={true}
-        propagateSwipe={true}
-        visible={handleModal}>
-        <TouchableOpacity onPress={handlePswdModal} style={styles.modalfirst}>
+      <Modal animationType="fade" transparent={true} propagateSwipe={true} visible={handleModal}>
+        <TouchableOpacity onPress={closeModalAndNavigateBack} style={styles.modalfirst}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback style={styles.pswdmodalView}>
               <View style={styles.pswdmodalView}>
                 <View>
-                  <CustomText
-                    txtStyle={styles.headertext}
-                    text={Strings.PASSWORDRESET}
-                  />
+                  <CustomText txtStyle={styles.headertext} text={Strings.PASSWORDRESET} />
                 </View>
                 <View style={styles.viewTxt}>
-                  <CustomText
-                    txtStyle={styles.textdesc}
-                    text={Strings.PSWDTXT}
-                  />
+                  <CustomText txtStyle={styles.textdesc} text={Strings.PSWDTXT} />
                 </View>
 
                 <View>
@@ -54,7 +58,7 @@ const ChangePasswordModal = ({handlePswdModal, handleModal,navigation}) => {
                     btnStyle={styles.customButton}
                     text={Strings.RETURNHOME}
                     textStyle={styles.buttonText}
-                    onPress={() => logoutFun(navigation)}
+                    onClick={() => logoutFun(navigation)}
                   />
                 </View>
               </View>
@@ -67,6 +71,7 @@ const ChangePasswordModal = ({handlePswdModal, handleModal,navigation}) => {
 };
 
 export default ChangePasswordModal;
+
 const styles = StyleSheet.create({
   modalfirst: {
     flex: 1,

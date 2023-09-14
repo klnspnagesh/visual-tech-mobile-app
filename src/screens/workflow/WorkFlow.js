@@ -203,7 +203,7 @@ const WorkFlow = ({route, navigation}) => {
       ) : (
         <View>
           {}
-          {workflows.length > 0 ? (
+          {workflows?.length > 0 ? (
             <View>
               {workflows.map((it, index) => (
                 <View

@@ -30,9 +30,9 @@ export default {
   COMPANYID: 'Company ID',
   USERNAMEEMAIL: 'Username/Email',
   PASSWORD: 'Password',
-  SIGNIN: 'SIGN IN',
+  SIGNIN: 'Sign In',
   PLEASEFILLYOUREMAILBELOW: 'Please fill in your email below.',
-  RESETPASSWORD: 'RESET PASSWORD',
+  RESETPASSWORD: 'Reset Password',
   HI: 'hi',
   JUSTAMOMENTWEARELOADINGYOURCONTENT:
     'Just a moment, we are loading your content',

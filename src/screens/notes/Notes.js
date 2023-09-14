@@ -47,7 +47,11 @@ const Notes = ({route, navigation}) => {
   const handleCloseModal = () => {
     setNotesSearchModalVisible(false);
   };
-
+  const handleDeletedNotePush = deletedNoteId => {
+    setNoteList((prevNotes) =>
+    prevNotes.filter((note) => note.id !== deletedNoteId)
+  );
+  };
   const getWorkOrdersDetails = useCallback(async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await getWorkorderDetailsasync(sono, user, custNo);
@@ -215,6 +219,7 @@ const Notes = ({route, navigation}) => {
                 refresh={isFocused}
                 selectedNoteId={HighlightedNoteId}
                 id={id}
+                when={handleDeletedNotePush}
               />
             )}
           />

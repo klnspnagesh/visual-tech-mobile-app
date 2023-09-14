@@ -6,6 +6,7 @@ import {
   KeyboardAvoidingView,
   ActivityIndicator,
 } from 'react-native';
+import {Checkbox} from 'react-native-paper';
 import LoginStyles from '../login/LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
 import CustomButton from '../../components/atoms/CustomButton';
@@ -28,6 +29,7 @@ const Login = ({navigation}) => {
   const [isvalid, setisvalid] = React.useState(false);
   const [errTxt, seterrTxt] = React.useState('');
   const [isLoading, setIsLoading] = React.useState(false);
+  const [isChecked, setIsChecked] = React.useState(false);
 
   const clearTextInputs = () => {
     setCompanyId('');
@@ -53,6 +55,7 @@ const Login = ({navigation}) => {
           await saveUserInLocalStorageAsync(companyId, 'companyId');
           setisvalid(false);
           const jsonValue = res.data.techcode;
+          await saveUserInLocalStorageAsync(isChecked, 'isChecked');
           await saveUserInLocalStorageAsync(jsonValue, 'EmpID');
           SubNavigation({
             to: BOTTOM_TAB_NAVIGATION,
@@ -165,16 +168,20 @@ const Login = ({navigation}) => {
                 />
               </View>
             ) : (
-              <View style={{marginTop: 10}}>
+              <View style={LoginStyles.largeView}>
                 <ActivityIndicator size="large" color={Colors.blue7} />
               </View>
             )}
 
-            <View style={LoginStyles.rememberView}>
+            <View style={[LoginStyles.rememberView,LoginStyles.checkBoxView]}>
               <CustomText
                 txtStyle={LoginStyles.remembertxt}
                 text={Strings.REMEMBERME}
               />
+                 <Checkbox
+                  status={isChecked ? 'checked' : 'unchecked'}
+                  onPress={() => setIsChecked(!isChecked)}
+                />
             </View>
 
             <View style={LoginStyles.pinforgot}>
