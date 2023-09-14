@@ -381,7 +381,6 @@ const Mediacenter = ({route, navigation}) => {
         ImageModal={() => setImageModalVisible(false)}
         handleImage={ImageModalVisible}
         activeObject={WoImage}
-        customerNum={48}
         workOrderAttachments={workOrderAttachments}
         SetActiveObject={SetWoImage}
         Index={imageindex}
