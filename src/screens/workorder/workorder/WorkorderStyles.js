@@ -388,5 +388,17 @@ const Workorderstyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
   },
   lastIconView: {marginTop: 2},
+  mediaImageStyle: {
+    height: 100,
+    width: 100,
+    resizeMode: 'cover',
+    borderRadius: 5,
+  },
+  newView:{
+    height: 108,
+    justifyContent: JustifyContentProps.FLEXEND,
+  },
+  newViewTop:{marginTop: 5},
+  newSubView:{paddingHorizontal: 10, paddingVertical: 2},
 });
 export default Workorderstyles;

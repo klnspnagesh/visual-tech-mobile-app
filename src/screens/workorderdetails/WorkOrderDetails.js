@@ -77,6 +77,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [DeleteTag, SetDeleteTag] = React.useState({});
   const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
   const [TagFullName, SetTagFullName] = React.useState({});
+  const [serviceOrderNotes, setServiceOrderNotes] = React.useState([]);
 
   const funExpand = item => {
     switch (item) {
@@ -113,6 +114,13 @@ const WorkOrderDetails = ({route, navigation}) => {
     setworkodrDetailsTags(prevTags => [...prevTags, tag]);
     setServiceId('');
   };
+
+  const handleDeletedNotePush = deletedNoteId => {
+    setServiceOrderNotes((prevNotes) =>
+    prevNotes.filter((note) => note.id !== deletedNoteId)
+  );
+  };
+
   const handleClearAction = () => {
     setServiceId('');
     setEquipmentId('');
@@ -142,6 +150,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     setWorkOrderList(res?.WorkOrderDetails?.equipments);
     setWorkOrderTechnician(res?.WorkOrderDetails?.Technician);
     setworkodrDetailsTags(res?.WorkOrderDetails?.tags);
+    setServiceOrderNotes(res?.notes);
     setPrevStatus(res?.WorkOrderDetails?.status);
     setWoListforFilter(res?.WorkOrderDetails?.equipments);
     setWoData(res);
@@ -549,7 +558,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                         style={WoDetailsStyles.iconStyle}
                       />
                       <Text style={WoDetailsStyles.headerTextStyle}>
-                        {Strings.NOTES} ({WoData.notes.length})
+                      {Strings.NOTES} ({serviceOrderNotes.length})
                       </Text>
                     </View>
                     <View style={WoDetailsStyles.notesMain}>
@@ -603,11 +612,11 @@ const WorkOrderDetails = ({route, navigation}) => {
               </View>
             </CollapseHeader>
             <CollapseBody>
-              <FlatList
-                data={WoData?.notes?.sort((a, b) => b.id - a.id).slice(0, 3)}
-                extraData={WoData.notes}
+            <FlatList
+                data={serviceOrderNotes?.sort((a, b) => b.id - a.id).slice(0, 3)}
+                extraData={serviceOrderNotes}
                 keyExtractor={item => item.id}
-                initialNumToRender={WoData.noteslength}
+                initialNumToRender={serviceOrderNotes.length}
                 renderItem={({item}) => (
                   <NotesItem
                     item={item}
@@ -616,6 +625,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                     refresh={isFocused}
                     selectedNoteId={selectedNoteId2}
                     id={id}
+                    when={handleDeletedNotePush}
                   />
                 )}
               />
