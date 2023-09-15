@@ -16,6 +16,7 @@ const NotesItem = ({
   selectedNoteId,
   lock,
   id,
+  when,
 }) => {
   const [notesViewExpanded, setNotesViewExpanded] = useState(true);
   const [notesHistoryModalVisible, setNotesHistoryModalVisible] =
@@ -145,6 +146,7 @@ const NotesItem = ({
           item={item}
           params={params}
           action={action}
+          when={when}
           iconPosition={iconPosition}
         />
       )}

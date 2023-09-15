@@ -13,10 +13,11 @@ import CustomButton from '../../components/atoms/CustomButton';
 import LoginHeader from '../../components/organisms/LoginHeader';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
-
+import ChangePasswordModal from '../../components/organisms/ChangePasswordModal';
 const ForgetPassword = ({navigation}) => {
   const [username, setUsername] = React.useState('');
-
+  const [changePswdModalVisible, setchangePswdModalVisible] =
+  React.useState(false);
   return (
     <KeyboardAvoidingView style={LoginStyles.mainView}>
       <StatusBar
@@ -52,7 +53,7 @@ const ForgetPassword = ({navigation}) => {
             btnStyle={LoginStyles.resetPasswordButton}
             text={Strings.RESETPASSWORD}
             textStyle={LoginStyles.text}
-            onClick={() => {}}
+            onClick={() => setchangePswdModalVisible(true)}
           />
           <TouchableOpacity onPress={() => navigation.goBack()}>
             <CustomText txtStyle={LoginStyles.cancelButton} text={Strings.CANCEL} />
@@ -63,6 +64,12 @@ const ForgetPassword = ({navigation}) => {
           />
         </View>
       </View>
+         <ChangePasswordModal
+        handlePswdModal={() => setchangePswdModalVisible(false)}
+        handleModal={changePswdModalVisible}
+        navigation={navigation}
+        when={'FORGET_PASSWORD'}
+      />
     </KeyboardAvoidingView>
   );
 };

@@ -400,5 +400,11 @@ const Workorderstyles = StyleSheet.create({
     resizeMode: 'cover',
     borderRadius: 5,
   },
+  newView: {
+    height: 108,
+    justifyContent: JustifyContentProps.FLEXEND,
+  },
+  newViewTop: {marginTop: 5},
+  newSubView: {paddingHorizontal: 10, paddingVertical: 2},
 });
 export default Workorderstyles;
