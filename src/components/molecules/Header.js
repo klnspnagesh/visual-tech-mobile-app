@@ -1,4 +1,4 @@
-import {StyleSheet, TouchableOpacity, View} from 'react-native';
+import {StyleSheet, TouchableOpacity, View, Image} from 'react-native';
 import React from 'react';
 import CustomText from '../atoms/CustomText';
 import CustomIcon from '../atoms/CustomIcon';
@@ -14,10 +14,12 @@ import Colors from '../../utils/Colors';
 import SettingsModal from '../organisms/SettingsModal';
 import {WINDOWWIDTH, TAGSEARCH} from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
+import Strings from '../../utils/Strings';
 
 const SettingsIcon = '../../assets/Images/Vectorsettings.png';
 const SearchIcon = '../../assets/Images/Vectorsearch.png';
 const BackArrowIcon = '../../assets/Images/BackArrow.png';
+const FilterMain = '../../assets/Images/FilterIcon.png';
 
 const Header = ({
   IconWidth,
@@ -58,19 +60,28 @@ const Header = ({
           />
         </View>
         <View style={styles.iconStyle}>
-          <TouchableOpacity
-            onPress={() => {
-              SubNavigation({
-                to: TAGSEARCH,
-                params: {action: true},
-                navigation: navigation,
-              });
-            }}>
-            <CustomIcon
-              imageUrl={require(SearchIcon)}
-              imageStyle={styles.settingsIcon(IconWidth, IconHeight)}
-            />
-          </TouchableOpacity>
+          {headerText !== Strings.MEDIACENTER ? (
+            <TouchableOpacity
+              onPress={() => {
+                SubNavigation({
+                  to: TAGSEARCH,
+                  params: {action: true},
+                  navigation: navigation,
+                });
+              }}>
+              <CustomIcon
+                imageUrl={require(SearchIcon)}
+                imageStyle={styles.settingsIcon(IconWidth, IconHeight)}
+              />
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity>
+              <Image
+                source={require(FilterMain)}
+                style={{height: 20, width: 20}}
+              />
+            </TouchableOpacity>
+          )}
         </View>
       </View>
       <View style={styles.borderLine} />

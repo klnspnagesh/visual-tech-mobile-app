@@ -36,24 +36,23 @@ export const WoListImageModal = ({
   handleImage,
   activeObject,
   workOrderAttachments,
-  SetActiveObject,
   Index,
   handleImageIndex,
-  customerNum,
 }) => {
   const webviewRef = React.useRef(null);
   const [workOrderAttachImage, setWorkOrderAttachImage] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
   const [attachmentsLoaded, setAttachmentsLoaded] = React.useState(false);
-
   const lastIndex = workOrderAttachments?.length - 1;
   const imageId = activeObject?.id;
-  const custNum = activeObject.customer_id;
-  const woId = activeObject.workorder_id;
-  const eqptId = activeObject.equipment_id ? activeObject.equipment_id : 0;
-  const user = activeObject.technician_id;
-  const wowf_id = activeObject?.workorder_workflow_id;
-  const wos_id = activeObject?.workorder_step_id;
+  const custNum = activeObject?.customer_id;
+  const woId = activeObject?.workorder_id;
+  const eqptId =
+    activeObject?.equipment_id !== null ? activeObject.equipment_id : 0;
+  const user = activeObject?.technician_id;
+  const wowf_id =
+    activeObject?.workorder_workflow_id || activeObject.woworkflowid;
+  const wos_id = activeObject?.workorder_step_id || activeObject.wostepid;
 
   const getWoAttachments = React.useCallback(async () => {
     setLoading(true);

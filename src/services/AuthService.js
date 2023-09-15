@@ -24,7 +24,7 @@ export const loginAsync = async (username, password, companyId) => {
       .fetch(
         APIMETHODS.GET,
         DEV_NINEPACK_URL +
-        `/auth/${username}/${password}/company/${companyId}?sponsor_id=12&ip_address=12&os=12&device=12&app_type=virtual tech mobile`,
+          `/auth/${username}/${password}/company/${companyId}?sponsor_id=12&ip_address=12&os=12&device=12&app_type=virtual tech mobile`,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -195,6 +195,28 @@ export const addParticipant = async (token, user) => {
     .then(resp => resp.json())
     .then(resJson => {
       return resJson.content;
+    })
+    .catch(_err => {});
+  return res;
+};
+
+export const getMediaCenterGalleryAsync = async user => {
+  const token = await getUserFromStorageAsync(TOKEN);
+  const res = await RNFetchBlob.config({
+    trusty: true,
+  })
+    .fetch(
+      APIMETHODS.GET,
+      DEV_NINEPACK_URL + `/attachment/library/${user}/date/0`,
+      {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `Bearer ${token}`, // Add the authorization token here
+      },
+    )
+    .then(resp => resp.json())
+    .then(resJson => {
+      return resJson.data;
     })
     .catch(_err => {});
   return res;
