@@ -6,11 +6,8 @@ import {
   CollapseBody,
 } from 'accordion-collapse-react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import Search from '../workorder/search/Search';
 import Strings from '../../utils/Strings';
 import {
-  SearchDimensions,
-  FontsFamily,
   JustifyContentProps,
   FlexProps,
   IconSizes,
@@ -29,6 +26,7 @@ import LibraryStyles from '../library/LibraryStyles';
 import {getMediaCenterGalleryAsync} from '../../services/AuthService';
 import Header from '../../components/molecules/Header';
 import {CommunicationsStyles} from '../communication/CommunicationStyles';
+import {MediacenterStyles} from './MediacenterStyles';
 
 const Mediacenter = ({route, navigation}) => {
   const [pExpanded, setpExpanded] = React.useState(true);
@@ -45,7 +43,6 @@ const Mediacenter = ({route, navigation}) => {
   const [NotesExpanded, setNotesExpanded] = React.useState(false);
   const [loading, setLoading] = React.useState(true);
   const [previousWorkorders, setPreviousWorkorders] = React.useState('');
-  const [search, setSearch] = React.useState('');
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
@@ -94,10 +91,6 @@ const Mediacenter = ({route, navigation}) => {
         break;
     }
   };
-  const searchFilterFunction = text => {
-    setSearch(text);
-  };
-
   const getPreviousWorkorders = React.useCallback(async () => {
     setLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
@@ -109,7 +102,6 @@ const Mediacenter = ({route, navigation}) => {
   }, []);
 
   React.useEffect(() => {
-    setSearch('');
     getPreviousWorkorders();
   }, [getPreviousWorkorders]);
 
@@ -135,7 +127,6 @@ const Mediacenter = ({route, navigation}) => {
   }
 
   const NavigateToImage = (it, index) => {
-    console.log(index, 'index');
     setImageModalVisible(true);
     setImageindex(index);
     SetWoImage(it);
@@ -143,7 +134,6 @@ const Mediacenter = ({route, navigation}) => {
   };
 
   const handleImageIndex = activeIndex => {
-    console.log(activeIndex, 'activeIndex');
     setImageindex(activeIndex);
     SetWoImage(workOrderAttachments[activeIndex]);
     setWorkOrderAttachments(workOrderAttachments);
@@ -243,7 +233,7 @@ const Mediacenter = ({route, navigation}) => {
               </TouchableOpacity>
             </CollapseHeader>
             <CollapseBody>
-              <View style={{marginTop: 5}}>
+              <View style={MediacenterStyles.galleryGridSpace}>
                 {GalleryExpanded && (
                   <View style={Workorderstyles.imagesView}>
                     {workOrderAttachments.length > 0 && (
@@ -267,10 +257,7 @@ const Mediacenter = ({route, navigation}) => {
                             !imageViewExpanded && (
                               <TouchableOpacity
                                 onPress={() => setimageViewExpanded(true)}
-                                style={{
-                                  height: 108,
-                                  justifyContent: 'flex-end',
-                                }}>
+                                style={MediacenterStyles.expandViewIcon}>
                                 <Image
                                   source={require('../../assets/Images/elipsehorizontal.png')}
                                   style={Workorderstyles.mediaimgthreedots}
@@ -293,11 +280,6 @@ const Mediacenter = ({route, navigation}) => {
                             <View
                               style={Workorderstyles.mediaspecificImg}
                               key={it.ID}>
-                              {console.log(
-                                it.id,
-                                workOrderAttachments.indexOf(it),
-                                'indexit',
-                              )}
                               <TouchableOpacity
                                 onPress={() =>
                                   NavigateToImage(
@@ -318,10 +300,7 @@ const Mediacenter = ({route, navigation}) => {
                     {imageViewExpanded === true && (
                       <TouchableOpacity
                         onPress={() => setimageViewExpanded(false)}
-                        style={{
-                          height: 108,
-                          justifyContent: 'flex-end',
-                        }}>
+                        style={MediacenterStyles.expandViewIcon}>
                         <Icon
                           name="chevron-up-outline"
                           size={IconSizes.MEDIUM}
