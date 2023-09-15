@@ -135,6 +135,7 @@ const Mediacenter = ({route, navigation}) => {
   }
 
   const NavigateToImage = (it, index) => {
+    console.log(index, 'index');
     setImageModalVisible(true);
     setImageindex(index);
     SetWoImage(it);
@@ -142,6 +143,7 @@ const Mediacenter = ({route, navigation}) => {
   };
 
   const handleImageIndex = activeIndex => {
+    console.log(activeIndex, 'activeIndex');
     setImageindex(activeIndex);
     SetWoImage(workOrderAttachments[activeIndex]);
     setWorkOrderAttachments(workOrderAttachments);
@@ -291,8 +293,18 @@ const Mediacenter = ({route, navigation}) => {
                             <View
                               style={Workorderstyles.mediaspecificImg}
                               key={it.ID}>
+                              {console.log(
+                                it.id,
+                                workOrderAttachments.indexOf(it),
+                                'indexit',
+                              )}
                               <TouchableOpacity
-                                onPress={() => NavigateToImage(it, index)}>
+                                onPress={() =>
+                                  NavigateToImage(
+                                    it,
+                                    workOrderAttachments.indexOf(it),
+                                  )
+                                }>
                                 <Image
                                   source={{uri: it.thumbnail}}
                                   style={Workorderstyles.mediaImageStyle}
