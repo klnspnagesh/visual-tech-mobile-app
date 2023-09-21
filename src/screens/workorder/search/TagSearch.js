@@ -1,18 +1,24 @@
 import React from 'react';
 import {View, TouchableOpacity, SafeAreaView, Image, Text} from 'react-native';
 import Colors from '../../../utils/Colors';
-import {FontsFamily, SearchDimensions} from '../../../utils/Values';
+import {
+  FontsFamily,
+  JustifyContentProps,
+  SearchDimensions,
+  alignProps,
+} from '../../../utils/Values';
 import Strings from '../../../utils/Strings';
 import {getStatusColor} from '../../../utils/StatusColors';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {getWorkorderDetailsasync} from '../../../services/WorkOrderService';
 import Search from './Search';
 import {TagSearchStyles} from './TagSearchStyles';
+import CustomText from '../../../components/atoms/CustomText';
 const FilterMain = '../../../assets/Images/FilterIcon.png';
 const BackArrow = '../../../assets/Images/BackArrow.png';
 
 const TagSearch = ({route, navigation}) => {
-  const {jobStatus, sono, custNo, action} = route?.params;
+  const {jobStatus, sono, custNo, action, isSearch} = route?.params;
   const [prevStatus, setPrevStatus] = React.useState(jobStatus);
   const [search, setSearch] = React.useState('');
   const getColor = () => (action ? Colors.gray10 : getStatusColor(prevStatus));
@@ -20,7 +26,11 @@ const TagSearch = ({route, navigation}) => {
   React.useEffect(() => {
     if (!action) {
       (async () => {
-        const res = await getWorkorderDetailsasync(sono, await getUserFromStorageAsync(Strings.EMPID), custNo);
+        const res = await getWorkorderDetailsasync(
+          sono,
+          await getUserFromStorageAsync(Strings.EMPID),
+          custNo,
+        );
         setPrevStatus(res?.WorkOrderDetails?.status);
       })();
       setSearch('');
@@ -68,6 +78,17 @@ const TagSearch = ({route, navigation}) => {
             borderBottomWidth={5}
             borderBottomColor={Colors.shadowColor}
             isIconVisible={true}
+            isSearch={isSearch}
+          />
+        </View>
+        <View
+          style={{
+            justifyContent: JustifyContentProps.CONTENTCENTER,
+            alignItems: alignProps.ITEMSCENTER,
+          }}>
+          <CustomText
+            txtStyle={TagSearchStyles.tagSearchMsg}
+            text={Strings.TAGSEARCHEMPTYMSG}
           />
         </View>
       </View>

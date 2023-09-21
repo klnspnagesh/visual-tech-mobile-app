@@ -348,14 +348,14 @@ const WoList = ({item, params, navigation}) => {
                         source={require('../../../assets/Images/wrench.png')}
                         style={Workorderstyles.wrenchIconstyle}
                       />
-
                       <CustomText
                         txtStyle={Workorderstyles.WoEquipLibText}
-                        text={`${Strings.WORKFLOW} (${item.workflow_count})`}
+                        text={`${Strings.WORKFLOW}${
+                          item.workflow_count > 1 || item.workflow_count < 1 ? 's' : ''
+                        } (${item.workflow_count})`}
                       />
                     </View>
                   </TouchableOpacity>
-
                   <TouchableOpacity
                     onPress={() => {
                       SubNavigation({

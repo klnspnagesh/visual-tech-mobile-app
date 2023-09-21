@@ -1,9 +1,11 @@
-import {TextInput, View} from 'react-native';
+import {TextInput,StyleSheet, View} from 'react-native';
 import React from 'react';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {SearchStyles} from './SearchStyles';
 import Colors from '../../../utils/Colors';
-import { IconNames, IconSizes } from '../../../utils/Values';
+import { AttachmentDimensions, FontsFamily, IconNames, IconSizes, JustifyContentProps, LettersSpacing, alignProps } from '../../../utils/Values';
+import CustomIcon from '../../../components/atoms/CustomIcon';
+const GlobalSearchIcon = '../../../assets/Images/GlobalSearch.png';
 
 const Search = ({
   onChangeText,
@@ -22,10 +24,14 @@ const Search = ({
   borderBottomColor,
   borderBottomWidth,
   isIconVisible,
+  isSearch,
 }) => {
   return (
     <View style={[SearchStyles.container(width, height), { backgroundColor, borderWidth, borderColor,borderBottomColor,borderBottomWidth }, containerStyle]}>
-     {isIconVisible && <Icon name={IconNames.SEARCH} size={IconSizes.SEMISMALL} color={iconColor || Colors.black2} />}
+     {isIconVisible && isSearch === undefined ? <Icon name={IconNames.SEARCH} size={IconSizes.SEMISMALL} color={iconColor || Colors.black2} /> :  <CustomIcon
+                imageUrl={require(GlobalSearchIcon)}
+                imageStyle={styles.settingsIcon(IconSizes.SMALL, IconSizes.SMALL)}
+              />}
       <TextInput
         value={value}
         onChangeText={onChangeText}
@@ -38,3 +44,26 @@ const Search = ({
 };
 
 export default Search;
+
+const styles = StyleSheet.create({
+  iconStyle: {
+    width: '10%',
+    justifyContent: JustifyContentProps.FLEXEND,
+  },
+  headerTextStyle: (textColor, textSize) => ({
+    color: textColor,
+    fontSize: textSize,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    letterSpacing: LettersSpacing.NORMAL,
+  }),
+  headerVTStyle: {
+    width: '85%',
+    alignItems: alignProps.ITEMSCENTER,
+    justifyContent: JustifyContentProps.FLEXEND,
+  },
+  settingsIcon: (IconWidth, IconHeight) => ({
+    width: IconWidth,
+    height: IconHeight,
+    resizeMode: AttachmentDimensions.RESIZEMODE,
+  }),
+});

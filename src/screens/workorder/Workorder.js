@@ -112,6 +112,7 @@ const Workorder = ({navigation, route}) => {
         textColor={Colors.shadow}
         textSize={FontsValues.SEMILARGE}
         navigation={navigation}
+        isSearch={'GLOBAL_SEARCH'}
       />
       <Filters
         handleWOnumberfilter={handleWOFilter}
