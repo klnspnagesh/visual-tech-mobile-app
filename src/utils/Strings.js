@@ -53,7 +53,7 @@ export default {
   STATUS: 'Status',
   // ..............Details......//
 
-  WORKFLOW: 'WorkFlows',
+  WORKFLOW: 'WorkFlow',
   LIBRARY: 'Library',
   OPENLIBRARY: 'Open Library',
   CLOSE: 'Close',
@@ -312,4 +312,6 @@ export default {
 
   LIBRARYHIST: 'Work Order History',
   FORGETPASSWORD: 'FORGET_PASSWORD',
+
+  TAGSEARCHEMPTYMSG: 'Search for messages, people, files and more',
 };

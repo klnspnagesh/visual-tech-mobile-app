@@ -480,4 +480,5 @@ export const WoDetailsStyles = StyleSheet.create({
     width: (WINDOWWIDTH * 84) / 100,
     backgroundColor: Colors.grey45,
   },
+  newVectorIcon: {marginTop:5,marginLeft:3},
 });

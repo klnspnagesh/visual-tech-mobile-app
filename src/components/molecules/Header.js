@@ -17,7 +17,7 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import Strings from '../../utils/Strings';
 
 const SettingsIcon = '../../assets/Images/Vectorsettings.png';
-const SearchIcon = '../../assets/Images/Vectorsearch.png';
+const GlobalSearchIcon = '../../assets/Images/GlobalSearch.png';
 const BackArrowIcon = '../../assets/Images/BackArrow.png';
 const FilterMain = '../../assets/Images/FilterIcon.png';
 
@@ -31,6 +31,7 @@ const Header = ({
   textWeight,
   navigation,
   hideSettings,
+  isSearch,
 }) => {
   const [SettingsModalVisible, setSettingsModalVisible] = React.useState(false);
   return (
@@ -65,12 +66,12 @@ const Header = ({
               onPress={() => {
                 SubNavigation({
                   to: TAGSEARCH,
-                  params: {action: true},
+                  params: {action: true, isSearch : isSearch},
                   navigation: navigation,
                 });
               }}>
               <CustomIcon
-                imageUrl={require(SearchIcon)}
+                imageUrl={require(GlobalSearchIcon)}
                 imageStyle={styles.settingsIcon(IconWidth, IconHeight)}
               />
             </TouchableOpacity>
@@ -78,7 +79,7 @@ const Header = ({
             <TouchableOpacity>
               <Image
                 source={require(FilterMain)}
-                style={{height: 20, width: 20}}
+                style={styles.imageReSize}
               />
             </TouchableOpacity>
           )}
@@ -125,4 +126,5 @@ const styles = StyleSheet.create({
     height: IconHeight,
     resizeMode: AttachmentDimensions.RESIZEMODE,
   }),
+  imageReSize:{height: 20, width: 20},
 });

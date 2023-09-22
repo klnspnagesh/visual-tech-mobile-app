@@ -6,6 +6,8 @@ import {
   FontsValues,
   paddingValues,
   JustifyContentProps,
+  FontsFamily,
+  alignProps,
 } from '../../../utils/Values';
 import {WINDOWWIDTH} from '../../../utils/constants';
 export const TagSearchStyles = StyleSheet.create({
@@ -36,4 +38,10 @@ export const TagSearchStyles = StyleSheet.create({
   },
   line: {borderBottomWidth: 2, width: WINDOWWIDTH, marginTop: 5},
   searchView: {marginTop: 10, marginBottom: 10},
+  tagSearchMsg:{
+    textAlign: alignProps.ITEMSCENTER,
+    fontSize: FontsValues.SMALL,
+    color: Colors.gray_7,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+  },
 });
