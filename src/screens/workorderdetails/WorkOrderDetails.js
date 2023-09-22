@@ -362,6 +362,10 @@ const WorkOrderDetails = ({route, navigation}) => {
                       color={Colors.shadow}
                       style={WoDetailsStyles.iconStyle}
                     />
+                     <Image
+                        source={require('../../assets/Images/Vector.png')}
+                        style={WoDetailsStyles.newVectorIcon}
+                      />
                     <Text style={WoDetailsStyles.headerTextStyle}>
                       {Strings.EQUIPMENTS} ({workOrderList.length})
                     </Text>
@@ -402,7 +406,7 @@ const WorkOrderDetails = ({route, navigation}) => {
               </View>
               {WoData && WoData.WorkOrderDetails && workOrderList.length > 0 ? (
                 <View>
-                  {workOrderList.map(item => (
+                  {workOrderList?.slice(0, 3).map(item => (
                     <View>
                       <View style={WoDetailsStyles.eqptMainView}>
                         <View>

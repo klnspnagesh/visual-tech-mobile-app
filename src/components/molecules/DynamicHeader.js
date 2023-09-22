@@ -182,6 +182,7 @@ const DynamicHeader = ({route, navigation, title}) => {
           navigation={navigation}
           route={route}
           isFocused={isFocused}
+          isSearch={'GLOBAL_SEARCH'}
         />
         <WorkFlowFilterModal
           modalVisible={filterHeaderModalVisable}
