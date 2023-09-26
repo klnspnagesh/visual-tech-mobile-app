@@ -92,14 +92,15 @@ export const WorkFlowModalStyles = StyleSheet.create({
   customButton: {
     flexDirection: FlexProps.DIRECTIONROW,
     marginTop: 10,
-    width: '43%',
-    marginLeft: 10,
+    width: '30%',
     alignSelf: alignProps.SELFCENTER,
     backgroundColor: Colors.bgColor,
     height: 35,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
+    justifyContent: JustifyContentProps.SPACEEVENLY,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
+    borderWidth: 1,
+    paddingHorizontal: 15,
   },
   customButton2: {
     marginTop: 10,

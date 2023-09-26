@@ -144,7 +144,8 @@ export default {
   SERIAL: 'Serial #:',
   MODAL: 'Model #:',
   NAME: 'Name',
-
+  CHAT: 'Chat',
+  EMAILS: 'Email',
   //WrkFlows
   TAGEMPTY: 'Empty',
   INITIALWORKFLOW: 'Initial Workflow',
@@ -314,4 +315,5 @@ export default {
   FORGETPASSWORD: 'FORGET_PASSWORD',
 
   TAGSEARCHEMPTYMSG: 'Search for messages, people, files and more',
+  SELECTCOMMETHOD: 'Please select your communication method',
 };

@@ -7,10 +7,13 @@ const CustomButton = ({
   onClick,
   imageUrl,
   imageStyle,
+  IconUrl,
+  iconStyle,
   ...props
 }) => {
   return (
     <TouchableOpacity style={btnStyle} onPress={onClick}>
+      {IconUrl && <Image source={IconUrl} style={iconStyle} />}
       {props.text && <Text style={textStyle}>{props.text}</Text>}
       {imageUrl && <Image source={imageUrl} style={imageStyle} />}
     </TouchableOpacity>
