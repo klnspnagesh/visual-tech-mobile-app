@@ -1,6 +1,7 @@
 import {Dimensions, StyleSheet} from 'react-native';
 import {FontsFamily, FontsValues} from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
+import {COM_TAB} from '../../../utils/constants';
 
 const windowWidth = Dimensions.get('window').width;
 const windowHeight = Dimensions.get('window').height;
@@ -63,14 +64,14 @@ export const CommunicationRenderItemStyle = StyleSheet.create({
     justifyContent: 'space-between',
     width: '100%',
   },
-  coversationCardView: {
+  coversationCardView: page => ({
     marginBottom: 10,
     height: (windowHeight * 5) / 100,
     alignSelf: 'center',
-    paddingHorizontal: 10,
+    paddingHorizontal: page === COM_TAB ? 10 : 5,
     justifyContent: 'center',
-    width: (windowWidth * 95) / 100,
-  },
+    width: page === COM_TAB ? (windowWidth * 95) / 100 : windowWidth,
+  }),
   userIconStyle: {width: 35, height: 35},
   smallIconStyle: {width: 8, height: 10},
 });

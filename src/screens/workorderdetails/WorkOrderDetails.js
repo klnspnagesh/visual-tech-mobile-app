@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useState} from 'react';
 import {
   View,
   Text,
@@ -37,11 +37,18 @@ import {
   NOTES,
   BOTTOM_TAB_NAVIGATION,
   WINDOWWIDTH,
+  TWILIO_TOKEN,
+  EMAIL,
+  PASSWORD,
 } from '../../utils/constants';
 import {searchEquipmentFilter} from '../../utils/SearchUtils';
 import {useIsFocused} from '@react-navigation/native';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
+import WOCommunicationList from './WOCommunicationList';
+import {readMailsFromCust} from '../../services/AuthService';
+import {Client} from '@twilio/conversations';
+import SelectComTypeModal from './modals/SelectComTypeModal';
 
 const WorkOrderDetails = ({route, navigation}) => {
   const {sono, custNo, customerName, selectedNoteId, jobStatus} = route.params;
@@ -78,6 +85,8 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
   const [TagFullName, SetTagFullName] = React.useState({});
   const [serviceOrderNotes, setServiceOrderNotes] = React.useState([]);
+  const [dataArr, setDataArr] = React.useState([]);
+  const [selComTypeModal, setSelComTypeModal] = React.useState(false);
 
   const funExpand = item => {
     switch (item) {
@@ -116,9 +125,9 @@ const WorkOrderDetails = ({route, navigation}) => {
   };
 
   const handleDeletedNotePush = deletedNoteId => {
-    setServiceOrderNotes((prevNotes) =>
-    prevNotes.filter((note) => note.id !== deletedNoteId)
-  );
+    setServiceOrderNotes(prevNotes =>
+      prevNotes.filter(note => note.id !== deletedNoteId),
+    );
   };
 
   const handleClearAction = () => {
@@ -157,14 +166,41 @@ const WorkOrderDetails = ({route, navigation}) => {
     setLoading(false);
   }, [sono, custNo]);
 
+  const getConverstaionList = useCallback(async () => {
+    setLoading(true);
+    const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
+    const client = TwilioClient(Ttoken);
+    const conversationList = (await client.getSubscribedConversations()).items;
+    let inpObj = {
+      user: EMAIL,
+      password: PASSWORD,
+    };
+    const res = await readMailsFromCust(inpObj);
+    let emailArr = res?.data?.emails?.sort(
+      (a, b) => new Date(b.date) - new Date(a.date),
+    );
+    emailArr = emailArr === undefined ? [] : emailArr;
+    const conversationArr = conversationList.sort(
+      (a, b) => new Date(b.dateCreated) - new Date(a.dateCreated),
+    );
+    let communicationArr = [...conversationArr, ...emailArr];
+    console.log(communicationArr);
+    setDataArr(communicationArr);
+    setLoading(false);
+  }, []);
+
+  const TwilioClient = Ttoken => {
+    return new Client(Ttoken);
+  };
   useEffect(() => {
     setServiceId('');
     setEquipmentId('');
     setWorkflowId('');
     setSearch('');
     getWorkOrdersDetails();
+    getConverstaionList();
     setSelectedNoteId2(selectedNoteId);
-  }, [getWorkOrdersDetails, isFocused, selectedNoteId]);
+  }, [getConverstaionList, getWorkOrdersDetails, isFocused, selectedNoteId]);
 
   function chunkArray(arr, size) {
     const chunkedArr = [];
@@ -571,7 +607,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                         style={WoDetailsStyles.iconStyle}
                       />
                       <Text style={WoDetailsStyles.headerTextStyle}>
-                      {Strings.NOTES} ({serviceOrderNotes.length})
+                        {Strings.NOTES} ({serviceOrderNotes.length})
                       </Text>
                     </View>
                     <View style={WoDetailsStyles.notesMain}>
@@ -625,8 +661,10 @@ const WorkOrderDetails = ({route, navigation}) => {
               </View>
             </CollapseHeader>
             <CollapseBody>
-            <FlatList
-                data={serviceOrderNotes?.sort((a, b) => b.id - a.id).slice(0, 3)}
+              <FlatList
+                data={serviceOrderNotes
+                  ?.sort((a, b) => b.id - a.id)
+                  .slice(0, 3)}
                 extraData={serviceOrderNotes}
                 keyExtractor={item => item.id}
                 initialNumToRender={serviceOrderNotes.length}
@@ -669,7 +707,9 @@ const WorkOrderDetails = ({route, navigation}) => {
                     </Text>
                   </View>
                   <View style={WoDetailsStyles.communicationIcn}>
-                    <TouchableOpacity style={WoDetailsStyles.imageIconView}>
+                    <TouchableOpacity
+                      style={WoDetailsStyles.imageIconView}
+                      onPress={() => setSelComTypeModal(!selComTypeModal)}>
                       <Image
                         source={require('../../assets/Images/AddMain.png')}
                         style={WoDetailsStyles.addNoteIcon}
@@ -680,6 +720,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                         onPress={() =>
                           navigation.navigate(BOTTOM_TAB_NAVIGATION, {
                             screen: Strings.COMMUNICATION,
+                            params: {ConArr: dataArr},
                           })
                         }>
                         <Image
@@ -692,7 +733,10 @@ const WorkOrderDetails = ({route, navigation}) => {
               </TouchableOpacity>
             </CollapseHeader>
             <CollapseBody>
-              <View style={WoDetailsStyles.bottomView} />
+              <WOCommunicationList
+                navigation={navigation}
+                dataArr={dataArr.slice(0, 3)}
+              />
             </CollapseBody>
           </Collapse>
           <View style={WoDetailsStyles.spacingView} />
@@ -796,6 +840,11 @@ const WorkOrderDetails = ({route, navigation}) => {
             handleTagNameCloseModal={TagNameModalVisible}
             navigation={navigation}
             tagfullname={TagFullName}
+          />
+          <SelectComTypeModal
+            navigation={navigation}
+            handleModal={selComTypeModal}
+            handleComModal={() => setSelComTypeModal(false)}
           />
         </View>
       )}

@@ -55,6 +55,7 @@ const Communication = ({route, navigation}) => {
   const [tempSearchArr, setTempSearchArr] = useState([]);
 
   const sortByDateList = list => {
+    console.log(list);
     setLoading(true);
     const Today = new Date();
     const Yesterday = new Date().setDate(Today.getDate() - 1);
@@ -99,25 +100,32 @@ const Communication = ({route, navigation}) => {
 
   const getConverstaionList = useCallback(async () => {
     setLoading(true);
-    const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
-    setToken(Ttoken);
-    const client = TwilioClient(Ttoken);
-    const conversationList = (await client.getSubscribedConversations()).items;
-    let inpObj = {
-      user: EMAIL,
-      password: PASSWORD,
-    };
-    const res = await readMailsFromCust(inpObj);
-    const emailArr = res?.data.emails.sort(
-      (a, b) => new Date(b.date) - new Date(a.date),
-    );
-    const conversationArr = conversationList.sort(
-      (a, b) => new Date(b.dateCreated) - new Date(a.dateCreated),
-    );
-    const dataArr = [...conversationArr, ...emailArr];
-    setTempSearchArr(dataArr);
-    sortByDateList(dataArr);
-  }, []);
+    if (route?.params?.ConArr) {
+      const {ConArr} = route?.params;
+      sortByDateList(ConArr);
+    } else {
+      const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
+      setToken(Ttoken);
+      const client = TwilioClient(Ttoken);
+      const conversationList = (await client.getSubscribedConversations())
+        .items;
+      let inpObj = {
+        user: EMAIL,
+        password: PASSWORD,
+      };
+      const res = await readMailsFromCust(inpObj);
+      let emailArr = res?.data?.emails?.sort(
+        (a, b) => new Date(b.date) - new Date(a.date),
+      );
+      emailArr = emailArr === undefined ? [] : emailArr;
+      const conversationArr = conversationList.sort(
+        (a, b) => new Date(b.dateCreated) - new Date(a.dateCreated),
+      );
+      const dataArr = [...conversationArr, ...emailArr];
+      setTempSearchArr(dataArr);
+      sortByDateList(dataArr);
+    }
+  }, [route?.params]);
 
   const TwilioClient = Ttoken => {
     return new Client(Ttoken);
