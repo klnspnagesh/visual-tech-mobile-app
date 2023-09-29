@@ -57,33 +57,24 @@ const EquipDynamicHeader = ({route, navigation, title}) => {
   };
 
   const getColor = () => {
-    const color = getStatusColor(prevStatus);
-    return color;
+    return getStatusColor(prevStatus);
   };
   const getActionOnHeader = () => {
-    if (title === Strings.WODETAIL) {
-      setDetailsHeaderModalVisable(true);
-    }
-    if (title === Strings.WOWORKFLOW) {
-      setWorkFlowsHeaderModalVisable(true);
-    }
-    if (title === Strings.WOLIBRARY) {
-      setLibraryHeaderModalVisable(true);
-    }
+    title === Strings.WODETAIL
+    ? setDetailsHeaderModalVisable(true)
+    : title === Strings.WOWORKFLOW
+    ? setWorkFlowsHeaderModalVisable(true)
+    : title === Strings.WOLIBRARY
+    && setLibraryHeaderModalVisable(true);
   };
 
   React.useEffect(() => {
     prevStatus === Status.TO_DO ? setAction(true) : setAction(false);
-    if (title === Strings.WOWORKFLOW) {
-      setFilterIconVisable(true);
-    }
-    if (title === Strings.WOLIBRARY) {
-      setFilterIconVisable(false);
-    }
-    if (title === Strings.WODETAIL) {
-      setFilterIconVisable(false);
-      setDetailsHeaderModalVisable(false);
-    }
+    setFilterIconVisable(
+      title === Strings.WOWORKFLOW ? true :
+      title === Strings.WOLIBRARY ? false :
+      (title === Strings.WODETAIL ? (setDetailsHeaderModalVisable(false), false) : false)
+    );
     setPrevStatus(route?.jobStatus);
   }, [prevStatus, isFocused, title, route?.jobStatus]);
 
@@ -146,8 +137,7 @@ const EquipDynamicHeader = ({route, navigation, title}) => {
         <View style={styles.woView}>
           <View style={styles.direction}>
             <Text style={styles.wotxtStyle}>
-              {'Air Conditioning Unit'}
-              {route?.sono}
+              {route?.params?.equipmentName}
             </Text>
           </View>
           {action ? (

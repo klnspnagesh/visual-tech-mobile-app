@@ -24,7 +24,7 @@ const EqCondition = [
   {id: 1, name: 'Used'},
 ];
 
-const EquipmentInfo = ({navigation, route}) => {
+const EquipmentInfo = ({route}) => {
   const data = route.params.params;
 
   const [EquipModalVisible, setEquipModalVisible] = React.useState(false);

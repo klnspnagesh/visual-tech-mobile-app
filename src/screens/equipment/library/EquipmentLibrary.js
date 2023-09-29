@@ -19,7 +19,7 @@ import {
 import Colors from '../../../utils/Colors';
 import {LibraryCategories} from '../../../utils/Values';
 
-const EquipmentLibrary = ({route, navigation}) => {
+const EquipmentLibrary = ({}) => {
   const isFocused = useIsFocused();
 
   const [pExpanded, setpExpanded] = React.useState(true);

@@ -72,7 +72,7 @@ const Navigation = () => {
 
   return (
     <InternetConnectionAlert
-      onChange={connectionState => {}}
+      onChange={''}
       title=""
       message={Strings.NOINTERNET}
       closeInterval={4000}
