@@ -20,7 +20,7 @@ const USER_ICON = require('../../../assets/Images/UserCircle.png');
 const CHAT_ICON = require('../../../assets/Images/FocussedChat.png');
 const EMAIL_ICON = require('../../../assets/Images/EmailIcon.png');
 
-const CommunicationRenderItem = ({token, navigation, item}) => {
+const CommunicationRenderItem = ({navigation, item, page}) => {
   const [author, setAuthor] = React.useState('');
   const [lastMsg, setLastMsg] = React.useState('');
 
@@ -80,7 +80,7 @@ const CommunicationRenderItem = ({token, navigation, item}) => {
     <View>
       {item?.from !== undefined ? (
         <TouchableOpacity
-          style={CommunicationRenderItemStyle.coversationCardView}>
+          style={CommunicationRenderItemStyle.coversationCardView(page)}>
           <View style={CommunicationRenderItemStyle.conversationMainView}>
             <View style={CommunicationRenderItemStyle.conversationInnerView}>
               <View style={CommunicationRenderItemStyle.converstaionAlignVIew}>
@@ -114,7 +114,7 @@ const CommunicationRenderItem = ({token, navigation, item}) => {
                 <View style={CommunicationRenderItemStyle.openChatButton}>
                   <View>
                     <Text style={CommunicationRenderItemStyle.convDateText}>
-                      {moment(item.date).utc().format(CONVERSATION_TIME)}
+                      {moment(item.date).format(CONVERSATION_TIME)}
                     </Text>
                   </View>
                 </View>
@@ -124,7 +124,7 @@ const CommunicationRenderItem = ({token, navigation, item}) => {
         </TouchableOpacity>
       ) : (
         <TouchableOpacity
-          style={CommunicationRenderItemStyle.coversationCardView}
+          style={CommunicationRenderItemStyle.coversationCardView(page)}
           onPress={() => navigateToChatScreen(item.sid)}>
           <View style={CommunicationRenderItemStyle.conversationMainView}>
             <View style={CommunicationRenderItemStyle.conversationInnerView}>
@@ -159,10 +159,10 @@ const CommunicationRenderItem = ({token, navigation, item}) => {
                 <View style={CommunicationRenderItemStyle.openChatButton}>
                   <Text style={CommunicationRenderItemStyle.convDateText}>
                     {item.lastMessage === undefined
-                      ? moment(item.dateCreated).utc().format(CONVERSATION_TIME)
-                      : moment(item.lastMessage.dateCreated)
-                          .utc()
-                          .format(CONVERSATION_TIME)}
+                      ? moment(item.dateCreated).format(CONVERSATION_TIME)
+                      : moment(item.lastMessage.dateCreated).format(
+                          CONVERSATION_TIME,
+                        )}
                   </Text>
                 </View>
               </View>

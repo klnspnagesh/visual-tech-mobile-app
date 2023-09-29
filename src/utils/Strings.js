@@ -144,7 +144,8 @@ export default {
   SERIAL: 'Serial #:',
   MODAL: 'Model #:',
   NAME: 'Name',
-
+  CHAT: 'Chat',
+  EMAILS: 'Email',
   //WrkFlows
   TAGEMPTY: 'Empty',
   INITIALWORKFLOW: 'Initial Workflow',
@@ -309,9 +310,8 @@ export default {
   RECOGNIZEDOFTEXT: 'Recognized Text :',
   SCANDATAFROMIMG: 'Scan Data from Image',
   RECOGNIZDATA: 'Recognized Data :',
-
   LIBRARYHIST: 'Work Order History',
   FORGETPASSWORD: 'FORGET_PASSWORD',
-
   TAGSEARCHEMPTYMSG: 'Search for messages, people, files and more',
+  SELECTCOMMETHOD: 'Please select your communication method',
 };
