@@ -408,6 +408,14 @@ const WorkOrderDetails = ({route, navigation}) => {
                 <View>
                   {workOrderList?.slice(0, 3).map(item => (
                     <View>
+                      <TouchableOpacity
+                   onPress={() => {
+                    navigation.navigate('TOP_EQUIP_TABS_NAVIGATION',
+                      {
+                        screen: 'EQUIPMENT_INFO',
+                        params: {equipmentName: item.equipment_name},
+                      });
+                  }}>
                       <View style={WoDetailsStyles.eqptMainView}>
                         <View>
                           <View>
@@ -458,6 +466,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                           </Text>
                         </View>
                       </View>
+                      </TouchableOpacity>
 
                       <View>
                         <View style={WoDetailsStyles.imagesView}>

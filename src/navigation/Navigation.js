@@ -49,6 +49,11 @@ import CustInfo from '../screens/customer/info/CustInfo';
 import CustLibrary from '../screens/customer/library/CustLibrary';
 import CustSettings from '../screens/customer/settings/CustSettings';
 import SupportChats from '../screens/workorderdetails/modals/SupportChats';
+import EquipmentInfo from '../screens/equipment/info/EquipmentInfo';
+import EquipmentLibrary from '../screens/equipment/library/EquipmentLibrary';
+import EquipmentNotes from '../screens/equipment/notes/EquipmentNotes';
+import EquipmentWorkFlows from '../screens/equipment/workflows/EquipmentWorkFlows';
+import TopEquipTabsNavigation from './TopEquipTabsNavigation';
 
 const Stack = createNativeStackNavigator();
 
@@ -79,6 +84,41 @@ const Navigation = () => {
             <Stack.Screen
               name={LOGIN}
               component={Login}
+              options={{
+                headerShown: false,
+              }}
+            />
+            <Stack.Screen
+              name={'EQUIPMENT_INFO'}
+              component={EquipmentInfo}
+              options={{
+                headerShown: false,
+              }}
+            />
+            <Stack.Screen
+              name={'EQUIPMENT_LIBRARY'}
+              component={EquipmentLibrary}
+              options={{
+                headerShown: false,
+              }}
+            />
+            <Stack.Screen
+              name={'EQUIPMENT_NOTES'}
+              component={EquipmentNotes}
+              options={{
+                headerShown: false,
+              }}
+            />
+            <Stack.Screen
+              name={'EQUIPMENT_WORKFLOWS'}
+              component={EquipmentWorkFlows}
+              options={{
+                headerShown: false,
+              }}
+            />
+                <Stack.Screen
+              name={'TOP_EQUIP_TABS_NAVIGATION'}
+              component={TopEquipTabsNavigation}
               options={{
                 headerShown: false,
               }}
