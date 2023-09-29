@@ -314,4 +314,5 @@ export default {
   FORGETPASSWORD: 'FORGET_PASSWORD',
   TAGSEARCHEMPTYMSG: 'Search for messages, people, files and more',
   SELECTCOMMETHOD: 'Please select your communication method',
+  TRANSACTIONLOG:'Transaction Log',
 };

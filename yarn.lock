@@ -6826,6 +6826,13 @@
   dependencies:
     "prop-types" "15.5.10"
 
+"react-native-element-dropdown@^2.10.0":
+  "integrity" "sha512-aFjw0JbUIKGkqklHxDm8aDCZW6Q1GICP7pIHc0sllvpWpEamItzOwAMV4G1mBIKxED77Mp+nkq9p0Dhsr/faVw=="
+  "resolved" "https://registry.npmjs.org/react-native-element-dropdown/-/react-native-element-dropdown-2.10.0.tgz"
+  "version" "2.10.0"
+  dependencies:
+    "lodash" "^4.17.21"
+
 "react-native-file-picker@^0.0.21":
   "integrity" "sha512-qsvdqYmDjjgPFNlabBXFNU+h1Yndl35aEsGlnPVV070qRYuCOaDx6VQYHLBqMequppb98Gb82zIGjvekbILMXQ=="
   "resolved" "https://registry.npmjs.org/react-native-file-picker/-/react-native-file-picker-0.0.21.tgz"
