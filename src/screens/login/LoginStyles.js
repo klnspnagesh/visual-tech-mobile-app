@@ -27,8 +27,8 @@ const Loginstyles = StyleSheet.create({
     backgroundColor: Colors.searchbgColor,
     borderRadius: 8,
   },
-  largeView:{marginTop: 10},
-  checkBoxView: {flexDirection:'row'},
+  largeView: {marginTop: 10},
+  checkBoxView: {flexDirection: 'row'},
   customTIstyle: {
     height: 40,
     backgroundColor: Colors.customTxInpt,
@@ -114,6 +114,12 @@ const Loginstyles = StyleSheet.create({
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
+  },
+  logoImg: {
+    resizeMode: 'contain',
+    height: '70%',
+    width: '100%',
+    marginTop: '7%',
   },
   logoContainer: {
     backgroundColor: Colors.blue7,

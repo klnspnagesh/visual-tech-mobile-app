@@ -97,12 +97,12 @@ const WorkFlowFilterModal = ({modalVisible, handleModal, navigation}) => {
                         text={Strings.WORKORDERFILTER}
                       />
                     </View>
-                    <View style={styles.closeTopView}>
-                      <TouchableOpacity onPress={handleModal}>
+                    <View style={{marginRight: 40,backgroundColor:'#d2d6d3',borderRadius:250,width:25,height:25,alignItems:'center',justifyContent:'center'}}>
+                      <TouchableOpacity style={{}} onPress={handleModal}>
                         <Icon
                           name={IconNames.CLOSE}
-                          size={IconSizes.LARGE}
-                          style={styles.iconClose}
+                          size={IconSizes.SMALL}
+                          style={{borderRadius:5}}
                           color={Colors.shadow}
                         />
                       </TouchableOpacity>
@@ -138,22 +138,22 @@ const WorkFlowFilterModal = ({modalVisible, handleModal, navigation}) => {
                   <View style={styles.button1}>
                     <TouchableOpacity>
                       <View style={styles.text}>
+                      <Text style={styles.text2}>Save</Text>
                         <Icon
                           name={IconNames.SAVE}
                           size={IconSizes.SMALL2}
                           style={styles.icon1}
                         />
-                        <Text style={styles.text2}>Save</Text>
                       </View>
                     </TouchableOpacity>
                     <TouchableOpacity onPress={handleModal}>
                       <View style={styles.img2}>
+                      <Text style={styles.text3}>Cancel</Text>
                         <Icon
                           name={IconNames.CLOSE}
                           size={IconSizes.SMALL}
                           style={styles.icon2}
                         />
-                        <Text style={styles.text3}>Cancel</Text>
                       </View>
                     </TouchableOpacity>
                   </View>
@@ -238,12 +238,13 @@ const styles = StyleSheet.create({
   },
   text: {
     flexDirection: FlexProps.DIRECTIONROW,
-    height: 35,
+    height: 37,
     width: 110,
     backgroundColor: Colors.searchbgColor,
     borderRadius: 5,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: JustifyContentProps.CONTENTCENTER,
+      borderWidth:1,
   },
   button1: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -259,15 +260,17 @@ const styles = StyleSheet.create({
   },
   img2: {
     flexDirection: FlexProps.DIRECTIONROW,
-    height: 35,
+    height: 37,
     width: 110,
     backgroundColor: Colors.searchbgColor,
     borderRadius: 5,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: JustifyContentProps.CONTENTCENTER,
+    borderWidth:1,
   },
   text3: {
-    marginBottom: 2,
+    marginLeft:10,
+    marginBottom: 1,
     marginRight: 5,
     letterSpacing: LettersSpacing.EMSMALLWide,
     fontSize: FontsValues.SMALLSEMI,
@@ -302,6 +305,7 @@ const styles = StyleSheet.create({
   filterIconView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems:'center',
   },
-  closeTopView: {marginRight: 50},
+  closeTopView: {marginRight: 50,backgroundColor:'#d2d6d3',shadowRadius:5},
 });

@@ -49,6 +49,7 @@ import WOCommunicationList from './WOCommunicationList';
 import {readMailsFromCust} from '../../services/AuthService';
 import {Client} from '@twilio/conversations';
 import SelectComTypeModal from './modals/SelectComTypeModal';
+import TagItems from '../workorder/workorder/tags/TagItems';
 
 const WorkOrderDetails = ({route, navigation}) => {
   const {sono, custNo, customerName, selectedNoteId, jobStatus} = route.params;
@@ -300,22 +301,14 @@ const WorkOrderDetails = ({route, navigation}) => {
                 </View>
               </View>
               <View style={WoDetailsStyles.DetailsTagsView}>
-                {workodrDetailsTags.slice(0, 4).map(it => (
-                  <TouchableOpacity
-                    onLongPress={() => handlerLongClick(it)}
-                    onPress={() => handlerClick(it)}>
-                    <View style={WoDetailsStyles.tagNameView} key={it.id}>
-                      <Text
-                        style={[
-                          WoDetailsStyles.tagnameColorStyle,
-                          {backgroundColor: it.color},
-                        ]}>
-                        {it.name && it.name.length > 8
-                          ? it.name.substring(0, 8)
-                          : it.name || 'Empty'}
-                      </Text>
-                    </View>
-                  </TouchableOpacity>
+                {workodrDetailsTags?.slice(0, 4).map(it => (
+                  <TagItems
+                    key={it.id}
+                    it={it}
+                    item={it}
+                    handlerClick={handlerClick}
+                    handlerLongClick={handlerLongClick}
+                  />
                 ))}
                 {workodrDetailsTags.length > 4 && !tagViewExpanded && (
                   <TouchableOpacity onPress={() => settagViewExpanded(true)}>
@@ -332,23 +325,13 @@ const WorkOrderDetails = ({route, navigation}) => {
                     (chunk, rowIndex) => (
                       <View key={rowIndex} style={WoDetailsStyles.detailsTags}>
                         {chunk.map((it, index) => (
-                          <TouchableOpacity
-                            onLongPress={() => handlerLongClick(it)}
-                            onPress={() => handlerClick(it)}>
-                            <View
-                              style={WoDetailsStyles.tagNameView}
-                              key={it.id}>
-                              <Text
-                                style={[
-                                  WoDetailsStyles.tagnameColorStyle,
-                                  {backgroundColor: it.color},
-                                ]}>
-                                {it.name && it.name.length > 8
-                                  ? it.name.substring(0, 8)
-                                  : it.name || 'Empty'}
-                              </Text>
-                            </View>
-                          </TouchableOpacity>
+                          <TagItems
+                            key={it.id}
+                            it={it}
+                            item={it}
+                            handlerClick={handlerClick}
+                            handlerLongClick={handlerLongClick}
+                          />
                         ))}
                         {rowIndex ===
                           chunkArray(workodrDetailsTags.slice(4), 4).length -
@@ -398,10 +381,10 @@ const WorkOrderDetails = ({route, navigation}) => {
                       color={Colors.shadow}
                       style={WoDetailsStyles.iconStyle}
                     />
-                     <Image
-                        source={require('../../assets/Images/Vector.png')}
-                        style={WoDetailsStyles.newVectorIcon}
-                      />
+                    <Image
+                      source={require('../../assets/Images/Vector.png')}
+                      style={WoDetailsStyles.newVectorIcon}
+                    />
                     <Text style={WoDetailsStyles.headerTextStyle}>
                       {Strings.EQUIPMENTS} ({workOrderList.length})
                     </Text>
@@ -445,63 +428,62 @@ const WorkOrderDetails = ({route, navigation}) => {
                   {workOrderList?.slice(0, 3).map(item => (
                     <View>
                       <TouchableOpacity
-                   onPress={() => {
-                    navigation.navigate('TOP_EQUIP_TABS_NAVIGATION',
-                      {
-                        screen: 'EQUIPMENT_INFO',
-                        params: {equipmentName: item.equipment_name},
-                      });
-                  }}>
-                      <View style={WoDetailsStyles.eqptMainView}>
-                        <View>
+                        onPress={() => {
+                          navigation.navigate('TOP_EQUIP_TABS_NAVIGATION', {
+                            screen: 'EQUIPMENT_INFO',
+                            params: {equipmentName: item.equipment_name},
+                          });
+                        }}>
+                        <View style={WoDetailsStyles.eqptMainView}>
                           <View>
+                            <View>
+                              <Text
+                                numberofLines={1}
+                                style={WoDetailsStyles.eqptTxtView}>
+                                {item.equipment_name}
+                              </Text>
+                            </View>
+                          </View>
+                          <View style={WoDetailsStyles.srNoView}>
+                            <TouchableOpacity
+                              onPress={() => {
+                                setColorModalVisible(true);
+                                setEquipmentId(item?.alternate_equipment);
+                              }}>
+                              <View style={WoDetailsStyles.tagImgView}>
+                                <Text style={WoDetailsStyles.tagImgTxt}>
+                                  {Strings.TAGS}
+                                </Text>
+                                <Image
+                                  source={require('../../assets/Images/addround.png')}
+                                  style={WoDetailsStyles.addImgWhite}
+                                />
+                              </View>
+                            </TouchableOpacity>
+                          </View>
+                        </View>
+
+                        <View style={WoDetailsStyles.srmodalMainView}>
+                          <View style={WoDetailsStyles.modalView}>
                             <Text
                               numberofLines={1}
-                              style={WoDetailsStyles.eqptTxtView}>
-                              {item.equipment_name}
+                              style={WoDetailsStyles.srTxtView}>
+                              {Strings.SERIAL}
+                            </Text>
+                            <Text style={WoDetailsStyles.modalserialop}>
+                              {item.serial_number}
+                            </Text>
+                          </View>
+
+                          <View style={WoDetailsStyles.modalRightView}>
+                            <Text style={WoDetailsStyles.eqptmodalTxtView}>
+                              {Strings.MODAL}
+                            </Text>
+                            <Text style={WoDetailsStyles.modaloutput}>
+                              {item.equipment_modal}
                             </Text>
                           </View>
                         </View>
-                        <View style={WoDetailsStyles.srNoView}>
-                          <TouchableOpacity
-                            onPress={() => {
-                              setColorModalVisible(true);
-                              setEquipmentId(item?.alternate_equipment);
-                            }}>
-                            <View style={WoDetailsStyles.tagImgView}>
-                              <Text style={WoDetailsStyles.tagImgTxt}>
-                                {Strings.TAGS}
-                              </Text>
-                              <Image
-                                source={require('../../assets/Images/addround.png')}
-                                style={WoDetailsStyles.addImgWhite}
-                              />
-                            </View>
-                          </TouchableOpacity>
-                        </View>
-                      </View>
-
-                      <View style={WoDetailsStyles.srmodalMainView}>
-                        <View style={WoDetailsStyles.modalView}>
-                          <Text
-                            numberofLines={1}
-                            style={WoDetailsStyles.srTxtView}>
-                            {Strings.SERIAL}
-                          </Text>
-                          <Text style={WoDetailsStyles.modalserialop}>
-                            {item.serial_number}
-                          </Text>
-                        </View>
-
-                        <View style={WoDetailsStyles.modalRightView}>
-                          <Text style={WoDetailsStyles.eqptmodalTxtView}>
-                            {Strings.MODAL}
-                          </Text>
-                          <Text style={WoDetailsStyles.modaloutput}>
-                            {item.equipment_modal}
-                          </Text>
-                        </View>
-                      </View>
                       </TouchableOpacity>
 
                       <View>

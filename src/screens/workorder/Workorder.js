@@ -41,7 +41,9 @@ const Workorder = ({navigation, route}) => {
             item?.description?.toLowerCase().includes(lowercaseText) ||
             item?.tags?.some(tag =>
               tag.name?.toLowerCase().includes(lowercaseText),
-            ),
+            ) ||
+            (item?.Customer?.id?.toString().toLowerCase().includes(lowercaseText)) ||
+            (item?.Customer?.name?.toLowerCase().includes(lowercaseText)),
         )
       : woListforFilter;
     setWorkOrderList(searchResults);
