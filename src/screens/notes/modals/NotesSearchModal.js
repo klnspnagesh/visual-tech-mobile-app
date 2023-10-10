@@ -1,13 +1,5 @@
 import React from 'react';
-import {
-  View,
-  Modal,
-  Text,
-  TouchableOpacity,
-  FlatList,
-  Image,
-  ScrollView,
-} from 'react-native';
+import {View, Modal, Text, TouchableOpacity, Image} from 'react-native';
 import {ModalPositions} from '../../../utils/Values';
 import Strings from '../../../utils/Strings';
 import CustomText from '../../../components/atoms/CustomText';
@@ -20,9 +12,6 @@ import Colors from '../../../utils/Colors';
 import NoteDelete2Styles from './NoteDeleteModalStyles';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {getWorkorderDetailsasync} from '../../../services/WorkOrderService';
-import {useIsFocused} from '@react-navigation/native';
-import Loader from '../../../utils/Loader';
-import NotesItem from '../../workorderdetails/NotesItem';
 import {searchNotesFilter} from '../../../utils/SearchUtils';
 
 const NotesSearchModal = ({
@@ -33,22 +22,16 @@ const NotesSearchModal = ({
 }) => {
   const [search, setSearch] = React.useState('');
   const {sono, custNo} = params;
-  const [WoData, setWoData] = React.useState(null);
-  const isFocused = useIsFocused();
-  const [noteList, setNoteList] = React.useState([]);
   const [noteListforFilter, setNoteListforFilter] = React.useState(null);
 
   const searchFilterFunction = text => {
-    searchNotesFilter(text, noteListforFilter, setNoteList, setSearch);
+    searchNotesFilter(text, noteListforFilter, setSearch);
   };
-
 
   const getWorkOrdersDetails = React.useCallback(async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await getWorkorderDetailsasync(sono, user, custNo);
     setNoteListforFilter(res?.notes);
-    setNoteList(res?.notes);
-    setWoData(res);
   }, [sono, custNo]);
 
   React.useEffect(() => {
@@ -56,13 +39,6 @@ const NotesSearchModal = ({
     getWorkOrdersDetails();
   }, [getWorkOrdersDetails]);
 
-  if (!WoData) {
-    return (
-      <View style={NotesStyles.loaderView}>
-        <Loader />
-      </View>
-    );
-  }
   return (
     <Modal
       animationType={ModalPositions.FADE}
@@ -116,13 +92,13 @@ const NotesSearchModal = ({
                   </View>
                 </ScrollView>
                 </ScrollView> */}
-            <View style={NoteDelete2Styles.buttonsMainView5}>
-              <TouchableOpacity>
-                <View style={NoteDelete2Styles.button2View5}>
-                  <Text style={NoteDelete2Styles.button2Text}>SAVE</Text>
+                <View style={NoteDelete2Styles.buttonsMainView5}>
+                  <TouchableOpacity>
+                    <View style={NoteDelete2Styles.button2View5}>
+                      <Text style={NoteDelete2Styles.button2Text}>SAVE</Text>
+                    </View>
+                  </TouchableOpacity>
                 </View>
-              </TouchableOpacity>
-            </View>
               </View>
             </View>
           </View>

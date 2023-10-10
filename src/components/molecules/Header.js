@@ -1,4 +1,4 @@
-import {StyleSheet, TouchableOpacity, View} from 'react-native';
+import {StyleSheet, TouchableOpacity, View, Image} from 'react-native';
 import React from 'react';
 import CustomText from '../atoms/CustomText';
 import CustomIcon from '../atoms/CustomIcon';
@@ -14,9 +14,12 @@ import Colors from '../../utils/Colors';
 import SettingsModal from '../organisms/SettingsModal';
 import {WINDOWWIDTH, TAGSEARCH} from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
+import Strings from '../../utils/Strings';
 
 const SettingsIcon = '../../assets/Images/Vectorsettings.png';
-const SearchIcon = '../../assets/Images/Vectorsearch.png';
+const GlobalSearchIcon = '../../assets/Images/GlobalSearch.png';
+const BackArrowIcon = '../../assets/Images/BackArrow.png';
+const FilterMain = '../../assets/Images/FilterIcon.png';
 
 const Header = ({
   IconWidth,
@@ -27,18 +30,29 @@ const Header = ({
   textSize,
   textWeight,
   navigation,
+  hideSettings,
+  isSearch,
 }) => {
   const [SettingsModalVisible, setSettingsModalVisible] = React.useState(false);
   return (
     <View style={styles.container}>
       <View style={headerStyle}>
         <View style={styles.iconStyle}>
-          <TouchableOpacity onPress={() => setSettingsModalVisible(true)}>
-            <CustomIcon
-              imageUrl={require(SettingsIcon)}
-              imageStyle={styles.settingsIcon(IconWidth, IconHeight)}
-            />
-          </TouchableOpacity>
+          {hideSettings ? (
+            <TouchableOpacity onPress={() => navigation.goBack()}>
+              <CustomIcon
+                imageUrl={require(BackArrowIcon)}
+                imageStyle={styles.settingsIcon(23, 23)}
+              />
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity onPress={() => setSettingsModalVisible(true)}>
+              <CustomIcon
+                imageUrl={require(SettingsIcon)}
+                imageStyle={styles.settingsIcon(IconWidth, IconHeight)}
+              />
+            </TouchableOpacity>
+          )}
         </View>
         <View style={styles.headerVTStyle}>
           <CustomText
@@ -47,19 +61,28 @@ const Header = ({
           />
         </View>
         <View style={styles.iconStyle}>
-          <TouchableOpacity
-            onPress={() => {
-              SubNavigation({
-                to: TAGSEARCH,
-                params: {action: true},
-                navigation: navigation,
-              });
-            }}>
-            <CustomIcon
-              imageUrl={require(SearchIcon)}
-              imageStyle={styles.settingsIcon(IconWidth, IconHeight)}
-            />
-          </TouchableOpacity>
+          {headerText !== Strings.MEDIACENTER ? (
+            <TouchableOpacity
+              onPress={() => {
+                SubNavigation({
+                  to: TAGSEARCH,
+                  params: {action: true, isSearch : isSearch},
+                  navigation: navigation,
+                });
+              }}>
+              <CustomIcon
+                imageUrl={require(GlobalSearchIcon)}
+                imageStyle={styles.settingsIcon(IconWidth, IconHeight)}
+              />
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity>
+              <Image
+                source={require(FilterMain)}
+                style={styles.imageReSize}
+              />
+            </TouchableOpacity>
+          )}
         </View>
       </View>
       <View style={styles.borderLine} />
@@ -103,4 +126,5 @@ const styles = StyleSheet.create({
     height: IconHeight,
     resizeMode: AttachmentDimensions.RESIZEMODE,
   }),
+  imageReSize:{height: 20, width: 20},
 });

@@ -43,7 +43,7 @@ const CALL_ICON = require('../../assets/Images/Call_FAB.png');
 const FAB_OPEN_ICON = require('../../assets/Images/AddMain.png');
 
 const Communication = ({route, navigation}) => {
-  const [search] = useState('');
+  const [search, setSearch] = useState('');
   const [token, setToken] = useState('');
   const [loading, setLoading] = useState(false);
   const [callConfirmation, setCallConfirmation] = useState(false);
@@ -53,8 +53,10 @@ const Communication = ({route, navigation}) => {
   const [communicationList, setCommunicationList] = useState([]);
   const [filteredConv, setFilteredConv] = useState([]);
   const [noCoverstaions, setnoCoverstaions] = useState(false);
+  const [tempSearchArr, setTempSearchArr] = useState([]);
 
   const sortByDateList = list => {
+    console.log(list);
     setLoading(true);
     const Today = new Date();
     const Yesterday = new Date().setDate(Today.getDate() - 1);
@@ -99,24 +101,32 @@ const Communication = ({route, navigation}) => {
 
   const getConverstaionList = useCallback(async () => {
     setLoading(true);
-    const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
-    setToken(Ttoken);
-    const client = TwilioClient(Ttoken);
-    const conversationList = (await client.getSubscribedConversations()).items;
-    let inpObj = {
-      user: EMAIL,
-      password: PASSWORD,
-    };
-    const res = await readMailsFromCust(inpObj);
-    const emailArr = res?.data.emails.sort(
-      (a, b) => new Date(b.date) - new Date(a.date),
-    );
-    const conversationArr = conversationList.sort(
-      (a, b) => new Date(b.dateCreated) - new Date(a.dateCreated),
-    );
-    const dataArr = [...conversationArr, ...emailArr];
-    sortByDateList(dataArr);
-  }, []);
+    if (route?.params?.ConArr) {
+      const {ConArr} = route?.params;
+      sortByDateList(ConArr);
+    } else {
+      const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
+      setToken(Ttoken);
+      const client = TwilioClient(Ttoken);
+      const conversationList = (await client.getSubscribedConversations())
+        .items;
+      let inpObj = {
+        user: EMAIL,
+        password: PASSWORD,
+      };
+      const res = await readMailsFromCust(inpObj);
+      let emailArr = res?.data?.emails?.sort(
+        (a, b) => new Date(b.date) - new Date(a.date),
+      );
+      emailArr = emailArr === undefined ? [] : emailArr;
+      const conversationArr = conversationList.sort(
+        (a, b) => new Date(b.dateCreated) - new Date(a.dateCreated),
+      );
+      const dataArr = [...conversationArr, ...emailArr];
+      setTempSearchArr(dataArr);
+      sortByDateList(dataArr);
+    }
+  }, [route?.params]);
 
   const TwilioClient = Ttoken => {
     return new Client(Ttoken);
@@ -173,7 +183,7 @@ const Communication = ({route, navigation}) => {
     const emailArr = res?.data.emails.sort(
       (a, b) => new Date(b.date) - new Date(a.date),
     );
-    return emailArr;
+    sortByDateList(emailArr);
   };
 
   const callConfirmationFun = () => {
@@ -197,7 +207,26 @@ const Communication = ({route, navigation}) => {
     }
   };
 
-  const searchFilterFunction = () => {};
+  const searchFilterFunction = async text => {
+    setLoading(true);
+    setnoCoverstaions(false);
+    const lowercaseText = text.toLowerCase();
+    setSearch(text);
+    const searchResults =
+      text.length > 0
+        ? text.length > 2 &&
+          tempSearchArr.filter(it =>
+            it?.sid
+              ? it?.friendlyName
+                  ?.toString()
+                  .toLowerCase()
+                  .includes(lowercaseText)
+              : it?.from?.toString().toLowerCase().includes(lowercaseText),
+          )
+        : tempSearchArr;
+    sortByDateList(searchResults);
+  };
+
   const navToAddTechnicianCall = () => {
     SubNavigation({
       to: ADDTECHNICIAN,

@@ -1,23 +1,23 @@
 import React from 'react';
-import { View, Text, Modal, TouchableOpacity} from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { ADDEDITNOTE } from '../../../utils/constants';
-import { SubNavigation } from '../../../navigation/SubNavigation';
+import {View, Text, Modal, TouchableOpacity} from 'react-native';
+import {useNavigation} from '@react-navigation/native';
+import {ADDEDITNOTE} from '../../../utils/constants';
+import {SubNavigation} from '../../../navigation/SubNavigation';
 import NotesHistoryModal from '../../notes/modals/NotesHistoryModal';
 import NoteDeleteModal from './NoteDeteleModal';
-import { WoDetailsStyles } from '../../workorderdetails/WoDetailsStyles';
+import {WoDetailsStyles} from '../../workorderdetails/WoDetailsStyles';
 import Strings from '../../../utils/Strings';
 import styles from './NoteDeleteModalStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
-import { IconSizes } from '../../../utils/Values';
-import { getUserFromStorageAsync } from '../../../services/LocalStorage';
+import {IconSizes} from '../../../utils/Values';
+import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 
-const NoteEditDeleteModal = ({ visible, onClose, iconPosition, item, params, action }) => {
+const NoteEditDeleteModal = ({ visible, onClose, iconPosition, item, params, action, when }) => {
   const modalTopPosition = iconPosition - 29;
   const navigation = useNavigation();
   const [NoteshistoryModal, setNoteshistoryModal] = React.useState(false);
   const [noteDeleteModal, setNoteDeleteModal] = React.useState(false);
-  const [userID,setuserID] = React.useState();
+  const [userID, setuserID] = React.useState();
   const noteEditDeleteHeight = 85;
   const noteEditModalHeight = 50;
 
@@ -26,49 +26,71 @@ const NoteEditDeleteModal = ({ visible, onClose, iconPosition, item, params, act
   };
 
   React.useEffect(() => {
-    (async ()=>{
-     const user = await getUserFromStorageAsync(Strings.EMPID);
-     setuserID( parseInt(user,10));
+    (async () => {
+      const user = await getUserFromStorageAsync(Strings.EMPID);
+      setuserID(parseInt(user, 10));
     })();
- },[]);
+  }, []);
 
   const actionStyles = action ? styles.modalContent5 : styles.modalContent6;
   return (
     <View>
       <Modal visible={visible} animationType="fade" transparent>
-        <TouchableOpacity activeOpacity={1} style={styles.modalContainer5} onPress={onClose}>
-          <View style={[actionStyles, { top: modalTopPosition,height: userID === item.owner ? noteEditDeleteHeight : noteEditModalHeight }]}>
-          {userID === item.owner && (
-              <TouchableOpacity onPress={() => {
-                const { date_created, ...newItem } = item;
-                SubNavigation({
-                  to: ADDEDITNOTE,
-                  params: {
-                    ...params,
-                    item: newItem,
-                    flag: false, // Add flag: true to params
-                  },
-                  navigation: navigation,
-                });
-              }}>
+        <TouchableOpacity
+          activeOpacity={1}
+          style={styles.modalContainer5}
+          onPress={onClose}>
+          <View
+            style={[
+              actionStyles,
+              {
+                top: modalTopPosition,
+                height:
+                  userID === item.owner
+                    ? noteEditDeleteHeight
+                    : noteEditModalHeight,
+              },
+            ]}>
+            {userID === item.owner && (
+              <TouchableOpacity
+                onPress={() => {
+                  const {date_created, ...newItem} = item;
+                  SubNavigation({
+                    to: ADDEDITNOTE,
+                    params: {
+                      ...params,
+                      item: newItem,
+                      flag: false, // Add flag: true to params
+                    },
+                    navigation: navigation,
+                  });
+                }}>
                 <View style={WoDetailsStyles.iconandText}>
-                  <Icon name="pencil"  size={IconSizes.SMALL}/>
-                  <Text style={WoDetailsStyles.editText}>{Strings.EDITION}</Text>
+                  <Icon name="pencil" size={IconSizes.SMALL} />
+                  <Text style={WoDetailsStyles.editText}>
+                    {Strings.EDITION}
+                  </Text>
                 </View>
               </TouchableOpacity>
-             )}
+            )}
             {userID === item.owner && (
               <TouchableOpacity onPress={() => setNoteDeleteModal(true)}>
                 <View style={WoDetailsStyles.iconandText}>
-                <Icon name="trash"   size={IconSizes.SMALL}/>
-                  <Text style={WoDetailsStyles.deleteText}>{Strings.DELETION}</Text>
+                  <Icon name="trash" size={IconSizes.SMALL} />
+                  <Text style={WoDetailsStyles.deleteText}>
+                    {Strings.DELETION}
+                  </Text>
                 </View>
               </TouchableOpacity>
-             )}
+            )}
 
             <TouchableOpacity onPress={() => setNoteshistoryModal(true)}>
               <View style={WoDetailsStyles.iconandText3}>
-              <Icon name="book"   size={IconSizes.SMALL} style={WoDetailsStyles.mtop}/>
+                <Icon
+                  name="book"
+                  size={IconSizes.SMALL}
+                  style={WoDetailsStyles.mtop}
+                />
                 <Text style={WoDetailsStyles.editText}>{Strings.HISTORY}</Text>
               </View>
             </TouchableOpacity>
@@ -76,21 +98,27 @@ const NoteEditDeleteModal = ({ visible, onClose, iconPosition, item, params, act
         </TouchableOpacity>
       </Modal>
       <NotesHistoryModal
-        handleNotesHistoryModal={() =>{ handleCloseFun(); onClose;}}
+        handleNotesHistoryModal={() => {
+          handleCloseFun();
+          onClose;
+        }}
         handleModal={NoteshistoryModal}
         navigation={navigation}
         params={item}
         dateCreated={item.date_created}
+        onClose={onClose}
       />
 
-      <NoteDeleteModal
+<NoteDeleteModal
         props={() => setNoteDeleteModal(false)}
         props3={noteDeleteModal}
+        when={when}
         owner={item.owner}
         noteId={item.id}
         content={item.content}
         navigation={navigation}
         params={params}
+        onClose={onClose}
       />
     </View>
   );

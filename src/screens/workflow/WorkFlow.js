@@ -26,6 +26,7 @@ import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
 import DeleteWorkFlowModal from './WorkFlowModals/DeleteWorkFlowModal';
 import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
 
+
 const WorkFlow = ({route, navigation}) => {
   const sono = route.params.sono;
   const customerNum = route.params.custNo;
@@ -53,8 +54,7 @@ const WorkFlow = ({route, navigation}) => {
   const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
   const [DeleteTag, SetDeleteTag] = React.useState({});
   const [TagFullName, SetTagFullName] = React.useState({});
-  const [workflowData, setWorkflowData] = React.useState({});
-  //the above workflowdata is required
+  const [workflowData, setWorkflowData] = React.useState({steps: []});
 
   React.useEffect(() => {
     getUpdatedWF();
@@ -94,8 +94,10 @@ const WorkFlow = ({route, navigation}) => {
   const handleWorkflowData = (stepName, data, workorderstepId) => {
     setWorkflowData(prevData => ({
       ...prevData,
+
       [stepName]: {
         content_note: data,
+
         work_order_step_id: workorderstepId,
       },
     }));
@@ -200,7 +202,8 @@ const WorkFlow = ({route, navigation}) => {
         </View>
       ) : (
         <View>
-          {workflows.length > 0 ? (
+          {}
+          {workflows?.length > 0 ? (
             <View>
               {workflows.map((it, index) => (
                 <View
@@ -392,6 +395,7 @@ const WorkFlow = ({route, navigation}) => {
                             workorder_workflow_step_notes={
                               item.notes.workorder_workflow_step_notes
                             } // Pass the updated notes as a prop
+                            sono={sono}
                           />
 
                           <View style={WorkFlowStyles.labelGap} />
@@ -418,6 +422,7 @@ const WorkFlow = ({route, navigation}) => {
                     </View>
                   </View>
                 </TouchableOpacity>
+
                 <View style={WorkFlowStyles.bottomView} />
               </View>
             </View>
@@ -445,6 +450,7 @@ const WorkFlow = ({route, navigation}) => {
             handleCompleteWoModal={() => setCompleteWoModalVisible(false)}
             handleWoCloseModal={CompleteWoModalVisible}
             navigation={navigation}
+            completeData={workflowData}
           />
           <DeleteWorkFlowModal
             handleDeleteWorkFlowModal={() =>
@@ -471,8 +477,6 @@ const WorkFlow = ({route, navigation}) => {
             onHandleTagDeletePush={handleTagDeletePush}
             action={'workflow'}
           />
-          {/* <Text>Entered Data:</Text>
-          <Text>{JSON.stringify(workflowData)}</Text> */}
         </View>
       )}
     </ScrollView>

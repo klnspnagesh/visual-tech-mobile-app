@@ -3,6 +3,7 @@ import React from 'react';
 import CommunicationRenderItem from './CommunicationRenderItem';
 import CustomText from '../../../components/atoms/CustomText';
 import {CommunicationListStyles} from './CommunicationListStyles';
+import {COM_TAB} from '../../../utils/constants';
 
 const CommunicationList = ({conversations, params, navigation, token}) => {
   const renderHeader = ({section}) => {
@@ -25,6 +26,7 @@ const CommunicationList = ({conversations, params, navigation, token}) => {
             token={token}
             navigation={navigation}
             item={item}
+            page={COM_TAB}
           />
         )}
       />

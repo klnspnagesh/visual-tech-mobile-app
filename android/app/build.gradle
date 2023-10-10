@@ -3,7 +3,6 @@ apply plugin: "com.facebook.react"
 apply plugin: 'com.google.gms.google-services'
 apply plugin: 'ly.img.android.sdk'
 apply plugin: 'kotlin-android'
-
 imglyConfig {
     modules {
         include 'ui:text'
@@ -191,6 +190,8 @@ implementation 'com.google.firebase:firebase-analytics'
 
 
 implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.6.10"
+
+
 
     debugImplementation("com.facebook.flipper:flipper:${FLIPPER_VERSION}")
     debugImplementation("com.facebook.flipper:flipper-network-plugin:${FLIPPER_VERSION}") {

@@ -49,6 +49,7 @@ const WoList = ({item, params, navigation}) => {
   const [tagsArr, setTagsArr] = React.useState(item.tags);
   const [imageindex, setImageindex] = React.useState(0);
   const [Wonum, SetWonum] = React.useState('');
+  const [custPhone, setcustPhone] = React.useState('');
 
   const statusStyles = () => {
     if (item.status === Status.COMPLETED) {
@@ -206,6 +207,7 @@ const WoList = ({item, params, navigation}) => {
                       setCustomerModalVisible(true);
                       setCustName(item?.Customer?.name);
                       setCustDesc(item?.Customer?.description);
+                      setcustPhone(item?.Customer?.phone);
                     }}>
                     <Icon
                       name="person"
@@ -346,14 +348,14 @@ const WoList = ({item, params, navigation}) => {
                         source={require('../../../assets/Images/wrench.png')}
                         style={Workorderstyles.wrenchIconstyle}
                       />
-
                       <CustomText
                         txtStyle={Workorderstyles.WoEquipLibText}
-                        text={`${Strings.WORKFLOW} (${item.workflow_count})`}
+                        text={`${Strings.WORKFLOW}${
+                          item.workflow_count > 1 || item.workflow_count < 1 ? 's' : ''
+                        } (${item.workflow_count})`}
                       />
                     </View>
                   </TouchableOpacity>
-
                   <TouchableOpacity
                     onPress={() => {
                       SubNavigation({
@@ -504,6 +506,7 @@ const WoList = ({item, params, navigation}) => {
         customerName={custName}
         customerdesc={CustDesc}
         custNo={CustNo}
+        Phone={custPhone}
       />
       <DeleteTagModal
         handleDeleteTagModal={() => setDeleteTagModalVisible(false)}

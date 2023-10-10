@@ -36,12 +36,13 @@ const UpdateModal = ({handleUpdateModal, handleModal}) => {
                       />
                     </View>
 
-                    <View style={styles.iconView}>
+                    <View style={styles.iconViewupdate}>
                       <Icon
-                        name="close-circle-outline"
-                        size={IconSizes.SMALL}
-                        color={'#Colors.shadow'}
+                        name="close"
+                        size={14}
+                        color={'black'}
                         onPress={handleUpdateModal}
+                        style={styles.iconNewView}
                       />
                     </View>
                   </View>
@@ -78,11 +79,13 @@ const styles = StyleSheet.create({
     width: UpdateAppModal.WIDTH,
   },
   iconView: {marginTop: 13, marginRight: 10},
+  iconViewupdate: {marginTop: 13, marginRight: 10,backgroundColor:'#d2d6d3',height:20,width:20,borderRadius:10},
   tickView: {alignSelf: 'center', justifyContent: 'center'},
   updatetxt: {
     fontSize: FontsValues.SEMILARGE,
     color: Colors.shadow,
     marginTop: 10,
+    marginHorizontal:5,
     fontFamily: FontsFamily.SOFIAPROBOLD,
   },
   txtView: {paddingHorizontal: '30%'},
@@ -93,4 +96,5 @@ const styles = StyleSheet.create({
   modalHeight: {
     height: (WINDOWHEIGHT * 20) / 100,
   },
+  iconNewView: {justifyContent:'center',alignSelf:'center',marginTop:2},
 });

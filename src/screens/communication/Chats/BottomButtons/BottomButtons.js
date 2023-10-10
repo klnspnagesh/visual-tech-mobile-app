@@ -5,11 +5,18 @@ import CustomButton from '../../../../components/atoms/CustomButton';
 import {
   BEGIN_CALL,
   BEGIN_CHAT,
-  CALL_TYPE,
+  CANCEL,
+  BEGIN_EMAIL,
   CANCEL,
 } from '../../../../utils/constants';
+import Strings from '../../../../utils/Strings';
 
-const BottomButtons = ({cancelButtonFun, beginChatFun, addMemembers, type}) => {
+const BottomButtons = ({
+  cancelButtonFun,
+  beginChatFun,
+  addMemembers,
+  typeOfCommunication,
+}) => {
   return (
     <View style={BottomButtonsStyles.container}>
       <CustomButton
@@ -21,7 +28,13 @@ const BottomButtons = ({cancelButtonFun, beginChatFun, addMemembers, type}) => {
       {addMemembers && (
         <CustomButton
           btnStyle={BottomButtonsStyles.beginChatbtnStyle}
-          text={type === CALL_TYPE ? BEGIN_CALL : BEGIN_CHAT}
+          text={
+            typeOfCommunication === Strings.CALL
+              ? BEGIN_CALL
+              : typeOfCommunication === Strings.CHAT
+              ? BEGIN_CHAT
+              : BEGIN_EMAIL
+          }
           textStyle={BottomButtonsStyles.beginChattextStyle}
           onClick={beginChatFun}
         />

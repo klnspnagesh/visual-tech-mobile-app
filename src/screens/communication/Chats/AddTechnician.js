@@ -28,7 +28,8 @@ import {SubNavigation} from '../../../navigation/SubNavigation';
 import CheckPermissions from '../../../components/organisms/CheckPermissions';
 import Colors from '../../../utils/Colors';
 
-const AddTechnician = ({route, navigation}) => {
+const AddTechnician = ({navigation, route}) => {
+  const {type} = route.params;
   const [search, setSearch] = useState('');
   const [chatId, setChatId] = useState('');
   const [techList, setTechList] = useState([]);
@@ -138,13 +139,15 @@ const AddTechnician = ({route, navigation}) => {
       } catch (err) {
         console.log(err);
       }
-    } else {
+    } else if (route.params.type === CHAT_TYPE) {
       SubNavigation({
         to: CHATSCREEN,
         params: {chatId: chatId},
         navigation: navigation,
       });
       setChatId('');
+    } else {
+      Alert.alert('Email Functionality need to be done');
     }
   };
 

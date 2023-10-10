@@ -2,7 +2,6 @@ import React, {useState, useEffect, useRef} from 'react';
 import {
   View,
   Text,
-  Alert,
   TouchableOpacity,
   TextInput,
   SafeAreaView,
@@ -20,6 +19,7 @@ import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
+import NoteCannotBeSavedModal from './modals/NoteCannotBeSavedModal';
 
 const AddEditNote = ({navigation, route}) => {
   const {
@@ -37,6 +37,7 @@ const AddEditNote = ({navigation, route}) => {
   const [title, setTitle] = useState('');
   const panelRef = useRef(null);
   const [prevStatus, setPrevStatus] = React.useState(route?.params?.jobStatus);
+  const [noteCannotBeSavedModal, setNoteCannotBeSavedModal] = React.useState(false);
 
   const getWorkOrdersDetails = React.useCallback(async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
@@ -48,6 +49,7 @@ const AddEditNote = ({navigation, route}) => {
     getWorkOrdersDetails();
     setDiscription(flag ? '' : route.params?.item?.content);
     setTitle(route.params?.item?.title);
+    setNoteCannotBeSavedModal(false);
   }, [
     flag,
     route.params?.item?.content,
@@ -164,7 +166,7 @@ const AddEditNote = ({navigation, route}) => {
         // Handle error
       }
     } else {
-      Alert.alert(error);
+      setNoteCannotBeSavedModal(true);
     }
   };
 
@@ -228,6 +230,11 @@ const AddEditNote = ({navigation, route}) => {
           style={NotesStyles.descTxt2}
         />
       </View>
+      <NoteCannotBeSavedModal
+        props={() => setNoteCannotBeSavedModal(false)}
+        props3={noteCannotBeSavedModal}
+        navigation={navigation}
+      />
     </SafeAreaView>
   );
 };

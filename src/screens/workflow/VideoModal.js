@@ -65,7 +65,17 @@ const VideoModal = ({
             />
           </View>
           <View style={styles.RecBtnView}>
-            <Pressable onPress={() => takeVideo(camera)}>
+            <Pressable
+              onPress={() => takeVideo(camera)}
+              style={{
+                height: 50,
+                backgroundColor: RecVideo === true ? 'red' : '#fff',
+                width: 50,
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderRadius: 50 / 2,
+                elevation: 10,
+              }}>
               <Text style={styles.RecTxtView}>REC</Text>
             </Pressable>
           </View>

@@ -30,9 +30,9 @@ export default {
   COMPANYID: 'Company ID',
   USERNAMEEMAIL: 'Username/Email',
   PASSWORD: 'Password',
-  SIGNIN: 'SIGN IN',
+  SIGNIN: 'Sign In',
   PLEASEFILLYOUREMAILBELOW: 'Please fill in your email below.',
-  RESETPASSWORD: 'RESET PASSWORD',
+  RESETPASSWORD: 'Reset Password',
   HI: 'hi',
   JUSTAMOMENTWEARELOADINGYOURCONTENT:
     'Just a moment, we are loading your content',
@@ -44,7 +44,7 @@ export default {
   LIBRARY2: 'Library (0)',
   SEARCH: 'Search ',
   WORKORDER2: 'Workorder',
-  MEDIACENTER: 'Mediacenter',
+  // MEDIACENTER: 'Mediacenter',
   WORKORDERDETAILS: 'WorkOrderDetails',
   THEREARENOWOTODISPLAY: 'There are no Work orders to display',
   DESCRIPTION:
@@ -53,7 +53,7 @@ export default {
   STATUS: 'Status',
   // ..............Details......//
 
-  WORKFLOW: 'WorkFlows',
+  WORKFLOW: 'WorkFlow',
   LIBRARY: 'Library',
   OPENLIBRARY: 'Open Library',
   CLOSE: 'Close',
@@ -81,6 +81,7 @@ export default {
   SEARCHEQUIPMENT: 'Search Equipment',
   NOTES: 'Notes',
   COMMUNICATION: 'Communication',
+  MEDIACENTER: 'Media Center',
   TECHNICIANS: 'Technician',
   GATECODE: 'Gate Code',
   SPANISHPREFFERED: 'Spanish Preferred',
@@ -104,13 +105,17 @@ export default {
   // Add note......
   TITLEERROR: 'Title Should not be empty',
   DESCRIPTIONERROR: 'Discription Should not be empty',
-  TILEDESCRIPTIONERROR: 'Title and Discription Should not be empty',
+  TILEDESCRIPTIONERROR: 'Title and Description Should not be empty',
   NOTEADDED: 'Note added successfully',
   NOTETITLE: 'Note Title ?',
   WORKORDER: 'Work Order #',
   NOTEDESC: ' Description',
   CREATED: 'Created : ',
   AREYOUSUREDELETE: '      Are you sure you want to delete note?',
+  NOTECONNOTBESAVEDDESC1: 'This note cannot be saved without entering both a',
+  NOTECONNOTBESAVEDDESC2:
+    'Description and a Title. Please enter both or discard',
+  NOTECONNOTBESAVEDDESC3: 'the note to continue.',
 
   // IconS......
   ARROWBACK: 'arrow-back',
@@ -139,7 +144,8 @@ export default {
   SERIAL: 'Serial #:',
   MODAL: 'Model #:',
   NAME: 'Name',
-
+  CHAT: 'Chat',
+  EMAILS: 'Email',
   //WrkFlows
   TAGEMPTY: 'Empty',
   INITIALWORKFLOW: 'Initial Workflow',
@@ -287,4 +293,26 @@ export default {
   WOHISTORY: 'Work Order History',
   EMAILADDRESS: 'Email Address  :',
   SECONDARYCONTACT: 'Secondary Contact',
+
+  NOTECANNOTBESAVED: 'Note Cannot be saved.',
+  RETURNTONOTE: 'Return to Note',
+  DISCARD: 'Discard',
+
+  SUCCESS: 'success',
+  FAILTOGETDOC: 'Failed to get document details',
+  USERCALLEDIMGSECTION: 'User cancelled image selection',
+  DOCPICKERTABS: 'DocumentPickerTabs.PICKIMAGE',
+  WORKFLOWSTEPSNOTE: 'WORKFLOW_SETP_NOTE',
+  SELECTOPENDROPDOWN: 'Select Here to Open Drop Down',
+  SPEECHTOTEXT: 'Speech To Text',
+  STOPDOTDOTDOT: 'Stop...',
+  STARTSPEAK: 'Start  Speaking',
+  RECOGNIZEDOFTEXT: 'Recognized Text :',
+  SCANDATAFROMIMG: 'Scan Data from Image',
+  RECOGNIZDATA: 'Recognized Data :',
+  LIBRARYHIST: 'Work Order History',
+  FORGETPASSWORD: 'FORGET_PASSWORD',
+  TAGSEARCHEMPTYMSG: 'Search for messages, people, files and more',
+  SELECTCOMMETHOD: 'Please select your communication method',
+  TRANSACTIONLOG:'Transaction Log',
 };

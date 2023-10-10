@@ -49,6 +49,7 @@ export const addWorkFlowNotesAsync = async (
         APIMETHODS.POST,
         DEV_NINEPACK_URL +
           `/notes?workorder=${sono}&workorder_workflow=${workordworkFlowId}&workorder_step=${workordStepId}&technician=${user}`,
+
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,

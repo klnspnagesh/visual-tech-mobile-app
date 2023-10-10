@@ -46,6 +46,7 @@ export const getWorkorderAttachments = async (
   eqptId,
   user,
 ) => {
+  console.log(imageId, wos_id, wowf_id, custNum, woId, eqptId, user, 'line55');
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
@@ -160,7 +161,7 @@ export const deleteTagAsync = async tagId => {
   } catch (error) {}
 };
 
-export const getCustomerInfoAsync = async (custId,userId) => {
+export const getCustomerInfoAsync = async (custId, userId) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
@@ -169,8 +170,7 @@ export const getCustomerInfoAsync = async (custId,userId) => {
       Authorization: `Bearer ${token}`,
     };
 
-    const url =
-      DEV_NINEPACK_URL + `/customer/${custId}/${userId}/info`;
+    const url = DEV_NINEPACK_URL + `/customer/${custId}/${userId}/info`;
 
     const res = await RNFetchBlob.config({
       trusty: true,
@@ -186,7 +186,7 @@ export const getCustomerInfoAsync = async (custId,userId) => {
   } catch (error) {}
 };
 
-export const getPreviousWoList = async (user) => {
+export const getPreviousWoList = async user => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
@@ -195,8 +195,7 @@ export const getPreviousWoList = async (user) => {
       Authorization: `Bearer ${token}`,
     };
 
-    const url =
-      DEV_NINEPACK_URL + `/workorder/previous/technician/${user}`;
+    const url = DEV_NINEPACK_URL + `/workorder/previous/technician/${user}`;
 
     const res = await RNFetchBlob.config({
       trusty: true,

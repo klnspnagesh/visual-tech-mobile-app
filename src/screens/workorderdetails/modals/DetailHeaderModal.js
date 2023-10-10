@@ -5,15 +5,19 @@ import {
   Modal,
   TouchableOpacity,
   TouchableWithoutFeedback,
+  StyleSheet,
 } from 'react-native';
 import {DetailModalStyles} from './DetailModalStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {IconNames, IconSizes, ModalPositions} from '../../../utils/Values';
+import {AttachmentDimensions, FontsFamily, IconNames, IconSizes, JustifyContentProps, LettersSpacing, ModalPositions, alignProps} from '../../../utils/Values';
 import CustomerModal from '../../workorder/modals/customermodal/CustomerModal';
 import {shareFun} from '../../../services/WorkOrderService';
 import {SubNavigation} from '../../../navigation/SubNavigation';
-import {TAGSEARCH, BOTTOM_TAB_NAVIGATION} from '../../../utils/constants';
-import Strings from '../../../utils/Strings';
+import {TAGSEARCH,SUPPORT_CHATS} from '../../../utils/constants';
+
+import CustomIcon from '../../../components/atoms/CustomIcon';
+const GlobalSearchIcon = '../../../assets/Images/GlobalSearch.png';
+
 
 const DetailHeaderModal = ({
   handleWorkFlowHeaderModal,
@@ -21,6 +25,7 @@ const DetailHeaderModal = ({
   navigation,
   route,
   isFocused,
+  isSearch,
 }) => {
   const [CustomerModalVisible, setCustomerModalVisible] = React.useState(false);
   const [custName, setCustName] = React.useState('');
@@ -48,12 +53,14 @@ const DetailHeaderModal = ({
             <TouchableWithoutFeedback
               style={DetailModalStyles.wfHeadermodalView}>
               <View style={DetailModalStyles.wfHeadermodalView}>
-                <TouchableOpacity
-                  onPress={() =>
-                    navigation.navigate(BOTTOM_TAB_NAVIGATION, {
-                      screen: Strings.COMMUNICATION,
-                    })
-                  }>
+              <TouchableOpacity
+                  onPress={() => {
+                    SubNavigation({
+                      to: SUPPORT_CHATS,
+                      params: '',
+                      navigation: navigation,
+                    });
+                  }}>
                   <View style={DetailModalStyles.headerModal}>
                     <Icon
                       name={IconNames.MDCHATBUBBLEELLIPSES}
@@ -110,16 +117,16 @@ const DetailHeaderModal = ({
                   onPress={() => {
                     SubNavigation({
                       to: TAGSEARCH,
-                      params: route,
+                      params: {route, ...{isSearch : isSearch}},
                       navigation: navigation,
+
                     });
                   }}>
                   <View style={DetailModalStyles.headerModal}>
-                    <Icon
-                      name={IconNames.SEARCH}
-                      size={IconSizes.SEMISMALL}
-                      style={DetailModalStyles.headermodalsearchicon}
-                    />
+                  <CustomIcon
+                imageUrl={require(GlobalSearchIcon)}
+                imageStyle={styles.settingsIcon(IconSizes.SMALL, IconSizes.SMALL)}
+              />
                     <Text style={DetailModalStyles.sharetxt}>Search</Text>
                   </View>
                 </TouchableOpacity>
@@ -140,3 +147,28 @@ const DetailHeaderModal = ({
   );
 };
 export default DetailHeaderModal;
+
+const styles = StyleSheet.create({
+  iconStyle: {
+    width: '10%',
+    justifyContent: JustifyContentProps.FLEXEND,
+  },
+  headerTextStyle: (textColor, textSize) => ({
+    color: textColor,
+    fontSize: textSize,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    letterSpacing: LettersSpacing.NORMAL,
+  }),
+  headerVTStyle: {
+    width: '85%',
+    alignItems: alignProps.ITEMSCENTER,
+    justifyContent: JustifyContentProps.FLEXEND,
+  },
+  settingsIcon: (IconWidth, IconHeight) => ({
+    marginLeft:7,
+    marginTop:10,
+    width: IconWidth,
+    height: IconHeight,
+    resizeMode: AttachmentDimensions.RESIZEMODE,
+  }),
+});

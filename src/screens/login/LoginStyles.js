@@ -24,9 +24,11 @@ const Loginstyles = StyleSheet.create({
     height: 135,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     marginTop: 15,
-    backgroundColor: Colors.inptContainerColor,
+    backgroundColor: Colors.searchbgColor,
     borderRadius: 8,
   },
+  largeView:{marginTop: 10},
+  checkBoxView: {flexDirection:'row'},
   customTIstyle: {
     height: 40,
     backgroundColor: Colors.customTxInpt,
@@ -93,7 +95,6 @@ const Loginstyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.white,
     letterSpacing: LettersSpacing.EMWIDER,
-    textTransform: 'uppercase',
   },
   button: {
     shadowOffset: {
@@ -143,7 +144,6 @@ const Loginstyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROREGULAR,
   },
   remembertxt: {
-    textDecorationLine: 'underline',
     fontSize: FontsValues.SMALL,
     textDecorationColor: Colors.blue7,
     color: Colors.gray_7,
@@ -232,7 +232,6 @@ const Loginstyles = StyleSheet.create({
     display: 'flex',
     textAlign: alignProps.ITEMSCENTER,
     letterSpacing: parseFloat('0.04em'),
-    textTransform: 'uppercase',
     color: Colors.white,
     marginTop: '5%',
   },

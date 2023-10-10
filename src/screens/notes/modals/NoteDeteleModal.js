@@ -11,18 +11,14 @@ import CustomText from '../../../components/atoms/CustomText';
 import {deleteNoteAsync} from '../../../services/NotesService';
 import Strings from '../../../utils/Strings';
 import styles from './NoteDeleteModalStyles';
-import {SubNavigation} from '../../../navigation/SubNavigation';
-import {NOTES} from '../../../utils/constants';
 
-const NoteDeleteModal = ({...props}) => {
+const NoteDeleteModal = ({when,onClose,...props}) => {
+
   const deleteNote = async noteId => {
     await deleteNoteAsync(noteId);
-    props.props();
-    SubNavigation({
-      to: NOTES,
-      params: {...props.params, flag: true}, // Add the flag in the params object
-      navigation: props.navigation,
-    });
+    onClose(false);
+    props.props(false);
+    when(noteId);
   };
 
   return (
