@@ -1,5 +1,5 @@
 import React from 'react';
-import {View, TouchableOpacity, Image, StyleSheet} from 'react-native';
+import {View, TouchableOpacity, Image, Text, StyleSheet} from 'react-native';
 import {WorkFlowStyles} from './WorkFlowStyles';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -45,16 +45,34 @@ const WorkFlowAttachments = ({media, data, route}) => {
   return (
     <View>
       <View style={styles.mainView}>
-        {imagedata.slice(0, 5).map(it => (
-          <View style={styles.mainView}>
-            <TouchableOpacity key={it.ID} onPress={() => NavigateToImage(it)}>
-              <Image
-                source={{uri: it.thumbnail}}
-                style={WorkFlowStyles.attachment}
-              />
+        {imagedata.slice(0, 5).map(it =>
+          it?.file_type === 'application/pdf' ? (
+            <TouchableOpacity>
+              <View>
+                <Image
+                  source={require('../../assets/Images/pdfIcon.png')}
+                  style={{
+                    marginLeft: 20,
+                    height: 50,
+                    width: 50,
+                  }}
+                />
+                <Text numberOfLines={2} style={{width: 85,fontWeight:'bold'}}>
+                  {it?.attachment_name}
+                </Text>
+              </View>
             </TouchableOpacity>
-          </View>
-        ))}
+          ) : (
+            <View style={styles.mainView}>
+              <TouchableOpacity key={it.ID} onPress={() => NavigateToImage(it)}>
+                <Image
+                  source={{uri: it.thumbnail}}
+                  style={WorkFlowStyles.attachment}
+                />
+              </TouchableOpacity>
+            </View>
+          ),
+        )}
         <View>
           {imagedata.length > 5 && !imageViewExpanded && (
             <TouchableOpacity onPress={() => setimageViewExpanded(true)}>

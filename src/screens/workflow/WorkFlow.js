@@ -25,7 +25,7 @@ import Loader from '../../utils/Loader';
 import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
 import DeleteWorkFlowModal from './WorkFlowModals/DeleteWorkFlowModal';
 import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
-
+import { WorkFlowsResponseFakeFios } from '../../fakefios/response_1690976881150';
 
 const WorkFlow = ({route, navigation}) => {
   const sono = route.params.sono;
@@ -65,12 +65,12 @@ const WorkFlow = ({route, navigation}) => {
   const getUpdatedWF = React.useCallback(async () => {
     if (route.params?.screenName) {
       setLoading(true);
-      const res = await getWorkFlowsAsync(sono);
+      const res = WorkFlowsResponseFakeFios;
       setworkflows(res.data.workorder_workflow);
       setworkorderwfId(res.data.workorder_workflow);
       setLoading(false);
     }
-  }, [route.params?.screenName, sono]);
+  }, [route.params?.screenName]);
 
   const handleClearAction = () => {
     setServiceId('');
@@ -129,10 +129,10 @@ const WorkFlow = ({route, navigation}) => {
 
   const getWorkFlows = React.useCallback(async () => {
     setLoading(true);
-    const res = await getWorkFlowsAsync(sono);
+    const res = WorkFlowsResponseFakeFios;
     setworkflows(res?.data?.workorder_workflow);
     setLoading(false);
-  }, [sono]);
+  }, []);
 
   const DeleteWorkFlows = React.useCallback(async () => {
     const res = await deleteWorkFlowAsync(

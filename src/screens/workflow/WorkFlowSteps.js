@@ -10,7 +10,7 @@ import {
 import {useIsFocused} from '@react-navigation/native';
 import {WorkFlowStyles} from './WorkFlowStyles';
 import Strings from '../../utils/Strings';
-import { IconNames, IconSizes} from '../../utils/Values';
+import {FontsValues, IconNames, IconSizes} from '../../utils/Values';
 import Icon from 'react-native-vector-icons/Ionicons';
 import AttachPickerModal from './WorkFlowModals/AttachPickerModal';
 import ToggleSwitch from './ToggleSwitch';
@@ -34,6 +34,7 @@ import Voice from '@react-native-voice/voice';
 import ImagePicker from 'react-native-image-crop-picker';
 import TextRecognition from '@react-native-ml-kit/text-recognition';
 import DocumentPicker from 'react-native-document-picker';
+import {FontsFamily} from '../../utils/Values';
 
 const DEFAULT_HEIGHT = 500;
 const DEFAULT_WITH = 600;
@@ -42,7 +43,7 @@ const defaultPickerOptions = {
   height: DEFAULT_HEIGHT,
   width: DEFAULT_WITH,
 };
-import { getWorkFlowsAsync } from '../../services/WorkFlowService';
+import {getWorkFlowsAsync} from '../../services/WorkFlowService';
 
 const WorkFlowSteps = ({
   item,
@@ -55,7 +56,6 @@ const WorkFlowSteps = ({
   onAddNote,
   sono,
 }) => {
-
   const JobStatusValue = route.params.jobStatus;
 
   const [workflownotes, setworkflownotes] = React.useState(
@@ -133,15 +133,14 @@ const WorkFlowSteps = ({
       responseWorkFlows?.data?.workorder_workflow
         .find(
           workflow =>
-            workflow?.work_order_workflow_id ===
-            item?.work_order_workflow_id,
+            workflow?.work_order_workflow_id === item?.work_order_workflow_id,
         )
         ?.Workflows_steps.find(
           step => step?.workorder_step_id === item?.workorder_step_id,
         )?.notes?.workorder_workflow_step_notes || [];
 
-        setworkflownotes(source);
-  }, [item?.work_order_workflow_id, item?.workorder_step_id,sono]);
+    setworkflownotes(source);
+  }, [item?.work_order_workflow_id, item?.workorder_step_id, sono]);
 
   const NoteSuccess = val => {
     let x = [...workflownotes, val];
@@ -180,10 +179,8 @@ const WorkFlowSteps = ({
               setcameraModalVisible(false);
             }
           })
-          .catch(error => {
-          });
-      } catch (error) {
-      }
+          .catch(error => {});
+      } catch (error) {}
     }
   };
 
@@ -369,8 +366,7 @@ const WorkFlowSteps = ({
         default:
           break;
       }
-    } catch (err) {
-    }
+    } catch (err) {}
   };
 
   React.useEffect(() => {
@@ -384,7 +380,16 @@ const WorkFlowSteps = ({
       {}
       <View key={item.name}>
         {item.type === ContentTypes.CONTENT_TYPE ? (
-          <View>
+          <View
+            style={{
+              borderWidth: 1,
+              borderColor: 'gray',
+              paddingHorizontal: 5,
+              marginTop: 5,
+              padding: 5,
+              borderRadius: 4,
+              backgroundColor: 'white',
+            }}>
             <View style={WorkFlowStyles.mainItemView}>
               <View>
                 <TouchableOpacity
@@ -473,40 +478,83 @@ const WorkFlowSteps = ({
             </ScrollView>
           </View>
         ) : item.type === ContentTypes.NUMERIC ? (
-          <View>
+          <View
+            style={{
+              borderWidth: 1,
+              borderColor: 'gray',
+              paddingHorizontal: 5,
+              marginTop: 5,
+              padding: 5,
+              borderRadius: 4,
+              backgroundColor: 'white',
+            }}>
             <View style={WorkFlowStyles.mainItemView}>
-              <View style={WorkFlowStyles.iconTxtView}>
-                <View>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  flex: 1,
+                }}>
+                {/* <TouchableOpacity onPress={handleAttachModal}> */}
+                <View style={WorkFlowStyles.titleSubView}>
                   <Image
-                    source={require('../../assets/Images/InputData.png')}
-                    style={WorkFlowStyles.titleImgView}
+                    source={require('../../assets/Images/contentnote.png')}
+                    style={WorkFlowStyles.titleAttachImgView}
+                  />
+
+                  <View>
+                    <View style={{flex: 1, marginTop: 10}}>
+                      <Text
+                        style={{
+                          fontSize: 14,
+                          paddingHorizontal: 7,
+                          fontWeight: 'bold',
+                          color: Colors.black3,
+                          fontFamily: FontsValues.SOFIAPROBOLD,
+                        }}>
+                        {item.name}
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+                {/* </TouchableOpacity> */}
+
+                <View style={WorkFlowStyles.nameStyle}>
+                  <ToggleSwitch
+                    disabled={false}
+                    isOn={item.attachment_list.length > 0}
+                    onColor={Colors.ToggleonColor}
+                    offColor={Colors.ToggleOFFColor}
+                    size={Strings.SMALL}
+                    icon={
+                      <Icon
+                        name={Strings.CIRCLEOUTLINE}
+                        size={IconSizes.MEDIUMSMALLLARGE}
+                      />
+                    }
+                    onToggle={handleToggle}
                   />
                 </View>
-                <View style={WorkFlowStyles.nameStyle}>
-                  <Text style={WorkFlowStyles.titleofStep}>{item.name}</Text>
-                </View>
-                <View style={WorkFlowStyles.starView}>
-                  <Text style={WorkFlowStyles.required}>*</Text>
-                </View>
-              </View>
-
-              <View style={WorkFlowStyles.nameStyle}>
-                <ToggleSwitch
-                  disabled={false}
-                  isOn={isToggleOn}
-                  onColor={Colors.ToggleonColor}
-                  offColor={Colors.ToggleOFFColor}
-                  size={Strings.SMALL}
-                  icon={
-                    <Icon
-                      name={Strings.CIRCLEOUTLINE}
-                      size={IconSizes.MEDIUMSMALLLARGE}
-                    />
-                  }
-                  onToggle={handleToggle}
-                />
               </View>
             </View>
+            <View>
+              <Text>Attahcments</Text>
+            </View>
+
+            <View style={{marginTop: 4}}>
+              <Text
+                style={{
+                  letterSpacing: 0.5,
+                  fontFamily: FontsValues.SOFIAPROBOLD,
+                  color: '#828384',
+                }}>
+                In publishing and graphic design, Lorem ipsum is a placeholder
+                text commonly used to demonstrate the visual form of a document
+                or a typeface without relying on meaningful content. Lorem ipsum
+                may be used as a placeholder before final copy is available.
+              </Text>
+            </View>
+
             <View style={WorkFlowStyles.textInptStyle}>
               <View style={WorkFlowStyles.searchandtextView}>
                 <Search
@@ -518,7 +566,7 @@ const WorkFlowSteps = ({
                     )
                   }
                   value={getEnteredDataForStepId(item.workorder_step_id)}
-                  width={(WINDOWWIDTH * 60) / 100}
+                  width={(WINDOWWIDTH * 65) / 100}
                   height={30}
                   borderWidth={1}
                   borderColor={Colors.searchbgColor}
@@ -538,8 +586,188 @@ const WorkFlowSteps = ({
                 </View>
               </View>
             </View>
+
+            <View style={WorkFlowStyles.OnlyNotesView}>
+              <Text style={WorkFlowStyles.NOTESTEXT}>Step Notes</Text>
+              <TouchableOpacity
+                onPress={() => {
+                  SubNavigation({
+                    to: NOTES,
+                    params: {
+                      sono: route.params.sono,
+                      jobStatus: route.params.jobStatus,
+                      custNo: route.params.custNo,
+                      customerName: route.params.customerName,
+                      work_order_workflow_id: item.work_order_workflow_id,
+                      workorder_step_id: item.workorder_step_id,
+                      action: Strings.WORKFLOWSTEPSNOTE,
+                    },
+                    navigation: navigation,
+                  });
+                }}>
+                <Icon
+                  name={Strings.ARROWDOWN}
+                  size={IconSizes.VERYSMALL}
+                  style={{marginTop: 4, marginLeft: 4, color: 'black'}}
+                />
+              </TouchableOpacity>
+            </View>
+            {workflownotes && workflownotes.length > 0 ? (
+              <View>
+                <View>
+                  <FlatList
+                    data={workflownotes
+                      ?.sort((a, b) => b.id - a.id)
+                      .slice(0, 3)}
+                    extraData={workflownotes}
+                    keyExtractor={workflownotes.id}
+                    initialNumToRender={workflownotes.noteslength}
+                    // eslint-disable-next-line no-shadow
+                    renderItem={({item}) => (
+                      <NotesItem
+                        item={item}
+                        params={route.params}
+                        action={false}
+                        selectedNoteId={selectedNoteId2}
+                      />
+                    )}
+                  />
+                </View>
+              </View>
+            ) : (
+              <View>
+                <Text
+                  style={{
+                    textAlign: 'center',
+                  }}>
+                  No Notes
+                </Text>
+              </View>
+            )}
+            <View
+              style={{
+                marginTop: 10,
+                flexDirection: 'row',
+                justifyContent: 'center',
+              }}>
+              <TouchableOpacity onPress={handleAttachModal}>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    height: 30,
+                    width: (WINDOWWIDTH * 35) / 100,
+                    borderWidth: 1,
+                    borderColor: 'black',
+                    marginRight: 10,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    borderRadius: 7,
+                    backgroundColor: '#e9ebec',
+                  }}>
+                  <Text>Add Note</Text>
+                  <Icon
+                    name={Strings.CIRCLEOUTLINE}
+                    size={IconSizes.SMALL}
+                    style={{marginLeft: 5, marginTop: 5}}
+                  />
+                </View>
+              </TouchableOpacity>
+
+              <View
+                style={{
+                  flexDirection: 'row',
+                  height: 30,
+                  width: (WINDOWWIDTH * 35) / 100,
+                  borderWidth: 1,
+                  borderColor: 'black',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  borderRadius: 7,
+                  backgroundColor: '#e9ebec',
+                }}>
+                <Text>Add Media</Text>
+                <Icon
+                  name={Strings.CIRCLEOUTLINE}
+                  size={IconSizes.SMALL}
+                  style={{marginLeft: 5, marginTop: 5}}
+                />
+              </View>
+            </View>
           </View>
-        ) : item.type === ContentTypes.COMPLETEFORM ? (
+        ) : // <View
+        //   style={{
+        //     borderWidth: 1,
+        //     borderColor: 'gray',
+        //     paddingHorizontal: 5,
+        //     marginTop: 5,
+        //     padding: 5,
+        //     borderRadius: 4,
+        //     backgroundColor: 'white',
+        //   }}>
+        //   <View style={WorkFlowStyles.mainItemView}>
+        //     <View style={WorkFlowStyles.iconTxtView}>
+        //       <View>
+        //         <Image
+        //           source={require('../../assets/Images/InputData.png')}
+        //           style={WorkFlowStyles.titleImgView}
+        //         />
+        //       </View>
+        //       <View style={WorkFlowStyles.nameStyle}>
+        //         <Text style={WorkFlowStyles.titleofStep}>{item.name}</Text>
+        //       </View>
+        //     </View>
+
+        //     <View style={WorkFlowStyles.nameStyle}>
+        //       <ToggleSwitch
+        //         disabled={false}
+        //         isOn={isToggleOn}
+        //         onColor={Colors.ToggleonColor}
+        //         offColor={Colors.ToggleOFFColor}
+        //         size={Strings.SMALL}
+        //         icon={
+        //           <Icon
+        //             name={Strings.CIRCLEOUTLINE}
+        //             size={IconSizes.MEDIUMSMALLLARGE}
+        //           />
+        //         }
+        //         onToggle={handleToggle}
+        //       />
+        //     </View>
+        //   </View>
+
+        //   <View style={WorkFlowStyles.textInptStyle}>
+        //     <View style={WorkFlowStyles.searchandtextView}>
+        //       <Search
+        //         onChangeText={text2 =>
+        //           handleTextInputChange(
+        //             item.name,
+        //             text2,
+        //             item.workorder_step_id,
+        //           )
+        //         }
+        //         value={getEnteredDataForStepId(item.workorder_step_id)}
+        //         width={(WINDOWWIDTH * 60) / 100}
+        //         height={30}
+        //         borderWidth={1}
+        //         borderColor={Colors.searchbgColor}
+        //         placeholder={item.workorder_step_content_note}
+        //         inputStyle={WorkFlowStyles.searchinptStyle}
+        //         borderBottomWidth={1}
+        //         placeholderTextColor={Colors.detailsSearch}
+        //       />
+        //       <View style={WorkFlowStyles.customtxtinptView}>
+        //         <TouchableOpacity>
+        //           <View style={WorkFlowStyles.customTextInput}>
+        //             <Text style={WorkFlowStyles.customText}>
+        //               {Strings.MILES}
+        //             </Text>
+        //           </View>
+        //         </TouchableOpacity>
+        //       </View>
+        //     </View>
+        //   </View>
+        // </View>
+        item.type === ContentTypes.COMPLETEFORM ? (
           <View style={WorkFlowStyles.mainItemView}>
             <View style={WorkFlowStyles.titleSubView}>
               <Image
@@ -604,42 +832,93 @@ const WorkFlowSteps = ({
             </View>
           </View>
         ) : item.type === ContentTypes.CONTENTANDNOTE ? (
-          <View>
+          <View
+            style={{
+              borderWidth: 1,
+              borderColor: 'gray',
+              paddingHorizontal: 5,
+              marginTop: 5,
+              padding: 5,
+              borderRadius: 4,
+              backgroundColor: 'white',
+            }}>
             <View style={WorkFlowStyles.mainItemView}>
-              <View>
-                <TouchableOpacity onPress={handleAttachModal}>
-                  <View style={WorkFlowStyles.titleSubView}>
-                    <Image
-                      source={require('../../assets/Images/contentnote.png')}
-                      style={WorkFlowStyles.titleAttachImgView}
-                    />
-                    <View style={WorkFlowStyles.nameStyle}>
-                      <Text style={WorkFlowStyles.titleofStep}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  flex: 1,
+                }}>
+                {/* <TouchableOpacity onPress={handleAttachModal}> */}
+                <View style={WorkFlowStyles.titleSubView}>
+                  <Image
+                    source={require('../../assets/Images/contentnote.png')}
+                    style={WorkFlowStyles.titleAttachImgView}
+                  />
+
+                  <View>
+                    <View style={{flex: 1, marginTop: 10}}>
+                      <Text
+                        style={{
+                          fontSize: 14,
+                          paddingHorizontal: 7,
+                          fontWeight: 'bold',
+                          color: Colors.black3,
+                          fontFamily: FontsValues.SOFIAPROBOLD,
+                        }}>
                         {item.name}
                       </Text>
-                    </View>
-                    <View style={WorkFlowStyles.nameStyle}>
-                      <Text style={WorkFlowStyles.required}>*</Text>
+                      <Text
+                        style={{
+                          fontSize: 14,
+                          paddingHorizontal: 7,
+                          fontWeight: 'bold',
+                          color: Colors.black3,
+                          fontFamily: FontsValues.SOFIAPROBOLD,
+                        }}>
+                        hiiiii
+                      </Text>
+                      <Text
+                        style={{
+                          fontSize: 14,
+                          paddingHorizontal: 7,
+                          fontWeight: 'bold',
+                          color: Colors.black3,
+                          fontFamily: FontsValues.SOFIAPROBOLD,
+                        }}>
+                        hiiiii
+                      </Text>
+                      <Text
+                        style={{
+                          fontSize: 14,
+                          paddingHorizontal: 7,
+                          fontWeight: 'bold',
+                          color: Colors.black3,
+                          fontFamily: FontsValues.SOFIAPROBOLD,
+                        }}>
+                        hiiiii
+                      </Text>
                     </View>
                   </View>
-                </TouchableOpacity>
-              </View>
+                </View>
+                {/* </TouchableOpacity> */}
 
-              <View style={WorkFlowStyles.nameStyle}>
-                <ToggleSwitch
-                  disabled={false}
-                  isOn={item.attachment_list.length > 0}
-                  onColor={Colors.ToggleonColor}
-                  offColor={Colors.ToggleOFFColor}
-                  size={Strings.SMALL}
-                  icon={
-                    <Icon
-                      name={Strings.CIRCLEOUTLINE}
-                      size={IconSizes.MEDIUMSMALLLARGE}
-                    />
-                  }
-                  onToggle={handleToggle}
-                />
+                <View style={WorkFlowStyles.nameStyle}>
+                  <ToggleSwitch
+                    disabled={false}
+                    isOn={item.attachment_list.length > 0}
+                    onColor={Colors.ToggleonColor}
+                    offColor={Colors.ToggleOFFColor}
+                    size={Strings.SMALL}
+                    icon={
+                      <Icon
+                        name={Strings.CIRCLEOUTLINE}
+                        size={IconSizes.MEDIUMSMALLLARGE}
+                      />
+                    }
+                    onToggle={handleToggle}
+                  />
+                </View>
               </View>
             </View>
             <ScrollView>
@@ -689,10 +968,22 @@ const WorkFlowSteps = ({
               )}
             </ScrollView>
 
-            <View style={WorkFlowStyles.OnlyNotesView}>
-              <Text style={WorkFlowStyles.NOTESTEXT}>
-                Notes ({workflownotes.length})
+            <View style={{marginTop: 4}}>
+              <Text
+                style={{
+                  letterSpacing: 0.5,
+                  fontFamily: FontsValues.SOFIAPROBOLD,
+                  color: '#828384',
+                }}>
+                In publishing and graphic design, Lorem ipsum is a placeholder
+                text commonly used to demonstrate the visual form of a document
+                or a typeface without relying on meaningful content. Lorem ipsum
+                may be used as a placeholder before final copy is available.
               </Text>
+            </View>
+
+            <View style={WorkFlowStyles.OnlyNotesView}>
+              <Text style={WorkFlowStyles.NOTESTEXT}>Step Notes</Text>
               <TouchableOpacity
                 onPress={() => {
                   SubNavigation({
@@ -709,14 +1000,15 @@ const WorkFlowSteps = ({
                     navigation: navigation,
                   });
                 }}>
-                <Image
-                  source={require('../../assets/Images/ForwardArrow.png')}
-                  style={WorkFlowStyles.NotesForwardArrow}
+                <Icon
+                  name={Strings.ARROWDOWN}
+                  size={IconSizes.VERYSMALL}
+                  style={{marginTop: 4, marginLeft: 4, color: 'black'}}
                 />
               </TouchableOpacity>
             </View>
             {workflownotes && workflownotes.length > 0 ? (
-              <View style={WorkFlowStyles.NotesFlatListView}>
+              <View>
                 <View>
                   <FlatList
                     data={workflownotes
@@ -738,11 +1030,76 @@ const WorkFlowSteps = ({
                 </View>
               </View>
             ) : (
-              ''
+              <View>
+                <Text
+                  style={{
+                    textAlign: 'center',
+                  }}>
+                  No Notes
+                </Text>
+              </View>
             )}
+            <View
+              style={{
+                marginTop: 10,
+                flexDirection: 'row',
+                justifyContent: 'center',
+              }}>
+              <TouchableOpacity onPress={handleAttachModal}>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    height: 30,
+                    width: (WINDOWWIDTH * 35) / 100,
+                    borderWidth: 1,
+                    borderColor: 'black',
+                    marginRight: 10,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    borderRadius: 7,
+                    backgroundColor: '#e9ebec',
+                  }}>
+                  <Text>Add Note</Text>
+                  <Icon
+                    name={Strings.CIRCLEOUTLINE}
+                    size={IconSizes.SMALL}
+                    style={{marginLeft: 5, marginTop: 5}}
+                  />
+                </View>
+              </TouchableOpacity>
+
+              <View
+                style={{
+                  flexDirection: 'row',
+                  height: 30,
+                  width: (WINDOWWIDTH * 35) / 100,
+                  borderWidth: 1,
+                  borderColor: 'black',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  borderRadius: 7,
+                  backgroundColor: '#e9ebec',
+                }}>
+                <Text>Add Media</Text>
+                <Icon
+                  name={Strings.CIRCLEOUTLINE}
+                  size={IconSizes.SMALL}
+                  style={{marginLeft: 5, marginTop: 5}}
+                />
+              </View>
+            </View>
           </View>
         ) : item.type === ContentTypes.MULTIPLECHOICE ? (
-          <View>
+          <View
+            style={{
+              borderWidth: 1,
+              borderColor: 'gray',
+              paddingHorizontal: 5,
+              marginTop: 5,
+              padding: 5,
+              borderRadius: 4,
+              backgroundColor: 'white',
+            }}>
             <View style={WorkFlowStyles.mainItemView}>
               <View style={WorkFlowStyles.titleSubView}>
                 <Image
@@ -753,9 +1110,6 @@ const WorkFlowSteps = ({
                   <Text style={WorkFlowStyles.titleofStepDropdown}>
                     {item.name}
                   </Text>
-                </View>
-                <View style={WorkFlowStyles.starView}>
-                  <Text style={WorkFlowStyles.required}>*</Text>
                 </View>
               </View>
               <View style={WorkFlowStyles.nameStyle}>
@@ -775,7 +1129,133 @@ const WorkFlowSteps = ({
                 />
               </View>
             </View>
+
+            <View>
+              <Text>Attachments</Text>
+            </View>
+            <View style={{marginTop: 4}}>
+              <Text
+                style={{
+                  letterSpacing: 0.5,
+                  fontFamily: FontsValues.SOFIAPROBOLD,
+                  color: '#828384',
+                }}>
+                In publishing and graphic design, Lorem ipsum is a placeholder
+                text commonly used to demonstrate the visual form of a document
+                or a typeface without relying on meaningful content. Lorem ipsum
+                may be used as a placeholder before final copy is available.
+              </Text>
+            </View>
+
+            <View style={WorkFlowStyles.OnlyNotesView}>
+              <Text style={WorkFlowStyles.NOTESTEXT}>Step Notes</Text>
+              <TouchableOpacity
+                onPress={() => {
+                  SubNavigation({
+                    to: NOTES,
+                    params: {
+                      sono: route.params.sono,
+                      jobStatus: route.params.jobStatus,
+                      custNo: route.params.custNo,
+                      customerName: route.params.customerName,
+                      work_order_workflow_id: item.work_order_workflow_id,
+                      workorder_step_id: item.workorder_step_id,
+                      action: Strings.WORKFLOWSTEPSNOTE,
+                    },
+                    navigation: navigation,
+                  });
+                }}>
+                <Icon
+                  name={Strings.ARROWDOWN}
+                  size={IconSizes.VERYSMALL}
+                  style={{marginTop: 4, marginLeft: 4, color: 'black'}}
+                />
+              </TouchableOpacity>
+            </View>
+            {workflownotes && workflownotes.length > 0 ? (
+              <View>
+                <View>
+                  <FlatList
+                    data={workflownotes
+                      ?.sort((a, b) => b.id - a.id)
+                      .slice(0, 3)}
+                    extraData={workflownotes}
+                    keyExtractor={workflownotes.id}
+                    initialNumToRender={workflownotes.noteslength}
+                    // eslint-disable-next-line no-shadow
+                    renderItem={({item}) => (
+                      <NotesItem
+                        item={item}
+                        params={route.params}
+                        action={false}
+                        selectedNoteId={selectedNoteId2}
+                      />
+                    )}
+                  />
+                </View>
+              </View>
+            ) : (
+              <View>
+                <Text
+                  style={{
+                    textAlign: 'center',
+                  }}>
+                  No Notes
+                </Text>
+              </View>
+            )}
+
+            <View
+              style={{
+                marginTop: 10,
+                flexDirection: 'row',
+                justifyContent: 'center',
+              }}>
+              <TouchableOpacity onPress={handleAttachModal}>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    height: 30,
+                    width: (WINDOWWIDTH * 35) / 100,
+                    borderWidth: 1,
+                    borderColor: 'black',
+                    marginRight: 10,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    borderRadius: 7,
+                    backgroundColor: '#e9ebec',
+                  }}>
+                  <Text>Add Note</Text>
+                  <Icon
+                    name={Strings.CIRCLEOUTLINE}
+                    size={IconSizes.SMALL}
+                    style={{marginLeft: 5, marginTop: 5}}
+                  />
+                </View>
+              </TouchableOpacity>
+
+              <View
+                style={{
+                  flexDirection: 'row',
+                  height: 30,
+                  width: (WINDOWWIDTH * 35) / 100,
+                  borderWidth: 1,
+                  borderColor: 'black',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  borderRadius: 7,
+                  backgroundColor: '#e9ebec',
+                }}>
+                <Text>Add Media</Text>
+                <Icon
+                  name={Strings.CIRCLEOUTLINE}
+                  size={IconSizes.SMALL}
+                  style={{marginLeft: 5, marginTop: 5}}
+                />
+              </View>
+            </View>
             <TouchableOpacity
+              style={{marginTop: 10}}
               onPress={() => setDropDownExpanded(!isDropDownExpanded)}>
               <View style={WorkFlowStyles.dropDownMainView}>
                 <View style={WorkFlowStyles.dropDownSubView}>
@@ -857,49 +1337,140 @@ const WorkFlowSteps = ({
             )}
           </View>
         ) : item.type === ContentTypes.YESNO ? (
-          <View style={WorkFlowStyles.mainItemView}>
-            <View style={WorkFlowStyles.titleSubView}>
-              <TouchableOpacity onPress={handleCheckbox} activeOpacity={0.8}>
-                <View style={WorkFlowStyles.checkmarkView}>
-                  {checked ? (
-                    <Icon
-                      name={IconNames.CHECKMARK}
-                      size={IconSizes.LARGE}
-                      style={WorkFlowStyles.checkMark}
-                    />
-                  ) : (
-                    <Icon
-                      name={IconNames.STOP}
-                      size={IconSizes.LARGE}
-                      color={Colors.white}
-                      style={WorkFlowStyles.checkMark}
-                    />
-                  )}
+          <View
+            style={{
+              borderWidth: 1,
+              borderColor: 'gray',
+              paddingHorizontal: 5,
+              marginTop: 5,
+              padding: 5,
+              borderRadius: 4,
+              backgroundColor: 'white',
+            }}>
+            <View style={WorkFlowStyles.mainItemView}>
+              <View style={WorkFlowStyles.titleSubView}>
+                <TouchableOpacity onPress={handleCheckbox} activeOpacity={0.8}>
+                  <View style={WorkFlowStyles.checkmarkView}>
+                    {checked ? (
+                      <Icon
+                        name={IconNames.CHECKMARK}
+                        size={IconSizes.LARGE}
+                        style={WorkFlowStyles.checkMark}
+                      />
+                    ) : (
+                      <Icon
+                        name={IconNames.STOP}
+                        size={IconSizes.LARGE}
+                        color={Colors.white}
+                        style={WorkFlowStyles.checkMark}
+                      />
+                    )}
+                  </View>
+                </TouchableOpacity>
+                <View style={WorkFlowStyles.woname}>
+                  <Text style={WorkFlowStyles.titleofStep}>{item.name}</Text>
                 </View>
+                <View style={WorkFlowStyles.starView}>
+                  <Text style={WorkFlowStyles.required}>*</Text>
+                </View>
+              </View>
+              <View style={WorkFlowStyles.nameStyle}>
+                <ToggleSwitch
+                  disabled={false}
+                  isOn={isToggleOn}
+                  onColor={Colors.ToggleonColor}
+                  offColor={Colors.ToggleOFFColor}
+                  size={Strings.SMALL}
+                  icon={
+                    <Icon
+                      name={Strings.CIRCLEOUTLINE}
+                      size={IconSizes.MEDIUMSMALLLARGE}
+                    />
+                  }
+                  onToggle={handleToggle}
+                />
+              </View>
+            </View>
+            <View>
+              <Text>attachment</Text>
+            </View>
+            <View
+              style={{
+                marginTop: 4,
+                flexDirection: 'row',
+              }}>
+              <Text>hi</Text>
+              <Text
+                style={{
+                  letterSpacing: 0.5,
+                  fontFamily: FontsValues.SOFIAPROBOLD,
+                  color: '#828384',
+                  marginLeft: 10,
+                }}>
+                In publishing and graphic design, Lorem ipsum is a placeholder
+                text commonly used to demonstrate the visual form of a document
+                or a typeface without relying on meaningful content. Lorem ipsum
+                may be used as a placeholder before final copy is available.
+              </Text>
+            </View>
+
+            <View style={WorkFlowStyles.OnlyNotesView}>
+              <Text style={WorkFlowStyles.NOTESTEXT}>Step Notes</Text>
+              <TouchableOpacity
+                onPress={() => {
+                  SubNavigation({
+                    to: NOTES,
+                    params: {
+                      sono: route.params.sono,
+                      jobStatus: route.params.jobStatus,
+                      custNo: route.params.custNo,
+                      customerName: route.params.customerName,
+                      work_order_workflow_id: item.work_order_workflow_id,
+                      workorder_step_id: item.workorder_step_id,
+                      action: Strings.WORKFLOWSTEPSNOTE,
+                    },
+                    navigation: navigation,
+                  });
+                }}>
+                <Icon
+                  name={Strings.ARROWDOWN}
+                  size={IconSizes.VERYSMALL}
+                  style={{marginTop: 4, marginLeft: 4, color: 'black'}}
+                />
               </TouchableOpacity>
-              <View style={WorkFlowStyles.woname}>
-                <Text style={WorkFlowStyles.titleofStep}>{item.name}</Text>
-              </View>
-              <View style={WorkFlowStyles.starView}>
-                <Text style={WorkFlowStyles.required}>*</Text>
-              </View>
             </View>
-            <View style={WorkFlowStyles.nameStyle}>
-              <ToggleSwitch
-                disabled={false}
-                isOn={isToggleOn}
-                onColor={Colors.ToggleonColor}
-                offColor={Colors.ToggleOFFColor}
-                size={Strings.SMALL}
-                icon={
-                  <Icon
-                    name={Strings.CIRCLEOUTLINE}
-                    size={IconSizes.MEDIUMSMALLLARGE}
+            {workflownotes && workflownotes.length > 0 ? (
+              <View>
+                <View>
+                  <FlatList
+                    data={workflownotes
+                      ?.sort((a, b) => b.id - a.id)
+                      .slice(0, 3)}
+                    extraData={workflownotes}
+                    keyExtractor={workflownotes.id}
+                    initialNumToRender={workflownotes.noteslength}
+                    // eslint-disable-next-line no-shadow
+                    renderItem={({item}) => (
+                      <NotesItem
+                        item={item}
+                        params={route.params}
+                        action={false}
+                        selectedNoteId={selectedNoteId2}
+                      />
+                    )}
                   />
-                }
-                onToggle={handleToggle}
-              />
-            </View>
+                </View>
+              </View>
+            ) : (
+              <View>
+                <Text
+                  style={{
+                    textAlign: 'center',
+                  }}>
+                  No Notes
+                </Text>
+              </View>
+            )}
           </View>
         ) : item.type === ContentTypes.NOTEONLY ? (
           <View>
@@ -1029,8 +1600,7 @@ const WorkFlowSteps = ({
             <View style={WorkFlowStyles.titleMargin}>
               <View>
                 <View style={WorkFlowStyles.titleSubView}>
-                  <View
-                    style={WorkFlowStyles.titleSubView3}>
+                  <View style={WorkFlowStyles.titleSubView3}>
                     <View style={WorkFlowStyles.titleFlexView}>
                       <Icon
                         name={IconNames.MICOUTLINE}
@@ -1070,10 +1640,8 @@ const WorkFlowSteps = ({
                 <TouchableOpacity
                   onPress={startListening}
                   style={WorkFlowStyles.speechSelf}>
-                  <View
-                    style={WorkFlowStyles.listionView}>
-                    <Text
-                      style={WorkFlowStyles.listionText}>
+                  <View style={WorkFlowStyles.listionView}>
+                    <Text style={WorkFlowStyles.listionText}>
                       {isListening ? Strings.STOPDOTDOTDOT : Strings.STARTSPEAK}
                     </Text>
                   </View>
@@ -1081,12 +1649,10 @@ const WorkFlowSteps = ({
 
                 {recognizedText ? (
                   <View>
-                    <Text
-                      style={WorkFlowStyles.reconiseText}>
+                    <Text style={WorkFlowStyles.reconiseText}>
                       {Strings.RECOGNIZEDOFTEXT}
                     </Text>
-                    <Text
-                      style={WorkFlowStyles.reconiseText2}>
+                    <Text style={WorkFlowStyles.reconiseText2}>
                       {recognizedText}
                     </Text>
                   </View>
@@ -1115,43 +1681,30 @@ const WorkFlowSteps = ({
                 </View>
               </View>
 
-              <View
-                style={WorkFlowStyles.reconizeFromCamView}>
+              <View style={WorkFlowStyles.reconizeFromCamView}>
                 <TouchableOpacity
                   onPress={() => {
                     recognizeFromCamera();
                   }}>
-                  <View
-                    style={WorkFlowStyles.camMainView}>
-                    <Text
-                      style={WorkFlowStyles.camText}>
-                      Camera
-                    </Text>
+                  <View style={WorkFlowStyles.camMainView}>
+                    <Text style={WorkFlowStyles.camText}>Camera</Text>
                   </View>
                 </TouchableOpacity>
                 <TouchableOpacity
                   onPress={() => {
                     openDocumentPicker(Strings.DOCPICKERTABS);
                   }}>
-                  <View
-                    style={WorkFlowStyles.galleryView}>
-                    <Text
-                      style={WorkFlowStyles.galleryText}>
-                      Gallery
-                    </Text>
+                  <View style={WorkFlowStyles.galleryView}>
+                    <Text style={WorkFlowStyles.galleryText}>Gallery</Text>
                   </View>
                 </TouchableOpacity>
               </View>
               {text ? (
                 <View>
-                  <Text
-                    style={WorkFlowStyles.recognizedData}>
+                  <Text style={WorkFlowStyles.recognizedData}>
                     {Strings.RECOGNIZDATA}
                   </Text>
-                  <Text
-                    style={WorkFlowStyles.emptyText}>
-                    {text}
-                  </Text>
+                  <Text style={WorkFlowStyles.emptyText}>{text}</Text>
                 </View>
               ) : (
                 ''

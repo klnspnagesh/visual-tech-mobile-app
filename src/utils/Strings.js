@@ -86,7 +86,7 @@ export default {
   GATECODE: 'Gate Code',
   SPANISHPREFFERED: 'Spanish Preferred',
   SERIALNUMBER: 'SERIAL NUMBER :',
-  NOEQUIPMENTS: 'No Equipments',
+  NOEQUIPMENTS: 'No Equipment',
   HISTORY: 'History',
   ADDTION: 'Add Note',
   DELETION: 'Delete',

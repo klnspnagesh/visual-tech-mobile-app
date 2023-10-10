@@ -29,6 +29,7 @@ import Strings from '../../../utils/Strings';
 import {IconSizes} from '../../../utils/Values';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import TagNameModal from '../modals/tagdeletemodal/TagNameModal';
+import TagItems from './tags/TagItems';
 
 const WoList = ({item, params, navigation}) => {
   const CustNo = item.Customer.id;
@@ -50,6 +51,7 @@ const WoList = ({item, params, navigation}) => {
   const [imageindex, setImageindex] = React.useState(0);
   const [Wonum, SetWonum] = React.useState('');
   const [custPhone, setcustPhone] = React.useState('');
+
 
   const statusStyles = () => {
     if (item.status === Status.COMPLETED) {
@@ -256,23 +258,13 @@ const WoList = ({item, params, navigation}) => {
               <View>
                 <View style={Workorderstyles.tagView}>
                   {tagsArr.slice(0, 4).map((it, index) => (
-                    <TouchableOpacity
-                      onPress={() => handlerClick(it, item.id)}
-                      onLongPress={() => handlerLongClick(it)}
-                      style={Workorderstyles.tagNameView}
-                      key={it.id}>
-                      <View>
-                        <Text
-                          style={[
-                            Workorderstyles.tagnameColorStyle,
-                            {backgroundColor: it.color},
-                          ]}>
-                          {it.name && it.name.length > 8
-                            ? it.name.substring(0, 10)
-                            : it.name || 'Empty'}
-                        </Text>
-                      </View>
-                    </TouchableOpacity>
+                    <TagItems
+                      key={it.id}
+                      it={it}
+                      item={item}
+                      handlerClick={handlerClick}
+                      handlerLongClick={handlerLongClick}
+                    />
                   ))}
                   {tagsArr.length > 4 && !tagViewExpanded && (
                     <TouchableOpacity onPress={() => settagViewExpanded(true)}>
@@ -291,23 +283,13 @@ const WoList = ({item, params, navigation}) => {
                         key={rowIndex}
                         style={Workorderstyles.threeIconsRow}>
                         {chunk.map(it => (
-                          <TouchableOpacity
-                            onLongPress={() => handlerLongClick(it)}
-                            onPress={() => handlerClick(it, item.id)}>
-                            <View
-                              style={Workorderstyles.tagNameView}
-                              key={it.id}>
-                              <Text
-                                style={[
-                                  Workorderstyles.tagnameColorStyle,
-                                  {backgroundColor: it.color},
-                                ]}>
-                                {it.name && it.name.length > 8
-                                  ? it.name.substring(0, 8)
-                                  : it.name || 'Empty'}
-                              </Text>
-                            </View>
-                          </TouchableOpacity>
+                          <TagItems
+                            key={it.id}
+                            it={it}
+                            item={item}
+                            handlerClick={handlerClick}
+                            handlerLongClick={handlerLongClick}
+                          />
                         ))}
                         {rowIndex ===
                           chunkArray(tagsArr.slice(4), 4).length - 1 && (
@@ -351,7 +333,9 @@ const WoList = ({item, params, navigation}) => {
                       <CustomText
                         txtStyle={Workorderstyles.WoEquipLibText}
                         text={`${Strings.WORKFLOW}${
-                          item.workflow_count > 1 || item.workflow_count < 1 ? 's' : ''
+                          item.workflow_count > 1 || item.workflow_count < 1
+                            ? 's'
+                            : ''
                         } (${item.workflow_count})`}
                       />
                     </View>

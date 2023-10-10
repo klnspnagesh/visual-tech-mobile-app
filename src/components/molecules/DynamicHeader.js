@@ -74,6 +74,7 @@ const DynamicHeader = ({route, navigation, title}) => {
 
   React.useEffect(() => {
     prevStatus === Status.TO_DO ? setAction(true) : setAction(false);
+
     if (title === Strings.WOWORKFLOW) {
       setFilterIconVisable(true);
     }
@@ -84,8 +85,11 @@ const DynamicHeader = ({route, navigation, title}) => {
       setFilterIconVisable(false);
       setDetailsHeaderModalVisable(false);
     }
-    setPrevStatus(route?.jobStatus);
   }, [prevStatus, isFocused, title, route?.jobStatus]);
+
+  React.useEffect(() => {
+    prevStatus === Status.TO_DO ? setAction(true) : setAction(false);
+  }, [prevStatus, route?.jobStatus]);
 
   return (
     <SafeAreaView>

@@ -34,8 +34,9 @@ const ColorPickerModal = ({
 
   const changeColor = (colorRgb, resType) => {
     if (resType === Strings.END) {
-      setOldColor(colorRgb);
-      onColorChange(colorRgb);
+      colorRgb = colorRgb === Colors.FEFEFE ? Colors.gray_7 : colorRgb;
+        setOldColor(colorRgb);
+        onColorChange(colorRgb);
     }
   };
 
