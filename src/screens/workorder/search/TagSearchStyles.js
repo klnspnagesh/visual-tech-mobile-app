@@ -36,12 +36,21 @@ export const TagSearchStyles = StyleSheet.create({
     width: 20,
     height: 20,
   },
-  line: {borderBottomWidth: 2, width: WINDOWWIDTH, marginTop: 5},
+  line: {borderBottomWidth: 2, width: WINDOWWIDTH, marginTop: 5,marginBottom:7},
   searchView: {marginTop: 10, marginBottom: 10},
   tagSearchMsg:{
     textAlign: alignProps.ITEMSCENTER,
     fontSize: FontsValues.SMALL,
     color: Colors.gray_7,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
+  },
+  searchHeaderView: {
+    backgroundColor: Colors.white,
+    marginTop:'10%',
+  },
+  searchIsEmptyView:{
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    marginTop:10,
   },
 });
