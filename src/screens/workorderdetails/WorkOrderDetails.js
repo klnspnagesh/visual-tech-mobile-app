@@ -28,6 +28,7 @@ import {
   YEARMONTHDATE,
   SearchDimensions,
   FontsFamily,
+  FlexProps,
 } from '../../utils/Values';
 import Search from '../workorder/search/Search';
 import {SubNavigation} from '../../navigation/SubNavigation';
@@ -240,20 +241,34 @@ const WorkOrderDetails = ({route, navigation}) => {
                 onPress={() => funExpand(Strings.WODETAILSDETAILS)}
                 style={WoDetailsStyles.collapseHeaderView}>
                 <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
-                  <View style={WoDetailsStyles.iconTxtView}>
-                    <Icon
-                      name={
-                        !DetailsExpanded
-                          ? Strings.CHEVRONDOWNOUTLINE
-                          : Strings.CHEVRONFORWARDOUTLINE
-                      }
-                      size={IconSizes.LARGE}
-                      color={Colors.shadow}
-                      style={WoDetailsStyles.iconStyle}
-                    />
-                    <Text style={WoDetailsStyles.headerTextStyle}>
-                      {Strings.DETAILS}
-                    </Text>
+                  <View style={WoDetailsStyles.DetailsiconTxtView}>
+                    <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
+                      <Icon
+                        name={
+                          !DetailsExpanded
+                            ? Strings.CHEVRONDOWNOUTLINE
+                            : Strings.CHEVRONFORWARDOUTLINE
+                        }
+                        size={IconSizes.LARGE}
+                        color={Colors.shadow}
+                        style={WoDetailsStyles.iconStyle}
+                      />
+                      <Image
+                        source={require('../../assets/Images/docfilled.png')}
+                        style={WoDetailsStyles.DetailIconStyle}
+                      />
+                      <Text style={WoDetailsStyles.headerTextStyle}>
+                        {Strings.DETAILS}
+                      </Text>
+                    </View>
+                    <View style={WoDetailsStyles.detailsLocationTop}>
+                      <Icon
+                        name={'location'}
+                        size={IconSizes.LARGE}
+                        color={Colors.shadow}
+                        style={WoDetailsStyles.LocationIconStyle}
+                      />
+                    </View>
                   </View>
                 </View>
               </TouchableOpacity>
@@ -261,13 +276,34 @@ const WorkOrderDetails = ({route, navigation}) => {
             <CollapseBody>
               <View style={WoDetailsStyles.detailsMainView}>
                 <View style={WoDetailsStyles.servicedateView}>
+                  <Text style={WoDetailsStyles.WOtypeTxt}>Customer Name :</Text>
+                  <Text
+                    numberOfLines={1}
+                    style={WoDetailsStyles.nameservicetypeText}>
+                    {WoData && WoData.WorkOrderDetails
+                      ? WoData.WorkOrderDetails.Customer.name
+                      : ''}
+                  </Text>
+                </View>
+              </View>
+
+              <View style={WoDetailsStyles.Date}>
+                <View style={WoDetailsStyles.servicedateView}>
+                  <Text style={WoDetailsStyles.WOtypeTxt}>Date:</Text>
+                  <Text style={WoDetailsStyles.reqDateTxt}>
+                    {WoData && WoData.WorkOrderDetails
+                      ? moment(WoData.WorkOrderDetails.request_date).format(
+                          YEARMONTHDATE.MMDDYYYY,
+                        )
+                      : ''}
+                  </Text>
+                </View>
+              </View>
+
+              <View style={WoDetailsStyles.detailsMainView}>
+                <View style={WoDetailsStyles.servicedateView}>
                   <Text style={WoDetailsStyles.WOtypeTxt}>
                     {Strings.WOTYPE}
-                  </Text>
-                  <Text style={WoDetailsStyles.servicetypeText}>
-                    {WoData && WoData.WorkOrderDetails
-                      ? WoData.WorkOrderDetails.problem_code
-                      : ''}
                   </Text>
                 </View>
 
@@ -286,19 +322,6 @@ const WorkOrderDetails = ({route, navigation}) => {
                     />
                   </View>
                 </TouchableOpacity>
-              </View>
-
-              <View style={WoDetailsStyles.Date}>
-                <View style={WoDetailsStyles.servicedateView}>
-                  <Text style={WoDetailsStyles.WOtypeTxt}>Date:</Text>
-                  <Text style={WoDetailsStyles.reqDateTxt}>
-                    {WoData && WoData.WorkOrderDetails
-                      ? moment(WoData.WorkOrderDetails.request_date).format(
-                          YEARMONTHDATE.MMDDYYYY,
-                        )
-                      : ''}
-                  </Text>
-                </View>
               </View>
               <View style={WoDetailsStyles.DetailsTagsView}>
                 {workodrDetailsTags?.slice(0, 4).map(it => (
@@ -352,9 +375,118 @@ const WorkOrderDetails = ({route, navigation}) => {
                 </View>
               )}
 
-              <View style={WoDetailsStyles.descriptionView}>
+              <View style={WoDetailsStyles.DetailsdescriptionView}>
+                <Text style={WoDetailsStyles.WOtypeTxt}>Description : </Text>
                 <Text style={WoDetailsStyles.descTxt}>
                   {WoData.WorkOrderDetails.description}
+                </Text>
+              </View>
+
+              <View style={WoDetailsStyles.addTchButtonMainView}>
+                <View style={WoDetailsStyles.addTchButtonSubView}>
+                  <Text style={WoDetailsStyles.addTchButtonText}>
+                    Add/Change Technician(s)
+                  </Text>
+
+                  <Image
+                    source={require('../../assets/Images/Tech_Step.png')}
+                    style={WoDetailsStyles.addTchButtonImg}
+                  />
+                </View>
+
+                <View style={WoDetailsStyles.reqEditWoMainView}>
+                  <Text style={WoDetailsStyles.reqEditWoText}>
+                    Request to Edit WO
+                  </Text>
+
+                  <Image
+                    source={require('../../assets/Images/user.png')}
+                    style={WoDetailsStyles.reqEditWoImg}
+                  />
+                </View>
+              </View>
+
+              <View style={WoDetailsStyles.techsMainView}>
+                <View>
+                  <Text>Techs : </Text>
+                </View>
+
+                <View style={WoDetailsStyles.techsMainLeft}>
+                  <View style={WoDetailsStyles.techCardView}>
+                    <View style={WoDetailsStyles.techCardImgView}>
+                      <View>
+                        <Image
+                          source={require('../../assets/Images/customerImg.png')}
+                          style={WoDetailsStyles.techCardImg}
+                        />
+                      </View>
+                      <View>
+                        <Text style={WoDetailsStyles.techCardName}>
+                          Michael Brown
+                        </Text>
+                      </View>
+                      <View>
+                        <Icon
+                          name={'trash'}
+                          size={IconSizes.SMALL}
+                          color={'#3A3D41'}
+                        />
+                      </View>
+                    </View>
+                  </View>
+                </View>
+              </View>
+
+              <View style={WoDetailsStyles.techCardView2}>
+                <View style={WoDetailsStyles.techCardSubView2}>
+                  <View style={WoDetailsStyles.techCardMainView2}>
+                    <View>
+                      <Image
+                        source={require('../../assets/Images/customerImg.png')}
+                        style={WoDetailsStyles.techCardImg}
+                      />
+                    </View>
+                    <View>
+                      <Text style={WoDetailsStyles.techCardName}>
+                        Michael Brown
+                      </Text>
+                    </View>
+                    <View>
+                      <Icon
+                        name={'trash'}
+                        size={IconSizes.SMALL}
+                        color={'#3A3D41'}
+                      />
+                    </View>
+                  </View>
+                </View>
+                <View style={WoDetailsStyles.techCardMainView3}>
+                  <View style={WoDetailsStyles.techCardView3}>
+                    <View>
+                      <Image
+                        source={require('../../assets/Images/customerImg.png')}
+                        style={WoDetailsStyles.techCardImg}
+                      />
+                    </View>
+                    <View>
+                      <Text style={WoDetailsStyles.techCardName}>
+                        Michael Brown
+                      </Text>
+                    </View>
+                    <View>
+                      <Icon
+                        name={'trash'}
+                        size={IconSizes.SMALL}
+                        color={'#3A3D41'}
+                      />
+                    </View>
+                  </View>
+                </View>
+              </View>
+              <View style={WoDetailsStyles.DetailsdescriptionView}>
+                <Text style={WoDetailsStyles.WOtypeTxt}>Reason : </Text>
+                <Text style={WoDetailsStyles.descTxt}>
+                  {/* {WoData.WorkOrderDetails.description} */}
                 </Text>
               </View>
 
@@ -426,7 +558,7 @@ const WorkOrderDetails = ({route, navigation}) => {
               {WoData && WoData.WorkOrderDetails && workOrderList.length > 0 ? (
                 <View>
                   {workOrderList?.slice(0, 3).map(item => (
-                    <View>
+                    <View style={WoDetailsStyles.quipTchView}>
                       <TouchableOpacity
                         onPress={() => {
                           navigation.navigate('TOP_EQUIP_TABS_NAVIGATION', {
@@ -434,54 +566,63 @@ const WorkOrderDetails = ({route, navigation}) => {
                             params: {equipmentName: item.equipment_name},
                           });
                         }}>
-                        <View style={WoDetailsStyles.eqptMainView}>
-                          <View>
+                        <View style={WoDetailsStyles.equipBorder}>
+                          <View style={WoDetailsStyles.eqptMainView}>
                             <View>
-                              <Text
-                                numberofLines={1}
-                                style={WoDetailsStyles.eqptTxtView}>
-                                {item.equipment_name}
-                              </Text>
+                              <View>
+                                <Text
+                                  numberofLines={1}
+                                  style={WoDetailsStyles.eqptTxtView}>
+                                  {item.equipment_name}
+                                </Text>
+                              </View>
+                            </View>
+
+                            <View style={WoDetailsStyles.equipMbardSubView}>
+                              <Image
+                                source={require('../../assets/Images/MBoard.png')}
+                                style={WoDetailsStyles.equipMbardImg}
+                              />
+                              <View style={WoDetailsStyles.srNoView}>
+                                <TouchableOpacity
+                                  onPress={() => {
+                                    setColorModalVisible(true);
+                                    setEquipmentId(item?.alternate_equipment);
+                                  }}>
+                                  <View style={WoDetailsStyles.tagImgView}>
+                                    <Text style={WoDetailsStyles.tagImgTxt}>
+                                      {Strings.TAGS}
+                                    </Text>
+                                    <Image
+                                      source={require('../../assets/Images/addround.png')}
+                                      style={WoDetailsStyles.addImgWhite}
+                                    />
+                                  </View>
+                                </TouchableOpacity>
+                              </View>
                             </View>
                           </View>
-                          <View style={WoDetailsStyles.srNoView}>
-                            <TouchableOpacity
-                              onPress={() => {
-                                setColorModalVisible(true);
-                                setEquipmentId(item?.alternate_equipment);
-                              }}>
-                              <View style={WoDetailsStyles.tagImgView}>
-                                <Text style={WoDetailsStyles.tagImgTxt}>
-                                  {Strings.TAGS}
-                                </Text>
-                                <Image
-                                  source={require('../../assets/Images/addround.png')}
-                                  style={WoDetailsStyles.addImgWhite}
-                                />
-                              </View>
-                            </TouchableOpacity>
-                          </View>
-                        </View>
 
-                        <View style={WoDetailsStyles.srmodalMainView}>
-                          <View style={WoDetailsStyles.modalView}>
-                            <Text
-                              numberofLines={1}
-                              style={WoDetailsStyles.srTxtView}>
-                              {Strings.SERIAL}
-                            </Text>
-                            <Text style={WoDetailsStyles.modalserialop}>
-                              {item.serial_number}
-                            </Text>
-                          </View>
+                          <View style={WoDetailsStyles.srmodalMainView}>
+                            <View style={WoDetailsStyles.modalView}>
+                              <Text
+                                numberofLines={1}
+                                style={WoDetailsStyles.srTxtView}>
+                                {Strings.SERIAL}
+                              </Text>
+                              <Text style={WoDetailsStyles.modalserialop}>
+                                {item.serial_number}
+                              </Text>
+                            </View>
 
-                          <View style={WoDetailsStyles.modalRightView}>
-                            <Text style={WoDetailsStyles.eqptmodalTxtView}>
-                              {Strings.MODAL}
-                            </Text>
-                            <Text style={WoDetailsStyles.modaloutput}>
-                              {item.equipment_modal}
-                            </Text>
+                            <View style={WoDetailsStyles.modalRightView}>
+                              <Text style={WoDetailsStyles.eqptmodalTxtView}>
+                                {Strings.MODAL}
+                              </Text>
+                              <Text style={WoDetailsStyles.modaloutput}>
+                                {item.equipment_modal}
+                              </Text>
+                            </View>
                           </View>
                         </View>
                       </TouchableOpacity>
@@ -554,9 +695,6 @@ const WorkOrderDetails = ({route, navigation}) => {
                           )}
                         </View>
                       )}
-                      <View style={WoDetailsStyles.lineCenterView}>
-                        <View style={WoDetailsStyles.notelineView} />
-                      </View>
                     </View>
                   ))}
                 </View>

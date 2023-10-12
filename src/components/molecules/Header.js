@@ -107,8 +107,9 @@ const styles = StyleSheet.create({
     marginVertical: 5,
   },
   iconStyle: {
-    width: '10%',
-    justifyContent: JustifyContentProps.FLEXEND,
+    // width: '10%',
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    marginTop:'7%',
   },
   headerTextStyle: (textColor, textSize) => ({
     color: textColor,

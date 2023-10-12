@@ -144,13 +144,11 @@ const WoList = ({item, params, navigation}) => {
                   />
                 </View>
               </View>
-              <TouchableOpacity
-                style={Workorderstyles.statusTouchableOpacity}
-                onPress={() => setwoViewExpanded(!woViewExpanded)}>
-                <View style={statusStyles()}>
-                  <CustomText txtStyle={statusTxtStyle()} text={item.status} />
-                </View>
-                <View>
+              <View style={Workorderstyles.mBordView}>
+              <Image
+                        source={require('../../../assets/Images/MBoard.png')}
+                        style={Workorderstyles.mBordImg}
+                      />
                   <Icon
                     name={
                       woViewExpanded === true
@@ -162,7 +160,6 @@ const WoList = ({item, params, navigation}) => {
                     style={Workorderstyles.lastIconView}
                   />
                 </View>
-              </TouchableOpacity>
             </View>
 
             <View style={Workorderstyles.woCustNameandstatusView}>
@@ -182,6 +179,16 @@ const WoList = ({item, params, navigation}) => {
                     {item?.Customer?.name}
                   </Text>
                 </TouchableOpacity>
+              </View>
+
+              <View>
+              <TouchableOpacity
+                style={Workorderstyles.statusTouchableOpacity}
+                onPress={() => setwoViewExpanded(!woViewExpanded)}>
+                <View style={statusStyles()}>
+                  <CustomText txtStyle={statusTxtStyle()} text={item.status} />
+                </View>
+              </TouchableOpacity>
               </View>
             </View>
 

@@ -142,11 +142,11 @@ const Workorderstyles = StyleSheet.create({
   },
   customerText: {
     fontSize: FontsValues.SMALL,
-    color: Colors.Icon_black,
+    color: Colors.LibText,
     letterSpacing: LettersSpacing.NORMAL,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.blue7,
+    // borderBottomWidth: 1,
+    // borderBottomColor: Colors.blue7,
   },
   reqDate: {
     marginRight: 10,
@@ -393,7 +393,7 @@ const Workorderstyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
   },
-  lastIconView: {marginTop: 2},
+  lastIconView: {marginTop: 0},
   mediaImageStyle: {
     height: 100,
     width: 100,
@@ -406,5 +406,7 @@ const Workorderstyles = StyleSheet.create({
   },
   newViewTop: {marginTop: 5},
   newSubView: {paddingHorizontal: 10, paddingVertical: 2},
+ mBordImg: {height:24,width:24,marginRight:5},
+ mBordView:{flexDirection:'row'},
 });
 export default Workorderstyles;

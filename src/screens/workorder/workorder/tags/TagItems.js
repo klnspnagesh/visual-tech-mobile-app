@@ -52,6 +52,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     height: 25,
+    borderRadius:4
   },
   itemText: [{marginLeft: 2}, {color: Colors.INWHITE}],
   iconView: {marginLeft: 2},
