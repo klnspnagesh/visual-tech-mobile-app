@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Image,
   Alert,
+  ToastAndroid,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {WorkFlowStyles} from './WorkFlowStyles';
@@ -25,13 +26,18 @@ import Loader from '../../utils/Loader';
 import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
 import DeleteWorkFlowModal from './WorkFlowModals/DeleteWorkFlowModal';
 import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
-import { WorkFlowsResponseFakeFios } from '../../fakefios/response_1690976881150';
+import {WorkFlowsResponseFakeFios} from '../../fakefios/response_1690976881150';
 
 const WorkFlow = ({route, navigation}) => {
   const sono = route.params.sono;
   const customerNum = route.params.custNo;
   const JobStatusValue = route.params.jobStatus;
-
+  const [checkbox1, setCheckbox1] = React.useState(false);
+  const [checkbox2, setCheckbox2] = React.useState(false);
+  const [checkbox3, setCheckbox3] = React.useState(false);
+  const [checkbox4, setCheckbox4] = React.useState(false);
+  const [checkbox5, setCheckbox5] = React.useState(false);
+  const [checkbox6, setCheckbox6] = React.useState(false);
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
   const [tagViewExpanded, setTagViewExpanded] = React.useState({});
   const [CompleteWoModalVisible, setCompleteWoModalVisible] =
@@ -61,6 +67,39 @@ const WorkFlow = ({route, navigation}) => {
   }, [getUpdatedWF]);
 
   React.useEffect(() => {}, [route.params]);
+
+  const handleCheckbox = value => {
+    console.log(value);
+    switch (value) {
+      case 'checkbox1':
+        console.log(value);
+        setCheckbox1(!checkbox1);
+        break;
+      case 'checkbox2':
+        console.log(value);
+        setCheckbox2(!checkbox2);
+        break;
+      case 'checkbox3':
+        console.log(value);
+        setCheckbox3(!checkbox3);
+        break;
+      case 'checkbox4':
+        console.log(value);
+        setCheckbox4(!checkbox4);
+        break;
+      case 'checkbox5':
+        console.log(value);
+        setCheckbox5(!checkbox5);
+        break;
+      case 'checkbox6':
+        console.log(value);
+        setCheckbox6(!checkbox6);
+        break;
+
+      default:
+        break;
+    }
+  };
 
   const getUpdatedWF = React.useCallback(async () => {
     if (route.params?.screenName) {
@@ -92,6 +131,7 @@ const WorkFlow = ({route, navigation}) => {
   };
 
   const handleWorkflowData = (stepName, data, workorderstepId) => {
+    console.log(stepName, data, workorderstepId, 'Nagesh kumar');
     setWorkflowData(prevData => ({
       ...prevData,
 
@@ -129,7 +169,9 @@ const WorkFlow = ({route, navigation}) => {
 
   const getWorkFlows = React.useCallback(async () => {
     setLoading(true);
+    // const res = getWorkFlowsAsync(sono);
     const res = WorkFlowsResponseFakeFios;
+    console.log(res, 'testresr');
     setworkflows(res?.data?.workorder_workflow);
     setLoading(false);
   }, []);
@@ -194,6 +236,18 @@ const WorkFlow = ({route, navigation}) => {
     setWorkorderworkflowId('');
   };
 
+  const setCompleteWoFun = () => {
+    if (checkbox3 && checkbox5 && checkbox6) {
+      setCompleteWoModalVisible(true);
+    } else {
+      Alert.alert('complete remaining steps');
+      // ToastAndroid.showWithGravity(
+      //   'Need to complete all steps',
+      //   ToastAndroid.SHORT,
+      //   ToastAndroid.BOTTOM,
+      // );
+    }
+  };
   return (
     <ScrollView style={WorkFlowStyles.mainView}>
       {loading ? (
@@ -202,17 +256,26 @@ const WorkFlow = ({route, navigation}) => {
         </View>
       ) : (
         <View>
-          {}
+          {console.log(
+            checkbox1,
+            checkbox2,
+            checkbox3,
+            checkbox4,
+            checkbox5,
+            checkbox6,
+          )}
           {workflows?.length > 0 ? (
             <View>
               {workflows.map((it, index) => (
                 <View
                   key={it.workflow_id}
-                  style={
-                    workflows.length - 1 === index
-                      ? WorkFlowStyles.highlightedWorkflow
-                      : null
-                  }>
+                  style={{backgroundColor: 'white'}}
+                  // style={
+                  //   workflows.length - 1 === index
+                  //     ? WorkFlowStyles.highlightedWorkflow
+                  //     : null
+                  // }
+                >
                   <TouchableOpacity onPress={() => toggleIconExpand(it)}>
                     <View>
                       <View style={WorkFlowStyles.iconView}>
@@ -391,6 +454,13 @@ const WorkFlow = ({route, navigation}) => {
                             route={route}
                             customerNum={customerNum}
                             onChange={handleWorkflowData}
+                            handleCheckbox={handleCheckbox}
+                            checkbox1={checkbox1}
+                            checkbox2={checkbox2}
+                            checkbox3={checkbox3}
+                            checkbox4={checkbox4}
+                            checkbox5={checkbox5}
+                            checkbox6={checkbox6}
                             navigation={navigation}
                             workorder_workflow_step_notes={
                               item.notes.workorder_workflow_step_notes
@@ -411,8 +481,7 @@ const WorkFlow = ({route, navigation}) => {
                     ? Status.NONE
                     : Status.AUTO
                 }>
-                <TouchableOpacity
-                  onPress={() => setCompleteWoModalVisible(true)}>
+                <TouchableOpacity onPress={setCompleteWoFun}>
                   <View style={WorkFlowStyles.cmpltBtnMainView}>
                     <View style={WorkFlowStyles.cmpltBtnSubView}>
                       <Icon name={IconNames.CLIPBORD} size={IconSizes.MEDIUM} />

@@ -8,28 +8,53 @@ import {
 import {getUserFromStorageAsync} from '../services/LocalStorage';
 import RNFetchBlob from 'rn-fetch-blob';
 
+// export const getWorkFlowsAsync = async sono => {
+//   try {
+//     const token = await getUserFromStorageAsync(TOKEN);
+
+//     const headers = {
+//        'Content-Type': CONTENT_TYPE,
+//       Accept: ACCEPT,
+//       Authorization: `Bearer ${token}`,
+//     };
+//     const url = DEV_NINEPACK_URL + `/workorder_workflow/workorder/${sono}`;
+
+//     const response = await fetch(url, {
+//       method: APIMETHODS.GET,
+//       headers: headers,
+//     });
+//     console.log(response, 'respo');
+//     if (response.success === true) {
+//       const resJson = await response.json();
+//       console.log(resJson, 'hiii');
+//       return resJson;
+//     } else {
+//       throw new Error('Request failed with status ' + response.status);
+//     }
+//   } catch (error) {}
+// };
+
 export const getWorkFlowsAsync = async sono => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
-
-    const headers = {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `Bearer ${token}`,
-    };
-    const url = DEV_NINEPACK_URL + `/workorder_workflow/workorder/${sono}`;
-
-    const response = await fetch(url, {
-      method: APIMETHODS.GET,
-      headers: headers,
-    });
-
-    if (response.ok) {
-      const resJson = await response.json();
-      return resJson;
-    } else {
-      throw new Error('Request failed with status ' + response.status);
-    }
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(
+        APIMETHODS.GET,
+        DEV_NINEPACK_URL + `/workorder_workflow/workorder/${sono}`,
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${token}`,
+        },
+      )
+      .then(resp => resp.json())
+      .then(resJson => {
+        console.log(resJson, 'pppp');
+        return resJson;
+      });
+    return res;
   } catch (error) {}
 };
 

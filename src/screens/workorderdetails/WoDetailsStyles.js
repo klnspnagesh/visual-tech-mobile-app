@@ -404,6 +404,15 @@ export const WoDetailsStyles = StyleSheet.create({
     color: Colors.black3,
     marginLeft: 10,
   },
+  StepNoteSubjectView: {
+    width: 100,
+    fontSize: FontsValues.SMALL,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontStyle: FontWeight.NORMAL,
+    letterSpacing: LettersSpacing.EMSMALLWide,
+    color: Colors.black3,
+    // marginLeft: 10,
+  },
   threeview: {flexDirection: FlexProps.DIRECTIONROW},
   pencilIcon: {color: Colors.black3, marginTop: 2},
   histImage: {marginTop: 2, height: 15, weight: 20},
@@ -480,5 +489,5 @@ export const WoDetailsStyles = StyleSheet.create({
     width: (WINDOWWIDTH * 84) / 100,
     backgroundColor: Colors.grey45,
   },
-  newVectorIcon: {marginTop:5,marginLeft:3},
+  newVectorIcon: {marginTop: 5, marginLeft: 3},
 });

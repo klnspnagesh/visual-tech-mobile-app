@@ -57,7 +57,7 @@ const WorkFlowAttachments = ({media, data, route}) => {
                     width: 50,
                   }}
                 />
-                <Text numberOfLines={2} style={{width: 85,fontWeight:'bold'}}>
+                <Text numberOfLines={2} style={{width: 85, fontWeight: 'bold'}}>
                   {it?.attachment_name}
                 </Text>
               </View>
