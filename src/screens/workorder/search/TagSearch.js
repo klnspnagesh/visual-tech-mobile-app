@@ -9,11 +9,8 @@ import Loader from '../../../utils/Loader';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
-import moment from 'moment';
 import {FontsFamily, SearchDimensions} from '../../../utils/Values';
-import {FilterDate} from '../../../utils/constants';
 import {useIsFocused} from '@react-navigation/native';
-import SelectDateModal from '../workorder/modals/SelectDateModal';
 import {TagSearchStyles} from './TagSearchStyles';
 import {getStatusColor} from '../../../utils/StatusColors';
 import CustomText from '../../../components/atoms/CustomText';
@@ -31,13 +28,7 @@ const TagSearch = ({navigation, route}) => {
   const [loading, setLoading] = React.useState(true);
   const [search, setSearch] = useState('');
   const isFocused = useIsFocused();
-  const [selectDateModalVisible, setSelectDateModalVisible] =
-    React.useState(false);
 
-  const handleSelectedDates = (start, end) => {
-    filterWorkOrdersByDateRange(start, end);
-    setSelectDateModalVisible(false);
-  };
   const searchFilterFunction = text => {
     const lowercaseText = text.toLowerCase();
     const searchResults = text
@@ -75,17 +66,6 @@ const TagSearch = ({navigation, route}) => {
     } else {
       setWorkOrderList(woListforFilter);
     }
-  };
-
-  const filterWorkOrdersByDateRange = (startDate, endDate) => {
-    const filteredList =
-      startDate && endDate
-        ? woListforFilter.filter(item => {
-            const requestDate = moment(item.request_date, FilterDate); // Assuming FilterDate is the format of your request_date
-            return requestDate.isBetween(startDate, endDate, 'day', '[]'); // '[]' includes both start and end dates
-          })
-        : woListforFilter;
-    setWorkOrderList(filteredList);
   };
 
   return (
@@ -150,12 +130,6 @@ const TagSearch = ({navigation, route}) => {
         Visible={statusModal}
         closeModal={() => setStausModal(false)}
         handleWOListByStatus={handleWOListByStatus}
-      />
-      <SelectDateModal
-        props={() => setSelectDateModalVisible(false)}
-        props3={selectDateModalVisible}
-        handleSelectedDates={handleSelectedDates}
-        filterWorkOrdersByDateRange={filterWorkOrdersByDateRange}
       />
     </SafeAreaView>
   );
