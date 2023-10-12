@@ -3,8 +3,6 @@ import React from 'react';
 import CustomButton from '../../../components/atoms/CustomButton';
 import {FilterStyles} from './FilterStyles';
 import Strings from '../../../utils/Strings';
-import SelectDateModal from '../workorder/modals/SelectDateModal';
-
 
  const FilterImg = '../../../assets/Images/FilterStatus.jpg';
  const CalendarImg = '../../../assets/Images/Calender.png';
@@ -15,7 +13,6 @@ const Filters = ({
   handleWODatefilter,
   handleStatusFilter,
 }) => {
-
   return (
     <View style={FilterStyles.container}>
       <CustomButton
@@ -42,8 +39,6 @@ const Filters = ({
         imageUrl={require(FilterMain)}
         imageStyle={FilterStyles.filterIconStyle}
       />
-
-
     </View>
   );
 };
