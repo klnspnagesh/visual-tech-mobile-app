@@ -535,7 +535,10 @@ const WorkFlowSteps = ({
 
             <View style={WorkflowLatestStyles.addnoteMediaView}>
               {workflownotes.length === 0 ? (
-                <TouchableOpacity onPress={handleAttachModal}>
+                <TouchableOpacity
+                  onPress={() => {
+                    sethandleAddNoteModalVisible(true, item);
+                  }}>
                   <View style={WorkflowLatestStyles.AddNoteView}>
                     <Text style={WorkflowLatestStyles.AddNoteTxt}>
                       Add Note
@@ -982,7 +985,7 @@ const WorkFlowSteps = ({
                   <FlatList
                     data={workflownotes
                       ?.sort((a, b) => b.id - a.id)
-                      .slice(0, 3)}
+                      .slice(0, 1)}
                     extraData={workflownotes}
                     keyExtractor={workflownotes.id}
                     initialNumToRender={workflownotes.noteslength}
@@ -1014,7 +1017,10 @@ const WorkFlowSteps = ({
               </TouchableOpacity>
 
               {workflownotes.length === 0 ? (
-                <TouchableOpacity onPress={handleAttachModal}>
+                <TouchableOpacity
+                  onPress={() => {
+                    sethandleAddNoteModalVisible(true, item);
+                  }}>
                   <View style={WorkflowLatestStyles.ViewAddNoteForm}>
                     <Text style={WorkflowLatestStyles.AddNoteTxt}>
                       Add Note
@@ -1028,13 +1034,15 @@ const WorkFlowSteps = ({
               ) : (
                 ''
               )}
-              <View style={WorkflowLatestStyles.ViewAddNoteForm}>
-                <Text style={WorkflowLatestStyles.AddNoteTxt}>Add Media</Text>
-                <Image
-                  source={require('../../assets/Images/stepMediaImage.png')}
-                  style={{height: 15, width: 15, marginLeft: 5}}
-                />
-              </View>
+              <TouchableOpacity onPress={handleAttachModal}>
+                <View style={WorkflowLatestStyles.ViewAddNoteForm}>
+                  <Text style={WorkflowLatestStyles.AddNoteTxt}>Add Media</Text>
+                  <Image
+                    source={require('../../assets/Images/stepMediaImage.png')}
+                    style={{height: 15, width: 15, marginLeft: 5}}
+                  />
+                </View>
+              </TouchableOpacity>
             </View>
           </View>
         ) : item.category === ContentTypes.DATE ? (
@@ -1390,7 +1398,10 @@ const WorkFlowSteps = ({
 
             <View style={WorkflowLatestStyles.addnoteMediaView}>
               {workflownotes.length === 0 ? (
-                <TouchableOpacity onPress={handleAttachModal}>
+                <TouchableOpacity
+                  onPress={() => {
+                    sethandleAddNoteModalVisible(true, item);
+                  }}>
                   <View style={WorkflowLatestStyles.AddNoteView}>
                     <Text style={WorkflowLatestStyles.AddNoteTxt}>
                       Add Note
@@ -1405,13 +1416,15 @@ const WorkFlowSteps = ({
                 ''
               )}
 
-              <View style={WorkflowLatestStyles.AddMediaView}>
-                <Text style={WorkflowLatestStyles.AddNoteTxt}>Add Media</Text>
-                <Image
-                  source={require('../../assets/Images/stepMediaImage.png')}
-                  style={{height: 15, width: 15, marginLeft: 5}}
-                />
-              </View>
+              <TouchableOpacity onPress={handleAttachModal}>
+                <View style={WorkflowLatestStyles.AddMediaView}>
+                  <Text style={WorkflowLatestStyles.AddNoteTxt}>Add Media</Text>
+                  <Image
+                    source={require('../../assets/Images/stepMediaImage.png')}
+                    style={{height: 15, width: 15, marginLeft: 5}}
+                  />
+                </View>
+              </TouchableOpacity>
             </View>
             <TouchableOpacity
               style={{marginTop: 10}}

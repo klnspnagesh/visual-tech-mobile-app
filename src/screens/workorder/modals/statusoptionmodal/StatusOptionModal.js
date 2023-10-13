@@ -88,6 +88,22 @@ const StatusOptionModal = ({Visible, closeModal, handleWOListByStatus}) => {
                     onPress={() => statusSelectFun(Status.TO_DO)}>
                     <View style={StatusOptionModalStyle.statusView}>
                       <Text style={StatusOptionModalStyle.statusText}>
+                        Status
+                      </Text>
+                      <Icon
+                        name={'filter'}
+                        size={IconSizes.SMALL}
+                        color={Colors.grey35}
+                        style={StatusOptionModalStyle.statusIcon}
+                      />
+                    </View>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={{marginTop: 12}}
+                    onPress={() => statusSelectFun(Status.TO_DO)}>
+                    <View style={StatusOptionModalStyle.statusView}>
+                      <Text style={StatusOptionModalStyle.statusText}>
                         {Status.TO_DO}
                       </Text>
                       <Icon
@@ -98,7 +114,9 @@ const StatusOptionModal = ({Visible, closeModal, handleWOListByStatus}) => {
                       />
                     </View>
                   </TouchableOpacity>
+
                   <TouchableOpacity
+                    style={{marginTop: 12}}
                     onPress={() => statusSelectFun(Status.IN_PROGRESS)}>
                     <View style={StatusOptionModalStyle.statusView}>
                       <Text style={StatusOptionModalStyle.statusText}>
@@ -115,6 +133,7 @@ const StatusOptionModal = ({Visible, closeModal, handleWOListByStatus}) => {
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity
+                    style={{marginTop: 12}}
                     onPress={() => statusSelectFun(Status.HOLD)}>
                     <View style={StatusOptionModalStyle.statusView}>
                       <Text style={StatusOptionModalStyle.statusText}>
@@ -129,6 +148,7 @@ const StatusOptionModal = ({Visible, closeModal, handleWOListByStatus}) => {
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity
+                    style={{marginTop: 12}}
                     onPress={() => statusSelectFun(Status.COMPLETED)}>
                     <View style={StatusOptionModalStyle.statusView}>
                       <Text style={StatusOptionModalStyle.statusText}>
