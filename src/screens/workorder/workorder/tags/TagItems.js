@@ -1,7 +1,13 @@
 import React, {useState} from 'react';
 import {Text, TouchableOpacity, StyleSheet, View} from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {FlexProps, IconNames, IconSizes, JustifyContentProps, alignProps} from '../../../../utils/Values';
+import {
+  FlexProps,
+  IconNames,
+  IconSizes,
+  JustifyContentProps,
+  alignProps,
+} from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
 
 const TagItems = ({it, item, handlerClick, handlerLongClick}) => {
@@ -52,7 +58,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     height: 25,
-    borderRadius:4
+    borderRadius: 4,
   },
   itemText: [{marginLeft: 2}, {color: Colors.INWHITE}],
   iconView: {marginLeft: 2},

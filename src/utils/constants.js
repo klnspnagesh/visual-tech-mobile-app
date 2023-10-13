@@ -34,11 +34,11 @@ export const PickerTypes = {
 };
 
 export const ContentTypes = {
-  CONTENT_TYPE: 'Content Only',
+  CONTENT_TYPE: 'Attach Content',
   NUMERIC: 'Numeric ',
-  COMPLETEFORM: 'Complete a Form',
+  COMPLETEFORM: 'Complete Form',
   DATE: 'Date',
-  MULTIPLECHOICE: 'Multiple Choice',
+  MULTIPLECHOICE: 'Create Drop Down',
   YESNO: 'Yes/No',
   CONTENTANDNOTE: 'Content and Note Only',
   NOTEONLY: 'Note Only',

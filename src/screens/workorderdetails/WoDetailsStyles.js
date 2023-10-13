@@ -27,17 +27,17 @@ export const WoDetailsStyles = StyleSheet.create({
   chevronUpIcon: {marginLeft: 5, marginTop: 8},
   detailsTags: {flexDirection: FlexProps.DIRECTIONROW, marginLeft: 2},
   iconTxtView: {
-    flex:1,
+    flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     // justifyContent:'space-between'
   },
   DetailsiconTxtView: {
-    flex:1,
+    flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
-     justifyContent:'space-between',
+    justifyContent: 'space-between',
   },
   iconStyle: {marginTop: 2, marginLeft: 4},
-  DetailIconStyle:{marginTop: 4,height:20,width:20},
+  DetailIconStyle: {marginTop: 4, height: 20, width: 20},
   headerTextStyle: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: FontsValues.MEDIUM,
@@ -70,7 +70,7 @@ export const WoDetailsStyles = StyleSheet.create({
     letterSpacing: 0.5,
     color: Colors.black3,
     marginLeft: 5,
-     width:(WINDOWWIDTH * 90 / 100),
+    width: (WINDOWWIDTH * 90) / 100,
   },
   reqDateTxt: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -183,13 +183,13 @@ export const WoDetailsStyles = StyleSheet.create({
     marginLeft: 4,
   },
   descriptionView: {paddingHorizontal: 11},
-  DetailsdescriptionView: {flexDirection:'row',paddingHorizontal: 11},
+  DetailsdescriptionView: {flexDirection: 'row', paddingHorizontal: 11},
   descTxt: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: FontsValues.SMALL,
     letterSpacing: LettersSpacing.NORMAL,
     color: Colors.black3,
-    marginTop:1,
+    marginTop: 1,
   },
   bottomView: {marginTop: 10},
   searchView: {
@@ -393,6 +393,12 @@ export const WoDetailsStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     marginLeft: 2,
   },
+  StepIconNoteView: {
+    flex: 1,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    marginLeft: 2,
+  },
   NotesDetailMainView: {
     paddingHorizontal: 6,
   },
@@ -421,6 +427,15 @@ export const WoDetailsStyles = StyleSheet.create({
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.black3,
     marginLeft: 10,
+  },
+  StepNoteSubjectView: {
+    width: 100,
+    fontSize: FontsValues.SMALL,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontStyle: FontWeight.NORMAL,
+    letterSpacing: LettersSpacing.EMSMALLWide,
+    color: Colors.black3,
+    // marginLeft: 10,
   },
   threeview: {flexDirection: FlexProps.DIRECTIONROW},
   pencilIcon: {color: Colors.black3, marginTop: 2},
@@ -485,7 +500,12 @@ export const WoDetailsStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   oneView: {flexDirection: FlexProps.DIRECTIONROW},
+  stepNoteView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: 'space-between',
+  },
   itemExpandingView: {marginLeft: 8, marginTop: 1},
+  stepitemExpandingView: {marginLeft: 3, marginTop: 4},
   itemDateView: {marginRight: 5},
   lineViewNotes: {
     height: 2,
@@ -498,14 +518,13 @@ export const WoDetailsStyles = StyleSheet.create({
     width: (WINDOWWIDTH * 84) / 100,
     backgroundColor: Colors.grey45,
   },
-  newVectorIcon: {marginTop:5,marginLeft:3},
   detailsLocationTop: {marginRight: 15},
   addTchButtonMainView: {
     flexDirection: 'row',
     justifyContent: 'space-evenly',
     marginTop: 5,
   },
-  addTchButtonSubView:{
+  addTchButtonSubView: {
     justifyContent: 'center',
     alignItems: 'center',
     flexDirection: 'row',
@@ -515,7 +534,7 @@ export const WoDetailsStyles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: '#E9EBEC',
   },
-  addTchButtonText:{fontSize: 13, color: 'black'},
+  addTchButtonText: {fontSize: 13, color: 'black'},
   addTchButtonImg: {height: 20, width: 20},
   reqEditWoMainView: {
     justifyContent: 'center',
@@ -527,14 +546,14 @@ export const WoDetailsStyles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: '#E9EBEC',
   },
-  reqEditWoText:{fontSize: 13, color: 'black'},
+  reqEditWoText: {fontSize: 13, color: 'black'},
   reqEditWoImg: {height: 20, width: 20},
   techsMainView: {
     marginTop: 5,
     paddingHorizontal: 10,
     flexDirection: 'row',
   },
-  techsMainLeft:{marginLeft: 40},
+  techsMainLeft: {marginLeft: 40},
   techCardView: {
     height: 42,
     width: 162,
@@ -543,55 +562,55 @@ export const WoDetailsStyles = StyleSheet.create({
     backgroundColor: 'white',
     borderColor: '#CCCCCC',
   },
-  techCardImgView:{
+  techCardImgView: {
     flex: 1,
     flexDirection: 'row',
     justifyContent: 'space-evenly',
     alignItems: 'center',
   },
-  techCardImg:{height: 32, width: 32, borderRadius: 149},
-  techCardName:{fontSize: 12, color: 'black'},
+  techCardImg: {height: 32, width: 32, borderRadius: 149},
+  techCardName: {fontSize: 12, color: 'black'},
   equipMbardImg: {
     height: 20,
     width: 20,
     marginRight: 5,
     marginTop: 3,
   },
-  equipMbardSubView:{flexDirection: 'row'},
+  equipMbardSubView: {flexDirection: 'row'},
   equipBorder: {
     borderColor: '#CCCCCC',
     borderWidth: 1,
     width: (WINDOWWIDTH * 95) / 100,
     borderRadius: 8,
   },
-  quipTchView:{
+  quipTchView: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: 5,
   },
-  techCardView2:{
+  techCardView2: {
     flex: 1,
     flexDirection: 'row',
     justifyContent: 'center',
     marginTop: 5,
   },
-  techCardSubView2:{
+  techCardSubView2: {
     height: 42,
     width: 162,
     borderWidth: 1,
     borderRadius: 4,
     backgroundColor: 'white',
     borderColor: '#CCCCCC',
-    marginRight:5,
+    marginRight: 5,
   },
-  techCardMainView2:{
+  techCardMainView2: {
     flex: 1,
     flexDirection: 'row',
     justifyContent: 'space-evenly',
     alignItems: 'center',
   },
-  techCardMainView3:{
+  techCardMainView3: {
     height: 42,
     width: 162,
     borderWidth: 1,
@@ -599,10 +618,11 @@ export const WoDetailsStyles = StyleSheet.create({
     backgroundColor: 'white',
     borderColor: '#CCCCCC',
   },
-  techCardView3:{
+  techCardView3: {
     flex: 1,
     flexDirection: 'row',
     justifyContent: 'space-evenly',
     alignItems: 'center',
   },
+  newVectorIcon: {marginTop: 5, marginLeft: 3},
 });

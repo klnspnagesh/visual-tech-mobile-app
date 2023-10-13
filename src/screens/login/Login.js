@@ -173,15 +173,16 @@ const Login = ({navigation}) => {
               </View>
             )}
 
-            <View style={[LoginStyles.rememberView,LoginStyles.checkBoxView]}>
+            <View style={[LoginStyles.rememberView, LoginStyles.checkBoxView]}>
               <CustomText
                 txtStyle={LoginStyles.remembertxt}
                 text={Strings.REMEMBERME}
               />
-                 <Checkbox
-                  status={isChecked ? 'checked' : 'unchecked'}
-                  onPress={() => setIsChecked(!isChecked)}
-                />
+              <Checkbox
+                status={isChecked ? 'checked' : 'unchecked'}
+                onPress={() => setIsChecked(!isChecked)}
+                style={{width: 100, height: 100}}
+              />
             </View>
 
             <View style={LoginStyles.pinforgot}>

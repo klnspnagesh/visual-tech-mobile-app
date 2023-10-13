@@ -170,18 +170,18 @@ export const WorkFlowStyles = StyleSheet.create({
     marginTop: 8,
   },
   dropdownStatusTxt: {
-    fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    color: Colors.black3,
+    fontSize: 12,
+    color: 'black',
+    fontFamily: FontsValues.SOFIAPRO,
   },
   dropDownSubView: {
-    height: 35,
+    height: 36,
     width: (WINDOWWIDTH * 80) / 100,
-    backgroundColor: Colors.white,
+    backgroundColor: '#E9EBEC',
     borderWidth: 1,
-    borderBottomWidth: 3,
+    borderColor: '#050709',
+    // borderBottomWidth: 3,
     borderRadius: 10,
-    borderColor: Colors.bgColor,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     flexDirection: FlexProps.DIRECTIONROW,
@@ -198,13 +198,14 @@ export const WorkFlowStyles = StyleSheet.create({
   mainItemView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    marginTop: 4,
+    alignItems: 'flex-start',
+    // marginTop: 4,
   },
   textInptStyle: {marginTop: 5, paddingVertical: 0},
   searchandtextView: {flexDirection: FlexProps.DIRECTIONROW},
   searchinptStyle: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    marginLeft: 40,
+    // marginLeft: 40,
     paddingVertical: 0,
   },
   loaderStyle: {marginTop: (WINDOWHEIGHT * 40) / 100},
@@ -234,12 +235,12 @@ export const WorkFlowStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
-  labelStyle: {paddingHorizontal: 18},
+  labelStyle: {paddingHorizontal: 10},
   labelGap: {marginTop: 5},
   customtxtinptView: {marginLeft: 2},
   customTextInput: {
     height: 30,
-    width: (WINDOWWIDTH * 25) / 100,
+    width: (WINDOWWIDTH * 20) / 100,
     borderWidth: 1,
     borderColor: Colors.bgColor,
     borderRadius: 10,
@@ -254,15 +255,27 @@ export const WorkFlowStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     marginTop: 5,
-    marginLeft: 4,
+    // marginLeft: 4,
+  },
+  stepcheckmarkView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
+    // marginTop: 5,
+    // marginLeft: 4,
+    marginBottom: 3,
   },
   checkMark: {
     height: 24,
     width: 24,
     borderWidth: 1,
   },
+  stepcheckMark: {
+    height: 20,
+    width: 20,
+    // borderWidth: 2,
+  },
   woname: {marginLeft: 2, flexDirection: FlexProps.DIRECTIONROW},
-  nameStyle: {flexDirection: FlexProps.DIRECTIONROW},
+  nameStyle: {flexDirection: FlexProps.DIRECTIONROW, alignItems: 'flex-start'},
   starView: {
     flexDirection: FlexProps.DIRECTIONROW,
 
@@ -291,7 +304,7 @@ export const WorkFlowStyles = StyleSheet.create({
   OnlyNotesView: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    // justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   NOTESTEXT: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
@@ -318,15 +331,15 @@ export const WorkFlowStyles = StyleSheet.create({
     marginTop: 5,
     marginLeft: 10,
   },
-  titleMargin:{marginTop: 4},
-  titleSubView3 :{
+  titleMargin: {marginTop: 4},
+  titleSubView3: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   titleFlexView: {flexDirection: FlexProps.DIRECTIONROW},
   speechView: {marginTop: 5},
-  speechSelf :{alignSelf: alignProps.ITEMSCENTER},
+  speechSelf: {alignSelf: alignProps.ITEMSCENTER},
   listionView: {
     height: 27,
     width: (WINDOWWIDTH * 90) / 100,
@@ -335,19 +348,19 @@ export const WorkFlowStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 5,
   },
-  listionText:{
+  listionText: {
     color: Colors.INWHITE,
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
   },
-  reconiseText:{
+  reconiseText: {
     marginTop: 5,
     fontWeight: FontWeight.BOLD,
     fontSize: 14,
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
   },
-  reconiseText2:{
+  reconiseText2: {
     marginTop: 4,
     paddingHorizontal: 12,
     fontSize: 14,
@@ -358,7 +371,7 @@ export const WorkFlowStyles = StyleSheet.create({
   },
   scanView: {marginTop: 5},
   scanSubView: {marginTop: 5},
-  reconizeFromCamView:{
+  reconizeFromCamView: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
@@ -371,7 +384,7 @@ export const WorkFlowStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 5,
   },
-  camText:{
+  camText: {
     color: Colors.INWHITE,
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -388,7 +401,7 @@ export const WorkFlowStyles = StyleSheet.create({
     color: Colors.INWHITE,
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    textAlign:alignProps.ITEMSCENTER,
+    textAlign: alignProps.ITEMSCENTER,
   },
   recognizedData: {
     marginTop: 5,
