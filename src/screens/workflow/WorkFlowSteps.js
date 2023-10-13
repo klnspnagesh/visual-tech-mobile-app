@@ -489,7 +489,7 @@ const WorkFlowSteps = ({
               </Text>
             </View>
 
-            <View style={WorkFlowStyles.OnlyNotesView}>
+            {/* <View style={WorkFlowStyles.OnlyNotesView}>
               <Text style={WorkFlowStyles.NOTESTEXT}>Notes</Text>
               <TouchableOpacity onPress={() => setShowNotes(!showNotes)}>
                 {showNotes ? (
@@ -506,7 +506,7 @@ const WorkFlowSteps = ({
                   />
                 )}
               </TouchableOpacity>
-            </View>
+            </View> */}
             {showNotes && workflownotes && workflownotes.length > 0 ? (
               <View>
                 <View>
@@ -550,13 +550,15 @@ const WorkFlowSteps = ({
                 ''
               )}
 
-              <View style={WorkflowLatestStyles.AddMediaView}>
-                <Text style={WorkflowLatestStyles.AddNoteTxt}>Add Media</Text>
-                <Image
-                  source={require('../../assets/Images/stepMediaImage.png')}
-                  style={{height: 15, width: 15, marginLeft: 5}}
-                />
-              </View>
+              <TouchableOpacity onPress={handleAttachModal}>
+                <View style={WorkflowLatestStyles.AddMediaView}>
+                  <Text style={WorkflowLatestStyles.AddNoteTxt}>Add Media</Text>
+                  <Image
+                    source={require('../../assets/Images/stepMediaImage.png')}
+                    style={{height: 15, width: 15, marginLeft: 5}}
+                  />
+                </View>
+              </TouchableOpacity>
             </View>
           </View>
         ) : // <View style={WorkflowLatestStyles.mainBorderView}>
@@ -922,9 +924,12 @@ const WorkFlowSteps = ({
                     style={WorkFlowStyles.titleImgView}
                   />
                   <View>
-                    <Text style={WorkflowLatestStyles.StepName}>
-                      {item.name}
-                    </Text>
+                    <View style={{flexDirection: 'row'}}>
+                      <Text style={WorkflowLatestStyles.StepName}>
+                        {item.name}
+                      </Text>
+                      <Text style={WorkFlowStyles.required}>*</Text>
+                    </View>
                     {/* <Text style={WorkflowLatestStyles.Required}>Required</Text> */}
                     <Text style={WorkflowLatestStyles.CustHeading}>
                       Customer View Allowed
@@ -1082,9 +1087,13 @@ const WorkFlowSteps = ({
                   />
                   <View>
                     <View>
-                      <Text style={WorkflowLatestStyles.StepName}>
-                        {item.name}
-                      </Text>
+                      <View style={{flexDirection: 'row'}}>
+                        <Text style={WorkflowLatestStyles.StepName}>
+                          {item.name}
+                        </Text>
+
+                        <Text style={WorkFlowStyles.required}>*</Text>
+                      </View>
                       {/* <Text style={WorkflowLatestStyles.Required}>
                         Required
                       </Text> */}
@@ -1260,9 +1269,13 @@ const WorkFlowSteps = ({
 
                   <View>
                     <View>
-                      <Text style={WorkflowLatestStyles.StepName}>
-                        {item.name}
-                      </Text>
+                      <View style={{flexDirection: 'row'}}>
+                        <Text style={WorkflowLatestStyles.StepName}>
+                          {item.name}
+                        </Text>
+
+                        <Text style={WorkFlowStyles.required}>*</Text>
+                      </View>
                       {/* <Text style={WorkflowLatestStyles.Required}>
                         Required
                       </Text> */}
