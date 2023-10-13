@@ -1391,9 +1391,7 @@ const WorkFlowSteps = ({
                 </View>
               </View>
             ) : (
-              <View>
-                <Text style={WorkflowLatestStyles.noNotes}>No Notes</Text>
-              </View>
+              ''
             )}
 
             <View style={WorkflowLatestStyles.addnoteMediaView}>

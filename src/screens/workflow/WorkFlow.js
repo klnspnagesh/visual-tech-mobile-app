@@ -269,12 +269,13 @@ const WorkFlow = ({route, navigation}) => {
               {workflows.map((it, index) => (
                 <View
                   key={it.workflow_id}
-                  // style={{backgroundColor: 'white'}}
-                  style={
-                    workflows.length - 1 === index
-                      ? WorkFlowStyles.highlightedWorkflow
-                      : null
-                  }>
+                  style={{backgroundColor: 'white'}}
+                  // style={
+                  //   workflows.length - 1 === index
+                  //     ? WorkFlowStyles.highlightedWorkflow
+                  //     : null
+                  // }
+                >
                   <TouchableOpacity onPress={() => toggleIconExpand(it)}>
                     <View>
                       <View style={WorkFlowStyles.iconView}>
