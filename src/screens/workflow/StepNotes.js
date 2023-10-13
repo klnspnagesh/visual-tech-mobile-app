@@ -7,6 +7,7 @@ import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
 import {IconSizes, YEARMONTHDATE} from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
+import {WorkFlowStyles} from './WorkFlowStyles';
 
 const StepNotes = ({
   item,
@@ -45,13 +46,48 @@ const StepNotes = ({
           WoDetailsStyles.NotesDisplayMainView,
           selectedNoteId === item?.id && styles.SelectedNote,
         ]}>
-        <TouchableOpacity
-          style={WoDetailsStyles.IconNoteView}
-          onPress={() => setNotesViewExpanded(!notesViewExpanded)}>
-          <View style={WoDetailsStyles.IconNoteView}>
-            <View style={WoDetailsStyles.threeiconsView}>
-              <View style={WoDetailsStyles.oneView}>
-                {/* <Image
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+          }}>
+          <View style={{flexDirection: 'row'}}>
+            <Text style={WorkFlowStyles.NOTESTEXT}>Note</Text>
+            {/* {notesViewExpanded === true ? ( */}
+            <Icon
+              name={Strings.CHEVRONDOWNOUTLINE}
+              size={IconSizes.VERYSMALL}
+              color={Colors.black2}
+              style={WoDetailsStyles.stepitemExpandingView}
+            />
+            {/* ) : ( */}
+            {/* <Icon
+                name={Strings.CHEVRONBACK}
+                size={IconSizes.VERYSMALL}
+                color={Colors.black2}
+                style={WoDetailsStyles.itemExpandingView}
+              />
+            )} */}
+          </View>
+
+          <View style={{flexDirection: 'row'}}>
+            <View>
+              <Icon
+                name={'pencil'}
+                size={IconSizes.VERYSMALL}
+                style={{marginRight: 5}}
+              />
+            </View>
+            <Text style={WoDetailsStyles.reqDatesTxt}>
+              {moment(item?.date_created).format(YEARMONTHDATE.MMDDYYYY)}-
+              {moment(item?.date_created).format(YEARMONTHDATE.HHMMA)}
+            </Text>
+          </View>
+        </View>
+        <View style={WoDetailsStyles.IconNoteView}>
+          <View style={WoDetailsStyles.threeiconsView}>
+            <View style={WoDetailsStyles.oneView}>
+              {/* <Image
                   source={
                     notesViewExpanded
                       ? require('../../assets/Images/profile.png')
@@ -60,12 +96,12 @@ const StepNotes = ({
                   size={IconSizes.SMALL}
                   color={Colors.shadow}
                 /> */}
-                <Text
+              {/* <Text
                   style={WoDetailsStyles.StepNoteSubjectView}
                   numberOfLines={1}>
                   {item?.title}
-                </Text>
-                {item?.owner === +id && <Text>(You)</Text>}
+                </Text> */}
+              {/* {item?.owner === +id && <Text>(You)</Text>}
                 {notesViewExpanded === true ? (
                   <Icon
                     name={Strings.CHEVRONDOWNOUTLINE}
@@ -80,17 +116,23 @@ const StepNotes = ({
                     color={Colors.black2}
                     style={WoDetailsStyles.itemExpandingView}
                   />
-                )}
-              </View>
+                )} */}
+            </View>
 
-              <View style={WoDetailsStyles.oneView}>
-                <View style={WoDetailsStyles.itemDateView}>
+            {/* <View>
+                <Text>hiiiiii</Text>
+              </View> */}
+
+            <View style={WoDetailsStyles.oneView}>
+              {/* <View></View>
+                <Text>Note</Text> */}
+              {/* <View style={WoDetailsStyles.itemDateView}>
                   <Text style={WoDetailsStyles.reqDatesTxt}>
                     {moment(item?.date_created).format(YEARMONTHDATE.MMDDYYYY)}-
                     {moment(item?.date_created).format(YEARMONTHDATE.HHMMA)}
                   </Text>
-                </View>
-                <View>
+                </View> */}
+              {/* <View>
                   {lock ? (
                     <View style={WoDetailsStyles.eventStyle} />
                   ) : (
@@ -107,11 +149,11 @@ const StepNotes = ({
                       </View>
                     </TouchableOpacity>
                   )}
-                </View>
-              </View>
+                </View> */}
             </View>
           </View>
-        </TouchableOpacity>
+        </View>
+
         {notesViewExpanded === true && (
           <View>
             <View style={WoDetailsStyles.NotesDetailMainView}>

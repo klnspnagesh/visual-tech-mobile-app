@@ -375,6 +375,12 @@ export const WoDetailsStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     marginLeft: 2,
   },
+  StepIconNoteView: {
+    flex: 1,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    marginLeft: 2,
+  },
   NotesDetailMainView: {
     paddingHorizontal: 6,
   },
@@ -476,7 +482,12 @@ export const WoDetailsStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   oneView: {flexDirection: FlexProps.DIRECTIONROW},
+  stepNoteView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: 'space-between',
+  },
   itemExpandingView: {marginLeft: 8, marginTop: 1},
+  stepitemExpandingView: {marginLeft: 3, marginTop: 4},
   itemDateView: {marginRight: 5},
   lineViewNotes: {
     height: 2,

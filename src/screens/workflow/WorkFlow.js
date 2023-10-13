@@ -169,12 +169,12 @@ const WorkFlow = ({route, navigation}) => {
 
   const getWorkFlows = React.useCallback(async () => {
     setLoading(true);
-    // const res = getWorkFlowsAsync(sono);
-    const res = WorkFlowsResponseFakeFios;
+    const res = await getWorkFlowsAsync(sono);
+    // const res = WorkFlowsResponseFakeFios;
     console.log(res, 'testresr');
     setworkflows(res?.data?.workorder_workflow);
     setLoading(false);
-  }, []);
+  }, [sono]);
 
   const DeleteWorkFlows = React.useCallback(async () => {
     const res = await deleteWorkFlowAsync(
@@ -446,6 +446,7 @@ const WorkFlow = ({route, navigation}) => {
                   </View>
                   {expandedLabel.includes(it?.work_order_workflow_id) && (
                     <View style={WorkFlowStyles.labelStyle}>
+                      {console.log(it.Workflows_steps, 'steps')}
                       {it.Workflows_steps.map(item => (
                         <View key={item?.name}>
                           <WorkFlowSteps
