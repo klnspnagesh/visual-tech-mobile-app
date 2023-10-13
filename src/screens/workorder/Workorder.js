@@ -6,6 +6,7 @@ import Filters from '../workorder/filters/Filters';
 import WorkorderList from '../workorder/workorder/WorkorderList';
 import Search from './search/Search';
 import {workorderListAsync} from '../../services/AuthService';
+import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import StatusOptionModal from '../workorder/modals/statusoptionmodal/StatusOptionModal';
 import Loader from '../../utils/Loader';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
@@ -20,7 +21,6 @@ import {
 } from '../../utils/Values';
 import {FilterDate} from '../../utils/constants';
 import {useIsFocused} from '@react-navigation/native';
-import SelectDateModal from './workorder/modals/SelectDateModal';
 
 const Workorder = ({navigation, route}) => {
   const [workOrderList, setWorkOrderList] = useState([]);
@@ -30,13 +30,8 @@ const Workorder = ({navigation, route}) => {
   const [loading, setLoading] = React.useState(true);
   const [search, setSearch] = useState('');
   const isFocused = useIsFocused();
-  const [selectDateModalVisible, setSelectDateModalVisible] = React.useState(false);
+  const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
 
-
-  const handleSelectedDates = (start,end) => {
-    filterWorkOrdersByDateRange(start, end);
-    setSelectDateModalVisible(false);
-  };
   const searchFilterFunction = text => {
     const lowercaseText = text.toLowerCase();
     const searchResults = text
@@ -47,8 +42,11 @@ const Workorder = ({navigation, route}) => {
             item?.tags?.some(tag =>
               tag.name?.toLowerCase().includes(lowercaseText),
             ) ||
-            (item?.Customer?.id?.toString().toLowerCase().includes(lowercaseText)) ||
-            (item?.Customer?.name?.toLowerCase().includes(lowercaseText)),
+            item?.Customer?.id
+              ?.toString()
+              .toLowerCase()
+              .includes(lowercaseText) ||
+            item?.Customer?.name?.toLowerCase().includes(lowercaseText),
         )
       : woListforFilter;
     setWorkOrderList(searchResults);
@@ -81,12 +79,21 @@ const Workorder = ({navigation, route}) => {
   };
 
   const hideDatePicker = () => {
-    setSelectDateModalVisible(!selectDateModalVisible);
-
+    setDatePickerVisibility(!isDatePickerVisible);
   };
 
   const hadleStatus = () => {
     setStausModal(true);
+  };
+
+  const handleConfirm = date => {
+    const sortWOByDate = [...woListforFilter].filter(
+      item =>
+        moment(item.request_date).format(FilterDate) ===
+          moment(date).format(FilterDate) && item,
+    );
+    setWorkOrderList(sortWOByDate);
+    hideDatePicker();
   };
 
   const handleWOListByStatus = status => {
@@ -99,17 +106,6 @@ const Workorder = ({navigation, route}) => {
       setWorkOrderList(woListforFilter);
     }
   };
-
-  const filterWorkOrdersByDateRange = (startDate, endDate) => {
-    const filteredList = startDate && endDate
-      ? woListforFilter.filter((item) => {
-          const requestDate = moment(item.request_date, FilterDate); // Assuming FilterDate is the format of your request_date
-          return requestDate.isBetween(startDate, endDate, 'day', '[]'); // '[]' includes both start and end dates
-        })
-      : woListforFilter;
-    setWorkOrderList(filteredList);
-  };
-
 
   return (
     <SafeAreaView style={Workorderstyles.mainView}>
@@ -149,16 +145,16 @@ const Workorder = ({navigation, route}) => {
       ) : (
         <Loader />
       )}
+      <DateTimePickerModal
+        isVisible={isDatePickerVisible}
+        mode={Strings.DATE}
+        onCancel={hideDatePicker}
+        onConfirm={handleConfirm}
+      />
       <StatusOptionModal
         Visible={statusModal}
         closeModal={() => setStausModal(false)}
         handleWOListByStatus={handleWOListByStatus}
-      />
-      <SelectDateModal
-        props={() => setSelectDateModalVisible(false)}
-        props3={selectDateModalVisible}
-        handleSelectedDates={handleSelectedDates}
-        filterWorkOrdersByDateRange={filterWorkOrdersByDateRange}
       />
     </SafeAreaView>
   );
