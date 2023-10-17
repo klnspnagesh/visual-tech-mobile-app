@@ -33,6 +33,13 @@ export const WorkflowLatestStyles = StyleSheet.create({
     color: Colors.black3,
     fontFamily: FontsValues.SOFIAPROBOLD,
   },
+  instructionStyle: {
+    fontSize: 14,
+    // paddingHorizontal: 7,
+    fontWeight: 'bold',
+    color: Colors.black3,
+    fontFamily: FontsValues.SOFIAPROBOLD,
+  },
   Required: {
     fontSize: 12,
     paddingHorizontal: 7,

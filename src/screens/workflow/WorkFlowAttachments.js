@@ -52,7 +52,7 @@ const WorkFlowAttachments = ({media, data, route}) => {
                 <Image
                   source={require('../../assets/Images/pdfIcon.png')}
                   style={{
-                    marginLeft: 20,
+                    // marginLeft: 20,
                     height: 50,
                     width: 50,
                   }}

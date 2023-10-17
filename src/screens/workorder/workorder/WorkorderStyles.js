@@ -187,6 +187,12 @@ const Workorderstyles = StyleSheet.create({
     width: '90%',
     flexWrap: 'wrap',
   },
+  mainexpandimagetagView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    // marginLeft: 5,
+    width: '90%',
+    flexWrap: 'wrap',
+  },
   tag1View: {
     height: 24,
     width: 56,
@@ -406,7 +412,7 @@ const Workorderstyles = StyleSheet.create({
   },
   newViewTop: {marginTop: 5},
   newSubView: {paddingHorizontal: 10, paddingVertical: 2},
- mBordImg: {height:24,width:24,marginRight:5},
- mBordView:{flexDirection:'row'},
+  mBordImg: {height: 24, width: 24, marginRight: 5},
+  mBordView: {flexDirection: 'row'},
 });
 export default Workorderstyles;

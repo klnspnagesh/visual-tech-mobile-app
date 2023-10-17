@@ -52,7 +52,7 @@ const StepNotes = ({
             justifyContent: 'space-between',
           }}>
           <View style={{flexDirection: 'row'}}>
-            <Text style={WorkFlowStyles.NOTESTEXT}>Note</Text>
+            <Text style={WorkFlowStyles.StepNOTESTEXT}>Note</Text>
             {/* {notesViewExpanded === true ? ( */}
             <Icon
               name={Strings.CHEVRONDOWNOUTLINE}
@@ -71,13 +71,13 @@ const StepNotes = ({
           </View>
 
           <View style={{flexDirection: 'row'}}>
-            <View>
+            {/* <View>
               <Icon
                 name={'pencil'}
                 size={IconSizes.VERYSMALL}
                 style={{marginRight: 5}}
               />
-            </View>
+            </View> */}
             <Text style={WoDetailsStyles.reqDatesTxt}>
               {moment(item?.date_created).format(YEARMONTHDATE.MMDDYYYY)}-
               {moment(item?.date_created).format(YEARMONTHDATE.HHMMA)}

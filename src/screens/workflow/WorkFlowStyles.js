@@ -314,6 +314,15 @@ export const WorkFlowStyles = StyleSheet.create({
     marginTop: 1,
     textAlign: alignProps.ITEMSCENTER,
   },
+  StepNOTESTEXT: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: FontsValues.SMALL,
+    color: Colors.shadow,
+    // paddingLeft: 5,
+    // marginRight: 10,
+    marginTop: 1,
+    textAlign: alignProps.ITEMSCENTER,
+  },
   NotesForwardArrow: {marginTop: 4},
   NotesFlatListView: {
     borderColor: Colors.gray4,
