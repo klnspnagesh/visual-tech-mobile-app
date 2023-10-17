@@ -168,6 +168,7 @@ export default {
   ATTACHDOCUMENT: 'Attach Document',
   RECORD: 'Record',
   NEWNOTE: 'New Note',
+  EDITNOTE: 'Edit Note',
   IMAGEGALLERY: 'Image Gallery',
   IMAGE: 'Image',
   CAMERA: 'Camera',

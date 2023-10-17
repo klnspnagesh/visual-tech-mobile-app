@@ -22,6 +22,7 @@ const AddNoteModal = ({
   route,
   Item,
   handleAddedNote,
+  noteState,
 }) => {
   const {sono} = route.params;
   console.log(Item, 'item');
@@ -57,7 +58,7 @@ const AddNoteModal = ({
         );
         if (res?.success) {
           handleAddNoteModal();
-          setDiscription('');
+          // setDiscription('');
           setisvalid(false);
           handleAddedNote(res.data);
         } else {
@@ -67,6 +68,7 @@ const AddNoteModal = ({
       } catch (err) {}
     }
   };
+
   return (
     <View>
       <Modal
@@ -84,7 +86,7 @@ const AddNoteModal = ({
                 <View style={WorkFlowModalStyles.txtView}>
                   <CustomText
                     txtStyle={WorkFlowModalStyles.headertextaddnote}
-                    text={Strings.NEWNOTE}
+                    text={noteState ? Strings.EDITNOTE : Strings.NEWNOTE}
                   />
                   <TouchableOpacity onPress={handleAddNoteModal}>
                     <Image

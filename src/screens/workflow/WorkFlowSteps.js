@@ -123,7 +123,7 @@ const WorkFlowSteps = ({
   const [showNotes, setShowNotes] = React.useState(true);
   const [option1, setOption1] = React.useState(false);
   const [option2, setOption2] = React.useState(false);
-
+  const [noteState, setNoteState] = React.useState(false);
   const [selectedRadioOption, setSelectedRadioOption] = React.useState(null);
 
   const handleOptionChange = option => {
@@ -498,6 +498,7 @@ const WorkFlowSteps = ({
                         <TouchableOpacity
                           onPress={() => {
                             sethandleAddNoteModalVisible(true, item);
+                            setNoteState(false);
                           }}>
                           <View
                             style={{padding: 2, marginRight: 4, marginTop: 5}}>
@@ -511,6 +512,7 @@ const WorkFlowSteps = ({
                         <TouchableOpacity
                           onPress={() => {
                             sethandleAddNoteModalVisible(true, item);
+                            setNoteState(true);
                           }}>
                           <View
                             style={{padding: 2, marginRight: 8, marginTop: 2}}>
@@ -886,6 +888,7 @@ const WorkFlowSteps = ({
                         <TouchableOpacity
                           onPress={() => {
                             sethandleAddNoteModalVisible(true, item);
+                            setNoteState(false);
                           }}>
                           <View
                             style={{padding: 2, marginRight: 4, marginTop: 5}}>
@@ -899,6 +902,7 @@ const WorkFlowSteps = ({
                         <TouchableOpacity
                           onPress={() => {
                             sethandleAddNoteModalVisible(true, item);
+                            setNoteState(true);
                           }}>
                           <View
                             style={{padding: 2, marginRight: 8, marginTop: 2}}>
@@ -1137,6 +1141,7 @@ const WorkFlowSteps = ({
                         <TouchableOpacity
                           onPress={() => {
                             sethandleAddNoteModalVisible(true, item);
+                            setNoteState(false);
                           }}>
                           <View
                             style={{padding: 2, marginRight: 4, marginTop: 5}}>
@@ -1150,6 +1155,7 @@ const WorkFlowSteps = ({
                         <TouchableOpacity
                           onPress={() => {
                             sethandleAddNoteModalVisible(true, item);
+                            setNoteState(true);
                           }}>
                           <View
                             style={{padding: 2, marginRight: 8, marginTop: 2}}>
@@ -1402,6 +1408,7 @@ const WorkFlowSteps = ({
                         <TouchableOpacity
                           onPress={() => {
                             sethandleAddNoteModalVisible(true, item);
+                            setNoteState(false);
                           }}>
                           <View
                             style={{padding: 2, marginRight: 4, marginTop: 5}}>
@@ -1415,6 +1422,7 @@ const WorkFlowSteps = ({
                         <TouchableOpacity
                           onPress={() => {
                             sethandleAddNoteModalVisible(true, item);
+                            setNoteState(true);
                           }}>
                           <View
                             style={{padding: 2, marginRight: 8, marginTop: 2}}>
@@ -1881,6 +1889,7 @@ const WorkFlowSteps = ({
                         <TouchableOpacity
                           onPress={() => {
                             sethandleAddNoteModalVisible(true, item);
+                            setNoteState(false);
                           }}>
                           <View
                             style={{padding: 2, marginRight: 4, marginTop: 5}}>
@@ -1894,6 +1903,7 @@ const WorkFlowSteps = ({
                         <TouchableOpacity
                           onPress={() => {
                             sethandleAddNoteModalVisible(true, item);
+                            setNoteState(true);
                           }}>
                           <View
                             style={{padding: 2, marginRight: 8, marginTop: 2}}>
@@ -2159,6 +2169,7 @@ const WorkFlowSteps = ({
                         <TouchableOpacity
                           onPress={() => {
                             sethandleAddNoteModalVisible(true, item);
+                            setNoteState(false);
                           }}>
                           <View
                             style={{padding: 2, marginRight: 4, marginTop: 5}}>
@@ -2172,6 +2183,7 @@ const WorkFlowSteps = ({
                         <TouchableOpacity
                           onPress={() => {
                             sethandleAddNoteModalVisible(true, item);
+                            setNoteState(true);
                           }}>
                           <View
                             style={{padding: 2, marginRight: 8, marginTop: 2}}>
@@ -2629,6 +2641,7 @@ const WorkFlowSteps = ({
         Item={item}
         workorder_workflow_step_notes={workflownotes}
         handleAddedNote={NoteSuccess}
+        noteState={noteState}
       />
 
       {/* <AttachMediaModal

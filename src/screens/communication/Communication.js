@@ -231,6 +231,7 @@ const Communication = ({route, navigation}) => {
         headerStyle={CommunicationsStyles.headerStyle}
         textColor={Colors.shadow}
         textSize={FontsValues.SEMILARGE}
+        navigation={navigation}
       />
       <CommunicationFilters
         handleCTypefilter={handleCTypeFilter}

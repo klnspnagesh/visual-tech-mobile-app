@@ -377,11 +377,12 @@ const WorkOrderDetails = ({route, navigation}) => {
 
               <View style={WoDetailsStyles.DetailsdescriptionView}>
                 <Text style={WoDetailsStyles.WOtypeTxt}>Description : </Text>
+              </View>
+              <View style={WoDetailsStyles.DetailsdescriptionView}>
                 <Text style={WoDetailsStyles.descTxt}>
                   {WoData.WorkOrderDetails.description}
                 </Text>
               </View>
-
               {/* <View style={WoDetailsStyles.addTchButtonMainView}>
                 <View style={WoDetailsStyles.addTchButtonSubView}>
                   <Text style={WoDetailsStyles.addTchButtonText}>
