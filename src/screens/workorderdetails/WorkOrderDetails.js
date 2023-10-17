@@ -261,14 +261,14 @@ const WorkOrderDetails = ({route, navigation}) => {
                         {Strings.DETAILS}
                       </Text>
                     </View>
-                    <View style={WoDetailsStyles.detailsLocationTop}>
+                    {/* <View style={WoDetailsStyles.detailsLocationTop}>
                       <Icon
                         name={'location'}
                         size={IconSizes.LARGE}
                         color={Colors.shadow}
                         style={WoDetailsStyles.LocationIconStyle}
                       />
-                    </View>
+                    </View> */}
                   </View>
                 </View>
               </TouchableOpacity>
@@ -382,7 +382,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                 </Text>
               </View>
 
-              <View style={WoDetailsStyles.addTchButtonMainView}>
+              {/* <View style={WoDetailsStyles.addTchButtonMainView}>
                 <View style={WoDetailsStyles.addTchButtonSubView}>
                   <Text style={WoDetailsStyles.addTchButtonText}>
                     Add/Change Technician(s)
@@ -482,13 +482,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                     </View>
                   </View>
                 </View>
-              </View>
-              <View style={WoDetailsStyles.DetailsdescriptionView}>
-                <Text style={WoDetailsStyles.WOtypeTxt}>Reason : </Text>
-                <Text style={WoDetailsStyles.descTxt}>
-                  {/* {WoData.WorkOrderDetails.description} */}
-                </Text>
-              </View>
+              </View> */}
 
               <View style={WoDetailsStyles.bottomView} />
             </CollapseBody>

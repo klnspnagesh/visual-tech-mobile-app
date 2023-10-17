@@ -110,7 +110,7 @@ export const WorkFlowStyles = StyleSheet.create({
   },
   titleImgView: {height: 33, width: 33, borderRadius: 2},
   titleImgViewdropdown: {height: 33, width: 33, borderRadius: 2},
-  titleAttachImgView: {height: 33, width: 33, borderRadius: 2, marginTop: 5},
+  titleAttachImgView: {height: 33, width: 33, borderRadius: 2, marginTop: 6},
   txtIptSideTxt: {
     marginTop: 12,
     paddingLeft: 10,
@@ -254,7 +254,12 @@ export const WorkFlowStyles = StyleSheet.create({
   checkmarkView: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
-    marginTop: 5,
+    justifyContent: 'center',
+    height: 20,
+    width: 20,
+    borderWidth: 1,
+    marginTop: 8,
+    // backgroundColor: 'red',
     // marginLeft: 4,
   },
   stepcheckmarkView: {
@@ -265,9 +270,8 @@ export const WorkFlowStyles = StyleSheet.create({
     marginBottom: 3,
   },
   checkMark: {
-    height: 24,
-    width: 24,
-    borderWidth: 1,
+    height: 20,
+    width: 20,
   },
   stepcheckMark: {
     height: 20,
@@ -282,6 +286,7 @@ export const WorkFlowStyles = StyleSheet.create({
     marginRight: 4,
   },
   attachment: {height: 48, width: 48, marginLeft: 8},
+  stepattachment: {height: 48, width: 48, marginRight: 5},
   attachmentView: {marginTop: 5, flexDirection: FlexProps.DIRECTIONROW},
   iconView: {
     flexDirection: FlexProps.DIRECTIONROW,

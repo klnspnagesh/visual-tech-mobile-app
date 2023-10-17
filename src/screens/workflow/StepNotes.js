@@ -53,21 +53,27 @@ const StepNotes = ({
           }}>
           <View style={{flexDirection: 'row'}}>
             <Text style={WorkFlowStyles.StepNOTESTEXT}>Note</Text>
-            {/* {notesViewExpanded === true ? ( */}
-            <Icon
-              name={Strings.CHEVRONDOWNOUTLINE}
-              size={IconSizes.VERYSMALL}
-              color={Colors.black2}
-              style={WoDetailsStyles.stepitemExpandingView}
-            />
-            {/* ) : ( */}
-            {/* <Icon
-                name={Strings.CHEVRONBACK}
-                size={IconSizes.VERYSMALL}
-                color={Colors.black2}
-                style={WoDetailsStyles.itemExpandingView}
-              />
-            )} */}
+            {notesViewExpanded === true ? (
+              <TouchableOpacity
+                onPress={() => setNotesViewExpanded(!notesViewExpanded)}>
+                <Icon
+                  name={Strings.CHEVRONDOWNOUTLINE}
+                  size={IconSizes.VERYSMALL}
+                  color={Colors.black2}
+                  style={{marginLeft: 4, marginTop: 5}}
+                />
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity
+                onPress={() => setNotesViewExpanded(!notesViewExpanded)}>
+                <Icon
+                  name={Strings.CHEVRONBACK}
+                  size={IconSizes.VERYSMALL}
+                  color={Colors.black2}
+                  style={{marginLeft: 5, marginTop: 5}}
+                />
+              </TouchableOpacity>
+            )}
           </View>
 
           <View style={{flexDirection: 'row'}}>

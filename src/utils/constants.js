@@ -40,8 +40,8 @@ export const ContentTypes = {
   DATE: 'Date',
   // TABLE: 'Fill out table',
   MULTIPLECHOICE: 'Create Drop Down',
-  YESNO: 'Yes/No',
-  TABLE: 'Fill out table',
+  YESNO: 'Yes/No Selection',
+  TABLE: 'Fill out Table',
   // NOTEONLY: 'Fill out table',
   // VIDEO: DocumentPickerTabs.VIDEO,
 };

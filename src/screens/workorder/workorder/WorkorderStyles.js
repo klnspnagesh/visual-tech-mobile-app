@@ -314,7 +314,11 @@ const Workorderstyles = StyleSheet.create({
   specificImg: {paddingLeft: 4.5},
   mediaspecificImg: {paddingHorizontal: 4, paddingVertical: 2},
   imgExpanded: {flexDirection: FlexProps.DIRECTIONROW, marginTop: 2},
-  secondimgExpanded: {flexDirection: FlexProps.DIRECTIONROW, marginTop: 5},
+  secondimgExpanded: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    marginTop: 5,
+    marginRight: 10,
+  },
   tagFirstView: {marginLeft: 2, marginTop: 1},
   ChevronupIcon: {marginTop: 8},
   contact: {

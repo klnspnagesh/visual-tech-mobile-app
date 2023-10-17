@@ -52,7 +52,6 @@ const WoList = ({item, params, navigation}) => {
   const [Wonum, SetWonum] = React.useState('');
   const [custPhone, setcustPhone] = React.useState('');
 
-
   const statusStyles = () => {
     if (item.status === Status.COMPLETED) {
       return Workorderstyles.statusCompleted;
@@ -145,10 +144,13 @@ const WoList = ({item, params, navigation}) => {
                 </View>
               </View>
               <View style={Workorderstyles.mBordView}>
-              <Image
-                        source={require('../../../assets/Images/MBoard.png')}
-                        style={Workorderstyles.mBordImg}
-                      />
+                <Image
+                  source={require('../../../assets/Images/MBoard.png')}
+                  style={Workorderstyles.mBordImg}
+                />
+                <TouchableOpacity
+                  style={Workorderstyles.statusTouchableOpacity}
+                  onPress={() => setwoViewExpanded(!woViewExpanded)}>
                   <Icon
                     name={
                       woViewExpanded === true
@@ -159,7 +161,8 @@ const WoList = ({item, params, navigation}) => {
                     color={Colors.black2}
                     style={Workorderstyles.lastIconView}
                   />
-                </View>
+                </TouchableOpacity>
+              </View>
             </View>
 
             <View style={Workorderstyles.woCustNameandstatusView}>
@@ -182,13 +185,9 @@ const WoList = ({item, params, navigation}) => {
               </View>
 
               <View>
-              <TouchableOpacity
-                style={Workorderstyles.statusTouchableOpacity}
-                onPress={() => setwoViewExpanded(!woViewExpanded)}>
                 <View style={statusStyles()}>
                   <CustomText txtStyle={statusTxtStyle()} text={item.status} />
                 </View>
-              </TouchableOpacity>
               </View>
             </View>
 
@@ -413,13 +412,13 @@ const WoList = ({item, params, navigation}) => {
 
                 <View style={Workorderstyles.imagesView}>
                   <View style={Workorderstyles.apiImage}>
-                    {item.attachments.slice(0, 6).map((it, index) => (
+                    {item?.attachments.slice(0, 6).map((it, index) => (
                       <View style={Workorderstyles.imageLeft} key={index}>
                         <TouchableOpacity
                           onPress={() => NavigateToImage(it, index)}>
                           <Image
-                            key={it.ID}
-                            source={{uri: it.thumbnail}}
+                            key={it?.ID}
+                            source={{uri: it?.thumbnail}}
                             style={Workorderstyles.imageStyle}
                           />
                         </TouchableOpacity>
@@ -449,11 +448,11 @@ const WoList = ({item, params, navigation}) => {
                           {chunk.map((it, index) => (
                             <View
                               style={Workorderstyles.specificImg}
-                              key={it.ID}>
+                              key={it?.ID}>
                               <TouchableOpacity
                                 onPress={() => NavigateToImage(it, index)}>
                                 <Image
-                                  source={{uri: it.thumbnail}}
+                                  source={{uri: it?.thumbnail}}
                                   style={Workorderstyles.imageStyle}
                                 />
                               </TouchableOpacity>

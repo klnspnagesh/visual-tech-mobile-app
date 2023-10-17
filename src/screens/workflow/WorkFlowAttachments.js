@@ -67,7 +67,7 @@ const WorkFlowAttachments = ({media, data, route}) => {
               <TouchableOpacity key={it.ID} onPress={() => NavigateToImage(it)}>
                 <Image
                   source={{uri: it.thumbnail}}
-                  style={WorkFlowStyles.attachment}
+                  style={WorkFlowStyles.stepattachment}
                 />
               </TouchableOpacity>
             </View>
@@ -94,7 +94,7 @@ const WorkFlowAttachments = ({media, data, route}) => {
                     <TouchableOpacity onPress={() => NavigateToImage(it)}>
                       <Image
                         source={{uri: it.thumbnail}}
-                        style={Workorderstyles.imageStyle}
+                        style={WorkFlowStyles.stepattachment}
                       />
                     </TouchableOpacity>
                   </View>
