@@ -35,13 +35,14 @@ export const PickerTypes = {
 
 export const ContentTypes = {
   CONTENT_TYPE: 'Attach Content',
-  NUMERIC: 'Numeric ',
+  NUMERIC: 'Add Input Field',
   COMPLETEFORM: 'Complete Form',
   DATE: 'Date',
+  // TABLE: 'Fill out table',
   MULTIPLECHOICE: 'Create Drop Down',
   YESNO: 'Yes/No',
-  CONTENTANDNOTE: 'Content and Note Only',
-  NOTEONLY: 'Note Only',
+  TABLE: 'Fill out table',
+  // NOTEONLY: 'Fill out table',
   // VIDEO: DocumentPickerTabs.VIDEO,
 };
 

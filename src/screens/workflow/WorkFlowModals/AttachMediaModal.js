@@ -57,7 +57,6 @@ const AttachMediaModal = ({
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
 
-
   const WorkFlowaddNoteFun = async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const Input = {
@@ -88,7 +87,6 @@ const AttachMediaModal = ({
 
   const handleimgChange = img => {
     setmediathumbnail([...mediathumbnail, img.thumbnail]);
-
   };
 
   const PostAttachmentMedia = async () => {
@@ -113,6 +111,9 @@ const AttachMediaModal = ({
       if (res.success) {
         handlenoteimg(res?.data?.attachment);
         indexNo++;
+        handleAttachMediaModal();
+        setBase64Data([]);
+        setLoading(false);
         if (base64Data.length === indexNo) {
         }
       }
@@ -155,31 +156,32 @@ const AttachMediaModal = ({
   const handleSaveNoteAndAttachment = async () => {
     let isValid = true;
 
-    if (title.length === 0) {
-      setTitleIsValid(false);
-      isValid = false;
-    } else {
-      setTitleIsValid(true);
-    }
+    // if (title.length === 0) {
+    //   setTitleIsValid(false);
+    //   isValid = false;
+    // } else {
+    //   setTitleIsValid(true);
+    // }
 
-    if (discription.length === 0) {
-      setDescriptionIsValid(false);
-      isValid = false;
-    } else {
-      setDescriptionIsValid(true);
-    }
+    // if (discription.length === 0) {
+    //   setDescriptionIsValid(false);
+    //   isValid = false;
+    // } else {
+    //   setDescriptionIsValid(true);
+    // }
+    await PostAttachmentMedia();
 
-    if (base64Data.length === 0) {
-      setIsNoteWithAttach(false);
-    } else {
-      setIsNoteWithAttach(true);
-    }
+    // if (base64Data.length === 0) {
+    //   setIsNoteWithAttach(false);
+    // } else {
+    //   setIsNoteWithAttach(true);
+    // }
 
-    if (isValid) {
-      isNoteWithAttach
-        ? await PostAttachmentMedia()
-        : await WorkFlowaddNoteFun();
-    }
+    // if (isValid) {
+    //   isNoteWithAttach
+    //     ? await PostAttachmentMedia()
+    //     : await WorkFlowaddNoteFun();
+    // }
   };
 
   const combinedImages = [
@@ -273,7 +275,7 @@ const AttachMediaModal = ({
                   </View>
                 </View>
 
-                <View style={WorkFlowModalStyles.errMainView}>
+                {/* <View style={WorkFlowModalStyles.errMainView}>
                   {!titleIsValid && !descriptionIsValid && (
                     <Text style={WorkFlowModalStyles.errtxt}>
                       {Strings.ENTERALLFIELDS}
@@ -318,7 +320,7 @@ const AttachMediaModal = ({
                       placeholder={Strings.ENTERINPDESC}
                     />
                   </View>
-                </View>
+                </View> */}
 
                 <View style={WorkFlowModalStyles.firstView}>
                   {combinedImages.length > 0
