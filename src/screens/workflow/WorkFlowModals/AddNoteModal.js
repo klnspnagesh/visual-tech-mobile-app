@@ -24,11 +24,14 @@ const AddNoteModal = ({
   handleAddedNote,
 }) => {
   const {sono} = route.params;
-
+  console.log(Item, 'item');
   const workordStepId = Item.workorder_step_id;
   const workordworkFlowId = Item.work_order_workflow_id;
-  const [title, setTitle] = React.useState('');
-  const [discription, setDiscription] = React.useState('');
+  const [discription, setDiscription] = React.useState(
+    Item?.notes?.workorder_workflow_step_notes[0]?.notes
+      ? Item?.notes?.workorder_workflow_step_notes[0]?.notes
+      : '',
+  );
   const [isvalid, setisvalid] = React.useState(false);
   const [errTxt, seterrTxt] = React.useState('');
 
@@ -36,12 +39,14 @@ const AddNoteModal = ({
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const Input = {
       content: discription,
-      title: title,
+      title: user,
       technician: user,
     };
-    if (title.length === 0 || discription.length === 0) {
+    if (discription.length === 0) {
+      console.log('error 1', Input);
       setisvalid(true);
     } else {
+      console.log('error 2');
       try {
         const res = await addWorkFlowNotesAsync(
           sono,
@@ -53,7 +58,6 @@ const AddNoteModal = ({
         if (res?.success) {
           handleAddNoteModal();
           setDiscription('');
-          setTitle('');
           setisvalid(false);
           handleAddedNote(res.data);
         } else {
@@ -76,7 +80,7 @@ const AddNoteModal = ({
           <View style={WorkFlowModalStyles.centeredViewaddnote}>
             <TouchableWithoutFeedback
               style={WorkFlowModalStyles.addnotemodalView}>
-              <View style={WorkFlowModalStyles.addnotemodalView}>
+              <View style={WorkFlowModalStyles.addnotemodalView(isvalid)}>
                 <View style={WorkFlowModalStyles.txtView}>
                   <CustomText
                     txtStyle={WorkFlowModalStyles.headertextaddnote}
@@ -89,26 +93,30 @@ const AddNoteModal = ({
                     />
                   </TouchableOpacity>
                 </View>
-                <View>
-                  {isvalid === true &&
-                  (title.length === 0 || discription.length === 0) ? (
+                {
+                  isvalid === true && (
                     <View style={LoginStyles.errorTextView}>
                       <CustomText
                         txtStyle={LoginStyles.errorText}
-                        text={Strings.FIELDSNOTEMPTY}
+                        text={
+                          discription.length === 0
+                            ? Strings.FIELDSNOTEMPTY
+                            : errTxt
+                        }
                       />
                     </View>
-                  ) : (
-                    <View style={LoginStyles.errorTextView}>
-                      <CustomText
-                        txtStyle={LoginStyles.errorText}
-                        text={errTxt}
-                      />
-                    </View>
-                  )}
-                </View>
+                  )
+                  // : (
+                  //   <View style={LoginStyles.errorTextView}>
+                  //     <CustomText
+                  //       txtStyle={LoginStyles.errorText}
+                  //       text={errTxt}
+                  //     />
+                  //   </View>
+                  // )
+                }
                 <View style={WorkFlowModalStyles.customTxtInptView}>
-                  <CustomTextInput
+                  {/* <CustomTextInput
                     style={WorkFlowModalStyles.customtxtnpttitleTxt}
                     multiline
                     placeholder={Strings.ENTERINPTTITLE}
@@ -117,7 +125,7 @@ const AddNoteModal = ({
                       setTitle(text);
                       setisvalid(false);
                     }}
-                  />
+                  /> */}
 
                   <CustomTextInput
                     style={WorkFlowModalStyles.customtxtnptdescTxt}

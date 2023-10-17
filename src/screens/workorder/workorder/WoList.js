@@ -20,6 +20,7 @@ import {
   EQUIPMENT,
   LIBRARY,
   TABWORKFLOW,
+  WORK_FLOW,
 } from '../../../utils/constants';
 import CustomText from '../../../components/atoms/CustomText';
 import Colors from '../../../utils/Colors';
@@ -319,14 +320,14 @@ const WoList = ({item, params, navigation}) => {
                     onPress={() => {
                       SubNavigation({
                         to: TOP_TABS_NAVIGATION,
-                        screen: TABWORKFLOW,
+                        screen: WORK_FLOW,
                         params: {
                           sono: item.id,
                           custNo: item.Customer.id,
                           customerName: item.Customer.name,
                           customerDesc: item.Customer.description,
                           jobStatus: item.status,
-                          screen: TABWORKFLOW,
+                          screen: WORK_FLOW,
                         },
                         navigation: navigation,
                       });
@@ -379,13 +380,17 @@ const WoList = ({item, params, navigation}) => {
 
                   <TouchableOpacity
                     onPress={() => {
-                      navigation.navigate(TOP_TABS_NAVIGATION, {
+                      SubNavigation({
+                        to: TOP_TABS_NAVIGATION,
                         screen: LIBRARY,
-                        sono: item.id,
-                        custNo: item.Customer.id,
-                        customerName: item.Customer.name,
-                        customerDesc: item.Customer.description,
-                        jobStatus: item.status,
+                        params: {
+                          sono: item.id,
+                          custNo: item.Customer.id,
+                          customerName: item.Customer.name,
+                          customerDesc: item.Customer.description,
+                          jobStatus: item.status,
+                          screen: LIBRARY,
+                        },
                         navigation: navigation,
                       });
                     }}>

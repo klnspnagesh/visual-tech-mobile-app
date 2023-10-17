@@ -34,6 +34,8 @@ const AttachPickerModal = ({
   handleimg,
   handleMediaImg,
   mediapicker,
+  handleNextPageNavigation,
+  handleVideoPageNavigation,
 }) => {
   const {sono, custNo} = route.params;
 
@@ -46,14 +48,9 @@ const AttachPickerModal = ({
       setLoading(true);
       switch (type) {
         case PickerTypes.PICKERIMAGE:
-          res = await DocumentPicker.pick({
-            type: [DocumentPicker.types.images],
-            allowMultiSelection: true,
-          });
+          handleNextPageNavigation();
           break;
-        case PickerTypes.CALENDER:
-          break;
-        case PickerTypes.LOCATION:
+        case PickerTypes.DOCUMENT:
           break;
         case PickerTypes.PICKERAUDIO:
           res = await DocumentPicker.pick({
@@ -61,9 +58,7 @@ const AttachPickerModal = ({
           });
           break;
         case PickerTypes.PICKERVIDEO:
-          res = await DocumentPicker.pick({
-            type: [DocumentPicker.types.video],
-          });
+          handleVideoPageNavigation();
           break;
         default:
           break;
@@ -138,35 +133,20 @@ const AttachPickerModal = ({
                     onPress={() => {
                       openDocumentPicker(PickerTypes.PICKERIMAGE);
                     }}>
-                    <View>
+                    <View style={styles.IconView}>
                       <View style={styles.viewStyles}>
                         <Icon
-                          name={IconNames.GALLERYIMAGE}
-                          color={Colors.PICKERIMAGE}
-                          size={IconSizes.MEDIUM}
+                          name={IconNames.CAMERA}
+                          size={IconSizes.LARGE}
+                          style={{color: Colors.white}}
                         />
                       </View>
-                      <Text style={styles.txtStyles}>{Strings.IMAGE}</Text>
-                    </View>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() =>
-                      openDocumentPicker(DocumentPickerTabs.LOCATION)
-                    }>
-                    <View>
-                      <View style={styles.viewStyles}>
-                        <Icon
-                          name={IconNames.LOCATION}
-                          color={Colors.PICKERLOCATION}
-                          size={IconSizes.MEDIUM}
-                        />
-                      </View>
-                      <Text style={styles.txtStyles}>{Strings.LOCATION}</Text>
+                      <Text style={styles.txtStyles}>{Strings.CAMERA}</Text>
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity
                     onPress={() => openDocumentPicker(PickerTypes.PICKERVIDEO)}>
-                    <View>
+                    <View style={styles.IconView}>
                       <View style={styles.viewStyles}>
                         <Icon
                           name={IconNames.YOUTUBE}
@@ -178,43 +158,29 @@ const AttachPickerModal = ({
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity
+                    onPress={() => openDocumentPicker(PickerTypes.DOCUMENT)}>
+                    <View style={styles.IconView}>
+                      <View style={styles.viewStyles}>
+                        <Icon
+                          name={IconNames.DOCUMENT}
+                          size={IconSizes.LARGE}
+                          style={{color: Colors.white}}
+                        />
+                      </View>
+                      <Text style={styles.txtStyles}>{Strings.DOCUMENTS}</Text>
+                    </View>
+                  </TouchableOpacity>
+                  <TouchableOpacity
                     onPress={() => openDocumentPicker(PickerTypes.PICKERAUDIO)}>
-                    <View>
+                    <View style={styles.IconView}>
                       <View style={styles.viewStyles}>
                         <Icon
                           name={IconNames.MUSICALNOTE}
-                          color={Colors.PICKERAUDIO}
-                          size={IconSizes.MEDIUM}
+                          size={IconSizes.LARGE}
+                          style={{color: Colors.white}}
                         />
                       </View>
                       <Text style={styles.txtStyles}>{Strings.AUDIO}</Text>
-                    </View>
-                  </TouchableOpacity>
-                </View>
-
-                <View style={styles.SecondmainView}>
-                  <TouchableOpacity>
-                    <View>
-                      <View style={styles.view2Styles}>
-                        <Icon
-                          name={IconNames.CALENDAROUTLINE}
-                          color={Colors.PICKERCALENDER}
-                          size={IconSizes.MEDIUM}
-                        />
-                      </View>
-                      <Text style={styles.txtStyles}>{Strings.CALENDER}</Text>
-                    </View>
-                  </TouchableOpacity>
-                  <TouchableOpacity>
-                    <View>
-                      <View style={styles.SecondviewStyles}>
-                        <Icon
-                          name={IconNames.CLIPBORDOUTLINE}
-                          color={Colors.PICKERNOTES}
-                          size={IconSizes.MEDIUM}
-                        />
-                      </View>
-                      <Text style={styles.lstTxtStyle}>{Strings.NOTES}</Text>
                     </View>
                   </TouchableOpacity>
                 </View>
@@ -239,7 +205,7 @@ const styles = StyleSheet.create({
   },
   modalContent: {
     backgroundColor: Colors.PickerbgColor,
-    height: 200,
+    height: 150,
     width: WINDOWWIDTH,
     paddingHorizontal: 20,
     borderTopLeftRadius: 50,
@@ -266,6 +232,7 @@ const styles = StyleSheet.create({
   mainView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEAROUND,
+    alignItems: 'center',
   },
   SecondmainView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -286,6 +253,11 @@ const styles = StyleSheet.create({
     color: Colors.white,
     textAlign: alignProps.ITEMSCENTER,
     marginLeft: 20,
+  },
+  IconView: {
+    alignItems: 'center',
+    width: 100,
+    height: 100,
   },
 });
 export default AttachPickerModal;

@@ -109,7 +109,7 @@ export const TAGSEARCH = 'TagSearch';
 
 //Workorder filter values
 export const WORK_ORDER_DETAILS = 'Detail';
-export const WORK_FLOW = 'workflows';
+export const WORK_FLOW = 'Workflows';
 export const LIBRARYs = 'Library';
 export const TABWORKFLOW = 'WorkFlows';
 export const CAMERASCREEN = 'CameraScreen';

@@ -168,6 +168,8 @@ export const WorkFlowModalStyles = StyleSheet.create({
     marginRight: 10,
   },
   txtView: {
+    width: '95%',
+    alignSelf: 'center',
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.SPACEBETWEEN,
   },
@@ -180,16 +182,17 @@ export const WorkFlowModalStyles = StyleSheet.create({
     letterSpacing: LettersSpacing.EMSMALLWide,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
-    paddingTop: 10,
+    // paddingTop: 10,
     paddingHorizontal: 10,
     textAlign: 'center',
   },
-  addnotemodalView: {
+  addnotemodalView: isValid => ({
     backgroundColor: Colors.white,
-    height: 265,
+    height: isValid ? 240 : 220,
     width: (WINDOWWIDTH * 95) / 100,
     borderRadius: 20,
-  },
+    justifyContent: 'space-evenly',
+  }),
   attachmediamodalView: {
     backgroundColor: Colors.white,
     height: 500,
@@ -278,7 +281,7 @@ export const WorkFlowModalStyles = StyleSheet.create({
   closeImgaddnote: {
     height: 20,
     width: 20,
-    marginTop: 10,
+    // marginTop: 10,
     marginRight: 15,
   },
   attachmediaIcons: {

@@ -20,7 +20,13 @@ import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import Search from '../workorder/search/Search';
 // import NotesItem from '../workorderdetails/NotesItem';
 import StepNotes from '../workflow/StepNotes';
-import {ContentTypes, Status, WINDOWWIDTH, NOTES} from '../../utils/constants';
+import {
+  ContentTypes,
+  Status,
+  WINDOWWIDTH,
+  NOTES,
+  DocumentPickerTabs,
+} from '../../utils/constants';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import WorkFlowAttachments from './WorkFlowAttachments';
@@ -39,6 +45,7 @@ import DocumentPicker from 'react-native-document-picker';
 import {FontsFamily} from '../../utils/Values';
 import {WorkflowLatestStyles} from './WorkflowLatestStyles';
 import CustomRadioButton from './CustomRadioButon';
+import RNFS from 'react-native-fs';
 
 const DEFAULT_HEIGHT = 500;
 const DEFAULT_WITH = 600;
@@ -47,7 +54,11 @@ const defaultPickerOptions = {
   height: DEFAULT_HEIGHT,
   width: DEFAULT_WITH,
 };
-import {getWorkFlowsAsync} from '../../services/WorkFlowService';
+import {
+  PostAttachMediaAsync,
+  getWorkFlowsAsync,
+} from '../../services/WorkFlowService';
+import {getUserFromStorageAsync} from '../../services/LocalStorage';
 
 const WorkFlowSteps = ({
   item,
@@ -68,7 +79,7 @@ const WorkFlowSteps = ({
   checkbox6,
 }) => {
   const JobStatusValue = route.params.jobStatus;
-  console.log(item, 'page');
+  console.log(item, custNo, route, 'page');
   const [workflownotes, setworkflownotes] = React.useState(
     workorder_workflow_step_notes,
   );
@@ -168,19 +179,54 @@ const WorkFlowSteps = ({
     setworkflownotes(x);
   };
 
+  const PostAttachmentMedia = async (data, type) => {
+    const user = await getUserFromStorageAsync(Strings.EMPID);
+    const fileName = data.uri.split('/').pop();
+    const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
+    const imageObj = {
+      base64: data.base64,
+      fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
+      fileName: fileName,
+    };
+    const inpObj = {
+      file_type: imageObj.fileType,
+      filename: imageObj.fileName,
+      content: imageObj.base64,
+      technician: JSON.parse(user),
+      customer: route.params.custNo,
+      workorder: sono,
+      equipment: 0,
+      workorder_workflow: item?.work_order_workflow_id,
+      workorder_step: item?.workorder_step_id,
+    };
+    const res = await PostAttachMediaAsync(inpObj);
+    console.log(res, inpObj, 'resolution');
+    if (res.success) {
+      console.log(res, 'responceofImageAdd');
+      handlenoteImageFun(res?.data?.attachment);
+      return true;
+    } else {
+      return false;
+    }
+  };
+
   const takePicture = async function (camera) {
     const options = {quality: 0.2, base64: true};
     const data = await camera.takePictureAsync(options);
     console.log(data, 'dataURI');
-    PESDK.openEditor(data.uri)
-      .then(result => {
-        setPhotoObj(result);
-        setcameraModalVisible(false);
-      })
-      .catch(() => {
-        setPhotoObj({});
-        setcameraModalVisible(false);
-      });
+    // PESDK.openEditor(data.uri)
+    //   .then(result => {
+    //     console.log(result, 'result');
+    // setPhotoObj(data);
+    const res = await PostAttachmentMedia(data, DocumentPickerTabs.IMAGE);
+    if (res) {
+      setcameraModalVisible(false);
+    }
+    // })
+    // .catch(() => {
+    //   setPhotoObj({});
+    //   setcameraModalVisible(false);
+    // });
   };
 
   const Submit = async camera => {
@@ -188,19 +234,27 @@ const WorkFlowSteps = ({
       try {
         setRecVideo(!RecVideo);
         const {uri} = await camera.current.recordAsync();
-
-        VESDK.openEditor(uri)
-          .then(async result => {
-            try {
-              setPhotoObj(result);
-              setvideoModalVisible(false);
-            } catch (error) {
-              setPhotoObj({});
-              setVideoObj({});
-              setcameraModalVisible(false);
-            }
-          })
-          .catch(error => {});
+        const base64 = await RNFS.readFile(uri, 'base64');
+        const data = {
+          base64: base64,
+          uri: uri,
+        };
+        const res = await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
+        if (res) {
+          setvideoModalVisible(false);
+        }
+        // VESDK.openEditor(uri)
+        //   .then(async result => {
+        //     try {
+        //       setPhotoObj(result);
+        //       setvideoModalVisible(false);
+        //     } catch (error) {
+        //       setPhotoObj({});
+        //       setVideoObj({});
+        //       setcameraModalVisible(false);
+        //     }
+        //   })
+        //   .catch(error => {});
       } catch (error) {}
     }
   };
@@ -213,7 +267,8 @@ const WorkFlowSteps = ({
     setcameraSwitch(!cameraSwitch);
   };
   const handleAttachModal = () => {
-    sethandleAttachMediaModalVisible(!handleAttachMediaModalVisible);
+    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+    // sethandleAttachMediaModalVisible(!handleAttachMediaModalVisible);
     item;
   };
   const getEnteredDataForStepId = stepId => {
@@ -232,9 +287,11 @@ const WorkFlowSteps = ({
   };
   const handleTakeaPhoto = () => {
     setcameraModalVisible(!cameraModalVisible);
+    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
   };
   const handleTakeaVideo = () => {
     setvideoModalVisible(!videoModalVisible);
+    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
   };
   const handleToggle = () => {
     const hasAttachments = item.attachment_list.length > 1;
@@ -816,17 +873,22 @@ const WorkFlowSteps = ({
                       </View>
                     </TouchableOpacity>
                   ) : (
-                    <View style={{padding: 2, marginRight: 8, marginTop: 2}}>
-                      <Image
-                        source={require('../../assets/Images/EditIcon.png')}
-                        style={{
-                          height: 20,
-                          width: 20,
-                          marginLeft: 5,
-                          marginTop: 4,
-                        }}
-                      />
-                    </View>
+                    <TouchableOpacity
+                      onPress={() => {
+                        sethandleAddNoteModalVisible(true, item);
+                      }}>
+                      <View style={{padding: 2, marginRight: 8, marginTop: 2}}>
+                        <Image
+                          source={require('../../assets/Images/EditIcon.png')}
+                          style={{
+                            height: 20,
+                            width: 20,
+                            marginLeft: 5,
+                            marginTop: 4,
+                          }}
+                        />
+                      </View>
+                    </TouchableOpacity>
                   )}
 
                   <TouchableOpacity
@@ -2449,6 +2511,8 @@ const WorkFlowSteps = ({
         route={route}
         selectedStep={item}
         handleimg={handleimgChange}
+        handleNextPageNavigation={handleTakeaPhoto}
+        handleVideoPageNavigation={handleTakeaVideo}
       />
       <DateTimePickerModal
         isVisible={isDatePickerVisible}
@@ -2475,7 +2539,7 @@ const WorkFlowSteps = ({
         handleAddedNote={NoteSuccess}
       />
 
-      <AttachMediaModal
+      {/* <AttachMediaModal
         handleAttachMediaModal={() => sethandleAttachMediaModalVisible(false)}
         handleAttachMediaCloseModal={handleAttachMediaModalVisible}
         navigation={navigation}
@@ -2489,7 +2553,7 @@ const WorkFlowSteps = ({
         handleWorkflowAddedNote={NoteSuccess}
         handlenoteimg={handlenoteImageFun}
         videoObj={videoObj}
-      />
+      /> */}
       <CameraModal
         handleCameraModal={() => setcameraModalVisible(false)}
         handleCameraCloseModal={cameraModalVisible}

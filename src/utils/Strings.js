@@ -170,6 +170,7 @@ export default {
   NEWNOTE: 'New Note',
   IMAGEGALLERY: 'Image Gallery',
   IMAGE: 'Image',
+  CAMERA: 'Camera',
   LOCATION: 'Location',
   GALLERY: 'Gallery',
   AUDIO: 'Audio',
