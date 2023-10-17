@@ -476,43 +476,59 @@ const WorkFlowSteps = ({
                 </View>
 
                 <View style={WorkFlowStyles.nameStyle}>
-                  <TouchableOpacity onPress={handleAttachModal}>
-                    <View style={{marginLeft: 4, marginTop: 3}}>
-                      <Image
-                        source={require('../../assets/Images/image_add_overlay.png')}
-                        style={{
-                          height: 23,
-                          width: 23,
-                          marginTop: 4,
-                        }}
-                      />
-                    </View>
-                  </TouchableOpacity>
-
-                  {workflownotes.length === 0 ? (
-                    <TouchableOpacity
-                      onPress={() => {
-                        sethandleAddNoteModalVisible(true, item);
-                      }}>
-                      <View style={{padding: 2, marginRight: 4, marginTop: 5}}>
+                  {item.image_required === true ? (
+                    <TouchableOpacity onPress={handleAttachModal}>
+                      <View style={{marginLeft: 4, marginTop: 3}}>
                         <Image
-                          source={require('../../assets/Images/pencil_filled_add.png')}
-                          style={{height: 24, width: 24, marginLeft: 5}}
+                          source={require('../../assets/Images/image_add_overlay.png')}
+                          style={{
+                            height: 23,
+                            width: 23,
+                            marginTop: 4,
+                          }}
                         />
                       </View>
                     </TouchableOpacity>
                   ) : (
-                    <View style={{padding: 2, marginRight: 8, marginTop: 2}}>
-                      <Image
-                        source={require('../../assets/Images/EditIcon.png')}
-                        style={{
-                          height: 20,
-                          width: 20,
-                          marginLeft: 5,
-                          marginTop: 4,
-                        }}
-                      />
+                    ''
+                  )}
+                  {item.note_required === true ? (
+                    <View>
+                      {workflownotes.length === 0 ? (
+                        <TouchableOpacity
+                          onPress={() => {
+                            sethandleAddNoteModalVisible(true, item);
+                          }}>
+                          <View
+                            style={{padding: 2, marginRight: 4, marginTop: 5}}>
+                            <Image
+                              source={require('../../assets/Images/pencil_filled_add.png')}
+                              style={{height: 24, width: 24, marginLeft: 5}}
+                            />
+                          </View>
+                        </TouchableOpacity>
+                      ) : (
+                        <TouchableOpacity
+                          onPress={() => {
+                            sethandleAddNoteModalVisible(true, item);
+                          }}>
+                          <View
+                            style={{padding: 2, marginRight: 8, marginTop: 2}}>
+                            <Image
+                              source={require('../../assets/Images/EditIcon.png')}
+                              style={{
+                                height: 20,
+                                width: 20,
+                                marginLeft: 5,
+                                marginTop: 4,
+                              }}
+                            />
+                          </View>
+                        </TouchableOpacity>
+                      )}
                     </View>
+                  ) : (
+                    ''
                   )}
 
                   <TouchableOpacity
@@ -851,44 +867,56 @@ const WorkFlowSteps = ({
                 </View>
 
                 <View style={WorkFlowStyles.nameStyle}>
-                  <TouchableOpacity onPress={handleAttachModal}>
-                    <View style={{marginLeft: 4, marginTop: 3}}>
-                      <Image
-                        source={require('../../assets/Images/image_add_overlay.png')}
-                        style={{height: 23, width: 23, marginTop: 4}}
-                      />
-                    </View>
-                  </TouchableOpacity>
-
-                  {workflownotes.length === 0 ? (
-                    <TouchableOpacity
-                      onPress={() => {
-                        sethandleAddNoteModalVisible(true, item);
-                      }}>
-                      <View style={{padding: 2, marginRight: 4, marginTop: 5}}>
+                  {item.image_required === true ? (
+                    <TouchableOpacity onPress={handleAttachModal}>
+                      <View style={{marginLeft: 4, marginTop: 3}}>
                         <Image
-                          source={require('../../assets/Images/pencil_filled_add.png')}
-                          style={{height: 24, width: 24, marginLeft: 5}}
+                          source={require('../../assets/Images/image_add_overlay.png')}
+                          style={{height: 23, width: 23, marginTop: 4}}
                         />
                       </View>
                     </TouchableOpacity>
                   ) : (
-                    <TouchableOpacity
-                      onPress={() => {
-                        sethandleAddNoteModalVisible(true, item);
-                      }}>
-                      <View style={{padding: 2, marginRight: 8, marginTop: 2}}>
-                        <Image
-                          source={require('../../assets/Images/EditIcon.png')}
-                          style={{
-                            height: 20,
-                            width: 20,
-                            marginLeft: 5,
-                            marginTop: 4,
-                          }}
-                        />
-                      </View>
-                    </TouchableOpacity>
+                    ''
+                  )}
+
+                  {item.note_required === true ? (
+                    <View>
+                      {workflownotes.length === 0 ? (
+                        <TouchableOpacity
+                          onPress={() => {
+                            sethandleAddNoteModalVisible(true, item);
+                          }}>
+                          <View
+                            style={{padding: 2, marginRight: 4, marginTop: 5}}>
+                            <Image
+                              source={require('../../assets/Images/pencil_filled_add.png')}
+                              style={{height: 24, width: 24, marginLeft: 5}}
+                            />
+                          </View>
+                        </TouchableOpacity>
+                      ) : (
+                        <TouchableOpacity
+                          onPress={() => {
+                            sethandleAddNoteModalVisible(true, item);
+                          }}>
+                          <View
+                            style={{padding: 2, marginRight: 8, marginTop: 2}}>
+                            <Image
+                              source={require('../../assets/Images/EditIcon.png')}
+                              style={{
+                                height: 20,
+                                width: 20,
+                                marginLeft: 5,
+                                marginTop: 4,
+                              }}
+                            />
+                          </View>
+                        </TouchableOpacity>
+                      )}
+                    </View>
+                  ) : (
+                    ''
                   )}
 
                   <TouchableOpacity
@@ -1091,39 +1119,55 @@ const WorkFlowSteps = ({
                 </View>
 
                 <View style={WorkFlowStyles.nameStyle}>
-                  <TouchableOpacity onPress={handleAttachModal}>
-                    <View style={{marginLeft: 4, marginTop: 3}}>
-                      <Image
-                        source={require('../../assets/Images/image_add_overlay.png')}
-                        style={{height: 23, width: 23, marginTop: 4}}
-                      />
-                    </View>
-                  </TouchableOpacity>
-
-                  {workflownotes.length === 0 ? (
-                    <TouchableOpacity
-                      onPress={() => {
-                        sethandleAddNoteModalVisible(true, item);
-                      }}>
-                      <View style={{padding: 2, marginRight: 4, marginTop: 5}}>
+                  {item.image_required === true ? (
+                    <TouchableOpacity onPress={handleAttachModal}>
+                      <View style={{marginLeft: 4, marginTop: 3}}>
                         <Image
-                          source={require('../../assets/Images/pencil_filled_add.png')}
-                          style={{height: 24, width: 24, marginLeft: 5}}
+                          source={require('../../assets/Images/image_add_overlay.png')}
+                          style={{height: 23, width: 23, marginTop: 4}}
                         />
                       </View>
                     </TouchableOpacity>
                   ) : (
-                    <View style={{padding: 2, marginRight: 8, marginTop: 2}}>
-                      <Image
-                        source={require('../../assets/Images/EditIcon.png')}
-                        style={{
-                          height: 20,
-                          width: 20,
-                          marginLeft: 5,
-                          marginTop: 4,
-                        }}
-                      />
+                    ''
+                  )}
+                  {item.note_required === true ? (
+                    <View>
+                      {workflownotes.length === 0 ? (
+                        <TouchableOpacity
+                          onPress={() => {
+                            sethandleAddNoteModalVisible(true, item);
+                          }}>
+                          <View
+                            style={{padding: 2, marginRight: 4, marginTop: 5}}>
+                            <Image
+                              source={require('../../assets/Images/pencil_filled_add.png')}
+                              style={{height: 24, width: 24, marginLeft: 5}}
+                            />
+                          </View>
+                        </TouchableOpacity>
+                      ) : (
+                        <TouchableOpacity
+                          onPress={() => {
+                            sethandleAddNoteModalVisible(true, item);
+                          }}>
+                          <View
+                            style={{padding: 2, marginRight: 8, marginTop: 2}}>
+                            <Image
+                              source={require('../../assets/Images/EditIcon.png')}
+                              style={{
+                                height: 20,
+                                width: 20,
+                                marginLeft: 5,
+                                marginTop: 4,
+                              }}
+                            />
+                          </View>
+                        </TouchableOpacity>
+                      )}
                     </View>
+                  ) : (
+                    ''
                   )}
 
                   <TouchableOpacity
@@ -1335,44 +1379,60 @@ const WorkFlowSteps = ({
                 </View>
 
                 <View style={WorkFlowStyles.nameStyle}>
-                  <TouchableOpacity onPress={handleAttachModal}>
-                    <View style={{marginLeft: 4, marginTop: 3}}>
-                      <Image
-                        source={require('../../assets/Images/image_add_overlay.png')}
-                        style={{
-                          height: 23,
-                          width: 23,
-                          marginTop: 4,
-                          marginLeft: 4,
-                        }}
-                      />
-                    </View>
-                  </TouchableOpacity>
-
-                  {workflownotes.length === 0 ? (
-                    <TouchableOpacity
-                      onPress={() => {
-                        sethandleAddNoteModalVisible(true, item);
-                      }}>
-                      <View style={{padding: 2, marginRight: 4, marginTop: 5}}>
+                  {item.image_required === true ? (
+                    <TouchableOpacity onPress={handleAttachModal}>
+                      <View style={{marginLeft: 4, marginTop: 3}}>
                         <Image
-                          source={require('../../assets/Images/pencil_filled_add.png')}
-                          style={{height: 24, width: 24, marginLeft: 5}}
+                          source={require('../../assets/Images/image_add_overlay.png')}
+                          style={{
+                            height: 23,
+                            width: 23,
+                            marginTop: 4,
+                            marginLeft: 4,
+                          }}
                         />
                       </View>
                     </TouchableOpacity>
                   ) : (
-                    <View style={{padding: 2, marginRight: 8, marginTop: 2}}>
-                      <Image
-                        source={require('../../assets/Images/EditIcon.png')}
-                        style={{
-                          height: 18,
-                          width: 18,
-                          marginLeft: 5,
-                          marginTop: 4,
-                        }}
-                      />
+                    ''
+                  )}
+                  {item.note_required === true ? (
+                    <View>
+                      {workflownotes.length === 0 ? (
+                        <TouchableOpacity
+                          onPress={() => {
+                            sethandleAddNoteModalVisible(true, item);
+                          }}>
+                          <View
+                            style={{padding: 2, marginRight: 4, marginTop: 5}}>
+                            <Image
+                              source={require('../../assets/Images/pencil_filled_add.png')}
+                              style={{height: 24, width: 24, marginLeft: 5}}
+                            />
+                          </View>
+                        </TouchableOpacity>
+                      ) : (
+                        <TouchableOpacity
+                          onPress={() => {
+                            sethandleAddNoteModalVisible(true, item);
+                          }}>
+                          <View
+                            style={{padding: 2, marginRight: 8, marginTop: 2}}>
+                            <Image
+                              source={require('../../assets/Images/EditIcon.png')}
+                              style={{
+                                height: 18,
+                                width: 18,
+                                marginLeft: 5,
+                                marginTop: 4,
+                              }}
+                            />
+                          </View>
+                        </TouchableOpacity>
+                      )}
                     </View>
+                  ) : (
+                    ''
                   )}
                   <TouchableOpacity
                     onPress={() => handleCheckbox('checkbox5')}
@@ -1803,39 +1863,55 @@ const WorkFlowSteps = ({
                 </View>
 
                 <View style={WorkFlowStyles.nameStyle}>
-                  <TouchableOpacity onPress={handleAttachModal}>
-                    <View style={{marginLeft: 4, marginTop: 3}}>
-                      <Image
-                        source={require('../../assets/Images/image_add_overlay.png')}
-                        style={{height: 23, width: 23, marginTop: 4}}
-                      />
-                    </View>
-                  </TouchableOpacity>
-
-                  {workflownotes.length === 0 ? (
-                    <TouchableOpacity
-                      onPress={() => {
-                        sethandleAddNoteModalVisible(true, item);
-                      }}>
-                      <View style={{padding: 2, marginRight: 4, marginTop: 5}}>
+                  {item.image_required === true ? (
+                    <TouchableOpacity onPress={handleAttachModal}>
+                      <View style={{marginLeft: 4, marginTop: 3}}>
                         <Image
-                          source={require('../../assets/Images/pencil_filled_add.png')}
-                          style={{height: 24, width: 24, marginLeft: 5}}
+                          source={require('../../assets/Images/image_add_overlay.png')}
+                          style={{height: 23, width: 23, marginTop: 4}}
                         />
                       </View>
                     </TouchableOpacity>
                   ) : (
-                    <View style={{padding: 2, marginRight: 8, marginTop: 2}}>
-                      <Image
-                        source={require('../../assets/Images/EditIcon.png')}
-                        style={{
-                          height: 20,
-                          width: 20,
-                          marginLeft: 5,
-                          marginTop: 4,
-                        }}
-                      />
+                    ''
+                  )}
+                  {item.note_required === true ? (
+                    <View>
+                      {workflownotes.length === 0 ? (
+                        <TouchableOpacity
+                          onPress={() => {
+                            sethandleAddNoteModalVisible(true, item);
+                          }}>
+                          <View
+                            style={{padding: 2, marginRight: 4, marginTop: 5}}>
+                            <Image
+                              source={require('../../assets/Images/pencil_filled_add.png')}
+                              style={{height: 24, width: 24, marginLeft: 5}}
+                            />
+                          </View>
+                        </TouchableOpacity>
+                      ) : (
+                        <TouchableOpacity
+                          onPress={() => {
+                            sethandleAddNoteModalVisible(true, item);
+                          }}>
+                          <View
+                            style={{padding: 2, marginRight: 8, marginTop: 2}}>
+                            <Image
+                              source={require('../../assets/Images/EditIcon.png')}
+                              style={{
+                                height: 20,
+                                width: 20,
+                                marginLeft: 5,
+                                marginTop: 4,
+                              }}
+                            />
+                          </View>
+                        </TouchableOpacity>
+                      )}
                     </View>
+                  ) : (
+                    ''
                   )}
 
                   <TouchableOpacity
@@ -2065,39 +2141,55 @@ const WorkFlowSteps = ({
                 </View>
 
                 <View style={WorkFlowStyles.nameStyle}>
-                  <TouchableOpacity onPress={handleAttachModal}>
-                    <View style={{marginLeft: 4, marginTop: 3}}>
-                      <Image
-                        source={require('../../assets/Images/image_add_overlay.png')}
-                        style={{height: 23, width: 23, marginTop: 4}}
-                      />
-                    </View>
-                  </TouchableOpacity>
-
-                  {workflownotes.length === 0 ? (
-                    <TouchableOpacity
-                      onPress={() => {
-                        sethandleAddNoteModalVisible(true, item);
-                      }}>
-                      <View style={{padding: 2, marginRight: 4, marginTop: 5}}>
+                  {item.image_required === true ? (
+                    <TouchableOpacity onPress={handleAttachModal}>
+                      <View style={{marginLeft: 4, marginTop: 3}}>
                         <Image
-                          source={require('../../assets/Images/pencil_filled_add.png')}
-                          style={{height: 24, width: 24, marginLeft: 5}}
+                          source={require('../../assets/Images/image_add_overlay.png')}
+                          style={{height: 23, width: 23, marginTop: 4}}
                         />
                       </View>
                     </TouchableOpacity>
                   ) : (
-                    <View style={{padding: 2, marginRight: 8, marginTop: 2}}>
-                      <Image
-                        source={require('../../assets/Images/EditIcon.png')}
-                        style={{
-                          height: 18,
-                          width: 18,
-                          marginLeft: 5,
-                          marginTop: 4,
-                        }}
-                      />
+                    ''
+                  )}
+                  {item.note_required === true ? (
+                    <View>
+                      {workflownotes.length === 0 ? (
+                        <TouchableOpacity
+                          onPress={() => {
+                            sethandleAddNoteModalVisible(true, item);
+                          }}>
+                          <View
+                            style={{padding: 2, marginRight: 4, marginTop: 5}}>
+                            <Image
+                              source={require('../../assets/Images/pencil_filled_add.png')}
+                              style={{height: 24, width: 24, marginLeft: 5}}
+                            />
+                          </View>
+                        </TouchableOpacity>
+                      ) : (
+                        <TouchableOpacity
+                          onPress={() => {
+                            sethandleAddNoteModalVisible(true, item);
+                          }}>
+                          <View
+                            style={{padding: 2, marginRight: 8, marginTop: 2}}>
+                            <Image
+                              source={require('../../assets/Images/EditIcon.png')}
+                              style={{
+                                height: 18,
+                                width: 18,
+                                marginLeft: 5,
+                                marginTop: 4,
+                              }}
+                            />
+                          </View>
+                        </TouchableOpacity>
+                      )}
                     </View>
+                  ) : (
+                    ''
                   )}
 
                   <TouchableOpacity
