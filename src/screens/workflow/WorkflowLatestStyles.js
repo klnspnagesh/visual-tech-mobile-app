@@ -15,7 +15,7 @@ export const WorkflowLatestStyles = StyleSheet.create({
   mainBorderView: {
     borderWidth: 1,
     borderColor: '#CCCCCC',
-    paddingHorizontal: 5,
+    // paddingHorizontal: 5,
     marginTop: 5,
     padding: 5,
     borderRadius: 8,
