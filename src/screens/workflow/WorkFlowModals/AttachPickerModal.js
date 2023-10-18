@@ -84,7 +84,10 @@ const AttachPickerModal = ({
     const base64Content = await RNFS.readFile(item.uri, 'base64');
     console.log('PostAttachMediaAsync', base64Content);
     const inpObj = {
-      file_type: item.type,
+      file_type:
+        item?.type === 'application/pdf'
+          ? item.type.split('/').pop()
+          : item.type,
       filename: item.name,
       content: base64Content,
       technician: user,
