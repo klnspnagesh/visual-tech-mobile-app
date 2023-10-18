@@ -552,21 +552,16 @@ const WorkFlowSteps = ({
               </View>
             </View>
 
-            {item?.step_instructions ? (
+            {item?.step_instructions && (
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle}>
-                  Instructions :
+                  Instructions:
+                </Text>
+                <Text style={WorkflowLatestStyles.descTxt}>
+                  {item.step_instructions}
                 </Text>
               </View>
-            ) : (
-              ''
             )}
-
-            <View style={WorkflowLatestStyles.descView}>
-              <Text style={WorkflowLatestStyles.descTxt}>
-                {item?.step_instructions}
-              </Text>
-            </View>
 
             {item?.attachment_list && item.attachment_list.length > 0 ? (
               <View>
@@ -768,21 +763,16 @@ const WorkFlowSteps = ({
               </View>
             </View>
 
-            {item?.step_instructions ? (
+            {item?.step_instructions && (
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle}>
-                  Instructions :
+                  Instructions:
+                </Text>
+                <Text style={WorkflowLatestStyles.descTxt}>
+                  {item.step_instructions}
                 </Text>
               </View>
-            ) : (
-              ''
             )}
-
-            <View style={WorkflowLatestStyles.descView}>
-              <Text style={WorkflowLatestStyles.descTxt}>
-                {item?.step_instructions}
-              </Text>
-            </View>
 
             {item?.attachment_list && item.attachment_list.length > 0 ? (
               <View>
@@ -1029,21 +1019,16 @@ const WorkFlowSteps = ({
                 </View>
               </View>
             </View>
-            {item?.step_instructions ? (
+            {item?.step_instructions && (
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle}>
-                  Instructions :
+                  Instructions:
+                </Text>
+                <Text style={WorkflowLatestStyles.descTxt}>
+                  {item.step_instructions}
                 </Text>
               </View>
-            ) : (
-              ''
             )}
-
-            <View style={WorkflowLatestStyles.descView}>
-              <Text style={WorkflowLatestStyles.descTxt}>
-                {item?.step_instructions}
-              </Text>
-            </View>
 
             {item?.attachment_list && item.attachment_list.length > 0 ? (
               <View>
@@ -1246,22 +1231,16 @@ const WorkFlowSteps = ({
               </View>
             </View>
 
-            {item?.step_instructions ? (
+            {item?.step_instructions && (
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle}>
-                  Instructions :
+                  Instructions:
+                </Text>
+                <Text style={WorkflowLatestStyles.descTxt}>
+                  {item.step_instructions}
                 </Text>
               </View>
-            ) : (
-              ''
             )}
-
-            <View style={WorkflowLatestStyles.descView}>
-              <Text style={WorkflowLatestStyles.descTxt}>
-                {item?.step_instructions}
-              </Text>
-            </View>
-
             {item?.attachment_list && item.attachment_list.length > 0 ? (
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle}>
@@ -1450,21 +1429,16 @@ const WorkFlowSteps = ({
               </View>
             </View>
 
-            {item?.step_instructions ? (
+            {item?.step_instructions && (
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle}>
-                  Instructions :
+                  Instructions:
+                </Text>
+                <Text style={WorkflowLatestStyles.descTxt}>
+                  {item.step_instructions}
                 </Text>
               </View>
-            ) : (
-              ''
             )}
-
-            <View>
-              <Text style={WorkflowLatestStyles.descTxt}>
-                {item?.step_instructions}
-              </Text>
-            </View>
 
             {item?.attachment_list && item.attachment_list.length > 0 ? (
               <View>
@@ -1735,21 +1709,16 @@ const WorkFlowSteps = ({
               </View>
             </View>
 
-            {item?.step_instructions ? (
+            {item?.step_instructions && (
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle}>
-                  Instructions :
+                  Instructions:
+                </Text>
+                <Text style={WorkflowLatestStyles.descTxt}>
+                  {item.step_instructions}
                 </Text>
               </View>
-            ) : (
-              ''
             )}
-
-            <View style={WorkflowLatestStyles.descView}>
-              <Text style={WorkflowLatestStyles.descTxt}>
-                {item?.step_instructions}
-              </Text>
-            </View>
 
             {item?.attachment_list && item.attachment_list.length > 0 ? (
               <View>
