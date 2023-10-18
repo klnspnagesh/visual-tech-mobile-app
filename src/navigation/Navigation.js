@@ -32,6 +32,7 @@ import {
   LIBRARY_CUSTOMER,
   SETTINGS_CUSTOMER,
   TOP_CUST_TABS_NAVIGATION,
+  PDFVIEW,
 } from '../utils/constants';
 import TopTabsNavigation from '../navigation/TopTabsNavigation';
 import TopCustTabsNavigation from './TopCustTabsNavigation';
@@ -54,6 +55,7 @@ import EquipmentLibrary from '../screens/equipment/library/EquipmentLibrary';
 import EquipmentNotes from '../screens/equipment/notes/EquipmentNotes';
 import EquipmentWorkFlows from '../screens/equipment/workflows/EquipmentWorkFlows';
 import TopEquipTabsNavigation from './TopEquipTabsNavigation';
+import MyPDFViewer from '../components/Pdfview';
 
 const Stack = createNativeStackNavigator();
 
@@ -63,7 +65,7 @@ const Navigation = () => {
   const checkUser = async () => {
     let checked = await getUserFromStorageAsync('isChecked');
     let id = await getUserFromStorageAsync('EmpID');
-    setUser(checked === true  ? id : undefined);
+    setUser(checked === true ? id : undefined);
   };
 
   React.useEffect(() => {
@@ -116,7 +118,7 @@ const Navigation = () => {
                 headerShown: false,
               }}
             />
-                <Stack.Screen
+            <Stack.Screen
               name={'TOP_EQUIP_TABS_NAVIGATION'}
               component={TopEquipTabsNavigation}
               options={{
@@ -261,6 +263,13 @@ const Navigation = () => {
               component={ChatScreen}
               options={{
                 headerShown: false,
+              }}
+            />
+            <Stack.Screen
+              name={PDFVIEW}
+              component={MyPDFViewer}
+              options={{
+                headerShown: true,
               }}
             />
           </Stack.Navigator>

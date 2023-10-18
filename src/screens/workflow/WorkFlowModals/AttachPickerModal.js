@@ -51,6 +51,10 @@ const AttachPickerModal = ({
           handleNextPageNavigation();
           break;
         case PickerTypes.DOCUMENT:
+          res = await DocumentPicker.pick({
+            type: [DocumentPicker.types.allFiles],
+          });
+          PostAttachmentMedia(res[0]);
           break;
         case PickerTypes.PICKERAUDIO:
           res = await DocumentPicker.pick({
@@ -64,10 +68,7 @@ const AttachPickerModal = ({
           break;
       }
 
-      setSelectedDocument(res[0]);
-      PostAttachmentMedia(res[0]);
       setLoading(false);
-      closeModal();
     } catch (err) {
       setLoading(false);
     }
@@ -78,40 +79,29 @@ const AttachPickerModal = ({
     }
   };
 
-  const PostAttachmentMedia = React.useCallback(
-    async item => {
-      const user = await getUserFromStorageAsync(Strings.EMPID);
-      const base64Content = await RNFS.readFile(item.uri, 'base64');
-      const inpObj = {
-        file_type: item.type,
-        filename: item.name,
-        content: base64Content,
-        technician: user,
-        customer: custNo,
-        workorder: sono,
-        equipment: 0,
-        workorder_workflow: selectedStep.work_order_workflow_id,
-        workorder_step: selectedStep.workorder_step_id,
-      };
+  const PostAttachmentMedia = async item => {
+    const user = await getUserFromStorageAsync(Strings.EMPID);
+    const base64Content = await RNFS.readFile(item.uri, 'base64');
+    console.log('PostAttachMediaAsync', base64Content);
+    const inpObj = {
+      file_type: item.type,
+      filename: item.name,
+      content: base64Content,
+      technician: user,
+      customer: custNo,
+      workorder: sono,
+      equipment: 0,
+      workorder_workflow: selectedStep.work_order_workflow_id,
+      workorder_step: selectedStep.workorder_step_id,
+    };
 
-      const res = await PostAttachMediaAsync(inpObj);
-      if (res.success) {
-        mediapicker === 'true'
-          ? handleMediaImg(res?.data?.attachment)
-          : Alert.alert('clicked');
-        handleimg(res?.data?.attachment);
-      }
-    },
-    [
-      custNo,
-      sono,
-      selectedStep.work_order_workflow_id,
-      selectedStep.workorder_step_id,
-      handleimg,
-      handleMediaImg,
-      mediapicker,
-    ],
-  );
+    const res = await PostAttachMediaAsync(inpObj);
+    if (res.success) {
+      mediapicker === 'true' && handleMediaImg(res?.data?.attachment);
+      handleimg(res?.data?.attachment);
+      closeModal();
+    }
+  };
 
   return (
     <View>
@@ -167,7 +157,7 @@ const AttachPickerModal = ({
                           style={{color: Colors.white}}
                         />
                       </View>
-                      <Text style={styles.txtStyles}>{Strings.DOCUMENTS}</Text>
+                      <Text style={styles.txtStyles}>{Strings.GALLERY}</Text>
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity

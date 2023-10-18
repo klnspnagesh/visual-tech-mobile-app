@@ -26,6 +26,7 @@ import {
   WINDOWWIDTH,
   NOTES,
   DocumentPickerTabs,
+  PDFVIEW,
 } from '../../utils/constants';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
@@ -124,6 +125,9 @@ const WorkFlowSteps = ({
   const [option1, setOption1] = React.useState(false);
   const [option2, setOption2] = React.useState(false);
   const [noteState, setNoteState] = React.useState(false);
+  const [contentState, setContentState] = React.useState(
+    item?.attachment_list.length > 0 ? true : false,
+  );
   const [selectedRadioOption, setSelectedRadioOption] = React.useState(null);
 
   const handleOptionChange = option => {
@@ -259,6 +263,23 @@ const WorkFlowSteps = ({
     }
   };
 
+  const showPdfFun = () => {
+    SubNavigation({
+      to: PDFVIEW,
+      params: {
+        sono: route.params.sono,
+        jobStatus: route.params.jobStatus,
+        custNo: route.params.custNo,
+        customerName: route.params.customerName,
+        work_order_workflow_id: item.work_order_workflow_id,
+        workorder_step_id: item.workorder_step_id,
+        action: Strings.WORKFLOWSTEPSNOTE,
+        isFocused: isFocused,
+      },
+      navigation: navigation,
+    });
+  };
+
   const Stop = camera => {
     setRecVideo(!RecVideo);
     camera.current.stopRecording();
@@ -336,6 +357,7 @@ const WorkFlowSteps = ({
 
   const handlenoteImageFun = img => {
     item = [...item.attachment_list, img];
+    setContentState(true);
     setimageget(img);
     setIsToggleOn(true);
   };
@@ -563,7 +585,7 @@ const WorkFlowSteps = ({
               </View>
             )}
 
-            {item?.attachment_list && item.attachment_list.length > 0 ? (
+            {contentState ? (
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle}>
                   Content :
@@ -773,17 +795,6 @@ const WorkFlowSteps = ({
                 </Text>
               </View>
             )}
-
-            {item?.attachment_list && item.attachment_list.length > 0 ? (
-              <View>
-                <Text style={WorkflowLatestStyles.instructionStyle}>
-                  Content :
-                </Text>
-              </View>
-            ) : (
-              ''
-            )}
-
             <View style={WorkFlowStyles.textInptStyle}>
               <View style={WorkFlowStyles.searchandtextView}>
                 <TextInput
@@ -813,6 +824,15 @@ const WorkFlowSteps = ({
                 </View>
               </View>
             </View>
+            {contentState ? (
+              <View>
+                <Text style={WorkflowLatestStyles.instructionStyle}>
+                  Content :
+                </Text>
+              </View>
+            ) : (
+              ''
+            )}
             <ScrollView>
               <View style={WorkFlowStyles.attachmentView}>
                 <View key={item.attachment_list}>
@@ -909,10 +929,12 @@ const WorkFlowSteps = ({
             <View style={WorkFlowStyles.mainItemView}>
               <View style={WorkflowLatestStyles.ImageNameView}>
                 <View style={WorkFlowStyles.titleSubView}>
-                  <Image
-                    source={require('../../assets/Images/FormMaster.png')}
-                    style={WorkFlowStyles.titleAttachImgView}
-                  />
+                  <TouchableOpacity onPress={showPdfFun}>
+                    <Image
+                      source={require('../../assets/Images/FormMaster.png')}
+                      style={WorkFlowStyles.titleAttachImgView}
+                    />
+                  </TouchableOpacity>
                   <View>
                     <View>
                       <View style={{flexDirection: 'row'}}>
@@ -1030,7 +1052,7 @@ const WorkFlowSteps = ({
               </View>
             )}
 
-            {item?.attachment_list && item.attachment_list.length > 0 ? (
+            {contentState ? (
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle}>
                   Content :
@@ -1241,7 +1263,7 @@ const WorkFlowSteps = ({
                 </Text>
               </View>
             )}
-            {item?.attachment_list && item.attachment_list.length > 0 ? (
+            {contentState ? (
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle}>
                   Content :
@@ -1440,7 +1462,7 @@ const WorkFlowSteps = ({
               </View>
             )}
 
-            {item?.attachment_list && item.attachment_list.length > 0 ? (
+            {contentState ? (
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle}>
                   Content :
@@ -1720,7 +1742,7 @@ const WorkFlowSteps = ({
               </View>
             )}
 
-            {item?.attachment_list && item.attachment_list.length > 0 ? (
+            {contentState ? (
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle}>
                   Content :

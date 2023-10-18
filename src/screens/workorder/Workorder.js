@@ -57,6 +57,7 @@ const Workorder = ({navigation, route}) => {
     setLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await workorderListAsync(user);
+    console.log(res.WorkOrderList, 'res.WorkOrderList');
     setWorkOrderList(res.WorkOrderList);
     setWoListforFilter(res.WorkOrderList);
     setLoading(false);
