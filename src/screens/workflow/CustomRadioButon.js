@@ -1,5 +1,5 @@
-import React, {useState} from 'react';
-import {View, TouchableOpacity, Text, StyleSheet} from 'react-native';
+import React from 'react';
+import {View, Text, TouchableOpacity, StyleSheet} from 'react-native';
 
 const CustomRadioButton = ({label, onValueChange, selected}) => {
   const toggleRadio = () => {
@@ -8,7 +8,9 @@ const CustomRadioButton = ({label, onValueChange, selected}) => {
 
   return (
     <TouchableOpacity style={styles.radio} onPress={toggleRadio}>
-      <View style={[styles.radioInner, selected && styles.selectedInner]} />
+      <View style={[styles.radioOuter, selected && styles.selectedOuter]}>
+        <View style={[styles.radioInner, selected && styles.selectedInner]} />
+      </View>
       <Text>{label}</Text>
     </TouchableOpacity>
   );
@@ -19,19 +21,27 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  radioInner: {
-    width: 25, // Adjust the width as per your preference
-    height: 25, // Adjust the height as per your preference
-    borderRadius: 15, // Half of the width or height
-    borderWidth: 2,
-    borderColor: 'gray',
+  radioOuter: {
+    width: 25,
+    height: 25,
+    borderRadius: 15,
+    borderWidth: 1,
+    borderColor: 'black',
     marginRight: 10,
     justifyContent: 'center',
     alignItems: 'center',
   },
+  selectedOuter: {
+    borderColor: 'black',
+  },
+  radioInner: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: 'transparent',
+  },
   selectedInner: {
     backgroundColor: 'gray',
-    borderColor: 'white',
   },
 });
 

@@ -476,7 +476,7 @@ const WorkFlowSteps = ({
       key={item.name}
       pointerEvents={JobStatusValue === 'Completed' ? 'none' : 'auto'}>
       <View key={item.name}>
-        {item.category === ContentTypes.CONTENT_TYPE ? (
+        {ContentTypes.CONTENT_TYPE === item.type ? (
           <View style={WorkflowLatestStyles.mainBorderView}>
             <View style={WorkFlowStyles.mainItemView}>
               <View style={WorkflowLatestStyles.ImageNameView}>
@@ -491,16 +491,16 @@ const WorkFlowSteps = ({
                     <View>
                       <View style={{flexDirection: 'row'}}>
                         <Text style={WorkflowLatestStyles.StepName}>
-                          {item.category}
+                          {item.name}
                         </Text>
                         <Text style={WorkFlowStyles.required}>*</Text>
                       </View>
                       {/* <Text style={WorkflowLatestStyles.CustHeading}>
                         Customer View Allowed
                       </Text> */}
-                      <Text style={WorkflowLatestStyles.NotifHeading}>
+                      {/* <Text style={WorkflowLatestStyles.NotifHeading}>
                         {item.name}
-                      </Text>
+                      </Text> */}
                     </View>
                   </View>
                 </View>
@@ -674,7 +674,7 @@ const WorkFlowSteps = ({
               ''
             )}
           </View>
-        ) : item.category === ContentTypes.NUMERIC ? (
+        ) : ContentTypes.NUMERIC === item.type ? (
           <View style={WorkflowLatestStyles.mainBorderView}>
             <View style={WorkFlowStyles.mainItemView}>
               <View style={WorkflowLatestStyles.ImageNameView}>
@@ -687,27 +687,16 @@ const WorkFlowSteps = ({
                     <View>
                       <View style={{flexDirection: 'row'}}>
                         <Text style={WorkflowLatestStyles.StepName}>
-                          {item.category}
+                          {item.name}
                         </Text>
                         <Text style={WorkFlowStyles.required}>*</Text>
-                        <TouchableOpacity>
-                          <Image
-                            source={require('../../assets/Images/eye_main.png')}
-                            style={{
-                              height: 15,
-                              width: 15,
-                              marginLeft: 3,
-                              marginTop: 8,
-                            }}
-                          />
-                        </TouchableOpacity>
                       </View>
                       {/* <Text style={WorkflowLatestStyles.CustHeading}>
                       Customer View Allowed
                     </Text> */}
-                      <Text style={WorkflowLatestStyles.NotifHeading}>
+                      {/* <Text style={WorkflowLatestStyles.NotifHeading}>
                         {item.name}
-                      </Text>
+                      </Text> */}
                     </View>
                   </View>
                 </View>
@@ -913,7 +902,7 @@ const WorkFlowSteps = ({
               ''
             )}
           </View>
-        ) : item.category === ContentTypes.COMPLETEFORM ? (
+        ) : ContentTypes.COMPLETEFORM === item.type ? (
           <View style={WorkflowLatestStyles.mainBorderView}>
             <View style={WorkFlowStyles.mainItemView}>
               <View style={WorkflowLatestStyles.ImageNameView}>
@@ -928,7 +917,7 @@ const WorkFlowSteps = ({
                     <View>
                       <View style={{flexDirection: 'row'}}>
                         <Text style={WorkflowLatestStyles.StepName}>
-                          {item.category}
+                          {item.name}
                         </Text>
 
                         <Text style={WorkFlowStyles.required}>*</Text>
@@ -948,9 +937,9 @@ const WorkFlowSteps = ({
                       {/* <Text style={WorkflowLatestStyles.CustHeading}>
                         Customer View Allowed
                       </Text> */}
-                      <Text style={WorkflowLatestStyles.NotifHeading}>
+                      {/* <Text style={WorkflowLatestStyles.NotifHeading}>
                         {item.name}
-                      </Text>
+                      </Text> */}
                     </View>
                   </View>
                 </View>
@@ -1126,7 +1115,7 @@ const WorkFlowSteps = ({
               ''
             )}
           </View>
-        ) : item.category === ContentTypes.TABLE ? (
+        ) : ContentTypes.TABLE === item.type ? (
           <View style={WorkflowLatestStyles.mainBorderView}>
             <View style={WorkFlowStyles.mainItemView}>
               <View style={WorkflowLatestStyles.ImageNameView}>
@@ -1139,7 +1128,7 @@ const WorkFlowSteps = ({
                     <View>
                       <View style={{flexDirection: 'row'}}>
                         <Text style={WorkflowLatestStyles.StepName}>
-                          {item.category}
+                          {item.name}
                         </Text>
 
                         <Text style={WorkFlowStyles.required}>*</Text>
@@ -1337,7 +1326,7 @@ const WorkFlowSteps = ({
               ''
             )}
           </View>
-        ) : item.category === ContentTypes.MULTIPLECHOICE ? (
+        ) : ContentTypes.MULTIPLECHOICE === item.type ? (
           <View style={WorkflowLatestStyles.mainBorderView}>
             <View style={WorkFlowStyles.mainItemView}>
               <View style={WorkflowLatestStyles.ImageNameView}>
@@ -1350,16 +1339,16 @@ const WorkFlowSteps = ({
                     <View>
                       <View style={{flexDirection: 'row'}}>
                         <Text style={WorkflowLatestStyles.StepName}>
-                          {item.category}
+                          {item.name}
                         </Text>
                         <Text style={WorkFlowStyles.required}>*</Text>
                       </View>
                       {/* <Text style={WorkflowLatestStyles.CustHeading}>
                       Customer View Allowed
                     </Text> */}
-                      <Text style={WorkflowLatestStyles.NotifHeading}>
+                      {/* <Text style={WorkflowLatestStyles.NotifHeading}>
                         {item.name}
-                      </Text>
+                      </Text> */}
                     </View>
                   </View>
                 </View>
@@ -1510,6 +1499,12 @@ const WorkFlowSteps = ({
               )}
             </ScrollView>
 
+            <View>
+              {item.step_choice.map(it => (
+                <Text>{it.response}</Text>
+              ))}
+            </View>
+
             <TouchableOpacity
               style={{marginTop: 5}}
               onPress={() => setDropDownExpanded(!isDropDownExpanded)}>
@@ -1537,20 +1532,22 @@ const WorkFlowSteps = ({
 
             {isDropDownExpanded && (
               <View>
-                <TouchableOpacity
-                  style={WorkFlowStyles.dropDownMainViewSub}
-                  onPress={() => {
-                    setSelectedOption(Status.IN_PROGRESS);
-                    setIsToggleOn(true);
-                    setDropDownExpanded(false);
-                  }}>
-                  <View style={WorkFlowStyles.dropDownSubView}>
-                    <Text style={WorkFlowStyles.dropdownStatusTxt}>
-                      {Status.IN_PROGRESS}
-                    </Text>
-                  </View>
-                </TouchableOpacity>
-                <TouchableOpacity
+                {item.step_choice.map(it => (
+                  <TouchableOpacity
+                    style={WorkFlowStyles.dropDownMainViewSub}
+                    onPress={() => {
+                      setSelectedOption(it.response);
+                      setIsToggleOn(true);
+                      setDropDownExpanded(false);
+                    }}>
+                    <View style={WorkFlowStyles.dropDownSubView}>
+                      <Text style={WorkFlowStyles.dropdownStatusTxt}>
+                        {it.response}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                ))}
+                {/* <TouchableOpacity
                   style={WorkFlowStyles.dropDownMainViewSub}
                   onPress={() => {
                     setSelectedOption(Status.TO_DO);
@@ -1588,7 +1585,7 @@ const WorkFlowSteps = ({
                       {Status.COMPLETED}
                     </Text>
                   </View>
-                </TouchableOpacity>
+                </TouchableOpacity> */}
               </View>
             )}
 
@@ -1618,7 +1615,7 @@ const WorkFlowSteps = ({
               ''
             )}
           </View>
-        ) : item.category === ContentTypes.YESNO ? (
+        ) : ContentTypes.YESNO === item.type ? (
           <View style={WorkflowLatestStyles.mainBorderView}>
             <View style={WorkFlowStyles.mainItemView}>
               <View style={WorkflowLatestStyles.ImageNameView}>
@@ -1631,16 +1628,16 @@ const WorkFlowSteps = ({
                     <View>
                       <View style={{flexDirection: 'row'}}>
                         <Text style={WorkflowLatestStyles.StepName}>
-                          {item.category}
+                          {item.name}
                         </Text>
                         <Text style={WorkFlowStyles.required}>*</Text>
                       </View>
                       {/* <Text style={WorkflowLatestStyles.CustHeading}>
                       Customer View Allowed
                     </Text> */}
-                      <Text style={WorkflowLatestStyles.NotifHeading}>
+                      {/* <Text style={WorkflowLatestStyles.NotifHeading}>
                         {item.name}
-                      </Text>
+                      </Text> */}
                     </View>
                   </View>
                 </View>
@@ -1791,20 +1788,39 @@ const WorkFlowSteps = ({
               )}
             </ScrollView>
 
+            <View>
+              {item.step_choice.map(it => (
+                <Text>{it.response}</Text>
+              ))}
+            </View>
+
+            {/* {item.step_choice.map(it => ( */}
             <View style={{marginTop: 5}}>
               <CustomRadioButton
                 label="Yes the step is Selected"
-                selected={selectedRadioOption === 'Option 1'}
+                // selected={it.response === 'Yes'}
                 onValueChange={() => handleOptionChange('Option 1')}
+                // style={
+                //   it.response === 'Yes'
+                //     ? {backgroundColor: 'red'}
+                //     : {backgroundColor: 'white'}
+                // }
               />
               <View style={{marginTop: 4}}>
                 <CustomRadioButton
                   label="No the step is not right"
-                  selected={selectedRadioOption === 'Option 2'}
+                  // selected={it.response === 'No'}
                   onValueChange={() => handleOptionChange('Option 2')}
+                  disabled={true}
+                  // style={
+                  //   it.response === 'No'
+                  //     ? {backgroundColor: 'red'}
+                  //     : {backgroundColor: 'white'}
+                  // }
                 />
               </View>
             </View>
+            {/* ))} */}
 
             {/* <View style={WorkFlowStyles.OnlyNotesView}>
             <Text style={WorkFlowStyles.NOTESTEXT}>Notes</Text>
@@ -1852,7 +1868,7 @@ const WorkFlowSteps = ({
 
             <View style={{marginBottom: 5}}></View>
           </View>
-        ) : item.category === ContentTypes.NOTEONLY ? (
+        ) : ContentTypes.NOTEONLY === item.type ? (
           <View>
             <View style={WorkFlowStyles.mainItemView}>
               <View>

@@ -32,7 +32,7 @@ export const WorkflowLatestStyles = StyleSheet.create({
     fontWeight: 'bold',
     color: Colors.black3,
     fontFamily: FontsValues.SOFIAPROBOLD,
-    marginTop: 5,
+    marginTop: 8,
   },
   instructionStyle: {
     fontSize: 14,
