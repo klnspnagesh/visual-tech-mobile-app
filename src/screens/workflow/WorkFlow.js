@@ -32,12 +32,19 @@ const WorkFlow = ({route, navigation}) => {
   const sono = route.params.sono;
   const customerNum = route.params.custNo;
   const JobStatusValue = route.params.jobStatus;
-  const [checkbox1, setCheckbox1] = React.useState(false);
-  const [checkbox2, setCheckbox2] = React.useState(false);
-  const [checkbox3, setCheckbox3] = React.useState(false);
-  const [checkbox4, setCheckbox4] = React.useState(false);
-  const [checkbox5, setCheckbox5] = React.useState(false);
-  const [checkbox6, setCheckbox6] = React.useState(false);
+  const [AttachContentCheckbox, setAttachContentCheckbox] =
+    React.useState(false);
+  const [NumericCheckbox, setNumericCheckbox] = React.useState(false);
+  const [CompleteFormCheckbox, setCompleteFormCheckbox] = React.useState(false);
+  const [YesNoCheckbox, setYesNoCheckbox] = React.useState(false);
+  const [TableCheckbox, setTableCheckbox] = React.useState(false);
+  const [DropdownCheckbox, setDropdownCheckbox] = React.useState(false);
+  // const [checkbox1, setCheckbox1] = React.useState(false);
+  // const [checkbox2, setCheckbox2] = React.useState(false);
+  // const [checkbox3, setCheckbox3] = React.useState(false);
+  // const [checkbox4, setCheckbox4] = React.useState(false);
+  // const [checkbox5, setCheckbox5] = React.useState(false);
+  // const [checkbox6, setCheckbox6] = React.useState(false);
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
   const [tagViewExpanded, setTagViewExpanded] = React.useState({});
   const [CompleteWoModalVisible, setCompleteWoModalVisible] =
@@ -71,30 +78,54 @@ const WorkFlow = ({route, navigation}) => {
   const handleCheckbox = value => {
     console.log(value);
     switch (value) {
-      case 'checkbox1':
+      case 'AttachContentCheckbox':
         console.log(value);
-        setCheckbox1(!checkbox1);
+        setAttachContentCheckbox(!AttachContentCheckbox);
         break;
-      case 'checkbox2':
+      case 'NumericCheckbox':
         console.log(value);
-        setCheckbox2(!checkbox2);
+        setNumericCheckbox(!NumericCheckbox);
         break;
-      case 'checkbox3':
+      case 'CompleteFormCheckbox':
         console.log(value);
-        setCheckbox3(!checkbox3);
+        setCompleteFormCheckbox(!CompleteFormCheckbox);
         break;
-      case 'checkbox4':
+      case 'YesNoCheckbox':
         console.log(value);
-        setCheckbox4(!checkbox4);
+        setYesNoCheckbox(!YesNoCheckbox);
         break;
-      case 'checkbox5':
+      case 'TableCheckbox':
         console.log(value);
-        setCheckbox5(!checkbox5);
+        setTableCheckbox(!TableCheckbox);
         break;
-      case 'checkbox6':
+      case 'DropdownCheckbox':
         console.log(value);
-        setCheckbox6(!checkbox6);
+        setDropdownCheckbox(!DropdownCheckbox);
         break;
+      // case 'checkbox1':
+      //   console.log(value);
+      //   setCheckbox1(!checkbox1);
+      //   break;
+      // case 'checkbox2':
+      //   console.log(value);
+      //   setCheckbox2(!checkbox2);
+      //   break;
+      // case 'checkbox3':
+      //   console.log(value);
+      //   setCheckbox3(!checkbox3);
+      //   break;
+      // case 'checkbox4':
+      //   console.log(value);
+      //   setCheckbox4(!checkbox4);
+      //   break;
+      // case 'checkbox5':
+      //   console.log(value);
+      //   setCheckbox5(!checkbox5);
+      //   break;
+      // case 'checkbox6':
+      //   console.log(value);
+      //   setCheckbox6(!checkbox6);
+      //   break;
 
       default:
         break;
@@ -237,7 +268,14 @@ const WorkFlow = ({route, navigation}) => {
   };
 
   const setCompleteWoFun = () => {
-    if (checkbox3 && checkbox5 && checkbox6) {
+    if (
+      AttachContentCheckbox &&
+      NumericCheckbox &&
+      CompleteFormCheckbox &&
+      YesNoCheckbox &&
+      DropdownCheckbox &&
+      TableCheckbox
+    ) {
       setCompleteWoModalVisible(true);
     } else {
       Alert.alert('complete remaining steps');
@@ -257,12 +295,18 @@ const WorkFlow = ({route, navigation}) => {
       ) : (
         <View>
           {console.log(
-            checkbox1,
-            checkbox2,
-            checkbox3,
-            checkbox4,
-            checkbox5,
-            checkbox6,
+            AttachContentCheckbox,
+            NumericCheckbox,
+            CompleteFormCheckbox,
+            YesNoCheckbox,
+            TableCheckbox,
+            DropdownCheckbox,
+            // checkbox1,
+            // checkbox2,
+            // checkbox3,
+            // checkbox4,
+            // checkbox5,
+            // checkbox6,
           )}
           {workflows?.length > 0 ? (
             <View>
@@ -456,12 +500,18 @@ const WorkFlow = ({route, navigation}) => {
                             customerNum={customerNum}
                             onChange={handleWorkflowData}
                             handleCheckbox={handleCheckbox}
-                            checkbox1={checkbox1}
-                            checkbox2={checkbox2}
-                            checkbox3={checkbox3}
-                            checkbox4={checkbox4}
-                            checkbox5={checkbox5}
-                            checkbox6={checkbox6}
+                            AttachContentCheckbox={AttachContentCheckbox}
+                            CompleteFormCheckbox={CompleteFormCheckbox}
+                            NumericCheckbox={NumericCheckbox}
+                            YesNoCheckbox={YesNoCheckbox}
+                            TableCheckbox={TableCheckbox}
+                            DropdownCheckbox={DropdownCheckbox}
+                            // checkbox1={checkbox1}
+                            // checkbox2={checkbox2}
+                            // checkbox3={checkbox3}
+                            // checkbox4={checkbox4}
+                            // checkbox5={checkbox5}
+                            // checkbox6={checkbox6}
                             navigation={navigation}
                             workorder_workflow_step_notes={
                               item.notes.workorder_workflow_step_notes

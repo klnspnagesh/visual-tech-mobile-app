@@ -72,12 +72,18 @@ const WorkFlowSteps = ({
   onAddNote,
   sono,
   handleCheckbox,
-  checkbox1,
-  checkbox2,
-  checkbox3,
-  checkbox4,
-  checkbox5,
-  checkbox6,
+  AttachContentCheckbox,
+  CompleteFormCheckbox,
+  NumericCheckbox,
+  YesNoCheckbox,
+  DropdownCheckbox,
+  TableCheckbox,
+  // checkbox1,
+  // checkbox2,
+  // checkbox3,
+  // checkbox4,
+  // checkbox5,
+  // checkbox6,
 }) => {
   const JobStatusValue = route.params.jobStatus;
   console.log(item, custNo, route, 'page');
@@ -551,10 +557,10 @@ const WorkFlowSteps = ({
                   </View>
 
                   <TouchableOpacity
-                    onPress={() => handleCheckbox('checkbox1')}
+                    onPress={() => handleCheckbox('AttachContentCheckbox')}
                     activeOpacity={0.8}>
                     <View style={WorkFlowStyles.checkmarkView}>
-                      {checkbox1 ? (
+                      {AttachContentCheckbox ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={IconSizes.SMALL}
@@ -762,10 +768,10 @@ const WorkFlowSteps = ({
                   )} */}
 
                   <TouchableOpacity
-                    onPress={() => handleCheckbox('checkbox1')}
+                    onPress={() => handleCheckbox('NumericCheckbox')}
                     activeOpacity={0.8}>
                     <View style={WorkFlowStyles.checkmarkView}>
-                      {checkbox1 ? (
+                      {NumericCheckbox ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={IconSizes.SMALL}
@@ -795,35 +801,7 @@ const WorkFlowSteps = ({
                 </Text>
               </View>
             )}
-            <View style={WorkFlowStyles.textInptStyle}>
-              <View style={WorkFlowStyles.searchandtextView}>
-                <TextInput
-                  style={{
-                    marginTop: 1,
-                    height: 28, // Set the desired height
-                    borderColor: Colors.bgColor,
-                    borderWidth: 1,
-                    width: (WINDOWWIDTH * 70) / 100,
-                    borderRadius: 8,
-                    paddingHorizontal: 10,
-                    paddingVertical: 0, // Add some padding for better styling
-                  }}
-                  // onChangeText={text => this.setState({text})}
-                  // value={this.state.text}
-                  placeholder="Input Mileage Amount"
-                  placeholderTextColor="#CCCCCC"
-                />
-                <View style={WorkFlowStyles.customtxtinptView}>
-                  <TouchableOpacity>
-                    <View style={WorkFlowStyles.customTextInput}>
-                      <Text style={WorkFlowStyles.customText}>
-                        {Strings.MILES}
-                      </Text>
-                    </View>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            </View>
+
             {contentState ? (
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle}>
@@ -880,24 +858,35 @@ const WorkFlowSteps = ({
               )}
             </ScrollView>
 
-            {/* <View style={WorkFlowStyles.OnlyNotesView}>
-            <Text style={WorkFlowStyles.NOTESTEXT}>Notes</Text>
-            <TouchableOpacity onPress={() => setShowNotes(!showNotes)}>
-              {showNotes ? (
-                <Icon
-                  name={Strings.ARROWDOWN} // Icon for true condition
-                  size={IconSizes.VERYSMALL}
-                  style={{marginTop: 4, marginLeft: 4, color: 'black'}}
+            <View style={WorkFlowStyles.textInptStyle}>
+              <View style={WorkFlowStyles.searchandtextView}>
+                <TextInput
+                  style={{
+                    marginTop: 1,
+                    height: 28, // Set the desired height
+                    borderColor: Colors.bgColor,
+                    borderWidth: 1,
+                    width: (WINDOWWIDTH * 70) / 100,
+                    borderRadius: 8,
+                    paddingHorizontal: 10,
+                    paddingVertical: 0, // Add some padding for better styling
+                  }}
+                  // onChangeText={text => this.setState({text})}
+                  // value={this.state.text}
+                  placeholder="Input Mileage Amount"
+                  placeholderTextColor="#CCCCCC"
                 />
-              ) : (
-                <Icon
-                  name={Strings.CHEVRONBACK} // Icon for false condition
-                  size={IconSizes.VERYSMALL}
-                  style={{marginTop: 4, marginLeft: 4, color: 'black'}}
-                />
-              )}
-            </TouchableOpacity>
-          </View> */}
+                <View style={WorkFlowStyles.customtxtinptView}>
+                  <TouchableOpacity>
+                    <View style={WorkFlowStyles.customTextInput}>
+                      <Text style={WorkFlowStyles.customText}>
+                        {Strings.MILES}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </View>
             {showNotes && workflownotes && workflownotes.length > 0 ? (
               <View>
                 <View>
@@ -941,8 +930,10 @@ const WorkFlowSteps = ({
                         <Text style={WorkflowLatestStyles.StepName}>
                           {item.category}
                         </Text>
+
                         <Text style={WorkFlowStyles.required}>*</Text>
-                        <TouchableOpacity>
+
+                        <TouchableOpacity onPress={showPdfFun}>
                           <Image
                             source={require('../../assets/Images/eye_main.png')}
                             style={{
@@ -1019,10 +1010,10 @@ const WorkFlowSteps = ({
                   )} */}
 
                   <TouchableOpacity
-                    onPress={() => handleCheckbox('checkbox1')}
+                    onPress={() => handleCheckbox('CompleteFormCheckbox')}
                     activeOpacity={0.8}>
                     <View style={WorkFlowStyles.checkmarkView}>
-                      {checkbox1 ? (
+                      {CompleteFormCheckbox ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={IconSizes.SMALL}
@@ -1230,10 +1221,10 @@ const WorkFlowSteps = ({
                     ''
                   )} */}
                   <TouchableOpacity
-                    onPress={() => handleCheckbox('checkbox5')}
+                    onPress={() => handleCheckbox('TableCheckbox')}
                     activeOpacity={0.8}>
                     <View style={WorkFlowStyles.checkmarkView}>
-                      {checkbox5 ? (
+                      {TableCheckbox ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={IconSizes.SMALL}
@@ -1428,10 +1419,10 @@ const WorkFlowSteps = ({
                   )} */}
 
                   <TouchableOpacity
-                    onPress={() => handleCheckbox('checkbox1')}
+                    onPress={() => handleCheckbox('DropdownCheckbox')}
                     activeOpacity={0.8}>
                     <View style={WorkFlowStyles.checkmarkView}>
-                      {checkbox1 ? (
+                      {DropdownCheckbox ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={IconSizes.SMALL}
@@ -1520,6 +1511,7 @@ const WorkFlowSteps = ({
             </ScrollView>
 
             <TouchableOpacity
+              style={{marginTop: 5}}
               onPress={() => setDropDownExpanded(!isDropDownExpanded)}>
               <View style={WorkFlowStyles.dropDownMainView}>
                 <View style={WorkFlowStyles.dropDownSubView}>
@@ -1708,10 +1700,10 @@ const WorkFlowSteps = ({
                   )} */}
 
                   <TouchableOpacity
-                    onPress={() => handleCheckbox('checkbox1')}
+                    onPress={() => handleCheckbox('YesNoCheckbox')}
                     activeOpacity={0.8}>
                     <View style={WorkFlowStyles.checkmarkView}>
-                      {checkbox1 ? (
+                      {YesNoCheckbox ? (
                         <Icon
                           name={IconNames.CHECKMARK}
                           size={IconSizes.SMALL}
