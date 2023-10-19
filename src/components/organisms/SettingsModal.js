@@ -9,7 +9,7 @@ import {
 import Icon from 'react-native-vector-icons/Ionicons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {LogoutNavigation} from '../../navigation/SubNavigation';
-import {LOGIN,WINDOWWIDTH} from '../../utils/constants';
+import {LOGIN, WINDOWWIDTH} from '../../utils/constants';
 import ChangePasswordModal from './ChangePasswordModal';
 import UpdateModal from './UpdateModal';
 import {
@@ -21,8 +21,12 @@ import {
 import Colors from '../../utils/Colors';
 import CustomText from '../atoms/CustomText';
 import Strings from '../../utils/Strings';
-
-
+import db from '../../sqlDatabase/SqliteMainDb';
+import {
+  transactionqueries,
+  maintenancequeries,
+  dropqueries,
+} from '../../sqlDatabase/Script.json';
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const [changePswdModalVisible, setchangePswdModalVisible] =
@@ -36,6 +40,21 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
       navigation: navigation,
     });
   };
+
+  // const logoutFun = () => {
+  //   db.transaction(tx => {
+  //     dropqueries.forEach(query => {
+  //       tx.executeSql(query, [], (_, resultSet) => {
+  //         console.log(`Drop All Query executed: ${query}`);
+  //       });
+  //     });
+  //   });
+  //   AsyncStorage.clear();
+  //   LogoutNavigation({
+  //     to: 'LOGIN',
+  //     navigation: navigation,
+  //   });
+  // };
   return (
     <View>
       <Modal
@@ -48,7 +67,10 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
             <TouchableWithoutFeedback style={styles.settingsmodalView}>
               <View style={styles.settingsmodalView}>
                 <View style={styles.settingstxtView}>
-                  <CustomText txtStyle={styles.headertext} text={Strings.SETTINGS} />
+                  <CustomText
+                    txtStyle={styles.headertext}
+                    text={Strings.SETTINGS}
+                  />
                 </View>
 
                 <TouchableOpacity

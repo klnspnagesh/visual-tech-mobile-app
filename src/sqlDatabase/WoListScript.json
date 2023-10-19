@@ -1,0 +1,246 @@
+{
+    "WorkOrderscriptList": [
+      {
+        "id": "1740",
+        "description": "Cmnts",
+        "request_date": "2022-08-10T04:00:00.000Z",
+        "problem_code": "",
+        "status": "Completed",
+        "branch": "",
+        "equipment_count": 4,
+        "library_count": 5,
+        "workflow_count": 1,
+  
+        "Customer": {
+          "id": 50,
+          "name": "Sudheer",
+          "phone": "8471327055",
+          "email": "",
+          "longitude": "",
+          "latitude": "",
+          "address": {
+            "street_1": "6526 Clarendon Hills Rd.",
+            "street_2": "",
+            "city": "Willow Brook",
+            "state": "IL",
+            "zip": "0"
+          }
+        },
+        "Technician": {
+          "id": 124,
+          "name": "Madhuri",
+          "email": "email@email.com",
+          "phone": "54455783",
+          "description": "technician description"
+        },
+        "attachments": [
+          {
+            "id": 17,
+            "attachment_type": "Workflow",
+            "file_type": "image/jpeg",
+            "customer_id": 50,
+            "company_id": 1,
+            "workorder_id":"1740",
+            "equipment_id": 0,
+            "woworkflowid": 734,
+            "wostepid": 5441,
+            "technician_id": 124,
+            "attachment_name": "IMG-20230815-WA0023.jpg",
+            "thumbnail": "data:image/jpeg;base64,/9j/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAA+AEgDASIAAhEBAxEB/8QAGwAAAwEBAQEBAAAAAAAAAAAAAAYHBAUIAgP/xAA1EAABAwIDBgMGBQUAAAAAAAABAgMEABEFBhIHITFBUWETFEIicYGRocEVJXKx4TJSYqLw/8QAGgEAAwADAQAAAAAAAAAAAAAAAwQFAAEGAv/EACwRAAEEAgEBBgUFAAAAAAAAAAEAAgMEBREhEiIxQVFhcRMUFSPhQ1ORofD/2gAMAwEAAhEDEQA/APU9ZcQnRMPZ8ac+0yjhdZAv7utaqle06a/iD/kGI/jNtn+sRVEg9ln7Ck71sVITJ3nwTlCp83MIydDxPom57O2XWiQvEWTz3C9YXtpGXW+Dy1/pRUgODvEe1GkA9mf4rZguWxLkgPNrQd5s+iyUpHFZHEgXAA5k2qJWyty3IIo2gE+6v2sVj6URmme4geWufIBUZ3argKAdCZCrf4Vke2uYYCfBiuK/USPtSvIOX0OeVU/NSokoDiSnSDu9OnTbiOHx50u4rgRYnOsIQFuISlwFhF0utquEuBPFO8EKTwB4bjuo3xfrRfFDgQO/hTsW/F3ZfhOa4E923bH9a1/uU/na81c2w4KF91nSPtTLlTPsLMEsRkx3I7xFxdWoH5VE0YHMcUAiDLUeVo6j9qqmzHK+KYUjzqnERkPGy2HWTrIHxFux31Mx9+5PMGnZHjwPwq2Ux2Pr1y5nDvDk/lUqiiiupXHoooqT7Xc4TMOUzFwWe6w7f20pYIv31n9hQLE7a7C9yWtWmVYzI9Vew6Uh5jkA5meYccCPFjmOglVgCTqTwI47xxG+oi/mjNEgknF5hSodQK40uZjjspEoTnlPpFruHUlQ5hQ4EUhHmouobadKM/NxSjp6SE8Tcs4irEC0mM4QTotv09ff268qfMovMRs1F1+ShEfDoHknHFKOlTylhRQLk30hIvvNtQ61IRnLMJi+C6CE20+zKcCSPdxt2vS5JfnSHLrdUlKRZKGzpSkdAP8Aied6atZuLp+3yf4Xn6nDXH2+SvW4zVgV7fi0MHhYugV04suPLRrivtPI6trCh9K8WlEi+9xZ7nfVn2CN+BIeVKM8PubkWZV4Sh3NiPqKUrZN00gYQOUanl3WJRGWjn1VyoooquryKS8T2cYJic1yXOXOefcN1KVIJ/cU6UUOWFko1INoM1eOcalaCPVIB2UZbItpm27P/wAVzsU2cZQwpoOTBimhV97a1uWtxvpSbVUK5OYW2fDiPzZnl4cd9LjqVD2XeSUntqIPwpZ9KHXYYN+yHHjqXV24xpIbezrJrzi0Idnp0blKL5Cb3ta5Ta9za3Gv0gbKsozWA/FdnOtKJsRI42JH9vUGtkxnAmnx+dsNanw6hBF9Si8lyyupvYDmAa7eTMKjRGjNgzUy40lpISpCbBVlrVq/3t8KE2n2gHxDXmjuxmN6CWAb8tLjMbJMqtLCjGkuW5LkGx+Vqd8NgxsMgsw4LQZjMp0oQCbAfGtNFOxwRxcsaAhxVooeY2gewRRRRRUdFFFFYsXw6VBtZQLqANh1NIk2dmKbG8GXgqXmiQpSCweINx6uRp+ooUkZfrTiPZBliMmtOI9lNUNYshzWnLzIXZCdXlydyCCj1cilPyHStcXEs0RmlNs4Khtu5WEpaJupRJV6up+tP9FCNd5/UKB8o79wrJhTsh7DYrs5oMyltpU62PSq28VroopkDQ0nGjQ0iiiitra//9k=",
+            "thumbnail_name": "thumbnails-IMG-20230815-WA0023.jpg"
+          }
+        ],
+        "tags": [
+          {
+            "id": 1740,
+            "name": "tag1740",
+            "color": "#b8e986"
+          }
+        ],
+        "notes": [
+          {
+            "id": 4660,
+            "date_created": "2023-07-28T06:38:07.145Z",
+            "owner": 124,
+            "content": "Equipment Data",
+            "title": "Equipment Data"
+          },
+          {
+            "id": 4673,
+            "date_created": "2023-07-28T10:20:32.728Z",
+            "owner": 124,
+            "content": "Testing by Vijay Mohan @15:51",
+            "title": "hey"
+          },
+          {
+            "id": 4676,
+            "date_created": "2023-07-28T10:37:45.808Z",
+            "owner": 124,
+            "content": "vijay testing again",
+            "title": "hey"
+          }
+        ]
+      },
+      {
+        "id": "1701",
+        "description": "Cmnts",
+        "request_date": "2022-08-10T04:00:00.000Z",
+        "problem_code": "",
+        "status": "In Progress",
+        "branch": "",
+        "equipment_count": 4,
+        "library_count": 5,
+        "workflow_count": 1,
+  
+        "Customer": {
+          "id": 48,
+          "name": "Nagesh",
+          "phone": "8471327055",
+          "email": "",
+          "longitude": "",
+          "latitude": "",
+          "address": {
+            "street_1": "6526 Clarendon Hills Rd.",
+            "street_2": "",
+            "city": "Willow Brook",
+            "state": "IL",
+            "zip": "0"
+          }
+        },
+        "Technician": {
+          "id": 124,
+          "name": "testing1701",
+          "email": "testing1701@email.com",
+          "phone": "54455783",
+          "description": "technician description"
+        },
+        "attachments": [
+          {
+            "id": 14,
+            "attachment_type": "Workflow",
+            "file_type": "image/jpeg",
+            "customer_id": 48,
+            "company_id": 1,
+            "workorder_id":"1701",
+            "equipment_id": 0,
+            "woworkflowid": 734,
+            "wostepid": 5441,
+            "technician_id": 124,
+            "attachment_name": "IMG-20230815-WA0023.jpg",
+            "thumbnail": "data:image/jpeg;base64,/9j/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAA+AEgDASIAAhEBAxEB/8QAGwAAAwEBAQEBAAAAAAAAAAAAAAYHBAUIAgP/xAA1EAABAwIDBgMGBQUAAAAAAAABAgMEABEFBhIHITFBUWETFEIicYGRocEVJXKx4TJSYqLw/8QAGgEAAwADAQAAAAAAAAAAAAAAAwQFAAEGAv/EACwRAAEEAgEBBgUFAAAAAAAAAAEAAgMEBREhEiIxQVFhcRMUFSPhQ1ORofD/2gAMAwEAAhEDEQA/APU9ZcQnRMPZ8ac+0yjhdZAv7utaqle06a/iD/kGI/jNtn+sRVEg9ln7Ck71sVITJ3nwTlCp83MIydDxPom57O2XWiQvEWTz3C9YXtpGXW+Dy1/pRUgODvEe1GkA9mf4rZguWxLkgPNrQd5s+iyUpHFZHEgXAA5k2qJWyty3IIo2gE+6v2sVj6URmme4geWufIBUZ3argKAdCZCrf4Vke2uYYCfBiuK/USPtSvIOX0OeVU/NSokoDiSnSDu9OnTbiOHx50u4rgRYnOsIQFuISlwFhF0utquEuBPFO8EKTwB4bjuo3xfrRfFDgQO/hTsW/F3ZfhOa4E923bH9a1/uU/na81c2w4KF91nSPtTLlTPsLMEsRkx3I7xFxdWoH5VE0YHMcUAiDLUeVo6j9qqmzHK+KYUjzqnERkPGy2HWTrIHxFux31Mx9+5PMGnZHjwPwq2Ux2Pr1y5nDvDk/lUqiiiupXHoooqT7Xc4TMOUzFwWe6w7f20pYIv31n9hQLE7a7C9yWtWmVYzI9Vew6Uh5jkA5meYccCPFjmOglVgCTqTwI47xxG+oi/mjNEgknF5hSodQK40uZjjspEoTnlPpFruHUlQ5hQ4EUhHmouobadKM/NxSjp6SE8Tcs4irEC0mM4QTotv09ff268qfMovMRs1F1+ShEfDoHknHFKOlTylhRQLk30hIvvNtQ61IRnLMJi+C6CE20+zKcCSPdxt2vS5JfnSHLrdUlKRZKGzpSkdAP8Aied6atZuLp+3yf4Xn6nDXH2+SvW4zVgV7fi0MHhYugV04suPLRrivtPI6trCh9K8WlEi+9xZ7nfVn2CN+BIeVKM8PubkWZV4Sh3NiPqKUrZN00gYQOUanl3WJRGWjn1VyoooquryKS8T2cYJic1yXOXOefcN1KVIJ/cU6UUOWFko1INoM1eOcalaCPVIB2UZbItpm27P/wAVzsU2cZQwpoOTBimhV97a1uWtxvpSbVUK5OYW2fDiPzZnl4cd9LjqVD2XeSUntqIPwpZ9KHXYYN+yHHjqXV24xpIbezrJrzi0Idnp0blKL5Cb3ta5Ta9za3Gv0gbKsozWA/FdnOtKJsRI42JH9vUGtkxnAmnx+dsNanw6hBF9Si8lyyupvYDmAa7eTMKjRGjNgzUy40lpISpCbBVlrVq/3t8KE2n2gHxDXmjuxmN6CWAb8tLjMbJMqtLCjGkuW5LkGx+Vqd8NgxsMgsw4LQZjMp0oQCbAfGtNFOxwRxcsaAhxVooeY2gewRRRRRUdFFFFYsXw6VBtZQLqANh1NIk2dmKbG8GXgqXmiQpSCweINx6uRp+ooUkZfrTiPZBliMmtOI9lNUNYshzWnLzIXZCdXlydyCCj1cilPyHStcXEs0RmlNs4Khtu5WEpaJupRJV6up+tP9FCNd5/UKB8o79wrJhTsh7DYrs5oMyltpU62PSq28VroopkDQ0nGjQ0iiiitra//9k=",
+            "thumbnail_name": "thumbnails-IMG-20230815-WA0023.jpg"
+          }
+        ],
+        "tags": [
+          {
+            "id": 406,
+            "name": "oneplus",
+            "color": "#b8e986"
+          }
+        ]
+      },
+      {
+        "id": "1752",
+        "description": "Cmnts",
+        "request_date": "2023-09-28T04:00:00.000Z",
+        "problem_code": "",
+        "status": "In Progress",
+        "branch": "",
+        "equipment_count": 4,
+        "library_count": 5,
+        "workflow_count": 1,
+  
+        "Customer": {
+          "id": 34,
+          "name": "Nagesh",
+          "phone": "8471327055",
+          "email": "",
+          "longitude": "",
+          "latitude": "",
+          "address": {
+            "street_1": "6526 Clarendon Hills Rd.",
+            "street_2": "",
+            "city": "Willow Brook",
+            "state": "IL",
+            "zip": "0"
+          }
+        },
+        "Technician": {
+          "id": 124,
+          "name": "1752tech",
+          "email": "1752tech@email.com",
+          "phone": "54455783",
+          "description": "1752tech description"
+        },
+        "attachments": [
+          {
+            "id": 12,
+            "attachment_type": "Workflow",
+            "file_type": "image/jpeg",
+            "customer_id": 34,
+            "company_id": 1,
+            "workorder_id":"1752",
+            "equipment_id": 0,
+            "woworkflowid": 734,
+            "wostepid": 5441,
+            "technician_id": 124,
+            "attachment_name": "IMG-20230815-WA0023.jpg",
+            "thumbnail": "data:image/jpeg;base64,/9j/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAA+AEgDASIAAhEBAxEB/8QAGwAAAwEBAQEBAAAAAAAAAAAAAAYHBAUIAgP/xAA1EAABAwIDBgMGBQUAAAAAAAABAgMEABEFBhIHITFBUWETFEIicYGRocEVJXKx4TJSYqLw/8QAGgEAAwADAQAAAAAAAAAAAAAAAwQFAAEGAv/EACwRAAEEAgEBBgUFAAAAAAAAAAEAAgMEBREhEiIxQVFhcRMUFSPhQ1ORofD/2gAMAwEAAhEDEQA/APU9ZcQnRMPZ8ac+0yjhdZAv7utaqle06a/iD/kGI/jNtn+sRVEg9ln7Ck71sVITJ3nwTlCp83MIydDxPom57O2XWiQvEWTz3C9YXtpGXW+Dy1/pRUgODvEe1GkA9mf4rZguWxLkgPNrQd5s+iyUpHFZHEgXAA5k2qJWyty3IIo2gE+6v2sVj6URmme4geWufIBUZ3argKAdCZCrf4Vke2uYYCfBiuK/USPtSvIOX0OeVU/NSokoDiSnSDu9OnTbiOHx50u4rgRYnOsIQFuISlwFhF0utquEuBPFO8EKTwB4bjuo3xfrRfFDgQO/hTsW/F3ZfhOa4E923bH9a1/uU/na81c2w4KF91nSPtTLlTPsLMEsRkx3I7xFxdWoH5VE0YHMcUAiDLUeVo6j9qqmzHK+KYUjzqnERkPGy2HWTrIHxFux31Mx9+5PMGnZHjwPwq2Ux2Pr1y5nDvDk/lUqiiiupXHoooqT7Xc4TMOUzFwWe6w7f20pYIv31n9hQLE7a7C9yWtWmVYzI9Vew6Uh5jkA5meYccCPFjmOglVgCTqTwI47xxG+oi/mjNEgknF5hSodQK40uZjjspEoTnlPpFruHUlQ5hQ4EUhHmouobadKM/NxSjp6SE8Tcs4irEC0mM4QTotv09ff268qfMovMRs1F1+ShEfDoHknHFKOlTylhRQLk30hIvvNtQ61IRnLMJi+C6CE20+zKcCSPdxt2vS5JfnSHLrdUlKRZKGzpSkdAP8Aied6atZuLp+3yf4Xn6nDXH2+SvW4zVgV7fi0MHhYugV04suPLRrivtPI6trCh9K8WlEi+9xZ7nfVn2CN+BIeVKM8PubkWZV4Sh3NiPqKUrZN00gYQOUanl3WJRGWjn1VyoooquryKS8T2cYJic1yXOXOefcN1KVIJ/cU6UUOWFko1INoM1eOcalaCPVIB2UZbItpm27P/wAVzsU2cZQwpoOTBimhV97a1uWtxvpSbVUK5OYW2fDiPzZnl4cd9LjqVD2XeSUntqIPwpZ9KHXYYN+yHHjqXV24xpIbezrJrzi0Idnp0blKL5Cb3ta5Ta9za3Gv0gbKsozWA/FdnOtKJsRI42JH9vUGtkxnAmnx+dsNanw6hBF9Si8lyyupvYDmAa7eTMKjRGjNgzUy40lpISpCbBVlrVq/3t8KE2n2gHxDXmjuxmN6CWAb8tLjMbJMqtLCjGkuW5LkGx+Vqd8NgxsMgsw4LQZjMp0oQCbAfGtNFOxwRxcsaAhxVooeY2gewRRRRRUdFFFFYsXw6VBtZQLqANh1NIk2dmKbG8GXgqXmiQpSCweINx6uRp+ooUkZfrTiPZBliMmtOI9lNUNYshzWnLzIXZCdXlydyCCj1cilPyHStcXEs0RmlNs4Khtu5WEpaJupRJV6up+tP9FCNd5/UKB8o79wrJhTsh7DYrs5oMyltpU62PSq28VroopkDQ0nGjQ0iiiitra//9k=",
+            "thumbnail_name": "thumbnails-IMG-20230815-WA0023.jpg"
+          },
+          {
+            "id": 11,
+            "attachment_type": "Workflow",
+            "file_type": "image/jpeg",
+            "customer_id": 34,
+            "company_id": 1,
+            "workorder_id":"1752",
+            "equipment_id": 0,
+            "woworkflowid": 734,
+            "wostepid": 5441,
+            "technician_id": 124,
+            "attachment_name": "IMG-20230815-WA0023.jpg",
+            "thumbnail": "data:image/jpeg;base64,/9j/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAA+AEgDASIAAhEBAxEB/8QAGwAAAwEBAQEBAAAAAAAAAAAAAAYHBAUIAgP/xAA1EAABAwIDBgMGBQUAAAAAAAABAgMEABEFBhIHITFBUWETFEIicYGRocEVJXKx4TJSYqLw/8QAGgEAAwADAQAAAAAAAAAAAAAAAwQFAAEGAv/EACwRAAEEAgEBBgUFAAAAAAAAAAEAAgMEBREhEiIxQVFhcRMUFSPhQ1ORofD/2gAMAwEAAhEDEQA/APU9ZcQnRMPZ8ac+0yjhdZAv7utaqle06a/iD/kGI/jNtn+sRVEg9ln7Ck71sVITJ3nwTlCp83MIydDxPom57O2XWiQvEWTz3C9YXtpGXW+Dy1/pRUgODvEe1GkA9mf4rZguWxLkgPNrQd5s+iyUpHFZHEgXAA5k2qJWyty3IIo2gE+6v2sVj6URmme4geWufIBUZ3argKAdCZCrf4Vke2uYYCfBiuK/USPtSvIOX0OeVU/NSokoDiSnSDu9OnTbiOHx50u4rgRYnOsIQFuISlwFhF0utquEuBPFO8EKTwB4bjuo3xfrRfFDgQO/hTsW/F3ZfhOa4E923bH9a1/uU/na81c2w4KF91nSPtTLlTPsLMEsRkx3I7xFxdWoH5VE0YHMcUAiDLUeVo6j9qqmzHK+KYUjzqnERkPGy2HWTrIHxFux31Mx9+5PMGnZHjwPwq2Ux2Pr1y5nDvDk/lUqiiiupXHoooqT7Xc4TMOUzFwWe6w7f20pYIv31n9hQLE7a7C9yWtWmVYzI9Vew6Uh5jkA5meYccCPFjmOglVgCTqTwI47xxG+oi/mjNEgknF5hSodQK40uZjjspEoTnlPpFruHUlQ5hQ4EUhHmouobadKM/NxSjp6SE8Tcs4irEC0mM4QTotv09ff268qfMovMRs1F1+ShEfDoHknHFKOlTylhRQLk30hIvvNtQ61IRnLMJi+C6CE20+zKcCSPdxt2vS5JfnSHLrdUlKRZKGzpSkdAP8Aied6atZuLp+3yf4Xn6nDXH2+SvW4zVgV7fi0MHhYugV04suPLRrivtPI6trCh9K8WlEi+9xZ7nfVn2CN+BIeVKM8PubkWZV4Sh3NiPqKUrZN00gYQOUanl3WJRGWjn1VyoooquryKS8T2cYJic1yXOXOefcN1KVIJ/cU6UUOWFko1INoM1eOcalaCPVIB2UZbItpm27P/wAVzsU2cZQwpoOTBimhV97a1uWtxvpSbVUK5OYW2fDiPzZnl4cd9LjqVD2XeSUntqIPwpZ9KHXYYN+yHHjqXV24xpIbezrJrzi0Idnp0blKL5Cb3ta5Ta9za3Gv0gbKsozWA/FdnOtKJsRI42JH9vUGtkxnAmnx+dsNanw6hBF9Si8lyyupvYDmAa7eTMKjRGjNgzUy40lpISpCbBVlrVq/3t8KE2n2gHxDXmjuxmN6CWAb8tLjMbJMqtLCjGkuW5LkGx+Vqd8NgxsMgsw4LQZjMp0oQCbAfGtNFOxwRxcsaAhxVooeY2gewRRRRRUdFFFFYsXw6VBtZQLqANh1NIk2dmKbG8GXgqXmiQpSCweINx6uRp+ooUkZfrTiPZBliMmtOI9lNUNYshzWnLzIXZCdXlydyCCj1cilPyHStcXEs0RmlNs4Khtu5WEpaJupRJV6up+tP9FCNd5/UKB8o79wrJhTsh7DYrs5oMyltpU62PSq28VroopkDQ0nGjQ0iiiitra//9k=",
+            "thumbnail_name": "thumbnails-IMG-20230815-WA0023.jpg"
+          }
+        ],
+        "tags": [
+          {
+            "id": 234,
+            "name": "1752tag",
+            "color": "#b8e986"
+          },
+          {
+            "id": 238,
+            "name": "1752tag",
+            "color": "#b8e986"
+          }
+        ],
+        "notes": [
+          {
+            "id": 4669,
+            "date_created": "2023-07-28T06:38:07.145Z",
+            "owner": 124,
+            "content": "note 1752 1",
+            "title": "1752"
+          },
+          {
+            "id": 4673,
+            "date_created": "2023-07-28T10:20:32.728Z",
+            "owner": 124,
+            "content": "note 1752 1",
+            "title": "1752"
+          },
+          {
+            "id": 4644,
+            "date_created": "2023-07-28T10:37:45.808Z",
+            "owner": 124,
+            "content": "note 1752 1",
+            "title": "1752"
+          }
+        ]
+      }
+     
+    ]
+  }
+  

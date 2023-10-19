@@ -7,6 +7,7 @@ import {
   ScrollView,
   FlatList,
   TextInput,
+  Alert,
 } from 'react-native';
 import {useIsFocused} from '@react-navigation/native';
 import {WorkFlowStyles} from './WorkFlowStyles';
@@ -47,6 +48,7 @@ import {FontsFamily} from '../../utils/Values';
 import {WorkflowLatestStyles} from './WorkflowLatestStyles';
 import CustomRadioButton from './CustomRadioButon';
 import RNFS from 'react-native-fs';
+import db from '../../sqlDatabase/SqliteMainDb';
 
 const DEFAULT_HEIGHT = 500;
 const DEFAULT_WITH = 600;
@@ -130,14 +132,16 @@ const WorkFlowSteps = ({
   const [showNotes, setShowNotes] = React.useState(true);
   const [option1, setOption1] = React.useState(false);
   const [option2, setOption2] = React.useState(false);
+  const [addInput, setaddinput] = React.useState(false);
   const [noteState, setNoteState] = React.useState(false);
   const [contentState, setContentState] = React.useState(
     item?.attachment_list.length > 0 ? true : false,
   );
   const [selectedRadioOption, setSelectedRadioOption] = React.useState(null);
 
-  const handleOptionChange = option => {
-    setSelectedRadioOption(option);
+  const handleOptionChange = (item, addInput) => {
+    setSelectedRadioOption(addInput);
+    addinputFunction(item, addInput);
   };
 
   const isFocused = useIsFocused();
@@ -438,6 +442,159 @@ const WorkFlowSteps = ({
       if (err.message !== Strings.USERCALLEDIMGSECTION) {
         console.error(err);
       }
+    }
+  };
+
+  const testingFunction = async item => {
+    const GlobalTextInput = '';
+    db.transaction(tx => {
+      // console.log(addInput, results, 'line455');
+      tx.executeSql(
+        // 'SELECT * from work_order_step',
+        // [],
+        'SELECT * from work_order_step  WHERE  work_order_step_id = ?',
+        [item.workorder_step_id], // Replace with the correct value
+
+        (_tx, res) => {
+          console.log(res, 'line458');
+
+          // setaddinput(res)
+
+          for (let i = 0; i < res.rows.length; i++) {
+            console.log('selecting' + i + ':', res.rows.item(0).content_note);
+          }
+          const GlobalTextInput = res.rows.item(0).content_note;
+          return GlobalTextInput;
+          // resolve(); // Resolve this inner promise after inserting and selecting the tag
+        },
+        error => {
+          console.log('Error selecting tags', error);
+          // reject(error);
+        },
+      );
+    });
+  };
+
+  const addinputFunction = async (item, addInput) => {
+    console.log(
+      addInput,
+      item.work_order_workflow_id,
+      item.workflow_step_id,
+      sono,
+      'insertfunc before',
+    );
+    try {
+      await new Promise(async (resolve, reject) => {
+        // const length = await testingFunction(item);
+        console.log(item.workorder_step_id, 'idline490');
+        db.transaction(tx => {
+          tx.executeSql(
+            'SELECT * from work_order_step  where  work_order_step_id = ?',
+            [item.workorder_step_id],
+            (_tx, res) => {
+              console.log(res, 'line500');
+
+              setaddinput(res.content_note);
+              // for (let i = 0; i < res.rows.length; i++) {
+              //   console.log('selecting' + i + ':', res.rows.item(i));
+              // }
+              // return res.rows.length;
+              // resolve(); // Resolve this inner promise after inserting and selecting the tag
+
+              if (
+                res === undefined ||
+                res.rows.length === 0 ||
+                res.rows.length === undefined
+              ) {
+                db.transaction(tx => {
+                  tx.executeSql(
+                    'INSERT INTO work_order_step(work_order_id,workflow_id,step_id,work_order_step_id,content_note,workorder_workflow_id) VALUES (?,?,?,?,?,?)',
+                    [
+                      sono,
+                      item.workflow_id,
+                      item.workflow_step_id,
+                      item.workorder_step_id,
+                      addInput,
+                      item.work_order_workflow_id,
+                    ],
+                    (tx, results) => {
+                      console.log(addInput, results, 'line455');
+                      tx.executeSql(
+                        'SELECT * from work_order_step',
+                        [], // Replace with the correct value
+                        (_tx, res) => {
+                          console.log(res, 'inserted');
+                          for (let i = 0; i < res.rows.length; i++) {
+                            console.log('line472' + i + ':', res.rows.item(i));
+                          }
+                          resolve(); // Resolve this inner promise after inserting and selecting the tag
+                        },
+                        error => {
+                          console.log('Error selecting tags', error);
+                          reject(error);
+                        },
+                      );
+                    },
+                    error => {
+                      console.log('Error inserting work_order_step', error);
+                      reject(error);
+                    },
+                  );
+                });
+              } else {
+                console.log('logging');
+                db.transaction(tx => {
+                  tx.executeSql(
+                    'UPDATE work_order_step set content_note= ? WHERE work_order_step_id = ?',
+                    [addInput, item.workorder_step_id],
+                    (tx, res) => {
+                      console.log(res, 'updated');
+
+                      tx.executeSql(
+                        'SELECT * from work_order_step',
+                        [], // Replace with the correct value
+                        (_tx, res) => {
+                          console.log(res, 'updateline556');
+                          for (let i = 0; i < res.rows.length; i++) {
+                            console.log('final' + i + ':', res.rows.item(i));
+                          }
+                          resolve(); // Resolve this inner promise after inserting and selecting the tag
+                        },
+                        error => {
+                          console.log('Error selecting tags', error);
+                          reject(error);
+                        },
+                      );
+
+                      // for (let i = 0; i < results.rows.length; i++) {
+                      //   console.log(
+                      //     'lineupdate' + i + ':',
+                      //     results.rows.item(i),
+                      //   );
+                      // }
+                      // resolve(); // Resolve this inner promise after inserting and selecting the tag
+
+                      // error => {
+                      //   console.log('Error selecting tags', error);
+                      //   reject(error);
+                      // };
+                    },
+                    error => {
+                      console.log('Error inserting work_order_step', error);
+                      reject(error);
+                    },
+                  );
+                });
+              }
+            },
+          );
+        });
+      });
+
+      //  return res.rows.length;
+      //       resolve(); // Resolve this inner promise after inserting and selecting the tag
+    } catch (error) {
+      console.log(error);
     }
   };
 
@@ -848,6 +1005,9 @@ const WorkFlowSteps = ({
             </ScrollView>
 
             <View style={WorkFlowStyles.textInptStyle}>
+              {/* <View>
+                <Text>{item}</Text>
+              </View> */}
               <View style={WorkFlowStyles.searchandtextView}>
                 <TextInput
                   style={{
@@ -860,8 +1020,11 @@ const WorkFlowSteps = ({
                     paddingHorizontal: 10,
                     paddingVertical: 0, // Add some padding for better styling
                   }}
-                  // onChangeText={text => this.setState({text})}
-                  // value={this.state.text}
+                  onChangeText={text => setaddinput(text)} // Changed from {text} to text
+                  value={() => testingFunction(item)}
+                  //  value={addInput}
+                  // onChangeText={addInput => addinputFunction(item, addInput)}
+                  onBlur={() => addinputFunction(item, addInput)} // Wrapped the function in an arrow function
                   placeholder="Input Mileage Amount"
                   placeholderTextColor="#CCCCCC"
                 />
@@ -1541,9 +1704,12 @@ const WorkFlowSteps = ({
                       setDropDownExpanded(false);
                     }}>
                     <View style={WorkFlowStyles.dropDownSubView}>
-                      <Text style={WorkFlowStyles.dropdownStatusTxt}>
-                        {it.response}
-                      </Text>
+                      <TouchableOpacity
+                        onPress={() => addinputFunction(item, it.choice_id)}>
+                        <Text style={WorkFlowStyles.dropdownStatusTxt}>
+                          {it.response}
+                        </Text>
+                      </TouchableOpacity>
                     </View>
                   </TouchableOpacity>
                 ))}
@@ -1794,33 +1960,33 @@ const WorkFlowSteps = ({
               ))}
             </View>
 
-            {/* {item.step_choice.map(it => ( */}
-            <View style={{marginTop: 5}}>
-              <CustomRadioButton
-                label="Yes the step is Selected"
-                // selected={it.response === 'Yes'}
-                onValueChange={() => handleOptionChange('Option 1')}
-                // style={
-                //   it.response === 'Yes'
-                //     ? {backgroundColor: 'red'}
-                //     : {backgroundColor: 'white'}
-                // }
-              />
-              <View style={{marginTop: 4}}>
+            {item.step_choice.map(it => (
+              <View style={{marginTop: 5}}>
                 <CustomRadioButton
-                  label="No the step is not right"
-                  // selected={it.response === 'No'}
-                  onValueChange={() => handleOptionChange('Option 2')}
-                  disabled={true}
+                  label="Yes the step is Selected"
+                  // selected={it.response === 'Yes'}
+                  onValueChange={() => handleOptionChange(item, it.choice_id)}
                   // style={
-                  //   it.response === 'No'
+                  //   it.response === 'Yes'
                   //     ? {backgroundColor: 'red'}
                   //     : {backgroundColor: 'white'}
                   // }
                 />
+                <View style={{marginTop: 4}}>
+                  <CustomRadioButton
+                    label="No the step is not right"
+                    // selected={it.response === 'No'}
+                    onValueChange={() => handleOptionChange(item, it.choice_id)}
+                    disabled={true}
+                    // style={
+                    //   it.response === 'No'
+                    //     ? {backgroundColor: 'red'}
+                    //     : {backgroundColor: 'white'}
+                    // }
+                  />
+                </View>
               </View>
-            </View>
-            {/* ))} */}
+            ))}
 
             {/* <View style={WorkFlowStyles.OnlyNotesView}>
             <Text style={WorkFlowStyles.NOTESTEXT}>Notes</Text>
