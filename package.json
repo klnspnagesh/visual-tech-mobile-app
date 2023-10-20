@@ -37,6 +37,7 @@
     "react-native-camera": "^4.2.1",
     "react-native-document-picker": "^9.0.1",
     "react-native-dropdown-picker": "^5.4.6",
+    "react-native-dropdown-select-list": "^2.0.5",
     "react-native-element-dropdown": "^2.10.0",
     "react-native-file-picker": "^0.0.21",
     "react-native-fs": "^2.20.0",

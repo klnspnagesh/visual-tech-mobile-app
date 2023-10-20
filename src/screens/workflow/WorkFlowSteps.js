@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useCallback} from 'react';
 import {
   View,
   Text,
@@ -21,6 +21,7 @@ import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import Search from '../workorder/search/Search';
 // import NotesItem from '../workorderdetails/NotesItem';
 import StepNotes from '../workflow/StepNotes';
+
 import {
   ContentTypes,
   Status,
@@ -49,6 +50,7 @@ import {WorkflowLatestStyles} from './WorkflowLatestStyles';
 import CustomRadioButton from './CustomRadioButon';
 import RNFS from 'react-native-fs';
 import db from '../../sqlDatabase/SqliteMainDb';
+import {SelectList} from 'react-native-dropdown-select-list';
 
 const DEFAULT_HEIGHT = 500;
 const DEFAULT_WITH = 600;
@@ -132,12 +134,13 @@ const WorkFlowSteps = ({
   const [showNotes, setShowNotes] = React.useState(true);
   const [option1, setOption1] = React.useState(false);
   const [option2, setOption2] = React.useState(false);
-  const [addInput, setaddinput] = React.useState(false);
+  const [addInput, setaddinput] = React.useState('');
   const [noteState, setNoteState] = React.useState(false);
   const [contentState, setContentState] = React.useState(
     item?.attachment_list.length > 0 ? true : false,
   );
   const [selectedRadioOption, setSelectedRadioOption] = React.useState(null);
+  const [selected, setSelected] = React.useState('');
 
   const handleOptionChange = (item, addInput) => {
     setSelectedRadioOption(addInput);
@@ -445,8 +448,61 @@ const WorkFlowSteps = ({
     }
   };
 
-  const testingFunction = async item => {
-    const GlobalTextInput = '';
+  // const handleInputTextChange = newText => {
+  //   console.log(handleInputTextChange, 'handle');
+  //   setaddinput(newText);
+  // };
+
+  const handleDropDowndata = it => {
+    const data = [];
+    it.map(item => {
+      data.push({key: item.response, value: item.response});
+    });
+
+    // Call testingFunction here after data is created
+    // addinputFunction(item, addInput);
+
+    return data;
+  };
+
+  // const getdropdowndata = data => {
+  //   setaddinput(data);
+  //   setisArray([]);
+  // };
+
+  // onChangeText={text => {
+  //   setaddinput(text);
+  //   setisArray([]);
+  // }} // Changed from {text} to text
+  // value={isArray?.length > 0 && isArray[0].content_note}
+  // defaultValue={() => testingFunction(item)}
+
+  const [isArray, setisArray] = React.useState([]);
+  const handleGetData = useCallback(() => {
+    const DataArray = [];
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * from work_order_step',
+        [], // Replace with the correct value
+        (_tx, res) => {
+          console.log(res, 'outputData');
+          for (let i = 0; i < res.rows.length; i++) {
+            console.log('getData' + i + ':', res.rows.item(i));
+            DataArray.push(res.rows.item(i));
+          }
+          console.log(DataArray, 'line465');
+          setisArray(DataArray);
+          // resolve(); // Resolve this inner promise after inserting and selecting the tag
+        },
+        error => {
+          console.log('Error selecting tags', error);
+          // reject(error);
+        },
+      );
+    });
+  }, []);
+
+  const testingFunction = async (item, incomingkey) => {
     db.transaction(tx => {
       // console.log(addInput, results, 'line455');
       tx.executeSql(
@@ -461,10 +517,21 @@ const WorkFlowSteps = ({
           // setaddinput(res)
 
           for (let i = 0; i < res.rows.length; i++) {
-            console.log('selecting' + i + ':', res.rows.item(0).content_note);
+            console.log('selecting' + i + ':', res.rows.item(i));
           }
+
           const GlobalTextInput = res.rows.item(0).content_note;
-          return GlobalTextInput;
+
+          console.log(GlobalTextInput, 'vijay');
+          if (incomingkey === 'option') {
+            const response = {key: GlobalTextInput, value: GlobalTextInput};
+
+            console.log('option', response, 'line526');
+            return response;
+          } else {
+            setisArray(GlobalTextInput);
+            return GlobalTextInput;
+          }
           // resolve(); // Resolve this inner promise after inserting and selecting the tag
         },
         error => {
@@ -494,7 +561,7 @@ const WorkFlowSteps = ({
             (_tx, res) => {
               console.log(res, 'line500');
 
-              setaddinput(res.content_note);
+              // setaddinput(res.content_note);
               // for (let i = 0; i < res.rows.length; i++) {
               //   console.log('selecting' + i + ':', res.rows.item(i));
               // }
@@ -625,1370 +692,1450 @@ const WorkFlowSteps = ({
   };
 
   React.useEffect(() => {
+    handleGetData();
     getWorkOrdersDetails();
-  }, [getWorkOrdersDetails, isFocused]);
+  }, [getWorkOrdersDetails, handleGetData]);
 
   return (
-    <View
-      key={item.name}
-      pointerEvents={JobStatusValue === 'Completed' ? 'none' : 'auto'}>
-      <View key={item.name}>
-        {ContentTypes.CONTENT_TYPE === item.type ? (
-          <View style={WorkflowLatestStyles.mainBorderView}>
-            <View style={WorkFlowStyles.mainItemView}>
-              <View style={WorkflowLatestStyles.ImageNameView}>
-                <View style={WorkFlowStyles.titleSubView}>
-                  <TouchableOpacity onPress={handleAttachModal}>
-                    <Image
-                      source={require('../../assets/Images/AttachImg.png')}
-                      style={WorkFlowStyles.titleAttachImgView}
-                    />
-                  </TouchableOpacity>
-                  <View>
+    console.log(isArray, 'hhh'),
+    (
+      <View
+        key={item.name}
+        pointerEvents={JobStatusValue === 'Completed' ? 'none' : 'auto'}>
+        <View key={item.name}>
+          {ContentTypes.CONTENT_TYPE === item.type ? (
+            <View style={WorkflowLatestStyles.mainBorderView}>
+              <View style={WorkFlowStyles.mainItemView}>
+                <View style={WorkflowLatestStyles.ImageNameView}>
+                  <View style={WorkFlowStyles.titleSubView}>
+                    <TouchableOpacity onPress={handleAttachModal}>
+                      <Image
+                        source={require('../../assets/Images/AttachImg.png')}
+                        style={WorkFlowStyles.titleAttachImgView}
+                      />
+                    </TouchableOpacity>
                     <View>
-                      <View style={{flexDirection: 'row'}}>
-                        <Text style={WorkflowLatestStyles.StepName}>
-                          {item.name}
-                        </Text>
-                        <Text style={WorkFlowStyles.required}>*</Text>
-                      </View>
-                      {/* <Text style={WorkflowLatestStyles.CustHeading}>
+                      <View>
+                        <View style={{flexDirection: 'row'}}>
+                          <Text style={WorkflowLatestStyles.StepName}>
+                            {item.name}
+                          </Text>
+                          <Text style={WorkFlowStyles.required}>*</Text>
+                        </View>
+                        {/* <Text style={WorkflowLatestStyles.CustHeading}>
                         Customer View Allowed
                       </Text> */}
-                      {/* <Text style={WorkflowLatestStyles.NotifHeading}>
+                        {/* <Text style={WorkflowLatestStyles.NotifHeading}>
                         {item.name}
                       </Text> */}
+                      </View>
                     </View>
                   </View>
-                </View>
 
-                <View style={WorkFlowStyles.nameStyle}>
-                  <TouchableOpacity onPress={handleAttachModal}>
-                    <View style={{marginLeft: 4, marginTop: 3}}>
-                      <Image
-                        source={require('../../assets/Images/image_add_overlay.png')}
-                        style={{
-                          height: 23,
-                          width: 23,
-                          marginTop: 4,
-                        }}
-                      />
-                    </View>
-                  </TouchableOpacity>
-
-                  <View>
-                    {workflownotes.length === 0 ? (
-                      <TouchableOpacity
-                        onPress={() => {
-                          sethandleAddNoteModalVisible(true, item);
-                          setNoteState(false);
-                        }}>
-                        <View
-                          style={{padding: 2, marginRight: 4, marginTop: 5}}>
-                          <Image
-                            source={require('../../assets/Images/pencil_filled_add.png')}
-                            style={{height: 24, width: 24, marginLeft: 5}}
-                          />
-                        </View>
-                      </TouchableOpacity>
-                    ) : (
-                      <TouchableOpacity
-                        onPress={() => {
-                          sethandleAddNoteModalVisible(true, item);
-                          setNoteState(true);
-                        }}>
-                        <View
-                          style={{padding: 2, marginRight: 8, marginTop: 2}}>
-                          <Image
-                            source={require('../../assets/Images/EditIcon.png')}
-                            style={{
-                              height: 20,
-                              width: 20,
-                              marginLeft: 5,
-                              marginTop: 4,
-                            }}
-                          />
-                        </View>
-                      </TouchableOpacity>
-                    )}
-                  </View>
-
-                  <TouchableOpacity
-                    onPress={() => handleCheckbox('AttachContentCheckbox')}
-                    activeOpacity={0.8}>
-                    <View style={WorkFlowStyles.checkmarkView}>
-                      {AttachContentCheckbox ? (
-                        <Icon
-                          name={IconNames.CHECKMARK}
-                          size={IconSizes.SMALL}
-                          style={WorkFlowStyles.checkMark}
+                  <View style={WorkFlowStyles.nameStyle}>
+                    <TouchableOpacity onPress={handleAttachModal}>
+                      <View style={{marginLeft: 4, marginTop: 3}}>
+                        <Image
+                          source={require('../../assets/Images/image_add_overlay.png')}
+                          style={{
+                            height: 23,
+                            width: 23,
+                            marginTop: 4,
+                          }}
                         />
+                      </View>
+                    </TouchableOpacity>
+
+                    <View>
+                      {workflownotes.length === 0 ? (
+                        <TouchableOpacity
+                          onPress={() => {
+                            sethandleAddNoteModalVisible(true, item);
+                            setNoteState(false);
+                          }}>
+                          <View
+                            style={{padding: 2, marginRight: 4, marginTop: 5}}>
+                            <Image
+                              source={require('../../assets/Images/pencil_filled_add.png')}
+                              style={{height: 24, width: 24, marginLeft: 5}}
+                            />
+                          </View>
+                        </TouchableOpacity>
                       ) : (
-                        <Icon
-                          name={IconNames.STOP}
-                          size={IconSizes.SMALL}
-                          color={Colors.white}
-                          style={WorkFlowStyles.checkMark}
-                        />
+                        <TouchableOpacity
+                          onPress={() => {
+                            sethandleAddNoteModalVisible(true, item);
+                            setNoteState(true);
+                          }}>
+                          <View
+                            style={{padding: 2, marginRight: 8, marginTop: 2}}>
+                            <Image
+                              source={require('../../assets/Images/EditIcon.png')}
+                              style={{
+                                height: 20,
+                                width: 20,
+                                marginLeft: 5,
+                                marginTop: 4,
+                              }}
+                            />
+                          </View>
+                        </TouchableOpacity>
                       )}
                     </View>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            </View>
 
-            {item?.step_instructions && (
-              <View>
-                <Text style={WorkflowLatestStyles.instructionStyle}>
-                  Instructions:
-                </Text>
-                <Text style={WorkflowLatestStyles.descTxt}>
-                  {item.step_instructions}
-                </Text>
-              </View>
-            )}
-
-            {contentState ? (
-              <View>
-                <Text style={WorkflowLatestStyles.instructionStyle}>
-                  Content :
-                </Text>
-              </View>
-            ) : (
-              ''
-            )}
-
-            <ScrollView>
-              <View style={WorkFlowStyles.attachmentView}>
-                <View key={item.attachment_list}>
-                  <WorkFlowAttachments
-                    key={item.attachment_list}
-                    media={item.attachment_list}
-                    route={route}
-                    data={imageget}
-                  />
-                </View>
-              </View>
-              {imageViewExpanded && item.attachment_list.length > 1 && (
-                <View style={Workorderstyles.mainexpandimagetagView}>
-                  {chunkArray(item.attachment_list.slice(5), 5).map(
-                    (chunk, rowIndex) => (
-                      <View
-                        key={rowIndex}
-                        style={Workorderstyles.secondimgExpanded}>
-                        {chunk.map(it => (
-                          <View style={Workorderstyles.specificImg} key={it.ID}>
-                            <TouchableOpacity
-                              onPress={() => NavigateToImage(it)}>
-                              <Image
-                                source={{uri: it.thumbnail}}
-                                style={Workorderstyles.imageStyle}
-                              />
-                            </TouchableOpacity>
-                          </View>
-                        ))}
-                      </View>
-                    ),
-                  )}
-                  {imageViewExpanded === true && (
                     <TouchableOpacity
-                      onPress={() => setimageViewExpanded(false)}>
-                      <Icon
-                        name={IconNames.CHEVRONUPOUTLINE}
-                        size={IconSizes.MEDIUM}
-                        color={Colors.black2}
-                        style={Workorderstyles.imgLstIcon}
-                      />
+                      onPress={() => handleCheckbox('AttachContentCheckbox')}
+                      activeOpacity={0.8}>
+                      <View style={WorkFlowStyles.checkmarkView}>
+                        {AttachContentCheckbox ? (
+                          <Icon
+                            name={IconNames.CHECKMARK}
+                            size={IconSizes.SMALL}
+                            style={WorkFlowStyles.checkMark}
+                          />
+                        ) : (
+                          <Icon
+                            name={IconNames.STOP}
+                            size={IconSizes.SMALL}
+                            color={Colors.white}
+                            style={WorkFlowStyles.checkMark}
+                          />
+                        )}
+                      </View>
                     </TouchableOpacity>
-                  )}
+                  </View>
+                </View>
+              </View>
+
+              {item?.step_instructions && (
+                <View>
+                  <Text style={WorkflowLatestStyles.instructionStyle}>
+                    Instructions:
+                  </Text>
+                  <Text style={WorkflowLatestStyles.descTxt}>
+                    {item.step_instructions}
+                  </Text>
                 </View>
               )}
-            </ScrollView>
 
-            {showNotes && workflownotes && workflownotes.length > 0 ? (
-              <View>
+              {contentState ? (
                 <View>
-                  <FlatList
-                    data={workflownotes
-                      ?.sort((a, b) => b.id - a.id)
-                      .slice(0, 1)}
-                    extraData={workflownotes}
-                    keyExtractor={workflownotes.id}
-                    initialNumToRender={workflownotes.noteslength}
-                    // eslint-disable-next-line no-shadow
-                    renderItem={({item}) => (
-                      <StepNotes
-                        item={item}
-                        params={route.params}
-                        action={false}
-                        selectedNoteId={selectedNoteId2}
-                      />
-                    )}
-                  />
+                  <Text style={WorkflowLatestStyles.instructionStyle}>
+                    Content :
+                  </Text>
                 </View>
-              </View>
-            ) : (
-              ''
-            )}
-          </View>
-        ) : ContentTypes.NUMERIC === item.type ? (
-          <View style={WorkflowLatestStyles.mainBorderView}>
-            <View style={WorkFlowStyles.mainItemView}>
-              <View style={WorkflowLatestStyles.ImageNameView}>
-                <View style={WorkFlowStyles.titleSubView}>
-                  <Image
-                    source={require('../../assets/Images/Chield_alt_fill_Step.png')}
-                    style={WorkFlowStyles.titleAttachImgView}
-                  />
+              ) : (
+                ''
+              )}
+
+              <ScrollView>
+                <View style={WorkFlowStyles.attachmentView}>
+                  <View key={item.attachment_list}>
+                    <WorkFlowAttachments
+                      key={item.attachment_list}
+                      media={item.attachment_list}
+                      route={route}
+                      data={imageget}
+                    />
+                  </View>
+                </View>
+                {imageViewExpanded && item.attachment_list.length > 1 && (
+                  <View style={Workorderstyles.mainexpandimagetagView}>
+                    {chunkArray(item.attachment_list.slice(5), 5).map(
+                      (chunk, rowIndex) => (
+                        <View
+                          key={rowIndex}
+                          style={Workorderstyles.secondimgExpanded}>
+                          {chunk.map(it => (
+                            <View
+                              style={Workorderstyles.specificImg}
+                              key={it.ID}>
+                              <TouchableOpacity
+                                onPress={() => NavigateToImage(it)}>
+                                <Image
+                                  source={{uri: it.thumbnail}}
+                                  style={Workorderstyles.imageStyle}
+                                />
+                              </TouchableOpacity>
+                            </View>
+                          ))}
+                        </View>
+                      ),
+                    )}
+                    {imageViewExpanded === true && (
+                      <TouchableOpacity
+                        onPress={() => setimageViewExpanded(false)}>
+                        <Icon
+                          name={IconNames.CHEVRONUPOUTLINE}
+                          size={IconSizes.MEDIUM}
+                          color={Colors.black2}
+                          style={Workorderstyles.imgLstIcon}
+                        />
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                )}
+              </ScrollView>
+
+              {showNotes && workflownotes && workflownotes.length > 0 ? (
+                <View>
                   <View>
+                    <FlatList
+                      data={workflownotes
+                        ?.sort((a, b) => b.id - a.id)
+                        .slice(0, 1)}
+                      extraData={workflownotes}
+                      keyExtractor={workflownotes.id}
+                      initialNumToRender={workflownotes.noteslength}
+                      // eslint-disable-next-line no-shadow
+                      renderItem={({item}) => (
+                        <StepNotes
+                          item={item}
+                          params={route.params}
+                          action={false}
+                          selectedNoteId={selectedNoteId2}
+                        />
+                      )}
+                    />
+                  </View>
+                </View>
+              ) : (
+                ''
+              )}
+            </View>
+          ) : ContentTypes.NUMERIC === item.type ? (
+            <View style={WorkflowLatestStyles.mainBorderView}>
+              <View style={WorkFlowStyles.mainItemView}>
+                <View style={WorkflowLatestStyles.ImageNameView}>
+                  <View style={WorkFlowStyles.titleSubView}>
+                    <Image
+                      source={require('../../assets/Images/Chield_alt_fill_Step.png')}
+                      style={WorkFlowStyles.titleAttachImgView}
+                    />
                     <View>
-                      <View style={{flexDirection: 'row'}}>
-                        <Text style={WorkflowLatestStyles.StepName}>
-                          {item.name}
-                        </Text>
-                        <Text style={WorkFlowStyles.required}>*</Text>
-                      </View>
-                      {/* <Text style={WorkflowLatestStyles.CustHeading}>
+                      <View>
+                        <View style={{flexDirection: 'row'}}>
+                          <Text style={WorkflowLatestStyles.StepName}>
+                            {item.name}
+                          </Text>
+                          <Text style={WorkFlowStyles.required}>*</Text>
+                        </View>
+                        {/* <Text style={WorkflowLatestStyles.CustHeading}>
                       Customer View Allowed
                     </Text> */}
-                      {/* <Text style={WorkflowLatestStyles.NotifHeading}>
+                        {/* <Text style={WorkflowLatestStyles.NotifHeading}>
                         {item.name}
                       </Text> */}
+                      </View>
                     </View>
                   </View>
-                </View>
 
-                <View style={WorkFlowStyles.nameStyle}>
-                  {/* {item.image_required === true ? ( */}
-                  <TouchableOpacity onPress={handleAttachModal}>
-                    <View style={{marginLeft: 4, marginTop: 3}}>
-                      <Image
-                        source={require('../../assets/Images/image_add_overlay.png')}
-                        style={{height: 23, width: 23, marginTop: 4}}
-                      />
-                    </View>
-                  </TouchableOpacity>
-                  {/* ) : (
+                  <View style={WorkFlowStyles.nameStyle}>
+                    {/* {item.image_required === true ? ( */}
+                    <TouchableOpacity onPress={handleAttachModal}>
+                      <View style={{marginLeft: 4, marginTop: 3}}>
+                        <Image
+                          source={require('../../assets/Images/image_add_overlay.png')}
+                          style={{height: 23, width: 23, marginTop: 4}}
+                        />
+                      </View>
+                    </TouchableOpacity>
+                    {/* ) : (
                     ''
                   )} */}
 
-                  {/* {item.note_required === true ? ( */}
-                  <View>
-                    {workflownotes.length === 0 ? (
-                      <TouchableOpacity
-                        onPress={() => {
-                          sethandleAddNoteModalVisible(true, item);
-                          setNoteState(false);
-                        }}>
-                        <View
-                          style={{padding: 2, marginRight: 4, marginTop: 5}}>
-                          <Image
-                            source={require('../../assets/Images/pencil_filled_add.png')}
-                            style={{height: 24, width: 24, marginLeft: 5}}
+                    {/* {item.note_required === true ? ( */}
+                    <View>
+                      {workflownotes.length === 0 ? (
+                        <TouchableOpacity
+                          onPress={() => {
+                            sethandleAddNoteModalVisible(true, item);
+                            setNoteState(false);
+                          }}>
+                          <View
+                            style={{padding: 2, marginRight: 4, marginTop: 5}}>
+                            <Image
+                              source={require('../../assets/Images/pencil_filled_add.png')}
+                              style={{height: 24, width: 24, marginLeft: 5}}
+                            />
+                          </View>
+                        </TouchableOpacity>
+                      ) : (
+                        <TouchableOpacity
+                          onPress={() => {
+                            sethandleAddNoteModalVisible(true, item);
+                            setNoteState(true);
+                          }}>
+                          <View
+                            style={{padding: 2, marginRight: 8, marginTop: 2}}>
+                            <Image
+                              source={require('../../assets/Images/EditIcon.png')}
+                              style={{
+                                height: 20,
+                                width: 20,
+                                marginLeft: 5,
+                                marginTop: 4,
+                              }}
+                            />
+                          </View>
+                        </TouchableOpacity>
+                      )}
+                    </View>
+                    {/* ) : (
+                    ''
+                  )} */}
+
+                    <TouchableOpacity
+                      onPress={() => handleCheckbox('NumericCheckbox')}
+                      activeOpacity={0.8}>
+                      <View style={WorkFlowStyles.checkmarkView}>
+                        {NumericCheckbox ? (
+                          <Icon
+                            name={IconNames.CHECKMARK}
+                            size={IconSizes.SMALL}
+                            style={WorkFlowStyles.checkMark}
                           />
-                        </View>
-                      </TouchableOpacity>
-                    ) : (
-                      <TouchableOpacity
-                        onPress={() => {
-                          sethandleAddNoteModalVisible(true, item);
-                          setNoteState(true);
-                        }}>
-                        <View
-                          style={{padding: 2, marginRight: 8, marginTop: 2}}>
-                          <Image
-                            source={require('../../assets/Images/EditIcon.png')}
-                            style={{
-                              height: 20,
-                              width: 20,
-                              marginLeft: 5,
-                              marginTop: 4,
-                            }}
+                        ) : (
+                          <Icon
+                            name={IconNames.STOP}
+                            size={IconSizes.SMALL}
+                            color={Colors.white}
+                            style={WorkFlowStyles.checkMark}
                           />
+                        )}
+                      </View>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </View>
+
+              {item?.step_instructions && (
+                <View>
+                  <Text style={WorkflowLatestStyles.instructionStyle}>
+                    Instructions:
+                  </Text>
+                  <Text style={WorkflowLatestStyles.descTxt}>
+                    {item.step_instructions}
+                  </Text>
+                </View>
+              )}
+
+              {contentState ? (
+                <View>
+                  <Text style={WorkflowLatestStyles.instructionStyle}>
+                    Content :
+                  </Text>
+                </View>
+              ) : (
+                ''
+              )}
+              <ScrollView>
+                <View style={WorkFlowStyles.attachmentView}>
+                  <View key={item.attachment_list}>
+                    <WorkFlowAttachments
+                      key={item.attachment_list}
+                      media={item.attachment_list}
+                      route={route}
+                      data={imageget}
+                    />
+                  </View>
+                </View>
+                {imageViewExpanded && item.attachment_list.length > 1 && (
+                  <View style={Workorderstyles.mainexpandimagetagView}>
+                    {chunkArray(item.attachment_list.slice(5), 5).map(
+                      (chunk, rowIndex) => (
+                        <View
+                          key={rowIndex}
+                          style={Workorderstyles.secondimgExpanded}>
+                          {chunk.map(it => (
+                            <View
+                              style={Workorderstyles.specificImg}
+                              key={it.ID}>
+                              <TouchableOpacity
+                                onPress={() => NavigateToImage(it)}>
+                                <Image
+                                  source={{uri: it.thumbnail}}
+                                  style={Workorderstyles.imageStyle}
+                                />
+                              </TouchableOpacity>
+                            </View>
+                          ))}
                         </View>
+                      ),
+                    )}
+                    {imageViewExpanded === true && (
+                      <TouchableOpacity
+                        onPress={() => setimageViewExpanded(false)}>
+                        <Icon
+                          name={IconNames.CHEVRONUPOUTLINE}
+                          size={IconSizes.MEDIUM}
+                          color={Colors.black2}
+                          style={Workorderstyles.imgLstIcon}
+                        />
                       </TouchableOpacity>
                     )}
                   </View>
-                  {/* ) : (
-                    ''
-                  )} */}
+                )}
+              </ScrollView>
 
-                  <TouchableOpacity
-                    onPress={() => handleCheckbox('NumericCheckbox')}
-                    activeOpacity={0.8}>
-                    <View style={WorkFlowStyles.checkmarkView}>
-                      {NumericCheckbox ? (
-                        <Icon
-                          name={IconNames.CHECKMARK}
-                          size={IconSizes.SMALL}
-                          style={WorkFlowStyles.checkMark}
-                        />
-                      ) : (
-                        <Icon
-                          name={IconNames.STOP}
-                          size={IconSizes.SMALL}
-                          color={Colors.white}
-                          style={WorkFlowStyles.checkMark}
-                        />
-                      )}
-                    </View>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            </View>
-
-            {item?.step_instructions && (
-              <View>
-                <Text style={WorkflowLatestStyles.instructionStyle}>
-                  Instructions:
-                </Text>
-                <Text style={WorkflowLatestStyles.descTxt}>
-                  {item.step_instructions}
-                </Text>
-              </View>
-            )}
-
-            {contentState ? (
-              <View>
-                <Text style={WorkflowLatestStyles.instructionStyle}>
-                  Content :
-                </Text>
-              </View>
-            ) : (
-              ''
-            )}
-            <ScrollView>
-              <View style={WorkFlowStyles.attachmentView}>
-                <View key={item.attachment_list}>
-                  <WorkFlowAttachments
-                    key={item.attachment_list}
-                    media={item.attachment_list}
-                    route={route}
-                    data={imageget}
-                  />
-                </View>
-              </View>
-              {imageViewExpanded && item.attachment_list.length > 1 && (
-                <View style={Workorderstyles.mainexpandimagetagView}>
-                  {chunkArray(item.attachment_list.slice(5), 5).map(
-                    (chunk, rowIndex) => (
-                      <View
-                        key={rowIndex}
-                        style={Workorderstyles.secondimgExpanded}>
-                        {chunk.map(it => (
-                          <View style={Workorderstyles.specificImg} key={it.ID}>
-                            <TouchableOpacity
-                              onPress={() => NavigateToImage(it)}>
-                              <Image
-                                source={{uri: it.thumbnail}}
-                                style={Workorderstyles.imageStyle}
-                              />
-                            </TouchableOpacity>
-                          </View>
-                        ))}
-                      </View>
-                    ),
-                  )}
-                  {imageViewExpanded === true && (
-                    <TouchableOpacity
-                      onPress={() => setimageViewExpanded(false)}>
-                      <Icon
-                        name={IconNames.CHEVRONUPOUTLINE}
-                        size={IconSizes.MEDIUM}
-                        color={Colors.black2}
-                        style={Workorderstyles.imgLstIcon}
-                      />
-                    </TouchableOpacity>
-                  )}
-                </View>
-              )}
-            </ScrollView>
-
-            <View style={WorkFlowStyles.textInptStyle}>
-              {/* <View>
+              <View style={WorkFlowStyles.textInptStyle}>
+                {/* <View>
                 <Text>{item}</Text>
               </View> */}
-              <View style={WorkFlowStyles.searchandtextView}>
-                <TextInput
-                  style={{
-                    marginTop: 1,
-                    height: 28, // Set the desired height
-                    borderColor: Colors.bgColor,
-                    borderWidth: 1,
-                    width: (WINDOWWIDTH * 70) / 100,
-                    borderRadius: 8,
-                    paddingHorizontal: 10,
-                    paddingVertical: 0, // Add some padding for better styling
-                  }}
-                  onChangeText={text => setaddinput(text)} // Changed from {text} to text
-                  value={() => testingFunction(item)}
-                  //  value={addInput}
-                  // onChangeText={addInput => addinputFunction(item, addInput)}
-                  onBlur={() => addinputFunction(item, addInput)} // Wrapped the function in an arrow function
-                  placeholder="Input Mileage Amount"
-                  placeholderTextColor="#CCCCCC"
-                />
-                <View style={WorkFlowStyles.customtxtinptView}>
-                  <TouchableOpacity>
-                    <View style={WorkFlowStyles.customTextInput}>
-                      <Text style={WorkFlowStyles.customText}>
-                        {Strings.MILES}
-                      </Text>
-                    </View>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            </View>
-            {showNotes && workflownotes && workflownotes.length > 0 ? (
-              <View>
-                <View>
-                  <FlatList
-                    data={workflownotes
-                      ?.sort((a, b) => b.id - a.id)
-                      .slice(0, 1)}
-                    extraData={workflownotes}
-                    keyExtractor={workflownotes.id}
-                    initialNumToRender={workflownotes.noteslength}
-                    // eslint-disable-next-line no-shadow
-                    renderItem={({item}) => (
-                      <StepNotes
-                        item={item}
-                        params={route.params}
-                        action={false}
-                        selectedNoteId={selectedNoteId2}
-                      />
-                    )}
+                <View style={WorkFlowStyles.searchandtextView}>
+                  <TextInput
+                    style={{
+                      marginTop: 1,
+                      height: 28, // Set the desired height
+                      borderColor: Colors.bgColor,
+                      borderWidth: 1,
+                      width: (WINDOWWIDTH * 70) / 100,
+                      borderRadius: 8,
+                      paddingHorizontal: 10,
+                      paddingVertical: 0, // Add some padding for better styling
+                    }}
+                    // onChangeText={handleInputTextChange}
+                    onChangeText={text => {
+                      setaddinput(text);
+                      setisArray([]);
+                    }} // Changed from {text} to text
+                    value={isArray?.length > 0 && isArray[0].content_note}
+                    defaultValue={() => testingFunction(item)}
+                    // value={isArray[0].content_note}
+                    // value={setaddinput(
+                    //   DataArray.filter(function (it) {
+                    //     return it.work_order_step_id === item.workorder_step_id;
+                    //   }).map(function ({content_note}) {
+                    //     return {content_note};
+                    //   }),
+                    // )}
+                    //  .filter(it => it.response !== selectedOption)
+                    //   data.filter(function(item){
+                    //     return item.state == 'New York';
+                    //  }).map(function({id, name, city}){
+                    //      return {id, name, city};
+                    //  });
+                    // onChangeText={addInput => addinputFunction(item, addInput)}
+                    onBlur={() => addinputFunction(item, addInput)} // Wrapped the function in an arrow function
+                    placeholder="Input Mileage Amount"
+                    placeholderTextColor="#CCCCCC"
                   />
+                  <View style={WorkFlowStyles.customtxtinptView}>
+                    <TouchableOpacity>
+                      <View style={WorkFlowStyles.customTextInput}>
+                        <Text style={WorkFlowStyles.customText}>
+                          {Strings.MILES}
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+                  </View>
                 </View>
               </View>
-            ) : (
-              ''
-            )}
-          </View>
-        ) : ContentTypes.COMPLETEFORM === item.type ? (
-          <View style={WorkflowLatestStyles.mainBorderView}>
-            <View style={WorkFlowStyles.mainItemView}>
-              <View style={WorkflowLatestStyles.ImageNameView}>
-                <View style={WorkFlowStyles.titleSubView}>
-                  <TouchableOpacity onPress={showPdfFun}>
-                    <Image
-                      source={require('../../assets/Images/FormMaster.png')}
-                      style={WorkFlowStyles.titleAttachImgView}
-                    />
-                  </TouchableOpacity>
+              {showNotes && workflownotes && workflownotes.length > 0 ? (
+                <View>
                   <View>
+                    <FlatList
+                      data={workflownotes
+                        ?.sort((a, b) => b.id - a.id)
+                        .slice(0, 1)}
+                      extraData={workflownotes}
+                      keyExtractor={workflownotes.id}
+                      initialNumToRender={workflownotes.noteslength}
+                      // eslint-disable-next-line no-shadow
+                      renderItem={({item}) => (
+                        <StepNotes
+                          item={item}
+                          params={route.params}
+                          action={false}
+                          selectedNoteId={selectedNoteId2}
+                        />
+                      )}
+                    />
+                  </View>
+                </View>
+              ) : (
+                ''
+              )}
+            </View>
+          ) : ContentTypes.COMPLETEFORM === item.type ? (
+            <View style={WorkflowLatestStyles.mainBorderView}>
+              <View style={WorkFlowStyles.mainItemView}>
+                <View style={WorkflowLatestStyles.ImageNameView}>
+                  <View style={WorkFlowStyles.titleSubView}>
+                    <TouchableOpacity onPress={showPdfFun}>
+                      <Image
+                        source={require('../../assets/Images/FormMaster.png')}
+                        style={WorkFlowStyles.titleAttachImgView}
+                      />
+                    </TouchableOpacity>
                     <View>
-                      <View style={{flexDirection: 'row'}}>
-                        <Text style={WorkflowLatestStyles.StepName}>
-                          {item.name}
-                        </Text>
+                      <View>
+                        <View style={{flexDirection: 'row'}}>
+                          <Text style={WorkflowLatestStyles.StepName}>
+                            {item.name}
+                          </Text>
 
-                        <Text style={WorkFlowStyles.required}>*</Text>
+                          <Text style={WorkFlowStyles.required}>*</Text>
 
-                        <TouchableOpacity onPress={showPdfFun}>
-                          <Image
-                            source={require('../../assets/Images/eye_main.png')}
-                            style={{
-                              height: 15,
-                              width: 15,
-                              marginLeft: 3,
-                              marginTop: 8,
-                            }}
-                          />
-                        </TouchableOpacity>
-                      </View>
-                      {/* <Text style={WorkflowLatestStyles.CustHeading}>
+                          <TouchableOpacity onPress={showPdfFun}>
+                            <Image
+                              source={require('../../assets/Images/eye_main.png')}
+                              style={{
+                                height: 15,
+                                width: 15,
+                                marginLeft: 3,
+                                marginTop: 8,
+                              }}
+                            />
+                          </TouchableOpacity>
+                        </View>
+                        {/* <Text style={WorkflowLatestStyles.CustHeading}>
                         Customer View Allowed
                       </Text> */}
-                      {/* <Text style={WorkflowLatestStyles.NotifHeading}>
+                        {/* <Text style={WorkflowLatestStyles.NotifHeading}>
                         {item.name}
                       </Text> */}
-                    </View>
-                  </View>
-                </View>
-
-                <View style={WorkFlowStyles.nameStyle}>
-                  {/* {item.image_required === true ? ( */}
-                  <TouchableOpacity onPress={handleAttachModal}>
-                    <View style={{marginLeft: 4, marginTop: 3}}>
-                      <Image
-                        source={require('../../assets/Images/image_add_overlay.png')}
-                        style={{height: 23, width: 23, marginTop: 4}}
-                      />
-                    </View>
-                  </TouchableOpacity>
-                  {/* ) : (
-                    ''
-                  )} */}
-                  {/* {item.note_required === true ? ( */}
-                  <View>
-                    {workflownotes.length === 0 ? (
-                      <TouchableOpacity
-                        onPress={() => {
-                          sethandleAddNoteModalVisible(true, item);
-                          setNoteState(false);
-                        }}>
-                        <View
-                          style={{padding: 2, marginRight: 4, marginTop: 5}}>
-                          <Image
-                            source={require('../../assets/Images/pencil_filled_add.png')}
-                            style={{height: 24, width: 24, marginLeft: 5}}
-                          />
-                        </View>
-                      </TouchableOpacity>
-                    ) : (
-                      <TouchableOpacity
-                        onPress={() => {
-                          sethandleAddNoteModalVisible(true, item);
-                          setNoteState(true);
-                        }}>
-                        <View
-                          style={{padding: 2, marginRight: 8, marginTop: 2}}>
-                          <Image
-                            source={require('../../assets/Images/EditIcon.png')}
-                            style={{
-                              height: 20,
-                              width: 20,
-                              marginLeft: 5,
-                              marginTop: 4,
-                            }}
-                          />
-                        </View>
-                      </TouchableOpacity>
-                    )}
-                  </View>
-                  {/* ) : (
-                    ''
-                  )} */}
-
-                  <TouchableOpacity
-                    onPress={() => handleCheckbox('CompleteFormCheckbox')}
-                    activeOpacity={0.8}>
-                    <View style={WorkFlowStyles.checkmarkView}>
-                      {CompleteFormCheckbox ? (
-                        <Icon
-                          name={IconNames.CHECKMARK}
-                          size={IconSizes.SMALL}
-                          style={WorkFlowStyles.checkMark}
-                        />
-                      ) : (
-                        <Icon
-                          name={IconNames.STOP}
-                          size={IconSizes.SMALL}
-                          color={Colors.white}
-                          style={WorkFlowStyles.checkMark}
-                        />
-                      )}
-                    </View>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            </View>
-            {item?.step_instructions && (
-              <View>
-                <Text style={WorkflowLatestStyles.instructionStyle}>
-                  Instructions:
-                </Text>
-                <Text style={WorkflowLatestStyles.descTxt}>
-                  {item.step_instructions}
-                </Text>
-              </View>
-            )}
-
-            {contentState ? (
-              <View>
-                <Text style={WorkflowLatestStyles.instructionStyle}>
-                  Content :
-                </Text>
-              </View>
-            ) : (
-              ''
-            )}
-
-            <ScrollView>
-              <View style={WorkFlowStyles.attachmentView}>
-                <View key={item.attachment_list}>
-                  <WorkFlowAttachments
-                    key={item.attachment_list}
-                    media={item.attachment_list}
-                    route={route}
-                    data={imageget}
-                  />
-                </View>
-              </View>
-              {imageViewExpanded && item.attachment_list.length > 1 && (
-                <View style={Workorderstyles.mainexpandimagetagView}>
-                  {chunkArray(item.attachment_list.slice(5), 5).map(
-                    (chunk, rowIndex) => (
-                      <View
-                        key={rowIndex}
-                        style={Workorderstyles.secondimgExpanded}>
-                        {chunk.map(it => (
-                          <View style={Workorderstyles.specificImg} key={it.ID}>
-                            <TouchableOpacity
-                              onPress={() => NavigateToImage(it)}>
-                              <Image
-                                source={{uri: it.thumbnail}}
-                                style={Workorderstyles.imageStyle}
-                              />
-                            </TouchableOpacity>
-                          </View>
-                        ))}
                       </View>
-                    ),
-                  )}
-                  {imageViewExpanded === true && (
-                    <TouchableOpacity
-                      onPress={() => setimageViewExpanded(false)}>
-                      <Icon
-                        name={IconNames.CHEVRONUPOUTLINE}
-                        size={IconSizes.MEDIUM}
-                        color={Colors.black2}
-                        style={Workorderstyles.imgLstIcon}
-                      />
+                    </View>
+                  </View>
+
+                  <View style={WorkFlowStyles.nameStyle}>
+                    {/* {item.image_required === true ? ( */}
+                    <TouchableOpacity onPress={handleAttachModal}>
+                      <View style={{marginLeft: 4, marginTop: 3}}>
+                        <Image
+                          source={require('../../assets/Images/image_add_overlay.png')}
+                          style={{height: 23, width: 23, marginTop: 4}}
+                        />
+                      </View>
                     </TouchableOpacity>
-                  )}
-                </View>
-              )}
-            </ScrollView>
-
-            {showNotes && workflownotes && workflownotes.length > 0 ? (
-              <View>
-                <View>
-                  <FlatList
-                    data={workflownotes
-                      ?.sort((a, b) => b.id - a.id)
-                      .slice(0, 1)}
-                    extraData={workflownotes}
-                    keyExtractor={workflownotes.id}
-                    initialNumToRender={workflownotes.noteslength}
-                    // eslint-disable-next-line no-shadow
-                    renderItem={({item}) => (
-                      <StepNotes
-                        item={item}
-                        params={route.params}
-                        action={false}
-                        selectedNoteId={selectedNoteId2}
-                      />
-                    )}
-                  />
-                </View>
-              </View>
-            ) : (
-              ''
-            )}
-          </View>
-        ) : ContentTypes.TABLE === item.type ? (
-          <View style={WorkflowLatestStyles.mainBorderView}>
-            <View style={WorkFlowStyles.mainItemView}>
-              <View style={WorkflowLatestStyles.ImageNameView}>
-                <View style={WorkFlowStyles.titleSubView}>
-                  <Image
-                    source={require('../../assets/Images/Table_light.png')}
-                    style={WorkFlowStyles.titleAttachImgView}
-                  />
-                  <View>
+                    {/* ) : (
+                    ''
+                  )} */}
+                    {/* {item.note_required === true ? ( */}
                     <View>
-                      <View style={{flexDirection: 'row'}}>
-                        <Text style={WorkflowLatestStyles.StepName}>
-                          {item.name}
-                        </Text>
-
-                        <Text style={WorkFlowStyles.required}>*</Text>
-                        <TouchableOpacity>
-                          <Image
-                            source={require('../../assets/Images/eye_main.png')}
-                            style={{
-                              height: 15,
-                              width: 15,
-                              marginLeft: 3,
-                              marginTop: 4,
-                            }}
-                          />
+                      {workflownotes.length === 0 ? (
+                        <TouchableOpacity
+                          onPress={() => {
+                            sethandleAddNoteModalVisible(true, item);
+                            setNoteState(false);
+                          }}>
+                          <View
+                            style={{padding: 2, marginRight: 4, marginTop: 5}}>
+                            <Image
+                              source={require('../../assets/Images/pencil_filled_add.png')}
+                              style={{height: 24, width: 24, marginLeft: 5}}
+                            />
+                          </View>
                         </TouchableOpacity>
-                      </View>
-                      <Text style={WorkflowLatestStyles.NotifHeading}>
-                        {item.name}
-                      </Text>
-                    </View>
-                  </View>
-                </View>
-
-                <View style={WorkFlowStyles.nameStyle}>
-                  {/* {item.image_required === true ? ( */}
-                  <TouchableOpacity onPress={handleAttachModal}>
-                    <View style={{marginLeft: 4, marginTop: 3}}>
-                      <Image
-                        source={require('../../assets/Images/image_add_overlay.png')}
-                        style={{
-                          height: 23,
-                          width: 23,
-                          marginTop: 4,
-                          marginLeft: 4,
-                        }}
-                      />
-                    </View>
-                  </TouchableOpacity>
-                  {/* ) : (
-                    ''
-                  )} */}
-                  {/* {item.note_required === true ? ( */}
-                  <View>
-                    {workflownotes.length === 0 ? (
-                      <TouchableOpacity
-                        onPress={() => {
-                          sethandleAddNoteModalVisible(true, item);
-                          setNoteState(false);
-                        }}>
-                        <View
-                          style={{padding: 2, marginRight: 4, marginTop: 5}}>
-                          <Image
-                            source={require('../../assets/Images/pencil_filled_add.png')}
-                            style={{height: 24, width: 24, marginLeft: 5}}
-                          />
-                        </View>
-                      </TouchableOpacity>
-                    ) : (
-                      <TouchableOpacity
-                        onPress={() => {
-                          sethandleAddNoteModalVisible(true, item);
-                          setNoteState(true);
-                        }}>
-                        <View
-                          style={{padding: 2, marginRight: 8, marginTop: 2}}>
-                          <Image
-                            source={require('../../assets/Images/EditIcon.png')}
-                            style={{
-                              height: 18,
-                              width: 18,
-                              marginLeft: 5,
-                              marginTop: 4,
-                            }}
-                          />
-                        </View>
-                      </TouchableOpacity>
-                    )}
-                  </View>
-                  {/* ) : (
-                    ''
-                  )} */}
-                  <TouchableOpacity
-                    onPress={() => handleCheckbox('TableCheckbox')}
-                    activeOpacity={0.8}>
-                    <View style={WorkFlowStyles.checkmarkView}>
-                      {TableCheckbox ? (
-                        <Icon
-                          name={IconNames.CHECKMARK}
-                          size={IconSizes.SMALL}
-                          style={WorkFlowStyles.checkMark}
-                        />
                       ) : (
-                        <Icon
-                          name={IconNames.STOP}
-                          size={IconSizes.SMALL}
-                          color={Colors.white}
-                          style={WorkFlowStyles.checkMark}
-                        />
+                        <TouchableOpacity
+                          onPress={() => {
+                            sethandleAddNoteModalVisible(true, item);
+                            setNoteState(true);
+                          }}>
+                          <View
+                            style={{padding: 2, marginRight: 8, marginTop: 2}}>
+                            <Image
+                              source={require('../../assets/Images/EditIcon.png')}
+                              style={{
+                                height: 20,
+                                width: 20,
+                                marginLeft: 5,
+                                marginTop: 4,
+                              }}
+                            />
+                          </View>
+                        </TouchableOpacity>
                       )}
                     </View>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            </View>
+                    {/* ) : (
+                    ''
+                  )} */}
 
-            {item?.step_instructions && (
-              <View>
-                <Text style={WorkflowLatestStyles.instructionStyle}>
-                  Instructions:
-                </Text>
-                <Text style={WorkflowLatestStyles.descTxt}>
-                  {item.step_instructions}
-                </Text>
-              </View>
-            )}
-            {contentState ? (
-              <View>
-                <Text style={WorkflowLatestStyles.instructionStyle}>
-                  Content :
-                </Text>
-              </View>
-            ) : (
-              ''
-            )}
-
-            <ScrollView>
-              <View style={WorkFlowStyles.attachmentView}>
-                <View key={item.attachment_list}>
-                  <WorkFlowAttachments
-                    key={item.attachment_list}
-                    media={item.attachment_list}
-                    route={route}
-                    data={imageget}
-                  />
-                </View>
-              </View>
-              {imageViewExpanded && item.attachment_list.length > 1 && (
-                <View style={Workorderstyles.expandimagetagView}>
-                  {chunkArray(item.attachment_list.slice(5), 5).map(
-                    (chunk, rowIndex) => (
-                      <View
-                        key={rowIndex}
-                        style={Workorderstyles.secondimgExpanded}>
-                        {chunk.map(it => (
-                          <View style={Workorderstyles.specificImg} key={it.ID}>
-                            <TouchableOpacity
-                              onPress={() => NavigateToImage(it)}>
-                              <Image
-                                source={{uri: it.thumbnail}}
-                                style={Workorderstyles.imageStyle}
-                              />
-                            </TouchableOpacity>
-                          </View>
-                        ))}
-                      </View>
-                    ),
-                  )}
-                  {imageViewExpanded === true && (
                     <TouchableOpacity
-                      onPress={() => setimageViewExpanded(false)}>
-                      <Icon
-                        name={IconNames.CHEVRONUPOUTLINE}
-                        size={IconSizes.MEDIUM}
-                        color={Colors.black2}
-                        style={Workorderstyles.imgLstIcon}
-                      />
+                      onPress={() => handleCheckbox('CompleteFormCheckbox')}
+                      activeOpacity={0.8}>
+                      <View style={WorkFlowStyles.checkmarkView}>
+                        {CompleteFormCheckbox ? (
+                          <Icon
+                            name={IconNames.CHECKMARK}
+                            size={IconSizes.SMALL}
+                            style={WorkFlowStyles.checkMark}
+                          />
+                        ) : (
+                          <Icon
+                            name={IconNames.STOP}
+                            size={IconSizes.SMALL}
+                            color={Colors.white}
+                            style={WorkFlowStyles.checkMark}
+                          />
+                        )}
+                      </View>
                     </TouchableOpacity>
-                  )}
+                  </View>
                 </View>
-              )}
-            </ScrollView>
-
-            {workflownotes && workflownotes.length > 0 ? (
-              <View>
+              </View>
+              {item?.step_instructions && (
                 <View>
-                  <FlatList
-                    data={workflownotes
-                      ?.sort((a, b) => b.id - a.id)
-                      .slice(0, 1)}
-                    extraData={workflownotes}
-                    keyExtractor={workflownotes.id}
-                    initialNumToRender={workflownotes.noteslength}
-                    // eslint-disable-next-line no-shadow
-                    renderItem={({item}) => (
-                      <StepNotes
-                        item={item}
-                        params={route.params}
-                        action={false}
-                        selectedNoteId={selectedNoteId2}
-                      />
-                    )}
-                  />
-                </View>
-              </View>
-            ) : (
-              ''
-            )}
-          </View>
-        ) : ContentTypes.MULTIPLECHOICE === item.type ? (
-          <View style={WorkflowLatestStyles.mainBorderView}>
-            <View style={WorkFlowStyles.mainItemView}>
-              <View style={WorkflowLatestStyles.ImageNameView}>
-                <View style={WorkFlowStyles.titleSubView}>
-                  <Image
-                    source={require('../../assets/Images/statusList.png')}
-                    style={WorkFlowStyles.titleAttachImgView}
-                  />
-                  <View>
-                    <View>
-                      <View style={{flexDirection: 'row'}}>
-                        <Text style={WorkflowLatestStyles.StepName}>
-                          {item.name}
-                        </Text>
-                        <Text style={WorkFlowStyles.required}>*</Text>
-                      </View>
-                      {/* <Text style={WorkflowLatestStyles.CustHeading}>
-                      Customer View Allowed
-                    </Text> */}
-                      {/* <Text style={WorkflowLatestStyles.NotifHeading}>
-                        {item.name}
-                      </Text> */}
-                    </View>
-                  </View>
-                </View>
-
-                <View style={WorkFlowStyles.nameStyle}>
-                  {/* {item.image_required === true ? ( */}
-                  <TouchableOpacity onPress={handleAttachModal}>
-                    <View style={{marginLeft: 4, marginTop: 3}}>
-                      <Image
-                        source={require('../../assets/Images/image_add_overlay.png')}
-                        style={{height: 23, width: 23, marginTop: 4}}
-                      />
-                    </View>
-                  </TouchableOpacity>
-                  {/* ) : (
-                    ''
-                  )} */}
-                  {/* {item.note_required === true ? ( */}
-                  <View>
-                    {workflownotes.length === 0 ? (
-                      <TouchableOpacity
-                        onPress={() => {
-                          sethandleAddNoteModalVisible(true, item);
-                          setNoteState(false);
-                        }}>
-                        <View
-                          style={{padding: 2, marginRight: 4, marginTop: 5}}>
-                          <Image
-                            source={require('../../assets/Images/pencil_filled_add.png')}
-                            style={{height: 24, width: 24, marginLeft: 5}}
-                          />
-                        </View>
-                      </TouchableOpacity>
-                    ) : (
-                      <TouchableOpacity
-                        onPress={() => {
-                          sethandleAddNoteModalVisible(true, item);
-                          setNoteState(true);
-                        }}>
-                        <View
-                          style={{padding: 2, marginRight: 8, marginTop: 2}}>
-                          <Image
-                            source={require('../../assets/Images/EditIcon.png')}
-                            style={{
-                              height: 20,
-                              width: 20,
-                              marginLeft: 5,
-                              marginTop: 4,
-                            }}
-                          />
-                        </View>
-                      </TouchableOpacity>
-                    )}
-                  </View>
-                  {/* ) : (
-                    ''
-                  )} */}
-
-                  <TouchableOpacity
-                    onPress={() => handleCheckbox('DropdownCheckbox')}
-                    activeOpacity={0.8}>
-                    <View style={WorkFlowStyles.checkmarkView}>
-                      {DropdownCheckbox ? (
-                        <Icon
-                          name={IconNames.CHECKMARK}
-                          size={IconSizes.SMALL}
-                          style={WorkFlowStyles.checkMark}
-                        />
-                      ) : (
-                        <Icon
-                          name={IconNames.STOP}
-                          size={IconSizes.SMALL}
-                          color={Colors.white}
-                          style={WorkFlowStyles.checkMark}
-                        />
-                      )}
-                    </View>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            </View>
-
-            {item?.step_instructions && (
-              <View>
-                <Text style={WorkflowLatestStyles.instructionStyle}>
-                  Instructions:
-                </Text>
-                <Text style={WorkflowLatestStyles.descTxt}>
-                  {item.step_instructions}
-                </Text>
-              </View>
-            )}
-
-            {contentState ? (
-              <View>
-                <Text style={WorkflowLatestStyles.instructionStyle}>
-                  Content :
-                </Text>
-              </View>
-            ) : (
-              ''
-            )}
-
-            <ScrollView>
-              <View style={WorkFlowStyles.attachmentView}>
-                <View key={item.attachment_list}>
-                  <WorkFlowAttachments
-                    key={item.attachment_list}
-                    media={item.attachment_list}
-                    route={route}
-                    data={imageget}
-                  />
-                </View>
-              </View>
-              {imageViewExpanded && item.attachment_list.length > 1 && (
-                <View style={Workorderstyles.mainexpandimagetagView}>
-                  {chunkArray(item.attachment_list.slice(5), 5).map(
-                    (chunk, rowIndex) => (
-                      <View
-                        key={rowIndex}
-                        style={Workorderstyles.secondimgExpanded}>
-                        {chunk.map(it => (
-                          <View style={Workorderstyles.specificImg} key={it.ID}>
-                            <TouchableOpacity
-                              onPress={() => NavigateToImage(it)}>
-                              <Image
-                                source={{uri: it.thumbnail}}
-                                style={Workorderstyles.imageStyle}
-                              />
-                            </TouchableOpacity>
-                          </View>
-                        ))}
-                      </View>
-                    ),
-                  )}
-                  {imageViewExpanded === true && (
-                    <TouchableOpacity
-                      onPress={() => setimageViewExpanded(false)}>
-                      <Icon
-                        name={IconNames.CHEVRONUPOUTLINE}
-                        size={IconSizes.MEDIUM}
-                        color={Colors.black2}
-                        style={Workorderstyles.imgLstIcon}
-                      />
-                    </TouchableOpacity>
-                  )}
-                </View>
-              )}
-            </ScrollView>
-
-            <View>
-              {item.step_choice.map(it => (
-                <Text>{it.response}</Text>
-              ))}
-            </View>
-
-            <TouchableOpacity
-              style={{marginTop: 5}}
-              onPress={() => setDropDownExpanded(!isDropDownExpanded)}>
-              <View style={WorkFlowStyles.dropDownMainView}>
-                <View style={WorkFlowStyles.dropDownSubView}>
-                  <Text style={WorkFlowStyles.dropdownStatusTxt}>
-                    {selectedOption || Strings.SELECTOPENDROPDOWN}
+                  <Text style={WorkflowLatestStyles.instructionStyle}>
+                    Instructions:
                   </Text>
-                  {isDropDownExpanded ? (
-                    <Icon
-                      name={Strings.ARROWDOWN}
-                      style={WorkFlowStyles.arrowstyle}
-                      size={IconSizes.MEDIUM}
-                    />
-                  ) : (
-                    <Icon
-                      style={WorkFlowStyles.arrowstyle}
-                      name={IconNames.CHEVRONBACKOUTLINE}
-                      size={IconSizes.MEDIUM}
-                    />
-                  )}
-                </View>
-              </View>
-            </TouchableOpacity>
-
-            {isDropDownExpanded && (
-              <View>
-                {item.step_choice.map(it => (
-                  <TouchableOpacity
-                    style={WorkFlowStyles.dropDownMainViewSub}
-                    onPress={() => {
-                      setSelectedOption(it.response);
-                      setIsToggleOn(true);
-                      setDropDownExpanded(false);
-                    }}>
-                    <View style={WorkFlowStyles.dropDownSubView}>
-                      <TouchableOpacity
-                        onPress={() => addinputFunction(item, it.choice_id)}>
-                        <Text style={WorkFlowStyles.dropdownStatusTxt}>
-                          {it.response}
-                        </Text>
-                      </TouchableOpacity>
-                    </View>
-                  </TouchableOpacity>
-                ))}
-                {/* <TouchableOpacity
-                  style={WorkFlowStyles.dropDownMainViewSub}
-                  onPress={() => {
-                    setSelectedOption(Status.TO_DO);
-                    setIsToggleOn(true);
-                    setDropDownExpanded(false);
-                  }}>
-                  <View style={WorkFlowStyles.dropDownSubView}>
-                    <Text style={WorkFlowStyles.dropdownStatusTxt}>
-                      {Status.TO_DO}
-                    </Text>
-                  </View>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={WorkFlowStyles.dropDownMainViewSub}
-                  onPress={() => {
-                    setSelectedOption(Status.HOLD);
-                    setIsToggleOn(true);
-                    setDropDownExpanded(false);
-                  }}>
-                  <View style={WorkFlowStyles.dropDownSubView}>
-                    <Text style={WorkFlowStyles.dropdownStatusTxt}>
-                      {Status.HOLD}
-                    </Text>
-                  </View>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={WorkFlowStyles.dropDownMainViewSub}
-                  onPress={() => {
-                    setSelectedOption(Status.COMPLETED);
-                    setIsToggleOn(true);
-                    setDropDownExpanded(false);
-                  }}>
-                  <View style={WorkFlowStyles.dropDownSubView}>
-                    <Text style={WorkFlowStyles.dropdownStatusTxt}>
-                      {Status.COMPLETED}
-                    </Text>
-                  </View>
-                </TouchableOpacity> */}
-              </View>
-            )}
-
-            {showNotes && workflownotes && workflownotes.length > 0 ? (
-              <View>
-                <View>
-                  <FlatList
-                    data={workflownotes
-                      ?.sort((a, b) => b.id - a.id)
-                      .slice(0, 1)}
-                    extraData={workflownotes}
-                    keyExtractor={workflownotes.id}
-                    initialNumToRender={workflownotes.noteslength}
-                    // eslint-disable-next-line no-shadow
-                    renderItem={({item}) => (
-                      <StepNotes
-                        item={item}
-                        params={route.params}
-                        action={false}
-                        selectedNoteId={selectedNoteId2}
-                      />
-                    )}
-                  />
-                </View>
-              </View>
-            ) : (
-              ''
-            )}
-          </View>
-        ) : ContentTypes.YESNO === item.type ? (
-          <View style={WorkflowLatestStyles.mainBorderView}>
-            <View style={WorkFlowStyles.mainItemView}>
-              <View style={WorkflowLatestStyles.ImageNameView}>
-                <View style={WorkFlowStyles.titleSubView}>
-                  <Image
-                    source={require('../../assets/Images/No_Step.png')}
-                    style={WorkFlowStyles.titleAttachImgView}
-                  />
-                  <View>
-                    <View>
-                      <View style={{flexDirection: 'row'}}>
-                        <Text style={WorkflowLatestStyles.StepName}>
-                          {item.name}
-                        </Text>
-                        <Text style={WorkFlowStyles.required}>*</Text>
-                      </View>
-                      {/* <Text style={WorkflowLatestStyles.CustHeading}>
-                      Customer View Allowed
-                    </Text> */}
-                      {/* <Text style={WorkflowLatestStyles.NotifHeading}>
-                        {item.name}
-                      </Text> */}
-                    </View>
-                  </View>
-                </View>
-
-                <View style={WorkFlowStyles.nameStyle}>
-                  {/* {item.image_required === true ? ( */}
-                  <TouchableOpacity onPress={handleAttachModal}>
-                    <View style={{marginLeft: 4, marginTop: 3}}>
-                      <Image
-                        source={require('../../assets/Images/image_add_overlay.png')}
-                        style={{height: 23, width: 23, marginTop: 4}}
-                      />
-                    </View>
-                  </TouchableOpacity>
-                  {/* ) : (
-                    ''
-                  )} */}
-                  {/* {item.note_required === true ? ( */}
-                  <View>
-                    {workflownotes.length === 0 ? (
-                      <TouchableOpacity
-                        onPress={() => {
-                          sethandleAddNoteModalVisible(true, item);
-                          setNoteState(false);
-                        }}>
-                        <View
-                          style={{padding: 2, marginRight: 4, marginTop: 5}}>
-                          <Image
-                            source={require('../../assets/Images/pencil_filled_add.png')}
-                            style={{height: 24, width: 24, marginLeft: 5}}
-                          />
-                        </View>
-                      </TouchableOpacity>
-                    ) : (
-                      <TouchableOpacity
-                        onPress={() => {
-                          sethandleAddNoteModalVisible(true, item);
-                          setNoteState(true);
-                        }}>
-                        <View
-                          style={{padding: 2, marginRight: 8, marginTop: 2}}>
-                          <Image
-                            source={require('../../assets/Images/EditIcon.png')}
-                            style={{
-                              height: 18,
-                              width: 18,
-                              marginLeft: 5,
-                              marginTop: 4,
-                            }}
-                          />
-                        </View>
-                      </TouchableOpacity>
-                    )}
-                  </View>
-                  {/* ) : (
-                    ''
-                  )} */}
-
-                  <TouchableOpacity
-                    onPress={() => handleCheckbox('YesNoCheckbox')}
-                    activeOpacity={0.8}>
-                    <View style={WorkFlowStyles.checkmarkView}>
-                      {YesNoCheckbox ? (
-                        <Icon
-                          name={IconNames.CHECKMARK}
-                          size={IconSizes.SMALL}
-                          style={WorkFlowStyles.checkMark}
-                        />
-                      ) : (
-                        <Icon
-                          name={IconNames.STOP}
-                          size={IconSizes.SMALL}
-                          color={Colors.white}
-                          style={WorkFlowStyles.checkMark}
-                        />
-                      )}
-                    </View>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            </View>
-
-            {item?.step_instructions && (
-              <View>
-                <Text style={WorkflowLatestStyles.instructionStyle}>
-                  Instructions:
-                </Text>
-                <Text style={WorkflowLatestStyles.descTxt}>
-                  {item.step_instructions}
-                </Text>
-              </View>
-            )}
-
-            {contentState ? (
-              <View>
-                <Text style={WorkflowLatestStyles.instructionStyle}>
-                  Content :
-                </Text>
-              </View>
-            ) : (
-              ''
-            )}
-
-            <ScrollView>
-              <View style={WorkFlowStyles.attachmentView}>
-                <View key={item.attachment_list}>
-                  <WorkFlowAttachments
-                    key={item.attachment_list}
-                    media={item.attachment_list}
-                    route={route}
-                    data={imageget}
-                  />
-                </View>
-              </View>
-              {imageViewExpanded && item.attachment_list.length > 1 && (
-                <View style={Workorderstyles.mainexpandimagetagView}>
-                  {chunkArray(item.attachment_list.slice(5), 5).map(
-                    (chunk, rowIndex) => (
-                      <View
-                        key={rowIndex}
-                        style={Workorderstyles.secondimgExpanded}>
-                        {chunk.map(it => (
-                          <View style={Workorderstyles.specificImg} key={it.ID}>
-                            <TouchableOpacity
-                              onPress={() => NavigateToImage(it)}>
-                              <Image
-                                source={{uri: it.thumbnail}}
-                                style={Workorderstyles.imageStyle}
-                              />
-                            </TouchableOpacity>
-                          </View>
-                        ))}
-                      </View>
-                    ),
-                  )}
-                  {imageViewExpanded === true && (
-                    <TouchableOpacity
-                      onPress={() => setimageViewExpanded(false)}>
-                      <Icon
-                        name={IconNames.CHEVRONUPOUTLINE}
-                        size={IconSizes.MEDIUM}
-                        color={Colors.black2}
-                        style={Workorderstyles.imgLstIcon}
-                      />
-                    </TouchableOpacity>
-                  )}
+                  <Text style={WorkflowLatestStyles.descTxt}>
+                    {item.step_instructions}
+                  </Text>
                 </View>
               )}
-            </ScrollView>
 
-            <View>
-              {item.step_choice.map(it => (
-                <Text>{it.response}</Text>
-              ))}
+              {contentState ? (
+                <View>
+                  <Text style={WorkflowLatestStyles.instructionStyle}>
+                    Content :
+                  </Text>
+                </View>
+              ) : (
+                ''
+              )}
+
+              <ScrollView>
+                <View style={WorkFlowStyles.attachmentView}>
+                  <View key={item.attachment_list}>
+                    <WorkFlowAttachments
+                      key={item.attachment_list}
+                      media={item.attachment_list}
+                      route={route}
+                      data={imageget}
+                    />
+                  </View>
+                </View>
+                {imageViewExpanded && item.attachment_list.length > 1 && (
+                  <View style={Workorderstyles.mainexpandimagetagView}>
+                    {chunkArray(item.attachment_list.slice(5), 5).map(
+                      (chunk, rowIndex) => (
+                        <View
+                          key={rowIndex}
+                          style={Workorderstyles.secondimgExpanded}>
+                          {chunk.map(it => (
+                            <View
+                              style={Workorderstyles.specificImg}
+                              key={it.ID}>
+                              <TouchableOpacity
+                                onPress={() => NavigateToImage(it)}>
+                                <Image
+                                  source={{uri: it.thumbnail}}
+                                  style={Workorderstyles.imageStyle}
+                                />
+                              </TouchableOpacity>
+                            </View>
+                          ))}
+                        </View>
+                      ),
+                    )}
+                    {imageViewExpanded === true && (
+                      <TouchableOpacity
+                        onPress={() => setimageViewExpanded(false)}>
+                        <Icon
+                          name={IconNames.CHEVRONUPOUTLINE}
+                          size={IconSizes.MEDIUM}
+                          color={Colors.black2}
+                          style={Workorderstyles.imgLstIcon}
+                        />
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                )}
+              </ScrollView>
+
+              {showNotes && workflownotes && workflownotes.length > 0 ? (
+                <View>
+                  <View>
+                    <FlatList
+                      data={workflownotes
+                        ?.sort((a, b) => b.id - a.id)
+                        .slice(0, 1)}
+                      extraData={workflownotes}
+                      keyExtractor={workflownotes.id}
+                      initialNumToRender={workflownotes.noteslength}
+                      // eslint-disable-next-line no-shadow
+                      renderItem={({item}) => (
+                        <StepNotes
+                          item={item}
+                          params={route.params}
+                          action={false}
+                          selectedNoteId={selectedNoteId2}
+                        />
+                      )}
+                    />
+                  </View>
+                </View>
+              ) : (
+                ''
+              )}
             </View>
+          ) : ContentTypes.TABLE === item.type ? (
+            <View style={WorkflowLatestStyles.mainBorderView}>
+              <View style={WorkFlowStyles.mainItemView}>
+                <View style={WorkflowLatestStyles.ImageNameView}>
+                  <View style={WorkFlowStyles.titleSubView}>
+                    <Image
+                      source={require('../../assets/Images/Table_light.png')}
+                      style={WorkFlowStyles.titleAttachImgView}
+                    />
+                    <View>
+                      <View>
+                        <View style={{flexDirection: 'row'}}>
+                          <Text style={WorkflowLatestStyles.StepName}>
+                            {item.name}
+                          </Text>
 
-            {item.step_choice.map(it => (
-              <View style={{marginTop: 5}}>
-                <CustomRadioButton
-                  label="Yes the step is Selected"
-                  // selected={it.response === 'Yes'}
-                  onValueChange={() => handleOptionChange(item, it.choice_id)}
-                  // style={
-                  //   it.response === 'Yes'
-                  //     ? {backgroundColor: 'red'}
-                  //     : {backgroundColor: 'white'}
-                  // }
-                />
-                <View style={{marginTop: 4}}>
-                  <CustomRadioButton
-                    label="No the step is not right"
-                    // selected={it.response === 'No'}
-                    onValueChange={() => handleOptionChange(item, it.choice_id)}
-                    disabled={true}
-                    // style={
-                    //   it.response === 'No'
-                    //     ? {backgroundColor: 'red'}
-                    //     : {backgroundColor: 'white'}
-                    // }
-                  />
+                          <Text style={WorkFlowStyles.required}>*</Text>
+                          <TouchableOpacity>
+                            <Image
+                              source={require('../../assets/Images/eye_main.png')}
+                              style={{
+                                height: 15,
+                                width: 15,
+                                marginLeft: 3,
+                                marginTop: 4,
+                              }}
+                            />
+                          </TouchableOpacity>
+                        </View>
+                        <Text style={WorkflowLatestStyles.NotifHeading}>
+                          {item.name}
+                        </Text>
+                      </View>
+                    </View>
+                  </View>
+
+                  <View style={WorkFlowStyles.nameStyle}>
+                    {/* {item.image_required === true ? ( */}
+                    <TouchableOpacity onPress={handleAttachModal}>
+                      <View style={{marginLeft: 4, marginTop: 3}}>
+                        <Image
+                          source={require('../../assets/Images/image_add_overlay.png')}
+                          style={{
+                            height: 23,
+                            width: 23,
+                            marginTop: 4,
+                            marginLeft: 4,
+                          }}
+                        />
+                      </View>
+                    </TouchableOpacity>
+                    {/* ) : (
+                    ''
+                  )} */}
+                    {/* {item.note_required === true ? ( */}
+                    <View>
+                      {workflownotes.length === 0 ? (
+                        <TouchableOpacity
+                          onPress={() => {
+                            sethandleAddNoteModalVisible(true, item);
+                            setNoteState(false);
+                          }}>
+                          <View
+                            style={{padding: 2, marginRight: 4, marginTop: 5}}>
+                            <Image
+                              source={require('../../assets/Images/pencil_filled_add.png')}
+                              style={{height: 24, width: 24, marginLeft: 5}}
+                            />
+                          </View>
+                        </TouchableOpacity>
+                      ) : (
+                        <TouchableOpacity
+                          onPress={() => {
+                            sethandleAddNoteModalVisible(true, item);
+                            setNoteState(true);
+                          }}>
+                          <View
+                            style={{padding: 2, marginRight: 8, marginTop: 2}}>
+                            <Image
+                              source={require('../../assets/Images/EditIcon.png')}
+                              style={{
+                                height: 18,
+                                width: 18,
+                                marginLeft: 5,
+                                marginTop: 4,
+                              }}
+                            />
+                          </View>
+                        </TouchableOpacity>
+                      )}
+                    </View>
+                    {/* ) : (
+                    ''
+                  )} */}
+                    <TouchableOpacity
+                      onPress={() => handleCheckbox('TableCheckbox')}
+                      activeOpacity={0.8}>
+                      <View style={WorkFlowStyles.checkmarkView}>
+                        {TableCheckbox ? (
+                          <Icon
+                            name={IconNames.CHECKMARK}
+                            size={IconSizes.SMALL}
+                            style={WorkFlowStyles.checkMark}
+                          />
+                        ) : (
+                          <Icon
+                            name={IconNames.STOP}
+                            size={IconSizes.SMALL}
+                            color={Colors.white}
+                            style={WorkFlowStyles.checkMark}
+                          />
+                        )}
+                      </View>
+                    </TouchableOpacity>
+                  </View>
                 </View>
               </View>
-            ))}
 
-            {/* <View style={WorkFlowStyles.OnlyNotesView}>
+              {item?.step_instructions && (
+                <View>
+                  <Text style={WorkflowLatestStyles.instructionStyle}>
+                    Instructions:
+                  </Text>
+                  <Text style={WorkflowLatestStyles.descTxt}>
+                    {item.step_instructions}
+                  </Text>
+                </View>
+              )}
+              {contentState ? (
+                <View>
+                  <Text style={WorkflowLatestStyles.instructionStyle}>
+                    Content :
+                  </Text>
+                </View>
+              ) : (
+                ''
+              )}
+
+              <ScrollView>
+                <View style={WorkFlowStyles.attachmentView}>
+                  <View key={item.attachment_list}>
+                    <WorkFlowAttachments
+                      key={item.attachment_list}
+                      media={item.attachment_list}
+                      route={route}
+                      data={imageget}
+                    />
+                  </View>
+                </View>
+                {imageViewExpanded && item.attachment_list.length > 1 && (
+                  <View style={Workorderstyles.expandimagetagView}>
+                    {chunkArray(item.attachment_list.slice(5), 5).map(
+                      (chunk, rowIndex) => (
+                        <View
+                          key={rowIndex}
+                          style={Workorderstyles.secondimgExpanded}>
+                          {chunk.map(it => (
+                            <View
+                              style={Workorderstyles.specificImg}
+                              key={it.ID}>
+                              <TouchableOpacity
+                                onPress={() => NavigateToImage(it)}>
+                                <Image
+                                  source={{uri: it.thumbnail}}
+                                  style={Workorderstyles.imageStyle}
+                                />
+                              </TouchableOpacity>
+                            </View>
+                          ))}
+                        </View>
+                      ),
+                    )}
+                    {imageViewExpanded === true && (
+                      <TouchableOpacity
+                        onPress={() => setimageViewExpanded(false)}>
+                        <Icon
+                          name={IconNames.CHEVRONUPOUTLINE}
+                          size={IconSizes.MEDIUM}
+                          color={Colors.black2}
+                          style={Workorderstyles.imgLstIcon}
+                        />
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                )}
+              </ScrollView>
+
+              {workflownotes && workflownotes.length > 0 ? (
+                <View>
+                  <View>
+                    <FlatList
+                      data={workflownotes
+                        ?.sort((a, b) => b.id - a.id)
+                        .slice(0, 1)}
+                      extraData={workflownotes}
+                      keyExtractor={workflownotes.id}
+                      initialNumToRender={workflownotes.noteslength}
+                      // eslint-disable-next-line no-shadow
+                      renderItem={({item}) => (
+                        <StepNotes
+                          item={item}
+                          params={route.params}
+                          action={false}
+                          selectedNoteId={selectedNoteId2}
+                        />
+                      )}
+                    />
+                  </View>
+                </View>
+              ) : (
+                ''
+              )}
+            </View>
+          ) : ContentTypes.MULTIPLECHOICE === item.type ? (
+            <View style={WorkflowLatestStyles.mainBorderView}>
+              <View style={WorkFlowStyles.mainItemView}>
+                <View style={WorkflowLatestStyles.ImageNameView}>
+                  <View style={WorkFlowStyles.titleSubView}>
+                    <Image
+                      source={require('../../assets/Images/statusList.png')}
+                      style={WorkFlowStyles.titleAttachImgView}
+                    />
+                    <View>
+                      <View>
+                        <View style={{flexDirection: 'row'}}>
+                          <Text style={WorkflowLatestStyles.StepName}>
+                            {item.name}
+                          </Text>
+                          <Text style={WorkFlowStyles.required}>*</Text>
+                        </View>
+                        {/* <Text style={WorkflowLatestStyles.CustHeading}>
+                      Customer View Allowed
+                    </Text> */}
+                        {/* <Text style={WorkflowLatestStyles.NotifHeading}>
+                        {item.name}
+                      </Text> */}
+                      </View>
+                    </View>
+                  </View>
+
+                  <View style={WorkFlowStyles.nameStyle}>
+                    {/* {item.image_required === true ? ( */}
+                    <TouchableOpacity onPress={handleAttachModal}>
+                      <View style={{marginLeft: 4, marginTop: 3}}>
+                        <Image
+                          source={require('../../assets/Images/image_add_overlay.png')}
+                          style={{height: 23, width: 23, marginTop: 4}}
+                        />
+                      </View>
+                    </TouchableOpacity>
+                    {/* ) : (
+                    ''
+                  )} */}
+                    {/* {item.note_required === true ? ( */}
+                    <View>
+                      {workflownotes.length === 0 ? (
+                        <TouchableOpacity
+                          onPress={() => {
+                            sethandleAddNoteModalVisible(true, item);
+                            setNoteState(false);
+                          }}>
+                          <View
+                            style={{padding: 2, marginRight: 4, marginTop: 5}}>
+                            <Image
+                              source={require('../../assets/Images/pencil_filled_add.png')}
+                              style={{height: 24, width: 24, marginLeft: 5}}
+                            />
+                          </View>
+                        </TouchableOpacity>
+                      ) : (
+                        <TouchableOpacity
+                          onPress={() => {
+                            sethandleAddNoteModalVisible(true, item);
+                            setNoteState(true);
+                          }}>
+                          <View
+                            style={{padding: 2, marginRight: 8, marginTop: 2}}>
+                            <Image
+                              source={require('../../assets/Images/EditIcon.png')}
+                              style={{
+                                height: 20,
+                                width: 20,
+                                marginLeft: 5,
+                                marginTop: 4,
+                              }}
+                            />
+                          </View>
+                        </TouchableOpacity>
+                      )}
+                    </View>
+                    {/* ) : (
+                    ''
+                  )} */}
+
+                    <TouchableOpacity
+                      onPress={() => handleCheckbox('DropdownCheckbox')}
+                      activeOpacity={0.8}>
+                      <View style={WorkFlowStyles.checkmarkView}>
+                        {DropdownCheckbox ? (
+                          <Icon
+                            name={IconNames.CHECKMARK}
+                            size={IconSizes.SMALL}
+                            style={WorkFlowStyles.checkMark}
+                          />
+                        ) : (
+                          <Icon
+                            name={IconNames.STOP}
+                            size={IconSizes.SMALL}
+                            color={Colors.white}
+                            style={WorkFlowStyles.checkMark}
+                          />
+                        )}
+                      </View>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </View>
+
+              {item?.step_instructions && (
+                <View>
+                  <Text style={WorkflowLatestStyles.instructionStyle}>
+                    Instructions:
+                  </Text>
+                  <Text style={WorkflowLatestStyles.descTxt}>
+                    {item.step_instructions}
+                  </Text>
+                </View>
+              )}
+
+              {contentState ? (
+                <View>
+                  <Text style={WorkflowLatestStyles.instructionStyle}>
+                    Content :
+                  </Text>
+                </View>
+              ) : (
+                ''
+              )}
+
+              <ScrollView>
+                <View style={WorkFlowStyles.attachmentView}>
+                  <View key={item.attachment_list}>
+                    <WorkFlowAttachments
+                      key={item.attachment_list}
+                      media={item.attachment_list}
+                      route={route}
+                      data={imageget}
+                    />
+                  </View>
+                </View>
+                {imageViewExpanded && item.attachment_list.length > 1 && (
+                  <View style={Workorderstyles.mainexpandimagetagView}>
+                    {chunkArray(item.attachment_list.slice(5), 5).map(
+                      (chunk, rowIndex) => (
+                        <View
+                          key={rowIndex}
+                          style={Workorderstyles.secondimgExpanded}>
+                          {chunk.map(it => (
+                            <View
+                              style={Workorderstyles.specificImg}
+                              key={it.ID}>
+                              <TouchableOpacity
+                                onPress={() => NavigateToImage(it)}>
+                                <Image
+                                  source={{uri: it.thumbnail}}
+                                  style={Workorderstyles.imageStyle}
+                                />
+                              </TouchableOpacity>
+                            </View>
+                          ))}
+                        </View>
+                      ),
+                    )}
+                    {imageViewExpanded === true && (
+                      <TouchableOpacity
+                        onPress={() => setimageViewExpanded(false)}>
+                        <Icon
+                          name={IconNames.CHEVRONUPOUTLINE}
+                          size={IconSizes.MEDIUM}
+                          color={Colors.black2}
+                          style={Workorderstyles.imgLstIcon}
+                        />
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                )}
+              </ScrollView>
+
+              {/* 
+              <SelectList 
+      onSelect={() => alert(selected)}
+      setSelected={setSelected} 
+      fontFamily='lato'
+      data={item.step_choice}  
+      // arrowicon={<FontAwesome name="chevron-down" size={12} color={'black'} />} 
+      // searchicon={<FontAwesome name="search" size={12} color={'black'} />} 
+      search={false} 
+      boxStyles={{borderRadius:0}} //override default styles
+      defaultOption={{ key:'1', value:'Jammu & Kashmir' }}   //default selected option
+    /> */}
+
+              <SelectList
+                // setSelected={val => setSelected(val)}
+                onSelect={() => addinputFunction(item, selected)}
+                setSelected={setSelected}
+                data={handleDropDowndata(item.step_choice)}
+                save="testingFunction(item)"
+                defaultOption={() => testingFunction(item, 'option')}
+                // defaultOption={{
+                //   key: 'Closing Workflow',
+                //   value: 'Closing Workflow',
+                // }}
+
+                // value={isArray?.length > 0 && isArray[0].content_note}
+                // defaultValue={() => testingFunction(item)}
+              />
+
+              {/* onChangeText={text => {
+                      setaddinput(text);
+                      setisArray([]);
+                    }} // Changed from {text} to text
+                    value={isArray?.length > 0 && isArray[0].content_note}
+                    defaultValue={() => testingFunction(item)} */}
+
+              {/* <TouchableOpacity
+                style={{marginTop: 5}}
+                onPress={() => setDropDownExpanded(!isDropDownExpanded)}>
+                <View style={WorkFlowStyles.dropDownMainView}>
+                  <View style={WorkFlowStyles.dropDownSubView}>
+                    <Text style={WorkFlowStyles.dropdownStatusTxt}>
+                      {selectedOption || Strings.SELECTOPENDROPDOWN}
+                    </Text>
+                    {isDropDownExpanded ? (
+                      <Icon
+                        name={Strings.ARROWDOWN}
+                        style={WorkFlowStyles.arrowstyle}
+                        size={IconSizes.MEDIUM}
+                      />
+                    ) : (
+                      <Icon
+                        style={WorkFlowStyles.arrowstyle}
+                        name={IconNames.CHEVRONBACKOUTLINE}
+                        size={IconSizes.MEDIUM}
+                      />
+                    )}
+                  </View>
+                </View>
+              </TouchableOpacity> */}
+
+              {/* {item.step_choice.map(it => (
+                <View>
+                  {isDropDownExpanded && (
+                    <SelectDropdown
+                      style={{backgroundColor: 'red'}}
+                      data={it.response}
+                      onSelect={(selectedItem, index) => {
+                        console.log(selectedItem, index);
+                      }}
+                      buttonTextAfterSelection={(selectedItem, index) => {
+                        // text represented after item is selected
+                        // if data array is an array of objects then return selectedItem.property to render after item is selected
+                        return selectedItem.response;
+                      }}
+                      rowTextForSelection={(item, index) => {
+                        // text represented for each item in dropdown
+                        // if data array is an array of objects then return item.property to represent item in dropdown
+                        return item;
+                      }}
+                    />
+                    // <View>
+                    //   {item.step_choice
+                    //     .filter(it => it.response !== selectedOption) // Filter out the selected response
+                    //     .map(it => (
+                    //       <TouchableOpacity
+                    //         style={WorkFlowStyles.dropDownMainViewSub}
+                    //         onPress={() => {
+                    //           setSelectedOption(it.response);
+                    //           setIsToggleOn(true);
+                    //           setDropDownExpanded(false);
+                    //         }}
+                    //         key={it.choice_id}>
+                    //         <View style={WorkFlowStyles.dropDownSubView}>
+                    //           <TouchableOpacity
+                    //             onPress={() =>
+                    //               addinputFunction(item, it.choice_id)
+                    //             }>
+                    //             <Text style={WorkFlowStyles.dropdownStatusTxt}>
+                    //               {it.response}
+                    //             </Text>
+                    //           </TouchableOpacity>
+                    //         </View>
+                    //       </TouchableOpacity>
+                    //     ))}
+                    // </View>
+                  )}
+                </View>
+              ))} */}
+              {/* {item.step_choice.map(it => (
+                <SelectDropdown
+                  buttonTextStyle={{color: 'red'}}
+                  data={it.response}
+                  onSelect={(selectedItem, index) => {
+                    console.log(selectedItem, index);
+                  }}
+                  buttonTextAfterSelection={(selectedItem, index) => {
+                    // text represented after item is selected
+                    // if data array is an array of objects then return selectedItem.property to render after item is selected
+                    return selectedItem;
+                  }}
+                  rowTextForSelection={(item, index) => {
+                    // text represented for each item in dropdown
+                    // if data array is an array of objects then return item.property to represent item in dropdown
+                    return item;
+                  }}
+                />
+              ))} */}
+
+              {showNotes && workflownotes && workflownotes.length > 0 ? (
+                <View>
+                  <View>
+                    <FlatList
+                      data={workflownotes
+                        ?.sort((a, b) => b.id - a.id)
+                        .slice(0, 1)}
+                      extraData={workflownotes}
+                      keyExtractor={workflownotes.id}
+                      initialNumToRender={workflownotes.noteslength}
+                      // eslint-disable-next-line no-shadow
+                      renderItem={({item}) => (
+                        <StepNotes
+                          item={item}
+                          params={route.params}
+                          action={false}
+                          selectedNoteId={selectedNoteId2}
+                        />
+                      )}
+                    />
+                  </View>
+                </View>
+              ) : (
+                ''
+              )}
+            </View>
+          ) : ContentTypes.YESNO === item.type ? (
+            <View style={WorkflowLatestStyles.mainBorderView}>
+              <View style={WorkFlowStyles.mainItemView}>
+                <View style={WorkflowLatestStyles.ImageNameView}>
+                  <View style={WorkFlowStyles.titleSubView}>
+                    <Image
+                      source={require('../../assets/Images/No_Step.png')}
+                      style={WorkFlowStyles.titleAttachImgView}
+                    />
+                    <View>
+                      <View>
+                        <View style={{flexDirection: 'row'}}>
+                          <Text style={WorkflowLatestStyles.StepName}>
+                            {item.name}
+                          </Text>
+                          <Text style={WorkFlowStyles.required}>*</Text>
+                        </View>
+                        {/* <Text style={WorkflowLatestStyles.CustHeading}>
+                      Customer View Allowed
+                    </Text> */}
+                        {/* <Text style={WorkflowLatestStyles.NotifHeading}>
+                        {item.name}
+                      </Text> */}
+                      </View>
+                    </View>
+                  </View>
+
+                  <View style={WorkFlowStyles.nameStyle}>
+                    {/* {item.image_required === true ? ( */}
+                    <TouchableOpacity onPress={handleAttachModal}>
+                      <View style={{marginLeft: 4, marginTop: 3}}>
+                        <Image
+                          source={require('../../assets/Images/image_add_overlay.png')}
+                          style={{height: 23, width: 23, marginTop: 4}}
+                        />
+                      </View>
+                    </TouchableOpacity>
+                    {/* ) : (
+                    ''
+                  )} */}
+                    {/* {item.note_required === true ? ( */}
+                    <View>
+                      {workflownotes.length === 0 ? (
+                        <TouchableOpacity
+                          onPress={() => {
+                            sethandleAddNoteModalVisible(true, item);
+                            setNoteState(false);
+                          }}>
+                          <View
+                            style={{padding: 2, marginRight: 4, marginTop: 5}}>
+                            <Image
+                              source={require('../../assets/Images/pencil_filled_add.png')}
+                              style={{height: 24, width: 24, marginLeft: 5}}
+                            />
+                          </View>
+                        </TouchableOpacity>
+                      ) : (
+                        <TouchableOpacity
+                          onPress={() => {
+                            sethandleAddNoteModalVisible(true, item);
+                            setNoteState(true);
+                          }}>
+                          <View
+                            style={{padding: 2, marginRight: 8, marginTop: 2}}>
+                            <Image
+                              source={require('../../assets/Images/EditIcon.png')}
+                              style={{
+                                height: 18,
+                                width: 18,
+                                marginLeft: 5,
+                                marginTop: 4,
+                              }}
+                            />
+                          </View>
+                        </TouchableOpacity>
+                      )}
+                    </View>
+                    {/* ) : (
+                    ''
+                  )} */}
+
+                    <TouchableOpacity
+                      onPress={() => handleCheckbox('YesNoCheckbox')}
+                      activeOpacity={0.8}>
+                      <View style={WorkFlowStyles.checkmarkView}>
+                        {YesNoCheckbox ? (
+                          <Icon
+                            name={IconNames.CHECKMARK}
+                            size={IconSizes.SMALL}
+                            style={WorkFlowStyles.checkMark}
+                          />
+                        ) : (
+                          <Icon
+                            name={IconNames.STOP}
+                            size={IconSizes.SMALL}
+                            color={Colors.white}
+                            style={WorkFlowStyles.checkMark}
+                          />
+                        )}
+                      </View>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </View>
+
+              {item?.step_instructions && (
+                <View>
+                  <Text style={WorkflowLatestStyles.instructionStyle}>
+                    Instructions:
+                  </Text>
+                  <Text style={WorkflowLatestStyles.descTxt}>
+                    {item.step_instructions}
+                  </Text>
+                </View>
+              )}
+
+              {contentState ? (
+                <View>
+                  <Text style={WorkflowLatestStyles.instructionStyle}>
+                    Content :
+                  </Text>
+                </View>
+              ) : (
+                ''
+              )}
+
+              <ScrollView>
+                <View style={WorkFlowStyles.attachmentView}>
+                  <View key={item.attachment_list}>
+                    <WorkFlowAttachments
+                      key={item.attachment_list}
+                      media={item.attachment_list}
+                      route={route}
+                      data={imageget}
+                    />
+                  </View>
+                </View>
+                {imageViewExpanded && item.attachment_list.length > 1 && (
+                  <View style={Workorderstyles.mainexpandimagetagView}>
+                    {chunkArray(item.attachment_list.slice(5), 5).map(
+                      (chunk, rowIndex) => (
+                        <View
+                          key={rowIndex}
+                          style={Workorderstyles.secondimgExpanded}>
+                          {chunk.map(it => (
+                            <View
+                              style={Workorderstyles.specificImg}
+                              key={it.ID}>
+                              <TouchableOpacity
+                                onPress={() => NavigateToImage(it)}>
+                                <Image
+                                  source={{uri: it.thumbnail}}
+                                  style={Workorderstyles.imageStyle}
+                                />
+                              </TouchableOpacity>
+                            </View>
+                          ))}
+                        </View>
+                      ),
+                    )}
+                    {imageViewExpanded === true && (
+                      <TouchableOpacity
+                        onPress={() => setimageViewExpanded(false)}>
+                        <Icon
+                          name={IconNames.CHEVRONUPOUTLINE}
+                          size={IconSizes.MEDIUM}
+                          color={Colors.black2}
+                          style={Workorderstyles.imgLstIcon}
+                        />
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                )}
+              </ScrollView>
+
+              {/* <View>
+                {item.step_choice.map(it => (
+                  <View>
+                    <Text>{it.response}</Text>
+                  </View>
+                ))}
+              </View> */}
+
+              {item.step_choice.map((it, index) => (
+                <View style={{marginTop: 5}}>
+                  {/* <View>
+                    <Text>{it.response}</Text>
+                  </View> */}
+                  {index === 0 && (
+                    <CustomRadioButton
+                      label="Yes the step is Selected"
+                      selected={selectedOption === item.choice_id}
+                      onValueChange={() =>
+                        handleOptionChange(item, item.choice_id)
+                      }
+                      style={
+                        selectedOption === item.choice_id
+                          ? {backgroundColor: 'red'}
+                          : {backgroundColor: 'white'}
+                      }
+                    />
+                  )}
+                  {index === 1 && (
+                    <CustomRadioButton
+                      label="No the step is Selected"
+                      // selected={it.response === 'Yes'}
+                      onValueChange={() =>
+                        handleOptionChange(item, it.choice_id)
+                      }
+                      style={{backgroundColor: 'red'}}
+                      // style={
+                      //   it.response === 'Yes'
+                      //     ? {backgroundColor: 'red'}
+                      //     : {backgroundColor: 'white'}
+                      // }
+                    />
+                  )}
+                </View>
+              ))}
+
+              {/* <View style={WorkFlowStyles.OnlyNotesView}>
             <Text style={WorkFlowStyles.NOTESTEXT}>Notes</Text>
             <TouchableOpacity onPress={() => setShowNotes(!showNotes)}>
               {showNotes ? (
@@ -2006,325 +2153,329 @@ const WorkFlowSteps = ({
               )}
             </TouchableOpacity>
           </View> */}
-            {showNotes && workflownotes && workflownotes.length > 0 ? (
-              <View>
+              {showNotes && workflownotes && workflownotes.length > 0 ? (
                 <View>
-                  <FlatList
-                    data={workflownotes
-                      ?.sort((a, b) => b.id - a.id)
-                      .slice(0, 1)}
-                    extraData={workflownotes}
-                    keyExtractor={workflownotes.id}
-                    initialNumToRender={workflownotes.noteslength}
-                    // eslint-disable-next-line no-shadow
-                    renderItem={({item}) => (
-                      <StepNotes
-                        item={item}
-                        params={route.params}
-                        action={false}
-                        selectedNoteId={selectedNoteId2}
-                      />
-                    )}
-                  />
-                </View>
-              </View>
-            ) : (
-              ''
-            )}
-
-            <View style={{marginBottom: 5}}></View>
-          </View>
-        ) : ContentTypes.NOTEONLY === item.type ? (
-          <View>
-            <View style={WorkFlowStyles.mainItemView}>
-              <View>
-                <TouchableOpacity
-                  onPress={() => {
-                    sethandleAddNoteModalVisible(true, item);
-                  }}>
-                  <View style={WorkFlowStyles.titleSubView}>
-                    <Icon
-                      name={IconNames.PENCIL}
-                      style={WorkFlowStyles.editIconView}
-                      size={IconSizes.SMALL}
-                    />
-                    <View>
-                      <Text style={WorkFlowStyles.titleofStepDropdown}>
-                        {item.name}
-                      </Text>
-                    </View>
-                    <View style={WorkFlowStyles.starView}>
-                      {/* <Text style={WorkFlowStyles.required}>*</Text> */}
-                    </View>
-                  </View>
-                </TouchableOpacity>
-              </View>
-              <View style={WorkFlowStyles.nameStyle}>
-                <TouchableOpacity activeOpacity={0.8}>
-                  <View style={WorkFlowStyles.checkmarkView}>
-                    {checked ? (
-                      <Icon
-                        name={IconNames.CHECKMARK}
-                        size={IconSizes.LARGE}
-                        style={WorkFlowStyles.stepcheckMark}
-                      />
-                    ) : (
-                      <Icon
-                        name={IconNames.STOP}
-                        size={IconSizes.LARGE}
-                        color={Colors.white}
-                        style={WorkFlowStyles.stepcheckMark}
-                      />
-                    )}
-                  </View>
-                </TouchableOpacity>
-              </View>
-            </View>
-            <View>
-              <View style={WorkFlowStyles.noteonlyView}>
-                <TouchableOpacity
-                  onPress={() =>
-                    setstepNotesViewExpanded(!StepnotesViewExpanded)
-                  }>
-                  <View style={WorkFlowStyles.iconViews}>
-                    {StepnotesViewExpanded === true ? (
-                      <Icon
-                        name={Strings.CHEVRONDOWNOUTLINE}
-                        size={IconSizes.SMALL}
-                        color={Colors.black2}
-                        style={WoDetailsStyles.itemExpandingView}
-                      />
-                    ) : (
-                      <Icon
-                        name={Strings.CHEVRONFORWARDOUTLINE}
-                        size={IconSizes.SMALL}
-                        color={Colors.black2}
-                        style={WoDetailsStyles.itemExpandingView}
-                      />
-                    )}
-                    <Text style={WorkFlowStyles.NOTESTEXT}>
-                      Notes ({workflownotes.length})
-                    </Text>
-                  </View>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => {
-                    SubNavigation({
-                      to: NOTES,
-                      params: {
-                        sono: route.params.sono,
-                        jobStatus: route.params.jobStatus,
-                        custNo: route.params.custNo,
-                        customerName: route.params.customerName,
-                        work_order_workflow_id: item.work_order_workflow_id,
-                        workorder_step_id: item.workorder_step_id,
-                        action: Strings.WORKFLOWSTEPSNOTE,
-                        isFocused: isFocused,
-                      },
-                      navigation: navigation,
-                    });
-                  }}>
-                  <Image
-                    source={require('../../assets/Images/ForwardArrow.png')}
-                    style={WorkFlowStyles.NotesForwardArrow}
-                  />
-                </TouchableOpacity>
-              </View>
-              {StepnotesViewExpanded === true ? (
-                <View>
-                  {workflownotes && workflownotes.length > 0 ? (
-                    <View>
-                      <View style={WorkFlowStyles.NotesFlatListView}>
-                        <FlatList
-                          data={workflownotes
-                            ?.sort((a, b) => b.id - a.id)
-                            .slice(0, 3)}
-                          extraData={workflownotes}
-                          keyExtractor={workflownotes.id}
-                          initialNumToRender={workflownotes.noteslength}
-                          // eslint-disable-next-line no-shadow
-                          renderItem={({item}) => (
-                            <StepNotes
-                              item={item}
-                              params={route.params}
-                              action={false}
-                              selectedNoteId={selectedNoteId2}
-                            />
-                          )}
+                  <View>
+                    <FlatList
+                      data={workflownotes
+                        ?.sort((a, b) => b.id - a.id)
+                        .slice(0, 1)}
+                      extraData={workflownotes}
+                      keyExtractor={workflownotes.id}
+                      initialNumToRender={workflownotes.noteslength}
+                      // eslint-disable-next-line no-shadow
+                      renderItem={({item}) => (
+                        <StepNotes
+                          item={item}
+                          params={route.params}
+                          action={false}
+                          selectedNoteId={selectedNoteId2}
                         />
-                      </View>
-                    </View>
-                  ) : (
-                    ''
-                  )}
+                      )}
+                    />
+                  </View>
                 </View>
               ) : (
                 ''
               )}
-            </View>
 
-            <View style={WorkFlowStyles.titleMargin}>
-              <View>
-                <View style={WorkFlowStyles.titleSubView}>
-                  <View style={WorkFlowStyles.titleSubView3}>
-                    <View style={WorkFlowStyles.titleFlexView}>
+              <View style={{marginBottom: 5}}></View>
+            </View>
+          ) : ContentTypes.NOTEONLY === item.type ? (
+            <View>
+              <View style={WorkFlowStyles.mainItemView}>
+                <View>
+                  <TouchableOpacity
+                    onPress={() => {
+                      sethandleAddNoteModalVisible(true, item);
+                    }}>
+                    <View style={WorkFlowStyles.titleSubView}>
                       <Icon
-                        name={IconNames.MICOUTLINE}
+                        name={IconNames.PENCIL}
                         style={WorkFlowStyles.editIconView}
-                        size={IconSizes.EXTRAL}
+                        size={IconSizes.SMALL}
                       />
-                      <View style={WorkFlowStyles.speechView}>
+                      <View>
                         <Text style={WorkFlowStyles.titleofStepDropdown}>
-                          {Strings.SPEECHTOTEXT}
+                          {item.name}
                         </Text>
                       </View>
                       <View style={WorkFlowStyles.starView}>
                         {/* <Text style={WorkFlowStyles.required}>*</Text> */}
                       </View>
                     </View>
-                    <View>
-                      <View style={WorkFlowStyles.nameStyle}>
-                        <TouchableOpacity activeOpacity={0.8}>
-                          <View style={WorkFlowStyles.checkmarkView}>
-                            {checked ? (
-                              <Icon
-                                name={IconNames.CHECKMARK}
-                                size={IconSizes.LARGE}
-                                style={WorkFlowStyles.stepcheckMark}
-                              />
-                            ) : (
-                              <Icon
-                                name={IconNames.STOP}
-                                size={IconSizes.LARGE}
-                                color={Colors.white}
-                                style={WorkFlowStyles.stepcheckMark}
+                  </TouchableOpacity>
+                </View>
+                <View style={WorkFlowStyles.nameStyle}>
+                  <TouchableOpacity activeOpacity={0.8}>
+                    <View style={WorkFlowStyles.checkmarkView}>
+                      {checked ? (
+                        <Icon
+                          name={IconNames.CHECKMARK}
+                          size={IconSizes.LARGE}
+                          style={WorkFlowStyles.stepcheckMark}
+                        />
+                      ) : (
+                        <Icon
+                          name={IconNames.STOP}
+                          size={IconSizes.LARGE}
+                          color={Colors.white}
+                          style={WorkFlowStyles.stepcheckMark}
+                        />
+                      )}
+                    </View>
+                  </TouchableOpacity>
+                </View>
+              </View>
+              <View>
+                <View style={WorkFlowStyles.noteonlyView}>
+                  <TouchableOpacity
+                    onPress={() =>
+                      setstepNotesViewExpanded(!StepnotesViewExpanded)
+                    }>
+                    <View style={WorkFlowStyles.iconViews}>
+                      {StepnotesViewExpanded === true ? (
+                        <Icon
+                          name={Strings.CHEVRONDOWNOUTLINE}
+                          size={IconSizes.SMALL}
+                          color={Colors.black2}
+                          style={WoDetailsStyles.itemExpandingView}
+                        />
+                      ) : (
+                        <Icon
+                          name={Strings.CHEVRONFORWARDOUTLINE}
+                          size={IconSizes.SMALL}
+                          color={Colors.black2}
+                          style={WoDetailsStyles.itemExpandingView}
+                        />
+                      )}
+                      <Text style={WorkFlowStyles.NOTESTEXT}>
+                        Notes ({workflownotes.length})
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => {
+                      SubNavigation({
+                        to: NOTES,
+                        params: {
+                          sono: route.params.sono,
+                          jobStatus: route.params.jobStatus,
+                          custNo: route.params.custNo,
+                          customerName: route.params.customerName,
+                          work_order_workflow_id: item.work_order_workflow_id,
+                          workorder_step_id: item.workorder_step_id,
+                          action: Strings.WORKFLOWSTEPSNOTE,
+                          isFocused: isFocused,
+                        },
+                        navigation: navigation,
+                      });
+                    }}>
+                    <Image
+                      source={require('../../assets/Images/ForwardArrow.png')}
+                      style={WorkFlowStyles.NotesForwardArrow}
+                    />
+                  </TouchableOpacity>
+                </View>
+                {StepnotesViewExpanded === true ? (
+                  <View>
+                    {workflownotes && workflownotes.length > 0 ? (
+                      <View>
+                        <View style={WorkFlowStyles.NotesFlatListView}>
+                          <FlatList
+                            data={workflownotes
+                              ?.sort((a, b) => b.id - a.id)
+                              .slice(0, 3)}
+                            extraData={workflownotes}
+                            keyExtractor={workflownotes.id}
+                            initialNumToRender={workflownotes.noteslength}
+                            // eslint-disable-next-line no-shadow
+                            renderItem={({item}) => (
+                              <StepNotes
+                                item={item}
+                                params={route.params}
+                                action={false}
+                                selectedNoteId={selectedNoteId2}
                               />
                             )}
-                          </View>
-                        </TouchableOpacity>
+                          />
+                        </View>
                       </View>
+                    ) : (
+                      ''
+                    )}
+                  </View>
+                ) : (
+                  ''
+                )}
+              </View>
+
+              <View style={WorkFlowStyles.titleMargin}>
+                <View>
+                  <View style={WorkFlowStyles.titleSubView}>
+                    <View style={WorkFlowStyles.titleSubView3}>
+                      <View style={WorkFlowStyles.titleFlexView}>
+                        <Icon
+                          name={IconNames.MICOUTLINE}
+                          style={WorkFlowStyles.editIconView}
+                          size={IconSizes.EXTRAL}
+                        />
+                        <View style={WorkFlowStyles.speechView}>
+                          <Text style={WorkFlowStyles.titleofStepDropdown}>
+                            {Strings.SPEECHTOTEXT}
+                          </Text>
+                        </View>
+                        <View style={WorkFlowStyles.starView}>
+                          {/* <Text style={WorkFlowStyles.required}>*</Text> */}
+                        </View>
+                      </View>
+                      <View>
+                        <View style={WorkFlowStyles.nameStyle}>
+                          <TouchableOpacity activeOpacity={0.8}>
+                            <View style={WorkFlowStyles.checkmarkView}>
+                              {checked ? (
+                                <Icon
+                                  name={IconNames.CHECKMARK}
+                                  size={IconSizes.LARGE}
+                                  style={WorkFlowStyles.stepcheckMark}
+                                />
+                              ) : (
+                                <Icon
+                                  name={IconNames.STOP}
+                                  size={IconSizes.LARGE}
+                                  color={Colors.white}
+                                  style={WorkFlowStyles.stepcheckMark}
+                                />
+                              )}
+                            </View>
+                          </TouchableOpacity>
+                        </View>
+                      </View>
+                    </View>
+                  </View>
+
+                  <TouchableOpacity
+                    onPress={startListening}
+                    style={WorkFlowStyles.speechSelf}>
+                    <View style={WorkFlowStyles.listionView}>
+                      <Text style={WorkFlowStyles.listionText}>
+                        {isListening
+                          ? Strings.STOPDOTDOTDOT
+                          : Strings.STARTSPEAK}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+
+                  {recognizedText ? (
+                    <View>
+                      <Text style={WorkFlowStyles.reconiseText}>
+                        {Strings.RECOGNIZEDOFTEXT}
+                      </Text>
+                      <Text style={WorkFlowStyles.reconiseText2}>
+                        {recognizedText}
+                      </Text>
+                    </View>
+                  ) : (
+                    ''
+                  )}
+                </View>
+              </View>
+
+              <View style={WorkFlowStyles.scanView}>
+                <View>
+                  <View style={WorkFlowStyles.titleSubView}>
+                    <Icon
+                      name={IconNames.SCANOUTLINE}
+                      style={WorkFlowStyles.editIconView}
+                      size={IconSizes.EXTRAL}
+                    />
+                    <View style={WorkFlowStyles.scanSubView}>
+                      <Text style={WorkFlowStyles.titleofStepDropdown}>
+                        {Strings.SCANDATAFROMIMG}
+                      </Text>
+                    </View>
+                    <View style={WorkFlowStyles.starView}>
+                      {/* <Text style={WorkFlowStyles.required}>*</Text> */}
                     </View>
                   </View>
                 </View>
 
-                <TouchableOpacity
-                  onPress={startListening}
-                  style={WorkFlowStyles.speechSelf}>
-                  <View style={WorkFlowStyles.listionView}>
-                    <Text style={WorkFlowStyles.listionText}>
-                      {isListening ? Strings.STOPDOTDOTDOT : Strings.STARTSPEAK}
-                    </Text>
-                  </View>
-                </TouchableOpacity>
-
-                {recognizedText ? (
+                <View style={WorkFlowStyles.reconizeFromCamView}>
+                  <TouchableOpacity
+                    onPress={() => {
+                      recognizeFromCamera();
+                    }}>
+                    <View style={WorkFlowStyles.camMainView}>
+                      <Text style={WorkFlowStyles.camText}>Camera</Text>
+                    </View>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => {
+                      openDocumentPicker(Strings.DOCPICKERTABS);
+                    }}>
+                    <View style={WorkFlowStyles.galleryView}>
+                      <Text style={WorkFlowStyles.galleryText}>Gallery</Text>
+                    </View>
+                  </TouchableOpacity>
+                </View>
+                {text ? (
                   <View>
-                    <Text style={WorkFlowStyles.reconiseText}>
-                      {Strings.RECOGNIZEDOFTEXT}
+                    <Text style={WorkFlowStyles.recognizedData}>
+                      {Strings.RECOGNIZDATA}
                     </Text>
-                    <Text style={WorkFlowStyles.reconiseText2}>
-                      {recognizedText}
-                    </Text>
+                    <Text style={WorkFlowStyles.emptyText}>{text}</Text>
                   </View>
                 ) : (
                   ''
                 )}
               </View>
             </View>
-
-            <View style={WorkFlowStyles.scanView}>
-              <View>
-                <View style={WorkFlowStyles.titleSubView}>
-                  <Icon
-                    name={IconNames.SCANOUTLINE}
-                    style={WorkFlowStyles.editIconView}
-                    size={IconSizes.EXTRAL}
-                  />
-                  <View style={WorkFlowStyles.scanSubView}>
-                    <Text style={WorkFlowStyles.titleofStepDropdown}>
-                      {Strings.SCANDATAFROMIMG}
-                    </Text>
-                  </View>
-                  <View style={WorkFlowStyles.starView}>
-                    {/* <Text style={WorkFlowStyles.required}>*</Text> */}
-                  </View>
-                </View>
-              </View>
-
-              <View style={WorkFlowStyles.reconizeFromCamView}>
-                <TouchableOpacity
-                  onPress={() => {
-                    recognizeFromCamera();
-                  }}>
-                  <View style={WorkFlowStyles.camMainView}>
-                    <Text style={WorkFlowStyles.camText}>Camera</Text>
-                  </View>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => {
-                    openDocumentPicker(Strings.DOCPICKERTABS);
-                  }}>
-                  <View style={WorkFlowStyles.galleryView}>
-                    <Text style={WorkFlowStyles.galleryText}>Gallery</Text>
-                  </View>
-                </TouchableOpacity>
-              </View>
-              {text ? (
-                <View>
-                  <Text style={WorkFlowStyles.recognizedData}>
-                    {Strings.RECOGNIZDATA}
-                  </Text>
-                  <Text style={WorkFlowStyles.emptyText}>{text}</Text>
-                </View>
-              ) : (
-                ''
-              )}
+          ) : (
+            <View>
+              <Text>{Strings.NORELATEDSTEPS}</Text>
             </View>
-          </View>
-        ) : (
-          <View>
-            <Text>{Strings.NORELATEDSTEPS}</Text>
-          </View>
-        )}
-      </View>
+          )}
+        </View>
 
-      <AttachPickerModal
-        handleAttachPickerModal={() => setSelectedDocPickerModalVisible(false)}
-        handleAttachPickerCloseModal={selectedDocPickerModalVisible}
-        navigation={navigation}
-        route={route}
-        selectedStep={item}
-        handleimg={handleimgChange}
-        handleNextPageNavigation={handleTakeaPhoto}
-        handleVideoPageNavigation={handleTakeaVideo}
-      />
-      <DateTimePickerModal
-        isVisible={isDatePickerVisible}
-        mode="date"
-        onConfirm={handleConfirm}
-        onCancel={hideDatePicker}
-      />
+        <AttachPickerModal
+          handleAttachPickerModal={() =>
+            setSelectedDocPickerModalVisible(false)
+          }
+          handleAttachPickerCloseModal={selectedDocPickerModalVisible}
+          navigation={navigation}
+          route={route}
+          selectedStep={item}
+          handleimg={handleimgChange}
+          handleNextPageNavigation={handleTakeaPhoto}
+          handleVideoPageNavigation={handleTakeaVideo}
+        />
+        <DateTimePickerModal
+          isVisible={isDatePickerVisible}
+          mode="date"
+          onConfirm={handleConfirm}
+          onCancel={hideDatePicker}
+        />
 
-      <WoListImageModal
-        ImageModal={() => setImageModalVisible(false)}
-        handleImage={ImageModalVisible}
-        activeObject={WoImage}
-        customerNum={custNo}
-        workOrderAttachments={workOrderAttachments}
-        SetActiveObject={SetWoImage}
-      />
-      <AddNoteModal
-        handleAddNoteModal={() => sethandleAddNoteModalVisible(false)}
-        handleNoteCloseModal={handleAddNoteModalVisible}
-        navigation={navigation}
-        route={route}
-        Item={item}
-        workorder_workflow_step_notes={workflownotes}
-        handleAddedNote={NoteSuccess}
-        noteState={noteState}
-      />
+        <WoListImageModal
+          ImageModal={() => setImageModalVisible(false)}
+          handleImage={ImageModalVisible}
+          activeObject={WoImage}
+          customerNum={custNo}
+          workOrderAttachments={workOrderAttachments}
+          SetActiveObject={SetWoImage}
+        />
+        <AddNoteModal
+          handleAddNoteModal={() => sethandleAddNoteModalVisible(false)}
+          handleNoteCloseModal={handleAddNoteModalVisible}
+          navigation={navigation}
+          route={route}
+          Item={item}
+          workorder_workflow_step_notes={workflownotes}
+          handleAddedNote={NoteSuccess}
+          noteState={noteState}
+        />
 
-      {/* <AttachMediaModal
+        {/* <AttachMediaModal
         handleAttachMediaModal={() => sethandleAttachMediaModalVisible(false)}
         handleAttachMediaCloseModal={handleAttachMediaModalVisible}
         navigation={navigation}
@@ -2339,24 +2490,25 @@ const WorkFlowSteps = ({
         handlenoteimg={handlenoteImageFun}
         videoObj={videoObj}
       /> */}
-      <CameraModal
-        handleCameraModal={() => setcameraModalVisible(false)}
-        handleCameraCloseModal={cameraModalVisible}
-        navigation={navigation}
-        route={route}
-        takePicture={takePicture}
-        switchCameraFun={switchCameraFun}
-        cameraFlip={cameraSwitch}
-      />
-      <VideoModal
-        handleVideoModal={() => setvideoModalVisible(false)}
-        handleVideoCloseModal={videoModalVisible}
-        navigation={navigation}
-        route={route}
-        takeVideo={RecVideo === true ? Stop : Submit}
-        RecVideo={RecVideo}
-      />
-    </View>
+        <CameraModal
+          handleCameraModal={() => setcameraModalVisible(false)}
+          handleCameraCloseModal={cameraModalVisible}
+          navigation={navigation}
+          route={route}
+          takePicture={takePicture}
+          switchCameraFun={switchCameraFun}
+          cameraFlip={cameraSwitch}
+        />
+        <VideoModal
+          handleVideoModal={() => setvideoModalVisible(false)}
+          handleVideoCloseModal={videoModalVisible}
+          navigation={navigation}
+          route={route}
+          takeVideo={RecVideo === true ? Stop : Submit}
+          RecVideo={RecVideo}
+        />
+      </View>
+    )
   );
 };
 
