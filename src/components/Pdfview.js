@@ -7,7 +7,7 @@ const MyPDFViewer = () => {
     <View style={styles.container}>
       <Pdf
         trustAllCerts={false}
-        source={require('./DemoTest.pdf')}
+        source={require('./DemoTest2.pdf')}
         onLoadComplete={(numberOfPages, filePath) => {
           console.log(`number of pages: ${numberOfPages}`);
         }}

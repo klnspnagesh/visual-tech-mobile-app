@@ -341,7 +341,7 @@ const WoList = ({item, params, navigation}) => {
                         txtStyle={Workorderstyles.WoEquipLibText}
                         text={`${Strings.WORKFLOW}${
                           item.workflow_count > 1 || item.workflow_count < 1
-                            ? 's'
+                            ? ''
                             : ''
                         } (${item.workflow_count})`}
                       />

@@ -51,6 +51,7 @@ import CustomRadioButton from './CustomRadioButon';
 import RNFS from 'react-native-fs';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {SelectList} from 'react-native-dropdown-select-list';
+import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
 
 const DEFAULT_HEIGHT = 500;
 const DEFAULT_WITH = 600;
@@ -64,6 +65,7 @@ import {
   getWorkFlowsAsync,
 } from '../../services/WorkFlowService';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const WorkFlowSteps = ({
   item,
@@ -386,6 +388,28 @@ const WorkFlowSteps = ({
     return chunkedArr;
   }
 
+  const localstorageFun = async (item, addInput) => {
+    // console.log(item, addInput, 'local');
+    const value = await AsyncStorage.setItem('text', 'user');
+    // const value2 = await AsyncStorage.getItem('user');
+    console.log(value, 'japan');
+  };
+
+  const getstorageFun = async item => {
+    console.log(item, 'flowitem');
+    const value = await AsyncStorage.getItem('text');
+    console.log(value, 'line399');
+    // if (value !== null) {
+    //   // We have data!!
+    //   console.log(value, 'testing');
+    setaddinput(value);
+    return value;
+    // }
+  };
+  // React.useEffect(() => {
+  //   localstorageFun();
+  //   getstorageFun();
+  // }, []);
   React.useEffect(() => {
     // Set up voice recognition events when the component mounts
     Voice.onSpeechStart = onSpeechStartHandler;
@@ -523,15 +547,17 @@ const WorkFlowSteps = ({
           const GlobalTextInput = res.rows.item(0).content_note;
 
           console.log(GlobalTextInput, 'vijay');
-          if (incomingkey === 'option') {
-            const response = {key: GlobalTextInput, value: GlobalTextInput};
+          setisArray(GlobalTextInput);
+          return GlobalTextInput;
+          // if (incomingkey === 'option') {
+          //   const response = {key: GlobalTextInput, value: GlobalTextInput};
 
-            console.log('option', response, 'line526');
-            return response;
-          } else {
-            setisArray(GlobalTextInput);
-            return GlobalTextInput;
-          }
+          //   console.log('option', response, 'line526');
+          //   return response;
+          // } else {
+          //   setisArray(GlobalTextInput);
+          //   return GlobalTextInput;
+          // }
           // resolve(); // Resolve this inner promise after inserting and selecting the tag
         },
         error => {
@@ -1099,8 +1125,9 @@ const WorkFlowSteps = ({
                       setaddinput(text);
                       setisArray([]);
                     }} // Changed from {text} to text
-                    value={isArray?.length > 0 && isArray[0].content_note}
-                    defaultValue={() => testingFunction(item)}
+                    value={AsyncStorage.getItem('stepid')}
+                    defaultValue={() => getstorageFun(item)}
+                    onBlur={() => AsyncStorage.setItem('stepid', addInput)}
                     // value={isArray[0].content_note}
                     // value={setaddinput(
                     //   DataArray.filter(function (it) {
@@ -1116,7 +1143,7 @@ const WorkFlowSteps = ({
                     //      return {id, name, city};
                     //  });
                     // onChangeText={addInput => addinputFunction(item, addInput)}
-                    onBlur={() => addinputFunction(item, addInput)} // Wrapped the function in an arrow function
+                    // onBlur={() => addinputFunction(item, addInput)} // Wrapped the function in an arrow function
                     placeholder="Input Mileage Amount"
                     placeholderTextColor="#CCCCCC"
                   />
