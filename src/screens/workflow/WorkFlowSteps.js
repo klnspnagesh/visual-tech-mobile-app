@@ -8,6 +8,7 @@ import {
   FlatList,
   TextInput,
   Alert,
+  StyleSheet,
 } from 'react-native';
 import {useIsFocused} from '@react-navigation/native';
 import {WorkFlowStyles} from './WorkFlowStyles';
@@ -101,6 +102,7 @@ const WorkFlowSteps = ({
   const [isToggleOn, setIsToggleOn] = React.useState(false);
   const [selectedNoteId2, setSelectedNoteId2] = React.useState(null);
   const [checked, setChecked] = React.useState(defaultChecked || false);
+  const [selectedResponse, setSelectedResponse] = React.useState(null);
 
   const [isDatePickerVisible, setDatePickerVisibility] = React.useState(false);
   const [isDropDownExpanded, setDropDownExpanded] = React.useState(false);
@@ -566,6 +568,10 @@ const WorkFlowSteps = ({
         },
       );
     });
+  };
+
+  const handleResponseSelection = response => {
+    setSelectedResponse(response);
   };
 
   const addinputFunction = async (item, addInput) => {
@@ -1787,6 +1793,33 @@ const WorkFlowSteps = ({
                 )}
               </ScrollView>
 
+              <View>
+                {selectedResponse && (
+                  <Text style={{fontWeight: 'bold'}}>
+                    {selectedResponse ? selectedResponse : 'Select an option'}
+                  </Text>
+                )}
+                {item.step_choice.map(it => (
+                  <TouchableOpacity
+                    key={it.id}
+                    onPress={() => handleResponseSelection(it.response)}>
+                    <View style={styles.radioButtonContainer}>
+                      <TouchableOpacity
+                        style={styles.radioButton}
+                        onPress={() => handleResponseSelection(it.response)}>
+                        <View
+                          style={[
+                            styles.radioButtonInner,
+                            selectedResponse === it.response &&
+                              styles.radioButtonSelected,
+                          ]}
+                        />
+                      </TouchableOpacity>
+                      <Text style={styles.label}>{it.response}</Text>
+                    </View>
+                  </TouchableOpacity>
+                ))}
+              </View>
               {/* 
               <SelectList 
       onSelect={() => alert(selected)}
@@ -1800,7 +1833,7 @@ const WorkFlowSteps = ({
       defaultOption={{ key:'1', value:'Jammu & Kashmir' }}   //default selected option
     /> */}
 
-              <SelectList
+              {/* <SelectList
                 // setSelected={val => setSelected(val)}
                 onSelect={() => addinputFunction(item, selected)}
                 setSelected={setSelected}
@@ -1814,7 +1847,7 @@ const WorkFlowSteps = ({
 
                 // value={isArray?.length > 0 && isArray[0].content_note}
                 // defaultValue={() => testingFunction(item)}
-              />
+              /> */}
 
               {/* onChangeText={text => {
                       setaddinput(text);
@@ -2540,3 +2573,30 @@ const WorkFlowSteps = ({
 };
 
 export default WorkFlowSteps;
+const styles = StyleSheet.create({
+  radioButtonContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  radioButton: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: '#000',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  radioButtonInner: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: 'transparent',
+  },
+  radioButtonSelected: {
+    backgroundColor: '#000',
+  },
+  label: {
+    marginLeft: 8,
+  },
+});

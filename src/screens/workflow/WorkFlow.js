@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   Image,
   Alert,
-  ToastAndroid,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {WorkFlowStyles} from './WorkFlowStyles';
@@ -27,6 +26,10 @@ import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
 import DeleteWorkFlowModal from './WorkFlowModals/DeleteWorkFlowModal';
 import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
 import {WorkFlowsResponseFakeFios} from '../../fakefios/response_1690976881150';
+import NetInfo from '@react-native-community/netinfo';
+import db from '../../sqlDatabase/SqliteMainDb';
+import {WorkFlowScriptList} from '../../sqlDatabase/WorkFlowScript';
+import insertWorkFlowlistFn from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 
 const WorkFlow = ({route, navigation}) => {
   const sono = route.params.sono;
@@ -68,6 +71,15 @@ const WorkFlow = ({route, navigation}) => {
   const [DeleteTag, SetDeleteTag] = React.useState({});
   const [TagFullName, SetTagFullName] = React.useState({});
   const [workflowData, setWorkflowData] = React.useState({steps: []});
+  const [connectionStatus, setConnectionStatus] = React.useState(false);
+  const [internetConnection, setinternetConnection] = React.useState(false);
+
+  NetInfo.fetch().then(state => {
+    console.log('line45', state.type);
+    setConnectionStatus(state.type);
+    console.log('line47?', state.isConnected);
+    setinternetConnection(state.isConnected);
+  });
 
   React.useEffect(() => {
     getUpdatedWF();
@@ -198,6 +210,32 @@ const WorkFlow = ({route, navigation}) => {
     }));
   };
 
+  const localdbWorkFlows = () => {
+    setLoading(true);
+    console.log('dbworkflows');
+    try {
+      db.transaction(function (txn) {
+        txn.executeSql(
+          'SELECT * from work_Flows',
+          [],
+          async function (tx, res) {
+            console.log(res, 'line221workflows');
+            if (res.rows.length === 0) {
+              const workflowArr = await insertWorkFlowlistFn(tx);
+              console.log(workflowArr[workflowArr.length - 1], 'workflowArr');
+              setworkflows(workflowArr[workflowArr.length - 1]);
+              // setWorkOrderList(dataArr[dataArr.length - 1]);
+              // setWoListforFilter(dataArr[dataArr.length - 1]);
+              setLoading(false);
+            }
+          },
+        );
+      });
+    } catch (error) {
+      console.log(error, 'error at line305');
+    }
+  };
+
   const getWorkFlows = React.useCallback(async () => {
     setLoading(true);
     const res = await getWorkFlowsAsync(sono);
@@ -228,6 +266,7 @@ const WorkFlow = ({route, navigation}) => {
     setEquipmentId('');
     setWorkflowId('');
     getWorkFlows();
+    localdbWorkFlows();
   }, [getWorkFlows]);
 
   function chunkArray(arr, size) {

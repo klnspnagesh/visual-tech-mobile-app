@@ -1,0 +1,257 @@
+{
+      "workorder_workflow": [
+        {
+          "workflow_id": 2,
+          "sponsor_id": 1,
+          "work_order_workflow_id": 1148,
+          "workflow_name": "Initial Workflow",
+          "workflow_notification_email_list": [
+            "madhuri@email.com",
+            "nagesh@gmail.com"
+          ],
+          "workflow_team_id_list": [
+            5,
+            1
+          ],
+          "workflow_category": 10,
+          "work_order_label": "Initial Workflow",
+          "work_order_notes": "Initial Workflow",
+          "tags": [],
+          "work_order_steps": [],
+          "Workflows_steps": []
+        },
+        {
+          "workflow_id": 1,
+          "sponsor_id": 1,
+          "work_order_workflow_id": 1149,
+          "workflow_name": "General Workflow",
+          "workflow_notification_email_list": [
+            "willsmith@email.com",
+            "madhuri@email.com"
+          ],
+          "workflow_team_id_list": [
+            3,
+            4,
+            1
+          ],
+          "workflow_category": 20,
+          "work_order_label": "General Workflow",
+          "work_order_notes": "General Workflow",
+          "tags": [],
+          "work_order_steps": [
+            {
+              "work_order_step_id": 6471,
+              "content_note": "Create Drop Down",
+              "attachment_list": ""
+            },
+            {
+              "work_order_step_id": 6472,
+              "content_note": "Complete Form",
+              "attachment_list": ""
+            },
+            {
+              "work_order_step_id": 6473,
+              "content_note": "Add Input Field",
+              "attachment_list": ""
+            },
+            {
+              "work_order_step_id": 6474,
+              "content_note": "Yes/No Selection",
+              "attachment_list": ""
+            }
+          ],
+          "Workflows_steps": [
+            {
+              "workflow_step_id": 4,
+              "workflow_id": 1,
+              "work_order_workflow_id": 1149,
+              "workorder_step_id": 6471,
+              "workorder_step_content_note": "Create Drop Down",
+              "name": "Drop down",
+              "location": null,
+              "type": "Create Drop Down",
+              "step_choice": [
+                {
+                  "choice_id": 89,
+                  "step_id": 4,
+                  "response_workflow_id": 0,
+                  "response": "Complete",
+                  "contact_list": "willsmith@email.com,madhuri@email.com",
+                  "created_by": 124,
+                  "modified_by": 124,
+                  "created_date": "2023-10-20T13:08:29.565Z",
+                  "modified_date": "2023-10-20T14:43:02.251Z"
+                },
+                {
+                  "choice_id": 90,
+                  "step_id": 4,
+                  "response_workflow_id": 0,
+                  "response": "To Do",
+                  "contact_list": "willsmith@email.com,madhuri@email.com",
+                  "created_by": 124,
+                  "modified_by": 124,
+                  "created_date": "2023-10-20T14:43:02.255Z",
+                  "modified_date": "2023-10-20T14:43:02.255Z"
+                },
+                {
+                  "choice_id": 88,
+                  "step_id": 4,
+                  "response_workflow_id": 0,
+                  "response": "In Progress",
+                  "contact_list": "willsmith@email.com,madhuri@email.com",
+                  "created_by": 124,
+                  "modified_by": 124,
+                  "created_date": "2023-10-20T13:07:35.595Z",
+                  "modified_date": "2023-10-20T14:43:02.265Z"
+                }
+              ],
+              "numeric_type": null,
+              "numeric_unit": null,
+              "equipment_required": null,
+              "image_required": true,
+              "note_required": true,
+              "step_question": "hggff",
+              "step_instructions": "Input Step Instruction",
+              "step_attachments": null,
+              "share_customer": "false",
+              "share_knowledge_base": null,
+              "read_data_plate": null,
+              "transcribe_video": null,
+              "allow_live_recording": null,
+              "category": null,
+              "group_number": null,
+              "group_sub_number": null,
+              "integration_field": null,
+              "notification_contacts": null,
+              "attachment_list": [],
+              "notes": {
+                "workorder_workflow_step_notes": []
+              }
+            },
+            {
+              "workflow_step_id": 5,
+              "workflow_id": 1,
+              "work_order_workflow_id": 1149,
+              "workorder_step_id": 6472,
+              "workorder_step_content_note": "Complete Form",
+              "name": "Complete Form",
+              "location": null,
+              "type": "Complete Form",
+              "step_choice": [],
+              "numeric_type": null,
+              "numeric_unit": null,
+              "equipment_required": null,
+              "image_required": true,
+              "note_required": true,
+              "step_question": "",
+              "step_instructions": "Input Step Instruction",
+              "step_attachments": null,
+              "share_customer": "true",
+              "share_knowledge_base": null,
+              "read_data_plate": null,
+              "transcribe_video": null,
+              "allow_live_recording": null,
+              "category": null,
+              "group_number": null,
+              "group_sub_number": null,
+              "integration_field": null,
+              "notification_contacts": null,
+              "attachment_list": [],
+              "notes": {
+                "workorder_workflow_step_notes": []
+              }
+            },
+            {
+              "workflow_step_id": 2,
+              "workflow_id": 1,
+              "work_order_workflow_id": 1149,
+              "workorder_step_id": 6473,
+              "workorder_step_content_note": "Add Input Field",
+              "name": "Input field",
+              "location": null,
+              "type": "Add Input Field",
+              "step_choice": [],
+              "numeric_type": null,
+              "numeric_unit": null,
+              "equipment_required": null,
+              "image_required": true,
+              "note_required": true,
+              "step_question": "",
+              "step_instructions": "Input Step Instruction",
+              "step_attachments": null,
+              "share_customer": "true",
+              "share_knowledge_base": null,
+              "read_data_plate": null,
+              "transcribe_video": null,
+              "allow_live_recording": null,
+              "category": null,
+              "group_number": null,
+              "group_sub_number": null,
+              "integration_field": null,
+              "notification_contacts": null,
+              "attachment_list": [],
+              "notes": {
+                "workorder_workflow_step_notes": []
+              }
+            },
+            {
+              "workflow_step_id": 3,
+              "workflow_id": 1,
+              "work_order_workflow_id": 1149,
+              "workorder_step_id": 6474,
+              "workorder_step_content_note": "Yes/No Selection",
+              "name": "Yes/No selection",
+              "location": null,
+              "type": "Yes/No Selection",
+              "step_choice": [
+                {
+                  "choice_id": 82,
+                  "step_id": 3,
+                  "response_workflow_id": 0,
+                  "response": "N0 Notification",
+                  "contact_list": "willsmith@email.com",
+                  "created_by": 124,
+                  "modified_by": 124,
+                  "created_date": "2023-10-20T12:34:30.289Z",
+                  "modified_date": "2023-10-20T14:14:32.181Z"
+                },
+                {
+                  "choice_id": 83,
+                  "step_id": 3,
+                  "response_workflow_id": 0,
+                  "response": "N0 Notification",
+                  "contact_list": "willsmith@email.com",
+                  "created_by": 124,
+                  "modified_by": 124,
+                  "created_date": "2023-10-20T12:34:30.294Z",
+                  "modified_date": "2023-10-20T12:34:30.294Z"
+                }
+              ],
+              "numeric_type": null,
+              "numeric_unit": null,
+              "equipment_required": null,
+              "image_required": true,
+              "note_required": true,
+              "step_question": "",
+              "step_instructions": "Input Step Instruction",
+              "step_attachments": null,
+              "share_customer": "true",
+              "share_knowledge_base": null,
+              "read_data_plate": null,
+              "transcribe_video": null,
+              "allow_live_recording": null,
+              "category": null,
+              "group_number": null,
+              "group_sub_number": null,
+              "integration_field": null,
+              "notification_contacts": null,
+              "attachment_list": [],
+              "notes": {
+                "workorder_workflow_step_notes": []
+              }
+            }
+          ]
+        }
+      ]
+    }
+  

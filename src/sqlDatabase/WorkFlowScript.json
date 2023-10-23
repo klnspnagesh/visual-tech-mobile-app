@@ -1,0 +1,32 @@
+{
+    "WorkFlowScriptList": [
+      {
+        "workflow_id": 1,
+        "sponsor_id": 1,
+        "workflow_name": "General Workflow",
+        "workflow_notification_email_list": [
+          "willsmith@email.com",
+          "madhuri@email.com"
+        ],
+        "workflow_team_id_list": [
+          3,
+          4,
+          1
+        ]
+      },
+      {
+        "workflow_id": 2,
+        "sponsor_id": 1,
+        "workflow_name": "Initial Workflow",
+        "workflow_notification_email_list": [
+          "madhuri@email.com",
+          "nagesh@gmail.com"
+        ],
+        "workflow_team_id_list": [
+          5,
+          1
+        ]
+      }
+    ]
+  }
+

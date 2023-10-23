@@ -182,6 +182,7 @@ const Login = ({navigation}) => {
         } else {
           Alert.alert('No internet', 'Please check your internet connection.');
           await saveUserInLocalStorageAsync(username, 'EmpID');
+          // createTable(username, navigation);
         }
       } catch (error) {
         // Handle error appropriately
