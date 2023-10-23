@@ -22,11 +22,6 @@ import Colors from '../../utils/Colors';
 import CustomText from '../atoms/CustomText';
 import Strings from '../../utils/Strings';
 import db from '../../sqlDatabase/SqliteMainDb';
-import {
-  transactionqueries,
-  maintenancequeries,
-  dropqueries,
-} from '../../sqlDatabase/Script.json';
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const [changePswdModalVisible, setchangePswdModalVisible] =
@@ -36,25 +31,46 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const logoutFun = () => {
     AsyncStorage.clear();
     LogoutNavigation({
-      to: LOGIN,
+      to: 'Authpage',
       navigation: navigation,
     });
   };
 
-  // const logoutFun = () => {
-  //   db.transaction(tx => {
-  //     dropqueries.forEach(query => {
-  //       tx.executeSql(query, [], (_, resultSet) => {
-  //         console.log(`Drop All Query executed: ${query}`);
-  //       });
+  // const logoutFun = async navigation => {
+  //   try {
+  //     await AsyncStorage.clear();
+  //     navigation.navigate(LOGIN);
+  //     // Drop all tables
+  //     const tableNames = ['loginCredentials', 'table2', 'table3']; // Replace with your table names
+  //     for (const tableName of tableNames) {
+  //       await dropTable(tableName);
+  //     }
+
+  //     // Clear AsyncStorage and navigate to login
+  //   } catch (error) {
+  //     console.error('Logout error:', error);
+  //   }
+  // };
+
+  // const dropTable = tableName => {
+  //   return new Promise((resolve, reject) => {
+  //     db.transaction(tx => {
+  //       tx.executeSql(
+  //         `DROP TABLE IF EXISTS ${tableName}`,
+  //         [],
+  //         (_, result) => {
+  //           console.log(`Table ${tableName} dropped`, result, 'vijay');
+  //           resolve(result);
+  //         },
+  //         (_, error) => {
+  //           console.log(`Error dropping table ${tableName}:`, error);
+  //           reject(error);
+  //         },
+  //       );
   //     });
   //   });
-  //   AsyncStorage.clear();
-  //   LogoutNavigation({
-  //     to: 'LOGIN',
-  //     navigation: navigation,
-  //   });
   // };
+
   return (
     <View>
       <Modal
@@ -89,25 +105,11 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                   </View>
                 </TouchableOpacity>
 
-                <TouchableOpacity>
+                <TouchableOpacity onPress={() => logoutFun()}>
                   <View style={styles.firstView}>
                     <CustomText
                       txtStyle={styles.innerTextView}
-                      text={Strings.TRANSACTIONLOG}
-                    />
-                    <Icon
-                      name="arrow-forward-outline"
-                      size={IconSizes.SMALL}
-                      style={styles.iconSize}
-                      color={Colors.shadow}
-                    />
-                  </View>
-                </TouchableOpacity>
-                <TouchableOpacity onPress={() => setupdateModalVisible(true)}>
-                  <View style={styles.firstView}>
-                    <CustomText
-                      txtStyle={styles.innerTextView}
-                      text={Strings.UPDATEAPP}
+                      text={Strings.LOGOUT}
                     />
                     <Icon
                       name="arrow-forward-outline"
@@ -118,11 +120,11 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                   </View>
                 </TouchableOpacity>
 
-                <TouchableOpacity onPress={() => logoutFun()}>
+                <TouchableOpacity onPress={() => setupdateModalVisible(true)}>
                   <View style={styles.firstView}>
                     <CustomText
                       txtStyle={styles.innerTextView}
-                      text={Strings.LOGOUT}
+                      text={Strings.UPDATEAPP}
                     />
                     <Icon
                       name="arrow-forward-outline"
@@ -195,7 +197,7 @@ const styles = StyleSheet.create({
   settingsmodalView: {
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
-    height: '48%',
+    height: '38%',
     width: (WINDOWWIDTH * 85) / 100,
     borderRadius: 10,
   },

@@ -33,6 +33,7 @@ import TagNameModal from '../modals/tagdeletemodal/TagNameModal';
 import TagItems from './tags/TagItems';
 
 const WoList = ({item, params, navigation}) => {
+  console.log(item, 'listpage');
   const CustNo = item.Customer.id;
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
   const [tagViewExpanded, settagViewExpanded] = React.useState(false);

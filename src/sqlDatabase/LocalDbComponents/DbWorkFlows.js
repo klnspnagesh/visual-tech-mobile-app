@@ -14,7 +14,7 @@ const insertWorkFlowlistFn = async () => {
             'INSERT INTO work_Flows(workflow_id,sponsor_id,workflow_name,local_id,server_id) VALUES (?,?,?,?,?)',
             [item.workflow_id, item.sponsor_id, item.workflow_name, 0, 0],
             async (tx, results) => {
-              console.log('Work flow inserted', results); // Log the inserted work order
+              console.log('Workflowinserted', results); // Log the inserted work order
               //   const PassArray = await jointFunction();
               console.log(results, 'testresults');
               resolve(results);
@@ -27,7 +27,7 @@ const insertWorkFlowlistFn = async () => {
       }
     });
   });
-  console.log(workflowPromises, 'testtt');
+  console.log(workflowPromises, 'WORKFLOWPROMISES');
   return Promise.all(workflowPromises);
 };
 

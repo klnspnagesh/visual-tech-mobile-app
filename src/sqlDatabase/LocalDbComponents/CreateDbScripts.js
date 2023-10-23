@@ -10,11 +10,11 @@ const createTable = async (username, navigation) => {
   console.log('line10', username, navigation);
   try {
     db.transaction(tx => {
-      // dropqueries.forEach(query => {
-      //   tx.executeSql(query, [], (_, resultSet) => {
-      //     console.log(`Drop All Query executed: ${query}`);
-      //   });
-      // });
+      dropqueries.forEach(query => {
+        tx.executeSql(query, [], (_, resultSet) => {
+          console.log(`Drop All Query executed: ${query}`);
+        });
+      });
 
       transactionqueries.forEach(query => {
         tx.executeSql(query, {}, (_, resultSet) => {
