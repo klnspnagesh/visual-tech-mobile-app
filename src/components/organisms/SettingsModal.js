@@ -21,7 +21,13 @@ import {
 import Colors from '../../utils/Colors';
 import CustomText from '../atoms/CustomText';
 import Strings from '../../utils/Strings';
+import {
+  transactionqueries,
+  maintenancequeries,
+  dropqueries,
+} from '../../sqlDatabase/Script.json';
 import db from '../../sqlDatabase/SqliteMainDb';
+// import db from '../../utils/SqliteDb';
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const [changePswdModalVisible, setchangePswdModalVisible] =
@@ -29,6 +35,13 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const [updateModalVisible, setupdateModalVisible] = React.useState(false);
 
   const logoutFun = () => {
+    db.transaction(tx => {
+      dropqueries.forEach(query => {
+        tx.executeSql(query, [], (_, resultSet) => {
+          console.log(`Drop All Query executed: ${query}`);
+        });
+      });
+    });
     AsyncStorage.clear();
     LogoutNavigation({
       to: 'Authpage',
@@ -36,6 +49,10 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     });
   };
 
+  const transactionFun = () => {
+    ModalVisible();
+    navigation.navigate('DbTransaction');
+  };
   // const logoutFun = async navigation => {
   //   try {
   //     await AsyncStorage.clear();
@@ -105,11 +122,25 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                   </View>
                 </TouchableOpacity>
 
-                <TouchableOpacity onPress={() => logoutFun()}>
+                <TouchableOpacity onPress={transactionFun}>
                   <View style={styles.firstView}>
                     <CustomText
                       txtStyle={styles.innerTextView}
-                      text={Strings.LOGOUT}
+                      text={Strings.TRANSACTIONLOG}
+                    />
+                    <Icon
+                      name="arrow-forward-outline"
+                      size={IconSizes.SMALL}
+                      style={styles.iconSize}
+                      color={Colors.shadow}
+                    />
+                  </View>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => setupdateModalVisible(true)}>
+                  <View style={styles.firstView}>
+                    <CustomText
+                      txtStyle={styles.innerTextView}
+                      text={Strings.UPDATEAPP}
                     />
                     <Icon
                       name="arrow-forward-outline"
@@ -120,11 +151,11 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                   </View>
                 </TouchableOpacity>
 
-                <TouchableOpacity onPress={() => setupdateModalVisible(true)}>
+                <TouchableOpacity onPress={() => logoutFun()}>
                   <View style={styles.firstView}>
                     <CustomText
                       txtStyle={styles.innerTextView}
-                      text={Strings.UPDATEAPP}
+                      text={Strings.LOGOUT}
                     />
                     <Icon
                       name="arrow-forward-outline"
@@ -197,7 +228,7 @@ const styles = StyleSheet.create({
   settingsmodalView: {
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
-    height: '38%',
+    height: '50%',
     width: (WINDOWWIDTH * 85) / 100,
     borderRadius: 10,
   },

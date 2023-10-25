@@ -82,6 +82,7 @@ const Login = ({navigation}) => {
             //   });
 
             console.log(`transactionQuery executed: ${query}`);
+
             SubNavigation({
               to: 'Homepage',
               params: username,
@@ -100,48 +101,6 @@ const Login = ({navigation}) => {
     } catch (error) {
       console.error('Error executing queries:', error);
     }
-
-    // try {
-    //   db.transaction(tx => {
-    //     transactionqueries.forEach(query => {
-    //       tx.executeSql(query, [], (_, resultSet) => {
-    //         console.log(`Query executed: ${query}`);
-    //       });
-    //     });
-    //   });
-    // } catch (error) {
-    //   console.error('Error executing queries:', error);
-    // }
-
-    // const promise = new Promise((resolve, reject) => {
-    //   db.transaction(async tx => {
-    //     await tx.executeSql(
-    //       'CREATE TABLE IF NOT EXISTS WorkorderList(id INTEGER PRIMARY KEY AUTOINCREMENT, wrk_ord_nbr INT,customer_nbr INT,customer_name  VARCHAR(20),email_address VARCHAR(20),description VARCHAR(20),address VARCHAR(20),address2 VARCHAR(20),city VARCHAR(20),state VARCHAR(20),zip VARCHAR(20),date_enter date,telephone VARCHAR(10),wrk_status VARCHAR(20));',
-    //     );
-    //     setwolistTable('Created wolist Table');
-    //     await tx.executeSql(
-    //       'CREATE TABLE IF NOT EXISTS Transactions(transaction_id INTEGER PRIMARY KEY AUTOINCREMENT, table_name VARCHAR(30),index_id INT,server_sync BOOLEAN,server_id INT,FOREIGN KEY(index_id) REFERENCES user_table(id));',
-    //     );
-    //     settransaction('Created Transaction table');
-    //     // await tx.executeSql(
-    //     //   'CREATE TABLE IF NOT EXISTS Attachments(id INTEGER PRIMARY KEY AUTOINCREMENT, type VARCHAR(20), filename VARCHAR(20), file_type  VARCHAR(20), workorder_id INT, customer_id INT, company_id INT, technician_id INT,equipment_id INT, created_by INT, modified_by INT,created_date Time, modified_date Time, path_url VARCHAR(20), thumbnail VARCHAR(2000), workorder_workflow_id INT, workorder_step_id INT);',
-    //     // );
-    //     // setattachments('Created Attachments table');
-    //     resolve();
-    //   });
-    // });
-    // const path = 'assets/queries/script.sql';
-    // RNFS.readFileAssets(path, 'utf8')
-    //   .then(content => {
-    //     // Process the content here
-    //     console.log(content, 'line87');
-    //   })
-    //   .catch(error => {
-    //     console.error('Error reading file: ', error);
-    //   });
-
-    //callTables();
-    // return promise;
   };
 
   const handleButton = async () => {
@@ -167,6 +126,7 @@ const Login = ({navigation}) => {
               params: username,
               navigation: navigation,
             });
+            createTable();
             clearTextInputs();
           } else {
             setisvalid(true);

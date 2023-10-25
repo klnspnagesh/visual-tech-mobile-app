@@ -267,8 +267,9 @@ const WorkFlow = ({route, navigation}) => {
     setEquipmentId('');
     setWorkflowId('');
     getWorkFlows();
-    localdbWorkFlows();
-  }, [getWorkFlows]);
+    // internetConnection ? getWorkFlows() : localdbWorkFlows();
+    // localdbWorkFlows();
+  }, [getWorkFlows, internetConnection]);
 
   function chunkArray(arr, size) {
     const chunkedArr = [];

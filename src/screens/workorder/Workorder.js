@@ -22,9 +22,10 @@ import {
 import {WODateFilter} from '../../utils/constants';
 import {useIsFocused} from '@react-navigation/native';
 import NetInfo from '@react-native-community/netinfo';
-import {WorkOrderscriptList} from '../../utils/wolistscript.json';
+import {WorkOrderscriptList} from '../../sqlDatabase/WoListScript.json';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {workorder} from '../../utils/tags.tsx';
+import localdbStepSummary from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 
 const Workorder = ({navigation, route}) => {
   // tagdetail.id=20;
@@ -206,6 +207,11 @@ const Workorder = ({navigation, route}) => {
     setSearch('');
     getWorkOrdersList();
   }, [getWorkOrdersList, isFocused]);
+
+  useEffect(() => {
+    console.log(workorder, 'line149');
+    localdbStepSummary();
+  }, []);
 
   const sortList = typeofSort => {
     const sortedWList = [...woListforFilter].sort(function (a, b) {

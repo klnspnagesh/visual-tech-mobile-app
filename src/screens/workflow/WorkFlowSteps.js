@@ -986,7 +986,7 @@ const WorkFlowSteps = ({
 
                     {/* {item.note_required === true ? ( */}
                     <View>
-                      {workflownotes.length === 0 ? (
+                      {workflownotes?.length === 0 ? (
                         <TouchableOpacity
                           onPress={() => {
                             sethandleAddNoteModalVisible(true, item);
@@ -1256,7 +1256,7 @@ const WorkFlowSteps = ({
                   )} */}
                     {/* {item.note_required === true ? ( */}
                     <View>
-                      {workflownotes.length === 0 ? (
+                      {workflownotes?.length === 0 ? (
                         <TouchableOpacity
                           onPress={() => {
                             sethandleAddNoteModalVisible(true, item);
@@ -1671,7 +1671,7 @@ const WorkFlowSteps = ({
                   )} */}
                     {/* {item.note_required === true ? ( */}
                     <View>
-                      {workflownotes.length === 0 ? (
+                      {workflownotes?.length === 0 ? (
                         <TouchableOpacity
                           onPress={() => {
                             sethandleAddNoteModalVisible(true, item);
@@ -2029,7 +2029,7 @@ const WorkFlowSteps = ({
                   )} */}
                     {/* {item.note_required === true ? ( */}
                     <View>
-                      {workflownotes.length === 0 ? (
+                      {workflownotes?.length === 0 ? (
                         <TouchableOpacity
                           onPress={() => {
                             sethandleAddNoteModalVisible(true, item);

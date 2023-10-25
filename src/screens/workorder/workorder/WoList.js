@@ -124,11 +124,11 @@ const WoList = ({item, params, navigation}) => {
           SubNavigation({
             to: TOP_TABS_NAVIGATION,
             params: {
-              sono: item.id,
-              custNo: item.Customer.id,
-              customerName: item.Customer.name,
-              customerDesc: item.Customer.description,
-              jobStatus: item.status,
+              sono: item?.id,
+              custNo: item?.Customer?.id,
+              customerName: item?.Customer?.name,
+              customerDesc: item?.Customer?.description,
+              jobStatus: item?.status,
               cookies: params?.cookies,
             },
             navigation: navigation,
@@ -141,7 +141,7 @@ const WoList = ({item, params, navigation}) => {
                 <View>
                   <CustomText
                     txtStyle={Workorderstyles.woNameText}
-                    text={Strings.WORKORDERNAME + item.id}
+                    text={Strings.WORKORDERNAME + item?.id}
                   />
                 </View>
               </View>
@@ -188,7 +188,7 @@ const WoList = ({item, params, navigation}) => {
 
               <View>
                 <View style={statusStyles()}>
-                  <CustomText txtStyle={statusTxtStyle()} text={item.status} />
+                  <CustomText txtStyle={statusTxtStyle()} text={item?.status} />
                 </View>
               </View>
             </View>
@@ -323,11 +323,11 @@ const WoList = ({item, params, navigation}) => {
                         to: TOP_TABS_NAVIGATION,
                         screen: WORK_FLOW,
                         params: {
-                          sono: item.id,
-                          custNo: item.Customer.id,
-                          customerName: item.Customer.name,
-                          customerDesc: item.Customer.description,
-                          jobStatus: item.status,
+                          sono: item?.id,
+                          custNo: item?.Customer?.id,
+                          customerName: item?.Customer?.name,
+                          customerDesc: item?.Customer?.description,
+                          jobStatus: item?.status,
                           screen: WORK_FLOW,
                         },
                         navigation: navigation,
@@ -341,10 +341,10 @@ const WoList = ({item, params, navigation}) => {
                       <CustomText
                         txtStyle={Workorderstyles.WoEquipLibText}
                         text={`${Strings.WORKFLOW}${
-                          item.workflow_count > 1 || item.workflow_count < 1
+                          item?.workflow_count > 1 || item?.workflow_count < 1
                             ? ''
                             : ''
-                        } (${item.workflow_count})`}
+                        } (${item?.workflow_count})`}
                       />
                     </View>
                   </TouchableOpacity>
@@ -373,7 +373,7 @@ const WoList = ({item, params, navigation}) => {
                       <View>
                         <CustomText
                           txtStyle={Workorderstyles.WoEquipLibText}
-                          text={`Equipment (${item.equipment_count})`}
+                          text={`Equipment (${item?.equipment_count})`}
                         />
                       </View>
                     </View>
