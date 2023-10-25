@@ -6,8 +6,10 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import {FlexProps, IconNames, IconSizes} from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
+import {SubNavigation} from '../../navigation/SubNavigation';
+import {PDFVIEW} from '../../utils/constants';
 
-const WorkFlowAttachments = ({media, data, route}) => {
+const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
   const CustNo = route.params.custNo;
   const [imagedata, setimagedata] = React.useState(media);
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
@@ -46,8 +48,8 @@ const WorkFlowAttachments = ({media, data, route}) => {
     <View>
       <View style={styles.mainView}>
         {imagedata.slice(0, 5).map(it =>
-          it?.file_type === 'application/pdf' ? (
-            <TouchableOpacity>
+          it?.file_type === 'application/pdf' || it?.file_type === 'pdf' ? (
+            <TouchableOpacity onPress={() => showPdfFun(it)}>
               <View>
                 <Image
                   source={require('../../assets/Images/pdfIcon.png')}

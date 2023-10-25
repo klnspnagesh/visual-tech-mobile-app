@@ -34,7 +34,7 @@ import TagItems from './tags/TagItems';
 
 const WoList = ({item, params, navigation}) => {
   console.log(item, 'listpage');
-  const CustNo = item.Customer.id;
+  const CustNo = item?.Customer?.id;
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
   const [tagViewExpanded, settagViewExpanded] = React.useState(false);
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
@@ -85,13 +85,13 @@ const WoList = ({item, params, navigation}) => {
     setImageModalVisible(true);
     setImageindex(index);
     SetWoImage(it);
-    setWorkOrderAttachments(item.attachments);
+    setWorkOrderAttachments(item?.attachments);
   };
 
   const handleImageIndex = activeIndex => {
     setImageindex(activeIndex);
     SetWoImage(workOrderAttachments[activeIndex]);
-    setWorkOrderAttachments(item.attachments);
+    setWorkOrderAttachments(item?.attachments);
   };
   function chunkArray(arr, size) {
     const chunkedArr = [];
@@ -265,7 +265,7 @@ const WoList = ({item, params, navigation}) => {
             {woViewExpanded === true && (
               <View>
                 <View style={Workorderstyles.tagView}>
-                  {tagsArr.slice(0, 4).map((it, index) => (
+                  {tagsArr?.slice(0, 4).map((it, index) => (
                     <TagItems
                       key={it.id}
                       it={it}
@@ -274,7 +274,7 @@ const WoList = ({item, params, navigation}) => {
                       handlerLongClick={handlerLongClick}
                     />
                   ))}
-                  {tagsArr.length > 4 && !tagViewExpanded && (
+                  {tagsArr?.length > 4 && !tagViewExpanded && (
                     <TouchableOpacity onPress={() => settagViewExpanded(true)}>
                       <Image
                         source={require('../../../assets/Images/elipsehorizontal.png')}
@@ -284,9 +284,9 @@ const WoList = ({item, params, navigation}) => {
                   )}
                 </View>
 
-                {tagViewExpanded && tagsArr.length > 1 && (
+                {tagViewExpanded && tagsArr?.length > 1 && (
                   <View style={Workorderstyles.tagFirstView}>
-                    {chunkArray(tagsArr.slice(4), 4).map((chunk, rowIndex) => (
+                    {chunkArray(tagsArr?.slice(4), 4).map((chunk, rowIndex) => (
                       <View
                         key={rowIndex}
                         style={Workorderstyles.threeIconsRow}>
@@ -300,7 +300,7 @@ const WoList = ({item, params, navigation}) => {
                           />
                         ))}
                         {rowIndex ===
-                          chunkArray(tagsArr.slice(4), 4).length - 1 && (
+                          chunkArray(tagsArr?.slice(4), 4).length - 1 && (
                           <TouchableOpacity
                             onPress={() => settagViewExpanded(false)}>
                             <Icon
@@ -353,14 +353,14 @@ const WoList = ({item, params, navigation}) => {
                       SubNavigation({
                         to: EQUIPMENT,
                         params: {
-                          woId: item.id,
-                          custId: item.Customer.id,
-                          orderAttachments: item.attachments,
-                          sono: item.id,
-                          custNo: item.Customer.id,
-                          customerName: item.Customer.name,
-                          customerDesc: item.Customer.description,
-                          jobStatus: item.status,
+                          woId: item?.id,
+                          custId: item?.Customer.id,
+                          orderAttachments: item?.attachments,
+                          sono: item?.id,
+                          custNo: item?.Customer?.id,
+                          customerName: item?.Customer?.name,
+                          customerDesc: item?.Customer?.description,
+                          jobStatus: item?.status,
                         },
                         navigation: navigation,
                       });
@@ -418,7 +418,7 @@ const WoList = ({item, params, navigation}) => {
 
                 <View style={Workorderstyles.imagesView}>
                   <View style={Workorderstyles.apiImage}>
-                    {item?.attachments.slice(0, 6).map((it, index) => (
+                    {item?.attachments?.slice(0, 6).map((it, index) => (
                       <View style={Workorderstyles.imageLeft} key={index}>
                         <TouchableOpacity
                           onPress={() => NavigateToImage(it, index)}>
@@ -431,7 +431,7 @@ const WoList = ({item, params, navigation}) => {
                       </View>
                     ))}
                     <View>
-                      {item.attachments.length > 6 && !imageViewExpanded && (
+                      {item?.attachments?.length > 6 && !imageViewExpanded && (
                         <TouchableOpacity
                           onPress={() => setimageViewExpanded(true)}>
                           <Image
@@ -444,9 +444,9 @@ const WoList = ({item, params, navigation}) => {
                   </View>
                 </View>
 
-                {imageViewExpanded && item.attachments.length > 1 && (
+                {imageViewExpanded && item?.attachments?.length > 1 && (
                   <View style={Workorderstyles.expandimagetagView}>
-                    {chunkArray(item.attachments.slice(6), 6).map(
+                    {chunkArray(item?.attachments?.slice(6), 6).map(
                       (chunk, rowIndex) => (
                         <View
                           key={rowIndex}

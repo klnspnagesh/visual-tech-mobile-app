@@ -1,13 +1,19 @@
 import React from 'react';
-import {StyleSheet, Text, View} from 'react-native';
+import {StyleSheet, View} from 'react-native';
 import Pdf from 'react-native-pdf';
 
-const MyPDFViewer = () => {
+const MyPDFViewer = ({navigation, route}) => {
   return (
     <View style={styles.container}>
       <Pdf
         trustAllCerts={false}
-        source={require('./DemoTest2.pdf')}
+        source={{
+          uri: `data:application/pdf;base64,${
+            route.params.uri.includes(':pdf')
+              ? route.params.uri.split(',').pop()
+              : route.params.uri
+          }`,
+        }}
         onLoadComplete={(numberOfPages, filePath) => {
           console.log(`number of pages: ${numberOfPages}`);
         }}

@@ -67,6 +67,7 @@ import {
 } from '../../services/WorkFlowService';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {getWorkorderAttachments} from '../../services/WorkOrderService';
 
 const WorkFlowSteps = ({
   item,
@@ -280,21 +281,27 @@ const WorkFlowSteps = ({
     }
   };
 
-  const showPdfFun = () => {
-    SubNavigation({
-      to: PDFVIEW,
-      params: {
-        sono: route.params.sono,
-        jobStatus: route.params.jobStatus,
-        custNo: route.params.custNo,
-        customerName: route.params.customerName,
-        work_order_workflow_id: item.work_order_workflow_id,
-        workorder_step_id: item.workorder_step_id,
-        action: Strings.WORKFLOWSTEPSNOTE,
-        isFocused: isFocused,
-      },
-      navigation: navigation,
-    });
+  const showPdfFun = async data => {
+    console.log(data, 'item for pdf');
+    const res = await getWorkorderAttachments(
+      data.id,
+      data.workorder_step_id,
+      data.workorder_workflow_id,
+      data.customer_id,
+      data.workorder_id,
+      data.equipment_id,
+      data.created_by,
+    );
+    console.log(res, 'resolution');
+    if (res.success) {
+      SubNavigation({
+        to: PDFVIEW,
+        params: {
+          uri: res.data.attachment,
+        },
+        navigation: navigation,
+      });
+    }
   };
 
   const Stop = camera => {
@@ -868,6 +875,7 @@ const WorkFlowSteps = ({
                       media={item.attachment_list}
                       route={route}
                       data={imageget}
+                      showPdfFun={showPdfFun}
                     />
                   </View>
                 </View>
@@ -1069,6 +1077,7 @@ const WorkFlowSteps = ({
                       media={item.attachment_list}
                       route={route}
                       data={imageget}
+                      showPdfFun={showPdfFun}
                     />
                   </View>
                 </View>
@@ -1195,7 +1204,7 @@ const WorkFlowSteps = ({
               <View style={WorkFlowStyles.mainItemView}>
                 <View style={WorkflowLatestStyles.ImageNameView}>
                   <View style={WorkFlowStyles.titleSubView}>
-                    <TouchableOpacity onPress={showPdfFun}>
+                    <TouchableOpacity>
                       <Image
                         source={require('../../assets/Images/FormMaster.png')}
                         style={WorkFlowStyles.titleAttachImgView}
@@ -1210,7 +1219,7 @@ const WorkFlowSteps = ({
 
                           <Text style={WorkFlowStyles.required}>*</Text>
 
-                          <TouchableOpacity onPress={showPdfFun}>
+                          <TouchableOpacity>
                             <Image
                               source={require('../../assets/Images/eye_main.png')}
                               style={{
@@ -1338,6 +1347,7 @@ const WorkFlowSteps = ({
                       media={item.attachment_list}
                       route={route}
                       data={imageget}
+                      showPdfFun={showPdfFun}
                     />
                   </View>
                 </View>
@@ -1551,6 +1561,7 @@ const WorkFlowSteps = ({
                       media={item.attachment_list}
                       route={route}
                       data={imageget}
+                      showPdfFun={showPdfFun}
                     />
                   </View>
                 </View>
@@ -1752,6 +1763,7 @@ const WorkFlowSteps = ({
                       media={item.attachment_list}
                       route={route}
                       data={imageget}
+                      showPdfFun={showPdfFun}
                     />
                   </View>
                 </View>
@@ -2109,6 +2121,7 @@ const WorkFlowSteps = ({
                       media={item.attachment_list}
                       route={route}
                       data={imageget}
+                      showPdfFun={showPdfFun}
                     />
                   </View>
                 </View>
