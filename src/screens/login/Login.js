@@ -30,6 +30,7 @@ import {
   dropqueries,
 } from '../../sqlDatabase/Script.json';
 import {WorkOrderscriptList} from '../../utils/wolistscript.json';
+import { Checkbox } from 'react-native-paper'; // Import Checkbox
 
 const CompanyImg = '../../assets/Images/company.png';
 
@@ -46,6 +47,7 @@ const Login = ({navigation}) => {
   const [wolistTable, setwolistTable] = React.useState();
   const [transaction, settransaction] = React.useState();
   const [attachments, setattachments] = React.useState();
+  const [isChecked, setIsChecked] = React.useState(false); // Initialize isChecked state
 
   const clearTextInputs = () => {
     setCompanyId('');
@@ -120,6 +122,7 @@ const Login = ({navigation}) => {
             await saveUserInLocalStorageAsync(companyId, 'companyId');
             setisvalid(false);
             const jsonValue = res.data.techcode;
+            await saveUserInLocalStorageAsync(isChecked, 'isChecked');
             await saveUserInLocalStorageAsync(jsonValue, 'EmpID');
             SubNavigation({
               to: 'Homepage',
@@ -253,15 +256,20 @@ const Login = ({navigation}) => {
                 />
               </View>
             ) : (
-              <View style={{marginTop: 10}}>
+              <View style={[LoginStyles.rememberView, LoginStyles.checkBoxView]}>
                 <ActivityIndicator size="large" color={Colors.blue7} />
               </View>
             )}
 
-            <View style={LoginStyles.rememberView}>
+<View style={[LoginStyles.rememberView, LoginStyles.checkBoxView]}>
               <CustomText
                 txtStyle={LoginStyles.remembertxt}
                 text={Strings.REMEMBERME}
+              />
+                <Checkbox
+                status={isChecked ? 'checked' : 'unchecked'}
+                onPress={() => setIsChecked(!isChecked)}
+                style={{width: 100, height: 100}}
               />
             </View>
 
