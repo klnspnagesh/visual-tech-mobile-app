@@ -11,7 +11,10 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import moment from 'moment';
 import Workorderstyles from './WorkorderStyles';
 import {SubNavigation} from '../../../navigation/SubNavigation';
-import {shareFun} from '../../../services/WorkOrderService';
+import {
+  getWorkorderAttachments,
+  shareFun,
+} from '../../../services/WorkOrderService';
 import {
   Status,
   TOP_TABS_NAVIGATION,
@@ -21,6 +24,7 @@ import {
   LIBRARY,
   TABWORKFLOW,
   WORK_FLOW,
+  PDFVIEW,
 } from '../../../utils/constants';
 import CustomText from '../../../components/atoms/CustomText';
 import Colors from '../../../utils/Colors';
@@ -81,11 +85,39 @@ const WoList = ({item, params, navigation}) => {
     const updateTagArr = tagsArr.filter(it => it.id !== value.id);
     setTagsArr(updateTagArr);
   };
+
+  const showPdfFun = async data => {
+    console.log(data, 'item for pdf');
+    const res = await getWorkorderAttachments(
+      data.id,
+      data.workorder_step_id,
+      data.workorder_workflow_id,
+      data.customer_id,
+      data.workorder_id,
+      data.equipment_id,
+      data.created_by,
+    );
+    console.log(res, 'resolution');
+    if (res.success) {
+      SubNavigation({
+        to: PDFVIEW,
+        params: {
+          uri: res.data.attachment,
+        },
+        navigation: navigation,
+      });
+    }
+  };
+
   const NavigateToImage = (it, index) => {
-    setImageModalVisible(true);
-    setImageindex(index);
-    SetWoImage(it);
-    setWorkOrderAttachments(item?.attachments);
+    if (it.file_type?.startsWith('application/')) {
+      showPdfFun(it);
+    } else {
+      setImageModalVisible(true);
+      setImageindex(index);
+      SetWoImage(it);
+      setWorkOrderAttachments(item?.attachments);
+    }
   };
 
   const handleImageIndex = activeIndex => {
