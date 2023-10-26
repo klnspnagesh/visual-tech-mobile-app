@@ -209,3 +209,28 @@ export const getStepsSummary = async () => {
     }
   } catch (error) {}
 };
+
+export const getStepChoiceSummary = async () => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+
+    const headers = {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `Bearer ${token}`,
+    };
+    const url = DEV_NINEPACK_URL + '/workorder_workflow/stepsChoiceSummary';
+
+    const response = await fetch(url, {
+      method: APIMETHODS.GET,
+      headers: headers,
+    });
+
+    if (response.ok) {
+      const resJson = await response.json();
+      return resJson;
+    } else {
+      throw new Error('Request failed with status ' + response.status);
+    }
+  } catch (error) {}
+};

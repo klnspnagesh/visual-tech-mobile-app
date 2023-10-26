@@ -30,6 +30,7 @@ import NetInfo from '@react-native-community/netinfo';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {WorkFlowScriptList} from '../../sqlDatabase/WorkFlowScript';
 import insertWorkFlowlistFn from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
+import woresponse from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 
 const WorkFlow = ({route, navigation}) => {
   const sono = route.params.sono;
@@ -237,11 +238,21 @@ const WorkFlow = ({route, navigation}) => {
     }
   };
 
+  // const getWorkFlows = async () => {
+  //   try {
+  //     const res = await woworkflowstep();
+  //     console.log(res);
+  //   } catch (error) {
+  //     console.error("An error occurred:", error);
+  //   }
+  // };
+
   const getWorkFlows = React.useCallback(async () => {
     setLoading(true);
-    const res = await getWorkFlowsAsync(sono);
+    // const res = await getWorkFlowsAsync(sono);
+    const res = await woresponse(sono);
+    console.log(res, 'workflos254');
     // const res = WorkFlowsResponseFakeFios;
-    console.log(res, 'testresr');
     setworkflows(res?.data?.workorder_workflow);
     setLoading(false);
   }, [sono]);
@@ -266,10 +277,12 @@ const WorkFlow = ({route, navigation}) => {
     setServiceId('');
     setEquipmentId('');
     setWorkflowId('');
-    getWorkFlows();
+    // getWorkFlows();
+    woresponse(sono);
+    // woworkflowstep();
     // internetConnection ? getWorkFlows() : localdbWorkFlows();
     // localdbWorkFlows();
-  }, [getWorkFlows, internetConnection]);
+  }, [sono, internetConnection]);
 
   function chunkArray(arr, size) {
     const chunkedArr = [];

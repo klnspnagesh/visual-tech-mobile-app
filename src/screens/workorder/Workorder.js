@@ -26,6 +26,7 @@ import {WorkOrderscriptList} from '../../sqlDatabase/WoListScript.json';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {workorder} from '../../utils/tags.tsx';
 import localdbStepSummary from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
+import localdbStepChoice from '../../sqlDatabase/LocalDbComponents/DbWorkFlowStepChoice';
 
 const Workorder = ({navigation, route}) => {
   // tagdetail.id=20;
@@ -211,6 +212,11 @@ const Workorder = ({navigation, route}) => {
   useEffect(() => {
     console.log(workorder, 'line149');
     localdbStepSummary();
+  }, []);
+
+  useEffect(() => {
+    console.log(workorder, 'line149');
+    localdbStepChoice();
   }, []);
 
   const sortList = typeofSort => {

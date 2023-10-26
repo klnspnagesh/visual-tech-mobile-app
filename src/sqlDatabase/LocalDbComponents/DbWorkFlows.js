@@ -6,7 +6,7 @@ const insertWorkFlowlistFn = async () => {
   // const workflow = WorkFlowScriptList;
   const workflowres = await getSpecificWorkFlowsAsync();
 
-  console.log(workflowres, 'test8');
+  console.log(workflowres, 'test9');
 
   const workflowPromises = workflowres.data.workflow.map(
     async (item, index) => {
