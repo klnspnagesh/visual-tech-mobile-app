@@ -1,106 +1,154 @@
 import db from '../../sqlDatabase/SqliteMainDb';
 
-const getWoWorkFlow = async sono => {
-  const workordworkflowarray = [];
-  console.log(sono, 'apple');
-  await db.transaction(function (tx) {
-    tx.executeSql(
-      'SELECT * FROM work_order_workflow WHERE work_order_id=?',
-      [sono],
-      (tx, res) => {
-        console.log(res, 'woline11');
-        for (let i = 0; i < res.rows.length; i++) {
-          // console.log('LINE199' + i + ':', RES.rows.item(i));
-          workordworkflowarray.push(res.rows.item(i));
-          console.log(workordworkflowarray, 'line15');
-        }
-        console.log(workordworkflowarray, 'line17');
-        return workordworkflowarray;
-      },
-    );
+export const getWoWorkFlow = sono => {
+  return new Promise((resolve, reject) => {
+    const workordworkflowarray = [];
+
+    db.transaction(function (tx) {
+      tx.executeSql(
+        'SELECT * FROM work_order_workflow WHERE work_order_id=?',
+        [sono],
+        (tx, res) => {
+          for (let i = 0; i < res.rows.length; i++) {
+            workordworkflowarray.push(res.rows.item(i));
+          }
+          resolve(workordworkflowarray); // Resolve the promise with the data
+        },
+        (tx, error) => {
+          reject(error); // Reject the promise if there's an error
+        },
+      );
+    });
   });
 };
 
-const getwoworkflowstep = async (sono, workflow_id, work_order_workflow_id) => {
-  console.log(sono, workflow_id, work_order_workflow_id, 'line30');
-  db.transaction(function (tx) {
-    tx.executeSql(
-      'SELECT * FROM work_order_step WHERE work_order_id=?,workflow_id=?,workorder_workflow_id=?',
-      [sono, workflow_id, work_order_workflow_id],
-      (tx, RES) => {
-        console.log(RES, 'stepline29');
-        const workordersteparray = [];
-        for (let i = 0; i < RES.rows.length; i++) {
-          // console.log('LINE199' + i + ':', RES.rows.item(i));
-          workordersteparray.push(RES.rows.item(i));
-          // console.log(RES, 'WOSTEPRESULTS');
-        }
-        console.log(workordersteparray, 'wostepsArray');
-
-        return workordersteparray;
-      },
-    );
+export const getwoworkflowstep = (
+  sono,
+  workflow_id,
+  work_order_workflow_id,
+) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(function (tx) {
+      tx.executeSql(
+        'SELECT * FROM work_order_step WHERE work_order_id=? AND workflow_id=? AND workorder_workflow_id=?',
+        [sono, workflow_id, work_order_workflow_id],
+        (tx, RES) => {
+          const workordersteparray = [];
+          for (let i = 0; i < RES.rows.length; i++) {
+            workordersteparray.push(RES.rows.item(i));
+          }
+          resolve(workordersteparray); // Resolve the promise with the data
+        },
+        (tx, error) => {
+          reject(error); // Reject the promise if there's an error
+        },
+      );
+    });
   });
 };
-const getworkflows = async workflow_id => {
-  db.transaction(function (tx) {
-    tx.executeSql(
-      'SELECT * from work_Flows  WHERE workflow_id=?',
-      [workflow_id],
-      (tx, res) => {
-        const workflows = [];
-        for (let i = 0; i < res.rows.length; i++) {
-          // console.log('LINE199' + i + ':', RES.rows.item(i));
-          workflows.push(res.rows.item(i));
-          console.log(workflows, 'kenya');
-        }
-        return workflows;
-      },
-    );
-  });
-};
-
-const getworkflowsteps = async (workflow_id, step_id) => {
-  db.transaction(function (tx) {
-    tx.executeSql(
-      'SELECT * FROM workflow_step WHERE workflow_id=?,step_id= ?',
-      [workflow_id, step_id],
-      (tx, res) => {
-        console.log(res, 'line66');
-        const workflowsteps = [];
-        for (let i = 0; i < res.rows.length; i++) {
-          // console.log('LINE199' + i + ':', RES.rows.item(i));
-          workflowsteps.push(res.rows.item(i));
-          console.log(workflowsteps, 'israel');
-        }
-        return workflowsteps;
-      },
-    );
+export const getworkflows = workflow_id => {
+  return new Promise((resolve, reject) => {
+    db.transaction(function (tx) {
+      tx.executeSql(
+        'SELECT * from work_Flows WHERE workflow_id=?',
+        [workflow_id],
+        (tx, res) => {
+          const workflows = [];
+          for (let i = 0; i < res.rows.length; i++) {
+            workflows.push(res.rows.item(i));
+          }
+          resolve(workflows); // Resolve the promise with the data
+        },
+        (tx, error) => {
+          reject(error); // Reject the promise if there's an error
+        },
+      );
+    });
   });
 };
 
-const getworkflowstepchoice = async (workflow_id, step_id, sponsor_id) => {
-  db.transaction(function (tx) {
-    tx.executeSql(
-      'SELECT * FROM workflow_step_choice WHERE workflow_id = ?,step_id=?,sponsor_id=?',
-      [workflow_id, step_id, sponsor_id],
-      (tx, res) => {
-        console.log(res, 'line85');
-        const workflowstepchoice = [];
-        for (let i = 0; i < res.rows.length; i++) {
-          // console.log('LINE199' + i + ':', RES.rows.item(i));
-          workflowstepchoice.push(res.rows.item(i));
-          console.log(workflowstepchoice, 'israel');
-        }
-        return workflowstepchoice;
-      },
-    );
+// Example usage of the function
+//   getworkflows(workflowIdValue)
+//     .then(result => {
+//       console.log(result); // Use the result here
+//     })
+//     .catch(error => {
+//       console.error('Error:', error);
+//     });
+
+export const getworkflowsteps = (workflow_id, step_id) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(function (tx) {
+      tx.executeSql(
+        'SELECT * FROM workflow_step WHERE workflow_id=? AND step_id=?',
+        [workflow_id, step_id],
+        (tx, res) => {
+          const workflowsteps = [];
+          for (let i = 0; i < res.rows.length; i++) {
+            workflowsteps.push(res.rows.item(i));
+          }
+          resolve(workflowsteps); // Resolve the promise with the data
+        },
+        (tx, error) => {
+          reject(error); // Reject the promise if there's an error
+        },
+      );
+    });
   });
 };
-const woresponse = sono => {
+
+// Example usage of the function
+//   getworkflowsteps(workflowIdValue, stepIdValue)
+//     .then(result => {
+//       console.log(result); // Use the result here
+//     })
+//     .catch(error => {
+//       console.error('Error:', error);
+//     });
+
+export const getworkflowstepchoice = (workflow_id, step_id, sponsor_id) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(function (tx) {
+      tx.executeSql(
+        'SELECT * FROM workflow_step_choice WHERE workflow_id = ? AND step_id = ? AND sponsor_id = ?',
+        [workflow_id, step_id, sponsor_id],
+        (tx, res) => {
+          const workflowstepchoice = [];
+          for (let i = 0; i < res.rows.length; i++) {
+            workflowstepchoice.push(res.rows.item(i));
+          }
+          resolve(workflowstepchoice); // Resolve the promise with the data
+        },
+        (tx, error) => {
+          reject(error); // Reject the promise if there's an error
+        },
+      );
+    });
+  });
+};
+
+// Example usage of the function
+//   getworkflowstepchoice(workflowIdValue, stepIdValue, sponsorIdValue)
+//     .then(result => {
+//       console.log(result); // Use the result here
+//     })
+//     .catch(error => {
+//       console.error('Error:', error);
+//     });
+
+const woresponse = async sono => {
   console.log(sono, 'line98');
   let workorderWorkflowResponse = [];
-  const workordworkflowarray = getWoWorkFlow(sono);
+  let workordworkflowarray = [];
+  await getWoWorkFlow(sono)
+    .then(result => {
+      console.log(result, 'line142'); // Use the result here
+      workordworkflowarray = result;
+      console.log(workordworkflowarray, 'line149');
+    })
+    .catch(error => {
+      console.error('Error:', error);
+    });
   console.log(workordworkflowarray, 'line99');
 
   //   workordworkflowarray.map(woworkflowitem => {
