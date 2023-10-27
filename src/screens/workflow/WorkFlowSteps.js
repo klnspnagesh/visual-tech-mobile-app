@@ -68,7 +68,11 @@ import {
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {getWorkorderAttachments} from '../../services/WorkOrderService';
-
+import RadioForm, {
+  RadioButton,
+  RadioButtonInput,
+  RadioButtonLabel,
+} from 'react-native-simple-radio-button';
 const WorkFlowSteps = ({
   item,
   checked: defaultChecked,
@@ -146,6 +150,13 @@ const WorkFlowSteps = ({
   );
   const [selectedRadioOption, setSelectedRadioOption] = React.useState(null);
   const [selected, setSelected] = React.useState('');
+  const [selectedId, setSelectedId] = React.useState();
+  const [selectedChoiceId, setSelectedChoiceId] = React.useState(
+    Number(item.content_note),
+  );
+  const [selectedYesNoChoiceId, setSelectedYesNoChoiceId] = React.useState(
+    Number(item.content_note),
+  );
 
   const handleOptionChange = (item, addInput) => {
     setSelectedRadioOption(addInput);
@@ -425,6 +436,34 @@ const WorkFlowSteps = ({
   //   localstorageFun();
   //   getstorageFun();
   // }, []);
+
+  const getdropdownData = choices => {
+    // let returnchoices = [{id: '1', label: 'Option 1', value: 'option1'}];
+
+    const returnchoices = [
+      {label: 'Option 1', value: 'option1'},
+      {label: 'Option 2', value: 'option2'},
+      {label: 'Option 3', value: 'option3'},
+    ];
+
+    // for (let i = 0; i < choices.length; i++) {
+    //   returnchoices.push({
+    //     // key: choices.choice_id,
+    //     label: choices[i].response,
+    //     value: choices[i].choice_id,
+    //   });
+    // }
+    return returnchoices;
+
+    // choices.map(it => {
+    //   returnchoices.push({
+    //     key: it.choice_id,
+    //     value: it.response,
+    //     label: it.response,
+    //   });
+    // });
+  };
+
   React.useEffect(() => {
     // Set up voice recognition events when the component mounts
     Voice.onSpeechStart = onSpeechStartHandler;
@@ -587,7 +626,7 @@ const WorkFlowSteps = ({
     setSelectedResponse(response);
   };
 
-  const addinputFunction = async (item, addInput) => {
+  const addinputFunction = async (item, addInput, inputFrom) => {
     console.log(
       addInput,
       item.work_order_workflow_id,
@@ -596,6 +635,9 @@ const WorkFlowSteps = ({
       'insertfunc before',
     );
     try {
+      if (inputFrom === 'dropdown') {
+        item.content_note = addInput;
+      }
       await new Promise(async (resolve, reject) => {
         console.log(item.workorder_step_id, 'idline490');
         db.transaction(tx => {
@@ -658,6 +700,25 @@ const WorkFlowSteps = ({
           break;
       }
     } catch (err) {}
+  };
+
+  const handleRadioButtonPress = choiceId => {
+    if (selectedChoiceId === choiceId) {
+      setSelectedChoiceId(null);
+      addinputFunction(item, choiceId, 'dropdown');
+    } else {
+      setSelectedChoiceId(choiceId);
+      addinputFunction(item, choiceId, 'dropdown');
+    }
+  };
+  const handleRadioYesNoButtonPress = choiceId => {
+    if (selectedYesNoChoiceId === choiceId) {
+      setSelectedYesNoChoiceId(null);
+      addinputFunction(item, choiceId, 'dropdown');
+    } else {
+      setSelectedYesNoChoiceId(choiceId);
+      addinputFunction(item, choiceId, 'dropdown');
+    }
   };
 
   React.useEffect(() => {
@@ -1073,7 +1134,7 @@ const WorkFlowSteps = ({
                     onChangeText={text => handleTextChange(text, item)}
                     //  onChangeText={setText(item)}
                     value={item.content_note}
-                    onBlur={() => addinputFunction(item, text)}
+                    onBlur={() => addinputFunction(item, text, '')}
                     placeholder="Input Mileage Amount"
                     placeholderTextColor="#CCCCCC"
                   />
@@ -1726,7 +1787,7 @@ const WorkFlowSteps = ({
                 )}
               </ScrollView>
 
-              <View>
+              {/* <View>
                 {selectedResponse && (
                   <Text style={{fontWeight: 'bold'}}>
                     {selectedResponse ? selectedResponse : 'Select an option'}
@@ -1752,7 +1813,50 @@ const WorkFlowSteps = ({
                     </View>
                   </TouchableOpacity>
                 ))}
-              </View>
+              </View> */}
+
+              {/* <RadioGroup selectedValue={selectedId}>
+                {item.step_choice.map(button => (
+                  <RadioButton key={button.choice_id} value={button.response}>
+                    {button.label}
+                  </RadioButton>
+                ))}
+              </RadioGroup> */}
+
+              <RadioForm formHorizontal={false} animation={true}>
+                {item.step_choice.map((obj, i) => (
+                  <RadioButton labelVertical={true} key={i}>
+                    <RadioButtonInput
+                      obj={obj}
+                      index={i}
+                      isSelected={obj.choice_id === Number(item.content_note)}
+                      // onPress={() =>
+                      //   addinputFunction(item, obj.choice_id, 'dropdown')
+                      // }
+                      onPress={() => handleRadioButtonPress(obj.choice_id)}
+                      borderWidth={1}
+                      buttonInnerColor={'black'}
+                      buttonOuterColor={
+                        obj.choice_id === Number(item.content_note)
+                          ? 'black'
+                          : 'black'
+                      }
+                      buttonSize={10}
+                      buttonOuterSize={20}
+                      buttonStyle={{}}
+                      buttonWrapStyle={{marginLeft: 10}}
+                    />
+                    <RadioButtonLabel
+                      obj={obj}
+                      index={i}
+                      labelStyle={{fontSize: 20, color: '#2ecc71'}}
+                      labelWrapStyle={{}}
+                    />
+                    <Text style={{paddingHorizontal: 10}}>{obj.response}</Text>
+                  </RadioButton>
+                ))}
+              </RadioForm>
+
               {/* 
               <SelectList 
       onSelect={() => alert(selected)}
@@ -2092,42 +2196,42 @@ const WorkFlowSteps = ({
                 ))}
               </View> */}
 
-              {item.step_choice.map((it, index) => (
-                <View style={{marginTop: 5}}>
-                  {/* <View>
-                    <Text>{it.response}</Text>
-                  </View> */}
-                  {index === 0 && (
-                    <CustomRadioButton
-                      label="Yes the step is Selected"
-                      selected={selectedOption === item.choice_id}
-                      onValueChange={() =>
-                        handleOptionChange(item, item.choice_id)
+              <RadioForm formHorizontal={false} animation={true}>
+                {item.step_choice.map((obj, i) => (
+                  <RadioButton labelVertical={true} key={i}>
+                    <RadioButtonInput
+                      obj={obj}
+                      index={i}
+                      isSelected={obj.choice_id === Number(item.content_note)}
+                      onPress={() => handleRadioYesNoButtonPress(obj.choice_id)}
+                      borderWidth={1}
+                      buttonInnerColor={'blue'}
+                      buttonOuterColor={
+                        obj.choice_id === Number(item.content_note)
+                          ? 'red'
+                          : 'green'
                       }
-                      style={
-                        selectedOption === item.choice_id
-                          ? {backgroundColor: 'red'}
-                          : {backgroundColor: 'white'}
-                      }
+                      buttonSize={10}
+                      buttonOuterSize={20}
+                      buttonStyle={{}}
+                      buttonWrapStyle={{marginLeft: 10}}
                     />
-                  )}
-                  {index === 1 && (
-                    <CustomRadioButton
-                      label="No the step is Selected"
-                      // selected={it.response === 'Yes'}
-                      onValueChange={() =>
-                        handleOptionChange(item, it.choice_id)
-                      }
-                      style={{backgroundColor: 'red'}}
-                      // style={
-                      //   it.response === 'Yes'
-                      //     ? {backgroundColor: 'red'}
-                      //     : {backgroundColor: 'white'}
-                      // }
+                    <RadioButtonLabel
+                      obj={obj}
+                      index={i}
+                      labelStyle={{fontSize: 20, color: '#2ecc71'}}
+                      labelWrapStyle={{}}
+                      label="testing"
                     />
-                  )}
-                </View>
-              ))}
+
+                    <Text style={{paddingHorizontal: 10}}>
+                      {i === 0
+                        ? 'Yes the step is selected.'
+                        : 'No the step is not right.'}
+                    </Text>
+                  </RadioButton>
+                ))}
+              </RadioForm>
 
               {/* <View style={WorkFlowStyles.OnlyNotesView}>
             <Text style={WorkFlowStyles.NOTESTEXT}>Notes</Text>
