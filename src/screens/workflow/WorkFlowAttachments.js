@@ -47,7 +47,7 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
   return (
     <View>
       <View style={styles.mainView}>
-        {imagedata.slice(0, 5).map(it =>
+        {imagedata?.slice(0, 5).map(it =>
           it?.file_type === 'application/pdf' || it?.file_type === 'pdf' ? (
             <TouchableOpacity onPress={() => showPdfFun(it)}>
               <View>
@@ -76,7 +76,7 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
           ),
         )}
         <View>
-          {imagedata.length > 5 && !imageViewExpanded && (
+          {imagedata?.length > 5 && !imageViewExpanded && (
             <TouchableOpacity onPress={() => setimageViewExpanded(true)}>
               <Image
                 source={require('../../assets/Images/elipsehorizontal.png')}
@@ -87,9 +87,9 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
         </View>
       </View>
       <View>
-        {imageViewExpanded && imagedata.length > 1 && (
+        {imageViewExpanded && imagedata?.length > 1 && (
           <View style={Workorderstyles.expandimagetagView}>
-            {chunkArray(imagedata.slice(5), 5).map((chunk, rowIndex) => (
+            {chunkArray(imagedata?.slice(5), 5).map((chunk, rowIndex) => (
               <View key={rowIndex} style={Workorderstyles.secondimgExpanded}>
                 {chunk.map(it => (
                   <View style={Workorderstyles.specificImg} key={it.ID}>

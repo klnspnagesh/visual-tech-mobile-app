@@ -28,7 +28,6 @@ import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
 import {WorkFlowsResponseFakeFios} from '../../fakefios/response_1690976881150';
 import NetInfo from '@react-native-community/netinfo';
 import db from '../../sqlDatabase/SqliteMainDb';
-import {WorkFlowScriptList} from '../../sqlDatabase/WorkFlowScript';
 import insertWorkFlowlistFn from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import woresponse from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 
@@ -76,9 +75,7 @@ const WorkFlow = ({route, navigation}) => {
   const [internetConnection, setinternetConnection] = React.useState(false);
 
   NetInfo.fetch().then(state => {
-    console.log('line45', state.type);
     setConnectionStatus(state.type);
-    console.log('line47?', state.isConnected);
     setinternetConnection(state.isConnected);
   });
 
@@ -211,33 +208,6 @@ const WorkFlow = ({route, navigation}) => {
     }));
   };
 
-  const localdbWorkFlows = () => {
-    setLoading(true);
-    console.log('dbworkflows');
-
-    try {
-      db.transaction(function (txn) {
-        txn.executeSql(
-          'SELECT * from work_Flows',
-          [],
-          async function (tx, res) {
-            console.log(res, 'line221workflows');
-            if (res.rows.length === 0) {
-              const workflowArr = await insertWorkFlowlistFn(tx);
-              console.log(workflowArr[workflowArr.length - 1], 'workflowArr');
-              setworkflows(workflowArr[workflowArr.length - 1]);
-              // setWorkOrderList(dataArr[dataArr.length - 1]);
-              // setWoListforFilter(dataArr[dataArr.length - 1]);
-              setLoading(false);
-            }
-          },
-        );
-      });
-    } catch (error) {
-      console.log(error, 'error at line305');
-    }
-  };
-
   // const getWorkFlows = async () => {
   //   try {
   //     const res = await woworkflowstep();
@@ -247,15 +217,15 @@ const WorkFlow = ({route, navigation}) => {
   //   }
   // };
 
-  const getWorkFlows = React.useCallback(async () => {
-    setLoading(true);
-    // const res = await getWorkFlowsAsync(sono);
-    const res = await woresponse(sono);
-    console.log(res, 'workflos254');
-    // const res = WorkFlowsResponseFakeFios;
-    setworkflows(res?.data?.workorder_workflow);
-    setLoading(false);
-  }, [sono]);
+  // const getWorkFlows = React.useCallback(async () => {
+  //   setLoading(true);
+  //   // const res = await getWorkFlowsAsync(sono);
+  //   const res = await woresponse(sono);
+  //   console.log(res, 'workflos254');
+  //   // const res = WorkFlowsResponseFakeFios;
+  //   setworkflows(res?.data?.workorder_workflow);
+  //   setLoading(false);
+  // }, [sono]);
 
   const DeleteWorkFlows = React.useCallback(async () => {
     const res = await deleteWorkFlowAsync(
@@ -273,16 +243,28 @@ const WorkFlow = ({route, navigation}) => {
     }
   }, [delworkflowId, delworkordWrkflowId, sono, workflows]);
 
+  const getWoResponse = React.useCallback(async () => {
+    await woresponse(sono)
+      .then(woresult => {
+        console.log(woresult, 'line278');
+        setworkflows(woresult[0]);
+      })
+      .catch(error => {
+        console.error('Error:', error);
+      });
+  }, [sono]);
+
   React.useEffect(() => {
     setServiceId('');
     setEquipmentId('');
     setWorkflowId('');
     // getWorkFlows();
-    woresponse(sono);
+    getWoResponse();
+
     // woworkflowstep();
     // internetConnection ? getWorkFlows() : localdbWorkFlows();
     // localdbWorkFlows();
-  }, [sono, internetConnection]);
+  }, [sono, internetConnection, getWoResponse]);
 
   function chunkArray(arr, size) {
     const chunkedArr = [];
@@ -306,7 +288,7 @@ const WorkFlow = ({route, navigation}) => {
   };
 
   const getWorkflowStepLength = workflow => {
-    return workflow.Workflows_steps.length;
+    return workflow?.Workflows_steps?.length;
   };
 
   const handleTagDeletePush = tagId => {
@@ -461,7 +443,7 @@ const WorkFlow = ({route, navigation}) => {
                         : Status.AUTO
                     }>
                     <View style={WorkFlowStyles.tagsView}>
-                      {it.tags.slice(0, 4).map(tagnames => (
+                      {it?.tags?.slice(0, 4).map(tagnames => (
                         <TouchableOpacity
                           onLongPress={() => {
                             handlerLongClick(tagnames);

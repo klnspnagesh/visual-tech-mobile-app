@@ -2323,7 +2323,7 @@ const WorkFlowSteps = ({
                         />
                       )}
                       <Text style={WorkFlowStyles.NOTESTEXT}>
-                        Notes ({workflownotes.length})
+                        Notes ({workflownotes?.length})
                       </Text>
                     </View>
                   </TouchableOpacity>
