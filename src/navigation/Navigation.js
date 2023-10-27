@@ -32,6 +32,7 @@ import {
   LIBRARY_CUSTOMER,
   SETTINGS_CUSTOMER,
   TOP_CUST_TABS_NAVIGATION,
+  PDFVIEW,
 } from '../utils/constants';
 import TopTabsNavigation from '../navigation/TopTabsNavigation';
 import TopCustTabsNavigation from './TopCustTabsNavigation';
@@ -48,6 +49,7 @@ import CustInfo from '../screens/customer/info/CustInfo';
 import CustLibrary from '../screens/customer/library/CustLibrary';
 import CustSettings from '../screens/customer/settings/CustSettings';
 import SupportChats from '../screens/workorderdetails/modals/SupportChats';
+import MyPDFViewer from '../components/Pdfview';
 
 const Stack = createNativeStackNavigator();
 
@@ -196,6 +198,13 @@ const HomepageStack = () => (
       component={ChatScreen}
       options={{
         headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={PDFVIEW}
+      component={MyPDFViewer}
+      options={{
+        headerShown: true,
       }}
     />
   </Stack.Navigator>
