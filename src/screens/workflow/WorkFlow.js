@@ -90,8 +90,6 @@ const WorkFlow = ({route, navigation, title}) => {
     getUpdatedWF();
   }, [getUpdatedWF]);
 
-  React.useEffect(() => {}, [route.params]);
-
   const handleCheckbox = value => {
     console.log(value);
     switch (value) {
@@ -262,16 +260,12 @@ const WorkFlow = ({route, navigation, title}) => {
       });
   }, [sono]);
   React.useEffect(() => {
-    if (title === WORKFLOWS) {
-      Alert.alert('calling');
-      setServiceId('');
-      setEquipmentId('');
-      setWorkflowId('');
-      // getWorkFlows();
-      getWoResponse();
-    } else {
-      console.log('workflows tab not selected');
-    }
+    Alert.alert('Work Flow');
+    setServiceId('');
+    setEquipmentId('');
+    setWorkflowId('');
+    // getWorkFlows();
+    getWoResponse();
 
     // woworkflowstep();
     // internetConnection ? getWorkFlows() : localdbWorkFlows();
