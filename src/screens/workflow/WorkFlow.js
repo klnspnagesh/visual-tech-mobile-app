@@ -83,8 +83,6 @@ const WorkFlow = ({route, navigation}) => {
     getUpdatedWF();
   }, [getUpdatedWF]);
 
-  React.useEffect(() => {}, [route.params]);
-
   const handleCheckbox = value => {
     console.log(value);
     switch (value) {
@@ -255,6 +253,7 @@ const WorkFlow = ({route, navigation}) => {
   }, [sono]);
 
   React.useEffect(() => {
+    Alert.alert('Work Flow');
     setServiceId('');
     setEquipmentId('');
     setWorkflowId('');
