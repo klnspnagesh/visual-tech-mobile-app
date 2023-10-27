@@ -267,6 +267,7 @@ const woresponse = async sono => {
           notification_contacts: workflowsteps.notification_contacts,
           attachment_list: [],
           notes: [],
+          content_note: wostepitem.content_note,
         });
 
         console.log(workflow_steps, 'resresult');

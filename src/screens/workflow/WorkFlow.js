@@ -30,8 +30,15 @@ import NetInfo from '@react-native-community/netinfo';
 import db from '../../sqlDatabase/SqliteMainDb';
 import insertWorkFlowlistFn from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import woresponse from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
+import {
+  WORK_ORDER_DETAILS,
+  WORK_FLOW,
+  LIBRARYs,
+  WORKFLOWS,
+} from '../../utils/constants';
 
-const WorkFlow = ({route, navigation}) => {
+const WorkFlow = ({route, navigation, title}) => {
+  console.log(title, 'line35');
   const sono = route.params.sono;
   const customerNum = route.params.custNo;
   const JobStatusValue = route.params.jobStatus;
@@ -248,23 +255,28 @@ const WorkFlow = ({route, navigation}) => {
       .then(woresult => {
         console.log(woresult, 'line278');
         setworkflows(woresult[0]);
+        setLoading(false);
       })
       .catch(error => {
         console.error('Error:', error);
       });
   }, [sono]);
-
   React.useEffect(() => {
-    setServiceId('');
-    setEquipmentId('');
-    setWorkflowId('');
-    // getWorkFlows();
-    getWoResponse();
+    if (title === WORKFLOWS) {
+      Alert.alert('calling');
+      setServiceId('');
+      setEquipmentId('');
+      setWorkflowId('');
+      // getWorkFlows();
+      getWoResponse();
+    } else {
+      console.log('workflows tab not selected');
+    }
 
     // woworkflowstep();
     // internetConnection ? getWorkFlows() : localdbWorkFlows();
     // localdbWorkFlows();
-  }, [sono, internetConnection, getWoResponse]);
+  }, [sono, internetConnection, title, getWoResponse]);
 
   function chunkArray(arr, size) {
     const chunkedArr = [];

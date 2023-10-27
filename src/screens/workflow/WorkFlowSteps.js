@@ -404,6 +404,12 @@ const WorkFlowSteps = ({
     console.log(value, 'japan');
   };
 
+  const handleTextChange = (text, item) => {
+    item.content_note = text;
+    console.log(text, 'line408');
+    setText(text);
+  };
+
   const getstorageFun = async item => {
     console.log(item, 'flowitem');
     const value = await AsyncStorage.getItem('text');
@@ -591,114 +597,38 @@ const WorkFlowSteps = ({
     );
     try {
       await new Promise(async (resolve, reject) => {
-        // const length = await testingFunction(item);
         console.log(item.workorder_step_id, 'idline490');
         db.transaction(tx => {
           tx.executeSql(
-            'SELECT * from work_order_step  where  work_order_step_id = ?',
-            [item.workorder_step_id],
-            (_tx, res) => {
-              console.log(res, 'line500');
+            'UPDATE work_order_step set content_note= ? WHERE work_order_step_id = ?',
+            [addInput, item.workorder_step_id],
+            (tx, res) => {
+              console.log(res, 'updated');
 
-              // setaddinput(res.content_note);
-              // for (let i = 0; i < res.rows.length; i++) {
-              //   console.log('selecting' + i + ':', res.rows.item(i));
-              // }
-              // return res.rows.length;
-              // resolve(); // Resolve this inner promise after inserting and selecting the tag
-
-              if (
-                res === undefined ||
-                res.rows.length === 0 ||
-                res.rows.length === undefined
-              ) {
-                db.transaction(tx => {
-                  tx.executeSql(
-                    'INSERT INTO work_order_step(work_order_id,workflow_id,step_id,work_order_step_id,content_note,workorder_workflow_id) VALUES (?,?,?,?,?,?)',
-                    [
-                      sono,
-                      item.workflow_id,
-                      item.workflow_step_id,
-                      item.workorder_step_id,
-                      addInput,
-                      item.work_order_workflow_id,
-                    ],
-                    (tx, results) => {
-                      console.log(addInput, results, 'line455');
-                      tx.executeSql(
-                        'SELECT * from work_order_step',
-                        [], // Replace with the correct value
-                        (_tx, res) => {
-                          console.log(res, 'inserted');
-                          for (let i = 0; i < res.rows.length; i++) {
-                            console.log('line472' + i + ':', res.rows.item(i));
-                          }
-                          resolve(); // Resolve this inner promise after inserting and selecting the tag
-                        },
-                        error => {
-                          console.log('Error selecting tags', error);
-                          reject(error);
-                        },
-                      );
-                    },
-                    error => {
-                      console.log('Error inserting work_order_step', error);
-                      reject(error);
-                    },
-                  );
-                });
-              } else {
-                console.log('logging');
-                db.transaction(tx => {
-                  tx.executeSql(
-                    'UPDATE work_order_step set content_note= ? WHERE work_order_step_id = ?',
-                    [addInput, item.workorder_step_id],
-                    (tx, res) => {
-                      console.log(res, 'updated');
-
-                      tx.executeSql(
-                        'SELECT * from work_order_step',
-                        [], // Replace with the correct value
-                        (_tx, res) => {
-                          console.log(res, 'updateline556');
-                          for (let i = 0; i < res.rows.length; i++) {
-                            console.log('final' + i + ':', res.rows.item(i));
-                          }
-                          resolve(); // Resolve this inner promise after inserting and selecting the tag
-                        },
-                        error => {
-                          console.log('Error selecting tags', error);
-                          reject(error);
-                        },
-                      );
-
-                      // for (let i = 0; i < results.rows.length; i++) {
-                      //   console.log(
-                      //     'lineupdate' + i + ':',
-                      //     results.rows.item(i),
-                      //   );
-                      // }
-                      // resolve(); // Resolve this inner promise after inserting and selecting the tag
-
-                      // error => {
-                      //   console.log('Error selecting tags', error);
-                      //   reject(error);
-                      // };
-                    },
-                    error => {
-                      console.log('Error inserting work_order_step', error);
-                      reject(error);
-                    },
-                  );
-                });
-              }
+              tx.executeSql(
+                'SELECT * from work_order_step',
+                [], // Replace with the correct value
+                (_tx, res) => {
+                  console.log(res, 'updateline556');
+                  for (let i = 0; i < res.rows.length; i++) {
+                    console.log('line608' + i + ':', res.rows.item(i));
+                  }
+                  resolve(); // Resolve this inner promise after inserting and selecting the tag
+                },
+                error => {
+                  console.log('Error selecting tags', error);
+                  reject(error);
+                },
+              );
+            },
+            error => {
+              console.log('Error inserting work_order_step', error);
+              reject(error);
             },
           );
         });
+        //     }
       });
-
-      //  return res.rows.length;
-      //       resolve(); // Resolve this inner promise after inserting and selecting the tag
     } catch (error) {
       console.log(error);
     }
@@ -1120,48 +1050,39 @@ const WorkFlowSteps = ({
               </ScrollView>
 
               <View style={WorkFlowStyles.textInptStyle}>
-                {/* <View>
-                <Text>{item}</Text>
-              </View> */}
+                <View>
+                  {item?.content_note ? (
+                    <Text>{item?.content_note}</Text>
+                  ) : (
+                    <Text>no note</Text>
+                  )}
+                </View>
                 <View style={WorkFlowStyles.searchandtextView}>
                   <TextInput
                     style={{
                       marginTop: 1,
                       height: 28, // Set the desired height
-                      borderColor: Colors.bgColor,
+                      borderColor: 'red',
                       borderWidth: 1,
                       width: (WINDOWWIDTH * 70) / 100,
                       borderRadius: 8,
                       paddingHorizontal: 10,
                       paddingVertical: 0, // Add some padding for better styling
                     }}
-                    // onChangeText={handleInputTextChange}
-                    onChangeText={text => {
-                      setaddinput(text);
-                      setisArray([]);
-                    }} // Changed from {text} to text
-                    value={AsyncStorage.getItem('stepid')}
-                    defaultValue={() => getstorageFun(item)}
-                    onBlur={() => AsyncStorage.setItem('stepid', addInput)}
-                    // value={isArray[0].content_note}
-                    // value={setaddinput(
-                    //   DataArray.filter(function (it) {
-                    //     return it.work_order_step_id === item.workorder_step_id;
-                    //   }).map(function ({content_note}) {
-                    //     return {content_note};
-                    //   }),
-                    // )}
-                    //  .filter(it => it.response !== selectedOption)
-                    //   data.filter(function(item){
-                    //     return item.state == 'New York';
-                    //  }).map(function({id, name, city}){
-                    //      return {id, name, city};
-                    //  });
-                    // onChangeText={addInput => addinputFunction(item, addInput)}
-                    // onBlur={() => addinputFunction(item, addInput)} // Wrapped the function in an arrow function
+                    editable={true}
+                    onChangeText={text => handleTextChange(text, item)}
+                    //  onChangeText={setText(item)}
+                    value={item.content_note}
+                    onBlur={() => addinputFunction(item, text)}
                     placeholder="Input Mileage Amount"
                     placeholderTextColor="#CCCCCC"
                   />
+
+                  {/* // onChangeText={text => {
+                    //   setaddinput(text);
+                    //   // setisArray([]);
+                    // }} // Changed from {text} to text
+                    // value={item.content_note} */}
                   <View style={WorkFlowStyles.customtxtinptView}>
                     <TouchableOpacity>
                       <View style={WorkFlowStyles.customTextInput}>

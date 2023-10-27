@@ -31,23 +31,27 @@ const FilledLibrary = '../assets/Images/bookshelf.png';
 const UnFilledLibrary = '../assets/Images/Library.png';
 
 const Tab = createMaterialTopTabNavigator();
-const renderWoDetails = (route, navigation) => (
+const renderWoDetails = (route, navigation, _title) => (
   <WorkOrderDetails
     route={route.params.params !== undefined ? route.params : route}
     navigation={navigation}
+    title={_title}
   />
 );
-const renderWorkFlows = (route, navigation) => (
-  <WorkFlow
-    route={route.params.params !== undefined ? route.params : route}
-    navigation={navigation}
-  />
-);
+const renderWorkFlows = (route, navigation, _title) =>
+  _title === WORKFLOWS && (
+    <WorkFlow
+      route={route.params.params !== undefined ? route.params : route}
+      navigation={navigation}
+      title={_title}
+    />
+  );
 
-const renderLibrary = (route, navigation) => (
+const renderLibrary = (route, navigation, _title) => (
   <Library
     route={route.params.params !== undefined ? route.params : route}
     navigation={navigation}
+    title={_title}
   />
 );
 
@@ -85,6 +89,7 @@ const TopTabsNavigation = ({route, navigation}) => {
 
   useEffect(() => {
     if (route.params.cookies) {
+      console.log(route.params.cookies, 'line88');
       navigation.navigate(Strings.DETAILS);
       setParams({...route?.params, cookies: false});
     }
@@ -133,8 +138,9 @@ const TopTabsNavigation = ({route, navigation}) => {
         }}>
         <Tab.Screen
           name={Strings.DETAILS}
-          component={() => renderWoDetails(route, navigation)}
+          component={() => renderWoDetails(route, navigation, _title)}
           options={{
+            lazy: true,
             unmountOnBlur: true,
             headerShown: false,
             tabBarIcon: ({focused}) => handleBIcon(focused, WORK_ORDER_DETAILS),
@@ -144,8 +150,9 @@ const TopTabsNavigation = ({route, navigation}) => {
 
         <Tab.Screen
           name={Strings.WORKFLOW}
-          component={() => renderWorkFlows(route, navigation)}
+          component={() => renderWorkFlows(route, navigation, _title)}
           options={{
+            lazy: true,
             unmountOnBlur: true,
             headerShown: false,
             tabBarIcon: ({focused}) => handleBIcon(focused, WORK_FLOW),
@@ -155,8 +162,9 @@ const TopTabsNavigation = ({route, navigation}) => {
 
         <Tab.Screen
           name={Strings.LIBRARY}
-          component={() => renderLibrary(route, navigation)}
+          component={() => renderLibrary(route, navigation, _title)}
           options={{
+            lazy: true,
             unmountOnBlur: true,
             headerShown: false,
             tabBarIcon: ({focused}) => handleBIcon(focused, LIBRARYs),
