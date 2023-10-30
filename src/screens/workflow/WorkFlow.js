@@ -29,6 +29,13 @@ import {WorkFlowsResponseFakeFios} from '../../fakefios/response_1690976881150';
 import NetInfo from '@react-native-community/netinfo';
 import insertWorkFlowlistFn from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import woresponse from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
+import {
+  WORK_ORDER_DETAILS,
+  WORK_FLOW,
+  LIBRARYs,
+  WORKFLOWS,
+} from '../../utils/constants';
+import {useFocusEffect} from '@react-navigation/native';
 
 const WorkFlow = ({route, navigation, title}) => {
   console.log(title, 'line35');
@@ -185,15 +192,15 @@ const WorkFlow = ({route, navigation, title}) => {
   //   }
   // };
 
-  // const getWorkFlows = React.useCallback(async () => {
-  //   setLoading(true);
-  //   // const res = await getWorkFlowsAsync(sono);
-  //   const res = await woresponse(sono);
-  //   console.log(res, 'workflos254');
-  //   // const res = WorkFlowsResponseFakeFios;
-  //   setworkflows(res?.data?.workorder_workflow);
-  //   setLoading(false);
-  // }, [sono]);
+  const getWorkFlows = React.useCallback(async () => {
+    setLoading(true);
+    // const res = await getWorkFlowsAsync(sono);
+    const res = await woresponse(sono);
+    console.log(res, 'workflos254');
+    // const res = WorkFlowsResponseFakeFios;
+    setworkflows(res?.data?.workorder_workflow);
+    setLoading(false);
+  }, [sono]);
 
   const DeleteWorkFlows = React.useCallback(async () => {
     const res = await deleteWorkFlowAsync(
@@ -222,17 +229,20 @@ const WorkFlow = ({route, navigation, title}) => {
         console.error('Error:', error);
       });
   }, [sono]);
-  React.useEffect(() => {
-    setServiceId('');
-    setEquipmentId('');
-    setWorkflowId('');
-    // getWorkFlows();
-    getWoResponse();
 
-    // woworkflowstep();
-    // internetConnection ? getWorkFlows() : localdbWorkFlows();
-    // localdbWorkFlows();
-  }, [sono, internetConnection, title, getWoResponse]);
+  useFocusEffect(
+    React.useCallback(() => {
+      setServiceId('');
+      setEquipmentId('');
+      setWorkflowId('');
+      // getWorkFlows();
+      getWoResponse();
+      Alert.alert('workflow');
+      // woworkflowstep();
+      // internetConnection ? getWorkFlows() : localdbWorkFlows();
+      // localdbWorkFlows();
+    }, [getWoResponse]),
+  );
 
   function chunkArray(arr, size) {
     const chunkedArr = [];

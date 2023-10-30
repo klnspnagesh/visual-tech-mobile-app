@@ -93,16 +93,17 @@ const TopTabsNavigation = ({route, navigation}) => {
     }
   };
 
-  useEffect(() => {
-    if (route.params.cookies) {
-      console.log(route.params.cookies, 'line88');
-      navigation.navigate(Strings.DETAILS);
-      setParams({...route?.params, cookies: false});
-    }
-  }, [route.params.cookies, navigation, route.params]);
+  // useEffect(() => {
+  //   if (route.params.cookies) {
+  //     console.log(route.params.cookies, 'line88');
+  //     navigation.navigate(Strings.DETAILS);
+  //     setParams({...route?.params, cookies: false});
+  //   }
+  // }, [route.params.cookies, navigation, route.params]);
 
   return (
     <SafeAreaView style={styles.MainView}>
+      {console.log(_title, 'titile')}
       <DynamicHeader
         title={_title}
         route={params}
@@ -147,7 +148,7 @@ const TopTabsNavigation = ({route, navigation}) => {
           component={WorkdetailsComponent}
           options={{
             lazy: true,
-            // unmountOnBlur: true,
+            unmountOnBlur: true,
             headerShown: false,
             tabBarIcon: ({focused}) => handleBIcon(focused, WORK_ORDER_DETAILS),
           }}
@@ -171,7 +172,7 @@ const TopTabsNavigation = ({route, navigation}) => {
           component={LibraryComponent}
           options={{
             lazy: true,
-            // unmountOnBlur: true,
+            unmountOnBlur: true,
             headerShown: false,
             tabBarIcon: ({focused}) => handleBIcon(focused, LIBRARYs),
           }}
