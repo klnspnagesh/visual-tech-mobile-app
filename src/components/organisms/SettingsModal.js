@@ -27,6 +27,7 @@ import {
   dropqueries,
 } from '../../sqlDatabase/Script.json';
 import db from '../../sqlDatabase/SqliteMainDb';
+import DbTransaction from '../../sqlDatabase/LocalDbComponents/DbTransaction';
 // import db from '../../utils/SqliteDb';
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {

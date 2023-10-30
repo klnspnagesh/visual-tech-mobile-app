@@ -27,15 +27,8 @@ import DeleteWorkFlowModal from './WorkFlowModals/DeleteWorkFlowModal';
 import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
 import {WorkFlowsResponseFakeFios} from '../../fakefios/response_1690976881150';
 import NetInfo from '@react-native-community/netinfo';
-import db from '../../sqlDatabase/SqliteMainDb';
 import insertWorkFlowlistFn from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import woresponse from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
-import {
-  WORK_ORDER_DETAILS,
-  WORK_FLOW,
-  LIBRARYs,
-  WORKFLOWS,
-} from '../../utils/constants';
 
 const WorkFlow = ({route, navigation, title}) => {
   console.log(title, 'line35');
@@ -49,12 +42,6 @@ const WorkFlow = ({route, navigation, title}) => {
   const [YesNoCheckbox, setYesNoCheckbox] = React.useState(false);
   const [TableCheckbox, setTableCheckbox] = React.useState(false);
   const [DropdownCheckbox, setDropdownCheckbox] = React.useState(false);
-  // const [checkbox1, setCheckbox1] = React.useState(false);
-  // const [checkbox2, setCheckbox2] = React.useState(false);
-  // const [checkbox3, setCheckbox3] = React.useState(false);
-  // const [checkbox4, setCheckbox4] = React.useState(false);
-  // const [checkbox5, setCheckbox5] = React.useState(false);
-  // const [checkbox6, setCheckbox6] = React.useState(false);
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
   const [tagViewExpanded, setTagViewExpanded] = React.useState({});
   const [CompleteWoModalVisible, setCompleteWoModalVisible] =
@@ -86,9 +73,9 @@ const WorkFlow = ({route, navigation, title}) => {
     setinternetConnection(state.isConnected);
   });
 
-  React.useEffect(() => {
-    getUpdatedWF();
-  }, [getUpdatedWF]);
+  // React.useEffect(() => {
+  //   getUpdatedWF();
+  // }, [getUpdatedWF]);
 
   const handleCheckbox = value => {
     console.log(value);
@@ -117,45 +104,21 @@ const WorkFlow = ({route, navigation, title}) => {
         console.log(value);
         setDropdownCheckbox(!DropdownCheckbox);
         break;
-      // case 'checkbox1':
-      //   console.log(value);
-      //   setCheckbox1(!checkbox1);
-      //   break;
-      // case 'checkbox2':
-      //   console.log(value);
-      //   setCheckbox2(!checkbox2);
-      //   break;
-      // case 'checkbox3':
-      //   console.log(value);
-      //   setCheckbox3(!checkbox3);
-      //   break;
-      // case 'checkbox4':
-      //   console.log(value);
-      //   setCheckbox4(!checkbox4);
-      //   break;
-      // case 'checkbox5':
-      //   console.log(value);
-      //   setCheckbox5(!checkbox5);
-      //   break;
-      // case 'checkbox6':
-      //   console.log(value);
-      //   setCheckbox6(!checkbox6);
-      //   break;
 
       default:
         break;
     }
   };
 
-  const getUpdatedWF = React.useCallback(async () => {
-    if (route.params?.screenName) {
-      setLoading(true);
-      const res = WorkFlowsResponseFakeFios;
-      setworkflows(res.data.workorder_workflow);
-      setworkorderwfId(res.data.workorder_workflow);
-      setLoading(false);
-    }
-  }, [route.params?.screenName]);
+  // const getUpdatedWF = React.useCallback(async () => {
+  //   if (route.params?.screenName) {
+  //     setLoading(true);
+  //     const res = WorkFlowsResponseFakeFios;
+  //     setworkflows(res.data.workorder_workflow);
+  //     setworkorderwfId(res.data.workorder_workflow);
+  //     setLoading(false);
+  //   }
+  // }, [route.params?.screenName]);
 
   const handleClearAction = () => {
     setServiceId('');
@@ -260,7 +223,6 @@ const WorkFlow = ({route, navigation, title}) => {
       });
   }, [sono]);
   React.useEffect(() => {
-    Alert.alert('Work Flow');
     setServiceId('');
     setEquipmentId('');
     setWorkflowId('');
@@ -343,25 +305,18 @@ const WorkFlow = ({route, navigation, title}) => {
             YesNoCheckbox,
             TableCheckbox,
             DropdownCheckbox,
-            // checkbox1,
-            // checkbox2,
-            // checkbox3,
-            // checkbox4,
-            // checkbox5,
-            // checkbox6,
           )}
           {workflows?.length > 0 ? (
             <View>
               {workflows.map((it, index) => (
                 <View
                   key={it.workflow_id}
-                  style={{backgroundColor: 'white'}}
-                  // style={
-                  //   workflows.length - 1 === index
-                  //     ? WorkFlowStyles.highlightedWorkflow
-                  //     : null
-                  // }
-                >
+                  // style={{backgroundColor: 'white'}}
+                  style={
+                    workflows.length - 1 === index
+                      ? WorkFlowStyles.highlightedWorkflow
+                      : null
+                  }>
                   <TouchableOpacity onPress={() => toggleIconExpand(it)}>
                     <View>
                       <View style={WorkFlowStyles.iconView}>
@@ -386,7 +341,7 @@ const WorkFlow = ({route, navigation, title}) => {
 
                           <View>
                             <Text style={WorkFlowStyles.stepsCount}>
-                              ({getWorkflowStepLength(it)})
+                              ({it.work_order_steps?.length})
                             </Text>
                           </View>
                         </View>

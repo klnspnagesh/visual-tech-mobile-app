@@ -111,6 +111,15 @@ export const WorkFlowStyles = StyleSheet.create({
   titleImgView: {height: 33, width: 33, borderRadius: 2},
   titleImgViewdropdown: {height: 33, width: 33, borderRadius: 2},
   titleAttachImgView: {height: 33, width: 33, borderRadius: 2, marginTop: 6},
+  titleAttachEqptView: {
+    height: 20,
+    width: 20,
+    // padding: 20,
+    // marginRight: 20,
+    // borderRadius: 2,
+    marginTop: 6,
+    // paddingHorizontal: 10,
+  },
   txtIptSideTxt: {
     marginTop: 12,
     paddingLeft: 10,
@@ -425,6 +434,7 @@ export const WorkFlowStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
   },
   emptyText: {
+    flexDirection: 'row',
     marginTop: 4,
     paddingHorizontal: 12,
     fontSize: 14,

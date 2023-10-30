@@ -10,6 +10,7 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import {PDFVIEW} from '../../utils/constants';
 
 const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
+  console.log(media, 'testline13');
   const CustNo = route.params.custNo;
   const [imagedata, setimagedata] = React.useState(media);
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);

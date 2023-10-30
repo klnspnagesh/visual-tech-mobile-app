@@ -114,6 +114,7 @@ export const WORK_FLOW = 'Workflows';
 export const LIBRARYs = 'Library';
 export const TABWORKFLOW = 'WorkFlows';
 export const CAMERASCREEN = 'CameraScreen';
+export const DBTRANSACTION = 'DbTransaction';
 
 export const FilterDate = 'YYYY-MM-DD';
 export const FilterDate2 = 'YYYY MM DD';

@@ -1,4 +1,5 @@
 import db from '../../sqlDatabase/SqliteMainDb';
+import React from 'react';
 
 export const getWoWorkFlow = sono => {
   return new Promise((resolve, reject) => {
@@ -32,8 +33,8 @@ export const getwoworkflowstep = (
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {
       tx.executeSql(
-        'SELECT * FROM work_order_step',
-        [],
+        'SELECT * FROM work_order_step WHERE work_order_id=? AND workorder_workflow_id=? AND workflow_id=?',
+        [sono, work_order_workflow_id, workflow_id],
         (tx, RES) => {
           console.log(RES, 'LINE38');
           const workordersteparray = [];
@@ -50,6 +51,9 @@ export const getwoworkflowstep = (
     });
   });
 };
+
+// 'SELECT * FROM work_order_step WHERE workflow_id=?,workorder_workflow_id=?,work_order_id=?',
+// [workflow_id, work_order_workflow_id, sono],
 export const getworkflows = workflow_id => {
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {

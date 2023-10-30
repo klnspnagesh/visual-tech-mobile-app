@@ -33,6 +33,7 @@ import {
   SETTINGS_CUSTOMER,
   TOP_CUST_TABS_NAVIGATION,
   PDFVIEW,
+  DBTRANSACTION,
 } from '../utils/constants';
 import TopTabsNavigation from '../navigation/TopTabsNavigation';
 import TopCustTabsNavigation from './TopCustTabsNavigation';
@@ -50,6 +51,7 @@ import CustLibrary from '../screens/customer/library/CustLibrary';
 import CustSettings from '../screens/customer/settings/CustSettings';
 import SupportChats from '../screens/workorderdetails/modals/SupportChats';
 import MyPDFViewer from '../components/Pdfview';
+import DbTransaction from '../sqlDatabase/LocalDbComponents/DbTransaction';
 
 const Stack = createNativeStackNavigator();
 
@@ -158,6 +160,7 @@ const HomepageStack = () => (
         headerShown: false,
       }}
     />
+
     <Stack.Screen
       name={SETTINGS_CUSTOMER}
       component={CustSettings}
@@ -170,6 +173,13 @@ const HomepageStack = () => (
       component={AddTechnician}
       options={{
         headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={DBTRANSACTION}
+      component={DbTransaction}
+      options={{
+        headerShown: true,
       }}
     />
     <Stack.Screen
@@ -215,7 +225,7 @@ const Navigation = () => {
   const checkUser = async () => {
     let checked = await getUserFromStorageAsync('isChecked');
     let id = await getUserFromStorageAsync('EmpID');
-    setUser(checked === true  ? id : undefined);
+    setUser(checked === true ? id : undefined);
   };
 
   React.useEffect(() => {

@@ -25,7 +25,6 @@ import NetInfo from '@react-native-community/netinfo';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import insertWorkFlowlistFn from '../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
-import moment from 'moment';
 
 const AddWorkFlowModal = ({
   handleAddWorkFlowModal,

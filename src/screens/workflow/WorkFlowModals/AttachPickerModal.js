@@ -98,6 +98,7 @@ const AttachPickerModal = ({
     const res = await PostAttachMediaAsync(inpObj);
     if (res.success) {
       mediapicker === 'true' && handleMediaImg(res?.data?.attachment);
+      console.log(res.data.attachment, 'line101');
       handleimg(res?.data?.attachment);
       closeModal();
     }
