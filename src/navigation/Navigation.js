@@ -211,10 +211,11 @@ const HomepageStack = () => (
 );
 const Navigation = () => {
   const [user, setUser] = React.useState('');
+
   const checkUser = async () => {
+    let checked = await getUserFromStorageAsync('isChecked');
     let id = await getUserFromStorageAsync('EmpID');
-    console.log(id, 'line205');
-    setUser(id !== undefined ? id : undefined);
+    setUser(checked === true  ? id : undefined);
   };
 
   React.useEffect(() => {
