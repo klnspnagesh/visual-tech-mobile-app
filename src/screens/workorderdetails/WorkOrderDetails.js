@@ -58,7 +58,6 @@ import SelectComTypeModal from './modals/SelectComTypeModal';
 const WorkOrderDetails = ({route, navigation}) => {
   const {sono, custNo, customerName, selectedNoteId, jobStatus, description} =
     route.params;
-  console.log(route.params, 'line52');
 
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
   const isFocused = useIsFocused();
@@ -96,7 +95,6 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [internetConnection, setinternetConnection] = React.useState(false);
 
   NetInfo.fetch().then(state => {
-    console.log('line47?', state.isConnected);
     setinternetConnection(state.isConnected);
   });
   const [dataArr, setDataArr] = React.useState([]);
@@ -281,7 +279,6 @@ const WorkOrderDetails = ({route, navigation}) => {
     return new Client(Ttoken);
   };
   useEffect(() => {
-    console.log('internetConnection');
     setServiceId('');
     setEquipmentId('');
     setWorkflowId('');

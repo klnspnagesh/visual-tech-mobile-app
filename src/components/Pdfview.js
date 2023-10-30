@@ -8,11 +8,7 @@ const MyPDFViewer = ({navigation, route}) => {
       <Pdf
         trustAllCerts={false}
         source={{
-          uri: `data:application/pdf;base64,${
-            route.params.uri.includes(':pdf')
-              ? route.params.uri.split(',').pop()
-              : route.params.uri
-          }`,
+          uri: route.params.uri,
         }}
         onLoadComplete={(numberOfPages, filePath) => {
           console.log(`number of pages: ${numberOfPages}`);
