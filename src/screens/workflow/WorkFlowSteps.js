@@ -70,6 +70,7 @@ import RadioForm, {
   RadioButtonLabel,
 } from 'react-native-simple-radio-button';
 import RNFetchBlob from 'rn-fetch-blob';
+import {getnotesDetails} from '../../sqlDatabase/LocalDbComponents/DbNotes';
 const WorkFlowSteps = ({
   item,
   checked: defaultChecked,
@@ -99,6 +100,7 @@ const WorkFlowSteps = ({
   const [workflownotes, setworkflownotes] = React.useState(
     workorder_workflow_step_notes,
   );
+  const [localdbnotes, setlocaldbnotes] = React.useState(item.notes);
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
     React.useState(false);
   const [isToggleOn, setIsToggleOn] = React.useState(false);
@@ -138,7 +140,7 @@ const WorkFlowSteps = ({
   const [text, setText] = React.useState('');
   const [updatedData, setUpdatedData] = React.useState('');
   const [progress, setProgress] = React.useState(0);
-  const [showNotes, setShowNotes] = React.useState(true);
+  const [showNotes, setShowNotes] = React.useState(false);
   const [option1, setOption1] = React.useState(false);
   const [option2, setOption2] = React.useState(false);
   const [addInput, setaddinput] = React.useState('');
@@ -240,10 +242,18 @@ const WorkFlowSteps = ({
     setworkflownotes(source);
   }, [item?.work_order_workflow_id, item?.workorder_step_id, sono]);
 
-  const NoteSuccess = val => {
-    let x = [...workflownotes, val];
-    setworkflownotes(x);
+  const NoteSuccess = (val, Item) => {
+    console.log(val, Item, 'line209');
+    let x = [...localdbnotes];
+    x[0] = val;
+    // Item.notes.content = val.content;
+    // console.log(Item.notes.content, 'line212');
+    console.log(x, 'line212');
+    // setShowNotes(true);
+    setlocaldbnotes(x);
   };
+
+  // const notesArr = await insertnotestoDb(item);
 
   const PostAttachmentMedia = async (data, type) => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
@@ -539,6 +549,14 @@ const WorkFlowSteps = ({
       await Voice.start('en-US');
     } catch (e) {}
   };
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // const dbnotes = async item => {
+  //   console.log(item, 'line512');
+  //   try {
+  //     await getnotesDetails(item);
+  //   } catch (e) {}
+  // };
 
   // const recognizeTextFromImage = async (path, item) => {
   //   setUpdatedData('');
@@ -868,7 +886,7 @@ const WorkFlowSteps = ({
                     </TouchableOpacity>
 
                     <View>
-                      {workflownotes?.length === 0 ? (
+                      {item.notes?.length === 0 ? (
                         <TouchableOpacity
                           onPress={() => {
                             sethandleAddNoteModalVisible(true, item);
@@ -999,16 +1017,14 @@ const WorkFlowSteps = ({
                 )}
               </ScrollView>
 
-              {showNotes && workflownotes && workflownotes.length > 0 ? (
+              {localdbnotes?.length > 0 ? (
                 <View>
                   <View>
                     <FlatList
-                      data={workflownotes
-                        ?.sort((a, b) => b.id - a.id)
-                        .slice(0, 1)}
-                      extraData={workflownotes}
-                      keyExtractor={workflownotes.id}
-                      initialNumToRender={workflownotes.noteslength}
+                      data={localdbnotes}
+                      extraData={localdbnotes}
+                      keyExtractor={localdbnotes.id}
+                      initialNumToRender={localdbnotes.noteslength}
                       // eslint-disable-next-line no-shadow
                       renderItem={({item}) => (
                         <StepNotes
@@ -1239,16 +1255,14 @@ const WorkFlowSteps = ({
                   </View>
                 </View>
               </View>
-              {showNotes && workflownotes && workflownotes.length > 0 ? (
+              {localdbnotes?.length > 0 ? (
                 <View>
                   <View>
                     <FlatList
-                      data={workflownotes
-                        ?.sort((a, b) => b.id - a.id)
-                        .slice(0, 1)}
-                      extraData={workflownotes}
-                      keyExtractor={workflownotes.id}
-                      initialNumToRender={workflownotes.noteslength}
+                      data={localdbnotes}
+                      extraData={localdbnotes}
+                      keyExtractor={localdbnotes.id}
+                      initialNumToRender={localdbnotes.noteslength}
                       // eslint-disable-next-line no-shadow
                       renderItem={({item}) => (
                         <StepNotes
@@ -1454,17 +1468,14 @@ const WorkFlowSteps = ({
                   </View>
                 )}
               </ScrollView>
-
-              {showNotes && workflownotes && workflownotes.length > 0 ? (
+              {localdbnotes?.length > 0 ? (
                 <View>
                   <View>
                     <FlatList
-                      data={workflownotes
-                        ?.sort((a, b) => b.id - a.id)
-                        .slice(0, 1)}
-                      extraData={workflownotes}
-                      keyExtractor={workflownotes.id}
-                      initialNumToRender={workflownotes.noteslength}
+                      data={localdbnotes}
+                      extraData={localdbnotes}
+                      keyExtractor={localdbnotes.id}
+                      initialNumToRender={localdbnotes.noteslength}
                       // eslint-disable-next-line no-shadow
                       renderItem={({item}) => (
                         <StepNotes
@@ -1669,16 +1680,14 @@ const WorkFlowSteps = ({
                 )}
               </ScrollView>
 
-              {workflownotes && workflownotes.length > 0 ? (
+              {localdbnotes?.length > 0 ? (
                 <View>
                   <View>
                     <FlatList
-                      data={workflownotes
-                        ?.sort((a, b) => b.id - a.id)
-                        .slice(0, 1)}
-                      extraData={workflownotes}
-                      keyExtractor={workflownotes.id}
-                      initialNumToRender={workflownotes.noteslength}
+                      data={localdbnotes}
+                      extraData={localdbnotes}
+                      keyExtractor={localdbnotes.id}
+                      initialNumToRender={localdbnotes.noteslength}
                       // eslint-disable-next-line no-shadow
                       renderItem={({item}) => (
                         <StepNotes
@@ -2036,16 +2045,14 @@ const WorkFlowSteps = ({
                 />
               ))} */}
 
-              {showNotes && workflownotes && workflownotes.length > 0 ? (
+              {localdbnotes?.length > 0 ? (
                 <View>
                   <View>
                     <FlatList
-                      data={workflownotes
-                        ?.sort((a, b) => b.id - a.id)
-                        .slice(0, 1)}
-                      extraData={workflownotes}
-                      keyExtractor={workflownotes.id}
-                      initialNumToRender={workflownotes.noteslength}
+                      data={localdbnotes}
+                      extraData={localdbnotes}
+                      keyExtractor={localdbnotes.id}
+                      initialNumToRender={localdbnotes.noteslength}
                       // eslint-disable-next-line no-shadow
                       renderItem={({item}) => (
                         <StepNotes
@@ -2271,16 +2278,15 @@ const WorkFlowSteps = ({
                   </RadioButton>
                 ))}
               </RadioForm>
-              {showNotes && workflownotes && workflownotes.length > 0 ? (
+              {localdbnotes?.length > 0 ? (
                 <View>
                   <View>
                     <FlatList
-                      data={workflownotes
-                        ?.sort((a, b) => b.id - a.id)
-                        .slice(0, 1)}
-                      extraData={workflownotes}
-                      keyExtractor={workflownotes.id}
-                      initialNumToRender={workflownotes.noteslength}
+                      data={localdbnotes}
+                      extraData={localdbnotes}
+                      keyExtractor={localdbnotes.id}
+                      initialNumToRender={localdbnotes.noteslength}
+                      // eslint-disable-next-line no-shadow
                       renderItem={({item}) => (
                         <StepNotes
                           item={item}
@@ -2483,16 +2489,14 @@ const WorkFlowSteps = ({
                     // value={item.content_note} */}
                 </View>
               </View>
-              {showNotes && workflownotes && workflownotes.length > 0 ? (
+              {localdbnotes?.length > 0 ? (
                 <View>
                   <View>
                     <FlatList
-                      data={workflownotes
-                        ?.sort((a, b) => b.id - a.id)
-                        .slice(0, 1)}
-                      extraData={workflownotes}
-                      keyExtractor={workflownotes.id}
-                      initialNumToRender={workflownotes.noteslength}
+                      data={localdbnotes}
+                      extraData={localdbnotes}
+                      keyExtractor={localdbnotes.id}
+                      initialNumToRender={localdbnotes.noteslength}
                       // eslint-disable-next-line no-shadow
                       renderItem={({item}) => (
                         <StepNotes

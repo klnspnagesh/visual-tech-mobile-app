@@ -12,7 +12,16 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import {IconSizes} from '../../../utils/Values';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 
-const NoteEditDeleteModal = ({ visible, onClose, iconPosition, item, params, action, when }) => {
+const NoteEditDeleteModal = ({
+  visible,
+  onClose,
+  iconPosition,
+  item,
+  params,
+  action,
+  when,
+}) => {
+  console.log(item, 'line16');
   const modalTopPosition = iconPosition - 29;
   const navigation = useNavigation();
   const [NoteshistoryModal, setNoteshistoryModal] = React.useState(false);
@@ -109,7 +118,7 @@ const NoteEditDeleteModal = ({ visible, onClose, iconPosition, item, params, act
         onClose={onClose}
       />
 
-<NoteDeleteModal
+      <NoteDeleteModal
         props={() => setNoteDeleteModal(false)}
         props3={noteDeleteModal}
         when={when}

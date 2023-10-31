@@ -1,5 +1,6 @@
 import db from '../../sqlDatabase/SqliteMainDb';
 import React from 'react';
+import {getnotesDetails} from './DbNotes';
 
 export const getWoWorkFlow = sono => {
   return new Promise((resolve, reject) => {
@@ -183,6 +184,7 @@ const woresponse = async sono => {
       workorderstep.map(async wostepitem => {
         let workflowsteps = [];
         let workflow_choice = [];
+
         console.log(wostepitem, 'log334');
 
         const fetchWorkflowSteps = getworkflowsteps(
@@ -195,9 +197,16 @@ const woresponse = async sono => {
           wostepitem.sponsor_id,
         );
 
-        const [workflowstepsres, choiceRes] = await Promise.all([
+        const fetchnotesDetails = getnotesDetails(
+          sono,
+          wostepitem.workorder_workflow_id,
+          wostepitem.work_order_step_id,
+        );
+
+        const [workflowstepsres, choiceRes, notesDetails] = await Promise.all([
           fetchWorkflowSteps,
           fetchWorkflowChoice,
+          fetchnotesDetails,
         ]);
 
         workflowsteps = workflowstepsres[0];
@@ -205,6 +214,7 @@ const woresponse = async sono => {
 
         console.log(workflowsteps, 'line341');
         console.log(workflow_choice, 'line342');
+        console.log(notesDetails, 'line217');
 
         let step_choice = [];
 
@@ -270,7 +280,7 @@ const woresponse = async sono => {
           integration_field: workflowsteps.integration_field,
           notification_contacts: workflowsteps.notification_contacts,
           attachment_list: [],
-          notes: [],
+          notes: notesDetails,
           content_note: wostepitem.content_note,
         });
 

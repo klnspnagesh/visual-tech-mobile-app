@@ -392,7 +392,7 @@ export const WorkFlowStyles = StyleSheet.create({
     borderColor: Colors.DEFAULTGREY,
     borderRadius: 4,
   },
-  scanView: {marginTop: 5},
+  scanView: {marginTop: 1},
   scanSubView: {marginTop: 5},
   reconizeFromCamView: {
     flex: 1,

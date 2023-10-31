@@ -1,6 +1,6 @@
 import db from '../SqliteMainDb';
 
-const insertnotestoDb = async item => {
+export const insertnotestoDb = async item => {
   console.log(item, 'line4notesarray');
   const insertionPromises = item.notes.map(it => {
     return new Promise((resolve, reject) => {
@@ -39,4 +39,41 @@ const insertnotestoDb = async item => {
   }
 };
 
-export default insertnotestoDb;
+export const getnotesDetails = async (
+  work_order_id,
+  work_order_workflow_id,
+  work_order_step_id,
+) => {
+  return new Promise((resolve, reject) => {
+    try {
+      db.transaction(tx => {
+        const NotesArray = [];
+        tx.executeSql(
+          'SELECT content, * FROM notes WHERE wrk_ord_nbr = ? AND workorder_workflow_id = ? AND  workorder_step_id = ?',
+          [work_order_id, work_order_workflow_id, work_order_step_id],
+          (tx, results) => {
+            console.log(results, 'line53');
+            let NotesArray = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              NotesArray.push(results.rows.item(i));
+            }
+            console.log(NotesArray, 'line60');
+
+            // NotesArray.push(results);
+
+            // console.log(NotesArray, 'line59');
+            // // Instead of resolving individual rows here, resolve with the 'it' object
+            resolve(NotesArray);
+          },
+          error => {
+            console.log('Error inserting notes', error);
+            reject(error); // Reject the promise in case of an error
+          },
+        );
+      });
+    } catch (error) {
+      console.log(error);
+      reject(error); // Reject the promise in case of an error
+    }
+  });
+};
