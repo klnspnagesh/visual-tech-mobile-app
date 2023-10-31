@@ -498,17 +498,17 @@ const AddWorkFlowModal = ({
           onPress={handleAddWorkFlowModal}
           style={WorkFlowModalStyles.wfaddHeadermodalfirst}>
           <View style={WorkFlowModalStyles.AddworkflowcenteredView}>
-            <View style={WorkFlowModalStyles.smallModalView}>
+            {/* <View style={WorkFlowModalStyles.smallModalView}>
               <Text style={WorkFlowModalStyles.smallModalTxt}>
                 {Strings.ADDWORKFLOWMODALDESC}
               </Text>
               <Icon name={'chevron-down'} size={IconSizes.VERYSMALL} />
-            </View>
+            </View> */}
             <TouchableWithoutFeedback
               style={WorkFlowModalStyles.addworkflowHeadermodalView}>
               <View style={WorkFlowModalStyles.addworkflowHeadermodalView}>
                 <View style={WorkFlowModalStyles.sortingViews}>
-                  <TouchableOpacity onPress={() => sortWorkflows('asc')}>
+                  {/* <TouchableOpacity onPress={() => sortWorkflows('asc')}>
                     <View style={WorkFlowModalStyles.sortAtoZView}>
                       <Image
                         source={require('../../../assets/Images/SortAtoZ.png')}
@@ -529,7 +529,7 @@ const AddWorkFlowModal = ({
                         {Strings.ZTOA}
                       </Text>
                     </View>
-                  </TouchableOpacity>
+                  </TouchableOpacity> */}
 
                   <View style={WorkFlowModalStyles.searchworkflownameView}>
                     <Icon

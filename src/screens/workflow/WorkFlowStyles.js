@@ -398,6 +398,7 @@ export const WorkFlowStyles = StyleSheet.create({
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
+    // justifyContent: 'center',
   },
   camMainView: {
     height: 27,

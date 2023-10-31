@@ -69,6 +69,7 @@ import RadioForm, {
   RadioButtonInput,
   RadioButtonLabel,
 } from 'react-native-simple-radio-button';
+import RNFetchBlob from 'rn-fetch-blob';
 const WorkFlowSteps = ({
   item,
   checked: defaultChecked,
@@ -173,20 +174,55 @@ const WorkFlowSteps = ({
   };
 
   const getContentUriFilePath = async contentUri => {
-    try {
-      const doc = await DocumentPicker.getDocumentDetailsAsync({
-        uri: contentUri,
+    const attachmentDirectory = `${RNFS.DocumentDirectoryPath}/attachments`;
+
+    // Check if the directory exists, and create it if not
+    RNFS.exists(attachmentDirectory)
+      .then(exists => {
+        if (!exists) {
+          return RNFS.mkdir(attachmentDirectory);
+        }
+      })
+      .then(() => {
+        const attachmentFileName = 'example.txt'; // Provide a file name
+        const attachmentPath = `${attachmentDirectory}/${attachmentFileName}`;
+        const attachmentData = contentUri;
+
+        // Write the attachment data to the file
+        RNFS.writeFile(attachmentPath, attachmentData, 'utf8').then(success => {
+          if (success) {
+            console.log('Attachment saved successfully:', attachmentPath);
+          } else {
+            console.error('Failed to save attachment.');
+          }
+        });
+        RNFS.readFile(attachmentPath, 'base64')
+          .then(fileContent => {
+            console.log('File content:', fileContent);
+          })
+          .catch(error => {
+            console.error('Failed to read the file:', error);
+          });
       });
 
-      if (doc.type === Strings.SUCCESS) {
-        const filePath = doc.fileCopyUri;
-        return filePath;
-      } else {
-        return null;
-      }
-    } catch (error) {
-      return null;
-    }
+    // try {
+    //   const response = await RNFetchBlob.config({
+    //     fileCache: true,
+    //   }).fetch('GET', contentUri);
+    //   console.log(response, 'response');
+    //   if (response.info().status === 200) {
+    //     // Get the file path from the response
+    //     const filePath = response.path();
+
+    //     return filePath;
+    //   } else {
+    //     console.error('Failed to fetch the file.');
+    //     return null;
+    //   }
+    // } catch (error) {
+    //   console.error('Error converting content URI to file path:', error);
+    //   return null;
+    // }
   };
 
   const getWorkOrdersDetails = React.useCallback(async () => {
@@ -547,11 +583,10 @@ const WorkFlowSteps = ({
     console.log(item, 'line530');
     try {
       const image = await ImagePicker.openCamera(options);
+      console.log(image, 'nageshkumar');
+      await recognizeTextFromImage(image.path, item);
       setImgSrc({uri: image.path});
       imgSrc;
-      await recognizeTextFromImage(image.path, item);
-      // console.log(text, 'line533');
-      // item.content_note = text;
     } catch (err) {
       if (err.message !== Strings.USERCALLEDIMGSECTION) {
         console.error(err);
@@ -730,20 +765,22 @@ const WorkFlowSteps = ({
     }
   };
 
-  const openDocumentPicker = async type => {
+  const openDocumentPicker = async (type, item) => {
     try {
       let res;
       switch (type) {
         case Strings.DOCPICKERTABS:
-          res = await DocumentPicker.pick({
+          res = await DocumentPicker.pickSingle({
             type: [DocumentPicker.types.images],
             allowMultiSelection: false,
+            copyTo: 'documentDirectory',
           });
-
           if (res) {
-            const filePath = await getContentUriFilePath(res.uri);
-            if (filePath) {
-              setpickImgSrc({uri: filePath});
+            // const filePath = await getContentUriFilePath(res.fileCopyUri);
+            // console.log(filePath, 'filePath');
+            if (res?.fileCopyUri) {
+              await recognizeTextFromImage(res?.fileCopyUri, item);
+              setpickImgSrc({uri: res?.fileCopyUri});
               pickimgSrc;
             } else {
             }
@@ -2501,7 +2538,7 @@ const WorkFlowSteps = ({
                   </TouchableOpacity>
                   <TouchableOpacity
                     onPress={() => {
-                      openDocumentPicker(Strings.DOCPICKERTABS);
+                      openDocumentPicker(Strings.DOCPICKERTABS, item);
                     }}>
                     <View style={WorkFlowStyles.galleryView}>
                       <Text style={WorkFlowStyles.galleryText}>Gallery</Text>
@@ -2517,40 +2554,6 @@ const WorkFlowSteps = ({
                     <Text style={WorkFlowStyles.emptyText}>
                       {item.content_note}
                     </Text>
-                  </View>
-                ) : (
-                  ''
-                )}
-                {text ? (
-                  <View>
-                    <Text style={WorkFlowStyles.recognizedData}>
-                      {Strings.RECOGNIZDATA}
-                    </Text>
-
-                    {/* <Text>{text}</Text> */}
-                    {/* <TouchableOpacity onPress={() => scandata(item, text)}> */}
-                    {/* <View style={WorkFlowStyles.searchandtextView}>
-                      <TextInput
-                        style={{
-                          marginTop: 1,
-                          height: 28, // Set the desired height
-                          borderColor: Colors.bgColor,
-                          borderWidth: 1,
-                          width: (WINDOWWIDTH * 70) / 100,
-                          borderRadius: 8,
-                          paddingHorizontal: 10,
-                          paddingVertical: 0, // Add some padding for better styling
-                        }}
-                        // editable={true}
-                        // onChangeText={text => handleTextChange(text, item)}
-                        //  onChangeText={setText(item)}
-                        value={updatedData || item.content_note}
-                        // onBlur={() => addinputFunction(item, text, '')}
-                        placeholder={item.content_note}
-                        placeholderTextColor="#CCCCCC"
-                      />
-                    </View> */}
-                    {/* </TouchableOpacity> */}
                   </View>
                 ) : (
                   ''

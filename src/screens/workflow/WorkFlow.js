@@ -237,7 +237,7 @@ const WorkFlow = ({route, navigation, title}) => {
       setWorkflowId('');
       // getWorkFlows();
       getWoResponse();
-      Alert.alert('workflow');
+      // Alert.alert('workflow');
       // woworkflowstep();
       // internetConnection ? getWorkFlows() : localdbWorkFlows();
       // localdbWorkFlows();
