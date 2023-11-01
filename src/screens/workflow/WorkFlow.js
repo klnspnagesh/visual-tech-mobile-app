@@ -36,6 +36,8 @@ import {
   WORKFLOWS,
 } from '../../utils/constants';
 import {useFocusEffect} from '@react-navigation/native';
+import ErrorMsgModal from './WorkFlowModals/ErrorMsgModal';
+import {checkStepRules} from './CheckStepRules';
 
 const WorkFlow = ({route, navigation, title}) => {
   console.log(title, 'line35');
@@ -49,6 +51,8 @@ const WorkFlow = ({route, navigation, title}) => {
   const [YesNoCheckbox, setYesNoCheckbox] = React.useState(false);
   const [TableCheckbox, setTableCheckbox] = React.useState(false);
   const [DropdownCheckbox, setDropdownCheckbox] = React.useState(false);
+  const [CreateEqptCheckbox, setCreateEqptCheckbox] = React.useState(false);
+
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
   const [tagViewExpanded, setTagViewExpanded] = React.useState({});
   const [CompleteWoModalVisible, setCompleteWoModalVisible] =
@@ -74,6 +78,8 @@ const WorkFlow = ({route, navigation, title}) => {
   const [workflowData, setWorkflowData] = React.useState({steps: []});
   const [connectionStatus, setConnectionStatus] = React.useState(false);
   const [internetConnection, setinternetConnection] = React.useState(false);
+  const [ErrorMsgVisible, setErrorMsgVisible] = React.useState(false);
+  const [ErrorMsg, setErrorMsg] = React.useState(null);
 
   NetInfo.fetch().then(state => {
     setConnectionStatus(state.type);
@@ -84,33 +90,105 @@ const WorkFlow = ({route, navigation, title}) => {
   //   getUpdatedWF();
   // }, [getUpdatedWF]);
 
-  const handleCheckbox = value => {
-    console.log(value);
+  const handleCheckbox = (value, stepRules, stepRequest) => {
     switch (value) {
       case 'AttachContentCheckbox':
-        console.log(value);
-        setAttachContentCheckbox(!AttachContentCheckbox);
+        let AttachContentRules = checkStepRules(stepRules, stepRequest);
+        AttachContentRules?.transaction
+          ? setAttachContentCheckbox(!AttachContentCheckbox)
+          : (() => {
+              setErrorMsgVisible(!ErrorMsgVisible);
+              setErrorMsg(AttachContentRules);
+            })();
+
         break;
       case 'NumericCheckbox':
         console.log(value);
-        setNumericCheckbox(!NumericCheckbox);
+
+        let NumericCheckboxRules = checkStepRules(stepRules, stepRequest);
+        NumericCheckboxRules?.transaction
+          ? setNumericCheckbox(!NumericCheckbox)
+          : (() => {
+              setErrorMsgVisible(!ErrorMsgVisible);
+              setErrorMsg(NumericCheckboxRules);
+            })();
         break;
       case 'CompleteFormCheckbox':
         console.log(value);
-        setCompleteFormCheckbox(!CompleteFormCheckbox);
+        let CompleteFormCheckboxRules = checkStepRules(stepRules, stepRequest);
+        CompleteFormCheckboxRules?.transaction
+          ? setCompleteFormCheckbox(!CompleteFormCheckbox)
+          : (() => {
+              setErrorMsgVisible(!ErrorMsgVisible);
+              setErrorMsg(CompleteFormCheckboxRules);
+            })();
         break;
       case 'YesNoCheckbox':
         console.log(value);
-        setYesNoCheckbox(!YesNoCheckbox);
+        let YesNoCheckboxRules = checkStepRules(stepRules, stepRequest);
+        YesNoCheckboxRules?.transaction
+          ? setYesNoCheckbox(!YesNoCheckbox)
+          : (() => {
+              setErrorMsgVisible(!ErrorMsgVisible);
+              setErrorMsg(YesNoCheckboxRules);
+            })();
+
         break;
       case 'TableCheckbox':
         console.log(value);
-        setTableCheckbox(!TableCheckbox);
+        let TableCheckboxRules = checkStepRules(stepRules, stepRequest);
+        TableCheckboxRules?.transaction
+          ? setTableCheckbox(!TableCheckbox)
+          : (() => {
+              setErrorMsgVisible(!ErrorMsgVisible);
+              setErrorMsg(TableCheckboxRules);
+            })();
         break;
-      case 'DropdownCheckbox':
+      case 'CreateEqptCheckbox':
         console.log(value);
-        setDropdownCheckbox(!DropdownCheckbox);
+        let CreateEqptCheckboxRules = checkStepRules(stepRules, stepRequest);
+        CreateEqptCheckboxRules?.transaction
+          ? setCreateEqptCheckbox(!CreateEqptCheckbox)
+          : (() => {
+              setErrorMsgVisible(!ErrorMsgVisible);
+              setErrorMsg(CreateEqptCheckboxRules);
+            })();
+            break;
+            case 'DropdownCheckbox':
+              console.log(value);
+              let DropdownCheckboxRules = checkStepRules(stepRules, stepRequest);
+              DropdownCheckboxRules?.transaction
+                ? setDropdownCheckbox(!DropdownCheckbox)
+                : (() => {
+                    setErrorMsgVisible(!ErrorMsgVisible);
+                    setErrorMsg(DropdownCheckboxRules);
+                  })();
+
         break;
+      // case 'checkbox1':
+      //   console.log(value);
+      //   setCheckbox1(!checkbox1);
+      //   break;
+      // case 'checkbox2':
+      //   console.log(value);
+      //   setCheckbox2(!checkbox2);
+      //   break;
+      // case 'checkbox3':
+      //   console.log(value);
+      //   setCheckbox3(!checkbox3);
+      //   break;
+      // case 'checkbox4':
+      //   console.log(value);
+      //   setCheckbox4(!checkbox4);
+      //   break;
+      // case 'checkbox5':
+      //   console.log(value);
+      //   setCheckbox5(!checkbox5);
+      //   break;
+      // case 'checkbox6':
+      //   console.log(value);
+      //   setCheckbox6(!checkbox6);
+      //   break;
 
       default:
         break;
@@ -282,24 +360,22 @@ const WorkFlow = ({route, navigation, title}) => {
   };
 
   const setCompleteWoFun = () => {
-    if (
-      AttachContentCheckbox &&
-      NumericCheckbox &&
-      CompleteFormCheckbox &&
-      YesNoCheckbox &&
-      DropdownCheckbox &&
-      TableCheckbox
-    ) {
+    const checkboxes = [
+      AttachContentCheckbox,
+      NumericCheckbox,
+      CompleteFormCheckbox,
+      YesNoCheckbox,
+      DropdownCheckbox,
+      TableCheckbox,
+    ];
+
+    if (checkboxes.every(checkbox => checkbox)) {
       setCompleteWoModalVisible(true);
     } else {
-      Alert.alert('complete remaining steps');
-      // ToastAndroid.showWithGravity(
-      //   'Need to complete all steps',
-      //   ToastAndroid.SHORT,
-      //   ToastAndroid.BOTTOM,
-      // );
+      Alert.alert('Complete remaining steps');
     }
   };
+
   return (
     <ScrollView style={WorkFlowStyles.mainView}>
       {loading ? (
@@ -513,6 +589,7 @@ const WorkFlow = ({route, navigation, title}) => {
                             YesNoCheckbox={YesNoCheckbox}
                             TableCheckbox={TableCheckbox}
                             DropdownCheckbox={DropdownCheckbox}
+                            CreateEqptCheckbox={CreateEqptCheckbox}
                             // checkbox1={checkbox1}
                             // checkbox2={checkbox2}
                             // checkbox3={checkbox3}
@@ -603,6 +680,11 @@ const WorkFlow = ({route, navigation, title}) => {
             tagname={DeleteTag}
             onHandleTagDeletePush={handleTagDeletePush}
             action={'workflow'}
+          />
+          <ErrorMsgModal
+            props={() => setErrorMsgVisible(false)}
+            props3={ErrorMsgVisible}
+            message={ErrorMsg}
           />
         </View>
       )}

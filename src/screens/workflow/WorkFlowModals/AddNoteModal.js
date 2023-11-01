@@ -32,9 +32,7 @@ const AddNoteModal = ({
   const workordStepId = Item.workorder_step_id;
   const workordworkFlowId = Item.work_order_workflow_id;
   const [discription, setDiscription] = React.useState(
-    Item?.notes?.workorder_workflow_step_notes?.notes
-      ? Item?.notes?.workorder_workflow_step_notes?.notes
-      : '',
+    Item?.notes[0]?.content ? Item?.notes[0]?.content : '',
   );
   const [isvalid, setisvalid] = React.useState(false);
   const [errTxt, seterrTxt] = React.useState('');

@@ -39,6 +39,8 @@ const StepNotes = ({
     setSelectedItemId('');
     setNotesHistoryModalVisible(false);
   };
+
+  
   return (
     <View>
       <View
@@ -86,8 +88,8 @@ const StepNotes = ({
               />
             </View> */}
             <Text style={WoDetailsStyles.reqDatesTxt}>
-              {moment(item?.date_created).format(YEARMONTHDATE.MMDDYYYY)}-
-              {moment(item?.date_created).format(YEARMONTHDATE.HHMMA)}
+              {moment(new Date()).format(YEARMONTHDATE.MMDDYYYY)}-
+              {moment(new Date()).format(YEARMONTHDATE.HHMMA)}
             </Text>
           </View>
         </View>

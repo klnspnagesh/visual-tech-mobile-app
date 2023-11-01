@@ -71,6 +71,7 @@ import RadioForm, {
 } from 'react-native-simple-radio-button';
 import RNFetchBlob from 'rn-fetch-blob';
 import {getnotesDetails} from '../../sqlDatabase/LocalDbComponents/DbNotes';
+import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 const WorkFlowSteps = ({
   item,
   checked: defaultChecked,
@@ -88,6 +89,7 @@ const WorkFlowSteps = ({
   YesNoCheckbox,
   DropdownCheckbox,
   TableCheckbox,
+  CreateEqptCheckbox,
   // checkbox1,
   // checkbox2,
   // checkbox3,
@@ -119,7 +121,7 @@ const WorkFlowSteps = ({
   const [WoImage, SetWoImage] = React.useState('');
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
   const [workOrderAttachments, setWorkOrderAttachments] = React.useState(
-    item.attachment_list,
+    item?.attachment_list,
   );
   const [imageget, setimageget] = React.useState('');
   const [textInputValues, setTextInputValues] = React.useState({});
@@ -225,6 +227,29 @@ const WorkFlowSteps = ({
     //   console.error('Error converting content URI to file path:', error);
     //   return null;
     // }
+  };
+
+  //steps usage:
+  const stepRules = {
+    work_order_step_id: item?.workorder_step_id,
+    workflow_id: item?.workflow_id,
+    work_order_workflow_id: item?.work_order_workflow_id,
+
+    required: 'true',
+    allowNote: item?.note_required === 1 ? 'true' : 'false',
+    allowAttachment: item?.image_required === 1 ? 'true' : 'false',
+    allowCustomerView: 'true',
+  };
+
+  const stepRequest = {
+    work_order_step_id: item?.workorder_step_id,
+    workflow_id: item?.workflow_id,
+    work_order_workflow_id: item?.work_order_workflow_id,
+
+    required: 'true',
+    allowNote: localdbnotes?.length !== 0 ? 'true' : 'false',
+    allowAttachment: imageget ? 'true' : 'false',
+    allowCustomerView: 'true',
   };
 
   const getWorkOrdersDetails = React.useCallback(async () => {
@@ -442,6 +467,8 @@ const WorkFlowSteps = ({
     item = [...item.attachment_list, img];
     setContentState(true);
     setimageget(img);
+    //storeLocalDeviceAttachments(img?.filename, img?.thumbnail);
+    console.log('storeLocalDeviceAttachments', img); // Calling to store in local device folder
     setIsToggleOn(true);
   };
 
@@ -886,7 +913,7 @@ const WorkFlowSteps = ({
                     </TouchableOpacity>
 
                     <View>
-                      {item.notes?.length === 0 ? (
+                      {localdbnotes?.length === 0 ? (
                         <TouchableOpacity
                           onPress={() => {
                             sethandleAddNoteModalVisible(true, item);
@@ -923,7 +950,14 @@ const WorkFlowSteps = ({
                     </View>
 
                     <TouchableOpacity
-                      onPress={() => handleCheckbox('AttachContentCheckbox')}
+                      onPress={() =>
+                        handleCheckbox(
+                          'AttachContentCheckbox',
+                          stepRules,
+                          stepRequest,
+                        )
+                      }
+                      disabled={AttachContentCheckbox===true ? true:false}
                       activeOpacity={0.8}>
                       <View style={WorkFlowStyles.checkmarkView}>
                         {AttachContentCheckbox ? (
@@ -1084,7 +1118,7 @@ const WorkFlowSteps = ({
 
                     {/* {item.note_required === true ? ( */}
                     <View>
-                      {workflownotes?.length === 0 ? (
+                      {localdbnotes?.length === 0 ? (
                         <TouchableOpacity
                           onPress={() => {
                             sethandleAddNoteModalVisible(true, item);
@@ -1124,7 +1158,14 @@ const WorkFlowSteps = ({
                   )} */}
 
                     <TouchableOpacity
-                      onPress={() => handleCheckbox('NumericCheckbox')}
+                      onPress={() =>
+                        handleCheckbox(
+                          'NumericCheckbox',
+                          stepRules,
+                          stepRequest,
+                        )
+                      }
+                      disabled={NumericCheckbox===true ? true:false}
                       activeOpacity={0.8}>
                       <View style={WorkFlowStyles.checkmarkView}>
                         {NumericCheckbox ? (
@@ -1157,6 +1198,44 @@ const WorkFlowSteps = ({
                   </Text>
                 </View>
               )}
+
+<View style={WorkFlowStyles.textInptStyle}>
+                <View style={WorkFlowStyles.searchandtextView}>
+                  <TextInput
+                    style={{
+                      marginTop: 1,
+                      height: 28, // Set the desired height
+                      borderColor: Colors.bgColor,
+                      borderWidth: 1,
+                      width: (WINDOWWIDTH * 70) / 100,
+                      borderRadius: 8,
+                      paddingHorizontal: 10,
+                      paddingVertical: 0, // Add some padding for better styling
+                    }}
+                    editable={true}
+                    onChangeText={text => handleTextChange(text, item)}
+                    //  onChangeText={setText(item)}
+                    value={item.content_note}
+                    onBlur={() => addinputFunction(item, text, '')}
+                    placeholder="Input Mileage Amount"
+                    placeholderTextColor="#CCCCCC"
+                  />
+                  {/* // onChangeText={text => {
+                    //   setaddinput(text);
+                    //   // setisArray([]);
+                    // }} // Changed from {text} to text
+                    // value={item.content_note} */}
+                  <View style={WorkFlowStyles.customtxtinptView}>
+                    <TouchableOpacity>
+                      <View style={WorkFlowStyles.customTextInput}>
+                        <Text style={WorkFlowStyles.customText}>
+                          {Strings.MILES}
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </View>
 
               {contentState ? (
                 <View>
@@ -1217,44 +1296,7 @@ const WorkFlowSteps = ({
                 )}
               </ScrollView>
 
-              <View style={WorkFlowStyles.textInptStyle}>
-                <View style={WorkFlowStyles.searchandtextView}>
-                  <TextInput
-                    style={{
-                      marginTop: 1,
-                      height: 28, // Set the desired height
-                      borderColor: Colors.bgColor,
-                      borderWidth: 1,
-                      width: (WINDOWWIDTH * 70) / 100,
-                      borderRadius: 8,
-                      paddingHorizontal: 10,
-                      paddingVertical: 0, // Add some padding for better styling
-                    }}
-                    editable={true}
-                    onChangeText={text => handleTextChange(text, item)}
-                    //  onChangeText={setText(item)}
-                    value={item.content_note}
-                    onBlur={() => addinputFunction(item, text, '')}
-                    placeholder="Input Mileage Amount"
-                    placeholderTextColor="#CCCCCC"
-                  />
-
-                  {/* // onChangeText={text => {
-                    //   setaddinput(text);
-                    //   // setisArray([]);
-                    // }} // Changed from {text} to text
-                    // value={item.content_note} */}
-                  <View style={WorkFlowStyles.customtxtinptView}>
-                    <TouchableOpacity>
-                      <View style={WorkFlowStyles.customTextInput}>
-                        <Text style={WorkFlowStyles.customText}>
-                          {Strings.MILES}
-                        </Text>
-                      </View>
-                    </TouchableOpacity>
-                  </View>
-                </View>
-              </View>
+         
               {localdbnotes?.length > 0 ? (
                 <View>
                   <View>
@@ -1336,7 +1378,7 @@ const WorkFlowSteps = ({
                   )} */}
                     {/* {item.note_required === true ? ( */}
                     <View>
-                      {workflownotes?.length === 0 ? (
+                      {localdbnotes?.length === 0 ? (
                         <TouchableOpacity
                           onPress={() => {
                             sethandleAddNoteModalVisible(true, item);
@@ -1376,7 +1418,14 @@ const WorkFlowSteps = ({
                   )} */}
 
                     <TouchableOpacity
-                      onPress={() => handleCheckbox('CompleteFormCheckbox')}
+                      onPress={() =>
+                        handleCheckbox(
+                          'CompleteFormCheckbox',
+                          stepRules,
+                          stepRequest,
+                        )
+                      }
+                      disabled={CompleteFormCheckbox===true ? true:false}
                       activeOpacity={0.8}>
                       <View style={WorkFlowStyles.checkmarkView}>
                         {CompleteFormCheckbox ? (
@@ -1548,7 +1597,7 @@ const WorkFlowSteps = ({
                   )} */}
                     {/* {item.note_required === true ? ( */}
                     <View>
-                      {workflownotes.length === 0 ? (
+                      {localdbnotes.length === 0 ? (
                         <TouchableOpacity
                           onPress={() => {
                             sethandleAddNoteModalVisible(true, item);
@@ -1587,7 +1636,10 @@ const WorkFlowSteps = ({
                     ''
                   )} */}
                     <TouchableOpacity
-                      onPress={() => handleCheckbox('TableCheckbox')}
+                      onPress={() =>
+                        handleCheckbox('TableCheckbox', stepRules, stepRequest)
+                      }
+                      disabled={TableCheckbox===true ? true:false}
                       activeOpacity={0.8}>
                       <View style={WorkFlowStyles.checkmarkView}>
                         {TableCheckbox ? (
@@ -1746,7 +1798,7 @@ const WorkFlowSteps = ({
                   )} */}
                     {/* {item.note_required === true ? ( */}
                     <View>
-                      {workflownotes?.length === 0 ? (
+                      {localdbnotes?.length === 0 ? (
                         <TouchableOpacity
                           onPress={() => {
                             sethandleAddNoteModalVisible(true, item);
@@ -1786,7 +1838,14 @@ const WorkFlowSteps = ({
                   )} */}
 
                     <TouchableOpacity
-                      onPress={() => handleCheckbox('DropdownCheckbox')}
+                      onPress={() =>
+                        handleCheckbox(
+                          'DropdownCheckbox',
+                          stepRules,
+                          stepRequest,
+                        )
+                      }
+                      disabled={DropdownCheckbox===true ? true:false}
                       activeOpacity={0.8}>
                       <View style={WorkFlowStyles.checkmarkView}>
                         {DropdownCheckbox ? (
@@ -1809,6 +1868,9 @@ const WorkFlowSteps = ({
                 </View>
               </View>
 
+           
+
+
               {item?.step_instructions && (
                 <View>
                   <Text style={WorkflowLatestStyles.instructionStyle}>
@@ -1819,6 +1881,42 @@ const WorkFlowSteps = ({
                   </Text>
                 </View>
               )}
+
+<RadioForm formHorizontal={false} animation={true} style={{marginTop:5}}>
+                {item.step_choice.map((obj, i) => (
+                  <RadioButton labelVertical={true} key={i}>
+                    <RadioButtonInput
+                      obj={obj}
+                      index={i}
+                      isSelected={obj.choice_id === Number(item.content_note)}
+                      // onPress={() =>
+                      //   addinputFunction(item, obj.choice_id, 'dropdown')
+                      // }
+                      onPress={() => handleRadioButtonPress(obj.choice_id)}
+                      borderWidth={1}
+                      buttonInnerColor={'black'}
+                      buttonOuterColor={
+                        obj.choice_id === Number(item.content_note)
+                          ? 'black'
+                          : 'black'
+                      }
+                      buttonSize={10}
+                      buttonOuterSize={15}
+                      buttonStyle={{marginTop: 3}}
+                      buttonWrapStyle={{marginLeft: 10}}
+                    />
+                    <RadioButtonLabel
+                      obj={obj}
+                      index={i}
+                      labelStyle={{fontSize: 20, color: '#2ecc71'}}
+                      labelWrapStyle={{}}
+                    />
+                    <Text style={{paddingHorizontal: 8, marginTop: 1}}>
+                      {obj.response}
+                    </Text>
+                  </RadioButton>
+                ))}
+              </RadioForm>
 
               {contentState ? (
                 <View>
@@ -1880,42 +1978,7 @@ const WorkFlowSteps = ({
                 )}
               </ScrollView>
 
-              <RadioForm formHorizontal={false} animation={true}>
-                {item.step_choice.map((obj, i) => (
-                  <RadioButton labelVertical={true} key={i}>
-                    <RadioButtonInput
-                      obj={obj}
-                      index={i}
-                      isSelected={obj.choice_id === Number(item.content_note)}
-                      // onPress={() =>
-                      //   addinputFunction(item, obj.choice_id, 'dropdown')
-                      // }
-                      onPress={() => handleRadioButtonPress(obj.choice_id)}
-                      borderWidth={1}
-                      buttonInnerColor={'black'}
-                      buttonOuterColor={
-                        obj.choice_id === Number(item.content_note)
-                          ? 'black'
-                          : 'black'
-                      }
-                      buttonSize={10}
-                      buttonOuterSize={15}
-                      buttonStyle={{marginTop: 3}}
-                      buttonWrapStyle={{marginLeft: 10}}
-                    />
-                    <RadioButtonLabel
-                      obj={obj}
-                      index={i}
-                      labelStyle={{fontSize: 20, color: '#2ecc71'}}
-                      labelWrapStyle={{}}
-                    />
-                    <Text style={{paddingHorizontal: 8, marginTop: 1}}>
-                      {obj.response}
-                    </Text>
-                  </RadioButton>
-                ))}
-              </RadioForm>
-
+          
               {/* 
               <SelectList 
       onSelect={() => alert(selected)}
@@ -2111,7 +2174,7 @@ const WorkFlowSteps = ({
                   )} */}
                     {/* {item.note_required === true ? ( */}
                     <View>
-                      {workflownotes?.length === 0 ? (
+                      {localdbnotes?.length === 0 ? (
                         <TouchableOpacity
                           onPress={() => {
                             sethandleAddNoteModalVisible(true, item);
@@ -2151,7 +2214,10 @@ const WorkFlowSteps = ({
                   )} */}
 
                     <TouchableOpacity
-                      onPress={() => handleCheckbox('YesNoCheckbox')}
+                      onPress={() =>
+                        handleCheckbox('YesNoCheckbox', stepRules, stepRequest)
+                      }
+                      disabled={YesNoCheckbox===true ? true:false}
                       activeOpacity={0.8}>
                       <View style={WorkFlowStyles.checkmarkView}>
                         {YesNoCheckbox ? (
@@ -2174,6 +2240,8 @@ const WorkFlowSteps = ({
                 </View>
               </View>
 
+          
+
               {item?.step_instructions && (
                 <View>
                   <Text style={WorkflowLatestStyles.instructionStyle}>
@@ -2184,6 +2252,40 @@ const WorkFlowSteps = ({
                   </Text>
                 </View>
               )}
+                  <RadioForm formHorizontal={false} animation={true} style={{marginTop:8}}>
+                {item.step_choice.map((obj, i) => (
+                  <RadioButton labelVertical={true} key={i}>
+                    <RadioButtonInput
+                      obj={obj}
+                      index={i}
+                      isSelected={obj.choice_id === Number(item.content_note)}
+                      onPress={() => handleRadioYesNoButtonPress(obj.choice_id)}
+                      borderWidth={1}
+                      buttonInnerColor={'black'}
+                      buttonOuterColor={
+                        obj.choice_id === Number(item.content_note)
+                          ? 'black'
+                          : 'black'
+                      }
+                      buttonSize={10}
+                      buttonOuterSize={15}
+                      buttonStyle={{marginTop: 3}}
+                      buttonWrapStyle={{marginLeft: 10}}
+                    />
+                    <RadioButtonLabel
+                      obj={obj}
+                      index={i}
+                      labelStyle={{fontSize: 20, color: '#2ecc71'}}
+                      labelWrapStyle={{}}
+                      label="testing"
+                    />
+
+                    <Text style={{paddingHorizontal: 8, marginTop: 1}}>
+                      {i === 0 ? 'Yes' : 'No'}
+                    </Text>
+                  </RadioButton>
+                ))}
+              </RadioForm>
 
               {contentState ? (
                 <View>
@@ -2244,40 +2346,7 @@ const WorkFlowSteps = ({
                   </View>
                 )}
               </ScrollView>
-              <RadioForm formHorizontal={false} animation={true}>
-                {item.step_choice.map((obj, i) => (
-                  <RadioButton labelVertical={true} key={i}>
-                    <RadioButtonInput
-                      obj={obj}
-                      index={i}
-                      isSelected={obj.choice_id === Number(item.content_note)}
-                      onPress={() => handleRadioYesNoButtonPress(obj.choice_id)}
-                      borderWidth={1}
-                      buttonInnerColor={'black'}
-                      buttonOuterColor={
-                        obj.choice_id === Number(item.content_note)
-                          ? 'black'
-                          : 'black'
-                      }
-                      buttonSize={10}
-                      buttonOuterSize={15}
-                      buttonStyle={{marginTop: 3}}
-                      buttonWrapStyle={{marginLeft: 10}}
-                    />
-                    <RadioButtonLabel
-                      obj={obj}
-                      index={i}
-                      labelStyle={{fontSize: 20, color: '#2ecc71'}}
-                      labelWrapStyle={{}}
-                      label="testing"
-                    />
-
-                    <Text style={{paddingHorizontal: 8, marginTop: 1}}>
-                      {i === 0 ? 'Yes' : 'No'}
-                    </Text>
-                  </RadioButton>
-                ))}
-              </RadioForm>
+           
               {localdbnotes?.length > 0 ? (
                 <View>
                   <View>
@@ -2347,7 +2416,7 @@ const WorkFlowSteps = ({
 
                     {/* {item.note_required === true ? ( */}
                     <View>
-                      {workflownotes?.length === 0 ? (
+                      {localdbnotes?.length === 0 ? (
                         <TouchableOpacity
                           onPress={() => {
                             sethandleAddNoteModalVisible(true, item);
@@ -2387,10 +2456,17 @@ const WorkFlowSteps = ({
                   )} */}
 
                     <TouchableOpacity
-                      onPress={() => handleCheckbox('NumericCheckbox')}
+                       onPress={() =>
+                        handleCheckbox(
+                          'CreateEqptCheckbox',
+                          stepRules,
+                          stepRequest,
+                        )
+                      }
+                      disabled={CreateEqptCheckbox===true ? true:false}
                       activeOpacity={0.8}>
                       <View style={WorkFlowStyles.checkmarkView}>
-                        {NumericCheckbox ? (
+                        {CreateEqptCheckbox ? (
                           <Icon
                             name={IconNames.CHECKMARK}
                             size={IconSizes.SMALL}

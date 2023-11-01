@@ -20,7 +20,7 @@ import {
 } from '../../../services/WorkFlowService';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
-import {IconSizes, ModalPositions} from '../../../utils/Values';
+import {FontsFamily, FontsValues, IconSizes, ModalPositions} from '../../../utils/Values';
 import NetInfo from '@react-native-community/netinfo';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import insertWorkFlowlistFn from '../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
@@ -531,6 +531,10 @@ const AddWorkFlowModal = ({
                     </View>
                   </TouchableOpacity> */}
 
+                  <View>
+                    <Text style={{fontSize:16,marginTop:4,fontFamily:FontsFamily.SOFIAPROMEDIUM,color:'black'}}>Please choose the workflow you prefer.</Text>
+                  </View>
+
                   <View style={WorkFlowModalStyles.searchworkflownameView}>
                     <Icon
                       name={'search'}
@@ -548,7 +552,7 @@ const AddWorkFlowModal = ({
                 </View>
 
                 <View style={WorkFlowModalStyles.scrollMain}>
-                  <ScrollView
+                  <ScrollView scrollEnabled={true}
                     contentContainerStyle={WorkFlowModalStyles.scrollPadding}>
                     {(searchQuery !== '' ? filteredWorkflows : specificWorkFlow)
                       .length > 0 ? (
@@ -565,6 +569,7 @@ const AddWorkFlowModal = ({
                               <Text style={WorkFlowModalStyles.flowname}>
                                 {option?.workflow_name}
                               </Text>
+                            
                             </View>
 
                             <View style={WorkFlowModalStyles.checkboxTop}>
@@ -599,9 +604,11 @@ const AddWorkFlowModal = ({
                         {Strings.NOMATCHESFOUND}
                       </Text>
                     )}
-                    {(searchQuery !== '' ? filteredWorkflows : specificWorkFlow)
+          
+                  </ScrollView>
+                  {(searchQuery !== '' ? filteredWorkflows : specificWorkFlow)
                       .length > 0 && (
-                      <View>
+                      <View style={{marginBottom:10}}>
                         <View style={WorkFlowModalStyles.AddCancelBtnView}>
                           <TouchableOpacity onPress={handleButtonClick}>
                             <View style={WorkFlowModalStyles.AddView}>
@@ -621,7 +628,6 @@ const AddWorkFlowModal = ({
                         </View>
                       </View>
                     )}
-                  </ScrollView>
                 </View>
               </View>
             </TouchableWithoutFeedback>
