@@ -95,17 +95,13 @@ const AddNoteModal = ({
                 async (tx, results) => {
                   console.log(results, 'line8000');
                   if (results.rowsAffected > 0) {
-                    // tx.executeSql('SELECT * FROM notes WHERE', [], (tx, res) => {
-                    //   console.log(res, 'line98');
-                    //   let NotesArray = [];
-                    //   for (let i = 0; i < res.rows.length; i++) {
-                    //     NotesArray.push(res.rows.item(i));
-                    //   }
-                    //   console.log(NotesArray, 'line103');
-
-                    //   // console.log(workordworkflowarray, 'line15');
-                    //   // resolve(workordworkflowarray); // Resolve the promise with the data
-                    // });
+                    tx.executeSql(
+                      'INSERT INTO Transactions(table_name, index_id, server_sync, server_id) VALUES(?,?,?,?)',
+                      ['notes', results.insertId, 0, 0],
+                      (tx, res) => {
+                        console.log(res, 'line10222');
+                      },
+                    );
 
                     const notesFinalArray = await getnotesDetails(
                       sono,
@@ -151,6 +147,7 @@ const AddNoteModal = ({
                 async (tx, results) => {
                   console.log(results, 'line8000');
                   if (results.rowsAffected > 0) {
+                    ///notes insertion
                     const notesFinalArray = await getnotesDetails(
                       sono,
                       Item.work_order_workflow_id,

@@ -181,7 +181,7 @@ const woresponse = async sono => {
         console.log(workflows, 'line176');
       });
       console.log('line329');
-      workorderstep.map(async wostepitem => {
+      const setPromises = workorderstep.map(async wostepitem => {
         let workflowsteps = [];
         let workflow_choice = [];
 
@@ -286,7 +286,7 @@ const woresponse = async sono => {
 
         console.log(workflow_steps, 'resresult');
       });
-
+      await Promise.all(setPromises);
       // ... (Rest of your code)
 
       workorderWorkflowResponse.push({
