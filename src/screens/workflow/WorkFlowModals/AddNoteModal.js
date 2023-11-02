@@ -96,8 +96,8 @@ const AddNoteModal = ({
                   console.log(results, 'line8000');
                   if (results.rowsAffected > 0) {
                     tx.executeSql(
-                      'INSERT INTO Transactions(table_name, index_id, server_sync, server_id) VALUES(?,?,?,?)',
-                      ['notes', results.insertId, 0, 0],
+                      'INSERT INTO Transactions(table_name, transaction_type, index_id, server_sync, server_id) VALUES(?,?,?,?,?)',
+                      ['notes', 'add', results.insertId, 0, 0],
                       (tx, res) => {
                         console.log(res, 'line10222');
                       },
@@ -147,6 +147,45 @@ const AddNoteModal = ({
                 async (tx, results) => {
                   console.log(results, 'line8000');
                   if (results.rowsAffected > 0) {
+                    tx.executeSql(
+                      'SELECT * FROM notes WHERE wrk_ord_nbr = ? AND workorder_workflow_id = ? AND workorder_step_id = ?',
+                      [
+                        sono,
+                        Item.work_order_workflow_id,
+                        Item.workorder_step_id,
+                      ],
+                      (tx, results) => {
+                        console.log(results, 'processed Data Count');
+                        let temp = [];
+                        for (let i = 0; i < results.rows.length; ++i) {
+                          let note_id = results.rows.item(i).id;
+                          tx.executeSql(
+                            'UPDATE transactions SET transaction_type = ? WHERE index_id = ? AND table_name = ?',
+                            ['edit', note_id, 'notes'],
+                            async (tx, resultsss) => {
+                              console.log(results, note_id, 'results line165');
+                              tx.executeSql(
+                                'Select * from transactions where index_id = ? AND table_name = ?',
+                                [note_id, 'notes'],
+                                (tx, res) => {
+                                  console.log(res, 'results line170');
+                                  let temp = [];
+                                  for (let i = 0; i < res.rows.length; ++i) {
+                                    console.log(res.rows.item(i), 'line171');
+                                  }
+                                },
+                              );
+                            },
+                          );
+
+                          //  temp.push(results.rows.item(i));
+                          //  return temp;
+                        }
+                        // console.log(temp,"temppp")
+                        // setuser_id(temp.id);
+                        // setUserListItems(temp);
+                      },
+                    );
                     ///notes insertion
                     const notesFinalArray = await getnotesDetails(
                       sono,

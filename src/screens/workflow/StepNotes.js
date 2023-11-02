@@ -39,8 +39,6 @@ const StepNotes = ({
     setSelectedItemId('');
     setNotesHistoryModalVisible(false);
   };
-
-  
   return (
     <View>
       <View

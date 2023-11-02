@@ -25,7 +25,6 @@ import Loader from '../../utils/Loader';
 import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
 import DeleteWorkFlowModal from './WorkFlowModals/DeleteWorkFlowModal';
 import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
-import {WorkFlowsResponseFakeFios} from '../../fakefios/response_1690976881150';
 import NetInfo from '@react-native-community/netinfo';
 import insertWorkFlowlistFn from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import woresponse from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
@@ -153,16 +152,16 @@ const WorkFlow = ({route, navigation, title}) => {
               setErrorMsgVisible(!ErrorMsgVisible);
               setErrorMsg(CreateEqptCheckboxRules);
             })();
-            break;
-            case 'DropdownCheckbox':
-              console.log(value);
-              let DropdownCheckboxRules = checkStepRules(stepRules, stepRequest);
-              DropdownCheckboxRules?.transaction
-                ? setDropdownCheckbox(!DropdownCheckbox)
-                : (() => {
-                    setErrorMsgVisible(!ErrorMsgVisible);
-                    setErrorMsg(DropdownCheckboxRules);
-                  })();
+        break;
+      case 'DropdownCheckbox':
+        console.log(value);
+        let DropdownCheckboxRules = checkStepRules(stepRules, stepRequest);
+        DropdownCheckboxRules?.transaction
+          ? setDropdownCheckbox(!DropdownCheckbox)
+          : (() => {
+              setErrorMsgVisible(!ErrorMsgVisible);
+              setErrorMsg(DropdownCheckboxRules);
+            })();
 
         break;
       // case 'checkbox1':
