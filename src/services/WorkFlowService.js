@@ -307,3 +307,51 @@ export const getStepChoiceSummary = async () => {
     }
   } catch (error) {}
 };
+
+export const getwoWorkflowSummary = async () => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(
+        APIMETHODS.GET,
+        DEV_NINEPACK_URL + '/workorder_workflow/woWorkflowSummary',
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${token}`,
+        },
+      )
+      .then(resp => resp.json())
+      .then(resJson => {
+        console.log(resJson, 'pppp');
+        return resJson;
+      });
+    return res;
+  } catch (error) {}
+};
+
+export const getwoWorkflowStepSummary = async () => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(
+        APIMETHODS.GET,
+        DEV_NINEPACK_URL + '/workorder_workflow/woWorkflowStepSummary',
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${token}`,
+        },
+      )
+      .then(resp => resp.json())
+      .then(resJson => {
+        console.log(resJson, 'pppp');
+        return resJson;
+      });
+    return res;
+  } catch (error) {}
+};

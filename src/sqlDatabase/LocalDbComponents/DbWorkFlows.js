@@ -1,11 +1,12 @@
 import db from '../../sqlDatabase/SqliteMainDb';
-import {WorkFlowScriptList} from '../WorkFlowScript';
-import {getSpecificWorkFlowsAsync} from '../../services/WorkFlowService';
+import {
+  getSpecificWorkFlowsAsync,
+  getwoWorkflowSummary,
+  getwoWorkflowStepSummary,
+} from '../../services/WorkFlowService';
 
-const insertWorkFlowlistFn = async () => {
-  // const workflow = WorkFlowScriptList;
+export const insertWorkFlowlistFn = async () => {
   const workflowres = await getSpecificWorkFlowsAsync();
-
   console.log(workflowres, 'test9');
 
   const workflowPromises = workflowres.data.workflow.map(
@@ -18,8 +19,7 @@ const insertWorkFlowlistFn = async () => {
               'INSERT INTO work_Flows(workflow_id,sponsor_id,workflow_name,local_id,server_id) VALUES (?,?,?,?,?)',
               [item.workflow_id, item.sponsor_id, item.workflow_name, 0, 0],
               async (tx, results) => {
-                console.log('Workflowinserted', results); // Log the inserted work order
-                //   const PassArray = await jointFunction();
+                console.log('Workflowinserted', results);
                 console.log(results, 'testresults');
                 resolve(results);
               },
@@ -36,4 +36,79 @@ const insertWorkFlowlistFn = async () => {
   return Promise.all(workflowPromises);
 };
 
-export default insertWorkFlowlistFn;
+export const insertWorkorderWorkflows = async () => {
+  const woWorkflowsSummary = await getwoWorkflowSummary();
+  const workflowSummaryPromises = woWorkflowsSummary.data.woWorkflowSummary.map(
+    async (item, index) => {
+      console.log(item, 'line47');
+      return new Promise(async (resolve, reject) => {
+        try {
+          db.transaction(async tx => {
+            tx.executeSql(
+              'INSERT INTO work_order_workflow(workflow_id,work_order_workflow_id, work_order_id, sponsor_id, label, notes, created_by, created_date) VALUES (?,?,?,?,?,?,?,?)',
+              [
+                item.workflow_id,
+                item.work_order_workflow_id,
+                item.work_order_id,
+                item.sponsor_id,
+                item.label,
+                item.notes,
+                item.created_by,
+                item.created_date,
+              ],
+              async (tx, results) => {
+                console.log('Workflowsummaryinserted', results);
+                console.log(results, 'testresults');
+                resolve(results);
+              },
+            );
+          });
+        } catch (error) {
+          console.log('Error in insertWorkflowlistFn', error);
+          reject(error);
+        }
+      });
+    },
+  );
+  console.log(workflowSummaryPromises, 'WORKFLOWPROMISES');
+  return Promise.all(workflowSummaryPromises);
+};
+
+export const insertWorkorderWorkflowstep = async () => {
+  const woWorkflowStepSummary = await getwoWorkflowStepSummary();
+  const workflowstepSummaryPromises =
+    woWorkflowStepSummary.data.woWorkflowStepSummary.map(async (it, index) => {
+      console.log(it, 'line47');
+      return new Promise(async (resolve, reject) => {
+        try {
+          db.transaction(async tx => {
+            tx.executeSql(
+              'INSERT INTO work_order_step(sponsor_id, work_order_step_id, work_order_id, workflow_id, step_id, content_note, attachment_list, workorder_workflow_id, created_by, created_date) VALUES (?,?,?,?,?,?,?,?,?,?)',
+              [
+                it.sponsor_id,
+                it.work_order_step_id,
+                it.work_order_id,
+                it.workflow_id,
+                it.step_id,
+                it.content_note,
+                it.attachment_list,
+                it.workorder_workflow_id,
+                it.created_by,
+                it.created_date,
+              ],
+              async (tx, results) => {
+                console.log('Workflowstepinserted', results);
+                console.log(results, 'testresults');
+                resolve(results);
+              },
+            );
+          });
+        } catch (error) {
+          console.log('Error in insertWorkflowlistFn', error);
+          reject(error);
+        }
+      });
+    });
+  console.log(workflowstepSummaryPromises, 'WORKFLOWPROMISES');
+  return Promise.all(workflowstepSummaryPromises);
+};

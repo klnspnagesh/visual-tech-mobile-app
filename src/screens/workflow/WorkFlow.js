@@ -26,20 +26,12 @@ import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
 import DeleteWorkFlowModal from './WorkFlowModals/DeleteWorkFlowModal';
 import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
 import NetInfo from '@react-native-community/netinfo';
-import insertWorkFlowlistFn from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import woresponse from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
-import {
-  WORK_ORDER_DETAILS,
-  WORK_FLOW,
-  LIBRARYs,
-  WORKFLOWS,
-} from '../../utils/constants';
 import {useFocusEffect} from '@react-navigation/native';
 import ErrorMsgModal from './WorkFlowModals/ErrorMsgModal';
 import {checkStepRules} from './CheckStepRules';
 
 const WorkFlow = ({route, navigation, title}) => {
-  console.log(title, 'line35');
   const sono = route.params.sono;
   const customerNum = route.params.custNo;
   const JobStatusValue = route.params.jobStatus;
@@ -75,13 +67,11 @@ const WorkFlow = ({route, navigation, title}) => {
   const [DeleteTag, SetDeleteTag] = React.useState({});
   const [TagFullName, SetTagFullName] = React.useState({});
   const [workflowData, setWorkflowData] = React.useState({steps: []});
-  const [connectionStatus, setConnectionStatus] = React.useState(false);
   const [internetConnection, setinternetConnection] = React.useState(false);
   const [ErrorMsgVisible, setErrorMsgVisible] = React.useState(false);
   const [ErrorMsg, setErrorMsg] = React.useState(null);
 
   NetInfo.fetch().then(state => {
-    setConnectionStatus(state.type);
     setinternetConnection(state.isConnected);
   });
 
@@ -164,31 +154,6 @@ const WorkFlow = ({route, navigation, title}) => {
             })();
 
         break;
-      // case 'checkbox1':
-      //   console.log(value);
-      //   setCheckbox1(!checkbox1);
-      //   break;
-      // case 'checkbox2':
-      //   console.log(value);
-      //   setCheckbox2(!checkbox2);
-      //   break;
-      // case 'checkbox3':
-      //   console.log(value);
-      //   setCheckbox3(!checkbox3);
-      //   break;
-      // case 'checkbox4':
-      //   console.log(value);
-      //   setCheckbox4(!checkbox4);
-      //   break;
-      // case 'checkbox5':
-      //   console.log(value);
-      //   setCheckbox5(!checkbox5);
-      //   break;
-      // case 'checkbox6':
-      //   console.log(value);
-      //   setCheckbox6(!checkbox6);
-      //   break;
-
       default:
         break;
     }
@@ -260,21 +225,11 @@ const WorkFlow = ({route, navigation, title}) => {
     }));
   };
 
-  // const getWorkFlows = async () => {
-  //   try {
-  //     const res = await woworkflowstep();
-  //     console.log(res);
-  //   } catch (error) {
-  //     console.error("An error occurred:", error);
-  //   }
-  // };
-
   const getWorkFlows = React.useCallback(async () => {
     setLoading(true);
     const res = await getWorkFlowsAsync(sono);
     // const res = await woresponse(sono);
     console.log(res, 'workflos254');
-    // const res = WorkFlowsResponseFakeFios;
     setworkflows(res?.data?.workorder_workflow);
     setLoading(false);
   }, [sono]);
@@ -340,10 +295,6 @@ const WorkFlow = ({route, navigation, title}) => {
   const handlerClick = tag => {
     setTagNameModalVisible(true);
     SetTagFullName(tag);
-  };
-
-  const getWorkflowStepLength = workflow => {
-    return workflow?.Workflows_steps?.length;
   };
 
   const handleTagDeletePush = tagId => {
@@ -589,12 +540,6 @@ const WorkFlow = ({route, navigation, title}) => {
                             TableCheckbox={TableCheckbox}
                             DropdownCheckbox={DropdownCheckbox}
                             CreateEqptCheckbox={CreateEqptCheckbox}
-                            // checkbox1={checkbox1}
-                            // checkbox2={checkbox2}
-                            // checkbox3={checkbox3}
-                            // checkbox4={checkbox4}
-                            // checkbox5={checkbox5}
-                            // checkbox6={checkbox6}
                             navigation={navigation}
                             workorder_workflow_step_notes={
                               item.notes.workorder_workflow_step_notes

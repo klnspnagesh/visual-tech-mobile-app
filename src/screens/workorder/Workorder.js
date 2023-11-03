@@ -25,9 +25,6 @@ import NetInfo from '@react-native-community/netinfo';
 import {WorkOrderscriptList} from '../../sqlDatabase/WoListScript.json';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {workorder} from '../../utils/tags.tsx';
-import localdbStepSummary from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
-import localdbStepChoice from '../../sqlDatabase/LocalDbComponents/DbWorkFlowStepChoice';
-
 const Workorder = ({navigation, route}) => {
   // tagdetail.id=20;
   // tagdetail.status
@@ -209,16 +206,6 @@ const Workorder = ({navigation, route}) => {
     getWorkOrdersList();
   }, [getWorkOrdersList, isFocused]);
 
-  useEffect(() => {
-    console.log(workorder, 'line149');
-    localdbStepSummary();
-  }, []);
-
-  useEffect(() => {
-    console.log(workorder, 'line149');
-    localdbStepChoice();
-  }, []);
-
   const sortList = typeofSort => {
     const sortedWList = [...woListforFilter].sort(function (a, b) {
       setWoNumFilter(!woNumFilter);
@@ -312,32 +299,3 @@ const Workorder = ({navigation, route}) => {
 };
 
 export default Workorder;
-
-//   tx.executeSql(
-//     'CREATE TABLE IF NOT EXISTS attachment(id,type,filename, file_type, workorder_id, customer_id, company_id, technician_id,equipment_id,path_url,thumbnail,workorder_step_id,workorder_workflow_id,created_by,modified_by,created_date, modified_date,sponsor_id,local_id,server_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);',
-//   ),
-//     [
-//       item.attachments.id,
-//       item.attachments.attachment_type,
-//       item.attachments.attachment_name,
-//       item.attachments.file_type,
-//       item.attachments.workorder_id,
-//       item.attachments.customer_id,
-//       item.attachments.company_id,
-//       item.attachments.technician_id,
-//       item.attachments.equipment_id,
-//       item.attachments.thumbnail,
-//       item.attachments.thumbnail_name,
-//       item.attachments.wostepid,
-//       item.attachments.woworkflowid,
-//       item.attachments.number,
-//       item.attachments.number,
-//       item.attachments.date,
-//       item.attachments.date,
-//       item.attachments.number,
-//       0,
-//       0,
-//     ];
-// } else {
-//   console.log('no data inserted');
-// }

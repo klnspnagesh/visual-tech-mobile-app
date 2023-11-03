@@ -22,6 +22,7 @@
         "CREATE TABLE IF NOT EXISTS Transactions(transaction_id INTEGER PRIMARY KEY AUTOINCREMENT,table_name VARCHAR(30),transaction_type VARCHAR(20),index_id INT,server_sync BOOLEAN,server_id INT)",
         "CREATE TABLE IF NOT EXISTS workflow_step ( id INTEGER PRIMARY KEY AUTOINCREMENT,sponsor_id integer NOT NULL, workflow_id integer NOT NULL, step_id integer NOT NULL, step_name character varying(500) , step_location character varying(50) , step_type character varying(250) , numeric_type  character varying(250) , numeric_unit  character varying(250), equipment_required boolean, step_question character varying(2000) , step_instructions character varying(2000) , step_attachments character varying(2000) , share_customer character varying(2000) , share_knowledge_base character varying(2000) , image_required boolean, note_required boolean, transcript_allowed boolean, read_data_plate character varying(2000) , transcribe_video character varying(2000) , allow_live_recording boolean, category character varying(250) , group_number character varying(250) , group_sub_number character varying(250) , integration_field character varying(250) , notification_contacts character varying(2000) , created_date timestamp with time zone DEFAULT CURRENT_TIMESTAMP, modified_date timestamp with time zone, created_by integer, modified_by integer, template bit(1))"
     ],
+          
     "dropqueries": [
         "DROP table work_order",
         "DROP table tag",
@@ -34,7 +35,6 @@
         "DROP table sponsor_maintenance",
         "DROP table Contact",
         "DROP table integration_third_party",
-        "DROP table notes",
         "DROP table Transactions",
         "DROP table workflow_step",
         "DROP table work_order_workflow",

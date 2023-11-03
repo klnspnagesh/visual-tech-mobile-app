@@ -17,20 +17,21 @@ import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
 import CustomText from '../../components/atoms/CustomText';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
-import {BOTTOM_TAB_NAVIGATION, FORGET_PASSWORD} from '../../utils/constants';
-import SQLite from 'react-native-sqlite-storage';
+import {FORGET_PASSWORD} from '../../utils/constants';
 import db from '../../sqlDatabase/SqliteMainDb';
-import {insertLoginCredentials} from '../../utils/SqliteDb';
 import NetInfo from '@react-native-community/netinfo';
-import RNFS from 'react-native-fs';
-// import sqlqueries from '../../utils/script.txt';
 import {
   transactionqueries,
   maintenancequeries,
-  dropqueries,
 } from '../../sqlDatabase/Script.json';
-import {WorkOrderscriptList} from '../../utils/wolistscript.json';
-import {Checkbox} from 'react-native-paper'; // Import Checkbox
+import {Checkbox} from 'react-native-paper';
+import {
+  insertWorkFlowlistFn,
+  insertWorkorderWorkflows,
+  insertWorkorderWorkflowstep,
+} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
+import localdbStepSummary from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
+import localdbStepChoice from '../../sqlDatabase/LocalDbComponents/DbWorkFlowStepChoice';
 
 const CompanyImg = '../../assets/Images/company.png';
 
@@ -44,9 +45,6 @@ const Login = ({navigation}) => {
   const [isLoading, setIsLoading] = React.useState(false);
   const [connectionStatus, setConnectionStatus] = React.useState(false);
   const [internetConnection, setinternetConnection] = React.useState(false);
-  const [wolistTable, setwolistTable] = React.useState();
-  const [transaction, settransaction] = React.useState();
-  const [attachments, setattachments] = React.useState();
   const [isChecked, setIsChecked] = React.useState(false); // Initialize isChecked state
 
   const clearTextInputs = () => {
@@ -66,38 +64,56 @@ const Login = ({navigation}) => {
 
   const createTable = async () => {
     try {
-      db.transaction(tx => {
-        // dropqueries.forEach(query => {
-        //   tx.executeSql(query, [], (_, resultSet) => {
-        //     console.log(`Drop All Query executed: ${query}`);
-        //   });
-        // });
-
-        transactionqueries.forEach(query => {
-          tx.executeSql(query, {}, (_, resultSet) => {
-            // let result = query.includes('work_order(');
-            // result === true && console.log(query, 'result');
-            // result === true &&
-            //   WorkOrderscriptList.map(it => {
-            //     // console.log(it.id, 'vijay');
-            //     insertWorkorderlistFn(it, tx);
-            //   });
-
-            console.log(`transactionQuery executed: ${query}`);
-
-            SubNavigation({
-              to: 'Homepage',
-              params: username,
-              navigation: navigation,
+      await new Promise((resolve, reject) => {
+        db.transaction(tx => {
+          const executeQuery = query => {
+            return new Promise((resolveQuery, rejectQuery) => {
+              tx.executeSql(
+                query,
+                [],
+                (_, resultSet) => {
+                  console.log(`Query executed: ${query}`);
+                  resolveQuery();
+                },
+                (_, error) => {
+                  rejectQuery(error);
+                },
+              );
             });
-          });
-        });
+          };
 
-        // Execute queries from the second array
-        maintenancequeries.forEach(query => {
-          tx.executeSql(query, [], (_, resultSet) => {
-            console.log(`maintenanceQuery executed: ${query}`);
+          const queryPromises = [];
+
+          // Execute maintenance queries
+          maintenancequeries.forEach(query => {
+            queryPromises.push(executeQuery(query));
           });
+
+          // Execute transaction queries
+          for (const query of transactionqueries) {
+            queryPromises.push(executeQuery(query));
+          }
+
+          // Wait for all queries to complete
+          Promise.all(queryPromises)
+            .then(() => {
+              // All queries have been executed, perform navigation here
+              insertWorkFlowlistFn();
+              insertWorkorderWorkflows();
+              insertWorkorderWorkflowstep();
+              localdbStepSummary();
+              localdbStepChoice();
+              SubNavigation({
+                to: 'Homepage',
+                params: username,
+                navigation: navigation,
+              });
+
+              resolve(); // Resolve the outer promise to indicate completion
+            })
+            .catch(error => {
+              reject(error); // Reject the outer promise if any query fails
+            });
         });
       });
     } catch (error) {
@@ -125,11 +141,11 @@ const Login = ({navigation}) => {
             await saveUserInLocalStorageAsync(isChecked, 'isChecked');
             await saveUserInLocalStorageAsync(jsonValue, 'EmpID');
 
-            SubNavigation({
-              to: 'Homepage',
-              params: username,
-              navigation: navigation,
-            });
+            // SubNavigation({
+            //   to: 'Homepage',
+            //   params: username,
+            //   navigation: navigation,
+            // });
             createTable();
             clearTextInputs();
           } else {
@@ -140,20 +156,6 @@ const Login = ({navigation}) => {
           // console.log('nointernet');
           Alert.alert('No internet', 'Please check your internet connection.');
           createTable();
-          // insertLoginCredentials(
-          //   companyId,
-          //   username,
-          //   password,
-          //   result => {
-          //     // Data inserted successfully
-          //     Alert.alert('Data Inserted successfully', 'No internet');
-          //     console.log('Insertion success:', result);
-          //   },
-          //   error => {
-          //     // Error inserting data
-          //     console.log('Insertion error:', error);
-          //   },
-          // );
         }
       } catch (error) {
         // Handle error appropriately

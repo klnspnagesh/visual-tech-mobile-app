@@ -92,15 +92,8 @@ const WorkFlowSteps = ({
   DropdownCheckbox,
   TableCheckbox,
   CreateEqptCheckbox,
-  // checkbox1,
-  // checkbox2,
-  // checkbox3,
-  // checkbox4,
-  // checkbox5,
-  // checkbox6,
 }) => {
   const JobStatusValue = route.params.jobStatus;
-  console.log(item, custNo, route, 'page');
   const [workflownotes, setworkflownotes] = React.useState(
     workorder_workflow_step_notes,
   );
@@ -113,8 +106,6 @@ const WorkFlowSteps = ({
   const [selectedResponse, setSelectedResponse] = React.useState(null);
 
   const [isDatePickerVisible, setDatePickerVisibility] = React.useState(false);
-  const [isDropDownExpanded, setDropDownExpanded] = React.useState(false);
-  const [selectedOption, setSelectedOption] = React.useState('');
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [handleAddNoteModalVisible, sethandleAddNoteModalVisible] =
     React.useState(false);
@@ -164,7 +155,6 @@ const WorkFlowSteps = ({
   const [internetConnection, setinternetConnection] = React.useState(false);
 
   NetInfo.fetch().then(state => {
-    console.log('line47?', state.isConnected);
     setinternetConnection(state.isConnected);
   });
 
@@ -585,38 +575,6 @@ const WorkFlowSteps = ({
     } catch (e) {}
   };
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  // const dbnotes = async item => {
-  //   console.log(item, 'line512');
-  //   try {
-  //     await getnotesDetails(item);
-  //   } catch (e) {}
-  // };
-
-  // const recognizeTextFromImage = async (path, item) => {
-  //   setUpdatedData('');
-  //   console.log(item, 'line507');
-
-  //   try {
-  //     const recognizedText2 = await TextRecognition.recognize(path);
-  //     console.log(recognizedText2.text, 'line510');
-  //     setUpdatedData(recognizedText2.text);
-
-  //     const updatedData = recognizedText2.text;
-
-  //     console.log(updatedData, 'line512');
-
-  //     item.content_note = updatedData;
-
-  //     console.log(updatedData, 'line515');
-  //     addinputFunction(item, text, '');
-
-  //     setProgress(0);
-  //   } catch (err) {
-  //     setText('');
-  //   }
-  // };
-
   const recognizeTextFromImage = async (path, item) => {
     console.log(item, 'line532');
     try {
@@ -767,30 +725,8 @@ const WorkFlowSteps = ({
             workorder_id: sono,
             workorder_workflow_id: item.work_order_workflow_id,
             content_note: addInput,
-            // work_order_id: sono,
-            // workflow_id: workflowstepitem.workflow_id,
-            // step_id: workflowstepitem.step_id,
-            // attachment_list: 0,
-            // content_note: '',
-            // workorder_workflow_id: workorder_workflow_id,
           });
           console.log(UpdateStepresponse, 'line765');
-
-          // if (response.success) {
-          //   workorder_step_id =
-          //     response.data.woworkflowstepId;
-          //   console.log(
-          //     workorder_step_id,
-          //     'workorder_step_idline347',
-          //   );
-          //   }
-          // UpdateWorkorderstep(
-          //   // 'work_order_step',
-          //   // 'add',
-          //   // workorder_step_id,
-          //   // true,
-          //   // workorder_step_id,
-          // );
         }
         db.transaction(tx => {
           tx.executeSql(
@@ -799,23 +735,15 @@ const WorkFlowSteps = ({
             (tx, res) => {
               console.log(res, 'updated');
 
-              // tx.executeSql(
-              //   'INSERT INTO Transactions(table_name, index_id, server_sync, server_id) VALUES(?,?,?,?)',
-              //   ['work_order_step', 0, 0, 0],
-              //   (tx, res) => {
-              //     console.log(res, 'transac');
-              //   },
-              // );
-
               tx.executeSql(
                 'SELECT * from work_order_step',
-                [], // Replace with the correct value
+                [],
                 (_tx, res) => {
                   console.log(res, 'updateline556');
                   for (let i = 0; i < res.rows.length; i++) {
                     console.log('line608' + i + ':', res.rows.item(i));
                   }
-                  resolve(); // Resolve this inner promise after inserting and selecting the tag
+                  resolve();
                 },
                 error => {
                   console.log('Error selecting tags', error);
@@ -829,20 +757,6 @@ const WorkFlowSteps = ({
             },
           );
         });
-
-        // const InsertIntoTransactionTable = lastrecord => {
-        //   console.log('lastrecord', lastrecord);
-        //   db.transaction(tx => {
-        //     tx.executeSql(
-        //       'INSERT INTO Transactions(table_name, index_id, server_sync, server_id) VALUES(?,?,?,?)',
-        //       ['notes', lastrecord.id, false, 0],
-        //       (tx, res) => {
-        //         console.log(res, 'line0000');
-        //       },
-        //     );
-        //   });
-        // };
-        //     }
       });
     } catch (error) {
       console.log(error);
@@ -2015,135 +1929,6 @@ const WorkFlowSteps = ({
                   </View>
                 )}
               </ScrollView>
-
-              {/* 
-              <SelectList 
-      onSelect={() => alert(selected)}
-      setSelected={setSelected} 
-      fontFamily='lato'
-      data={item.step_choice}  
-      // arrowicon={<FontAwesome name="chevron-down" size={12} color={'black'} />} 
-      // searchicon={<FontAwesome name="search" size={12} color={'black'} />} 
-      search={false} 
-      boxStyles={{borderRadius:0}} //override default styles
-      defaultOption={{ key:'1', value:'Jammu & Kashmir' }}   //default selected option
-    /> */}
-
-              {/* <SelectList
-                // setSelected={val => setSelected(val)}
-                onSelect={() => addinputFunction(item, selected)}
-                setSelected={setSelected}
-                data={handleDropDowndata(item.step_choice)}
-                save="testingFunction(item)"
-                defaultOption={() => testingFunction(item, 'option')}
-                // defaultOption={{
-                //   key: 'Closing Workflow',
-                //   value: 'Closing Workflow',
-                // }}
-
-                // value={isArray?.length > 0 && isArray[0].content_note}
-                // defaultValue={() => testingFunction(item)}
-              /> */}
-
-              {/* onChangeText={text => {
-                      setaddinput(text);
-                      setisArray([]);
-                    }} // Changed from {text} to text
-                    value={isArray?.length > 0 && isArray[0].content_note}
-                    defaultValue={() => testingFunction(item)} */}
-
-              {/* <TouchableOpacity
-                style={{marginTop: 5}}
-                onPress={() => setDropDownExpanded(!isDropDownExpanded)}>
-                <View style={WorkFlowStyles.dropDownMainView}>
-                  <View style={WorkFlowStyles.dropDownSubView}>
-                    <Text style={WorkFlowStyles.dropdownStatusTxt}>
-                      {selectedOption || Strings.SELECTOPENDROPDOWN}
-                    </Text>
-                    {isDropDownExpanded ? (
-                      <Icon
-                        name={Strings.ARROWDOWN}
-                        style={WorkFlowStyles.arrowstyle}
-                        size={IconSizes.MEDIUM}
-                      />
-                    ) : (
-                      <Icon
-                        style={WorkFlowStyles.arrowstyle}
-                        name={IconNames.CHEVRONBACKOUTLINE}
-                        size={IconSizes.MEDIUM}
-                      />
-                    )}
-                  </View>
-                </View>
-              </TouchableOpacity> */}
-
-              {/* {item.step_choice.map(it => (
-                <View>
-                  {isDropDownExpanded && (
-                    <SelectDropdown
-                      style={{backgroundColor: 'red'}}
-                      data={it.response}
-                      onSelect={(selectedItem, index) => {
-                        console.log(selectedItem, index);
-                      }}
-                      buttonTextAfterSelection={(selectedItem, index) => {
-                        // text represented after item is selected
-                        // if data array is an array of objects then return selectedItem.property to render after item is selected
-                        return selectedItem.response;
-                      }}
-                      rowTextForSelection={(item, index) => {
-                        // text represented for each item in dropdown
-                        // if data array is an array of objects then return item.property to represent item in dropdown
-                        return item;
-                      }}
-                    />
-                    // <View>
-                    //   {item.step_choice
-                    //     .filter(it => it.response !== selectedOption) // Filter out the selected response
-                    //     .map(it => (
-                    //       <TouchableOpacity
-                    //         style={WorkFlowStyles.dropDownMainViewSub}
-                    //         onPress={() => {
-                    //           setSelectedOption(it.response);
-                    //           setIsToggleOn(true);
-                    //           setDropDownExpanded(false);
-                    //         }}
-                    //         key={it.choice_id}>
-                    //         <View style={WorkFlowStyles.dropDownSubView}>
-                    //           <TouchableOpacity
-                    //             onPress={() =>
-                    //               addinputFunction(item, it.choice_id)
-                    //             }>
-                    //             <Text style={WorkFlowStyles.dropdownStatusTxt}>
-                    //               {it.response}
-                    //             </Text>
-                    //           </TouchableOpacity>
-                    //         </View>
-                    //       </TouchableOpacity>
-                    //     ))}
-                    // </View>
-                  )}
-                </View>
-              ))} */}
-              {/* {item.step_choice.map(it => (
-                <SelectDropdown
-                  buttonTextStyle={{color: 'red'}}
-                  data={it.response}
-                  onSelect={(selectedItem, index) => {
-                    console.log(selectedItem, index);
-                  }}
-                  buttonTextAfterSelection={(selectedItem, index) => {
-                    // text represented after item is selected
-                    // if data array is an array of objects then return selectedItem.property to render after item is selected
-                    return selectedItem;
-                  }}
-                  rowTextForSelection={(item, index) => {
-                    // text represented for each item in dropdown
-                    // if data array is an array of objects then return item.property to represent item in dropdown
-                    return item;
-                  }}
-                />
-              ))} */}
 
               {localdbnotes?.length > 0 ? (
                 <View>

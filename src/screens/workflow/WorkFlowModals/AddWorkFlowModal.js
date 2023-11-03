@@ -5,7 +5,6 @@ import {
   Modal,
   TouchableOpacity,
   TouchableWithoutFeedback,
-  Image,
   ScrollView,
   Alert,
   TextInput,
@@ -15,23 +14,15 @@ import {WorkFlowModalStyles} from './WorkFlowModalStyles';
 import {TOP_TABS_NAVIGATION} from '../../../utils/constants';
 
 import {
-  InserWorkorderWorkFlow,
   InsertWorkorderWorkFlow,
   InsertWorkorderstep,
-  PostWorkFlowsAsync,
   getSpecificWorkFlowsAsync,
 } from '../../../services/WorkFlowService';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
-import {
-  FontsFamily,
-  FontsValues,
-  IconSizes,
-  ModalPositions,
-} from '../../../utils/Values';
+import {FontsFamily, IconSizes, ModalPositions} from '../../../utils/Values';
 import NetInfo from '@react-native-community/netinfo';
 import db from '../../../sqlDatabase/SqliteMainDb';
-import insertWorkFlowlistFn from '../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {insertTransactionFun} from '../../../sqlDatabase/LocalDbComponents/CommonTransaction';
 
@@ -42,9 +33,7 @@ const AddWorkFlowModal = ({
   route,
   navigation,
 }) => {
-  console.log(route, 'pigeon');
   const {sono} = route;
-  console.log(route, 'tesingworkflows');
 
   const [selectedOptions, setSelectedOptions] = React.useState([]);
   const [specificWorkFlow, setspecificWorkFlow] = React.useState([]);
@@ -61,36 +50,21 @@ const AddWorkFlowModal = ({
   const localdbaddWorkFlows = () => {
     setLoading(true);
     console.log('localdb workflows');
-    try {
-      db.transaction(function (txn) {
-        txn.executeSql(
-          'SELECT * from work_Flows',
-          [],
-          async function (tx, res) {
-            console.log(res, 'line57workflows');
-            if (res.rows.length === 0) {
-              const woflowArr = await insertWorkFlowlistFn(tx);
-              console.log(woflowArr, 'line62afterinsert');
-            } else {
-              tx.executeSql('SELECT * FROM work_Flows', [], (_, results) => {
-                const rows = results.rows;
-                const data = [];
-                console.log(results, 'line66');
-                for (let i = 0; i < rows.length; i++) {
-                  console.log(rows.item(i), 'test82');
-                  data.push(rows.item(i));
-                  console.log(data, 'ttt');
-                  setspecificWorkFlow(data);
-                }
-              });
-            }
-          },
-        );
+    db.transaction(function (tx) {
+      tx.executeSql('SELECT * FROM work_Flows', [], (_, results) => {
+        const rows = results.rows;
+        const data = [];
+        console.log(results, 'line66');
+        for (let i = 0; i < rows.length; i++) {
+          console.log(rows.item(i), 'test82');
+          data.push(rows.item(i));
+          console.log(data, 'ttt');
+          setspecificWorkFlow(data);
+        }
       });
-    } catch (error) {
-      console.log(error, 'error at line305');
-    }
+    });
   };
+
   const getSpecificWorkFlows = React.useCallback(async () => {
     const res = await getSpecificWorkFlowsAsync();
 
@@ -166,66 +140,6 @@ const AddWorkFlowModal = ({
       sono,
     ]);
   };
-  // .catch(error => {
-  //   // Handle the error here.
-  //   console.error('Error:', error);
-  // });
-
-  // await selectedOptions.map((it, index) => {
-  //   console.log(index, 'ui');
-  //   try {
-  //     db.transaction(tx => {
-  //       tx.executeSql(
-  //         'INSERT INTO work_order_workflow(workflow_id,work_order_id,sponsor_id,label,notes,created_by,created_date) VALUES (?,?,?,?,?,?,?)',
-  //         [it.workflow_id, sono, 1, it.label, it.note, user, Today],
-
-  //         (tx, woworkflow) => {
-  //           console.log(sono, 'line141');
-
-  //           tx.executeSql(
-  //             'SELECT * FROM workflow_step WHERE  workflow_id=?',
-  //             [it.workflow_id],
-  //             (tx, workflowstepresults) => {
-  //               console.log(workflowstepresults, 'resultswflowstep');
-  //               const workflowsteparray = [];
-  //               for (let i = 0; i < workflowstepresults.rows.length; i++) {
-  //                 // console.log('LINE199' + i + ':', RES.rows.item(i));
-  //                 workflowsteparray.push(workflowstepresults.rows.item(i));
-  //                 console.log(workflowstepresults, 'WOSTEPRESULTS');
-  //               }
-  //               console.log(workflowsteparray, 'worksarray');
-  //               workflowsteparray.map(workflowstepitem => {
-  //                 tx.executeSql(
-  //                   'INSERT INTO work_order_step(sponsor_id,work_order_id,workflow_id,step_id,content_note,attachment_list,workorder_workflow_id,created_by,created_date) VALUES (?,?,?,?,?,?,?,?,?)',
-  //                   [
-  //                     1,
-  //                     sono,
-  //                     workflowstepitem.workflow_id,
-  //                     workflowstepitem.step_id,
-  //                     '',
-  //                     0,
-  //                     woworkflow.work_order_workflow_id,
-  //                     user,
-  //                     Today,
-  //                   ],
-  //                   (tx, wostep) => {
-  //                     console.log(wostep, 'line167');
-  //                   },
-  //                 );
-  //               });
-  //             },
-  //           );
-  //         },
-  //         error => {
-  //           console.log('Error inserting tag', error);
-  //           // reject(error);
-  //         },
-  //       );
-  //     });
-  //   } catch (error) {
-  //     console.log(error);
-  //   }
-  // });
 
   // const res = await PostWorkFlowsAsync(inpObj);
 
@@ -236,38 +150,6 @@ const AddWorkFlowModal = ({
     user,
     Today,
   ) => {
-    console.log(
-      workorder_step_id,
-      // workflowstepitem,
-      // workorder_workflow_id,
-      // user,
-      // Today,
-      'line246',
-    );
-    console.log(
-      // workorder_step_id,
-      workflowstepitem,
-      // workorder_workflow_id,
-      // user,
-      // Today,
-      'line253',
-    );
-    console.log(
-      // workorder_step_id,
-      // workflowstepitem,
-      workorder_workflow_id,
-      // user,
-      // Today,
-      'line261',
-    );
-    console.log(
-      // workorder_step_id,
-      // workflowstepitem,
-      // workorder_workflow_id,
-      user,
-      Today,
-      'line269',
-    );
     try {
       db.transaction(tx => {
         tx.executeSql(
@@ -393,19 +275,6 @@ const AddWorkFlowModal = ({
                       //   insertTransactionFun('work_order_workflow', it.workflow_id)
                       // }
                     }
-                    // tx.executeSql(
-                    //   'SELECT * FROM work_order_workflow',
-                    //   [],
-                    //   (tx, workflow) => {
-                    //     console.log(workflow, 'line241');
-                    //     const selectwoflowarray = [];
-                    //     for (let i = 0; i < workflow.rows.length; i++) {
-                    //       selectwoflowarray.push(workflow.rows.item(i));
-                    //       console.log(selectwoflowarray, 'line245sel');
-                    //     }
-                    //   },
-                    // );
-
                     tx.executeSql(
                       'SELECT * FROM workflow_step WHERE workflow_id=?',
                       [it.workflow_id],
@@ -516,108 +385,6 @@ const AddWorkFlowModal = ({
       });
     });
   }
-  //   const PostWorkFlows = async () => {
-  //     const user = await getUserFromStorageAsync(Strings.EMPID);
-  //     console.log(user, 'user');
-  //     let workFlowArr = [];
-  //   let result = await   selectedOptions.forEach(async option => {
-  //       const workflowObj = {
-  //         workflow: option.workflow_id,
-  //         note: option.workflow_name,
-  //         label: option.workflow_name,
-  //       };
-  //       workFlowArr = [...workFlowArr, workflowObj];
-  //     });
-
-  //     const inpObj = {
-  //       workorder_id: sono,
-  //       workflows: [...workFlowArr],
-  //     };
-
-  //     // const res = await PostWorkFlowsAsync(inpObj);
-
-  //     // const Date = moment.currentdate;
-  //     // console.log(Date);
-
-  //     const Today = new Date();
-  //     console.log(Today);
-  //    let res = await selectedOptions.map((it, index) => {
-  //       console.log(index, 'ui');
-  //       try {
-  //         db.transaction(tx => {
-  //           tx.executeSql(
-  //             'INSERT INTO work_order_workflow(workflow_id,work_order_id,sponsor_id,label,notes,created_by,created_date) VALUES (?,?,?,?,?,?,?)',
-  //             [it.workflow_id, sono, 1, it.label, it.note, user, Today],
-  //             (tx, woworkflow) => {
-  //               tx.executeSql(
-  //                 'SELECT * FROM workflow_step WHERE  workflow_id=?',
-  //                 [it.workflow_id],
-  //                 (tx, workflowstepresults) => {
-  //                   console.log(workflowstepresults, 'resultswflowstep');
-  //                   const workflowsteparray = [];
-  //                   for (let i = 0; i < workflowstepresults.rows.length; i++) {
-  //                     // console.log('LINE199' + i + ':', RES.rows.item(i));
-  //                     workflowsteparray.push(workflowstepresults.rows.item(i));
-  //                     console.log(workflowstepresults, 'WOSTEPRESULTS');
-  //                   }
-  //                   console.log(workflowsteparray, 'worksarray');
-  //                   workflowsteparray.map(it => {
-  //                     tx.executeSql(
-  //                       'INSERT INTO work_order_step(sponsor_id,work_order_id,workflow_id,step_id,content_note,attachment_list,workorder_workflow_id,created_by,created_date) VALUES (?,?,?,?,?,?,?,?,?)',
-  //                       [
-  //                         1,
-  //                         sono,
-  //                         it.workflow_id,
-  //                         it.step_id,
-  //                         '',
-  //                         0,
-  //                         woworkflow.work_order_workflow_id,
-  //                         user,
-  //                         Today,
-  //                       ],
-  //                       (tx, wostep) => {
-  //                         console.log(wostep, 'testing');
-  //                       },
-  //                     );
-  //                   });
-  //                 },
-  //               );
-  //             },
-  //             error => {
-  //               console.log('Error inserting tag', error);
-  //               // reject(error);
-  //             },
-  //           );
-  //         });
-  //       } catch (error) {
-  //         console.log(error);
-  //       }
-  //     });
-
-  //   if (res.success) {
-  //     navigation.navigate(TOP_TABS_NAVIGATION, {
-  //       sono: route.sono,
-  //       custNo: route.custNo,
-  //       customerName: route.customerName,
-  //       jobStatus: route.jobStatus,
-  //       screenName: Strings.WORKFLOW,
-  //     });
-  //   }
-  //     setSelectedOptions([]);
-  //     handleAddWorkFlowModal();
-  //     handleWorkFlowHeaderModal();
-  //   }, [
-  //     handleAddWorkFlowModal,
-  //     handleWorkFlowHeaderModal,
-  //     navigation,
-  //     route.custNo,
-  //     route.customerName,
-  //     route.jobStatus,
-  //     route.sono,
-  //     selectedOptions,
-  //     sono
-  //   ]
-  // };
 
   const handleButtonClick = async () => {
     if (selectedOptions.length === 0) {
@@ -634,12 +401,9 @@ const AddWorkFlowModal = ({
   const getdbdata = async () => {
     db.transaction(function (tx) {
       tx.executeSql('SELECT * FROM work_Flows', [], (tx, workflows) => {
-        // console.log(RES, 'RES');
         const workflowsarray = [];
         for (let i = 0; i < workflows.rows.length; i++) {
-          // console.log('LINE199' + i + ':', RES.rows.item(i));
           workflowsarray.push(workflows.rows.item(i));
-          // console.log(RES, 'WOSTEPRESULTS');
         }
         console.log(workflowsarray, 'workflowsarray');
       });
@@ -648,21 +412,16 @@ const AddWorkFlowModal = ({
       tx.executeSql('SELECT * FROM workflow_step', [], (tx, workflowstep) => {
         const workflowsteparray = [];
         for (let i = 0; i < workflowstep.rows.length; i++) {
-          // console.log('LINE199' + i + ':', RES.rows.item(i));
           workflowsteparray.push(workflowstep.rows.item(i));
-          // console.log(RES, 'WOSTEPRESULTS');
         }
         console.log(workflowsteparray, 'workflowsteparray');
       });
     });
     db.transaction(function (tx) {
       tx.executeSql('SELECT * FROM work_order_step', [], (tx, RES) => {
-        // console.log(RES, 'RES');
         const workordersteparray = [];
         for (let i = 0; i < RES.rows.length; i++) {
-          // console.log('LINE199' + i + ':', RES.rows.item(i));
           workordersteparray.push(RES.rows.item(i));
-          // console.log(RES, 'WOSTEPRESULTS');
         }
         console.log(workordersteparray, 'workordersteparray');
       });
@@ -672,12 +431,9 @@ const AddWorkFlowModal = ({
         'SELECT * FROM work_order_workflow',
         [],
         (tx, workordworkflow) => {
-          // console.log(RES, 'RES');
           const workordworkflowarray = [];
           for (let i = 0; i < workordworkflow.rows.length; i++) {
-            // console.log('LINE199' + i + ':', RES.rows.item(i));
             workordworkflowarray.push(workordworkflow.rows.item(i));
-            // console.log(RES, 'WOSTEPRESULTS');
           }
           console.log(workordworkflowarray, 'workordworkflowarray');
         },
