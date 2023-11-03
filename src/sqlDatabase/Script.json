@@ -35,7 +35,6 @@
         "DROP table sponsor_maintenance",
         "DROP table Contact",
         "DROP table integration_third_party",
-        "DROP table Transactions",
         "DROP table workflow_step",
         "DROP table work_order_workflow",
         "DROP table work_Flows",
