@@ -130,6 +130,31 @@ export const InsertWorkorderstep = async inpObj => {
   } catch (error) {}
 };
 
+export const UpdateWorkorderstep = async inpObj => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(
+        APIMETHODS.POST,
+        DEV_NINEPACK_URL + '/workorder_workflow/workorder_step/update',
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${token}`,
+        },
+        JSON.stringify(inpObj),
+      )
+      .then(resp => resp.json())
+      .then(resJson => {
+        console.log(resJson, 'line151');
+        return resJson;
+      });
+    return res;
+  } catch (error) {}
+};
+
 export const getSpecificWorkFlowsAsync = async () => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);

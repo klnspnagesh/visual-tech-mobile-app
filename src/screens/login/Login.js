@@ -30,7 +30,7 @@ import {
   dropqueries,
 } from '../../sqlDatabase/Script.json';
 import {WorkOrderscriptList} from '../../utils/wolistscript.json';
-import { Checkbox } from 'react-native-paper'; // Import Checkbox
+import {Checkbox} from 'react-native-paper'; // Import Checkbox
 
 const CompanyImg = '../../assets/Images/company.png';
 
@@ -124,6 +124,7 @@ const Login = ({navigation}) => {
             const jsonValue = res.data.techcode;
             await saveUserInLocalStorageAsync(isChecked, 'isChecked');
             await saveUserInLocalStorageAsync(jsonValue, 'EmpID');
+
             SubNavigation({
               to: 'Homepage',
               params: username,
@@ -256,17 +257,18 @@ const Login = ({navigation}) => {
                 />
               </View>
             ) : (
-              <View style={[LoginStyles.rememberView, LoginStyles.checkBoxView]}>
+              <View
+                style={[LoginStyles.rememberView, LoginStyles.checkBoxView]}>
                 <ActivityIndicator size="large" color={Colors.blue7} />
               </View>
             )}
 
-<View style={[LoginStyles.rememberView, LoginStyles.checkBoxView]}>
+            <View style={[LoginStyles.rememberView, LoginStyles.checkBoxView]}>
               <CustomText
                 txtStyle={LoginStyles.remembertxt}
                 text={Strings.REMEMBERME}
               />
-                <Checkbox
+              <Checkbox
                 status={isChecked ? 'checked' : 'unchecked'}
                 onPress={() => setIsChecked(!isChecked)}
                 style={{width: 100, height: 100}}

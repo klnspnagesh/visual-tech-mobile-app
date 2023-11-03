@@ -49,6 +49,7 @@ import RNFS from 'react-native-fs';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {SelectList} from 'react-native-dropdown-select-list';
 import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
+import {UpdateWorkorderstep} from '../../services/WorkFlowService';
 
 const DEFAULT_HEIGHT = 500;
 const DEFAULT_WITH = 600;
@@ -72,6 +73,7 @@ import RadioForm, {
 import RNFetchBlob from 'rn-fetch-blob';
 import {getnotesDetails} from '../../sqlDatabase/LocalDbComponents/DbNotes';
 import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
+import NetInfo from '@react-native-community/netinfo';
 const WorkFlowSteps = ({
   item,
   checked: defaultChecked,
@@ -159,6 +161,12 @@ const WorkFlowSteps = ({
   const [selectedYesNoChoiceId, setSelectedYesNoChoiceId] = React.useState(
     Number(item.content_note),
   );
+  const [internetConnection, setinternetConnection] = React.useState(false);
+
+  NetInfo.fetch().then(state => {
+    console.log('line47?', state.isConnected);
+    setinternetConnection(state.isConnected);
+  });
 
   const handleOptionChange = (item, addInput) => {
     setSelectedRadioOption(addInput);
@@ -753,6 +761,37 @@ const WorkFlowSteps = ({
       }
       await new Promise(async (resolve, reject) => {
         console.log(item.workorder_step_id, 'idline490');
+        if (internetConnection) {
+          const UpdateStepresponse = await UpdateWorkorderstep({
+            workorder_step_id: item.workorder_step_id,
+            workorder_id: sono,
+            workorder_workflow_id: item.work_order_workflow_id,
+            content_note: addInput,
+            // work_order_id: sono,
+            // workflow_id: workflowstepitem.workflow_id,
+            // step_id: workflowstepitem.step_id,
+            // attachment_list: 0,
+            // content_note: '',
+            // workorder_workflow_id: workorder_workflow_id,
+          });
+          console.log(UpdateStepresponse, 'line765');
+
+          // if (response.success) {
+          //   workorder_step_id =
+          //     response.data.woworkflowstepId;
+          //   console.log(
+          //     workorder_step_id,
+          //     'workorder_step_idline347',
+          //   );
+          //   }
+          // UpdateWorkorderstep(
+          //   // 'work_order_step',
+          //   // 'add',
+          //   // workorder_step_id,
+          //   // true,
+          //   // workorder_step_id,
+          // );
+        }
         db.transaction(tx => {
           tx.executeSql(
             'UPDATE work_order_step set content_note= ? WHERE work_order_step_id = ?',
@@ -957,7 +996,7 @@ const WorkFlowSteps = ({
                           stepRequest,
                         )
                       }
-                      disabled={AttachContentCheckbox===true ? true:false}
+                      disabled={AttachContentCheckbox === true ? true : false}
                       activeOpacity={0.8}>
                       <View style={WorkFlowStyles.checkmarkView}>
                         {AttachContentCheckbox ? (
@@ -1165,7 +1204,7 @@ const WorkFlowSteps = ({
                           stepRequest,
                         )
                       }
-                      disabled={NumericCheckbox===true ? true:false}
+                      disabled={NumericCheckbox === true ? true : false}
                       activeOpacity={0.8}>
                       <View style={WorkFlowStyles.checkmarkView}>
                         {NumericCheckbox ? (
@@ -1199,7 +1238,7 @@ const WorkFlowSteps = ({
                 </View>
               )}
 
-<View style={WorkFlowStyles.textInptStyle}>
+              <View style={WorkFlowStyles.textInptStyle}>
                 <View style={WorkFlowStyles.searchandtextView}>
                   <TextInput
                     style={{
@@ -1296,7 +1335,6 @@ const WorkFlowSteps = ({
                 )}
               </ScrollView>
 
-         
               {localdbnotes?.length > 0 ? (
                 <View>
                   <View>
@@ -1425,7 +1463,7 @@ const WorkFlowSteps = ({
                           stepRequest,
                         )
                       }
-                      disabled={CompleteFormCheckbox===true ? true:false}
+                      disabled={CompleteFormCheckbox === true ? true : false}
                       activeOpacity={0.8}>
                       <View style={WorkFlowStyles.checkmarkView}>
                         {CompleteFormCheckbox ? (
@@ -1639,7 +1677,7 @@ const WorkFlowSteps = ({
                       onPress={() =>
                         handleCheckbox('TableCheckbox', stepRules, stepRequest)
                       }
-                      disabled={TableCheckbox===true ? true:false}
+                      disabled={TableCheckbox === true ? true : false}
                       activeOpacity={0.8}>
                       <View style={WorkFlowStyles.checkmarkView}>
                         {TableCheckbox ? (
@@ -1845,7 +1883,7 @@ const WorkFlowSteps = ({
                           stepRequest,
                         )
                       }
-                      disabled={DropdownCheckbox===true ? true:false}
+                      disabled={DropdownCheckbox === true ? true : false}
                       activeOpacity={0.8}>
                       <View style={WorkFlowStyles.checkmarkView}>
                         {DropdownCheckbox ? (
@@ -1868,9 +1906,6 @@ const WorkFlowSteps = ({
                 </View>
               </View>
 
-           
-
-
               {item?.step_instructions && (
                 <View>
                   <Text style={WorkflowLatestStyles.instructionStyle}>
@@ -1882,7 +1917,10 @@ const WorkFlowSteps = ({
                 </View>
               )}
 
-<RadioForm formHorizontal={false} animation={true} style={{marginTop:5}}>
+              <RadioForm
+                formHorizontal={false}
+                animation={true}
+                style={{marginTop: 5}}>
                 {item.step_choice.map((obj, i) => (
                   <RadioButton labelVertical={true} key={i}>
                     <RadioButtonInput
@@ -1978,7 +2016,6 @@ const WorkFlowSteps = ({
                 )}
               </ScrollView>
 
-          
               {/* 
               <SelectList 
       onSelect={() => alert(selected)}
@@ -2217,7 +2254,7 @@ const WorkFlowSteps = ({
                       onPress={() =>
                         handleCheckbox('YesNoCheckbox', stepRules, stepRequest)
                       }
-                      disabled={YesNoCheckbox===true ? true:false}
+                      disabled={YesNoCheckbox === true ? true : false}
                       activeOpacity={0.8}>
                       <View style={WorkFlowStyles.checkmarkView}>
                         {YesNoCheckbox ? (
@@ -2240,8 +2277,6 @@ const WorkFlowSteps = ({
                 </View>
               </View>
 
-          
-
               {item?.step_instructions && (
                 <View>
                   <Text style={WorkflowLatestStyles.instructionStyle}>
@@ -2252,7 +2287,10 @@ const WorkFlowSteps = ({
                   </Text>
                 </View>
               )}
-                  <RadioForm formHorizontal={false} animation={true} style={{marginTop:8}}>
+              <RadioForm
+                formHorizontal={false}
+                animation={true}
+                style={{marginTop: 8}}>
                 {item.step_choice.map((obj, i) => (
                   <RadioButton labelVertical={true} key={i}>
                     <RadioButtonInput
@@ -2346,7 +2384,7 @@ const WorkFlowSteps = ({
                   </View>
                 )}
               </ScrollView>
-           
+
               {localdbnotes?.length > 0 ? (
                 <View>
                   <View>
@@ -2456,14 +2494,14 @@ const WorkFlowSteps = ({
                   )} */}
 
                     <TouchableOpacity
-                       onPress={() =>
+                      onPress={() =>
                         handleCheckbox(
                           'CreateEqptCheckbox',
                           stepRules,
                           stepRequest,
                         )
                       }
-                      disabled={CreateEqptCheckbox===true ? true:false}
+                      disabled={CreateEqptCheckbox === true ? true : false}
                       activeOpacity={0.8}>
                       <View style={WorkFlowStyles.checkmarkView}>
                         {CreateEqptCheckbox ? (

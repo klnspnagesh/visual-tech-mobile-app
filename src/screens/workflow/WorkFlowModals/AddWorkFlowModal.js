@@ -143,13 +143,13 @@ const AddWorkFlowModal = ({
     insertData(selectedOptions, sono, user, Today).then(() => {
       // All data has been inserted successfully.
       console.log('All data inserted successfully.');
-      navigation.navigate(TOP_TABS_NAVIGATION, {
-        sono: route.sono,
-        custNo: route.custNo,
-        customerName: route.customerName,
-        jobStatus: route.jobStatus,
-        screenName: Strings.WORKFLOW,
-      });
+      // navigation.navigate(TOP_TABS_NAVIGATION, {
+      //   sono: route.sono,
+      //   custNo: route.custNo,
+      //   customerName: route.customerName,
+      //   jobStatus: route.jobStatus,
+      //   screenName: Strings.WORKFLOW,
+      // });
 
       setSelectedOptions([]);
       handleAddWorkFlowModal();
@@ -230,7 +230,6 @@ const AddWorkFlowModal = ({
   // const res = await PostWorkFlowsAsync(inpObj);
 
   const insertworkorderstep = async (
-    tx,
     workorder_step_id,
     workflowstepitem,
     workorder_workflow_id,
@@ -238,51 +237,88 @@ const AddWorkFlowModal = ({
     Today,
   ) => {
     console.log(
-      tx,
       workorder_step_id,
-      workflowstepitem,
-      workorder_workflow_id,
-      user,
-      Today,
+      // workflowstepitem,
+      // workorder_workflow_id,
+      // user,
+      // Today,
       'line246',
     );
+    console.log(
+      // workorder_step_id,
+      workflowstepitem,
+      // workorder_workflow_id,
+      // user,
+      // Today,
+      'line253',
+    );
+    console.log(
+      // workorder_step_id,
+      // workflowstepitem,
+      workorder_workflow_id,
+      // user,
+      // Today,
+      'line261',
+    );
+    console.log(
+      // workorder_step_id,
+      // workflowstepitem,
+      // workorder_workflow_id,
+      user,
+      Today,
+      'line269',
+    );
     try {
-      tx.executeSql(
-        'INSERT INTO work_order_step(sponsor_id, work_order_step_id, work_order_id, workflow_id, step_id, content_note, attachment_list, workorder_workflow_id, created_by, created_date) VALUES (?,?,?,?,?,?,?,?,?,?)',
-        [
-          1,
-          workorder_step_id,
-          sono,
-          workflowstepitem.workflow_id,
-          workflowstepitem.step_id,
-          '',
-          0,
-          workorder_workflow_id,
-          user,
-          Today,
-        ],
-        (tx, wostep) => {
-          console.log(wostep, 'line264');
-          if (wostep.rowsAffected > 0) {
-            if (internetConnection) {
-              insertTransactionFun(
-                'work_order_step',
-                'add',
-                workorder_step_id,
-                true,
-                workorder_step_id,
-              );
-            }
-            //offline task
-            // else{
+      db.transaction(tx => {
+        tx.executeSql(
+          'INSERT INTO work_order_step(sponsor_id, work_order_step_id, work_order_id, workflow_id, step_id, content_note, attachment_list, workorder_workflow_id, created_by, created_date) VALUES (?,?,?,?,?,?,?,?,?,?)',
+          [
+            1,
+            workorder_step_id,
+            sono,
+            workflowstepitem.workflow_id,
+            workflowstepitem.step_id,
+            '',
+            0,
+            workorder_workflow_id,
+            user,
+            Today,
+          ],
+          (tx, wostep) => {
+            console.log(wostep, 'line264');
+            tx.executeSql(
+              'SELECT * FROM work_order_step',
+              [],
+              (tx, wostepsselection) => {
+                const woflowsteparray = [];
+                for (let i = 0; i < wostepsselection.rows.length; i++) {
+                  woflowsteparray.push(wostepsselection.rows.item(i));
+                  console.log(woflowsteparray, 'line296forloop');
+                }
+              },
+            );
 
-            // }
-          }
-        },
-        error => {
-          console.log('Error inserting tag', error);
-        },
-      );
+            if (wostep.rowsAffected > 0) {
+              if (internetConnection) {
+                insertTransactionFun(
+                  'work_order_step',
+                  'add',
+                  workorder_step_id,
+                  true,
+                  workorder_step_id,
+                );
+              }
+              //offline task
+              // else{
+
+              // }
+            }
+          },
+          error => {
+            console.log('Error inserting tag', error);
+          },
+        );
+      });
     } catch (error) {
       console.log(error, 'errorline390');
     }
@@ -387,43 +423,71 @@ const AddWorkFlowModal = ({
                           console.log(workflowstepresults, 'WOSTEPRESULTS');
                         }
                         console.log(workflowsteparray, 'worksarray');
-                        workflowsteparray.map(async workflowstepitem => {
-                          let workorder_step_id = 0;
-                          if (internetConnection) {
-                            const responce = await InsertWorkorderstep({
-                              work_order_id: sono,
-                              workflow_id: workflowstepitem.workflow_id,
-                              step_id: workflowstepitem.step_id,
-                              attachment_list: 0,
-                              content_note: '',
-                              workorder_workflow_id: workorder_workflow_id,
-                            });
-                            if (responce.success) {
-                              workorder_step_id =
-                                responce.data.woworkflowstepId;
-                              console.log(
-                                workorder_step_id,
-                                'workorder_step_idline347',
-                              );
-                              await insertworkorderstep(
-                                tx,
-                                workorder_step_id,
-                                workflowstepitem,
-                                workorder_workflow_id,
-                                user,
-                                Today,
-                              );
-                            }
-                          }
-                          //offline task
 
-                          // else {
-                          //   db.transaction(tx => {
-                          //   tx.executeSql(
-                          //     'select * from '
-                          //   )})
-                          // }
-                        });
+                        const promises = workflowsteparray.map(
+                          async workflowstepitem => {
+                            let workorder_step_id = 0;
+
+                            let responseforwflowstep = [];
+                            if (internetConnection) {
+                              try {
+                                const response = await InsertWorkorderstep({
+                                  work_order_id: sono,
+                                  workflow_id: workflowstepitem.workflow_id,
+                                  step_id: workflowstepitem.step_id,
+                                  attachment_list: 0,
+                                  content_note: '',
+                                  workorder_workflow_id: workorder_workflow_id,
+                                });
+
+                                if (response.success) {
+                                  workorder_step_id =
+                                    response.data.woworkflowstepId;
+                                  console.log(
+                                    workorder_step_id,
+                                    'workorder_step_idline347',
+                                  );
+
+                                  const resultwostep =
+                                    await insertworkorderstep(
+                                      workorder_step_id,
+                                      workflowstepitem,
+                                      workorder_workflow_id,
+                                      user,
+                                      Today,
+                                    );
+                                  console.log(resultwostep, 'line459return');
+                                  return resultwostep;
+                                }
+                              } catch (error) {
+                                // Handle any errors that occurred during the asynchronous operations.
+                                throw error; // Propagate the error to be caught later.
+                              }
+                            }
+                            // Return undefined for cases where internetConnection is not available.
+                            // return undefined;
+                          },
+                        );
+
+                        Promise.all(promises)
+                          .then(results => {
+                            console.log(results, 'line457');
+
+                            navigation.navigate(TOP_TABS_NAVIGATION, {
+                              sono: route.sono,
+                              custNo: route.custNo,
+                              customerName: route.customerName,
+                              jobStatus: route.jobStatus,
+                              screenName: Strings.WORKFLOW,
+                            });
+
+                            // `results` will contain the results of all successful insertWorkOrderStep calls.
+                            // You can process the results here.
+                          })
+                          .catch(error => {
+                            console.error(error); // Handle any errors that occurred during the promise execution.
+                          });
+
                         resolve(); // Resolve the main promise here.
                       },
                     );

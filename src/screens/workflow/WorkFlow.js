@@ -271,8 +271,8 @@ const WorkFlow = ({route, navigation, title}) => {
 
   const getWorkFlows = React.useCallback(async () => {
     setLoading(true);
-    // const res = await getWorkFlowsAsync(sono);
-    const res = await woresponse(sono);
+    const res = await getWorkFlowsAsync(sono);
+    // const res = await woresponse(sono);
     console.log(res, 'workflos254');
     // const res = WorkFlowsResponseFakeFios;
     setworkflows(res?.data?.workorder_workflow);

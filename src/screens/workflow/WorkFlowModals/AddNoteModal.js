@@ -18,6 +18,7 @@ import LoginStyles from '../../login/LoginStyles';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import moment from 'moment';
 import {getnotesDetails} from '../../../sqlDatabase/LocalDbComponents/DbNotes';
+import NetInfo from '@react-native-community/netinfo';
 
 const AddNoteModal = ({
   handleAddNoteModal,
@@ -36,6 +37,12 @@ const AddNoteModal = ({
   );
   const [isvalid, setisvalid] = React.useState(false);
   const [errTxt, seterrTxt] = React.useState('');
+  const [internetConnection, setinternetConnection] = React.useState(false);
+
+  NetInfo.fetch().then(state => {
+    // setConnectionStatus(state.type);
+    setinternetConnection(state.isConnected);
+  });
 
   const WorkFlowaddNoteFun = async Item => {
     console.log(Item, 'line42');
@@ -49,25 +56,28 @@ const AddNoteModal = ({
       console.log('error 1', Input);
       setisvalid(true);
     } else {
-      // console.log('error 2');
-      // try {
-      //   const res = await addWorkFlowNotesAsync(
-      //     sono,
-      //     workordworkFlowId,
-      //     workordStepId,
-      //     user,
-      //     Input,
-      //   );
-      //   if (res?.success) {
-      //     handleAddNoteModal();
-      //     // setDiscription('');
-      //     setisvalid(false);
-      //     handleAddedNote(res.data);
-      //   } else {
-      //     setisvalid(true);
-      //     seterrTxt(res.reason);
-      //   }
-      // } catch (err) {}
+      console.log('error 2');
+      if (internetConnection) {
+        try {
+          const res = await addWorkFlowNotesAsync(
+            sono,
+            workordworkFlowId,
+            workordStepId,
+            user,
+            Input,
+          );
+          if (res?.success) {
+            handleAddNoteModal();
+            // setDiscription('');
+            setisvalid(false);
+            handleAddedNote(res.data);
+          } else {
+            setisvalid(true);
+            seterrTxt(res.reason);
+          }
+        } catch (err) {}
+      }
+
       const date = new Date();
       console.log(date, 'line76');
       const notesFinalArray = await getnotesDetails(

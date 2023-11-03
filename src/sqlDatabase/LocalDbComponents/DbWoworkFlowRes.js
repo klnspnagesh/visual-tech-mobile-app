@@ -66,6 +66,7 @@ export const getworkflows = workflow_id => {
           for (let i = 0; i < res.rows.length; i++) {
             workflows.push(res.rows.item(i));
           }
+          console.log(workflows, 'line69linesteps');
           resolve(workflows); // Resolve the promise with the data
         },
         (tx, error) => {
@@ -86,6 +87,7 @@ export const getworkflows = workflow_id => {
 //     });
 
 export const getworkflowsteps = (workflow_id, step_id) => {
+  console.log(workflow_id, step_id, 'line89wfsteps');
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {
       tx.executeSql(
@@ -96,6 +98,7 @@ export const getworkflowsteps = (workflow_id, step_id) => {
           for (let i = 0; i < res.rows.length; i++) {
             workflowsteps.push(res.rows.item(i));
           }
+          console.log(workflowsteps, 'linesteps99');
           resolve(workflowsteps); // Resolve the promise with the data
         },
         (tx, error) => {
@@ -178,7 +181,7 @@ const woresponse = async sono => {
       let workflows = [];
       await getworkflows(woworkflowitem.workflow_id).then(workflowresult => {
         workflows = workflowresult[0];
-        console.log(workflows, 'line176');
+        console.log(workflowresult, 'line176');
       });
       console.log('line329');
       const setPromises = workorderstep.map(async wostepitem => {
