@@ -5,6 +5,18 @@ import {Platform} from 'react-native';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
+import Strings from '../../utils/Strings';
+import {WoDetailsStyles} from '../../screens/workorderdetails/WoDetailsStyles';
+import Icon from 'react-native-vector-icons/Ionicons';
+import {
+  FontsFamily,
+  FontsValues,
+  IconSizes,
+  paddingValues,
+} from '../../utils/Values';
+import Colors from '../../utils/Colors';
+import TransactionList from './TransactionList';
+
 const DbTransaction = () => {
   const [TransactionData, SetTransactionData] = React.useState([]);
 
@@ -29,37 +41,11 @@ const DbTransaction = () => {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <View style={styles.headerCell}>
-          <Text style={styles.headerText}>Table Name</Text>
-        </View>
-        <View style={styles.headerCell}>
-          <Text style={styles.headerText}>Transaction Id</Text>
-        </View>
-        <View style={styles.headerCell}>
-          <Text style={styles.headerText}>Server Sync</Text>
-        </View>
-      </View>
       {TransactionData.length > 0 ? (
         <FlatList
           data={TransactionData}
           keyExtractor={(item, index) => index.toString()}
-          renderItem={({item}) => (
-            <View style={styles.row}>
-              <View style={styles.cell}>
-                <Text style={styles.value}>{item.table_name}</Text>
-              </View>
-              <View style={styles.cell}>
-                <Text style={styles.value}>{item.transaction_id}</Text>
-              </View>
-              {/* <View style={styles.cell}>
-                <Text style={styles.value}>{item.server_sync}</Text>
-                <TouchableOpacity style={styles.syncButton}>
-                  <Text style={styles.syncButtonText}>sync</Text>
-                </TouchableOpacity>
-              </View> */}
-            </View>
-          )}
+          renderItem={({item}) => <TransactionList item={item} />}
         />
       ) : (
         <View style={styles.noData}>

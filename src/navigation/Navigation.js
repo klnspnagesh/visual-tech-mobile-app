@@ -180,6 +180,9 @@ const HomepageStack = () => (
       component={DbTransaction}
       options={{
         headerShown: true,
+        headerStyle: {backgroundColor: Colors.blue_6},
+        headerTitleStyle: {color: Colors.white},
+        headerTintColor: Colors.white,
       }}
     />
     <Stack.Screen
