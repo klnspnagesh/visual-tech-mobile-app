@@ -17,6 +17,7 @@ import {
 import Colors from '../../utils/Colors';
 
 export default function TransactionList({item}) {
+  console.log(item, 'line20');
   const [DetailsExpanded, setDetailsExpanded] = React.useState(false);
 
   const funExpand = expandname => {
@@ -81,7 +82,7 @@ export default function TransactionList({item}) {
                         paddingLeft: paddingValues.PADDING_5,
                         marginTop: 1,
                       }}>
-                      {item.transaction_Id}
+                      {item.transaction_id}
                     </Text>
                   </View>
                 </View>
@@ -146,7 +147,7 @@ export default function TransactionList({item}) {
                   paddingLeft: paddingValues.PADDING_5,
                   marginTop: 1,
                 }}>
-                {item.table_Name}
+                {item.table_name}
               </Text>
             </View>
             <View

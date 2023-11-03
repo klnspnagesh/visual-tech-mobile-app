@@ -107,7 +107,7 @@ const AddNoteModal = ({
                   if (results.rowsAffected > 0) {
                     tx.executeSql(
                       'INSERT INTO Transactions(table_name, transaction_type, index_id, server_sync, server_id) VALUES(?,?,?,?,?)',
-                      ['notes', 'add', results.insertId, 0, 0],
+                      ['notes', 'add', results.insertId, 0, 1],
                       (tx, res) => {
                         console.log(res, 'line10222');
                       },

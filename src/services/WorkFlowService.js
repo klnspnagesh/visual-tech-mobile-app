@@ -131,6 +131,31 @@ export const PostAttachMediaAsync = async inpObj => {
   } catch (error) {}
 };
 
+export const UpdateWorkorderstep = async inpObj => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(
+        APIMETHODS.POST,
+        DEV_NINEPACK_URL + '/workorder_workflow/workorder_step/update',
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${token}`,
+        },
+        JSON.stringify(inpObj),
+      )
+      .then(resp => resp.json())
+      .then(resJson => {
+        console.log(resJson, 'line151');
+        return resJson;
+      });
+    return res;
+  } catch (error) {}
+};
+
 export const deleteWorkFlowAsync = async (
   workflow_id,
   work_order_workflow_id,
@@ -277,6 +302,53 @@ export const getwoWorkflowStepSummary = async () => {
       .then(resp => resp.json())
       .then(resJson => {
         console.log(resJson, 'pppp');
+        return resJson;
+      });
+    return res;
+  } catch (error) {}
+};
+export const InsertWorkorderWorkFlow = async inpObj => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(
+        APIMETHODS.POST,
+        DEV_NINEPACK_URL + '/workorder_workflow/AddWoWorkflow',
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${token}`,
+        },
+        JSON.stringify(inpObj),
+      )
+      .then(resp => resp.json())
+      .then(resJson => {
+        return resJson;
+      });
+    return res;
+  } catch (error) {}
+};
+
+export const InsertWorkorderstep = async inpObj => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(
+        APIMETHODS.POST,
+        DEV_NINEPACK_URL + '/workorder_workflow/AddWoWorkflowSteps',
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${token}`,
+        },
+        JSON.stringify(inpObj),
+      )
+      .then(resp => resp.json())
+      .then(resJson => {
         return resJson;
       });
     return res;
