@@ -30,6 +30,8 @@ import woresponse from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import {useFocusEffect} from '@react-navigation/native';
 import ErrorMsgModal from './WorkFlowModals/ErrorMsgModal';
 import {checkStepRules} from './CheckStepRules';
+import { wostatusasync } from '../../services/WorkOrderService';
+
 
 const WorkFlow = ({route, navigation, title}) => {
   const sono = route.params.sono;
@@ -70,7 +72,7 @@ const WorkFlow = ({route, navigation, title}) => {
   const [internetConnection, setinternetConnection] = React.useState(false);
   const [ErrorMsgVisible, setErrorMsgVisible] = React.useState(false);
   const [ErrorMsg, setErrorMsg] = React.useState(null);
-
+const [stepsError,setStepsError] = React.useState(null);
   NetInfo.fetch().then(state => {
     setinternetConnection(state.isConnected);
   });
@@ -452,21 +454,31 @@ const WorkFlow = ({route, navigation, title}) => {
     setWorkorderworkflowId('');
   };
 
-  const setCompleteWoFun = () => {
-    const checkboxes = [
-      AttachContentCheckbox,
-      NumericCheckbox,
-      CompleteFormCheckbox,
-      YesNoCheckbox,
-      DropdownCheckbox,
-      TableCheckbox,
-    ];
+  const requiredStepsMissed = [];
 
-    if (checkboxes.every(checkbox => checkbox)) {
-      setCompleteWoModalVisible(true);
-    } else {
-      Alert.alert('Complete remaining steps');
+
+  const setCompleteWoFun =async () => {
+    workflows.forEach(workflow => {
+      workflow?.Workflows_steps?.forEach(step => {
+        if (!checkStepRules(step)) {
+          console.log("step",step);
+          requiredStepsMissed.push(step?.name);
+        }
+      });
+    });
+    if(requiredStepsMissed.length >0)
+    {
+            Alert.alert('Please Complete required steps')
+    }else{
+   
+        const res = await wostatusasync(sono, Status.COMPLETED);
+        if (res?.success) {
+  console.log("log: >>",res)
+        }
+   
+      
     }
+  console.log("stepsMissing",requiredStepsMissed);
   };
 
   return (
