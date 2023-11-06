@@ -143,7 +143,7 @@ const WorkFlowSteps = ({
   const [addInput, setaddinput] = React.useState('');
   const [noteState, setNoteState] = React.useState(false);
   const [contentState, setContentState] = React.useState(
-    item?.attachment_list.length > 0 ? true : false,
+    item?.attachment_list?.length > 0 ? true : false,
   );
   const [selectedRadioOption, setSelectedRadioOption] = React.useState(null);
   const [selected, setSelected] = React.useState('');
@@ -417,12 +417,12 @@ const WorkFlowSteps = ({
     selectedDate;
   };
 
-  const handleimgChange = (img, item) => {
-    console.log(item, 'line416');
-    item = [...item.attachment_list, img];
-    setimageget(img);
-    setIsToggleOn(true);
+  const handleimgChange = img => {
+    console.log(item, 'line421');
     item.resallowAttachment = true;
+    item?.attachment_list?.push(img);
+    // setimageget(img);
+    setIsToggleOn(true);
   };
 
   // const handleimgChange = img => {
