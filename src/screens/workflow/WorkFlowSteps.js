@@ -18,6 +18,8 @@ import AttachPickerModal from './WorkFlowModals/AttachPickerModal';
 import Colors from '../../utils/Colors';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import StepNotes from '../workflow/StepNotes';
+import {getWoWorkFlowsCount} from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
+import {checkStepRules} from './CheckStepRules';
 
 import {
   ContentTypes,
@@ -272,9 +274,22 @@ const WorkFlowSteps = ({
     // Item.notes.content = val.content;
     // console.log(Item.notes.content, 'line212');
     console.log(x, 'line212');
+
+    item.resallowNote = true;
     // setShowNotes(true);
     setlocaldbnotes(x);
   };
+
+  // const NoteSuccess = (val, Item) => {
+  //   console.log(val, Item, 'line269');
+  //   let x = [...localdbnotes];
+  //   x[0] = val;
+  //   // Item.notes.content = val.content;
+  //   // console.log(Item.notes.content, 'line212');
+  //   console.log(x, 'line212');
+  //   // setShowNotes(true);
+  //   setlocaldbnotes(x);
+  // };
 
   // const notesArr = await insertnotestoDb(item);
 
@@ -402,11 +417,19 @@ const WorkFlowSteps = ({
     selectedDate;
   };
 
-  const handleimgChange = img => {
+  const handleimgChange = (img, item) => {
+    console.log(item, 'line416');
     item = [...item.attachment_list, img];
     setimageget(img);
     setIsToggleOn(true);
+    item.resallowAttachment = true;
   };
+
+  // const handleimgChange = img => {
+  //   item = [...item.attachment_list, img];
+  //   setimageget(img);
+  //   setIsToggleOn(true);
+  // };
   const handleTakeaPhoto = () => {
     setcameraModalVisible(!cameraModalVisible);
     setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
@@ -462,13 +485,27 @@ const WorkFlowSteps = ({
   };
 
   const handlenoteImageFun = img => {
-    item = [...item.attachment_list, img];
+    item.resallowAttachment = true;
+    console.log(item, 'Calling to store');
+    item?.attachment_list?.push(img);
+
+    // item = [...item.attachment_list, img];
+    console.log(item, 'line491');
     setContentState(true);
-    setimageget(img);
+    //setimageget(img);
     //storeLocalDeviceAttachments(img?.filename, img?.thumbnail);
     console.log('storeLocalDeviceAttachments', img); // Calling to store in local device folder
     setIsToggleOn(true);
   };
+
+  // const handlenoteImageFun = img => {
+  //   item = [...item.attachment_list, img];
+  //   setContentState(true);
+  //   setimageget(img);
+  //   //storeLocalDeviceAttachments(img?.filename, img?.thumbnail);
+  //   console.log('storeLocalDeviceAttachments', img); // Calling to store in local device folder
+  //   setIsToggleOn(true);
+  // };
 
   function chunkArray(arr, size) {
     const chunkedArr = [];
@@ -903,17 +940,11 @@ const WorkFlowSteps = ({
                     </View>
 
                     <TouchableOpacity
-                      onPress={() =>
-                        handleCheckbox(
-                          'AttachContentCheckbox',
-                          stepRules,
-                          stepRequest,
-                        )
-                      }
-                      disabled={AttachContentCheckbox === true ? true : false}
+                      onPress={() => handleCheckbox(item)}
+                      disabled={checkStepRules(item) === true ? true : false}
                       activeOpacity={0.8}>
                       <View style={WorkFlowStyles.checkmarkView}>
-                        {AttachContentCheckbox ? (
+                        {checkStepRules(item) ? (
                           <Icon
                             name={IconNames.CHECKMARK}
                             size={IconSizes.SMALL}
@@ -1111,17 +1142,11 @@ const WorkFlowSteps = ({
                   )} */}
 
                     <TouchableOpacity
-                      onPress={() =>
-                        handleCheckbox(
-                          'NumericCheckbox',
-                          stepRules,
-                          stepRequest,
-                        )
-                      }
-                      disabled={NumericCheckbox === true ? true : false}
+                      onPress={() => handleCheckbox(item)}
+                      disabled={checkStepRules(item) === true ? true : false}
                       activeOpacity={0.8}>
                       <View style={WorkFlowStyles.checkmarkView}>
-                        {NumericCheckbox ? (
+                        {checkStepRules(item) ? (
                           <Icon
                             name={IconNames.CHECKMARK}
                             size={IconSizes.SMALL}
@@ -1370,17 +1395,11 @@ const WorkFlowSteps = ({
                   )} */}
 
                     <TouchableOpacity
-                      onPress={() =>
-                        handleCheckbox(
-                          'CompleteFormCheckbox',
-                          stepRules,
-                          stepRequest,
-                        )
-                      }
-                      disabled={CompleteFormCheckbox === true ? true : false}
+                      onPress={() => handleCheckbox(item)}
+                      disabled={checkStepRules(item) === true ? true : false}
                       activeOpacity={0.8}>
                       <View style={WorkFlowStyles.checkmarkView}>
-                        {CompleteFormCheckbox ? (
+                        {checkStepRules(item) ? (
                           <Icon
                             name={IconNames.CHECKMARK}
                             size={IconSizes.SMALL}
@@ -1588,13 +1607,11 @@ const WorkFlowSteps = ({
                     ''
                   )} */}
                     <TouchableOpacity
-                      onPress={() =>
-                        handleCheckbox('TableCheckbox', stepRules, stepRequest)
-                      }
-                      disabled={TableCheckbox === true ? true : false}
+                      onPress={() => handleCheckbox(item)}
+                      disabled={checkStepRules(item) === true ? true : false}
                       activeOpacity={0.8}>
                       <View style={WorkFlowStyles.checkmarkView}>
-                        {TableCheckbox ? (
+                        {checkStepRules(item) ? (
                           <Icon
                             name={IconNames.CHECKMARK}
                             size={IconSizes.SMALL}
@@ -1790,17 +1807,11 @@ const WorkFlowSteps = ({
                   )} */}
 
                     <TouchableOpacity
-                      onPress={() =>
-                        handleCheckbox(
-                          'DropdownCheckbox',
-                          stepRules,
-                          stepRequest,
-                        )
-                      }
-                      disabled={DropdownCheckbox === true ? true : false}
+                      onPress={() => handleCheckbox(item)}
+                      disabled={checkStepRules(item) === true ? true : false}
                       activeOpacity={0.8}>
                       <View style={WorkFlowStyles.checkmarkView}>
-                        {DropdownCheckbox ? (
+                        {checkStepRules(item) ? (
                           <Icon
                             name={IconNames.CHECKMARK}
                             size={IconSizes.SMALL}
@@ -2036,13 +2047,11 @@ const WorkFlowSteps = ({
                   )} */}
 
                     <TouchableOpacity
-                      onPress={() =>
-                        handleCheckbox('YesNoCheckbox', stepRules, stepRequest)
-                      }
-                      disabled={YesNoCheckbox === true ? true : false}
+                      onPress={() => handleCheckbox(item)}
+                      disabled={checkStepRules(item) === true ? true : false}
                       activeOpacity={0.8}>
                       <View style={WorkFlowStyles.checkmarkView}>
-                        {YesNoCheckbox ? (
+                        {checkStepRules(item) ? (
                           <Icon
                             name={IconNames.CHECKMARK}
                             size={IconSizes.SMALL}
@@ -2279,17 +2288,11 @@ const WorkFlowSteps = ({
                   )} */}
 
                     <TouchableOpacity
-                      onPress={() =>
-                        handleCheckbox(
-                          'CreateEqptCheckbox',
-                          stepRules,
-                          stepRequest,
-                        )
-                      }
-                      disabled={CreateEqptCheckbox === true ? true : false}
+                      onPress={() => handleCheckbox(item)}
+                      disabled={checkStepRules(item) === true ? true : false}
                       activeOpacity={0.8}>
                       <View style={WorkFlowStyles.checkmarkView}>
-                        {CreateEqptCheckbox ? (
+                        {checkStepRules(item) ? (
                           <Icon
                             name={IconNames.CHECKMARK}
                             size={IconSizes.SMALL}

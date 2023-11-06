@@ -1,6 +1,10 @@
 import db from '../../sqlDatabase/SqliteMainDb';
 import React from 'react';
 import {getnotesDetails} from './DbNotes';
+import {getworkFlowsAttachments} from '../../services/WorkFlowService';
+
+// export const getworkFlowsAttachments = React.useCallback(async () => {
+// }, [sono, custNo]);
 
 export const getWoWorkFlow = sono => {
   return new Promise((resolve, reject) => {
@@ -253,6 +257,14 @@ const woresponse = async sono => {
           attachment_list: '',
         });
 
+        let attachments = [];
+
+        const attachment = await getworkFlowsAttachments(
+          sono,
+          wostepitem.workorder_workflow_id,
+          wostepitem.work_order_step_id,
+        );
+        console.log(attachment, 'line267woflowattachments');
         workflow_steps.push({
           workflow_step_id: workflowsteps.step_id,
           workflow_id: workflowsteps.workflow_id,
@@ -282,9 +294,13 @@ const woresponse = async sono => {
           group_sub_number: workflowsteps.group_sub_number,
           integration_field: workflowsteps.integration_field,
           notification_contacts: workflowsteps.notification_contacts,
-          attachment_list: [],
+          attachment_list: attachment?.data?.attachments,
           notes: notesDetails,
           content_note: wostepitem.content_note,
+          required: true,
+          resallowNote: notesDetails.length > 0 ? true : false,
+          resallowAttachment: attachment?.data?.attachments > 0 ? true : false,
+          resallowCustomerView: true,
         });
 
         console.log(workflow_steps, 'resresult');
@@ -303,6 +319,8 @@ const woresponse = async sono => {
         work_order_label: woworkflowitem.label,
         work_order_notes: woworkflowitem.notes,
         tags: [],
+
+        // notes:
         //   tags: tag.map(tagdetail => ({
         //     id: tagdetail['tag_id'] || '',
         //     workorder_id: id || '',

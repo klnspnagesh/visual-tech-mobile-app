@@ -354,3 +354,88 @@ export const InsertWorkorderstep = async inpObj => {
     return res;
   } catch (error) {}
 };
+
+export const getworkFlowsAttachments = async (
+  sono,
+  workorder_workflow_id,
+  work_order_step_id,
+) => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(
+        APIMETHODS.GET,
+        DEV_NINEPACK_URL +
+          `/workorder_workflow/getAttachmentsByStepID/${sono}/${workorder_workflow_id}/${work_order_step_id}`,
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${token}`,
+        },
+      )
+      .then(resp => resp.json())
+      .then(resJson => {
+        console.log(resJson, 'lilne389');
+        return resJson;
+      });
+    return res;
+  } catch (error) {}
+};
+
+// export const getworkFlowsAttachments = async (
+//   sono,
+//   workorder_workflow_id,
+//   work_order_step_id,
+// ) => {
+//   try {
+//     const token = await getUserFromStorageAsync(TOKEN);
+//     const res = await RNFetchBlob.config({
+//       trusty: true,
+//     })
+//       .fetch(
+//         APIMETHODS.GET,
+//         DEV_NINEPACK_URL +
+//           `/workorder_workflow/getAttachmentsByStepID/${sono}/${workorder_workflow_id}/${work_order_step_id}`,
+//         {
+//           'Content-Type': CONTENT_TYPE,
+//           Accept: ACCEPT,
+//           Authorization: `Bearer ${token}`,
+//         },
+//       )
+//       .then(resJson => {
+//         console.log(resJson, 'getwflowattachline380');
+//         return resJson;
+//       })
+//       .catch(_err => {});
+//     return res;
+//   } catch (error) {}
+// };
+
+// export const getworkFlowsAttachments = async (sono,
+//  workorder_workflow_id,
+//  work_order_step_id,) => {
+//   try {
+//     const token = await getUserFromStorageAsync(TOKEN);
+
+//     const headers = {
+//       'Content-Type': CONTENT_TYPE,
+//       Accept: ACCEPT,
+//       Authorization: `Bearer ${token}`,
+//     };
+//     const url = DEV_NINEPACK_URL + '/attachment?step=0&workflow=0&customer=138&workorder=1798&equipment=0&technician=124&company=1001';
+
+//     const response = await fetch(url, {
+//       method: APIMETHODS.GET,
+//       headers: headers,
+//     });
+
+//     if (response.ok) {
+//       const resJson = await response.json();
+//       return resJson;
+//     } else {
+//       throw new Error('Request failed with status ' + response.status);
+//     }
+//   } catch (error) {}
+// };

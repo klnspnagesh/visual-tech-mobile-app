@@ -13,7 +13,7 @@ import CustomText from '../../../components/atoms/CustomText';
 const ForwardImg = '../../../assets/Images/close.png';
 
 const ErrorMsgModal = ({...props}) => {
-  const reasonParts = props?.message?.reason?.split(',');
+  let list = props?.message;
   return (
     <View>
       <Modal
@@ -45,16 +45,11 @@ const ErrorMsgModal = ({...props}) => {
                 </View>
 
                 <View>
-                  {reasonParts?.map((part, index) => (
+                  {list?.map((error, index) => (
                     <View key={index}>
                       <View style={[ErrorMsgModalStyles.prtText]}>
                         <Text style={[ErrorMsgModalStyles.custdescTxtStyle]}>
-                          **
-                          {part.trim() === 'allowNote'
-                            ? 'Note Required'
-                            : part.trim() === 'allowAttachment'
-                            ? 'Attachment Required'
-                            : ''}
+                          **{error}
                         </Text>
                       </View>
                     </View>

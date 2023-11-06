@@ -10,7 +10,7 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import {PDFVIEW} from '../../utils/constants';
 
 const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
-  console.log(media, 'testline13');
+  console.log(media, 'testmedia13');
   const CustNo = route.params.custNo;
   const [imagedata, setimagedata] = React.useState(media);
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
@@ -50,7 +50,7 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
       <View style={styles.mainView}>
         {imagedata?.slice(0, 5).map(it =>
           it?.file_type === 'application/pdf' || it?.file_type === 'pdf' ? (
-            <TouchableOpacity onPress={() => showPdfFun(it)}>
+            <TouchableOpacity>
               <View>
                 <Image
                   source={require('../../assets/Images/pdfIcon.png')}
@@ -67,7 +67,7 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
             </TouchableOpacity>
           ) : (
             <View style={styles.mainView}>
-              <TouchableOpacity key={it.ID} onPress={() => NavigateToImage(it)}>
+              <TouchableOpacity key={it.ID}>
                 <Image
                   source={{uri: it.thumbnail}}
                   style={WorkFlowStyles.stepattachment}

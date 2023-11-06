@@ -66,7 +66,11 @@ const AddNoteModal = ({
             user,
             Input,
           );
+
+          console.log(res, 'line69notes');
           if (res?.success) {
+            Item.notes = [];
+            Item.notes.push(Input);
             handleAddNoteModal();
             // setDiscription('');
             setisvalid(false);
@@ -85,6 +89,7 @@ const AddNoteModal = ({
         Item.work_order_workflow_id,
         Item.workorder_step_id,
       );
+      console.log(notesFinalArray, 'line88notedetails');
       if (notesFinalArray.length === 0) {
         return new Promise((resolve, reject) => {
           console.log(Item, 'line77');
@@ -107,7 +112,7 @@ const AddNoteModal = ({
                   if (results.rowsAffected > 0) {
                     tx.executeSql(
                       'INSERT INTO Transactions(table_name, transaction_type, index_id, server_sync, server_id) VALUES(?,?,?,?,?)',
-                      ['notes', 'add', results.insertId, 0, 1],
+                      ['notes', 'add', results.insertId, 1, 1],
                       (tx, res) => {
                         console.log(res, 'line10222');
                       },
@@ -120,7 +125,6 @@ const AddNoteModal = ({
                     );
 
                     console.log(notesFinalArray, 'line113q');
-
                     handleAddNoteModal();
                     // setDiscription('');
                     setisvalid(false);

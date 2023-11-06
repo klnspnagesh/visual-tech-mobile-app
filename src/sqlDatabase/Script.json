@@ -39,5 +39,6 @@
         "DROP table work_order_workflow",
         "DROP table work_Flows",
         "DROP table workflow_step_choice"
+
     ]
 }

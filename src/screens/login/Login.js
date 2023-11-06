@@ -30,7 +30,7 @@ import {
   insertWorkorderWorkflows,
   insertWorkorderWorkflowstep,
 } from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
-import localdbStepSummary from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
+import {localdbStepSummary} from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import localdbStepChoice from '../../sqlDatabase/LocalDbComponents/DbWorkFlowStepChoice';
 
 const CompanyImg = '../../assets/Images/company.png';

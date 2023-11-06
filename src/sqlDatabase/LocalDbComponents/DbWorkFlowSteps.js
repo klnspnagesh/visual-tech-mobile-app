@@ -1,7 +1,7 @@
 import db from '../SqliteMainDb';
 import {getStepsSummary} from '../../services/WorkFlowService';
 
-const localdbStepSummary = async () => {
+export const localdbStepSummary = async () => {
   console.log('dbsteps');
   const workOrderStepsSummary = await getStepsSummary();
   console.log(workOrderStepsSummary.data.stepsSummary, 'Summary');
@@ -58,4 +58,26 @@ const localdbStepSummary = async () => {
     }
   });
 };
-export default localdbStepSummary;
+export const getWoWorkFlowsCount = async () => {
+  try {
+    return await new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT COUNT(*) AS count FROM work_order_workflow',
+          [],
+          (tx, results) => {
+            const count = results.rows.item(0).count; // Retrieve the count value
+            console.log(count, 'line69getcount'); // Log the count
+            resolve(count);
+          },
+          error => {
+            console.log('Error counting rows', error);
+            reject(error);
+          },
+        );
+      });
+    });
+  } catch (error) {
+    console.log(error);
+  }
+};

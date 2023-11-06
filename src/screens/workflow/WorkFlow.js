@@ -78,86 +78,229 @@ const WorkFlow = ({route, navigation, title}) => {
   // React.useEffect(() => {
   //   getUpdatedWF();
   // }, [getUpdatedWF]);
-
-  const handleCheckbox = (value, stepRules, stepRequest) => {
-    switch (value) {
-      case 'AttachContentCheckbox':
-        let AttachContentRules = checkStepRules(stepRules, stepRequest);
-        AttachContentRules?.transaction
-          ? setAttachContentCheckbox(!AttachContentCheckbox)
-          : (() => {
-              setErrorMsgVisible(!ErrorMsgVisible);
-              setErrorMsg(AttachContentRules);
-            })();
-
-        break;
-      case 'NumericCheckbox':
-        console.log(value);
-
-        let NumericCheckboxRules = checkStepRules(stepRules, stepRequest);
-        NumericCheckboxRules?.transaction
-          ? setNumericCheckbox(!NumericCheckbox)
-          : (() => {
-              setErrorMsgVisible(!ErrorMsgVisible);
-              setErrorMsg(NumericCheckboxRules);
-            })();
-        break;
-      case 'CompleteFormCheckbox':
-        console.log(value);
-        let CompleteFormCheckboxRules = checkStepRules(stepRules, stepRequest);
-        CompleteFormCheckboxRules?.transaction
-          ? setCompleteFormCheckbox(!CompleteFormCheckbox)
-          : (() => {
-              setErrorMsgVisible(!ErrorMsgVisible);
-              setErrorMsg(CompleteFormCheckboxRules);
-            })();
-        break;
-      case 'YesNoCheckbox':
-        console.log(value);
-        let YesNoCheckboxRules = checkStepRules(stepRules, stepRequest);
-        YesNoCheckboxRules?.transaction
-          ? setYesNoCheckbox(!YesNoCheckbox)
-          : (() => {
-              setErrorMsgVisible(!ErrorMsgVisible);
-              setErrorMsg(YesNoCheckboxRules);
-            })();
-
-        break;
-      case 'TableCheckbox':
-        console.log(value);
-        let TableCheckboxRules = checkStepRules(stepRules, stepRequest);
-        TableCheckboxRules?.transaction
-          ? setTableCheckbox(!TableCheckbox)
-          : (() => {
-              setErrorMsgVisible(!ErrorMsgVisible);
-              setErrorMsg(TableCheckboxRules);
-            })();
-        break;
-      case 'CreateEqptCheckbox':
-        console.log(value);
-        let CreateEqptCheckboxRules = checkStepRules(stepRules, stepRequest);
-        CreateEqptCheckboxRules?.transaction
-          ? setCreateEqptCheckbox(!CreateEqptCheckbox)
-          : (() => {
-              setErrorMsgVisible(!ErrorMsgVisible);
-              setErrorMsg(CreateEqptCheckboxRules);
-            })();
-        break;
-      case 'DropdownCheckbox':
-        console.log(value);
-        let DropdownCheckboxRules = checkStepRules(stepRules, stepRequest);
-        DropdownCheckboxRules?.transaction
-          ? setDropdownCheckbox(!DropdownCheckbox)
-          : (() => {
-              setErrorMsgVisible(!ErrorMsgVisible);
-              setErrorMsg(DropdownCheckboxRules);
-            })();
-
-        break;
-      default:
-        break;
+  const handleCheckbox = item => {
+    let AttachContentRules = [];
+    console.log(item, 'line94');
+    if (item.required === true && item.resallowNote === false) {
+      setErrorMsgVisible(!ErrorMsgVisible);
+      AttachContentRules.push('Note Required');
     }
+    if (item.required === true && item.resallowAttachment === false) {
+      setErrorMsgVisible(!ErrorMsgVisible);
+      AttachContentRules.push('Attachment Required');
+    }
+    if (item.required === true && item.resallowCustomerView === false) {
+      setErrorMsgVisible(!ErrorMsgVisible);
+      AttachContentRules.push('Customer Share Required');
+    }
+    if (
+      (item.required === true && item.content_note === null) ||
+      item.content_note === ''
+    ) {
+      setErrorMsgVisible(!ErrorMsgVisible);
+      AttachContentRules.push('Please Enter Value');
+    }
+    setErrorMsg(AttachContentRules);
+
+    // switch (value) {
+    //   case 'AttachContentCheckbox':
+    //     let AttachContentRules = checkStepRules(stepRules, stepRequest);
+    //     AttachContentRules?.transaction
+    //       ? setAttachContentCheckbox(!AttachContentCheckbox)
+    //       : (() => {
+    //           setErrorMsgVisible(!ErrorMsgVisible);
+    //           setErrorMsg(AttachContentRules);
+    //         })();
+
+    //     break;
+    //   case 'NumericCheckbox':
+    //     console.log(value);
+
+    //     let NumericCheckboxRules = checkStepRules(
+    //       stepRules,
+    //       stepRequest,
+    //       'Add Input Numeric Required',
+    //     );
+    //     NumericCheckboxRules?.transaction
+    //       ? setNumericCheckbox(!NumericCheckbox)
+    //       : (() => {
+    //           setErrorMsgVisible(!ErrorMsgVisible);
+    //           setErrorMsg(NumericCheckboxRules);
+    //         })();
+    //     break;
+    //   case 'CompleteFormCheckbox':
+    //     console.log(value);
+    //     let CompleteFormCheckboxRules = checkStepRules(stepRules, stepRequest);
+    //     CompleteFormCheckboxRules?.transaction
+    //       ? setCompleteFormCheckbox(!CompleteFormCheckbox)
+    //       : (() => {
+    //           setErrorMsgVisible(!ErrorMsgVisible);
+    //           setErrorMsg(CompleteFormCheckboxRules);
+    //         })();
+    //     break;
+    //   case 'YesNoCheckbox':
+    //     console.log(value);
+    //     let YesNoCheckboxRules = checkStepRules(
+    //       stepRules,
+    //       stepRequest,
+    //       'Yes/No Selection Required',
+    //     );
+    //     YesNoCheckboxRules?.transaction
+    //       ? setYesNoCheckbox(!YesNoCheckbox)
+    //       : (() => {
+    //           setErrorMsgVisible(!ErrorMsgVisible);
+    //           setErrorMsg(YesNoCheckboxRules);
+    //         })();
+
+    //     break;
+    //   case 'TableCheckbox':
+    //     console.log(value);
+    //     let TableCheckboxRules = checkStepRules(stepRules, stepRequest);
+    //     TableCheckboxRules?.transaction
+    //       ? setTableCheckbox(!TableCheckbox)
+    //       : (() => {
+    //           setErrorMsgVisible(!ErrorMsgVisible);
+    //           setErrorMsg(TableCheckboxRules);
+    //         })();
+    //     break;
+    //   case 'CreateEqptCheckbox':
+    //     console.log(value);
+    //     let CreateEqptCheckboxRules = checkStepRules(
+    //       stepRules,
+    //       stepRequest,
+    //       'Scan Data Required',
+    //     );
+    //     CreateEqptCheckboxRules?.transaction
+    //       ? setCreateEqptCheckbox(!CreateEqptCheckbox)
+    //       : (() => {
+    //           setErrorMsgVisible(!ErrorMsgVisible);
+    //           setErrorMsg(CreateEqptCheckboxRules);
+    //         })();
+    //     break;
+    //   case 'DropdownCheckbox':
+    //     console.log(value);
+    //     let DropdownCheckboxRules = checkStepRules(
+    //       stepRules,
+    //       stepRequest,
+    //       'Dropdown Selection Required',
+    //     );
+    //     DropdownCheckboxRules?.transaction
+    //       ? setDropdownCheckbox(!DropdownCheckbox)
+    //       : (() => {
+    //           setErrorMsgVisible(!ErrorMsgVisible);
+    //           setErrorMsg(DropdownCheckboxRules);
+    //         })();
+
+    //     break;
+    //   // case 'checkbox1':
+    //   //   console.log(value);
+    //   //   setCheckbox1(!checkbox1);
+    //   //   break;
+    //   // case 'checkbox2':
+    //   //   console.log(value);
+    //   //   setCheckbox2(!checkbox2);
+    //   //   break;
+    //   // case 'checkbox3':
+    //   //   console.log(value);
+    //   //   setCheckbox3(!checkbox3);
+    //   //   break;
+    //   // case 'checkbox4':
+    //   //   console.log(value);
+    //   //   setCheckbox4(!checkbox4);
+    //   //   break;
+    //   // case 'checkbox5':
+    //   //   console.log(value);
+    //   //   setCheckbox5(!checkbox5);
+    //   //   break;
+    //   // case 'checkbox6':
+    //   //   console.log(value);
+    //   //   setCheckbox6(!checkbox6);
+    //   //   break;
+
+    //   default:
+    //     break;
+    // }
   };
+
+  // const handleCheckbox = (value, stepRules, stepRequest) => {
+  //   switch (value) {
+  //     case 'AttachContentCheckbox':
+  //       let AttachContentRules = checkStepRules(stepRules, stepRequest);
+  //       AttachContentRules?.transaction
+  //         ? setAttachContentCheckbox(!AttachContentCheckbox)
+  //         : (() => {
+  //             setErrorMsgVisible(!ErrorMsgVisible);
+  //             setErrorMsg(AttachContentRules);
+  //           })();
+
+  //       break;
+  //     case 'NumericCheckbox':
+  //       console.log(value);
+
+  //       let NumericCheckboxRules = checkStepRules(stepRules, stepRequest);
+  //       NumericCheckboxRules?.transaction
+  //         ? setNumericCheckbox(!NumericCheckbox)
+  //         : (() => {
+  //             setErrorMsgVisible(!ErrorMsgVisible);
+  //             setErrorMsg(NumericCheckboxRules);
+  //           })();
+  //       break;
+  //     case 'CompleteFormCheckbox':
+  //       console.log(value);
+  //       let CompleteFormCheckboxRules = checkStepRules(stepRules, stepRequest);
+  //       CompleteFormCheckboxRules?.transaction
+  //         ? setCompleteFormCheckbox(!CompleteFormCheckbox)
+  //         : (() => {
+  //             setErrorMsgVisible(!ErrorMsgVisible);
+  //             setErrorMsg(CompleteFormCheckboxRules);
+  //           })();
+  //       break;
+  //     case 'YesNoCheckbox':
+  //       console.log(value);
+  //       let YesNoCheckboxRules = checkStepRules(stepRules, stepRequest);
+  //       YesNoCheckboxRules?.transaction
+  //         ? setYesNoCheckbox(!YesNoCheckbox)
+  //         : (() => {
+  //             setErrorMsgVisible(!ErrorMsgVisible);
+  //             setErrorMsg(YesNoCheckboxRules);
+  //           })();
+
+  //       break;
+  //     case 'TableCheckbox':
+  //       console.log(value);
+  //       let TableCheckboxRules = checkStepRules(stepRules, stepRequest);
+  //       TableCheckboxRules?.transaction
+  //         ? setTableCheckbox(!TableCheckbox)
+  //         : (() => {
+  //             setErrorMsgVisible(!ErrorMsgVisible);
+  //             setErrorMsg(TableCheckboxRules);
+  //           })();
+  //       break;
+  //     case 'CreateEqptCheckbox':
+  //       console.log(value);
+  //       let CreateEqptCheckboxRules = checkStepRules(stepRules, stepRequest);
+  //       CreateEqptCheckboxRules?.transaction
+  //         ? setCreateEqptCheckbox(!CreateEqptCheckbox)
+  //         : (() => {
+  //             setErrorMsgVisible(!ErrorMsgVisible);
+  //             setErrorMsg(CreateEqptCheckboxRules);
+  //           })();
+  //       break;
+  //     case 'DropdownCheckbox':
+  //       console.log(value);
+  //       let DropdownCheckboxRules = checkStepRules(stepRules, stepRequest);
+  //       DropdownCheckboxRules?.transaction
+  //         ? setDropdownCheckbox(!DropdownCheckbox)
+  //         : (() => {
+  //             setErrorMsgVisible(!ErrorMsgVisible);
+  //             setErrorMsg(DropdownCheckboxRules);
+  //           })();
+
+  //       break;
+  //     default:
+  //       break;
+  //   }
+  // };
 
   // const getUpdatedWF = React.useCallback(async () => {
   //   if (route.params?.screenName) {
