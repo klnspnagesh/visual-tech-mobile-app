@@ -112,3 +112,40 @@ export const insertWorkorderWorkflowstep = async () => {
   console.log(workflowstepSummaryPromises, 'WORKFLOWPROMISES');
   return Promise.all(workflowstepSummaryPromises);
 };
+
+export const deleteWorkorderWorkflows = async item => {
+  return new Promise(async (resolve, reject) => {
+    try {
+      db.transaction(async tx => {
+        tx.executeSql(
+          'DELETE FROM work_order_workflow WHERE work_order_workflow_id = ?',
+          [item],
+          async (tx, results) => {
+            console.log('WorkorderWorkflow deleted', results);
+            if (results.rowsAffected > 0) {
+              tx.executeSql(
+                'DELETE FROM work_order_step WHERE workorder_workflow_id = ?',
+                [item],
+                async (tx, res) => {
+                  console.log('line132', res);
+                  tx.executeSql(
+                    'DELETE FROM notes WHERE workorder_workflow_id = ?',
+                    [item],
+                    async (tx, notesres) => {
+                      console.log('line138', notesres);
+                      resolve(true);
+                    },
+                  );
+                  resolve(true);
+                },
+              );
+            }
+          },
+        );
+      });
+    } catch (error) {
+      console.log('Error in deleteWorkorderWorkflows', error);
+      reject(false);
+    }
+  });
+};

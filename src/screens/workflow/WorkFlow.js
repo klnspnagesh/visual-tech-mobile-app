@@ -30,8 +30,8 @@ import woresponse from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import {useFocusEffect} from '@react-navigation/native';
 import ErrorMsgModal from './WorkFlowModals/ErrorMsgModal';
 import {checkStepRules} from './CheckStepRules';
-import { wostatusasync } from '../../services/WorkOrderService';
-
+import {wostatusasync} from '../../services/WorkOrderService';
+import {deleteWorkorderWorkflows} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 
 const WorkFlow = ({route, navigation, title}) => {
   const sono = route.params.sono;
@@ -72,7 +72,7 @@ const WorkFlow = ({route, navigation, title}) => {
   const [internetConnection, setinternetConnection] = React.useState(false);
   const [ErrorMsgVisible, setErrorMsgVisible] = React.useState(false);
   const [ErrorMsg, setErrorMsg] = React.useState(null);
-const [stepsError,setStepsError] = React.useState(null);
+  const [stepsError, setStepsError] = React.useState(null);
   NetInfo.fetch().then(state => {
     setinternetConnection(state.isConnected);
   });
@@ -356,7 +356,10 @@ const [stepsError,setStepsError] = React.useState(null);
     setExpandedLabel(data);
   };
 
-  const handleDeleteWorkflow = it => {
+  const handleDeleteWorkflow = async it => {
+    console.log(it, 'line360');
+    // const res = await deleteWorkorderWorkflows(it);
+    // console.log(res, 'line362');
     setdeleteobj(it);
     setdelWorkflowId(it.workflow_id);
     setworkordWrkflowId(it.work_order_workflow_id);
@@ -385,13 +388,17 @@ const [stepsError,setStepsError] = React.useState(null);
       delworkordWrkflowId,
       sono,
     );
+
     if (res.success) {
-      Alert.alert(Strings.DELETESUCCESS);
-      const deletedWFArr = workflows.filter(
-        item => item.work_order_workflow_id !== delworkordWrkflowId,
-      );
-      setworkflows(deletedWFArr);
-      SetDeleteWorkFlowModalVisible(false);
+      const res = await deleteWorkorderWorkflows(delworkordWrkflowId);
+      if (res) {
+        Alert.alert(Strings.DELETESUCCESS);
+        const deletedWFArr = workflows.filter(
+          item => item.work_order_workflow_id !== delworkordWrkflowId,
+        );
+        setworkflows(deletedWFArr);
+        SetDeleteWorkFlowModalVisible(false);
+      }
     }
   }, [delworkflowId, delworkordWrkflowId, sono, workflows]);
 
@@ -456,29 +463,24 @@ const [stepsError,setStepsError] = React.useState(null);
 
   const requiredStepsMissed = [];
 
-
-  const setCompleteWoFun =async () => {
+  const setCompleteWoFun = async () => {
     workflows.forEach(workflow => {
       workflow?.Workflows_steps?.forEach(step => {
         if (!checkStepRules(step)) {
-          console.log("step",step);
+          console.log('step', step);
           requiredStepsMissed.push(step?.name);
         }
       });
     });
-    if(requiredStepsMissed.length >0)
-    {
-            Alert.alert('Please Complete required steps')
-    }else{
-   
-        const res = await wostatusasync(sono, Status.COMPLETED);
-        if (res?.success) {
-  console.log("log: >>",res)
-        }
-   
-      
+    if (requiredStepsMissed.length > 0) {
+      Alert.alert('Please Complete required steps');
+    } else {
+      const res = await wostatusasync(sono, Status.COMPLETED);
+      if (res?.success) {
+        console.log('log: >>', res);
+      }
     }
-  console.log("stepsMissing",requiredStepsMissed);
+    console.log('stepsMissing', requiredStepsMissed);
   };
 
   return (

@@ -2,6 +2,7 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import React from 'react';
 import {getnotesDetails} from './DbNotes';
 import {getworkFlowsAttachments} from '../../services/WorkFlowService';
+import {getAttachmentDetails} from './DbAttachments';
 
 // export const getworkFlowsAttachments = React.useCallback(async () => {
 // }, [sono, custNo]);
@@ -210,11 +211,19 @@ const woresponse = async sono => {
           wostepitem.work_order_step_id,
         );
 
-        const [workflowstepsres, choiceRes, notesDetails] = await Promise.all([
-          fetchWorkflowSteps,
-          fetchWorkflowChoice,
-          fetchnotesDetails,
-        ]);
+        const fetchattachmentDetails = getAttachmentDetails(
+          sono,
+          wostepitem.workorder_workflow_id,
+          wostepitem.work_order_step_id,
+        );
+        console.log(fetchattachmentDetails, 'fetchattachmentDetails');
+        const [workflowstepsres, choiceRes, notesDetails, attachmentDetails] =
+          await Promise.all([
+            fetchWorkflowSteps,
+            fetchWorkflowChoice,
+            fetchnotesDetails,
+            fetchattachmentDetails,
+          ]);
 
         workflowsteps = workflowstepsres[0];
         workflow_choice = choiceRes;
@@ -257,14 +266,14 @@ const woresponse = async sono => {
           attachment_list: '',
         });
 
-        let attachments = [];
+        // let attachments = [];
 
-        const attachment = await getworkFlowsAttachments(
-          sono,
-          wostepitem.workorder_workflow_id,
-          wostepitem.work_order_step_id,
-        );
-        console.log(attachment, 'line267woflowattachments');
+        // const attachment = await getworkFlowsAttachments(
+        //   sono,
+        //   wostepitem.workorder_workflow_id,
+        //   wostepitem.work_order_step_id,
+        // );
+        console.log(attachmentDetails, 'line267woflowattachments');
         workflow_steps.push({
           workflow_step_id: workflowsteps.step_id,
           workflow_id: workflowsteps.workflow_id,
@@ -294,12 +303,12 @@ const woresponse = async sono => {
           group_sub_number: workflowsteps.group_sub_number,
           integration_field: workflowsteps.integration_field,
           notification_contacts: workflowsteps.notification_contacts,
-          attachment_list: attachment?.data?.attachments,
+          attachment_list: attachmentDetails,
           notes: notesDetails,
           content_note: wostepitem.content_note,
           required: true,
           resallowNote: notesDetails.length > 0 ? true : false,
-          resallowAttachment: attachment?.data?.attachments > 0 ? true : false,
+          resallowAttachment: attachmentDetails.length > 0 ? true : false,
           resallowCustomerView: true,
         });
 

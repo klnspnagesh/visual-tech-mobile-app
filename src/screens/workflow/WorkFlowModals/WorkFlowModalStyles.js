@@ -51,9 +51,9 @@ export const WorkFlowModalStyles = StyleSheet.create({
   },
   addworkflowHeadermodalView: {
     backgroundColor: Colors.white,
-    height: 220,
+    height: 240,
     width: (WINDOWWIDTH * 85) / 100,
-     borderRadius: 5,
+    borderRadius: 5,
     marginTop: 4,
   },
   headertext: {

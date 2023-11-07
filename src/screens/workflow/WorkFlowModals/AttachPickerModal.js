@@ -25,6 +25,8 @@ import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {PostAttachMediaAsync} from '../../../services/WorkFlowService';
 import {PickerTypes} from '../../../utils/constants';
 import Loader from '../../../utils/Loader';
+import {storeLocalDeviceAttachments} from '../../../services/LocalDeviceStorage';
+import insertattachmentlistFn from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 
 const AttachPickerModal = ({
   handleAttachPickerModal,
@@ -38,11 +40,14 @@ const AttachPickerModal = ({
   handleVideoPageNavigation,
 }) => {
   const {sono, custNo} = route.params;
+  console.log(selectedStep, 'line42selectedstep');
 
   const [selectedDocument, setSelectedDocument] = React.useState({});
   const [loading, setLoading] = React.useState(false);
 
   const openDocumentPicker = async type => {
+    const companyId = await getUserFromStorageAsync('companyId');
+    const user = await getUserFromStorageAsync(Strings.EMPID);
     try {
       let res;
       setLoading(true);
@@ -54,6 +59,37 @@ const AttachPickerModal = ({
           res = await DocumentPicker.pick({
             type: [DocumentPicker.types.allFiles],
           });
+          console.log(res, 'line58res');
+          const inpObj = {
+            file_type: res[0].type,
+            filename: selectedStep.workorder_step_id + '_' + res[0].name,
+            content: res[0].uri,
+            technician: JSON.parse(user),
+            customer: custNo,
+            workorder: sono,
+            equipment: 0,
+            workorder_workflow: selectedStep?.work_order_workflow_id,
+            workorder_step: selectedStep?.workorder_step_id,
+          };
+          console.log(
+            inpObj.filename,
+            inpObj.file_type,
+            inpObj.workorder,
+            inpObj.customer,
+            companyId,
+            inpObj.technician,
+            inpObj.equipment,
+            'line81inputobj',
+          );
+
+          // console.log(item, inpObj, localfileattachments, conpanyId, 'Line3277');
+          const localAttachFun = await insertattachmentlistFn(
+            selectedStep,
+            inpObj,
+            inpObj.content,
+            companyId,
+          );
+          console.log(localAttachFun, 'line92final');
           PostAttachmentMedia(res[0]);
           break;
         case PickerTypes.PICKERAUDIO:
@@ -80,6 +116,7 @@ const AttachPickerModal = ({
   };
 
   const PostAttachmentMedia = async item => {
+    console.log(item, 'line84postapi', selectedStep);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const base64Content = await RNFS.readFile(item.uri, 'base64');
     console.log('PostAttachMediaAsync', base64Content);
@@ -94,7 +131,6 @@ const AttachPickerModal = ({
       workorder_workflow: selectedStep?.work_order_workflow_id,
       workorder_step: selectedStep?.workorder_step_id,
     };
-
     const res = await PostAttachMediaAsync(inpObj);
     if (res.success) {
       mediapicker === 'true' && handleMediaImg(res?.data?.attachment);

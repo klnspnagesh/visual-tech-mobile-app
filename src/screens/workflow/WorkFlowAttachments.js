@@ -48,8 +48,9 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
   return (
     <View>
       <View style={styles.mainView}>
+        {console.log(imagedata, 'imagedata51')}
         {imagedata?.slice(0, 5).map(it =>
-          it?.file_type === 'application/pdf' || it?.file_type === 'pdf' ? (
+          it?.thumbnail?.includes('application/pdf') ? (
             <TouchableOpacity onPress={() => showPdfFun(it)}>
               <View>
                 <Image
@@ -60,9 +61,9 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                     width: 50,
                   }}
                 />
-                <Text numberOfLines={2} style={{width: 85, fontWeight: 'bold'}}>
+                {/* <Text numberOfLines={2} style={{width: 85, fontWeight: 'bold'}}>
                   {it?.attachment_name}
-                </Text>
+                </Text> */}
               </View>
             </TouchableOpacity>
           ) : (

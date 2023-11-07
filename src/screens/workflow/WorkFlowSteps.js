@@ -76,6 +76,7 @@ import RNFetchBlob from 'rn-fetch-blob';
 import {getnotesDetails} from '../../sqlDatabase/LocalDbComponents/DbNotes';
 import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import NetInfo from '@react-native-community/netinfo';
+import insertattachmentlistFn from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 const WorkFlowSteps = ({
   item,
   checked: defaultChecked,
@@ -295,6 +296,8 @@ const WorkFlowSteps = ({
 
   const PostAttachmentMedia = async (data, type) => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
+    const conpanyId = await getUserFromStorageAsync('companyId');
+
     const fileName = data.uri.split('/').pop();
     const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
     const imageObj = {
@@ -304,7 +307,7 @@ const WorkFlowSteps = ({
     };
     const inpObj = {
       file_type: imageObj.fileType,
-      filename: imageObj.fileName,
+      filename: item.workorder_step_id + '_' + imageObj.fileName,
       content: imageObj.base64,
       technician: JSON.parse(user),
       customer: route.params.custNo,
@@ -313,6 +316,19 @@ const WorkFlowSteps = ({
       workorder_workflow: item?.work_order_workflow_id,
       workorder_step: item?.workorder_step_id,
     };
+    console.log(item, 'line316item');
+    const localfileattachments = await storeLocalDeviceAttachments(
+      item.workorder_step_id + '_' + inpObj.filename,
+      inpObj.content,
+    );
+    console.log(item, inpObj, localfileattachments, conpanyId, 'Line3277');
+    const localAttachFun = await insertattachmentlistFn(
+      item,
+      inpObj,
+      localfileattachments,
+      conpanyId,
+    );
+    console.log(localAttachFun, 'line320');
     const res = await PostAttachMediaAsync(inpObj);
     console.log(res, inpObj, 'resolution');
     if (res.success) {
@@ -493,7 +509,12 @@ const WorkFlowSteps = ({
     console.log(item, 'line491');
     setContentState(true);
     //setimageget(img);
-    //storeLocalDeviceAttachments(img?.filename, img?.thumbnail);
+
+    let thumbnail = img?.thumbnail.split(',').pop();
+    let filename = item.workorder_step_id + '_' + img?.filename;
+    storeLocalDeviceAttachments(filename, thumbnail);
+
+    // storeLocalDeviceAttachments(img?.filename, thumbnail);
     console.log('storeLocalDeviceAttachments', img); // Calling to store in local device folder
     setIsToggleOn(true);
   };

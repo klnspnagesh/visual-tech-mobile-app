@@ -69,11 +69,13 @@ const CameraModal = ({
                 </View>
 
                 <View style={styles.buttonsView}>
-                  <View style={styles.capture}>
-                    <TouchableOpacity onPress={() => takePicture(camera)}>
+                  <TouchableOpacity
+                    style={styles.capture}
+                    onPress={() => takePicture(camera)}>
+                    <View>
                       <Text style={styles.cancelbutton}>{Strings.CAPTURE}</Text>
-                    </TouchableOpacity>
-                  </View>
+                    </View>
+                  </TouchableOpacity>
 
                   <View style={styles.capture}>
                     <TouchableOpacity onPress={handleCameraModal}>
