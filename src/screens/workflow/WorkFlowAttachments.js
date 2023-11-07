@@ -50,7 +50,7 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
       <View style={styles.mainView}>
         {console.log(imagedata, 'imagedata51')}
         {imagedata?.slice(0, 5).map(it =>
-          it?.thumbnail?.includes('application/pdf') ? (
+          it?.thumbnail?.includes('application') ? (
             <TouchableOpacity onPress={() => showPdfFun(it)}>
               <View>
                 <Image

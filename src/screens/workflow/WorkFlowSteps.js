@@ -434,7 +434,7 @@ const WorkFlowSteps = ({
   };
 
   const handleimgChange = img => {
-    console.log(item, 'line421');
+    console.log(item, img, 'line421');
     item.resallowAttachment = true;
     item?.attachment_list?.push(img);
     // setimageget(img);

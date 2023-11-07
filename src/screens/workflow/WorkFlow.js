@@ -34,6 +34,7 @@ import {wostatusasync} from '../../services/WorkOrderService';
 import {deleteWorkorderWorkflows} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import RNFetchBlob from 'rn-fetch-blob';
 import RNFS from 'react-native-fs';
+import WorkflowErrorModal from './WorkFlowModals/WorkflowErrorModal';
 
 const WorkFlow = ({route, navigation, title, handleWoStatusFun}) => {
   const sono = route.params.sono;
@@ -54,7 +55,6 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun}) => {
     React.useState(false);
   const [workflows, setworkflows] = React.useState([]);
   const [expandedLabel, setExpandedLabel] = React.useState([]);
-  const [localFolders, setLocalFolders] = React.useState([]);
 
   const [loading, setLoading] = React.useState(true);
   const [equipmentId, setEquipmentId] = React.useState('');
@@ -77,6 +77,10 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun}) => {
   const [ErrorMsgVisible, setErrorMsgVisible] = React.useState(false);
   const [ErrorMsg, setErrorMsg] = React.useState(null);
   const [stepsError, setStepsError] = React.useState(null);
+  const [requiredSteps, setRequiredSteps] = React.useState([]);
+  const [requiredStepsVisible, setRequiredStepsVisibleVisible] =
+    React.useState(false);
+
   NetInfo.fetch().then(state => {
     setinternetConnection(state.isConnected);
   });
@@ -417,40 +421,6 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun}) => {
         console.error('Error:', error);
       });
   }, [sono]);
-
-  const getLocalAttachments = React.useCallback(() => {
-    const folderName = 'ninepack';
-
-    // Get the external storage directory (you can change the location as needed)
-    const externalDir = RNFS.ExternalDirectoryPath;
-    const folderPath = `${externalDir}/${folderName}`;
-    RNFetchBlob.fs
-      .ls(folderPath)
-      .then(files => {
-        console.log('List of files and subfolders:', files);
-
-        // You can iterate through the list and read the contents of each file if needed
-        for (const file of files) {
-          const filePath = `${folderPath}/${file}`;
-          RNFetchBlob.fs
-            .readFile(filePath, 'base64')
-            .then(fileContents => {
-              console.log(
-                `Read file contents of ${file} in base64:`,
-                fileContents,
-              );
-              localFolders.push(fileContents);
-              setLocalFolders(localFolders);
-            })
-            .catch(error => {
-              console.error(`Error reading file ${file} in base64:`, error);
-            });
-        }
-      })
-      .catch(error => {
-        console.error('Error listing folder contents:', error);
-      });
-  }, [localFolders]);
   useFocusEffect(
     React.useCallback(() => {
       setServiceId('');
@@ -458,12 +428,11 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun}) => {
       setWorkflowId('');
       // getWorkFlows();
       getWoResponse();
-      getLocalAttachments();
       // Alert.alert('workflow');
       // woworkflowstep();
       // internetConnection ? getWorkFlows() : localdbWorkFlows();
       // localdbWorkFlows();
-    }, [getLocalAttachments, getWoResponse]),
+    }, [getWoResponse]),
   );
 
   function chunkArray(arr, size) {
@@ -501,23 +470,30 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun}) => {
 
   const requiredStepsMissed = [];
   const setCompleteWoFun = async () => {
-    workflows.forEach(workflow => {
-      workflow?.Workflows_steps?.forEach(step => {
-        if (!checkStepRules(step)) {
-          console.log('step', step);
-          requiredStepsMissed.push(step?.name);
-        }
-      });
+    const result = workflows.map(workflow => {
+      const stepsMissing = workflow.Workflows_steps.filter(
+        step => !checkStepRules(step),
+      ).map(step => step.name);
+
+      return {
+        work_order_workflow_id: workflow.work_order_workflow_id,
+        workflow_name: workflow.workflow_name,
+        stepsMissing,
+      };
     });
-    if (requiredStepsMissed.length > 0) {
-      Alert.alert('Please Complete required steps');
+
+    if (result.some(workflow => workflow.stepsMissing?.length > 0)) {
+      console.log('stepsMissing>>', result);
+      setRequiredSteps(result.filter(r => r.stepsMissing?.length > 0));
+      setRequiredStepsVisibleVisible(true);
+      // Alert.alert('Please Complete required steps');
     } else {
       const res = await wostatusasync(sono, Status.COMPLETED);
       if (res?.success) {
         console.log('log: >>', res);
+        handleWoStatusFun(res);
       }
     }
-    console.log('stepsMissing', requiredStepsMissed);
   };
 
   return (
@@ -764,14 +740,6 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun}) => {
                     </View>
                   </View>
                 </TouchableOpacity>
-                {localFolders.map(item => (
-                  <View>
-                    <Image
-                      source={{uri: `data:image/png;base64,${item}`}}
-                      style={{height: 100, width: 100}}
-                    />
-                  </View>
-                ))}
                 <View style={WorkFlowStyles.bottomView} />
               </View>
             </View>
@@ -811,6 +779,11 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun}) => {
             workflow={delworkflowId}
             delobject={deleteobj}
             route={route}
+          />
+          <WorkflowErrorModal
+            handleAddWorkFlowModal={() => setRequiredStepsVisibleVisible(false)}
+            handleAddWorkFlowCloseModal={requiredStepsVisible}
+            requiredSteps={requiredSteps}
           />
           <TagNameModal
             handleTagNameModal={() => setTagNameModalVisible(false)}
