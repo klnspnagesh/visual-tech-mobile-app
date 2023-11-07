@@ -46,6 +46,7 @@ const AddNoteModal = ({
 
   const WorkFlowaddNoteFun = async Item => {
     console.log(Item, 'line42');
+    let note_id = 0;
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const Input = {
       content: discription,
@@ -73,6 +74,7 @@ const AddNoteModal = ({
             Item.notes.push(Input);
             handleAddNoteModal();
             // setDiscription('');
+            note_id = res?.data?.id;
             setisvalid(false);
             handleAddedNote(res.data);
           } else {
@@ -112,7 +114,7 @@ const AddNoteModal = ({
                   if (results.rowsAffected > 0) {
                     tx.executeSql(
                       'INSERT INTO Transactions(table_name, transaction_type, index_id, server_sync, server_id) VALUES(?,?,?,?,?)',
-                      ['notes', 'add', results.insertId, 1, 1],
+                      ['notes', 'add', results.insertId, 1, note_id],
                       (tx, res) => {
                         console.log(res, 'line10222');
                       },

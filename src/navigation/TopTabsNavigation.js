@@ -58,6 +58,7 @@ const renderLibrary = (route, navigation, _title) =>
 const TopTabsNavigation = ({route, navigation}) => {
   const [_title, setTitle] = React.useState(WORK_ORDER_DETAILS);
   const [params, setParams] = React.useState(route?.params);
+  const [jobStatus, setJobStatus] = React.useState(route?.params?.jobStatus);
 
   const WorkflowComponent = () => renderWorkFlows(route, navigation, _title);
 
@@ -93,8 +94,18 @@ const TopTabsNavigation = ({route, navigation}) => {
     }
   };
 
-  // useEffect(() => {
-  //   if (route.params.cookies) {
+  const WoStatusFun = res => {
+    console.log(res, params, 'WoStatusFun');
+    setParams(params => ({
+      ...params,
+      jobStatus: res?.data?.status ? res?.data?.status : params?.jobStatus,
+    }));
+  };
+  useEffect(() => {
+    if (jobStatus) {
+      setJobStatus(params?.jobStatus);
+    }
+  }, [jobStatus, params?.jobStatus]);
   //     console.log(route.params.cookies, 'line88');
   //     navigation.navigate(Strings.DETAILS);
   //     setParams({...route?.params, cookies: false});
@@ -109,11 +120,11 @@ const TopTabsNavigation = ({route, navigation}) => {
         route={params}
         navigation={navigation}
         reload={''}
+        jobStatus={jobStatus}
       />
-
       <Tab.Navigator
         initialRouteName={
-          route.params?.screenName ? Strings.WORKFLOW : Strings.DETAILS
+          route?.params?.screenName ? Strings.WORKFLOW : Strings.DETAILS
         }
         screenOptions={{
           tabBarLabelStyle: {
@@ -157,7 +168,15 @@ const TopTabsNavigation = ({route, navigation}) => {
 
         <Tab.Screen
           name={Strings.WORKFLOW}
-          component={WorkflowComponent}
+          component={() =>
+            _title === WORKFLOWS && (
+              <WorkFlow
+                route={route.params.params !== undefined ? route.params : route}
+                navigation={navigation}
+                handleWoStatusFun={WoStatusFun}
+              />
+            )
+          }
           options={{
             lazy: true,
             unmountOnBlur: true,

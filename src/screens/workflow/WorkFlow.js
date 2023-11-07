@@ -32,8 +32,10 @@ import ErrorMsgModal from './WorkFlowModals/ErrorMsgModal';
 import {checkStepRules} from './CheckStepRules';
 import {wostatusasync} from '../../services/WorkOrderService';
 import {deleteWorkorderWorkflows} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
+import RNFetchBlob from 'rn-fetch-blob';
+import RNFS from 'react-native-fs';
 
-const WorkFlow = ({route, navigation, title}) => {
+const WorkFlow = ({route, navigation, title, handleWoStatusFun}) => {
   const sono = route.params.sono;
   const customerNum = route.params.custNo;
   const JobStatusValue = route.params.jobStatus;
@@ -52,6 +54,8 @@ const WorkFlow = ({route, navigation, title}) => {
     React.useState(false);
   const [workflows, setworkflows] = React.useState([]);
   const [expandedLabel, setExpandedLabel] = React.useState([]);
+  const [localFolders, setLocalFolders] = React.useState([]);
+
   const [loading, setLoading] = React.useState(true);
   const [equipmentId, setEquipmentId] = React.useState('');
   const [serviceId, setServiceId] = React.useState('');
@@ -414,6 +418,39 @@ const WorkFlow = ({route, navigation, title}) => {
       });
   }, [sono]);
 
+  const getLocalAttachments = React.useCallback(() => {
+    const folderName = 'ninepack';
+
+    // Get the external storage directory (you can change the location as needed)
+    const externalDir = RNFS.ExternalDirectoryPath;
+    const folderPath = `${externalDir}/${folderName}`;
+    RNFetchBlob.fs
+      .ls(folderPath)
+      .then(files => {
+        console.log('List of files and subfolders:', files);
+
+        // You can iterate through the list and read the contents of each file if needed
+        for (const file of files) {
+          const filePath = `${folderPath}/${file}`;
+          RNFetchBlob.fs
+            .readFile(filePath, 'base64')
+            .then(fileContents => {
+              console.log(
+                `Read file contents of ${file} in base64:`,
+                fileContents,
+              );
+              localFolders.push(fileContents);
+              setLocalFolders(localFolders);
+            })
+            .catch(error => {
+              console.error(`Error reading file ${file} in base64:`, error);
+            });
+        }
+      })
+      .catch(error => {
+        console.error('Error listing folder contents:', error);
+      });
+  }, [localFolders]);
   useFocusEffect(
     React.useCallback(() => {
       setServiceId('');
@@ -421,11 +458,12 @@ const WorkFlow = ({route, navigation, title}) => {
       setWorkflowId('');
       // getWorkFlows();
       getWoResponse();
+      getLocalAttachments();
       // Alert.alert('workflow');
       // woworkflowstep();
       // internetConnection ? getWorkFlows() : localdbWorkFlows();
       // localdbWorkFlows();
-    }, [getWoResponse]),
+    }, [getLocalAttachments, getWoResponse]),
   );
 
   function chunkArray(arr, size) {
@@ -462,7 +500,6 @@ const WorkFlow = ({route, navigation, title}) => {
   };
 
   const requiredStepsMissed = [];
-
   const setCompleteWoFun = async () => {
     workflows.forEach(workflow => {
       workflow?.Workflows_steps?.forEach(step => {
@@ -727,7 +764,14 @@ const WorkFlow = ({route, navigation, title}) => {
                     </View>
                   </View>
                 </TouchableOpacity>
-
+                {localFolders.map(item => (
+                  <View>
+                    <Image
+                      source={{uri: `data:image/png;base64,${item}`}}
+                      style={{height: 100, width: 100}}
+                    />
+                  </View>
+                ))}
                 <View style={WorkFlowStyles.bottomView} />
               </View>
             </View>
