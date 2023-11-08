@@ -39,6 +39,7 @@ export const WoListImageModal = ({
   Index,
   handleImageIndex,
 }) => {
+  console.log(activeObject, 'activeObject');
   const webviewRef = React.useRef(null);
   const [workOrderAttachImage, setWorkOrderAttachImage] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
@@ -138,12 +139,16 @@ export const WoListImageModal = ({
                       <View style={styles.container}>
                         {workOrderAttachImage?.file_type?.startsWith(
                           'video/',
-                        ) ? (
+                        ) || activeObject?.thumbnail.includes('video/') ? (
                           <View style={styles.videoView}>
                             <View style={styles.webViewStyle}>
                               <WebView
                                 ref={webviewRef}
-                                source={{uri: workOrderAttachImage.attachment}}
+                                source={{
+                                  uri: workOrderAttachImage?.attachment
+                                    ? workOrderAttachImage?.attachment
+                                    : activeObject.thumbnail,
+                                }}
                                 allowsFullscreenVideo={true}
                                 injectedJavaScript={`
                                 document.getElementsByTagName("video")[0].removeAttribute("autoplay"); // this one was the key for me!
@@ -153,7 +158,7 @@ export const WoListImageModal = ({
                           </View>
                         ) : workOrderAttachImage?.file_type?.startsWith(
                             'image/',
-                          ) ? (
+                          ) || activeObject?.thumbnail.includes('image/') ? (
                           <View style={styles.imageView}>
                             <ImageZoom
                               cropWidth={AttachmentDimensions.WIDTH}
@@ -162,7 +167,9 @@ export const WoListImageModal = ({
                               imageHeight={AttachmentDimensions.HEIGHT}>
                               <Image
                                 source={{
-                                  uri: workOrderAttachImage.attachment,
+                                  uri: workOrderAttachImage?.attachment
+                                    ? workOrderAttachImage?.attachment
+                                    : activeObject.thumbnail,
                                 }}
                                 resizeMode="contain"
                                 style={{

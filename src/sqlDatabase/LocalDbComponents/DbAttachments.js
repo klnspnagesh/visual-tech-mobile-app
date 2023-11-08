@@ -80,12 +80,17 @@ export const getAttachmentDetails = async (
             console.log(results, 'line5878');
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
+                console.log(
+                  results.rows.item(i).path_url,
+                  'results.rows.item(i).path_url',
+                );
                 const content_type = await ReadFilesFromLocalStorage(
                   results.rows.item(i).path_url,
                 );
-                console.log(results.rows.item(i), 'content_type', content_type);
+                console.log('content_type', content_type);
 
                 attachmentArray.push({
+                  file_path: results.rows.item(i).path_url,
                   attachment_name: results.rows.item(i).filename,
                   thumbnail: `data:${
                     results.rows.item(i).file_type

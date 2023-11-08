@@ -50,11 +50,15 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
       <View style={styles.mainView}>
         {console.log(imagedata, 'imagedata51')}
         {imagedata?.slice(0, 5).map(it =>
-          it?.thumbnail?.includes('application') ? (
+          it?.thumbnail?.includes('application/') ? (
             <TouchableOpacity onPress={() => showPdfFun(it)}>
               <View>
                 <Image
-                  source={require('../../assets/Images/pdfIcon.png')}
+                  source={
+                    it?.thumbnail?.includes('application/pdf')
+                      ? require('../../assets/Images/pdfIcon.png')
+                      : require('../../assets/Images/word.png')
+                  }
                   style={{
                     // marginLeft: 20,
                     height: 50,
@@ -68,12 +72,25 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
             </TouchableOpacity>
           ) : (
             <View style={styles.mainView}>
-              <TouchableOpacity key={it.ID} onPress={() => NavigateToImage(it)}>
-                <Image
-                  source={{uri: it.thumbnail}}
-                  style={WorkFlowStyles.stepattachment}
-                />
-              </TouchableOpacity>
+              {it?.thumbnail?.includes('video/') ? (
+                <TouchableOpacity
+                  key={it.ID}
+                  onPress={() => NavigateToImage(it)}>
+                  <Image
+                    source={require('../../assets/Images/videoimage.png')}
+                    style={{height: 40, width: 40}}
+                  />
+                </TouchableOpacity>
+              ) : (
+                <TouchableOpacity
+                  key={it.ID}
+                  onPress={() => NavigateToImage(it)}>
+                  <Image
+                    source={{uri: it.thumbnail}}
+                    style={WorkFlowStyles.stepattachment}
+                  />
+                </TouchableOpacity>
+              )}
             </View>
           ),
         )}

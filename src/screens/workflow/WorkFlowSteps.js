@@ -20,7 +20,7 @@ import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import StepNotes from '../workflow/StepNotes';
 import {getWoWorkFlowsCount} from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import {checkStepRules} from './CheckStepRules';
-
+import FileViewer from 'react-native-file-viewer';
 import {
   ContentTypes,
   Status,
@@ -390,26 +390,14 @@ const WorkFlowSteps = ({
   };
 
   const showPdfFun = async data => {
-    console.log(data, 'item for pdf');
-    const res = await getWorkorderAttachments(
-      data.id,
-      data.workorder_step_id,
-      data.workorder_workflow_id,
-      data.customer_id,
-      data.workorder_id,
-      data.equipment_id,
-      data.created_by,
-    );
-    console.log(res, 'resolution');
-    if (res.success) {
-      SubNavigation({
-        to: PDFVIEW,
-        params: {
-          uri: res.data.attachment,
-        },
-        navigation: navigation,
-      });
-    }
+    SubNavigation({
+      to: PDFVIEW,
+      params: {
+        uri: data?.thumbnail,
+        file_path: data?.file_path,
+      },
+      navigation: navigation,
+    });
   };
 
   const Stop = camera => {
