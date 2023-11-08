@@ -30,17 +30,12 @@ export const getWoWorkFlow = sono => {
   });
 };
 
-export const getwoworkflowstep = (
-  sono,
-  workflow_id,
-  work_order_workflow_id,
-) => {
-  console.log(sono, workflow_id, work_order_workflow_id, 'line32');
+export const getwoworkflowstep = (sono, work_order_workflow_id) => {
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {
       tx.executeSql(
-        'SELECT * FROM work_order_step WHERE work_order_id=? AND workorder_workflow_id=? AND workflow_id=?',
-        [sono, work_order_workflow_id, workflow_id],
+        'SELECT * FROM work_order_step WHERE work_order_id=? AND workorder_workflow_id=?',
+        [sono, work_order_workflow_id],
         (tx, RES) => {
           console.log(RES, 'LINE38');
           const workordersteparray = [];
@@ -91,13 +86,13 @@ export const getworkflows = workflow_id => {
 //       console.error('Error:', error);
 //     });
 
-export const getworkflowsteps = (workflow_id, step_id) => {
-  console.log(workflow_id, step_id, 'line89wfsteps');
+export const getworkflowsteps = step_id => {
+  console.log(step_id, 'line89wfsteps');
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {
       tx.executeSql(
-        'SELECT * FROM workflow_step WHERE workflow_id=? AND step_id=?',
-        [workflow_id, step_id],
+        'SELECT * FROM workflow_step WHERE step_id=?',
+        [step_id],
         (tx, res) => {
           const workflowsteps = [];
           for (let i = 0; i < res.rows.length; i++) {
@@ -123,12 +118,12 @@ export const getworkflowsteps = (workflow_id, step_id) => {
 //       console.error('Error:', error);
 //     });
 
-export const getworkflowstepchoice = (workflow_id, step_id, sponsor_id) => {
+export const getworkflowstepchoice = (step_id, sponsor_id) => {
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {
       tx.executeSql(
-        'SELECT * FROM workflow_step_choice WHERE workflow_id = ? AND step_id = ? AND sponsor_id = ?',
-        [workflow_id, step_id, sponsor_id],
+        'SELECT * FROM workflow_step_choice WHERE  step_id = ? AND sponsor_id = ?',
+        [step_id, sponsor_id],
         (tx, res) => {
           const workflowstepchoice = [];
           for (let i = 0; i < res.rows.length; i++) {
@@ -175,14 +170,13 @@ const woresponse = async sono => {
       let work_order_step = [];
       let workflow_steps = [];
       let workorderstep = [];
-      await getwoworkflowstep(
-        sono,
-        woworkflowitem.workflow_id,
-        woworkflowitem.work_order_workflow_id,
-      ).then(woworkflowstepRes => {
-        workorderstep = woworkflowstepRes;
-        console.log(workorderstep, 'wostep');
-      });
+      console.log(sono, woworkflowitem.work_order_workflow_id, 'Resultsteps');
+      await getwoworkflowstep(sono, woworkflowitem.work_order_workflow_id).then(
+        woworkflowstepRes => {
+          workorderstep = woworkflowstepRes;
+          console.log(workorderstep, 'wostepline177');
+        },
+      );
       let workflows = [];
       await getworkflows(woworkflowitem.workflow_id).then(workflowresult => {
         workflows = workflowresult[0];
@@ -195,12 +189,8 @@ const woresponse = async sono => {
 
         console.log(wostepitem, 'log334');
 
-        const fetchWorkflowSteps = getworkflowsteps(
-          wostepitem.workflow_id,
-          wostepitem.step_id,
-        );
+        const fetchWorkflowSteps = getworkflowsteps(wostepitem.step_id);
         const fetchWorkflowChoice = getworkflowstepchoice(
-          wostepitem.workflow_id,
           wostepitem.step_id,
           wostepitem.sponsor_id,
         );
