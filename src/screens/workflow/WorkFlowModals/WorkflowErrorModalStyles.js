@@ -9,7 +9,7 @@ import {
   JustifyContentProps,
   FontWeight,
 } from '../../../utils/Values';
-import {WINDOWWIDTH} from '../../../utils/constants';
+import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 
 export const WorkflowErrorModalStyles = StyleSheet.create({
   modalfirst: {
@@ -33,10 +33,7 @@ export const WorkflowErrorModalStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.modalbgColor,
   },
-  wfHeadercenteredView: {
-  
-   
-  },
+  wfHeadercenteredView: {},
   AddworkflowcenteredView: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -50,9 +47,9 @@ export const WorkflowErrorModalStyles = StyleSheet.create({
   },
   addworkflowHeadermodalView: {
     backgroundColor: Colors.white,
-    height: 200,
+    height: 335,
     width: (WINDOWWIDTH * 95) / 100,
-     borderRadius: 2,
+    borderRadius: 2,
     marginTop: 4,
   },
   headertext: {
@@ -329,11 +326,11 @@ export const WorkflowErrorModalStyles = StyleSheet.create({
     color: Colors.Icon_black,
   },
   sortingViews: {
-    marginTop:5,
-    marginBottom:7,
+    marginTop: 5,
+    marginBottom: 7,
     paddingHorizontal: 10,
     flexDirection: 'row',
-    justifyContent: 'space-between'
+    justifyContent: 'space-between',
   },
   sortAtoZView: {
     paddingHorizontal: 10,
@@ -412,7 +409,7 @@ export const WorkflowErrorModalStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   scrollPadding: {paddingHorizontal: 10},
-  scrollMain: {flex: 1},
+  scrollMain: {flex: 1, height: WINDOWHEIGHT},
   searchworkflownameView: {
     paddingHorizontal: 10,
     flexDirection: FlexProps.DIRECTIONROW,

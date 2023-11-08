@@ -18,14 +18,18 @@ import {
   ModalPositions,
 } from '../../../utils/Values';
 import CustomText from '../../../components/atoms/CustomText';
+import {WINDOWWIDTH} from '../../../utils/constants';
 const ForwardImg = '../../../assets/Images/close.png';
+
 const WorkflowErrorModal = ({
   handleAddWorkFlowModal,
   handleAddWorkFlowCloseModal,
   requiredSteps,
 }) => {
-  const filteredSteps = requiredSteps.filter((step) =>step.stepsMissing.length > 0);
-  
+  const filteredSteps = requiredSteps.filter(
+    step => step.stepsMissing.length > 0,
+  );
+
   return (
     <View>
       <Modal
@@ -40,61 +44,112 @@ const WorkflowErrorModal = ({
             <TouchableWithoutFeedback
               style={WorkflowErrorModalStyles.addworkflowHeadermodalView}>
               <View style={WorkflowErrorModalStyles.addworkflowHeadermodalView}>
-                <View style={WorkflowErrorModalStyles.sortingViews}>
+                <View>
                   <View>
-                    <CustomText
-                      txtStyle={{
-                        paddingHorizontal: 5,
-                        color: '#260105',
-                        fontFamily: FontsFamily.SOFIAPROBOLD,
-                        fontSize: 16,
-                        marginTop: 7,
-                        marginLeft: 5,
-                      }}
-                      text={'Required Steps:'}
-                    />
-                  </View>
-
-                  <TouchableOpacity onPress={handleAddWorkFlowModal}>
-                    <Image
-                      source={require(ForwardImg)}
-                      resizeMode={AttachmentDimensions.RESIZEMODE}
+                    <View
                       style={{
-                        height: 20,
-                        width: 20,
-                        marginTop: 10,
-                        marginRight: 10,
-                      }}
-                    />
-                  </TouchableOpacity>
-                </View>
-
-                <View style={WorkflowErrorModalStyles.scrollMain}>
-                  <View style={{marginLeft: 15}}>
-                    {requiredSteps.map(workflow => (
-                      <View key={workflow.work_order_workflow_id}>
-                        <Text
+                        paddingHorizontal: 10,
+                        marginTop: 4,
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                      }}>
+                      <Text
+                        style={{
+                          color: 'black',
+                          fontSize: 15,
+                          fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                        }}>
+                        Please Complete Below WorkFlow Steps.
+                      </Text>
+                      <TouchableOpacity onPress={handleAddWorkFlowModal}>
+                        <Image
+                          source={require(ForwardImg)}
+                          resizeMode={AttachmentDimensions.RESIZEMODE}
                           style={{
-                            color: '#260105',
-                            fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                            fontSize: 16,
+                            height: 18,
+                            width: 18,
+                            marginTop: 3,
+                          }}
+                        />
+                      </TouchableOpacity>
+                    </View>
 
-                            marginLeft: 5,
-                          }}>
-                          {workflow?.workflow_name} :
-                        </Text>
-                        <Text
-                          style={{
-                            color: '#260105',
-                            fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                            fontSize: 16,
+                    <View
+                      style={{
+                        height: 300,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      }}>
+                      <ScrollView scrollEnabled={true}>
+                        <TouchableOpacity>
+                          <View style={{flex: 1}}>
+                            {requiredSteps.map(workflow => (
+                              <View
+                                style={{
+                                  flex: 1,
+                                  justifyContent: 'center',
+                                  alignItems: 'center',
+                                }}>
+                                <View
+                                  key={workflow.work_order_workflow_id}
+                                  style={{
+                                    flex: 1,
+                                    borderWidth: 1,
+                                    width: (WINDOWWIDTH * 90) / 100,
+                                    // padding: 10,
+                                    paddingHorizontal: 10,
+                                    // marginTop: 5,
+                                    // justifyContent: 'center',
+                                    borderRadius: 4,
+                                    // alignItems: 'center',
+                                    borderColor: Colors.bgColor,
+                                    marginTop: 10,
+                                  }}>
+                                  <Text
+                                    style={{
+                                      color: 'black',
+                                      fontSize: 15,
+                                      marginTop: 10,
+                                      fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                      textDecorationLine: 'underline',
+                                    }}>
+                                    {workflow?.workflow_name} :
+                                  </Text>
 
-                            marginLeft: 5,
-                          }}>
-                          {JSON.stringify(workflow?.stepsMissing)}
-                        </Text>
-                      </View>
-                    ))}
+                                  <View style={{flexDirection: 'column'}}>
+                                    {workflow?.stepsMissing.map(item => (
+                                      <View style={{flexDirection: 'row'}}>
+                                        <Text
+                                          style={{
+                                            color: 'black',
+                                            fontSize: 15,
+
+                                            fontFamily:
+                                              FontsFamily.SOFIAPROMEDIUM,
+                                          }}>
+                                          Step :
+                                        </Text>
+                                        <Text
+                                          style={{
+                                            paddingHorizontal: 6,
+                                            color: 'red',
+                                            marginTop: 2,
+                                          }}>
+                                          {item}
+                                        </Text>
+                                        <View style={{marginTop: 4}}></View>
+                                      </View>
+                                    ))}
+                                  </View>
+                                </View>
+                              </View>
+                            ))}
+                          </View>
+                          <View style={{marginBottom: 20}}></View>
+                        </TouchableOpacity>
+                      </ScrollView>
+                    </View>
+                    {/* <View style={{marginBottom: 200}}></View> */}
                   </View>
                 </View>
               </View>

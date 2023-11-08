@@ -136,6 +136,14 @@ export const deleteWorkorderWorkflows = async item => {
                       resolve(true);
                     },
                   );
+                  tx.executeSql(
+                    'DELETE FROM attachment WHERE workorder_workflow_id = ?',
+                    [item],
+                    async (tx, notesres) => {
+                      console.log('line138', notesres);
+                      resolve(true);
+                    },
+                  );
                   resolve(true);
                 },
               );
