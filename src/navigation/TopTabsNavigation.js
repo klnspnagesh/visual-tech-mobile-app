@@ -12,7 +12,7 @@ import {
   FlexProps,
   JustifyContentProps,
 } from '../utils/Values';
-import {SafeAreaView, StyleSheet} from 'react-native';
+import {Dimensions, SafeAreaView, StyleSheet} from 'react-native';
 import {Image} from 'react-native';
 import {
   WORK_ORDER_DETAILS,
@@ -23,6 +23,7 @@ import {
 import DynamicHeader from '../components/molecules/DynamicHeader';
 import Colors from '../utils/Colors';
 
+const screenWidth = Dimensions.get('window').width;
 const FilledDoc = '../assets/Images/docfilled.png';
 const UnFilledDoc = '../assets/Images/docunfilled.png';
 const FilledWrench = '../assets/Images/focusWrench.png';
@@ -136,7 +137,7 @@ const TopTabsNavigation = ({route, navigation}) => {
           },
           tabBarScrollEnabled: true,
           tabBarItemStyle: {
-            width: 124,
+            width: (screenWidth * 33) / 100,
             flexDirection: FlexProps.DIRECTIONROW,
             height: 34,
           },
@@ -149,6 +150,7 @@ const TopTabsNavigation = ({route, navigation}) => {
           tabBarStyle: {
             elevation: 0,
             shadowOpacity: 0,
+            justifyContent: 'space-between',
           },
           tabBarIconStyle: {
             height: 40,
