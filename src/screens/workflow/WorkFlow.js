@@ -103,13 +103,28 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun}) => {
       setErrorMsgVisible(!ErrorMsgVisible);
       AttachContentRules.push('Customer Share Required');
     }
-    if (
-      (item.required === true && item.content_note === null) ||
-      item.content_note === ''
-    ) {
-      setErrorMsgVisible(!ErrorMsgVisible);
-      AttachContentRules.push('Please Enter Value');
+    if (item.required === true) {
+      if (item.type === 'Add Input Field' && item.content_note === '') {
+        setErrorMsgVisible(!ErrorMsgVisible);
+        AttachContentRules.push('Value Required');
+      } else if (
+        item.type === 'Create Drop Down' &&
+        item.choice_result === ''
+      ) {
+        setErrorMsgVisible(!ErrorMsgVisible);
+        AttachContentRules.push('Choice Required');
+      } else if (
+        item.type === 'Yes/No Selection' &&
+        item.choice_result === ''
+      ) {
+        setErrorMsgVisible(!ErrorMsgVisible);
+        AttachContentRules.push('Choice Required');
+      }
     }
+    // {
+    //   setErrorMsgVisible(!ErrorMsgVisible);
+    //   AttachContentRules.push('Please Enter Value');
+    // }
     setErrorMsg(AttachContentRules);
 
     // switch (value) {
