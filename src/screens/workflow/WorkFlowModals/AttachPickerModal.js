@@ -137,17 +137,17 @@ const AttachPickerModal = ({
       workorder_workflow: selectedStep?.work_order_workflow_id,
       workorder_step: selectedStep?.workorder_step_id,
     };
-    // const res = await PostAttachMediaAsync(inpObj);
-    // if (res.success) {
-    //   mediapicker === 'true' && handleMediaImg(res?.data?.attachment);
-    // console.log(res.data.attachment, 'line101');
-    handleimg({
-      thumbnail: `data:${inpObj.file_type};base64,${inpObj.content}`,
-      'thumbnail-name': inpObj.filename,
-      filename: inpObj.filename,
-    });
-    closeModal();
-    // }
+    const res = await PostAttachMediaAsync(inpObj);
+    if (res.success) {
+      mediapicker === 'true' && handleMediaImg(res?.data?.attachment);
+      console.log(res.data.attachment, 'line101');
+      handleimg({
+        thumbnail: `data:${inpObj.file_type};base64,${inpObj.content}`,
+        'thumbnail-name': inpObj.filename,
+        filename: inpObj.filename,
+      });
+      closeModal();
+    }
   };
 
   return (

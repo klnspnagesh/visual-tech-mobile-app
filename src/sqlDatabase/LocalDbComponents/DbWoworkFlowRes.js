@@ -296,6 +296,7 @@ const woresponse = async sono => {
           attachment_list: attachmentDetails,
           notes: notesDetails,
           content_note: wostepitem.content_note,
+          choice_result: wostepitem.choice_result,
           required: true,
           resallowNote: notesDetails.length > 0 ? true : false,
           resallowAttachment: attachmentDetails.length > 0 ? true : false,

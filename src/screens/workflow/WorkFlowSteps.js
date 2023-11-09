@@ -761,7 +761,7 @@ const WorkFlowSteps = ({
     );
     try {
       if (inputFrom === 'dropdown') {
-        item.content_note = addInput;
+        item.choice_result = addInput;
       }
       await new Promise(async (resolve, reject) => {
         console.log(item.workorder_step_id, 'idline490');
@@ -770,14 +770,15 @@ const WorkFlowSteps = ({
             workorder_step_id: item.workorder_step_id,
             workorder_id: sono,
             workorder_workflow_id: item.work_order_workflow_id,
-            content_note: addInput,
+            content_note: inputFrom === 'dropdown' ? '' : addInput,
+            choice_result: inputFrom === 'dropdown' ? addInput : '',
           });
           console.log(UpdateStepresponse, 'line765');
         }
         db.transaction(tx => {
           tx.executeSql(
-            'UPDATE work_order_step set content_note= ? WHERE work_order_step_id = ?',
-            [addInput, item.workorder_step_id],
+            'UPDATE work_order_step set content_note= ? , choice_result=? WHERE work_order_step_id = ?',
+            [addInput, addInput, item.workorder_step_id],
             (tx, res) => {
               console.log(res, 'updated');
 
@@ -1860,7 +1861,7 @@ const WorkFlowSteps = ({
                     <RadioButtonInput
                       obj={obj}
                       index={i}
-                      isSelected={obj.choice_id === Number(item.content_note)}
+                      isSelected={obj.choice_id === Number(item.choice_result)}
                       // onPress={() =>
                       //   addinputFunction(item, obj.choice_id, 'dropdown')
                       // }
@@ -1868,7 +1869,7 @@ const WorkFlowSteps = ({
                       borderWidth={1}
                       buttonInnerColor={'black'}
                       buttonOuterColor={
-                        obj.choice_id === Number(item.content_note)
+                        obj.choice_id === Number(item.choice_result)
                           ? 'black'
                           : 'black'
                       }
@@ -2099,12 +2100,12 @@ const WorkFlowSteps = ({
                     <RadioButtonInput
                       obj={obj}
                       index={i}
-                      isSelected={obj.choice_id === Number(item.content_note)}
+                      isSelected={obj.choice_id === Number(item.choice_result)}
                       onPress={() => handleRadioYesNoButtonPress(obj.choice_id)}
                       borderWidth={1}
                       buttonInnerColor={'black'}
                       buttonOuterColor={
-                        obj.choice_id === Number(item.content_note)
+                        obj.choice_id === Number(item.choice_id)
                           ? 'black'
                           : 'black'
                       }

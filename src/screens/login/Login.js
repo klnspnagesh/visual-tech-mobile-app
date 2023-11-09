@@ -93,7 +93,6 @@ const Login = ({navigation}) => {
           for (const query of transactionqueries) {
             queryPromises.push(executeQuery(query));
           }
-
           // Wait for all queries to complete
           Promise.all(queryPromises)
             .then(() => {
@@ -133,6 +132,7 @@ const Login = ({navigation}) => {
         setIsLoading(true);
         if (internetConnection) {
           const res = await loginAsync(username, password, companyId);
+          console.log(res, 'line135');
           if (res.success === true) {
             await saveUserInLocalStorageAsync(password, 'pswd');
             await saveUserInLocalStorageAsync(companyId, 'companyId');

@@ -83,8 +83,9 @@ export const insertWorkorderWorkflowstep = async () => {
         try {
           db.transaction(async tx => {
             tx.executeSql(
-              'INSERT INTO work_order_step(sponsor_id, work_order_step_id, work_order_id, step_id, content_note, attachment_list, workorder_workflow_id, created_by, created_date) VALUES (?,?,?,?,?,?,?,?,?)',
+              'INSERT INTO work_order_step(choice_result,sponsor_id, work_order_step_id, work_order_id, step_id, content_note, attachment_list, workorder_workflow_id, created_by, created_date) VALUES (?,?,?,?,?,?,?,?,?,?)',
               [
+                it.choice_result === null ? '' : it.choice_result,
                 it.sponsor_id,
                 it.work_order_step_id,
                 it.work_order_id,

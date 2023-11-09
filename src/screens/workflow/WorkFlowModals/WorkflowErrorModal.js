@@ -56,10 +56,10 @@ const WorkflowErrorModal = ({
                       <Text
                         style={{
                           color: 'black',
-                          fontSize: 15,
+                          fontSize: 16,
                           fontFamily: FontsFamily.SOFIAPROMEDIUM,
                         }}>
-                        Please Complete Below WorkFlow Steps.
+                        Please complete below workflows steps.
                       </Text>
                       <TouchableOpacity onPress={handleAddWorkFlowModal}>
                         <Image
@@ -132,7 +132,7 @@ const WorkflowErrorModal = ({
                                         <Text
                                           style={{
                                             paddingHorizontal: 6,
-                                            color: 'red',
+                                            color: 'black',
                                             marginTop: 2,
                                           }}>
                                           {item}
