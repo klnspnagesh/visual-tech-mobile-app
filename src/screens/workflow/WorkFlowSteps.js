@@ -88,6 +88,7 @@ const WorkFlowSteps = ({
   onAddNote,
   sono,
   handleCheckbox,
+  jobStatus,
   AttachContentCheckbox,
   CompleteFormCheckbox,
   NumericCheckbox,
@@ -97,6 +98,7 @@ const WorkFlowSteps = ({
   CreateEqptCheckbox,
 }) => {
   const JobStatusValue = route.params.jobStatus;
+  console.log(jobStatus, 'value100');
   const [workflownotes, setworkflownotes] = React.useState(
     workorder_workflow_step_notes,
   );
@@ -867,7 +869,7 @@ const WorkFlowSteps = ({
     (
       <View
         key={item.name}
-        pointerEvents={JobStatusValue === 'Completed' ? 'none' : 'auto'}>
+        pointerEvents={jobStatus === 'Completed' ? 'none' : 'auto'}>
         <View key={item.name}>
           {ContentTypes.CONTENT_TYPE === item.type ? (
             <View style={WorkflowLatestStyles.mainBorderView}>
@@ -1070,7 +1072,17 @@ const WorkFlowSteps = ({
               )}
             </View>
           ) : ContentTypes.NUMERIC === item.type ? (
-            <View style={WorkflowLatestStyles.mainBorderView}>
+            <View
+              style={{
+                borderWidth: 1,
+                borderColor: checkStepRules(item) ? '#CCCCCC' : 'red',
+                // borderColor: '#CCCCCC',
+                // paddingHorizontal: 5,
+                marginTop: 5,
+                padding: 5,
+                borderRadius: 8,
+                backgroundColor: 'white',
+              }}>
               <View style={WorkFlowStyles.mainItemView}>
                 <View style={WorkflowLatestStyles.ImageNameView}>
                   <View style={WorkFlowStyles.titleSubView}>

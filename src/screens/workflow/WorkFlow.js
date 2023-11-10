@@ -36,13 +36,15 @@ import RNFetchBlob from 'rn-fetch-blob';
 import RNFS from 'react-native-fs';
 import WorkflowErrorModal from './WorkFlowModals/WorkflowErrorModal';
 
-const WorkFlow = ({route, navigation, title, handleWoStatusFun}) => {
+const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
+  console.log(route.params, 'line41', jobStatus);
   const sono = route.params.sono;
   const customerNum = route.params.custNo;
-  const JobStatusValue = route.params.jobStatus;
+  // const JobStatusValue = route.params.jobStatus;
   const [AttachContentCheckbox, setAttachContentCheckbox] =
     React.useState(false);
   const [NumericCheckbox, setNumericCheckbox] = React.useState(false);
+  const [JobStatusValue, setJobStatusValue] = React.useState(jobStatus);
   const [CompleteFormCheckbox, setCompleteFormCheckbox] = React.useState(false);
   const [YesNoCheckbox, setYesNoCheckbox] = React.useState(false);
   const [TableCheckbox, setTableCheckbox] = React.useState(false);
@@ -85,9 +87,6 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun}) => {
     setinternetConnection(state.isConnected);
   });
 
-  // React.useEffect(() => {
-  //   getUpdatedWF();
-  // }, [getUpdatedWF]);
   const handleCheckbox = item => {
     let AttachContentRules = [];
     console.log(item, 'line94');
@@ -105,6 +104,9 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun}) => {
     }
     if (item.required === true) {
       if (item.type === 'Add Input Field' && item.content_note === '') {
+        setErrorMsgVisible(!ErrorMsgVisible);
+        AttachContentRules.push('Value Required');
+      } else if (item.type === 'Create Equipment' && item.content_note === '') {
         setErrorMsgVisible(!ErrorMsgVisible);
         AttachContentRules.push('Value Required');
       } else if (
@@ -126,216 +128,7 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun}) => {
     //   AttachContentRules.push('Please Enter Value');
     // }
     setErrorMsg(AttachContentRules);
-
-    // switch (value) {
-    //   case 'AttachContentCheckbox':
-    //     let AttachContentRules = checkStepRules(stepRules, stepRequest);
-    //     AttachContentRules?.transaction
-    //       ? setAttachContentCheckbox(!AttachContentCheckbox)
-    //       : (() => {
-    //           setErrorMsgVisible(!ErrorMsgVisible);
-    //           setErrorMsg(AttachContentRules);
-    //         })();
-
-    //     break;
-    //   case 'NumericCheckbox':
-    //     console.log(value);
-
-    //     let NumericCheckboxRules = checkStepRules(
-    //       stepRules,
-    //       stepRequest,
-    //       'Add Input Numeric Required',
-    //     );
-    //     NumericCheckboxRules?.transaction
-    //       ? setNumericCheckbox(!NumericCheckbox)
-    //       : (() => {
-    //           setErrorMsgVisible(!ErrorMsgVisible);
-    //           setErrorMsg(NumericCheckboxRules);
-    //         })();
-    //     break;
-    //   case 'CompleteFormCheckbox':
-    //     console.log(value);
-    //     let CompleteFormCheckboxRules = checkStepRules(stepRules, stepRequest);
-    //     CompleteFormCheckboxRules?.transaction
-    //       ? setCompleteFormCheckbox(!CompleteFormCheckbox)
-    //       : (() => {
-    //           setErrorMsgVisible(!ErrorMsgVisible);
-    //           setErrorMsg(CompleteFormCheckboxRules);
-    //         })();
-    //     break;
-    //   case 'YesNoCheckbox':
-    //     console.log(value);
-    //     let YesNoCheckboxRules = checkStepRules(
-    //       stepRules,
-    //       stepRequest,
-    //       'Yes/No Selection Required',
-    //     );
-    //     YesNoCheckboxRules?.transaction
-    //       ? setYesNoCheckbox(!YesNoCheckbox)
-    //       : (() => {
-    //           setErrorMsgVisible(!ErrorMsgVisible);
-    //           setErrorMsg(YesNoCheckboxRules);
-    //         })();
-
-    //     break;
-    //   case 'TableCheckbox':
-    //     console.log(value);
-    //     let TableCheckboxRules = checkStepRules(stepRules, stepRequest);
-    //     TableCheckboxRules?.transaction
-    //       ? setTableCheckbox(!TableCheckbox)
-    //       : (() => {
-    //           setErrorMsgVisible(!ErrorMsgVisible);
-    //           setErrorMsg(TableCheckboxRules);
-    //         })();
-    //     break;
-    //   case 'CreateEqptCheckbox':
-    //     console.log(value);
-    //     let CreateEqptCheckboxRules = checkStepRules(
-    //       stepRules,
-    //       stepRequest,
-    //       'Scan Data Required',
-    //     );
-    //     CreateEqptCheckboxRules?.transaction
-    //       ? setCreateEqptCheckbox(!CreateEqptCheckbox)
-    //       : (() => {
-    //           setErrorMsgVisible(!ErrorMsgVisible);
-    //           setErrorMsg(CreateEqptCheckboxRules);
-    //         })();
-    //     break;
-    //   case 'DropdownCheckbox':
-    //     console.log(value);
-    //     let DropdownCheckboxRules = checkStepRules(
-    //       stepRules,
-    //       stepRequest,
-    //       'Dropdown Selection Required',
-    //     );
-    //     DropdownCheckboxRules?.transaction
-    //       ? setDropdownCheckbox(!DropdownCheckbox)
-    //       : (() => {
-    //           setErrorMsgVisible(!ErrorMsgVisible);
-    //           setErrorMsg(DropdownCheckboxRules);
-    //         })();
-
-    //     break;
-    //   // case 'checkbox1':
-    //   //   console.log(value);
-    //   //   setCheckbox1(!checkbox1);
-    //   //   break;
-    //   // case 'checkbox2':
-    //   //   console.log(value);
-    //   //   setCheckbox2(!checkbox2);
-    //   //   break;
-    //   // case 'checkbox3':
-    //   //   console.log(value);
-    //   //   setCheckbox3(!checkbox3);
-    //   //   break;
-    //   // case 'checkbox4':
-    //   //   console.log(value);
-    //   //   setCheckbox4(!checkbox4);
-    //   //   break;
-    //   // case 'checkbox5':
-    //   //   console.log(value);
-    //   //   setCheckbox5(!checkbox5);
-    //   //   break;
-    //   // case 'checkbox6':
-    //   //   console.log(value);
-    //   //   setCheckbox6(!checkbox6);
-    //   //   break;
-
-    //   default:
-    //     break;
-    // }
   };
-
-  // const handleCheckbox = (value, stepRules, stepRequest) => {
-  //   switch (value) {
-  //     case 'AttachContentCheckbox':
-  //       let AttachContentRules = checkStepRules(stepRules, stepRequest);
-  //       AttachContentRules?.transaction
-  //         ? setAttachContentCheckbox(!AttachContentCheckbox)
-  //         : (() => {
-  //             setErrorMsgVisible(!ErrorMsgVisible);
-  //             setErrorMsg(AttachContentRules);
-  //           })();
-
-  //       break;
-  //     case 'NumericCheckbox':
-  //       console.log(value);
-
-  //       let NumericCheckboxRules = checkStepRules(stepRules, stepRequest);
-  //       NumericCheckboxRules?.transaction
-  //         ? setNumericCheckbox(!NumericCheckbox)
-  //         : (() => {
-  //             setErrorMsgVisible(!ErrorMsgVisible);
-  //             setErrorMsg(NumericCheckboxRules);
-  //           })();
-  //       break;
-  //     case 'CompleteFormCheckbox':
-  //       console.log(value);
-  //       let CompleteFormCheckboxRules = checkStepRules(stepRules, stepRequest);
-  //       CompleteFormCheckboxRules?.transaction
-  //         ? setCompleteFormCheckbox(!CompleteFormCheckbox)
-  //         : (() => {
-  //             setErrorMsgVisible(!ErrorMsgVisible);
-  //             setErrorMsg(CompleteFormCheckboxRules);
-  //           })();
-  //       break;
-  //     case 'YesNoCheckbox':
-  //       console.log(value);
-  //       let YesNoCheckboxRules = checkStepRules(stepRules, stepRequest);
-  //       YesNoCheckboxRules?.transaction
-  //         ? setYesNoCheckbox(!YesNoCheckbox)
-  //         : (() => {
-  //             setErrorMsgVisible(!ErrorMsgVisible);
-  //             setErrorMsg(YesNoCheckboxRules);
-  //           })();
-
-  //       break;
-  //     case 'TableCheckbox':
-  //       console.log(value);
-  //       let TableCheckboxRules = checkStepRules(stepRules, stepRequest);
-  //       TableCheckboxRules?.transaction
-  //         ? setTableCheckbox(!TableCheckbox)
-  //         : (() => {
-  //             setErrorMsgVisible(!ErrorMsgVisible);
-  //             setErrorMsg(TableCheckboxRules);
-  //           })();
-  //       break;
-  //     case 'CreateEqptCheckbox':
-  //       console.log(value);
-  //       let CreateEqptCheckboxRules = checkStepRules(stepRules, stepRequest);
-  //       CreateEqptCheckboxRules?.transaction
-  //         ? setCreateEqptCheckbox(!CreateEqptCheckbox)
-  //         : (() => {
-  //             setErrorMsgVisible(!ErrorMsgVisible);
-  //             setErrorMsg(CreateEqptCheckboxRules);
-  //           })();
-  //       break;
-  //     case 'DropdownCheckbox':
-  //       console.log(value);
-  //       let DropdownCheckboxRules = checkStepRules(stepRules, stepRequest);
-  //       DropdownCheckboxRules?.transaction
-  //         ? setDropdownCheckbox(!DropdownCheckbox)
-  //         : (() => {
-  //             setErrorMsgVisible(!ErrorMsgVisible);
-  //             setErrorMsg(DropdownCheckboxRules);
-  //           })();
-
-  //       break;
-  //     default:
-  //       break;
-  //   }
-  // };
-
-  // const getUpdatedWF = React.useCallback(async () => {
-  //   if (route.params?.screenName) {
-  //     setLoading(true);
-  //     const res = WorkFlowsResponseFakeFios;
-  //     setworkflows(res.data.workorder_workflow);
-  //     setworkorderwfId(res.data.workorder_workflow);
-  //     setLoading(false);
-  //   }
-  // }, [route.params?.screenName]);
 
   const handleClearAction = () => {
     setServiceId('');
@@ -450,6 +243,19 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun}) => {
     }, [getWoResponse]),
   );
 
+  // React.useEffect(() => {
+  //   if (JobStatusValue === Strings.COMPLETED) {
+  //     // Alert.alert('WorkOrder Completed');
+  //   }
+  //   ToastAndroid.showWithGravityAndOffset(
+  //     'A wild toast appeared!',
+  //     ToastAndroid.LONG,
+  //     ToastAndroid.TOP,
+  //     2,
+  //     10,
+  //   );
+  // }, [JobStatusValue]);
+
   function chunkArray(arr, size) {
     const chunkedArr = [];
     let index = 0;
@@ -504,8 +310,10 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun}) => {
       // Alert.alert('Please Complete required steps');
     } else {
       const res = await wostatusasync(sono, Status.COMPLETED);
+
       if (res?.success) {
-        console.log('log: >>', res);
+        Alert.alert('Workorder completed successfully');
+        setJobStatusValue(jobStatus);
         handleWoStatusFun(res);
       }
     }
@@ -513,6 +321,7 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun}) => {
 
   return (
     <ScrollView style={WorkFlowStyles.mainView}>
+      {console.log(JobStatusValue, 'LINE326')}
       {loading ? (
         <View style={WorkFlowStyles.loaderStyle}>
           <Loader />
@@ -568,7 +377,7 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun}) => {
                         </View>
                         <View
                           pointerEvents={
-                            JobStatusValue === Status.COMPLETED
+                            jobStatus === Status.COMPLETED
                               ? Status.NONE
                               : Status.AUTO
                           }>
@@ -620,9 +429,7 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun}) => {
                   </View>
                   <View
                     pointerEvents={
-                      JobStatusValue === Status.COMPLETED
-                        ? Status.NONE
-                        : Status.AUTO
+                      jobStatus === Status.COMPLETED ? Status.NONE : Status.AUTO
                     }>
                     <View style={WorkFlowStyles.tagsView}>
                       {it?.tags?.slice(0, 4).map(tagnames => (
@@ -730,6 +537,7 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun}) => {
                               item.notes.workorder_workflow_step_notes
                             } // Pass the updated notes as a prop
                             sono={sono}
+                            jobStatus={jobStatus}
                           />
 
                           <View style={WorkFlowStyles.labelGap} />
@@ -741,9 +549,7 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun}) => {
               ))}
               <View
                 pointerEvents={
-                  JobStatusValue === Status.COMPLETED
-                    ? Status.NONE
-                    : Status.AUTO
+                  jobStatus === Status.COMPLETED ? Status.NONE : Status.AUTO
                 }>
                 <TouchableOpacity onPress={setCompleteWoFun}>
                   <View style={WorkFlowStyles.cmpltBtnMainView}>

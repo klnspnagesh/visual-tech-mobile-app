@@ -6,8 +6,9 @@ export const checkStepRules = item => {
     item.required &&
     (item.note_required ? item.notes.length > 0 : true) &&
     (item.image_required ? item.attachment_list.length > 0 : true) &&
-    (item.share_customeritem ? item.resallowCustomerView : true) &&
+    // (item.share_customeritem ? item.resallowCustomerView : true) &&
     ((item.type === 'Add Input Field' && item.content_note !== '') ||
+      (item.type === 'Create Equipment' && item.content_note !== '') ||
       (item.type === 'Attach Content' && item.content_note === '') ||
       (item.type === 'Create Drop Down' && item.choice_result !== '') ||
       (item.type === 'Yes/No Selection' && item.choice_result !== ''))
@@ -17,8 +18,9 @@ export const checkStepRules = item => {
     !item.required &&
     (item.note_required ? item.notes.length > 0 : true) &&
     (item.image_required ? item.attachment_list.length > 0 : true) &&
-    (item.share_customeritem ? item.resallowCustomerView : true) &&
+    // (item.share_customeritem ? item.resallowCustomerView : true) &&
     ((item.type === 'Add Input Field' && item.content_note !== '') ||
+      (item.type === 'Create Equipment' && item.content_note !== '') ||
       (item.type === 'Attach Content' && item.content_note === '') ||
       (item.type === 'Create Drop Down' && item.choice_result !== '') ||
       (item.type === 'Yes/No Selection' && item.choice_result !== ''))
