@@ -14,6 +14,10 @@ const Loginstyles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
+  checkboxStyle: {
+    height: 100,
+    width: 100,
+  },
   indicator: {marginTop: 10},
   container: {
     flex: 1,

@@ -1,6 +1,6 @@
 export const checkStepRules = item => {
-  console.log(item, 'StatusCheck');
-  console.log('checkStepRules', item);
+  // console.log(item, 'StatusCheck');
+  // console.log('checkStepRules', item);
 
   if (
     item.required &&

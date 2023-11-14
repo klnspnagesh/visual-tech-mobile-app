@@ -56,9 +56,8 @@ const Login = ({navigation}) => {
   };
 
   NetInfo.fetch().then(state => {
-    console.log('Connection type', state.type);
     setConnectionStatus(state.type);
-    console.log('Is connected?', state.isConnected);
+    // console.log('Is connected?', state.isConnected);
     setinternetConnection(state.isConnected);
   });
 
@@ -96,7 +95,6 @@ const Login = ({navigation}) => {
           // Wait for all queries to complete
           Promise.all(queryPromises)
             .then(() => {
-              // All queries have been executed, perform navigation here
               insertWorkFlowlistFn();
               insertWorkorderWorkflows();
               insertWorkorderWorkflowstep();
@@ -115,9 +113,7 @@ const Login = ({navigation}) => {
             });
         });
       });
-    } catch (error) {
-      console.error('Error executing queries:', error);
-    }
+    } catch (error) {}
   };
 
   const handleButton = async () => {
@@ -132,7 +128,6 @@ const Login = ({navigation}) => {
         setIsLoading(true);
         if (internetConnection) {
           const res = await loginAsync(username, password, companyId);
-          console.log(res, 'line135');
           if (res.success === true) {
             await saveUserInLocalStorageAsync(password, 'pswd');
             await saveUserInLocalStorageAsync(companyId, 'companyId');
@@ -153,12 +148,10 @@ const Login = ({navigation}) => {
             seterrTxt(res.reason);
           }
         } else {
-          // console.log('nointernet');
           Alert.alert('No internet', 'Please check your internet connection.');
           createTable();
         }
       } catch (error) {
-        // Handle error appropriately
       } finally {
         setIsLoading(false);
       }
@@ -273,7 +266,7 @@ const Login = ({navigation}) => {
               <Checkbox
                 status={isChecked ? 'checked' : 'unchecked'}
                 onPress={() => setIsChecked(!isChecked)}
-                style={{width: 100, height: 100}}
+                style={LoginStyles.checkboxStyle}
               />
             </View>
 

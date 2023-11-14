@@ -1,16 +1,14 @@
 import React from 'react';
-import {View, TouchableOpacity, Image, Text, StyleSheet} from 'react-native';
+import {View, TouchableOpacity, Image, StyleSheet, Alert} from 'react-native';
 import {WorkFlowStyles} from './WorkFlowStyles';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {FlexProps, IconNames, IconSizes} from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
-import {SubNavigation} from '../../navigation/SubNavigation';
-import {PDFVIEW} from '../../utils/constants';
 
 const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
-  console.log(media, 'testline13');
+  // console.log(media, 'testline13');
   const CustNo = route.params.custNo;
   const [imagedata, setimagedata] = React.useState(media);
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
@@ -45,6 +43,23 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
     }
   }, [data, media]);
 
+  const handleLongPress = imageID => {
+    Alert.alert(
+      'Delete Image',
+      'Are you sure you want to delete this image?',
+      [
+        {
+          text: 'Cancel',
+          style: 'cancel',
+        },
+        {
+          text: 'Delete',
+          // onPress: () => handleDeleteImage(imageID),
+        },
+      ],
+      {cancelable: true},
+    );
+  };
   return (
     <View>
       <View style={styles.mainView}>
@@ -59,15 +74,8 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                       ? require('../../assets/Images/pdfIcon.png')
                       : require('../../assets/Images/word.png')
                   }
-                  style={{
-                    // marginLeft: 20,
-                    height: 50,
-                    width: 50,
-                  }}
+                  style={styles.pdfwordIcon}
                 />
-                {/* <Text numberOfLines={2} style={{width: 85, fontWeight: 'bold'}}>
-                  {it?.attachment_name}
-                </Text> */}
               </View>
             </TouchableOpacity>
           ) : (
@@ -78,13 +86,14 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                   onPress={() => NavigateToImage(it)}>
                   <Image
                     source={require('../../assets/Images/videoimage.png')}
-                    style={{height: 40, width: 40}}
+                    style={styles.pdfwordIcon}
                   />
                 </TouchableOpacity>
               ) : (
                 <TouchableOpacity
                   key={it.ID}
-                  onPress={() => NavigateToImage(it)}>
+                  onPress={() => NavigateToImage(it)}
+                  onLongPress={() => handleLongPress(it.ID)}>
                   <Image
                     source={{uri: it.thumbnail}}
                     style={WorkFlowStyles.stepattachment}
@@ -153,4 +162,9 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
 export default WorkFlowAttachments;
 const styles = StyleSheet.create({
   mainView: {flexDirection: FlexProps.DIRECTIONROW},
+  pdfwordIcon: {
+    // marginLeft: 20,
+    height: 50,
+    width: 50,
+  },
 });

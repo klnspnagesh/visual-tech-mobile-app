@@ -115,7 +115,7 @@ const TopTabsNavigation = ({route, navigation}) => {
 
   return (
     <SafeAreaView style={styles.MainView}>
-      {console.log(params, 'titile', route)}
+      {/* {console.log(params, 'titile', route)} */}
       <DynamicHeader
         title={_title}
         route={params}

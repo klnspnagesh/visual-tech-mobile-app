@@ -18,6 +18,12 @@ export const WorkFlowModalStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.modalbgColor,
   },
+  addwoflowheader: {
+    fontSize: 16,
+    marginTop: 4,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    color: 'black',
+  },
   wfHeadermodalfirst: {
     flex: 1,
     justifyContent: JustifyContentProps.FLEXEND,

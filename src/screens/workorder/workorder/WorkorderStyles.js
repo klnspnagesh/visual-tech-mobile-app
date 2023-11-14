@@ -405,8 +405,8 @@ const Workorderstyles = StyleSheet.create({
   },
   lastIconView: {marginTop: 0},
   mediaImageStyle: {
-    height: 100,
-    width: 100,
+    height: 50,
+    width: 50,
     resizeMode: 'cover',
     borderRadius: 5,
   },

@@ -15,7 +15,6 @@ import {Checkbox} from 'react-native-paper';
 import {FontsFamily} from '../../../utils/Values';
 import EquipmentInfoStyles from './EquipmentInfoStyles';
 
-
 const EqCondition = [
   {
     id: 0,
@@ -133,7 +132,6 @@ const EquipmentInfo = ({route}) => {
     hideDatePickerEW();
   };
 
-
   const renderItemPartNum = item => {
     return (
       <View style={EquipmentInfoStyles.item}>
@@ -141,7 +139,6 @@ const EquipmentInfo = ({route}) => {
       </View>
     );
   };
-
 
   const equipmentTypeFun = async () => {
     try {
@@ -269,63 +266,42 @@ const EquipmentInfo = ({route}) => {
   };
 
   const fakeCall = async () => {
-    setInstDate(
-      moment(data?.EqObj.installed_date).format('MM/DD/YYYY'),
-    );
+    setInstDate(moment(data?.EqObj.installed_date).format('MM/DD/YYYY'));
     setfakeCalls(fakeCalls);
-   showDatePicker();
-   setRefQuantity(data?.EqObj.refridgetant_quantity.first);
-   setfakeCalls(EquipModalVisible);
-   setPartsArr([]);
-   setMnfgObj({});
-   setEValue(data?.EqObj.equipment_type);
-   setEname(data?.EqObj.equpment_name);
-   setEconditionId(
-    data?.EqObj.equipment_condition === 'New' ? 0 : 1,
-  );
-  setfakeCalls(isDatePickerVisible);
-  setEqcomments(data?.EqObj.instructions);
-setEqlocation(
-    data?.EqObj.equipment_location,
-  );
-setModalNo(data?.EqObj.equipment_modal);
-setSerialNo(data?.EqObj.serial_number);
-setQuantity(
-    JSON.stringify(data?.EqObj.quantity),
-  );
-setcost(data?.EqObj.cost);
-setpaid(JSON.stringify(data?.EqObj.paid));
-   EqCondition;
-   editEquipFun();
-   setUser1(data?.EqObj.user1);
-setUser2(data?.EqObj.user2);
-setCustEquNum(
-    JSON.stringify(data?.EqObj.customer_equipment_number),
-  );
-setRefValue(
-    JSON.stringify(data?.EqObj.refridgetant_quantity.second),
-  );
-setAltEquip(
-    data?.EqObj.alternate_equipment,
-  );
-setSevRep(
-    data?.EqObj.primary_service_representive,
-  );
-setyearofCreation(
-    JSON.stringify(data?.EqObj.year_of_creation),
-  );
-  hideDatePicker();
-
+    showDatePicker();
+    setRefQuantity(data?.EqObj.refridgetant_quantity.first);
+    setfakeCalls(EquipModalVisible);
+    setPartsArr([]);
+    setMnfgObj({});
+    setEValue(data?.EqObj.equipment_type);
+    setEname(data?.EqObj.equpment_name);
+    setEconditionId(data?.EqObj.equipment_condition === 'New' ? 0 : 1);
+    setfakeCalls(isDatePickerVisible);
+    setEqcomments(data?.EqObj.instructions);
+    setEqlocation(data?.EqObj.equipment_location);
+    setModalNo(data?.EqObj.equipment_modal);
+    setSerialNo(data?.EqObj.serial_number);
+    setQuantity(JSON.stringify(data?.EqObj.quantity));
+    setcost(data?.EqObj.cost);
+    setpaid(JSON.stringify(data?.EqObj.paid));
+    EqCondition;
+    editEquipFun();
+    setUser1(data?.EqObj.user1);
+    setUser2(data?.EqObj.user2);
+    setCustEquNum(JSON.stringify(data?.EqObj.customer_equipment_number));
+    setRefValue(JSON.stringify(data?.EqObj.refridgetant_quantity.second));
+    setAltEquip(data?.EqObj.alternate_equipment);
+    setSevRep(data?.EqObj.primary_service_representive);
+    setyearofCreation(JSON.stringify(data?.EqObj.year_of_creation));
+    hideDatePicker();
   };
-
-
 
   React.useEffect(() => {
     equipmentTypeFun();
     getManufacturDataFun();
     getPartsNoFun();
   }, []);
-  console.warn(fakeCall);
+  // console.warn(fakeCall);
 
   return (
     <View style={EquipmentInfoStyles.topMainView}>
@@ -337,12 +313,10 @@ setyearofCreation(
                 <ScrollView nestedScrollEnabled={true}>
                   <TouchableWithoutFeedback>
                     <View>
-                      <View
-                        style={EquipmentInfoStyles.installedView}>
+                      <View style={EquipmentInfoStyles.installedView}>
                         <View>
                           <View>
-                            <Text
-                              style={EquipmentInfoStyles.installedText}>
+                            <Text style={EquipmentInfoStyles.installedText}>
                               Installed :
                             </Text>
                           </View>
@@ -350,16 +324,15 @@ setyearofCreation(
                             onPress={showDatePickerEW}
                             style={EquipmentInfoStyles.callenderTuch}>
                             <View style={EquipmentInfoStyles.callenderIconView}>
-                            <Icon
-                              name="calendar"
-                              size={15}
-                              style={EquipmentInfoStyles.callender}
-                              color={'#000'}
-                            />
-                            <Text
-                            style={EquipmentInfoStyles.installWarr}>
-                              {EWDate !== '' ? EWDate : 'Select Date'}
-                            </Text>
+                              <Icon
+                                name="calendar"
+                                size={15}
+                                style={EquipmentInfoStyles.callender}
+                                color={'#000'}
+                              />
+                              <Text style={EquipmentInfoStyles.installWarr}>
+                                {EWDate !== '' ? EWDate : 'Select Date'}
+                              </Text>
                             </View>
                           </TouchableOpacity>
                           <DateTimePickerModal
@@ -372,30 +345,24 @@ setyearofCreation(
 
                         <View>
                           <View>
-                            <Text
-                              style={EquipmentInfoStyles.lastServicedText}>
+                            <Text style={EquipmentInfoStyles.lastServicedText}>
                               Last Serviced :
                             </Text>
                           </View>
                           <TouchableOpacity
                             onPress={showDatePickerLS}
                             style={EquipmentInfoStyles.lastServicedTuch}>
-                              <View style={EquipmentInfoStyles.iconCalenderView}>
-
+                            <View style={EquipmentInfoStyles.iconCalenderView}>
                               <Icon
-                              name="calendar"
-                              size={15}
-                              style={EquipmentInfoStyles.iconCalender}
-                              color={'#000'}
-                            />
-                            <Text
-                              style={EquipmentInfoStyles.lastSerDate}>
-                              {LSDate !== '' ? LSDate : 'Select Date'}
-                            </Text>
-
-
-                              </View>
-
+                                name="calendar"
+                                size={15}
+                                style={EquipmentInfoStyles.iconCalender}
+                                color={'#000'}
+                              />
+                              <Text style={EquipmentInfoStyles.lastSerDate}>
+                                {LSDate !== '' ? LSDate : 'Select Date'}
+                              </Text>
+                            </View>
                           </TouchableOpacity>
                           <DateTimePickerModal
                             isVisible={isDatePickerVisibleLS}
@@ -408,13 +375,11 @@ setyearofCreation(
 
                       <View style={EquipmentInfoStyles.custEquipNbrView}>
                         <View>
-                          <Text
-                            style={EquipmentInfoStyles.custEquipNbrText}>
+                          <Text style={EquipmentInfoStyles.custEquipNbrText}>
                             Customer Equipment Number
                           </Text>
                         </View>
-                        <View
-                          style={EquipmentInfoStyles.custEquipNbrInputView}>
+                        <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.custEquipNbrInput}
                             placeholder="Customer Equipment Number"
@@ -425,13 +390,11 @@ setyearofCreation(
                       </View>
                       <View style={EquipmentInfoStyles.partNbrView}>
                         <View>
-                          <Text
-                            style={EquipmentInfoStyles.partNbrText}>
+                          <Text style={EquipmentInfoStyles.partNbrText}>
                             Part Number
                           </Text>
                         </View>
-                        <View
-                          style={EquipmentInfoStyles.partNbrInputView}>
+                        <View style={EquipmentInfoStyles.partNbrInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.partNbrInput}
                             placeholder="Part Number"
@@ -450,9 +413,15 @@ setyearofCreation(
 
                         <Dropdown
                           style={EquipmentInfoStyles.dropdown}
-                          placeholderStyle={EquipmentInfoStyles.placeholderStyle}
-                          selectedTextStyle={EquipmentInfoStyles.selectedTextStyle}
-                          inputSearchStyle={EquipmentInfoStyles.inputSearchStyle}
+                          placeholderStyle={
+                            EquipmentInfoStyles.placeholderStyle
+                          }
+                          selectedTextStyle={
+                            EquipmentInfoStyles.selectedTextStyle
+                          }
+                          inputSearchStyle={
+                            EquipmentInfoStyles.inputSearchStyle
+                          }
                           iconStyle={EquipmentInfoStyles.iconStyle}
                           data={PartsArr}
                           maxHeight={180}
@@ -476,9 +445,15 @@ setyearofCreation(
 
                         <Dropdown
                           style={EquipmentInfoStyles.dropdown}
-                          placeholderStyle={EquipmentInfoStyles.placeholderStyle}
-                          selectedTextStyle={EquipmentInfoStyles.selectedTextStyle}
-                          inputSearchStyle={EquipmentInfoStyles.inputSearchStyle}
+                          placeholderStyle={
+                            EquipmentInfoStyles.placeholderStyle
+                          }
+                          selectedTextStyle={
+                            EquipmentInfoStyles.selectedTextStyle
+                          }
+                          inputSearchStyle={
+                            EquipmentInfoStyles.inputSearchStyle
+                          }
                           iconStyle={EquipmentInfoStyles.iconStyle}
                           data={PartsArr}
                           maxHeight={180}
@@ -494,13 +469,11 @@ setyearofCreation(
                       </View>
                       <View style={EquipmentInfoStyles.yearView}>
                         <View>
-                          <Text
-                            style={EquipmentInfoStyles.yearText}>
+                          <Text style={EquipmentInfoStyles.yearText}>
                             Year of condition
                           </Text>
                         </View>
-                        <View
-                          style={EquipmentInfoStyles.yearInputView}>
+                        <View style={EquipmentInfoStyles.yearInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.yearInput}
                             placeholder="Year of condition"
@@ -510,12 +483,10 @@ setyearofCreation(
                         </View>
                       </View>
 
-                      <View
-                        style={EquipmentInfoStyles.safeIssueView}>
+                      <View style={EquipmentInfoStyles.safeIssueView}>
                         <View style={EquipmentInfoStyles.safeIssueSubView}>
                           <View style={EquipmentInfoStyles.safeIssueBottomView}>
-                            <Text
-                              style={EquipmentInfoStyles.safeIssue}>
+                            <Text style={EquipmentInfoStyles.safeIssue}>
                               Safety Issue?
                             </Text>
                           </View>
@@ -531,8 +502,7 @@ setyearofCreation(
 
                         <View style={EquipmentInfoStyles.maintainanceView}>
                           <View style={EquipmentInfoStyles.maintainanceSubView}>
-                            <Text
-                              style={EquipmentInfoStyles.maintainanceText}>
+                            <Text style={EquipmentInfoStyles.maintainanceText}>
                               Maintainance Issue?
                             </Text>
                           </View>
@@ -549,13 +519,11 @@ setyearofCreation(
 
                       <View style={EquipmentInfoStyles.eqModalView}>
                         <View style={EquipmentInfoStyles.eqModalSubView}>
-                          <Text
-                            style={EquipmentInfoStyles.eqText}>
+                          <Text style={EquipmentInfoStyles.eqText}>
                             Equipment Modal
                           </Text>
                         </View>
-                        <View
-                          style={EquipmentInfoStyles.eqModalText}>
+                        <View style={EquipmentInfoStyles.eqModalText}>
                           <TextInput
                             style={EquipmentInfoStyles.eqModalInput}
                             placeholder="Write in the modal of the unit?..."
@@ -567,13 +535,11 @@ setyearofCreation(
 
                       <View style={EquipmentInfoStyles.serialNbrView}>
                         <View style={EquipmentInfoStyles.serialNbrSubView}>
-                          <Text
-                            style={EquipmentInfoStyles.serialNbrText}>
+                          <Text style={EquipmentInfoStyles.serialNbrText}>
                             Serial Number
                           </Text>
                         </View>
-                        <View
-                          style={EquipmentInfoStyles.serialNbrInputView}>
+                        <View style={EquipmentInfoStyles.serialNbrInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.serialNbrInput}
                             placeholder="Write in the serial number of the unit?..."
@@ -585,13 +551,11 @@ setyearofCreation(
 
                       <View style={EquipmentInfoStyles.alEqView}>
                         <View style={EquipmentInfoStyles.alEqSubView}>
-                          <Text
-                            style={EquipmentInfoStyles.alEqText}>
+                          <Text style={EquipmentInfoStyles.alEqText}>
                             Alternate Equipment
                           </Text>
                         </View>
-                        <View
-                          style={EquipmentInfoStyles.alEqInputView}>
+                        <View style={EquipmentInfoStyles.alEqInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.alEqInput}
                             placeholder="Write in the Alternate Equipment?..."
@@ -603,13 +567,11 @@ setyearofCreation(
 
                       <View style={EquipmentInfoStyles.eqLView}>
                         <View style={EquipmentInfoStyles.eqLSubView}>
-                          <Text
-                            style={EquipmentInfoStyles.eqLText}>
+                          <Text style={EquipmentInfoStyles.eqLText}>
                             Equipment Location
                           </Text>
                         </View>
-                        <View
-                          style={EquipmentInfoStyles.eqLInputView}>
+                        <View style={EquipmentInfoStyles.eqLInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.eqLInput}
                             placeholder="Write in the Equipment Location?..."
@@ -627,9 +589,15 @@ setyearofCreation(
 
                         <Dropdown
                           style={EquipmentInfoStyles.dropdown}
-                          placeholderStyle={EquipmentInfoStyles.placeholderStyle}
-                          selectedTextStyle={EquipmentInfoStyles.selectedTextStyle}
-                          inputSearchStyle={EquipmentInfoStyles.inputSearchStyle}
+                          placeholderStyle={
+                            EquipmentInfoStyles.placeholderStyle
+                          }
+                          selectedTextStyle={
+                            EquipmentInfoStyles.selectedTextStyle
+                          }
+                          inputSearchStyle={
+                            EquipmentInfoStyles.inputSearchStyle
+                          }
                           iconStyle={EquipmentInfoStyles.iconStyle}
                           data={PartsArr}
                           maxHeight={180}
@@ -644,17 +612,14 @@ setyearofCreation(
                         />
                       </View>
 
-                      <View
-                        style={EquipmentInfoStyles.qanView}>
+                      <View style={EquipmentInfoStyles.qanView}>
                         <View style={EquipmentInfoStyles.qaSubView}>
                           <View style={EquipmentInfoStyles.qaSubView2}>
-                            <Text
-                              style={EquipmentInfoStyles.quaText}>
+                            <Text style={EquipmentInfoStyles.quaText}>
                               Quantity
                             </Text>
                           </View>
-                          <View
-                            style={EquipmentInfoStyles.quaInputView}>
+                          <View style={EquipmentInfoStyles.quaInputView}>
                             <TextInput
                               style={EquipmentInfoStyles.quaInput}
                               placeholder="0.00"
@@ -666,13 +631,11 @@ setyearofCreation(
 
                         <View style={EquipmentInfoStyles.costView}>
                           <View style={EquipmentInfoStyles.costSubView}>
-                            <Text
-                              style={EquipmentInfoStyles.costText}>
+                            <Text style={EquipmentInfoStyles.costText}>
                               Cost
                             </Text>
                           </View>
-                          <View
-                            style={EquipmentInfoStyles.costInputView}>
+                          <View style={EquipmentInfoStyles.costInputView}>
                             <TextInput
                               style={EquipmentInfoStyles.costInput}
                               placeholder="0.00"
@@ -684,13 +647,11 @@ setyearofCreation(
 
                         <View style={EquipmentInfoStyles.paidView}>
                           <View style={EquipmentInfoStyles.paidSubView}>
-                            <Text
-                              style={EquipmentInfoStyles.paidText}>
+                            <Text style={EquipmentInfoStyles.paidText}>
                               Paid
                             </Text>
                           </View>
-                          <View
-                            style={EquipmentInfoStyles.paidInputView}>
+                          <View style={EquipmentInfoStyles.paidInputView}>
                             <TextInput
                               style={EquipmentInfoStyles.paidInput}
                               placeholder="0.00"
@@ -703,13 +664,11 @@ setyearofCreation(
 
                       <View style={EquipmentInfoStyles.instactionView}>
                         <View style={EquipmentInfoStyles.instactionSubView}>
-                          <Text
-                            style={EquipmentInfoStyles.instactionText}>
+                          <Text style={EquipmentInfoStyles.instactionText}>
                             Instructions
                           </Text>
                         </View>
-                        <View
-                          style={EquipmentInfoStyles.instactionInputView}>
+                        <View style={EquipmentInfoStyles.instactionInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.instactionInput}
                             placeholder="Please Fill Equipment Details"
@@ -721,13 +680,11 @@ setyearofCreation(
 
                       <View style={EquipmentInfoStyles.bNameView}>
                         <View style={EquipmentInfoStyles.bNameSubView}>
-                          <Text
-                            style={EquipmentInfoStyles.bNameText}>
+                          <Text style={EquipmentInfoStyles.bNameText}>
                             Building Name
                           </Text>
                         </View>
-                        <View
-                          style={EquipmentInfoStyles.bNameInputView}>
+                        <View style={EquipmentInfoStyles.bNameInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.bNameInput}
                             placeholder="Please Fill Building Name Here.."
@@ -740,13 +697,11 @@ setyearofCreation(
                       <TouchableOpacity>
                         <View style={EquipmentInfoStyles.areaView}>
                           <View style={EquipmentInfoStyles.areaSubView}>
-                            <Text
-                              style={EquipmentInfoStyles.areaText}>
+                            <Text style={EquipmentInfoStyles.areaText}>
                               Area Serviced
                             </Text>
                           </View>
-                          <View
-                            style={EquipmentInfoStyles.areaInputView}>
+                          <View style={EquipmentInfoStyles.areaInputView}>
                             <TextInput
                               style={EquipmentInfoStyles.areaInput}
                               placeholder="Please Fill Area Serviced Here.."
@@ -759,13 +714,11 @@ setyearofCreation(
 
                       <View style={EquipmentInfoStyles.rartingView}>
                         <View style={EquipmentInfoStyles.rartingSubView}>
-                          <Text
-                            style={EquipmentInfoStyles.ratingText}>
+                          <Text style={EquipmentInfoStyles.ratingText}>
                             Rating/Cap/Kws
                           </Text>
                         </View>
-                        <View
-                          style={EquipmentInfoStyles.rartingInputView}>
+                        <View style={EquipmentInfoStyles.rartingInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.rartingInput}
                             placeholder="Please Fill RATING/CAP/KWS Here.."
@@ -777,13 +730,11 @@ setyearofCreation(
 
                       <View style={EquipmentInfoStyles.barCView}>
                         <View style={EquipmentInfoStyles.barCSubView}>
-                          <Text
-                            style={EquipmentInfoStyles.barCText}>
+                          <Text style={EquipmentInfoStyles.barCText}>
                             Bar Code
                           </Text>
                         </View>
-                        <View
-                          style={EquipmentInfoStyles.barCInputView}>
+                        <View style={EquipmentInfoStyles.barCInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.barCInput}
                             placeholder="N/A"
@@ -795,15 +746,12 @@ setyearofCreation(
 
                       <View style={EquipmentInfoStyles.eIdView}>
                         <View style={EquipmentInfoStyles.eIdSubView}>
-                          <Text
-                            style={EquipmentInfoStyles.eIdText}>
+                          <Text style={EquipmentInfoStyles.eIdText}>
                             Equipment Id
                           </Text>
                         </View>
-                        <View
-                          style={EquipmentInfoStyles.eIdInputView}>
-                          <Text
-                            style={EquipmentInfoStyles.eIdInput}>
+                        <View style={EquipmentInfoStyles.eIdInputView}>
+                          <Text style={EquipmentInfoStyles.eIdInput}>
                             Equipment Id
                           </Text>
                         </View>
@@ -811,13 +759,11 @@ setyearofCreation(
 
                       <View style={EquipmentInfoStyles.refTypeView}>
                         <View style={EquipmentInfoStyles.refSubTypeView}>
-                          <Text
-                            style={EquipmentInfoStyles.refTypeText}>
+                          <Text style={EquipmentInfoStyles.refTypeText}>
                             Refrigerant Type
                           </Text>
                         </View>
-                        <View
-                          style={EquipmentInfoStyles.refTypeInputView}>
+                        <View style={EquipmentInfoStyles.refTypeInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.refTypeInput}
                             placeholder="Please Fill Refrigerant Type ..."
@@ -829,16 +775,13 @@ setyearofCreation(
 
                       <View style={EquipmentInfoStyles.refQView}>
                         <View style={EquipmentInfoStyles.refQSubView}>
-                          <Text
-                            style={EquipmentInfoStyles.refQText}>
+                          <Text style={EquipmentInfoStyles.refQText}>
                             Refrigerant Quantity
                           </Text>
                         </View>
 
-                        <View
-                          style={EquipmentInfoStyles.refQInputView}>
-                          <Text
-                            style={EquipmentInfoStyles.refQInput}>
+                        <View style={EquipmentInfoStyles.refQInputView}>
+                          <Text style={EquipmentInfoStyles.refQInput}>
                             0.00
                           </Text>
                         </View>
@@ -846,16 +789,13 @@ setyearofCreation(
 
                       <View style={EquipmentInfoStyles.userView}>
                         <View style={EquipmentInfoStyles.userSubView}>
-                          <Text
-                            style={EquipmentInfoStyles.userText}>
+                          <Text style={EquipmentInfoStyles.userText}>
                             User 1
                           </Text>
                         </View>
 
-                        <View
-                          style={EquipmentInfoStyles.userInput}>
-                          <Text
-                            style={EquipmentInfoStyles.userInputText}>
+                        <View style={EquipmentInfoStyles.userInput}>
+                          <Text style={EquipmentInfoStyles.userInputText}>
                             User
                           </Text>
                         </View>
@@ -863,16 +803,11 @@ setyearofCreation(
 
                       <View style={EquipmentInfoStyles.noteView}>
                         <View style={EquipmentInfoStyles.noteSubView}>
-                          <Text
-                            style={EquipmentInfoStyles.noteText}>
-                            Note
-                          </Text>
+                          <Text style={EquipmentInfoStyles.noteText}>Note</Text>
                         </View>
 
-                        <View
-                          style={EquipmentInfoStyles.noteInputView}>
-                          <Text
-                            style={EquipmentInfoStyles.noteInput}>
+                        <View style={EquipmentInfoStyles.noteInputView}>
+                          <Text style={EquipmentInfoStyles.noteInput}>
                             Equipment Note
                           </Text>
                         </View>
@@ -891,9 +826,10 @@ setyearofCreation(
           onPress={() => {
             setEquipModalVisible(true);
           }}>
-          <View
-            style={EquipmentInfoStyles.buttonView}>
-            <Text style={EquipmentInfoStyles.editequiptextview}>SUBMIT EQUIPMENT DATA</Text>
+          <View style={EquipmentInfoStyles.buttonView}>
+            <Text style={EquipmentInfoStyles.editequiptextview}>
+              SUBMIT EQUIPMENT DATA
+            </Text>
           </View>
         </TouchableOpacity>
 
@@ -907,7 +843,9 @@ setyearofCreation(
           setEquipModalVisible(true);
         }}>
         <View style={EquipmentInfoStyles.editequipmainview}>
-          <Text style={EquipmentInfoStyles.editequiptextview}>Scan Data Photo</Text>
+          <Text style={EquipmentInfoStyles.editequiptextview}>
+            Scan Data Photo
+          </Text>
         </View>
       </TouchableOpacity>
 

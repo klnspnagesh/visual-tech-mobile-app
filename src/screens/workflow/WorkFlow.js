@@ -32,24 +32,12 @@ import ErrorMsgModal from './WorkFlowModals/ErrorMsgModal';
 import {checkStepRules} from './CheckStepRules';
 import {wostatusasync} from '../../services/WorkOrderService';
 import {deleteWorkorderWorkflows} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
-import RNFetchBlob from 'rn-fetch-blob';
-import RNFS from 'react-native-fs';
 import WorkflowErrorModal from './WorkFlowModals/WorkflowErrorModal';
 
 const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
-  console.log(route.params, 'line41', jobStatus);
   const sono = route.params.sono;
   const customerNum = route.params.custNo;
-  // const JobStatusValue = route.params.jobStatus;
-  const [AttachContentCheckbox, setAttachContentCheckbox] =
-    React.useState(false);
-  const [NumericCheckbox, setNumericCheckbox] = React.useState(false);
   const [JobStatusValue, setJobStatusValue] = React.useState(jobStatus);
-  const [CompleteFormCheckbox, setCompleteFormCheckbox] = React.useState(false);
-  const [YesNoCheckbox, setYesNoCheckbox] = React.useState(false);
-  const [TableCheckbox, setTableCheckbox] = React.useState(false);
-  const [DropdownCheckbox, setDropdownCheckbox] = React.useState(false);
-  const [CreateEqptCheckbox, setCreateEqptCheckbox] = React.useState(false);
 
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
   const [tagViewExpanded, setTagViewExpanded] = React.useState({});
@@ -78,7 +66,6 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
   const [internetConnection, setinternetConnection] = React.useState(false);
   const [ErrorMsgVisible, setErrorMsgVisible] = React.useState(false);
   const [ErrorMsg, setErrorMsg] = React.useState(null);
-  const [stepsError, setStepsError] = React.useState(null);
   const [requiredSteps, setRequiredSteps] = React.useState([]);
   const [requiredStepsVisible, setRequiredStepsVisibleVisible] =
     React.useState(false);
@@ -89,7 +76,6 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
 
   const handleCheckbox = item => {
     let AttachContentRules = [];
-    console.log(item, 'line94');
     if (item.required === true && item.resallowNote === false) {
       setErrorMsgVisible(!ErrorMsgVisible);
       AttachContentRules.push('Note Required');
@@ -123,10 +109,7 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
         AttachContentRules.push('Choice Required');
       }
     }
-    // {
-    //   setErrorMsgVisible(!ErrorMsgVisible);
-    //   AttachContentRules.push('Please Enter Value');
-    // }
+
     setErrorMsg(AttachContentRules);
   };
 
@@ -150,7 +133,6 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
   };
 
   const handleWorkflowData = (stepName, data, workorderstepId) => {
-    console.log(stepName, data, workorderstepId, 'Nagesh kumar');
     setWorkflowData(prevData => ({
       ...prevData,
 
@@ -173,7 +155,6 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
   };
 
   const handleDeleteWorkflow = async it => {
-    console.log(it, 'line360');
     // const res = await deleteWorkorderWorkflows(it);
     // console.log(res, 'line362');
     setdeleteobj(it);
@@ -193,7 +174,7 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
     setLoading(true);
     const res = await getWorkFlowsAsync(sono);
     // const res = await woresponse(sono);
-    console.log(res, 'workflos254');
+    // console.log(res, 'workflos254');
     setworkflows(res?.data?.workorder_workflow);
     setLoading(false);
   }, [sono]);
@@ -221,13 +202,10 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
   const getWoResponse = React.useCallback(async () => {
     await woresponse(sono)
       .then(woresult => {
-        console.log(woresult, 'line278');
         setworkflows(woresult[0]);
         setLoading(false);
       })
-      .catch(error => {
-        console.error('Error:', error);
-      });
+      .catch(error => {});
   }, [sono]);
   useFocusEffect(
     React.useCallback(() => {
@@ -242,19 +220,6 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
       // localdbWorkFlows();
     }, [getWoResponse]),
   );
-
-  // React.useEffect(() => {
-  //   if (JobStatusValue === Strings.COMPLETED) {
-  //     // Alert.alert('WorkOrder Completed');
-  //   }
-  //   ToastAndroid.showWithGravityAndOffset(
-  //     'A wild toast appeared!',
-  //     ToastAndroid.LONG,
-  //     ToastAndroid.TOP,
-  //     2,
-  //     10,
-  //   );
-  // }, [JobStatusValue]);
 
   function chunkArray(arr, size) {
     const chunkedArr = [];
@@ -289,7 +254,6 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
     setWorkorderworkflowId('');
   };
 
-  const requiredStepsMissed = [];
   const setCompleteWoFun = async () => {
     const result = workflows.map(workflow => {
       const stepsMissing = workflow.Workflows_steps.filter(
@@ -304,10 +268,8 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
     });
 
     if (result.some(workflow => workflow.stepsMissing?.length > 0)) {
-      console.log('stepsMissing>>', result);
       setRequiredSteps(result.filter(r => r.stepsMissing?.length > 0));
       setRequiredStepsVisibleVisible(true);
-      // Alert.alert('Please Complete required steps');
     } else {
       const res = await wostatusasync(sono, Status.COMPLETED);
 
@@ -321,27 +283,17 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
 
   return (
     <ScrollView style={WorkFlowStyles.mainView}>
-      {console.log(JobStatusValue, 'LINE326')}
       {loading ? (
         <View style={WorkFlowStyles.loaderStyle}>
           <Loader />
         </View>
       ) : (
         <View>
-          {console.log(
-            AttachContentCheckbox,
-            NumericCheckbox,
-            CompleteFormCheckbox,
-            YesNoCheckbox,
-            TableCheckbox,
-            DropdownCheckbox,
-          )}
           {workflows?.length > 0 ? (
             <View>
               {workflows.map((it, index) => (
                 <View
                   key={it.workflow_id}
-                  // style={{backgroundColor: 'white'}}
                   style={
                     workflows.length - 1 === index
                       ? WorkFlowStyles.highlightedWorkflow
@@ -515,7 +467,6 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
                   </View>
                   {expandedLabel.includes(it?.work_order_workflow_id) && (
                     <View style={WorkFlowStyles.labelStyle}>
-                      {console.log(it.Workflows_steps, 'steps')}
                       {it.Workflows_steps.map(item => (
                         <View key={item?.name}>
                           <WorkFlowSteps
@@ -525,17 +476,10 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
                             customerNum={customerNum}
                             onChange={handleWorkflowData}
                             handleCheckbox={handleCheckbox}
-                            AttachContentCheckbox={AttachContentCheckbox}
-                            CompleteFormCheckbox={CompleteFormCheckbox}
-                            NumericCheckbox={NumericCheckbox}
-                            YesNoCheckbox={YesNoCheckbox}
-                            TableCheckbox={TableCheckbox}
-                            DropdownCheckbox={DropdownCheckbox}
-                            CreateEqptCheckbox={CreateEqptCheckbox}
                             navigation={navigation}
                             workorder_workflow_step_notes={
                               item.notes.workorder_workflow_step_notes
-                            } // Pass the updated notes as a prop
+                            }
                             sono={sono}
                             jobStatus={jobStatus}
                           />
