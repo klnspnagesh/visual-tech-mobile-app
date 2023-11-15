@@ -132,6 +132,7 @@ export const YEARMONTHDATE = {
   HHMMA: 'hh:mm A',
   YYYYMMDDHHMMSS: 'YYYY-MM-DD[T]hh:mm:ss',
   MMDYYYYATHMM: 'MMM D, YYYY [at] h:mm',
+  WODateFilter: 'YYYY-MM-DD',
 };
 export const ChangePswdModal = {
   HEIGHT: '25%',

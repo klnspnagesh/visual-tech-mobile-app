@@ -19,12 +19,12 @@ import {
   IconSizes,
   SearchDimensions,
 } from '../../utils/Values';
-import {WODateFilter} from '../../utils/constants';
 import {useIsFocused} from '@react-navigation/native';
 import NetInfo from '@react-native-community/netinfo';
 import {WorkOrderscriptList} from '../../sqlDatabase/WoListScript.json';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {workorder} from '../../utils/tags.tsx';
+import { YEARMONTHDATE } from '../../utils/Values';
 const Workorder = ({navigation, route}) => {
   // tagdetail.id=20;
   // tagdetail.status
@@ -188,8 +188,13 @@ const Workorder = ({navigation, route}) => {
       let WorkOrderList = workorder;
       console.log(WorkOrderList, 'line129');
       // res.WorkOrderList: [workorder];
-      setWorkOrderList(res.WorkOrderList);
-      setWoListforFilter(res.WorkOrderList);
+      // Sort WorkOrderList based on descending order of id
+    const sortedWorkOrderList = res.WorkOrderList.sort((a, b) => {
+      return parseInt(b.id) - parseInt(a.id);
+    });
+      setWorkOrderList(sortedWorkOrderList);
+
+      setWoListforFilter(sortedWorkOrderList);
       setLoading(false);
     } else {
       db.transaction(tx => {
@@ -224,8 +229,8 @@ const Workorder = ({navigation, route}) => {
   const handleConfirm = date => {
     const sortWOByDate = [...woListforFilter].filter(
       item =>
-        moment(item.request_date).format(WODateFilter) ===
-          moment(date).format(WODateFilter) && item,
+        moment(item.request_date).format(YEARMONTHDATE.WODateFilter) ===
+          moment(date).format(YEARMONTHDATE.WODateFilter) && item,
     );
     setWorkOrderList(sortWOByDate);
     hideDatePicker();
