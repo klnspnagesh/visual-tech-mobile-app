@@ -526,6 +526,15 @@ const WoList = ({item, params, navigation}) => {
         SetActiveObject={SetWoImage}
         Index={imageindex}
         handleImageIndex={handleImageIndex}
+        libProps={{
+          sono: item.id,
+          custNo: item?.Customer.id,
+          customerName: item?.Customer?.name,
+          customerDesc: item?.Customer?.description,
+          jobStatus: item?.status,
+          screen: LIBRARY,
+        }}
+        navigation= {navigation}
       />
       <CustomerModal
         props={() => setCustomerModalVisible(false)}

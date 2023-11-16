@@ -24,7 +24,7 @@ export const WoListImgModalStyles = StyleSheet.create({
     backgroundColor: Colors.white,
     // marginTop: 10,
     shadowColor: Colors.shadow,
-    height: (WINDOWHEIGHT * 68) / 100,
+    height: (WINDOWHEIGHT * 70) / 100,
     width: (WINDOWWIDTH * 95) / 100,
     shadowOffset: {
       width: 0,
@@ -60,9 +60,9 @@ export const WoListImgModalStyles = StyleSheet.create({
   bottomView: {
     flexDirection: FlexProps.DIRECTIONROW,
     paddingHorizontal: 20,
-    justifyContent: JustifyContentProps.SPACEAROUND,
+    // justifyContent: JustifyContentProps.SPACEAROUND,
     // marginTop: 10,
-    marginBottom: 10,
+    marginBottom: 18,
   },
   opnLibView: {
     height: 30,

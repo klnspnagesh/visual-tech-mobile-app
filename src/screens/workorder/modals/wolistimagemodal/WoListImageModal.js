@@ -28,6 +28,8 @@ import {IconSizes} from '../../../../utils/Values';
 import {WebView} from 'react-native-webview';
 import Colors from '../../../../utils/Colors';
 import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../../utils/constants';
+import {SubNavigation} from '../../../../navigation/SubNavigation';
+import {TOP_TABS_NAVIGATION, LIBRARY} from '../../../../utils/constants';
 
 const closeImg = '../../../../assets/Images/close.png';
 
@@ -38,7 +40,10 @@ export const WoListImageModal = ({
   workOrderAttachments,
   Index,
   handleImageIndex,
+  libProps,
+  navigation,
 }) => {
+  console.log('libProps');
   // console.log(activeObject, 'activeObject');
   const webviewRef = React.useRef(null);
   const [workOrderAttachImage, setWorkOrderAttachImage] = React.useState([]);
@@ -102,6 +107,20 @@ export const WoListImageModal = ({
       Alert.alert('Alert', 'This is the first image.');
     }
   };
+
+  const openLibraryScreen = React.useCallback(async () => {
+    await SubNavigation({
+      to: TOP_TABS_NAVIGATION,
+      screen: LIBRARY,
+      params: libProps,
+      navigation: navigation,
+    });
+  }, [libProps, navigation]);
+
+  const onPressOpenLibrary = React.useMemo(
+    () => openLibraryScreen,
+    [openLibraryScreen],
+  );
 
   return (
     <View>
@@ -210,49 +229,64 @@ export const WoListImageModal = ({
               </View>
               <View style={WoListImgModalStyles.bottomView}>
                 {!loading && Index > 0 && attachmentsLoaded && (
-                  <TouchableOpacity
-                    onPress={handlePrevious}
-                    disabled={Index > 0 ? false : true}>
-                    {Index > 0 && (
-                      <View style={WoListImgModalStyles.opnLibView}>
-                        <Icon
-                          name={IconNames.CHEVRONBACKOUTLINE}
-                          size={IconSizes.MEDIUM}
-                          style={WoListImgModalStyles.iconStyle}
-                        />
-                        <Text style={styles.previousTxt}>
-                          {Strings.PREVIOUS}
-                        </Text>
-                      </View>
-                    )}
-                  </TouchableOpacity>
-                )}
-
-                {!loading && Index < lastIndex && attachmentsLoaded && (
-                  <TouchableOpacity onPress={handleNext}>
-                    {Index < lastIndex && (
-                      <View style={WoListImgModalStyles.opnLibView}>
-                        <Text style={styles.previousTxt}>{Strings.NEXT}</Text>
-                        <View style={styles.forwardIcon}>
+                  <View>
+                    <TouchableOpacity
+                      onPress={handlePrevious}
+                      disabled={Index > 0 ? false : true}>
+                      {Index > 0 && (
+                        <View style={WoListImgModalStyles.opnLibView}>
                           <Icon
-                            name={IconNames.CHEVRONFORWARD}
+                            name={IconNames.CHEVRONBACKOUTLINE}
                             size={IconSizes.MEDIUM}
                             style={WoListImgModalStyles.iconStyle}
                           />
+                          <Text style={styles.previousTxt}>
+                            {Strings.PREVIOUS}
+                          </Text>
                         </View>
-                      </View>
-                    )}
-                  </TouchableOpacity>
+                      )}
+                    </TouchableOpacity>
+                  </View>
+                )}
+
+                {!loading && Index < lastIndex && attachmentsLoaded && (
+                  <View style={styles.next}>
+                    <TouchableOpacity onPress={handleNext}>
+                      {Index < lastIndex && (
+                        <View style={WoListImgModalStyles.opnLibView}>
+                          <Text style={styles.previousTxt}>{Strings.NEXT}</Text>
+                          <View style={styles.forwardIcon}>
+                            <Icon
+                              name={IconNames.CHEVRONFORWARD}
+                              size={IconSizes.MEDIUM}
+                              style={WoListImgModalStyles.iconStyle}
+                            />
+                          </View>
+                        </View>
+                      )}
+                    </TouchableOpacity>
+                  </View>
                 )}
               </View>
               <View style={styles.libMainView}>
-                <View style={styles.librarysubView}>
-                  <Image
-                    source={require('../../../../assets/Images/Library.png')}
-                    style={styles.libImage}
-                  />
-                  <Text style={styles.openlibTxt}>{Strings.OPENLIBRARY}</Text>
-                </View>
+                {libProps ? (
+                  <TouchableOpacity
+                    onPress={onPressOpenLibrary}
+                    pressDuration={1000} // Set to your desired duration
+                  >
+                    <View style={styles.librarysubView}>
+                      <Image
+                        source={require('../../../../assets/Images/Library.png')}
+                        style={styles.libImage}
+                      />
+                      <Text style={styles.openlibTxt}>
+                        {Strings.OPENLIBRARY}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                ) : (
+                  ''
+                )}
               </View>
             </View>
           </TouchableWithoutFeedback>
@@ -286,7 +320,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     alignItems: alignProps.ITEMSCENTER,
   },
-  previousTxt: {fontSize: 14, color: Colors.black3},
+  previousTxt: {
+    fontSize: 16,
+    color: Colors.black3,
+    fontWeight: 'bold',
+    letterSpacing: 0.5,
+  },
   forwardIcon: {marginTop: 2},
   libMainView: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -298,11 +337,18 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     height: 30,
-    width: 120,
+    width: 140,
     backgroundColor: Colors.searchbgColor,
     borderRadius: 8,
     borderWidth: 1,
+    marginBottom: 10,
   },
   libImage: {height: 15},
-  openlibTxt: {fontSize: 14, color: Colors.black3},
+  openlibTxt: {
+    fontSize: 16,
+    color: Colors.black3,
+    fontWeight: 'bold',
+    letterSpacing: 0.5,
+  },
+  next: {flex: 1, alignItems: 'flex-end'},
 });
