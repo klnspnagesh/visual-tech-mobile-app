@@ -143,16 +143,21 @@ export const WoListImageModal = ({
                           <View style={styles.videoView}>
                             <View style={styles.webViewStyle}>
                               <WebView
-                                ref={webviewRef}
                                 source={{
-                                  uri: workOrderAttachImage?.attachment
-                                    ? workOrderAttachImage?.attachment
-                                    : activeObject.thumbnail,
+                                  html: `<html>
+      <body style="margin:0;padding:0;">
+         <video width="100%" height="100%" controls>
+             <source src="${
+               workOrderAttachImage?.attachment
+                 ? workOrderAttachImage?.attachment
+                 : activeObject.thumbnail
+             }", type="video/mp4">
+              Your browser does not support the video tag.
+         </video>
+      </body>
+  </html>`,
                                 }}
-                                allowsFullscreenVideo={true}
-                                injectedJavaScript={`
-                                document.getElementsByTagName("video")[0].removeAttribute("autoplay"); // this one was the key for me!
-                            `}
+                                style={{flex: 1}}
                               />
                             </View>
                           </View>

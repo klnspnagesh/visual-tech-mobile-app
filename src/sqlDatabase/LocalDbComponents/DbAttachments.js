@@ -19,7 +19,7 @@ const insertattachmentlistFn = async (item, inpObj, pathUrl, conpanyId) => {
     await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM attachment where  workorder_workflow_id = ?,workorder_step_id = ? ',
+          'SELECT * FROM attachment where  workorder_workflow_id = ? AND workorder_step_id = ?',
           [item.work_order_workflow_id, item.workorder_step_id],
           (tx, results) => {
             if (results.rows.length === 0) {

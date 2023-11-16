@@ -57,7 +57,11 @@ const AttachPickerModal = ({
           break;
         case PickerTypes.DOCUMENT:
           res = await DocumentPicker.pick({
-            type: [DocumentPicker.types.allFiles],
+            type: [
+              DocumentPicker.types.pdf,
+              DocumentPicker.types.images,
+              DocumentPicker.types.video,
+            ],
           });
           console.log(res, 'line58res');
           const inpObj = {

@@ -45,6 +45,7 @@ import {WorkflowLatestStyles} from './WorkflowLatestStyles';
 import RNFS from 'react-native-fs';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {UpdateWorkorderstep} from '../../services/WorkFlowService';
+import {Video} from 'react-native-compressor';
 
 const DEFAULT_HEIGHT = 500;
 const DEFAULT_WITH = 600;
@@ -115,6 +116,7 @@ const WorkFlowSteps = ({
   const [selectedDate, setSelectedDate] = React.useState(new Date());
   // const [enteredData, setEnteredData] = React.useState({});
   const [cameraSwitch, setcameraSwitch] = React.useState(false);
+  const [videoSwitch, setVideoSwitch] = React.useState(false);
   const [cameraModalVisible, setcameraModalVisible] = React.useState(false);
   const [videoModalVisible, setvideoModalVisible] = React.useState(false);
   const [RecVideo, setRecVideo] = React.useState(false);
@@ -349,7 +351,10 @@ const WorkFlowSteps = ({
       try {
         setRecVideo(!RecVideo);
         const {uri} = await camera.current.recordAsync();
-        const base64 = await RNFS.readFile(uri, 'base64');
+        const compressedUri = await Video.compress(uri, {}, progress => {
+          console.log('Compression Progress: ', progress);
+        });
+        const base64 = await RNFS.readFile(compressedUri, 'base64');
         const data = {
           base64: base64,
           uri: uri,
@@ -391,6 +396,9 @@ const WorkFlowSteps = ({
   };
   const switchCameraFun = () => {
     setcameraSwitch(!cameraSwitch);
+  };
+  const switchVideoFun = () => {
+    setVideoSwitch(!videoSwitch);
   };
   const handleAttachModal = () => {
     setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
@@ -2766,6 +2774,8 @@ const WorkFlowSteps = ({
           route={route}
           takeVideo={RecVideo === true ? Stop : Submit}
           RecVideo={RecVideo}
+          switchCameraFun={switchVideoFun}
+          cameraFlip={videoSwitch}
         />
       </View>
     )
