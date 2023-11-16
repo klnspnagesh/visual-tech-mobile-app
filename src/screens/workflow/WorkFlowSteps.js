@@ -70,6 +70,7 @@ import RadioForm, {
 import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import NetInfo from '@react-native-community/netinfo';
 import insertattachmentlistFn from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+
 const WorkFlowSteps = ({
   item,
   checked: defaultChecked,
@@ -305,7 +306,7 @@ const WorkFlowSteps = ({
     };
     // console.log(item, 'line316item');
     const localfileattachments = await storeLocalDeviceAttachments(
-      item.workorder_step_id + '_' + inpObj.filename,
+      inpObj.filename,
       inpObj.content,
     );
     // console.log(item, inpObj, localfileattachments, conpanyId, 'Line3277');
@@ -315,9 +316,9 @@ const WorkFlowSteps = ({
       localfileattachments,
       conpanyId,
     );
-    // console.log(localAttachFun, 'line320');
+    console.log(localAttachFun, 'line320');
     const res = await PostAttachMediaAsync(inpObj);
-    // console.log(res, inpObj, 'resolution');
+    console.log(res, inpObj, 'resolution');
     if (res.success) {
       // console.log(res, 'responceofImageAdd');
       handlenoteImageFun(res?.data?.attachment);
@@ -336,9 +337,9 @@ const WorkFlowSteps = ({
     //     console.log(result, 'result');
     // setPhotoObj(data);
     const res = await PostAttachmentMedia(data, DocumentPickerTabs.IMAGE);
-    if (res) {
-      setcameraModalVisible(false);
-    }
+    // if (res) {
+    //   setcameraModalVisible(false);
+    // }
     // })
     // .catch(() => {
     //   setPhotoObj({});
@@ -350,6 +351,7 @@ const WorkFlowSteps = ({
     if (camera) {
       try {
         setRecVideo(!RecVideo);
+        const options = {maxFileSize: 20 * 1024 * 1024};
         const {uri} = await camera.current.recordAsync();
         const compressedUri = await Video.compress(uri, {}, progress => {
           console.log('Compression Progress: ', progress);
@@ -380,11 +382,13 @@ const WorkFlowSteps = ({
   };
 
   const showPdfFun = async data => {
+    console.log(data, 'line385steps');
     SubNavigation({
       to: PDFVIEW,
       params: {
         uri: data?.thumbnail,
         file_path: data?.file_path,
+        attachment_name: data?.attachment_name,
       },
       navigation: navigation,
     });
@@ -489,15 +493,16 @@ const WorkFlowSteps = ({
     // item = [...item.attachment_list, img];
     console.log(item, 'line491');
     setContentState(true);
+    setcameraModalVisible(false);
     //setimageget(img);
 
-    let thumbnail = img?.thumbnail.split(',').pop();
-    let filename = item.workorder_step_id + '_' + img?.filename;
-    storeLocalDeviceAttachments(filename, thumbnail);
+    // let thumbnail = img?.thumbnail.split(',').pop();
+    // let filename = item.workorder_step_id + '_' + img?.filename;
+    // storeLocalDeviceAttachments(filename, thumbnail);
 
-    // storeLocalDeviceAttachments(img?.filename, thumbnail);
-    console.log('storeLocalDeviceAttachments', img); // Calling to store in local device folder
-    // setIsToggleOn(true);
+    // // storeLocalDeviceAttachments(img?.filename, thumbnail);
+    // console.log('storeLocalDeviceAttachments', img); // Calling to store in local device folder
+    // // setIsToggleOn(true);
   };
 
   // const handlenoteImageFun = img => {

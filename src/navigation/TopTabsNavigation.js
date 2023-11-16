@@ -57,8 +57,11 @@ const renderLibrary = (route, navigation, _title) =>
   );
 
 const TopTabsNavigation = ({route, navigation}) => {
+  console.log(route, 'TopTabsNavigationnn');
   const [_title, setTitle] = React.useState(WORK_ORDER_DETAILS);
-  const [params, setParams] = React.useState(route?.params);
+  const [params, setParams] = React.useState(
+    route?.params?.params ? route?.params?.params : route?.params,
+  );
   const [jobStatus, setJobStatus] = React.useState(route?.params?.jobStatus);
 
   const WorkflowComponent = () => renderWorkFlows(route, navigation, _title);
@@ -106,7 +109,8 @@ const TopTabsNavigation = ({route, navigation}) => {
     if (jobStatus) {
       setJobStatus(params?.jobStatus);
     }
-  }, [jobStatus, params?.jobStatus]);
+    setParams(route?.params?.params ? route?.params?.params : route?.params);
+  }, [jobStatus, params, route?.params]);
   //     console.log(route.params.cookies, 'line88');
   //     navigation.navigate(Strings.DETAILS);
   //     setParams({...route?.params, cookies: false});
@@ -115,7 +119,6 @@ const TopTabsNavigation = ({route, navigation}) => {
 
   return (
     <SafeAreaView style={styles.MainView}>
-      {/* {console.log(params, 'titile', route)} */}
       <DynamicHeader
         title={_title}
         route={params}

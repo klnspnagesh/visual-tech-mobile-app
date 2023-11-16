@@ -25,6 +25,7 @@ import {
   TABWORKFLOW,
   WORK_FLOW,
   PDFVIEW,
+  DETAILS_PAGE,
 } from '../../../utils/constants';
 import CustomText from '../../../components/atoms/CustomText';
 import Colors from '../../../utils/Colors';
@@ -151,9 +152,9 @@ const WoList = ({item, params, navigation}) => {
       <TouchableHighlight
         activeOpacity={0.6}
         underlayColor={Colors.tochableColor}
-        onPress={() => {
-          SubNavigation({
-            to: TOP_TABS_NAVIGATION,
+        onPress={() =>
+          navigation.navigate(TOP_TABS_NAVIGATION, {
+            screen: Strings.DETAILS,
             params: {
               sono: item?.id,
               custNo: item?.Customer?.id,
@@ -163,8 +164,24 @@ const WoList = ({item, params, navigation}) => {
               cookies: params?.cookies,
             },
             navigation: navigation,
-          });
-        }}>
+          })
+        }
+        // onPress={() => {
+        //   SubNavigation({
+        //     to: TOP_TABS_NAVIGATION,
+        //     screen: Strings.DETAILS,
+        //     params: {
+        //       sono: item?.id,
+        //       custNo: item?.Customer?.id,
+        //       customerName: item?.Customer?.name,
+        //       customerDesc: item?.Customer?.description,
+        //       jobStatus: item?.status,
+        //       cookies: params?.cookies,
+        //     },
+        //     navigation: navigation,
+        //   });
+        // }}
+      >
         <View key={item.id}>
           <View style={Workorderstyles.woView}>
             <View style={Workorderstyles.woCustNameMainView}>
@@ -534,7 +551,7 @@ const WoList = ({item, params, navigation}) => {
           jobStatus: item?.status,
           screen: LIBRARY,
         }}
-        navigation= {navigation}
+        navigation={navigation}
       />
       <CustomerModal
         props={() => setCustomerModalVisible(false)}
