@@ -384,6 +384,7 @@ const WorkFlowSteps = ({
   };
 
   const showPdfFun = async data => {
+    console.log(data, 'line387');
     if (data.file_path.includes('.pdf')) {
       SubNavigation({
         to: PDFVIEW,

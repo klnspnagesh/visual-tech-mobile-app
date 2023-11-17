@@ -98,7 +98,7 @@ const AddNoteModal = ({
           try {
             db.transaction(tx => {
               tx.executeSql(
-                'SELECT * FROM notes where workorder_workflow_id=?,workorder_step_id=?',
+                'SELECT * FROM notes where workorder_workflow_id=? and workorder_step_id=?',
                 [Item.work_order_workflow_id, Item.workorder_step_id],
                 (tx, results) => {
                   if (results.rows.length === 0) {

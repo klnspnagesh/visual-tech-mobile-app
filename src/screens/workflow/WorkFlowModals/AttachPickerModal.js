@@ -76,6 +76,7 @@ const AttachPickerModal = ({
             equipment: 0,
             workorder_workflow: selectedStep?.work_order_workflow_id,
             workorder_step: selectedStep?.workorder_step_id,
+            file_path: res[0].fileCopyUri,
           };
           console.log(
             inpObj.filename,
@@ -92,7 +93,7 @@ const AttachPickerModal = ({
           const localAttachFun = await insertattachmentlistFn(
             selectedStep,
             inpObj,
-            inpObj.content,
+            inpObj.file_path,
             companyId,
           );
           console.log(localAttachFun, 'line92final');
@@ -153,6 +154,7 @@ const AttachPickerModal = ({
         thumbnail: `data:${inpObj.file_type};base64,${inpObj.content}`,
         'thumbnail-name': inpObj.filename,
         filename: inpObj.filename,
+        file_path: item.fileCopyUri,
       });
       closeModal();
     }

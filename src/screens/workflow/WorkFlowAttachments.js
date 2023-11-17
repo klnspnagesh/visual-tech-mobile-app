@@ -8,7 +8,7 @@ import Colors from '../../utils/Colors';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 
 const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
-  // console.log(media, 'testline13');
+  console.log(data, 'testline13');
   const CustNo = route.params.custNo;
   const [imagedata, setimagedata] = React.useState(media);
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
@@ -38,6 +38,7 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
   };
 
   React.useEffect(() => {
+    console.log(data, 'line41data');
     if (data && Object.keys(data).length > 0) {
       setimagedata(prevImageData => [...prevImageData, data]);
     }

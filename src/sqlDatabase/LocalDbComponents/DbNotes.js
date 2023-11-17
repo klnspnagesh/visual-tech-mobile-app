@@ -10,6 +10,7 @@ export const insertnotestoDb = async item => {
             'INSERT INTO notes(wrk_ord_nbr,date_created,owner,content,title) VALUES (?,?,?,?,?)',
             [item.id, it.date_created, it.owner, it.content, it.title],
             (tx, results) => {
+              console.log(results, 'line1333');
               // Instead of resolving individual rows here, resolve with the 'it' object
               resolve(it);
             },
@@ -57,7 +58,7 @@ export const getnotesDetails = async (
             for (let i = 0; i < results.rows.length; i++) {
               NotesArray.push(results.rows.item(i));
             }
-            console.log(NotesArray, 'line60');
+            console.log(NotesArray, 'line60notes');
 
             // NotesArray.push(results);
 
