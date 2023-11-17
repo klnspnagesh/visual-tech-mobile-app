@@ -57,17 +57,19 @@ const AttachPickerModal = ({
           break;
         case PickerTypes.DOCUMENT:
           res = await DocumentPicker.pick({
-            type: [
-              DocumentPicker.types.pdf,
-              DocumentPicker.types.images,
-              DocumentPicker.types.video,
-            ],
+            type: [DocumentPicker.types.allFiles],
+            copyTo: 'documentDirectory',
           });
           console.log(res, 'line58res');
           const inpObj = {
             file_type: res[0].type,
             filename: selectedStep.workorder_step_id + '_' + res[0].name,
-            content: res[0].uri,
+            content:
+              res[0].fileCopyUri.includes('.doc') ||
+              res[0].fileCopyUri.includes('.xls') ||
+              res[0].fileCopyUri.includes('.txt')
+                ? res[0].fileCopyUri
+                : res[0].uri,
             technician: JSON.parse(user),
             customer: custNo,
             workorder: sono,
@@ -134,14 +136,16 @@ const AttachPickerModal = ({
       file_type: item?.type,
       filename: item?.name,
       content: base64Content,
-      technician: user,
+      technician: JSON.parse(user),
       customer: custNo,
       workorder: sono,
       equipment: 0,
       workorder_workflow: selectedStep?.work_order_workflow_id,
       workorder_step: selectedStep?.workorder_step_id,
     };
+    console.log(inpObj, 'nageshhh');
     const res = await PostAttachMediaAsync(inpObj);
+    console.log(res, 'Ressususus');
     if (res.success) {
       mediapicker === 'true' && handleMediaImg(res?.data?.attachment);
       console.log(res.data.attachment, 'line101');

@@ -43,7 +43,7 @@ export const WoListImageModal = ({
   libProps,
   navigation,
 }) => {
-  console.log('libProps');
+  console.log('libProps', activeObject);
   // console.log(activeObject, 'activeObject');
   const webviewRef = React.useRef(null);
   const [workOrderAttachImage, setWorkOrderAttachImage] = React.useState([]);
@@ -163,18 +163,48 @@ export const WoListImageModal = ({
                             <View style={styles.webViewStyle}>
                               <WebView
                                 source={{
-                                  html: `<html>
-      <body style="margin:0;padding:0;">
-         <video width="100%" height="100%" controls>
-             <source src="${
-               workOrderAttachImage?.attachment
-                 ? workOrderAttachImage?.attachment
-                 : activeObject.thumbnail
-             }", type="video/mp4">
-              Your browser does not support the video tag.
-         </video>
-      </body>
-  </html>`,
+                                  html: `<html lang="en">
+                                  <head>
+                                    <meta charset="UTF-8">
+                                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                                    <style>
+                                      body {
+                                        margin: 0;
+                                        padding: 0;
+                                      }
+                                  
+                                      video {
+                                        width: 100%;
+                                        height: 100%;
+                                      }
+                                  
+                                      /* Style the play button */
+                                      video::-webkit-media-controls-play-button {
+                                        background-color: #yourBackgroundColor; /* Set your desired background color */
+                                        border: 1px solid #yourBorderColor; /* Set your desired border color */
+                                        border-radius: 5px; /* Set your desired border radius */
+                                        width: 30px; /* Set your desired width */
+                                        height: 30px; /* Set your desired height */
+                                      }
+                                  
+                                      /* Additional styles for better visibility */
+                                      video::-webkit-media-controls {
+                                        background-color: transparent; /* Set background color for the control bar */
+                                        color: #yourButtonColor; /* Set color for other control buttons */
+                                      }
+                                    </style>
+                                  </head>
+                                  <body>
+                                    <video controls>
+                                    <source src="${
+                                      workOrderAttachImage?.attachment
+                                        ? workOrderAttachImage?.attachment
+                                        : activeObject.thumbnail
+                                    }", type="video/mp4">
+                                      Your browser does not support the video tag.
+                                    </video>
+                                  </body>
+                                  </html>`,
                                 }}
                                 style={{flex: 1}}
                               />

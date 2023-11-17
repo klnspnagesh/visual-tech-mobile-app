@@ -8,6 +8,7 @@ import {
   FlatList,
   TextInput,
   StyleSheet,
+  Alert,
 } from 'react-native';
 import {useIsFocused} from '@react-navigation/native';
 import {WorkFlowStyles} from './WorkFlowStyles';
@@ -46,6 +47,7 @@ import RNFS from 'react-native-fs';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {UpdateWorkorderstep} from '../../services/WorkFlowService';
 import {Video} from 'react-native-compressor';
+import FileViewer from 'react-native-file-viewer';
 
 const DEFAULT_HEIGHT = 500;
 const DEFAULT_WITH = 600;
@@ -382,16 +384,25 @@ const WorkFlowSteps = ({
   };
 
   const showPdfFun = async data => {
-    console.log(data, 'line385steps');
-    SubNavigation({
-      to: PDFVIEW,
-      params: {
-        uri: data?.thumbnail,
-        file_path: data?.file_path,
-        attachment_name: data?.attachment_name,
-      },
-      navigation: navigation,
-    });
+    if (data.file_path.includes('.pdf')) {
+      SubNavigation({
+        to: PDFVIEW,
+        params: {
+          uri: data?.thumbnail,
+          file_path: data?.file_path,
+          attachment_name: data?.attachment_name,
+        },
+        navigation: navigation,
+      });
+    } else {
+      FileViewer.open(data.file_path)
+        .then(() => {
+          console.log('PDF opened successfully');
+        })
+        .catch(error => {
+          console.error('Error opening PDF:', error);
+        });
+    }
   };
 
   const Stop = camera => {
