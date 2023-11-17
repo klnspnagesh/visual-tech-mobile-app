@@ -1,5 +1,12 @@
 import React from 'react';
-import {View, TouchableOpacity, Image, StyleSheet, Alert} from 'react-native';
+import {
+  View,
+  TouchableOpacity,
+  Image,
+  StyleSheet,
+  Alert,
+  Text,
+} from 'react-native';
 import {WorkFlowStyles} from './WorkFlowStyles';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -8,7 +15,7 @@ import Colors from '../../utils/Colors';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 
 const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
-  console.log(data, 'testline13');
+  // console.log(media, 'testline13');
   const CustNo = route.params.custNo;
   const [imagedata, setimagedata] = React.useState(media);
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
@@ -38,7 +45,6 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
   };
 
   React.useEffect(() => {
-    console.log(data, 'line41data');
     if (data && Object.keys(data).length > 0) {
       setimagedata(prevImageData => [...prevImageData, data]);
     }
@@ -66,20 +72,33 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
       <View style={styles.mainView}>
         {console.log(imagedata, 'imagedata51')}
         {imagedata?.slice(0, 5).map(it =>
-          it?.thumbnail?.includes('application/') ||
-          it?.thumbnail?.includes('text/') ? (
-            <TouchableOpacity onPress={() => showPdfFun(it)}>
-              <View>
-                <Image
-                  source={
-                    it?.thumbnail?.includes('application/pdf')
-                      ? require('../../assets/Images/pdfIcon.png')
-                      : require('../../assets/Images/word.png')
-                  }
-                  style={styles.pdfwordIcon}
-                />
-              </View>
-            </TouchableOpacity>
+          it?.thumbnail?.includes('application/') ? (
+            <View>
+              {it?.thumbnail?.includes('application/pdf') && (
+                <TouchableOpacity key={it.ID} onPress={() => showPdfFun(it)}>
+                  <Image
+                    source={require('../../assets/Images/pdfIcon.png')}
+                    style={styles.pdfwordIcon}
+                  />
+                </TouchableOpacity>
+              )}
+              {it?.thumbnail?.includes('application/msword') && (
+                <TouchableOpacity key={it.ID} onPress={() => showPdfFun(it)}>
+                  <Image
+                    source={require('../../assets/Images/word.png')}
+                    style={styles.pdfwordIcon}
+                  />
+                </TouchableOpacity>
+              )}
+              {it?.thumbnail?.includes('application/vnd.ms-excel') && (
+                <TouchableOpacity key={it.ID} onPress={() => showPdfFun(it)}>
+                  <Image
+                    source={require('../../assets/Images/excel.png')}
+                    style={styles.pdfwordIcon}
+                  />
+                </TouchableOpacity>
+              )}
+            </View>
           ) : (
             <View style={styles.mainView}>
               {it?.thumbnail?.includes('video/') ? (
