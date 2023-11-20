@@ -99,32 +99,34 @@ const TopTabsNavigation = ({route, navigation}) => {
   };
 
   const WoStatusFun = res => {
-    console.log(res, params, 'WoStatusFun');
-    setParams(params => ({
-      ...params,
-      jobStatus: res?.data?.status ? res?.data?.status : params?.jobStatus,
-    }));
+    if (res?.data?.status) {
+      setJobStatus(res?.data?.status);
+      setParams({...params, jobStatus: res?.data?.status});
+    }
   };
   useEffect(() => {
-    if (jobStatus) {
-      setJobStatus(params?.jobStatus);
+    // Set jobStatus using params if available
+    if (params.jobStatus) {
+      setJobStatus(params.jobStatus);
     }
-    setParams(route?.params?.params ? route?.params?.params : route?.params);
-  }, [jobStatus, params, route?.params]);
-  //     console.log(route.params.cookies, 'line88');
-  //     navigation.navigate(Strings.DETAILS);
-  //     setParams({...route?.params, cookies: false});
-  //   }
-  // }, [route.params.cookies, navigation, route.params]);
+  }, [params]);
+
+  useEffect(() => {
+    if (route?.params?.params) {
+      setParams(route?.params?.params);
+    }
+  }, [route?.params?.params]);
 
   return (
     <SafeAreaView style={styles.MainView}>
+      {console.log(params, 'paramstoptab')}
       <DynamicHeader
         title={_title}
         route={params}
         navigation={navigation}
         reload={''}
         jobStatus={jobStatus}
+        handleWoStatusFun={WoStatusFun}
       />
       <Tab.Navigator
         initialRouteName={

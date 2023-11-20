@@ -38,8 +38,8 @@ import WorkFlowFilterModal from '../../screens/workflow/WorkFlowModals/WorkFlowF
 import LibraryFilterModal from '../../screens/library/modals/LibraryFilterModal';
 import {useIsFocused} from '@react-navigation/native';
 
-const DynamicHeader = ({route, navigation, title}) => {
-  // console.log(route, 'line4222');
+const DynamicHeader = ({route, navigation, title,handleWoStatusFun}) => {
+  console.log(route, 'line4222');
   const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(route?.jobStatus);
   const [action, setAction] = React.useState(false);
@@ -53,12 +53,14 @@ const DynamicHeader = ({route, navigation, title}) => {
   const [filterHeaderModalVisable, setFilterHeaderModalVisable] =
     React.useState(false);
   const isFocused = useIsFocused();
+
   const handleNewStatusPush = newStatus => {
-    setPrevStatus(newStatus);
+    setPrevStatus(newStatus.data.status);
+    handleWoStatusFun(newStatus);
   };
 
   const getColor = () => {
-    const color = getStatusColor(prevStatus);
+    const color = getStatusColor(route?.jobStatus);
     return color;
   };
   const getActionOnHeader = () => {
@@ -74,8 +76,8 @@ const DynamicHeader = ({route, navigation, title}) => {
   };
 
   React.useEffect(() => {
-    setPrevStatus(route?.jobStatus);
-    prevStatus === Status.TO_DO ? setAction(true) : setAction(false);
+
+    route?.jobStatus === Status.TO_DO ? setAction(true) : setAction(false);
 
     if (title === Strings.WOWORKFLOW) {
       setFilterIconVisable(true);
@@ -89,9 +91,9 @@ const DynamicHeader = ({route, navigation, title}) => {
     }
   }, [prevStatus, isFocused, title, route?.jobStatus]);
 
-  React.useEffect(() => {
-    prevStatus === Status.TO_DO ? setAction(true) : setAction(false);
-  }, [prevStatus, route?.jobStatus]);
+  // React.useEffect(() => {
+  //   prevStatus === Status.TO_DO ? setAction(true) : setAction(false);
+  // }, [prevStatus, route?.jobStatus]);
 
   return (
     <SafeAreaView>
@@ -162,13 +164,13 @@ const DynamicHeader = ({route, navigation, title}) => {
           {action ? (
             <TouchableOpacity onPress={() => setIsInSelection(true)}>
               <Text style={[styles.jobStatusStyle, {color: getColor()}]}>
-                {prevStatus}
+                {route?.jobStatus}
               </Text>
             </TouchableOpacity>
           ) : (
             <TouchableOpacity>
               <Text style={[styles.jobStatusStyle, {color: getColor()}]}>
-                {prevStatus}
+                {route?.jobStatus}
               </Text>
             </TouchableOpacity>
           )}
