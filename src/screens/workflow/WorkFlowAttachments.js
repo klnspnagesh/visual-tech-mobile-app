@@ -53,7 +53,7 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
   const handleLongPress = imageID => {
     Alert.alert(
       'Delete Image',
-      'Are you sure you want to delete this image?',
+      'Are you sure you want to delete ?',
       [
         {
           text: 'Cancel',
@@ -71,7 +71,7 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
     <View>
       <View style={styles.mainView}>
         {console.log(imagedata, 'imagedata51')}
-        {imagedata?.slice(0, 5).map(it =>
+        {imagedata?.slice(0, 6).map(it =>
           it?.thumbnail?.includes('application/') ? (
             <View>
               {it?.thumbnail?.includes('application/pdf') && (
@@ -94,7 +94,13 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                 <TouchableOpacity key={it.ID} onPress={() => showPdfFun(it)}>
                   <Image
                     source={require('../../assets/Images/excel.png')}
-                    style={styles.pdfwordIcon}
+                    style={{
+                      height: 45,
+                      width: 45,
+                      marginTop: 3,
+                      marginLeft: 3,
+                      borderRadius: 5,
+                    }}
                   />
                 </TouchableOpacity>
               )}
@@ -111,15 +117,35 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                   />
                 </TouchableOpacity>
               ) : (
-                <TouchableOpacity
-                  key={it.ID}
-                  onPress={() => NavigateToImage(it)}
-                  onLongPress={() => handleLongPress(it.ID)}>
-                  <Image
-                    source={{uri: it.thumbnail}}
-                    style={WorkFlowStyles.stepattachment}
-                  />
-                </TouchableOpacity>
+                <View>
+                  {it?.thumbnail?.includes('text/') ? (
+                    <TouchableOpacity
+                      key={it.ID}
+                      // onLongPress={() => handleLongPress(it.ID)}
+                      onPress={() => showPdfFun(it)}>
+                      <Image
+                        source={require('../../assets/Images/Notes.png')}
+                        style={{
+                          height: 45,
+                          width: 45,
+                          marginTop: 3,
+                          marginLeft: 3,
+                          borderRadius: 5,
+                        }}
+                      />
+                    </TouchableOpacity>
+                  ) : (
+                    <TouchableOpacity
+                      key={it.ID}
+                      onPress={() => NavigateToImage(it)}>
+                      {/* onLongPress={() => handleLongPress(it.ID)}> */}
+                      <Image
+                        source={{uri: it.thumbnail}}
+                        style={WorkFlowStyles.stepattachment}
+                      />
+                    </TouchableOpacity>
+                  )}
+                </View>
               )}
             </View>
           ),
@@ -138,18 +164,92 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
       <View>
         {imageViewExpanded && imagedata?.length > 1 && (
           <View style={Workorderstyles.expandimagetagView}>
-            {chunkArray(imagedata?.slice(5), 5).map((chunk, rowIndex) => (
+            {chunkArray(imagedata?.slice(6), 6).map((chunk, rowIndex) => (
               <View key={rowIndex} style={Workorderstyles.secondimgExpanded}>
-                {chunk.map(it => (
-                  <View style={Workorderstyles.specificImg} key={it.ID}>
-                    <TouchableOpacity onPress={() => NavigateToImage(it)}>
-                      <Image
-                        source={{uri: it.thumbnail}}
-                        style={WorkFlowStyles.stepattachment}
-                      />
-                    </TouchableOpacity>
-                  </View>
-                ))}
+                {chunk.map(it =>
+                  it?.thumbnail?.includes('application/') ? (
+                    <View>
+                      {it?.thumbnail?.includes('application/pdf') && (
+                        <TouchableOpacity
+                          key={it.ID}
+                          onPress={() => showPdfFun(it)}>
+                          <Image
+                            source={require('../../assets/Images/pdfIcon.png')}
+                            style={{marginLeft: 3, height: 40, width: 40}}
+                          />
+                        </TouchableOpacity>
+                      )}
+                      {it?.thumbnail?.includes('application/msword') && (
+                        <TouchableOpacity
+                          key={it.ID}
+                          onPress={() => showPdfFun(it)}>
+                          <Image
+                            source={require('../../assets/Images/word.png')}
+                            style={styles.pdfwordIcon}
+                          />
+                        </TouchableOpacity>
+                      )}
+                      {it?.thumbnail?.includes('application/vnd.ms-excel') && (
+                        <TouchableOpacity
+                          key={it.ID}
+                          onPress={() => showPdfFun(it)}>
+                          <Image
+                            source={require('../../assets/Images/excel.png')}
+                            style={{
+                              height: 45,
+                              width: 45,
+                              marginTop: 3,
+                              marginLeft: 3,
+                              borderRadius: 5,
+                            }}
+                          />
+                        </TouchableOpacity>
+                      )}
+                    </View>
+                  ) : (
+                    <View style={styles.mainView}>
+                      {it?.thumbnail?.includes('video/') ? (
+                        <TouchableOpacity
+                          key={it.ID}
+                          onPress={() => NavigateToImage(it)}>
+                          <Image
+                            source={require('../../assets/Images/videoimage.png')}
+                            style={styles.pdfwordIcon}
+                          />
+                        </TouchableOpacity>
+                      ) : (
+                        <View>
+                          {it?.thumbnail?.includes('text/') ? (
+                            <TouchableOpacity
+                              key={it.ID}
+                              onPress={() => showPdfFun(it)}>
+                              <Image
+                                source={require('../../assets/Images/Notes.png')}
+                                style={{
+                                  height: 45,
+                                  width: 45,
+                                  marginTop: 3,
+                                  marginLeft: 3,
+                                  borderRadius: 5,
+                                }}
+                              />
+                            </TouchableOpacity>
+                          ) : (
+                            <TouchableOpacity
+                              key={it.ID}
+                              onPress={() => NavigateToImage(it)}>
+                              {/* onLongPress={() => handleLongPress(it.ID)}> */}
+                              <Image
+                                source={{uri: it.thumbnail}}
+                                style={WorkFlowStyles.stepattachment}
+                              />
+                            </TouchableOpacity>
+                          )}
+                        </View>
+                      )}
+                    </View>
+                  ),
+                )}
               </View>
             ))}
             {imageViewExpanded === true && (
@@ -184,7 +284,7 @@ export default WorkFlowAttachments;
 const styles = StyleSheet.create({
   mainView: {flexDirection: FlexProps.DIRECTIONROW},
   pdfwordIcon: {
-    // marginLeft: 20,
+    marginLeft: 3,
     height: 50,
     width: 50,
   },

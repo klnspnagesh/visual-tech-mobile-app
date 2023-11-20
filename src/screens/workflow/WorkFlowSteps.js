@@ -46,7 +46,7 @@ import {WorkflowLatestStyles} from './WorkflowLatestStyles';
 import RNFS from 'react-native-fs';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {UpdateWorkorderstep} from '../../services/WorkFlowService';
-import {Video} from 'react-native-compressor';
+import {Video, getVideoMetaData} from 'react-native-compressor';
 import FileViewer from 'react-native-file-viewer';
 
 const DEFAULT_HEIGHT = 500;
@@ -355,9 +355,18 @@ const WorkFlowSteps = ({
         setRecVideo(!RecVideo);
         const options = {maxFileSize: 20 * 1024 * 1024};
         const {uri} = await camera.current.recordAsync();
-        const compressedUri = await Video.compress(uri, {}, progress => {
-          console.log('Compression Progress: ', progress);
-        });
+        const mainmetaData = await getVideoMetaData(uri);
+        console.log(mainmetaData, 'line358before');
+        // const videoc
+        const compressedUri = await Video.compress(
+          uri,
+          {compressionMethod: 'manual', maxSize: 1080},
+          progress => {
+            console.log('Compression Progress:', progress);
+          },
+        );
+        const metaData = await getVideoMetaData(compressedUri);
+        console.log(metaData, 'line362video');
         const base64 = await RNFS.readFile(compressedUri, 'base64');
         const data = {
           base64: base64,

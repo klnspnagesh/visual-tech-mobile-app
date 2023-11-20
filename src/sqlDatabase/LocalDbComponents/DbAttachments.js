@@ -22,47 +22,47 @@ const insertattachmentlistFn = async (item, inpObj, pathUrl, conpanyId) => {
           'SELECT * FROM attachment where  workorder_workflow_id = ? AND workorder_step_id = ?',
           [item.work_order_workflow_id, item.workorder_step_id],
           (tx, results) => {
-            if (results.rows.length === 0) {
-              tx.executeSql(
-                'INSERT INTO attachment(filename, file_type, workorder_id, customer_id, company_id, technician_id,equipment_id,path_url,workorder_step_id,workorder_workflow_id,sponsor_id) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
-                [
-                  inpObj.filename,
-                  inpObj.file_type,
-                  inpObj.workorder,
-                  inpObj.customer,
-                  conpanyId,
-                  inpObj.technician,
-                  inpObj.equipment,
-                  pathUrl,
-                  item.workorder_step_id,
-                  item.work_order_workflow_id,
-                  1,
-                ],
-                (tx, results) => {
-                  console.log(results, 'line278');
-                  resolve(results);
-                  tx.executeSql(
-                    'SELECT * from attachment',
-                    [],
-                    function (_tx, res) {
-                      console.log(res, 'line284');
-                      for (let i = 0; i < res.rows.length; i++) {
-                        console.log(
-                          'localAttachment' + i + ':',
-                          res.rows.item(i),
-                        );
-                        // attachmentArray.push(res.rows.item(i));
-                      }
-                      resolve(); // Resolve this inner promise after inserting and selecting the attachment
-                    },
-                  );
-                },
-                error => {
-                  console.log('Error inserting attachment', error);
-                  reject(error);
-                },
-              );
-            }
+            // if (results.rows.length === 0) {
+            tx.executeSql(
+              'INSERT INTO attachment(filename, file_type, workorder_id, customer_id, company_id, technician_id,equipment_id,path_url,workorder_step_id,workorder_workflow_id,sponsor_id) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+              [
+                inpObj.filename,
+                inpObj.file_type,
+                inpObj.workorder,
+                inpObj.customer,
+                conpanyId,
+                inpObj.technician,
+                inpObj.equipment,
+                pathUrl,
+                item.workorder_step_id,
+                item.work_order_workflow_id,
+                1,
+              ],
+              (tx, results) => {
+                console.log(results, 'line278');
+                resolve(results);
+                tx.executeSql(
+                  'SELECT * from attachment',
+                  [],
+                  function (_tx, res) {
+                    console.log(res, 'line284');
+                    for (let i = 0; i < res.rows.length; i++) {
+                      console.log(
+                        'localAttachment' + i + ':',
+                        res.rows.item(i),
+                      );
+                      // attachmentArray.push(res.rows.item(i));
+                    }
+                    resolve(); // Resolve this inner promise after inserting and selecting the attachment
+                  },
+                );
+              },
+              error => {
+                console.log('Error inserting attachment', error);
+                reject(error);
+              },
+            );
+            // }
           },
         );
       });

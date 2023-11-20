@@ -50,7 +50,7 @@ const AttachPickerModal = ({
     const user = await getUserFromStorageAsync(Strings.EMPID);
     try {
       let res;
-      setLoading(true);
+      // setLoading(true);
       switch (type) {
         case PickerTypes.PICKERIMAGE:
           handleNextPageNavigation();
@@ -171,68 +171,64 @@ const AttachPickerModal = ({
           activeOpacity={1}
           onPress={handleAttachPickerModal}>
           <View style={styles.modalContent}>
-            {loading ? (
-              <Loader />
-            ) : (
-              <View>
-                <View style={styles.mainView}>
-                  <TouchableOpacity
-                    onPress={() => {
-                      openDocumentPicker(PickerTypes.PICKERIMAGE);
-                    }}>
-                    <View style={styles.IconView}>
-                      <View style={styles.viewStyles}>
-                        <Icon
-                          name={IconNames.CAMERA}
-                          size={IconSizes.LARGE}
-                          style={{color: Colors.white}}
-                        />
-                      </View>
-                      <Text style={styles.txtStyles}>{Strings.CAMERA}</Text>
+            <View>
+              <View style={styles.mainView}>
+                <TouchableOpacity
+                  onPress={() => {
+                    openDocumentPicker(PickerTypes.PICKERIMAGE);
+                  }}>
+                  <View style={styles.IconView}>
+                    <View style={styles.viewStyles}>
+                      <Icon
+                        name={IconNames.CAMERA}
+                        size={IconSizes.LARGE}
+                        style={{color: Colors.white}}
+                      />
                     </View>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => openDocumentPicker(PickerTypes.PICKERVIDEO)}>
-                    <View style={styles.IconView}>
-                      <View style={styles.viewStyles}>
-                        <Icon
-                          name={IconNames.YOUTUBE}
-                          color={Colors.PICKERVIDEO}
-                          size={IconSizes.MEDIUM}
-                        />
-                      </View>
-                      <Text style={styles.txtStyles}>{Strings.VIDEO}</Text>
+                    <Text style={styles.txtStyles}>{Strings.CAMERA}</Text>
+                  </View>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => openDocumentPicker(PickerTypes.PICKERVIDEO)}>
+                  <View style={styles.IconView}>
+                    <View style={styles.viewStyles}>
+                      <Icon
+                        name={IconNames.YOUTUBE}
+                        color={Colors.PICKERVIDEO}
+                        size={IconSizes.MEDIUM}
+                      />
                     </View>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => openDocumentPicker(PickerTypes.DOCUMENT)}>
-                    <View style={styles.IconView}>
-                      <View style={styles.viewStyles}>
-                        <Icon
-                          name={IconNames.DOCUMENT}
-                          size={IconSizes.LARGE}
-                          style={{color: Colors.white}}
-                        />
-                      </View>
-                      <Text style={styles.txtStyles}>{Strings.GALLERY}</Text>
+                    <Text style={styles.txtStyles}>{Strings.VIDEO}</Text>
+                  </View>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => openDocumentPicker(PickerTypes.DOCUMENT)}>
+                  <View style={styles.IconView}>
+                    <View style={styles.viewStyles}>
+                      <Icon
+                        name={IconNames.DOCUMENT}
+                        size={IconSizes.LARGE}
+                        style={{color: Colors.white}}
+                      />
                     </View>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => openDocumentPicker(PickerTypes.PICKERAUDIO)}>
-                    <View style={styles.IconView}>
-                      <View style={styles.viewStyles}>
-                        <Icon
-                          name={IconNames.MUSICALNOTE}
-                          size={IconSizes.LARGE}
-                          style={{color: Colors.white}}
-                        />
-                      </View>
-                      <Text style={styles.txtStyles}>{Strings.AUDIO}</Text>
+                    <Text style={styles.txtStyles}>{Strings.GALLERY}</Text>
+                  </View>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => openDocumentPicker(PickerTypes.PICKERAUDIO)}>
+                  <View style={styles.IconView}>
+                    <View style={styles.viewStyles}>
+                      <Icon
+                        name={IconNames.MUSICALNOTE}
+                        size={IconSizes.LARGE}
+                        style={{color: Colors.white}}
+                      />
                     </View>
-                  </TouchableOpacity>
-                </View>
+                    <Text style={styles.txtStyles}>{Strings.AUDIO}</Text>
+                  </View>
+                </TouchableOpacity>
               </View>
-            )}
+            </View>
           </View>
         </TouchableOpacity>
       </Modal>
