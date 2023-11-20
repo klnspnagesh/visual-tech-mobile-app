@@ -27,6 +27,8 @@ import {PickerTypes} from '../../../utils/constants';
 import Loader from '../../../utils/Loader';
 import {storeLocalDeviceAttachments} from '../../../services/LocalDeviceStorage';
 import insertattachmentlistFn from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
+import {Image, Video, getVideoMetaData} from 'react-native-compressor';
+import RNFetchBlob from 'rn-fetch-blob';
 
 const AttachPickerModal = ({
   handleAttachPickerModal,
@@ -61,6 +63,10 @@ const AttachPickerModal = ({
             copyTo: 'documentDirectory',
           });
           console.log(res, 'line58res');
+
+          // const mainmetaData = await getVideoMetaData(res[0].fil);
+          // console.log(mainmetaData, 'line358before');
+
           const inpObj = {
             file_type: res[0].type,
             filename: selectedStep.workorder_step_id + '_' + res[0].name,
@@ -131,7 +137,37 @@ const AttachPickerModal = ({
   const PostAttachmentMedia = async item => {
     console.log(item, 'line84postapi', selectedStep);
     const user = await getUserFromStorageAsync(Strings.EMPID);
-    const base64Content = await RNFS.readFile(item.uri, 'base64');
+    const metaDataaa = await RNFetchBlob.fs.stat(item.fileCopyUri);
+    console.log(metaDataaa, 'metaDataaame');
+
+    let base64Content = '';
+    if (item.type.includes('image/')) {
+      const result = await Image.compress(item.fileCopyUri, {
+        compressionMethod: 'manual',
+        quality: 0.5,
+      });
+
+      const storagevideometaData = RNFetchBlob.fs.stat(result);
+      console.log(storagevideometaData, 'compressedphnstgimage');
+      base64Content = await RNFS.readFile(result, 'base64');
+    }
+    if (item.type.includes('video/')) {
+      const compressedUri = await Video.compress(
+        item.uri,
+        {compressionMethod: 'auto'},
+        progress => {
+          console.log('line145storagevideo', progress);
+        },
+      );
+      const storagevideometaData = await getVideoMetaData(compressedUri);
+      console.log(storagevideometaData, 'compressedphnstgvideo');
+      base64Content = await RNFS.readFile(compressedUri, 'base64');
+
+      // const mainmetaData = await getVideoMetaData(uri);
+    } else {
+      base64Content = await RNFS.readFile(item.uri, 'base64');
+    }
+
     console.log('PostAttachMediaAsync', base64Content);
     const inpObj = {
       file_type: item?.type,
@@ -145,6 +181,9 @@ const AttachPickerModal = ({
       workorder_step: selectedStep?.workorder_step_id,
     };
     console.log(inpObj, 'nageshhh');
+
+    //input video compress the content
+
     const res = await PostAttachMediaAsync(inpObj);
     console.log(res, 'Ressususus');
     if (res.success) {

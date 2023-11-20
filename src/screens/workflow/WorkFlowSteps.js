@@ -46,7 +46,11 @@ import {WorkflowLatestStyles} from './WorkflowLatestStyles';
 import RNFS from 'react-native-fs';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {UpdateWorkorderstep} from '../../services/WorkFlowService';
-import {Video, getVideoMetaData} from 'react-native-compressor';
+import {
+  Video,
+  getVideoMetaData,
+  getImageMetaData,
+} from 'react-native-compressor';
 import FileViewer from 'react-native-file-viewer';
 
 const DEFAULT_HEIGHT = 500;
@@ -72,6 +76,7 @@ import RadioForm, {
 import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import NetInfo from '@react-native-community/netinfo';
 import insertattachmentlistFn from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+import RNFetchBlob from 'rn-fetch-blob';
 
 const WorkFlowSteps = ({
   item,
@@ -331,17 +336,22 @@ const WorkFlowSteps = ({
   };
 
   const takePicture = async function (camera) {
-    const options = {quality: 0.2, base64: true};
+    const options = {quality: 1, base64: true};
     const data = await camera.takePictureAsync(options);
+    console.log(data.uri, 'line340');
+    const metaDataaa = await RNFetchBlob.fs.stat(data.uri);
+
+    //  let metaDataaa = await getImageMetaData(data.uri);
+    console.log(metaDataaa, 'lineimageaftercompress');
     // console.log(data, 'dataURI');
     // PESDK.openEditor(data.uri)
     //   .then(result => {
     //     console.log(result, 'result');
     // setPhotoObj(data);
     const res = await PostAttachmentMedia(data, DocumentPickerTabs.IMAGE);
-    // if (res) {
-    //   setcameraModalVisible(false);
-    // }
+    if (res) {
+      setcameraModalVisible(false);
+    }
     // })
     // .catch(() => {
     //   setPhotoObj({});
@@ -355,8 +365,8 @@ const WorkFlowSteps = ({
         setRecVideo(!RecVideo);
         const options = {maxFileSize: 20 * 1024 * 1024};
         const {uri} = await camera.current.recordAsync();
-        const mainmetaData = await getVideoMetaData(uri);
-        console.log(mainmetaData, 'line358before');
+        // const mainmetaData = await getVideoMetaData(uri);
+        // console.log(mainmetaData, 'line358before');
         // const videoc
         const compressedUri = await Video.compress(
           uri,
