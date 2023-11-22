@@ -48,9 +48,9 @@ const Notes = ({route, navigation}) => {
     setNotesSearchModalVisible(false);
   };
   const handleDeletedNotePush = deletedNoteId => {
-    setNoteList((prevNotes) =>
-    prevNotes.filter((note) => note.id !== deletedNoteId)
-  );
+    setNoteList(prevNotes =>
+      prevNotes.filter(note => note.id !== deletedNoteId),
+    );
   };
   const getWorkOrdersDetails = useCallback(async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
@@ -145,14 +145,25 @@ const Notes = ({route, navigation}) => {
     <View style={NotesStyles.mainView}>
       <View style={NotesStyles.marginViewTop}>
         <View style={NotesStyles.iconMainView}>
-          <TouchableOpacity onPress={() => navigation.goBack()}>
-            <Icon
-              name={Strings.ARROWBACK}
-              size={IconSizes.MEDIUM}
-              color={Colors.shadow}
-              style={NotesStyles.IconLeftMargin}
-            />
-          </TouchableOpacity>
+          {route?.params?.navFalsey ? (
+            <TouchableOpacity onPress={() => navigation.goBack()}>
+              <Icon
+                name={Strings.ARROWBACK}
+                size={IconSizes.MEDIUM}
+                color={Colors.shadow}
+                style={NotesStyles.IconLeftMargin}
+              />
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity onPress={() => navigation.pop(2)}>
+              <Icon
+                name={Strings.ARROWBACK}
+                size={IconSizes.MEDIUM}
+                color={Colors.shadow}
+                style={NotesStyles.IconLeftMargin}
+              />
+            </TouchableOpacity>
+          )}
           <View style={NotesStyles.headerMainView}>
             <Text style={NotesStyles.headerText}>
               Notes ({noteList.length})
