@@ -16,7 +16,7 @@ import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImage
 import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 
 const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
-  // console.log(media, 'testline13');
+  console.log(media, 'testline13');
   const CustNo = route.params.custNo;
   const [imagedata, setimagedata] = React.useState(media);
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);

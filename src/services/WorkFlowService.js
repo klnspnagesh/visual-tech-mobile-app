@@ -128,7 +128,9 @@ export const PostAttachMediaAsync = async inpObj => {
         return resJson;
       });
     return res;
-  } catch (error) {}
+  } catch (error) {
+    console.log(error, 'errorvideouploading');
+  }
 };
 
 export const UpdateWorkorderstep = async inpObj => {

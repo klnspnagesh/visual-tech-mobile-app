@@ -304,6 +304,13 @@ export const OriginalandCompressedModal = ({
                           <ScrollView>
                             <View>
                               <View style={styles.webViewStyle}>
+                                <WebView
+                                  source={{html: htmlOriginalContent}}
+                                  style={{flex: 1}}
+                                  javaScriptEnabled={true}
+                                  domStorageEnabled={true}
+                                  allowsFullscreenVideo={true}
+                                />
                                 <View
                                   style={{
                                     paddingHorizontal: 10,
@@ -322,32 +329,16 @@ export const OriginalandCompressedModal = ({
                                     {originalFileMB.toFixed(2)}mb
                                   </Text>
                                 </View>
-                                <WebView
-                                  source={{html: htmlOriginalContent}}
-                                  style={{flex: 1}}
-                                  javaScriptEnabled={true}
-                                  domStorageEnabled={true}
-                                  allowsFullscreenVideo={true}
-                                />
                               </View>
+
                               <View
                                 style={{
-                                  paddingHorizontal: 10,
-                                  flexDirection: 'row',
-                                  // justifyContent: 'space-around',
-                                }}>
-                                <Text style={{fontWeight: 'bold'}}>
-                                  Compressed
-                                </Text>
-                                <Text
-                                  style={{
-                                    fontWeight: 'bold',
-                                    color: Colors.blue7,
-                                    marginLeft: 20,
-                                  }}>
-                                  {compressedFileMB.toFixed(2)}mb
-                                </Text>
-                              </View>
+                                  backgroundColor: 'black',
+                                  height: 1,
+                                  width: WINDOWWIDTH,
+                                }}
+                              />
+
                               <View style={styles.webViewStyle}>
                                 <WebView
                                   source={{html: htmlCompressedContent}}
@@ -355,65 +346,6 @@ export const OriginalandCompressedModal = ({
                                   javaScriptEnabled={true}
                                   domStorageEnabled={true}
                                   allowsFullscreenVideo={true}
-                                />
-                              </View>
-                            </View>
-                            <View style={{marginBottom: 20}}></View>
-                          </ScrollView>
-                        ) : workOrderAttachImage?.file_type?.startsWith(
-                            'image/',
-                          ) || activeObject?.thumbnail.includes('image/') ? (
-                          <View style={styles.imageView}>
-                            <ScrollView>
-                              <View>
-                                <View>
-                                  <View
-                                    style={{
-                                      flex: 1,
-                                      paddingHorizontal: 10,
-                                      flexDirection: 'row',
-                                    }}>
-                                    <Text style={{fontWeight: 'bold'}}>
-                                      Original size
-                                    </Text>
-                                    <Text
-                                      style={{
-                                        fontWeight: 'bold',
-                                        color: Colors.blue7,
-                                        marginLeft: 20,
-                                      }}>
-                                      {originalFileMB.toFixed(2)}mb
-                                    </Text>
-                                  </View>
-                                  <ImageZoom
-                                    cropWidth={AttachmentDimensions.WIDTH}
-                                    cropHeight={AttachmentDimensions.HEIGHT}
-                                    imageWidth={AttachmentDimensions.WIDTH}
-                                    imageHeight={AttachmentDimensions.HEIGHT}>
-                                    <Image
-                                      source={{
-                                        uri: workOrderAttachImage?.attachment
-                                          ? workOrderAttachImage?.attachment
-                                          : activeObject.thumbnail_original,
-                                      }}
-                                      resizeMode="contain"
-                                      style={{
-                                        height: 270,
-                                        width: AttachmentDimensions.WIDTH,
-                                      }}
-                                    />
-                                  </ImageZoom>
-                                  {/* <View>
-                                  <Text>Original Image</Text>
-                                  <Text>{originalFileMB.toFixed(2)}mb</Text>
-                                </View> */}
-                                </View>
-                                <View
-                                  style={{
-                                    backgroundColor: 'black',
-                                    height: 1,
-                                    width: WINDOWWIDTH,
-                                  }}
                                 />
                                 <View
                                   style={{
@@ -433,11 +365,68 @@ export const OriginalandCompressedModal = ({
                                     {compressedFileMB.toFixed(2)}mb
                                   </Text>
                                 </View>
+                              </View>
+                            </View>
+                            <View style={{marginBottom: 20}}></View>
+                          </ScrollView>
+                        ) : workOrderAttachImage?.file_type?.startsWith(
+                            'image/',
+                          ) || activeObject?.thumbnail.includes('image/') ? (
+                          <View style={styles.imageView}>
+                            <ScrollView>
+                              <View>
+                                <View>
+                                  <ImageZoom
+                                    cropWidth={AttachmentDimensions.WIDTH}
+                                    cropHeight={220}
+                                    imageWidth={AttachmentDimensions.WIDTH}
+                                    imageHeight={200}>
+                                    <Image
+                                      source={{
+                                        uri: workOrderAttachImage?.attachment
+                                          ? workOrderAttachImage?.attachment
+                                          : activeObject.thumbnail_original,
+                                      }}
+                                      resizeMode="contain"
+                                      style={{
+                                        height: 200,
+                                        width: AttachmentDimensions.WIDTH,
+                                      }}
+                                    />
+                                  </ImageZoom>
+                                  <View
+                                    style={{
+                                      flex: 1,
+                                      paddingHorizontal: 10,
+                                      flexDirection: 'row',
+                                      marginBottom: 15,
+                                    }}>
+                                    <Text style={{fontWeight: 'bold'}}>
+                                      Original size
+                                    </Text>
+                                    <Text
+                                      style={{
+                                        fontWeight: 'bold',
+                                        color: Colors.blue7,
+                                        marginLeft: 20,
+                                      }}>
+                                      {originalFileMB.toFixed(2)}mb
+                                    </Text>
+                                  </View>
+                                </View>
+                                <View
+                                  style={{
+                                    backgroundColor: 'black',
+                                    height: 1,
+                                    width: WINDOWWIDTH,
+                                  }}
+                                />
+
                                 <ImageZoom
                                   cropWidth={AttachmentDimensions.WIDTH}
-                                  cropHeight={AttachmentDimensions.HEIGHT}
+                                  cropHeight={220}
                                   imageWidth={AttachmentDimensions.WIDTH}
-                                  imageHeight={AttachmentDimensions.HEIGHT}>
+                                  imageHeight={200}>
                                   <Image
                                     source={{
                                       uri: workOrderAttachImage?.attachment
@@ -446,11 +435,30 @@ export const OriginalandCompressedModal = ({
                                     }}
                                     resizeMode="contain"
                                     style={{
-                                      height: 270,
+                                      height: 200,
                                       width: AttachmentDimensions.WIDTH,
                                     }}
                                   />
                                 </ImageZoom>
+
+                                <View
+                                  style={{
+                                    paddingHorizontal: 10,
+                                    flexDirection: 'row',
+                                    // justifyContent: 'space-around',
+                                  }}>
+                                  <Text style={{fontWeight: 'bold'}}>
+                                    Compressed
+                                  </Text>
+                                  <Text
+                                    style={{
+                                      fontWeight: 'bold',
+                                      color: Colors.blue7,
+                                      marginLeft: 20,
+                                    }}>
+                                    {compressedFileMB.toFixed(2)}mb
+                                  </Text>
+                                </View>
                               </View>
                             </ScrollView>
                           </View>
@@ -556,7 +564,7 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
   },
   webViewStyle: {
-    height: (WINDOWHEIGHT * 40) / 100,
+    height: (WINDOWHEIGHT * 35) / 100,
     width: (WINDOWWIDTH * 95) / 100,
     paddingHorizontal: 15,
     marginTop: 30,
