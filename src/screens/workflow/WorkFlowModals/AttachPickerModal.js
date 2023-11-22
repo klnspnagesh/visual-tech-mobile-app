@@ -29,6 +29,7 @@ import {storeLocalDeviceAttachments} from '../../../services/LocalDeviceStorage'
 import insertattachmentlistFn from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {Image, Video, getVideoMetaData} from 'react-native-compressor';
 import RNFetchBlob from 'rn-fetch-blob';
+import {compressImagefun} from '../../../components/organisms/CompressFunction';
 
 const AttachPickerModal = ({
   handleAttachPickerModal,
@@ -141,18 +142,16 @@ const AttachPickerModal = ({
     let base64Content = '';
     let base64Content_original = '';
     if (item.type.includes('image/')) {
-      const result = await Image.compress(item.uri, {
-        compressionMethod: 'auto',
-      });
+      // const result = await Image.compress(item.fileCopyUri, {
+      //   compressionMethod: 'auto',
+      // });
 
-      const storagevideometaData = RNFetchBlob.fs.stat(result);
-      console.log(storagevideometaData, 'compressedphnstgimage');
-      base64Content = await RNFS.readFile(result, 'base64');
-      base64Content_original = await RNFS.readFile(item.uri, 'base64');
-    }
-    if (item.type.includes('video/')) {
+      // const storagevideometaData = RNFetchBlob.fs.stat(result);
+      base64Content = await compressImagefun(item.fileCopyUri);
+      console.log(base64Content, 'compressedphnstgimage');
+    } else if (item.type.includes('video/')) {
       const compressedUri = await Video.compress(
-        item.uri,
+        item.fileCopyUri,
         {compressionMethod: 'auto'},
         progress => {
           console.log('line145storagevideo', progress);
@@ -161,15 +160,13 @@ const AttachPickerModal = ({
       const storagevideometaData = await getVideoMetaData(compressedUri);
       console.log(storagevideometaData, 'compressedphnstgvideo');
       base64Content = await RNFS.readFile(compressedUri, 'base64');
-      base64Content_original = await RNFS.readFile(item.uri, 'base64');
 
       // const mainmetaData = await getVideoMetaData(uri);
     } else {
       base64Content = await RNFS.readFile(item.uri, 'base64');
-      base64Content_original = await RNFS.readFile(item.uri, 'base64');
     }
-
-    console.log('PostAttachMediaAsync', base64Content);
+    base64Content_original = await RNFS.readFile(item.fileCopyUri, 'base64');
+    console.log('PostAttachMediaAsync', base64Content, base64Content_original);
     const inpObj = {
       file_type: item?.type,
       filename: item?.name,

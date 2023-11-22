@@ -53,6 +53,7 @@ import {
   getImageMetaData,
 } from 'react-native-compressor';
 import FileViewer from 'react-native-file-viewer';
+import Loader from '../../utils/Loader';
 
 const DEFAULT_HEIGHT = 500;
 const DEFAULT_WITH = 600;
@@ -111,6 +112,7 @@ const WorkFlowSteps = ({
   const [localdbnotes, setlocaldbnotes] = React.useState(item.notes);
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
     React.useState(false);
+  const [loading, setLoading] = React.useState(true);
   // const [isToggleOn, setIsToggleOn] = React.useState(false);
   const [selectedNoteId2, setSelectedNoteId2] = React.useState(null);
   const [checked, setChecked] = React.useState(defaultChecked || false);
@@ -369,6 +371,7 @@ const WorkFlowSteps = ({
   };
 
   const takePicture = async function (camera) {
+    setLoading(true);
     const options = {quality: 1, base64: true};
     const data = await camera.takePictureAsync(options);
     console.log(data, 'line340');
@@ -390,6 +393,7 @@ const WorkFlowSteps = ({
     const res = await PostAttachmentMedia(item, DocumentPickerTabs.IMAGE);
     if (res) {
       setcameraModalVisible(false);
+      setLoading(false);
     }
     // })
     // .catch(() => {
@@ -995,7 +999,11 @@ const WorkFlowSteps = ({
                             setNoteState(false);
                           }}>
                           <View
-                            style={{padding: 2, marginRight: 4, marginTop: 5}}>
+                            style={{
+                              padding: 2,
+                              marginRight: 4,
+                              marginTop: 5,
+                            }}>
                             <Image
                               source={require('../../assets/Images/pencil_filled_add.png')}
                               style={{height: 24, width: 24, marginLeft: 5}}
@@ -1009,7 +1017,11 @@ const WorkFlowSteps = ({
                             setNoteState(true);
                           }}>
                           <View
-                            style={{padding: 2, marginRight: 8, marginTop: 2}}>
+                            style={{
+                              padding: 2,
+                              marginRight: 8,
+                              marginTop: 2,
+                            }}>
                             <Image
                               source={require('../../assets/Images/EditIcon.png')}
                               style={{
@@ -1204,7 +1216,11 @@ const WorkFlowSteps = ({
                             setNoteState(false);
                           }}>
                           <View
-                            style={{padding: 2, marginRight: 4, marginTop: 5}}>
+                            style={{
+                              padding: 2,
+                              marginRight: 4,
+                              marginTop: 5,
+                            }}>
                             <Image
                               source={require('../../assets/Images/pencil_filled_add.png')}
                               style={{height: 24, width: 24, marginLeft: 5}}
@@ -1218,7 +1234,11 @@ const WorkFlowSteps = ({
                             setNoteState(true);
                           }}>
                           <View
-                            style={{padding: 2, marginRight: 8, marginTop: 2}}>
+                            style={{
+                              padding: 2,
+                              marginRight: 8,
+                              marginTop: 2,
+                            }}>
                             <Image
                               source={require('../../assets/Images/EditIcon.png')}
                               style={{
@@ -1457,7 +1477,11 @@ const WorkFlowSteps = ({
                             setNoteState(false);
                           }}>
                           <View
-                            style={{padding: 2, marginRight: 4, marginTop: 5}}>
+                            style={{
+                              padding: 2,
+                              marginRight: 4,
+                              marginTop: 5,
+                            }}>
                             <Image
                               source={require('../../assets/Images/pencil_filled_add.png')}
                               style={{height: 24, width: 24, marginLeft: 5}}
@@ -1471,7 +1495,11 @@ const WorkFlowSteps = ({
                             setNoteState(true);
                           }}>
                           <View
-                            style={{padding: 2, marginRight: 8, marginTop: 2}}>
+                            style={{
+                              padding: 2,
+                              marginRight: 8,
+                              marginTop: 2,
+                            }}>
                             <Image
                               source={require('../../assets/Images/EditIcon.png')}
                               style={{
@@ -1670,7 +1698,11 @@ const WorkFlowSteps = ({
                             setNoteState(false);
                           }}>
                           <View
-                            style={{padding: 2, marginRight: 4, marginTop: 5}}>
+                            style={{
+                              padding: 2,
+                              marginRight: 4,
+                              marginTop: 5,
+                            }}>
                             <Image
                               source={require('../../assets/Images/pencil_filled_add.png')}
                               style={{height: 24, width: 24, marginLeft: 5}}
@@ -1684,7 +1716,11 @@ const WorkFlowSteps = ({
                             setNoteState(true);
                           }}>
                           <View
-                            style={{padding: 2, marginRight: 8, marginTop: 2}}>
+                            style={{
+                              padding: 2,
+                              marginRight: 8,
+                              marginTop: 2,
+                            }}>
                             <Image
                               source={require('../../assets/Images/EditIcon.png')}
                               style={{
@@ -1869,7 +1905,11 @@ const WorkFlowSteps = ({
                             setNoteState(false);
                           }}>
                           <View
-                            style={{padding: 2, marginRight: 4, marginTop: 5}}>
+                            style={{
+                              padding: 2,
+                              marginRight: 4,
+                              marginTop: 5,
+                            }}>
                             <Image
                               source={require('../../assets/Images/pencil_filled_add.png')}
                               style={{height: 24, width: 24, marginLeft: 5}}
@@ -1883,7 +1923,11 @@ const WorkFlowSteps = ({
                             setNoteState(true);
                           }}>
                           <View
-                            style={{padding: 2, marginRight: 8, marginTop: 2}}>
+                            style={{
+                              padding: 2,
+                              marginRight: 8,
+                              marginTop: 2,
+                            }}>
                             <Image
                               source={require('../../assets/Images/EditIcon.png')}
                               style={{
@@ -2109,7 +2153,11 @@ const WorkFlowSteps = ({
                             setNoteState(false);
                           }}>
                           <View
-                            style={{padding: 2, marginRight: 4, marginTop: 5}}>
+                            style={{
+                              padding: 2,
+                              marginRight: 4,
+                              marginTop: 5,
+                            }}>
                             <Image
                               source={require('../../assets/Images/pencil_filled_add.png')}
                               style={{height: 24, width: 24, marginLeft: 5}}
@@ -2123,7 +2171,11 @@ const WorkFlowSteps = ({
                             setNoteState(true);
                           }}>
                           <View
-                            style={{padding: 2, marginRight: 8, marginTop: 2}}>
+                            style={{
+                              padding: 2,
+                              marginRight: 8,
+                              marginTop: 2,
+                            }}>
                             <Image
                               source={require('../../assets/Images/EditIcon.png')}
                               style={{
@@ -2350,7 +2402,11 @@ const WorkFlowSteps = ({
                             setNoteState(false);
                           }}>
                           <View
-                            style={{padding: 2, marginRight: 4, marginTop: 5}}>
+                            style={{
+                              padding: 2,
+                              marginRight: 4,
+                              marginTop: 5,
+                            }}>
                             <Image
                               source={require('../../assets/Images/pencil_filled_add.png')}
                               style={{height: 24, width: 24, marginLeft: 5}}
@@ -2364,7 +2420,11 @@ const WorkFlowSteps = ({
                             setNoteState(true);
                           }}>
                           <View
-                            style={{padding: 2, marginRight: 8, marginTop: 2}}>
+                            style={{
+                              padding: 2,
+                              marginRight: 8,
+                              marginTop: 2,
+                            }}>
                             <Image
                               source={require('../../assets/Images/EditIcon.png')}
                               style={{
