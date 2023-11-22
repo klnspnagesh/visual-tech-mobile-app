@@ -1,7 +1,13 @@
 import {ReadFilesFromLocalStorage} from '../../services/LocalDeviceStorage';
 import db from '../../sqlDatabase/SqliteMainDb';
 
-const insertattachmentlistFn = async (item, inpObj, pathUrl, conpanyId) => {
+const insertattachmentlistFn = async (
+  item,
+  inpObj,
+  pathUrl,
+  original_path_url,
+  conpanyId,
+) => {
   console.log(
     inpObj.filename,
     inpObj.file_type,
@@ -11,12 +17,13 @@ const insertattachmentlistFn = async (item, inpObj, pathUrl, conpanyId) => {
     inpObj.technician,
     inpObj.equipment,
     pathUrl,
+    original_path_url,
     item.workorder_step_id,
     item.work_order_workflow_id,
     'line258',
   );
   try {
-    await new Promise((resolve, reject) => {
+    return await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM attachment where  workorder_workflow_id = ? AND workorder_step_id = ?',
@@ -24,7 +31,7 @@ const insertattachmentlistFn = async (item, inpObj, pathUrl, conpanyId) => {
           (tx, results) => {
             // if (results.rows.length === 0) {
             tx.executeSql(
-              'INSERT INTO attachment(filename, file_type, workorder_id, customer_id, company_id, technician_id,equipment_id,path_url,workorder_step_id,workorder_workflow_id,sponsor_id) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+              'INSERT INTO attachment(filename, file_type, workorder_id, customer_id, company_id, technician_id,equipment_id,path_url,original_path_url,workorder_step_id,workorder_workflow_id,sponsor_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
               [
                 inpObj.filename,
                 inpObj.file_type,
@@ -34,16 +41,20 @@ const insertattachmentlistFn = async (item, inpObj, pathUrl, conpanyId) => {
                 inpObj.technician,
                 inpObj.equipment,
                 pathUrl,
+                original_path_url,
                 item.workorder_step_id,
                 item.work_order_workflow_id,
                 1,
               ],
               (tx, results) => {
                 console.log(results, 'line278');
-                resolve(results);
                 tx.executeSql(
-                  'SELECT * from attachment',
-                  [],
+                  'SELECT * FROM attachment WHERE workorder_id = ? AND workorder_workflow_id = ? AND  workorder_step_id = ?',
+                  [
+                    inpObj.workorder,
+                    item.work_order_workflow_id,
+                    item.workorder_step_id,
+                  ],
                   function (_tx, res) {
                     console.log(res, 'line284');
                     for (let i = 0; i < res.rows.length; i++) {
@@ -53,7 +64,7 @@ const insertattachmentlistFn = async (item, inpObj, pathUrl, conpanyId) => {
                       );
                       // attachmentArray.push(res.rows.item(i));
                     }
-                    resolve(); // Resolve this inner promise after inserting and selecting the attachment
+                    resolve(res.rows.item(0)); // Resolve this inner promise after inserting and selecting the attachment
                   },
                 );
               },
@@ -100,17 +111,28 @@ export const getAttachmentDetails = async (
                   results.rows.item(i).path_url,
                   'results.rows.item(i).path_url',
                 );
-                const content_type = await ReadFilesFromLocalStorage(
+                const content_type_compressed = await ReadFilesFromLocalStorage(
                   results.rows.item(i).path_url,
                 );
-                console.log('content_type', content_type);
+                const content_type_original = await ReadFilesFromLocalStorage(
+                  results.rows.item(i).original_path_url,
+                );
+                console.log(
+                  content_type_compressed,
+                  'content_type',
+                  content_type_original,
+                );
 
                 attachmentArray.push({
                   file_path: results.rows.item(i).path_url,
                   attachment_name: results.rows.item(i).filename,
+                  file_type: results.rows.item(i).file_type,
                   thumbnail: `data:${
                     results.rows.item(i).file_type
-                  };base64,${content_type}`,
+                  };base64,${content_type_compressed}`,
+                  thumbnail_original: `data:${
+                    results.rows.item(i).file_type
+                  };base64,${content_type_original}`,
                 });
               }
             }

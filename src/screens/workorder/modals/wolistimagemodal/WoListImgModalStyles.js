@@ -35,6 +35,22 @@ export const WoListImgModalStyles = StyleSheet.create({
     elevation: 5,
     borderRadius: 16,
   },
+  CompressedmodalView: {
+    margin: 20,
+    backgroundColor: Colors.white,
+    // marginTop: 10,
+    shadowColor: Colors.shadow,
+    height: (WINDOWHEIGHT * 90) / 100,
+    width: (WINDOWWIDTH * 95) / 100,
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    borderRadius: 16,
+  },
   ImageGalleryView: {
     padding: paddingValues.PADDING_10,
     flexDirection: FlexProps.DIRECTIONROW,

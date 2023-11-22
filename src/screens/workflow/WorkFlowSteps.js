@@ -28,6 +28,7 @@ import {
   PDFVIEW,
 } from '../../utils/constants';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
+import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import WorkFlowAttachments from './WorkFlowAttachments';
 import AddNoteModal from './WorkFlowModals/AddNoteModal';
@@ -73,10 +74,15 @@ import RadioForm, {
   RadioButtonLabel,
 } from 'react-native-simple-radio-button';
 // import {getnotesDetails} from '../../sqlDatabase/LocalDbComponents/DbNotes';
-import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
+import {
+  ReadFilesFromLocalStorage,
+  storeLocalDeviceAttachments,
+} from '../../services/LocalDeviceStorage';
 import NetInfo from '@react-native-community/netinfo';
 import insertattachmentlistFn from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import RNFetchBlob from 'rn-fetch-blob';
+import {compressImagefun} from '../../components/organisms/CompressFunction';
+import {RNCamera} from 'react-native-camera';
 
 const WorkFlowSteps = ({
   item,
@@ -112,6 +118,11 @@ const WorkFlowSteps = ({
 
   const [isDatePickerVisible, setDatePickerVisibility] = React.useState(false);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
+  const [
+    OriginalAndCompressedModalVisible,
+    setOriginalAndCompressedModalVisible,
+  ] = React.useState(false);
+
   const [handleAddNoteModalVisible, sethandleAddNoteModalVisible] =
     React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
@@ -290,9 +301,10 @@ const WorkFlowSteps = ({
   // const notesArr = await insertnotestoDb(item);
 
   const PostAttachmentMedia = async (data, type) => {
+    console.log(data, 'sudheerTestingondata');
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const conpanyId = await getUserFromStorageAsync('companyId');
-
+    let localAttachFun = {};
     const fileName = data.uri.split('/').pop();
     const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
     const imageObj = {
@@ -312,23 +324,44 @@ const WorkFlowSteps = ({
       workorder_step: item?.workorder_step_id,
     };
     // console.log(item, 'line316item');
-    const localfileattachments = await storeLocalDeviceAttachments(
-      inpObj.filename,
+    const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
+      'original_' + inpObj.filename,
       inpObj.content,
     );
-    // console.log(item, inpObj, localfileattachments, conpanyId, 'Line3277');
-    const localAttachFun = await insertattachmentlistFn(
-      item,
-      inpObj,
-      localfileattachments,
-      conpanyId,
+    const localfileattachmentscompressed = await storeLocalDeviceAttachments(
+      inpObj.filename,
+      data.base64Compressed,
     );
-    console.log(localAttachFun, 'line320');
+    // console.log(item, inpObj, localfileattachments, conpanyId, 'Line3277');
+    try {
+      localAttachFun = await insertattachmentlistFn(
+        item,
+        inpObj,
+        localfileattachmentscompressed,
+        localfileattachmentsoriginal,
+        conpanyId,
+      );
+      console.log(localAttachFun, 'line320');
+    } catch (error) {
+      console.error(error);
+    }
     const res = await PostAttachMediaAsync(inpObj);
     console.log(res, inpObj, 'resolution');
     if (res.success) {
+      const base64forpathUrl = await ReadFilesFromLocalStorage(
+        localAttachFun.path_url,
+      );
+      const base64forOriginalpathUrl = await ReadFilesFromLocalStorage(
+        localAttachFun.original_path_url,
+      );
+      let attachmentData = {
+        ...res?.data?.attachment,
+        thumbnail: `data:${localAttachFun.file_type};base64,${base64forpathUrl}`,
+        'thumbnail-name': localAttachFun.filename,
+        thumbnail_original: `data:${localAttachFun.file_type};base64,${base64forOriginalpathUrl}`,
+      };
       // console.log(res, 'responceofImageAdd');
-      handlenoteImageFun(res?.data?.attachment);
+      handlenoteImageFun(attachmentData);
       return true;
     } else {
       return false;
@@ -338,17 +371,23 @@ const WorkFlowSteps = ({
   const takePicture = async function (camera) {
     const options = {quality: 1, base64: true};
     const data = await camera.takePictureAsync(options);
-    console.log(data.uri, 'line340');
+    console.log(data, 'line340');
     const metaDataaa = await RNFetchBlob.fs.stat(data.uri);
-
     //  let metaDataaa = await getImageMetaData(data.uri);
     console.log(metaDataaa, 'lineimageaftercompress');
-    // console.log(data, 'dataURI');
+    const base64Compressed = await compressImagefun(data.uri);
+    const item = {
+      ...data,
+      base64Original: data.base64,
+      base64Compressed: base64Compressed,
+      uri: data.uri,
+    };
+    console.log(data, 'dataURI');
     // PESDK.openEditor(data.uri)
     //   .then(result => {
     //     console.log(result, 'result');
     // setPhotoObj(data);
-    const res = await PostAttachmentMedia(data, DocumentPickerTabs.IMAGE);
+    const res = await PostAttachmentMedia(item, DocumentPickerTabs.IMAGE);
     if (res) {
       setcameraModalVisible(false);
     }
@@ -363,8 +402,12 @@ const WorkFlowSteps = ({
     if (camera) {
       try {
         setRecVideo(!RecVideo);
-        const options = {maxFileSize: 20 * 1024 * 1024};
-        const {uri} = await camera.current.recordAsync();
+        const options = {
+          maxFileSize: 20 * 1024 * 1024,
+          quality: RNCamera.Constants.VideoQuality['480p'],
+        };
+        const {uri} = await camera.current.recordAsync(options);
+        const base64Original = await RNFS.readFile(uri, 'base64');
         // const mainmetaData = await getVideoMetaData(uri);
         // console.log(mainmetaData, 'line358before');
         // const videoc
@@ -377,9 +420,12 @@ const WorkFlowSteps = ({
         );
         const metaData = await getVideoMetaData(compressedUri);
         console.log(metaData, 'line362video');
-        const base64 = await RNFS.readFile(compressedUri, 'base64');
+        const base64Compressed = await RNFS.readFile(compressedUri, 'base64');
+
         const data = {
-          base64: base64,
+          base64Original: base64Original,
+          base64Compressed: base64Compressed,
+          base64: base64Original,
           uri: uri,
         };
         const res = await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
@@ -511,7 +557,7 @@ const WorkFlowSteps = ({
   };
 
   const NavigateToImage = it => {
-    setImageModalVisible(true);
+    setOriginalAndCompressedModalVisible(true);
     SetWoImage(it);
     setWorkOrderAttachments(item.attachment_list);
   };
@@ -2760,9 +2806,18 @@ const WorkFlowSteps = ({
           onCancel={hideDatePicker}
         />
 
-        <WoListImageModal
+        {/* <WoListImageModal
           ImageModal={() => setImageModalVisible(false)}
           handleImage={ImageModalVisible}
+          activeObject={WoImage}
+          customerNum={custNo}
+          workOrderAttachments={workOrderAttachments}
+          SetActiveObject={SetWoImage}
+        /> */}
+
+        <OriginalandCompressedModal
+          ImageModal={() => setOriginalAndCompressedModalVisible(false)}
+          handleImage={OriginalAndCompressedModalVisible}
           activeObject={WoImage}
           customerNum={custNo}
           workOrderAttachments={workOrderAttachments}

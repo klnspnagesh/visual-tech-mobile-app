@@ -52,7 +52,7 @@ const AttachPickerModal = ({
     const user = await getUserFromStorageAsync(Strings.EMPID);
     try {
       let res;
-      // setLoading(true);
+      setLoading(true);
       switch (type) {
         case PickerTypes.PICKERIMAGE:
           handleNextPageNavigation();
@@ -137,19 +137,18 @@ const AttachPickerModal = ({
   const PostAttachmentMedia = async item => {
     console.log(item, 'line84postapi', selectedStep);
     const user = await getUserFromStorageAsync(Strings.EMPID);
-    const metaDataaa = await RNFetchBlob.fs.stat(item.fileCopyUri);
-    console.log(metaDataaa, 'metaDataaame');
 
     let base64Content = '';
+    let base64Content_original = '';
     if (item.type.includes('image/')) {
-      const result = await Image.compress(item.fileCopyUri, {
-        compressionMethod: 'manual',
-        quality: 0.5,
+      const result = await Image.compress(item.uri, {
+        compressionMethod: 'auto',
       });
 
       const storagevideometaData = RNFetchBlob.fs.stat(result);
       console.log(storagevideometaData, 'compressedphnstgimage');
       base64Content = await RNFS.readFile(result, 'base64');
+      base64Content_original = await RNFS.readFile(item.uri, 'base64');
     }
     if (item.type.includes('video/')) {
       const compressedUri = await Video.compress(
@@ -162,10 +161,12 @@ const AttachPickerModal = ({
       const storagevideometaData = await getVideoMetaData(compressedUri);
       console.log(storagevideometaData, 'compressedphnstgvideo');
       base64Content = await RNFS.readFile(compressedUri, 'base64');
+      base64Content_original = await RNFS.readFile(item.uri, 'base64');
 
       // const mainmetaData = await getVideoMetaData(uri);
     } else {
       base64Content = await RNFS.readFile(item.uri, 'base64');
+      base64Content_original = await RNFS.readFile(item.uri, 'base64');
     }
 
     console.log('PostAttachMediaAsync', base64Content);
@@ -179,6 +180,7 @@ const AttachPickerModal = ({
       equipment: 0,
       workorder_workflow: selectedStep?.work_order_workflow_id,
       workorder_step: selectedStep?.workorder_step_id,
+      content_original: base64Content_original,
     };
     console.log(inpObj, 'nageshhh');
 
@@ -191,6 +193,7 @@ const AttachPickerModal = ({
       console.log(res.data.attachment, 'line101');
       handleimg({
         thumbnail: `data:${inpObj.file_type};base64,${inpObj.content}`,
+        thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content_original}`,
         'thumbnail-name': inpObj.filename,
         filename: inpObj.filename,
         file_path: item.fileCopyUri,

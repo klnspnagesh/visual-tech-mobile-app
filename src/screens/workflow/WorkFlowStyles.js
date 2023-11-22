@@ -230,6 +230,7 @@ export const WorkFlowStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     marginTop: 3,
     letterSpacing: 0.3,
+    width: (WINDOWWIDTH * 60) / 100,
   },
   workorderLabelView: {
     paddingHorizontal: 20,

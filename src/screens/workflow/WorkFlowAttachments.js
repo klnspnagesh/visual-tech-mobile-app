@@ -13,6 +13,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import {FlexProps, IconNames, IconSizes} from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
+import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 
 const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
   // console.log(media, 'testline13');
@@ -22,6 +23,10 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [imageindex, setImageindex] = React.useState(0);
   const [WoImage, SetWoImage] = React.useState('');
+  const [
+    OriginalAndCompressedModalVisible,
+    setOriginalAndCompressedModalVisible,
+  ] = React.useState(false);
 
   function chunkArray(arr, size) {
     const chunkedArr = [];
@@ -35,7 +40,8 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
   }
 
   const NavigateToImage = (it, index) => {
-    setImageModalVisible(true);
+    // setImageModalVisible(true);
+    setOriginalAndCompressedModalVisible(true);
     setImageindex(index);
     SetWoImage(it);
   };
@@ -274,6 +280,16 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
         workOrderAttachments={media}
         SetActiveObject={SetWoImage}
         Index={imageindex}
+        handleImageIndex={handleImageIndex}
+      />
+
+      <OriginalandCompressedModal
+        ImageModal={() => setOriginalAndCompressedModalVisible(false)}
+        handleImage={OriginalAndCompressedModalVisible}
+        activeObject={WoImage}
+        customerNum={CustNo}
+        workOrderAttachments={media}
+        SetActiveObject={SetWoImage}
         handleImageIndex={handleImageIndex}
       />
     </View>
