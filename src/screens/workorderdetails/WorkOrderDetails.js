@@ -740,7 +740,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                                 custNo: custNo,
                                 customerName: customerName,
                                 action: Strings.WORKORDERNOTE,
-                                navFalsey : true,
+                                navFalsey: true,
                               },
                               navigation: navigation,
                             });

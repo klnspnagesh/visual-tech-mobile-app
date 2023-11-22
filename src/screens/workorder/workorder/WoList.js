@@ -57,6 +57,8 @@ const WoList = ({item, params, navigation}) => {
   const [imageindex, setImageindex] = React.useState(0);
   const [Wonum, SetWonum] = React.useState('');
   const [custPhone, setcustPhone] = React.useState('');
+  const [latitude, setLatitude] = React.useState('');
+  const [longitude, setLongitude] = React.useState('');
 
   const statusStyles = () => {
     if (item.status === Status.COMPLETED) {
@@ -266,6 +268,9 @@ const WoList = ({item, params, navigation}) => {
                       setCustName(item?.Customer?.name);
                       setCustDesc(item?.Customer?.description);
                       setcustPhone(item?.Customer?.phone);
+                      // Set latitude and longitude item value or default
+                      setLatitude(item?.Customer?.latitude || '38.8951');
+                      setLongitude(item?.Customer?.longitude || '-77.0364');
                     }}>
                     <Icon
                       name="person"
@@ -560,6 +565,8 @@ const WoList = ({item, params, navigation}) => {
         customerdesc={CustDesc}
         custNo={CustNo}
         Phone={custPhone}
+        latitude={latitude}
+        longitude={longitude}
       />
       <DeleteTagModal
         handleDeleteTagModal={() => setDeleteTagModalVisible(false)}

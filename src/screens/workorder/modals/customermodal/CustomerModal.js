@@ -13,6 +13,7 @@ import {CustomerModalStyles} from './CustomerModalStyles';
 import {AttachmentDimensions, ModalPositions} from '../../../../utils/Values';
 import CustomText from '../../../../components/atoms/CustomText';
 import Strings from '../../../../utils/Strings';
+import {BOTTOM_TAB_NAVIGATION} from '../../../../utils/constants';
 const CustomerImg = '../../../../assets/Images/customerImg.png';
 const ForwardImg = '../../../../assets/Images/ForwardArrow.png';
 const CallImg = '../../../../assets/Images/Calling.png';
@@ -21,6 +22,7 @@ const LocationImg = '../../../../assets/Images/locationImg.png';
 
 const CustomerModal = ({...props}) => {
   const navigation = useNavigation();
+  const [dataArr, setDataArr] = React.useState([]);
   return (
     <View>
       <Modal
@@ -89,7 +91,13 @@ const CustomerModal = ({...props}) => {
                       />
                     </TouchableOpacity>
 
-                    <TouchableOpacity style={CustomerModalStyles.chatViewStyle}>
+                    <TouchableOpacity
+                      onPress={() =>
+                        navigation.navigate(BOTTOM_TAB_NAVIGATION, {
+                          screen: Strings.COMMUNICATION,
+                        })
+                      }
+                      style={CustomerModalStyles.chatViewStyle}>
                       <Image
                         source={require(ChatImg)}
                         resizeMode={AttachmentDimensions.RESIZEMODE}
@@ -101,6 +109,11 @@ const CustomerModal = ({...props}) => {
                       />
                     </TouchableOpacity>
                     <TouchableOpacity
+                      onPress={() =>
+                        Linking.openURL(
+                          `google.navigation:q=${props.latitude}+${props.longitude}`,
+                        )
+                      }
                       style={CustomerModalStyles.locationViewStyle}>
                       <Image
                         source={require(LocationImg)}
