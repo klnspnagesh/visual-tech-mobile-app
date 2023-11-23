@@ -429,7 +429,7 @@ export const OriginalandCompressedModal = ({
                                         color: Colors.blue7,
                                         marginLeft: 20,
                                       }}>
-                                      {activeObject.filename.split('.').pop()}
+                                      {activeObject?.filename?.split('.').pop()}
                                     </Text>
                                   </View>
                                 </View>
