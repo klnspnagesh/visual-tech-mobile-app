@@ -266,6 +266,7 @@ export const OriginalandCompressedModal = ({
 
   return (
     <View>
+      {console.log(activeObject, 'activeObjectline101')}
       <Modal
         animationType={ModalPositions.FADE}
         transparent={true}
@@ -315,10 +316,19 @@ export const OriginalandCompressedModal = ({
                                   style={{
                                     paddingHorizontal: 10,
                                     flexDirection: 'row',
-                                    // justifyContent: 'space-around',
+                                    justifyContent: 'space-around',
                                   }}>
                                   <Text style={{fontWeight: 'bold'}}>
                                     Original
+                                  </Text>
+                                  <Text
+                                    style={{
+                                      fontWeight: 'bold',
+                                      color: Colors.blue7,
+                                      marginLeft: 20,
+                                    }}>
+                                    hello
+                                    {activeObject.filename.split('.').pop()}kk
                                   </Text>
                                   <Text
                                     style={{
@@ -351,6 +361,7 @@ export const OriginalandCompressedModal = ({
                                   style={{
                                     paddingHorizontal: 10,
                                     flexDirection: 'row',
+                                    marginBottom: 20,
                                     // justifyContent: 'space-around',
                                   }}>
                                   <Text style={{fontWeight: 'bold'}}>
@@ -411,6 +422,14 @@ export const OriginalandCompressedModal = ({
                                         marginLeft: 20,
                                       }}>
                                       {originalFileMB.toFixed(2)}mb
+                                    </Text>
+                                    <Text
+                                      style={{
+                                        fontWeight: 'bold',
+                                        color: Colors.blue7,
+                                        marginLeft: 20,
+                                      }}>
+                                      {activeObject.filename.split('.').pop()}
                                     </Text>
                                   </View>
                                 </View>

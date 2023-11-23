@@ -6,6 +6,7 @@ import {
   Text,
   StyleSheet,
   Alert,
+  ActivityIndicator,
 } from 'react-native';
 import DocumentPicker from 'react-native-document-picker';
 import RNFS from 'react-native-fs';
@@ -30,6 +31,7 @@ import insertattachmentlistFn from '../../../sqlDatabase/LocalDbComponents/DbAtt
 import {Image, Video, getVideoMetaData} from 'react-native-compressor';
 import RNFetchBlob from 'rn-fetch-blob';
 import {compressImagefun} from '../../../components/organisms/CompressFunction';
+import Loginstyles from '../../login/LoginStyles';
 
 const AttachPickerModal = ({
   handleAttachPickerModal,
@@ -53,12 +55,12 @@ const AttachPickerModal = ({
     const user = await getUserFromStorageAsync(Strings.EMPID);
     try {
       let res;
-      setLoading(true);
       switch (type) {
         case PickerTypes.PICKERIMAGE:
           handleNextPageNavigation();
           break;
         case PickerTypes.DOCUMENT:
+          setLoading(true);
           res = await DocumentPicker.pick({
             type: [DocumentPicker.types.allFiles],
             copyTo: 'documentDirectory',
@@ -68,49 +70,13 @@ const AttachPickerModal = ({
           // const mainmetaData = await getVideoMetaData(res[0].fil);
           // console.log(mainmetaData, 'line358before');
 
-          const inpObj = {
-            file_type: res[0].type,
-            filename: selectedStep.workorder_step_id + '_' + res[0].name,
-            content:
-              res[0].fileCopyUri.includes('.doc') ||
-              res[0].fileCopyUri.includes('.xls') ||
-              res[0].fileCopyUri.includes('.txt')
-                ? res[0].fileCopyUri
-                : res[0].uri,
-            technician: JSON.parse(user),
-            customer: custNo,
-            workorder: sono,
-            equipment: 0,
-            workorder_workflow: selectedStep?.work_order_workflow_id,
-            workorder_step: selectedStep?.workorder_step_id,
-            file_path: res[0].fileCopyUri,
-          };
-          console.log(
-            inpObj.filename,
-            inpObj.file_type,
-            inpObj.workorder,
-            inpObj.customer,
-            companyId,
-            inpObj.technician,
-            inpObj.equipment,
-            'line81inputobj',
-          );
-
-          // console.log(item, inpObj, localfileattachments, conpanyId, 'Line3277');
-          const localAttachFun = await insertattachmentlistFn(
-            selectedStep,
-            inpObj,
-            inpObj.file_path,
-            companyId,
-          );
-          console.log(localAttachFun, 'line92final');
           // handleimg({
           //   thumbnail: inpObj.content,
           //   'thumbnail-name': inpObj.filename,
           //   filename: inpObj.filename,
           // });
           // closeModal();
-          PostAttachmentMedia(res[0]);
+          PostAttachmentMedia(res[0], companyId);
           break;
         case PickerTypes.PICKERAUDIO:
           res = await DocumentPicker.pick({
@@ -123,8 +89,6 @@ const AttachPickerModal = ({
         default:
           break;
       }
-
-      setLoading(false);
     } catch (err) {
       setLoading(false);
     }
@@ -135,22 +99,24 @@ const AttachPickerModal = ({
     }
   };
 
-  const PostAttachmentMedia = async item => {
+  const PostAttachmentMedia = async (item, companyId) => {
+    setLoading(true);
     console.log(item, 'line84postapi', selectedStep);
     const user = await getUserFromStorageAsync(Strings.EMPID);
 
     let base64Content = '';
     let base64Content_original = '';
+    let compressedUri = '';
     if (item.type.includes('image/')) {
-      // const result = await Image.compress(item.fileCopyUri, {
-      //   compressionMethod: 'auto',
-      // });
+      compressedUri = await Image.compress(item.fileCopyUri, {
+        compressionMethod: 'auto',
+      });
 
       // const storagevideometaData = RNFetchBlob.fs.stat(result);
-      base64Content = await compressImagefun(item.fileCopyUri);
+      base64Content = await RNFS.readFile(compressedUri, 'base64');
       console.log(base64Content, 'compressedphnstgimage');
     } else if (item.type.includes('video/')) {
-      const compressedUri = await Video.compress(
+      compressedUri = await Video.compress(
         item.fileCopyUri,
         {compressionMethod: 'auto'},
         progress => {
@@ -167,6 +133,34 @@ const AttachPickerModal = ({
     }
     base64Content_original = await RNFS.readFile(item.fileCopyUri, 'base64');
     console.log('PostAttachMediaAsync', base64Content, base64Content_original);
+    const localinpObj = {
+      file_type: item.type,
+      filename: selectedStep.workorder_step_id + '_' + item.name,
+      content:
+        item.fileCopyUri.includes('.doc') ||
+        item.fileCopyUri.includes('.xls') ||
+        item.fileCopyUri.includes('.txt')
+          ? item.fileCopyUri
+          : item.uri,
+      technician: JSON.parse(user),
+      customer: custNo,
+      workorder: sono,
+      equipment: 0,
+      workorder_workflow: selectedStep?.work_order_workflow_id,
+      workorder_step: selectedStep?.workorder_step_id,
+      file_path: item.fileCopyUri,
+      compressed_uri: compressedUri,
+    };
+
+    // console.log(item, inpObj, localfileattachments, conpanyId, 'Line3277');
+    const localAttachFun = await insertattachmentlistFn(
+      selectedStep,
+      localinpObj,
+      localinpObj.file_path,
+      localinpObj.compressed_uri,
+      companyId,
+    );
+    console.log(localAttachFun, 'line92final');
     const inpObj = {
       file_type: item?.type,
       filename: item?.name,
@@ -195,12 +189,18 @@ const AttachPickerModal = ({
         filename: inpObj.filename,
         file_path: item.fileCopyUri,
       });
+      setLoading(false);
       closeModal();
     }
   };
 
   return (
     <View>
+      {console.log(
+        handleAttachPickerCloseModal,
+        'handleAttachPickerCloseModal',
+        loading,
+      )}
       <Modal
         visible={handleAttachPickerCloseModal}
         transparent={true}
@@ -211,62 +211,74 @@ const AttachPickerModal = ({
           onPress={handleAttachPickerModal}>
           <View style={styles.modalContent}>
             <View>
-              <View style={styles.mainView}>
-                <TouchableOpacity
-                  onPress={() => {
-                    openDocumentPicker(PickerTypes.PICKERIMAGE);
+              {loading ? (
+                <View
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    justifyContent: 'center',
+                    alignItems: 'center',
                   }}>
-                  <View style={styles.IconView}>
-                    <View style={styles.viewStyles}>
-                      <Icon
-                        name={IconNames.CAMERA}
-                        size={IconSizes.LARGE}
-                        style={{color: Colors.white}}
-                      />
+                  <Loader />
+                </View>
+              ) : (
+                <View style={styles.mainView}>
+                  <TouchableOpacity
+                    onPress={() => {
+                      openDocumentPicker(PickerTypes.PICKERIMAGE);
+                    }}>
+                    <View style={styles.IconView}>
+                      <View style={styles.viewStyles}>
+                        <Icon
+                          name={IconNames.CAMERA}
+                          size={IconSizes.LARGE}
+                          style={{color: Colors.white}}
+                        />
+                      </View>
+                      <Text style={styles.txtStyles}>{Strings.CAMERA}</Text>
                     </View>
-                    <Text style={styles.txtStyles}>{Strings.CAMERA}</Text>
-                  </View>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => openDocumentPicker(PickerTypes.PICKERVIDEO)}>
-                  <View style={styles.IconView}>
-                    <View style={styles.viewStyles}>
-                      <Icon
-                        name={IconNames.YOUTUBE}
-                        color={Colors.PICKERVIDEO}
-                        size={IconSizes.MEDIUM}
-                      />
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => openDocumentPicker(PickerTypes.PICKERVIDEO)}>
+                    <View style={styles.IconView}>
+                      <View style={styles.viewStyles}>
+                        <Icon
+                          name={IconNames.YOUTUBE}
+                          color={Colors.PICKERVIDEO}
+                          size={IconSizes.MEDIUM}
+                        />
+                      </View>
+                      <Text style={styles.txtStyles}>{Strings.VIDEO}</Text>
                     </View>
-                    <Text style={styles.txtStyles}>{Strings.VIDEO}</Text>
-                  </View>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => openDocumentPicker(PickerTypes.DOCUMENT)}>
-                  <View style={styles.IconView}>
-                    <View style={styles.viewStyles}>
-                      <Icon
-                        name={IconNames.DOCUMENT}
-                        size={IconSizes.LARGE}
-                        style={{color: Colors.white}}
-                      />
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => openDocumentPicker(PickerTypes.DOCUMENT)}>
+                    <View style={styles.IconView}>
+                      <View style={styles.viewStyles}>
+                        <Icon
+                          name={IconNames.DOCUMENT}
+                          size={IconSizes.LARGE}
+                          style={{color: Colors.white}}
+                        />
+                      </View>
+                      <Text style={styles.txtStyles}>{Strings.GALLERY}</Text>
                     </View>
-                    <Text style={styles.txtStyles}>{Strings.GALLERY}</Text>
-                  </View>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => openDocumentPicker(PickerTypes.PICKERAUDIO)}>
-                  <View style={styles.IconView}>
-                    <View style={styles.viewStyles}>
-                      <Icon
-                        name={IconNames.MUSICALNOTE}
-                        size={IconSizes.LARGE}
-                        style={{color: Colors.white}}
-                      />
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => openDocumentPicker(PickerTypes.PICKERAUDIO)}>
+                    <View style={styles.IconView}>
+                      <View style={styles.viewStyles}>
+                        <Icon
+                          name={IconNames.MUSICALNOTE}
+                          size={IconSizes.LARGE}
+                          style={{color: Colors.white}}
+                        />
+                      </View>
+                      <Text style={styles.txtStyles}>{Strings.AUDIO}</Text>
                     </View>
-                    <Text style={styles.txtStyles}>{Strings.AUDIO}</Text>
-                  </View>
-                </TouchableOpacity>
-              </View>
+                  </TouchableOpacity>
+                </View>
+              )}
             </View>
           </View>
         </TouchableOpacity>
