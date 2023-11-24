@@ -35,6 +35,19 @@ export const insertWorkFlowlistFn = async () => {
                       resolve(results);
                     },
                   );
+                } else {
+                  // results.rows.length === 0;
+                  tx.executeSql(
+                    'UPDATE  work_Flows SET workflow_name=? WHERE workflow_id=?',
+                    [item.workflow_name, item.workflow_id],
+                    async (_tx, results) => {
+                      // console.log('Workflowinserted', results);
+                      // console.log(results, 'testresults');
+
+                      // 'UPDATE notes SET content = ? WHERE wrk_ord_nbr = ? AND workorder_workflow_id = ? AND workorder_step_id = ?',
+                      resolve(results);
+                    },
+                  );
                 }
               },
             );
