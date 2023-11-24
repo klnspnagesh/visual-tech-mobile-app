@@ -34,7 +34,6 @@ const Search = ({
   isIconVisible,
   isSearch,
 }) => {
-  console.log("isSearch>>",isSearch,isIconVisible)
   return (
     <View
       style={[

@@ -78,6 +78,7 @@ const CustLibrary = ({}) => {
         break;
     }
   };
+  
   const searchFilterFunction = text => {
     setSearch(text);
   };
