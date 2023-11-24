@@ -23,7 +23,7 @@ import {LibraryCategories} from '../../utils/Values';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import LibraryStyles from '../library/LibraryStyles';
-import {getMediaCenterGalleryAsync} from '../../services/AuthService';
+import {getMediaCenterGalleryAsync, workorderListAsync} from '../../services/AuthService';
 import Header from '../../components/molecules/Header';
 import {CommunicationsStyles} from '../communication/CommunicationStyles';
 import {MediacenterStyles} from './MediacenterStyles';
@@ -108,7 +108,13 @@ const Mediacenter = ({route, navigation}) => {
   const getMediaCenterGalleyFun = async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const resJson = await getMediaCenterGalleryAsync(user);
-    setWorkOrderAttachments(resJson.gallery);
+    const res = await workorderListAsync(user);
+    const newLibAttach = res.WorkOrderList?.flatMap((workorder) =>
+      workorder?.attachments
+        ? workorder?.attachments.map((attachment) => (attachment))
+        : []
+    );
+    setWorkOrderAttachments(newLibAttach);
   };
 
   React.useEffect(() => {

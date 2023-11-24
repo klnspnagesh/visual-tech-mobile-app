@@ -103,24 +103,25 @@ const Library = ({route, navigation}) => {
     setLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await getPreviousWoList(user);
+    console.log("getPreviousWorkorders",res);
     const response = await workorderListAsync(user);
-    let attachments = response.WorkOrderList?.find(
-      order => order.id === route?.params?.sono,
+    let attachments = response?.WorkOrderList?.find(
+      order => order?.id === route?.params?.sono,
     )?.attachments;
-    let galleryAttach = attachments.filter(
+    let galleryAttach = attachments?.filter(
       attachment =>
-        attachment.file_type.includes('image') ||
-        attachment.file_type.includes('video'),
+        attachment.file_type?.includes('image') ||
+        attachment.file_type?.includes('video'),
     );
 
-    let docAttach = attachments.filter(attachment =>
-      attachment.file_type.includes('file'),
+    let docAttach = attachments?.filter(attachment =>
+      attachment.file_type?.includes('file'),
     );
     setGalleryAttachments(galleryAttach);
     setDocAttachments(docAttach);
     setPreviousWorkorders(
-      res?.PreviousWorkorders.filter(
-        workorder => workorder.id !== route?.params?.sono,
+      res?.PreviousWorkorders?.filter(
+        workorder => workorder?.id !== route?.params?.sono,
       ),
     );
     setLoading(false);
