@@ -248,6 +248,7 @@ const Communication = ({route, navigation}) => {
         borderColor={'grey'}
         borderBottomColor={'none'}
         borderBottomWidth={1}
+        isIconVisible={true}
       />
       {!loading ? (
         <View style={CommunicationsStyles.listStyle}>

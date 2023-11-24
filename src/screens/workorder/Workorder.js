@@ -24,11 +24,8 @@ import NetInfo from '@react-native-community/netinfo';
 import {WorkOrderscriptList} from '../../sqlDatabase/WoListScript.json';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {workorder} from '../../utils/tags.tsx';
-import { YEARMONTHDATE } from '../../utils/Values';
+import {YEARMONTHDATE} from '../../utils/Values';
 const Workorder = ({navigation, route}) => {
-  // tagdetail.id=20;
-  // tagdetail.status
-  // console.log(tagdetail, 'line30');
   const [internetConnection, setinternetConnection] = React.useState(true);
   const [workOrderList, setWorkOrderList] = useState([]);
   const [woListforFilter, setWoListforFilter] = useState([]);
@@ -40,9 +37,6 @@ const Workorder = ({navigation, route}) => {
   const isFocused = useIsFocused();
 
   NetInfo.fetch().then(state => {
-    // console.log('Connection type', state.type);
-    // setConnectionStatus(state.type);
-    console.log('Is connected?', state.isConnected);
     setinternetConnection(state.isConnected);
   });
 
@@ -69,11 +63,7 @@ const Workorder = ({navigation, route}) => {
       const data = [];
       console.log(resultSet, 'line67');
       for (let i = 0; i < rows.length; i++) {
-        // console.log(rows.item, 'line68');
-        // rows.item(i).wrk_ord_list = JSON.parse(rows.item(i).wrk_ord_list);
         data.push(rows.item(i));
-        // setWorkOrderList(rows.item(i).wrk_ord_list);
-        // setWoListforFilter(rows.item(i).wrk_ord_list);
       }
       setWorkOrderList(data);
       setWoListforFilter(data);
@@ -83,8 +73,6 @@ const Workorder = ({navigation, route}) => {
 
   const insertWorkorderlistFn = React.useCallback(tx => {
     console.log(WorkOrderscriptList[0].id, 'nagesh');
-    // workorder = WorkOrderscriptList;
-    // console.log(workorder, 'line89');
     WorkOrderscriptList.map(item => {
       try {
         tx.executeSql(
@@ -181,32 +169,23 @@ const Workorder = ({navigation, route}) => {
 
   const getWorkOrdersList = useCallback(async () => {
     setLoading(true);
-
     if (internetConnection) {
+      setLoading(true);
       const user = await getUserFromStorageAsync(Strings.EMPID);
       const res = await workorderListAsync(user);
-      let WorkOrderList = workorder;
-      console.log(WorkOrderList, 'line129');
-      // res.WorkOrderList: [workorder];
-      // Sort WorkOrderList based on descending order of id
-    const sortedWorkOrderList = res.WorkOrderList.sort((a, b) => {
-      return parseInt(b.id) - parseInt(a.id);
-    });
-      setWorkOrderList(sortedWorkOrderList);
-
-      setWoListforFilter(sortedWorkOrderList);
+      const sorted = res.WorkOrderList?.sort((a, b) => b?.id - a?.id);
+      setWorkOrderList(sorted);
+      setWoListforFilter(sorted);
+      setLoading(false);
       setLoading(false);
     } else {
       db.transaction(tx => {
-        // WorkOrderscriptList.map(it => {
         insertWorkorderlistFn(tx);
-        // });
       });
     }
   }, [insertWorkorderlistFn, internetConnection]);
 
   useEffect(() => {
-    console.log(workorder, 'line149');
     setSearch('');
     getWorkOrdersList();
   }, [getWorkOrdersList, isFocused]);

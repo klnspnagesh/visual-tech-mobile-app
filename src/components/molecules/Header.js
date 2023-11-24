@@ -1,4 +1,4 @@
-import {StyleSheet, TouchableOpacity, View, Image} from 'react-native';
+import {StyleSheet, TouchableOpacity, Text, View, Image} from 'react-native';
 import React from 'react';
 import CustomText from '../atoms/CustomText';
 import CustomIcon from '../atoms/CustomIcon';
@@ -34,6 +34,38 @@ const Header = ({
   isSearch,
 }) => {
   const [SettingsModalVisible, setSettingsModalVisible] = React.useState(false);
+
+  const renderSearchIcon = () => {
+    if (headerText === Strings.COMMUNICATION) {
+      // Additional content for Strings.COMMUNICATION
+      return null;
+    }
+
+    if (headerText === Strings.MEDIACENTER) {
+      return (
+        <TouchableOpacity>
+          <Image source={require(FilterMain)} style={styles.imageReSize} />
+        </TouchableOpacity>
+      );
+    }
+
+    return (
+      <TouchableOpacity
+        onPress={() => {
+          SubNavigation({
+            to: TAGSEARCH,
+            params: { action: true, isSearch: isSearch },
+            navigation: navigation,
+          });
+        }}>
+        <CustomIcon
+          imageUrl={require(GlobalSearchIcon)}
+          imageStyle={styles.settingsIcon(IconWidth, IconHeight)}
+        />
+      </TouchableOpacity>
+    );
+  };
+
   return (
     <View style={styles.container}>
       <View style={headerStyle}>
@@ -60,30 +92,7 @@ const Header = ({
             text={headerText}
           />
         </View>
-        <View style={styles.iconStyle}>
-          {headerText !== Strings.MEDIACENTER ? (
-            <TouchableOpacity
-              onPress={() => {
-                SubNavigation({
-                  to: TAGSEARCH,
-                  params: {action: true, isSearch : isSearch},
-                  navigation: navigation,
-                });
-              }}>
-              <CustomIcon
-                imageUrl={require(GlobalSearchIcon)}
-                imageStyle={styles.settingsIcon(IconWidth, IconHeight)}
-              />
-            </TouchableOpacity>
-          ) : (
-            <TouchableOpacity>
-              <Image
-                source={require(FilterMain)}
-                style={styles.imageReSize}
-              />
-            </TouchableOpacity>
-          )}
-        </View>
+        <View style={styles.iconStyle}>{renderSearchIcon()}</View>
       </View>
       <View style={styles.borderLine} />
 

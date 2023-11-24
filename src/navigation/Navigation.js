@@ -111,6 +111,13 @@ const HomepageStack = () => (
         headerShown: false,
       }}
     />
+       <Stack.Screen
+      name={SUPPORT_CHATS}
+      component={SupportChats}
+      options={{
+        headerShown: false,
+      }}
+    />
     <Stack.Screen
       name={EQUIPMENT}
       component={Equipment}
