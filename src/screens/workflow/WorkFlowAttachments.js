@@ -96,6 +96,7 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                   />
                 </TouchableOpacity>
               )}
+
               {it?.thumbnail?.includes('application/vnd.ms-excel') && (
                 <TouchableOpacity key={it.ID} onPress={() => showPdfFun(it)}>
                   <Image
@@ -122,12 +123,20 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                     style={styles.pdfwordIcon}
                   />
                 </TouchableOpacity>
+              ) : it?.thumbnail?.includes('audio/') ? (
+                <TouchableOpacity
+                  key={it.ID}
+                  onPress={() => NavigateToImage(it)}>
+                  <Image
+                    source={require('../../assets/Images/audio.png')}
+                    style={{height: 38, width: 38}}
+                  />
+                </TouchableOpacity>
               ) : (
                 <View>
                   {it?.thumbnail?.includes('text/') ? (
                     <TouchableOpacity
                       key={it.ID}
-                      // onLongPress={() => handleLongPress(it.ID)}
                       onPress={() => showPdfFun(it)}>
                       <Image
                         source={require('../../assets/Images/Notes.png')}
@@ -144,7 +153,6 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                     <TouchableOpacity
                       key={it.ID}
                       onPress={() => NavigateToImage(it)}>
-                      {/* onLongPress={() => handleLongPress(it.ID)}> */}
                       <Image
                         source={{uri: it.thumbnail}}
                         style={WorkFlowStyles.stepattachment}

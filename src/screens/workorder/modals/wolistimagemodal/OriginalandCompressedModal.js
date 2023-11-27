@@ -482,7 +482,7 @@ export const OriginalandCompressedModal = ({
                             </ScrollView>
                           </View>
                         ) : workOrderAttachImage.file_type?.startsWith(
-                            'audio/mp3',
+                            'audio/',
                           ) ? (
                           <TouchableOpacity>
                             <View style={styles.webViewaudioStyle}>

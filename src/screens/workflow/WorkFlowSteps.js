@@ -406,11 +406,25 @@ const WorkFlowSteps = ({
     if (camera) {
       try {
         setRecVideo(!RecVideo);
+
         const options = {
           maxFileSize: 20 * 1024 * 1024,
           quality: RNCamera.Constants.VideoQuality['480p'],
         };
         const {uri} = await camera.current.recordAsync(options);
+
+        const fileInfo = await RNFS.stat(uri);
+        const fileSizeInBytes = fileInfo.size;
+
+        if (fileSizeInBytes > options.maxFileSize) {
+          // Display an alert indicating that the file size exceeds the limit
+          Alert.alert(
+            'File Size Exceeded',
+            'Video file size exceeds the limit. Please record a shorter video.',
+            [{text: 'OK', onPress: () => setRecVideo(false)}],
+          );
+          return;
+        }
         const base64Original = await RNFS.readFile(uri, 'base64');
         // const mainmetaData = await getVideoMetaData(uri);
         // console.log(mainmetaData, 'line358before');
