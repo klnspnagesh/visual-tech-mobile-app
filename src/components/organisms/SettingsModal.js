@@ -28,12 +28,14 @@ import {
 } from '../../sqlDatabase/Script.json';
 import db from '../../sqlDatabase/SqliteMainDb';
 import DbTransaction from '../../sqlDatabase/LocalDbComponents/DbTransaction';
+import MessageDialog from '../../technician/profile/modals/MessageDialog';
 // import db from '../../utils/SqliteDb';
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const [changePswdModalVisible, setchangePswdModalVisible] =
     React.useState(false);
   const [updateModalVisible, setupdateModalVisible] = React.useState(false);
+  const [messageDialogVisible, setMessageDialogVisible] = React.useState(false);
 
   const logoutFun = () => {
     db.transaction(tx => {
@@ -53,6 +55,16 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const transactionFun = () => {
     ModalVisible();
     navigation.navigate('DbTransaction');
+  };
+
+  const handleProfile = () => {
+    setMessageDialogVisible(true);
+    setTimeout(() => {
+      setMessageDialogVisible(false);
+    }, 30000);
+    setTimeout(() => {
+      ModalVisible();
+    }, 1000);
   };
   // const logoutFun = async navigation => {
   //   try {
@@ -106,6 +118,21 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                     text={Strings.SETTINGS}
                   />
                 </View>
+
+                <TouchableOpacity onPress={handleProfile}>
+                  <View style={styles.firstView}>
+                    <CustomText
+                      txtStyle={styles.innerTextView}
+                      text={'Profile'}
+                    />
+                    <Icon
+                      name="arrow-forward-outline"
+                      size={IconSizes.SMALL}
+                      style={styles.iconSize}
+                      color={Colors.shadow}
+                    />
+                  </View>
+                </TouchableOpacity>
 
                 <TouchableOpacity
                   onPress={() => setchangePswdModalVisible(true)}>
@@ -192,6 +219,11 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
         handleModal={updateModalVisible}
         navigation={navigation}
       />
+      <MessageDialog
+        isVisible={messageDialogVisible}
+        onClose={() => setMessageDialogVisible(false)}
+        navigation={navigation}
+      />
     </View>
   );
 };
@@ -229,7 +261,7 @@ const styles = StyleSheet.create({
   settingsmodalView: {
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
-    height: '50%',
+    height: '55%',
     width: (WINDOWWIDTH * 85) / 100,
     borderRadius: 10,
   },
