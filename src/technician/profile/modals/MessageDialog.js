@@ -11,11 +11,30 @@ import {
 import { FontsFamily, IconSizes } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import Strings from '../../../utils/Strings';
-import { BOTTOM_TAB_NAVIGATION } from '../../../utils/constants';
+import { BOTTOM_TAB_NAVIGATION, EMP_NAME } from '../../../utils/constants';
+import { getUserFromStorageAsync } from '../../../services/LocalStorage';
 
 const { width, height } = Dimensions.get('window');
 
 const MessageDialog = ({ isVisible, onClose, navigation }) => {
+  const [techname, settechName] = React.useState('');
+  const [techid, settechid] = React.useState('');
+ const getWorkOrdersList = React.useCallback(async () => {
+
+
+  const name = await getUserFromStorageAsync(EMP_NAME);
+  settechName(name);
+  const id = await getUserFromStorageAsync('EmpID');
+  settechid(id);
+ 
+}, []);
+
+
+React.useEffect(() => {
+
+  getWorkOrdersList();
+}, [getWorkOrdersList]);
+
   return (
     <Modal visible={isVisible} transparent animationType="slide">
       <View style={styles.mainView}>
@@ -42,10 +61,10 @@ const MessageDialog = ({ isVisible, onClose, navigation }) => {
             {/* Text and buttons */}
             <View style={styles.textAndButtons}>
               {/* Header Text */}
-              <Text style={styles.headerText}>Maduri Bhogadi</Text>
+              <Text style={styles.headerText}>{techname}</Text>
               <View style={styles.spaceText}>
                 {/* Body Text */}
-                <Text style={styles.bodyText}>ID: #124</Text>
+                <Text style={styles.bodyText}>ID: #{techid}</Text>
                 <Text style={styles.bodyText}>PHONE: +1 9492011956</Text>
                 <Text style={styles.bodyText}>
                   E-MAIL: madhuri.bhogadi@9packsoftware.com
