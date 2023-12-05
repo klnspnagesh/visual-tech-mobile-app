@@ -7,11 +7,17 @@ import {
   TouchableWithoutFeedback,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {ModalPositions, IconSizes} from '../../../utils/Values';
+import {
+  ModalPositions,
+  IconSizes,
+} from '../../../utils/Values';
 import {ToggleSwitchStyles} from '../ToggleSwitchStyles';
 import AddWorkFlowModal from './AddWorkFlowModal';
 import {shareFun} from '../../../services/WorkOrderService';
-import {Status} from '../../../utils/constants';
+import {Status, TAGSEARCH} from '../../../utils/constants';
+import {SubNavigation} from '../../../navigation/SubNavigation';
+import CustomIcon from '../../../components/atoms/CustomIcon';
+const GlobalSearchIcon = '../../../assets/Images/GlobalSearch.png';
 
 const WorkFlowHeaderModal = ({
   handleWorkFlowHeaderModal,
@@ -47,16 +53,17 @@ const WorkFlowHeaderModal = ({
             <TouchableWithoutFeedback
               style={ToggleSwitchStyles.wfHeadermodalView}>
               <View style={ToggleSwitchStyles.wfHeadermodalView}>
-                <View style={ToggleSwitchStyles.headerModal}>
-                  <TouchableOpacity onPress={() => shareFun(item)}>
+                <TouchableOpacity onPress={() => shareFun(item)}>
+                  <View style={ToggleSwitchStyles.headerModal}>
                     <Icon
                       name={'share-social'}
                       size={IconSizes.SEMISMALL}
                       style={ToggleSwitchStyles.woheadericon}
                     />
-                  </TouchableOpacity>
-                  <Text style={ToggleSwitchStyles.sharetxt}>Share</Text>
-                </View>
+
+                    <Text style={ToggleSwitchStyles.sharetxt}>Share</Text>
+                  </View>
+                </TouchableOpacity>
                 <View
                   style={ToggleSwitchStyles.headerModal}
                   pointerEvents={
@@ -75,16 +82,25 @@ const WorkFlowHeaderModal = ({
                     </Text>
                   </TouchableOpacity>
                 </View>
-                <View style={ToggleSwitchStyles.headerModal}>
-                  <TouchableOpacity>
-                    <Icon
-                      name={'search'}
-                      size={IconSizes.SEMISMALL}
-                      style={ToggleSwitchStyles.headermodalsearchicon}
+
+                <TouchableOpacity
+                  onPress={() => {
+                    handleWorkFlowHeaderModal();
+                    SubNavigation({
+                      to: TAGSEARCH,
+                      params: {action: true, isSearch: true},
+                      navigation: navigation,
+                    });
+                  }}>
+                  <View style={ToggleSwitchStyles.headerModal}>
+                    <CustomIcon
+                      imageUrl={require(GlobalSearchIcon)}
+                      imageStyle={ToggleSwitchStyles.headermodalsearchicon}
                     />
-                  </TouchableOpacity>
-                  <Text style={ToggleSwitchStyles.sharetxt}>Search</Text>
-                </View>
+
+                    <Text style={ToggleSwitchStyles.sharetxt}>Search</Text>
+                  </View>
+                </TouchableOpacity>
               </View>
             </TouchableWithoutFeedback>
           </View>

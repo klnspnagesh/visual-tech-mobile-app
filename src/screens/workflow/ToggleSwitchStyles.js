@@ -8,6 +8,7 @@ import {
   alignProps,
   JustifyContentProps,
   FontWeight,
+  AttachmentDimensions,
 } from '../../utils/Values';
 import {WINDOWWIDTH} from '../../utils/constants';
 
@@ -401,5 +402,7 @@ export const ToggleSwitchStyles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   addIcon: {marginTop: 9, marginLeft: 4, color: Colors.details},
-  headermodalsearchicon: {marginTop: 10, marginLeft: 6},
+  headermodalsearchicon: {marginTop: 10, marginLeft: 6,    width: 20,
+    height: 20,
+    resizeMode: AttachmentDimensions.RESIZEMODE},
 });
