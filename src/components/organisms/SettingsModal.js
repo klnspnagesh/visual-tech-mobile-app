@@ -59,12 +59,6 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
   const handleProfile = () => {
     setMessageDialogVisible(true);
-    setTimeout(() => {
-      setMessageDialogVisible(false);
-    }, 30000);
-    setTimeout(() => {
-      ModalVisible();
-    }, 1000);
   };
   // const logoutFun = async navigation => {
   //   try {

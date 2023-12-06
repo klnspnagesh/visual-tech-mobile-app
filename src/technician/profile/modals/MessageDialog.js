@@ -148,7 +148,7 @@ const styles = {
     backgroundColor: '#F2F2F2',
     borderRadius: 5,
     overflow: 'hidden',
-    marginTop: height * -0.7,
+    marginTop: height * -0.05,
   },
   header: {
     width: '100%',
