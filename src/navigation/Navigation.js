@@ -57,7 +57,7 @@ import EquipmentLibrary from '../screens/equipment/library/EquipmentLibrary';
 import EquipmentNotes from '../screens/equipment/notes/EquipmentNotes';
 import EquipmentWorkFlows from '../screens/equipment/workflows/EquipmentWorkFlows';
 import TopEquipTabsNavigation from './TopEquipTabsNavigation';
-
+import WorkorderHistory from '../screens/customer/info/wohistory/WorkorderHistory';
 const Stack = createNativeStackNavigator();
 
 const AuthStack = () => (
@@ -202,6 +202,14 @@ const HomepageStack = () => (
       component={AddCall}
       options={{
         headerShown: true,
+      }}
+    />
+    
+    <Stack.Screen
+      name={'CUST_WO_HISTORY'}
+      component={WorkorderHistory}
+      options={{
+        headerShown: false,
       }}
     />
     <Stack.Screen

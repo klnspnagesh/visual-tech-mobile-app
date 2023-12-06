@@ -50,6 +50,7 @@ import {readMailsFromCust} from '../../../services/AuthService';
 import CommunicationList from '../../communication/CommunicationList/CommunicationList';
 import CustomText from '../../../components/atoms/CustomText';
 import {getCustomerInfoAsync} from '../../../services/WorkOrderService';
+import {SubNavigation} from '../../../navigation/SubNavigation';
 
 const CustInfo = ({route, navigation}) => {
   const isFocused = useIsFocused();
@@ -397,7 +398,14 @@ const CustInfo = ({route, navigation}) => {
                     </View>
 
                     <View style={WoDetailsStyles.eqptView}>
-                      <TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() => {
+                          SubNavigation({
+                            to: 'CUST_WO_HISTORY',
+                            params: {custNo: route?.params?.custNo},
+                            navigation: navigation,
+                          });
+                        }}>
                         <Image
                           source={require('../../../assets/Images/ForwardArrow.png')}
                         />

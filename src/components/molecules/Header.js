@@ -32,6 +32,7 @@ const Header = ({
   navigation,
   hideSettings,
   isSearch,
+  tracker,
 }) => {
   const [SettingsModalVisible, setSettingsModalVisible] = React.useState(false);
 
@@ -70,7 +71,7 @@ const Header = ({
     <View style={styles.container}>
       <View style={headerStyle}>
         <View style={styles.iconStyle}>
-          {hideSettings ? (
+          {hideSettings || tracker ? (
             <TouchableOpacity onPress={() => navigation.goBack()}>
               <CustomIcon
                 imageUrl={require(BackArrowIcon)}
