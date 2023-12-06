@@ -52,6 +52,11 @@ import CustSettings from '../screens/customer/settings/CustSettings';
 import SupportChats from '../screens/workorderdetails/modals/SupportChats';
 import MyPDFViewer from '../components/Pdfview';
 import DbTransaction from '../sqlDatabase/LocalDbComponents/DbTransaction';
+import EquipmentInfo from '../screens/equipment/info/EquipmentInfo';
+import EquipmentLibrary from '../screens/equipment/library/EquipmentLibrary';
+import EquipmentNotes from '../screens/equipment/notes/EquipmentNotes';
+import EquipmentWorkFlows from '../screens/equipment/workflows/EquipmentWorkFlows';
+import TopEquipTabsNavigation from './TopEquipTabsNavigation';
 
 const Stack = createNativeStackNavigator();
 
@@ -111,7 +116,7 @@ const HomepageStack = () => (
         headerShown: false,
       }}
     />
-       <Stack.Screen
+    <Stack.Screen
       name={SUPPORT_CHATS}
       component={SupportChats}
       options={{
@@ -197,6 +202,41 @@ const HomepageStack = () => (
       component={AddCall}
       options={{
         headerShown: true,
+      }}
+    />
+    <Stack.Screen
+      name={'EQUIPMENT_INFO'}
+      component={EquipmentInfo}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={'EQUIPMENT_LIBRARY'}
+      component={EquipmentLibrary}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={'EQUIPMENT_NOTES'}
+      component={EquipmentNotes}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={'EQUIPMENT_WORKFLOWS'}
+      component={EquipmentWorkFlows}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={'TOP_EQUIP_TABS_NAVIGATION'}
+      component={TopEquipTabsNavigation}
+      options={{
+        headerShown: false,
       }}
     />
     <Stack.Screen
