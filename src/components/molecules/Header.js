@@ -1,5 +1,5 @@
-import {StyleSheet, TouchableOpacity, Text, View, Image} from 'react-native';
-import React from 'react';
+import React, {useState, useEffect} from 'react';
+import {StyleSheet, TouchableOpacity, View, Image} from 'react-native';
 import CustomText from '../atoms/CustomText';
 import CustomIcon from '../atoms/CustomIcon';
 import {
@@ -16,10 +16,12 @@ import {WINDOWWIDTH, TAGSEARCH} from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Strings from '../../utils/Strings';
 
-const SettingsIcon = '../../assets/Images/Vectorsettings.png';
-const GlobalSearchIcon = '../../assets/Images/GlobalSearch.png';
-const BackArrowIcon = '../../assets/Images/BackArrow.png';
-const FilterMain = '../../assets/Images/FilterIcon.png';
+const SettingsIcon = require('../../assets/Images/Vectorsettings.png');
+const GlobalSearchIcon = require('../../assets/Images/GlobalSearch.png');
+const BackArrowIcon = require('../../assets/Images/BackArrow.png');
+const FilterMain = require('../../assets/Images/FilterIcon.png');
+const LightDownload = require('../../assets/Images/LightDownload.png');
+const DarkDownload = require('../../assets/Images/DarkDownload.png');
 
 const Header = ({
   IconWidth,
@@ -33,19 +35,34 @@ const Header = ({
   hideSettings,
   isSearch,
   tracker,
+  loading,
 }) => {
-  const [SettingsModalVisible, setSettingsModalVisible] = React.useState(false);
+  const [SettingsModalVisible, setSettingsModalVisible] = useState(false);
+  const [iconSource, setIconSource] = useState(LightDownload);
+  const [shouldChangeIcons, setShouldChangeIcons] = useState(loading);
+
+  useEffect(() => {
+    setShouldChangeIcons(loading);
+    const intervalId = setInterval(() => {
+      if (shouldChangeIcons) {
+        setIconSource(prevSource =>
+          prevSource === LightDownload ? DarkDownload : LightDownload,
+        );
+      }
+    }, 500); // Change icons every 500 milliseconds
+
+    return () => clearInterval(intervalId); // Cleanup interval on component unmount
+  }, [loading, shouldChangeIcons]); // Re-run effect when shouldChangeIcons changes
 
   const renderSearchIcon = () => {
     if (headerText === Strings.COMMUNICATION) {
-      // Additional content for Strings.COMMUNICATION
       return null;
     }
 
     if (headerText === Strings.MEDIACENTER) {
       return (
         <TouchableOpacity>
-          <Image source={require(FilterMain)} style={styles.imageReSize} />
+          <Image source={FilterMain} style={styles.imageReSize} />
         </TouchableOpacity>
       );
     }
@@ -55,12 +72,12 @@ const Header = ({
         onPress={() => {
           SubNavigation({
             to: TAGSEARCH,
-            params: { action: true, isSearch: isSearch },
+            params: {action: true, isSearch: isSearch},
             navigation: navigation,
           });
         }}>
         <CustomIcon
-          imageUrl={require(GlobalSearchIcon)}
+          imageUrl={GlobalSearchIcon}
           imageStyle={styles.settingsIcon(IconWidth, IconHeight)}
         />
       </TouchableOpacity>
@@ -74,14 +91,14 @@ const Header = ({
           {hideSettings || tracker ? (
             <TouchableOpacity onPress={() => navigation.goBack()}>
               <CustomIcon
-                imageUrl={require(BackArrowIcon)}
+                imageUrl={BackArrowIcon}
                 imageStyle={styles.settingsIcon(23, 23)}
               />
             </TouchableOpacity>
           ) : (
             <TouchableOpacity onPress={() => setSettingsModalVisible(true)}>
               <CustomIcon
-                imageUrl={require(SettingsIcon)}
+                imageUrl={SettingsIcon}
                 imageStyle={styles.settingsIcon(IconWidth, IconHeight)}
               />
             </TouchableOpacity>
@@ -93,6 +110,19 @@ const Header = ({
             text={headerText}
           />
         </View>
+        {shouldChangeIcons && (
+          <View
+            style={{
+              justifyContent: JustifyContentProps.SPACEBETWEEN,
+              marginTop: '7.3%',
+              right: '15.25%',
+            }}>
+            <TouchableOpacity>
+              <Image source={iconSource} style={styles.imageReSize} />
+            </TouchableOpacity>
+          </View>
+        )}
+
         <View style={styles.iconStyle}>{renderSearchIcon()}</View>
       </View>
       <View style={styles.borderLine} />
@@ -106,8 +136,6 @@ const Header = ({
   );
 };
 
-export default Header;
-
 const styles = StyleSheet.create({
   container: {width: HeaderValues.WIDTH, height: HeaderValues.HEIGHT},
   borderLine: {
@@ -117,9 +145,8 @@ const styles = StyleSheet.create({
     marginVertical: 5,
   },
   iconStyle: {
-    // width: '10%',
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    marginTop:'7%',
+    marginTop: '7%',
   },
   headerTextStyle: (textColor, textSize) => ({
     color: textColor,
@@ -137,5 +164,7 @@ const styles = StyleSheet.create({
     height: IconHeight,
     resizeMode: AttachmentDimensions.RESIZEMODE,
   }),
-  imageReSize:{height: 20, width: 20},
+  imageReSize: {height: 20, width: 20},
 });
+
+export default Header;

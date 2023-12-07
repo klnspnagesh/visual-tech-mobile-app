@@ -240,6 +240,7 @@ const Workorder = ({navigation, route}) => {
         textColor={Colors.shadow}
         textSize={FontsValues.SEMILARGE}
         navigation={navigation}
+        loading={loading}
       />
       <Filters
         handleWOnumberfilter={handleWOFilter}
