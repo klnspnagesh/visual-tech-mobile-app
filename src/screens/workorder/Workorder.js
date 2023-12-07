@@ -9,7 +9,10 @@ import {workorderListAsync} from '../../services/AuthService';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import StatusOptionModal from '../workorder/modals/statusoptionmodal/StatusOptionModal';
 import Loader from '../../utils/Loader';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import {
+  getUserFromStorageAsync,
+  removeUserFromStorageAsync,
+} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
 import moment from 'moment';
@@ -178,6 +181,7 @@ const Workorder = ({navigation, route}) => {
       setWoListforFilter(sorted);
       setLoading(false);
       setLoading(false);
+      await removeUserFromStorageAsync('preAuthTracker');
     } else {
       db.transaction(tx => {
         insertWorkorderlistFn(tx);

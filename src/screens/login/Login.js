@@ -129,6 +129,7 @@ const Login = ({navigation}) => {
         if (internetConnection) {
           const res = await loginAsync(username, password, companyId);
           if (res.success === true) {
+            await saveUserInLocalStorageAsync(true, 'preAuthTracker');
             await saveUserInLocalStorageAsync(password, 'pswd');
             await saveUserInLocalStorageAsync(companyId, 'companyId');
             setisvalid(false);
