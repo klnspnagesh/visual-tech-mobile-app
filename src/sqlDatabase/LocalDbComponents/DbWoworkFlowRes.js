@@ -321,15 +321,15 @@ const woresponse = async sono => {
         tags: [],
 
         // notes:
-        //   tags: tag.map(tagdetail => ({
-        //     id: tagdetail['tag_id'] || '',
-        //     workorder_id: id || '',
-        //     workflow_id: workflows['workflow_id'] || '',
-        //     workorder_workflow_id: tagdetail['workorder_workflow_id'] || '',
-        //     workorder_step_id: tagdetail['workorder_step_id'] || '',
-        //     name: tagdetail['tag_data'] || '',
-        //     color: tagdetail['color'] || '',
-        //   })),
+        // tags: tag.map(tagdetail => ({
+        //   id: tagdetail['tag_id'] || '',
+        //   workorder_id: id || '',
+        //   workflow_id: workflows['workflow_id'] || '',
+        //   workorder_workflow_id: tagdetail['workorder_workflow_id'] || '',
+        //   workorder_step_id: tagdetail['workorder_step_id'] || '',
+        //   name: tagdetail['tag_data'] || '',
+        //   color: tagdetail['color'] || '',
+        // })),
         work_order_steps: work_order_step,
         Workflows_steps: workflow_steps,
       });

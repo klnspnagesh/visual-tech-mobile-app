@@ -15,7 +15,10 @@ import SettingsModal from '../organisms/SettingsModal';
 import {WINDOWWIDTH, TAGSEARCH} from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Strings from '../../utils/Strings';
-import { getUserFromStorageAsync, removeUserFromStorageAsync } from '../../services/LocalStorage';
+import {
+  getUserFromStorageAsync,
+  removeUserFromStorageAsync,
+} from '../../services/LocalStorage';
 
 const SettingsIcon = require('../../assets/Images/Vectorsettings.png');
 const GlobalSearchIcon = require('../../assets/Images/GlobalSearch.png');
@@ -38,6 +41,7 @@ const Header = ({
   tracker,
   loading,
 }) => {
+  console.log('headerPageLoading');
   const [SettingsModalVisible, setSettingsModalVisible] = useState(false);
   const [iconSource, setIconSource] = useState(LightDownload);
   const [shouldChangeIcons, setShouldChangeIcons] = useState(loading);
@@ -45,13 +49,16 @@ const Header = ({
   useEffect(() => {
     setShouldChangeIcons(loading && preAuthTracker);
     const intervalId = setInterval(async () => {
-      const getPreAuthTracker = await getUserFromStorageAsync('preAuthTracker') ? true : false;
+      const getPreAuthTracker = (await getUserFromStorageAsync(
+        'preAuthTracker',
+      ))
+        ? true
+        : false;
       setPreAuthTracker(getPreAuthTracker);
       if (shouldChangeIcons && getPreAuthTracker) {
         setIconSource(prevSource =>
           prevSource === LightDownload ? DarkDownload : LightDownload,
         );
- 
       }
     }, 400); // Change icons every 500 milliseconds
 

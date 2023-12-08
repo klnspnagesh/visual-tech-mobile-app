@@ -121,9 +121,11 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
   };
 
   const handleNewTagPush = tag => {
+    console.log(tag, 'line124');
     const updatedWorkflows = workflows?.map(workflow => {
       if (workflow.work_order_workflow_id === workorderworkflowId) {
         const updatedTags = [...workflow.tags, tag];
+        console.log(updatedTags, 'line128');
         return {...workflow, tags: updatedTags};
       }
       return workflow;
@@ -202,6 +204,7 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
   const getWoResponse = React.useCallback(async () => {
     await woresponse(sono)
       .then(woresult => {
+        console.log(woresult, 'line207');
         setworkflows(woresult[0]);
         setLoading(false);
       })
@@ -296,8 +299,9 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
                   key={it.workflow_id}
                   style={
                     workflows.length - 1 === index
-                      ? WorkFlowStyles.highlightedWorkflow
-                      : null
+                      ? 'white'
+                      : // ? WorkFlowStyles.highlightedWorkflow
+                        null
                   }>
                   <TouchableOpacity onPress={() => toggleIconExpand(it)}>
                     <View>

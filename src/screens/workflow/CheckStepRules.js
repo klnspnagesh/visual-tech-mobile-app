@@ -1,5 +1,5 @@
 export const checkStepRules = item => {
-  // console.log(item, 'StatusCheck');
+  console.log(item, 'StatusCheck');
   // console.log(item.type,'checkStepRules', item?.attachment_list?.length,item?.notes?.length);
 
   if (
@@ -10,8 +10,12 @@ export const checkStepRules = item => {
     ((item.type === 'Add Input Field' && item.content_note !== '') ||
       (item.type === 'Create Equipment' && item.content_note !== '') ||
       (item.type === 'Attach Content' && item.content_note === '') ||
-      (item.type === 'Complete Form' && item?.attachment_list?.length > 0 && item?.notes?.length > 0) ||
-      (item.type === 'Fill out Table' && item?.attachment_list?.length > 0 && item?.notes?.length > 0) ||
+      (item.type === 'Complete Form' &&
+        item?.attachment_list?.length > 0 &&
+        item?.notes?.length > 0) ||
+      (item.type === 'Fill Out Table' &&
+        item?.attachment_list?.length > 0 &&
+        item?.notes?.length > 0) ||
       (item.type === 'Create Drop Down' && item.choice_result !== '') ||
       (item.type === 'Yes/No Selection' && item.choice_result !== ''))
   ) {
@@ -24,8 +28,12 @@ export const checkStepRules = item => {
     ((item.type === 'Add Input Field' && item.content_note !== '') ||
       (item.type === 'Create Equipment' && item.content_note !== '') ||
       (item.type === 'Attach Content' && item.content_note === '') ||
-      (item.type === 'Complete Form' && item?.attachment_list?.length > 0 && item?.notes?.length > 0) ||
-      (item.type === 'Fill out Table' && item?.attachment_list?.length > 0 && item?.notes?.length > 0) ||
+      (item.type === 'Complete Form' &&
+        item?.attachment_list?.length > 0 &&
+        item?.notes?.length > 0) ||
+      (item.type === 'Fill Out Table' &&
+        item?.attachment_list?.length > 0 &&
+        item?.notes?.length > 0) ||
       (item.type === 'Create Drop Down' && item.choice_result !== '') ||
       (item.type === 'Yes/No Selection' && item.choice_result !== ''))
   ) {

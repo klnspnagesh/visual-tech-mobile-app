@@ -41,7 +41,7 @@ export const ContentTypes = {
   // TABLE: 'Fill out table',
   MULTIPLECHOICE: 'Create Drop Down',
   YESNO: 'Yes/No Selection',
-  TABLE: 'Fill out Table',
+  TABLE: 'Fill Out Table',
   CREATEEQUIPMENT: 'Create Equipment',
   // NOTEONLY: 'Fill out table',
   // VIDEO: DocumentPickerTabs.VIDEO,
