@@ -210,7 +210,7 @@ const Workorder = ({navigation, route}) => {
   };
 
   const handleConfirm = date => {
-    const sortWOByDate = [...woListforFilter].filter(
+    const sortWOByDate = workOrderList.filter(
       item =>
         moment(item.request_date).format(YEARMONTHDATE.WODateFilter) ===
           moment(date).format(YEARMONTHDATE.WODateFilter) && item,
@@ -225,7 +225,7 @@ const Workorder = ({navigation, route}) => {
 
   const handleWOListByStatus = status => {
     if (status.length > 0) {
-      const WoListByStatus = [...woListforFilter].filter(item =>
+      const WoListByStatus = workOrderList.filter(item =>
         status.includes(item.status),
       );
       setWorkOrderList(WoListByStatus);
