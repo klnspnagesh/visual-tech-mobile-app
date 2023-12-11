@@ -33,6 +33,10 @@ import {checkStepRules} from './CheckStepRules';
 import {wostatusasync} from '../../services/WorkOrderService';
 import {deleteWorkorderWorkflows} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import WorkflowErrorModal from './WorkFlowModals/WorkflowErrorModal';
+import {
+  getUserFromStorageAsync,
+  saveUserInLocalStorageAsync,
+} from '../../services/LocalStorage';
 
 const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
   const sono = route.params.sono;
@@ -146,14 +150,34 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
     }));
   };
 
-  const toggleIconExpand = item => {
+  React.useEffect(() => {
+    async function fetchData() {
+      try {
+        const LocalExpandedLabel = await getUserFromStorageAsync(
+          'ExpandedLabel',
+        );
+        setExpandedLabel(LocalExpandedLabel || []); // Set to an empty array if LocalExpandedLabel is undefined or null
+      } catch (error) {
+        console.error('Error retrieving data from local storage:', error);
+      }
+    }
+
+    fetchData();
+  }, []); // Empty dependency array because the effect doesn't depend on any props or state
+
+  const toggleIconExpand = async item => {
     let data = [...expandedLabel];
+
     if (data.includes(item.work_order_workflow_id)) {
       data = data.filter(it => it !== item.work_order_workflow_id);
     } else {
       data.push(item.work_order_workflow_id);
     }
-    setExpandedLabel(data);
+
+    await saveUserInLocalStorageAsync(data, 'ExpandedLabel');
+
+    const LocalExpandedLabel = await getUserFromStorageAsync('ExpandedLabel');
+    setExpandedLabel(LocalExpandedLabel || data);
   };
 
   const handleDeleteWorkflow = async it => {
