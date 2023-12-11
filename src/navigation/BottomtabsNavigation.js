@@ -20,12 +20,17 @@ import {
   getUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../services/LocalStorage';
-import {generateTokenAsync, generateVideoToken} from '../services/AuthService';
+import {
+  addDeviceDetailsfun,
+  generateTokenAsync,
+  generateVideoToken,
+} from '../services/AuthService';
 import {FlexProps} from '../utils/Values';
-import PushNotification from 'react-native-push-notification';
+import PushNotification, {Importance} from 'react-native-push-notification';
 import {firebase} from '@react-native-firebase/messaging';
 import _checkPermissions from '../services/CheckPermissions';
 import {SubNavigation} from './SubNavigation';
+import DeviceInfo from 'react-native-device-info';
 
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName) => {
@@ -78,7 +83,12 @@ const BottomtabsNavigation = ({navigation}) => {
     getToken();
     PushNotification.configure({
       onRegister: async function (token) {
-        console.log(token, 'Firebase Token');
+        const deviceName = await DeviceInfo.getDeviceName();
+        const inpObj = {
+          name: deviceName,
+          device_id: token.token,
+        };
+        const addDeviceToServer = await addDeviceDetailsfun(inpObj);
         await saveUserInLocalStorageAsync(token.token, 'DeviceId');
       },
       onNotification: async function (notification) {
@@ -87,10 +97,6 @@ const BottomtabsNavigation = ({navigation}) => {
             const userId = await getUserFromStorageAsync(EMP_NAME);
             const {roomname} = notification.data;
             _checkPermissions(async () => {
-              console.log(
-                'Notification caused app to open from background state:',
-                notification,
-              );
               const data = await generateVideoToken(userId, roomname);
               if (data.token) {
                 const token = data.token;
@@ -129,6 +135,7 @@ const BottomtabsNavigation = ({navigation}) => {
         message: message?.notification?.body,
         data: message?.data,
         vibrate: true,
+        importance: Importance.HIGH,
         foreground: true,
         invokeApp: false,
       });
@@ -142,6 +149,7 @@ const BottomtabsNavigation = ({navigation}) => {
         data: message?.data,
         vibrate: true,
         foreground: true,
+        importance: Importance.HIGH,
         // actions: ['Accept', 'Reject'],
         invokeApp: false,
       });

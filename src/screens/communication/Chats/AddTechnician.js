@@ -13,6 +13,7 @@ import {
   createConversationAsync,
   generateVideoToken,
   getContactsAsync,
+  getDeviceDetailsList,
   pushnotifcationasync,
 } from '../../../services/AuthService';
 import {
@@ -20,6 +21,7 @@ import {
   CHATSCREEN,
   EMP_NAME,
   VIDEOROOM,
+  CHAT_TYPE,
 } from '../../../utils/constants';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import TechnicianList from './TechnicianList/TechnicianList';
@@ -34,6 +36,7 @@ const AddTechnician = ({navigation, route}) => {
   const [chatId, setChatId] = useState('');
   const [techList, setTechList] = useState([]);
   const [tempTechList, setTempTechList] = useState([]);
+  const [selectedCallList, setSelectedCallList] = useState([]);
   const [addMemembers, setAddMemembers] = useState(false);
   const [recentCalls, setRecentCalls] = useState(true);
   const [cantacts, setCantacts] = useState(true);
@@ -44,9 +47,34 @@ const AddTechnician = ({navigation, route}) => {
     setLoading(true);
     const res = await getContactsAsync();
     const user = await getUserFromStorageAsync(EMP_NAME);
-    const technicianList = res.filter(item => item.name !== user);
-    setTechList(technicianList);
-    setTempTechList(technicianList);
+    const deviceDetailsList = await getDeviceDetailsList();
+
+    const technicianList = res.filter(
+      item => item.name !== user && item.id !== 'EswarT',
+    );
+
+    const lastDeviceDetailsByTechnician = {};
+    deviceDetailsList.forEach(device => {
+      const matchingTechnician = technicianList.find(
+        tech => JSON.parse(tech.id) === device.technician_id,
+      );
+      if (matchingTechnician) {
+        const deviceWithTechnician = {
+          ...device,
+          avatar: matchingTechnician.avatar,
+          name: matchingTechnician.name,
+          email: matchingTechnician.email,
+        };
+        lastDeviceDetailsByTechnician[device.technician_id] =
+          deviceWithTechnician;
+      }
+    });
+
+    // Extract the values (lastDeviceDetails) from the object to get the final result
+    const lastDeviceDetailsList = Object.values(lastDeviceDetailsByTechnician);
+
+    setTechList(lastDeviceDetailsList);
+    setTempTechList(lastDeviceDetailsList);
     setLoading(false);
   }, []);
 
@@ -55,6 +83,7 @@ const AddTechnician = ({navigation, route}) => {
   }, [getTechnician]);
 
   const handleSearchTechNameFun = text => {
+    setLoading(true);
     const lowercaseText = text.toLowerCase();
     const tempTechArr = [...techList];
     const searchResults =
@@ -63,14 +92,20 @@ const AddTechnician = ({navigation, route}) => {
             item?.name?.toString().toLowerCase().includes(lowercaseText),
           )
         : tempTechList;
+
     setTechList(searchResults);
     setSearch(text);
+    setLoading(false);
   };
   const addTechnicianFun = async item => {
     setLoading(true);
     const name = item.name;
     if (route.params.type === CALL_TYPE) {
-      Alert.alert('Call Added');
+      const selectedTech = techList.find(
+        tech => tech.technician_id === item.technician_id,
+      );
+
+      setSelectedCallList(Techlist => [...Techlist, selectedTech.device_id]);
       setLoading(false);
     } else {
       if (chatId.length === 0) {
@@ -104,9 +139,7 @@ const AddTechnician = ({navigation, route}) => {
       const roomName = 'vcall';
       const userId = await getUserFromStorageAsync(EMP_NAME);
       const body = {
-        registration_ids: [
-          'dxwxrqJPRgGbcs27iudalj:APA91bHY_Gjrs_z3-o4DbT6kaUO1InxuuiZ5O2Ds_NMgIKt4Qnzyy4EPFMHFeYerejyH52KwQw3JBTcDZFJmJ3vTvgL-dAjTp7EWeXXjGtQRcCJykTRjQRffAcbrOye-I_5ktVyB2tH-',
-        ],
+        registration_ids: selectedCallList,
         notification: {
           title: 'apr18th',
           body: 'nagesh phone',
@@ -136,9 +169,7 @@ const AddTechnician = ({navigation, route}) => {
             }
           });
         }
-      } catch (err) {
-        console.log(err);
-      }
+      } catch (err) {}
     } else if (route.params.type === CHAT_TYPE) {
       SubNavigation({
         to: CHATSCREEN,
@@ -208,7 +239,7 @@ const AddTechnician = ({navigation, route}) => {
         cancelButtonFun={cancelButtonFun}
         beginChatFun={beeginChatFun}
         addMemembers={addMemembers}
-        type={route.params.type}
+        typeOfCommunication={route.params.type}
       />
     </SafeAreaView>
   );

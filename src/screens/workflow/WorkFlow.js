@@ -26,7 +26,6 @@ import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
 import DeleteWorkFlowModal from './WorkFlowModals/DeleteWorkFlowModal';
 import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
 
-
 const WorkFlow = ({route, navigation}) => {
   const sono = route.params.sono;
   const customerNum = route.params.custNo;
@@ -140,6 +139,7 @@ const WorkFlow = ({route, navigation}) => {
       delworkordWrkflowId,
       sono,
     );
+    console.log(res, 'line143');
     if (res.success) {
       Alert.alert(Strings.DELETESUCCESS);
       const deletedWFArr = workflows.filter(

@@ -118,8 +118,8 @@ export const getContactsAsync = async () => {
     })
     .then(resp => resp.json())
     .then(resJson => {
-      if (resJson.result.data.technician.length > 0) {
-        const technicians = resJson.result.data.technician.filter(item => {
+      if (resJson.data.length > 0) {
+        const technicians = resJson.data.filter(item => {
           return item.name !== '' && item;
         });
         return technicians;
@@ -249,13 +249,9 @@ export const pushnotifcationasync = async inpObj => {
       .then(resJson => {
         return resJson;
       })
-      .catch(_err => {
-        console.log(_err);
-      });
+      .catch(_err => {});
     return res;
-  } catch (error) {
-    console.log(error);
-  }
+  } catch (error) {}
 };
 export const getMediaCenterGalleryAsync = async user => {
   const token = await getUserFromStorageAsync(TOKEN);
@@ -277,4 +273,52 @@ export const getMediaCenterGalleryAsync = async user => {
     })
     .catch(_err => {});
   return res;
+};
+
+export const getDeviceDetailsList = async () => {
+  const token = await getUserFromStorageAsync(TOKEN);
+  const res = await RNFetchBlob.config({
+    trusty: true,
+  })
+    .fetch(
+      APIMETHODS.GET,
+      DEV_NINEPACK_URL + '/maintenance/device/details/fetch',
+      {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `Bearer ${token}`, // Add the authorization token here
+      },
+    )
+    .then(resp => resp.json())
+    .then(resJson => {
+      return resJson.data;
+    })
+    .catch(_err => {});
+  return res;
+};
+
+export const addDeviceDetailsfun = async inpObj => {
+  const token = await getUserFromStorageAsync(TOKEN);
+  try {
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(
+        APIMETHODS.POST,
+        DEV_NINEPACK_URL + '/maintenance/device/details/add',
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${token}`, // Add the authorization token here
+        },
+        JSON.stringify(inpObj),
+      )
+
+      .then(resp => resp.json())
+      .then(resJson => {
+        return resJson;
+      })
+      .catch(_err => {});
+    return res;
+  } catch (error) {}
 };

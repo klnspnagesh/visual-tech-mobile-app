@@ -7,7 +7,6 @@ import {
   BEGIN_CHAT,
   CANCEL,
   BEGIN_EMAIL,
-  CANCEL,
 } from '../../../../utils/constants';
 import Strings from '../../../../utils/Strings';
 

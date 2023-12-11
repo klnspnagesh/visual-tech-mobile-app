@@ -26,6 +26,10 @@ const Videoroom = ({route, navigation}) => {
       enableAudio: true,
       enableVideo: true,
       enableRemoteAudio: true,
+      audio: {
+        noiseCancellation: true,
+        // Other audio settings...
+      },
     });
     showButtonsFun();
     setStatus('connecting');
@@ -78,26 +82,9 @@ const Videoroom = ({route, navigation}) => {
     setVideoTracks(newVideoTracks);
   };
 
-  const _onNetworkLevelChanged = ({participant, isLocalUser, quality}) => {
-    console.log(
-      'Participant',
-      participant,
-      'isLocalUser',
-      isLocalUser,
-      'quality',
-      quality,
-    );
-  };
+  const _onNetworkLevelChanged = ({participant, isLocalUser, quality}) => {};
 
-  const _onDominantSpeakerDidChange = ({roomname, roomSid, participant}) => {
-    console.log(
-      'onDominantSpeakerDidChange',
-      `roomName: ${roomname}`,
-      `roomSid: ${roomSid}`,
-      'participant:',
-      participant,
-    );
-  };
+  const _onDominantSpeakerDidChange = ({roomname, roomSid, participant}) => {};
   const showButtonsFun = () => {
     setShowBtn(true);
     setTimeout(() => {
