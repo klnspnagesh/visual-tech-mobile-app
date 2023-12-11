@@ -57,7 +57,6 @@ const renderLibrary = (route, navigation, _title) =>
   );
 
 const TopTabsNavigation = ({route, navigation}) => {
-  console.log(route, 'TopTabsNavigationnn');
   const [_title, setTitle] = React.useState(WORK_ORDER_DETAILS);
   const [params, setParams] = React.useState(
     route?.params?.params ? route?.params?.params : route?.params,
@@ -119,7 +118,6 @@ const TopTabsNavigation = ({route, navigation}) => {
 
   return (
     <SafeAreaView style={styles.MainView}>
-      {console.log(params, 'paramstoptab')}
       <DynamicHeader
         title={_title}
         route={params}

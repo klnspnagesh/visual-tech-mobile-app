@@ -29,7 +29,7 @@ const AddNoteModal = ({
   noteState,
 }) => {
   const {sono} = route.params;
-  // console.log(Item, 'itemline30');
+
   const workordStepId = Item.workorder_step_id;
   const workordworkFlowId = Item.work_order_workflow_id;
   const [discription, setDiscription] = React.useState(
@@ -45,7 +45,7 @@ const AddNoteModal = ({
   });
 
   const WorkFlowaddNoteFun = async Item => {
-    // console.log(Item, 'line42');
+
     let note_id = 0;
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const Input = {
@@ -54,10 +54,10 @@ const AddNoteModal = ({
       technician: user,
     };
     if (discription.length === 0) {
-      // console.log('error 1', Input);
+  
       setisvalid(true);
     } else {
-      // console.log('error 2');
+
       if (internetConnection) {
         try {
           const res = await addWorkFlowNotesAsync(
@@ -67,8 +67,6 @@ const AddNoteModal = ({
             user,
             Input,
           );
-
-          // console.log(res, 'line69notes');
           if (res?.success) {
             Item.notes = [];
             Item.notes.push(Input);
@@ -84,17 +82,14 @@ const AddNoteModal = ({
         } catch (err) {}
       }
 
-      const date = new Date();
-      // console.log(date, 'line76');
       const notesFinalArray = await getnotesDetails(
         sono,
         Item.work_order_workflow_id,
         Item.workorder_step_id,
       );
-      // console.log(notesFinalArray, 'line88notedetails');
+
       if (notesFinalArray.length === 0) {
         return new Promise((resolve, reject) => {
-          // console.log(Item, 'line77');
           try {
             db.transaction(tx => {
               tx.executeSql(
@@ -115,13 +110,13 @@ const AddNoteModal = ({
                         Item.workflow_step_id,
                       ],
                       async (tx, results) => {
-                        // console.log(results, 'line8000');
+
                         if (results.rowsAffected > 0) {
                           tx.executeSql(
                             'INSERT INTO Transactions(table_name, transaction_type, index_id, server_sync, server_id) VALUES(?,?,?,?,?)',
                             ['notes', 'add', results.insertId, 1, note_id],
                             (tx, res) => {
-                              // console.log(res, 'line10222');
+       
                             },
                           );
 
@@ -131,7 +126,7 @@ const AddNoteModal = ({
                             Item.workorder_step_id,
                           );
 
-                          // console.log(notesFinalArray, 'line113q');
+   
                           handleAddNoteModal();
                           // setDiscription('');
                           setisvalid(false);
@@ -142,7 +137,7 @@ const AddNoteModal = ({
                         }
                       },
                       error => {
-                        // console.log('Error inserting notes', error);
+         
                         reject(error); // Reject the promise in case of an error
                       },
                     );
@@ -151,13 +146,13 @@ const AddNoteModal = ({
               );
             });
           } catch (error) {
-            // console.log(error);
+
             reject(error); // Reject the promise in case of an error
           }
         });
       } else {
         return new Promise((resolve, reject) => {
-          // console.log(Item, 'line77');
+
           try {
             db.transaction(tx => {
               tx.executeSql(
@@ -169,7 +164,7 @@ const AddNoteModal = ({
                   Item.workorder_step_id,
                 ],
                 async (tx, results) => {
-                  // console.log(results, 'line8000');
+       
                   if (results.rowsAffected > 0) {
                     tx.executeSql(
                       'SELECT * FROM notes WHERE wrk_ord_nbr = ? AND workorder_workflow_id = ? AND workorder_step_id = ?',
@@ -179,7 +174,7 @@ const AddNoteModal = ({
                         Item.workorder_step_id,
                       ],
                       (tx, results) => {
-                        // console.log(results, 'processed Data Count');
+         
                         let temp = [];
                         for (let i = 0; i < results.rows.length; ++i) {
                           let note_id = results.rows.item(i).id;
@@ -187,15 +182,15 @@ const AddNoteModal = ({
                             'UPDATE transactions SET transaction_type = ? WHERE index_id = ? AND table_name = ?',
                             ['edit', note_id, 'notes'],
                             async (tx, resultsss) => {
-                              // console.log(results, note_id, 'results line165');
+        
                               tx.executeSql(
                                 'Select * from transactions where index_id = ? AND table_name = ?',
                                 [note_id, 'notes'],
                                 (tx, res) => {
-                                  // console.log(res, 'results line170');
+              
                                   let temp = [];
                                   for (let i = 0; i < res.rows.length; ++i) {
-                                    // console.log(res.rows.item(i), 'line171');
+                    
                                   }
                                 },
                               );
@@ -205,7 +200,7 @@ const AddNoteModal = ({
                           //  temp.push(results.rows.item(i));
                           //  return temp;
                         }
-                        // console.log(temp,"temppp")
+
                         // setuser_id(temp.id);
                         // setUserListItems(temp);
                       },
@@ -217,7 +212,7 @@ const AddNoteModal = ({
                       Item.workorder_step_id,
                     );
 
-                    // console.log(notesFinalArray, 'line113q');
+
 
                     handleAddNoteModal();
                     // setDiscription('');
@@ -229,112 +224,16 @@ const AddNoteModal = ({
                   }
                 },
                 error => {
-                  // console.log('Error updating notes', error);
                   reject(error); // Reject the promise in case of an error
                 },
               );
             });
           } catch (error) {
-            // console.log(error);
             reject(error); // Reject the promise in case of an error
           }
         });
       }
 
-      // return new Promise((resolve, reject) => {
-      //   console.log(Item, 'line77');
-
-      //   try {
-      //     db.transaction(tx => {
-      //       tx.executeSql(
-      //         'INSERT INTO notes(wrk_ord_nbr, owner, content, title,workorder_workflow_id,workorder_step_id,workflow_id,step_id) VALUES (?, ?, ?, ?, ?,?,?,?)',
-      //         [
-      //           sono,
-      //           user,
-      //           discription,
-      //           '',
-      //           Item.work_order_workflow_id,
-      //           Item.workorder_step_id,
-      //           Item.workflow_id,
-      //           Item.workflow_step_id,
-      //         ],
-      //         async (tx, results) => {
-      //           console.log(results, 'line8000');
-      //           if (results.rowsAffected > 0) {
-      //             // tx.executeSql('SELECT * FROM notes WHERE', [], (tx, res) => {
-      //             //   console.log(res, 'line98');
-      //             //   let NotesArray = [];
-      //             //   for (let i = 0; i < res.rows.length; i++) {
-      //             //     NotesArray.push(res.rows.item(i));
-      //             //   }
-      //             //   console.log(NotesArray, 'line103');
-
-      //             //   // console.log(workordworkflowarray, 'line15');
-      //             //   // resolve(workordworkflowarray); // Resolve the promise with the data
-      //             // });
-
-      //             const notesFinalArray = await getnotesDetails(
-      //               sono,
-      //               Item.work_order_workflow_id,
-      //               Item.workorder_step_id,
-      //             );
-
-      //             console.log(notesFinalArray, 'line113q');
-
-      //             handleAddNoteModal();
-      //             // setDiscription('');
-      //             setisvalid(false);
-      //             handleAddedNote(notesFinalArray[0], Item);
-      //           } else {
-      //             setisvalid(true);
-      //             // seterrTxt(res.reason);
-      //           }
-      //         },
-      //         error => {
-      //           console.log('Error inserting notes', error);
-      //           reject(error); // Reject the promise in case of an error
-      //         },
-      //       );
-      //     });
-      //   } catch (error) {
-      //     console.log(error);
-      //     reject(error); // Reject the promise in case of an error
-      //   }
-      // });
-      // try {
-      //   // const Date = moment.currentdate;
-      //   // console.log(Date, 'dateline74');
-
-      //   console.log(discription, 'line74');
-      //   db.transaction(tx => {
-      //     tx.executeSql(
-      //       'INSERT INTO notes(wrk_ord_nbr,date_created,owner,content,title) VALUES (?,?,?,?,?)',
-      //       [sono, date, user, discription, ''],
-      //       (tx, results) => {
-      //         console.log(results, 'line80');
-      //         for (let i = 0; i < results.rows.length; i++) {
-      //           console.log('notesinsertion' + i + ':', results.rows.item(i));
-      //         }
-      //         // if (results.rows.length > 0) {
-      //         //   handleAddNoteModal();
-      //         //   // setDiscription('');
-      //         //   setisvalid(false);
-      //         //   handleAddedNote(results.data);
-      //         // }
-      //         // for (let i = 0; i < results.rows.length; i++) {
-      //         //   console.log('notesinsertion' + i + ':', results.rows.item(i));
-      //         // }
-      //         // else {
-      //         //   setisvalid(true);
-      //         //   seterrTxt(results.reason);
-      //         // }
-      //       },
-      //     );
-      //   });
-      // } catch (error) {
-      //   console.log(error);
-      //   // reject(error); // Reject the promise in case of an error
-      // }
     }
   };
 

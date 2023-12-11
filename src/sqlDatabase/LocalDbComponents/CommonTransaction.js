@@ -18,7 +18,6 @@ export const insertTransactionFun = (
         //   function (_tx, res) {
         //     if (res.rows.length > 0) {
         //       const techData = res.rows.item(0); // Get the first row as an object
-        console.log('transaction inserted succefully line15');
         //       resolve(techData); // Resolve with the inserted technician data object
         //     } else {
         //       resolve({}); // Resolve with an empty object if no data was found
@@ -27,7 +26,6 @@ export const insertTransactionFun = (
         // );
       },
       error => {
-        console.log('Error inserting technician', error);
       },
     );
   });

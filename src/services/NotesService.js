@@ -59,7 +59,6 @@ export const addWorkFlowNotesAsync = async (
       )
       .then(resp => resp.json())
       .then(resJson => {
-        console.log(resJson, 'line62');
         return resJson;
       })
       .catch(_err => {});

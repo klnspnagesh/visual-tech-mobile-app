@@ -1,5 +1,4 @@
 function layersFunction(responseData) {
-  console.log(responseData, 'line29');
 
   const wolistlayer = {
     id: responseData.wrk_ord_nbr || responseData.id,

@@ -105,7 +105,6 @@ const WorkFlowSteps = ({
   TableCheckbox,
   CreateEqptCheckbox,
 }) => {
-  console.log(item, 'value100');
   const [workflownotes, setworkflownotes] = React.useState(
     workorder_workflow_step_notes,
   );
@@ -149,14 +148,11 @@ const WorkFlowSteps = ({
   const [pickimgSrc, setpickImgSrc] = React.useState(null);
   const [text, setText] = React.useState('');
   const [progress, setProgress] = React.useState(0);
-  // const [addInput, setaddinput] = React.useState('');
   const [noteState, setNoteState] = React.useState(false);
   const [contentState, setContentState] = React.useState(
     item?.attachment_list?.length > 0 ? true : false,
   );
-  // const [selectedRadioOption, setSelectedRadioOption] = React.useState(null);
-  // const [selected, setSelected] = React.useState('');
-  // const [selectedId, setSelectedId] = React.useState();
+
   const [selectedChoiceId, setSelectedChoiceId] = React.useState(
     Number(item.content_note),
   );
@@ -169,97 +165,8 @@ const WorkFlowSteps = ({
     setinternetConnection(state.isConnected);
   });
 
-  // const handleOptionChange = (item, addInput) => {
-  //   setSelectedRadioOption(addInput);
-  //   addinputFunction(item, addInput);
-  // };
 
   const isFocused = useIsFocused();
-  // const handleTextInputChange = (key, text2, stepId) => {
-  //   setTextInputValues(prevValues => ({...prevValues, [key]: text2}));
-  //   textInputValues;
-  //   setIsToggleOn(text2 !== '');
-  //   setEnteredData(prevData => ({...prevData, [stepId]: text2}));
-  //   if (onChange) {
-  //     onChange(item.name, text, stepId, route?.params?.sono);
-  //   }
-  //   setSelectedNoteId2(null);
-  // };
-
-  // const getContentUriFilePath = async contentUri => {
-  //   const attachmentDirectory = `${RNFS.DocumentDirectoryPath}/attachments`;
-
-  //   // Check if the directory exists, and create it if not
-  //   RNFS.exists(attachmentDirectory)
-  //     .then(exists => {
-  //       if (!exists) {
-  //         return RNFS.mkdir(attachmentDirectory);
-  //       }
-  //     })
-  //     .then(() => {
-  //       const attachmentFileName = 'example.txt'; // Provide a file name
-  //       const attachmentPath = `${attachmentDirectory}/${attachmentFileName}`;
-  //       const attachmentData = contentUri;
-
-  //       // Write the attachment data to the file
-  //       RNFS.writeFile(attachmentPath, attachmentData, 'utf8').then(success => {
-  //         if (success) {
-  //           console.log('Attachment saved successfully:', attachmentPath);
-  //         } else {
-  //           console.error('Failed to save attachment.');
-  //         }
-  //       });
-  //       RNFS.readFile(attachmentPath, 'base64')
-  //         .then(fileContent => {
-  //           console.log('File content:', fileContent);
-  //         })
-  //         .catch(error => {
-  //           console.error('Failed to read the file:', error);
-  //         });
-  //     });
-
-  //   // try {
-  //   //   const response = await RNFetchBlob.config({
-  //   //     fileCache: true,
-  //   //   }).fetch('GET', contentUri);
-  //   //   console.log(response, 'response');
-  //   //   if (response.info().status === 200) {
-  //   //     // Get the file path from the response
-  //   //     const filePath = response.path();
-
-  //   //     return filePath;
-  //   //   } else {
-  //   //     console.error('Failed to fetch the file.');
-  //   //     return null;
-  //   //   }
-  //   // } catch (error) {
-  //   //   console.error('Error converting content URI to file path:', error);
-  //   //   return null;
-  //   // }
-  // };
-
-  //steps usage:
-  // const stepRules = {
-  //   work_order_step_id: item?.workorder_step_id,
-  //   workflow_id: item?.workflow_id,
-  //   work_order_workflow_id: item?.work_order_workflow_id,
-
-  //   required: 'true',
-  //   allowNote: item?.note_required === 1 ? 'true' : 'false',
-  //   allowAttachment: item?.image_required === 1 ? 'true' : 'false',
-  //   allowCustomerView: 'true',
-  // };
-
-  // const stepRequest = {
-  //   work_order_step_id: item?.workorder_step_id,
-  //   workflow_id: item?.workflow_id,
-  //   work_order_workflow_id: item?.work_order_workflow_id,
-
-  //   required: 'true',
-  //   allowNote: localdbnotes?.length !== 0 ? 'true' : 'false',
-  //   allowAttachment: imageget ? 'true' : 'false',
-  //   allowCustomerView: 'true',
-  // };
 
   const getWorkOrdersDetails = React.useCallback(async () => {
     const responseWorkFlows = await getWorkFlowsAsync(sono);
@@ -277,25 +184,20 @@ const WorkFlowSteps = ({
   }, [item?.work_order_workflow_id, item?.workorder_step_id, sono]);
 
   const NoteSuccess = (val, Item) => {
-    console.log(val, Item, 'line209');
+
     let x = [...localdbnotes];
     x[0] = val;
     // Item.notes.content = val.content;
-    // console.log(Item.notes.content, 'line212');
-    console.log(x, 'line212');
-
     item.resallowNote = true;
     // setShowNotes(true);
     setlocaldbnotes(x);
   };
 
   // const NoteSuccess = (val, Item) => {
-  //   console.log(val, Item, 'line269');
+
   //   let x = [...localdbnotes];
   //   x[0] = val;
   //   // Item.notes.content = val.content;
-  //   // console.log(Item.notes.content, 'line212');
-  //   console.log(x, 'line212');
   //   // setShowNotes(true);
   //   setlocaldbnotes(x);
   // };
@@ -303,7 +205,6 @@ const WorkFlowSteps = ({
   // const notesArr = await insertnotestoDb(item);
 
   const PostAttachmentMedia = async (data, type) => {
-    console.log(data, 'sudheerTestingondata');
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const conpanyId = await getUserFromStorageAsync('companyId');
     let localAttachFun = {};
@@ -325,7 +226,7 @@ const WorkFlowSteps = ({
       workorder_workflow: item?.work_order_workflow_id,
       workorder_step: item?.workorder_step_id,
     };
-    // console.log(item, 'line316item');
+
     const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
       'original_' + inpObj.filename,
       inpObj.content,
@@ -334,7 +235,7 @@ const WorkFlowSteps = ({
       inpObj.filename,
       data.base64Compressed,
     );
-    // console.log(item, inpObj, localfileattachments, conpanyId, 'Line3277');
+
     try {
       localAttachFun = await insertattachmentlistFn(
         item,
@@ -343,12 +244,12 @@ const WorkFlowSteps = ({
         localfileattachmentsoriginal,
         conpanyId,
       );
-      console.log(localAttachFun, 'line320');
+
     } catch (error) {
       console.error(error);
     }
     const res = await PostAttachMediaAsync(inpObj);
-    console.log(res, inpObj, 'resolution');
+
     if (res.success) {
       const base64forpathUrl = await ReadFilesFromLocalStorage(
         localAttachFun.path_url,
@@ -362,7 +263,7 @@ const WorkFlowSteps = ({
         'thumbnail-name': localAttachFun.filename,
         thumbnail_original: `data:${localAttachFun.file_type};base64,${base64forOriginalpathUrl}`,
       };
-      // console.log(res, 'responceofImageAdd');
+
       handlenoteImageFun(attachmentData);
       return true;
     } else {
@@ -374,10 +275,9 @@ const WorkFlowSteps = ({
     setLoading(true);
     const options = {quality: 1, base64: true};
     const data = await camera.takePictureAsync(options);
-    console.log(data, 'line340');
+
     const metaDataaa = await RNFetchBlob.fs.stat(data.uri);
     //  let metaDataaa = await getImageMetaData(data.uri);
-    console.log(metaDataaa, 'lineimageaftercompress');
     const base64Compressed = await compressImagefun(data.uri);
     const item = {
       ...data,
@@ -385,21 +285,14 @@ const WorkFlowSteps = ({
       base64Compressed: base64Compressed,
       uri: data.uri,
     };
-    console.log(data, 'dataURI');
     // PESDK.openEditor(data.uri)
     //   .then(result => {
-    //     console.log(result, 'result');
     // setPhotoObj(data);
     const res = await PostAttachmentMedia(item, DocumentPickerTabs.IMAGE);
     if (res) {
       setcameraModalVisible(false);
       setLoading(false);
     }
-    // })
-    // .catch(() => {
-    //   setPhotoObj({});
-    //   setcameraModalVisible(false);
-    // });
   };
 
   const Submit = async camera => {
@@ -426,18 +319,10 @@ const WorkFlowSteps = ({
           return;
         }
         const base64Original = await RNFS.readFile(uri, 'base64');
-        // const mainmetaData = await getVideoMetaData(uri);
-        // console.log(mainmetaData, 'line358before');
-        // const videoc
         const compressedUri = await Video.compress(
           uri,
           {compressionMethod: 'manual', maxSize: 1080},
-          progress => {
-            console.log('Compression Progress:', progress);
-          },
         );
-        const metaData = await getVideoMetaData(compressedUri);
-        console.log(metaData, 'line362video');
         const base64Compressed = await RNFS.readFile(compressedUri, 'base64');
 
         const data = {
@@ -467,7 +352,7 @@ const WorkFlowSteps = ({
   };
 
   const showPdfFun = async data => {
-    console.log(data, 'line387');
+
     if (data.file_path.includes('.pdf')) {
       SubNavigation({
         to: PDFVIEW,
@@ -481,10 +366,10 @@ const WorkFlowSteps = ({
     } else {
       FileViewer.open(data.file_path)
         .then(() => {
-          console.log('PDF opened successfully');
+
         })
         .catch(error => {
-          console.error('Error opening PDF:', error);
+
         });
     }
   };
@@ -504,9 +389,7 @@ const WorkFlowSteps = ({
     // sethandleAttachMediaModalVisible(!handleAttachMediaModalVisible);
     item;
   };
-  // const getEnteredDataForStepId = stepId => {
-  //   return enteredData[stepId] || '';
-  // };
+
 
   const handleDateChange = date => {
     setSelectedDate(date);
@@ -514,18 +397,13 @@ const WorkFlowSteps = ({
   };
 
   const handleimgChange = img => {
-    console.log(item, img, 'line421');
+
     item.resallowAttachment = true;
     item?.attachment_list?.push(img);
     // setimageget(img);
     // setIsToggleOn(true);
   };
 
-  // const handleimgChange = img => {
-  //   item = [...item.attachment_list, img];
-  //   setimageget(img);
-  //   setIsToggleOn(true);
-  // };
   const handleTakeaPhoto = () => {
     setcameraModalVisible(!cameraModalVisible);
     setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
@@ -534,35 +412,6 @@ const WorkFlowSteps = ({
     setvideoModalVisible(!videoModalVisible);
     setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
   };
-  // const handleToggle = () => {
-  //   const hasAttachments = item.attachment_list.length > 1;
-  //   if (hasAttachments) {
-  //     setIsToggleOn(prevState => !prevState);
-  //   }
-  // };
-
-  // const contentNoteToggle = () => {
-  //   const contentNote = item.attachment_list.length > 0;
-  //   if (contentNote) {
-  //     setIsToggleOn(true);
-  //   }
-  // };
-
-  // const handleNoteOnlyToggle = () => {
-  //   const hasAttachments = workflownotes.length > 0;
-  //   if (hasAttachments) {
-  //     setIsToggleOn(prevState => !prevState);
-  //   }
-  // };
-
-  // const scandata = (item, text) => {
-  //   // console.log(text, item, 'line370');
-  //   addinputFunction(item, text, '');
-  // };
-
-  // const showDatePicker = () => {
-  //   setDatePickerVisibility(true);
-  // };
 
   const hideDatePicker = () => {
     setDatePickerVisibility(false);
@@ -582,32 +431,17 @@ const WorkFlowSteps = ({
 
   const handlenoteImageFun = img => {
     item.resallowAttachment = true;
-    console.log(item, 'Calling to store');
+
     item?.attachment_list?.push(img);
 
     // item = [...item.attachment_list, img];
-    console.log(item, 'line491');
+
     setContentState(true);
     setcameraModalVisible(false);
-    //setimageget(img);
-
-    // let thumbnail = img?.thumbnail.split(',').pop();
-    // let filename = item.workorder_step_id + '_' + img?.filename;
-    // storeLocalDeviceAttachments(filename, thumbnail);
-
-    // // storeLocalDeviceAttachments(img?.filename, thumbnail);
-    // console.log('storeLocalDeviceAttachments', img); // Calling to store in local device folder
-    // // setIsToggleOn(true);
+   
   };
 
-  // const handlenoteImageFun = img => {
-  //   item = [...item.attachment_list, img];
-  //   setContentState(true);
-  //   setimageget(img);
-  //   //storeLocalDeviceAttachments(img?.filename, img?.thumbnail);
-  //   console.log('storeLocalDeviceAttachments', img); // Calling to store in local device folder
-  //   setIsToggleOn(true);
-  // };
+ 
 
   function chunkArray(arr, size) {
     const chunkedArr = [];
@@ -620,61 +454,12 @@ const WorkFlowSteps = ({
     return chunkedArr;
   }
 
-  // const localstorageFun = async (item, addInput) => {
-  //   // console.log(item, addInput, 'local');
-  //   const value = await AsyncStorage.setItem('text', 'user');
-  //   // const value2 = await AsyncStorage.getItem('user');
-  //   console.log(value, 'japan');
-  // };
 
   const handleTextChange = (text, item) => {
     item.content_note = text;
-    console.log(text, 'line408');
     setText(text);
   };
 
-  // const getstorageFun = async item => {
-  //   console.log(item, 'flowitem');
-  //   const value = await AsyncStorage.getItem('text');
-  //   console.log(value, 'line399');
-  //   // if (value !== null) {
-  //   //   // We have data!!
-  //   //   console.log(value, 'testing');
-  //   setaddinput(value);
-  //   return value;
-  //   // }
-  // };
-  // React.useEffect(() => {
-  //   localstorageFun();
-  //   getstorageFun();
-  // }, []);
-
-  // const getdropdownData = choices => {
-  //   // let returnchoices = [{id: '1', label: 'Option 1', value: 'option1'}];
-
-  //   const returnchoices = [
-  //     {label: 'Option 1', value: 'option1'},
-  //     {label: 'Option 2', value: 'option2'},
-  //     {label: 'Option 3', value: 'option3'},
-  //   ];
-
-  //   // for (let i = 0; i < choices.length; i++) {
-  //   //   returnchoices.push({
-  //   //     // key: choices.choice_id,
-  //   //     label: choices[i].response,
-  //   //     value: choices[i].choice_id,
-  //   //   });
-  //   // }
-  //   return returnchoices;
-
-  //   // choices.map(it => {
-  //   //   returnchoices.push({
-  //   //     key: it.choice_id,
-  //   //     value: it.response,
-  //   //     label: it.response,
-  //   //   });
-  //   // });
-  // };
 
   React.useEffect(() => {
     // Set up voice recognition events when the component mounts
@@ -715,12 +500,10 @@ const WorkFlowSteps = ({
   };
 
   const recognizeTextFromImage = async (path, item) => {
-    // console.log(item, 'line532');
     try {
       const recognizedText2 = await TextRecognition.recognize(path);
       setText(recognizedText2.text);
       item.content_note = recognizedText2.text;
-      // console.log(item.content_note, 'line537');
       addinputFunction(item, item.content_note, '');
     } catch (err) {
       setText('');
@@ -730,48 +513,16 @@ const WorkFlowSteps = ({
   };
 
   const recognizeFromCamera = async (item, options = defaultPickerOptions) => {
-    // console.log(item, 'line530');
     try {
       const image = await ImagePicker.openCamera(options);
-      // console.log(image, 'nageshkumar');
       await recognizeTextFromImage(image.path, item);
       setImgSrc({uri: image.path});
       imgSrc;
     } catch (err) {
       if (err.message !== Strings.USERCALLEDIMGSECTION) {
-        // console.error(err);
       }
     }
   };
-
-  // const handleInputTextChange = newText => {
-  //   console.log(handleInputTextChange, 'handle');
-  //   setaddinput(newText);
-  // };
-
-  // const handleDropDowndata = it => {
-  //   const data = [];
-  //   it.map(item => {
-  //     data.push({key: item.response, value: item.response});
-  //   });
-
-  //   // Call testingFunction here after data is created
-  //   // addinputFunction(item, addInput);
-
-  //   return data;
-  // };
-
-  // const getdropdowndata = data => {
-  //   setaddinput(data);
-  //   setisArray([]);
-  // };
-
-  // onChangeText={text => {
-  //   setaddinput(text);
-  //   setisArray([]);
-  // }} // Changed from {text} to text
-  // value={isArray?.length > 0 && isArray[0].content_note}
-  // defaultValue={() => testingFunction(item)}
 
   const [isArray, setisArray] = React.useState([]);
   const handleGetData = useCallback(() => {
@@ -781,83 +532,24 @@ const WorkFlowSteps = ({
         'SELECT * from work_order_step',
         [], // Replace with the correct value
         (_tx, res) => {
-          // console.log(res, 'outputData');
           for (let i = 0; i < res.rows.length; i++) {
-            // console.log('getData' + i + ':', res.rows.item(i));
             DataArray.push(res.rows.item(i));
           }
-          // console.log(DataArray, 'line465');
           setisArray(DataArray);
-          // resolve(); // Resolve this inner promise after inserting and selecting the tag
         },
         error => {
-          // console.log('Error selecting tags', error);
-          // reject(error);
         },
       );
     });
   }, []);
 
-  // const testingFunction = async (item, incomingkey) => {
-  //   db.transaction(tx => {
-  //     // console.log(addInput, results, 'line455');
-  //     tx.executeSql(
-  //       // 'SELECT * from work_order_step',
-  //       // [],
-  //       'SELECT * from work_order_step  WHERE  work_order_step_id = ?',
-  //       [item.workorder_step_id], // Replace with the correct value
-
-  //       (_tx, res) => {
-  //         console.log(res, 'line458');
-
-  //         // setaddinput(res)
-
-  //         for (let i = 0; i < res.rows.length; i++) {
-  //           console.log('selecting' + i + ':', res.rows.item(i));
-  //         }
-
-  //         const GlobalTextInput = res.rows.item(0).content_note;
-
-  //         console.log(GlobalTextInput, 'vijay');
-  //         setisArray(GlobalTextInput);
-  //         return GlobalTextInput;
-  //         // if (incomingkey === 'option') {
-  //         //   const response = {key: GlobalTextInput, value: GlobalTextInput};
-
-  //         //   console.log('option', response, 'line526');
-  //         //   return response;
-  //         // } else {
-  //         //   setisArray(GlobalTextInput);
-  //         //   return GlobalTextInput;
-  //         // }
-  //         // resolve(); // Resolve this inner promise after inserting and selecting the tag
-  //       },
-  //       error => {
-  //         console.log('Error selecting tags', error);
-  //         // reject(error);
-  //       },
-  //     );
-  //   });
-  // };
-
-  // const handleResponseSelection = response => {
-  //   setSelectedResponse(response);
-  // };
-
   const addinputFunction = async (item, addInput, inputFrom) => {
-    // console.log(
-    //   addInput,
-    //   item.work_order_workflow_id,
-    //   item.workflow_step_id,
-    //   sono,
-    //   'insertfunc before',
-    // );
+
     try {
       if (inputFrom === 'dropdown') {
         item.choice_result = addInput;
       }
       await new Promise(async (resolve, reject) => {
-        // console.log(item.workorder_step_id, 'idline490');
         if (internetConnection) {
           const UpdateStepresponse = await UpdateWorkorderstep({
             workorder_step_id: item.workorder_step_id,
@@ -866,40 +558,37 @@ const WorkFlowSteps = ({
             content_note: inputFrom === 'dropdown' ? '' : addInput,
             choice_result: inputFrom === 'dropdown' ? addInput : '',
           });
-          // console.log(UpdateStepresponse, 'line765');
         }
         db.transaction(tx => {
           tx.executeSql(
             'UPDATE work_order_step set content_note= ? , choice_result=? WHERE work_order_step_id = ?',
             [addInput, addInput, item.workorder_step_id],
             (_tx, res) => {
-              // console.log(res, 'updated');
 
               tx.executeSql(
                 'SELECT * from work_order_step',
                 [],
                 (_tx, res) => {
-                  // console.log(res, 'updateline556');
                   for (let i = 0; i < res.rows.length; i++) {
-                    // console.log('line608' + i + ':', res.rows.item(i));
+
                   }
                   resolve();
                 },
                 error => {
-                  // console.log('Error selecting tags', error);
+
                   reject(error);
                 },
               );
             },
             error => {
-              // console.log('Error inserting work_order_step', error);
+
               reject(error);
             },
           );
         });
       });
     } catch (error) {
-      // console.log(error);
+
     }
   };
 
@@ -914,8 +603,7 @@ const WorkFlowSteps = ({
             copyTo: 'documentDirectory',
           });
           if (res) {
-            // const filePath = await getContentUriFilePath(res.fileCopyUri);
-            // console.log(filePath, 'filePath');
+
             if (res?.fileCopyUri) {
               await recognizeTextFromImage(res?.fileCopyUri, item);
               setpickImgSrc({uri: res?.fileCopyUri});
@@ -956,7 +644,6 @@ const WorkFlowSteps = ({
   }, [getWorkOrdersDetails, handleGetData]);
 
   return (
-    console.log(isArray, 'hhh'),
     (
       <View
         key={item.name}

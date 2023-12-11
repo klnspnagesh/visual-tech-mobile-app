@@ -45,7 +45,7 @@ const AttachPickerModal = ({
   handleVideoPageNavigation,
 }) => {
   const {sono, custNo} = route.params;
-  console.log(selectedStep, 'line42selectedstep');
+
 
   const [selectedDocument, setSelectedDocument] = React.useState({});
   const [loading, setLoading] = React.useState(false);
@@ -65,17 +65,6 @@ const AttachPickerModal = ({
             type: [DocumentPicker.types.allFiles],
             copyTo: 'documentDirectory',
           });
-          console.log(res, 'line58res');
-
-          // const mainmetaData = await getVideoMetaData(res[0].fil);
-          // console.log(mainmetaData, 'line358before');
-
-          // handleimg({
-          //   thumbnail: inpObj.content,
-          //   'thumbnail-name': inpObj.filename,
-          //   filename: inpObj.filename,
-          // });
-          // closeModal();
           PostAttachmentMedia(res[0], companyId);
           break;
         case PickerTypes.PICKERAUDIO:
@@ -101,7 +90,6 @@ const AttachPickerModal = ({
 
   const PostAttachmentMedia = async (item, companyId) => {
     setLoading(true);
-    console.log(item, 'line84postapi', selectedStep);
     const user = await getUserFromStorageAsync(Strings.EMPID);
 
     let base64Content = '';
@@ -114,25 +102,19 @@ const AttachPickerModal = ({
 
       // const storagevideometaData = RNFetchBlob.fs.stat(result);
       base64Content = await RNFS.readFile(compressedUri, 'base64');
-      console.log(base64Content, 'compressedphnstgimage');
     } else if (item.type.includes('video/')) {
       compressedUri = await Video.compress(
         item.fileCopyUri,
         {compressionMethod: 'auto'},
         progress => {
-          console.log('line145storagevideo', progress);
         },
       );
       const storagevideometaData = await getVideoMetaData(compressedUri);
-      console.log(storagevideometaData, 'compressedphnstgvideo');
       base64Content = await RNFS.readFile(compressedUri, 'base64');
-
-      // const mainmetaData = await getVideoMetaData(uri);
     } else {
       base64Content = await RNFS.readFile(item.uri, 'base64');
     }
     base64Content_original = await RNFS.readFile(item.fileCopyUri, 'base64');
-    console.log('PostAttachMediaAsync', base64Content, base64Content_original);
     const localinpObj = {
       file_type: item.type,
       filename: selectedStep.workorder_step_id + '_' + item.name,
@@ -152,7 +134,6 @@ const AttachPickerModal = ({
       compressed_uri: compressedUri,
     };
 
-    // console.log(item, inpObj, localfileattachments, conpanyId, 'Line3277');
     const localAttachFun = await insertattachmentlistFn(
       selectedStep,
       localinpObj,
@@ -160,7 +141,7 @@ const AttachPickerModal = ({
       localinpObj.compressed_uri,
       companyId,
     );
-    console.log(localAttachFun, 'line92final');
+
     const inpObj = {
       file_type: item?.type,
       filename: item?.name,
@@ -173,15 +154,10 @@ const AttachPickerModal = ({
       workorder_step: selectedStep?.workorder_step_id,
       content_original: base64Content_original,
     };
-    console.log(inpObj, 'nageshhh');
-
-    //input video compress the content
 
     const res = await PostAttachMediaAsync(inpObj);
-    console.log(res, 'Ressususus');
     if (res.success) {
       mediapicker === 'true' && handleMediaImg(res?.data?.attachment);
-      console.log(res.data.attachment, 'line101');
       handleimg({
         thumbnail: `data:${inpObj.file_type};base64,${inpObj.content}`,
         thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content_original}`,
@@ -196,11 +172,6 @@ const AttachPickerModal = ({
 
   return (
     <View>
-      {console.log(
-        handleAttachPickerCloseModal,
-        'handleAttachPickerCloseModal',
-        loading,
-      )}
       <Modal
         visible={handleAttachPickerCloseModal}
         transparent={true}

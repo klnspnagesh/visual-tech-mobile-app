@@ -89,7 +89,6 @@ const WoList = ({item, params, navigation}) => {
   };
 
   const showPdfFun = async data => {
-    console.log(data, 'item for pdf');
     const res = await getWorkorderAttachments(
       data.id,
       data.workorder_step_id,
@@ -99,7 +98,6 @@ const WoList = ({item, params, navigation}) => {
       data.equipment_id,
       data.created_by,
     );
-    console.log(res, 'resolution');
     if (res.success) {
       SubNavigation({
         to: PDFVIEW,
