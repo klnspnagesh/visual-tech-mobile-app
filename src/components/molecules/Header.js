@@ -132,6 +132,7 @@ const Header = ({
               <Image source={iconSource} style={styles.imageReSize} />
             </TouchableOpacity>
           </View>
+        )} */}
 
         <View style={styles.iconStyle}>{renderSearchIcon()}</View>
       </View>
