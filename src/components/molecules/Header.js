@@ -121,7 +121,7 @@ const Header = ({
             text={headerText}
           />
         </View>
-        {shouldChangeIcons && (
+        {/* {shouldChangeIcons && (
           <View
             style={{
               justifyContent: JustifyContentProps.SPACEBETWEEN,
@@ -132,7 +132,6 @@ const Header = ({
               <Image source={iconSource} style={styles.imageReSize} />
             </TouchableOpacity>
           </View>
-        )}
 
         <View style={styles.iconStyle}>{renderSearchIcon()}</View>
       </View>
