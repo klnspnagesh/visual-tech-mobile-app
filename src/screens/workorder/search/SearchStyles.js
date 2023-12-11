@@ -19,5 +19,6 @@ export const SearchStyles = StyleSheet.create({
     paddingEnd:35,
     color:Colors.searchColor,
     fontFamily: FontsFamily.SOFIAPROBOLD,
+    width:'97%',
   },
 });

@@ -97,7 +97,7 @@ const TagSearch = ({navigation, route}) => {
       </View>
       <Search
         onChangeText={text => searchFilterFunction(text)}
-        placeholder={Strings.SEARCH}
+        placeholder={'Enter Search'}
         value={search}
         width={SearchDimensions.WIDTH}
         height={SearchDimensions.HEIGHT}
@@ -106,7 +106,7 @@ const TagSearch = ({navigation, route}) => {
         borderBottomWidth={2}
         borderBottomColor={Colors.shadowColor}
         isIconVisible={true}
-        isSearch={isSearch}
+        isSearch={'GLOBAL_SEARCH'}
       />
       {search ? (
         loading === false ? (
