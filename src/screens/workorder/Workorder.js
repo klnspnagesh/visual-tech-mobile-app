@@ -28,16 +28,24 @@ import {WorkOrderscriptList} from '../../sqlDatabase/WoListScript.json';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {workorder} from '../../utils/tags.tsx';
 import {YEARMONTHDATE} from '../../utils/Values';
+import SelectDateModal from './workorder/modals/SelectDateModal';
+import { FilterDate } from '../../utils/constants';
+
 const Workorder = ({navigation, route}) => {
   const [internetConnection, setinternetConnection] = React.useState(true);
   const [workOrderList, setWorkOrderList] = useState([]);
   const [woListforFilter, setWoListforFilter] = useState([]);
   const [woNumFilter, setWoNumFilter] = useState(false);
-  const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [statusModal, setStausModal] = useState(false);
   const [loading, setLoading] = React.useState(true);
   const [search, setSearch] = useState('');
   const isFocused = useIsFocused();
+  const [selectDateModalVisible, setSelectDateModalVisible] = React.useState(false);
+
+  const handleSelectedDates = (start,end) => {
+    filterWorkOrdersByDateRange(start, end);
+    setSelectDateModalVisible(false);
+  };
 
   NetInfo.fetch().then(state => {
     setinternetConnection(state.isConnected);
@@ -188,7 +196,7 @@ const Workorder = ({navigation, route}) => {
   };
 
   const hideDatePicker = () => {
-    setDatePickerVisibility(!isDatePickerVisible);
+    setSelectDateModalVisible(!selectDateModalVisible);
   };
 
   const handleConfirm = date => {
@@ -215,6 +223,17 @@ const Workorder = ({navigation, route}) => {
       setWorkOrderList(woListforFilter);
     }
   };
+
+  const filterWorkOrdersByDateRange = (startDate, endDate) => {
+    const filteredList = startDate && endDate
+      ? woListforFilter.filter((item) => {
+          const requestDate = moment(item.request_date, FilterDate); // Assuming FilterDate is the format of your request_date
+          return requestDate.isBetween(startDate, endDate, 'day', '[]'); // '[]' includes both start and end dates
+        })
+      : woListforFilter;
+    setWorkOrderList(filteredList);
+  };
+
 
   return (
     <SafeAreaView style={Workorderstyles.mainView}>
@@ -254,11 +273,11 @@ const Workorder = ({navigation, route}) => {
       ) : (
         <Loader />
       )}
-      <DateTimePickerModal
-        isVisible={isDatePickerVisible}
-        mode={Strings.DATE}
-        onCancel={hideDatePicker}
-        onConfirm={handleConfirm}
+      <SelectDateModal
+        props={() => setSelectDateModalVisible(false)}
+        props3={selectDateModalVisible}
+        handleSelectedDates={handleSelectedDates}
+        filterWorkOrdersByDateRange={filterWorkOrdersByDateRange}
       />
       <StatusOptionModal
         Visible={statusModal}

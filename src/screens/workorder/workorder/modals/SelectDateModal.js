@@ -61,6 +61,12 @@ const SelectDateModal = ({...props}) => {
     props.handleSelectedDates(EWDate, LSDate);
   };
 
+  const formatDate = (inputDate) => {
+    const options = { day: '2-digit', month: 'short', year: 'numeric' };
+    const formattedDate = new Date(inputDate).toLocaleDateString('en-US', options);
+    return formattedDate;
+  };
+
   return (
     <View>
       <Modal
@@ -81,6 +87,7 @@ const SelectDateModal = ({...props}) => {
                     </Text>
 
                     <TouchableOpacity
+                     activeOpacity={0.8}
                       onPress={() => {
                         props.props(false);
                         props.filterWorkOrdersByDateRange(null, null);
@@ -115,7 +122,7 @@ const SelectDateModal = ({...props}) => {
                             color={'#000'}
                           />
                           <Text style={SelectDateModalStyles.startDateText}>
-                            {EWDate !== '' ? EWDate : 'Select Date'}
+                            {EWDate !== '' ? formatDate(EWDate) : 'Select Date'}
                           </Text>
                         </View>
                       </TouchableOpacity>
@@ -143,7 +150,7 @@ const SelectDateModal = ({...props}) => {
                                 color={Colors.INBLACK}
                               />
                               <Text style={SelectDateModalStyles.endDateText}>
-                                {LSDate !== '' ? LSDate : 'Select Date'}
+                                {LSDate !== '' ? formatDate(LSDate) : 'Select Date'}
                               </Text>
                             </View>
                           </TouchableOpacity>
