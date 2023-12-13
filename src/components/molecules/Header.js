@@ -46,24 +46,24 @@ const Header = ({
   const [iconSource, setIconSource] = useState(LightDownload);
   const [shouldChangeIcons, setShouldChangeIcons] = useState(loading);
   const [preAuthTracker, setPreAuthTracker] = useState(false);
-  useEffect(() => {
-    setShouldChangeIcons(loading && preAuthTracker);
-    const intervalId = setInterval(async () => {
-      const getPreAuthTracker = (await getUserFromStorageAsync(
-        'preAuthTracker',
-      ))
-        ? true
-        : false;
-      setPreAuthTracker(getPreAuthTracker);
-      if (shouldChangeIcons && getPreAuthTracker) {
-        setIconSource(prevSource =>
-          prevSource === LightDownload ? DarkDownload : LightDownload,
-        );
-      }
-    }, 400); // Change icons every 500 milliseconds
+  // useEffect(() => {
+  //   setShouldChangeIcons(loading && preAuthTracker);
+  //   const intervalId = setInterval(async () => {
+  //     const getPreAuthTracker = (await getUserFromStorageAsync(
+  //       'preAuthTracker',
+  //     ))
+  //       ? true
+  //       : false;
+  //     setPreAuthTracker(getPreAuthTracker);
+  //     if (shouldChangeIcons && getPreAuthTracker) {
+  //       setIconSource(prevSource =>
+  //         prevSource === LightDownload ? DarkDownload : LightDownload,
+  //       );
+  //     }
+  //   }, 400); // Change icons every 500 milliseconds
 
-    return () => clearInterval(intervalId); // Cleanup interval on component unmount
-  }, [loading, preAuthTracker, shouldChangeIcons]); // Re-run effect when shouldChangeIcons changes
+  //   return () => clearInterval(intervalId); // Cleanup interval on component unmount
+  // }, [loading, preAuthTracker, shouldChangeIcons]); // Re-run effect when shouldChangeIcons changes
 
   const renderSearchIcon = () => {
     if (headerText === Strings.COMMUNICATION) {
@@ -121,7 +121,7 @@ const Header = ({
             text={headerText}
           />
         </View>
-        {shouldChangeIcons && (
+        {/* {shouldChangeIcons && (
           <View
             style={{
               justifyContent: JustifyContentProps.SPACEBETWEEN,
@@ -132,7 +132,7 @@ const Header = ({
               <Image source={iconSource} style={styles.imageReSize} />
             </TouchableOpacity>
           </View>
-        )}
+        )} */}
         <View style={styles.iconStyle}>{renderSearchIcon()}</View>
       </View>
       <View style={styles.borderLine} />

@@ -69,7 +69,7 @@ export const localdbStepSummary = async () => {
                 else {
                   // if (results.rows.length === 0) {
                   tx.executeSql(
-                    'UPDATE  workflow_step SET  step_name =? , step_location=? , step_type=? , numeric_type=? , numeric_unit=?, equipment_required=?, step_question=?, step_instructions=? , step_attachments=? , share_customer=? , share_knowledge_base=?, image_required=?, note_required=?, transcript_allowed=?, read_data_plate=?, transcribe_video=? , allow_live_recording=?, category=?, group_number=?, group_sub_number=? , integration_field=? , notification_contacts=?,template=?   WHERE sponsor_id=?,workflow_id=?, step_id=?',
+                    'UPDATE  workflow_step SET  step_name =?, step_location=?, step_type=?, numeric_type=?, numeric_unit=?, equipment_required=?, step_question=?, step_instructions=?, step_attachments=?, share_customer=?, share_knowledge_base=?, image_required=?, note_required=?, transcript_allowed=?, read_data_plate=?, transcribe_video=?, allow_live_recording=?, category=?, group_number=?, group_sub_number=?, integration_field=?, notification_contacts=?, template=? WHERE sponsor_id=?, workflow_id=?, step_id=?',
                     [
                       item.step_name,
                       item.step_location,

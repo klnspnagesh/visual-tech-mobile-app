@@ -422,7 +422,7 @@ const Library = ({route, navigation}) => {
           </CollapseBody>
         </Collapse>
 
-        <Collapse
+        {/* <Collapse
           isExpanded={!NotesExpanded}
           onToggle={isExpanded => setNotesExpanded(isExpanded)}>
           <CollapseHeader>
@@ -470,7 +470,7 @@ const Library = ({route, navigation}) => {
               <Loader />
             )}
           </CollapseBody>
-        </Collapse>
+        </Collapse> */}
         <View style={LibraryStyles.bottomLineTop} />
       </ScrollView>
       <WoListImageModal

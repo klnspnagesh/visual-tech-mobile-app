@@ -197,6 +197,7 @@ const AddWorkFlowModal = ({
     }
   };
   function insertData(selectedOptions, sono, user, Today) {
+    console.log('insertData');
     return new Promise((resolve, reject) => {
       // const promises = [];
 
@@ -354,7 +355,6 @@ const AddWorkFlowModal = ({
       return;
     }
     // PostWorkFlows();
-
     const workflowres = await PostWorkFlows();
     // const res = await getdbdata();
     // console.log(res, 'japan');
