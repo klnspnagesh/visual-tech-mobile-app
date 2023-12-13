@@ -97,12 +97,21 @@ const WorkFlowFilterModal = ({modalVisible, handleModal, navigation}) => {
                         text={Strings.WORKORDERFILTER}
                       />
                     </View>
-                    <View style={{marginRight: 40,backgroundColor:'#d2d6d3',borderRadius:250,width:25,height:25,alignItems:'center',justifyContent:'center'}}>
+                    <View
+                      style={{
+                        marginRight: 40,
+                        backgroundColor: '#d2d6d3',
+                        borderRadius: 250,
+                        width: 25,
+                        height: 25,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}>
                       <TouchableOpacity style={{}} onPress={handleModal}>
                         <Icon
                           name={IconNames.CLOSE}
                           size={IconSizes.SMALL}
-                          style={{borderRadius:5}}
+                          style={{borderRadius: 5}}
                           color={Colors.shadow}
                         />
                       </TouchableOpacity>
@@ -138,7 +147,7 @@ const WorkFlowFilterModal = ({modalVisible, handleModal, navigation}) => {
                   <View style={styles.button1}>
                     <TouchableOpacity>
                       <View style={styles.text}>
-                      <Text style={styles.text2}>Save</Text>
+                        <Text style={styles.text2}>Save</Text>
                         <Icon
                           name={IconNames.SAVE}
                           size={IconSizes.SMALL2}
@@ -148,7 +157,7 @@ const WorkFlowFilterModal = ({modalVisible, handleModal, navigation}) => {
                     </TouchableOpacity>
                     <TouchableOpacity onPress={handleModal}>
                       <View style={styles.img2}>
-                      <Text style={styles.text3}>Cancel</Text>
+                        <Text style={styles.text3}>Cancel</Text>
                         <Icon
                           name={IconNames.CLOSE}
                           size={IconSizes.SMALL}
@@ -177,7 +186,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.modalbgColor,
   },
   headertext: {
-    fontSize: FontsValues.SEMILARGE,
+    fontSize: 17,
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
@@ -244,7 +253,7 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: JustifyContentProps.CONTENTCENTER,
-      borderWidth:1,
+    borderWidth: 1,
   },
   button1: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -266,10 +275,10 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: JustifyContentProps.CONTENTCENTER,
-    borderWidth:1,
+    borderWidth: 1,
   },
   text3: {
-    marginLeft:10,
+    marginLeft: 10,
     marginBottom: 1,
     marginRight: 5,
     letterSpacing: LettersSpacing.EMSMALLWide,
@@ -305,7 +314,7 @@ const styles = StyleSheet.create({
   filterIconView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems:'center',
+    alignItems: 'center',
   },
-  closeTopView: {marginRight: 50,backgroundColor:'#d2d6d3',shadowRadius:5},
+  closeTopView: {marginRight: 50, backgroundColor: '#d2d6d3', shadowRadius: 5},
 });

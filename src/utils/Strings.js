@@ -206,7 +206,7 @@ export default {
   MAINTANCELOG: 'MAINTANCE LOG',
   VIDEOBASED: 'VIDEO BASED',
   CURRENTEQUIPMENT: 'CURRENT EQUIPMENT',
-  WORKORDERFILTER: 'Work Order Filter',
+  WORKORDERFILTER: 'Work Flow Step Filter',
 
   ADDWORKFLOWMODALDESC: 'Please select which workflow you would like to use.',
   ATOZ: 'Sort A to Z',
