@@ -49,7 +49,7 @@ export const loginAsync = async (username, password, companyId) => {
   } catch (error) {}
 };
 
-export const workorderListAsync = async userId => {
+export const workorderListAsync = async (userId, toDate, fromDate) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
 
@@ -59,7 +59,12 @@ export const workorderListAsync = async userId => {
       Authorization: `Bearer ${token}`,
     };
 
-    const url = DEV_NINEPACK_URL + `/workorder/list/${userId}`;
+    // Construct the URL with optional query parameters
+    let url = DEV_NINEPACK_URL + `/workorder/list/${userId}`;
+
+    if (toDate && fromDate) {
+      url += `?toDate=${toDate}&fromDate=${fromDate}`;
+    }
 
     const response = await fetch(url, {
       method: APIMETHODS.GET,
@@ -69,12 +74,14 @@ export const workorderListAsync = async userId => {
     if (!response.ok) {
       throw new Error('Request failed with status ' + response.status);
     }
+
     const responseJson = await response.json();
     return responseJson;
   } catch (error) {
     throw error;
   }
 };
+
 
 export const generateTokenAsync = async user => {
   const res = await RNFetchBlob.config({

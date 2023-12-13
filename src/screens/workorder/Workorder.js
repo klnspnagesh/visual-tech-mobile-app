@@ -224,14 +224,15 @@ const Workorder = ({navigation, route}) => {
     }
   };
 
-  const filterWorkOrdersByDateRange = (startDate, endDate) => {
-    const filteredList = startDate && endDate
-      ? woListforFilter.filter((item) => {
-          const requestDate = moment(item.request_date, FilterDate); // Assuming FilterDate is the format of your request_date
-          return requestDate.isBetween(startDate, endDate, 'day', '[]'); // '[]' includes both start and end dates
-        })
-      : woListforFilter;
-    setWorkOrderList(filteredList);
+  const filterWorkOrdersByDateRange = async (startDate, endDate) => {
+    setLoading(true);
+    const user = await getUserFromStorageAsync(Strings.EMPID);
+    const res = await workorderListAsync(user,endDate,startDate);
+    const sorted = res.WorkOrderList?.sort((a, b) => b?.id - a?.id);
+    setWorkOrderList(sorted);
+    setWoListforFilter(sorted);
+    setLoading(false);
+    setLoading(false);
   };
 
 
