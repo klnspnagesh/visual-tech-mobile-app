@@ -17,7 +17,6 @@ import {
 import Colors from '../../utils/Colors';
 
 export default function TransactionList({item}) {
-  console.log(item, 'line20');
   const [DetailsExpanded, setDetailsExpanded] = React.useState(false);
 
   const funExpand = expandname => {

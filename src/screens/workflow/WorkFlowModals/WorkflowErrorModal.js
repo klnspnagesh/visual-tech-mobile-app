@@ -49,8 +49,9 @@ const WorkflowErrorModal = ({
                     <View
                       style={{
                         paddingHorizontal: 10,
-                        marginTop: 4,
+                        marginTop: 7,
                         flexDirection: 'row',
+
                         justifyContent: 'space-between',
                       }}>
                       <Text
@@ -76,7 +77,8 @@ const WorkflowErrorModal = ({
 
                     <View
                       style={{
-                        height: 300,
+                        marginTop: 12,
+                        height: 280,
                         justifyContent: 'center',
                         alignItems: 'center',
                       }}>
@@ -84,68 +86,69 @@ const WorkflowErrorModal = ({
                         <TouchableOpacity>
                           <View style={{flex: 1}}>
                             {requiredSteps.map(workflow => (
-                              <View
-                                style={{
-                                  flex: 1,
-                                  justifyContent: 'center',
-                                  alignItems: 'center',
-                                }}>
+                              <TouchableOpacity>
                                 <View
-                                  key={workflow.work_order_workflow_id}
                                   style={{
                                     flex: 1,
-                                    borderWidth: 1,
-                                    width: (WINDOWWIDTH * 90) / 100,
-                                    // padding: 10,
-                                    paddingHorizontal: 10,
-                                    // marginTop: 5,
-                                    // justifyContent: 'center',
-                                    borderRadius: 4,
-                                    // alignItems: 'center',
-                                    borderColor: Colors.bgColor,
-                                    marginTop: 10,
+                                    justifyContent: 'center',
+                                    alignItems: 'center',
                                   }}>
-                                  <Text
+                                  <View
+                                    key={workflow.work_order_workflow_id}
                                     style={{
-                                      color: 'black',
-                                      fontSize: 15,
-                                      marginTop: 10,
-                                      fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                                      textDecorationLine: 'underline',
+                                      flex: 1,
+                                      borderWidth: 1,
+                                      width: (WINDOWWIDTH * 75) / 100,
+                                      // padding: 10,
+                                      paddingHorizontal: 10,
+                                      // marginTop: 5,
+                                      // justifyContent: 'center',
+                                      borderRadius: 4,
+                                      // alignItems: 'center',
+                                      borderColor: Colors.bgColor,
                                     }}>
-                                    {workflow?.workflow_name} :
-                                  </Text>
+                                    <Text
+                                      style={{
+                                        color: 'black',
+                                        fontSize: 15,
+                                        marginTop: 10,
+                                        fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                        textDecorationLine: 'underline',
+                                      }}>
+                                      {workflow?.workflow_name} :
+                                    </Text>
 
-                                  <View style={{flexDirection: 'column'}}>
-                                    {workflow?.stepsMissing.map(item => (
-                                      <View style={{flexDirection: 'row'}}>
-                                        <Text
-                                          style={{
-                                            color: 'black',
-                                            fontSize: 15,
+                                    <View style={{flexDirection: 'column'}}>
+                                      {workflow?.stepsMissing.map(item => (
+                                        <View style={{flexDirection: 'row'}}>
+                                          <Text
+                                            style={{
+                                              color: 'black',
+                                              fontSize: 15,
 
-                                            fontFamily:
-                                              FontsFamily.SOFIAPROMEDIUM,
-                                          }}>
-                                          Step :
-                                        </Text>
-                                        <Text
-                                          style={{
-                                            paddingHorizontal: 6,
-                                            color: 'black',
-                                            marginTop: 2,
-                                          }}>
-                                          {item}
-                                        </Text>
-                                        <View style={{marginTop: 4}}></View>
-                                      </View>
-                                    ))}
+                                              fontFamily:
+                                                FontsFamily.SOFIAPROMEDIUM,
+                                            }}>
+                                            Step :
+                                          </Text>
+                                          <Text
+                                            style={{
+                                              paddingHorizontal: 6,
+                                              color: 'black',
+                                              marginTop: 2,
+                                            }}>
+                                            {item}
+                                          </Text>
+                                          <View style={{marginTop: 4}} />
+                                        </View>
+                                      ))}
+                                    </View>
                                   </View>
                                 </View>
-                              </View>
+                              </TouchableOpacity>
                             ))}
                           </View>
-                          <View style={{marginBottom: 20}}></View>
+                          <View style={{marginBottom: 20}} />
                         </TouchableOpacity>
                       </ScrollView>
                     </View>

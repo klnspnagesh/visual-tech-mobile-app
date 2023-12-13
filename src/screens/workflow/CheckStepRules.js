@@ -1,6 +1,4 @@
 export const checkStepRules = item => {
-  console.log(item, 'StatusCheck');
-  // console.log(item.type,'checkStepRules', item?.attachment_list?.length,item?.notes?.length);
 
   if (
     item.required &&

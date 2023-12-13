@@ -73,11 +73,9 @@ const Workorder = ({navigation, route}) => {
   };
 
   const displayRecords = tx => {
-    console.log('displayRecords');
     tx.executeSql('SELECT * FROM work_order', [], (_, resultSet) => {
       const rows = resultSet.rows;
       const data = [];
-      console.log(resultSet, 'line67');
       for (let i = 0; i < rows.length; i++) {
         data.push(rows.item(i));
       }
@@ -88,7 +86,6 @@ const Workorder = ({navigation, route}) => {
   };
 
   const insertWorkorderlistFn = React.useCallback(tx => {
-    console.log(WorkOrderscriptList[0].id, 'nagesh');
     WorkOrderscriptList.map(item => {
       try {
         tx.executeSql(
@@ -111,9 +108,7 @@ const Workorder = ({navigation, route}) => {
             0,
           ],
           (tx, results) => {
-            console.log(results.rowsAffected, 'vin');
             if (results.rowsAffected > 0) {
-              console.log('Data insertion into work_order succeeded');
               item.attachments.map(attachment => {
                 tx.executeSql(
                   'INSERT INTO attachment(id,type,filename, file_type, workorder_id, customer_id, company_id, technician_id,equipment_id,thumbnail,workorder_step_id,workorder_workflow_id,local_id,server_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?);',
@@ -134,18 +129,12 @@ const Workorder = ({navigation, route}) => {
                     0,
                   ],
                   (tx, results) => {
-                    console.log(
-                      results,
-                      'attachment data inserted successfully',
-                    );
                     if (results.rowsAffected > 0) {
-                      console.log('Data insertion into attachment succeeded');
                     } else {
-                      console.log('Data insertion into attachment failed');
+
                     }
                   },
                   (tx, error) => {
-                    console.log('Error inserting attachment data', error);
                   },
                 );
               });
@@ -156,28 +145,21 @@ const Workorder = ({navigation, route}) => {
                   'INSERT INTO tag(id,work_order_id,workflow_id,tag_data,color,equipment_id,workorder_workflow_id,workorder_step_id,local_id,server_id) VALUES (?,?,?,?,?,?,?,?,?,?);',
                   [it.id, 0, 0, it.name, it.color, 0, 0, 0, 0, 0],
                   (tx, results) => {
-                    console.log(results, 'tag data inserted successfully');
                     if (results.rowsAffected > 0) {
-                      console.log('Data insertion into tags succeeded');
                     } else {
-                      console.log('Data insertion into tags failed');
                     }
                   },
                   (tx, error) => {
-                    console.log('Error inserting tag data', error);
                   },
                 );
               });
             } else {
-              console.log('Data insertion into work_order failed');
             }
           },
           error => {
-            console.log('Error inserting work_order', error);
           },
         );
       } catch (error) {
-        console.log(error);
       }
       displayRecords(tx);
     });

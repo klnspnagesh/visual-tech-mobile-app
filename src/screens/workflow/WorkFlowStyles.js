@@ -394,7 +394,7 @@ export const WorkFlowStyles = StyleSheet.create({
     borderRadius: 4,
   },
   scanView: {marginTop: 1},
-  scanSubView: {marginTop: 5},
+  scanSubView: {marginTop: 5,marginBottom:15},
   reconizeFromCamView: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,

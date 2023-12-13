@@ -1,5 +1,4 @@
 function woDetailslayerFunction(responseData) {
-  console.log(responseData, 'resData');
 
   const woDetailslayer = {
     id: 1744,

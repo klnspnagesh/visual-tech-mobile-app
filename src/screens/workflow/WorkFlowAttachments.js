@@ -16,7 +16,6 @@ import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImage
 import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 
 const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
-  console.log(media, 'testline13');
   const CustNo = route.params.custNo;
   const [imagedata, setimagedata] = React.useState(media);
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
@@ -76,7 +75,6 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
   return (
     <View>
       <View style={styles.mainView}>
-        {console.log(imagedata, 'imagedata51')}
         {imagedata?.slice(0, 6).map(it =>
           it?.thumbnail?.includes('application/') ? (
             <View>

@@ -10,7 +10,7 @@ import jointFunction from './CommonQuery';
 const insertWorkorderlistFn = async () => {
   const workorder = WorkOrderscriptList;
   const workorderPromises = workorder.map(async (item, index) => {
-    console.log(item, 'line68');
+
     return new Promise(async (resolve, reject) => {
       try {
         db.transaction(async tx => {
@@ -34,50 +34,37 @@ const insertWorkorderlistFn = async () => {
               0,
             ],
             async (tx, results) => {
-              console.log('Work order inserted', item.id); // Log the inserted work order
-
               const custObj = await insertcustomerlistFn(item);
-              console.log('Customer array', custObj); // Log the customer array
-              // resolve(custObj);
 
               if (item.tags.length > 0) {
                 const tagArray = await inserttaglistFn(item);
-                console.log('tag array:', tagArray);
                 // resolve(tagArray); // Resolve the promise with postArray}
               }
 
               if (item.attachments.length > 0) {
                 const attachmentArray = await insertattachmentlistFn(item);
-                console.log('attachment array:', attachmentArray);
-                // resolve(attachmentArray);
+
               }
 
               const PassArray = await jointFunction();
-              console.log(PassArray, 'rose');
               resolve(PassArray);
             },
 
             error => {
-              console.log('Error inserting work_order', error);
               reject(error);
             },
           );
         });
       } catch (error) {
-        console.log('Error in insertWorkorderlistFn', error);
         reject(error);
       }
       if (item.notes.length > 0) {
         const notesArr = await insertnotestoDb(item);
-        console.log('onlynotes', notesArr);
+
       }
-      // if (item.Technician.length >= 0) {
       const technicianObj = await insertTechnicianDetailsFn(item);
-      console.log('onlytech', technicianObj);
-      // }
     });
   });
-  console.log(workorderPromises, 'testtt');
   return Promise.all(workorderPromises);
 };
 

@@ -103,7 +103,6 @@ const Library = ({route, navigation}) => {
     setLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await getPreviousWoList(user);
-    console.log('getPreviousWorkorders', res);
     const response = await workorderListAsync(user);
     let attachments = response?.WorkOrderList?.find(
       order => order?.id === route?.params?.sono,
