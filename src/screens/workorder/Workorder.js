@@ -29,7 +29,7 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import {workorder} from '../../utils/tags.tsx';
 import {YEARMONTHDATE} from '../../utils/Values';
 import SelectDateModal from './workorder/modals/SelectDateModal';
-import { FilterDate } from '../../utils/constants';
+import {FilterDate} from '../../utils/constants';
 
 const Workorder = ({navigation, route}) => {
   const [internetConnection, setinternetConnection] = React.useState(true);
@@ -37,17 +37,17 @@ const Workorder = ({navigation, route}) => {
   const [woListforFilter, setWoListforFilter] = useState([]);
   const [wOStatusList, setWOStatusList] = useState([]);
 
-  
   const [woNumFilter, setWoNumFilter] = useState(false);
   const [statusModal, setStausModal] = useState(false);
   const [loading, setLoading] = React.useState(true);
   const [search, setSearch] = useState('');
   const isFocused = useIsFocused();
-  const [selectDateModalVisible, setSelectDateModalVisible] = React.useState(false);
+  const [selectDateModalVisible, setSelectDateModalVisible] =
+    React.useState(false);
   const [start, setStart] = React.useState(null);
   const [end, setEnd] = React.useState(null);
 
-  const handleSelectedDates = (start,end) => {
+  const handleSelectedDates = (start, end) => {
     filterWorkOrdersByDateRange(start, end);
     setSelectDateModalVisible(false);
   };
@@ -190,7 +190,7 @@ const Workorder = ({navigation, route}) => {
       const user = await getUserFromStorageAsync(Strings.EMPID);
       const res = await workorderListAsync(user);
       const sorted = res.WorkOrderList?.sort((a, b) => b?.id - a?.id);
-      console.log(sorted,'workOrderArr')
+      console.log(sorted, 'workOrderArr');
 
       setWorkOrderList(sorted);
       setWoListforFilter(sorted);
@@ -240,22 +240,20 @@ const Workorder = ({navigation, route}) => {
 
   const handleWOListByStatus = async status => {
     setWOStatusList(status);
-    let workOrderArr =[]
+    let workOrderArr = [];
     const user = await getUserFromStorageAsync(Strings.EMPID);
 
     if (status.length > 0) {
-      if(start && end )
-      {
-        const res = await workorderListAsync(user,end,start);
-workOrderArr = res.WorkOrderList;
-      }
-      else{
-        workOrderArr=[...workOrderList]
+      if (start && end) {
+        const res = await workorderListAsync(user, end, start);
+        workOrderArr = res.WorkOrderList;
+      } else {
+        workOrderArr = [...workOrderList];
       }
       const WoListByStatus = workOrderArr.filter(item =>
         status.includes(item.status),
       );
-      console.log(WoListByStatus,'workOrderArr')
+      console.log(WoListByStatus, 'workOrderArr');
 
       setWorkOrderList(WoListByStatus);
     } else {
@@ -264,23 +262,30 @@ workOrderArr = res.WorkOrderList;
   };
 
   const filterWorkOrdersByDateRange = async (startDate, endDate) => {
-    setStart(startDate);
-    setEnd(endDate);
-    setLoading(true);
-    const user = await getUserFromStorageAsync(Strings.EMPID);
-    const res = await workorderListAsync(user,endDate,startDate);
-    const sorted = res.WorkOrderList?.sort((a, b) => b?.id - a?.id);
-    const WoListByStatus = res.WorkOrderList.filter(item =>
-      wOStatusList.includes(item.status),
-    );
-    console.log(WoListByStatus,'workOrderArr')
-
-    setWorkOrderList(WoListByStatus);
-    setWoListforFilter(sorted);
-    setLoading(false);
-    setLoading(false);
+    if (startDate === null && endDate === null) {
+      getWorkOrdersList();
+    } else {
+      setStart(startDate);
+      setEnd(endDate);
+      setLoading(true);
+      const user = await getUserFromStorageAsync(Strings.EMPID);
+      const res = await workorderListAsync(user, endDate, startDate);
+      const sorted = res.WorkOrderList?.sort((a, b) => b?.id - a?.id);
+      if (wOStatusList.length > 0) {
+        const WoListByStatus = res.WorkOrderList.filter(item =>
+          wOStatusList.includes(item.status),
+        );
+        setWorkOrderList(WoListByStatus);
+        console.log(WoListByStatus, 'WoListByStatus');
+      } else {
+        setWorkOrderList(sorted);
+        console.log(sorted, 'WoListByStatus');
+      }
+      setWoListforFilter(sorted);
+      setLoading(false);
+      setLoading(false);
+    }
   };
-
 
   return (
     <SafeAreaView style={Workorderstyles.mainView}>

@@ -55,6 +55,7 @@ const SelectDateModal = ({...props}) => {
     setLSDate(currentDate);
     setEWDate(currentDate);
     props.filterWorkOrdersByDateRange(null, null);
+    
   };
 
   const saveDates = () => {
