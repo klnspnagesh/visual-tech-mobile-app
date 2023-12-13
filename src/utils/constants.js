@@ -1,14 +1,35 @@
+import moment from 'moment';
 import {Dimensions} from 'react-native';
 export const DEV_NINEPACK_URL = 'https://dev-api.9packsoftware.com';
 export const DEV_NINEPACK_URL_SHARE = 'https://dev-app.9packsoftware.com';
+export const FIREBASE_PUSH_NOTIFICATION = 'https://fcm.googleapis.com/fcm/send';
+export const DEVICE_DETAILS_LIST = '/maintenance/device/details/fetch';
+export const DEVICE_DETAIL_ADD = '/maintenance/device/details/add';
 export const CONTENT_TYPE = 'application/json';
 export const ACCEPT = 'application/json';
 export const EMP_NAME = 'EmpName';
 export const TOKEN = 'Token';
-
+export const COFIRMATION_COMMUNICATION_TYPE =
+  'Would you like to proceed with..';
+export const VC_ICON_SIZE = 25;
+export const VC_MIC = 'mic';
+export const VC_MIC_OFF = 'mic-off';
+export const VC_CALL = 'call';
+export const VC_CAMERA_REV = 'camera-reverse';
+export const VC_ROOM_CONNECT = 'connected';
+export const VC_ROOM_CONNECTING = 'connecting';
 export const WINDOWWIDTH = Dimensions.get('window').width;
 export const WINDOWHEIGHT = Dimensions.get('window').height;
-
+export const CHANNEL_ID = 'VISUAL_TECH';
+export const CHANNEL_NAME = 'NINE_PACK';
+export const CHANNEL_DES = 'A channel to categorise your notifications';
+export const CHANNEL_SOUND = 'default';
+export const ROOM_NAME =
+  'vcall' +
+  moment(new Date()).format('MMDDYYYY') +
+  new Date().getMilliseconds();
+export const MSG_ADDED = 'messageAdded';
+export const PN_BODY = 'calling..';
 export const APIMETHODS = {
   GET: 'GET',
   POST: 'POST',

@@ -6,6 +6,7 @@ import Workorder from '../screens/workorder/Workorder';
 import Communication from '../screens/communication/Communication';
 import Mediacenter from '../screens/mediacenter/Mediacenter';
 import {
+  CHANNEL_ID,
   CHATSCREEN,
   COMMUNICATION,
   EMP_NAME,
@@ -130,7 +131,7 @@ const BottomtabsNavigation = ({navigation}) => {
     });
     firebase.messaging().onMessage(async message => {
       PushNotification.localNotification({
-        channelId: 'Sudheer',
+        channelId: CHANNEL_ID,
         title: message?.notification?.title,
         message: message?.notification?.body,
         data: message?.data,
@@ -143,7 +144,7 @@ const BottomtabsNavigation = ({navigation}) => {
 
     firebase.messaging().onNotificationOpenedApp(async message => {
       PushNotification.localNotification({
-        channelId: 'Sudheer',
+        channelId: CHANNEL_ID,
         title: message?.notification?.title,
         message: message?.notification?.body,
         data: message?.data,

@@ -3,6 +3,7 @@ import React from 'react';
 import {CallConfirmationModalStyle} from './CallConfirmationModalStyle';
 import CustomText from '../../../../components/atoms/CustomText';
 import CustomButton from '../../../../components/atoms/CustomButton';
+import {COFIRMATION_COMMUNICATION_TYPE} from '../../../../utils/constants';
 
 const VOICE_CALL = require('../../../../assets/Images/Call.png');
 const VIDEO_CALL = require('../../../../assets/Images/videocam.png');
@@ -19,7 +20,7 @@ const CallConfirmationModal = ({Visible, closeModal, addTechnicianCallFun}) => {
           <View style={CallConfirmationModalStyle.modalView}>
             <View style={CallConfirmationModalStyle.confirmTextView}>
               <CustomText
-                text="Would you like to proceed with.."
+                text={COFIRMATION_COMMUNICATION_TYPE}
                 txtStyle={CallConfirmationModalStyle.confirmText}
               />
             </View>

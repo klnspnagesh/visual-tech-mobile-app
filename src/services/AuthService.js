@@ -14,13 +14,15 @@ import {
   ADDPARCIPANT_ENDPOINT,
   VIDEO_TOKEN_ENDPOINT,
   FIREBASE_SERVER_KEY,
+  FIREBASE_PUSH_NOTIFICATION,
+  DEVICE_DETAILS_LIST,
+  DEVICE_DETAIL_ADD,
 } from '../utils/constants';
 import {saveUserInLocalStorageAsync} from './LocalStorage';
 import {getUserFromStorageAsync} from './LocalStorage';
 import DeviceInfo from 'react-native-device-info';
 
 export const loginAsync = async (username, password, companyId) => {
-  const deviceId = await DeviceInfo.getUniqueId();
   try {
     const res = await RNFetchBlob.config({
       trusty: true,
@@ -118,7 +120,7 @@ export const getContactsAsync = async () => {
     })
     .then(resp => resp.json())
     .then(resJson => {
-      if (resJson.data.length > 0) {
+      if (resJson?.data?.length > 0) {
         const technicians = resJson.data.filter(item => {
           return item.name !== '' && item;
         });
@@ -236,10 +238,10 @@ export const pushnotifcationasync = async inpObj => {
       trusty: true,
     })
       .fetch(
-        'POST',
-        'https://fcm.googleapis.com/fcm/send',
+        APIMETHODS.POST,
+        FIREBASE_PUSH_NOTIFICATION,
         {
-          'Content-Type': 'application/json',
+          'Content-Type': CONTENT_TYPE,
           Authorization: FIREBASE_SERVER_KEY,
         },
         JSON.stringify(inpObj),
@@ -280,15 +282,11 @@ export const getDeviceDetailsList = async () => {
   const res = await RNFetchBlob.config({
     trusty: true,
   })
-    .fetch(
-      APIMETHODS.GET,
-      DEV_NINEPACK_URL + '/maintenance/device/details/fetch',
-      {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `Bearer ${token}`, // Add the authorization token here
-      },
-    )
+    .fetch(APIMETHODS.GET, DEV_NINEPACK_URL + DEVICE_DETAILS_LIST, {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `Bearer ${token}`, // Add the authorization token here
+    })
     .then(resp => resp.json())
     .then(resJson => {
       return resJson.data;
@@ -305,7 +303,7 @@ export const addDeviceDetailsfun = async inpObj => {
     })
       .fetch(
         APIMETHODS.POST,
-        DEV_NINEPACK_URL + '/maintenance/device/details/add',
+        DEV_NINEPACK_URL + DEVICE_DETAIL_ADD,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,

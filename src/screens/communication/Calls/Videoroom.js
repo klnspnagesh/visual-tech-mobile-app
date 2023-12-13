@@ -8,6 +8,15 @@ import {
 import {VideoroomStyle} from './VideoroomStyle';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../utils/Colors';
+import {
+  VC_CALL,
+  VC_CAMERA_REV,
+  VC_ICON_SIZE,
+  VC_MIC,
+  VC_MIC_OFF,
+  VC_ROOM_CONNECT,
+  VC_ROOM_CONNECTING,
+} from '../../../utils/constants';
 
 const Videoroom = ({route, navigation}) => {
   const {roomName, token} = route.params;
@@ -94,9 +103,9 @@ const Videoroom = ({route, navigation}) => {
 
   return (
     <View style={VideoroomStyle.container}>
-      {(status === 'connected' || status === 'connecting') && (
+      {(status === VC_ROOM_CONNECT || status === VC_ROOM_CONNECTING) && (
         <View style={VideoroomStyle.callContainer}>
-          {status === 'connected' && (
+          {status === VC_ROOM_CONNECT && (
             <TouchableOpacity
               style={VideoroomStyle.remoteGrid}
               onPress={showButtonsFun}>
@@ -118,8 +127,8 @@ const Videoroom = ({route, navigation}) => {
                 style={VideoroomStyle.optionButton}
                 onPress={_onMuteButtonPress}>
                 <Icon
-                  name={isAudioEnabled ? 'mic' : 'mic-off'}
-                  size={25}
+                  name={isAudioEnabled ? VC_MIC : VC_MIC_OFF}
+                  size={VC_ICON_SIZE}
                   color={Colors.white}
                 />
               </TouchableOpacity>
@@ -127,16 +136,20 @@ const Videoroom = ({route, navigation}) => {
                 style={VideoroomStyle.optionEndButton}
                 onPress={_onEndButtonPress}>
                 <Icon
-                  name={'call'}
-                  size={25}
+                  name={VC_CALL}
+                  size={VC_ICON_SIZE}
                   color={Colors.white}
-                  style={{transform: [{rotate: '135deg'}]}}
+                  style={VideoroomStyle.callIconStyle}
                 />
               </TouchableOpacity>
               <TouchableOpacity
                 style={VideoroomStyle.optionButton}
                 onPress={_onFlipButtonPress}>
-                <Icon name={'camera-reverse'} size={25} color={Colors.white} />
+                <Icon
+                  name={VC_CAMERA_REV}
+                  size={VC_ICON_SIZE}
+                  color={Colors.white}
+                />
               </TouchableOpacity>
             </View>
           )}

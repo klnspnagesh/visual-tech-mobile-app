@@ -139,7 +139,6 @@ const WorkFlow = ({route, navigation}) => {
       delworkordWrkflowId,
       sono,
     );
-    console.log(res, 'line143');
     if (res.success) {
       Alert.alert(Strings.DELETESUCCESS);
       const deletedWFArr = workflows.filter(

@@ -88,4 +88,5 @@ export const VideoroomStyle = StyleSheet.create({
     color: Colors.white,
     letterSpacing: 1.2,
   },
+  callIconStyle: {transform: [{rotate: '135deg'}]},
 });

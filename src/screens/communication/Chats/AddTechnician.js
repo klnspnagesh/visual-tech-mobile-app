@@ -22,6 +22,9 @@ import {
   EMP_NAME,
   VIDEOROOM,
   CHAT_TYPE,
+  CHANNEL_SOUND,
+  PN_BODY,
+  ROOM_NAME,
 } from '../../../utils/constants';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import TechnicianList from './TechnicianList/TechnicianList';
@@ -29,6 +32,7 @@ import Loader from '../../../utils/Loader';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import CheckPermissions from '../../../components/organisms/CheckPermissions';
 import Colors from '../../../utils/Colors';
+import {Importance} from 'react-native-push-notification';
 
 const AddTechnician = ({navigation, route}) => {
   const {type} = route.params;
@@ -136,15 +140,15 @@ const AddTechnician = ({navigation, route}) => {
 
   const beeginChatFun = async () => {
     if (route.params.type === CALL_TYPE) {
-      const roomName = 'vcall';
+      const roomName = ROOM_NAME;
       const userId = await getUserFromStorageAsync(EMP_NAME);
       const body = {
         registration_ids: selectedCallList,
         notification: {
-          title: 'apr18th',
-          body: 'nagesh phone',
-          sound: 'default',
-          priority: 'high',
+          title: userId,
+          body: userId + PN_BODY,
+          sound: CHANNEL_SOUND,
+          priority: Importance.HIGH,
           show_in_foreground: true,
           content_available: true,
         },
@@ -152,7 +156,6 @@ const AddTechnician = ({navigation, route}) => {
           roomname: roomName,
           type: VIDEOROOM,
           sender: userId,
-          reciever: '175',
         },
       };
       try {

@@ -4,9 +4,11 @@ import {ChatScreenStyle} from './ChatScreenStyle';
 import {Client} from '@twilio/conversations';
 import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
 import {
+  CHANNEL_SOUND,
   CHATSCREEN,
   EMP_NAME,
   INPUT_EMPTY,
+  MSG_ADDED,
   TWILIO_TOKEN,
 } from '../../../../utils/constants';
 import Loader from '../../../../utils/Loader';
@@ -25,6 +27,7 @@ import {
   getDeviceDetailsList,
   pushnotifcationasync,
 } from '../../../../services/AuthService';
+import {Importance} from 'react-native-push-notification';
 
 const ChatScreen = ({route, navigation}) => {
   const FlatListRef = useRef(null);
@@ -110,15 +113,14 @@ const ChatScreen = ({route, navigation}) => {
         notification: {
           title: userId,
           body: message,
-          sound: 'default',
-          priority: 'high',
+          sound: CHANNEL_SOUND,
+          priority: Importance.HIGH,
           show_in_foreground: true,
           content_available: true,
         },
         data: {
           type: CHATSCREEN,
           sender: userId,
-          reciever: '175',
           conversationId: conversationId.sid,
         },
       };
@@ -138,7 +140,7 @@ const ChatScreen = ({route, navigation}) => {
   const updateCoversation = useCallback(async () => {
     const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
     const client = TwilioClient(Ttoken);
-    client.on('messageAdded', msg => messageAdded(msg));
+    client.on(MSG_ADDED, msg => messageAdded(msg));
   }, [messageAdded]);
 
   const attachmentFun = async () => {
