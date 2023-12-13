@@ -84,8 +84,7 @@ const StatusOptionModal = ({Visible, closeModal, handleWOListByStatus}) => {
             <TouchableWithoutFeedback>
               <View style={StatusOptionModalStyle.modalView}>
                 <View style={StatusOptionModalStyle.modalParent}>
-                  <TouchableOpacity
-                    onPress={() => statusSelectFun(Status.TO_DO)}>
+                  <TouchableOpacity onPress={closeModal}>
                     <View style={StatusOptionModalStyle.statusView}>
                       <Text style={StatusOptionModalStyle.statusText}>
                         Status
