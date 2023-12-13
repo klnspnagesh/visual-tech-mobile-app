@@ -51,11 +51,12 @@ const SelectDateModal = ({...props}) => {
   };
 
   const resetDates = () => {
+    props.props(false);
     const currentDate = moment().format(FilterDate);
     setLSDate(currentDate);
     setEWDate(currentDate);
-    props.filterWorkOrdersByDateRange(null, null);
-    
+    props.filterWorkOrdersByDateRange(currentDate, currentDate);
+
   };
 
   const saveDates = () => {
@@ -91,7 +92,6 @@ const SelectDateModal = ({...props}) => {
                      activeOpacity={0.8}
                       onPress={() => {
                         props.props(false);
-                        props.filterWorkOrdersByDateRange(null, null);
                       }}>
                       <View style={SelectDateModalStyles.dateModalCloseIcon}>
                         <Icon

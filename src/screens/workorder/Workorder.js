@@ -187,8 +187,9 @@ const Workorder = ({navigation, route}) => {
     setLoading(true);
     if (internetConnection) {
       setLoading(true);
+      let FDate = moment().format(FilterDate);
       const user = await getUserFromStorageAsync(Strings.EMPID);
-      const res = await workorderListAsync(user);
+      const res = await workorderListAsync(user,FDate,FDate);
       const sorted = res.WorkOrderList?.sort((a, b) => b?.id - a?.id);
       console.log(sorted, 'workOrderArr');
 
@@ -262,6 +263,7 @@ const Workorder = ({navigation, route}) => {
   };
 
   const filterWorkOrdersByDateRange = async (startDate, endDate) => {
+    console.log("filterWorkOrdersByDateRange startDate>>",startDate,"endDate",endDate);
     if (startDate === null && endDate === null) {
       getWorkOrdersList();
     } else {
