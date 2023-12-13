@@ -39,6 +39,7 @@ import LibraryFilterModal from '../../screens/library/modals/LibraryFilterModal'
 import {useIsFocused} from '@react-navigation/native';
 
 const DynamicHeader = ({route, navigation, title,handleWoStatusFun}) => {
+  console.log(route, 'line4222');
   const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(route?.jobStatus);
   const [action, setAction] = React.useState(false);

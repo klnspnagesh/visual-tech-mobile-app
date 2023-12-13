@@ -125,9 +125,11 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
   };
 
   const handleNewTagPush = tag => {
+    console.log(tag, 'line124');
     const updatedWorkflows = workflows?.map(workflow => {
       if (workflow.work_order_workflow_id === workorderworkflowId) {
         const updatedTags = [...workflow.tags, tag];
+        console.log(updatedTags, 'line128');
         return {...workflow, tags: updatedTags};
       }
       return workflow;
@@ -180,6 +182,7 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
 
   const handleDeleteWorkflow = async it => {
     // const res = await deleteWorkorderWorkflows(it);
+    // console.log(res, 'line362');
     setdeleteobj(it);
     setdelWorkflowId(it.workflow_id);
     setworkordWrkflowId(it.work_order_workflow_id);
@@ -197,6 +200,7 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
     setLoading(true);
     const res = await getWorkFlowsAsync(sono);
     // const res = await woresponse(sono);
+    // console.log(res, 'workflos254');
     setworkflows(res?.data?.workorder_workflow);
     setLoading(false);
   }, [sono]);
@@ -224,6 +228,7 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
   const getWoResponse = React.useCallback(async () => {
     await woresponse(sono)
       .then(woresult => {
+        console.log(woresult, 'line207');
         setworkflows(woresult[0]);
         setLoading(false);
       })

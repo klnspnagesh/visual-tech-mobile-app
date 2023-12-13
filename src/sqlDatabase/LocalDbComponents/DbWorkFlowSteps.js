@@ -2,11 +2,11 @@ import db from '../SqliteMainDb';
 import {getStepsSummary} from '../../services/WorkFlowService';
 
 export const localdbStepSummary = async () => {
-
+  // console.log('dbsteps');
   const workOrderStepsSummary = await getStepsSummary();
-
+  // console.log(workOrderStepsSummary.data.stepsSummary, 'Summary');
   workOrderStepsSummary.data.stepsSummary.map(item => {
-
+    // console.log(item, 'index1');
     try {
       db.transaction(_tx => {
         try {
@@ -47,13 +47,27 @@ export const localdbStepSummary = async () => {
                       item.template,
                     ],
                     (_tx, results) => {
-
+                      // console.log('Results', results);
                       if (results.rowsAffected > 0) {
+                        // console.log('Data insertion into work_flow succeeded');
                       }
                     },
                   );
                 }
+
+                // tx.executeSql(
+                //   'UPDATE  work_Flows SET workflow_name=? WHERE workflow_id=?',
+                //   [item.workflow_name, item.workflow_id],
+                //   async (_tx, results) => {
+                //     // console.log('Workflowinserted', results);
+                //     // console.log(results, 'testresults');
+
+                //     // 'UPDATE notes SET content = ? WHERE wrk_ord_nbr = ? AND workorder_workflow_id = ? AND workorder_step_id = ?',
+                //     resolve(results);
+                //   },
+                // );
                 else {
+                  // if (results.rows.length === 0) {
                   tx.executeSql(
                     'UPDATE  workflow_step SET  step_name =? , step_location=? , step_type=? , numeric_type=? , numeric_unit=?, equipment_required=?, step_question=?, step_instructions=? , step_attachments=? , share_customer=? , share_knowledge_base=?, image_required=?, note_required=?, transcript_allowed=?, read_data_plate=?, transcribe_video=? , allow_live_recording=?, category=?, group_number=?, group_sub_number=? , integration_field=? , notification_contacts=?,template=?   WHERE sponsor_id=?,workflow_id=?, step_id=?',
                     [
@@ -85,7 +99,9 @@ export const localdbStepSummary = async () => {
                       item.step_id ? item.step_id : 0,
                     ],
                     (_tx, results) => {
+                      // console.log('Results', results);
                       if (results.rowsAffected > 0) {
+                        // console.log('Data insertion into work_flow succeeded');
                       }
                     },
                   );
@@ -94,9 +110,11 @@ export const localdbStepSummary = async () => {
             );
           });
         } catch (error) {
+          // console.log(error, 'error at line305');
         }
       });
     } catch (error) {
+      // console.log(error, 'error at line305');
     }
   });
 };
@@ -109,14 +127,17 @@ export const getWoWorkFlowsCount = async () => {
           [],
           (tx, results) => {
             const count = results.rows.item(0).count; // Retrieve the count value
+            // console.log(count, 'line69getcount'); // Log the count
             resolve(count);
           },
           error => {
+            // console.log('Error counting rows', error);
             reject(error);
           },
         );
       });
     });
   } catch (error) {
+    // console.log(error);
   }
 };

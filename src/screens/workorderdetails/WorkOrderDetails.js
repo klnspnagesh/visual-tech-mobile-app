@@ -179,7 +179,9 @@ const WorkOrderDetails = ({route, navigation}) => {
   }, [sono, custNo]);
 
   const DetailsScriptsFun = React.useCallback(async () => {
+    console.log(sono, custNo, 'uuu');
     setLoading(true);
+    console.log('Detailsoffline');
     try {
       const data = await new Promise((resolve, reject) => {
         db.transaction(function (txn) {
@@ -205,6 +207,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                 techArr.push(res.rows.item(i));
               }
               data.technician = techArr;
+              console.log(techArr, 'tech');
             },
           );
 
@@ -217,6 +220,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                 customerArr = res.rows.item(i);
               }
               data.customer = customerArr;
+              console.log(customerArr, 'cust');
             },
           );
 
@@ -229,6 +233,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                 tagArr.push(res.rows.item(i));
               }
               data.tags = tagArr;
+              console.log(data, 'tags');
               resolve(data);
             },
           );
@@ -243,6 +248,7 @@ const WorkOrderDetails = ({route, navigation}) => {
       setWoData(data);
       setLoading(false);
     } catch (error) {
+      console.log(error, 'error at line305');
     }
   }, [custNo, jobStatus, sono]);
 
@@ -264,6 +270,7 @@ const WorkOrderDetails = ({route, navigation}) => {
       (a, b) => new Date(b.dateCreated) - new Date(a.dateCreated),
     );
     let communicationArr = [...conversationArr, ...emailArr];
+    console.log(communicationArr);
     setDataArr(communicationArr);
     setLoading(false);
   }, []);

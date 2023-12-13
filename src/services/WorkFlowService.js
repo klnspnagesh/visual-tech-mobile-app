@@ -8,6 +8,32 @@ import {
 import {getUserFromStorageAsync} from '../services/LocalStorage';
 import RNFetchBlob from 'rn-fetch-blob';
 
+// export const getWorkFlowsAsync = async sono => {
+//   try {
+//     const token = await getUserFromStorageAsync(TOKEN);
+
+//     const headers = {
+//        'Content-Type': CONTENT_TYPE,
+//       Accept: ACCEPT,
+//       Authorization: `Bearer ${token}`,
+//     };
+//     const url = DEV_NINEPACK_URL + `/workorder_workflow/workorder/${sono}`;
+
+//     const response = await fetch(url, {
+//       method: APIMETHODS.GET,
+//       headers: headers,
+//     });
+//     console.log(response, 'respo');
+//     if (response.success === true) {
+//       const resJson = await response.json();
+//       console.log(resJson, 'hiii');
+//       return resJson;
+//     } else {
+//       throw new Error('Request failed with status ' + response.status);
+//     }
+//   } catch (error) {}
+// };
+
 export const getWorkFlowsAsync = async sono => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
@@ -25,6 +51,7 @@ export const getWorkFlowsAsync = async sono => {
       )
       .then(resp => resp.json())
       .then(resJson => {
+        console.log(resJson, 'pppp');
         return resJson;
       });
     return res;
@@ -102,6 +129,7 @@ export const PostAttachMediaAsync = async inpObj => {
       });
     return res;
   } catch (error) {
+    console.log(error, 'errorvideouploading');
   }
 };
 
@@ -123,6 +151,7 @@ export const UpdateWorkorderstep = async inpObj => {
       )
       .then(resp => resp.json())
       .then(resJson => {
+        console.log(resJson, 'line151');
         return resJson;
       });
     return res;
@@ -250,6 +279,7 @@ export const getwoWorkflowSummary = async () => {
       )
       .then(resp => resp.json())
       .then(resJson => {
+        console.log(resJson, 'pppp');
         return resJson;
       });
     return res;
@@ -273,12 +303,14 @@ export const getwoWorkflowStepSummary = async () => {
       )
       .then(resp => resp.json())
       .then(resJson => {
+        console.log(resJson, 'pppp');
         return resJson;
       });
     return res;
   } catch (error) {}
 };
 export const InsertWorkorderWorkFlow = async inpObj => {
+  console.log(inpObj, 'line311');
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const res = await RNFetchBlob.config({
@@ -296,6 +328,7 @@ export const InsertWorkorderWorkFlow = async inpObj => {
       )
       .then(resp => resp.json())
       .then(resJson => {
+        console.log(resJson, 'line328');
         return resJson;
       });
     return res;
@@ -348,9 +381,65 @@ export const getworkFlowsAttachments = async (
       )
       .then(resp => resp.json())
       .then(resJson => {
+        console.log(resJson, 'lilne389');
         return resJson;
       });
     return res;
   } catch (error) {}
 };
 
+// export const getworkFlowsAttachments = async (
+//   sono,
+//   workorder_workflow_id,
+//   work_order_step_id,
+// ) => {
+//   try {
+//     const token = await getUserFromStorageAsync(TOKEN);
+//     const res = await RNFetchBlob.config({
+//       trusty: true,
+//     })
+//       .fetch(
+//         APIMETHODS.GET,
+//         DEV_NINEPACK_URL +
+//           `/workorder_workflow/getAttachmentsByStepID/${sono}/${workorder_workflow_id}/${work_order_step_id}`,
+//         {
+//           'Content-Type': CONTENT_TYPE,
+//           Accept: ACCEPT,
+//           Authorization: `Bearer ${token}`,
+//         },
+//       )
+//       .then(resJson => {
+//         console.log(resJson, 'getwflowattachline380');
+//         return resJson;
+//       })
+//       .catch(_err => {});
+//     return res;
+//   } catch (error) {}
+// };
+
+// export const getworkFlowsAttachments = async (sono,
+//  workorder_workflow_id,
+//  work_order_step_id,) => {
+//   try {
+//     const token = await getUserFromStorageAsync(TOKEN);
+
+//     const headers = {
+//       'Content-Type': CONTENT_TYPE,
+//       Accept: ACCEPT,
+//       Authorization: `Bearer ${token}`,
+//     };
+//     const url = DEV_NINEPACK_URL + '/attachment?step=0&workflow=0&customer=138&workorder=1798&equipment=0&technician=124&company=1001';
+
+//     const response = await fetch(url, {
+//       method: APIMETHODS.GET,
+//       headers: headers,
+//     });
+
+//     if (response.ok) {
+//       const resJson = await response.json();
+//       return resJson;
+//     } else {
+//       throw new Error('Request failed with status ' + response.status);
+//     }
+//   } catch (error) {}
+// };

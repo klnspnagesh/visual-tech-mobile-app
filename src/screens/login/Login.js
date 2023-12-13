@@ -57,6 +57,7 @@ const Login = ({navigation}) => {
 
   NetInfo.fetch().then(state => {
     setConnectionStatus(state.type);
+    // console.log('Is connected?', state.isConnected);
     setinternetConnection(state.isConnected);
   });
 
@@ -70,6 +71,7 @@ const Login = ({navigation}) => {
                 query,
                 [],
                 (_, resultSet) => {
+                  console.log(`Query executed: ${query}`);
                   resolveQuery();
                 },
                 (_, error) => {

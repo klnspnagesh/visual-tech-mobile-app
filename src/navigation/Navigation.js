@@ -290,6 +290,9 @@ const Navigation = () => {
     checkUser();
   }, []);
 
+  // var db = openDatabase({name: 'UserDatabase.db'});
+
+  // console.log(db, 'sudheer');
 
   return (
     <NavigationContainer>

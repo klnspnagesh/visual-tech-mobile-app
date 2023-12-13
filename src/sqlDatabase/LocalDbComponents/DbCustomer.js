@@ -1,6 +1,7 @@
 import db from '../../sqlDatabase/SqliteMainDb';
 
 const insertcustomerlistFn = async item => {
+  console.log(item, 'line 138');
 
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
@@ -19,10 +20,12 @@ const insertcustomerlistFn = async item => {
           item.Customer.address.city,
         ],
         (tx, results) => {
+          console.log(results, 'line 161');
           tx.executeSql(
             'SELECT * from customer',
             [],
             (tx, res) => {
+              console.log(res, 'line 165');
               const customers = {};
               for (let i = 0; i < res.rows.length; i++) {
                 const customer = res.rows.item(i);
@@ -31,11 +34,13 @@ const insertcustomerlistFn = async item => {
               resolve(customers); // Resolve with the customer data as an object
             },
             error => {
+              console.log('Error selecting customer', error);
               reject(error);
             },
           );
         },
         error => {
+          console.log('Error inserting customer', error);
           reject(error);
         },
       );

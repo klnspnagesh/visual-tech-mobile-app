@@ -23,10 +23,13 @@ const DbTransaction = () => {
   const getOfflineData = React.useCallback(() => {
     db.transaction(tx => {
       tx.executeSql('SELECT * from Transactions', [], function (_tx, res) {
+        console.log(res, 'line14transaction');
         let temp = [];
         for (let i = 0; i < res.rows.length; ++i) {
+          console.log(res.rows.item(i), 'processed data');
           temp.push(res.rows.item(i));
         }
+        console.log(temp, 'temppp');
         SetTransactionData(temp);
       });
     });

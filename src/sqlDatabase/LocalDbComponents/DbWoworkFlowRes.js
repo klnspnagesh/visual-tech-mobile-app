@@ -19,6 +19,7 @@ export const getWoWorkFlow = sono => {
           for (let i = 0; i < res.rows.length; i++) {
             workordworkflowarray.push(res.rows.item(i));
           }
+          console.log(workordworkflowarray, 'line15');
           resolve(workordworkflowarray); // Resolve the promise with the data
         },
         (tx, error) => {
@@ -36,10 +37,12 @@ export const getwoworkflowstep = (sono, work_order_workflow_id) => {
         'SELECT * FROM work_order_step WHERE work_order_id=? AND workorder_workflow_id=?',
         [sono, work_order_workflow_id],
         (tx, RES) => {
+          console.log(RES, 'LINE38');
           const workordersteparray = [];
           for (let i = 0; i < RES.rows.length; i++) {
             workordersteparray.push(RES.rows.item(i));
           }
+          console.log(workordersteparray, 'line40');
           resolve(workordersteparray); // Resolve the promise with the data
         },
         (tx, error) => {
@@ -63,6 +66,7 @@ export const getworkflows = workflow_id => {
           for (let i = 0; i < res.rows.length; i++) {
             workflows.push(res.rows.item(i));
           }
+          console.log(workflows, 'line69linesteps');
           resolve(workflows); // Resolve the promise with the data
         },
         (tx, error) => {
@@ -73,8 +77,17 @@ export const getworkflows = workflow_id => {
   });
 };
 
+// Example usage of the function
+//   getworkflows(workflowIdValue)
+//     .then(result => {
+//       console.log(result); // Use the result here
+//     })
+//     .catch(error => {
+//       console.error('Error:', error);
+//     });
 
 export const getworkflowsteps = step_id => {
+  console.log(step_id, 'line89wfsteps');
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {
       tx.executeSql(
@@ -85,6 +98,7 @@ export const getworkflowsteps = step_id => {
           for (let i = 0; i < res.rows.length; i++) {
             workflowsteps.push(res.rows.item(i));
           }
+          console.log(workflowsteps, 'linesteps99');
           resolve(workflowsteps); // Resolve the promise with the data
         },
         (tx, error) => {
@@ -95,6 +109,14 @@ export const getworkflowsteps = step_id => {
   });
 };
 
+// Example usage of the function
+//   getworkflowsteps(workflowIdValue, stepIdValue)
+//     .then(result => {
+//       console.log(result); // Use the result here
+//     })
+//     .catch(error => {
+//       console.error('Error:', error);
+//     });
 
 export const getworkflowstepchoice = (step_id, sponsor_id) => {
   return new Promise((resolve, reject) => {
@@ -117,17 +139,30 @@ export const getworkflowstepchoice = (step_id, sponsor_id) => {
   });
 };
 
+// Example usage of the function
+//   getworkflowstepchoice(workflowIdValue, stepIdValue, sponsorIdValue)
+//     .then(result => {
+//       console.log(result); // Use the result here
+//     })
+//     .catch(error => {
+//       console.error('Error:', error);
+//     });
 
 const woresponse = async sono => {
+  console.log('woresponsecalled');
   let workorderWorkflowResponse = [];
   let workordworkflowarray = [];
 
+  console.log(sono, 'line98');
 
   await getWoWorkFlow(sono)
     .then(result => {
+      console.log(result, 'line142'); // Use the result here
       workordworkflowarray = result;
+      console.log(workordworkflowarray, 'line149');
     })
     .catch(error => {
+      console.error('Error:', error);
     });
 
   const results = await Promise.all(
@@ -135,23 +170,24 @@ const woresponse = async sono => {
       let work_order_step = [];
       let workflow_steps = [];
       let workorderstep = [];
+      console.log(sono, woworkflowitem.work_order_workflow_id, 'Resultsteps');
       await getwoworkflowstep(sono, woworkflowitem.work_order_workflow_id).then(
         woworkflowstepRes => {
           workorderstep = woworkflowstepRes;
-
+          console.log(workorderstep, 'wostepline177');
         },
       );
       let workflows = [];
       await getworkflows(woworkflowitem.workflow_id).then(workflowresult => {
         workflows = workflowresult[0];
-
+        console.log(workflowresult, 'line176');
       });
-
+      console.log('line329');
       const setPromises = workorderstep.map(async wostepitem => {
         let workflowsteps = [];
         let workflow_choice = [];
 
-
+        console.log(wostepitem, 'log334');
 
         const fetchWorkflowSteps = getworkflowsteps(wostepitem.step_id);
         const fetchWorkflowChoice = getworkflowstepchoice(
@@ -170,6 +206,7 @@ const woresponse = async sono => {
           wostepitem.workorder_workflow_id,
           wostepitem.work_order_step_id,
         );
+        console.log(fetchattachmentDetails, 'fetchattachmentDetails');
         const [workflowstepsres, choiceRes, notesDetails, attachmentDetails] =
           await Promise.all([
             fetchWorkflowSteps,
@@ -180,6 +217,10 @@ const woresponse = async sono => {
 
         workflowsteps = workflowstepsres[0];
         workflow_choice = choiceRes;
+
+        console.log(workflowsteps, 'line341');
+        console.log(workflow_choice, 'line342');
+        console.log(notesDetails, 'line217');
 
         let step_choice = [];
 
@@ -197,6 +238,7 @@ const woresponse = async sono => {
           }));
         }
 
+        console.log(step_choice, 'reschoicessssss');
         let queryAttachment = {
           workorder: sono,
           workflow: woworkflowitem.work_order_workflow_id,
@@ -214,6 +256,14 @@ const woresponse = async sono => {
           attachment_list: '',
         });
 
+        // let attachments = [];
+
+        // const attachment = await getworkFlowsAttachments(
+        //   sono,
+        //   wostepitem.workorder_workflow_id,
+        //   wostepitem.work_order_step_id,
+        // );
+        console.log(attachmentDetails, 'line267woflowattachments');
         workflow_steps.push({
           workflow_step_id: workflowsteps.step_id,
           workflow_id: workflowsteps.workflow_id,
@@ -253,6 +303,7 @@ const woresponse = async sono => {
           resallowCustomerView: true,
         });
 
+        console.log(workflow_steps, 'resresult');
       });
       await Promise.all(setPromises);
       // ... (Rest of your code)
@@ -282,6 +333,7 @@ const woresponse = async sono => {
         work_order_steps: work_order_step,
         Workflows_steps: workflow_steps,
       });
+      console.log(workorderWorkflowResponse, 'finaloutput');
       return workorderWorkflowResponse;
     }),
   );

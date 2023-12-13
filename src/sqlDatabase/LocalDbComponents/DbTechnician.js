@@ -1,6 +1,7 @@
 import db from '../SqliteMainDb';
 
 const insertTechnicianDetailsFn = async item => {
+  console.log(item, 'techpage');
   try {
     const insertedTechData = await new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -21,6 +22,7 @@ const insertTechnicianDetailsFn = async item => {
               function (_tx, res) {
                 if (res.rows.length > 0) {
                   const techData = res.rows.item(0); // Get the first row as an object
+                  console.log(techData, 'techData');
                   resolve(techData); // Resolve with the inserted technician data object
                 } else {
                   resolve({}); // Resolve with an empty object if no data was found
@@ -29,6 +31,7 @@ const insertTechnicianDetailsFn = async item => {
             );
           },
           error => {
+            console.log('Error inserting technician', error);
             reject(error);
           },
         );
@@ -36,6 +39,7 @@ const insertTechnicianDetailsFn = async item => {
     });
 
     // Process 'insertedTechData' here if needed
+    console.log(insertedTechData, 'line 888');
     return insertedTechData;
   } catch (error) {
     // Handle errors here if necessary

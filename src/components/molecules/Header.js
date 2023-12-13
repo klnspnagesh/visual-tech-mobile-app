@@ -41,6 +41,7 @@ const Header = ({
   tracker,
   loading,
 }) => {
+  console.log('headerPageLoading');
   const [SettingsModalVisible, setSettingsModalVisible] = useState(false);
   const [iconSource, setIconSource] = useState(LightDownload);
   const [shouldChangeIcons, setShouldChangeIcons] = useState(loading);

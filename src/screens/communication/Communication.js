@@ -55,6 +55,7 @@ const Communication = ({route, navigation}) => {
   const [tempSearchArr, setTempSearchArr] = useState([]);
 
   const sortByDateList = list => {
+    // console.log(list);
     setLoading(true);
     const Today = new Date();
     const Yesterday = new Date().setDate(Today.getDate() - 1);

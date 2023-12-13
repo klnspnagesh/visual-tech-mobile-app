@@ -46,6 +46,7 @@ export const getWorkorderAttachments = async (
   eqptId,
   user,
 ) => {
+  console.log(imageId, wos_id, wowf_id, custNum, woId, eqptId, user, 'line55');
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const headers = {

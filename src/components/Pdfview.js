@@ -11,10 +11,13 @@ const MyPDFViewer = ({navigation, route}) => {
           uri: route.params.uri,
         }}
         onLoadComplete={(numberOfPages, filePath) => {
+          // console.log(`number of pages: ${numberOfPages}`);
         }}
         onPageChanged={(page, numberOfPages) => {
+          // console.log(`current page: ${page}`);
         }}
         onError={error => {
+          // console.log(error);
         }}
         style={styles.pdfView}
       />

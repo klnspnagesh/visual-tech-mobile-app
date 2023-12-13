@@ -44,7 +44,8 @@ export const OriginalandCompressedModal = ({
   libProps,
   navigation,
 }) => {
-
+  console.log('libProps', activeObject);
+  // console.log(activeObject, 'activeObject');
   const webviewRef = React.useRef(null);
   const [workOrderAttachImage, setWorkOrderAttachImage] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
@@ -68,6 +69,7 @@ export const OriginalandCompressedModal = ({
     const Compressed_URLPath = await RNFetchBlob.base64.decode(
       activeObject?.thumbnail.split(',').pop(),
     );
+    console.log(Original_URLPath, 'Original_URLPath', Compressed_URLPath);
     const Original_SizeMB = Original_URLPath.length / (1024 * 1024);
     setOriginalFileMB(Original_SizeMB);
     const Compressed_SizeMB = Compressed_URLPath.length / (1024 * 1024);
@@ -264,6 +266,7 @@ export const OriginalandCompressedModal = ({
 
   return (
     <View>
+      {console.log(activeObject, 'activeObjectline101')}
       <Modal
         animationType={ModalPositions.FADE}
         transparent={true}

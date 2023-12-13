@@ -21,6 +21,7 @@ const NoteEditDeleteModal = ({
   action,
   when,
 }) => {
+  // console.log(item, 'line16');
   const modalTopPosition = iconPosition - 29;
   const navigation = useNavigation();
   const [NoteshistoryModal, setNoteshistoryModal] = React.useState(false);
