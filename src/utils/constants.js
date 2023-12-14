@@ -51,6 +51,7 @@ export const PICK_MEDIA = {
   PDF: 'application/pdf',
   MP4: 'video/mp4',
 };
+export const BEGINCHATERROR = 'Please select at least one participant.';
 export const FORMDATAFILE = 'file';
 export const Status = {
   TO_DO: 'To Do',

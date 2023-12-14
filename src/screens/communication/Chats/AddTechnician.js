@@ -6,7 +6,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import Search from '../../workorder/search/Search';
 import {SearchDimensions} from '../../../utils/Values';
 import Strings from '../../../utils/Strings';
-import {Alert, View} from 'react-native';
+import {Alert, ToastAndroid, View} from 'react-native';
 import BottomButtons from './BottomButtons/BottomButtons';
 import {
   addParticipant,
@@ -25,6 +25,7 @@ import {
   CHANNEL_SOUND,
   PN_BODY,
   ROOM_NAME,
+  BEGINCHATERROR,
 } from '../../../utils/constants';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import TechnicianList from './TechnicianList/TechnicianList';
@@ -108,8 +109,11 @@ const AddTechnician = ({navigation, route}) => {
       const selectedTech = techList.find(
         tech => tech.technician_id === item.technician_id,
       );
-
       setSelectedCallList(Techlist => [...Techlist, selectedTech.device_id]);
+      const filteredTechList = techList.filter(
+        device => device.technician_id !== selectedTech.technician_id,
+      );
+      setTechList(filteredTechList);
       setLoading(false);
     } else {
       if (chatId.length === 0) {
@@ -119,18 +123,31 @@ const AddTechnician = ({navigation, route}) => {
           setChatId(res.token);
           const addSender = await addParticipant(res.token, user);
           if (addSender.sucess) {
-            addParticipantFun(res.token, name);
+            addParticipantFun(res.token, name, item);
           }
         }
       } else {
-        addParticipantFun(chatId, name);
+        addParticipantFun(chatId, name, item);
       }
     }
   };
-  const addParticipantFun = async (Chattoken, name) => {
+  const addParticipantFun = async (Chattoken, name, item) => {
     const addReceiver = await addParticipant(Chattoken, name);
     if (addReceiver.sucess) {
       Alert.alert(addReceiver.sucess);
+      const selectedTech = techList.find(
+        tech => tech.technician_id === item.technician_id,
+      );
+      const filteredTechList = techList.filter(
+        device => device.technician_id !== selectedTech.technician_id,
+      );
+      console.log(
+        filteredTechList,
+        techList,
+        selectedCallList,
+        'selectedCallList',
+      );
+      setTechList(filteredTechList);
       setLoading(false);
     }
   };
@@ -139,49 +156,57 @@ const AddTechnician = ({navigation, route}) => {
   };
 
   const beeginChatFun = async () => {
-    if (route.params.type === CALL_TYPE) {
-      const roomName = ROOM_NAME;
-      const userId = await getUserFromStorageAsync(EMP_NAME);
-      const body = {
-        registration_ids: selectedCallList,
-        notification: {
-          title: userId,
-          body: userId + PN_BODY,
-          sound: CHANNEL_SOUND,
-          priority: Importance.HIGH,
-          show_in_foreground: true,
-          content_available: true,
-        },
-        data: {
-          roomname: roomName,
-          type: VIDEOROOM,
-          sender: userId,
-        },
-      };
-      try {
-        const res = await pushnotifcationasync(body);
-        if (res.success) {
-          CheckPermissions(async () => {
-            const data = await generateVideoToken(userId, roomName);
-            if (data.token) {
-              const token = data.token;
-              navigation.navigate(VIDEOROOM, {
-                roomName,
-                token,
-              });
-            }
-          });
-        }
-      } catch (err) {}
-    } else if (route.params.type === CHAT_TYPE) {
-      SubNavigation({
-        to: CHATSCREEN,
-        params: {chatId: chatId},
-        navigation: navigation,
-      });
-      setChatId('');
+    if (selectedCallList.length > 0) {
+      if (route.params.type === CALL_TYPE) {
+        const roomName = ROOM_NAME;
+        const userId = await getUserFromStorageAsync(EMP_NAME);
+        const body = {
+          registration_ids: selectedCallList,
+          notification: {
+            title: userId,
+            body: userId + PN_BODY,
+            sound: CHANNEL_SOUND,
+            priority: Importance.HIGH,
+            show_in_foreground: true,
+            content_available: true,
+          },
+          data: {
+            roomname: roomName,
+            type: VIDEOROOM,
+            sender: userId,
+          },
+        };
+        try {
+          const res = await pushnotifcationasync(body);
+          if (res.success) {
+            CheckPermissions(async () => {
+              const data = await generateVideoToken(userId, roomName);
+              if (data.token) {
+                const token = data.token;
+                navigation.navigate(VIDEOROOM, {
+                  roomName,
+                  token,
+                });
+              }
+            });
+          }
+        } catch (err) {}
+      } else if (route.params.type === CHAT_TYPE) {
+        SubNavigation({
+          to: CHATSCREEN,
+          params: {chatId: chatId},
+          navigation: navigation,
+        });
+        setChatId('');
+      } else {
+        Alert.alert('Email Functionality need to be done');
+      }
     } else {
-      Alert.alert('Email Functionality need to be done');
+      ToastAndroid.showWithGravity(
+        BEGINCHATERROR,
+        ToastAndroid.SHORT,
+        ToastAndroid.CENTER,
+      );
     }
   };
 
@@ -230,6 +255,7 @@ const AddTechnician = ({navigation, route}) => {
                 setCantacts(!cantacts);
                 setGroups(!groups);
               }}
+              Participant_Count={selectedCallList}
             />
           ) : (
             <Loader />
@@ -243,6 +269,7 @@ const AddTechnician = ({navigation, route}) => {
         beginChatFun={beeginChatFun}
         addMemembers={addMemembers}
         typeOfCommunication={route.params.type}
+        Participant_Count={selectedCallList.length}
       />
     </SafeAreaView>
   );
