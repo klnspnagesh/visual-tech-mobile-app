@@ -16,6 +16,7 @@ import {Client} from '@twilio/conversations';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import moment from 'moment';
 import CustomText from '../../components/atoms/CustomText';
+import {openComposer} from 'react-native-email-link';
 import {
   EMAIL,
   PASSWORD,
@@ -55,6 +56,7 @@ const Communication = ({route, navigation}) => {
   const [tempSearchArr, setTempSearchArr] = useState([]);
 
   const sortByDateList = list => {
+    // console.log(list);
     setLoading(true);
     const Today = new Date();
     const Yesterday = new Date().setDate(Today.getDate() - 1);
@@ -96,7 +98,15 @@ const Communication = ({route, navigation}) => {
       setLoading(false);
     }
   };
+  const shareContent = () => {
+    const emailOptions = {
+      to: 'recipient@example.com',
+      subject: 'Subject of the email',
+      body: 'Content of the email',
+    };
 
+    openComposer(emailOptions);
+  };
   const getConverstaionList = useCallback(async () => {
     setLoading(true);
     if (route?.params?.ConArr) {
@@ -288,13 +298,14 @@ const Communication = ({route, navigation}) => {
         }>
         <ActionButton.Item
           buttonColor={Colors.FAB_BTNCOLOR}
-          onPress={() =>
-            SubNavigation({
-              to: ADDEMAIL,
-              params: '',
-              navigation: navigation,
-            })
-          }
+          onPress={shareContent}
+          // onPress={() =>
+          //   SubNavigation({
+          //     to: ADDEMAIL,
+          //     params: '',
+          //     navigation: navigation,
+          //   })
+          // }
           size={30}>
           <Image
             source={EMAIL_ICON}
