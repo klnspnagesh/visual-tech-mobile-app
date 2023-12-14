@@ -37,15 +37,27 @@ const WoStatusUpdateModal = ({modalVisible, handleModal, navigation}) => {
     switch (status) {
       case 'open':
         setOpenStatus(!openStatus);
+        setInProgressStatus(false);
+        setCompletedStatus(false);
+        setHoldStatus(false);
         break;
       case 'inProgress':
         setInProgressStatus(!inProgressStatus);
+        setOpenStatus(false);
+        setHoldStatus(false);
+        setCompletedStatus(false);
         break;
       case 'hold':
         setHoldStatus(!holdStatus);
+        setOpenStatus(false);
+        setInProgressStatus(false);
+        setCompletedStatus(false);
         break;
       case 'completed':
         setCompletedStatus(!completedStatus);
+        setOpenStatus(false);
+        setInProgressStatus(false);
+        setHoldStatus(false);
         break;
       default:
         break;
@@ -116,7 +128,7 @@ const WoStatusUpdateModal = ({modalVisible, handleModal, navigation}) => {
                     <View style={{flexDirection: 'row'}}>
                       <Text>Open</Text>
                       <Icon
-                        name={openStatus ? 'ellipse-outline' : 'ellipse'}
+                        name={!openStatus ? 'ellipse-outline' : 'ellipse'}
                         size={IconSizes.SMALL}
                         color={Colors.grey35}
                         style={{paddingRight: 5, marginLeft: 10}}
@@ -128,7 +140,7 @@ const WoStatusUpdateModal = ({modalVisible, handleModal, navigation}) => {
                     <View style={{flexDirection: 'row'}}>
                       <Text>In Progress</Text>
                       <Icon
-                        name={inProgressStatus ? 'ellipse-outline' : 'ellipse'}
+                        name={!inProgressStatus ? 'ellipse-outline' : 'ellipse'}
                         size={IconSizes.SMALL}
                         color={Colors.grey35}
                         style={{paddingRight: 5, marginLeft: 10}}
@@ -140,7 +152,7 @@ const WoStatusUpdateModal = ({modalVisible, handleModal, navigation}) => {
                     <View style={{flexDirection: 'row'}}>
                       <Text>Hold</Text>
                       <Icon
-                        name={holdStatus ? 'ellipse-outline' : 'ellipse'}
+                        name={!holdStatus ? 'ellipse-outline' : 'ellipse'}
                         size={IconSizes.SMALL}
                         color={Colors.grey35}
                         style={{paddingRight: 5, marginLeft: 10}}
@@ -152,7 +164,7 @@ const WoStatusUpdateModal = ({modalVisible, handleModal, navigation}) => {
                     <View style={{flexDirection: 'row'}}>
                       <Text>Completed</Text>
                       <Icon
-                        name={completedStatus ? 'ellipse-outline' : 'ellipse'}
+                        name={!completedStatus ? 'ellipse-outline' : 'ellipse'}
                         size={IconSizes.SMALL}
                         color={Colors.grey35}
                         style={{paddingRight: 5, marginLeft: 10}}
