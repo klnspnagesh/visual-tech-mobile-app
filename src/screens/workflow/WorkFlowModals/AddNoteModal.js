@@ -16,7 +16,6 @@ import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {addWorkFlowNotesAsync} from '../../../services/NotesService';
 import LoginStyles from '../../login/LoginStyles';
 import db from '../../../sqlDatabase/SqliteMainDb';
-import moment from 'moment';
 import {getnotesDetails} from '../../../sqlDatabase/LocalDbComponents/DbNotes';
 import NetInfo from '@react-native-community/netinfo';
 
@@ -45,7 +44,6 @@ const AddNoteModal = ({
   });
 
   const WorkFlowaddNoteFun = async Item => {
-
     let note_id = 0;
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const Input = {
@@ -54,10 +52,8 @@ const AddNoteModal = ({
       technician: user,
     };
     if (discription.length === 0) {
-  
       setisvalid(true);
     } else {
-
       if (internetConnection) {
         try {
           const res = await addWorkFlowNotesAsync(
@@ -110,23 +106,13 @@ const AddNoteModal = ({
                         Item.workflow_step_id,
                       ],
                       async (tx, results) => {
-
                         if (results.rowsAffected > 0) {
                           tx.executeSql(
                             'INSERT INTO Transactions(table_name, transaction_type, index_id, server_sync, server_id) VALUES(?,?,?,?,?)',
                             ['notes', 'add', results.insertId, 1, note_id],
-                            (tx, res) => {
-       
-                            },
+                            (tx, res) => {},
                           );
 
-                          const notesFinalArray = await getnotesDetails(
-                            sono,
-                            Item.work_order_workflow_id,
-                            Item.workorder_step_id,
-                          );
-
-   
                           handleAddNoteModal();
                           // setDiscription('');
                           setisvalid(false);
@@ -137,7 +123,6 @@ const AddNoteModal = ({
                         }
                       },
                       error => {
-         
                         reject(error); // Reject the promise in case of an error
                       },
                     );
@@ -146,13 +131,11 @@ const AddNoteModal = ({
               );
             });
           } catch (error) {
-
             reject(error); // Reject the promise in case of an error
           }
         });
       } else {
         return new Promise((resolve, reject) => {
-
           try {
             db.transaction(tx => {
               tx.executeSql(
@@ -164,7 +147,6 @@ const AddNoteModal = ({
                   Item.workorder_step_id,
                 ],
                 async (tx, results) => {
-       
                   if (results.rowsAffected > 0) {
                     tx.executeSql(
                       'SELECT * FROM notes WHERE wrk_ord_nbr = ? AND workorder_workflow_id = ? AND workorder_step_id = ?',
@@ -174,7 +156,6 @@ const AddNoteModal = ({
                         Item.workorder_step_id,
                       ],
                       (tx, results) => {
-         
                         let temp = [];
                         for (let i = 0; i < results.rows.length; ++i) {
                           let note_id = results.rows.item(i).id;
@@ -182,16 +163,12 @@ const AddNoteModal = ({
                             'UPDATE transactions SET transaction_type = ? WHERE index_id = ? AND table_name = ?',
                             ['edit', note_id, 'notes'],
                             async (tx, resultsss) => {
-        
                               tx.executeSql(
                                 'Select * from transactions where index_id = ? AND table_name = ?',
                                 [note_id, 'notes'],
                                 (tx, res) => {
-              
                                   let temp = [];
-                                  for (let i = 0; i < res.rows.length; ++i) {
-                    
-                                  }
+                                  for (let i = 0; i < res.rows.length; ++i) {}
                                 },
                               );
                             },
@@ -212,8 +189,6 @@ const AddNoteModal = ({
                       Item.workorder_step_id,
                     );
 
-
-
                     handleAddNoteModal();
                     // setDiscription('');
                     setisvalid(false);
@@ -233,7 +208,6 @@ const AddNoteModal = ({
           }
         });
       }
-
     }
   };
 

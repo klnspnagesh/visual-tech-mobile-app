@@ -131,11 +131,9 @@ const Workorder = ({navigation, route}) => {
                   (tx, results) => {
                     if (results.rowsAffected > 0) {
                     } else {
-
                     }
                   },
-                  (tx, error) => {
-                  },
+                  (tx, error) => {},
                 );
               });
 
@@ -149,18 +147,15 @@ const Workorder = ({navigation, route}) => {
                     } else {
                     }
                   },
-                  (tx, error) => {
-                  },
+                  (tx, error) => {},
                 );
               });
             } else {
             }
           },
-          error => {
-          },
+          error => {},
         );
-      } catch (error) {
-      }
+      } catch (error) {}
       displayRecords(tx);
     });
   }, []);
@@ -170,7 +165,7 @@ const Workorder = ({navigation, route}) => {
     if (internetConnection) {
       setLoading(true);
       const user = await getUserFromStorageAsync(Strings.EMPID);
-      const res = await workorderListAsync(user,end,start);
+      const res = await workorderListAsync(user, end, start);
       const sorted = res.WorkOrderList?.sort((a, b) => b?.id - a?.id);
       console.log(sorted, 'workOrderArr');
 
@@ -244,7 +239,6 @@ const Workorder = ({navigation, route}) => {
   };
 
   const filterWorkOrdersByDateRange = async (startDate, endDate) => {
-    console.log("filterWorkOrdersByDateRange startDate>>",startDate,"endDate",endDate);
     if (startDate === null && endDate === null) {
       getWorkOrdersList();
     } else {
