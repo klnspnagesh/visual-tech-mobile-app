@@ -36,7 +36,22 @@ export const APIMETHODS = {
   PUT: 'PUT',
   DELETE: 'DELETE',
 };
-
+export const PRESENTATIONSTYLE = 'fullScreen';
+export const COPYTO = 'cachesDirectory';
+export const USERCANCELCAMERA = 'User cancelled camera picker';
+export const CAMERANOTAVAILABLE = 'Camera not available on device';
+export const CAMERAUNAVAIL = 'camera_unavailable';
+export const CAMERAPERMISSIONS = 'permission';
+export const CAMERAPERMISSIONERROR = 'Permission not satisfied';
+export const OTHERS = 'others';
+export const PICK_MEDIA = {
+  JPG: 'image/jpg',
+  JPEG: 'image/jpeg',
+  PNG: 'image/png',
+  PDF: 'application/pdf',
+  MP4: 'video/mp4',
+};
+export const FORMDATAFILE = 'file';
 export const Status = {
   TO_DO: 'To Do',
   IN_PROGRESS: 'In Progress',
