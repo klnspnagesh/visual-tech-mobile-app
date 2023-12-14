@@ -27,6 +27,8 @@ import {LibraryCategories} from '../../utils/Values';
 import {workorderListAsync} from '../../services/AuthService';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
+import moment from 'moment';
+import {FilterDate} from '../../utils/constants';
 
 const Library = ({route, navigation}) => {
   const isFocused = useIsFocused();
@@ -102,8 +104,18 @@ const Library = ({route, navigation}) => {
   const getPreviousWorkorders = React.useCallback(async () => {
     setLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
-    const res = await getPreviousWoList(user);
-    const response = await workorderListAsync(user);
+    // const res = await getPreviousWoList(
+    //   user,
+    //   moment().format(FilterDate),
+    //   moment().format(FilterDate),
+    // );
+    // console.log(res, 'line106');
+    const response = await workorderListAsync(
+      user,
+      moment().format(FilterDate),
+      moment().format(FilterDate),
+    );
+    console.log(response, 'line116');
     let attachments = response?.WorkOrderList?.find(
       order => order?.id === route?.params?.sono,
     )?.attachments;
@@ -114,15 +126,17 @@ const Library = ({route, navigation}) => {
     );
 
     let docAttach = attachments?.filter(attachment =>
-      attachment.file_type?.includes('file'),
+      attachment.file_type?.includes('application'),
     );
+
+    console.log(galleryAttach, docAttach, 'line122');
     setGalleryAttachments(galleryAttach);
     setDocAttachments(docAttach);
-    setPreviousWorkorders(
-      res?.PreviousWorkorders?.filter(
-        workorder => workorder?.id !== route?.params?.sono,
-      ),
-    );
+    // setPreviousWorkorders(
+    //   res?.PreviousWorkorders?.filter(
+    //     workorder => workorder?.id !== route?.params?.sono,
+    //   ),
+    // );
     setLoading(false);
   }, [route?.params?.sono]);
 
@@ -170,98 +184,208 @@ const Library = ({route, navigation}) => {
         borderBottomColor={Colors.shadowColor}
         isIconVisible={true}
       />
-      <ScrollView>
-        <Collapse
-          isExpanded={!pExpanded}
-          onToggle={isExpanded => setpExpanded(isExpanded)}>
-          <CollapseHeader>
-            <TouchableOpacity
-              onPress={() => funExpand(LibraryCategories.PHOTOS)}
-              style={LibraryStyles.innerView}>
-              <View style={[LibraryStyles.mainIconTxt]}>
-                <View style={[LibraryStyles.iconTxt]}>
-                  <Icon
-                    name={
-                      pExpanded === true
-                        ? IconNames.CHEVRONDOWN
-                        : IconNames.CHEVRONFORWARD
-                    }
-                    size={IconSizes.SMALL}
-                    color={Colors.shadow}
-                    style={LibraryStyles.forwardIcon}
-                  />
-                  <Icon
-                    name={IconNames.IMAGES}
-                    size={IconSizes.SEMISMALL}
-                    color={Colors.black}
-                    style={LibraryStyles.forwardIcon}
-                  />
-                  <Text style={LibraryStyles.typeText}>
-                    {Strings.RECENTLYVIEWD}
-                  </Text>
+      {!loading ? (
+        <ScrollView>
+          <Collapse
+            isExpanded={!pExpanded}
+            onToggle={isExpanded => setpExpanded(isExpanded)}>
+            <CollapseHeader>
+              <TouchableOpacity
+                onPress={() => funExpand(LibraryCategories.PHOTOS)}
+                style={LibraryStyles.innerView}>
+                <View style={[LibraryStyles.mainIconTxt]}>
+                  <View style={[LibraryStyles.iconTxt]}>
+                    <Icon
+                      name={
+                        pExpanded === true
+                          ? IconNames.CHEVRONDOWN
+                          : IconNames.CHEVRONFORWARD
+                      }
+                      size={IconSizes.SMALL}
+                      color={Colors.shadow}
+                      style={LibraryStyles.forwardIcon}
+                    />
+                    <Icon
+                      name={IconNames.IMAGES}
+                      size={IconSizes.SEMISMALL}
+                      color={Colors.black}
+                      style={LibraryStyles.forwardIcon}
+                    />
+                    <Text style={LibraryStyles.typeText}>
+                      {Strings.RECENTLYVIEWD}
+                    </Text>
+                  </View>
                 </View>
-              </View>
-              <View style={LibraryStyles.borderLine} />
-            </TouchableOpacity>
-          </CollapseHeader>
-          <CollapseBody />
-        </Collapse>
+                <View style={LibraryStyles.borderLine} />
+              </TouchableOpacity>
+            </CollapseHeader>
+            <CollapseBody />
+          </Collapse>
 
-        <Collapse
-          isExpanded={GalleryExpanded}
-          onToggle={isExpanded => setGalleryExpanded(isExpanded)}>
-          <CollapseHeader>
-            <TouchableOpacity
-              onPress={() => funExpand(LibraryCategories.GALLERY)}>
-              <View style={LibraryStyles.mainIconTxt}>
-                <View style={LibraryStyles.iconTxt}>
-                  <Icon
-                    name={
-                      GalleryExpanded === true
-                        ? IconNames.CHEVRONDOWN
-                        : IconNames.CHEVRONFORWARD
-                    }
-                    size={IconSizes.SMALL}
-                    color={Colors.shadow}
-                    style={LibraryStyles.forwardIcon}
-                  />
-                  <Icon
-                    name={IconNames.IMAGES}
-                    size={IconSizes.SEMISMALL}
-                    color={Colors.black}
-                    style={LibraryStyles.forwardIcon}
-                  />
-                  <Text style={LibraryStyles.typeText}>
-                    {Strings.GALLERY} ({galleryAttachments?.length})
-                  </Text>
+          <Collapse
+            isExpanded={GalleryExpanded}
+            onToggle={isExpanded => setGalleryExpanded(isExpanded)}>
+            <CollapseHeader>
+              <TouchableOpacity
+                onPress={() => funExpand(LibraryCategories.GALLERY)}>
+                <View style={LibraryStyles.mainIconTxt}>
+                  <View style={LibraryStyles.iconTxt}>
+                    <Icon
+                      name={
+                        GalleryExpanded === true
+                          ? IconNames.CHEVRONDOWN
+                          : IconNames.CHEVRONFORWARD
+                      }
+                      size={IconSizes.SMALL}
+                      color={Colors.shadow}
+                      style={LibraryStyles.forwardIcon}
+                    />
+                    <Icon
+                      name={IconNames.IMAGES}
+                      size={IconSizes.SEMISMALL}
+                      color={Colors.black}
+                      style={LibraryStyles.forwardIcon}
+                    />
+                    <Text style={LibraryStyles.typeText}>
+                      {Strings.GALLERY} ({galleryAttachments?.length})
+                    </Text>
+                  </View>
                 </View>
-              </View>
-              <View style={LibraryStyles.borderLine} />
-            </TouchableOpacity>
-          </CollapseHeader>
-          <CollapseBody>
-            <View style={Workorderstyles.newViewTop}>
-              {GalleryExpanded && (
-                <View style={Workorderstyles.imagesView}>
-                  {galleryAttachments?.length > 0 && (
-                    <View style={Workorderstyles.apiImage}>
-                      {galleryAttachments?.slice(0, 3).map((data, index) => (
-                        <View
-                          style={Workorderstyles.mediaimageLeft}
-                          key={index}>
-                          <TouchableOpacity
-                            onPress={() => NavigateToImage(data, index)}>
-                            <Image
-                              key={data.id}
-                              source={{uri: data.thumbnail}}
-                              style={Workorderstyles.mediaImageStyle}
-                            />
-                          </TouchableOpacity>
+                <View style={LibraryStyles.borderLine} />
+              </TouchableOpacity>
+            </CollapseHeader>
+            <CollapseBody>
+              <View style={Workorderstyles.newViewTop}>
+                {GalleryExpanded && (
+                  <View style={Workorderstyles.imagesView}>
+                    {galleryAttachments?.length > 0 && (
+                      <View style={Workorderstyles.apiImage}>
+                        {galleryAttachments?.slice(0, 5).map((data, index) => (
+                          <View
+                            style={Workorderstyles.mediaimageLeft}
+                            key={index}>
+                            <TouchableOpacity
+                              onPress={() => NavigateToImage(data, index)}>
+                              <Image
+                                key={data.id}
+                                source={{uri: data.thumbnail}}
+                                style={Workorderstyles.mediaImageStyle}
+                              />
+                            </TouchableOpacity>
+                          </View>
+                        ))}
+                        <View>
+                          {galleryAttachments?.length > 5 &&
+                            !imageViewExpanded && (
+                              <TouchableOpacity
+                                onPress={() => setimageViewExpanded(true)}
+                                style={Workorderstyles.newView}>
+                                <Image
+                                  source={require('../../assets/Images/elipsehorizontal.png')}
+                                  style={Workorderstyles.mediaimgthreedots}
+                                />
+                              </TouchableOpacity>
+                            )}
                         </View>
-                      ))}
-                      <View>
-                        {galleryAttachments?.length > 3 &&
-                          !imageViewExpanded && (
+                      </View>
+                    )}
+                  </View>
+                )}
+                {imageViewExpanded && galleryAttachments?.length > 1 && (
+                  <View style={Workorderstyles.expandimagetagView}>
+                    {chunkArray(galleryAttachments?.slice(5), 5).map(
+                      (chunk, rowIndex) => (
+                        <View
+                          key={rowIndex}
+                          style={Workorderstyles.secondimgExpanded}>
+                          {chunk.map((it, index) => (
+                            <View
+                              style={Workorderstyles.newSubView}
+                              key={it.ID}>
+                              <TouchableOpacity
+                                onPress={() => NavigateToImage(it, index)}>
+                                <Image
+                                  source={{uri: it.thumbnail}}
+                                  style={Workorderstyles.mediaImageStyle}
+                                />
+                              </TouchableOpacity>
+                            </View>
+                          ))}
+                        </View>
+                      ),
+                    )}
+                    {imageViewExpanded === true && (
+                      <TouchableOpacity
+                        onPress={() => setimageViewExpanded(false)}
+                        style={Workorderstyles.newView}>
+                        <Icon
+                          name={IconNames.CHEVRONUPOUTLINE}
+                          size={IconSizes.MEDIUM}
+                          color={Colors.black2}
+                          style={Workorderstyles.imgLstIcon}
+                        />
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                )}
+              </View>
+            </CollapseBody>
+          </Collapse>
+
+          <Collapse
+            isExpanded={dExpanded}
+            onToggle={isExpanded => setdExpanded(isExpanded)}>
+            <CollapseHeader>
+              <TouchableOpacity
+                onPress={() => funExpand(LibraryCategories.DOCS)}>
+                <View style={LibraryStyles.mainIconTxt}>
+                  <View style={LibraryStyles.iconTxt}>
+                    <Icon
+                      name={
+                        dExpanded === true
+                          ? IconNames.CHEVRONDOWN
+                          : IconNames.CHEVRONFORWARD
+                      }
+                      size={IconSizes.SMALL}
+                      color={Colors.shadow}
+                      style={LibraryStyles.forwardIcon}
+                    />
+                    <Icon
+                      name={IconNames.IMAGES}
+                      size={IconSizes.SEMISMALL}
+                      color={Colors.black}
+                      style={LibraryStyles.forwardIcon}
+                    />
+                    <Text style={LibraryStyles.typeText}>
+                      {Strings.DOCUMENTS} ({docAttachments?.length})
+                    </Text>
+                  </View>
+                </View>
+              </TouchableOpacity>
+              <View style={LibraryStyles.borderLine} />
+            </CollapseHeader>
+            <CollapseBody>
+              <View style={Workorderstyles.newViewTop}>
+                {dExpanded && (
+                  <View style={Workorderstyles.imagesView}>
+                    {docAttachments?.length > 0 && (
+                      <View style={Workorderstyles.apiImage}>
+                        {docAttachments.slice(0, 5).map((data, index) => (
+                          <View
+                            style={Workorderstyles.mediaimageLeft}
+                            key={index}>
+                            <TouchableOpacity
+                              onPress={() => NavigateToImage(data, index)}>
+                              <Image
+                                key={data.id}
+                                source={{uri: data.thumbnail}}
+                                style={Workorderstyles.mediaImageStyle}
+                              />
+                            </TouchableOpacity>
+                          </View>
+                        ))}
+                        <View>
+                          {docAttachments?.length > 5 && !imageViewExpanded && (
                             <TouchableOpacity
                               onPress={() => setimageViewExpanded(true)}
                               style={Workorderstyles.newView}>
@@ -271,157 +395,53 @@ const Library = ({route, navigation}) => {
                               />
                             </TouchableOpacity>
                           )}
-                      </View>
-                    </View>
-                  )}
-                </View>
-              )}
-              {imageViewExpanded && galleryAttachments?.length > 1 && (
-                <View style={Workorderstyles.expandimagetagView}>
-                  {chunkArray(galleryAttachments?.slice(3), 3).map(
-                    (chunk, rowIndex) => (
-                      <View
-                        key={rowIndex}
-                        style={Workorderstyles.secondimgExpanded}>
-                        {chunk.map((it, index) => (
-                          <View style={Workorderstyles.newSubView} key={it.ID}>
-                            <TouchableOpacity
-                              onPress={() => NavigateToImage(it, index)}>
-                              <Image
-                                source={{uri: it.thumbnail}}
-                                style={Workorderstyles.mediaImageStyle}
-                              />
-                            </TouchableOpacity>
-                          </View>
-                        ))}
-                      </View>
-                    ),
-                  )}
-                  {imageViewExpanded === true && (
-                    <TouchableOpacity
-                      onPress={() => setimageViewExpanded(false)}
-                      style={Workorderstyles.newView}>
-                      <Icon
-                        name={IconNames.CHEVRONUPOUTLINE}
-                        size={IconSizes.MEDIUM}
-                        color={Colors.black2}
-                        style={Workorderstyles.imgLstIcon}
-                      />
-                    </TouchableOpacity>
-                  )}
-                </View>
-              )}
-            </View>
-          </CollapseBody>
-        </Collapse>
-
-        <Collapse
-          isExpanded={dExpanded}
-          onToggle={isExpanded => setdExpanded(isExpanded)}>
-          <CollapseHeader>
-            <TouchableOpacity onPress={() => funExpand(LibraryCategories.DOCS)}>
-              <View style={LibraryStyles.mainIconTxt}>
-                <View style={LibraryStyles.iconTxt}>
-                  <Icon
-                    name={
-                      dExpanded === true
-                        ? IconNames.CHEVRONDOWN
-                        : IconNames.CHEVRONFORWARD
-                    }
-                    size={IconSizes.SMALL}
-                    color={Colors.shadow}
-                    style={LibraryStyles.forwardIcon}
-                  />
-                  <Icon
-                    name={IconNames.IMAGES}
-                    size={IconSizes.SEMISMALL}
-                    color={Colors.black}
-                    style={LibraryStyles.forwardIcon}
-                  />
-                  <Text style={LibraryStyles.typeText}>
-                    {Strings.DOCUMENTS} ({docAttachments?.length})
-                  </Text>
-                </View>
-              </View>
-            </TouchableOpacity>
-            <View style={LibraryStyles.borderLine} />
-          </CollapseHeader>
-          <CollapseBody>
-            <View style={Workorderstyles.newViewTop}>
-              {dExpanded && (
-                <View style={Workorderstyles.imagesView}>
-                  {docAttachments?.length > 0 && (
-                    <View style={Workorderstyles.apiImage}>
-                      {docAttachments.slice(0, 3).map((data, index) => (
-                        <View
-                          style={Workorderstyles.mediaimageLeft}
-                          key={index}>
-                          <TouchableOpacity
-                            onPress={() => NavigateToImage(data, index)}>
-                            <Image
-                              key={data.id}
-                              source={{uri: data.thumbnail}}
-                              style={Workorderstyles.mediaImageStyle}
-                            />
-                          </TouchableOpacity>
                         </View>
-                      ))}
-                      <View>
-                        {docAttachments?.length > 3 && !imageViewExpanded && (
-                          <TouchableOpacity
-                            onPress={() => setimageViewExpanded(true)}
-                            style={Workorderstyles.newView}>
-                            <Image
-                              source={require('../../assets/Images/elipsehorizontal.png')}
-                              style={Workorderstyles.mediaimgthreedots}
-                            />
-                          </TouchableOpacity>
-                        )}
                       </View>
-                    </View>
-                  )}
-                </View>
-              )}
-              {imageViewExpanded && docAttachments.length > 1 && (
-                <View style={Workorderstyles.expandimagetagView}>
-                  {chunkArray(docAttachments?.slice(3), 3).map(
-                    (chunk, rowIndex) => (
-                      <View
-                        key={rowIndex}
-                        style={Workorderstyles.secondimgExpanded}>
-                        {chunk.map((it, index) => (
-                          <View style={Workorderstyles.newSubView} key={it.ID}>
-                            <TouchableOpacity
-                              onPress={() => NavigateToImage(it, index)}>
-                              <Image
-                                source={{uri: it.thumbnail}}
-                                style={Workorderstyles.mediaImageStyle}
-                              />
-                            </TouchableOpacity>
-                          </View>
-                        ))}
-                      </View>
-                    ),
-                  )}
-                  {imageViewExpanded === true && (
-                    <TouchableOpacity
-                      onPress={() => setimageViewExpanded(false)}
-                      style={Workorderstyles.newView}>
-                      <Icon
-                        name="chevron-up-outline"
-                        size={IconSizes.MEDIUM}
-                        color={Colors.black2}
-                        style={Workorderstyles.imgLstIcon}
-                      />
-                    </TouchableOpacity>
-                  )}
-                </View>
-              )}
-            </View>
-          </CollapseBody>
-        </Collapse>
+                    )}
+                  </View>
+                )}
+                {imageViewExpanded && docAttachments.length > 5 && (
+                  <View style={Workorderstyles.expandimagetagView}>
+                    {chunkArray(docAttachments?.slice(3), 3).map(
+                      (chunk, rowIndex) => (
+                        <View
+                          key={rowIndex}
+                          style={Workorderstyles.secondimgExpanded}>
+                          {chunk.map((it, index) => (
+                            <View
+                              style={Workorderstyles.newSubView}
+                              key={it.ID}>
+                              <TouchableOpacity
+                                onPress={() => NavigateToImage(it, index)}>
+                                <Image
+                                  source={{uri: it.thumbnail}}
+                                  style={Workorderstyles.mediaImageStyle}
+                                />
+                              </TouchableOpacity>
+                            </View>
+                          ))}
+                        </View>
+                      ),
+                    )}
+                    {imageViewExpanded === true && (
+                      <TouchableOpacity
+                        onPress={() => setimageViewExpanded(false)}
+                        style={Workorderstyles.newView}>
+                        <Icon
+                          name="chevron-up-outline"
+                          size={IconSizes.MEDIUM}
+                          color={Colors.black2}
+                          style={Workorderstyles.imgLstIcon}
+                        />
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                )}
+              </View>
+            </CollapseBody>
+          </Collapse>
 
-        {/* <Collapse
+          {/* <Collapse
           isExpanded={!NotesExpanded}
           onToggle={isExpanded => setNotesExpanded(isExpanded)}>
           <CollapseHeader>
@@ -470,8 +490,11 @@ const Library = ({route, navigation}) => {
             )}
           </CollapseBody>
         </Collapse> */}
-        <View style={LibraryStyles.bottomLineTop} />
-      </ScrollView>
+          <View style={LibraryStyles.bottomLineTop} />
+        </ScrollView>
+      ) : (
+        <Loader />
+      )}
       <WoListImageModal
         ImageModal={() => setImageModalVisible(false)}
         handleImage={ImageModalVisible}

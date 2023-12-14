@@ -54,12 +54,12 @@ const NoteEditDeleteModal = ({
               {
                 top: modalTopPosition,
                 height:
-                  userID === item.owner
+                  userID === item?.owner
                     ? noteEditDeleteHeight
                     : noteEditModalHeight,
               },
             ]}>
-            {userID === item.owner && (
+            {userID === item?.owner && (
               <TouchableOpacity
                 onPress={() => {
                   const {date_created, ...newItem} = item;
@@ -81,7 +81,7 @@ const NoteEditDeleteModal = ({
                 </View>
               </TouchableOpacity>
             )}
-            {userID === item.owner && (
+            {userID === item?.owner && (
               <TouchableOpacity onPress={() => setNoteDeleteModal(true)}>
                 <View style={WoDetailsStyles.iconandText}>
                   <Icon name="trash" size={IconSizes.SMALL} />
@@ -113,7 +113,7 @@ const NoteEditDeleteModal = ({
         handleModal={NoteshistoryModal}
         navigation={navigation}
         params={item}
-        dateCreated={item.date_created}
+        dateCreated={item?.date_created}
         onClose={onClose}
       />
 
@@ -121,9 +121,9 @@ const NoteEditDeleteModal = ({
         props={() => setNoteDeleteModal(false)}
         props3={noteDeleteModal}
         when={when}
-        owner={item.owner}
-        noteId={item.id}
-        content={item.content}
+        owner={item?.owner}
+        noteId={item?.id}
+        content={item?.content}
         navigation={navigation}
         params={params}
         onClose={onClose}

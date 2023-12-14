@@ -113,6 +113,12 @@ const AddNoteModal = ({
                             (tx, res) => {},
                           );
 
+                          const notesFinalArray = await getnotesDetails(
+                            sono,
+                            Item.work_order_workflow_id,
+                            Item.workorder_step_id,
+                          );
+
                           handleAddNoteModal();
                           // setDiscription('');
                           setisvalid(false);
