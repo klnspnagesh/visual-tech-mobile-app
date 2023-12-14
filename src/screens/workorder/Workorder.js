@@ -44,8 +44,8 @@ const Workorder = ({navigation, route}) => {
   const isFocused = useIsFocused();
   const [selectDateModalVisible, setSelectDateModalVisible] =
     React.useState(false);
-  const [start, setStart] = React.useState(null);
-  const [end, setEnd] = React.useState(null);
+  const [start, setStart] = React.useState(moment().format(FilterDate));
+  const [end, setEnd] = React.useState(moment().format(FilterDate));
 
   const handleSelectedDates = (start, end) => {
     filterWorkOrdersByDateRange(start, end);
@@ -169,9 +169,8 @@ const Workorder = ({navigation, route}) => {
     setLoading(true);
     if (internetConnection) {
       setLoading(true);
-      let FDate = moment().format(FilterDate);
       const user = await getUserFromStorageAsync(Strings.EMPID);
-      const res = await workorderListAsync(user,FDate,FDate);
+      const res = await workorderListAsync(user,end,start);
       const sorted = res.WorkOrderList?.sort((a, b) => b?.id - a?.id);
       console.log(sorted, 'workOrderArr');
 
@@ -185,7 +184,7 @@ const Workorder = ({navigation, route}) => {
         insertWorkorderlistFn(tx);
       });
     }
-  }, [insertWorkorderlistFn, internetConnection]);
+  }, [end, insertWorkorderlistFn, internetConnection, start]);
 
   useEffect(() => {
     setSearch('');
