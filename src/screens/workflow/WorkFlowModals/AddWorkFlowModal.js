@@ -106,16 +106,6 @@ const AddWorkFlowModal = ({
     const Today = new Date();
 
     insertData(selectedOptions, sono, user, Today).then(() => {
-      // All data has been inserted successfully.
-      // console.log('All data inserted successfully.');
-      // navigation.navigate(TOP_TABS_NAVIGATION, {
-      //   sono: route.sono,
-      //   custNo: route.custNo,
-      //   customerName: route.customerName,
-      //   jobStatus: route.jobStatus,
-      //   screenName: Strings.WORKFLOW,
-      // });
-
       setSelectedOptions([]);
       handleAddWorkFlowModal();
       handleWorkFlowHeaderModal();
@@ -158,7 +148,6 @@ const AddWorkFlowModal = ({
             Today,
           ],
           (_tx, wostep) => {
-            console.log(wostep, 'line264');
             tx.executeSql(
               'SELECT * FROM work_order_step',
               [],
@@ -166,7 +155,6 @@ const AddWorkFlowModal = ({
                 const woflowsteparray = [];
                 for (let i = 0; i < wostepsselection.rows.length; i++) {
                   woflowsteparray.push(wostepsselection.rows.item(i));
-                  // console.log(woflowsteparray, 'line296forloop');
                 }
               },
             );
@@ -187,31 +175,17 @@ const AddWorkFlowModal = ({
               // }
             }
           },
-          error => {
-            // console.log('Error inserting tag', error);
-          },
+          error => {},
         );
       });
-    } catch (error) {
-      // console.log(error, 'errorline390');
-    }
+    } catch (error) {}
   };
   function insertData(selectedOptions, sono, user, Today) {
-    console.log('insertData');
     return new Promise((resolve, reject) => {
       // const promises = [];
 
       selectedOptions.forEach(async (it, index) => {
-        // console.log(index, it, 'uiline237');
         let workorder_workflow_id = 0;
-        // console.log(
-        //   internetConnection,
-        //   sono,
-        //   it.workflow_name,
-        //   it.workflow_name,
-        //   it.workflow_id,
-        //   'internetConnectionline245',
-        // );
         if (internetConnection) {
           const res = await InsertWorkorderWorkFlow({
             work_order_id: JSON.parse(sono),
@@ -336,7 +310,6 @@ const AddWorkFlowModal = ({
             }
           }
         }
-        // console.log(workorder_workflow_id, 'workorder_workflow_idline260');
         //offline task
 
         // else {
@@ -357,7 +330,6 @@ const AddWorkFlowModal = ({
     // PostWorkFlows();
     const workflowres = await PostWorkFlows();
     // const res = await getdbdata();
-    // console.log(res, 'japan');
   };
 
   const handleOptionSelect = option => {

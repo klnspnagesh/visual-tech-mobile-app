@@ -167,7 +167,6 @@ const Workorder = ({navigation, route}) => {
       const user = await getUserFromStorageAsync(Strings.EMPID);
       const res = await workorderListAsync(user, end, start);
       const sorted = res.WorkOrderList?.sort((a, b) => b?.id - a?.id);
-      console.log(sorted, 'workOrderArr');
 
       setWorkOrderList(sorted);
       setWoListforFilter(sorted);
@@ -230,7 +229,6 @@ const Workorder = ({navigation, route}) => {
       const WoListByStatus = workOrderArr.filter(item =>
         status.includes(item.status),
       );
-      console.log(WoListByStatus, 'workOrderArr');
 
       setWorkOrderList(WoListByStatus);
     } else {
@@ -253,10 +251,8 @@ const Workorder = ({navigation, route}) => {
           wOStatusList.includes(item.status),
         );
         setWorkOrderList(WoListByStatus);
-        console.log(WoListByStatus, 'WoListByStatus');
       } else {
         setWorkOrderList(sorted);
-        console.log(sorted, 'WoListByStatus');
       }
       setWoListforFilter(sorted);
       setLoading(false);
