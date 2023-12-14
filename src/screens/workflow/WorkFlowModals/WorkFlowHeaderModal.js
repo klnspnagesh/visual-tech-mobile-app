@@ -5,18 +5,17 @@ import {
   Modal,
   TouchableOpacity,
   TouchableWithoutFeedback,
+  Image,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {
-  ModalPositions,
-  IconSizes,
-} from '../../../utils/Values';
+import {ModalPositions, IconSizes} from '../../../utils/Values';
 import {ToggleSwitchStyles} from '../ToggleSwitchStyles';
 import AddWorkFlowModal from './AddWorkFlowModal';
 import {shareFun} from '../../../services/WorkOrderService';
 import {Status, TAGSEARCH} from '../../../utils/constants';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import CustomIcon from '../../../components/atoms/CustomIcon';
+import WoStatusUpdateModal from './WoStatusUpdateModal';
 const GlobalSearchIcon = '../../../assets/Images/GlobalSearch.png';
 
 const WorkFlowHeaderModal = ({
@@ -33,10 +32,17 @@ const WorkFlowHeaderModal = ({
   };
   const [AddWorkFlowModalVisible, SetAddWorkFlowModalVisible] =
     React.useState(false);
+  const [workFlowStatusModalVisible, setWorkFlowStatusModalVisible] =
+    React.useState(false);
 
   const handleClick = () => {
     SetAddWorkFlowModalVisible(true);
     handleWorkFlowHeaderModal();
+  };
+
+  const handleUpdateStatus = () => {
+    setWorkFlowStatusModalVisible();
+    // handleWorkFlowHeaderModal();
   };
 
   return (
@@ -53,6 +59,17 @@ const WorkFlowHeaderModal = ({
             <TouchableWithoutFeedback
               style={ToggleSwitchStyles.wfHeadermodalView}>
               <View style={ToggleSwitchStyles.wfHeadermodalView}>
+                <TouchableOpacity onPress={handleUpdateStatus}>
+                  <View style={ToggleSwitchStyles.headerModal}>
+                    <Image
+                      source={require('../../../assets/Images/update.png')}
+                      style={ToggleSwitchStyles.woheaderupdateicon}
+                    />
+                    <Text style={ToggleSwitchStyles.sharetxt}>
+                      Update Status
+                    </Text>
+                  </View>
+                </TouchableOpacity>
                 <TouchableOpacity onPress={() => shareFun(item)}>
                   <View style={ToggleSwitchStyles.headerModal}>
                     <Icon
@@ -106,7 +123,11 @@ const WorkFlowHeaderModal = ({
           </View>
         </TouchableOpacity>
       </Modal>
-
+      <WoStatusUpdateModal
+        modalVisible={workFlowStatusModalVisible}
+        handleModal={() => setWorkFlowStatusModalVisible(false)}
+        navigation={navigation}
+      />
       <AddWorkFlowModal
         handleAddWorkFlowModal={() => SetAddWorkFlowModalVisible(false)}
         handleAddWorkFlowCloseModal={AddWorkFlowModalVisible}

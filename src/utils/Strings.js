@@ -207,6 +207,7 @@ export default {
   VIDEOBASED: 'VIDEO BASED',
   CURRENTEQUIPMENT: 'CURRENT EQUIPMENT',
   WORKORDERFILTER: 'Work Flow Step Filter',
+  WORKORDERSTATUS: 'Work Order Status',
 
   ADDWORKFLOWMODALDESC: 'Please select which workflow you would like to use.',
   ATOZ: 'Sort A to Z',

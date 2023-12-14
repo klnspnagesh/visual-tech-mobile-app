@@ -34,7 +34,7 @@ import SoStatusModal from './SoStatusModal';
 import WorkFlowHeaderModal from '../../screens/workflow/WorkFlowModals/WorkFlowHeaderModal';
 import DetailHeaderModal from '../../screens/workorderdetails/modals/DetailHeaderModal';
 const FilterMain = '../../assets/Images/FilterIcon.png';
-import WorkFlowFilterModal from '../../screens/workflow/WorkFlowModals/WorkFlowFilterModal';
+import WorkFlowFilterModal from '../../screens/workflow/WorkFlowModals/WoStatusUpdateModal';
 import LibraryFilterModal from '../../screens/library/modals/LibraryFilterModal';
 import {useIsFocused} from '@react-navigation/native';
 
@@ -61,19 +61,22 @@ const EquipDynamicHeader = ({route, navigation, title}) => {
   };
   const getActionOnHeader = () => {
     title === Strings.WODETAIL
-    ? setDetailsHeaderModalVisable(true)
-    : title === Strings.WOWORKFLOW
-    ? setWorkFlowsHeaderModalVisable(true)
-    : title === Strings.WOLIBRARY
-    && setLibraryHeaderModalVisable(true);
+      ? setDetailsHeaderModalVisable(true)
+      : title === Strings.WOWORKFLOW
+      ? setWorkFlowsHeaderModalVisable(true)
+      : title === Strings.WOLIBRARY && setLibraryHeaderModalVisable(true);
   };
 
   React.useEffect(() => {
     prevStatus === Status.TO_DO ? setAction(true) : setAction(false);
     setFilterIconVisable(
-      title === Strings.WOWORKFLOW ? true :
-      title === Strings.WOLIBRARY ? false :
-      (title === Strings.WODETAIL ? (setDetailsHeaderModalVisable(false), false) : false)
+      title === Strings.WOWORKFLOW
+        ? true
+        : title === Strings.WOLIBRARY
+        ? false
+        : title === Strings.WODETAIL
+        ? (setDetailsHeaderModalVisable(false), false)
+        : false,
     );
     setPrevStatus(route?.jobStatus);
   }, [prevStatus, isFocused, title, route?.jobStatus]);
@@ -215,7 +218,7 @@ const styles = StyleSheet.create({
     fontSize: FontsValues.SMALL,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
-    marginTop:5,
+    marginTop: 5,
   },
   woView: {
     flexDirection: FlexProps.DIRECTIONROW,

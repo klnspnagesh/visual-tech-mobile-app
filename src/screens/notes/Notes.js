@@ -241,6 +241,7 @@ const Notes = ({route, navigation}) => {
             <Loader />
           </View>
         )}
+        <View style={{marginBottom: 90}}></View>
       </View>
       <NoteSearchHeaderModal
         visible={notesSearchModalVisible}

@@ -34,11 +34,11 @@ import SoStatusModal from './SoStatusModal';
 import WorkFlowHeaderModal from '../../screens/workflow/WorkFlowModals/WorkFlowHeaderModal';
 import DetailHeaderModal from '../../screens/workorderdetails/modals/DetailHeaderModal';
 const FilterMain = '../../assets/Images/FilterIcon.png';
-import WorkFlowFilterModal from '../../screens/workflow/WorkFlowModals/WorkFlowFilterModal';
+import WorkFlowFilterModal from '../../screens/workflow/WorkFlowModals/WoStatusUpdateModal';
 import LibraryFilterModal from '../../screens/library/modals/LibraryFilterModal';
 import {useIsFocused} from '@react-navigation/native';
 
-const DynamicHeader = ({route, navigation, title,handleWoStatusFun}) => {
+const DynamicHeader = ({route, navigation, title, handleWoStatusFun}) => {
   const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(route?.jobStatus);
   const [action, setAction] = React.useState(false);
@@ -75,7 +75,6 @@ const DynamicHeader = ({route, navigation, title,handleWoStatusFun}) => {
   };
 
   React.useEffect(() => {
-
     route?.jobStatus === Status.TO_DO ? setAction(true) : setAction(false);
 
     if (title === Strings.WOWORKFLOW) {
@@ -191,11 +190,11 @@ const DynamicHeader = ({route, navigation, title,handleWoStatusFun}) => {
           isFocused={isFocused}
           isSearch={'GLOBAL_SEARCH'}
         />
-        <WorkFlowFilterModal
+        {/* <WorkFlowFilterModal
           modalVisible={filterHeaderModalVisable}
           handleModal={() => setFilterHeaderModalVisable(false)}
           navigation={navigation}
-        />
+        /> */}
         <LibraryFilterModal
           ModalVisible={() => setLibraryHeaderModalVisable(false)}
           handleModal={libraryHeaderModalVisable}

@@ -46,7 +46,7 @@ export const ToggleSwitchStyles = StyleSheet.create({
   },
   wfHeadermodalView: {
     backgroundColor: Colors.white,
-    height: 100,
+    height: 130,
     width: 140,
     borderRadius: 10,
     marginTop: '2.5%',
@@ -393,6 +393,8 @@ export const ToggleSwitchStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
   },
   woheadericon: {marginTop: 9, marginLeft: 4},
+  woheaderupdateicon: {marginTop: 12, marginLeft: 4},
+  statusChange: {marginLeft: 4, marginTop: 3},
   sharetxt: {
     marginTop: 10,
     fontSize: 14,
@@ -402,7 +404,11 @@ export const ToggleSwitchStyles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   addIcon: {marginTop: 9, marginLeft: 4, color: Colors.details},
-  headermodalsearchicon: {marginTop: 10, marginLeft: 6,    width: 20,
+  headermodalsearchicon: {
+    marginTop: 10,
+    marginLeft: 6,
+    width: 20,
     height: 20,
-    resizeMode: AttachmentDimensions.RESIZEMODE},
+    resizeMode: AttachmentDimensions.RESIZEMODE,
+  },
 });
