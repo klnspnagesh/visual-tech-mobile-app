@@ -7,12 +7,12 @@ import {
 } from 'react-native';
 import React from 'react';
 import {CommunicationTypeModalStyle} from './CommunicationTypeModalStyle';
-import {CALLS, CHATS, ComType, EMAILS} from '../../../../utils/constants';
+import {ComType} from '../../../../utils/constants';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {IconSizes} from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
 
-let statusArr = '';
+let statusArr = [];
 
 const CommunicationTypeModal = ({Visible, closeModal, handleCommType}) => {
   const [isChats, setIsChats] = React.useState(false);
@@ -23,27 +23,27 @@ const CommunicationTypeModal = ({Visible, closeModal, handleCommType}) => {
     switch (status) {
       case ComType.CHATS:
         setIsChats(!isChats);
-        setIsCalls(false);
-        setIsEmail(false);
-        !isChats ? (statusArr = CHATS) : (statusArr = '');
+        !isChats
+          ? (statusArr = [...statusArr, status])
+          : (statusArr = statusArr.filter(element => element !== status));
         break;
       case ComType.CALLS:
         setIsCalls(!isCalls);
-        setIsChats(false);
-        setIsEmail(false);
-        !isCalls ? (statusArr = CALLS) : (statusArr = '');
+        !isCalls
+          ? (statusArr = [...statusArr, status])
+          : (statusArr = statusArr.filter(element => element !== status));
         break;
       case ComType.EMAIL:
         setIsEmail(!isEmail);
-        setIsChats(false);
-        setIsCalls(false);
-        !isEmail ? (statusArr = EMAILS) : (statusArr = '');
+        !isEmail
+          ? (statusArr = [...statusArr, status])
+          : (statusArr = statusArr.filter(element => element !== status));
         break;
       default:
         setIsChats(false);
         setIsCalls(false);
         setIsEmail(false);
-        statusArr = '';
+        statusArr = [];
         break;
     }
     handleCommType(statusArr);

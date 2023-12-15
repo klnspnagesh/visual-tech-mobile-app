@@ -1,5 +1,6 @@
 apply plugin: "com.android.application"
 apply plugin: "com.facebook.react"
+apply plugin: 'com.google.gms.google-services'
 apply plugin: 'ly.img.android.sdk'
 apply plugin: 'kotlin-android'
 imglyConfig {
@@ -157,7 +158,7 @@ android {
         release {
             // Caution! In production, you need to generate your own keystore file.
             // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.debug            
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
         }
@@ -179,11 +180,11 @@ android {
         }
     }
 }
-
 dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
+    implementation project(':react-native-push-notification')
     implementation("com.facebook.react:react-android")
-
+implementation platform('com.google.firebase:firebase-bom:32.2.0')
     implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.0.0")
 
 

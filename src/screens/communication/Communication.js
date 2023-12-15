@@ -20,22 +20,22 @@ import {
   EMAIL,
   PASSWORD,
   FilterDate,
-  CHATS,
-  CALLS,
   TWILIO_TOKEN,
   NO_CONVERSATIONS,
   FilterDate2,
   COVFILTERDATE,
   TODAY,
   YESTERDAY,
-  EMAILS,
   ADDEMAIL,
-  ADDCALL,
   ADDTECHNICIAN,
+  CALL_TYPE,
+  CHAT_TYPE,
+  ComType,
 } from '../../utils/constants';
 import {readMailsFromCust} from '../../services/AuthService';
 import ActionButton from 'react-native-action-button';
 import {SubNavigation} from '../../navigation/SubNavigation';
+import CallConfirmationModal from './modals/CallConfirmationModal/CallConfirmationModal';
 
 const CHAT_ICON = require('../../assets/Images/FocussedChat.png');
 const EMAIL_ICON = require('../../assets/Images/EmailIcon.png');
@@ -46,6 +46,7 @@ const Communication = ({route, navigation}) => {
   const [search, setSearch] = useState('');
   const [token, setToken] = useState('');
   const [loading, setLoading] = useState(false);
+  const [callConfirmation, setCallConfirmation] = useState(false);
   const [cTypeModal, setCTypeModal] = React.useState(false);
   const [cStatusModal, setCStatusModal] = React.useState(false);
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
@@ -55,7 +56,6 @@ const Communication = ({route, navigation}) => {
   const [tempSearchArr, setTempSearchArr] = useState([]);
 
   const sortByDateList = list => {
-    console.log(list);
     setLoading(true);
     const Today = new Date();
     const Yesterday = new Date().setDate(Today.getDate() - 1);
@@ -169,7 +169,7 @@ const Communication = ({route, navigation}) => {
     const conversationArr = conversationList.items.sort(
       (a, b) => new Date(b.dateCreated) - new Date(a.dateCreated),
     );
-    sortByDateList(conversationArr);
+    return conversationArr;
   };
 
   const sortEmailByDate = async () => {
@@ -185,20 +185,24 @@ const Communication = ({route, navigation}) => {
     sortByDateList(emailArr);
   };
 
-  const handleCommListByType = type => {
-    setFilteredConv([]);
-    if (type === CHATS) {
-      sortChatsByDate();
-      setCTypeModal(false);
-    } else if (type === CALLS) {
-      setFilteredConv([]);
-      setCTypeModal(false);
-    } else if (type === EMAILS) {
-      sortEmailByDate();
-      setCTypeModal(false);
+  const callConfirmationFun = () => {
+    setCallConfirmation(!callConfirmation);
+  };
+
+  const handleCommListByType = async type => {
+    let ComTypeArr = [];
+    if (type.length > 0) {
+      if (type.includes(ComType.CHATS)) {
+        const CovArr = await sortChatsByDate();
+        ComTypeArr = [...ComTypeArr, ...CovArr];
+      }
+      if (type.includes(ComType.EMAIL)) {
+        const emailArr = await sortEmailByDate();
+        ComTypeArr = [...ComTypeArr, ...emailArr];
+      }
+      sortByDateList(ComTypeArr);
     } else {
       getConverstaionList();
-      setCTypeModal(false);
     }
   };
 
@@ -222,6 +226,14 @@ const Communication = ({route, navigation}) => {
     sortByDateList(searchResults);
   };
 
+  const navToAddTechnicianCall = () => {
+    SubNavigation({
+      to: ADDTECHNICIAN,
+      params: {type: CALL_TYPE},
+      navigation: navigation,
+    });
+    callConfirmationFun();
+  };
   return (
     <SafeAreaView style={CommunicationsStyles.mainView}>
       <Header
@@ -302,13 +314,7 @@ const Communication = ({route, navigation}) => {
         </ActionButton.Item>
         <ActionButton.Item
           buttonColor={Colors.FAB_BTNCOLOR}
-          onPress={() =>
-            SubNavigation({
-              to: ADDCALL,
-              params: '',
-              navigation: navigation,
-            })
-          }
+          onPress={callConfirmationFun}
           size={30}>
           <Image
             source={CALL_ICON}
@@ -320,7 +326,7 @@ const Communication = ({route, navigation}) => {
           onPress={() =>
             SubNavigation({
               to: ADDTECHNICIAN,
-              params: '',
+              params: {type: CHAT_TYPE},
               navigation: navigation,
             })
           }
@@ -345,6 +351,11 @@ const Communication = ({route, navigation}) => {
       <CommunicationStatusModal
         Visible={cStatusModal}
         closeModal={() => setCStatusModal(false)}
+      />
+      <CallConfirmationModal
+        closeModal={callConfirmationFun}
+        Visible={callConfirmation}
+        addTechnicianCallFun={navToAddTechnicianCall}
       />
     </SafeAreaView>
   );

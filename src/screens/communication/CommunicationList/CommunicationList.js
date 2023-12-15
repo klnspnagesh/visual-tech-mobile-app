@@ -5,7 +5,7 @@ import CustomText from '../../../components/atoms/CustomText';
 import {CommunicationListStyles} from './CommunicationListStyles';
 import {COM_TAB} from '../../../utils/constants';
 
-const CommunicationList = ({conversations, navigation, token}) => {
+const CommunicationList = ({conversations, params, navigation, token}) => {
   const renderHeader = ({section}) => {
     return (
       <CustomText

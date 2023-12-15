@@ -6,9 +6,12 @@ import Workorder from '../screens/workorder/Workorder';
 import Communication from '../screens/communication/Communication';
 import Mediacenter from '../screens/mediacenter/Mediacenter';
 import {
+  CHANNEL_ID,
+  CHATSCREEN,
   COMMUNICATION,
   EMP_NAME,
   MEDIA_FILE,
+  VIDEOROOM,
   WORK_ORDER,
 } from '../utils/constants';
 import Colors from '../utils/Colors';
@@ -18,8 +21,17 @@ import {
   getUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../services/LocalStorage';
-import {generateTokenAsync} from '../services/AuthService';
+import {
+  addDeviceDetailsfun,
+  generateTokenAsync,
+  generateVideoToken,
+} from '../services/AuthService';
 import {FlexProps} from '../utils/Values';
+import PushNotification, {Importance} from 'react-native-push-notification';
+import {firebase} from '@react-native-firebase/messaging';
+import CheckPermissions from '../components/organisms/CheckPermissions';
+import {SubNavigation} from './SubNavigation';
+import DeviceInfo from 'react-native-device-info';
 
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName) => {
@@ -70,7 +82,80 @@ const BottomtabsNavigation = ({navigation}) => {
 
   useEffect(() => {
     getToken();
-  }, [getToken]);
+    PushNotification.configure({
+      onRegister: async function (token) {
+        const deviceName = await DeviceInfo.getDeviceName();
+        const inpObj = {
+          name: deviceName,
+          device_id: token.token,
+        };
+        const addDeviceToServer = await addDeviceDetailsfun(inpObj);
+        await saveUserInLocalStorageAsync(token.token, 'DeviceId');
+      },
+      onNotification: async function (notification) {
+        if (notification.userInteraction === true) {
+          if (notification.data.type === VIDEOROOM) {
+            const userId = await getUserFromStorageAsync(EMP_NAME);
+            const {roomname} = notification.data;
+            CheckPermissions(async () => {
+              const data = await generateVideoToken(userId, roomname);
+              if (data.token) {
+                const token = data.token;
+                navigation.navigate(notification.data.type, {
+                  roomname,
+                  token,
+                });
+                SubNavigation({
+                  to: VIDEOROOM,
+                  params: {chatId: notification.data.conversationId},
+                  navigation: navigation,
+                });
+              }
+            });
+          } else {
+            SubNavigation({
+              to: CHATSCREEN,
+              params: {chatId: notification.data.conversationId},
+              navigation: navigation,
+            });
+          }
+        }
+      },
+      permissions: {
+        alert: true,
+        badge: true,
+        sound: true,
+      },
+      popInitialNotification: true,
+      requestPermissions: true,
+    });
+    firebase.messaging().onMessage(async message => {
+      PushNotification.localNotification({
+        channelId: CHANNEL_ID,
+        title: message?.notification?.title,
+        message: message?.notification?.body,
+        data: message?.data,
+        vibrate: true,
+        importance: Importance.HIGH,
+        foreground: true,
+        invokeApp: false,
+      });
+    });
+
+    firebase.messaging().onNotificationOpenedApp(async message => {
+      PushNotification.localNotification({
+        channelId: CHANNEL_ID,
+        title: message?.notification?.title,
+        message: message?.notification?.body,
+        data: message?.data,
+        vibrate: true,
+        foreground: true,
+        importance: Importance.HIGH,
+        // actions: ['Accept', 'Reject'],
+        invokeApp: false,
+      });
+    });
+  }, [getToken, navigation]);
 
   return (
     <View style={styles.bottomTabContainer}>

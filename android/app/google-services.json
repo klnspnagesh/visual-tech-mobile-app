@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "262843327310",
+    "project_id": "visualtech-6a646",
+    "storage_bucket": "visualtech-6a646.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:262843327310:android:e3318f3228539869e5341f",
+        "android_client_info": {
+          "package_name": "com.vtmapp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "262843327310-38ik05uvfgntkv0tdsa0mrf51pjfcmh6.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCqhstqQRsrHNGphaav5GkjfW2rkmtS6bM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "262843327310-38ik05uvfgntkv0tdsa0mrf51pjfcmh6.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

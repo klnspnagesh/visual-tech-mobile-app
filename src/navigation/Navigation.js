@@ -24,9 +24,9 @@ import {
   ADDEDITNOTE,
   TOP_TABS_NAVIGATION,
   ADDTECHNICIAN,
-  ADDCALL,
   ADDEMAIL,
   CHATSCREEN,
+  VIDEOROOM,
   TAGSEARCH,
   INFO_CUSTOMER,
   LIBRARY_CUSTOMER,
@@ -37,13 +37,13 @@ import TopTabsNavigation from '../navigation/TopTabsNavigation';
 import TopCustTabsNavigation from './TopCustTabsNavigation';
 import DynamicHeader from '../components/molecules/DynamicHeader';
 import AddTechnician from '../screens/communication/Chats/AddTechnician';
-import AddCall from '../screens/communication/Calls/AddCall';
 import AddEmail from '../screens/communication/Emails/AddEmail';
 import ChatScreen from '../screens/communication/Chats/ChatScreen/ChatScreen';
 import InternetConnectionAlert from 'react-native-internet-connection-alert';
 import {getUserFromStorageAsync} from '../services/LocalStorage';
 import Strings from '../utils/Strings';
 import Colors from '../utils/Colors';
+import Videoroom from '../screens/communication/Calls/Videoroom';
 import TagSearch from '../screens/workorder/search/TagSearch';
 import CustInfo from '../screens/customer/info/CustInfo';
 import CustLibrary from '../screens/customer/library/CustLibrary';
@@ -236,8 +236,8 @@ const Navigation = () => {
               }}
             />
             <Stack.Screen
-              name={ADDCALL}
-              component={AddCall}
+              name={VIDEOROOM}
+              component={Videoroom}
               options={{
                 headerShown: true,
               }}

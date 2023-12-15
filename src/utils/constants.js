@@ -1,21 +1,58 @@
+import moment from 'moment';
 import {Dimensions} from 'react-native';
 export const DEV_NINEPACK_URL = 'https://dev-api.9packsoftware.com';
 export const DEV_NINEPACK_URL_SHARE = 'https://dev-app.9packsoftware.com';
+export const FIREBASE_PUSH_NOTIFICATION = 'https://fcm.googleapis.com/fcm/send';
+export const DEVICE_DETAILS_LIST = '/maintenance/device/details/fetch';
+export const DEVICE_DETAIL_ADD = '/maintenance/device/details/add';
 export const CONTENT_TYPE = 'application/json';
 export const ACCEPT = 'application/json';
 export const EMP_NAME = 'EmpName';
 export const TOKEN = 'Token';
-
+export const COFIRMATION_COMMUNICATION_TYPE =
+  'Would you like to proceed with..';
+export const VC_ICON_SIZE = 25;
+export const VC_MIC = 'mic';
+export const VC_MIC_OFF = 'mic-off';
+export const VC_CALL = 'call';
+export const VC_CAMERA_REV = 'camera-reverse';
+export const VC_ROOM_CONNECT = 'connected';
+export const VC_ROOM_CONNECTING = 'connecting';
 export const WINDOWWIDTH = Dimensions.get('window').width;
 export const WINDOWHEIGHT = Dimensions.get('window').height;
-
+export const CHANNEL_ID = 'VISUAL_TECH';
+export const CHANNEL_NAME = 'NINE_PACK';
+export const CHANNEL_DES = 'A channel to categorise your notifications';
+export const CHANNEL_SOUND = 'default';
+export const ROOM_NAME =
+  'vcall' +
+  moment(new Date()).format('MMDDYYYY') +
+  new Date().getMilliseconds();
+export const MSG_ADDED = 'messageAdded';
+export const PN_BODY = 'calling..';
 export const APIMETHODS = {
   GET: 'GET',
   POST: 'POST',
   PUT: 'PUT',
   DELETE: 'DELETE',
 };
-
+export const PRESENTATIONSTYLE = 'fullScreen';
+export const COPYTO = 'cachesDirectory';
+export const USERCANCELCAMERA = 'User cancelled camera picker';
+export const CAMERANOTAVAILABLE = 'Camera not available on device';
+export const CAMERAUNAVAIL = 'camera_unavailable';
+export const CAMERAPERMISSIONS = 'permission';
+export const CAMERAPERMISSIONERROR = 'Permission not satisfied';
+export const OTHERS = 'others';
+export const PICK_MEDIA = {
+  JPG: 'image/jpg',
+  JPEG: 'image/jpeg',
+  PNG: 'image/png',
+  PDF: 'application/pdf',
+  MP4: 'video/mp4',
+};
+export const BEGINCHATERROR = 'Please select at least one participant.';
+export const FORMDATAFILE = 'file';
 export const Status = {
   TO_DO: 'To Do',
   IN_PROGRESS: 'In Progress',
@@ -94,7 +131,7 @@ export const SUPPORT_CHATS = 'SUPPORT_CHATS';
 export const ADDEDITNOTE = 'AddEditNote';
 export const NOTEEDITDELETEMODAL = 'NoteEditDeleteModal';
 export const ADDTECHNICIAN = 'AddTechnician';
-export const ADDCALL = 'AddCall';
+export const VIDEOROOM = 'VideoRoom';
 export const ADDEMAIL = 'AddEmail';
 export const CHATSCREEN = 'ChatScreen';
 export const WORK_ORDER = 'work order';
@@ -147,9 +184,14 @@ export const CANCEL = 'CANCEL';
 export const BEGIN_CHAT = 'BEGIN CHAT';
 export const BEGIN_CALL = 'BEGIN CALL';
 export const BEGIN_EMAIL = 'BEGIN EMAIL';
+export const CALL_TYPE = 'Call';
+export const CHAT_TYPE = 'Chat';
 export const CREATECHAT_ENDPOINT = '/communication/create';
 export const ADDPARCIPANT_ENDPOINT = '/communication/conversation';
 export const INPUT_EMPTY = 'Input should not be empty';
+export const VIDEO_TOKEN_ENDPOINT = '/communication/video/auth';
+export const FIREBASE_SERVER_KEY =
+  'key=AAAAPTKu404:APA91bGHbY6bSd30GcoaOHM4H5fk_5WjZxMMV-xpld2PkCs9rixfqlk3xlmVQs_3H8XVo_K9cq6MiiGsCSAOagQ3mCULV5kSlW0G2MU-yzwjOOgn69fXhjYTQir1UrgwuuQNncLZGNYk';
 export const STATIC_EMIAL = 'mailto:recipient@example.com';
 export const DETAILS_PAGE = 'Details';
 export const COM_TAB = 'Communications Tab';

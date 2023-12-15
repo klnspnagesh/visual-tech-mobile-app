@@ -11,7 +11,13 @@ export const ChatScreenStyle = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  textInput: {width: '50%', height: 40, paddingLeft: 12, color: Colors.black2},
+  textInput: {
+    width: '100%',
+    height: 40,
+    paddingLeft: 12,
+    color: Colors.black2,
+    paddingHorizontal: 0,
+  },
   textInputView: {
     width: '70%',
     height: 40,
@@ -32,7 +38,7 @@ export const ChatScreenStyle = StyleSheet.create({
     width: '95%',
     alignSelf: 'center',
     flexDirection: 'row',
-    marginBottom: 20,
+    marginBottom: 30,
     justifyContent: 'space-around',
   },
   flatListView: {flex: 0.95, marginBottom: 10, marginTop: 10},
