@@ -198,3 +198,4 @@ export const FIREBASE_SERVER_KEY =
 export const STATIC_EMIAL = 'mailto:recipient@example.com';
 export const DETAILS_PAGE = 'Details';
 export const COM_TAB = 'Communications Tab';
+export const ADDCALL = 'AddCall';

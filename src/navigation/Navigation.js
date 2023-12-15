@@ -24,9 +24,9 @@ import {
   ADDEDITNOTE,
   TOP_TABS_NAVIGATION,
   ADDTECHNICIAN,
+  VIDEOROOM,
   ADDEMAIL,
   CHATSCREEN,
-  VIDEOROOM,
   TAGSEARCH,
   INFO_CUSTOMER,
   LIBRARY_CUSTOMER,
@@ -34,7 +34,6 @@ import {
   TOP_CUST_TABS_NAVIGATION,
   PDFVIEW,
   DBTRANSACTION,
-  ADDCALL,
 } from '../utils/constants';
 import TopTabsNavigation from '../navigation/TopTabsNavigation';
 import TopCustTabsNavigation from './TopCustTabsNavigation';
@@ -45,7 +44,6 @@ import ChatScreen from '../screens/communication/Chats/ChatScreen/ChatScreen';
 import {getUserFromStorageAsync} from '../services/LocalStorage';
 import Strings from '../utils/Strings';
 import Colors from '../utils/Colors';
-import Videoroom from '../screens/communication/Calls/Videoroom';
 import TagSearch from '../screens/workorder/search/TagSearch';
 import CustInfo from '../screens/customer/info/CustInfo';
 import CustLibrary from '../screens/customer/library/CustLibrary';
@@ -59,6 +57,7 @@ import EquipmentNotes from '../screens/equipment/notes/EquipmentNotes';
 import EquipmentWorkFlows from '../screens/equipment/workflows/EquipmentWorkFlows';
 import TopEquipTabsNavigation from './TopEquipTabsNavigation';
 import WorkorderHistory from '../screens/customer/info/wohistory/WorkorderHistory';
+import Videoroom from '../screens/communication/Calls/Videoroom';
 const Stack = createNativeStackNavigator();
 
 const AuthStack = () => (
@@ -83,64 +82,8 @@ const AuthStack = () => (
 const HomepageStack = () => (
   <Stack.Navigator initialRouteName={BOTTOM_TAB_NAVIGATION}>
     <Stack.Screen
-      name={LOGIN}
-      component={Login}
-      options={{
-        headerShown: false,
-      }}
-    />
-    <Stack.Screen
-      name={'EQUIPMENT_INFO'}
-      component={EquipmentInfo}
-      options={{
-        headerShown: false,
-      }}
-    />
-    <Stack.Screen
-      name={'EQUIPMENT_LIBRARY'}
-      component={EquipmentLibrary}
-      options={{
-        headerShown: false,
-      }}
-    />
-    <Stack.Screen
-      name={'EQUIPMENT_NOTES'}
-      component={EquipmentNotes}
-      options={{
-        headerShown: false,
-      }}
-    />
-    <Stack.Screen
-      name={'EQUIPMENT_WORKFLOWS'}
-      component={EquipmentWorkFlows}
-      options={{
-        headerShown: false,
-      }}
-    />
-    <Stack.Screen
-      name={'TOP_EQUIP_TABS_NAVIGATION'}
-      component={TopEquipTabsNavigation}
-      options={{
-        headerShown: false,
-      }}
-    />
-    <Stack.Screen
-      name={FORGET_PASSWORD}
-      component={ForgetPassword}
-      options={{
-        headerShown: false,
-      }}
-    />
-    <Stack.Screen
       name={NOTES}
       component={Notes}
-      options={{
-        headerShown: false,
-      }}
-    />
-    <Stack.Screen
-      name={SUPPORT_CHATS}
-      component={SupportChats}
       options={{
         headerShown: false,
       }}
@@ -169,6 +112,13 @@ const HomepageStack = () => (
     <Stack.Screen
       name={TAGSEARCH}
       component={TagSearch}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={SUPPORT_CHATS}
+      component={SupportChats}
       options={{
         headerShown: false,
       }}
@@ -222,6 +172,7 @@ const HomepageStack = () => (
         headerShown: false,
       }}
     />
+
     <Stack.Screen
       name={SETTINGS_CUSTOMER}
       component={CustSettings}
@@ -241,134 +192,6 @@ const HomepageStack = () => (
       component={Videoroom}
       options={{
         headerShown: true,
-      }}
-    />
-    <Stack.Screen
-      name={TOP_CUST_TABS_NAVIGATION}
-      component={TopCustTabsNavigation}
-      options={{
-        headerShown: false,
-      }}
-    />
-    <Stack.Screen
-      name={ADDEMAIL}
-      component={AddEmail}
-      options={{
-        headerShown: true,
-      }}
-    />
-    <Stack.Screen
-      name={CHATSCREEN}
-      component={ChatScreen}
-      options={{
-        headerShown: false,
-      }}
-    />
-
-    <Stack.Screen
-      name={NOTES}
-      component={Notes}
-      options={{
-        headerShown: false,
-      }}
-    />
-    <Stack.Screen
-      name={ADDEDITNOTE}
-      component={AddEditNote}
-      options={{
-        headerShown: false,
-      }}
-    />
-    <Stack.Screen
-      name={WORKFLOW}
-      component={WorkFlow}
-      options={{
-        headerShown: true,
-      }}
-    />
-    <Stack.Screen
-      name={LIBRARY}
-      component={Library}
-      options={{
-        headerShown: true,
-      }}
-    />
-    <Stack.Screen
-      name={TAGSEARCH}
-      component={TagSearch}
-      options={{
-        headerShown: false,
-      }}
-    />
-    <Stack.Screen
-      name={SUPPORT_CHATS}
-      component={SupportChats}
-      options={{
-        headerShown: false,
-      }}
-    />
-    <Stack.Screen
-      name={EQUIPMENT}
-      component={Equipment}
-      options={{
-        headerShown: false,
-      }}
-    />
-    <Stack.Screen
-      name={CUSTOMER}
-      component={Customer}
-      options={{
-        headerShown: true,
-      }}
-    />
-    <Stack.Screen
-      name={BOTTOM_TAB_NAVIGATION}
-      component={BottomtabsNavigation}
-      options={{
-        headerShown: false,
-      }}
-    />
-    <Stack.Screen
-      name={TOP_TABS_NAVIGATION}
-      component={TopTabsNavigation}
-      options={{
-        headerShown: false,
-      }}
-    />
-    <Stack.Screen
-      name={DYNAMIC_HEADER}
-      component={DynamicHeader}
-      options={{
-        headerShown: false,
-      }}
-    />
-    <Stack.Screen
-      name={INFO_CUSTOMER}
-      component={CustInfo}
-      options={{
-        headerShown: false,
-      }}
-    />
-    <Stack.Screen
-      name={LIBRARY_CUSTOMER}
-      component={CustLibrary}
-      options={{
-        headerShown: false,
-      }}
-    />
-
-    <Stack.Screen
-      name={SETTINGS_CUSTOMER}
-      component={CustSettings}
-      options={{
-        headerShown: false,
-      }}
-    />
-    <Stack.Screen
-      name={ADDTECHNICIAN}
-      component={AddTechnician}
-      options={{
-        headerShown: false,
       }}
     />
     <Stack.Screen
