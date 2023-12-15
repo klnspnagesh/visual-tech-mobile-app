@@ -12,9 +12,15 @@ import {
   TOKEN,
   CREATECHAT_ENDPOINT,
   ADDPARCIPANT_ENDPOINT,
+  VIDEO_TOKEN_ENDPOINT,
+  FIREBASE_SERVER_KEY,
+  FIREBASE_PUSH_NOTIFICATION,
+  DEVICE_DETAILS_LIST,
+  DEVICE_DETAIL_ADD,
 } from '../utils/constants';
 import {saveUserInLocalStorageAsync} from './LocalStorage';
 import {getUserFromStorageAsync} from './LocalStorage';
+import DeviceInfo from 'react-native-device-info';
 
 export const loginAsync = async (username, password, companyId) => {
   try {
@@ -125,8 +131,8 @@ export const getContactsAsync = async () => {
     })
     .then(resp => resp.json())
     .then(resJson => {
-      if (resJson.result.data.technician.length > 0) {
-        const technicians = resJson.result.data.technician.filter(item => {
+      if (resJson?.data?.length > 0) {
+        const technicians = resJson.data.filter(item => {
           return item.name !== '' && item;
         });
         return technicians;
@@ -211,6 +217,55 @@ export const addParticipant = async (token, user) => {
   return res;
 };
 
+export const generateVideoToken = async (user, room) => {
+  const res = await RNFetchBlob.config({
+    trusty: true,
+  })
+    .fetch(
+      APIMETHODS.POST,
+      DEV_NINEPACK_URL + VIDEO_TOKEN_ENDPOINT,
+      {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+      },
+      JSON.stringify({
+        room: room,
+        identity: user,
+      }),
+    )
+    .then(resp => resp.json())
+    .then(resJson => {
+      return resJson.content;
+    })
+    .catch(err => {
+      return err.success;
+    });
+  return res;
+};
+
+export const pushnotifcationasync = async inpObj => {
+  try {
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(
+        APIMETHODS.POST,
+        FIREBASE_PUSH_NOTIFICATION,
+        {
+          'Content-Type': CONTENT_TYPE,
+          Authorization: FIREBASE_SERVER_KEY,
+        },
+        JSON.stringify(inpObj),
+      )
+
+      .then(resp => resp.json())
+      .then(resJson => {
+        return resJson;
+      })
+      .catch(_err => {});
+    return res;
+  } catch (error) {}
+};
 export const getMediaCenterGalleryAsync = async user => {
   const token = await getUserFromStorageAsync(TOKEN);
   const res = await RNFetchBlob.config({
@@ -231,4 +286,48 @@ export const getMediaCenterGalleryAsync = async user => {
     })
     .catch(_err => {});
   return res;
+};
+
+export const getDeviceDetailsList = async () => {
+  const token = await getUserFromStorageAsync(TOKEN);
+  const res = await RNFetchBlob.config({
+    trusty: true,
+  })
+    .fetch(APIMETHODS.GET, DEV_NINEPACK_URL + DEVICE_DETAILS_LIST, {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `Bearer ${token}`, // Add the authorization token here
+    })
+    .then(resp => resp.json())
+    .then(resJson => {
+      return resJson.data;
+    })
+    .catch(_err => {});
+  return res;
+};
+
+export const addDeviceDetailsfun = async inpObj => {
+  const token = await getUserFromStorageAsync(TOKEN);
+  try {
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(
+        APIMETHODS.POST,
+        DEV_NINEPACK_URL + DEVICE_DETAIL_ADD,
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${token}`, // Add the authorization token here
+        },
+        JSON.stringify(inpObj),
+      )
+
+      .then(resp => resp.json())
+      .then(resJson => {
+        return resJson;
+      })
+      .catch(_err => {});
+    return res;
+  } catch (error) {}
 };

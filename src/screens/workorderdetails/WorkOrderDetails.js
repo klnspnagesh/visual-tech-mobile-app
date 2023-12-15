@@ -242,8 +242,7 @@ const WorkOrderDetails = ({route, navigation}) => {
       setWoListforFilter(data?.WorkOrderDetails?.equipments);
       setWoData(data);
       setLoading(false);
-    } catch (error) {
-    }
+    } catch (error) {}
   }, [custNo, jobStatus, sono]);
 
   const getConverstaionList = useCallback(async () => {

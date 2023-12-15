@@ -5,8 +5,8 @@ import CustomButton from '../../../../components/atoms/CustomButton';
 import {
   BEGIN_CALL,
   BEGIN_CHAT,
-  BEGIN_EMAIL,
   CANCEL,
+  BEGIN_EMAIL,
 } from '../../../../utils/constants';
 import Strings from '../../../../utils/Strings';
 

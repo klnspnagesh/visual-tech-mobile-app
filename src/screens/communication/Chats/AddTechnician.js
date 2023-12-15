@@ -6,19 +6,34 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import Search from '../../workorder/search/Search';
 import {SearchDimensions} from '../../../utils/Values';
 import Strings from '../../../utils/Strings';
-import {Alert, View} from 'react-native';
+import {Alert, ToastAndroid, View} from 'react-native';
 import BottomButtons from './BottomButtons/BottomButtons';
 import {
   addParticipant,
   createConversationAsync,
+  generateVideoToken,
   getContactsAsync,
+  getDeviceDetailsList,
+  pushnotifcationasync,
 } from '../../../services/AuthService';
-import {CHATSCREEN, EMP_NAME} from '../../../utils/constants';
+import {
+  CALL_TYPE,
+  CHATSCREEN,
+  EMP_NAME,
+  VIDEOROOM,
+  CHAT_TYPE,
+  CHANNEL_SOUND,
+  PN_BODY,
+  ROOM_NAME,
+  BEGINCHATERROR,
+} from '../../../utils/constants';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import TechnicianList from './TechnicianList/TechnicianList';
 import Loader from '../../../utils/Loader';
 import {SubNavigation} from '../../../navigation/SubNavigation';
+import CheckPermissions from '../../../components/organisms/CheckPermissions';
 import Colors from '../../../utils/Colors';
+import {Importance} from 'react-native-push-notification';
 
 const AddTechnician = ({navigation, route}) => {
   const {type} = route.params;
@@ -26,6 +41,7 @@ const AddTechnician = ({navigation, route}) => {
   const [chatId, setChatId] = useState('');
   const [techList, setTechList] = useState([]);
   const [tempTechList, setTempTechList] = useState([]);
+  const [selectedCallList, setSelectedCallList] = useState([]);
   const [addMemembers, setAddMemembers] = useState(false);
   const [recentCalls, setRecentCalls] = useState(true);
   const [cantacts, setCantacts] = useState(true);
@@ -36,9 +52,34 @@ const AddTechnician = ({navigation, route}) => {
     setLoading(true);
     const res = await getContactsAsync();
     const user = await getUserFromStorageAsync(EMP_NAME);
-    const technicianList = res.filter(item => item.name !== user);
-    setTechList(technicianList);
-    setTempTechList(technicianList);
+    const deviceDetailsList = await getDeviceDetailsList();
+
+    const technicianList = res.filter(
+      item => item.name !== user && item.id !== 'EswarT',
+    );
+
+    const lastDeviceDetailsByTechnician = {};
+    deviceDetailsList.forEach(device => {
+      const matchingTechnician = technicianList.find(
+        tech => JSON.parse(tech.id) === device.technician_id,
+      );
+      if (matchingTechnician) {
+        const deviceWithTechnician = {
+          ...device,
+          avatar: matchingTechnician.avatar,
+          name: matchingTechnician.name,
+          email: matchingTechnician.email,
+        };
+        lastDeviceDetailsByTechnician[device.technician_id] =
+          deviceWithTechnician;
+      }
+    });
+
+    // Extract the values (lastDeviceDetails) from the object to get the final result
+    const lastDeviceDetailsList = Object.values(lastDeviceDetailsByTechnician);
+
+    setTechList(lastDeviceDetailsList);
+    setTempTechList(lastDeviceDetailsList);
     setLoading(false);
   }, []);
 
@@ -47,6 +88,7 @@ const AddTechnician = ({navigation, route}) => {
   }, [getTechnician]);
 
   const handleSearchTechNameFun = text => {
+    setLoading(true);
     const lowercaseText = text.toLowerCase();
     const tempTechArr = [...techList];
     const searchResults =
@@ -55,31 +97,57 @@ const AddTechnician = ({navigation, route}) => {
             item?.name?.toString().toLowerCase().includes(lowercaseText),
           )
         : tempTechList;
+
     setTechList(searchResults);
     setSearch(text);
+    setLoading(false);
   };
   const addTechnicianFun = async item => {
     setLoading(true);
     const name = item.name;
-    if (chatId.length === 0) {
-      const user = await getUserFromStorageAsync(EMP_NAME);
-      const res = await createConversationAsync(name);
-      if (res.sucess) {
-        setChatId(res.token);
-        const addSender = await addParticipant(res.token, user);
-        if (addSender.sucess) {
-          addParticipantFun(res.token, name);
-        }
-      }
+    if (route.params.type === CALL_TYPE) {
+      const selectedTech = techList.find(
+        tech => tech.technician_id === item.technician_id,
+      );
+      setSelectedCallList(Techlist => [...Techlist, selectedTech.device_id]);
+      const filteredTechList = techList.filter(
+        device => device.technician_id !== selectedTech.technician_id,
+      );
+      setTechList(filteredTechList);
+      setLoading(false);
     } else {
-      addParticipantFun(chatId, name);
+      if (chatId.length === 0) {
+        const user = await getUserFromStorageAsync(EMP_NAME);
+        const res = await createConversationAsync(name);
+        if (res.sucess) {
+          setChatId(res.token);
+          const addSender = await addParticipant(res.token, user);
+          if (addSender.sucess) {
+            addParticipantFun(res.token, name, item);
+          }
+        }
+      } else {
+        addParticipantFun(chatId, name, item);
+      }
     }
   };
-
-  const addParticipantFun = async (Chattoken, name) => {
+  const addParticipantFun = async (Chattoken, name, item) => {
     const addReceiver = await addParticipant(Chattoken, name);
     if (addReceiver.sucess) {
       Alert.alert(addReceiver.sucess);
+      const selectedTech = techList.find(
+        tech => tech.technician_id === item.technician_id,
+      );
+      const filteredTechList = techList.filter(
+        device => device.technician_id !== selectedTech.technician_id,
+      );
+      console.log(
+        filteredTechList,
+        techList,
+        selectedCallList,
+        'selectedCallList',
+      );
+      setTechList(filteredTechList);
       setLoading(false);
     }
   };
@@ -87,18 +155,58 @@ const AddTechnician = ({navigation, route}) => {
     navigation.goBack();
   };
 
-  const beeginChatFun = () => {
-    if (type === Strings.CALL) {
-      Alert.alert('Call Functionality need to be done');
-    } else if (type === Strings.CHAT) {
-      SubNavigation({
-        to: CHATSCREEN,
-        params: {chatId: chatId},
-        navigation: navigation,
-      });
-      setChatId('');
+  const beeginChatFun = async () => {
+    if (selectedCallList.length > 0) {
+      if (route.params.type === CALL_TYPE) {
+        const roomName = ROOM_NAME;
+        const userId = await getUserFromStorageAsync(EMP_NAME);
+        const body = {
+          registration_ids: selectedCallList,
+          notification: {
+            title: userId,
+            body: userId + PN_BODY,
+            sound: CHANNEL_SOUND,
+            priority: Importance.HIGH,
+            show_in_foreground: true,
+            content_available: true,
+          },
+          data: {
+            roomname: roomName,
+            type: VIDEOROOM,
+            sender: userId,
+          },
+        };
+        try {
+          const res = await pushnotifcationasync(body);
+          if (res.success) {
+            CheckPermissions(async () => {
+              const data = await generateVideoToken(userId, roomName);
+              if (data.token) {
+                const token = data.token;
+                navigation.navigate(VIDEOROOM, {
+                  roomName,
+                  token,
+                });
+              }
+            });
+          }
+        } catch (err) {}
+      } else if (route.params.type === CHAT_TYPE) {
+        SubNavigation({
+          to: CHATSCREEN,
+          params: {chatId: chatId},
+          navigation: navigation,
+        });
+        setChatId('');
+      } else {
+        Alert.alert('Email Functionality need to be done');
+      }
     } else {
-      Alert.alert('Email Functionality need to be done');
+      ToastAndroid.showWithGravity(
+        BEGINCHATERROR,
+        ToastAndroid.SHORT,
+        ToastAndroid.CENTER,
+      );
     }
   };
 
@@ -147,6 +255,7 @@ const AddTechnician = ({navigation, route}) => {
                 setCantacts(!cantacts);
                 setGroups(!groups);
               }}
+              Participant_Count={selectedCallList}
             />
           ) : (
             <Loader />
@@ -159,7 +268,8 @@ const AddTechnician = ({navigation, route}) => {
         cancelButtonFun={cancelButtonFun}
         beginChatFun={beeginChatFun}
         addMemembers={addMemembers}
-        typeOfCommunication={type}
+        typeOfCommunication={route.params.type}
+        Participant_Count={selectedCallList.length}
       />
     </SafeAreaView>
   );
