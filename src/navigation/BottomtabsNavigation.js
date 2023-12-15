@@ -29,7 +29,7 @@ import {
 import {FlexProps} from '../utils/Values';
 import PushNotification, {Importance} from 'react-native-push-notification';
 import {firebase} from '@react-native-firebase/messaging';
-import _checkPermissions from '../services/CheckPermissions';
+import CheckPermissions from '../components/organisms/CheckPermissions';
 import {SubNavigation} from './SubNavigation';
 import DeviceInfo from 'react-native-device-info';
 
@@ -97,7 +97,7 @@ const BottomtabsNavigation = ({navigation}) => {
           if (notification.data.type === VIDEOROOM) {
             const userId = await getUserFromStorageAsync(EMP_NAME);
             const {roomname} = notification.data;
-            _checkPermissions(async () => {
+            CheckPermissions(async () => {
               const data = await generateVideoToken(userId, roomname);
               if (data.token) {
                 const token = data.token;
