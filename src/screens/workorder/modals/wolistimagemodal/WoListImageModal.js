@@ -30,6 +30,8 @@ import Colors from '../../../../utils/Colors';
 import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../../utils/constants';
 import {SubNavigation} from '../../../../navigation/SubNavigation';
 import {TOP_TABS_NAVIGATION, LIBRARY} from '../../../../utils/constants';
+import MyPDFViewer from '../../../../components/Pdfview';
+import FileViewer from 'react-native-file-viewer';
 
 const closeImg = '../../../../assets/Images/close.png';
 
@@ -69,6 +71,7 @@ export const WoListImageModal = ({
       eqptId,
       user,
     );
+    console.log(res, 'line74');
     setWorkOrderAttachImage(res.data);
     setLoading(false);
   }, [imageId, custNum, woId, eqptId, user, wowf_id, wos_id]);
@@ -103,6 +106,24 @@ export const WoListImageModal = ({
       handleImageIndex(Index - 1);
     } else {
       Alert.alert('Alert', 'This is the first image.');
+    }
+  };
+
+  const showPdfFun = async data => {
+    if (data.file_path.includes('.pdf')) {
+      SubNavigation({
+        to: MyPDFViewer,
+        params: {
+          uri: data?.thumbnail,
+          file_path: data?.file_path,
+          attachment_name: data?.attachment_name,
+        },
+        navigation: navigation,
+      });
+    } else {
+      FileViewer.open(data.file_path)
+        .then(() => {})
+        .catch(error => {});
     }
   };
 
@@ -156,7 +177,7 @@ export const WoListImageModal = ({
   <video id="myVideo" controls style="object-fit: contain;">
   <source src="${
     workOrderAttachImage?.attachment
-      ? workOrderAttachImage?.attachment
+      ? `data:${workOrderAttachImage?.file_type};base64,${workOrderAttachImage?.attachment}`
       : activeObject.thumbnail
   }" type="video/mp4">
         Your browser does not support the video tag.
@@ -241,6 +262,26 @@ export const WoListImageModal = ({
                               <Image
                                 source={{
                                   uri: workOrderAttachImage?.attachment
+                                    ? workOrderAttachImage?.attachment.includes(
+                                        'base64',
+                                      )
+                                      ? workOrderAttachImage?.attachment
+                                      : `data:${workOrderAttachImage.file_type};base64,${workOrderAttachImage?.attachment}`
+                                    : activeObject.thumbnail.includes('base64')
+                                    ? activeObject.thumbnail
+                                    : `data:image/jpeg;base64,${activeObject.thumbnail}`,
+                                }}
+                                resizeMode="contain"
+                                style={{
+                                  height: AttachmentDimensions.HEIGHT,
+                                  width: AttachmentDimensions.WIDTH,
+                                }}
+                                // defaultSource={require('path/to/placeholderImage.jpg')}
+                              />
+
+                              {/* <Image
+                                source={{
+                                  uri: workOrderAttachImage?.attachment
                                     ? workOrderAttachImage?.attachment
                                     : activeObject.thumbnail,
                                 }}
@@ -249,7 +290,7 @@ export const WoListImageModal = ({
                                   height: AttachmentDimensions.HEIGHT,
                                   width: AttachmentDimensions.WIDTH,
                                 }}
-                              />
+                              /> */}
                             </ImageZoom>
                           </View>
                         ) : workOrderAttachImage.file_type?.startsWith(

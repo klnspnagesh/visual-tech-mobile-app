@@ -10,6 +10,7 @@ import LibraryStyles from './LibraryStyles';
 import {useIsFocused} from '@react-navigation/native';
 import Search from '../workorder/search/Search';
 import Strings from '../../utils/Strings';
+import FileViewer from 'react-native-file-viewer';
 import {
   SearchDimensions,
   FontsFamily,
@@ -21,14 +22,19 @@ import {
 import Colors from '../../utils/Colors';
 import WorkorderList from '../workorder/workorder/WorkorderList';
 import Loader from '../../utils/Loader';
-import {getPreviousWoList} from '../../services/WorkOrderService';
+import {
+  getPreviousWoList,
+  getWorkorderAttachments,
+} from '../../services/WorkOrderService';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {LibraryCategories} from '../../utils/Values';
 import {workorderListAsync} from '../../services/AuthService';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import moment from 'moment';
-import {FilterDate} from '../../utils/constants';
+import {FilterDate, PDFVIEW} from '../../utils/constants';
+import {SubNavigation} from '../../navigation/SubNavigation';
+import MyPDFViewer from '../../components/Pdfview';
 
 const Library = ({route, navigation}) => {
   const isFocused = useIsFocused();
@@ -101,6 +107,61 @@ const Library = ({route, navigation}) => {
     setSearch(text);
   };
 
+  const showPdfFun = async data => {
+    const res = await getWorkorderAttachments(
+      data.id,
+      data.workorder_step_id,
+      data.workorder_workflow_id,
+      data.customer_id,
+      data.workorder_id,
+      data.equipment_id,
+      data.created_by,
+    );
+    console.log(res, 'line120');
+    if (res.success) {
+      if (res.data.file_type.includes('pdf')) {
+        SubNavigation({
+          to: PDFVIEW,
+          params: {
+            uri: res.data?.attachment,
+            // file_path: res.data?.file_path,
+            // attachment_name: res.data?.attachment_name,
+            file_type: res.data?.file_type,
+          },
+          navigation: navigation,
+        });
+      } else {
+        FileViewer.open(res.data.attachment)
+          .then(() => {})
+          .catch(error => {
+            console.log(error, 'line138');
+          });
+      }
+    }
+  };
+
+  // const showPdfFun = async data => {
+  //   const res = await getWorkorderAttachments(
+  //     data.id,
+  //     data.workorder_step_id,
+  //     data.workorder_workflow_id,
+  //     data.customer_id,
+  //     data.workorder_id,
+  //     data.equipment_id,
+  //     data.created_by,
+  //   );
+  //   if (res.success) {
+  //     console.log(res, 'line120');
+  //     SubNavigation({
+  //       to: MyPDFViewer,
+  //       params: {
+  //         uri: res.data.attachment,
+  //       },
+  //       navigation: navigation,
+  //     });
+  //   }
+  // };
+
   const getPreviousWorkorders = React.useCallback(async () => {
     setLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
@@ -125,8 +186,10 @@ const Library = ({route, navigation}) => {
         attachment.file_type?.includes('video'),
     );
 
-    let docAttach = attachments?.filter(attachment =>
-      attachment.file_type?.includes('application'),
+    let docAttach = attachments?.filter(
+      attachment =>
+        attachment.file_type?.includes('application/') ||
+        attachment.file_type === 'text/plain',
     );
 
     console.log(galleryAttach, docAttach, 'line122');
@@ -157,10 +220,15 @@ const Library = ({route, navigation}) => {
   }
 
   const NavigateToImage = (it, index) => {
-    setImageModalVisible(true);
-    setImageindex(index);
-    SetWoImage(it);
-    setGalleryAttachments(galleryAttachments);
+    console.log(it, 'test');
+    if (it.file_type?.startsWith('application/')) {
+      showPdfFun(it);
+    } else {
+      setImageModalVisible(true);
+      setImageindex(index);
+      SetWoImage(it);
+      setGalleryAttachments(galleryAttachments);
+    }
   };
 
   const handleImageIndex = activeIndex => {
@@ -268,7 +336,14 @@ const Library = ({route, navigation}) => {
                               onPress={() => NavigateToImage(data, index)}>
                               <Image
                                 key={data.id}
-                                source={{uri: data.thumbnail}}
+                                source={
+                                  data?.thumbnail.includes('base64')
+                                    ? {uri: data?.thumbnail}
+                                    : {
+                                        uri: `data:${data.file_type};base64,${data.thumbnail}`,
+                                      }
+                                }
+                                // source={{uri: data.thumbnail}}
                                 style={Workorderstyles.mediaImageStyle}
                               />
                             </TouchableOpacity>
@@ -291,7 +366,7 @@ const Library = ({route, navigation}) => {
                     )}
                   </View>
                 )}
-                {imageViewExpanded && galleryAttachments?.length > 1 && (
+                {imageViewExpanded && galleryAttachments?.length > 5 && (
                   <View style={Workorderstyles.expandimagetagView}>
                     {chunkArray(galleryAttachments?.slice(5), 5).map(
                       (chunk, rowIndex) => (
@@ -305,7 +380,13 @@ const Library = ({route, navigation}) => {
                               <TouchableOpacity
                                 onPress={() => NavigateToImage(it, index)}>
                                 <Image
-                                  source={{uri: it.thumbnail}}
+                                  source={
+                                    it?.thumbnail.includes('base64')
+                                      ? {uri: it?.thumbnail}
+                                      : {
+                                          uri: `data:${it.file_type};base64,${it.thumbnail}`,
+                                        }
+                                  }
                                   style={Workorderstyles.mediaImageStyle}
                                 />
                               </TouchableOpacity>

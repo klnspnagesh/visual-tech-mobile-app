@@ -267,7 +267,7 @@ const Workorderstyles = StyleSheet.create({
     backgroundColor: Colors.red,
     marginLeft: 3,
     height: 20,
-    width: 96,
+    paddingHorizontal: 10,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 5,
@@ -411,7 +411,8 @@ const Workorderstyles = StyleSheet.create({
     borderRadius: 5,
   },
   newView: {
-    height: 108,
+    height: 50,
+    // height: 108,
     justifyContent: JustifyContentProps.FLEXEND,
   },
   newViewTop: {marginTop: 5},

@@ -36,6 +36,8 @@ import {IconSizes} from '../../../utils/Values';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import TagNameModal from '../modals/tagdeletemodal/TagNameModal';
 import TagItems from './tags/TagItems';
+import FileViewer from 'react-native-file-viewer';
+import {writeFile, open} from 'react-native-fs';
 
 const WoList = ({item, params, navigation}) => {
   const CustNo = item?.Customer?.id;
@@ -88,6 +90,25 @@ const WoList = ({item, params, navigation}) => {
     setTagsArr(updateTagArr);
   };
 
+  // const showPdfFun = async data => {
+  //   if (data.file_path.includes('.pdf')) {
+  //     SubNavigation({
+  //       to: PDFVIEW,
+  //       params: {
+  //         uri: data?.thumbnail,
+  //         file_path: data?.file_path,
+  //         attachment_name: data?.attachment_name,
+  //         file_type: data?.file_type,
+  //       },
+  //       navigation: navigation,
+  //     });
+  //   } else {
+  //     FileViewer.open(data.file_path)
+  //       .then(() => {})
+  //       .catch(error => {});
+  //   }
+  // };
+
   const showPdfFun = async data => {
     const res = await getWorkorderAttachments(
       data.id,
@@ -98,14 +119,26 @@ const WoList = ({item, params, navigation}) => {
       data.equipment_id,
       data.created_by,
     );
+    console.log(res, 'line101');
     if (res.success) {
-      SubNavigation({
-        to: PDFVIEW,
-        params: {
-          uri: res.data.attachment,
-        },
-        navigation: navigation,
-      });
+      if (res.data.file_type.includes('pdf')) {
+        SubNavigation({
+          to: PDFVIEW,
+          params: {
+            uri: res.data?.attachment,
+            // file_path: res.data?.file_path,
+            // attachment_name: res.data?.attachment_name,
+            file_type: res.data?.file_type,
+          },
+          navigation: navigation,
+        });
+      } else {
+        FileViewer.open(res.data.attachment)
+          .then(() => {})
+          .catch(error => {
+            console.log(error, 'line138');
+          });
+      }
     }
   };
 
@@ -475,7 +508,13 @@ const WoList = ({item, params, navigation}) => {
                           onPress={() => NavigateToImage(it, index)}>
                           <Image
                             key={it?.ID}
-                            source={{uri: it?.thumbnail}}
+                            source={
+                              it?.thumbnail.includes('base64')
+                                ? {uri: it?.thumbnail}
+                                : {
+                                    uri: `data:${it.file_type};base64,${it.thumbnail}`,
+                                  }
+                            }
                             style={Workorderstyles.imageStyle}
                           />
                         </TouchableOpacity>
@@ -509,7 +548,13 @@ const WoList = ({item, params, navigation}) => {
                               <TouchableOpacity
                                 onPress={() => NavigateToImage(it, index)}>
                                 <Image
-                                  source={{uri: it?.thumbnail}}
+                                  source={
+                                    it?.thumbnail.includes('base64')
+                                      ? {uri: it?.thumbnail}
+                                      : {
+                                          uri: `data:${it.file_type};base64,${it.thumbnail}`,
+                                        }
+                                  }
                                   style={Workorderstyles.imageStyle}
                                 />
                               </TouchableOpacity>
