@@ -9,7 +9,7 @@ import {
   Text,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {WINDOWWIDTH} from '../../../utils/constants';
+import {Status, WINDOWWIDTH} from '../../../utils/constants';
 import {
   FontsFamily,
   FontsValues,
@@ -25,42 +25,70 @@ import Colors from '../../../utils/Colors';
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
 import {ToggleSwitchStyles} from '../ToggleSwitchStyles';
+import {wostatusasync} from '../../../services/WorkOrderService';
 const FilterMain = '../../../assets/Images/FilterAltFill.png';
 
-const WoStatusUpdateModal = ({modalVisible, handleModal, navigation}) => {
+const WoStatusUpdateModal = ({
+  modalVisible,
+  handleModal,
+  navigation,
+  status,
+  sono,
+  handleNewStatusPush,
+  handleWorkFlowHeaderModal,
+}) => {
   const [openStatus, setOpenStatus] = useState(false);
   const [inProgressStatus, setInProgressStatus] = useState(false);
   const [holdStatus, setHoldStatus] = useState(false);
   const [completedStatus, setCompletedStatus] = useState(false);
+  const [prvStatus, setPrvStatus] = useState(status);
+  console.log('Logger', status, 'LoggerSono', sono, 'LoggerFun::');
+  const handleStatusChange = async (newstatus, action) => {
+    let res = null;
+    let open = false;
+    let inProgress = false;
+    let hold = false;
+    let completed = false;
 
-  const handleStatusChange = status => {
-    switch (status) {
-      case 'open':
-        setOpenStatus(!openStatus);
-        setInProgressStatus(false);
-        setCompletedStatus(false);
-        setHoldStatus(false);
+    switch (newstatus) {
+      case 'To Do':
+        setPrvStatus('To Do');
+        open = !open;
         break;
-      case 'inProgress':
-        setInProgressStatus(!inProgressStatus);
-        setOpenStatus(false);
-        setHoldStatus(false);
-        setCompletedStatus(false);
+      case 'In Progress':
+        setPrvStatus('In Progress');
+        inProgress = !inProgress;
         break;
-      case 'hold':
-        setHoldStatus(!holdStatus);
-        setOpenStatus(false);
-        setInProgressStatus(false);
-        setCompletedStatus(false);
+      case 'Hold':
+        setPrvStatus('Hold');
+        hold = !hold;
         break;
-      case 'completed':
-        setCompletedStatus(!completedStatus);
-        setOpenStatus(false);
-        setInProgressStatus(false);
-        setHoldStatus(false);
+      case 'Completed':
+        setPrvStatus('Completed');
+        completed = !completed;
         break;
       default:
         break;
+    }
+
+    setOpenStatus(open);
+    setInProgressStatus(inProgress);
+    setHoldStatus(hold);
+    setCompletedStatus(completed);
+    if (action) {
+      console.log('setCompletedStatus', status);
+      if (newstatus === 'Completed') {
+        handleWorkFlowHeaderModal();
+      }
+
+      if (newstatus !== 'Completed') {
+        res = await wostatusasync(sono, newstatus);
+        if (res?.success) {
+          handleNewStatusPush(res);
+          handleModal(!modalVisible);
+          handleWorkFlowHeaderModal();
+        }
+      }
     }
   };
 
@@ -124,9 +152,9 @@ const WoStatusUpdateModal = ({modalVisible, handleModal, navigation}) => {
                     justifyContent: 'flex-end',
                     marginRight: 60,
                   }}>
-                  <TouchableOpacity onPress={() => handleStatusChange('open')}>
+                  <TouchableOpacity onPress={() => handleStatusChange('To Do')}>
                     <View style={{flexDirection: 'row'}}>
-                      <Text>Open</Text>
+                      <Text>To Do</Text>
                       <Icon
                         name={!openStatus ? 'ellipse-outline' : 'ellipse'}
                         size={IconSizes.SMALL}
@@ -136,7 +164,7 @@ const WoStatusUpdateModal = ({modalVisible, handleModal, navigation}) => {
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity
-                    onPress={() => handleStatusChange('inProgress')}>
+                    onPress={() => handleStatusChange('In Progress')}>
                     <View style={{flexDirection: 'row'}}>
                       <Text>In Progress</Text>
                       <Icon
@@ -148,7 +176,7 @@ const WoStatusUpdateModal = ({modalVisible, handleModal, navigation}) => {
                     </View>
                   </TouchableOpacity>
 
-                  <TouchableOpacity onPress={() => handleStatusChange('hold')}>
+                  <TouchableOpacity onPress={() => handleStatusChange('Hold')}>
                     <View style={{flexDirection: 'row'}}>
                       <Text>Hold</Text>
                       <Icon
@@ -160,7 +188,7 @@ const WoStatusUpdateModal = ({modalVisible, handleModal, navigation}) => {
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity
-                    onPress={() => handleStatusChange('completed')}>
+                    onPress={() => handleStatusChange('Completed')}>
                     <View style={{flexDirection: 'row'}}>
                       <Text>Completed</Text>
                       <Icon
@@ -179,7 +207,8 @@ const WoStatusUpdateModal = ({modalVisible, handleModal, navigation}) => {
                       flexDirection: 'row',
                       justifyContent: 'space-around',
                     }}>
-                    <TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() => handleStatusChange(prvStatus, true)}>
                       <View
                         style={{
                           backgroundColor: Colors.bgColor,

@@ -23,6 +23,9 @@ const WorkFlowHeaderModal = ({
   handleWorkflowHeaderCloseModal,
   navigation,
   route,
+  status,
+  sono,
+  handleNewStatusPush,
 }) => {
   const JobStatusValue = route.jobStatus;
 
@@ -127,6 +130,10 @@ const WorkFlowHeaderModal = ({
         modalVisible={workFlowStatusModalVisible}
         handleModal={() => setWorkFlowStatusModalVisible(false)}
         navigation={navigation}
+        status={route?.jobStatus}
+        sono={route?.sono}
+        handleNewStatusPush={handleNewStatusPush}
+        handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
       />
       <AddWorkFlowModal
         handleAddWorkFlowModal={() => SetAddWorkFlowModalVisible(false)}

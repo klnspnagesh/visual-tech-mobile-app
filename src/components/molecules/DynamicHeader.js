@@ -181,6 +181,9 @@ const DynamicHeader = ({route, navigation, title, handleWoStatusFun}) => {
           handleWorkflowHeaderCloseModal={workFlowsHeaderModalVisable}
           navigation={navigation}
           route={route}
+          status={route?.jobStatus}
+          sono={route?.sono}
+          handleNewStatusPush={handleNewStatusPush}
         />
         <DetailHeaderModal
           handleWorkFlowHeaderModal={() => setDetailsHeaderModalVisable(false)}
