@@ -3,7 +3,6 @@ import {StyleSheet, View} from 'react-native';
 import Pdf from 'react-native-pdf';
 
 const MyPDFViewer = ({navigation, route}) => {
-  console.log(route.params, 'line6');
   return (
     <View style={styles.container}>
       <Pdf

@@ -42,7 +42,7 @@ const WoStatusUpdateModal = ({
   const [holdStatus, setHoldStatus] = useState(false);
   const [completedStatus, setCompletedStatus] = useState(false);
   const [prvStatus, setPrvStatus] = useState(status);
-  console.log('Logger', status, 'LoggerSono', sono, 'LoggerFun::');
+
   const handleStatusChange = async (newstatus, action) => {
     let res = null;
     let open = false;
@@ -76,7 +76,6 @@ const WoStatusUpdateModal = ({
     setHoldStatus(hold);
     setCompletedStatus(completed);
     if (action) {
-      console.log('setCompletedStatus', status);
       if (newstatus === 'Completed') {
         handleWorkFlowHeaderModal();
       }

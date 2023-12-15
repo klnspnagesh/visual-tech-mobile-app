@@ -71,7 +71,6 @@ export const WoListImageModal = ({
       eqptId,
       user,
     );
-    console.log(res, 'line74');
     setWorkOrderAttachImage(res.data);
     setLoading(false);
   }, [imageId, custNum, woId, eqptId, user, wowf_id, wos_id]);

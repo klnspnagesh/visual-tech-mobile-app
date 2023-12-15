@@ -117,7 +117,6 @@ const Library = ({route, navigation}) => {
       data.equipment_id,
       data.created_by,
     );
-    console.log(res, 'line120');
     if (res.success) {
       if (res.data.file_type.includes('pdf')) {
         SubNavigation({
@@ -133,34 +132,10 @@ const Library = ({route, navigation}) => {
       } else {
         FileViewer.open(res.data.attachment)
           .then(() => {})
-          .catch(error => {
-            console.log(error, 'line138');
-          });
+          .catch(error => {});
       }
     }
   };
-
-  // const showPdfFun = async data => {
-  //   const res = await getWorkorderAttachments(
-  //     data.id,
-  //     data.workorder_step_id,
-  //     data.workorder_workflow_id,
-  //     data.customer_id,
-  //     data.workorder_id,
-  //     data.equipment_id,
-  //     data.created_by,
-  //   );
-  //   if (res.success) {
-  //     console.log(res, 'line120');
-  //     SubNavigation({
-  //       to: MyPDFViewer,
-  //       params: {
-  //         uri: res.data.attachment,
-  //       },
-  //       navigation: navigation,
-  //     });
-  //   }
-  // };
 
   const getPreviousWorkorders = React.useCallback(async () => {
     setLoading(true);
@@ -176,7 +151,6 @@ const Library = ({route, navigation}) => {
       moment().format(FilterDate),
       moment().format(FilterDate),
     );
-    console.log(response, 'line116');
     let attachments = response?.WorkOrderList?.find(
       order => order?.id === route?.params?.sono,
     )?.attachments;
@@ -191,8 +165,6 @@ const Library = ({route, navigation}) => {
         attachment.file_type?.includes('application/') ||
         attachment.file_type === 'text/plain',
     );
-
-    console.log(galleryAttach, docAttach, 'line122');
     setGalleryAttachments(galleryAttach);
     setDocAttachments(docAttach);
     // setPreviousWorkorders(
@@ -220,7 +192,6 @@ const Library = ({route, navigation}) => {
   }
 
   const NavigateToImage = (it, index) => {
-    console.log(it, 'test');
     if (it.file_type?.startsWith('application/')) {
       showPdfFun(it);
     } else {

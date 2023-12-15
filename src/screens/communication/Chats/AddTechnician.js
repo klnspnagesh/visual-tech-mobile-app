@@ -141,12 +141,6 @@ const AddTechnician = ({navigation, route}) => {
       const filteredTechList = techList.filter(
         device => device.technician_id !== selectedTech.technician_id,
       );
-      console.log(
-        filteredTechList,
-        techList,
-        selectedCallList,
-        'selectedCallList',
-      );
       setTechList(filteredTechList);
       setLoading(false);
     }

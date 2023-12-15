@@ -119,7 +119,6 @@ const WoList = ({item, params, navigation}) => {
       data.equipment_id,
       data.created_by,
     );
-    console.log(res, 'line101');
     if (res.success) {
       if (res.data.file_type.includes('pdf')) {
         SubNavigation({
@@ -135,9 +134,7 @@ const WoList = ({item, params, navigation}) => {
       } else {
         FileViewer.open(res.data.attachment)
           .then(() => {})
-          .catch(error => {
-            console.log(error, 'line138');
-          });
+          .catch(error => {});
       }
     }
   };

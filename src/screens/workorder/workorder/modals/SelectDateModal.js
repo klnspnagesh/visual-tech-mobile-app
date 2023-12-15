@@ -12,7 +12,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import moment from 'moment';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import Colors from '../../../../utils/Colors';
-import { FilterDate } from '../../../../utils/constants';
+import {FilterDate} from '../../../../utils/constants';
 const SelectDateModal = ({...props}) => {
   const [isDatePickerVisibleEW, setDatePickerVisibilityEW] =
     React.useState(false);
@@ -56,18 +56,27 @@ const SelectDateModal = ({...props}) => {
     setLSDate(currentDate);
     setEWDate(currentDate);
     props.filterWorkOrdersByDateRange(currentDate, currentDate);
-
   };
 
   const saveDates = () => {
     props.handleSelectedDates(EWDate, LSDate);
   };
 
-  const formatDate = (inputDate) => {
-    const options = { day: '2-digit', month: 'short', year: 'numeric' };
-    const formattedDate = new Date(inputDate).toLocaleDateString('en-US', options);
+  const formatDate = inputDate => {
+    const options = {day: '2-digit', month: 'short', year: 'numeric'};
+    const formattedDate = new Date(inputDate).toLocaleDateString(
+      'en-US',
+      options,
+    );
     return formattedDate;
   };
+
+  const today = new Date();
+  const maximumDate = new Date(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate(),
+  );
 
   return (
     <View>
@@ -89,7 +98,7 @@ const SelectDateModal = ({...props}) => {
                     </Text>
 
                     <TouchableOpacity
-                     activeOpacity={0.8}
+                      activeOpacity={0.8}
                       onPress={() => {
                         props.props(false);
                       }}>
@@ -151,7 +160,9 @@ const SelectDateModal = ({...props}) => {
                                 color={Colors.INBLACK}
                               />
                               <Text style={SelectDateModalStyles.endDateText}>
-                                {LSDate !== '' ? formatDate(LSDate) : 'Select Date'}
+                                {LSDate !== ''
+                                  ? formatDate(LSDate)
+                                  : 'Select Date'}
                               </Text>
                             </View>
                           </TouchableOpacity>
@@ -163,6 +174,7 @@ const SelectDateModal = ({...props}) => {
                         mode="date"
                         onConfirm={handleConfirmEndofWarnty}
                         onCancel={hideDatePickerEW}
+                        maximumDate={maximumDate}
                       />
                     </View>
 
@@ -172,6 +184,7 @@ const SelectDateModal = ({...props}) => {
                         mode="date"
                         onConfirm={handleConfirmLastServd}
                         onCancel={hideDatePickerLS}
+                        maximumDate={maximumDate}
                       />
                     </View>
                   </View>
