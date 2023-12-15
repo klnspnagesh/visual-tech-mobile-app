@@ -18,11 +18,18 @@ const {width, height} = Dimensions.get('window');
 const MessageDialog = ({isVisible, onClose, navigation}) => {
   const [techname, settechName] = React.useState('');
   const [techid, settechid] = React.useState('');
+  const [phone, setPhone] = React.useState('');
+  const [email, setEmail] = React.useState('');
   const getUserFromStorage = React.useCallback(async () => {
     const name = await getUserFromStorageAsync(EMP_NAME);
     settechName(name);
     const id = await getUserFromStorageAsync('EmpID');
+
     settechid(id);
+    const phonenbr = await getUserFromStorageAsync('PHONENBR');
+    setPhone(phonenbr);
+    const mail = await getUserFromStorageAsync('EMAIL');
+    setEmail(mail);
   }, []);
 
   React.useEffect(() => {
@@ -59,10 +66,8 @@ const MessageDialog = ({isVisible, onClose, navigation}) => {
               <View style={styles.spaceText}>
                 {/* Body Text */}
                 <Text style={styles.bodyText}>ID: #{techid}</Text>
-                <Text style={styles.bodyText}>PHONE: +1 9492011956</Text>
-                <Text style={styles.bodyText}>
-                  E-MAIL: madhuri.bhogadi@9packsoftware.com
-                </Text>
+                <Text style={styles.bodyText}>PHONE: {phone}</Text>
+                <Text style={styles.bodyText}>E-MAIL: {email}</Text>
                 <Text style={styles.bodyText}>Address: N/A</Text>
               </View>
               {/* Buttons */}

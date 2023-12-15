@@ -38,6 +38,11 @@ export const loginAsync = async (username, password, companyId) => {
             EMP_NAME,
           );
           await saveUserInLocalStorageAsync(resJson?.data.token, TOKEN);
+          await saveUserInLocalStorageAsync(
+            resJson?.data?.contact_number,
+            'PHONENBR',
+          );
+          await saveUserInLocalStorageAsync(resJson?.data?.email, 'EMAIL');
         }
         return resJson;
       })
@@ -81,7 +86,6 @@ export const workorderListAsync = async (userId, toDate, fromDate) => {
     throw error;
   }
 };
-
 
 export const generateTokenAsync = async user => {
   const res = await RNFetchBlob.config({
