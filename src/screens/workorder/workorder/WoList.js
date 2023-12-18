@@ -11,6 +11,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import moment from 'moment';
 import Workorderstyles from './WorkorderStyles';
 import {SubNavigation} from '../../../navigation/SubNavigation';
+import FastImage from 'react-native-fast-image';
 import {
   getWorkorderAttachments,
   shareFun,
@@ -503,13 +504,14 @@ const WoList = ({item, params, navigation}) => {
                       <View style={Workorderstyles.imageLeft} key={index}>
                         <TouchableOpacity
                           onPress={() => NavigateToImage(it, index)}>
-                          <Image
+                          <FastImage
                             key={it?.ID}
                             source={
                               it?.thumbnail.includes('base64')
                                 ? {uri: it?.thumbnail}
                                 : {
                                     uri: `data:${it.file_type};base64,${it.thumbnail}`,
+                                    priority: FastImage.priority.normal,
                                   }
                             }
                             style={Workorderstyles.imageStyle}

@@ -32,6 +32,7 @@ import {SubNavigation} from '../../../../navigation/SubNavigation';
 import {TOP_TABS_NAVIGATION, LIBRARY} from '../../../../utils/constants';
 import MyPDFViewer from '../../../../components/Pdfview';
 import FileViewer from 'react-native-file-viewer';
+import FastImage from 'react-native-fast-image';
 
 const closeImg = '../../../../assets/Images/close.png';
 
@@ -258,8 +259,9 @@ export const WoListImageModal = ({
                               cropHeight={AttachmentDimensions.HEIGHT}
                               imageWidth={AttachmentDimensions.WIDTH}
                               imageHeight={AttachmentDimensions.HEIGHT}>
-                              <Image
+                              <FastImage
                                 source={{
+                                  priority: FastImage.priority.normal,
                                   uri: workOrderAttachImage?.attachment
                                     ? workOrderAttachImage?.attachment.includes(
                                         'base64',
