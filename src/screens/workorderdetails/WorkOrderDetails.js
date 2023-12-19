@@ -184,7 +184,7 @@ const WorkOrderDetails = ({route, navigation}) => {
       (a, b) => new Date(b.dateCreated) - new Date(a.dateCreated),
     );
     let communicationArr = [...conversationArr, ...emailArr];
-    console.log(communicationArr);
+
     setDataArr(communicationArr);
     setLoading(false);
   }, []);
@@ -398,10 +398,10 @@ const WorkOrderDetails = ({route, navigation}) => {
                       color={Colors.shadow}
                       style={WoDetailsStyles.iconStyle}
                     />
-                     <Image
-                        source={require('../../assets/Images/Vector.png')}
-                        style={WoDetailsStyles.newVectorIcon}
-                      />
+                    <Image
+                      source={require('../../assets/Images/Vector.png')}
+                      style={WoDetailsStyles.newVectorIcon}
+                    />
                     <Text style={WoDetailsStyles.headerTextStyle}>
                       {Strings.EQUIPMENTS} ({workOrderList.length})
                     </Text>
@@ -445,63 +445,62 @@ const WorkOrderDetails = ({route, navigation}) => {
                   {workOrderList?.slice(0, 3).map(item => (
                     <View>
                       <TouchableOpacity
-                   onPress={() => {
-                    navigation.navigate('TOP_EQUIP_TABS_NAVIGATION',
-                      {
-                        screen: 'EQUIPMENT_INFO',
-                        params: {equipmentName: item.equipment_name},
-                      });
-                  }}>
-                      <View style={WoDetailsStyles.eqptMainView}>
-                        <View>
+                        onPress={() => {
+                          navigation.navigate('TOP_EQUIP_TABS_NAVIGATION', {
+                            screen: 'EQUIPMENT_INFO',
+                            params: {equipmentName: item.equipment_name},
+                          });
+                        }}>
+                        <View style={WoDetailsStyles.eqptMainView}>
                           <View>
+                            <View>
+                              <Text
+                                numberofLines={1}
+                                style={WoDetailsStyles.eqptTxtView}>
+                                {item.equipment_name}
+                              </Text>
+                            </View>
+                          </View>
+                          <View style={WoDetailsStyles.srNoView}>
+                            <TouchableOpacity
+                              onPress={() => {
+                                setColorModalVisible(true);
+                                setEquipmentId(item?.alternate_equipment);
+                              }}>
+                              <View style={WoDetailsStyles.tagImgView}>
+                                <Text style={WoDetailsStyles.tagImgTxt}>
+                                  {Strings.TAGS}
+                                </Text>
+                                <Image
+                                  source={require('../../assets/Images/addround.png')}
+                                  style={WoDetailsStyles.addImgWhite}
+                                />
+                              </View>
+                            </TouchableOpacity>
+                          </View>
+                        </View>
+
+                        <View style={WoDetailsStyles.srmodalMainView}>
+                          <View style={WoDetailsStyles.modalView}>
                             <Text
                               numberofLines={1}
-                              style={WoDetailsStyles.eqptTxtView}>
-                              {item.equipment_name}
+                              style={WoDetailsStyles.srTxtView}>
+                              {Strings.SERIAL}
+                            </Text>
+                            <Text style={WoDetailsStyles.modalserialop}>
+                              {item.serial_number}
+                            </Text>
+                          </View>
+
+                          <View style={WoDetailsStyles.modalRightView}>
+                            <Text style={WoDetailsStyles.eqptmodalTxtView}>
+                              {Strings.MODAL}
+                            </Text>
+                            <Text style={WoDetailsStyles.modaloutput}>
+                              {item.equipment_modal}
                             </Text>
                           </View>
                         </View>
-                        <View style={WoDetailsStyles.srNoView}>
-                          <TouchableOpacity
-                            onPress={() => {
-                              setColorModalVisible(true);
-                              setEquipmentId(item?.alternate_equipment);
-                            }}>
-                            <View style={WoDetailsStyles.tagImgView}>
-                              <Text style={WoDetailsStyles.tagImgTxt}>
-                                {Strings.TAGS}
-                              </Text>
-                              <Image
-                                source={require('../../assets/Images/addround.png')}
-                                style={WoDetailsStyles.addImgWhite}
-                              />
-                            </View>
-                          </TouchableOpacity>
-                        </View>
-                      </View>
-
-                      <View style={WoDetailsStyles.srmodalMainView}>
-                        <View style={WoDetailsStyles.modalView}>
-                          <Text
-                            numberofLines={1}
-                            style={WoDetailsStyles.srTxtView}>
-                            {Strings.SERIAL}
-                          </Text>
-                          <Text style={WoDetailsStyles.modalserialop}>
-                            {item.serial_number}
-                          </Text>
-                        </View>
-
-                        <View style={WoDetailsStyles.modalRightView}>
-                          <Text style={WoDetailsStyles.eqptmodalTxtView}>
-                            {Strings.MODAL}
-                          </Text>
-                          <Text style={WoDetailsStyles.modaloutput}>
-                            {item.equipment_modal}
-                          </Text>
-                        </View>
-                      </View>
                       </TouchableOpacity>
 
                       <View>

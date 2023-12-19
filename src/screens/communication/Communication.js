@@ -27,13 +27,15 @@ import {
   TODAY,
   YESTERDAY,
   ADDEMAIL,
-  ADDCALL,
   ADDTECHNICIAN,
+  CALL_TYPE,
+  CHAT_TYPE,
   ComType,
 } from '../../utils/constants';
 import {readMailsFromCust} from '../../services/AuthService';
 import ActionButton from 'react-native-action-button';
 import {SubNavigation} from '../../navigation/SubNavigation';
+import CallConfirmationModal from './modals/CallConfirmationModal/CallConfirmationModal';
 
 const CHAT_ICON = require('../../assets/Images/FocussedChat.png');
 const EMAIL_ICON = require('../../assets/Images/EmailIcon.png');
@@ -46,6 +48,7 @@ const Communication = ({route, navigation}) => {
   const [selectedDate, setSelectedDate] = useState(new Date());
 
   const [loading, setLoading] = useState(false);
+  const [callConfirmation, setCallConfirmation] = useState(false);
   const [cTypeModal, setCTypeModal] = React.useState(false);
   const [cStatusModal, setCStatusModal] = React.useState(false);
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
@@ -57,7 +60,6 @@ const Communication = ({route, navigation}) => {
   const [converListArr, setConverListArr] = useState([]);
 
   const sortByDateList = list => {
-    console.log(list);
     setLoading(true);
     const Today = new Date();
     const Yesterday = new Date().setDate(Today.getDate() - 1);
@@ -180,6 +182,9 @@ const Communication = ({route, navigation}) => {
     setCStatusModal(true);
   };
 
+  const callConfirmationFun = () => {
+    setCallConfirmation(!callConfirmation);
+  };
   const handleCommListByType = types => {
     console.log(types, 'typeline186');
     setFilteredConv([]);
@@ -223,6 +228,14 @@ const Communication = ({route, navigation}) => {
     sortByDateList(searchResults);
   };
 
+  const navToAddTechnicianCall = () => {
+    SubNavigation({
+      to: ADDTECHNICIAN,
+      params: {type: CALL_TYPE},
+      navigation: navigation,
+    });
+    callConfirmationFun();
+  };
   return (
     <SafeAreaView style={CommunicationsStyles.mainView}>
       <Header
@@ -304,13 +317,7 @@ const Communication = ({route, navigation}) => {
         </ActionButton.Item>
         <ActionButton.Item
           buttonColor={Colors.FAB_BTNCOLOR}
-          onPress={() =>
-            SubNavigation({
-              to: ADDCALL,
-              params: '',
-              navigation: navigation,
-            })
-          }
+          onPress={callConfirmationFun}
           size={30}>
           <Image
             source={CALL_ICON}
@@ -322,7 +329,7 @@ const Communication = ({route, navigation}) => {
           onPress={() =>
             SubNavigation({
               to: ADDTECHNICIAN,
-              params: '',
+              params: {type: CHAT_TYPE},
               navigation: navigation,
             })
           }
@@ -350,6 +357,11 @@ const Communication = ({route, navigation}) => {
       <CommunicationStatusModal
         Visible={cStatusModal}
         closeModal={() => setCStatusModal(false)}
+      />
+      <CallConfirmationModal
+        closeModal={callConfirmationFun}
+        Visible={callConfirmation}
+        addTechnicianCallFun={navToAddTechnicianCall}
       />
     </SafeAreaView>
   );
