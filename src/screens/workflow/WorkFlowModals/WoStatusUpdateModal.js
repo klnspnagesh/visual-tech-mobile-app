@@ -27,6 +27,7 @@ import Strings from '../../../utils/Strings';
 import {ToggleSwitchStyles} from '../ToggleSwitchStyles';
 import {wostatusasync} from '../../../services/WorkOrderService';
 const FilterMain = '../../../assets/Images/FilterAltFill.png';
+import {EventRegister} from 'react-native-event-listeners';
 
 const WoStatusUpdateModal = ({
   modalVisible,
@@ -78,6 +79,11 @@ const WoStatusUpdateModal = ({
     if (action) {
       if (newstatus === 'Completed') {
         handleWorkFlowHeaderModal();
+        handleModal(!modalVisible);
+        EventRegister.emit(
+          'EventListener for work order status change',
+          newstatus,
+        );
       }
 
       if (newstatus !== 'Completed') {

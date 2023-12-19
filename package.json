@@ -44,6 +44,7 @@
     "react-native-dropdown-select-list": "^2.0.5",
     "react-native-element-dropdown": "^2.10.0",
     "react-native-email-link": "^1.14.8",
+    "react-native-event-listeners": "^1.0.7",
     "react-native-fast-image": "^8.6.3",
     "react-native-file-picker": "^0.0.21",
     "react-native-file-viewer": "^2.1.5",

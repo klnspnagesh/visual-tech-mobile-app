@@ -33,6 +33,7 @@ import {checkStepRules} from './CheckStepRules';
 import {wostatusasync} from '../../services/WorkOrderService';
 import {deleteWorkorderWorkflows} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import WorkflowErrorModal from './WorkFlowModals/WorkflowErrorModal';
+import {EventRegister} from 'react-native-event-listeners';
 import {
   getUserFromStorageAsync,
   saveUserInLocalStorageAsync,
@@ -276,7 +277,7 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
     setWorkorderworkflowId('');
   };
 
-  const setCompleteWoFun = async () => {
+  const setCompleteWoFun = React.useCallback(async () => {
     const result = workflows.map(workflow => {
       const stepsMissing = workflow.Workflows_steps.filter(
         step => !checkStepRules(step),
@@ -301,8 +302,22 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
         handleWoStatusFun(res);
       }
     }
-  };
+  }, [handleWoStatusFun, jobStatus, sono, workflows]);
 
+  React.useEffect(() => {
+    const zoneWoStatusListener = EventRegister.addEventListener(
+      'EventListener for work order status change',
+      newStatus => {
+        console.log('EventListener for work order status change', newStatus);
+        if (newStatus === 'Completed') {
+          setCompleteWoFun();
+        }
+      },
+    );
+    return () => {
+      EventRegister.removeEventListener(zoneWoStatusListener);
+    };
+  }, [setCompleteWoFun]); // Empty dependency array because the effect doesn't depend on any props or state
   return (
     <ScrollView style={WorkFlowStyles.mainView}>
       {loading ? (
