@@ -157,9 +157,24 @@ const Communication = ({route, navigation}) => {
       setDatePickerVisibility(false);
       setLoading(true);
       setSelectedDate(date);
-      const sortComByDate = [...communicationList].filter(
-        item => item.title === moment(date).format(COVFILTERDATE) && item,
-      );
+      const sortComByDate = [...communicationList].filter(item => {
+        const formattedDate = moment(date).format(COVFILTERDATE);
+        const itemTitle = item.title;
+        if (itemTitle === 'Today' || itemTitle === 'Yesterday') {
+          // Filter by 'Today' and 'Yesterday'
+          return (
+            (itemTitle === 'Today' &&
+              formattedDate === moment().format(COVFILTERDATE)) ||
+            (itemTitle === 'Yesterday' &&
+              formattedDate ===
+                moment().subtract(1, 'days').format(COVFILTERDATE))
+          );
+        } else {
+          // Filter by other formatted dates
+          return itemTitle === formattedDate;
+        }
+      });
+      console.log(communicationList, 'communicationList', sortComByDate);
       setFilteredConv(sortComByDate);
 
       setLoading(false);
