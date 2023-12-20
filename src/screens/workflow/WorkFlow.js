@@ -277,41 +277,48 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
     setWorkorderworkflowId('');
   };
 
-  const setCompleteWoFun = React.useCallback(async () => {
-    const result = workflows.map(workflow => {
-      const stepsMissing = workflow.Workflows_steps.filter(
-        step => !checkStepRules(step),
-      ).map(step => step.name);
-
-      return {
-        work_order_workflow_id: workflow.work_order_workflow_id,
-        workflow_name: workflow.workflow_name,
-        stepsMissing,
-      };
-    });
-
-    if (result.some(workflow => workflow.stepsMissing?.length > 0)) {
-      setRequiredSteps(result.filter(r => r.stepsMissing?.length > 0));
-      setRequiredStepsVisibleVisible(true);
-    } else {
-      const res = await wostatusasync(sono, Status.COMPLETED);
-
-      if (res?.success) {
-        Alert.alert('Workorder completed successfully');
-        setJobStatusValue(jobStatus);
-        handleWoStatusFun(res);
+  const setCompleteWoFun = React.useCallback(
+    async newJobStatus => {
+      if (!workflows && newJobStatus) {
+        const res = await wostatusasync(sono, Status.COMPLETED);
+        if (res?.success) {
+          Alert.alert('Workorder completed successfully');
+          setJobStatusValue(jobStatus);
+          handleWoStatusFun(res);
+        }
       }
-    }
-  }, [handleWoStatusFun, jobStatus, sono, workflows]);
+      const result = workflows.map(workflow => {
+        const stepsMissing = workflow.Workflows_steps.filter(
+          step => !checkStepRules(step),
+        ).map(step => step.name);
+
+        return {
+          work_order_workflow_id: workflow.work_order_workflow_id,
+          workflow_name: workflow.workflow_name,
+          stepsMissing,
+        };
+      });
+
+      if (result.some(workflow => workflow?.stepsMissing?.length > 0)) {
+        setRequiredSteps(result.filter(r => r.stepsMissing?.length > 0));
+        setRequiredStepsVisibleVisible(true);
+      } else {
+        const res = await wostatusasync(sono, Status.COMPLETED);
+        if (res?.success) {
+          Alert.alert('Workorder completed successfully');
+          setJobStatusValue(jobStatus);
+          handleWoStatusFun(res);
+        }
+      }
+    },
+    [handleWoStatusFun, jobStatus, sono, workflows],
+  );
 
   React.useEffect(() => {
     const zoneWoStatusListener = EventRegister.addEventListener(
       'EventListener for work order status change',
       newStatus => {
-        console.log('EventListener for work order status change', newStatus);
-        if (newStatus === 'Completed') {
-          setCompleteWoFun();
-        }
+        setCompleteWoFun('Completed');
       },
     );
     return () => {
