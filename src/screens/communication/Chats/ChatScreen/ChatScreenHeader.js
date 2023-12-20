@@ -66,7 +66,7 @@ const ChatScreenHeader = ({userId, conversation, navigation}) => {
             />
           </View>
         </TouchableOpacity>
-        <TouchableOpacity onPress={() => this.sendNotification()}>
+        <TouchableOpacity>
           <View style={ChatScreenHeaderStyle.videocamView}>
             <Image
               source={VIDEO_CAM}
@@ -74,9 +74,7 @@ const ChatScreenHeader = ({userId, conversation, navigation}) => {
             />
           </View>
         </TouchableOpacity>
-        <TouchableOpacity
-          style={ChatScreenHeaderStyle.ellipseView}
-          onPress={() => this.setModalVisible(true)}>
+        <TouchableOpacity style={ChatScreenHeaderStyle.ellipseView}>
           <Image
             source={ELLIPSE}
             style={ChatScreenHeaderStyle.ellipseImageStyle}

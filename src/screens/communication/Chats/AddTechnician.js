@@ -34,13 +34,14 @@ import {SubNavigation} from '../../../navigation/SubNavigation';
 import CheckPermissions from '../../../components/organisms/CheckPermissions';
 import Colors from '../../../utils/Colors';
 import {Importance} from 'react-native-push-notification';
+import SelectedTechList from './TechnicianList/SelectedTechList';
 
 const AddTechnician = ({navigation, route}) => {
-  const {type} = route.params;
   const [search, setSearch] = useState('');
   const [chatId, setChatId] = useState('');
   const [techList, setTechList] = useState([]);
   const [tempTechList, setTempTechList] = useState([]);
+  const [selectedPaticipantList, setSelectedPaticipantList] = useState([]);
   const [selectedCallList, setSelectedCallList] = useState([]);
   const [addMemembers, setAddMemembers] = useState(false);
   const [recentCalls, setRecentCalls] = useState(true);
@@ -138,6 +139,8 @@ const AddTechnician = ({navigation, route}) => {
       const selectedTech = techList.find(
         tech => tech.technician_id === item.technician_id,
       );
+      setSelectedPaticipantList(Plist => [...Plist, selectedTech]);
+      setSelectedCallList(Techlist => [...Techlist, selectedTech.device_id]);
       const filteredTechList = techList.filter(
         device => device.technician_id !== selectedTech.technician_id,
       );
@@ -150,6 +153,7 @@ const AddTechnician = ({navigation, route}) => {
   };
 
   const beeginChatFun = async () => {
+    console.log(selectedCallList, 'selectedCallList');
     if (selectedCallList.length > 0) {
       if (route.params.type === CALL_TYPE) {
         const roomName = ROOM_NAME;
@@ -204,19 +208,38 @@ const AddTechnician = ({navigation, route}) => {
     }
   };
 
+  const onClickRecentCalls = () => {
+    setRecentCalls(!recentCalls);
+    setAddMemembers(!addMemembers);
+  };
+
+  const onClickAddMembers = () => {
+    setRecentCalls(!recentCalls);
+    setAddMemembers(!addMemembers);
+  };
+
+  const removeParticipant = item => {
+    const filteredTechList = selectedPaticipantList.filter(
+      device => device.technician_id !== item.technician_id,
+    );
+    setSelectedPaticipantList(filteredTechList);
+    console.log(
+      techList.some(techItem => techItem.technician_id === item.technician_id),
+      'techListtt',
+    );
+    !techList.some(techItem => techItem.technician_id === item.technician_id) &&
+      setTechList(Plist => [...Plist, item]);
+
+    console.log(filteredTechList.length, 'line228removeParticipant');
+  };
   return (
     <SafeAreaView style={AddTechnicianStyles.container}>
       <TopTabs
         addMemembers={addMemembers}
         recentCalls={recentCalls}
-        onClickRecentCalls={() => {
-          setRecentCalls(!recentCalls);
-          setAddMemembers(!addMemembers);
-        }}
-        onClickAddMembers={() => {
-          setRecentCalls(!recentCalls);
-          setAddMemembers(!addMemembers);
-        }}
+        typeOfCommunication={route.params.type}
+        onClickRecentCalls={onClickRecentCalls}
+        onClickAddMembers={onClickAddMembers}
       />
       <View style={AddTechnicianStyles.customTextView}>
         <CustomText
@@ -256,7 +279,10 @@ const AddTechnician = ({navigation, route}) => {
           )}
         </>
       ) : (
-        <View style={AddTechnicianStyles.recentCallsStyle} />
+        <SelectedTechList
+          techList={selectedPaticipantList}
+          removeParticipant={item => removeParticipant(item)}
+        />
       )}
       <BottomButtons
         cancelButtonFun={cancelButtonFun}

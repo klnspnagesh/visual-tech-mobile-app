@@ -182,6 +182,7 @@ export const GET_MEDIA_CENTER_GALLERY = '/attachment/library/124/date/0';
 export const EMAIL = '9packsoftware1234@gmail.com';
 export const PASSWORD = 'dpylfxkopzxdkizn';
 export const RECENT_CALLS = 'Recent Calls';
+export const CURRENT_CHATS = 'Current Chat';
 export const ADD_MEMBERS = 'Add Members';
 export const CANCEL = 'CANCEL';
 export const BEGIN_CHAT = 'BEGIN CHAT';

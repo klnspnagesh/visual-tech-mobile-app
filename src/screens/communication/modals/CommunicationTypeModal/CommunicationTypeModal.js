@@ -1,3 +1,4 @@
+import React, {useState} from 'react';
 import {
   View,
   Text,
@@ -5,112 +6,68 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
 } from 'react-native';
-import React from 'react';
 import {CommunicationTypeModalStyle} from './CommunicationTypeModalStyle';
 import {ComType} from '../../../../utils/constants';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {IconSizes} from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
 
-let statusArr = [];
-
 const CommunicationTypeModal = ({Visible, closeModal, handleCommType}) => {
-  const [isChats, setIsChats] = React.useState(false);
-  const [isCalls, setIsCalls] = React.useState(false);
-  const [isEmail, setIsEmail] = React.useState(false);
+  const [selectedTypes, setSelectedTypes] = useState([]);
 
-  const statusSelectFun = status => {
-    switch (status) {
-      case ComType.CHATS:
-        setIsChats(!isChats);
-        !isChats
-          ? (statusArr = [...statusArr, status])
-          : (statusArr = statusArr.filter(element => element !== status));
-        break;
-      case ComType.CALLS:
-        setIsCalls(!isCalls);
-        !isCalls
-          ? (statusArr = [...statusArr, status])
-          : (statusArr = statusArr.filter(element => element !== status));
-        break;
-      case ComType.EMAIL:
-        setIsEmail(!isEmail);
-        !isEmail
-          ? (statusArr = [...statusArr, status])
-          : (statusArr = statusArr.filter(element => element !== status));
-        break;
-      default:
-        setIsChats(false);
-        setIsCalls(false);
-        setIsEmail(false);
-        statusArr = [];
-        break;
+  const toggleTypeSelection = type => {
+    const updatedTypes = [...selectedTypes];
+    const index = updatedTypes.indexOf(type);
+
+    if (index === -1) {
+      updatedTypes.push(type);
+    } else {
+      updatedTypes.splice(index, 1);
     }
-    handleCommType(statusArr);
+
+    setSelectedTypes(updatedTypes);
+    handleCommType(updatedTypes);
+    closeModal();
   };
+
+  const isTypeSelected = type => selectedTypes.includes(type);
+
+  const renderStatusView = type => (
+    <TouchableOpacity key={type} onPress={() => toggleTypeSelection(type)}>
+      <View style={CommunicationTypeModalStyle.statusView}>
+        <Text style={CommunicationTypeModalStyle.statusText}>{type}</Text>
+        <Icon
+          name={isTypeSelected(type) ? 'ellipse' : 'ellipse-outline'}
+          size={IconSizes.SMALL}
+          color={Colors.grey35}
+          style={CommunicationTypeModalStyle.statusIcon}
+        />
+      </View>
+    </TouchableOpacity>
+  );
+
   return (
-    <View>
-      <Modal
-        animationType="fade"
-        transparent={true}
-        visible={Visible}
-        onRequestClose={closeModal}>
-        <TouchableOpacity
-          style={CommunicationTypeModalStyle.container}
-          onPress={closeModal}>
-          <View style={CommunicationTypeModalStyle.mainView}>
-            <TouchableWithoutFeedback>
-              <View style={CommunicationTypeModalStyle.modalView}>
-                <View style={CommunicationTypeModalStyle.modalParent}>
-                  <TouchableOpacity
-                    onPress={() => statusSelectFun(ComType.CHATS)}>
-                    <View style={CommunicationTypeModalStyle.statusView}>
-                      <Text style={CommunicationTypeModalStyle.statusText}>
-                        {ComType.CHATS}
-                      </Text>
-                      <Icon
-                        name={!isChats ? 'ellipse-outline' : 'ellipse'}
-                        size={IconSizes.SMALL}
-                        color={Colors.grey35}
-                        style={CommunicationTypeModalStyle.statusIcon}
-                      />
-                    </View>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => statusSelectFun(ComType.CALLS)}>
-                    <View style={CommunicationTypeModalStyle.statusView}>
-                      <Text style={CommunicationTypeModalStyle.statusText}>
-                        {ComType.CALLS}
-                      </Text>
-                      <Icon
-                        name={!isCalls ? 'ellipse-outline' : 'ellipse'}
-                        size={IconSizes.SMALL}
-                        color={Colors.grey35}
-                        style={CommunicationTypeModalStyle.statusIcon}
-                      />
-                    </View>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => statusSelectFun(ComType.EMAIL)}>
-                    <View style={CommunicationTypeModalStyle.statusView}>
-                      <Text style={CommunicationTypeModalStyle.statusText}>
-                        {ComType.EMAIL}
-                      </Text>
-                      <Icon
-                        name={!isEmail ? 'ellipse-outline' : 'ellipse'}
-                        size={IconSizes.SMALL}
-                        color={Colors.grey35}
-                        style={CommunicationTypeModalStyle.statusIcon}
-                      />
-                    </View>
-                  </TouchableOpacity>
-                </View>
+    <Modal
+      animationType="fade"
+      transparent={true}
+      visible={Visible}
+      onRequestClose={closeModal}>
+      <TouchableOpacity
+        style={CommunicationTypeModalStyle.container}
+        onPress={closeModal}>
+        <View style={CommunicationTypeModalStyle.mainView}>
+          <TouchableWithoutFeedback>
+            <View style={CommunicationTypeModalStyle.modalView}>
+              <View style={CommunicationTypeModalStyle.modalParent}>
+                {renderStatusView(ComType.CHATS)}
+                {renderStatusView(ComType.CALLS)}
+                {renderStatusView(ComType.EMAIL)}
               </View>
-            </TouchableWithoutFeedback>
-          </View>
-        </TouchableOpacity>
-      </Modal>
-    </View>
+            </View>
+          </TouchableWithoutFeedback>
+        </View>
+      </TouchableOpacity>
+    </Modal>
   );
 };
 

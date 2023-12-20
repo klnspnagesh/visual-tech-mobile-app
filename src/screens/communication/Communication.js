@@ -7,7 +7,7 @@ import {CommunicationsStyles} from './CommunicationStyles';
 import Colors from '../../utils/Colors';
 import Search from '../workorder/search/Search';
 import Loader from '../../utils/Loader';
-import DateTimePickerModal from 'react-native-modal-datetime-picker';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import CommunicationFilters from './filters/CommunicationFilters';
 import CommunicationTypeModal from './modals/CommunicationTypeModal/CommunicationTypeModal';
 import CommunicationStatusModal from './modals/CommunicationStatusModal/CommunicationStatusModal';
@@ -46,6 +46,8 @@ const FAB_OPEN_ICON = require('../../assets/Images/AddMain.png');
 const Communication = ({route, navigation}) => {
   const [search, setSearch] = useState('');
   const [token, setToken] = useState('');
+  const [selectedDate, setSelectedDate] = useState(new Date());
+
   const [loading, setLoading] = useState(false);
   const [callConfirmation, setCallConfirmation] = useState(false);
   const [cTypeModal, setCTypeModal] = React.useState(false);
@@ -55,6 +57,8 @@ const Communication = ({route, navigation}) => {
   const [filteredConv, setFilteredConv] = useState([]);
   const [noCoverstaions, setnoCoverstaions] = useState(false);
   const [tempSearchArr, setTempSearchArr] = useState([]);
+  const [emailListArr, setEmailListArr] = useState([]);
+  const [converListArr, setConverListArr] = useState([]);
 
   const sortByDateList = list => {
     setLoading(true);
@@ -130,6 +134,8 @@ const Communication = ({route, navigation}) => {
       const conversationArr = conversationList.sort(
         (a, b) => new Date(b.dateCreated) - new Date(a.dateCreated),
       );
+      setEmailListArr(emailArr);
+      setConverListArr(conversationArr);
       const dataArr = [...conversationArr, ...emailArr];
       setTempSearchArr(dataArr);
       sortByDateList(dataArr);
@@ -144,19 +150,48 @@ const Communication = ({route, navigation}) => {
     getConverstaionList();
   }, [getConverstaionList]);
 
-  const hideDatePicker = () => {
-    setDatePickerVisibility(!isDatePickerVisible);
-  };
+  // const hideDatePicker = () => {
+  //   console.log('hideDatePicker');
+  //   setDatePickerVisibility(!isDatePickerVisible);
+  // };
 
-  const handleConfirm = date => {
-    setLoading(true);
+  const handleConfirm = (event, date) => {
+    if (event.type === 'neutralButtonPressed') {
+      setDatePickerVisibility(false);
+      setSelectedDate(new Date());
+      const comFilterList = [...communicationList];
+      setFilteredConv(comFilterList);
+    }
+    if (event.type === 'set') {
+      setDatePickerVisibility(false);
+      setLoading(true);
+      setSelectedDate(date);
+      const sortComByDate = [...communicationList].filter(item => {
+        const formattedDate = moment(date).format(COVFILTERDATE);
+        const itemTitle = item.title;
+        if (itemTitle === 'Today' || itemTitle === 'Yesterday') {
+          // Filter by 'Today' and 'Yesterday'
+          return (
+            (itemTitle === 'Today' &&
+              formattedDate === moment().format(COVFILTERDATE)) ||
+            (itemTitle === 'Yesterday' &&
+              formattedDate ===
+                moment().subtract(1, 'days').format(COVFILTERDATE))
+          );
+        } else {
+          // Filter by other formatted dates
+          return itemTitle === formattedDate;
+        }
+      });
+      console.log(communicationList, 'communicationList', sortComByDate);
+      setFilteredConv(sortComByDate);
 
-    const sortComByDate = [...communicationList].filter(
-      item => item.title === moment(date).format(COVFILTERDATE) && item,
-    );
-    setFilteredConv(sortComByDate);
-    hideDatePicker();
-    setLoading(false);
+      setLoading(false);
+    }
+    if (event.type === 'dismissed') {
+      setDatePickerVisibility(false);
+    }
+    console.log(event, date, isDatePickerVisible, 'event,date');
   };
 
   const handleCTypeFilter = () => {
@@ -171,48 +206,30 @@ const Communication = ({route, navigation}) => {
     setCStatusModal(true);
   };
 
-  const sortChatsByDate = async () => {
-    setLoading(true);
-    const client = TwilioClient(token);
-    const conversationList = await client.getSubscribedConversations();
-    const conversationArr = conversationList.items.sort(
-      (a, b) => new Date(b.dateCreated) - new Date(a.dateCreated),
-    );
-    return conversationArr;
-  };
-
-  const sortEmailByDate = async () => {
-    setLoading(true);
-    let inpObj = {
-      user: EMAIL,
-      password: PASSWORD,
-    };
-    const res = await readMailsFromCust(inpObj);
-    const emailArr = res?.data.emails.sort(
-      (a, b) => new Date(b.date) - new Date(a.date),
-    );
-    sortByDateList(emailArr);
-  };
-
   const callConfirmationFun = () => {
     setCallConfirmation(!callConfirmation);
   };
-
-  const handleCommListByType = async type => {
-    let ComTypeArr = [];
-    if (type.length > 0) {
-      if (type.includes(ComType.CHATS)) {
-        const CovArr = await sortChatsByDate();
-        ComTypeArr = [...ComTypeArr, ...CovArr];
-      }
-      if (type.includes(ComType.EMAIL)) {
-        const emailArr = await sortEmailByDate();
-        ComTypeArr = [...ComTypeArr, ...emailArr];
-      }
-      sortByDateList(ComTypeArr);
+  const handleCommListByType = types => {
+    console.log(types, 'typeline186');
+    setFilteredConv([]);
+    setnoCoverstaions(false);
+    setLoading(true);
+    let combinedArray = [];
+    if (types.length === 0) {
+      combinedArray = [...converListArr, ...emailListArr];
     } else {
-      getConverstaionList();
+      if (types.includes(ComType.CHATS)) {
+        combinedArray = combinedArray.concat(converListArr);
+      }
+      if (types.includes(ComType.CALLS)) {
+      }
+      if (types.includes(ComType.EMAIL)) {
+        combinedArray = combinedArray.concat(emailListArr);
+      }
     }
+    sortByDateList(combinedArray);
+    setLoading(false);
+    setCTypeModal(false);
   };
 
   const searchFilterFunction = async text => {
@@ -349,12 +366,15 @@ const Communication = ({route, navigation}) => {
           />
         </ActionButton.Item>
       </ActionButton>
-      <DateTimePickerModal
-        isVisible={isDatePickerVisible}
-        mode={Strings.DATE}
-        onCancel={hideDatePicker}
-        onConfirm={handleConfirm}
-      />
+      {isDatePickerVisible && (
+        <DateTimePicker
+          value={selectedDate}
+          mode={Strings.DATE}
+          display="default"
+          onChange={handleConfirm}
+          neutralButton={{label: 'Clear', textColor: 'green'}}
+        />
+      )}
       <CommunicationTypeModal
         Visible={cTypeModal}
         closeModal={() => setCTypeModal(false)}

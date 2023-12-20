@@ -1,4 +1,10 @@
-import {FlatList, View, Alert, ToastAndroid} from 'react-native';
+import {
+  FlatList,
+  View,
+  Alert,
+  ToastAndroid,
+  ActivityIndicator,
+} from 'react-native';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {ChatScreenStyle} from './ChatScreenStyle';
 import {Client} from '@twilio/conversations';
@@ -16,7 +22,6 @@ import {
   INPUT_EMPTY,
   MSG_ADDED,
   OTHERS,
-  PICK_IMAGE,
   PICK_MEDIA,
   PRESENTATIONSTYLE,
   TWILIO_TOKEN,
@@ -49,6 +54,7 @@ const ChatScreen = ({route, navigation}) => {
   const [userId, setUserId] = useState('');
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
+  const [msgLoading, setMsgLoading] = useState(false);
   const [search, setSearch] = useState('');
 
   const getMessages = useCallback(async () => {
@@ -117,8 +123,13 @@ const ChatScreen = ({route, navigation}) => {
 
   const onSend = async () => {
     if (message === '') {
-      Alert.alert(INPUT_EMPTY);
+      ToastAndroid.showWithGravity(
+        INPUT_EMPTY,
+        ToastAndroid.SHORT,
+        ToastAndroid.CENTER,
+      );
     } else {
+      setMsgLoading(true);
       const body = {
         registration_ids: participantsDeviceIds,
         notification: {
@@ -141,10 +152,12 @@ const ChatScreen = ({route, navigation}) => {
         if (res.success >= 0) {
           conversationId.sendMessage(message);
           setMessage('');
+          setMsgLoading(false);
         }
       } catch (err) {
         conversationId.sendMessage(message);
         setMessage('');
+        setMsgLoading(false);
       }
     }
   };
@@ -286,12 +299,19 @@ const ChatScreen = ({route, navigation}) => {
           value={message}
           onChangeText={text => setMessage(text)}
         />
-        <CustomButton
-          btnStyle={ChatScreenStyle.sendButtonView}
-          imageUrl={require('../../../../assets/Images/Send_main.png')}
-          imageStyle={ChatScreenStyle.sendImage}
-          onClick={onSend}
-        />
+        {!msgLoading ? (
+          <CustomButton
+            btnStyle={ChatScreenStyle.sendButtonView}
+            imageUrl={require('../../../../assets/Images/Send_main.png')}
+            imageStyle={ChatScreenStyle.sendImage}
+            onClick={onSend}
+            msgLoading={msgLoading}
+          />
+        ) : (
+          <View style={ChatScreenStyle.sendButtonView}>
+            <ActivityIndicator size={'small'} />
+          </View>
+        )}
       </View>
     </SafeAreaView>
   );

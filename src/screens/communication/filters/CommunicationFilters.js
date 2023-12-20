@@ -15,7 +15,7 @@ const CommunicationFilters = ({
   return (
     <View style={CommunicationFiltersStyle.container}>
       <CustomButton
-        btnStyle={CommunicationFiltersStyle.filterView}
+        btnStyle={CommunicationFiltersStyle.ctype_filterView}
         text={Strings.COMMUNICATION_TYPE}
         textStyle={CommunicationFiltersStyle.txtStyle}
         onClick={handleCTypefilter}
@@ -23,7 +23,7 @@ const CommunicationFilters = ({
         imageStyle={CommunicationFiltersStyle.IconStyle}
       />
       <CustomButton
-        btnStyle={CommunicationFiltersStyle.filterView}
+        btnStyle={CommunicationFiltersStyle.cdate_filterView}
         text={Strings.DATE}
         textStyle={CommunicationFiltersStyle.txtStyle}
         onClick={handleCDatefilter}
@@ -31,7 +31,7 @@ const CommunicationFilters = ({
         imageStyle={CommunicationFiltersStyle.IconStyle}
       />
       <CustomButton
-        btnStyle={CommunicationFiltersStyle.filterView}
+        btnStyle={CommunicationFiltersStyle.cstatus_filterView}
         text={Strings.STATUS}
         textStyle={CommunicationFiltersStyle.txtStyle}
         onClick={handleCStatusFilter}
