@@ -12,6 +12,7 @@ import moment from 'moment';
 import Workorderstyles from './WorkorderStyles';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import FastImage from 'react-native-fast-image';
+import RNFetchBlob from 'rn-fetch-blob';
 import {
   getWorkorderAttachments,
   shareFun,
@@ -39,6 +40,7 @@ import TagNameModal from '../modals/tagdeletemodal/TagNameModal';
 import TagItems from './tags/TagItems';
 import FileViewer from 'react-native-file-viewer';
 import {writeFile, open} from 'react-native-fs';
+import WoListAttachments from './WoListAttachments';
 
 const WoList = ({item, params, navigation}) => {
   const CustNo = item?.Customer?.id;
@@ -133,9 +135,39 @@ const WoList = ({item, params, navigation}) => {
           navigation: navigation,
         });
       } else {
-        FileViewer.open(res.data.attachment)
-          .then(() => {})
-          .catch(error => {});
+        console.log(data, 'tempFilePath');
+        const base64String = data?.thumbnail?.split(',').pop();
+        console.log(base64String, 'base64String');
+        const binaryData = RNFetchBlob.base64.decode(base64String);
+
+        // Get the document directory path
+        const documentDir = RNFetchBlob.fs.dirs.DocumentDir;
+        const filename = data['thumbnail-name'];
+
+        // Create a temporary file path
+        const tempFilePath = `${documentDir}/${filename}`;
+
+        // Write the binary data to the temporary file
+        RNFetchBlob.fs
+          .writeFile(tempFilePath, binaryData, 'base64')
+          .then(() => {
+            console.log(tempFilePath, 'tempFilePath');
+            // Open the file using the temporary file path
+            FileViewer.open(tempFilePath)
+              .then(() => {
+                // File opened successfully
+                // Clean up by removing the temporary file
+                RNFetchBlob.fs.unlink(tempFilePath);
+              })
+              .catch(error => {
+                // Handle any errors that occur during file opening
+                console.error('Error opening file:', error);
+              });
+          })
+          .catch(error => {
+            // Handle any errors that occur during file writing
+            console.error('Error writing file:', error);
+          });
       }
     }
   };
@@ -504,18 +536,23 @@ const WoList = ({item, params, navigation}) => {
                       <View style={Workorderstyles.imageLeft} key={index}>
                         <TouchableOpacity
                           onPress={() => NavigateToImage(it, index)}>
-                          <FastImage
-                            key={it?.ID}
-                            source={
-                              it?.thumbnail.includes('base64')
-                                ? {uri: it?.thumbnail}
-                                : {
-                                    uri: `data:${it.file_type};base64,${it.thumbnail}`,
-                                    priority: FastImage.priority.normal,
-                                  }
-                            }
-                            style={Workorderstyles.imageStyle}
+                          <WoListAttachments
+                            key={it}
+                            data={it}
+                            navigation={navigation}
                           />
+                          {/* <FastImage
+                          key={it?.ID}
+                          source={
+                            it?.thumbnail.includes('base64')
+                              ? {uri: it?.thumbnail}
+                              : {
+                                  uri: `data:${it.file_type};base64,${it.thumbnail}`,
+                                  priority: FastImage.priority.normal,
+                                }
+                          }
+                          style={Workorderstyles.imageStyle}
+                        /> */}
                         </TouchableOpacity>
                       </View>
                     ))}

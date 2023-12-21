@@ -11,6 +11,7 @@ import {
   FlexProps,
   FontWeight,
 } from '../../../../utils/Values';
+import {WINDOWHEIGHT} from '../../../../utils/constants';
 const windowWidth = Dimensions.get('window').width;
 
 export const SelectDateModalStyles = StyleSheet.create({
@@ -43,7 +44,7 @@ export const SelectDateModalStyles = StyleSheet.create({
   },
   dateModalView: {
     backgroundColor: Colors.white,
-    marginTop: '23%',
+    marginTop: (WINDOWHEIGHT * 32) / 100,
     shadowColor: Colors.shadow,
     height: CustModal.HEIGHT2,
     width: CustModal.WIDTH,

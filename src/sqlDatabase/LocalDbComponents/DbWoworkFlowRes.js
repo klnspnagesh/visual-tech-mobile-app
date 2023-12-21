@@ -73,7 +73,6 @@ export const getworkflows = workflow_id => {
   });
 };
 
-
 export const getworkflowsteps = step_id => {
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {
@@ -94,7 +93,6 @@ export const getworkflowsteps = step_id => {
     });
   });
 };
-
 
 export const getworkflowstepchoice = (step_id, sponsor_id) => {
   return new Promise((resolve, reject) => {
@@ -117,18 +115,15 @@ export const getworkflowstepchoice = (step_id, sponsor_id) => {
   });
 };
 
-
 const woresponse = async sono => {
   let workorderWorkflowResponse = [];
   let workordworkflowarray = [];
-
 
   await getWoWorkFlow(sono)
     .then(result => {
       workordworkflowarray = result;
     })
-    .catch(error => {
-    });
+    .catch(error => {});
 
   const results = await Promise.all(
     workordworkflowarray.map(async woworkflowitem => {
@@ -138,20 +133,16 @@ const woresponse = async sono => {
       await getwoworkflowstep(sono, woworkflowitem.work_order_workflow_id).then(
         woworkflowstepRes => {
           workorderstep = woworkflowstepRes;
-
         },
       );
       let workflows = [];
       await getworkflows(woworkflowitem.workflow_id).then(workflowresult => {
         workflows = workflowresult[0];
-
       });
 
       const setPromises = workorderstep.map(async wostepitem => {
         let workflowsteps = [];
         let workflow_choice = [];
-
-
 
         const fetchWorkflowSteps = getworkflowsteps(wostepitem.step_id);
         const fetchWorkflowChoice = getworkflowstepchoice(
@@ -247,12 +238,11 @@ const woresponse = async sono => {
           notes: notesDetails,
           content_note: wostepitem.content_note,
           choice_result: wostepitem.choice_result,
-          required: true,
+          required: workflowsteps.step_required,
           resallowNote: notesDetails.length > 0 ? true : false,
           resallowAttachment: attachmentDetails.length > 0 ? true : false,
           resallowCustomerView: true,
         });
-
       });
       await Promise.all(setPromises);
       // ... (Rest of your code)

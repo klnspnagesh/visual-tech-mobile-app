@@ -148,7 +148,7 @@ const styles = {
     alignItems: 'flex-start',
     padding: 0,
     width: width - 20, // Adjusted width for better visibility
-    maxWidth: 446, // Maximum width for larger screens
+    maxWidth: 306, // Maximum width for larger screens
     height: height * 0.25, // Adjusted height to show only the top 25%
     backgroundColor: '#F2F2F2',
     borderRadius: 5,
