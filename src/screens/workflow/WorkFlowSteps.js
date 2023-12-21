@@ -641,7 +641,7 @@ const WorkFlowSteps = ({
                         <Text style={WorkflowLatestStyles.StepName}>
                           {item.name}
                         </Text>
-                        {item?.required === 1 && (
+                        {item?.required && (
                           <Text style={WorkFlowStyles.required}>*</Text>
                         )}
                       </View>
@@ -858,7 +858,7 @@ const WorkFlowSteps = ({
                           {item.name}
                         </Text>
 
-                        {item?.required === 1 && (
+                        {item?.required && (
                           <Text style={WorkFlowStyles.required}>*</Text>
                         )}
                       </View>
@@ -932,7 +932,6 @@ const WorkFlowSteps = ({
                   {/* ) : (
                     ''
                   )} */}
-
                   <TouchableOpacity
                     onPress={() => handleCheckbox(item)}
                     disabled={checkStepRules(item) === true ? true : false}
@@ -1106,7 +1105,7 @@ const WorkFlowSteps = ({
                           {item.name}
                         </Text>
 
-                        {item?.required === 1 && (
+                        {item?.required && (
                           <Text style={WorkFlowStyles.required}>*</Text>
                         )}
 
@@ -1323,7 +1322,7 @@ const WorkFlowSteps = ({
                           {item.name}
                         </Text>
 
-                        {item?.required === 1 && (
+                        {item?.required && (
                           <Text style={WorkFlowStyles.required}>*</Text>
                         )}
                         <TouchableOpacity>
@@ -1535,7 +1534,7 @@ const WorkFlowSteps = ({
                         <Text style={WorkflowLatestStyles.StepName}>
                           {item.name}
                         </Text>
-                        {item?.required === 1 && (
+                        {item?.required && (
                           <Text style={WorkFlowStyles.required}>*</Text>
                         )}
                       </View>
@@ -1781,7 +1780,7 @@ const WorkFlowSteps = ({
                         <Text style={WorkflowLatestStyles.StepName}>
                           {item.name}
                         </Text>
-                        {item?.required === 1 && (
+                        {item?.required && (
                           <Text style={WorkFlowStyles.required}>*</Text>
                         )}
                       </View>
@@ -2027,7 +2026,7 @@ const WorkFlowSteps = ({
                         <Text style={WorkflowLatestStyles.StepName}>
                           {item.name}
                         </Text>
-                        {item?.required === 1 && (
+                        {item?.required && (
                           <Text style={WorkFlowStyles.required}>*</Text>
                         )}
                       </View>
@@ -2243,7 +2242,7 @@ const WorkFlowSteps = ({
                     </Text>
                   </View>
                   <View style={WorkFlowStyles.starView}>
-                    {item?.required === 1 && (
+                    {item?.required && (
                       <Text style={WorkFlowStyles.required}>*</Text>
                     )}
                   </View>

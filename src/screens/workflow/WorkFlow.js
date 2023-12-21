@@ -81,19 +81,28 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
 
   const handleCheckbox = item => {
     let AttachContentRules = [];
-    if (item.required === true && item.resallowNote === false) {
+    if (
+      item.required === true ||
+      (item.required === false && item.resallowNote === false)
+    ) {
       setErrorMsgVisible(!ErrorMsgVisible);
       AttachContentRules.push('Note Required');
     }
-    if (item.required === true && item.resallowAttachment === false) {
+    if (
+      item.required === true ||
+      (item.required === false && item.resallowAttachment === false)
+    ) {
       setErrorMsgVisible(!ErrorMsgVisible);
       AttachContentRules.push('Attachment Required');
     }
-    if (item.required === true && item.resallowCustomerView === false) {
+    if (
+      item.required === true ||
+      (item.required === false && item.resallowCustomerView === false)
+    ) {
       setErrorMsgVisible(!ErrorMsgVisible);
       AttachContentRules.push('Customer Share Required');
     }
-    if (item.required === true) {
+    if (item.required === true || item.required === false) {
       if (item.type === 'Add Input Field' && item.content_note === '') {
         setErrorMsgVisible(!ErrorMsgVisible);
         AttachContentRules.push('Value Required');
@@ -288,8 +297,9 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
         }
       }
       const result = workflows.map(workflow => {
+        console.log(workflow, 'workflowworkflow');
         const stepsMissing = workflow.Workflows_steps.filter(
-          step => !checkStepRules(step),
+          step => step.required && !checkStepRules(step),
         ).map(step => step.name);
 
         return {

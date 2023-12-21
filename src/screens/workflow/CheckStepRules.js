@@ -1,5 +1,4 @@
 export const checkStepRules = item => {
-
   if (
     item.required &&
     (item.note_required ? item.notes.length > 0 : true) &&
@@ -37,6 +36,5 @@ export const checkStepRules = item => {
   ) {
     return true;
   }
-
   return false;
 };
