@@ -4,6 +4,7 @@ import {
   Modal,
   TouchableOpacity,
   TouchableWithoutFeedback,
+  Image,
 } from 'react-native';
 import React from 'react';
 import {CommunicationStatusModalStyle} from './CommunicationStatusModalStyle';
@@ -13,6 +14,7 @@ import {IconSizes} from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
 
 let statusArr = [];
+const FilterImg = '../../../../assets/Images/FilterIcon.png';
 
 const CommunicationStatusModal = ({
   Visible,
@@ -87,6 +89,17 @@ const CommunicationStatusModal = ({
             <TouchableWithoutFeedback>
               <View style={CommunicationStatusModalStyle.modalView}>
                 <View style={CommunicationStatusModalStyle.modalParent}>
+                  <TouchableOpacity onPress={closeModal}>
+                    <View style={CommunicationStatusModalStyle.statusView}>
+                      <Text style={CommunicationStatusModalStyle.statusText}>
+                        {ComStatus.STATUS}
+                      </Text>
+                      <Image
+                        source={require(FilterImg)}
+                        style={CommunicationStatusModalStyle.filterIcon}
+                      />
+                    </View>
+                  </TouchableOpacity>
                   <TouchableOpacity>
                     <View style={CommunicationStatusModalStyle.statusView}>
                       <Text style={CommunicationStatusModalStyle.statusText}>

@@ -94,6 +94,7 @@ export const ComType = {
   CHATS: 'Chats',
   CALLS: 'Calls',
   EMAIL: 'Email/Other',
+  COM_TYPE: 'Communication Type',
 };
 
 export const ComStatus = {
@@ -101,6 +102,7 @@ export const ComStatus = {
   UNREAD: 'Unread',
   VOICEMAILS: 'Voicemails',
   MISSEDCALLS: 'Missedcalls',
+  STATUS: 'Status',
 };
 
 export const ModalProperties = {

@@ -5,12 +5,15 @@ import {
   Modal,
   TouchableOpacity,
   TouchableWithoutFeedback,
+  Image,
 } from 'react-native';
 import {CommunicationTypeModalStyle} from './CommunicationTypeModalStyle';
 import {ComType} from '../../../../utils/constants';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {IconSizes} from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
+
+const FilterImg = '../../../../assets/Images/FilterIcon.png';
 
 const CommunicationTypeModal = ({Visible, closeModal, handleCommType}) => {
   const [selectedTypes, setSelectedTypes] = useState([]);
@@ -32,19 +35,30 @@ const CommunicationTypeModal = ({Visible, closeModal, handleCommType}) => {
 
   const isTypeSelected = type => selectedTypes.includes(type);
 
-  const renderStatusView = type => (
-    <TouchableOpacity key={type} onPress={() => toggleTypeSelection(type)}>
-      <View style={CommunicationTypeModalStyle.statusView}>
-        <Text style={CommunicationTypeModalStyle.statusText}>{type}</Text>
-        <Icon
-          name={isTypeSelected(type) ? 'ellipse' : 'ellipse-outline'}
-          size={IconSizes.SMALL}
-          color={Colors.grey35}
-          style={CommunicationTypeModalStyle.statusIcon}
-        />
-      </View>
-    </TouchableOpacity>
-  );
+  const renderStatusView = type =>
+    type === ComType.COM_TYPE ? (
+      <TouchableOpacity key={type} onPress={() => closeModal()}>
+        <View style={CommunicationTypeModalStyle.comstatusView}>
+          <Text style={CommunicationTypeModalStyle.comTypeStyle}>{type}</Text>
+          <Image
+            source={require(FilterImg)}
+            style={CommunicationTypeModalStyle.filterIcon}
+          />
+        </View>
+      </TouchableOpacity>
+    ) : (
+      <TouchableOpacity key={type} onPress={() => toggleTypeSelection(type)}>
+        <View style={CommunicationTypeModalStyle.statusView}>
+          <Text style={CommunicationTypeModalStyle.statusText}>{type}</Text>
+          <Icon
+            name={isTypeSelected(type) ? 'ellipse' : 'ellipse-outline'}
+            size={IconSizes.SMALL}
+            color={Colors.grey35}
+            style={CommunicationTypeModalStyle.statusIcon}
+          />
+        </View>
+      </TouchableOpacity>
+    );
 
   return (
     <Modal
@@ -59,6 +73,7 @@ const CommunicationTypeModal = ({Visible, closeModal, handleCommType}) => {
           <TouchableWithoutFeedback>
             <View style={CommunicationTypeModalStyle.modalView}>
               <View style={CommunicationTypeModalStyle.modalParent}>
+                {renderStatusView(ComType.COM_TYPE)}
                 {renderStatusView(ComType.CHATS)}
                 {renderStatusView(ComType.CALLS)}
                 {renderStatusView(ComType.EMAIL)}

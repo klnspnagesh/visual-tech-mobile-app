@@ -20,12 +20,11 @@ export const CommunicationTypeModalStyle = StyleSheet.create({
     borderRadius: 8,
     width: '100%',
   },
-  modalParent: {height: 120, justifyContent: 'space-around', width: '100%'},
+  modalParent: {height: '100%', justifyContent: 'space-around', width: '100%'},
   modalView: {
     height: '60%',
     width: '45%',
     alignSelf: 'flex-start',
-    marginTop: '20%',
   },
   mainView: {
     width: '97%',
@@ -34,4 +33,26 @@ export const CommunicationTypeModalStyle = StyleSheet.create({
     alignSelf: 'center',
   },
   container: {flex: 1, backgroundColor: 'rgba(0,0,0,0.5)'},
+  filterIcon: {
+    width: 15,
+    height: 15,
+    marginVertical: 5,
+    marginRight: 5,
+  },
+  comTypeStyle: {
+    color: Colors.shadow,
+    fontSize: FontsValues.SMALL,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    paddingHorizontal: 8,
+    paddingVertical: 5,
+  },
+  comstatusView: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    backgroundColor: Colors.customTxInpts,
+    alignItems: 'center',
+    alignSelf: 'flex-end',
+    borderRadius: 8,
+    width: '100%',
+  },
 });
