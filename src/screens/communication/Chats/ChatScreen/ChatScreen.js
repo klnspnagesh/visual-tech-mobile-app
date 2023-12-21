@@ -54,6 +54,8 @@ const ChatScreen = ({route, navigation}) => {
   const [userId, setUserId] = useState('');
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
+  const [attachLoading, setAttachLoading] = useState(false);
+
   const [msgLoading, setMsgLoading] = useState(false);
   const [search, setSearch] = useState('');
 
@@ -168,6 +170,7 @@ const ChatScreen = ({route, navigation}) => {
   }, [messageAdded]);
 
   const attachmentFun = async () => {
+    setAttachLoading(true);
     const formData = new FormData();
 
     try {
@@ -211,18 +214,21 @@ const ChatScreen = ({route, navigation}) => {
           pickerResult.type === PICK_MEDIA.JPG
         ) {
           formData.append(FORMDATAFILE, pickerResult);
-          conversationId.sendMessage(formData);
+          await conversationId.sendMessage(formData);
+          setAttachLoading(false);
         }
         if (
           pickerResult.type === PICK_MEDIA.PDF ||
           pickerResult.type === PICK_MEDIA.MP4
         ) {
           formData.append(FORMDATAFILE, pickerResult);
-          conversationId.sendMessage(formData);
+          await conversationId.sendMessage(formData);
+          setAttachLoading(false);
         }
       }
     } catch (err) {
       Alert.alert(err.message);
+      setAttachLoading(false);
     }
   };
 
@@ -286,12 +292,18 @@ const ChatScreen = ({route, navigation}) => {
         <Loader />
       )}
       <View style={ChatScreenStyle.footerView}>
-        <CustomButton
-          btnStyle={ChatScreenStyle.attachButtonView}
-          imageUrl={require('../../../../assets/Images/Attach.png')}
-          imageStyle={ChatScreenStyle.attachImage}
-          onClick={attachmentFun}
-        />
+        {!attachLoading ? (
+          <CustomButton
+            btnStyle={ChatScreenStyle.attachButtonView}
+            imageUrl={require('../../../../assets/Images/Attach.png')}
+            imageStyle={ChatScreenStyle.attachImage}
+            onClick={attachmentFun}
+          />
+        ) : (
+          <View style={ChatScreenStyle.sendButtonView}>
+            <ActivityIndicator size={'small'} />
+          </View>
+        )}
         <CustomTextInput
           placeholder={'Type a message'}
           style={ChatScreenStyle.textInputView}
