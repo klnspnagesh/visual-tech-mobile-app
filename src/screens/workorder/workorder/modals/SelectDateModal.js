@@ -13,6 +13,11 @@ import moment from 'moment';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import Colors from '../../../../utils/Colors';
 import {FilterDate} from '../../../../utils/constants';
+import {
+  getUserFromStorageAsync,
+  removeUserFromStorageAsync,
+  saveUserInLocalStorageAsync,
+} from '../../../../services/LocalStorage';
 const SelectDateModal = ({...props}) => {
   const [isDatePickerVisibleEW, setDatePickerVisibilityEW] =
     React.useState(false);
@@ -50,16 +55,20 @@ const SelectDateModal = ({...props}) => {
     setDatePickerVisibilityLS(true);
   };
 
-  const resetDates = () => {
+  const resetDates = async () => {
     props.props(false);
     const currentDate = moment().format(FilterDate);
     setLSDate(currentDate);
     setEWDate(currentDate);
     props.filterWorkOrdersByDateRange(currentDate, currentDate);
+    await removeUserFromStorageAsync('EWDate');
+    await removeUserFromStorageAsync('LSDate');
   };
 
-  const saveDates = () => {
+  const saveDates = async () => {
     props.handleSelectedDates(EWDate, LSDate);
+    await saveUserInLocalStorageAsync(EWDate, 'EWDate');
+    await saveUserInLocalStorageAsync(LSDate, 'LSDate');
   };
 
   const formatDate = inputDate => {
@@ -77,6 +86,17 @@ const SelectDateModal = ({...props}) => {
     today.getMonth(),
     today.getDate(),
   );
+
+  React.useEffect(() => {
+    (async () => {
+      try {
+        const EWDateL = await getUserFromStorageAsync('EWDate');
+        const LSDateL = await getUserFromStorageAsync('LSDate');
+        setEWDate(EWDateL ? EWDateL : EWDate);
+        setLSDate(LSDateL ? LSDateL : LSDate);
+      } catch (error) {}
+    })();
+  }, [EWDate, LSDate]);
 
   return (
     <View>
