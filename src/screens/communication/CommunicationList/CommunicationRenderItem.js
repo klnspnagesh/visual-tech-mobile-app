@@ -23,7 +23,6 @@ const EMAIL_ICON = require('../../../assets/Images/EmailIcon.png');
 const CommunicationRenderItem = ({navigation, item, page}) => {
   const [author, setAuthor] = React.useState('');
   const [lastMsg, setLastMsg] = React.useState('');
-  console.log(item, 'item.sid');
   const getlastMessageOfConv = React.useCallback(messages => {
     let lastmessage = messages.items[0];
     if (messages.items.length > 0) {
@@ -78,6 +77,7 @@ const CommunicationRenderItem = ({navigation, item, page}) => {
   };
   return (
     <View>
+      {console.log(item.sid, 'sid')}
       {item?.from !== undefined ? (
         <TouchableOpacity
           style={CommunicationRenderItemStyle.coversationCardView(page)}>

@@ -20,18 +20,23 @@ export const CommunicationStatusModalStyle = StyleSheet.create({
     borderRadius: 8,
     width: '100%',
   },
-  modalParent: {height: 150, justifyContent: 'space-around', width: '100%'},
+  modalParent: {height: '100%', justifyContent: 'space-between', width: '100%'},
   modalView: {
-    height: '60%',
+    height: '61%',
     width: '33%',
     alignSelf: 'flex-end',
-    marginTop: '20%',
   },
   mainView: {
     width: '97%',
-    height: '35%',
+    height: '40%',
     justifyContent: 'center',
     alignSelf: 'center',
   },
   container: {flex: 1, backgroundColor: 'rgba(0,0,0,0.5)'},
+  filterIcon: {
+    width: 15,
+    height: 15,
+    marginVertical: 5,
+    marginRight: 5,
+  },
 });

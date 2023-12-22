@@ -150,11 +150,6 @@ const Communication = ({route, navigation}) => {
     getConverstaionList();
   }, [getConverstaionList]);
 
-  // const hideDatePicker = () => {
-  //   console.log('hideDatePicker');
-  //   setDatePickerVisibility(!isDatePickerVisible);
-  // };
-
   const handleConfirm = (event, date) => {
     if (event.type === 'neutralButtonPressed') {
       setDatePickerVisibility(false);
@@ -183,7 +178,6 @@ const Communication = ({route, navigation}) => {
           return itemTitle === formattedDate;
         }
       });
-      console.log(communicationList, 'communicationList', sortComByDate);
       setFilteredConv(sortComByDate);
 
       setLoading(false);
@@ -191,7 +185,6 @@ const Communication = ({route, navigation}) => {
     if (event.type === 'dismissed') {
       setDatePickerVisibility(false);
     }
-    console.log(event, date, isDatePickerVisible, 'event,date');
   };
 
   const handleCTypeFilter = () => {
@@ -210,7 +203,6 @@ const Communication = ({route, navigation}) => {
     setCallConfirmation(!callConfirmation);
   };
   const handleCommListByType = types => {
-    console.log(types, 'typeline186');
     setFilteredConv([]);
     setnoCoverstaions(false);
     setLoading(true);

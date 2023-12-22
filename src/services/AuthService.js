@@ -17,10 +17,11 @@ import {
   FIREBASE_PUSH_NOTIFICATION,
   DEVICE_DETAILS_LIST,
   DEVICE_DETAIL_ADD,
+  REMOVE_PARTICIPANT_API,
+  DELETE_CONVERSATION,
 } from '../utils/constants';
 import {saveUserInLocalStorageAsync} from './LocalStorage';
 import {getUserFromStorageAsync} from './LocalStorage';
-import DeviceInfo from 'react-native-device-info';
 
 export const loginAsync = async (username, password, companyId) => {
   try {
@@ -330,4 +331,59 @@ export const addDeviceDetailsfun = async inpObj => {
       .catch(_err => {});
     return res;
   } catch (error) {}
+};
+
+export const removeParticipants = async (token, user) => {
+  console.log(token, user, 'token, user');
+  const res = await RNFetchBlob.config({
+    trusty: true,
+  })
+    .fetch(
+      APIMETHODS.POST,
+      DEV_NINEPACK_URL + REMOVE_PARTICIPANT_API,
+      {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+      },
+      JSON.stringify({
+        conversationID: token,
+        participantID: user,
+      }),
+    )
+    .then(resp => resp.json())
+    .then(resJson => {
+      console.log(resJson);
+      return resJson.content;
+    })
+    .catch(_err => {
+      console.log(_err);
+    });
+  return res;
+};
+
+export const deleteCoversation = async token => {
+  console.log(token, 'token, user');
+  const res = await RNFetchBlob.config({
+    trusty: true,
+  })
+    .fetch(
+      APIMETHODS.POST,
+      DEV_NINEPACK_URL + DELETE_CONVERSATION,
+      {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+      },
+      JSON.stringify({
+        conversationID: token,
+      }),
+    )
+    .then(resp => resp.json())
+    .then(resJson => {
+      console.log(resJson);
+      return resJson.content;
+    })
+    .catch(_err => {
+      console.log(_err);
+    });
+  return res;
 };

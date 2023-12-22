@@ -11,10 +11,12 @@ import BottomButtons from './BottomButtons/BottomButtons';
 import {
   addParticipant,
   createConversationAsync,
+  deleteCoversation,
   generateVideoToken,
   getContactsAsync,
   getDeviceDetailsList,
   pushnotifcationasync,
+  removeParticipants,
 } from '../../../services/AuthService';
 import {
   CALL_TYPE,
@@ -26,6 +28,7 @@ import {
   PN_BODY,
   ROOM_NAME,
   BEGINCHATERROR,
+  TWILIO_TOKEN,
 } from '../../../utils/constants';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import TechnicianList from './TechnicianList/TechnicianList';
@@ -35,6 +38,7 @@ import CheckPermissions from '../../../components/organisms/CheckPermissions';
 import Colors from '../../../utils/Colors';
 import {Importance} from 'react-native-push-notification';
 import SelectedTechList from './TechnicianList/SelectedTechList';
+import {Client} from '@twilio/conversations';
 
 const AddTechnician = ({navigation, route}) => {
   const [search, setSearch] = useState('');
@@ -153,7 +157,6 @@ const AddTechnician = ({navigation, route}) => {
   };
 
   const beeginChatFun = async () => {
-    console.log(selectedCallList, 'selectedCallList');
     if (selectedCallList.length > 0) {
       if (route.params.type === CALL_TYPE) {
         const roomName = ROOM_NAME;
@@ -218,19 +221,42 @@ const AddTechnician = ({navigation, route}) => {
     setAddMemembers(!addMemembers);
   };
 
-  const removeParticipant = item => {
-    const filteredTechList = selectedPaticipantList.filter(
-      device => device.technician_id !== item.technician_id,
-    );
-    setSelectedPaticipantList(filteredTechList);
-    console.log(
-      techList.some(techItem => techItem.technician_id === item.technician_id),
-      'techListtt',
-    );
-    !techList.some(techItem => techItem.technician_id === item.technician_id) &&
-      setTechList(Plist => [...Plist, item]);
-
-    console.log(filteredTechList.length, 'line228removeParticipant');
+  const TwilioClient = Ttoken => {
+    return new Client(Ttoken);
+  };
+  const removeParticipant = async item => {
+    setLoading(true);
+    if (
+      !techList.some(techItem => techItem.technician_id === item.technician_id)
+    ) {
+      const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
+      const client = TwilioClient(Ttoken);
+      const conversation = await client.getConversationBySid(chatId);
+      const participant = await conversation.getParticipantByIdentity(
+        item.name,
+      );
+      if (conversation._participants.size > 2) {
+        const res = await removeParticipants(conversation.sid, participant.sid);
+        if (res?.sucess) {
+          const filteredTechList = selectedPaticipantList.filter(
+            device => device.technician_id !== item.technician_id,
+          );
+          setSelectedPaticipantList(filteredTechList);
+          setTechList(Plist => [...Plist, item]);
+          setLoading(false);
+        }
+      } else {
+        const res = await deleteCoversation(conversation.sid);
+        if (res?.sucess) {
+          const filteredTechList = selectedPaticipantList.filter(
+            device => device.technician_id !== item.technician_id,
+          );
+          setSelectedPaticipantList(filteredTechList);
+          setTechList(Plist => [...Plist, item]);
+          setLoading(false);
+        }
+      }
+    }
   };
   return (
     <SafeAreaView style={AddTechnicianStyles.container}>

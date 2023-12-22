@@ -96,6 +96,7 @@ export const ComType = {
   CHATS: 'Chats',
   CALLS: 'Calls',
   EMAIL: 'Email/Other',
+  COM_TYPE: 'Communication Type',
 };
 
 export const ComStatus = {
@@ -103,6 +104,7 @@ export const ComStatus = {
   UNREAD: 'Unread',
   VOICEMAILS: 'Voicemails',
   MISSEDCALLS: 'Missedcalls',
+  STATUS: 'Status',
 };
 
 export const ModalProperties = {
@@ -192,6 +194,8 @@ export const CALL_TYPE = 'Call';
 export const CHAT_TYPE = 'Chat';
 export const CREATECHAT_ENDPOINT = '/communication/create';
 export const ADDPARCIPANT_ENDPOINT = '/communication/conversation';
+export const REMOVE_PARTICIPANT_API = '/communication/delete-participant';
+export const DELETE_CONVERSATION = '/communication/delete';
 export const INPUT_EMPTY = 'Input should not be empty';
 export const VIDEO_TOKEN_ENDPOINT = '/communication/video/auth';
 export const FIREBASE_SERVER_KEY =
