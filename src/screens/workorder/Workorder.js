@@ -48,6 +48,7 @@ const Workorder = ({navigation, route}) => {
   const [end, setEnd] = React.useState(moment().format(FilterDate));
 
   const handleSelectedDates = (start, end) => {
+    console.log(start, end, 'lien51nagesh');
     filterWorkOrdersByDateRange(start, end);
     setSelectDateModalVisible(false);
   };
@@ -265,7 +266,7 @@ const Workorder = ({navigation, route}) => {
         const user = await getUserFromStorageAsync(Strings.EMPID);
         const res = await workorderListAsync(user, endDate, startDate);
         const sorted = res.WorkOrderList?.sort((a, b) => b?.id - a?.id);
-
+        console.log(wOStatusList, 'wOStatusListtt');
         if (wOStatusList.length > 0) {
           const WoListByStatus = res.WorkOrderList.filter(item =>
             wOStatusList.includes(item.status),

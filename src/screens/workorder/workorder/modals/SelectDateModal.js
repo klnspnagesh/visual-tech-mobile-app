@@ -24,8 +24,9 @@ const SelectDateModal = ({...props}) => {
   const [isDatePickerVisibleLS, setDatePickerVisibilityLS] =
     React.useState(false);
 
-  const handleConfirmLastServd = date => {
+  const handleConfirmLastServd = async date => {
     let FDate = moment(date).format(FilterDate);
+    await saveUserInLocalStorageAsync(FDate, 'LSDate');
     setLSDate(FDate);
     hideDatePickerLS();
   };
@@ -41,8 +42,10 @@ const SelectDateModal = ({...props}) => {
   const showDatePickerEW = () => {
     setDatePickerVisibilityEW(true);
   };
-  const handleConfirmEndofWarnty = date => {
+  const handleConfirmEndofWarnty = async date => {
+    console.log(date, 'dateeee');
     let FDate = moment(date).format(FilterDate);
+    await saveUserInLocalStorageAsync(FDate, 'EWDate');
     setEWDate(FDate);
     hideDatePickerEW();
   };
