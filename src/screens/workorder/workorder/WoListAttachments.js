@@ -15,7 +15,6 @@ import {FlexProps, IconNames, IconSizes} from '../../../utils/Values';
 import Workorderstyles from './WorkorderStyles';
 
 const WoListAttachments = ({data}) => {
-  console.log(data, 'line18');
   return (
     <View>
       <View style={styles.mainView}>

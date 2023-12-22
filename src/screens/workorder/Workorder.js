@@ -161,24 +161,36 @@ const Workorder = ({navigation, route}) => {
   }, []);
 
   const getWorkOrdersList = useCallback(async () => {
+    console.log('getWorkOrdersList');
     setLoading(true);
     if (internetConnection) {
-      setLoading(true);
-      const user = await getUserFromStorageAsync(Strings.EMPID);
-      const res = await workorderListAsync(user, end, start);
-      const sorted = res.WorkOrderList?.sort((a, b) => b?.id - a?.id);
-
-      setWorkOrderList(sorted);
-      setWoListforFilter(sorted);
-      setLoading(false);
-      setLoading(false);
-      await removeUserFromStorageAsync('preAuthTracker');
+      if (
+        start === moment().format(FilterDate) &&
+        end === moment().format(FilterDate)
+      ) {
+        const user = await getUserFromStorageAsync(Strings.EMPID);
+        const res = await workorderListAsync(user, end, start);
+        const sorted = res.WorkOrderList?.sort((a, b) => b?.id - a?.id);
+        setWorkOrderList(sorted);
+        setWoListforFilter(sorted);
+        setLoading(false);
+        await removeUserFromStorageAsync('preAuthTracker');
+      } else {
+        filterWorkOrdersByDateRange(start, end);
+        setLoading(false);
+      }
     } else {
       db.transaction(tx => {
         insertWorkorderlistFn(tx);
       });
     }
-  }, [end, insertWorkorderlistFn, internetConnection, start]);
+  }, [
+    end,
+    filterWorkOrdersByDateRange,
+    insertWorkorderlistFn,
+    internetConnection,
+    start,
+  ]);
 
   useEffect(() => {
     setSearch('');
@@ -236,32 +248,37 @@ const Workorder = ({navigation, route}) => {
     }
   };
 
-  const filterWorkOrdersByDateRange = async (startDate, endDate) => {
-    if (startDate === null && endDate === null) {
-      getWorkOrdersList();
-    } else {
-      setStart(startDate);
-      setEnd(endDate);
-      setLoading(true);
-      const user = await getUserFromStorageAsync(Strings.EMPID);
-      const res = await workorderListAsync(user, endDate, startDate);
-      const sorted = res.WorkOrderList?.sort((a, b) => b?.id - a?.id);
-      if (wOStatusList.length > 0) {
-        const WoListByStatus = res.WorkOrderList.filter(item =>
-          wOStatusList.includes(item.status),
-        );
-        setWorkOrderList(WoListByStatus);
+  const filterWorkOrdersByDateRange = useCallback(
+    async (startDate, endDate) => {
+      if (startDate === null && endDate === null) {
+        getWorkOrdersList();
       } else {
-        setWorkOrderList(sorted);
+        setStart(startDate);
+        setEnd(endDate);
+        setLoading(true);
+        const user = await getUserFromStorageAsync(Strings.EMPID);
+        const res = await workorderListAsync(user, endDate, startDate);
+        const sorted = res.WorkOrderList?.sort((a, b) => b?.id - a?.id);
+
+        if (wOStatusList.length > 0) {
+          const WoListByStatus = res.WorkOrderList.filter(item =>
+            wOStatusList.includes(item.status),
+          );
+          console.log(WoListByStatus, 'wOStatusList');
+          setWorkOrderList(WoListByStatus);
+        } else {
+          setWorkOrderList(sorted);
+        }
+        setWoListforFilter(sorted);
+        setLoading(false);
       }
-      setWoListforFilter(sorted);
-      setLoading(false);
-      setLoading(false);
-    }
-  };
+    },
+    [getWorkOrdersList, wOStatusList],
+  );
 
   return (
     <SafeAreaView style={Workorderstyles.mainView}>
+      {console.log(wOStatusList, 'ReturnwOStatusList', workOrderList)}
       <Header
         IconWidth={IconSizes.SMALL}
         IconHeight={IconSizes.SMALL}
