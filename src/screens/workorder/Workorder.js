@@ -169,13 +169,7 @@ const Workorder = ({navigation, route}) => {
         end === moment().format(FilterDate)
       ) {
         const user = await getUserFromStorageAsync(Strings.EMPID);
-        const EWDateL = await getUserFromStorageAsync('EWDate');
-        const LSDateL = await getUserFromStorageAsync('LSDate');
-        const res = await workorderListAsync(
-          user,
-          LSDateL ? LSDateL : end,
-          EWDateL ? EWDateL : start,
-        );
+        const res = await workorderListAsync(user, end, start);
         const sorted = res.WorkOrderList?.sort((a, b) => b?.id - a?.id);
         setWorkOrderList(sorted);
         setWoListforFilter(sorted);
