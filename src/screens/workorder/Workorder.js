@@ -165,27 +165,31 @@ const Workorder = ({navigation, route}) => {
     console.log('getWorkOrdersList');
     setLoading(true);
     if (internetConnection) {
-      if (
-        start === moment().format(FilterDate) &&
-        end === moment().format(FilterDate)
-      ) {
-        const user = await getUserFromStorageAsync(Strings.EMPID);
-        const EWDateL = await getUserFromStorageAsync('EWDate');
-        const LSDateL = await getUserFromStorageAsync('LSDate');
-        const res = await workorderListAsync(
-          user,
-          LSDateL ? LSDateL : end,
-          EWDateL ? EWDateL : start,
-        );
-        const sorted = res.WorkOrderList?.sort((a, b) => b?.id - a?.id);
-        setWorkOrderList(sorted);
-        setWoListforFilter(sorted);
-        setLoading(false);
-        await removeUserFromStorageAsync('preAuthTracker');
-      } else {
-        filterWorkOrdersByDateRange(start, end);
-        setLoading(false);
-      }
+      // if (
+      //   start === moment().format(FilterDate) &&
+      //   end === moment().format(FilterDate)
+      // ) {
+      // const user = await getUserFromStorageAsync(Strings.EMPID);
+      const EWDateL = await getUserFromStorageAsync('EWDate');
+      const LSDateL = await getUserFromStorageAsync('LSDate');
+      filterWorkOrdersByDateRange(
+        EWDateL ? EWDateL : start,
+        LSDateL ? LSDateL : end,
+      );
+      // const res = await workorderListAsync(
+      //   user,
+      //   LSDateL ? LSDateL : end,
+      //   EWDateL ? EWDateL : start,
+      // );
+      // const sorted = res.WorkOrderList?.sort((a, b) => b?.id - a?.id);
+      // setWorkOrderList(sorted);
+      // setWoListforFilter(sorted);
+      // setLoading(false);
+      await removeUserFromStorageAsync('preAuthTracker');
+      // } else {
+      //   filterWorkOrdersByDateRange(start, end);
+      //   setLoading(false);
+      // }
     } else {
       db.transaction(tx => {
         insertWorkorderlistFn(tx);
@@ -234,7 +238,9 @@ const Workorder = ({navigation, route}) => {
   };
 
   const handleWOListByStatus = async status => {
-    setWOStatusList(status);
+    setWOStatusList(status, () => {
+      filterWorkOrdersByDateRange(start, end);
+    });
     let workOrderArr = [];
     const user = await getUserFromStorageAsync(Strings.EMPID);
 
@@ -248,7 +254,6 @@ const Workorder = ({navigation, route}) => {
       const WoListByStatus = workOrderArr.filter(item =>
         status.includes(item.status),
       );
-
       setWorkOrderList(WoListByStatus);
     } else {
       setWorkOrderList(woListforFilter);
