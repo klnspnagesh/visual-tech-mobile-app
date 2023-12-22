@@ -209,7 +209,7 @@ const Workorder = ({navigation, route}) => {
   }, [getWorkOrdersList, isFocused]);
 
   const sortList = typeofSort => {
-    const sortedWList = [...woListforFilter].sort(function (a, b) {
+    const sortedWList = [...workOrderList].sort(function (a, b) {
       setWoNumFilter(!woNumFilter);
       return typeofSort === 'asc' ? a.id - b.id : b.id - a.id;
     });

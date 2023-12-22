@@ -63,6 +63,12 @@ export const CommunicationRenderItemStyle = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     width: '100%',
+    // backgroundColor: 'green',
+    borderBottomWidth: 1,
+    // padding: 10,
+
+    // borderRadius: 5,
+    borderColor: Colors.gray4,
   },
   coversationCardView: page => ({
     marginBottom: 10,
