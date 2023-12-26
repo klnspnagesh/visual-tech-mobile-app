@@ -54,6 +54,7 @@ import WOCommunicationList from './WOCommunicationList';
 import {readMailsFromCust} from '../../services/AuthService';
 import {Client} from '@twilio/conversations';
 import SelectComTypeModal from './modals/SelectComTypeModal';
+import AdditionalFields from './AdditionalFields/AdditionalFields';
 
 const WorkOrderDetails = ({route, navigation}) => {
   const {sono, custNo, customerName, selectedNoteId, jobStatus, description} =
@@ -93,6 +94,8 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [serviceOrderNotes, setServiceOrderNotes] = React.useState([]);
   const [TempDetailsArray, setTempDetailsArray] = React.useState({});
   const [internetConnection, setinternetConnection] = React.useState(false);
+  const [additionalFields, setAdditionalFields] = React.useState(false);
+  const [additionalFieldsRes, setAdditionalFieldsRes] = React.useState([]);
 
   NetInfo.fetch().then(state => {
     setinternetConnection(state.isConnected);
@@ -107,6 +110,9 @@ const WorkOrderDetails = ({route, navigation}) => {
         break;
       case Strings.WODETAILSNOTES:
         setNotesExpanded(!NotesExpanded);
+        break;
+      case 'Additional Fields':
+        setAdditionalFields(!additionalFields);
         break;
       case Strings.WODETAILSEQUIPMENTS:
         setEquipmentsExpanded(!EquipmentsExpanded);
@@ -167,6 +173,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     setLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await getWorkorderDetailsasync(sono, user, custNo);
+    setAdditionalFieldsRes(res?.WorkOrderDetails?.additional_fields);
     setId(user);
     setWorkOrderList(res?.WorkOrderDetails?.equipments);
     setWorkOrderTechnician(res?.WorkOrderDetails?.Technician);
@@ -463,7 +470,13 @@ const WorkOrderDetails = ({route, navigation}) => {
               <View style={WoDetailsStyles.bottomView} />
             </CollapseBody>
           </Collapse>
-
+          <AdditionalFields
+            additionalFields={additionalFields}
+            setAdditionalFields={() => setAdditionalFields(!additionalFields)}
+            navigation={navigation}
+            funExpand={funExpand}
+            additionalFieldsRes={additionalFieldsRes}
+          />
           <Collapse
             isExpanded={!EquipmentsExpanded}
             onToggle={isExpanded => setEquipmentsExpanded(isExpanded)}>
