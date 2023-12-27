@@ -1,5 +1,5 @@
 import React, {useState, useEffect} from 'react';
-import {StyleSheet, TouchableOpacity, View, Image} from 'react-native';
+import {StyleSheet, TouchableOpacity, View, Image,Dimensions} from 'react-native';
 import CustomText from '../atoms/CustomText';
 import CustomIcon from '../atoms/CustomIcon';
 import {
@@ -19,6 +19,7 @@ import {
   getUserFromStorageAsync,
   removeUserFromStorageAsync,
 } from '../../services/LocalStorage';
+import { HandleModeChange } from '../../utils/OrientationChange'; 
 
 const SettingsIcon = require('../../assets/Images/Vectorsettings.png');
 const GlobalSearchIcon = require('../../assets/Images/GlobalSearch.png');
@@ -45,6 +46,7 @@ const Header = ({
   const [iconSource, setIconSource] = useState(LightDownload);
   const [shouldChangeIcons, setShouldChangeIcons] = useState(loading);
   const [preAuthTracker, setPreAuthTracker] = useState(false);
+  let orientation = HandleModeChange();
   // useEffect(() => {
   //   setShouldChangeIcons(loading && preAuthTracker);
   //   const intervalId = setInterval(async () => {
@@ -95,9 +97,9 @@ const Header = ({
   };
 
   return (
-    <View style={styles.container}>
+    <View style={styles.container(orientation)}>
       <View style={headerStyle}>
-        <View style={styles.iconStyle}>
+        <View style={styles.iconStyle(orientation)}>
           {hideSettings || tracker ? (
             <TouchableOpacity onPress={() => navigation.goBack()}>
               <CustomIcon
@@ -132,9 +134,9 @@ const Header = ({
             </TouchableOpacity>
           </View>
         )} */}
-        <View style={styles.iconStyle}>{renderSearchIcon()}</View>
+        <View style={styles.iconStyle(orientation)}>{renderSearchIcon()}</View>
       </View>
-      <View style={styles.borderLine} />
+      <View style={styles.borderLine(orientation)} />
 
       <SettingsModal
         ModalVisible={() => setSettingsModalVisible(false)}
@@ -146,17 +148,17 @@ const Header = ({
 };
 
 const styles = StyleSheet.create({
-  container: {width: HeaderValues.WIDTH, height: HeaderValues.HEIGHT},
-  borderLine: {
-    width: WINDOWWIDTH,
+  container: (orientation) => (console.log(orientation,"stylesOrientation"),{width: orientation === 'PORTRAIT' ? HeaderValues.WIDTH : Dimensions.get('window').width , height: HeaderValues.HEIGHT}),
+  borderLine:(orientation) => ({
+    width: orientation === 'LANDSCAPE' ? Dimensions.get('window').width : WINDOWWIDTH,
     height: 2,
     backgroundColor: Colors.blue7,
     marginVertical: 5,
-  },
-  iconStyle: {
+  }),
+  iconStyle:(orientation) => ({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    marginTop: '7%',
-  },
+    marginTop: orientation === 'LANDSCAPE' ? '3%' : '7%',
+  }),
   headerTextStyle: (textColor, textSize) => ({
     color: textColor,
     fontSize: textSize,

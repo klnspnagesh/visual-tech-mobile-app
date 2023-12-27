@@ -43,7 +43,7 @@ export const FilterStyles = StyleSheet.create({
     marginTop:2,
     resizeMode: AttachmentDimensions.RESIZEMODE,
   },
-  filterView: {
+  filterView:(orientation)=>({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     height: 36,
@@ -52,6 +52,7 @@ export const FilterStyles = StyleSheet.create({
     borderColor: Colors.lightGrey,
     borderRadius: 10,
     paddingHorizontal: 10,
-
-  },
+    justifyContent: orientation === 'LANDSCAPE' ? 'space-between' : 'space-around' ,
+    width: orientation === 'LANDSCAPE' ? '30%' : 'auto',
+  }),
 });

@@ -41,6 +41,7 @@ import TagItems from './tags/TagItems';
 import FileViewer from 'react-native-file-viewer';
 import {writeFile, open} from 'react-native-fs';
 import WoListAttachments from './WoListAttachments';
+import { HandleModeChange } from '../../../utils/OrientationChange';
 
 const WoList = ({item, params, navigation}) => {
   const CustNo = item?.Customer?.id;
@@ -64,6 +65,7 @@ const WoList = ({item, params, navigation}) => {
   const [custPhone, setcustPhone] = React.useState('');
   const [latitude, setLatitude] = React.useState('');
   const [longitude, setLongitude] = React.useState('');
+  let orientation = HandleModeChange();
 
   const statusStyles = () => {
     if (item.status === Status.COMPLETED) {
@@ -246,7 +248,7 @@ const WoList = ({item, params, navigation}) => {
         // }}
       >
         <View key={item.id}>
-          <View style={Workorderstyles.woView}>
+          <View style={Workorderstyles.woView(orientation)}>
             <View style={Workorderstyles.woCustNameMainView}>
               <View style={Workorderstyles.iconandWoNameView}>
                 <View>
