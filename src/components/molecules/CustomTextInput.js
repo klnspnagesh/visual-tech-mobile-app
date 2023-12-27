@@ -21,6 +21,7 @@ const CustomTextInput = ({
   imageurl,
   editable,
   multiline,
+  placeholderTextColor,
 }) => {
   return (
     <View style={style}>
@@ -35,7 +36,9 @@ const CustomTextInput = ({
         {isError === true && <Text style={errorStyle}>{errorText}</Text>}
         <TextInput
           placeholder={placeholder}
-          placeholderTextColor={Colors.plcTxtColor}
+          placeholderTextColor={
+            placeholderTextColor ? placeholderTextColor : Colors.plcTxtColor
+          }
           style={inputStyle}
           onChangeText={onChangeText}
           value={value}

@@ -1,6 +1,11 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../../utils/Colors';
-import {FontsFamily, FontsValues} from '../../../../utils/Values';
+import {
+  FontsFamily,
+  FontsValues,
+  JustifyContentProps,
+  alignProps,
+} from '../../../../utils/Values';
 
 export const CommunicationTypeModalStyle = StyleSheet.create({
   statusIcon: {paddingVertical: 5, paddingRight: 5},
@@ -13,12 +18,15 @@ export const CommunicationTypeModalStyle = StyleSheet.create({
   },
   statusView: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    backgroundColor: Colors.customTxInpts,
-    alignItems: 'center',
-    alignSelf: 'flex-end',
-    borderRadius: 8,
+    alignItems: alignProps.ITEMSCENTER,
+    height: 36,
     width: '100%',
+    alignSelf: alignProps.SELFCENTER,
+    borderWidth: 1,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    borderColor: Colors.lightGrey,
+    borderRadius: 10,
+    backgroundColor: Colors.customTxInpts,
   },
   modalParent: {height: '100%', justifyContent: 'space-around', width: '100%'},
   modalView: {
@@ -43,16 +51,19 @@ export const CommunicationTypeModalStyle = StyleSheet.create({
     color: Colors.shadow,
     fontSize: FontsValues.SMALL,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    paddingHorizontal: 8,
+    paddingHorizontal: 5,
     paddingVertical: 5,
   },
   comstatusView: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    backgroundColor: Colors.customTxInpts,
-    alignItems: 'center',
-    alignSelf: 'flex-end',
-    borderRadius: 8,
+    alignItems: alignProps.ITEMSCENTER,
+    height: 36,
     width: '100%',
+    alignSelf: alignProps.SELFCENTER,
+    borderWidth: 1,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    borderColor: Colors.lightGrey,
+    borderRadius: 10,
+    backgroundColor: Colors.customTxInpts,
   },
 });

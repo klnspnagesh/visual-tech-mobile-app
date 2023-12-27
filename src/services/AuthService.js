@@ -323,7 +323,6 @@ export const addDeviceDetailsfun = async inpObj => {
 };
 
 export const removeParticipants = async (token, user) => {
-  console.log(token, user, 'token, user');
   const res = await RNFetchBlob.config({
     trusty: true,
   })
@@ -341,17 +340,13 @@ export const removeParticipants = async (token, user) => {
     )
     .then(resp => resp.json())
     .then(resJson => {
-      console.log(resJson);
       return resJson.content;
     })
-    .catch(_err => {
-      console.log(_err);
-    });
+    .catch(_err => {});
   return res;
 };
 
 export const deleteCoversation = async token => {
-  console.log(token, 'token, user');
   const res = await RNFetchBlob.config({
     trusty: true,
   })
@@ -368,11 +363,8 @@ export const deleteCoversation = async token => {
     )
     .then(resp => resp.json())
     .then(resJson => {
-      console.log(resJson);
       return resJson.content;
     })
-    .catch(_err => {
-      console.log(_err);
-    });
+    .catch(_err => {});
   return res;
 };

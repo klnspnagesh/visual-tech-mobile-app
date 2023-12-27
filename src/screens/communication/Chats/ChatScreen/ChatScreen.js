@@ -1,10 +1,4 @@
-import {
-  FlatList,
-  View,
-  Alert,
-  ToastAndroid,
-  ActivityIndicator,
-} from 'react-native';
+import {FlatList, View, ToastAndroid} from 'react-native';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {ChatScreenStyle} from './ChatScreenStyle';
 import {Client} from '@twilio/conversations';
@@ -44,6 +38,8 @@ import {
   pushnotifcationasync,
 } from '../../../../services/AuthService';
 import {Importance} from 'react-native-push-notification';
+import AttachLoader from './AttachLoader';
+import MessageLoader from './MessageLoader';
 
 const ChatScreen = ({route, navigation}) => {
   const FlatListRef = useRef(null);
@@ -227,7 +223,11 @@ const ChatScreen = ({route, navigation}) => {
         }
       }
     } catch (err) {
-      Alert.alert(err.message);
+      ToastAndroid.showWithGravity(
+        err.message,
+        ToastAndroid.SHORT,
+        ToastAndroid.CENTER,
+      );
       setAttachLoading(false);
     }
   };
@@ -263,7 +263,7 @@ const ChatScreen = ({route, navigation}) => {
       />
       <Search
         onChangeText={text => searchFilterFunction(text)}
-        placeholder={Strings.SEARCH}
+        placeholder={Strings.NAME}
         value={search}
         width={SearchDimensions.WIDTH}
         height={SearchDimensions.HEIGHT}
@@ -300,13 +300,12 @@ const ChatScreen = ({route, navigation}) => {
             onClick={attachmentFun}
           />
         ) : (
-          <View style={ChatScreenStyle.sendButtonView}>
-            <ActivityIndicator size={'small'} />
-          </View>
+          <AttachLoader />
         )}
         <CustomTextInput
-          placeholder={'Type a message'}
+          placeholder={'Type a message...'}
           style={ChatScreenStyle.textInputView}
+          placeholderTextColor={Colors.black}
           inputStyle={ChatScreenStyle.textInput}
           value={message}
           onChangeText={text => setMessage(text)}
@@ -320,9 +319,7 @@ const ChatScreen = ({route, navigation}) => {
             msgLoading={msgLoading}
           />
         ) : (
-          <View style={ChatScreenStyle.sendButtonView}>
-            <ActivityIndicator size={'small'} />
-          </View>
+          <MessageLoader />
         )}
       </View>
     </SafeAreaView>

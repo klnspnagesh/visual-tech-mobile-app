@@ -93,7 +93,7 @@ export const DocumentPickerTabs = {
 export const ComType = {
   CHATS: 'Chats',
   CALLS: 'Calls',
-  EMAIL: 'Email/Other',
+  EMAIL: 'Emails/Other',
   COM_TYPE: 'Communication Type',
 };
 
@@ -200,3 +200,8 @@ export const FIREBASE_SERVER_KEY =
 export const STATIC_EMIAL = 'mailto:recipient@example.com';
 export const DETAILS_PAGE = 'Details';
 export const COM_TAB = 'Communications Tab';
+export const NBPRESSED = 'neutralButtonPressed';
+export const SET = 'set';
+export const DAYS = 'days';
+export const DIPRESSED = 'dismissed';
+export const SMALL = 'small';
