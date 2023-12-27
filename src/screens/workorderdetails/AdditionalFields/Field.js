@@ -91,8 +91,9 @@ const styles = StyleSheet.create({
     fontSize: 12,
     borderRadius: 5,
     letterSpacing: 0.01,
+
     // color: '#3A3D41',
-    width: (WINDOWWIDTH * 55) / 100,
+    width: (WINDOWWIDTH * 50) / 100,
     height: 33,
     // backgroundColor: '#F4F4F4', // Gray background color
     padding: 7, // Adjust padding as needed
