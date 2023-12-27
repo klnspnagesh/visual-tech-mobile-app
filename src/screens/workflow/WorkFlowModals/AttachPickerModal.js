@@ -46,7 +46,6 @@ const AttachPickerModal = ({
 }) => {
   const {sono, custNo} = route.params;
 
-
   const [selectedDocument, setSelectedDocument] = React.useState({});
   const [loading, setLoading] = React.useState(false);
 
@@ -106,8 +105,7 @@ const AttachPickerModal = ({
       compressedUri = await Video.compress(
         item.fileCopyUri,
         {compressionMethod: 'auto'},
-        progress => {
-        },
+        progress => {},
       );
       const storagevideometaData = await getVideoMetaData(compressedUri);
       base64Content = await RNFS.readFile(compressedUri, 'base64');
@@ -144,7 +142,7 @@ const AttachPickerModal = ({
 
     const inpObj = {
       file_type: item?.type,
-      filename: item?.name,
+      filename: selectedStep.workorder_step_id + '_' + item.name,
       content: base64Content,
       technician: JSON.parse(user),
       customer: custNo,

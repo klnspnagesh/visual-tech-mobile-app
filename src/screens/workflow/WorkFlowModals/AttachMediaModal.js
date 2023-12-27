@@ -97,7 +97,7 @@ const AttachMediaModal = ({
     base64Data.map(async (item, index) => {
       const inpObj = {
         file_type: item.fileType,
-        filename: item.fileName,
+        filename: workordStepId + '_' + item.fileName,
         content: item.base64,
         technician: JSON.parse(user),
         customer: custNo,

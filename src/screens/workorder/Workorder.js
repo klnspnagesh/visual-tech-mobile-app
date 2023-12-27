@@ -6,7 +6,6 @@ import Filters from '../workorder/filters/Filters';
 import WorkorderList from '../workorder/workorder/WorkorderList';
 import Search from './search/Search';
 import {workorderListAsync} from '../../services/AuthService';
-import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import StatusOptionModal from '../workorder/modals/statusoptionmodal/StatusOptionModal';
 import Loader from '../../utils/Loader';
 import {
@@ -26,7 +25,6 @@ import {useIsFocused} from '@react-navigation/native';
 import NetInfo from '@react-native-community/netinfo';
 import {WorkOrderscriptList} from '../../sqlDatabase/WoListScript.json';
 import db from '../../sqlDatabase/SqliteMainDb';
-import {workorder} from '../../utils/tags.tsx';
 import {YEARMONTHDATE} from '../../utils/Values';
 import SelectDateModal from './workorder/modals/SelectDateModal';
 import {FilterDate} from '../../utils/constants';
@@ -48,7 +46,6 @@ const Workorder = ({navigation, route}) => {
   const [end, setEnd] = React.useState(moment().format(FilterDate));
 
   const handleSelectedDates = (start, end) => {
-    console.log(start, end, 'lien51nagesh');
     filterWorkOrdersByDateRange(start, end);
     setSelectDateModalVisible(false);
   };
@@ -162,7 +159,6 @@ const Workorder = ({navigation, route}) => {
   }, []);
 
   const getWorkOrdersList = useCallback(async () => {
-    console.log('getWorkOrdersList');
     setLoading(true);
     if (internetConnection) {
       // if (
@@ -271,12 +267,10 @@ const Workorder = ({navigation, route}) => {
         const user = await getUserFromStorageAsync(Strings.EMPID);
         const res = await workorderListAsync(user, endDate, startDate);
         const sorted = res.WorkOrderList?.sort((a, b) => b?.id - a?.id);
-        console.log(wOStatusList, 'wOStatusListtt');
         if (wOStatusList.length > 0) {
           const WoListByStatus = res.WorkOrderList.filter(item =>
             wOStatusList.includes(item.status),
           );
-          console.log(WoListByStatus, 'wOStatusList');
           setWorkOrderList(WoListByStatus);
         } else {
           setWorkOrderList(sorted);
@@ -290,7 +284,6 @@ const Workorder = ({navigation, route}) => {
 
   return (
     <SafeAreaView style={Workorderstyles.mainView}>
-      {console.log(wOStatusList, 'ReturnwOStatusList', workOrderList)}
       <Header
         IconWidth={IconSizes.SMALL}
         IconHeight={IconSizes.SMALL}
