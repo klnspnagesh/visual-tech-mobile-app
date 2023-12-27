@@ -18,7 +18,7 @@ export const WoDetailsStyles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
-  collapseHeaderView: {},
+  collapseHeaderView: {marginTop: 5},
   collapseHeaderIconTxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
@@ -29,7 +29,7 @@ export const WoDetailsStyles = StyleSheet.create({
   iconTxtView: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
-    // justifyContent:'space-between'
+    //justifyContent: 'space-between',
   },
   DetailsiconTxtView: {
     flex: 1,
@@ -43,6 +43,14 @@ export const WoDetailsStyles = StyleSheet.create({
     fontSize: FontsValues.MEDIUM,
     color: Colors.shadow,
     paddingLeft: paddingValues.PADDING_5,
+    marginTop: 1,
+  },
+  headerTextStyle2: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: FontsValues.MEDIUM,
+    color: Colors.shadow,
+    paddingLeft: 10,
+    // paddingLeft: paddingValues.PADDING_5,
     marginTop: 1,
   },
   lineView: {
@@ -101,7 +109,7 @@ export const WoDetailsStyles = StyleSheet.create({
   },
   DetailsAddImage: {height: 13, width: 13, marginLeft: 4},
   DetailsTagsView: {
-    paddingHorizontal: 3,
+    // paddingHorizontal: 3,
     flexDirection: FlexProps.DIRECTIONROW,
   },
   firstTagView: {
@@ -172,7 +180,11 @@ export const WoDetailsStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     marginTop: 4,
   },
-  eqptView: {alignSelf: alignProps.ITEMSCENTER, marginRight: 10},
+  eqptView: {
+    alignSelf: alignProps.ITEMSCENTER,
+    marginRight: 10,
+    flexDirection: 'row',
+  },
   allTagsTxt: {
     height: 20,
     width: 55,
@@ -231,7 +243,9 @@ export const WoDetailsStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   imageIconView: {flexDirection: FlexProps.DIRECTIONROW},
-  notes: {justifyContent: JustifyContentProps.CONTENTCENTER},
+  notes: {
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+  },
   notesMain: {alignSelf: alignProps.ITEMSCENTER, marginRight: 10},
   eqptTxtView: {
     color: Colors.black3,
@@ -624,5 +638,7 @@ export const WoDetailsStyles = StyleSheet.create({
     justifyContent: 'space-evenly',
     alignItems: 'center',
   },
-  newVectorIcon: {marginTop: 5, marginLeft: 3},
+  newVectorIcon: {marginTop: 5, marginLeft: 5},
+  newVectorEqptIcon: {marginTop: 5, marginLeft: 8},
+  // additionalIcon: {height: 23, width: 23,marginE},
 });

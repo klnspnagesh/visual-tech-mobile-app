@@ -28,6 +28,10 @@ import {
   YEARMONTHDATE,
   SearchDimensions,
   FontsFamily,
+  alignProps,
+  FlexProps,
+  FontsValues,
+  paddingValues,
 } from '../../utils/Values';
 import Search from '../workorder/search/Search';
 import {SubNavigation} from '../../navigation/SubNavigation';
@@ -331,7 +335,26 @@ const WorkOrderDetails = ({route, navigation}) => {
                 onPress={() => funExpand(Strings.WODETAILSDETAILS)}
                 style={WoDetailsStyles.collapseHeaderView}>
                 <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
-                  <View style={WoDetailsStyles.iconTxtView}>
+                  <View
+                    style={{
+                      flex: 1,
+                      flexDirection: FlexProps.DIRECTIONROW,
+                      justifyContent: 'space-between',
+                    }}>
+                    <View
+                      style={{
+                        flexDirection: FlexProps.DIRECTIONROW,
+                        //justifyContent: 'space-between',
+                      }}>
+                      <Image
+                        source={require('../../assets/Images/Union.png')}
+                        style={WoDetailsStyles.newVectorIcon}
+                      />
+                      <Text style={WoDetailsStyles.headerTextStyle2}>
+                        {Strings.DETAILS}
+                      </Text>
+                    </View>
+
                     <Icon
                       name={
                         !DetailsExpanded
@@ -340,11 +363,8 @@ const WorkOrderDetails = ({route, navigation}) => {
                       }
                       size={IconSizes.LARGE}
                       color={Colors.shadow}
-                      style={WoDetailsStyles.iconStyle}
+                      style={{marginTop: 2, marginRight: 7}}
                     />
-                    <Text style={WoDetailsStyles.headerTextStyle}>
-                      {Strings.DETAILS}
-                    </Text>
                   </View>
                 </View>
               </TouchableOpacity>
@@ -486,7 +506,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                 style={WoDetailsStyles.collapseHeaderView}>
                 <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                   <View style={WoDetailsStyles.iconTxtView}>
-                    <Icon
+                    {/* <Icon
                       name={
                         !EquipmentsExpanded
                           ? Strings.CHEVRONDOWNOUTLINE
@@ -495,16 +515,28 @@ const WorkOrderDetails = ({route, navigation}) => {
                       size={IconSizes.LARGE}
                       color={Colors.shadow}
                       style={WoDetailsStyles.iconStyle}
-                    />
+                    /> */}
                     <Image
                       source={require('../../assets/Images/Vector.png')}
-                      style={WoDetailsStyles.newVectorIcon}
+                      style={WoDetailsStyles.newVectorEqptIcon}
                     />
                     <Text style={WoDetailsStyles.headerTextStyle}>
                       {Strings.EQUIPMENTS} ({workOrderList?.length})
                     </Text>
                   </View>
-                  <View style={WoDetailsStyles.eqptView}>
+
+                  <View
+                    style={{
+                      alignSelf: alignProps.ITEMSCENTER,
+                      marginRight: 7,
+                      flexDirection: 'row',
+                    }}>
+                    <Icon
+                      name={'add'}
+                      size={IconSizes.LARGE}
+                      color={Colors.shadow}
+                      style={WoDetailsStyles.iconStyle}
+                    />
                     <TouchableOpacity
                       onPress={() => {
                         SubNavigation({
@@ -515,8 +547,19 @@ const WorkOrderDetails = ({route, navigation}) => {
                       }}>
                       <Image
                         source={require('../../assets/Images/ForwardArrow.png')}
+                        style={{marginTop: 5, height: 20, marginLeft: 5}}
                       />
                     </TouchableOpacity>
+                    <Icon
+                      name={
+                        !EquipmentsExpanded
+                          ? Strings.CHEVRONDOWNOUTLINE
+                          : Strings.CHEVRONFORWARDOUTLINE
+                      }
+                      size={IconSizes.LARGE}
+                      color={Colors.shadow}
+                      style={{marginTop: 2, marginLeft: 4}}
+                    />
                   </View>
                 </View>
               </TouchableOpacity>
@@ -684,7 +727,7 @@ const WorkOrderDetails = ({route, navigation}) => {
               )}
             </CollapseBody>
           </Collapse>
-          <View style={WoDetailsStyles.spacingView} />
+          {/* <View style={WoDetailsStyles.spacingView} /> */}
           <Collapse
             isExpanded={!NotesExpanded}
             onToggle={isExpanded => setNotesExpanded(isExpanded)}>
@@ -694,8 +737,16 @@ const WorkOrderDetails = ({route, navigation}) => {
                   onPress={() => funExpand(Strings.WODETAILSNOTES)}
                   style={WoDetailsStyles.collapseHeaderView}>
                   <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
-                    <View style={WoDetailsStyles.iconTxtView}>
-                      <Icon
+                    <View
+                      style={{
+                        flex: 1,
+                        flexDirection: FlexProps.DIRECTIONROW,
+                        // padding: 4,
+                        // justifyContent: 'center',
+                        // alignItems: 'center',
+                        // marginLeft: 7,
+                      }}>
+                      {/* <Icon
                         name={
                           !NotesExpanded
                             ? Strings.CHEVRONDOWNOUTLINE
@@ -704,37 +755,50 @@ const WorkOrderDetails = ({route, navigation}) => {
                         size={IconSizes.LARGE}
                         color={Colors.shadow}
                         style={WoDetailsStyles.iconStyle}
-                      />
-                      <Text style={WoDetailsStyles.headerTextStyle}>
+                      /> */}
+                      <Text
+                        style={{
+                          fontFamily: FontsFamily.SOFIAPROBOLD,
+                          fontSize: FontsValues.MEDIUM,
+                          color: Colors.shadow,
+                          paddingLeft: 8,
+                          marginTop: 1,
+                        }}>
                         {Strings.NOTES} ({serviceOrderNotes?.length})
                       </Text>
                     </View>
-                    <View style={WoDetailsStyles.notesMain}>
-                      <TouchableOpacity
-                        onPress={() => {
-                          SubNavigation({
-                            to: ADDEDITNOTE,
-                            params: {
-                              sono: sono,
-                              jobStatus: prevStatus,
-                              custNo: custNo,
-                              customerName: customerName,
-                              work_order_workflow_id: 0,
-                              workorder_step_id: 0,
-                              action: Strings.WORKORDERNOTE,
-                              flag: true,
-                              // navBack: true,
-                            },
-                            navigation: navigation,
-                          });
-                        }}
-                        style={WoDetailsStyles.imageIconView}>
-                        <Image
-                          source={require('../../assets/Images/AddMain.png')}
-                          style={WoDetailsStyles.addNoteIcon}
-                        />
-                        <TouchableOpacity />
-
+                    <View>
+                      <View
+                        style={{
+                          alignSelf: alignProps.ITEMSCENTER,
+                          marginRight: 7,
+                          flexDirection: 'row',
+                        }}>
+                        <TouchableOpacity
+                          onPress={() => {
+                            SubNavigation({
+                              to: ADDEDITNOTE,
+                              params: {
+                                sono: sono,
+                                jobStatus: prevStatus,
+                                custNo: custNo,
+                                customerName: customerName,
+                                work_order_workflow_id: 0,
+                                workorder_step_id: 0,
+                                action: Strings.WORKORDERNOTE,
+                                flag: true,
+                                // navBack: true,
+                              },
+                              navigation: navigation,
+                            });
+                          }}>
+                          <Icon
+                            name={'add'}
+                            size={IconSizes.LARGE}
+                            color={Colors.shadow}
+                            style={WoDetailsStyles.iconStyle}
+                          />
+                        </TouchableOpacity>
                         <TouchableOpacity
                           onPress={() => {
                             SubNavigation({
@@ -752,9 +816,20 @@ const WorkOrderDetails = ({route, navigation}) => {
                           }}>
                           <Image
                             source={require('../../assets/Images/ForwardArrow.png')}
+                            style={{marginTop: 5, height: 20, marginLeft: 5}}
                           />
                         </TouchableOpacity>
-                      </TouchableOpacity>
+                        <Icon
+                          name={
+                            !NotesExpanded
+                              ? Strings.CHEVRONDOWNOUTLINE
+                              : Strings.CHEVRONFORWARDOUTLINE
+                          }
+                          size={IconSizes.LARGE}
+                          color={Colors.shadow}
+                          style={{marginTop: 2, marginLeft: 4}}
+                        />
+                      </View>
                     </View>
                   </View>
                 </TouchableOpacity>
@@ -782,7 +857,7 @@ const WorkOrderDetails = ({route, navigation}) => {
               />
             </CollapseBody>
           </Collapse>
-          <View style={WoDetailsStyles.spacingView} />
+          {/* <View style={WoDetailsStyles.spacingView} /> */}
           <Collapse
             isExpanded={!CommunicationsExpanded}
             onToggle={isExpanded => setCommunicationsExpanded(isExpanded)}>
@@ -792,7 +867,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                 style={WoDetailsStyles.collapseHeaderView}>
                 <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                   <View style={WoDetailsStyles.iconTxtView}>
-                    <Icon
+                    {/* <Icon
                       name={
                         !CommunicationsExpanded
                           ? Strings.CHEVRONDOWNOUTLINE
@@ -801,12 +876,60 @@ const WorkOrderDetails = ({route, navigation}) => {
                       size={IconSizes.LARGE}
                       color={Colors.shadow}
                       style={WoDetailsStyles.iconStyle}
+                    /> */}
+
+                    <Image
+                      source={require('../../assets/Images/ChatsImg.png')}
+                      style={{
+                        marginTop: 5.5,
+                        height: 19,
+                        width: 20,
+                        marginLeft: 10,
+                      }}
                     />
                     <Text style={WoDetailsStyles.headerTextStyle}>
                       {Strings.COMMUNICATION}
                     </Text>
                   </View>
-                  <View style={WoDetailsStyles.communicationIcn}>
+                  <View
+                    style={{
+                      alignSelf: alignProps.ITEMSCENTER,
+                      marginRight: 7,
+                      flexDirection: 'row',
+                    }}>
+                    <TouchableOpacity
+                      onPress={() => setSelComTypeModal(!selComTypeModal)}>
+                      <Icon
+                        name={'add'}
+                        size={IconSizes.LARGE}
+                        color={Colors.shadow}
+                        style={WoDetailsStyles.iconStyle}
+                      />
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() =>
+                        navigation.navigate(BOTTOM_TAB_NAVIGATION, {
+                          screen: Strings.COMMUNICATION,
+                          params: {ConArr: dataArr},
+                        })
+                      }>
+                      <Image
+                        source={require('../../assets/Images/ForwardArrow.png')}
+                        style={{marginTop: 5, height: 20, marginLeft: 5}}
+                      />
+                    </TouchableOpacity>
+                    <Icon
+                      name={
+                        !CommunicationsExpanded
+                          ? Strings.CHEVRONDOWNOUTLINE
+                          : Strings.CHEVRONFORWARDOUTLINE
+                      }
+                      size={IconSizes.LARGE}
+                      color={Colors.shadow}
+                      style={{marginTop: 2, marginLeft: 4}}
+                    />
+                  </View>
+                  {/* <View style={WoDetailsStyles.communicationIcn}>
                     <TouchableOpacity
                       style={WoDetailsStyles.imageIconView}
                       onPress={() => setSelComTypeModal(!selComTypeModal)}>
@@ -825,10 +948,25 @@ const WorkOrderDetails = ({route, navigation}) => {
                         }>
                         <Image
                           source={require('../../assets/Images/ForwardArrow.png')}
+                          styles={{marginTop: 33}}
+                        />
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() =>
+                          funExpand(Strings.WODETAILSCOMMUNICATIONS)
+                        }>
+                        <Icon
+                          name={
+                            !CommunicationsExpanded
+                              ? Strings.CHEVRONDOWNOUTLINE
+                              : Strings.CHEVRONFORWARDOUTLINE
+                          }
+                          size={IconSizes.LARGE}
+                          color={Colors.shadow}
                         />
                       </TouchableOpacity>
                     </TouchableOpacity>
-                  </View>
+                  </View> */}
                 </View>
               </TouchableOpacity>
             </CollapseHeader>

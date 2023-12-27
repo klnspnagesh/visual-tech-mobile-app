@@ -2,7 +2,12 @@ import React from 'react';
 import {View, Image, Text, TouchableOpacity, StyleSheet} from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../../utils/Strings';
-import {IconSizes} from '../../../utils/Values';
+import {
+  FlexProps,
+  FontsFamily,
+  FontsValues,
+  IconSizes,
+} from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {
   Collapse,
@@ -10,6 +15,8 @@ import {
   CollapseBody,
 } from 'accordion-collapse-react-native';
 import Field from './Field';
+import {WINDOWWIDTH} from '../../../utils/constants';
+import {WoDetailsStyles} from '../WoDetailsStyles';
 
 const AdditionalFields = ({
   additionalFields,
@@ -25,31 +32,53 @@ const AdditionalFields = ({
     <Collapse
       isExpanded={!additionalFields}
       onToggle={isExpanded => setAdditionalFields(isExpanded)}>
-      <CollapseHeader style={styles.header}>
+      <CollapseHeader>
         <TouchableOpacity
           onPress={() => funExpand('Additional Fields')}
-          style={styles.autoLayout}>
-          <View style={styles.autoLayout}>
-            <Image
-              source={require('../../../assets/Images/Info.png')}
-              style={styles.info}
-            />
-            <View style={styles.ellipse} />
-            <View style={styles.vector133} />
-            <View style={styles.vector134} />
+          style={WoDetailsStyles.collapseHeaderView}>
+          <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
+            <View
+              style={{
+                flex: 1,
+                flexDirection: FlexProps.DIRECTIONROW,
+                justifyContent: 'space-between',
+              }}>
+              <View
+                style={{
+                  flexDirection: FlexProps.DIRECTIONROW,
+                  //justifyContent: 'space-between',
+                }}>
+                <Image
+                  source={require('../../../assets/Images/Info.png')}
+                  style={WoDetailsStyles.newVectorIcon}
+                />
+                <View style={{marginTop: 2}}>
+                  <Text
+                    style={{
+                      fontFamily: FontsFamily.SOFIAPROBOLD,
+                      fontSize: FontsValues.MEDIUM,
+                      color: Colors.shadow,
+                      paddingLeft: 6,
+                      // paddingLeft: paddingValues.PADDING_5,
+                      marginTop: 1,
+                    }}>
+                    Additional Fields
+                  </Text>
+                </View>
+              </View>
+
+              <Icon
+                name={
+                  !additionalFields
+                    ? Strings.CHEVRONDOWNOUTLINE
+                    : Strings.CHEVRONFORWARDOUTLINE
+                }
+                size={IconSizes.LARGE}
+                color={Colors.shadow}
+                style={{marginTop: 2, marginRight: 7}}
+              />
+            </View>
           </View>
-          <Text style={styles.communication}>Additional Fields</Text>
-          <Icon
-            name={
-              !additionalFields
-                ? Strings.CHEVRONDOWNOUTLINE
-                : Strings.CHEVRONFORWARDOUTLINE
-            }
-            size={IconSizes.LARGE}
-            color={Colors.shadow}
-            style={styles.iconStyle}
-          />
-          <View style={styles.vectorStroke} />
         </TouchableOpacity>
       </CollapseHeader>
       <CollapseBody>
@@ -65,14 +94,12 @@ const AdditionalFields = ({
 
 const styles = StyleSheet.create({
   header: {
-    display: 'flex',
+    // display: 'flex',
     flexDirection: 'row',
-    alignItems: 'center',
-    padding: 0,
-    gap: 10,
-    width: 375,
-    height: 40,
-    borderRadius: 0,
+    // alignItems: 'center',
+    // height: 40,
+    // borderRadius: 0,
+    // marginTop: 5,
   },
   autoLayout: {
     display: 'flex',
@@ -84,8 +111,8 @@ const styles = StyleSheet.create({
     flexGrow: 0,
   },
   info: {
-    width: 24,
-    height: 24,
+    width: 22,
+    height: 22,
     border: '2px solid #3A3D41',
     marginLeft: 6,
     marginRight: 5,
@@ -123,13 +150,14 @@ const styles = StyleSheet.create({
     fontStyle: 'normal',
     fontWeight: '700',
     fontSize: 18,
-    lineHeight: 28,
+    paddingHorizontal: 5,
+    // lineHeight: 28,
     letterSpacing: 0.01,
     color: '#050709',
     flex: 0,
     order: 1,
     flexGrow: 1,
-    marginBottom: 3,
+    // marginBottom: 3,
   },
   chevronRoundedMain: {
     display: 'none',
@@ -148,7 +176,7 @@ const styles = StyleSheet.create({
     background: '#3A3D41',
     transform: [{rotate: '90deg'}],
   },
-  iconStyle: {marginTop: 2, marginLeft: 20},
+  iconStyle: {marginTop: 2},
 });
 
 export default AdditionalFields;

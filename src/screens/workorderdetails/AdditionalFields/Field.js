@@ -1,6 +1,7 @@
 import React from 'react';
 import {View, Text, TextInput, StyleSheet} from 'react-native';
 import {WINDOWWIDTH} from '../../../utils/constants';
+import Colors from '../../../utils/Colors';
 
 const Field = ({field}) => {
   // const [keyFieldValue, setKeyFieldValue] = React.useState(field?.value);
@@ -10,6 +11,25 @@ const Field = ({field}) => {
   };
 
   return (
+    // <View style={{flex: 1, paddingHorizontal: 10}}>
+    //   <View style={{flexDirection: 'row'}}>
+    //     <View style={{padding: 10}}>
+    //       <Text style={{width: 80}} numberOfLines={2}>
+    //         {field?.name}
+    //       </Text>
+    //     </View>
+
+    //     <View style={{padding: 10}}>
+    //       <TextInput
+    //         style={styles.keyFieldInput}
+    //         placeholder="No value here..."
+    //         placeholderTextColor="#CCCCCC"
+    //         onChangeText={handleKeyFieldValChange}
+    //         value={field?.value}
+    //       />
+    //     </View>
+    //   </View>
+    // </View>
     <View style={styles.autoLayout}>
       <View style={styles.extraField}>
         <Text style={styles.subTitle} numberOfLines={3}>
@@ -56,24 +76,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
-    width: 247,
+    width: 200,
     height: 33, // Reduced height
-    borderWidth: 1,
-    borderColor: '#CCCCCC',
+    // borderWidth: 1,
+    backgroundColor: '#F4F4F4',
+    // borderColor: '#CCCCCC',
     borderRadius: 5,
   },
+
   keyFieldInput: {
     fontFamily: 'Sofia Pro',
     fontStyle: 'normal',
     fontWeight: '500',
     fontSize: 12,
-    lineHeight: 16,
+    borderRadius: 5,
     letterSpacing: 0.01,
-    color: '#3A3D41',
-    opacity: 0.8,
-    width: 247,
+    // color: '#3A3D41',
+    width: (WINDOWWIDTH * 55) / 100,
     height: 33,
-    backgroundColor: '#F4F4F4', // Gray background color
+    // backgroundColor: '#F4F4F4', // Gray background color
     padding: 7, // Adjust padding as needed
   },
 });
