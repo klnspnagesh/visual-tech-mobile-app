@@ -86,7 +86,6 @@ const CommunicationRenderItem = ({navigation, item, page}) => {
   };
   return (
     <View>
-      {console.log(item)}
       {item?.from !== undefined ? (
         <TouchableOpacity
           style={CommunicationRenderItemStyle.coversationCardView(page)}>
