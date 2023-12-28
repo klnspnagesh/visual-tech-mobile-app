@@ -29,6 +29,7 @@ import {
   ROOM_NAME,
   BEGINCHATERROR,
   TWILIO_TOKEN,
+  AddTechnician_Values,
 } from '../../../utils/constants';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import TechnicianList from './TechnicianList/TechnicianList';
@@ -60,7 +61,8 @@ const AddTechnician = ({navigation, route}) => {
     const deviceDetailsList = await getDeviceDetailsList();
 
     const technicianList = res.filter(
-      item => item.name !== user && item.id !== 'EswarT',
+      item =>
+        item.name !== user && item.id !== AddTechnician_Values.Tech_Filter_Name,
     );
 
     const lastDeviceDetailsByTechnician = {};
@@ -80,14 +82,15 @@ const AddTechnician = ({navigation, route}) => {
       }
     });
 
-    // Extract the values (lastDeviceDetails) from the object to get the final result
     const lastDeviceDetailsList = Object.values(lastDeviceDetailsByTechnician);
 
     setTechList(lastDeviceDetailsList);
     setTempTechList(lastDeviceDetailsList);
     setLoading(false);
   }, []);
-
+  const TwilioClient = Ttoken => {
+    return new Client(Ttoken);
+  };
   useEffect(() => {
     getTechnician();
   }, [getTechnician]);
@@ -136,6 +139,7 @@ const AddTechnician = ({navigation, route}) => {
       }
     }
   };
+
   const addParticipantFun = async (Chattoken, name, item) => {
     const addReceiver = await addParticipant(Chattoken, name);
     if (addReceiver.sucess) {
@@ -148,7 +152,6 @@ const AddTechnician = ({navigation, route}) => {
       const filteredTechList = techList.filter(
         device => device.technician_id !== selectedTech.technician_id,
       );
-
       setTechList(filteredTechList);
       setLoading(false);
     }
@@ -201,7 +204,11 @@ const AddTechnician = ({navigation, route}) => {
         });
         setChatId('');
       } else {
-        Alert.alert('Email Functionality need to be done');
+        ToastAndroid.showWithGravity(
+          AddTechnician_Values.Email_Fun,
+          ToastAndroid.SHORT,
+          ToastAndroid.CENTER,
+        );
       }
     } else {
       ToastAndroid.showWithGravity(
@@ -222,9 +229,6 @@ const AddTechnician = ({navigation, route}) => {
     setAddMemembers(!addMemembers);
   };
 
-  const TwilioClient = Ttoken => {
-    return new Client(Ttoken);
-  };
   const removeParticipant = async item => {
     setLoading(true);
     if (
@@ -270,7 +274,7 @@ const AddTechnician = ({navigation, route}) => {
       />
       <View style={AddTechnicianStyles.customTextView}>
         <CustomText
-          text={'OTHER MEMBERS OF YOUR ORGANIZATION'}
+          text={AddTechnician_Values.Other_Mem_Organization}
           txtStyle={AddTechnicianStyles.customTextStyle}
         />
       </View>

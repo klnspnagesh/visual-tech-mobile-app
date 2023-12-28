@@ -1,4 +1,4 @@
-import {ActivityIndicator, StyleSheet, Text, View} from 'react-native';
+import {ActivityIndicator, View} from 'react-native';
 import React from 'react';
 import {ChatScreenStyle} from './ChatScreenStyle';
 import {SMALL} from '../../../../utils/constants';

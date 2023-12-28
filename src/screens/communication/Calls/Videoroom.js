@@ -89,6 +89,9 @@ const Videoroom = ({route, navigation}) => {
     const newVideoTracks = new Map(videoTracks);
     newVideoTracks.delete(track.trackSid);
     setVideoTracks(newVideoTracks);
+    if (newVideoTracks.size === 0) {
+      _onEndButtonPress();
+    }
   };
 
   const _onNetworkLevelChanged = ({participant, isLocalUser, quality}) => {};
@@ -103,6 +106,7 @@ const Videoroom = ({route, navigation}) => {
 
   return (
     <View style={VideoroomStyle.container}>
+      {console.log(videoTracks.size, 'videoTracks')}
       {(status === VC_ROOM_CONNECT || status === VC_ROOM_CONNECTING) && (
         <View style={VideoroomStyle.callContainer}>
           {status === VC_ROOM_CONNECT && (

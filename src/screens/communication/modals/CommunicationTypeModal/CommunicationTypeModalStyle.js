@@ -1,6 +1,7 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../../utils/Colors';
 import {
+  FlexProps,
   FontsFamily,
   FontsValues,
   JustifyContentProps,
@@ -17,7 +18,7 @@ export const CommunicationTypeModalStyle = StyleSheet.create({
     paddingVertical: 5,
   },
   statusView: {
-    flexDirection: 'row',
+    flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     height: 36,
     width: '100%',
@@ -28,17 +29,21 @@ export const CommunicationTypeModalStyle = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: Colors.customTxInpts,
   },
-  modalParent: {height: '100%', justifyContent: 'space-around', width: '100%'},
+  modalParent: {
+    height: '100%',
+    justifyContent: JustifyContentProps.SPACEAROUND,
+    width: '100%',
+  },
   modalView: {
     height: '60%',
     width: '45%',
-    alignSelf: 'flex-start',
+    alignSelf: alignProps.FLEXSTART,
   },
   mainView: {
     width: '97%',
     height: '35%',
-    justifyContent: 'center',
-    alignSelf: 'center',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignSelf: alignProps.SELFCENTER,
   },
   container: {flex: 1, backgroundColor: 'rgba(0,0,0,0.5)'},
   filterIcon: {
@@ -55,7 +60,7 @@ export const CommunicationTypeModalStyle = StyleSheet.create({
     paddingVertical: 5,
   },
   comstatusView: {
-    flexDirection: 'row',
+    flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     height: 36,
     width: '100%',

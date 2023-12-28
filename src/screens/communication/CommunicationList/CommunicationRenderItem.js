@@ -7,6 +7,7 @@ import {
   CHATSEP,
   CHATSEPWITHW,
   CONVERSATION_TIME,
+  CommunicationRenderItem_Values,
   DOC_FILE,
   IMAGE_FILE,
   LAST_MESSAGE_IS_IMAGE,
@@ -31,14 +32,22 @@ const CommunicationRenderItem = ({navigation, item, page}) => {
         setLastMsg(msgBody);
       } else {
         if (
-          lastmessage.media.contentType.startsWith('image/') ===
-          LAST_MESSAGE_IS_IMAGE.startsWith('image/')
+          lastmessage.media.contentType.startsWith(
+            CommunicationRenderItem_Values.Image_value,
+          ) ===
+          LAST_MESSAGE_IS_IMAGE.startsWith(
+            CommunicationRenderItem_Values.Image_value,
+          )
         ) {
           let msgBody = IMAGE_FILE;
           setLastMsg(msgBody);
         } else if (
-          lastmessage.media.contentType.startsWith('video/') ===
-          LAST_MESSAGE_IS_VIDEO.startsWith('video/')
+          lastmessage.media.contentType.startsWith(
+            CommunicationRenderItem_Values.Video_value,
+          ) ===
+          LAST_MESSAGE_IS_VIDEO.startsWith(
+            CommunicationRenderItem_Values.Video_value,
+          )
         ) {
           let msgBody = VIDEO_FILE;
           setLastMsg(msgBody);
@@ -77,6 +86,7 @@ const CommunicationRenderItem = ({navigation, item, page}) => {
   };
   return (
     <View>
+      {console.log(item)}
       {item?.from !== undefined ? (
         <TouchableOpacity
           style={CommunicationRenderItemStyle.coversationCardView(page)}>
@@ -86,7 +96,7 @@ const CommunicationRenderItem = ({navigation, item, page}) => {
                 <Image
                   source={USER_ICON}
                   style={CommunicationRenderItemStyle.userIconStyle}
-                  resizeMode="contain"
+                  resizeMode={CommunicationRenderItem_Values.Resize_Mode}
                 />
               </View>
               <View style={CommunicationRenderItemStyle.covJustCon}>
@@ -102,7 +112,7 @@ const CommunicationRenderItem = ({navigation, item, page}) => {
                     <Image
                       source={EMAIL_ICON}
                       style={CommunicationRenderItemStyle.smallIconStyle}
-                      resizeMode="contain"
+                      resizeMode={CommunicationRenderItem_Values.Resize_Mode}
                     />
                     <Text
                       style={
@@ -131,7 +141,7 @@ const CommunicationRenderItem = ({navigation, item, page}) => {
                 <Image
                   source={USER_ICON}
                   style={CommunicationRenderItemStyle.userIconStyle}
-                  resizeMode="contain"
+                  resizeMode={CommunicationRenderItem_Values.Resize_Mode}
                 />
               </View>
               <View style={CommunicationRenderItemStyle.covJustCon}>
@@ -147,7 +157,7 @@ const CommunicationRenderItem = ({navigation, item, page}) => {
                     <Image
                       source={CHAT_ICON}
                       style={CommunicationRenderItemStyle.smallIconStyle}
-                      resizeMode="contain"
+                      resizeMode={CommunicationRenderItem_Values.Resize_Mode}
                     />
                     <Text
                       style={

@@ -8,7 +8,11 @@ import {
 } from 'react-native';
 import React from 'react';
 import {CommunicationStatusModalStyle} from './CommunicationStatusModalStyle';
-import {ComStatus} from '../../../../utils/constants';
+import {
+  ComStatus,
+  Com_Status_Modal_Values,
+  ModalProperties,
+} from '../../../../utils/constants';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {IconSizes} from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
@@ -78,7 +82,7 @@ const CommunicationStatusModal = ({
   return (
     <View>
       <Modal
-        animationType="fade"
+        animationType={ModalProperties.ANIMATIONFADE}
         transparent={true}
         visible={Visible}
         onRequestClose={closeModal}>
@@ -106,7 +110,11 @@ const CommunicationStatusModal = ({
                         {ComStatus.READ}
                       </Text>
                       <Icon
-                        name={isTodo === false ? 'ellipse-outline' : 'ellipse'}
+                        name={
+                          isTodo === false
+                            ? Com_Status_Modal_Values.ellipse_outline_Icon
+                            : Com_Status_Modal_Values.ellipse_Icon
+                        }
                         size={IconSizes.SMALL}
                         color={Colors.grey35}
                         style={CommunicationStatusModalStyle.statusIcon}
@@ -120,7 +128,9 @@ const CommunicationStatusModal = ({
                       </Text>
                       <Icon
                         name={
-                          isInProgress === false ? 'ellipse-outline' : 'ellipse'
+                          isInProgress === false
+                            ? Com_Status_Modal_Values.ellipse_outline_Icon
+                            : Com_Status_Modal_Values.ellipse_Icon
                         }
                         size={IconSizes.SMALL}
                         color={Colors.grey35}
@@ -134,7 +144,11 @@ const CommunicationStatusModal = ({
                         {ComStatus.VOICEMAILS}
                       </Text>
                       <Icon
-                        name={isHold === false ? 'ellipse-outline' : 'ellipse'}
+                        name={
+                          isHold === false
+                            ? Com_Status_Modal_Values.ellipse_outline_Icon
+                            : Com_Status_Modal_Values.ellipse_Icon
+                        }
                         size={IconSizes.SMALL}
                         color={Colors.grey35}
                         style={CommunicationStatusModalStyle.statusIcon}
@@ -148,7 +162,9 @@ const CommunicationStatusModal = ({
                       </Text>
                       <Icon
                         name={
-                          isCompleted === false ? 'ellipse-outline' : 'ellipse'
+                          isCompleted === false
+                            ? Com_Status_Modal_Values.ellipse_outline_Icon
+                            : Com_Status_Modal_Values.ellipse_Icon
                         }
                         size={IconSizes.SMALL}
                         color={Colors.grey35}

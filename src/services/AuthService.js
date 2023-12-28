@@ -19,6 +19,8 @@ import {
   DEVICE_DETAIL_ADD,
   REMOVE_PARTICIPANT_API,
   DELETE_CONVERSATION,
+  Req_Failed_Status,
+  BEARER_VALUE,
 } from '../utils/constants';
 import {saveUserInLocalStorageAsync} from './LocalStorage';
 import {getUserFromStorageAsync} from './LocalStorage';
@@ -63,7 +65,7 @@ export const workorderListAsync = async userId => {
     const headers = {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
-      Authorization: `Bearer ${token}`,
+      Authorization: `${BEARER_VALUE} ${token}`,
     };
 
     const url = DEV_NINEPACK_URL + `/workorder/list/${userId}`;
@@ -74,7 +76,7 @@ export const workorderListAsync = async userId => {
     });
 
     if (!response.ok) {
-      throw new Error('Request failed with status ' + response.status);
+      throw new Error(Req_Failed_Status + response.status);
     }
     const responseJson = await response.json();
     return responseJson;
@@ -117,7 +119,7 @@ export const getContactsAsync = async () => {
     .fetch(APIMETHODS.GET, DEV_NINEPACK_URL + GET_TECH_ENDPOINT, {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
-      Authorization: `Bearer ${token}`, // Add the authorization token here
+      Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
     })
     .then(resp => resp.json())
     .then(resJson => {
@@ -145,7 +147,7 @@ export const readMailsFromCust = async inpObj => {
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `Bearer ${token}`, // Add the authorization token here
+          Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
         },
 
         JSON.stringify(inpObj),
@@ -267,7 +269,7 @@ export const getMediaCenterGalleryAsync = async user => {
       {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
-        Authorization: `Bearer ${token}`, // Add the authorization token here
+        Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
       },
     )
     .then(resp => resp.json())
@@ -286,7 +288,7 @@ export const getDeviceDetailsList = async () => {
     .fetch(APIMETHODS.GET, DEV_NINEPACK_URL + DEVICE_DETAILS_LIST, {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
-      Authorization: `Bearer ${token}`, // Add the authorization token here
+      Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
     })
     .then(resp => resp.json())
     .then(resJson => {
@@ -308,7 +310,7 @@ export const addDeviceDetailsfun = async inpObj => {
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `Bearer ${token}`, // Add the authorization token here
+          Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
         },
         JSON.stringify(inpObj),
       )

@@ -11,6 +11,7 @@ import {
   CHANNEL_SOUND,
   CHATSCREEN,
   COPYTO,
+  ChatScreen_Values,
   EMP_NAME,
   FORMDATAFILE,
   INPUT_EMPTY,
@@ -146,7 +147,6 @@ const ChatScreen = ({route, navigation}) => {
       };
       try {
         const res = await pushnotifcationasync(body);
-
         if (res.success >= 0) {
           conversationId.sendMessage(message);
           setMessage('');
@@ -168,7 +168,7 @@ const ChatScreen = ({route, navigation}) => {
   const attachmentFun = async () => {
     setAttachLoading(true);
     const formData = new FormData();
-
+    let error = '';
     try {
       const pickerResult = await DocumentPicker.pickSingle({
         presentationStyle: PRESENTATIONSTYLE,
@@ -223,11 +223,14 @@ const ChatScreen = ({route, navigation}) => {
         }
       }
     } catch (err) {
-      ToastAndroid.showWithGravity(
-        err.message,
-        ToastAndroid.SHORT,
-        ToastAndroid.CENTER,
-      );
+      error = err.message;
+    } finally {
+      error.length > 0 &&
+        ToastAndroid.showWithGravity(
+          error,
+          ToastAndroid.SHORT,
+          ToastAndroid.CENTER,
+        );
       setAttachLoading(false);
     }
   };
@@ -303,7 +306,7 @@ const ChatScreen = ({route, navigation}) => {
           <AttachLoader />
         )}
         <CustomTextInput
-          placeholder={'Type a message...'}
+          placeholder={ChatScreen_Values.Type_Message}
           style={ChatScreenStyle.textInputView}
           placeholderTextColor={Colors.black}
           inputStyle={ChatScreenStyle.textInput}

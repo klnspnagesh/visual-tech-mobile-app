@@ -5,6 +5,7 @@ import {
   AttachmentDimensions,
   JustifyContentProps,
   alignProps,
+  FlexProps,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 
@@ -12,7 +13,7 @@ export const CommunicationFiltersStyle = StyleSheet.create({
   container: {
     width: '97%',
     height: 50,
-    flexDirection: 'row',
+    flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignSelf: alignProps.SELFCENTER,
     alignItems: alignProps.ITEMSCENTER,
@@ -31,7 +32,7 @@ export const CommunicationFiltersStyle = StyleSheet.create({
     resizeMode: AttachmentDimensions.RESIZEMODE,
   },
   ctype_filterView: {
-    flexDirection: 'row',
+    flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     height: 36,
     width: '45%',
@@ -43,7 +44,7 @@ export const CommunicationFiltersStyle = StyleSheet.create({
     paddingHorizontal: 8,
   },
   cstatus_filterView: {
-    flexDirection: 'row',
+    flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     height: 36,
     width: '33%',
@@ -55,7 +56,7 @@ export const CommunicationFiltersStyle = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   cdate_filterView: {
-    flexDirection: 'row',
+    flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     height: 36,
     width: '20%',

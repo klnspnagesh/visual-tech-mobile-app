@@ -57,16 +57,16 @@ export const IconSizes = {
   SMALL2: 14,
   MEDIUM: 22,
   LARGE: 25,
-  EXTRAL:28,
+  EXTRAL: 28,
   MEDIUMLARGE: 30,
   MEDIUMSMALLLARGE: 33,
   EXTRALARGE: 60,
   SIZE40: 40,
-  SIZE30:30,
+  SIZE30: 30,
 };
 
 export const IconNames = {
-  SCANOUTLINE:'scan-outline',
+  SCANOUTLINE: 'scan-outline',
   MICOUTLINE: 'mic-outline',
   CLOSE: 'close',
   SAVE: 'save',
@@ -174,6 +174,7 @@ export const alignProps = {
   ITEMSCENTER: 'center',
   SELFCENTER: 'center',
   FLEXEND: 'flex-end',
+  FLEXSTART: 'flex-start',
   SPACEBETWEEN: 'space-between',
   SPACEAROUND: 'space-around',
   UPPERCASE: 'uppercase',

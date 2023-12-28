@@ -35,6 +35,8 @@ import {
   SET,
   DAYS,
   DIPRESSED,
+  CHANNEL_SOUND,
+  Communications_Values,
 } from '../../utils/constants';
 import {readMailsFromCust} from '../../services/AuthService';
 import ActionButton from 'react-native-action-button';
@@ -269,10 +271,10 @@ const Communication = ({route, navigation}) => {
         height={SearchDimensions.HEIGHT}
         onChangeText={text => searchFilterFunction(text)}
         borderWidth={1}
-        borderColor={'grey'}
-        borderBottomColor={'none'}
+        borderColor={Communications_Values.search_borderColor}
+        borderBottomColor={Communications_Values.borderBottomColor}
         borderBottomWidth={1}
-        isIconVisible={true}
+        isIconVisible={Communications_Values.isIconVisible}
       />
       {!loading ? (
         <View style={CommunicationsStyles.listStyle}>
@@ -297,7 +299,7 @@ const Communication = ({route, navigation}) => {
         buttonColor={Colors.FAB_BTNCOLOR}
         useNativeFeedback={true}
         fixNativeFeedbackRadius={true}
-        size={40}
+        size={Communications_Values.size40}
         renderIcon={active =>
           !active ? (
             <Image
@@ -320,7 +322,7 @@ const Communication = ({route, navigation}) => {
               navigation: navigation,
             })
           }
-          size={30}>
+          size={Communications_Values.size30}>
           <Image
             source={EMAIL_ICON}
             style={CommunicationsStyles.actionButtonIcon}
@@ -329,7 +331,7 @@ const Communication = ({route, navigation}) => {
         <ActionButton.Item
           buttonColor={Colors.FAB_BTNCOLOR}
           onPress={callConfirmationFun}
-          size={30}>
+          size={Communications_Values.size30}>
           <Image
             source={CALL_ICON}
             style={CommunicationsStyles.actionButtonIcon}
@@ -344,7 +346,7 @@ const Communication = ({route, navigation}) => {
               navigation: navigation,
             })
           }
-          size={30}>
+          size={Communications_Values.size30}>
           <Image
             source={CHAT_ICON}
             style={CommunicationsStyles.actionButtonIcon}
@@ -355,9 +357,12 @@ const Communication = ({route, navigation}) => {
         <DateTimePicker
           value={selectedDate}
           mode={Strings.DATE}
-          display="default"
+          display={CHANNEL_SOUND}
           onChange={handleConfirm}
-          neutralButton={{label: 'Clear', textColor: 'green'}}
+          neutralButton={{
+            label: Communications_Values.neutralButton_label,
+            textColor: Communications_Values.neutralButton_textColor,
+          }}
         />
       )}
       <CommunicationTypeModal
