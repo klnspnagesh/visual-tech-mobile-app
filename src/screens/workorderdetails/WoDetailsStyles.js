@@ -1,4 +1,4 @@
-import {StyleSheet} from 'react-native';
+import {Dimensions, StyleSheet} from 'react-native';
 import Colors from '../../utils/Colors';
 import {
   FontsFamily,
@@ -415,7 +415,7 @@ export const WoDetailsStyles = StyleSheet.create({
     marginTop: 5,
     flexDirection: FlexProps.DIRECTIONROW,
   },
-  NotesDisplayMainView: {
+  NotesDisplayMainView:{
     marginTop: 5,
     paddingHorizontal: 5,
   },
@@ -507,12 +507,12 @@ export const WoDetailsStyles = StyleSheet.create({
   itemExpandingView: {marginLeft: 8, marginTop: 1},
   stepitemExpandingView: {marginLeft: 3, marginTop: 4},
   itemDateView: {marginRight: 5},
-  lineViewNotes: {
+  lineViewNotes: (orientation)=>({
     height: 2,
-    width: (WINDOWWIDTH * 98) / 100,
+    width:orientation === 'LANDSCAPE' ? Dimensions.get('window').width :  (WINDOWWIDTH * 98) / 100,
     backgroundColor: Colors.grey45,
     marginBottom: 2,
-  },
+  }),
   lineViewNotes2: {
     height: 2,
     width: (WINDOWWIDTH * 84) / 100,
