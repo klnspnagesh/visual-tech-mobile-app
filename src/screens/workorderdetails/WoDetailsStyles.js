@@ -640,5 +640,5 @@ export const WoDetailsStyles = StyleSheet.create({
   },
   newVectorIcon: {marginTop: 5, marginLeft: 5},
   newVectorEqptIcon: {marginTop: 5, marginLeft: 8},
-  // additionalIcon: {height: 23, width: 23,marginE},
+  newPencilIcon: {height: 20, width: 20, marginTop: 5, marginLeft: 8},
 });

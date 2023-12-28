@@ -181,6 +181,8 @@ const TopTabsNavigation = ({route, navigation}) => {
         : route.params.sono;
       try {
         const user = await getUserFromStorageAsync(Strings.EMPID);
+
+        //workorder table record is present
         const resDownload = await getDownloadData(user, paramspath);
         console.log(resDownload, 'line186');
         await Promise.all([
