@@ -5,6 +5,7 @@ export const storeLocalDeviceAttachments = async (
   fileName,
   base64ImageData,
 ) => {
+  console.log(base64ImageData, 'line9base64data');
   const folderName = 'ninepack';
 
   // Get the external storage directory (you can change the location as needed)
@@ -18,6 +19,7 @@ export const storeLocalDeviceAttachments = async (
 
     // Write the base64 image data to the file
     const stream = await RNFetchBlob.fs.writeStream(filePath, 'base64');
+    console.log(stream, base64ImageData, 'stream');
     await stream.write(base64ImageData, 'base64');
     await stream.close();
     return filePath;
@@ -27,7 +29,6 @@ export const storeLocalDeviceAttachments = async (
 };
 
 export const ReadFilesFromLocalStorage = async filepath => {
-
   try {
     const filePathh = filepath;
     const fileContents = await RNFetchBlob.fs.readFile(filePathh, 'base64');
@@ -36,4 +37,3 @@ export const ReadFilesFromLocalStorage = async filepath => {
     console.error('Error:', error);
   }
 };
-

@@ -1,11 +1,6 @@
 import db from '../../sqlDatabase/SqliteMainDb';
-import React from 'react';
 import {getnotesDetails} from './DbNotes';
-import {getworkFlowsAttachments} from '../../services/WorkFlowService';
 import {getAttachmentDetails} from './DbAttachments';
-
-// export const getworkFlowsAttachments = React.useCallback(async () => {
-// }, [sono, custNo]);
 
 export const getWoWorkFlow = sono => {
   return new Promise((resolve, reject) => {
@@ -15,13 +10,13 @@ export const getWoWorkFlow = sono => {
       tx.executeSql(
         'SELECT * FROM work_order_workflow WHERE work_order_id=?',
         [sono],
-        (tx, res) => {
+        (_tx, res) => {
           for (let i = 0; i < res.rows.length; i++) {
             workordworkflowarray.push(res.rows.item(i));
           }
           resolve(workordworkflowarray); // Resolve the promise with the data
         },
-        (tx, error) => {
+        (_tx, error) => {
           reject(error); // Reject the promise if there's an error
         },
       );
@@ -35,14 +30,14 @@ export const getwoworkflowstep = (sono, work_order_workflow_id) => {
       tx.executeSql(
         'SELECT * FROM work_order_step WHERE work_order_id=? AND workorder_workflow_id=?',
         [sono, work_order_workflow_id],
-        (tx, RES) => {
+        (_tx, RES) => {
           const workordersteparray = [];
           for (let i = 0; i < RES.rows.length; i++) {
             workordersteparray.push(RES.rows.item(i));
           }
           resolve(workordersteparray); // Resolve the promise with the data
         },
-        (tx, error) => {
+        (_tx, error) => {
           reject(error); // Reject the promise if there's an error
         },
       );
@@ -100,14 +95,14 @@ export const getworkflowstepchoice = (step_id, sponsor_id) => {
       tx.executeSql(
         'SELECT * FROM workflow_step_choice WHERE  step_id = ? AND sponsor_id = ?',
         [step_id, sponsor_id],
-        (tx, res) => {
+        (_tx, res) => {
           const workflowstepchoice = [];
           for (let i = 0; i < res.rows.length; i++) {
             workflowstepchoice.push(res.rows.item(i));
           }
           resolve(workflowstepchoice); // Resolve the promise with the data
         },
-        (tx, error) => {
+        (_tx, error) => {
           reject(error); // Reject the promise if there's an error
         },
       );
@@ -204,7 +199,6 @@ const woresponse = async sono => {
           content_note: wostepitem.content_note || '',
           attachment_list: '',
         });
-        console.log(workflowsteps.step_required, 'workflowsteps.step_required');
         workflow_steps.push({
           workflow_step_id: workflowsteps.step_id,
           workflow_id: workflowsteps.workflow_id,

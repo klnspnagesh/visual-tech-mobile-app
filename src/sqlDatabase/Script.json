@@ -26,6 +26,7 @@
     ],
           
     "dropqueries": [
+        "DROP table attachment",
         "DROP table work_order",
         "DROP table tag",
         "DROP table work_order_step",
