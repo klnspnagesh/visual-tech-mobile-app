@@ -31,6 +31,7 @@ import {
   insertWorkorderWorkflowstep,
 } from '../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import Loader from '../utils/Loader';
+import { HandleModeChange } from '../utils/OrientationChange';
 
 const screenWidth = Dimensions.get('window').width;
 const FilledDoc = '../assets/Images/docfilled.png';
@@ -80,6 +81,10 @@ const TopTabsNavigation = ({route, navigation}) => {
   const LibraryComponent = () => renderLibrary(route, navigation, _title);
 
   const WorkdetailsComponent = () => renderWoDetails(route, navigation, _title);
+
+  let orientation = HandleModeChange();
+  const [tabwidth, settabwidth] = React.useState(orientation);
+console.log(tabwidth,"orientation_change")
 
   const handleBIcon = (focused, tabName) => {
     if (tabName === WORK_ORDER_DETAILS) {
@@ -200,6 +205,11 @@ const TopTabsNavigation = ({route, navigation}) => {
     fetchData();
   }, [memoizedParams, params, route.params]);
 
+  useEffect(()=>{
+    settabwidth(orientation);
+  },
+  [orientation]);
+
   if (loading) {
     return <Loader />;
   }
@@ -231,14 +241,14 @@ const TopTabsNavigation = ({route, navigation}) => {
             height: 40,
           },
           tabBarScrollEnabled: true,
-          tabBarItemStyle: {
-            width: (screenWidth * 33) / 100,
+          tabBarItemStyle:{
+            width: tabwidth === 'LANDSCAPE' ? Dimensions.get('window').width / 3 :             (screenWidth * 33) / 100,
             flexDirection: FlexProps.DIRECTIONROW,
             height: 34,
           },
           tabBarIndicatorStyle: {
             backgroundColor: Colors.LibText,
-            width: 100,
+            width: tabwidth === 'LANDSCAPE' ? 200 : 100,
             marginLeft: 18,
             justifyContent: JustifyContentProps.CONTENTCENTER,
           },
