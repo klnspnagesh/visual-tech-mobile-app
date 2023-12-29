@@ -88,6 +88,8 @@ const WoList = ({item, params, navigation}) => {
     setTagsArr(updateTagArr);
   };
 
+  //Need terse code for future
+
   // const showPdfFun = async data => {
   //   if (data.file_path.includes('.pdf')) {
   //     SubNavigation({
@@ -108,7 +110,6 @@ const WoList = ({item, params, navigation}) => {
   // };
 
   // const showPdfFun = async data => {
-  //   console.log(data, 'line111');
   //   if (data.file_type.includes('application/pdf')) {
   //     SubNavigation({
   //       to: PDFVIEW,
@@ -142,6 +143,8 @@ const WoList = ({item, params, navigation}) => {
           to: PDFVIEW,
           params: {
             uri: res.data?.attachment,
+            //Need terse code for future
+
             // file_path: res.data?.file_path,
             // attachment_name: res.data?.attachment_name,
             file_type: res.data?.file_type,
@@ -213,23 +216,7 @@ const WoList = ({item, params, navigation}) => {
             },
             navigation: navigation,
           })
-        }
-        // onPress={() => {
-        //   SubNavigation({
-        //     to: TOP_TABS_NAVIGATION,
-        //     screen: Strings.DETAILS,
-        //     params: {
-        //       sono: item?.id,
-        //       custNo: item?.Customer?.id,
-        //       customerName: item?.Customer?.name,
-        //       customerDesc: item?.Customer?.description,
-        //       jobStatus: item?.status,
-        //       cookies: params?.cookies,
-        //     },
-        //     navigation: navigation,
-        //   });
-        // }}
-      >
+        }>
         <View key={item.id}>
           <View style={Workorderstyles.woView}>
             <View style={Workorderstyles.woCustNameMainView}>
@@ -420,7 +407,6 @@ const WoList = ({item, params, navigation}) => {
                     onPress={async () => {
                       SubNavigation({
                         to: TOP_TABS_NAVIGATION,
-                        // screen: WORK_FLOW,
                         params: {
                           sono: item?.id,
                           custNo: item?.Customer?.id,
@@ -428,7 +414,6 @@ const WoList = ({item, params, navigation}) => {
                           customerDesc: item?.Customer?.description,
                           jobStatus: item?.status,
                           screen: WORK_FLOW,
-                          // attachments: item?.attachments,
                         },
                         navigation: navigation,
                       });
@@ -528,34 +513,7 @@ const WoList = ({item, params, navigation}) => {
                             data={it}
                             navigation={navigation}
                           />
-                          {/* <FastImage
-                          key={it?.ID}
-                          source={
-                            it?.thumbnail.includes('base64')
-                              ? {uri: it?.thumbnail}
-                              : {
-                                  uri: `data:${it.file_type};base64,${it.thumbnail}`,
-                                  priority: FastImage.priority.normal,
-                                }
-                          }
-                          style={Workorderstyles.imageStyle}
-                        /> */}
                         </TouchableOpacity>
-                        {/* <TouchableOpacity
-                          onPress={() => NavigateToImage(it, index)}>
-                          <FastImage
-                            key={it?.ID}
-                            source={
-                              it?.thumbnail.includes('base64')
-                                ? {uri: it?.thumbnail}
-                                : {
-                                    uri: `data:${it.file_type};base64,${it.thumbnail}`,
-                                    priority: FastImage.priority.normal,
-                                  }
-                            }
-                            style={Workorderstyles.imageStyle}
-                          />
-                        </TouchableOpacity> */}
                       </View>
                     ))}
                     <View>

@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react';
+import React, {useState} from 'react';
 import {StyleSheet, TouchableOpacity, View, Image} from 'react-native';
 import CustomText from '../atoms/CustomText';
 import CustomIcon from '../atoms/CustomIcon';
@@ -15,17 +15,13 @@ import SettingsModal from '../organisms/SettingsModal';
 import {WINDOWWIDTH, TAGSEARCH} from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Strings from '../../utils/Strings';
-import {
-  getUserFromStorageAsync,
-  removeUserFromStorageAsync,
-} from '../../services/LocalStorage';
 
 const SettingsIcon = require('../../assets/Images/Vectorsettings.png');
 const GlobalSearchIcon = require('../../assets/Images/GlobalSearch.png');
 const BackArrowIcon = require('../../assets/Images/BackArrow.png');
 const FilterMain = require('../../assets/Images/FilterIcon.png');
-const LightDownload = require('../../assets/Images/LightDownload.png');
-const DarkDownload = require('../../assets/Images/DarkDownload.png');
+// const LightDownload = require('../../assets/Images/LightDownload.png');
+// const DarkDownload = require('../../assets/Images/DarkDownload.png');
 
 const Header = ({
   IconWidth,
@@ -42,9 +38,12 @@ const Header = ({
   loading,
 }) => {
   const [SettingsModalVisible, setSettingsModalVisible] = useState(false);
-  const [iconSource, setIconSource] = useState(LightDownload);
-  const [shouldChangeIcons, setShouldChangeIcons] = useState(loading);
-  const [preAuthTracker, setPreAuthTracker] = useState(false);
+  // const [iconSource, setIconSource] = useState(LightDownload);
+  // const [shouldChangeIcons, setShouldChangeIcons] = useState(loading);
+  // const [preAuthTracker, setPreAuthTracker] = useState(false);
+
+  //Need terse commented code for offline sync indicator as well downloader for future ref
+
   // useEffect(() => {
   //   setShouldChangeIcons(loading && preAuthTracker);
   //   const intervalId = setInterval(async () => {
