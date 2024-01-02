@@ -25,9 +25,7 @@ import {
   WINDOWWIDTH,
   NOTES,
   DocumentPickerTabs,
-  PDFVIEW,
 } from '../../utils/constants';
-import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import WorkFlowAttachments from './WorkFlowAttachments';
@@ -47,13 +45,8 @@ import {WorkflowLatestStyles} from './WorkflowLatestStyles';
 import RNFS from 'react-native-fs';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {UpdateWorkorderstep} from '../../services/WorkFlowService';
-import {
-  Video,
-  getVideoMetaData,
-  getImageMetaData,
-} from 'react-native-compressor';
+import {Video} from 'react-native-compressor';
 import FileViewer from 'react-native-file-viewer';
-import Loader from '../../utils/Loader';
 
 const DEFAULT_HEIGHT = 500;
 const DEFAULT_WITH = 600;
@@ -97,13 +90,6 @@ const WorkFlowSteps = ({
   sono,
   handleCheckbox,
   jobStatus,
-  AttachContentCheckbox,
-  CompleteFormCheckbox,
-  NumericCheckbox,
-  YesNoCheckbox,
-  DropdownCheckbox,
-  TableCheckbox,
-  CreateEqptCheckbox,
 }) => {
   const [workflownotes, setworkflownotes] = React.useState(
     workorder_workflow_step_notes,
@@ -118,7 +104,6 @@ const WorkFlowSteps = ({
   // const [selectedResponse, setSelectedResponse] = React.useState(null);
 
   const [isDatePickerVisible, setDatePickerVisibility] = React.useState(false);
-  const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [
     OriginalAndCompressedModalVisible,
     setOriginalAndCompressedModalVisible,
@@ -242,9 +227,7 @@ const WorkFlowSteps = ({
         localfileattachmentsoriginal,
         conpanyId,
       );
-    } catch (error) {
-      console.error(error);
-    }
+    } catch (error) {}
     const res = await PostAttachMediaAsync(inpObj);
 
     if (res.success) {
@@ -349,7 +332,6 @@ const WorkFlowSteps = ({
   };
 
   const showPdfFun = async data => {
-    console.log(data, 'line352');
     // if (data.file_path.includes('.pdf')) {
     //   // SubNavigation({
     //   //   to: PDFVIEW,
@@ -2009,7 +1991,7 @@ const WorkFlowSteps = ({
               ''
             )}
 
-            <View style={{marginBottom: 5}}></View>
+            <View style={{marginBottom: 5}} />
           </View>
         ) : ContentTypes.CREATEEQUIPMENT === item.type ? (
           <View style={WorkflowLatestStyles.mainBorderView}>
@@ -2590,30 +2572,3 @@ const WorkFlowSteps = ({
 };
 
 export default WorkFlowSteps;
-const styles = StyleSheet.create({
-  radioButtonContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  radioButton: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    borderWidth: 2,
-    borderColor: '#000',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  radioButtonInner: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    backgroundColor: 'transparent',
-  },
-  radioButtonSelected: {
-    backgroundColor: '#000',
-  },
-  label: {
-    marginLeft: 8,
-  },
-});

@@ -1,11 +1,10 @@
 import React, {useCallback, useEffect, useState} from 'react';
-import {SafeAreaView, View} from 'react-native';
+import {SafeAreaView, StyleSheet, View} from 'react-native';
 import Workorderstyles from '../../../workorder/workorder/WorkorderStyles';
 import Header from '../../../../components/molecules/Header';
 import Filters from '../../../workorder/filters/Filters';
 import WorkorderList from '../../../workorder/workorder/WorkorderList';
 import Search from '../../../workorder/search/Search';
-import {workorderListAsync} from '../../../../services/AuthService';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import StatusOptionModal from '../../../workorder/modals/statusoptionmodal/StatusOptionModal';
 import Loader from '../../../../utils/Loader';
@@ -137,11 +136,9 @@ const WorkorderHistory = ({navigation, route}) => {
             } else {
             }
           },
-          error => {
-          },
+          error => {},
         );
-      } catch (error) {
-      }
+      } catch (error) {}
       displayRecords(tx);
     });
   }, []);
@@ -213,11 +210,11 @@ const WorkorderHistory = ({navigation, route}) => {
 
   return (
     <SafeAreaView style={Workorderstyles.mainView}>
-      <View style={{marginTop: 14}} />
+      <View style={styles.safeMainView} />
       <Header
         IconWidth={IconSizes.SMALL}
         IconHeight={IconSizes.SMALL}
-        headerText={'Cust Work Order History'}
+        headerText={Strings.CustHyst}
         headerStyle={Workorderstyles.headerStyle}
         textColor={Colors.shadow}
         textSize={FontsValues.SEMILARGE}
@@ -264,5 +261,9 @@ const WorkorderHistory = ({navigation, route}) => {
     </SafeAreaView>
   );
 };
+
+const styles = StyleSheet.create({
+  safeMainView: {marginTop: 14},
+});
 
 export default WorkorderHistory;

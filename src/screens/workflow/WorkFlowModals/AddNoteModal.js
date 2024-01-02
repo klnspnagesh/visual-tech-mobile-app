@@ -63,7 +63,6 @@ const AddNoteModal = ({
             user,
             Input,
           );
-          console.log(res, 'line66');
           if (res?.success) {
             Item.notes = [];
             Item.notes.push(Input);

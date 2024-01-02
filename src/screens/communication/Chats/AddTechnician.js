@@ -269,7 +269,7 @@ const AddTechnician = ({navigation, route}) => {
       />
       <View style={AddTechnicianStyles.customTextView}>
         <CustomText
-          text={'OTHER MEMBERS OF YOUR ORGANIZATION'}
+          text={Strings.OTHERMEMBERS}
           txtStyle={AddTechnicianStyles.customTextStyle}
         />
       </View>

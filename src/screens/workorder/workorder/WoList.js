@@ -88,44 +88,6 @@ const WoList = ({item, params, navigation}) => {
     setTagsArr(updateTagArr);
   };
 
-  // const showPdfFun = async data => {
-  //   if (data.file_path.includes('.pdf')) {
-  //     SubNavigation({
-  //       to: PDFVIEW,
-  //       params: {
-  //         uri: data?.thumbnail,
-  //         file_path: data?.file_path,
-  //         attachment_name: data?.attachment_name,
-  //         file_type: data?.file_type,
-  //       },
-  //       navigation: navigation,
-  //     });
-  //   } else {
-  //     FileViewer.open(data.file_path)
-  //       .then(() => {})
-  //       .catch(error => {});
-  //   }
-  // };
-
-  // const showPdfFun = async data => {
-  //   console.log(data, 'line111');
-  //   if (data.file_type.includes('application/pdf')) {
-  //     SubNavigation({
-  //       to: PDFVIEW,
-  //       params: {
-  //         uri: data?.thumbnail,
-  //         file_path: data?.file_type,
-  //         attachment_name: data?.attachment_name,
-  //       },
-  //       navigation: navigation,
-  //     });
-  //   } else {
-  //     FileViewer.open(data.file_path)
-  //       .then(() => {})
-  //       .catch(error => {});
-  //   }
-  // };
-
   const showPdfFun = async data => {
     const res = await getWorkorderAttachments(
       data.id,
@@ -213,23 +175,7 @@ const WoList = ({item, params, navigation}) => {
             },
             navigation: navigation,
           })
-        }
-        // onPress={() => {
-        //   SubNavigation({
-        //     to: TOP_TABS_NAVIGATION,
-        //     screen: Strings.DETAILS,
-        //     params: {
-        //       sono: item?.id,
-        //       custNo: item?.Customer?.id,
-        //       customerName: item?.Customer?.name,
-        //       customerDesc: item?.Customer?.description,
-        //       jobStatus: item?.status,
-        //       cookies: params?.cookies,
-        //     },
-        //     navigation: navigation,
-        //   });
-        // }}
-      >
+        }>
         <View key={item.id}>
           <View style={Workorderstyles.woView}>
             <View style={Workorderstyles.woCustNameMainView}>
@@ -528,34 +474,7 @@ const WoList = ({item, params, navigation}) => {
                             data={it}
                             navigation={navigation}
                           />
-                          {/* <FastImage
-                          key={it?.ID}
-                          source={
-                            it?.thumbnail.includes('base64')
-                              ? {uri: it?.thumbnail}
-                              : {
-                                  uri: `data:${it.file_type};base64,${it.thumbnail}`,
-                                  priority: FastImage.priority.normal,
-                                }
-                          }
-                          style={Workorderstyles.imageStyle}
-                        /> */}
                         </TouchableOpacity>
-                        {/* <TouchableOpacity
-                          onPress={() => NavigateToImage(it, index)}>
-                          <FastImage
-                            key={it?.ID}
-                            source={
-                              it?.thumbnail.includes('base64')
-                                ? {uri: it?.thumbnail}
-                                : {
-                                    uri: `data:${it.file_type};base64,${it.thumbnail}`,
-                                    priority: FastImage.priority.normal,
-                                  }
-                            }
-                            style={Workorderstyles.imageStyle}
-                          />
-                        </TouchableOpacity> */}
                       </View>
                     ))}
                     <View>

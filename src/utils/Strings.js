@@ -326,4 +326,7 @@ export default {
   EQUIPMENT_WORKFLOWS: 'EQUIPMENT_WORKFLOWS',
   TOP_EQUIP_TABS_NAVIGATION: 'TOP_EQUIP_TABS_NAVIGATION',
   EmailFunctionality: 'Email Functionality need to be done',
+  OTHERMEMBERS: 'OTHER MEMBERS OF YOUR ORGANIZATION',
+
+  CustHyst: 'Cust Work Order History',
 };

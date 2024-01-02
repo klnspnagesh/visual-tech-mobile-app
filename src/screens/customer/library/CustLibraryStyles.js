@@ -18,12 +18,12 @@ const CustLibraryStyles = StyleSheet.create({
   },
   typeText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: 16,
-    color: '#000',
+    fontSize: FontsValues.SEMIMEDIUM,
+    color: Colors.OOO,
     paddingLeft: 5,
   },
   borderLine: {
-    borderBottomColor: '#eaeaea',
+    borderBottomColor: Colors.eaeaea,
     borderBottomWidth: 2,
   },
   forwardIcon: {marginTop: 2, marginLeft: 4},

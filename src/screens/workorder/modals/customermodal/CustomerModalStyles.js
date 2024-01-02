@@ -5,20 +5,19 @@ import {
   FontsFamily,
   LettersSpacing,
   CustModal,
-  paddingValues
+  paddingValues,
+  JustifyContentProps,
+  FlexProps,
 } from '../../../../utils/Values';
-
-
-
 
 export const CustomerModalStyles = StyleSheet.create({
   mainView: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor:Colors.modalbgColor,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: JustifyContentProps.CONTENTCENTER,
+    backgroundColor: Colors.modalbgColor,
   },
-  fisrtView: {flexDirection: 'row'},
+  fisrtView: {flexDirection: FlexProps.DIRECTIONROW},
   modalView: {
     margin: 20,
     backgroundColor: Colors.white,
@@ -36,9 +35,9 @@ export const CustomerModalStyles = StyleSheet.create({
     borderRadius: 2,
   },
   ImageGalleryView: {
-    padding:paddingValues.PADDING_10,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    padding: paddingValues.PADDING_10,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   custdescTxtStyle: {
     letterSpacing: LettersSpacing.NORMAL,
@@ -69,66 +68,75 @@ export const CustomerModalStyles = StyleSheet.create({
     width: 40,
     marginTop: 2,
   },
-  footerView:{
+  footerView: {
     width: '100%',
     height: 35,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    position:'absolute',
-    top:15,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    alignItems: JustifyContentProps.CONTENTCENTER,
+    position: 'absolute',
+    top: 15,
   },
-  callView:{
-    flexDirection: 'row',
+  footerView2: {
+    width: '100%',
+    height: 35,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    alignItems: JustifyContentProps.CONTENTCENTER,
+    position: 'absolute',
+    top: 33,
+  },
+  callView: {
+    flexDirection: FlexProps.DIRECTIONROW,
     borderColor: Colors.iconColor,
     borderTopWidth: 1,
     borderRightWidth: 1,
     width: CustModal.CALLCHATLOCWIDTH,
     height: CustModal.CALLCHATLOCHEIGHT,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: JustifyContentProps.CONTENTCENTER,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
   },
-  calltxtStyle:{
+  calltxtStyle: {
     fontSize: FontsValues.SEMISMALL,
     color: Colors.black3,
     marginLeft: 5,
     lineHeight: 18,
-    fontFamily:FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: LettersSpacing.NORMAL,
   },
-  chatViewStyle:{
-    flexDirection: 'row',
+  chatViewStyle: {
+    flexDirection: FlexProps.DIRECTIONROW,
     borderColor: Colors.iconColor,
     borderTopWidth: 1,
     width: CustModal.CALLCHATLOCWIDTH,
     height: CustModal.CALLCHATLOCHEIGHT,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: JustifyContentProps.CONTENTCENTER,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
   },
-  chatTxtStyle:{
+  chatTxtStyle: {
     fontSize: FontsValues.SEMISMALL,
     color: Colors.black3,
     marginLeft: 5,
     lineHeight: 18,
-    fontFamily:FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: LettersSpacing.NORMAL,
   },
-  locationViewStyle:{
-    flexDirection: 'row',
+  locationViewStyle: {
+    flexDirection: FlexProps.DIRECTIONROW,
     borderColor: Colors.iconColor,
     borderTopWidth: 1,
     borderLeftWidth: 1,
     width: CustModal.CALLCHATLOCWIDTH,
     height: CustModal.CALLCHATLOCHEIGHT,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: JustifyContentProps.CONTENTCENTER,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
   },
-  locationTxtStyle:{
+  locationTxtStyle: {
     fontSize: FontsValues.SEMISMALL,
     color: Colors.black3,
     marginLeft: 5,
     lineHeight: 18,
-    fontFamily:FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: LettersSpacing.NORMAL,
   },
 });
