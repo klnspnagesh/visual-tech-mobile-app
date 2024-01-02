@@ -22,7 +22,6 @@ const LocationImg = '../../../../assets/Images/locationImg.png';
 
 const CustomerModal = ({...props}) => {
   const navigation = useNavigation();
-  const [dataArr, setDataArr] = React.useState([]);
   return (
     <View>
       <Modal
@@ -74,7 +73,12 @@ const CustomerModal = ({...props}) => {
                   </Text>
                 </View>
                 <View>
-                  <View style={CustomerModalStyles.footerView}>
+                  <View
+                    style={
+                      props.customerdesc
+                        ? CustomerModalStyles.footerView
+                        : CustomerModalStyles.footerView2
+                    }>
                     <TouchableOpacity
                       style={CustomerModalStyles.callView}
                       onPress={() => {

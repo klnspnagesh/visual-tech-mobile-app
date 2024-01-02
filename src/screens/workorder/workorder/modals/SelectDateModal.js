@@ -43,7 +43,6 @@ const SelectDateModal = ({...props}) => {
     setDatePickerVisibilityEW(true);
   };
   const handleConfirmEndofWarnty = async date => {
-    console.log(date, 'dateeee');
     let FDate = moment(date).format(FilterDate);
     await saveUserInLocalStorageAsync(FDate, 'EWDate');
     setEWDate(FDate);

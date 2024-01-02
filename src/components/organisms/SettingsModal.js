@@ -9,7 +9,7 @@ import {
 import Icon from 'react-native-vector-icons/Ionicons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {LogoutNavigation} from '../../navigation/SubNavigation';
-import {LOGIN, WINDOWWIDTH} from '../../utils/constants';
+import {WINDOWWIDTH} from '../../utils/constants';
 import ChangePasswordModal from './ChangePasswordModal';
 import UpdateModal from './UpdateModal';
 import {
@@ -21,13 +21,8 @@ import {
 import Colors from '../../utils/Colors';
 import CustomText from '../atoms/CustomText';
 import Strings from '../../utils/Strings';
-import {
-  transactionqueries,
-  maintenancequeries,
-  dropqueries,
-} from '../../sqlDatabase/Script.json';
+import {dropqueries} from '../../sqlDatabase/Script.json';
 import db from '../../sqlDatabase/SqliteMainDb';
-import DbTransaction from '../../sqlDatabase/LocalDbComponents/DbTransaction';
 import MessageDialog from '../../technician/profile/modals/MessageDialog';
 // import db from '../../utils/SqliteDb';
 
@@ -40,9 +35,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const logoutFun = () => {
     db.transaction(tx => {
       dropqueries.forEach(query => {
-        tx.executeSql(query, [], (_, resultSet) => {
-
-        });
+        tx.executeSql(query, [], (_, resultSet) => {});
       });
     });
     AsyncStorage.clear();

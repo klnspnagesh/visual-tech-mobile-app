@@ -8,17 +8,19 @@ const MyPDFViewer = ({navigation, route}) => {
       <Pdf
         trustAllCerts={false}
         source={{
-          // uri: route.params.uri,
-          uri: `data:${route?.params?.file_type};base64,${route?.params?.uri}`,
+          uri: route?.params?.uri.includes('base64')
+            ? route?.params?.uri
+            : `data:${
+                route?.params?.file_type
+                  ? route?.params?.file_type
+                  : route?.params?.file_path
+              };base64,${route?.params?.uri}`,
         }}
         onLoadComplete={(numberOfPages, filePath) => {}}
         onPageChanged={(page, numberOfPages) => {}}
         onError={error => {}}
         style={styles.pdfView}
       />
-      {/* workOrderAttachImage?.attachment
-      ? `data:${workOrderAttachImage?.file_type};base64,${workOrderAttachImage?.attachment}`
-      : activeObject.thumbnail */}
     </View>
   );
 };

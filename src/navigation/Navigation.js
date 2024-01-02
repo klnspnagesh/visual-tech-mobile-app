@@ -42,7 +42,6 @@ import AddTechnician from '../screens/communication/Chats/AddTechnician';
 import AddEmail from '../screens/communication/Emails/AddEmail';
 import ChatScreen from '../screens/communication/Chats/ChatScreen/ChatScreen';
 import {getUserFromStorageAsync} from '../services/LocalStorage';
-import Strings from '../utils/Strings';
 import Colors from '../utils/Colors';
 import TagSearch from '../screens/workorder/search/TagSearch';
 import CustInfo from '../screens/customer/info/CustInfo';
@@ -58,6 +57,7 @@ import EquipmentWorkFlows from '../screens/equipment/workflows/EquipmentWorkFlow
 import TopEquipTabsNavigation from './TopEquipTabsNavigation';
 import WorkorderHistory from '../screens/customer/info/wohistory/WorkorderHistory';
 import Videoroom from '../screens/communication/Calls/Videoroom';
+import Strings from '../utils/Strings';
 const Stack = createNativeStackNavigator();
 
 const AuthStack = () => (
@@ -206,42 +206,42 @@ const HomepageStack = () => (
     />
 
     <Stack.Screen
-      name={'CUST_WO_HISTORY'}
+      name={Strings.CUST_WO_HISTORY}
       component={WorkorderHistory}
       options={{
         headerShown: false,
       }}
     />
     <Stack.Screen
-      name={'EQUIPMENT_INFO'}
+      name={Strings.EQUIPMENT_INFO}
       component={EquipmentInfo}
       options={{
         headerShown: false,
       }}
     />
     <Stack.Screen
-      name={'EQUIPMENT_LIBRARY'}
+      name={Strings.EQUIPMENT_LIBRARY}
       component={EquipmentLibrary}
       options={{
         headerShown: false,
       }}
     />
     <Stack.Screen
-      name={'EQUIPMENT_NOTES'}
+      name={Strings.EQUIPMENT_NOTES}
       component={EquipmentNotes}
       options={{
         headerShown: false,
       }}
     />
     <Stack.Screen
-      name={'EQUIPMENT_WORKFLOWS'}
+      name={Strings.EQUIPMENT_WORKFLOWS}
       component={EquipmentWorkFlows}
       options={{
         headerShown: false,
       }}
     />
     <Stack.Screen
-      name={'TOP_EQUIP_TABS_NAVIGATION'}
+      name={Strings.TOP_EQUIP_TABS_NAVIGATION}
       component={TopEquipTabsNavigation}
       options={{
         headerShown: false,
@@ -294,7 +294,7 @@ const Navigation = () => {
     <NavigationContainer>
       {user !== '' && (
         <Stack.Navigator
-          initialRouteName={user != undefined ? 'Homepage' : 'Authpage'}>
+          initialRouteName={user !== undefined ? 'Homepage' : 'Authpage'}>
           <Stack.Screen
             name={'Authpage'}
             component={AuthStack}

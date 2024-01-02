@@ -145,7 +145,6 @@ const Library = ({route, navigation}) => {
     //   moment().format(FilterDate),
     //   moment().format(FilterDate),
     // );
-    // console.log(res, 'line106');
     const response = await workorderListAsync(
       user,
       moment().format(FilterDate),

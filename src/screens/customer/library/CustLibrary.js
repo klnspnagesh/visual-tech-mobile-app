@@ -132,7 +132,6 @@ const CustLibrary = ({route, navigation}) => {
     setLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await getCustomerInfoAsync(route?.params?.custNo, user);
-    console.log('getCustomer', res);
 
     // Use reduce to accumulate attachments
     const attachments = res?.data?.previous_workorders_cust.reduce(

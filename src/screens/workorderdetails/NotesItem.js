@@ -64,21 +64,6 @@ const NotesItem = ({
                   {item?.title}
                 </Text>
                 {item?.owner === +id && <Text>(You)</Text>}
-                {notesViewExpanded === true ? (
-                  <Icon
-                    name={Strings.CHEVRONDOWNOUTLINE}
-                    size={IconSizes.VERYSMALL}
-                    color={Colors.black2}
-                    style={WoDetailsStyles.itemExpandingView}
-                  />
-                ) : (
-                  <Icon
-                    name={Strings.CHEVRONBACK}
-                    size={IconSizes.VERYSMALL}
-                    color={Colors.black2}
-                    style={WoDetailsStyles.itemExpandingView}
-                  />
-                )}
               </View>
 
               <View style={WoDetailsStyles.oneView}>
@@ -92,18 +77,35 @@ const NotesItem = ({
                   {lock ? (
                     <View style={WoDetailsStyles.eventStyle} />
                   ) : (
-                    <TouchableOpacity
-                      style={WoDetailsStyles.threeview}
-                      onPress={event =>
-                        handleOpenModal(item?.id, event.nativeEvent.pageY)
-                      }>
-                      <View>
+                    <View style={{flexDirection: 'row'}}>
+                      <TouchableOpacity
+                        style={WoDetailsStyles.threeview}
+                        onPress={event =>
+                          handleOpenModal(item?.id, event.nativeEvent.pageY)
+                        }>
+                        <View>
+                          <Icon
+                            name={Strings.ELLIPSISVERTICAL}
+                            size={IconSizes.SMALL}
+                          />
+                        </View>
+                      </TouchableOpacity>
+                      {notesViewExpanded === true ? (
                         <Icon
-                          name={Strings.ELLIPSISVERTICAL}
-                          size={IconSizes.SMALL}
+                          name={Strings.CHEVRONDOWNOUTLINE}
+                          size={IconSizes.VERYSMALL}
+                          color={Colors.black2}
+                          style={WoDetailsStyles.itemExpandingView}
                         />
-                      </View>
-                    </TouchableOpacity>
+                      ) : (
+                        <Icon
+                          name={Strings.CHEVRONBACK}
+                          size={IconSizes.VERYSMALL}
+                          color={Colors.black2}
+                          style={WoDetailsStyles.itemExpandingView}
+                        />
+                      )}
+                    </View>
                   )}
                 </View>
               </View>
@@ -150,6 +152,22 @@ const NotesItem = ({
           iconPosition={iconPosition}
         />
       )}
+
+      {/* {notesViewExpanded === true ? (
+        <Icon
+          name={Strings.CHEVRONDOWNOUTLINE}
+          size={IconSizes.VERYSMALL}
+          color={Colors.black2}
+          style={WoDetailsStyles.itemExpandingView}
+        />
+      ) : (
+        <Icon
+          name={Strings.CHEVRONBACK}
+          size={IconSizes.VERYSMALL}
+          color={Colors.black2}
+          style={WoDetailsStyles.itemExpandingView}
+        />
+      )} */}
     </View>
   );
 };

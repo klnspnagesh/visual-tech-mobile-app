@@ -200,7 +200,7 @@ const AddTechnician = ({navigation, route}) => {
         });
         setChatId('');
       } else {
-        Alert.alert('Email Functionality need to be done');
+        Alert.alert(Strings.EMAIL_FUN_DONE);
       }
     } else {
       ToastAndroid.showWithGravity(
@@ -269,7 +269,7 @@ const AddTechnician = ({navigation, route}) => {
       />
       <View style={AddTechnicianStyles.customTextView}>
         <CustomText
-          text={'OTHER MEMBERS OF YOUR ORGANIZATION'}
+          text={Strings.OTHER_MEMBERS}
           txtStyle={AddTechnicianStyles.customTextStyle}
         />
       </View>

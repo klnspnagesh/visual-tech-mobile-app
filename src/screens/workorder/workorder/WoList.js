@@ -11,8 +11,6 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import moment from 'moment';
 import Workorderstyles from './WorkorderStyles';
 import {SubNavigation} from '../../../navigation/SubNavigation';
-import FastImage from 'react-native-fast-image';
-import RNFetchBlob from 'rn-fetch-blob';
 import {
   getWorkorderAttachments,
   shareFun,
@@ -24,10 +22,8 @@ import {
   INFO_CUSTOMER,
   EQUIPMENT,
   LIBRARY,
-  TABWORKFLOW,
   WORK_FLOW,
   PDFVIEW,
-  DETAILS_PAGE,
 } from '../../../utils/constants';
 import CustomText from '../../../components/atoms/CustomText';
 import Colors from '../../../utils/Colors';
@@ -39,7 +35,6 @@ import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal
 import TagNameModal from '../modals/tagdeletemodal/TagNameModal';
 import TagItems from './tags/TagItems';
 import FileViewer from 'react-native-file-viewer';
-import {writeFile, open} from 'react-native-fs';
 import WoListAttachments from './WoListAttachments';
 import { HandleModeChange } from '../../../utils/OrientationChange';
 
@@ -95,6 +90,8 @@ const WoList = ({item, params, navigation}) => {
     setTagsArr(updateTagArr);
   };
 
+  //Need terse code for future
+
   // const showPdfFun = async data => {
   //   if (data.file_path.includes('.pdf')) {
   //     SubNavigation({
@@ -104,6 +101,24 @@ const WoList = ({item, params, navigation}) => {
   //         file_path: data?.file_path,
   //         attachment_name: data?.attachment_name,
   //         file_type: data?.file_type,
+  //       },
+  //       navigation: navigation,
+  //     });
+  //   } else {
+  //     FileViewer.open(data.file_path)
+  //       .then(() => {})
+  //       .catch(error => {});
+  //   }
+  // };
+
+  // const showPdfFun = async data => {
+  //   if (data.file_type.includes('application/pdf')) {
+  //     SubNavigation({
+  //       to: PDFVIEW,
+  //       params: {
+  //         uri: data?.thumbnail,
+  //         file_path: data?.file_type,
+  //         attachment_name: data?.attachment_name,
   //       },
   //       navigation: navigation,
   //     });
@@ -130,6 +145,8 @@ const WoList = ({item, params, navigation}) => {
           to: PDFVIEW,
           params: {
             uri: res.data?.attachment,
+            //Need terse code for future
+
             // file_path: res.data?.file_path,
             // attachment_name: res.data?.attachment_name,
             file_type: res.data?.file_type,
@@ -137,39 +154,9 @@ const WoList = ({item, params, navigation}) => {
           navigation: navigation,
         });
       } else {
-        console.log(data, 'tempFilePath');
-        const base64String = data?.thumbnail?.split(',').pop();
-        console.log(base64String, 'base64String');
-        const binaryData = RNFetchBlob.base64.decode(base64String);
-
-        // Get the document directory path
-        const documentDir = RNFetchBlob.fs.dirs.DocumentDir;
-        const filename = data['thumbnail-name'];
-
-        // Create a temporary file path
-        const tempFilePath = `${documentDir}/${filename}`;
-
-        // Write the binary data to the temporary file
-        RNFetchBlob.fs
-          .writeFile(tempFilePath, binaryData, 'base64')
-          .then(() => {
-            console.log(tempFilePath, 'tempFilePath');
-            // Open the file using the temporary file path
-            FileViewer.open(tempFilePath)
-              .then(() => {
-                // File opened successfully
-                // Clean up by removing the temporary file
-                RNFetchBlob.fs.unlink(tempFilePath);
-              })
-              .catch(error => {
-                // Handle any errors that occur during file opening
-                console.error('Error opening file:', error);
-              });
-          })
-          .catch(error => {
-            // Handle any errors that occur during file writing
-            console.error('Error writing file:', error);
-          });
+        FileViewer.open(res.data.attachment)
+          .then(() => {})
+          .catch(error => {});
       }
     }
   };
@@ -227,26 +214,11 @@ const WoList = ({item, params, navigation}) => {
               customerDesc: item?.Customer?.description,
               jobStatus: item?.status,
               cookies: params?.cookies,
+              attachment: item?.attachments,
             },
             navigation: navigation,
           })
-        }
-        // onPress={() => {
-        //   SubNavigation({
-        //     to: TOP_TABS_NAVIGATION,
-        //     screen: Strings.DETAILS,
-        //     params: {
-        //       sono: item?.id,
-        //       custNo: item?.Customer?.id,
-        //       customerName: item?.Customer?.name,
-        //       customerDesc: item?.Customer?.description,
-        //       jobStatus: item?.status,
-        //       cookies: params?.cookies,
-        //     },
-        //     navigation: navigation,
-        //   });
-        // }}
-      >
+        }>
         <View key={item.id}>
           <View style={Workorderstyles.woView(orientation)}>
             <View style={Workorderstyles.woCustNameMainView}>
@@ -259,10 +231,10 @@ const WoList = ({item, params, navigation}) => {
                 </View>
               </View>
               <View style={Workorderstyles.mBordView}>
-                {/* <Image
+                <Image
                   source={require('../../../assets/Images/MBoard.png')}
                   style={Workorderstyles.mBordImg}
-                /> */}
+                />
                 <TouchableOpacity
                   style={Workorderstyles.statusTouchableOpacity}
                   onPress={() => setwoViewExpanded(!woViewExpanded)}>
@@ -434,10 +406,9 @@ const WoList = ({item, params, navigation}) => {
 
                 <View style={Workorderstyles.woEquipLibMainView}>
                   <TouchableOpacity
-                    onPress={() => {
+                    onPress={async () => {
                       SubNavigation({
                         to: TOP_TABS_NAVIGATION,
-                        screen: WORK_FLOW,
                         params: {
                           sono: item?.id,
                           custNo: item?.Customer?.id,
@@ -499,7 +470,7 @@ const WoList = ({item, params, navigation}) => {
                     onPress={() => {
                       SubNavigation({
                         to: TOP_TABS_NAVIGATION,
-                        screen: LIBRARY,
+                        // screen: LIBRARY,
                         params: {
                           sono: item.id,
                           custNo: item.Customer.id,
@@ -507,6 +478,7 @@ const WoList = ({item, params, navigation}) => {
                           customerDesc: item.Customer.description,
                           jobStatus: item.status,
                           screen: LIBRARY,
+                          attachment: item?.attachments,
                         },
                         navigation: navigation,
                       });
@@ -543,18 +515,6 @@ const WoList = ({item, params, navigation}) => {
                             data={it}
                             navigation={navigation}
                           />
-                          {/* <FastImage
-                          key={it?.ID}
-                          source={
-                            it?.thumbnail.includes('base64')
-                              ? {uri: it?.thumbnail}
-                              : {
-                                  uri: `data:${it.file_type};base64,${it.thumbnail}`,
-                                  priority: FastImage.priority.normal,
-                                }
-                          }
-                          style={Workorderstyles.imageStyle}
-                        /> */}
                         </TouchableOpacity>
                       </View>
                     ))}
