@@ -318,4 +318,12 @@ export default {
   TAGSEARCHEMPTYMSG: 'Search for messages, people, files and more',
   SELECTCOMMETHOD: 'Please select your communication method',
   TRANSACTIONLOG: 'Transaction Log',
+
+  CUST_WO_HISTORY: 'CUST_WO_HISTORY',
+  EQUIPMENT_INFO: 'EQUIPMENT_INFO',
+  EQUIPMENT_LIBRARY: 'EQUIPMENT_LIBRARY',
+  EQUIPMENT_NOTES: 'EQUIPMENT_NOTES',
+  EQUIPMENT_WORKFLOWS: 'EQUIPMENT_WORKFLOWS',
+  TOP_EQUIP_TABS_NAVIGATION: 'TOP_EQUIP_TABS_NAVIGATION',
+  EmailFunctionality: 'Email Functionality need to be done',
 };

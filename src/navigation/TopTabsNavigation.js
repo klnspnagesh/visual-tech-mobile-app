@@ -13,7 +13,7 @@ import {
   JustifyContentProps,
 } from '../utils/Values';
 import {Dimensions, SafeAreaView, StyleSheet} from 'react-native';
-import {Image, Alert} from 'react-native';
+import {Image} from 'react-native';
 import {
   WORK_ORDER_DETAILS,
   WORK_FLOW,
@@ -191,7 +191,7 @@ const TopTabsNavigation = ({route, navigation}) => {
                     resDownload?.data?.woWorkflowStep,
                   ),
                 ]);
-                console.log(resDownload.data, 'resDownload');
+
                 await addAttachmentsfromServer(
                   resDownload?.data?.attachmentResponse,
                 );

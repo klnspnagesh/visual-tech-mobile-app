@@ -401,7 +401,7 @@ const CustInfo = ({route, navigation}) => {
                       <TouchableOpacity
                         onPress={() => {
                           SubNavigation({
-                            to: 'CUST_WO_HISTORY',
+                            to: Strings.CUST_WO_HISTORY,
                             params: {custNo: route?.params?.custNo},
                             navigation: navigation,
                           });

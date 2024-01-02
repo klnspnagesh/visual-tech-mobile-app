@@ -31,7 +31,6 @@ import {
   alignProps,
   FlexProps,
   FontsValues,
-  paddingValues,
 } from '../../utils/Values';
 import Search from '../workorder/search/Search';
 import {SubNavigation} from '../../navigation/SubNavigation';
@@ -51,9 +50,7 @@ import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImage
 import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
 import db from '../../sqlDatabase/SqliteMainDb';
 import NetInfo from '@react-native-community/netinfo';
-import insertWorkorderDetails from '../../sqlDatabase/LocalDbComponents/DbWoDetails';
-import insertnotestoDb from '../../sqlDatabase/LocalDbComponents/DbNotes';
-import insertTechnicianDetailsFn from '../../sqlDatabase/LocalDbComponents/DbTechnician';
+
 import WOCommunicationList from './WOCommunicationList';
 import {readMailsFromCust} from '../../services/AuthService';
 import {Client} from '@twilio/conversations';
@@ -96,7 +93,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
   const [TagFullName, SetTagFullName] = React.useState({});
   const [serviceOrderNotes, setServiceOrderNotes] = React.useState([]);
-  const [TempDetailsArray, setTempDetailsArray] = React.useState({});
+
   const [internetConnection, setinternetConnection] = React.useState(false);
   const [additionalFields, setAdditionalFields] = React.useState(false);
   const [additionalFieldsRes, setAdditionalFieldsRes] = React.useState([]);
@@ -617,10 +614,13 @@ const WorkOrderDetails = ({route, navigation}) => {
                         }}>
                         <TouchableOpacity
                           onPress={() => {
-                            navigation.navigate('TOP_EQUIP_TABS_NAVIGATION', {
-                              screen: 'EQUIPMENT_INFO',
-                              params: {equipmentName: item.equipment_name},
-                            });
+                            navigation.navigate(
+                              Strings.TOP_EQUIP_TABS_NAVIGATION,
+                              {
+                                screen: Strings.EQUIPMENT_INFO,
+                                params: {equipmentName: item.equipment_name},
+                              },
+                            );
                           }}>
                           <View style={WoDetailsStyles.eqptMainView}>
                             <View>

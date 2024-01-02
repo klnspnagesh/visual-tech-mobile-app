@@ -200,7 +200,7 @@ const AddTechnician = ({navigation, route}) => {
         });
         setChatId('');
       } else {
-        Alert.alert('Email Functionality need to be done');
+        Alert.alert(Strings.EmailFunctionality);
       }
     } else {
       ToastAndroid.showWithGravity(
