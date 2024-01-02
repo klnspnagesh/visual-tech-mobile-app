@@ -333,7 +333,7 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
     return () => {
       EventRegister.removeEventListener(zoneWoStatusListener);
     };
-  }, [setCompleteWoFun]); // Empty dependency array because the effect doesn't depend on any props or state
+  }, [setCompleteWoFun]);
   return (
     <ScrollView style={WorkFlowStyles.mainView}>
       {loading ? (
@@ -447,7 +447,7 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
                           onPress={() => handlerClick(tagnames)}>
                           <View
                             style={WoDetailsStyles.tagNameView}
-                            key={tagnames.id}>
+                            key={tagnames?.id}>
                             <Text
                               style={[
                                 WoDetailsStyles.tagnameColorStyle,
@@ -460,8 +460,8 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
                           </View>
                         </TouchableOpacity>
                       ))}
-                      {it.tags.length > 4 &&
-                        !tagViewExpanded[it.workflow_id] && (
+                      {it?.tags?.length > 4 &&
+                        !tagViewExpanded[it?.workflow_id] && (
                           <TouchableOpacity onPress={() => toggleExpands(it)}>
                             <Image
                               source={require('../../assets/Images/elipsehorizontal.png')}

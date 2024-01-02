@@ -62,17 +62,22 @@ const WorkFlowHeaderModal = ({
             <TouchableWithoutFeedback
               style={ToggleSwitchStyles.wfHeadermodalView}>
               <View style={ToggleSwitchStyles.wfHeadermodalView}>
-                <TouchableOpacity onPress={handleUpdateStatus}>
-                  <View style={ToggleSwitchStyles.headerModal}>
-                    <Image
-                      source={require('../../../assets/Images/update.png')}
-                      style={ToggleSwitchStyles.woheaderupdateicon}
-                    />
-                    <Text style={ToggleSwitchStyles.sharetxt}>
-                      Update Status
-                    </Text>
-                  </View>
-                </TouchableOpacity>
+                <View
+                  pointerEvents={
+                    JobStatusValue === Status.COMPLETED ? 'none' : 'auto'
+                  }>
+                  <TouchableOpacity onPress={handleUpdateStatus}>
+                    <View style={ToggleSwitchStyles.headerModal}>
+                      <Image
+                        source={require('../../../assets/Images/update.png')}
+                        style={ToggleSwitchStyles.woheaderupdateicon}
+                      />
+                      <Text style={ToggleSwitchStyles.sharetxt}>
+                        Update Status
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                </View>
                 <TouchableOpacity onPress={() => shareFun(item)}>
                   <View style={ToggleSwitchStyles.headerModal}>
                     <Icon
@@ -117,7 +122,6 @@ const WorkFlowHeaderModal = ({
                       imageUrl={require(GlobalSearchIcon)}
                       imageStyle={ToggleSwitchStyles.headermodalsearchicon}
                     />
-
                     <Text style={ToggleSwitchStyles.sharetxt}>Search</Text>
                   </View>
                 </TouchableOpacity>
