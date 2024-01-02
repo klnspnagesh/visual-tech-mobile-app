@@ -1,7 +1,6 @@
 import db from '../../sqlDatabase/SqliteMainDb';
 import {getnotesDetails} from './DbNotes';
 import {getAttachmentDetails} from './DbAttachments';
-import {gettagDetails} from './DbTags';
 
 export const getWoWorkFlow = sono => {
   return new Promise((resolve, reject) => {
@@ -157,7 +156,6 @@ const woresponse = async sono => {
           wostepitem.workorder_workflow_id,
           wostepitem.work_order_step_id,
         );
-
         const [workflowstepsres, choiceRes, notesDetails, attachmentDetails] =
           await Promise.all([
             fetchWorkflowSteps,
@@ -201,7 +199,6 @@ const woresponse = async sono => {
           content_note: wostepitem.content_note || '',
           attachment_list: '',
         });
-
         workflow_steps.push({
           workflow_step_id: workflowsteps.step_id,
           workflow_id: workflowsteps.workflow_id,
@@ -244,11 +241,6 @@ const woresponse = async sono => {
       await Promise.all(setPromises);
       // ... (Rest of your code)
 
-      const workflowtagdetails = await gettagDetails(
-        parseInt(sono),
-        woworkflowitem.work_order_workflow_id,
-      );
-
       workorderWorkflowResponse.push({
         workflow_id: workflows.workflow_id,
         sponsor_id: workflows.sponsor_id,
@@ -259,20 +251,21 @@ const woresponse = async sono => {
         workflow_category: workflows.category,
         work_order_label: woworkflowitem.label,
         work_order_notes: woworkflowitem.notes,
-        // eslint-disable-next-line no-undef
-        tags: workflowtagdetails.map(tagdetail => ({
-          id: tagdetail.tag_id || '',
-          workorder_id: sono || '',
-          workflow_id: workflows.workflow_id || '',
-          workorder_workflow_id: tagdetail.workorder_workflow_id || '',
-          workorder_step_id: tagdetail.workorder_step_id || '',
-          name: tagdetail.tag_data || '',
-          color: tagdetail.color || '',
-        })),
+        tags: [],
+
+        // notes:
+        // tags: tag.map(tagdetail => ({
+        //   id: tagdetail['tag_id'] || '',
+        //   workorder_id: id || '',
+        //   workflow_id: workflows['workflow_id'] || '',
+        //   workorder_workflow_id: tagdetail['workorder_workflow_id'] || '',
+        //   workorder_step_id: tagdetail['workorder_step_id'] || '',
+        //   name: tagdetail['tag_data'] || '',
+        //   color: tagdetail['color'] || '',
+        // })),
         work_order_steps: work_order_step,
         Workflows_steps: workflow_steps,
       });
-
       return workorderWorkflowResponse;
     }),
   );

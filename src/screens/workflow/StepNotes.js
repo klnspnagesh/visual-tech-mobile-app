@@ -206,7 +206,7 @@ const StepNotes = ({
 const styles = StyleSheet.create({
   SelectedNote: {
     padding: 20,
-    // backgroundColor: Colors.tochableColor,
+    backgroundColor: Colors.tochableColor,
   },
 });
 
