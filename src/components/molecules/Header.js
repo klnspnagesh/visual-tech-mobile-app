@@ -25,8 +25,8 @@ const SettingsIcon = require('../../assets/Images/Vectorsettings.png');
 const GlobalSearchIcon = require('../../assets/Images/GlobalSearch.png');
 const BackArrowIcon = require('../../assets/Images/BackArrow.png');
 const FilterMain = require('../../assets/Images/FilterIcon.png');
-const LightDownload = require('../../assets/Images/LightDownload.png');
-const DarkDownload = require('../../assets/Images/DarkDownload.png');
+// const LightDownload = require('../../assets/Images/LightDownload.png');
+// const DarkDownload = require('../../assets/Images/DarkDownload.png');
 
 const Header = ({
   IconWidth,
