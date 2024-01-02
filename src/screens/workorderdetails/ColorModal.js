@@ -30,6 +30,8 @@ import {addNewTag} from '../../services/WorkOrderService';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import LoginStyles from '../../screens/login/LoginStyles';
 import Workorder from '../workorder/Workorder';
+import NetInfo from '@react-native-community/netinfo';
+import inserttaglistFn from '../../sqlDatabase/LocalDbComponents/DbTags';
 
 const ColorModal = ({
   handlecolorModal,
@@ -49,6 +51,7 @@ const ColorModal = ({
   const [title, setTitle] = React.useState('');
   const [isvalid, setisvalid] = React.useState(false);
   const [errTxt, seterrTxt] = React.useState('');
+  const [internetConnection, setinternetConnection] = React.useState(true);
   const handleColorChange = color => {
     setOldColor(color);
   };
@@ -59,6 +62,51 @@ const ColorModal = ({
     const error = !title ? Strings.TAGERROR : '';
 
     if (!error) {
+      const handleSuccessCase = async res => {
+        handlecolorModal();
+
+        setTitle('');
+        seterrTxt('');
+
+        const fakeRes = {
+          color: oldColor,
+          id: res?.data?.tag?.tag_id,
+          name: title,
+          workorder_workflow: workorderworkflowId,
+          workflow_id: res?.data?.tag?.workflow_id,
+          work_order_id: serviceId,
+          equipment_id: res?.data?.tag?.equipment_id,
+        };
+
+        if (serviceId) {
+          onNewTagPush(fakeRes);
+        }
+
+        if (workorderworkflowId) {
+          onNewTagPushWorkFlow(fakeRes);
+        }
+        let item = [];
+        item.push({
+          work_order_id: parseInt(serviceId),
+          workflow_id: res?.data?.tag?.workflow_id,
+          tag_data: title,
+          color: oldColor,
+          equipment_id: res?.data?.tag?.equipment_id,
+          tag_id: res?.data?.tag?.tag_id,
+          workorder_workflow_id: workorderworkflowId,
+          workorder_step_id: 0,
+          created_by: 124,
+          modified_by: 124,
+          created_date: '29-12-2023',
+          modified_date: '29-12-2023',
+          sponsor_id: 1,
+        });
+
+        await inserttaglistFn(item);
+
+        handleClearAction();
+      };
+
       try {
         const Input = {
           workflow: workflowId || 0,
@@ -70,24 +118,12 @@ const ColorModal = ({
           name: title,
           color: oldColor,
         };
-        res = await addNewTag(Input);
-        if (res?.success) {
-          setTitle('');
-          handlecolorModal();
-          seterrTxt('');
-          let fakeRes = {
-            //When the NewTag is saved in the database, fakeRes push to tags list, later technician 2nd time visit wo details at that time newTag is coming from API.
-            color: oldColor,
-            id: res?.data?.tag?.tag_id,
-            name: title,
-            workorder_workflow: workorderworkflowId,
-            workflow_id: res?.data?.tag?.workflow_id,
-            work_order_id: serviceId,
-            equipment_id: res?.data?.tag?.equipment_id,
-          };
-          serviceId && onNewTagPush(fakeRes);
-          workorderworkflowId && onNewTagPushWorkFlow(fakeRes);
-          handleClearAction();
+        if (internetConnection) {
+          res = await addNewTag(Input);
+          if (res?.success) {
+            await handleSuccessCase(res);
+          } else {
+          }
         }
       } catch (err) {}
     } else {

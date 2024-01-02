@@ -13,7 +13,7 @@ import {
   JustifyContentProps,
 } from '../utils/Values';
 import {Dimensions, SafeAreaView, StyleSheet} from 'react-native';
-import {Image} from 'react-native';
+import {Image, Alert} from 'react-native';
 import {
   WORK_ORDER_DETAILS,
   WORK_FLOW,
@@ -31,6 +31,7 @@ import {
   insertWorkorderWorkflowstep,
 } from '../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import Loader from '../utils/Loader';
+import db from '../sqlDatabase/SqliteMainDb';
 
 const screenWidth = Dimensions.get('window').width;
 const FilledDoc = '../assets/Images/docfilled.png';
@@ -40,6 +41,7 @@ const UnFilledWrench = '../assets/Images/WrenchImg.png';
 const FilledLibrary = '../assets/Images/bookshelf.png';
 const UnFilledLibrary = '../assets/Images/Library.png';
 import RNFS from 'react-native-fs';
+import insertWorkorderlistFn from '../sqlDatabase/LocalDbComponents/DbWorkOrder';
 
 const Tab = createMaterialTopTabNavigator();
 
@@ -140,24 +142,16 @@ const TopTabsNavigation = ({route, navigation}) => {
           workorder_step: element.workorder_step_id,
         };
         if (fileExists) {
-          // File exists, you may choose to overwrite it or handle it in your desired way
-
           try {
-            // Use unlink to delete the existing file
             await RNFS.unlink(filePath);
-          } catch (error) {
-            // Handle the error as needed
-          }
+          } catch (error) {}
         }
-
-        // Store the file locally
 
         const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
           inpObj.filename,
           inpObj.content,
         );
         try {
-          // Insert the attachment into your database or perform other operations
           const localAttachFun = await insertattachmentlistFn(
             element,
             inpObj,
@@ -173,6 +167,7 @@ const TopTabsNavigation = ({route, navigation}) => {
     () => route?.params?.params ?? route?.params,
     [route.params],
   );
+
   useEffect(() => {
     const fetchData = async () => {
       const paramspath = route?.params?.params
@@ -196,7 +191,7 @@ const TopTabsNavigation = ({route, navigation}) => {
     };
 
     fetchData();
-  }, [memoizedParams, params, route.params]);
+  }, [route.params.params, route.params.sono]);
 
   if (loading) {
     return <Loader />;
