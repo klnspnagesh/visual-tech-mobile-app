@@ -27,7 +27,6 @@ import {
   COVFILTERDATE,
   TODAY,
   YESTERDAY,
-  ADDEMAIL,
   ADDTECHNICIAN,
   CALL_TYPE,
   CHAT_TYPE,
@@ -275,6 +274,7 @@ const Communication = ({route, navigation}) => {
         height={SearchDimensions.HEIGHT}
         onChangeText={text => searchFilterFunction(text)}
         borderWidth={1}
+        backgroundColor={Colors.searchbgColor}
         borderColor={'grey'}
         borderBottomColor={'none'}
         borderBottomWidth={1}

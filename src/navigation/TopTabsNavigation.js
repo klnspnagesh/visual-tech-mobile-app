@@ -156,7 +156,6 @@ const TopTabsNavigation = ({route, navigation}) => {
           inpObj.filename,
           inpObj.content,
         );
-        console.log(localfileattachmentsoriginal, 'line160');
         try {
           // Insert the attachment into your database or perform other operations
           const localAttachFun = await insertattachmentlistFn(
@@ -184,7 +183,6 @@ const TopTabsNavigation = ({route, navigation}) => {
 
         //workorder table record is present
         const resDownload = await getDownloadData(user, paramspath);
-        console.log(resDownload, 'line186');
         await Promise.all([
           insertWorkorderWorkflows(resDownload?.data?.woWorkflow),
           insertWorkorderWorkflowstep(resDownload?.data?.woWorkflowStep),

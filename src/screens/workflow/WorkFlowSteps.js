@@ -177,8 +177,9 @@ const WorkFlowSteps = ({
     setlocaldbnotes(x);
   };
 
-  // const NoteSuccess = (val, Item) => {
+  //Need terse code for future
 
+  // const NoteSuccess = (val, Item) => {
   //   let x = [...localdbnotes];
   //   x[0] = val;
   //   // Item.notes.content = val.content;
@@ -318,6 +319,8 @@ const WorkFlowSteps = ({
         if (res) {
           setvideoModalVisible(false);
         }
+        //Need  terse commented code for future
+
         // VESDK.openEditor(uri)
         //   .then(async result => {
         //     try {
@@ -335,7 +338,6 @@ const WorkFlowSteps = ({
   };
 
   const showPdfFun = async data => {
-    console.log(data, 'line352');
     // if (data.file_path.includes('.pdf')) {
     //   // SubNavigation({
     //   //   to: PDFVIEW,

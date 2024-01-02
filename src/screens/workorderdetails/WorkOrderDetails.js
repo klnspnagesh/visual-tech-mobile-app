@@ -617,10 +617,13 @@ const WorkOrderDetails = ({route, navigation}) => {
                         }}>
                         <TouchableOpacity
                           onPress={() => {
-                            navigation.navigate('TOP_EQUIP_TABS_NAVIGATION', {
-                              screen: 'EQUIPMENT_INFO',
-                              params: {equipmentName: item.equipment_name},
-                            });
+                            navigation.navigate(
+                              Strings.TOP_EQUIP_TABS_NAVIGATION,
+                              {
+                                screen: Strings.EQUIPMENT_INFO,
+                                params: {equipmentName: item.equipment_name},
+                              },
+                            );
                           }}>
                           <View style={WoDetailsStyles.eqptMainView}>
                             <View>
