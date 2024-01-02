@@ -8,6 +8,7 @@ const insertattachmentlistFn = async (
   original_path_url,
   conpanyId,
 ) => {
+  console.log(inpObj, pathUrl, original_path_url, 'line11inpobj');
   try {
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {

@@ -5,15 +5,18 @@ import {
   FontsFamily,
   LettersSpacing,
   CustModal,
-  paddingValues,
+  paddingValues
 } from '../../../../utils/Values';
+
+
+
 
 export const CustomerModalStyles = StyleSheet.create({
   mainView: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: Colors.modalbgColor,
+    backgroundColor:Colors.modalbgColor,
   },
   fisrtView: {flexDirection: 'row'},
   modalView: {
@@ -33,7 +36,7 @@ export const CustomerModalStyles = StyleSheet.create({
     borderRadius: 2,
   },
   ImageGalleryView: {
-    padding: paddingValues.PADDING_10,
+    padding:paddingValues.PADDING_10,
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
@@ -66,25 +69,16 @@ export const CustomerModalStyles = StyleSheet.create({
     width: 40,
     marginTop: 2,
   },
-  footerView: {
+  footerView:{
     width: '100%',
     height: 35,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    position: 'absolute',
-    top: 15,
+    position:'absolute',
+    top:15,
   },
-  footerView2: {
-    width: '100%',
-    height: 35,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    position: 'absolute',
-    top: 30,
-  },
-  callView: {
+  callView:{
     flexDirection: 'row',
     borderColor: Colors.iconColor,
     borderTopWidth: 1,
@@ -94,15 +88,15 @@ export const CustomerModalStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  calltxtStyle: {
+  calltxtStyle:{
     fontSize: FontsValues.SEMISMALL,
     color: Colors.black3,
     marginLeft: 5,
     lineHeight: 18,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily:FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: LettersSpacing.NORMAL,
   },
-  chatViewStyle: {
+  chatViewStyle:{
     flexDirection: 'row',
     borderColor: Colors.iconColor,
     borderTopWidth: 1,
@@ -111,15 +105,15 @@ export const CustomerModalStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  chatTxtStyle: {
+  chatTxtStyle:{
     fontSize: FontsValues.SEMISMALL,
     color: Colors.black3,
     marginLeft: 5,
     lineHeight: 18,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily:FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: LettersSpacing.NORMAL,
   },
-  locationViewStyle: {
+  locationViewStyle:{
     flexDirection: 'row',
     borderColor: Colors.iconColor,
     borderTopWidth: 1,
@@ -129,12 +123,12 @@ export const CustomerModalStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  locationTxtStyle: {
+  locationTxtStyle:{
     fontSize: FontsValues.SEMISMALL,
     color: Colors.black3,
     marginLeft: 5,
     lineHeight: 18,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily:FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: LettersSpacing.NORMAL,
   },
 });

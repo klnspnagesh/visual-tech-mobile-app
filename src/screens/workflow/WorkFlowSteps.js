@@ -7,6 +7,7 @@ import {
   ScrollView,
   FlatList,
   TextInput,
+  StyleSheet,
   Alert,
 } from 'react-native';
 import {useIsFocused} from '@react-navigation/native';
@@ -24,14 +25,19 @@ import {
   WINDOWWIDTH,
   NOTES,
   DocumentPickerTabs,
+  PDFVIEW,
 } from '../../utils/constants';
+import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import WorkFlowAttachments from './WorkFlowAttachments';
 import AddNoteModal from './WorkFlowModals/AddNoteModal';
+// import AttachMediaModal from './WorkFlowModals/AttachMediaModal';
+// import {PESDK} from 'react-native-photoeditorsdk';
 import CameraModal from './CameraModal';
 import VideoModal from './VideoModal';
 import {SubNavigation} from '../../navigation/SubNavigation';
+// import {VESDK} from 'react-native-videoeditorsdk';
 import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
 import Voice from '@react-native-voice/voice';
 import ImagePicker from 'react-native-image-crop-picker';
@@ -41,8 +47,13 @@ import {WorkflowLatestStyles} from './WorkflowLatestStyles';
 import RNFS from 'react-native-fs';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {UpdateWorkorderstep} from '../../services/WorkFlowService';
-import {Video} from 'react-native-compressor';
+import {
+  Video,
+  getVideoMetaData,
+  getImageMetaData,
+} from 'react-native-compressor';
 import FileViewer from 'react-native-file-viewer';
+import Loader from '../../utils/Loader';
 
 const DEFAULT_HEIGHT = 500;
 const DEFAULT_WITH = 600;
@@ -56,11 +67,14 @@ import {
   getWorkFlowsAsync,
 } from '../../services/WorkFlowService';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
+// import AsyncStorage from '@react-native-async-storage/async-storage';
+// import {getWorkorderAttachments} from '../../services/WorkOrderService';
 import RadioForm, {
   RadioButton,
   RadioButtonInput,
   RadioButtonLabel,
 } from 'react-native-simple-radio-button';
+// import {getnotesDetails} from '../../sqlDatabase/LocalDbComponents/DbNotes';
 import {
   ReadFilesFromLocalStorage,
   storeLocalDeviceAttachments,
@@ -104,7 +118,7 @@ const WorkFlowSteps = ({
   // const [selectedResponse, setSelectedResponse] = React.useState(null);
 
   const [isDatePickerVisible, setDatePickerVisibility] = React.useState(false);
-  // const [ImageModalVisible, setImageModalVisible] = React.useState(false);
+  const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [
     OriginalAndCompressedModalVisible,
     setOriginalAndCompressedModalVisible,
@@ -177,9 +191,8 @@ const WorkFlowSteps = ({
     setlocaldbnotes(x);
   };
 
-  //Need terse code for future
-
   // const NoteSuccess = (val, Item) => {
+
   //   let x = [...localdbnotes];
   //   x[0] = val;
   //   // Item.notes.content = val.content;
@@ -319,8 +332,6 @@ const WorkFlowSteps = ({
         if (res) {
           setvideoModalVisible(false);
         }
-        //Need  terse commented code for future
-
         // VESDK.openEditor(uri)
         //   .then(async result => {
         //     try {
@@ -338,6 +349,7 @@ const WorkFlowSteps = ({
   };
 
   const showPdfFun = async data => {
+    console.log(data, 'line352');
     // if (data.file_path.includes('.pdf')) {
     //   // SubNavigation({
     //   //   to: PDFVIEW,
@@ -2578,3 +2590,30 @@ const WorkFlowSteps = ({
 };
 
 export default WorkFlowSteps;
+const styles = StyleSheet.create({
+  radioButtonContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  radioButton: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: '#000',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  radioButtonInner: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: 'transparent',
+  },
+  radioButtonSelected: {
+    backgroundColor: '#000',
+  },
+  label: {
+    marginLeft: 8,
+  },
+});

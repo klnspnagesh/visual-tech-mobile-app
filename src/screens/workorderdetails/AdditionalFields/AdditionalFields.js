@@ -52,7 +52,7 @@ const AdditionalFields = ({
                   source={require('../../../assets/Images/Info.png')}
                   style={WoDetailsStyles.newVectorIcon}
                 />
-                <View style={{marginTop: 2, flexDirection: 'row'}}>
+                <View style={{marginTop: 2}}>
                   <Text
                     style={{
                       fontFamily: FontsFamily.SOFIAPROBOLD,
@@ -64,20 +64,10 @@ const AdditionalFields = ({
                     }}>
                     Additional Fields
                   </Text>
-                  <Icon
-                    name={
-                      !additionalFields
-                        ? Strings.CHEVRONDOWNOUTLINE
-                        : Strings.CHEVRONFORWARDOUTLINE
-                    }
-                    size={IconSizes.VERYSMALL}
-                    color={Colors.shadow}
-                    style={{marginTop: 8, marginRight: 7}}
-                  />
                 </View>
               </View>
 
-              {/* <Icon
+              <Icon
                 name={
                   !additionalFields
                     ? Strings.CHEVRONDOWNOUTLINE
@@ -86,7 +76,7 @@ const AdditionalFields = ({
                 size={IconSizes.LARGE}
                 color={Colors.shadow}
                 style={{marginTop: 2, marginRight: 7}}
-              /> */}
+              />
             </View>
           </View>
         </TouchableOpacity>

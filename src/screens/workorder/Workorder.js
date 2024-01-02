@@ -25,6 +25,7 @@ import {useIsFocused} from '@react-navigation/native';
 import NetInfo from '@react-native-community/netinfo';
 import {WorkOrderscriptList} from '../../sqlDatabase/WoListScript.json';
 import db from '../../sqlDatabase/SqliteMainDb';
+import {YEARMONTHDATE} from '../../utils/Values';
 import SelectDateModal from './workorder/modals/SelectDateModal';
 import {FilterDate} from '../../utils/constants';
 
@@ -44,8 +45,8 @@ const Workorder = ({navigation, route}) => {
   const [start, setStart] = React.useState(moment().format(FilterDate));
   const [end, setEnd] = React.useState(moment().format(FilterDate));
 
-  const handleSelectedDates = (startDate, endDate) => {
-    filterWorkOrdersByDateRange(startDate, endDate);
+  const handleSelectedDates = (start, end) => {
+    filterWorkOrdersByDateRange(start, end);
     setSelectDateModalVisible(false);
   };
 
@@ -216,6 +217,16 @@ const Workorder = ({navigation, route}) => {
 
   const hideDatePicker = () => {
     setSelectDateModalVisible(!selectDateModalVisible);
+  };
+
+  const handleConfirm = date => {
+    const sortWOByDate = workOrderList.filter(
+      item =>
+        moment(item.request_date).format(YEARMONTHDATE.WODateFilter) ===
+          moment(date).format(YEARMONTHDATE.WODateFilter) && item,
+    );
+    setWorkOrderList(sortWOByDate);
+    hideDatePicker();
   };
 
   const hadleStatus = () => {

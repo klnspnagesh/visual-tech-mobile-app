@@ -16,7 +16,6 @@ import {SafeAreaView, StyleSheet} from 'react-native';
 import {Image} from 'react-native';
 import EquipDynamicHeader from '../components/molecules/EquipDynamicHeader';
 import Colors from '../utils/Colors';
-import Strings from '../utils/Strings';
 
 const FilledDoc = '../assets/Images/docfilled.png';
 const UnFilledDoc = '../assets/Images/docunfilled.png';
@@ -59,34 +58,34 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
 
   const handleBIcon = (focused, tabName) => {
     switch (tabName) {
-      case Strings.EQUIPMENT_INFO:
+      case 'EQUIPMENT_INFO':
         return (
           <Image
             source={focused ? require(FilledDoc) : require(UnFilledDoc)}
             style={styles.resizeImg1}
           />
         );
-      case Strings.EQUIPMENT_LIBRARY:
+      case 'EQUIPMENT_LIBRARY':
         return (
           <Image
             source={focused ? require(FilledLibrary) : require(UnFilledLibrary)}
             style={styles.resizeImg2}
           />
         );
-      case Strings.EQUIPMENT_NOTES:
+      case 'EQUIPMENT_NOTES':
         return (
           <Image
             source={focused ? require(FilledNotes) : require(UnFilledNotes)}
             style={styles.resizeImg3}
           />
         );
-      case Strings.EQUIPMENT_WORKFLOWS:
-        return (
-          <Image
-            source={focused ? require(FilledWrench) : require(UnFilledWrench)}
-            style={styles.resizeImg4}
-          />
-        );
+        case 'EQUIPMENT_WORKFLOWS':
+          return (
+            <Image
+              source={focused ? require(FilledWrench) : require(UnFilledWrench)}
+              style={styles.resizeImg4}
+            />
+          );
       default:
         return null;
     }
@@ -101,12 +100,9 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
         reload={''}
       />
 
-      <Tab.Navigator
-        style={{}}
+      <Tab.Navigator style={{}}
         initialRouteName={
-          route.params?.screenName
-            ? Strings.EQUIPMENT_WORKFLOWS
-            : Strings.EQUIPMENT_INFO
+          route.params?.screenName ? 'EQUIPMENT_WORKFLOWS' : 'EQUIPMENT_INFO'
         }
         screenOptions={{
           tabBarLabelStyle: {
@@ -143,31 +139,32 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
             unmountOnBlur: true,
             headerShown: false,
             tabBarIcon: ({focused}) =>
-              handleBIcon(focused, Strings.EQUIPMENT_INFO),
+              handleBIcon(focused, 'EQUIPMENT_INFO'),
           }}
           listeners={() => setTitle('Equipment Info')}
         />
 
-        <Tab.Screen
+<Tab.Screen
           name={'Workflows'}
           component={() => renderEquipmentWorkFlows(route, navigation)}
           options={{
             unmountOnBlur: true,
             headerShown: false,
             tabBarIcon: ({focused}) =>
-              handleBIcon(focused, Strings.EQUIPMENT_WORKFLOWS),
+              handleBIcon(focused, 'EQUIPMENT_WORKFLOWS'),
           }}
           listeners={() => setTitle('Equipment Workflows')}
         />
 
-        <Tab.Screen
+
+<Tab.Screen
           name={'Notes'}
           component={() => renderEquipmentNotes(route, navigation)}
           options={{
             unmountOnBlur: true,
             headerShown: false,
             tabBarIcon: ({focused}) =>
-              handleBIcon(focused, Strings.EQUIPMENT_NOTES),
+              handleBIcon(focused, 'EQUIPMENT_NOTES'),
           }}
           listeners={() => setTitle('Equipment Notes')}
         />
@@ -179,10 +176,11 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
             unmountOnBlur: true,
             headerShown: false,
             tabBarIcon: ({focused}) =>
-              handleBIcon(focused, Strings.EQUIPMENT_LIBRARY),
+              handleBIcon(focused, 'EQUIPMENT_LIBRARY'),
           }}
           listeners={() => setTitle('Equipment Library')}
         />
+
       </Tab.Navigator>
     </SafeAreaView>
   );
@@ -193,8 +191,8 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
-  resizeImg1: {resizeMode: 'contain', width: 22, height: 22},
-  resizeImg2: {resizeMode: 'contain', width: 22, height: 22},
-  resizeImg3: {resizeMode: 'contain', width: 20, height: 20},
-  resizeImg4: {resizeMode: 'contain', width: 22, height: 22},
+  resizeImg1:{resizeMode:'contain',width:22,height:22},
+  resizeImg2:{resizeMode:'contain',width:22,height:22},
+  resizeImg3:{resizeMode:'contain',width:20,height:20},
+  resizeImg4:{resizeMode:'contain',width:22,height:22},
 });

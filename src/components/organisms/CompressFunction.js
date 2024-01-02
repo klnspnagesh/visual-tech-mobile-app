@@ -1,3 +1,4 @@
+import React from 'react';
 import {Image} from 'react-native-compressor';
 import RNFS from 'react-native-fs';
 

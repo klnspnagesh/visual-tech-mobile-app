@@ -1,10 +1,10 @@
 {
     "transactionqueries": [
-        "CREATE TABLE IF NOT EXISTS work_order(id INTEGER PRIMARY KEY AUTOINCREMENT, wrk_ord_nbr INT,customer_nbr INT,customer_name  VARCHAR(20),email_address VARCHAR(20),description VARCHAR(20),address VARCHAR(20),address2 VARCHAR(20),city VARCHAR(20),state VARCHAR(20),zip VARCHAR(20),date_enter date,telephone VARCHAR(10),wrk_status VARCHAR(20),local_id int,server_id int);",
+        "CREATE TABLE IF NOT EXISTS work_order(id INTEGER PRIMARY KEY AUTOINCREMENT, work_order_id INT,sponsor_id INT,name VARCHAR(500),status VARCHAR(50),note VARCHAR(2000),user_id INT,technician_id INT,call_type_id INT,customer_id INT, work_order_date date,telephone VARCHAR(20),interface_number VARCHAR(50),contact_id INT);",
         "CREATE TABLE IF NOT EXISTS wo_details(id INTEGER PRIMARY KEY AUTOINCREMENT, wrk_ord_nbr INT,customer_nbr INT,customer_name  VARCHAR(20),email_address VARCHAR(20),description VARCHAR(20),wrk_status VARCHAR(20),local_id int,server_id int);",
-        "CREATE TABLE IF NOT EXISTS notes(id INTEGER PRIMARY KEY AUTOINCREMENT,wrk_ord_nbr INT, date_created date,owner VARCHAR(20),content  VARCHAR(500),title VARCHAR(20),workorder_workflow_id INT,workorder_step_id INT,workflow_id INT,step_id INT);",
+        "CREATE TABLE IF NOT EXISTS notes(id,wrk_ord_nbr INT, date_created date,owner VARCHAR(20),technician_id INT,content  VARCHAR(500),title VARCHAR(20),workorder_workflow_id INT,workorder_step_id INT,workflow_id INT,step_id INT);",
         "CREATE TABLE IF NOT EXISTS technician(wrk_ord_nbr INT,owner VARCHAR(20),customer_name VARCHAR(20),email_address VARCHAR(20),phone INT,description VARCHAR(20));",
-        "CREATE TABLE IF NOT EXISTS tag(id INTEGER PRIMARY KEY AUTOINCREMENT,work_order_id INT,workflow_id INT,tag_data VARCHAR(20),color VARCHAR(20),equipment_id INT,tag_id INT,workorder_workflow_id INT,workorder_step_id INT,created_by INT,modified_by INT,created_date date,modified_date date,sponsor_id INT,local_id int,server_id int);",
+        "CREATE TABLE IF NOT EXISTS tag(id INTEGER PRIMARY KEY AUTOINCREMENT,work_order_id INT,workflow_id INT,tag_data VARCHAR(20),color VARCHAR(20),equipment_id INT,tag_id INT,workorder_workflow_id INT,workorder_step_id INT,created_by INT,modified_by INT,created_date date,modified_date date,sponsor_id INT);",
         "CREATE TABLE IF NOT EXISTS attachment(id INTEGER PRIMARY KEY AUTOINCREMENT, type VARCHAR(20), filename VARCHAR(150), file_type  VARCHAR(20), workorder_id INT, customer_id INT, company_id INT, technician_id INT,equipment_id INT,path_url VARCHAR(400),original_path_url VARCHAR(400),thumbnail VARCHAR(20),workorder_step_id INT,workorder_workflow_id INT,sponsor_id INT);",
         "CREATE TABLE IF NOT EXISTS work_order_workflow(id INTEGER PRIMARY KEY AUTOINCREMENT, work_order_id INT,label VARCHAR(20),notes VARCHAR(20),workflow_id INT,work_order_workflow_id  INTEGER,created_by INT,modified_by INT,created_date date,modified_date date,sponsor_id INT,local_id int,server_id int);",
 
@@ -26,8 +26,8 @@
     ],
           
     "dropqueries": [
-        "DROP table attachment",
         "DROP table work_order",
+        "DROP table attachment",
         "DROP table tag",
         "DROP table work_order_step",
         "DROP table customer",
@@ -40,7 +40,11 @@
         "DROP table workflow_step",
         "DROP table work_order_workflow",
         "DROP table work_Flows",
-        "DROP table workflow_step_choice"
+        "DROP table workflow_step_choice",
+        "DROP table notes"
+
+      
+
 
     ]
 }

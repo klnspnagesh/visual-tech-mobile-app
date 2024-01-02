@@ -34,6 +34,7 @@ import SoStatusModal from './SoStatusModal';
 import WorkFlowHeaderModal from '../../screens/workflow/WorkFlowModals/WorkFlowHeaderModal';
 import DetailHeaderModal from '../../screens/workorderdetails/modals/DetailHeaderModal';
 const FilterMain = '../../assets/Images/FilterIcon.png';
+import WorkFlowFilterModal from '../../screens/workflow/WorkFlowModals/WoStatusUpdateModal';
 import LibraryFilterModal from '../../screens/library/modals/LibraryFilterModal';
 import {useIsFocused} from '@react-navigation/native';
 
@@ -48,6 +49,8 @@ const DynamicHeader = ({route, navigation, title, handleWoStatusFun}) => {
   const [libraryHeaderModalVisable, setLibraryHeaderModalVisable] =
     React.useState(false);
   const [filterIconVisable, setFilterIconVisable] = React.useState(false);
+  const [filterHeaderModalVisable, setFilterHeaderModalVisable] =
+    React.useState(false);
   const isFocused = useIsFocused();
 
   const handleNewStatusPush = newStatus => {
@@ -112,7 +115,8 @@ const DynamicHeader = ({route, navigation, title, handleWoStatusFun}) => {
           <View style={styles.filterMainTop}>
             {filterIconVisable && (
               <View>
-                <TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => setFilterHeaderModalVisable(true)}>
                   <Image
                     style={styles.filterMain}
                     source={filterIconVisable && require(FilterMain)}
