@@ -31,7 +31,7 @@ import {
   insertWorkorderWorkflowstep,
 } from '../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import Loader from '../utils/Loader';
-import { HandleModeChange } from '../utils/OrientationChange';
+// import { HandleModeChange } from '../utils/OrientationChange';
 
 const screenWidth = Dimensions.get('window').width;
 const FilledDoc = '../assets/Images/docfilled.png';
@@ -82,9 +82,11 @@ const TopTabsNavigation = ({route, navigation}) => {
 
   const WorkdetailsComponent = () => renderWoDetails(route, navigation, _title);
 
-  let orientation = HandleModeChange();
-  const [tabwidth, settabwidth] = React.useState(orientation);
-console.log(tabwidth,"orientation_change")
+  // let orientation = HandleModeChange();
+  // const [tabwidth, settabwidth] = React.useState(orientation);
+// console.log(tabwidth,"orientation_change")
+const [orientation,setOrientation] = React.useState(null);
+
 
   const handleBIcon = (focused, tabName) => {
     if (tabName === WORK_ORDER_DETAILS) {
@@ -205,8 +207,24 @@ console.log(tabwidth,"orientation_change")
     fetchData();
   }, [memoizedParams, params, route.params]);
 
+  const getOrientation = () => {
+    const { width, height } = Dimensions.get('window');
+    if (width > height) {
+      setOrientation('LANDSCAPE');
+    } else {
+      setOrientation('PORTRAIT');
+    }
+  };
+
   useEffect(()=>{
-    settabwidth(orientation);
+    // settabwidth(orientation);
+    const onOrientationChange = () => {
+      getOrientation();
+    };
+    // Add event listener
+    Dimensions.addEventListener('change', onOrientationChange);
+    // Initial orientation check
+    getOrientation();
   },
   [orientation]);
 
@@ -242,13 +260,13 @@ console.log(tabwidth,"orientation_change")
           },
           tabBarScrollEnabled: true,
           tabBarItemStyle:{
-            width: tabwidth === 'LANDSCAPE' ? Dimensions.get('window').width / 3 :             (screenWidth * 33) / 100,
+            width: orientation === 'LANDSCAPE' ? Dimensions.get('window').width / 3 :             (screenWidth * 33) / 100,
             flexDirection: FlexProps.DIRECTIONROW,
             height: 34,
           },
           tabBarIndicatorStyle: {
             backgroundColor: Colors.LibText,
-            width: tabwidth === 'LANDSCAPE' ? 200 : 100,
+            width: orientation === 'LANDSCAPE' ? 200 : 100,
             marginLeft: 18,
             justifyContent: JustifyContentProps.CONTENTCENTER,
           },
