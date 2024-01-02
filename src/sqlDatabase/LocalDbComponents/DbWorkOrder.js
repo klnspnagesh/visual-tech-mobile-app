@@ -1,51 +1,71 @@
+import {WorkOrderscriptList} from '../WoListScript.json';
 import db from '../SqliteMainDb';
-import inserttaglistFn from '../LocalDbComponents/DbTags';
-import {insertnotestoDb} from '../LocalDbComponents/DbNotes';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
-import Strings from '../../utils/Strings';
-import moment from 'moment';
-import {FilterOfflineDate} from '../../utils/constants';
+import insertcustomerlistFn from '../LocalDbComponents/DbCustomer';
+import inserttaglistFn from '../../LocalDbComponents/DbTags';
+import insertattachmentlistFn from './DbAttachments';
+import insertTechnicianDetailsFn from './DbTechnician';
+import insertnotestoDb from './DbNotes';
+import jointFunction from './CommonQuery';
 
-const insertWorkorderlistFn = async route => {
-  const woitem = route.workorders[0];
-  const user = await getUserFromStorageAsync(Strings.EMPID);
-  const date = moment(new Date()).format(FilterOfflineDate);
+const insertWorkorderlistFn = async () => {
+  const workorder = WorkOrderscriptList;
+  const workorderPromises = workorder.map(async (item, index) => {
 
-  // const syncingworkorders = await getSpecificWorkOrdersAsync(user, date);
-  // console.log(syncingworkorders, 'line19op');
-  // await syncingworkorders.data.workorders.map(async (item, index) => {
-  //   console.log(item, 'line14');
-  // return new Promise(async (resolve, reject) => {
-  try {
-    db.transaction(async tx => {
-      tx.executeSql(
-        'INSERT INTO work_order(work_order_id,sponsor_id,name,status,note,user_id,technician_id,call_type_id,customer_id, work_order_date,telephone,interface_number,contact_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
-        [
-          woitem.interface_number,
-          woitem.sponsor_id === null ? 0 : woitem.sponsor_id,
-          woitem.name,
-          woitem.status,
-          woitem.note,
-          woitem.user_id === null ? 0 : woitem.user_id,
-          woitem.technician_id === null ? 0 : woitem.technician_id,
-          woitem.call_type_id === null ? 0 : woitem.call_type_id,
-          woitem.customer_id === null ? 0 : woitem.customer_id,
-          woitem.work_order_date,
-          woitem.telephone,
-          woitem.interface_number,
-          woitem.contact_id === null ? 0 : woitem.contact_id,
-        ],
+    return new Promise(async (resolve, reject) => {
+      try {
+        db.transaction(async tx => {
+          tx.executeSql(
+            'INSERT INTO work_order(wrk_ord_nbr, customer_nbr, customer_name, email_address, description, address, address2, city, state, zip, date_enter, telephone, wrk_status, local_id, server_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+            [
+              item.id,
+              item.Customer.id,
+              item.Customer.name,
+              item.Customer.email,
+              item.description,
+              item.Customer.address.street_1,
+              item.Customer.address.street_2,
+              item.Customer.address.city,
+              item.Customer.address.state,
+              item.Customer.address.zip,
+              item.request_date,
+              item.Customer.phone,
+              item.status,
+              0,
+              0,
+            ],
+            async (tx, results) => {
+              const custObj = await insertcustomerlistFn(item);
 
-        async (tx, results) => {
-          console.log(route, 'line40data');
-          await insertnotestoDb(route?.notes);
-          await inserttaglistFn(route?.tags);
-        },
+              if (item.tags.length > 0) {
+                const tagArray = await inserttaglistFn(item);
+                // resolve(tagArray); // Resolve the promise with postArray}
+              }
 
-        error => {},
-      );
+              if (item.attachments.length > 0) {
+                const attachmentArray = await insertattachmentlistFn(item);
+
+              }
+
+              const PassArray = await jointFunction();
+              resolve(PassArray);
+            },
+
+            error => {
+              reject(error);
+            },
+          );
+        });
+      } catch (error) {
+        reject(error);
+      }
+      if (item.notes.length > 0) {
+        const notesArr = await insertnotestoDb(item);
+
+      }
+      const technicianObj = await insertTechnicianDetailsFn(item);
     });
-  } catch (error) {}
+  });
+  return Promise.all(workorderPromises);
 };
 
 export default insertWorkorderlistFn;

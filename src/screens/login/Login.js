@@ -94,6 +94,8 @@ const Login = ({navigation}) => {
           Promise.all(queryPromises)
             .then(() => {
               insertWorkFlowlistFn();
+              insertWorkorderWorkflows();
+              insertWorkorderWorkflowstep();
               localdbStepSummary();
               localdbStepChoice();
               SubNavigation({

@@ -1,38 +1,26 @@
 import db from '../SqliteMainDb';
 
-export const inserttaglistFn = async item => {
+const inserttaglistFn = async item => {
   const tagArray = [];
   await Promise.all(
-    item.map(async it => {
+    item.tags.map(async it => {
       try {
         await new Promise((resolve, reject) => {
           db.transaction(tx => {
             tx.executeSql(
-              'INSERT INTO tag(id,work_order_id,workflow_id,tag_data,color,equipment_id,tag_id,workorder_workflow_id,workorder_step_id,created_by,modified_by,created_date,modified_date,sponsor_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
-              [
-                it.tag_id,
-                it.work_order_id,
-                it.workflow_id,
-                it.tag_data,
-                it.color,
-                it.equipment_id,
-                it.tag_id,
-                it.workorder_workflow_id,
-                it.workorder_step_id,
-                it.created_by,
-                it.modified_by,
-                it.created_date,
-                it.modified_date,
-                it.sponsor_id,
-              ],
+              'INSERT INTO tag(tag_id,tag_data,color,work_order_id) VALUES (?,?,?,?)',
+              [it.id, it.name, it.color, item.id],
               (tx, results) => {
-                if (results && results.insertId) {
-                  resolve(it);
-                } else {
-                  const error = new Error('Tag insertion failed');
-
-                  reject(error);
-                }
+                tx.executeSql(
+                  'SELECT tag_id,tag_data as name,color,work_order_id  from tag WHERE work_order_id = ?',
+                  [item.id],
+                  function (_tx, res) {
+                    for (let i = 0; i < res.rows.length; i++) {
+                      tagArray.push(res.rows.item(i));
+                    }
+                    resolve(); // Resolve this inner promise after inserting and selecting the tag
+                  },
+                );
               },
               error => {
                 reject(error);
@@ -40,32 +28,12 @@ export const inserttaglistFn = async item => {
             );
           });
         });
-      } catch (error) {}
+      } catch (error) {
+      }
     }),
   );
 
-  return tagArray;
-};
-export const gettagDetails = async (work_order_id, work_order_workflow_id) => {
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        'SELECT * FROM tag WHERE work_order_id = ? AND workorder_workflow_id = ?',
-        [work_order_id, work_order_workflow_id],
-        (_, results) => {
-          let tagsArray = [];
-          for (let i = 0; i < results.rows.length; i++) {
-            tagsArray.push(results.rows.item(i));
-          }
-
-          resolve(tagsArray);
-        },
-        (_, error) => {
-          reject(error); // Reject the promise in case of an error
-        },
-      );
-    });
-  });
+  return tagArray; // Resolve the outer promise with the combined tagArray
 };
 
 export default inserttaglistFn;
