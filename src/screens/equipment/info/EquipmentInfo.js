@@ -12,7 +12,6 @@ import moment from 'moment';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import {Dropdown} from 'react-native-element-dropdown';
 import {Checkbox} from 'react-native-paper';
-import {FontsFamily} from '../../../utils/Values';
 import EquipmentInfoStyles from './EquipmentInfoStyles';
 
 const EqCondition = [
@@ -306,7 +305,7 @@ const EquipmentInfo = ({route}) => {
   return (
     <View style={EquipmentInfoStyles.topMainView}>
       <ScrollView>
-        <View>
+        <View >
           <TouchableWithoutFeedback>
             <View>
               <View style={EquipmentInfoStyles.scrollTopView}>
@@ -326,7 +325,7 @@ const EquipmentInfo = ({route}) => {
                             <View style={EquipmentInfoStyles.callenderIconView}>
                               <Icon
                                 name="calendar"
-                                size={15}
+                                size={22}
                                 style={EquipmentInfoStyles.callender}
                                 color={'#000'}
                               />
@@ -355,7 +354,7 @@ const EquipmentInfo = ({route}) => {
                             <View style={EquipmentInfoStyles.iconCalenderView}>
                               <Icon
                                 name="calendar"
-                                size={15}
+                                size={22}
                                 style={EquipmentInfoStyles.iconCalender}
                                 color={'#000'}
                               />
@@ -382,7 +381,7 @@ const EquipmentInfo = ({route}) => {
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.custEquipNbrInput}
-                            placeholder="Customer Equipment Number"
+                            placeholder="Write in Equipment Name"
                             value={BName}
                             onChangeText={text => setbName(text)}
                           />
@@ -467,16 +466,46 @@ const EquipmentInfo = ({route}) => {
                           renderItem={renderItemPartNum}
                         />
                       </View>
-                      <View style={EquipmentInfoStyles.yearView}>
+                      <View style={EquipmentInfoStyles.installedView}>
                         <View>
-                          <Text style={EquipmentInfoStyles.yearText}>
-                            Year of condition
+                          <View>
+                            <Text style={EquipmentInfoStyles.installedText}>
+                             Year Of Creation
+                            </Text>
+                          </View>
+                          <TouchableOpacity
+                            onPress={showDatePickerEW}
+                            style={EquipmentInfoStyles.callenderTuch}>
+                            <View style={EquipmentInfoStyles.callenderIconView}>
+                              <Icon
+                                name="calendar"
+                                size={22}
+                                style={EquipmentInfoStyles.callender}
+                                color={'#000'}
+                              />
+                              <Text style={EquipmentInfoStyles.installWarr}>
+                                {EWDate !== '' ? EWDate : 'Select Date'}
+                              </Text>
+                            </View>
+                          </TouchableOpacity>
+                          <DateTimePickerModal
+                            isVisible={isDatePickerVisibleEW}
+                            mode="date"
+                            onConfirm={handleConfirmEndofWarnty}
+                            onCancel={hideDatePickerEW}
+                          />
+                        </View>
+                      </View>
+                      <View style={EquipmentInfoStyles.eqModalView}>
+                        <View style={EquipmentInfoStyles.eqModalSubView}>
+                          <Text style={EquipmentInfoStyles.eqText}>
+                           Equipment Condition
                           </Text>
                         </View>
-                        <View style={EquipmentInfoStyles.yearInputView}>
+                        <View style={EquipmentInfoStyles.eqModalText}>
                           <TextInput
-                            style={EquipmentInfoStyles.yearInput}
-                            placeholder="Year of condition"
+                            style={EquipmentInfoStyles.eqModalInput}
+                            placeholder="Input Equipment Condition"
                             value={BName}
                             onChangeText={text => setbName(text)}
                           />
@@ -520,13 +549,13 @@ const EquipmentInfo = ({route}) => {
                       <View style={EquipmentInfoStyles.eqModalView}>
                         <View style={EquipmentInfoStyles.eqModalSubView}>
                           <Text style={EquipmentInfoStyles.eqText}>
-                            Equipment Modal
+                           Equipment Model
                           </Text>
                         </View>
                         <View style={EquipmentInfoStyles.eqModalText}>
                           <TextInput
                             style={EquipmentInfoStyles.eqModalInput}
-                            placeholder="Write in the modal of the unit?..."
+                            placeholder="Select Equipment Model"
                             value={BName}
                             onChangeText={text => setbName(text)}
                           />
@@ -542,7 +571,7 @@ const EquipmentInfo = ({route}) => {
                         <View style={EquipmentInfoStyles.serialNbrInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.serialNbrInput}
-                            placeholder="Write in the serial number of the unit?..."
+                            placeholder="Write in Serial Number"
                             value={BName}
                             onChangeText={text => setbName(text)}
                           />
@@ -582,7 +611,7 @@ const EquipmentInfo = ({route}) => {
                       </View>
                       <View style={EquipmentInfoStyles.priSerView}>
                         <View style={EquipmentInfoStyles.priSerSubView}>
-                          <Text style={{fontFamily: FontsFamily.SOFIAPROBOLD}}>
+                          <Text style={EquipmentInfoStyles.priSerText}>
                             Primary Service Representative
                           </Text>
                         </View>
@@ -611,57 +640,28 @@ const EquipmentInfo = ({route}) => {
                           renderItem={renderItemPartNum}
                         />
                       </View>
-
-                      <View style={EquipmentInfoStyles.qanView}>
-                        <View style={EquipmentInfoStyles.qaSubView}>
-                          <View style={EquipmentInfoStyles.qaSubView2}>
-                            <Text style={EquipmentInfoStyles.quaText}>
-                              Quantity
-                            </Text>
-                          </View>
-                          <View style={EquipmentInfoStyles.quaInputView}>
-                            <TextInput
-                              style={EquipmentInfoStyles.quaInput}
-                              placeholder="0.00"
-                              value={BName}
-                              onChangeText={text => setbName(text)}
-                            />
-                          </View>
-                        </View>
-
-                        <View style={EquipmentInfoStyles.costView}>
-                          <View style={EquipmentInfoStyles.costSubView}>
-                            <Text style={EquipmentInfoStyles.costText}>
-                              Cost
-                            </Text>
-                          </View>
-                          <View style={EquipmentInfoStyles.costInputView}>
-                            <TextInput
-                              style={EquipmentInfoStyles.costInput}
-                              placeholder="0.00"
-                              value={BName}
-                              onChangeText={text => setbName(text)}
-                            />
-                          </View>
-                        </View>
-
-                        <View style={EquipmentInfoStyles.paidView}>
-                          <View style={EquipmentInfoStyles.paidSubView}>
-                            <Text style={EquipmentInfoStyles.paidText}>
-                              Paid
-                            </Text>
-                          </View>
-                          <View style={EquipmentInfoStyles.paidInputView}>
-                            <TextInput
-                              style={EquipmentInfoStyles.paidInput}
-                              placeholder="0.00"
-                              value={BName}
-                              onChangeText={text => setbName(text)}
-                            />
-                          </View>
-                        </View>
+                      <View style={EquipmentInfoStyles.quantityView}>
+                       <View >
+                        <Text style={EquipmentInfoStyles.quantityText}>Quantity</Text>
+                       </View>
+                       <View>
+                        <Text style={EquipmentInfoStyles.quantityTex}>Cost</Text>
+                       </View>
+                       <View>
+                        <Text style={EquipmentInfoStyles.quantityTex}>Paid</Text>
+                       </View>
                       </View>
-
+                      <View style={EquipmentInfoStyles.quantityBackground}>
+                       <View style={EquipmentInfoStyles.quantityBackgroundStyles} >
+                        <Text style={EquipmentInfoStyles.quantityTextinput}>1</Text>
+                       </View>
+                       <View  style={EquipmentInfoStyles.costViewBackground}>
+                        <Text style={EquipmentInfoStyles.costViewTextinput}>$1000</Text>
+                       </View>
+                       <View  style={EquipmentInfoStyles.paidBackgroundView}>
+                        <Text style={EquipmentInfoStyles.paidTextinput}>$1000</Text>
+                       </View>
+                      </View>
                       <View style={EquipmentInfoStyles.instactionView}>
                         <View style={EquipmentInfoStyles.instactionSubView}>
                           <Text style={EquipmentInfoStyles.instactionText}>
@@ -677,7 +677,23 @@ const EquipmentInfo = ({route}) => {
                           />
                         </View>
                       </View>
-
+                      <TouchableOpacity>
+                        <View style={EquipmentInfoStyles.areaView}>
+                          <View style={EquipmentInfoStyles.areaSubView}>
+                            <Text style={EquipmentInfoStyles.areaText}>
+                              Location
+                            </Text>
+                          </View>
+                          <View style={EquipmentInfoStyles.areaInputView}>
+                            <TextInput
+                              style={EquipmentInfoStyles.areaInput}
+                              placeholder="Please input equipment location"
+                              value={AreaServ}
+                              onChangeText={text => setAreaServ(text)}
+                            />
+                          </View>
+                        </View>
+                      </TouchableOpacity>
                       <View style={EquipmentInfoStyles.bNameView}>
                         <View style={EquipmentInfoStyles.bNameSubView}>
                           <Text style={EquipmentInfoStyles.bNameText}>
@@ -693,24 +709,6 @@ const EquipmentInfo = ({route}) => {
                           />
                         </View>
                       </View>
-
-                      <TouchableOpacity>
-                        <View style={EquipmentInfoStyles.areaView}>
-                          <View style={EquipmentInfoStyles.areaSubView}>
-                            <Text style={EquipmentInfoStyles.areaText}>
-                              Area Serviced
-                            </Text>
-                          </View>
-                          <View style={EquipmentInfoStyles.areaInputView}>
-                            <TextInput
-                              style={EquipmentInfoStyles.areaInput}
-                              placeholder="Please Fill Area Serviced Here.."
-                              value={AreaServ}
-                              onChangeText={text => setAreaServ(text)}
-                            />
-                          </View>
-                        </View>
-                      </TouchableOpacity>
 
                       <View style={EquipmentInfoStyles.rartingView}>
                         <View style={EquipmentInfoStyles.rartingSubView}>
@@ -737,7 +735,7 @@ const EquipmentInfo = ({route}) => {
                         <View style={EquipmentInfoStyles.barCInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.barCInput}
-                            placeholder="N/A"
+                            placeholder="Input Barcode"
                             value={Barcode}
                             onChangeText={text => setbarCode(text)}
                           />
@@ -752,7 +750,7 @@ const EquipmentInfo = ({route}) => {
                         </View>
                         <View style={EquipmentInfoStyles.eIdInputView}>
                           <Text style={EquipmentInfoStyles.eIdInput}>
-                            Equipment Id
+                            Write in the equipment Id
                           </Text>
                         </View>
                       </View>
@@ -821,33 +819,11 @@ const EquipmentInfo = ({route}) => {
             </View>
           </TouchableWithoutFeedback>
         </View>
-
-        <TouchableOpacity
-          onPress={() => {
-            setEquipModalVisible(true);
-          }}>
-          <View style={EquipmentInfoStyles.buttonView}>
-            <Text style={EquipmentInfoStyles.editequiptextview}>
-              SUBMIT EQUIPMENT DATA
-            </Text>
-          </View>
-        </TouchableOpacity>
-
         <View style={EquipmentInfoStyles.buttonSubView} />
       </ScrollView>
 
       <View style={EquipmentInfoStyles.buttonSubView2} />
 
-      <TouchableOpacity
-        onPress={() => {
-          setEquipModalVisible(true);
-        }}>
-        <View style={EquipmentInfoStyles.editequipmainview}>
-          <Text style={EquipmentInfoStyles.editequiptextview}>
-            Scan Data Photo
-          </Text>
-        </View>
-      </TouchableOpacity>
 
       {/* ....................................Equpt info modal....................................... */}
     </View>
