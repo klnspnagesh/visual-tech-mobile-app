@@ -11,10 +11,12 @@ import BottomButtons from './BottomButtons/BottomButtons';
 import {
   addParticipant,
   createConversationAsync,
+  deleteCoversation,
   generateVideoToken,
   getContactsAsync,
   getDeviceDetailsList,
   pushnotifcationasync,
+  removeParticipants,
 } from '../../../services/AuthService';
 import {
   CALL_TYPE,
@@ -26,6 +28,8 @@ import {
   PN_BODY,
   ROOM_NAME,
   BEGINCHATERROR,
+  TWILIO_TOKEN,
+  AddTechnician_Values,
 } from '../../../utils/constants';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import TechnicianList from './TechnicianList/TechnicianList';
@@ -34,13 +38,15 @@ import {SubNavigation} from '../../../navigation/SubNavigation';
 import CheckPermissions from '../../../components/organisms/CheckPermissions';
 import Colors from '../../../utils/Colors';
 import {Importance} from 'react-native-push-notification';
+import SelectedTechList from './TechnicianList/SelectedTechList';
+import {Client} from '@twilio/conversations';
 
 const AddTechnician = ({navigation, route}) => {
-  const {type} = route.params;
   const [search, setSearch] = useState('');
   const [chatId, setChatId] = useState('');
   const [techList, setTechList] = useState([]);
   const [tempTechList, setTempTechList] = useState([]);
+  const [selectedPaticipantList, setSelectedPaticipantList] = useState([]);
   const [selectedCallList, setSelectedCallList] = useState([]);
   const [addMemembers, setAddMemembers] = useState(false);
   const [recentCalls, setRecentCalls] = useState(true);
@@ -55,7 +61,8 @@ const AddTechnician = ({navigation, route}) => {
     const deviceDetailsList = await getDeviceDetailsList();
 
     const technicianList = res.filter(
-      item => item.name !== user && item.id !== 'EswarT',
+      item =>
+        item.name !== user && item.id !== AddTechnician_Values.Tech_Filter_Name,
     );
 
     const lastDeviceDetailsByTechnician = {};
@@ -75,14 +82,15 @@ const AddTechnician = ({navigation, route}) => {
       }
     });
 
-    // Extract the values (lastDeviceDetails) from the object to get the final result
     const lastDeviceDetailsList = Object.values(lastDeviceDetailsByTechnician);
 
     setTechList(lastDeviceDetailsList);
     setTempTechList(lastDeviceDetailsList);
     setLoading(false);
   }, []);
-
+  const TwilioClient = Ttoken => {
+    return new Client(Ttoken);
+  };
   useEffect(() => {
     getTechnician();
   }, [getTechnician]);
@@ -131,6 +139,7 @@ const AddTechnician = ({navigation, route}) => {
       }
     }
   };
+
   const addParticipantFun = async (Chattoken, name, item) => {
     const addReceiver = await addParticipant(Chattoken, name);
     if (addReceiver.sucess) {
@@ -138,14 +147,10 @@ const AddTechnician = ({navigation, route}) => {
       const selectedTech = techList.find(
         tech => tech.technician_id === item.technician_id,
       );
+      setSelectedPaticipantList(Plist => [...Plist, selectedTech]);
+      setSelectedCallList(Techlist => [...Techlist, selectedTech.device_id]);
       const filteredTechList = techList.filter(
         device => device.technician_id !== selectedTech.technician_id,
-      );
-      console.log(
-        filteredTechList,
-        techList,
-        selectedCallList,
-        'selectedCallList',
       );
       setTechList(filteredTechList);
       setLoading(false);
@@ -199,7 +204,11 @@ const AddTechnician = ({navigation, route}) => {
         });
         setChatId('');
       } else {
-        Alert.alert('Email Functionality need to be done');
+        ToastAndroid.showWithGravity(
+          AddTechnician_Values.Email_Fun,
+          ToastAndroid.SHORT,
+          ToastAndroid.CENTER,
+        );
       }
     } else {
       ToastAndroid.showWithGravity(
@@ -210,23 +219,62 @@ const AddTechnician = ({navigation, route}) => {
     }
   };
 
+  const onClickRecentCalls = () => {
+    setRecentCalls(!recentCalls);
+    setAddMemembers(!addMemembers);
+  };
+
+  const onClickAddMembers = () => {
+    setRecentCalls(!recentCalls);
+    setAddMemembers(!addMemembers);
+  };
+
+  const removeParticipant = async item => {
+    setLoading(true);
+    if (
+      !techList.some(techItem => techItem.technician_id === item.technician_id)
+    ) {
+      const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
+      const client = TwilioClient(Ttoken);
+      const conversation = await client.getConversationBySid(chatId);
+      const participant = await conversation.getParticipantByIdentity(
+        item.name,
+      );
+      if (conversation._participants.size > 2) {
+        const res = await removeParticipants(conversation.sid, participant.sid);
+        if (res?.sucess) {
+          const filteredTechList = selectedPaticipantList.filter(
+            device => device.technician_id !== item.technician_id,
+          );
+          setSelectedPaticipantList(filteredTechList);
+          setTechList(Plist => [...Plist, item]);
+          setLoading(false);
+        }
+      } else {
+        const res = await deleteCoversation(conversation.sid);
+        if (res?.sucess) {
+          const filteredTechList = selectedPaticipantList.filter(
+            device => device.technician_id !== item.technician_id,
+          );
+          setSelectedPaticipantList(filteredTechList);
+          setTechList(Plist => [...Plist, item]);
+          setLoading(false);
+        }
+      }
+    }
+  };
   return (
     <SafeAreaView style={AddTechnicianStyles.container}>
       <TopTabs
         addMemembers={addMemembers}
         recentCalls={recentCalls}
-        onClickRecentCalls={() => {
-          setRecentCalls(!recentCalls);
-          setAddMemembers(!addMemembers);
-        }}
-        onClickAddMembers={() => {
-          setRecentCalls(!recentCalls);
-          setAddMemembers(!addMemembers);
-        }}
+        typeOfCommunication={route.params.type}
+        onClickRecentCalls={onClickRecentCalls}
+        onClickAddMembers={onClickAddMembers}
       />
       <View style={AddTechnicianStyles.customTextView}>
         <CustomText
-          text={'OTHER MEMBERS OF YOUR ORGANIZATION'}
+          text={AddTechnician_Values.Other_Mem_Organization}
           txtStyle={AddTechnicianStyles.customTextStyle}
         />
       </View>
@@ -262,7 +310,10 @@ const AddTechnician = ({navigation, route}) => {
           )}
         </>
       ) : (
-        <View style={AddTechnicianStyles.recentCallsStyle} />
+        <SelectedTechList
+          techList={selectedPaticipantList}
+          removeParticipant={item => removeParticipant(item)}
+        />
       )}
       <BottomButtons
         cancelButtonFun={cancelButtonFun}

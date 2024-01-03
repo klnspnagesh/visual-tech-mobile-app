@@ -1,6 +1,12 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../../utils/Colors';
-import {FontsFamily, FontsValues} from '../../../../utils/Values';
+import {
+  FlexProps,
+  FontsFamily,
+  FontsValues,
+  JustifyContentProps,
+  alignProps,
+} from '../../../../utils/Values';
 
 export const CommunicationStatusModalStyle = StyleSheet.create({
   statusIcon: {paddingVertical: 5, paddingRight: 5},
@@ -8,25 +14,39 @@ export const CommunicationStatusModalStyle = StyleSheet.create({
     color: Colors.shadow,
     fontSize: FontsValues.SEMIMEDIUM,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    paddingHorizontal: 10,
+    paddingHorizontal: 8,
     paddingVertical: 5,
   },
   statusView: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
     backgroundColor: Colors.customTxInpts,
-    alignItems: 'center',
-    alignSelf: 'flex-end',
+    alignItems: alignProps.ITEMSCENTER,
+    alignSelf: alignProps.FLEXEND,
     borderRadius: 8,
+    width: '100%',
   },
-  modalParent: {height: 150, justifyContent: 'space-around'},
+  modalParent: {
+    height: '100%',
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    width: '100%',
+  },
   modalView: {
-    height: 150,
-    width: 110,
-    alignSelf: 'flex-end',
-    marginTop: 140,
-    marginLeft: '25%',
+    height: '61%',
+    width: '33%',
+    alignSelf: alignProps.FLEXEND,
   },
-  mainView: {width: '91%', height: 190, justifyContent: 'center'},
+  mainView: {
+    width: '97%',
+    height: '40%',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignSelf: alignProps.SELFCENTER,
+  },
   container: {flex: 1, backgroundColor: 'rgba(0,0,0,0.5)'},
+  filterIcon: {
+    width: 15,
+    height: 15,
+    marginVertical: 5,
+    marginRight: 5,
+  },
 });

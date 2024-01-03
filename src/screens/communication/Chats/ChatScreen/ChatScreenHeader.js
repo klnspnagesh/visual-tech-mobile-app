@@ -4,6 +4,7 @@ import {ChatScreenHeaderStyle} from './ChatScreenHeaderStyle';
 import Strings from '../../../../utils/Strings';
 import AvatarOverlay from './AvatarOverlay/AvatarOverlay';
 import {getContactsAsync} from '../../../../services/AuthService';
+import {Job, Telephone_Link} from '../../../../utils/constants';
 
 const BACK_ARROW = require('../../../../assets/Images/ChatBackIcon.png');
 const CALL_ICON = require('../../../../assets/Images/Call.png');
@@ -48,7 +49,7 @@ const ChatScreenHeader = ({userId, conversation, navigation}) => {
           {Strings.SUPPORT_CHAT}
         </Text>
         <Text style={ChatScreenHeaderStyle.secondaryTxt}>
-          Job #000234 • {userId}
+          {Job} • {userId}
         </Text>
       </View>
       <View style={ChatScreenHeaderStyle.rightView}>
@@ -57,7 +58,7 @@ const ChatScreenHeader = ({userId, conversation, navigation}) => {
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() => {
-            Linking.openURL('tel:1234567890');
+            Linking.openURL(Telephone_Link);
           }}>
           <View style={ChatScreenHeaderStyle.callView}>
             <Image
@@ -66,7 +67,7 @@ const ChatScreenHeader = ({userId, conversation, navigation}) => {
             />
           </View>
         </TouchableOpacity>
-        <TouchableOpacity onPress={() => this.sendNotification()}>
+        <TouchableOpacity>
           <View style={ChatScreenHeaderStyle.videocamView}>
             <Image
               source={VIDEO_CAM}
@@ -74,9 +75,7 @@ const ChatScreenHeader = ({userId, conversation, navigation}) => {
             />
           </View>
         </TouchableOpacity>
-        <TouchableOpacity
-          style={ChatScreenHeaderStyle.ellipseView}
-          onPress={() => this.setModalVisible(true)}>
+        <TouchableOpacity style={ChatScreenHeaderStyle.ellipseView}>
           <Image
             source={ELLIPSE}
             style={ChatScreenHeaderStyle.ellipseImageStyle}
