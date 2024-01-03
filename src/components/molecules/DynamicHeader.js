@@ -6,6 +6,7 @@ import {
   Text,
   TouchableOpacity,
   StyleSheet,
+  Dimensions,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {getStatusColor} from '../../utils/StatusColors';
@@ -36,6 +37,9 @@ import DetailHeaderModal from '../../screens/workorderdetails/modals/DetailHeade
 const FilterMain = '../../assets/Images/FilterIcon.png';
 import LibraryFilterModal from '../../screens/library/modals/LibraryFilterModal';
 import {useIsFocused} from '@react-navigation/native';
+import { HandleModeChange } from '../../utils/OrientationChange';
+
+
 
 const DynamicHeader = ({route, navigation, title, handleWoStatusFun}) => {
   const [isInSelection, setIsInSelection] = React.useState(false);
@@ -50,6 +54,7 @@ const DynamicHeader = ({route, navigation, title, handleWoStatusFun}) => {
   const [filterIconVisable, setFilterIconVisable] = React.useState(false);
 
   const isFocused = useIsFocused();
+  let orientation = HandleModeChange();
 
   const handleNewStatusPush = newStatus => {
     setPrevStatus(newStatus.data.status);
@@ -170,7 +175,7 @@ const DynamicHeader = ({route, navigation, title, handleWoStatusFun}) => {
             </TouchableOpacity>
           )}
         </View>
-        <View style={[styles.bottomLine, {borderBottomColor: getColor()}]} />
+        <View style={[styles.bottomLine(orientation), {borderBottomColor: getColor()}]} />
         <WorkFlowHeaderModal
           handleWorkFlowHeaderModal={() =>
             setWorkFlowsHeaderModalVisable(false)
@@ -214,11 +219,12 @@ const DynamicHeader = ({route, navigation, title, handleWoStatusFun}) => {
 };
 export default DynamicHeader;
 
-const styles = StyleSheet.create({
-  bottomLine: {
+const styles = StyleSheet.create(
+  {
+  bottomLine:(orientation)=>({
     borderBottomWidth: 2,
-    width: WINDOWWIDTH,
-  },
+    width:  HandleModeChange() === 'LANDSCAPE' ? Dimensions.get('window').width : WINDOWWIDTH,
+  }),
   jobStatusStyle: {
     alignSelf: alignProps.FLEXEND,
     marginRight: 1,
@@ -248,7 +254,7 @@ const styles = StyleSheet.create({
     fontWeight: FontWeight.BOLD,
   },
   direction: {flexDirection: FlexProps.DIRECTIONROW},
-  backbutton: {marginTop: 2},
+  backbutton: {marginTop:2},
   headerDetails: {marginTop: 45},
   threeViews: {
     flexDirection: FlexProps.DIRECTIONROW,
