@@ -38,6 +38,7 @@ import FileViewer from 'react-native-file-viewer';
 import WoListAttachments from './WoListAttachments';
 
 const WoList = ({item, params, navigation}) => {
+  console.log(item, 'line41');
   const CustNo = item?.Customer?.id;
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
   const [tagViewExpanded, settagViewExpanded] = React.useState(false);

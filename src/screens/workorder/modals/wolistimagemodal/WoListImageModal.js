@@ -33,6 +33,7 @@ import {TOP_TABS_NAVIGATION, LIBRARY} from '../../../../utils/constants';
 import MyPDFViewer from '../../../../components/Pdfview';
 import FileViewer from 'react-native-file-viewer';
 import FastImage from 'react-native-fast-image';
+import NetInfo from '@react-native-community/netinfo';
 
 const closeImg = '../../../../assets/Images/close.png';
 
@@ -46,6 +47,7 @@ export const WoListImageModal = ({
   libProps,
   navigation,
 }) => {
+  console.log(activeObject, 'line49clickedImage');
   const webviewRef = React.useRef(null);
   const [workOrderAttachImage, setWorkOrderAttachImage] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
@@ -63,18 +65,50 @@ export const WoListImageModal = ({
 
   const getWoAttachments = React.useCallback(async () => {
     setLoading(true);
-    const res = await getWorkorderAttachments(
-      imageId,
-      wos_id,
-      wowf_id,
-      custNum,
-      woId,
-      eqptId,
-      user,
-    );
+
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+    let res = [];
+    if (!isConnected) {
+      res = {
+        data: {
+          attachment: activeObject.Original,
+          attachment_name: activeObject.attachment_name,
+          attachment_type: activeObject.file_type,
+          file_type: activeObject.file_type,
+          id: activeObject.id,
+        },
+      };
+      // Handle the case where there is no internet connection
+
+      // You may set an error state or display a message to the user
+      setLoading(false);
+    } else {
+      res = await getWorkorderAttachments(
+        imageId,
+        wos_id,
+        wowf_id,
+        custNum,
+        woId,
+        eqptId,
+        user,
+      );
+    }
+    console.log(res, 'line76specificImage');
     setWorkOrderAttachImage(res.data);
     setLoading(false);
-  }, [imageId, custNum, woId, eqptId, user, wowf_id, wos_id]);
+  }, [
+    activeObject.Original,
+    activeObject.attachment_name,
+    activeObject.file_type,
+    activeObject.id,
+    imageId,
+    wos_id,
+    wowf_id,
+    custNum,
+    woId,
+    eqptId,
+    user,
+  ]);
 
   React.useEffect(() => {
     if (handleImage) {
@@ -294,14 +328,14 @@ export const WoListImageModal = ({
                               /> */}
                             </ImageZoom>
                           </View>
-                        ) : workOrderAttachImage.file_type?.startsWith(
+                        ) : workOrderAttachImage?.file_type?.startsWith(
                             'audio/mp3',
                           ) ? (
                           <TouchableOpacity>
                             <View style={styles.webViewaudioStyle}>
                               <WebView
                                 ref={webviewRef}
-                                source={{uri: workOrderAttachImage.attachment}}
+                                source={{uri: workOrderAttachImage?.attachment}}
                                 injectedJavaScript={`
                                 document.getElementsByTagName("audio")[0].removeAttribute("autoplay"); // this one was the key for me!
                             `}
