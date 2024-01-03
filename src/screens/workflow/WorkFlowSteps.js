@@ -7,6 +7,7 @@ import {
   ScrollView,
   FlatList,
   TextInput,
+  StyleSheet,
   Alert,
 } from 'react-native';
 import {useIsFocused} from '@react-navigation/native';
@@ -29,9 +30,12 @@ import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/O
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import WorkFlowAttachments from './WorkFlowAttachments';
 import AddNoteModal from './WorkFlowModals/AddNoteModal';
+// import AttachMediaModal from './WorkFlowModals/AttachMediaModal';
+// import {PESDK} from 'react-native-photoeditorsdk';
 import CameraModal from './CameraModal';
 import VideoModal from './VideoModal';
 import {SubNavigation} from '../../navigation/SubNavigation';
+// import {VESDK} from 'react-native-videoeditorsdk';
 import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
 import Voice from '@react-native-voice/voice';
 import ImagePicker from 'react-native-image-crop-picker';
@@ -56,11 +60,14 @@ import {
   getWorkFlowsAsync,
 } from '../../services/WorkFlowService';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
+// import AsyncStorage from '@react-native-async-storage/async-storage';
+// import {getWorkorderAttachments} from '../../services/WorkOrderService';
 import RadioForm, {
   RadioButton,
   RadioButtonInput,
   RadioButtonLabel,
 } from 'react-native-simple-radio-button';
+// import {getnotesDetails} from '../../sqlDatabase/LocalDbComponents/DbNotes';
 import {
   ReadFilesFromLocalStorage,
   storeLocalDeviceAttachments,
@@ -83,13 +90,6 @@ const WorkFlowSteps = ({
   sono,
   handleCheckbox,
   jobStatus,
-  AttachContentCheckbox,
-  CompleteFormCheckbox,
-  NumericCheckbox,
-  YesNoCheckbox,
-  DropdownCheckbox,
-  TableCheckbox,
-  CreateEqptCheckbox,
 }) => {
   const [workflownotes, setworkflownotes] = React.useState(
     workorder_workflow_step_notes,
@@ -104,7 +104,6 @@ const WorkFlowSteps = ({
   // const [selectedResponse, setSelectedResponse] = React.useState(null);
 
   const [isDatePickerVisible, setDatePickerVisibility] = React.useState(false);
-  // const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [
     OriginalAndCompressedModalVisible,
     setOriginalAndCompressedModalVisible,
@@ -177,9 +176,8 @@ const WorkFlowSteps = ({
     setlocaldbnotes(x);
   };
 
-  //Need terse code for future
-
   // const NoteSuccess = (val, Item) => {
+
   //   let x = [...localdbnotes];
   //   x[0] = val;
   //   // Item.notes.content = val.content;
@@ -229,9 +227,7 @@ const WorkFlowSteps = ({
         localfileattachmentsoriginal,
         conpanyId,
       );
-    } catch (error) {
-      console.error(error);
-    }
+    } catch (error) {}
     const res = await PostAttachMediaAsync(inpObj);
 
     if (res.success) {
@@ -319,8 +315,6 @@ const WorkFlowSteps = ({
         if (res) {
           setvideoModalVisible(false);
         }
-        //Need  terse commented code for future
-
         // VESDK.openEditor(uri)
         //   .then(async result => {
         //     try {
@@ -1997,7 +1991,7 @@ const WorkFlowSteps = ({
               ''
             )}
 
-            <View style={{marginBottom: 5}}></View>
+            <View style={{marginBottom: 5}} />
           </View>
         ) : ContentTypes.CREATEEQUIPMENT === item.type ? (
           <View style={WorkflowLatestStyles.mainBorderView}>

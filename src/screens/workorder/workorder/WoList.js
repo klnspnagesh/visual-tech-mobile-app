@@ -90,45 +90,6 @@ const WoList = ({item, params, navigation}) => {
     setTagsArr(updateTagArr);
   };
 
-  //Need terse code for future
-
-  // const showPdfFun = async data => {
-  //   if (data.file_path.includes('.pdf')) {
-  //     SubNavigation({
-  //       to: PDFVIEW,
-  //       params: {
-  //         uri: data?.thumbnail,
-  //         file_path: data?.file_path,
-  //         attachment_name: data?.attachment_name,
-  //         file_type: data?.file_type,
-  //       },
-  //       navigation: navigation,
-  //     });
-  //   } else {
-  //     FileViewer.open(data.file_path)
-  //       .then(() => {})
-  //       .catch(error => {});
-  //   }
-  // };
-
-  // const showPdfFun = async data => {
-  //   if (data.file_type.includes('application/pdf')) {
-  //     SubNavigation({
-  //       to: PDFVIEW,
-  //       params: {
-  //         uri: data?.thumbnail,
-  //         file_path: data?.file_type,
-  //         attachment_name: data?.attachment_name,
-  //       },
-  //       navigation: navigation,
-  //     });
-  //   } else {
-  //     FileViewer.open(data.file_path)
-  //       .then(() => {})
-  //       .catch(error => {});
-  //   }
-  // };
-
   const showPdfFun = async data => {
     const res = await getWorkorderAttachments(
       data.id,
@@ -145,8 +106,6 @@ const WoList = ({item, params, navigation}) => {
           to: PDFVIEW,
           params: {
             uri: res.data?.attachment,
-            //Need terse code for future
-
             // file_path: res.data?.file_path,
             // attachment_name: res.data?.attachment_name,
             file_type: res.data?.file_type,
@@ -409,6 +368,7 @@ const WoList = ({item, params, navigation}) => {
                     onPress={async () => {
                       SubNavigation({
                         to: TOP_TABS_NAVIGATION,
+                        // screen: WORK_FLOW,
                         params: {
                           sono: item?.id,
                           custNo: item?.Customer?.id,
@@ -416,6 +376,7 @@ const WoList = ({item, params, navigation}) => {
                           customerDesc: item?.Customer?.description,
                           jobStatus: item?.status,
                           screen: WORK_FLOW,
+                          // attachments: item?.attachments,
                         },
                         navigation: navigation,
                       });

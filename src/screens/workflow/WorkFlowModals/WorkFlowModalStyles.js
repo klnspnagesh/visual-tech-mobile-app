@@ -111,13 +111,15 @@ export const WorkFlowModalStyles = StyleSheet.create({
   customButton2: {
     marginTop: 10,
     flexDirection: FlexProps.DIRECTIONROW,
-    width: '43%',
+    width: '34%',
     alignSelf: alignProps.SELFCENTER,
     backgroundColor: Colors.bgColor,
     height: 35,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
+    borderWidth: 1,
+    borderColor: 'black',
   },
   buttonText: {
     fontSize: FontsValues.SEMISMALL,
@@ -135,7 +137,7 @@ export const WorkFlowModalStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
   },
-  completeWoView: {paddingHorizontal: 15, marginTop: 6},
+  completeWoView: {paddingHorizontal: 15, marginTop: 6, borderColor: 'red'},
   completeWoTxt: {
     textAlign: 'center',
     fontSize: FontsValues.SEMILARGE,

@@ -319,13 +319,14 @@ export default {
   SELECTCOMMETHOD: 'Please select your communication method',
   TRANSACTIONLOG: 'Transaction Log',
 
-  EMAIL_FUN_DONE: 'Email Functionality need to be done',
-  OTHER_MEMBERS: 'OTHER MEMBERS OF YOUR ORGANIZATION',
-
   CUST_WO_HISTORY: 'CUST_WO_HISTORY',
   EQUIPMENT_INFO: 'EQUIPMENT_INFO',
   EQUIPMENT_LIBRARY: 'EQUIPMENT_LIBRARY',
   EQUIPMENT_NOTES: 'EQUIPMENT_NOTES',
   EQUIPMENT_WORKFLOWS: 'EQUIPMENT_WORKFLOWS',
   TOP_EQUIP_TABS_NAVIGATION: 'TOP_EQUIP_TABS_NAVIGATION',
+  EmailFunctionality: 'Email Functionality need to be done',
+  OTHERMEMBERS: 'OTHER MEMBERS OF YOUR ORGANIZATION',
+
+  CustHyst: 'Cust Work Order History',
 };

@@ -11,10 +11,10 @@ const insertWorkorderlistFn = async route => {
   const user = await getUserFromStorageAsync(Strings.EMPID);
   const date = moment(new Date()).format(FilterOfflineDate);
 
+  //Need this code
+
   // const syncingworkorders = await getSpecificWorkOrdersAsync(user, date);
-  // console.log(syncingworkorders, 'line19op');
   // await syncingworkorders.data.workorders.map(async (item, index) => {
-  //   console.log(item, 'line14');
   // return new Promise(async (resolve, reject) => {
   try {
     db.transaction(async tx => {
@@ -37,7 +37,6 @@ const insertWorkorderlistFn = async route => {
         ],
 
         async (tx, results) => {
-          console.log(route, 'line40data');
           await insertnotestoDb(route?.notes);
           await inserttaglistFn(route?.tags);
         },

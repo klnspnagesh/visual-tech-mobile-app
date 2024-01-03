@@ -13,7 +13,7 @@ import {
   JustifyContentProps,
 } from '../utils/Values';
 import {Dimensions, SafeAreaView, StyleSheet} from 'react-native';
-import {Image, Alert} from 'react-native';
+import {Image} from 'react-native';
 import {
   WORK_ORDER_DETAILS,
   WORK_FLOW,
@@ -179,21 +179,38 @@ const [orientation,setOrientation] = React.useState(null);
       const paramspath = route?.params?.params
         ? route.params.params.sono
         : route.params.sono;
-      try {
-        const user = await getUserFromStorageAsync(Strings.EMPID);
 
-        //workorder table record is present
-        const resDownload = await getDownloadData(user, paramspath);
-        await Promise.all([
-          insertWorkorderWorkflows(resDownload?.data?.woWorkflow),
-          insertWorkorderWorkflowstep(resDownload?.data?.woWorkflowStep),
-        ]);
-        await addAttachmentsfromServer(resDownload?.data?.attachmentResponse);
-        setLoading(false);
-        setFocusEffectCompleted(true);
-      } catch (error) {
-        setLoading(false);
-      }
+      db.transaction(async tx => {
+        tx.executeSql(
+          'SELECT work_order_id FROM work_order WHERE work_order_id = ?',
+          [paramspath],
+          async (tx, results) => {
+            try {
+              const count = results.rows.length;
+              if (count === 0) {
+                const user = await getUserFromStorageAsync(Strings.EMPID);
+                const resDownload = await getDownloadData(user, paramspath);
+                await Promise.all([
+                  insertWorkorderlistFn(resDownload?.data),
+                  insertWorkorderWorkflows(resDownload?.data?.woWorkflow),
+                  insertWorkorderWorkflowstep(
+                    resDownload?.data?.woWorkflowStep,
+                  ),
+                ]);
+
+                await addAttachmentsfromServer(
+                  resDownload?.data?.attachmentResponse,
+                );
+              }
+            } catch (error) {
+              setLoading(false);
+            } finally {
+              setLoading(false);
+              setFocusEffectCompleted(true);
+            }
+          },
+        );
+      });
     };
 
     fetchData();

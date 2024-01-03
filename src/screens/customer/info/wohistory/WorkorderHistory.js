@@ -214,7 +214,7 @@ const WorkorderHistory = ({navigation, route}) => {
       <Header
         IconWidth={IconSizes.SMALL}
         IconHeight={IconSizes.SMALL}
-        headerText={'Cust Work Order History'}
+        headerText={Strings.CustHyst}
         headerStyle={Workorderstyles.headerStyle}
         textColor={Colors.shadow}
         textSize={FontsValues.SEMILARGE}
@@ -262,8 +262,8 @@ const WorkorderHistory = ({navigation, route}) => {
   );
 };
 
-export default WorkorderHistory;
-
 const styles = StyleSheet.create({
   safeMainView: {marginTop: 14},
 });
+
+export default WorkorderHistory;

@@ -52,6 +52,7 @@ const DynamicHeader = ({route, navigation, title, handleWoStatusFun}) => {
   const [libraryHeaderModalVisable, setLibraryHeaderModalVisable] =
     React.useState(false);
   const [filterIconVisable, setFilterIconVisable] = React.useState(false);
+
   const isFocused = useIsFocused();
   let orientation = HandleModeChange();
 

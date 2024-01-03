@@ -273,8 +273,8 @@ const Communication = ({route, navigation}) => {
         width={SearchDimensions.WIDTH}
         height={SearchDimensions.HEIGHT}
         onChangeText={text => searchFilterFunction(text)}
-        borderWidth={1}
         backgroundColor={Colors.searchbgColor}
+        borderWidth={1}
         borderColor={'grey'}
         borderBottomColor={'none'}
         borderBottomWidth={1}

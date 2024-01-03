@@ -47,6 +47,9 @@ const Header = ({
   // const [shouldChangeIcons, setShouldChangeIcons] = useState(loading);
   // const [preAuthTracker, setPreAuthTracker] = useState(false);
   let orientation = HandleModeChange();
+
+  // need this code for offline sync and download indicator for future use
+
   // useEffect(() => {
   //   setShouldChangeIcons(loading && preAuthTracker);
   //   const intervalId = setInterval(async () => {
