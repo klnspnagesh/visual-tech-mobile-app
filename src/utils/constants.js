@@ -251,3 +251,11 @@ export const Com_Status_Modal_Values = {
 
 export const Req_Failed_Status = 'Request failed with status ';
 export const BEARER_VALUE = 'Bearer';
+
+export const BottomTabValues = {
+  Chat_Focused: 'chatbubble',
+  CHat_NotFocused: 'chatbubble-outline',
+  Media_Focused: 'book',
+  Media_NotFocused: 'book-outline',
+  DeviceId: 'DeviceId',
+};

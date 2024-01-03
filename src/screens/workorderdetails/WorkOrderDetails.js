@@ -171,23 +171,29 @@ const WorkOrderDetails = ({route, navigation}) => {
     const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
     const client = TwilioClient(Ttoken);
     const conversationList = (await client.getSubscribedConversations()).items;
+    const targetConversation = conversationList.filter(conversation => {
+      if (conversation.attributes.wono === JSON.parse(sono)) {
+        return conversation;
+      }
+    });
     let inpObj = {
       user: EMAIL,
       password: PASSWORD,
     };
+    console.log(conversationList, 'conversationList');
     const res = await readMailsFromCust(inpObj);
     let emailArr = res?.data?.emails?.sort(
       (a, b) => new Date(b.date) - new Date(a.date),
     );
     emailArr = emailArr === undefined ? [] : emailArr;
-    const conversationArr = conversationList.sort(
+    const conversationArr = targetConversation.sort(
       (a, b) => new Date(b.dateCreated) - new Date(a.dateCreated),
     );
     let communicationArr = [...conversationArr, ...emailArr];
 
     setDataArr(communicationArr);
     setLoading(false);
-  }, []);
+  }, [sono]);
 
   const TwilioClient = Ttoken => {
     return new Client(Ttoken);
@@ -719,7 +725,10 @@ const WorkOrderDetails = ({route, navigation}) => {
                         onPress={() =>
                           navigation.navigate(BOTTOM_TAB_NAVIGATION, {
                             screen: Strings.COMMUNICATION,
-                            params: {ConArr: dataArr},
+                            params: {
+                              ConArr: dataArr,
+                              sono: sono,
+                            },
                           })
                         }>
                         <Image

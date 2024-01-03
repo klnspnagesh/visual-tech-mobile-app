@@ -6,11 +6,10 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import Search from '../../workorder/search/Search';
 import {SearchDimensions} from '../../../utils/Values';
 import Strings from '../../../utils/Strings';
-import {Alert, ToastAndroid, View} from 'react-native';
+import {ToastAndroid, View} from 'react-native';
 import BottomButtons from './BottomButtons/BottomButtons';
 import {
   addParticipant,
-  createConversationAsync,
   deleteCoversation,
   generateVideoToken,
   getContactsAsync,
@@ -110,6 +109,7 @@ const AddTechnician = ({navigation, route}) => {
     setSearch(text);
     setLoading(false);
   };
+
   const addTechnicianFun = async item => {
     setLoading(true);
     const name = item.name;
@@ -126,12 +126,17 @@ const AddTechnician = ({navigation, route}) => {
     } else {
       if (chatId.length === 0) {
         const user = await getUserFromStorageAsync(EMP_NAME);
-        const res = await createConversationAsync(name);
-        if (res.sucess) {
-          setChatId(res.token);
-          const addSender = await addParticipant(res.token, user);
+        const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
+        const client = TwilioClient(Ttoken);
+        const res = await client.createConversation({
+          attributes: {wono: JSON.parse(route?.params?.sono)},
+          friendlyName: `Support Chat with ${name}`,
+        });
+        if (res?.sid) {
+          setChatId(res.sid);
+          const addSender = await addParticipant(res.sid, user);
           if (addSender.sucess) {
-            addParticipantFun(res.token, name, item);
+            addParticipantFun(res.sid, name, item);
           }
         }
       } else {
@@ -143,7 +148,11 @@ const AddTechnician = ({navigation, route}) => {
   const addParticipantFun = async (Chattoken, name, item) => {
     const addReceiver = await addParticipant(Chattoken, name);
     if (addReceiver.sucess) {
-      Alert.alert(addReceiver.sucess);
+      ToastAndroid.showWithGravity(
+        addReceiver.sucess,
+        ToastAndroid.SHORT,
+        ToastAndroid.CENTER,
+      );
       const selectedTech = techList.find(
         tech => tech.technician_id === item.technician_id,
       );
@@ -199,7 +208,7 @@ const AddTechnician = ({navigation, route}) => {
       } else if (route.params.type === CHAT_TYPE) {
         SubNavigation({
           to: CHATSCREEN,
-          params: {chatId: chatId},
+          params: {chatId: chatId, wono: JSON.parse(route?.params?.sono)},
           navigation: navigation,
         });
         setChatId('');
