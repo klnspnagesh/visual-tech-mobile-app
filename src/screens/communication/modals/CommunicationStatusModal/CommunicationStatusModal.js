@@ -8,7 +8,11 @@ import {
 } from 'react-native';
 import React from 'react';
 import {CommunicationStatusModalStyle} from './CommunicationStatusModalStyle';
-import {ComStatus} from '../../../../utils/constants';
+import {
+  ComStatus,
+  Com_Status_Modal_Values,
+  ModalProperties,
+} from '../../../../utils/constants';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {IconSizes} from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
@@ -75,10 +79,11 @@ const CommunicationStatusModal = ({
     }
     handleWOListByStatus(statusArr);
   };
+
   return (
     <View>
       <Modal
-        animationType="fade"
+        animationType={ModalProperties.ANIMATIONFADE}
         transparent={true}
         visible={Visible}
         onRequestClose={closeModal}>
@@ -100,27 +105,17 @@ const CommunicationStatusModal = ({
                       />
                     </View>
                   </TouchableOpacity>
-                  <TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => statusSelectFun(ComStatus.READ)}>
                     <View style={CommunicationStatusModalStyle.statusView}>
                       <Text style={CommunicationStatusModalStyle.statusText}>
                         {ComStatus.READ}
                       </Text>
                       <Icon
-                        name={isTodo === false ? 'ellipse-outline' : 'ellipse'}
-                        size={IconSizes.SMALL}
-                        color={Colors.grey35}
-                        style={CommunicationStatusModalStyle.statusIcon}
-                      />
-                    </View>
-                  </TouchableOpacity>
-                  <TouchableOpacity>
-                    <View style={CommunicationStatusModalStyle.statusView}>
-                      <Text style={CommunicationStatusModalStyle.statusText}>
-                        {ComStatus.UNREAD}
-                      </Text>
-                      <Icon
                         name={
-                          isInProgress === false ? 'ellipse-outline' : 'ellipse'
+                          isTodo === false
+                            ? Com_Status_Modal_Values.ellipse_outline_Icon
+                            : Com_Status_Modal_Values.ellipse_Icon
                         }
                         size={IconSizes.SMALL}
                         color={Colors.grey35}
@@ -128,27 +123,53 @@ const CommunicationStatusModal = ({
                       />
                     </View>
                   </TouchableOpacity>
-                  <TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => statusSelectFun(ComStatus.UNREAD)}>
                     <View style={CommunicationStatusModalStyle.statusView}>
                       <Text style={CommunicationStatusModalStyle.statusText}>
-                        {ComStatus.VOICEMAILS}
+                        {ComStatus.UNREAD}
                       </Text>
                       <Icon
-                        name={isHold === false ? 'ellipse-outline' : 'ellipse'}
+                        name={
+                          isInProgress === false
+                            ? Com_Status_Modal_Values.ellipse_outline_Icon
+                            : Com_Status_Modal_Values.ellipse_Icon
+                        }
                         size={IconSizes.SMALL}
                         color={Colors.grey35}
                         style={CommunicationStatusModalStyle.statusIcon}
                       />
                     </View>
                   </TouchableOpacity>
-                  <TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => statusSelectFun(ComStatus.VOICEMAILS)}>
+                    <View style={CommunicationStatusModalStyle.statusView}>
+                      <Text style={CommunicationStatusModalStyle.statusText}>
+                        {ComStatus.VOICEMAILS}
+                      </Text>
+                      <Icon
+                        name={
+                          isHold === false
+                            ? Com_Status_Modal_Values.ellipse_outline_Icon
+                            : Com_Status_Modal_Values.ellipse_Icon
+                        }
+                        size={IconSizes.SMALL}
+                        color={Colors.grey35}
+                        style={CommunicationStatusModalStyle.statusIcon}
+                      />
+                    </View>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => statusSelectFun(ComStatus.MISSEDCALLS)}>
                     <View style={CommunicationStatusModalStyle.statusView}>
                       <Text style={CommunicationStatusModalStyle.statusText}>
                         {ComStatus.MISSEDCALLS}
                       </Text>
                       <Icon
                         name={
-                          isCompleted === false ? 'ellipse-outline' : 'ellipse'
+                          isCompleted === false
+                            ? Com_Status_Modal_Values.ellipse_outline_Icon
+                            : Com_Status_Modal_Values.ellipse_Icon
                         }
                         size={IconSizes.SMALL}
                         color={Colors.grey35}

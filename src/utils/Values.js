@@ -176,6 +176,7 @@ export const alignProps = {
   ITEMSCENTER: 'center',
   SELFCENTER: 'center',
   FLEXEND: 'flex-end',
+  FLEXSTART: 'flex-start',
   SPACEBETWEEN: 'space-between',
   SPACEAROUND: 'space-around',
   UPPERCASE: 'uppercase',

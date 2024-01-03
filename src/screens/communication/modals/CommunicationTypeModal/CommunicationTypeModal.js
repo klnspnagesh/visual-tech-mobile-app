@@ -8,7 +8,11 @@ import {
   Image,
 } from 'react-native';
 import {CommunicationTypeModalStyle} from './CommunicationTypeModalStyle';
-import {ComType} from '../../../../utils/constants';
+import {
+  ComType,
+  Com_Status_Modal_Values,
+  ModalProperties,
+} from '../../../../utils/constants';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {IconSizes} from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
@@ -51,7 +55,11 @@ const CommunicationTypeModal = ({Visible, closeModal, handleCommType}) => {
         <View style={CommunicationTypeModalStyle.statusView}>
           <Text style={CommunicationTypeModalStyle.statusText}>{type}</Text>
           <Icon
-            name={isTypeSelected(type) ? 'ellipse' : 'ellipse-outline'}
+            name={
+              isTypeSelected(type)
+                ? Com_Status_Modal_Values.ellipse_Icon
+                : Com_Status_Modal_Values.ellipse_outline_Icon
+            }
             size={IconSizes.SMALL}
             color={Colors.grey35}
             style={CommunicationTypeModalStyle.statusIcon}
@@ -62,7 +70,7 @@ const CommunicationTypeModal = ({Visible, closeModal, handleCommType}) => {
 
   return (
     <Modal
-      animationType="fade"
+      animationType={ModalProperties.ANIMATIONFADE}
       transparent={true}
       visible={Visible}
       onRequestClose={closeModal}>

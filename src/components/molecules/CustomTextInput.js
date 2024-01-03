@@ -2,7 +2,8 @@ import {View, Text, TextInput, StyleSheet, Image} from 'react-native';
 import React from 'react';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../utils/Colors';
-import {AttachmentDimensions} from '../../utils/Values';
+import {AttachmentDimensions, JustifyContentProps} from '../../utils/Values';
+import {CustomTextInput_Values} from '../../utils/constants';
 
 const CustomTextInput = ({
   placeholder,
@@ -21,6 +22,7 @@ const CustomTextInput = ({
   imageurl,
   editable,
   multiline,
+  placeholderTextColor,
 }) => {
   return (
     <View style={style}>
@@ -35,7 +37,9 @@ const CustomTextInput = ({
         {isError === true && <Text style={errorStyle}>{errorText}</Text>}
         <TextInput
           placeholder={placeholder}
-          placeholderTextColor={Colors.plcTxtColor}
+          placeholderTextColor={
+            placeholderTextColor ? placeholderTextColor : Colors.plcTxtColor
+          }
           style={inputStyle}
           onChangeText={onChangeText}
           value={value}
@@ -61,15 +65,17 @@ export default CustomTextInput;
 
 const styles = StyleSheet.create({
   inputanderror: pwdIcon => ({
-    width: pwdIcon ? '80%' : '90%',
-    justifyContent: 'space-around',
+    width: pwdIcon
+      ? CustomTextInput_Values.width80
+      : CustomTextInput_Values.width90,
+    justifyContent: JustifyContentProps.SPACEAROUND,
   }),
   imagestyle: {
-    height: 23,
-    width: 20,
-    marginTop: 5,
+    height: CustomTextInput_Values.imagestyle_heigth,
+    width: CustomTextInput_Values.imagestyle_width,
+    marginTop: CustomTextInput_Values.imagestyle_marginTop,
   },
   iconStyle: {
-    marginTop: 10,
+    marginTop: CustomTextInput_Values.iconStyle_marginTop,
   },
 });
