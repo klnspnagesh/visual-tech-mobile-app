@@ -241,6 +241,10 @@ const Communication = ({route, navigation}) => {
     sortByDateList(searchResults);
   };
 
+  const handleWOListByStatus = () => {
+    /* Need to do R&D on this Functionality */
+  };
+
   const navToAddTechnicianCall = () => {
     SubNavigation({
       to: ADDTECHNICIAN,
@@ -373,6 +377,7 @@ const Communication = ({route, navigation}) => {
       <CommunicationStatusModal
         Visible={cStatusModal}
         closeModal={() => setCStatusModal(false)}
+        handleWOListByStatus={handleWOListByStatus}
       />
       <CallConfirmationModal
         closeModal={callConfirmationFun}
