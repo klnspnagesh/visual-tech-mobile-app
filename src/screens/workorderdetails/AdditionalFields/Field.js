@@ -1,7 +1,7 @@
 import React from 'react';
 import {View, Text, TextInput, StyleSheet} from 'react-native';
-import {WINDOWWIDTH} from '../../../utils/constants';
-import Colors from '../../../utils/Colors';
+// import {WINDOWWIDTH} from '../../../utils/constants';
+// import Colors from '../../../utils/Colors';
 import { HandleModeChange } from '../../../utils/OrientationChange';
 
 const Field = ({field}) => {
@@ -57,10 +57,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: '100%',
     height: 40,
-    backgroundColor:'red'
   },
   extraField: {
-    width: 133,
+    width: '30%',
     height: 64,
     fontFamily: 'Sofia Pro',
     fontStyle: 'normal',
@@ -75,15 +74,10 @@ const styles = StyleSheet.create({
   selfTextField: {
     display: 'flex',
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
     gap: 10,
-    width: '50%',
-    height: 33, // Reduced height
-    // borderWidth: 1,
+    width: '60%',
+    height: 36, // Reduced height
     backgroundColor: '#F4F4F4',
-    // ,
-    // borderColor: '#CCCCCC',
     borderRadius: 5,
   },
 
@@ -94,10 +88,11 @@ const styles = StyleSheet.create({
     fontSize: 12,
     borderRadius: 5,
     letterSpacing: 0.01,
-    // alignSelf:'left',
+    paddingLeft:12,
+    // alignSelf:'flex-start',
     // color: '#3A3D41',
     // width: (WINDOWWIDTH * 50) / 100,
-    height: 33,
+    // height: 33,
     // backgroundColor: '#F4F4F4', // Gray background color
     // padding: 7,
      // Adjust padding as needed

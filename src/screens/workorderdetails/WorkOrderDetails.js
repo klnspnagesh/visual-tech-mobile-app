@@ -1,3 +1,4 @@
+/* eslint-disable react-native/no-inline-styles */
 import React, {useCallback, useEffect, useState} from 'react';
 import {
   View,
@@ -6,7 +7,7 @@ import {
   TouchableOpacity,
   Image,
   FlatList,
-  Dimensions,
+  // Dimensions,
 } from 'react-native';
 import {
   Collapse,
@@ -57,7 +58,7 @@ import {readMailsFromCust} from '../../services/AuthService';
 import {Client} from '@twilio/conversations';
 import SelectComTypeModal from './modals/SelectComTypeModal';
 import AdditionalFields from './AdditionalFields/AdditionalFields';
-import { HandleModeChange } from '../../utils/OrientationChange';
+// import { HandleModeChange } from '../../utils/OrientationChange';
 
 const WorkOrderDetails = ({route, navigation}) => {
   const {sono, custNo, customerName, selectedNoteId, jobStatus, description} =
@@ -99,7 +100,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [internetConnection, setinternetConnection] = React.useState(false);
   const [additionalFields, setAdditionalFields] = React.useState(false);
   const [additionalFieldsRes, setAdditionalFieldsRes] = React.useState([]);
-  let orientation = HandleModeChange();
+  // let orientation = HandleModeChange();
 
   NetInfo.fetch().then(state => {
     setinternetConnection(state.isConnected);
@@ -588,7 +589,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                   placeholderTextColor={Colors.detailsSearch}
                   value={search}
                   // : (WINDOWWIDTH * 95) / 100
-                  // orientation === 'LANDSCAPE' ? 
+                  // orientation === 'LANDSCAPE' ?
                   width={ '90%' }
                   height={SearchDimensions.HEIGHT}
                   backgroundColor={Colors.searchbgColor}

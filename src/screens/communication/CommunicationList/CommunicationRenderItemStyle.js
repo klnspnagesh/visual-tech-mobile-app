@@ -3,7 +3,7 @@ import {FontsFamily, FontsValues} from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {COM_TAB} from '../../../utils/constants';
 
-const windowWidth = Dimensions.get('window').width;
+// const windowWidth = Dimensions.get('window').width;
 const windowHeight = Dimensions.get('window').height;
 
 export const CommunicationRenderItemStyle = StyleSheet.create({
@@ -76,7 +76,9 @@ export const CommunicationRenderItemStyle = StyleSheet.create({
     alignSelf: 'center',
     paddingHorizontal: page === COM_TAB ? 10 : 5,
     justifyContent: 'center',
-    width: page === COM_TAB ? (windowWidth * 95) / 100 : windowWidth,
+    width: '100%',
+    /** below line is useful for another functionality dont remove it */
+    // page === COM_TAB ? (windowWidth * 95) / 100 : windowWidth,
   }),
   userIconStyle: {width: 35, height: 35},
   smallIconStyle: {width: 8, height: 10},
