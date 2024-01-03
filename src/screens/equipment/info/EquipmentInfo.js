@@ -12,7 +12,6 @@ import moment from 'moment';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import {Dropdown} from 'react-native-element-dropdown';
 import {Checkbox} from 'react-native-paper';
-import {FontsFamily} from '../../../utils/Values';
 import EquipmentInfoStyles from './EquipmentInfoStyles';
 
 const EqCondition = [
@@ -521,7 +520,7 @@ const EquipmentInfo = ({route}) => {
                             </Text>
                           </View>
                           <View style={EquipmentInfoStyles.safeIssueBox}>
-                            <Checkbox 
+                            <Checkbox
                               status={isSelected ? 'checked' : 'unchecked'}
                               onPress={() => {
                                 setSelection(!isSelected);
@@ -825,7 +824,6 @@ const EquipmentInfo = ({route}) => {
 
       <View style={EquipmentInfoStyles.buttonSubView2} />
 
-     
 
       {/* ....................................Equpt info modal....................................... */}
     </View>

@@ -475,7 +475,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     justifyContent: 'space-around',
     paddingHorizontal: 10,
   },
-  priSerText : {fontFamily: FontsFamily.SOFIAPROBOLD, 
+  priSerText : {fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: 17,
     color:'black',
   },
@@ -881,6 +881,6 @@ const EquipmentInfoStyles = StyleSheet.create({
     marginTop:5,
     fontSize:20,
     fontWeight:'800',
-  }
+  },
 });
 export default EquipmentInfoStyles;
