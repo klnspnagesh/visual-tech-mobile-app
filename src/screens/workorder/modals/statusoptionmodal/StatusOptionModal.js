@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
   View,
+  StyleSheet,
 } from 'react-native';
 import React, {useState} from 'react';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -12,7 +13,6 @@ import {StatusOptionModalStyle} from './StatusOptionModalStyle';
 import {Status} from '../../../../utils/constants';
 import Colors from '../../../../utils/Colors';
 import {IconSizes} from '../../../../utils/Values';
-import {FilterStyles} from '../../filters/FilterStyles';
 
 const FilterMain = '../../../../assets/Images/FilterIcon.png';
 
@@ -34,7 +34,7 @@ const StatusOptionModal = ({Visible, closeModal, handleWOListByStatus}) => {
 
   const renderStatusButton = status => (
     <TouchableOpacity
-      style={{marginTop: 12}}
+      style={styles.renderStatusTuchView}
       onPress={() => toggleStatus(status)}>
       <View style={StatusOptionModalStyle.statusView}>
         <Text style={StatusOptionModalStyle.statusText}>{status}</Text>
@@ -95,3 +95,7 @@ const StatusOptionModal = ({Visible, closeModal, handleWOListByStatus}) => {
 };
 
 export default StatusOptionModal;
+
+const styles = StyleSheet.create({
+  renderStatusTuchView: {marginTop: 12},
+});

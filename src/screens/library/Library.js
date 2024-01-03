@@ -14,18 +14,12 @@ import FileViewer from 'react-native-file-viewer';
 import {
   SearchDimensions,
   FontsFamily,
-  JustifyContentProps,
-  FlexProps,
   IconSizes,
   IconNames,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
-import WorkorderList from '../workorder/workorder/WorkorderList';
 import Loader from '../../utils/Loader';
-import {
-  getPreviousWoList,
-  getWorkorderAttachments,
-} from '../../services/WorkOrderService';
+import {getWorkorderAttachments} from '../../services/WorkOrderService';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {LibraryCategories} from '../../utils/Values';
 import {workorderListAsync} from '../../services/AuthService';
@@ -34,7 +28,6 @@ import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import moment from 'moment';
 import {FilterDate, PDFVIEW} from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
-import MyPDFViewer from '../../components/Pdfview';
 
 const Library = ({route, navigation}) => {
   const isFocused = useIsFocused();
@@ -52,7 +45,6 @@ const Library = ({route, navigation}) => {
   const [yExpanded, setyExpanded] = React.useState(true);
   const [NotesExpanded, setNotesExpanded] = React.useState(false);
   const [loading, setLoading] = React.useState(true);
-  const [previousWorkorders, setPreviousWorkorders] = React.useState('');
   const [search, setSearch] = React.useState('');
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
@@ -123,8 +115,6 @@ const Library = ({route, navigation}) => {
           to: PDFVIEW,
           params: {
             uri: res.data?.attachment,
-            // file_path: res.data?.file_path,
-            // attachment_name: res.data?.attachment_name,
             file_type: res.data?.file_type,
           },
           navigation: navigation,
@@ -140,15 +130,13 @@ const Library = ({route, navigation}) => {
   const getPreviousWorkorders = React.useCallback(async () => {
     setLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
-    // const res = await getPreviousWoList(
-    //   user,
-    //   moment().format(FilterDate),
-    //   moment().format(FilterDate),
-    // );
+    const EWDateL = await getUserFromStorageAsync('EWDate');
+    const LSDateL = await getUserFromStorageAsync('LSDate');
+
     const response = await workorderListAsync(
       user,
-      moment().format(FilterDate),
-      moment().format(FilterDate),
+      LSDateL ? LSDateL : moment().format(FilterDate),
+      EWDateL ? EWDateL : moment().format(FilterDate),
     );
     let attachments = response?.WorkOrderList?.find(
       order => order?.id === route?.params?.sono,
@@ -166,11 +154,6 @@ const Library = ({route, navigation}) => {
     );
     setGalleryAttachments(galleryAttach);
     setDocAttachments(docAttach);
-    // setPreviousWorkorders(
-    //   res?.PreviousWorkorders?.filter(
-    //     workorder => workorder?.id !== route?.params?.sono,
-    //   ),
-    // );
     setLoading(false);
   }, [route?.params?.sono]);
 
@@ -243,10 +226,8 @@ const Library = ({route, navigation}) => {
                       color={Colors.shadow}
                       style={LibraryStyles.forwardIcon}
                     />
-                    <Icon
-                      name={IconNames.IMAGES}
-                      size={IconSizes.SEMISMALL}
-                      color={Colors.black}
+                    <Image
+                      source={require('../../assets/Images/recent.png')}
                       style={LibraryStyles.forwardIcon}
                     />
                     <Text style={LibraryStyles.typeText}>
@@ -278,10 +259,8 @@ const Library = ({route, navigation}) => {
                       color={Colors.shadow}
                       style={LibraryStyles.forwardIcon}
                     />
-                    <Icon
-                      name={IconNames.IMAGES}
-                      size={IconSizes.SEMISMALL}
-                      color={Colors.black}
+                    <Image
+                      source={require('../../assets/Images/GalleryLib.png')}
                       style={LibraryStyles.forwardIcon}
                     />
                     <Text style={LibraryStyles.typeText}>
@@ -401,10 +380,8 @@ const Library = ({route, navigation}) => {
                       color={Colors.shadow}
                       style={LibraryStyles.forwardIcon}
                     />
-                    <Icon
-                      name={IconNames.IMAGES}
-                      size={IconSizes.SEMISMALL}
-                      color={Colors.black}
+                    <Image
+                      source={require('../../assets/Images/DocumentLib.png')}
                       style={LibraryStyles.forwardIcon}
                     />
                     <Text style={LibraryStyles.typeText}>
@@ -491,56 +468,6 @@ const Library = ({route, navigation}) => {
               </View>
             </CollapseBody>
           </Collapse>
-
-          {/* <Collapse
-          isExpanded={!NotesExpanded}
-          onToggle={isExpanded => setNotesExpanded(isExpanded)}>
-          <CollapseHeader>
-            <View style={{justifyContent: JustifyContentProps.CONTENTCENTER}}>
-              <TouchableOpacity
-                onPress={() => funExpand(Strings.WODETAILSNOTES)}
-                style={{}}>
-                <View
-                  style={{
-                    flexDirection: FlexProps.DIRECTIONROW,
-                    justifyContent: JustifyContentProps.SPACEBETWEEN,
-                  }}>
-                  <View
-                    style={{
-                      flexDirection: FlexProps.DIRECTIONROW,
-                    }}>
-                    <Icon
-                      name={
-                        !NotesExpanded
-                          ? Strings.CHEVRONDOWNOUTLINE
-                          : Strings.CHEVRONFORWARDOUTLINE
-                      }
-                      size={IconSizes.LARGE}
-                      color={Colors.shadow}
-                      style={LibraryStyles.icon}
-                    />
-                    <Text style={LibraryStyles.subText}>
-                      {Strings.LIBRARYHIST} ({previousWorkorders?.length ?? 0})
-                    </Text>
-                  </View>
-
-                  <View style={LibraryStyles.onLine} />
-                </View>
-              </TouchableOpacity>
-            </View>
-          </CollapseHeader>
-          <CollapseBody>
-            {loading === false ? (
-              <WorkorderList
-                workorderList={previousWorkorders}
-                params={{...route?.params, cookies: true}}
-                navigation={navigation}
-              />
-            ) : (
-              <Loader />
-            )}
-          </CollapseBody>
-        </Collapse> */}
           <View style={LibraryStyles.bottomLineTop} />
         </ScrollView>
       ) : (
