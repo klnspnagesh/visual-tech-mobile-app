@@ -124,15 +124,15 @@ const Workorderstyles = StyleSheet.create({
     color: Colors.red,
     letterSpacing: LettersSpacing.EMSMALLWide,
   },
-  woView: {
+  woView:(orientation)=>({
     alignSelf: alignProps.SELFCENTER,
     marginTop: 10,
     borderWidth: 2,
     borderColor: Colors.bgColor,
-    width: (WINDOWWIDTH * 96) / 100,
+    width:orientation === 'LANDSCAPE' ? '96%' : (WINDOWWIDTH * 96) / 100,
     borderRadius: 10,
     paddingVertical: 5,
-  },
+  }),
   woNameText: {
     fontSize: FontsValues.MEDIUM,
     color: Colors.black2,
