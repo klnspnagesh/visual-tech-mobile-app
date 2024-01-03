@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Image,
   FlatList,
+  Dimensions,
 } from 'react-native';
 import {
   Collapse,
@@ -59,6 +60,7 @@ import {readMailsFromCust} from '../../services/AuthService';
 import {Client} from '@twilio/conversations';
 import SelectComTypeModal from './modals/SelectComTypeModal';
 import AdditionalFields from './AdditionalFields/AdditionalFields';
+import { HandleModeChange } from '../../utils/OrientationChange';
 
 const WorkOrderDetails = ({route, navigation}) => {
   const {sono, custNo, customerName, selectedNoteId, jobStatus, description} =
@@ -100,6 +102,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [internetConnection, setinternetConnection] = React.useState(false);
   const [additionalFields, setAdditionalFields] = React.useState(false);
   const [additionalFieldsRes, setAdditionalFieldsRes] = React.useState([]);
+  let orientation = HandleModeChange();
 
   NetInfo.fetch().then(state => {
     setinternetConnection(state.isConnected);
@@ -587,7 +590,9 @@ const WorkOrderDetails = ({route, navigation}) => {
                   placeholder={Strings.SEARCHEQPT}
                   placeholderTextColor={Colors.detailsSearch}
                   value={search}
-                  width={(WINDOWWIDTH * 95) / 100}
+                  // : (WINDOWWIDTH * 95) / 100
+                  // orientation === 'LANDSCAPE' ? 
+                  width={ '90%' }
                   height={SearchDimensions.HEIGHT}
                   backgroundColor={Colors.searchbgColor}
                   inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}

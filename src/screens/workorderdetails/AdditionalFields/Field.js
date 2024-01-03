@@ -2,10 +2,11 @@ import React from 'react';
 import {View, Text, TextInput, StyleSheet} from 'react-native';
 import {WINDOWWIDTH} from '../../../utils/constants';
 import Colors from '../../../utils/Colors';
+import { HandleModeChange } from '../../../utils/OrientationChange';
 
 const Field = ({field}) => {
   // const [keyFieldValue, setKeyFieldValue] = React.useState(field?.value);
-
+  let orientation = HandleModeChange();
   const handleKeyFieldValChange = text => {
     // setKeyFieldValue(text);
   };
@@ -38,7 +39,7 @@ const Field = ({field}) => {
       </View>
       <View style={styles.selfTextField}>
         <TextInput
-          style={styles.keyFieldInput}
+          style={styles.keyFieldInput(orientation)}
           placeholder="No value here..."
           placeholderTextColor="#CCCCCC"
           onChangeText={handleKeyFieldValChange}
@@ -54,8 +55,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    width: (WINDOWWIDTH * 98) / 100,
+    width: '100%',
     height: 40,
+    backgroundColor:'red'
   },
   extraField: {
     width: 133,
@@ -76,28 +78,30 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
-    width: 200,
+    width: '50%',
     height: 33, // Reduced height
     // borderWidth: 1,
     backgroundColor: '#F4F4F4',
+    // ,
     // borderColor: '#CCCCCC',
     borderRadius: 5,
   },
 
-  keyFieldInput: {
+  keyFieldInput:(orientation)=> ({
     fontFamily: 'Sofia Pro',
     fontStyle: 'normal',
     fontWeight: '500',
     fontSize: 12,
     borderRadius: 5,
     letterSpacing: 0.01,
-
+    // alignSelf:'left',
     // color: '#3A3D41',
-    width: (WINDOWWIDTH * 50) / 100,
+    // width: (WINDOWWIDTH * 50) / 100,
     height: 33,
     // backgroundColor: '#F4F4F4', // Gray background color
-    padding: 7, // Adjust padding as needed
-  },
+    // padding: 7,
+     // Adjust padding as needed
+  }),
 });
 
 export default Field;

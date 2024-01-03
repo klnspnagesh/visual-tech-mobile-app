@@ -43,9 +43,9 @@ const Header = ({
   loading,
 }) => {
   const [SettingsModalVisible, setSettingsModalVisible] = useState(false);
-  const [iconSource, setIconSource] = useState(LightDownload);
-  const [shouldChangeIcons, setShouldChangeIcons] = useState(loading);
-  const [preAuthTracker, setPreAuthTracker] = useState(false);
+  // const [iconSource, setIconSource] = useState(LightDownload);
+  // const [shouldChangeIcons, setShouldChangeIcons] = useState(loading);
+  // const [preAuthTracker, setPreAuthTracker] = useState(false);
   let orientation = HandleModeChange();
   // useEffect(() => {
   //   setShouldChangeIcons(loading && preAuthTracker);
