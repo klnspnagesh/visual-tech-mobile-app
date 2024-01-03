@@ -186,17 +186,12 @@ const Workorder = ({navigation, route}) => {
       //   setLoading(false);
       // }
     } else {
-      db.transaction(tx => {
-        insertWorkorderlistFn(tx);
-      });
+      const user = await getUserFromStorageAsync(Strings.EMPID);
+      const res = await workorderListAsync(user, end, start);
+      console.log(res, 'line234');
+      setWorkOrderList(res.WorkOrderList);
     }
-  }, [
-    end,
-    filterWorkOrdersByDateRange,
-    insertWorkorderlistFn,
-    internetConnection,
-    start,
-  ]);
+  }, [end, filterWorkOrdersByDateRange, internetConnection, start]);
 
   useEffect(() => {
     setSearch('');
@@ -232,6 +227,7 @@ const Workorder = ({navigation, route}) => {
     if (status.length > 0) {
       if (start && end) {
         const res = await workorderListAsync(user, end, start);
+        console.log(res, 'line288');
         workOrderArr = res.WorkOrderList;
       } else {
         workOrderArr = [...workOrderList];
@@ -247,6 +243,7 @@ const Workorder = ({navigation, route}) => {
 
   const filterWorkOrdersByDateRange = useCallback(
     async (startDate, endDate) => {
+      console.log('entered second');
       if (startDate === null && endDate === null) {
         getWorkOrdersList();
       } else {
