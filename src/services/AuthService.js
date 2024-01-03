@@ -1,4 +1,5 @@
 import RNFetchBlob from 'rn-fetch-blob';
+import NetInfo from '@react-native-community/netinfo';
 import {
   DEV_NINEPACK_URL,
   CONTENT_TYPE,
@@ -22,6 +23,10 @@ import {
 } from '../utils/constants';
 import {saveUserInLocalStorageAsync} from './LocalStorage';
 import {getUserFromStorageAsync} from './LocalStorage';
+import React, {useCallback, useEffect, useState} from 'react';
+
+import {fetchWoList} from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import Strings from '../utils/Strings';
 
 export const loginAsync = async (username, password, companyId) => {
   try {
@@ -63,32 +68,41 @@ export const loginAsync = async (username, password, companyId) => {
 
 export const workorderListAsync = async (userId, toDate, fromDate) => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+    if (!isConnected) {
+      // throw new Error('No internet connection');
+      const user = await getUserFromStorageAsync(Strings.EMPID);
+      const res = await fetchWoList(user);
+      console.log(res, 'offlinewolist');
+      return res;
+    } else {
+      const token = await getUserFromStorageAsync(TOKEN);
+      const headers = {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `Bearer ${token}`,
+      };
 
-    const headers = {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `Bearer ${token}`,
-    };
+      // Construct the URL with optional query parameters
+      let url = DEV_NINEPACK_URL + `/workorder/list/${userId}`;
 
-    // Construct the URL with optional query parameters
-    let url = DEV_NINEPACK_URL + `/workorder/list/${userId}`;
+      if (toDate && fromDate) {
+        url += `?toDate=${toDate}&fromDate=${fromDate}`;
+      }
 
-    if (toDate && fromDate) {
-      url += `?toDate=${toDate}&fromDate=${fromDate}`;
+      const response = await fetch(url, {
+        method: APIMETHODS.GET,
+        headers: headers,
+      });
+
+      if (!response.ok) {
+        throw new Error('Request failed with status ' + response.status);
+      }
+
+      const responseJson = await response.json();
+      console.log(responseJson, 'onlineresponse');
+      return responseJson;
     }
-
-    const response = await fetch(url, {
-      method: APIMETHODS.GET,
-      headers: headers,
-    });
-
-    if (!response.ok) {
-      throw new Error('Request failed with status ' + response.status);
-    }
-
-    const responseJson = await response.json();
-    return responseJson;
   } catch (error) {
     throw error;
   }
