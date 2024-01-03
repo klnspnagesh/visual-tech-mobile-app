@@ -1,4 +1,5 @@
 import {
+  Image,
   Modal,
   Text,
   TouchableOpacity,
@@ -11,6 +12,9 @@ import {StatusOptionModalStyle} from './StatusOptionModalStyle';
 import {Status} from '../../../../utils/constants';
 import Colors from '../../../../utils/Colors';
 import {IconSizes} from '../../../../utils/Values';
+import {FilterStyles} from '../../filters/FilterStyles';
+
+const FilterMain = '../../../../assets/Images/FilterIcon.png';
 
 const StatusOptionModal = ({Visible, closeModal, handleWOListByStatus}) => {
   const [selectedStatus, setSelectedStatus] = useState(new Set());
@@ -63,12 +67,16 @@ const StatusOptionModal = ({Visible, closeModal, handleWOListByStatus}) => {
                       <Text style={StatusOptionModalStyle.statusText}>
                         Status
                       </Text>
-                      <Icon
+                      <Image
+                        source={require(FilterMain)}
+                        style={StatusOptionModalStyle.statusTextIcon}
+                      />
+                      {/* <Icon
                         name={'filter'}
                         size={IconSizes.SMALL}
                         color={Colors.grey35}
                         style={StatusOptionModalStyle.statusIcon}
-                      />
+                      /> */}
                     </View>
                   </TouchableOpacity>
 

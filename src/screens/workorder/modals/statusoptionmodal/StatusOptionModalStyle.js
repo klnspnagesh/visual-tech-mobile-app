@@ -1,9 +1,24 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../../utils/Colors';
-import {FontsFamily, FontsValues} from '../../../../utils/Values';
+import {
+  AttachmentDimensions,
+  FontsFamily,
+  FontsValues,
+} from '../../../../utils/Values';
 
 export const StatusOptionModalStyle = StyleSheet.create({
-  statusIcon: {paddingVertical: 5, paddingRight: 5},
+  statusTextIcon: {
+    width: 15,
+    height: 15,
+    resizeMode: AttachmentDimensions.AttachmentDimensions,
+    // paddingVertical: 5,
+    paddingRight: 30,
+    //  paddingLeft: 0,
+  },
+  statusIcon: {
+    paddingVertical: 5,
+    paddingRight: 5,
+  },
   statusText: {
     color: Colors.shadow,
     fontSize: FontsValues.SMALL,
