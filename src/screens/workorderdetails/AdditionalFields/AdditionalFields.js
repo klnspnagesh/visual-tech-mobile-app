@@ -103,6 +103,8 @@ const AdditionalFields = ({
   );
 };
 
+/** this code is required */
+
 // const styles = StyleSheet.create({
   // header: {
     // display: 'flex',

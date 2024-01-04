@@ -589,9 +589,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                   placeholder={Strings.SEARCHEQPT}
                   placeholderTextColor={Colors.detailsSearch}
                   value={search}
-                  // : (WINDOWWIDTH * 95) / 100
-                  // orientation === 'LANDSCAPE' ?
-                  width={ '90%' }
+                  width={SearchDimensions.WIDTH2}
                   height={SearchDimensions.HEIGHT}
                   backgroundColor={Colors.searchbgColor}
                   inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}

@@ -3,7 +3,7 @@ import {View, Text, TextInput, StyleSheet} from 'react-native';
 // import {WINDOWWIDTH} from '../../../utils/constants';
 // import Colors from '../../../utils/Colors';
 import { HandleModeChange } from '../../../utils/OrientationChange';
-
+import { SearchDimensions,CustModal } from '../../../utils/Values';
 const Field = ({field}) => {
   // const [keyFieldValue, setKeyFieldValue] = React.useState(field?.value);
   let orientation = HandleModeChange();
@@ -39,7 +39,7 @@ const Field = ({field}) => {
       </View>
       <View style={styles.selfTextField}>
         <TextInput
-          style={styles.keyFieldInput(orientation)}
+          style={styles.keyFieldInput}
           placeholder="No value here..."
           placeholderTextColor="#CCCCCC"
           onChangeText={handleKeyFieldValChange}
@@ -55,11 +55,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    width: '100%',
+    width: CustModal.CALLCHATLOCHEIGHT,
     height: 40,
   },
   extraField: {
-    width: '30%',
+    width: SearchDimensions.WIDTHORIENTATION,
     height: 64,
     fontFamily: 'Sofia Pro',
     fontStyle: 'normal',
@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
     borderRadius: 5,
   },
 
-  keyFieldInput:(orientation)=> ({
+  keyFieldInput:{
     fontFamily: 'Sofia Pro',
     fontStyle: 'normal',
     fontWeight: '500',
@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
     // backgroundColor: '#F4F4F4', // Gray background color
     // padding: 7,
      // Adjust padding as needed
-  }),
+  },
 });
 
 export default Field;

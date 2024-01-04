@@ -223,7 +223,7 @@ const styles = StyleSheet.create(
   {
   bottomLine:(orientation)=>({
     borderBottomWidth: 2,
-    width:  HandleModeChange() === 'LANDSCAPE' ? Dimensions.get('window').width : WINDOWWIDTH,
+    width:  HandleModeChange() === Strings.LANDSCAPE ? Dimensions.get(Strings.WINDOW).width : WINDOWWIDTH,
   }),
   jobStatusStyle: {
     alignSelf: alignProps.FLEXEND,

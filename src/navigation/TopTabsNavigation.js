@@ -11,6 +11,7 @@ import {
   IconSizes,
   FlexProps,
   JustifyContentProps,
+  alignProps,
 } from '../utils/Values';
 import {Dimensions, SafeAreaView, StyleSheet} from 'react-native';
 import {Image} from 'react-native';
@@ -219,11 +220,11 @@ const [orientation,setOrientation] = React.useState(null);
   }, [route.params.params, route.params.sono]);
 
   const getOrientation = () => {
-    const { width, height } = Dimensions.get('window');
+    const { width, height } = Dimensions.get(Strings.WINDOW);
     if (width > height) {
-      setOrientation('LANDSCAPE');
+      setOrientation(Strings.LANDSCAPE);
     } else {
-      setOrientation('PORTRAIT');
+      setOrientation(Strings.PORTRAIT);
     }
   };
 
@@ -233,7 +234,7 @@ const [orientation,setOrientation] = React.useState(null);
       getOrientation();
     };
     // Add event listener
-    Dimensions.addEventListener('change', onOrientationChange);
+    Dimensions.addEventListener(Strings.CHANGE, onOrientationChange);
     // Initial orientation check
     getOrientation();
   },
@@ -271,20 +272,20 @@ const [orientation,setOrientation] = React.useState(null);
           },
           tabBarScrollEnabled: true,
           tabBarItemStyle:{
-            width: orientation === 'LANDSCAPE' ? Dimensions.get('window').width / 3 :             (screenWidth * 33) / 100,
+            width: orientation === Strings.LANDSCAPE ? Dimensions.get(Strings.WINDOW).width / 3 :             (screenWidth * 33) / 100,
             flexDirection: FlexProps.DIRECTIONROW,
             height: 34,
           },
           tabBarIndicatorStyle: {
             backgroundColor: Colors.LibText,
-            width: orientation === 'LANDSCAPE' ? 200 : 100,
+            width: orientation === Strings.LANDSCAPE ? 200 : 100,
             marginLeft: 18,
             justifyContent: JustifyContentProps.CONTENTCENTER,
           },
           tabBarStyle: {
             elevation: 0,
             shadowOpacity: 0,
-            justifyContent: 'space-between',
+            justifyContent: alignProps.SPACEBETWEEN,
           },
           tabBarIconStyle: {
             height: 40,

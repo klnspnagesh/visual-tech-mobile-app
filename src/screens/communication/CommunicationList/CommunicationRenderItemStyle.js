@@ -1,5 +1,5 @@
 import {Dimensions, StyleSheet} from 'react-native';
-import {FontsFamily, FontsValues} from '../../../utils/Values';
+import {FontsFamily, FontsValues,CustModal} from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {COM_TAB} from '../../../utils/constants';
 
@@ -76,7 +76,7 @@ export const CommunicationRenderItemStyle = StyleSheet.create({
     alignSelf: 'center',
     paddingHorizontal: page === COM_TAB ? 10 : 5,
     justifyContent: 'center',
-    width: '100%',
+    width: CustModal.CALLCHATLOCHEIGHT,
     /** below line is useful for another functionality dont remove it */
     // page === COM_TAB ? (windowWidth * 95) / 100 : windowWidth,
   }),
