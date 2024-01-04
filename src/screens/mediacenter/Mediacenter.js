@@ -489,19 +489,17 @@ const Mediacenter = ({route, navigation}) => {
                       color={Colors.shadow}
                       style={MediacenterStyles.forwardIcon}
                     />
-                    {/* <Icon
-                      name={IconNames.IMAGES}
-                      size={IconSizes.SEMISMALL}
-                      color={Colors.black}
+                 <Image
+                      source={require('../../assets/Images/DocumentLib.png')}
                       style={MediacenterStyles.forwardIcon}
-                    /> */}
+                    />
                     <Text style={MediacenterStyles.typeText}>
                       {'Work Order History'} ({previousWorkorders?.length ?? 0})
                     </Text>
                   </View>
                 </View>
               </TouchableOpacity>
-              {/* <View style={MediacenterStyles.borderLine} /> */}
+             <View style={MediacenterStyles.borderLine} />
             </CollapseHeader>
             <CollapseBody>
               <View style={Workorderstyles.newViewTop2}>
