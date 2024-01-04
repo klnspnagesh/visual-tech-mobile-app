@@ -13,7 +13,10 @@ import CustomButton from '../../components/atoms/CustomButton';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import LoginHeader from '../../components/organisms/LoginHeader';
 import {loginAsync} from '../../services/AuthService';
-import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
+import {
+  getUserFromStorageAsync,
+  saveUserInLocalStorageAsync,
+} from '../../services/LocalStorage';
 import CustomText from '../../components/atoms/CustomText';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
@@ -145,6 +148,15 @@ const Login = ({navigation}) => {
             seterrTxt(res.reason);
           }
         } else {
+          // const user = await getUserFromStorageAsync(Strings.EMPID);
+          // const pswd = await getUserFromStorageAsync('pswd');
+          // const companyId = await getUserFromStorageAsync('companyId');
+          // console.log(user, pswd, companyId, 'offlinedata');
+          // SubNavigation({
+          //   to: 'Homepage',
+          //   params: username,
+          //   navigation: navigation,
+          // });
           Alert.alert('No internet', 'Please check your internet connection.');
           createTable();
         }

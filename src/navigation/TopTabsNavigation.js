@@ -181,9 +181,11 @@ const TopTabsNavigation = ({route, navigation}) => {
           async (tx, results) => {
             try {
               const count = results.rows.length;
+              console.log(count, 'linecont');
               if (count === 0) {
                 const user = await getUserFromStorageAsync(Strings.EMPID);
                 const resDownload = await getDownloadData(user, paramspath);
+                console.log(resDownload, 'line187');
                 await Promise.all([
                   insertWorkorderlistFn(resDownload?.data),
                   insertWorkorderWorkflows(resDownload?.data?.woWorkflow),

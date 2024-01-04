@@ -95,7 +95,7 @@ export const DocumentPickerTabs = {
 export const ComType = {
   CHATS: 'Chats',
   CALLS: 'Calls',
-  EMAIL: 'Email/Other',
+  EMAIL: 'Emails/Other',
   COM_TYPE: 'Communication Type',
 };
 
@@ -203,4 +203,54 @@ export const FIREBASE_SERVER_KEY =
 export const STATIC_EMIAL = 'mailto:recipient@example.com';
 export const DETAILS_PAGE = 'Details';
 export const COM_TAB = 'Communications Tab';
-export const ADDCALL = 'AddCall';
+export const NBPRESSED = 'neutralButtonPressed';
+export const SET = 'set';
+export const DAYS = 'days';
+export const DIPRESSED = 'dismissed';
+export const SMALL = 'small';
+
+export const CustomTextInput_Values = {
+  width80: '80%',
+  width90: '90%',
+  imagestyle_heigth: 23,
+  imagestyle_width: 20,
+  imagestyle_marginTop: 5,
+  iconStyle_marginTop: 10,
+};
+
+export const AddTechnician_Values = {
+  Email_Fun: 'Email Functionality need to be done',
+  Other_Mem_Organization: 'OTHER MEMBERS OF YOUR ORGANIZATION',
+  Tech_Filter_Name: 'EswarT',
+};
+
+export const ChatScreen_Values = {
+  Type_Message: 'Type a message...',
+};
+
+export const Job = 'Job #000234';
+export const Telephone_Link = 'tel:1234567890';
+
+export const Communications_Values = {
+  neutralButton_label: 'Clear',
+  neutralButton_textColor: 'green',
+  search_borderColor: 'grey',
+  borderBottomColor: 'none',
+  isIconVisible: true,
+  size30: 30,
+  size40: 40,
+};
+
+export const CommunicationRenderItem_Values = {
+  Image_value: 'image/',
+  Video_value: 'video/',
+  Resize_Mode: 'contain',
+};
+
+export const Com_Status_Modal_Values = {
+  ellipse_Icon: 'ellipse',
+  ellipse_outline_Icon: 'ellipse-outline',
+};
+
+export const Req_Failed_Status = 'Request failed with status ';
+export const BEARER_VALUE = 'Bearer';

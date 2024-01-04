@@ -8,8 +8,10 @@ import {
   alignProps,
   FontWeight,
   JustifyContentProps,
+  SearchDimensions,
 } from '../../../utils/Values';
 import {WINDOWWIDTH} from '../../../utils/constants';
+import Strings from '../../../utils/Strings';
 
 const Workorderstyles = StyleSheet.create({
   mainView: {
@@ -129,7 +131,7 @@ const Workorderstyles = StyleSheet.create({
     marginTop: 10,
     borderWidth: 2,
     borderColor: Colors.bgColor,
-    width:orientation === 'LANDSCAPE' ? '96%' : (WINDOWWIDTH * 96) / 100,
+    width:orientation === Strings.LANDSCAPE ? SearchDimensions.WIDTH96 : (WINDOWWIDTH * 96) / 100,
     borderRadius: 10,
     paddingVertical: 5,
   }),

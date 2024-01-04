@@ -9,6 +9,8 @@ import {
   HeaderValues,
   alignProps,
   JustifyContentProps,
+  UpdateAppModal,
+  SearchDimensions,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import SettingsModal from '../organisms/SettingsModal';
@@ -46,6 +48,8 @@ const Header = ({
   // const [iconSource, setIconSource] = useState(LightDownload);
   // const [shouldChangeIcons, setShouldChangeIcons] = useState(loading);
   // const [preAuthTracker, setPreAuthTracker] = useState(false);
+
+  // need this code for offline sync and download indicator for future use
 
   //Need terse commented code for offline sync indicator as well downloader for future ref
   // useEffect(() => {
@@ -149,16 +153,16 @@ const Header = ({
 };
 
 const styles = StyleSheet.create({
-  container: (orientation) => ({width: orientation === 'PORTRAIT' ? HeaderValues.WIDTH : Dimensions.get('window').width , height: HeaderValues.HEIGHT}),
+  container: (orientation) => ({width: orientation === Strings.PORTRAIT ? HeaderValues.WIDTH : Dimensions.get(Strings.WINDOW).width , height: HeaderValues.HEIGHT}),
   borderLine:(orientation) => ({
-    width: orientation === 'LANDSCAPE' ? Dimensions.get('window').width : WINDOWWIDTH,
+    width: orientation === Strings.LANDSCAPE ? Dimensions.get(Strings.WINDOW).width : WINDOWWIDTH,
     height: 2,
     backgroundColor: Colors.blue7,
     marginVertical: 5,
   }),
   iconStyle:(orientation) => ({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    marginTop: orientation === 'LANDSCAPE' ? '3%' : '6%',
+    marginTop: orientation === Strings.LANDSCAPE ? UpdateAppModal.MARGNTOP3 : UpdateAppModal.MARGNTOP7,
   }),
   headerTextStyle: (textColor, textSize) => ({
     color: textColor,
@@ -167,7 +171,7 @@ const styles = StyleSheet.create({
     letterSpacing: LettersSpacing.NORMAL,
   }),
   headerVTStyle: {
-    width: '85%',
+    width: SearchDimensions.WIDTH85,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.FLEXEND,
   },

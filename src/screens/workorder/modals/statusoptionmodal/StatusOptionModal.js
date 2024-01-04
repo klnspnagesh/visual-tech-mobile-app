@@ -1,9 +1,11 @@
 import {
+  Image,
   Modal,
   Text,
   TouchableOpacity,
   TouchableWithoutFeedback,
   View,
+  StyleSheet,
 } from 'react-native';
 import React, {useState} from 'react';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -11,6 +13,8 @@ import {StatusOptionModalStyle} from './StatusOptionModalStyle';
 import {Status} from '../../../../utils/constants';
 import Colors from '../../../../utils/Colors';
 import {IconSizes} from '../../../../utils/Values';
+
+const FilterMain = '../../../../assets/Images/FilterIcon.png';
 
 const StatusOptionModal = ({Visible, closeModal, handleWOListByStatus}) => {
   const [selectedStatus, setSelectedStatus] = useState(new Set());
@@ -30,7 +34,7 @@ const StatusOptionModal = ({Visible, closeModal, handleWOListByStatus}) => {
 
   const renderStatusButton = status => (
     <TouchableOpacity
-      style={{marginTop: 12}}
+      style={styles.renderStatusTuchView}
       onPress={() => toggleStatus(status)}>
       <View style={StatusOptionModalStyle.statusView}>
         <Text style={StatusOptionModalStyle.statusText}>{status}</Text>
@@ -63,12 +67,16 @@ const StatusOptionModal = ({Visible, closeModal, handleWOListByStatus}) => {
                       <Text style={StatusOptionModalStyle.statusText}>
                         Status
                       </Text>
-                      <Icon
+                      <Image
+                        source={require(FilterMain)}
+                        style={StatusOptionModalStyle.statusTextIcon}
+                      />
+                      {/* <Icon
                         name={'filter'}
                         size={IconSizes.SMALL}
                         color={Colors.grey35}
                         style={StatusOptionModalStyle.statusIcon}
-                      />
+                      /> */}
                     </View>
                   </TouchableOpacity>
 
@@ -87,3 +95,7 @@ const StatusOptionModal = ({Visible, closeModal, handleWOListByStatus}) => {
 };
 
 export default StatusOptionModal;
+
+const styles = StyleSheet.create({
+  renderStatusTuchView: {marginTop: 12},
+});

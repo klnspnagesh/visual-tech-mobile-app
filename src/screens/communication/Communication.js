@@ -31,6 +31,12 @@ import {
   CALL_TYPE,
   CHAT_TYPE,
   ComType,
+  NBPRESSED,
+  SET,
+  DAYS,
+  DIPRESSED,
+  CHANNEL_SOUND,
+  Communications_Values,
 } from '../../utils/constants';
 import {readMailsFromCust} from '../../services/AuthService';
 import ActionButton from 'react-native-action-button';
@@ -150,27 +156,27 @@ const Communication = ({route, navigation}) => {
   }, [getConverstaionList]);
 
   const handleConfirm = (event, date) => {
-    if (event.type === 'neutralButtonPressed') {
+    if (event.type === NBPRESSED) {
       setDatePickerVisibility(false);
       setSelectedDate(new Date());
       const comFilterList = [...communicationList];
       setFilteredConv(comFilterList);
     }
-    if (event.type === 'set') {
+    if (event.type === SET) {
       setDatePickerVisibility(false);
       setLoading(true);
       setSelectedDate(date);
       const sortComByDate = [...communicationList].filter(item => {
         const formattedDate = moment(date).format(COVFILTERDATE);
         const itemTitle = item.title;
-        if (itemTitle === 'Today' || itemTitle === 'Yesterday') {
+        if (itemTitle === TODAY || itemTitle === YESTERDAY) {
           // Filter by 'Today' and 'Yesterday'
           return (
-            (itemTitle === 'Today' &&
+            (itemTitle === TODAY &&
               formattedDate === moment().format(COVFILTERDATE)) ||
-            (itemTitle === 'Yesterday' &&
+            (itemTitle === YESTERDAY &&
               formattedDate ===
-                moment().subtract(1, 'days').format(COVFILTERDATE))
+                moment().subtract(1, DAYS).format(COVFILTERDATE))
           );
         } else {
           // Filter by other formatted dates
@@ -181,7 +187,7 @@ const Communication = ({route, navigation}) => {
 
       setLoading(false);
     }
-    if (event.type === 'dismissed') {
+    if (event.type === DIPRESSED) {
       setDatePickerVisibility(false);
     }
   };
@@ -243,6 +249,10 @@ const Communication = ({route, navigation}) => {
     sortByDateList(searchResults);
   };
 
+  const handleWOListByStatus = () => {
+    /* Need to do R&D on this Functionality */
+  };
+
   const navToAddTechnicianCall = () => {
     SubNavigation({
       to: ADDTECHNICIAN,
@@ -275,10 +285,10 @@ const Communication = ({route, navigation}) => {
         onChangeText={text => searchFilterFunction(text)}
         backgroundColor={Colors.searchbgColor}
         borderWidth={1}
-        borderColor={'grey'}
-        borderBottomColor={'none'}
+        borderColor={Communications_Values.search_borderColor}
+        borderBottomColor={Communications_Values.borderBottomColor}
         borderBottomWidth={1}
-        isIconVisible={true}
+        isIconVisible={Communications_Values.isIconVisible}
       />
       {!loading ? (
         <View style={CommunicationsStyles.listStyle}>
@@ -303,7 +313,7 @@ const Communication = ({route, navigation}) => {
         buttonColor={Colors.FAB_BTNCOLOR}
         useNativeFeedback={true}
         fixNativeFeedbackRadius={true}
-        size={40}
+        size={Communications_Values.size40}
         renderIcon={active =>
           !active ? (
             <Image
@@ -336,7 +346,7 @@ const Communication = ({route, navigation}) => {
         <ActionButton.Item
           buttonColor={Colors.FAB_BTNCOLOR}
           onPress={callConfirmationFun}
-          size={30}>
+          size={Communications_Values.size30}>
           <Image
             source={CALL_ICON}
             style={CommunicationsStyles.actionButtonIcon}
@@ -351,7 +361,7 @@ const Communication = ({route, navigation}) => {
               navigation: navigation,
             })
           }
-          size={30}>
+          size={Communications_Values.size30}>
           <Image
             source={CHAT_ICON}
             style={CommunicationsStyles.actionButtonIcon}
@@ -362,9 +372,12 @@ const Communication = ({route, navigation}) => {
         <DateTimePicker
           value={selectedDate}
           mode={Strings.DATE}
-          display="default"
+          display={CHANNEL_SOUND}
           onChange={handleConfirm}
-          neutralButton={{label: 'Clear', textColor: 'green'}}
+          neutralButton={{
+            label: Communications_Values.neutralButton_label,
+            textColor: Communications_Values.neutralButton_textColor,
+          }}
         />
       )}
       <CommunicationTypeModal
@@ -375,6 +388,7 @@ const Communication = ({route, navigation}) => {
       <CommunicationStatusModal
         Visible={cStatusModal}
         closeModal={() => setCStatusModal(false)}
+        handleWOListByStatus={handleWOListByStatus}
       />
       <CallConfirmationModal
         closeModal={callConfirmationFun}
