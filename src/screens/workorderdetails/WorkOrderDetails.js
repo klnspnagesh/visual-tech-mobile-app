@@ -40,6 +40,10 @@ import {
   TWILIO_TOKEN,
   EMAIL,
   PASSWORD,
+  Status,
+  EMPTY,
+  TOP_EQUIP_TABS_NAVIGATION,
+  EQUIPMENT_INFO,
 } from '../../utils/constants';
 import {searchEquipmentFilter} from '../../utils/SearchUtils';
 import {useIsFocused} from '@react-navigation/native';
@@ -180,7 +184,6 @@ const WorkOrderDetails = ({route, navigation}) => {
       user: EMAIL,
       password: PASSWORD,
     };
-    console.log(conversationList, 'conversationList');
     const res = await readMailsFromCust(inpObj);
     let emailArr = res?.data?.emails?.sort(
       (a, b) => new Date(b.date) - new Date(a.date),
@@ -236,7 +239,10 @@ const WorkOrderDetails = ({route, navigation}) => {
           <Loader />
         </View>
       ) : (
-        <View pointerEvents={jobStatus === 'Completed' ? 'none' : 'auto'}>
+        <View
+          pointerEvents={
+            jobStatus === Status.COMPLETED ? Status.NONE : Status.AUTO
+          }>
           <Collapse
             isExpanded={!DetailsExpanded}
             onToggle={isExpanded => setDetailsExpanded(isExpanded)}>
@@ -318,7 +324,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                         ]}>
                         {it.name && it.name.length > 8
                           ? it.name.substring(0, 8)
-                          : it.name || 'Empty'}
+                          : it.name || EMPTY}
                       </Text>
                     </View>
                   </TouchableOpacity>
@@ -351,7 +357,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                                 ]}>
                                 {it.name && it.name.length > 8
                                   ? it.name.substring(0, 8)
-                                  : it.name || 'Empty'}
+                                  : it.name || EMPTY}
                               </Text>
                             </View>
                           </TouchableOpacity>
@@ -452,8 +458,8 @@ const WorkOrderDetails = ({route, navigation}) => {
                     <View>
                       <TouchableOpacity
                         onPress={() => {
-                          navigation.navigate('TOP_EQUIP_TABS_NAVIGATION', {
-                            screen: 'EQUIPMENT_INFO',
+                          navigation.navigate(TOP_EQUIP_TABS_NAVIGATION, {
+                            screen: EQUIPMENT_INFO,
                             params: {equipmentName: item.equipment_name},
                           });
                         }}>

@@ -259,3 +259,7 @@ export const BottomTabValues = {
   Media_NotFocused: 'book-outline',
   DeviceId: 'DeviceId',
 };
+
+export const EMPTY = 'Empty';
+export const TOP_EQUIP_TABS_NAVIGATION = 'TOP_EQUIP_TABS_NAVIGATION';
+export const EQUIPMENT_INFO = 'EQUIPMENT_INFO';
