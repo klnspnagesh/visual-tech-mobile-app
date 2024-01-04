@@ -585,7 +585,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                   placeholder={Strings.SEARCHEQPT}
                   placeholderTextColor={Colors.detailsSearch}
                   value={search}
-                  width={(WINDOWWIDTH * 95) / 100}
+                  width={SearchDimensions.WIDTH95}
                   height={SearchDimensions.HEIGHT}
                   backgroundColor={Colors.searchbgColor}
                   inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
@@ -610,7 +610,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                         style={{
                           borderWidth: 1,
                           borderColor: Colors.grey45,
-                          width: (WINDOWWIDTH * 97) / 100,
+                          width: SearchDimensions.WIDTH100,
                           borderRadius: 5,
                         }}>
                         <TouchableOpacity

@@ -13,7 +13,6 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import {IconSizes} from '../../utils/Values';
 import {searchEquipmentFilter} from '../../utils/SearchUtils';
 import Colors from '../../utils/Colors';
-import {WINDOWWIDTH} from '../../utils/constants';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 
 const Equipment = ({route, navigation}) => {
@@ -104,7 +103,7 @@ const Equipment = ({route, navigation}) => {
             onChangeText={text => searchFilterFunction(text)}
             value={search}
             height={SearchDimensions.HEIGHT}
-            width={(WINDOWWIDTH * 95) / 100}
+            width={SearchDimensions.WIDTH2}
             borderWidth={1}
             borderColor={Colors.searchbgColor}
             placeholder={Strings.NAME}
