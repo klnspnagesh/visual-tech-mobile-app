@@ -13,8 +13,11 @@ export default {
   EQUIPMENTTYPE: 'equipment_type',
   SERIALNUMBERS: 'serial_number',
   EQUIPMENTMODAL: 'equipment_modal',
-
-  //............Note search keys.............//
+  LANDSCAPE: 'LANDSCAPE',
+  PORTRAIT: 'PORTRAIT',
+  CHANGE:'change',
+  WINDOW:'window',
+   //............Note search keys.............//
   CONTENT: 'content',
   TITLE: 'title',
 

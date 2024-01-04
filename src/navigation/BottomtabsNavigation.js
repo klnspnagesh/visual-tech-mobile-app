@@ -16,7 +16,7 @@ import {
 } from '../utils/constants';
 import Colors from '../utils/Colors';
 import Strings from '../utils/Strings';
-import {IconSizes} from '../utils/Values';
+import {IconSizes,SearchDimensions} from '../utils/Values';
 import {
   getUserFromStorageAsync,
   saveUserInLocalStorageAsync,
@@ -228,6 +228,6 @@ const styles = StyleSheet.create({
   },
   iconStyle:(orientation)=>({
     marginTop: 5,
-    width: orientation === 'LANDSCAPE' ? 30 : 'auto',
+    width: orientation === Strings.LANDSCAPE ? IconSizes.SIZE30 : SearchDimensions.WIDTHAUTO,
   }),
 });
