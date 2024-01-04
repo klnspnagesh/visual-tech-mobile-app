@@ -354,12 +354,12 @@ const WorkOrderDetails = ({route, navigation}) => {
                       <Icon
                         name={
                           !DetailsExpanded
-                            ? Strings.CHEVRONDOWNOUTLINE
-                            : Strings.CHEVRONFORWARDOUTLINE
+                            ? Strings.ARROWUP
+                            : Strings.CHEVRONDOWNOUTLINE
                         }
                         size={IconSizes.VERYSMALL}
                         color={Colors.shadow}
-                        style={{marginTop: 8, marginRight: 7}}
+                        style={{marginTop: 4, marginRight: 7}}
                       />
                     </View>
 
@@ -374,6 +374,30 @@ const WorkOrderDetails = ({route, navigation}) => {
               </TouchableOpacity>
             </CollapseHeader>
             <CollapseBody>
+              <View style={WoDetailsStyles.detailsMainView}>
+                <View style={WoDetailsStyles.servicedateView}>
+                  <Text style={WoDetailsStyles.WOtypeTxt}>Customer Name :</Text>
+                  <Text style={WoDetailsStyles.servicetypeText}>
+                    {WoData && WoData.WorkOrderDetails
+                      ? WoData.WorkOrderDetails.Customer.name
+                      : ''}
+                  </Text>
+                </View>
+              </View>
+
+              <View style={WoDetailsStyles.detailsMainView}>
+                <View style={WoDetailsStyles.servicedateView}>
+                  <Text style={WoDetailsStyles.WOtypeTxt}>Date and Time :</Text>
+                  <Text style={WoDetailsStyles.servicetypeText}>
+                    {WoData && WoData.WorkOrderDetails
+                      ? moment(WoData.WorkOrderDetails.request_date).format(
+                          YEARMONTHDATE.MMDDYYYY,
+                        )
+                      : ''}
+                  </Text>
+                </View>
+              </View>
+
               <View style={WoDetailsStyles.detailsMainView}>
                 <View style={WoDetailsStyles.servicedateView}>
                   <Text style={WoDetailsStyles.WOtypeTxt}>
@@ -403,18 +427,6 @@ const WorkOrderDetails = ({route, navigation}) => {
                 </TouchableOpacity>
               </View>
 
-              <View style={WoDetailsStyles.Date}>
-                <View style={WoDetailsStyles.servicedateView}>
-                  <Text style={WoDetailsStyles.WOtypeTxt}>Date:</Text>
-                  <Text style={WoDetailsStyles.reqDateTxt}>
-                    {WoData && WoData.WorkOrderDetails
-                      ? moment(WoData.WorkOrderDetails.request_date).format(
-                          YEARMONTHDATE.MMDDYYYY,
-                        )
-                      : ''}
-                  </Text>
-                </View>
-              </View>
               <View style={WoDetailsStyles.DetailsTagsView}>
                 {workodrDetailsTags?.slice(0, 4).map(it => (
                   <TouchableOpacity
@@ -486,12 +498,54 @@ const WorkOrderDetails = ({route, navigation}) => {
               )}
 
               <View style={WoDetailsStyles.descriptionView}>
-                <Text style={WoDetailsStyles.descTxt}>
-                  {WoData?.WorkOrderDetails?.description}
+                <Text style={WoDetailsStyles.WOtypeTxt}>
+                  Description :
+                  <Text style={WoDetailsStyles.descTxt}>
+                    {WoData?.WorkOrderDetails?.description}
+                  </Text>
                 </Text>
               </View>
 
-              <View style={WoDetailsStyles.bottomView} />
+              <View style={WoDetailsStyles.descriptionView}>
+                <Text style={WoDetailsStyles.WOtypeTxt}>Techs :</Text>
+              </View>
+              <View
+                style={{
+                  paddingHorizontal: 14,
+                  marginTop: 4,
+                  flexDirection: 'row',
+                }}>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    height: 42,
+                    width: 140,
+                    borderWidth: 1,
+                    borderColor: '#CCCCCC',
+                    alignItems: 'center',
+                    borderRadius: 5,
+                    justifyContent: 'space-evenly',
+                  }}>
+                  <Image
+                    source={require('../../assets/Images/customerImg.png')}
+                    style={{height: 24, width: 24}}
+                  />
+                  <Text numberOfLines={1} style={WoDetailsStyles.WOtypeTxttech}>
+                    {workOrderTechnician?.name}
+                  </Text>
+                </View>
+              </View>
+
+              {/* <View style={WoDetailsStyles.descriptionView}>
+                <Text style={WoDetailsStyles.WOtypeTxt}>
+                  Reason :
+                  <Text style={WoDetailsStyles.descTxt}>
+                    {WoData?.WorkOrderDetails?.description}
+                  </Text>
+                </Text>
+              </View> */}
+
+              {/* <View style={WoDetailsStyles.bottomView} /> */}
             </CollapseBody>
           </Collapse>
           <AdditionalFields
@@ -530,12 +584,12 @@ const WorkOrderDetails = ({route, navigation}) => {
                     <Icon
                       name={
                         !EquipmentsExpanded
-                          ? Strings.CHEVRONDOWNOUTLINE
-                          : Strings.CHEVRONFORWARDOUTLINE
+                          ? Strings.ARROWUP
+                          : Strings.CHEVRONDOWNOUTLINE
                       }
                       size={IconSizes.VERYSMALL}
                       color={Colors.shadow}
-                      style={{marginTop: 8, marginLeft: 4}}
+                      style={{marginTop: 4, marginLeft: 4}}
                     />
                   </View>
 
@@ -807,12 +861,12 @@ const WorkOrderDetails = ({route, navigation}) => {
                       <Icon
                         name={
                           !NotesExpanded
-                            ? Strings.CHEVRONDOWNOUTLINE
-                            : Strings.CHEVRONFORWARDOUTLINE
+                            ? Strings.ARROWUP
+                            : Strings.CHEVRONDOWNOUTLINE
                         }
                         size={IconSizes.VERYSMALL}
                         color={Colors.shadow}
-                        style={{marginTop: 8, marginLeft: 4}}
+                        style={{marginTop: 4, marginLeft: 4}}
                       />
                     </View>
                     <View>
@@ -941,12 +995,12 @@ const WorkOrderDetails = ({route, navigation}) => {
                     <Icon
                       name={
                         !CommunicationsExpanded
-                          ? Strings.CHEVRONDOWNOUTLINE
-                          : Strings.CHEVRONFORWARDOUTLINE
+                          ? Strings.ARROWUP
+                          : Strings.CHEVRONDOWNOUTLINE
                       }
                       size={IconSizes.VERYSMALL}
                       color={Colors.shadow}
-                      style={{marginTop: 8, marginLeft: 4}}
+                      style={{marginTop: 5, marginLeft: 4}}
                     />
                   </View>
                   <View

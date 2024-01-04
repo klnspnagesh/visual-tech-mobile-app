@@ -60,19 +60,19 @@ const AdditionalFields = ({
                       color: Colors.shadow,
                       paddingLeft: 6,
                       // paddingLeft: paddingValues.PADDING_5,
-                      marginTop: 1,
+                      // marginTop: 1,
                     }}>
                     Additional Fields
                   </Text>
                   <Icon
                     name={
                       !additionalFields
-                        ? Strings.CHEVRONDOWNOUTLINE
-                        : Strings.CHEVRONFORWARDOUTLINE
+                        ? Strings.ARROWUP
+                        : Strings.CHEVRONDOWNOUTLINE
                     }
                     size={IconSizes.VERYSMALL}
                     color={Colors.shadow}
-                    style={{marginTop: 8, marginRight: 7}}
+                    style={{marginTop: 4, marginRight: 7}}
                   />
                 </View>
               </View>

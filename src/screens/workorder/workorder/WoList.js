@@ -199,8 +199,8 @@ const WoList = ({item, params, navigation}) => {
                   <Icon
                     name={
                       woViewExpanded === true
-                        ? 'chevron-down-outline'
-                        : 'chevron-back-outline'
+                        ? Strings.ARROWUP
+                        : Strings.CHEVRONDOWNOUTLINE
                     }
                     size={IconSizes.MEDIUM}
                     color={Colors.black2}
@@ -234,6 +234,13 @@ const WoList = ({item, params, navigation}) => {
                   <CustomText txtStyle={statusTxtStyle()} text={item?.status} />
                 </View>
               </View>
+            </View>
+
+            <View style={{paddingHorizontal: 5}}>
+              <Text style={Workorderstyles.reqDate}>
+                {' '}
+                {item?.Customer?.address?.street_1}
+              </Text>
             </View>
 
             <View style={Workorderstyles.statusMainView}>

@@ -61,16 +61,18 @@ export const WoDetailsStyles = StyleSheet.create({
     paddingHorizontal: paddingValues.PADDING_10,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
+    marginTop: 4,
   },
   servicedateView: {
     flexDirection: FlexProps.DIRECTIONROW,
   },
   servicetypeText: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.SEMIMEDIUM,
+    fontSize: 14,
     letterSpacing: 0.5,
     color: Colors.black3,
     marginLeft: 5,
+    marginTop: 1,
   },
   nameservicetypeText: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -90,8 +92,14 @@ export const WoDetailsStyles = StyleSheet.create({
   },
   WOtypeTxt: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.SEMIMEDIUM,
+    fontSize: 15,
     color: Colors.details,
+  },
+  WOtypeTxttech: {
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: 13,
+    color: Colors.details,
+    width: 90,
   },
   DetailsRighttagView: {
     height: 20,
@@ -110,6 +118,7 @@ export const WoDetailsStyles = StyleSheet.create({
   DetailsAddImage: {height: 13, width: 13, marginLeft: 4},
   DetailsTagsView: {
     // paddingHorizontal: 3,
+    marginTop: 3,
     flexDirection: FlexProps.DIRECTIONROW,
   },
   firstTagView: {
@@ -194,14 +203,21 @@ export const WoDetailsStyles = StyleSheet.create({
     color: Colors.white,
     marginLeft: 4,
   },
-  descriptionView: {paddingHorizontal: 11},
+  descriptionView: {
+    flex: 1,
+    marginTop: 4,
+    paddingHorizontal: 11,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+  },
   DetailsdescriptionView: {flexDirection: 'row', paddingHorizontal: 11},
   descTxt: {
+    marginRight: 10,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.SMALL,
+    fontSize: 14,
+    marginTop: 1,
     letterSpacing: LettersSpacing.NORMAL,
     color: Colors.black3,
-    marginTop: 1,
   },
   bottomView: {marginTop: 10},
   searchView: {
@@ -414,7 +430,7 @@ export const WoDetailsStyles = StyleSheet.create({
     marginLeft: 2,
   },
   NotesDetailMainView: {
-    paddingHorizontal: 6,
+    // paddingHorizontal: 6,
   },
   imageLeft: {marginLeft: 4},
   apiImage: {flex: 1, flexDirection: FlexProps.DIRECTIONROW},

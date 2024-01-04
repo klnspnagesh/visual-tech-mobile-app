@@ -230,16 +230,15 @@ export const WorkFlowStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     marginTop: 3,
     letterSpacing: 0.3,
-    width: (WINDOWWIDTH * 60) / 100,
   },
   workorderLabelView: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 15,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   labelText: {
     color: Colors.grey35,
-    width: (WINDOWWIDTH * 75) / 100,
+    width: (WINDOWWIDTH * 71) / 100,
   },
   noWorkFlowsView: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -260,6 +259,13 @@ export const WorkFlowStyles = StyleSheet.create({
     textAlign: alignProps.ITEMSCENTER,
     color: Colors.detailsSearch,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
+  },
+  customTextPer: {
+    textAlign: alignProps.ITEMSCENTER,
+    color: Colors.detailsSearch,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: 12,
+    marginTop: 8,
   },
   checkmarkView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -289,10 +295,11 @@ export const WorkFlowStyles = StyleSheet.create({
     // borderWidth: 2,
   },
   woname: {marginLeft: 2, flexDirection: FlexProps.DIRECTIONROW},
-  nameStyle: {flexDirection: FlexProps.DIRECTIONROW, alignItems: 'flex-start'},
+  nameStyle: {
+    flexDirection: FlexProps.DIRECTIONROW,
+  },
   starView: {
     flexDirection: FlexProps.DIRECTIONROW,
-
     marginRight: 4,
   },
   attachment: {height: 48, width: 48, marginLeft: 8},
@@ -303,10 +310,10 @@ export const WorkFlowStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   addTagView: {flexDirection: FlexProps.DIRECTIONROW, marginRight: 10},
-  addTagsecondView: {marginTop: 8, marginRight: 5},
+  addTagsecondView: {marginRight: 5},
   delIconView: {marginTop: 9},
   tagsexpand: {paddingHorizontal: 13},
-  tagsView: {flexDirection: FlexProps.DIRECTIONROW, paddingHorizontal: 15},
+  tagsView: {flexDirection: FlexProps.DIRECTIONROW, paddingHorizontal: 8},
   recentlyAddedWorkflow: Colors.red,
   highlightedWorkflow: {
     backgroundColor: Colors.DARKREF,
@@ -394,7 +401,7 @@ export const WorkFlowStyles = StyleSheet.create({
     borderRadius: 4,
   },
   scanView: {marginTop: 1},
-  scanSubView: {marginTop: 5,marginBottom:15},
+  scanSubView: {marginTop: 5, marginBottom: 15},
   reconizeFromCamView: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,

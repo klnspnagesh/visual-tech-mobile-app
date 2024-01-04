@@ -13,7 +13,7 @@ import {
 import {useIsFocused} from '@react-navigation/native';
 import {WorkFlowStyles} from './WorkFlowStyles';
 import Strings from '../../utils/Strings';
-import {IconNames, IconSizes} from '../../utils/Values';
+import {FontsFamily, IconNames, IconSizes} from '../../utils/Values';
 import Icon from 'react-native-vector-icons/Ionicons';
 import AttachPickerModal from './WorkFlowModals/AttachPickerModal';
 import Colors from '../../utils/Colors';
@@ -578,22 +578,22 @@ const WorkFlowSteps = ({
   };
 
   const handleRadioButtonPress = choiceId => {
-    if (selectedChoiceId === choiceId) {
-      setSelectedChoiceId(null);
-      addinputFunction(item, choiceId, 'dropdown');
-    } else {
-      setSelectedChoiceId(choiceId);
-      addinputFunction(item, choiceId, 'dropdown');
-    }
+    const isAlreadySelected = selectedYesNoChoiceId === choiceId;
+    setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
+    addinputFunction(item, isAlreadySelected ? '' : choiceId, 'dropdown');
+    // if (selectedChoiceId === choiceId) {
+    //   setSelectedChoiceId(null);
+    //   addinputFunction(item, choiceId, 'dropdown');
+    // } else {
+    //   setSelectedChoiceId(choiceId);
+    //   addinputFunction(item, choiceId, 'dropdown');
+    // }
   };
+
   const handleRadioYesNoButtonPress = choiceId => {
-    if (selectedYesNoChoiceId === choiceId) {
-      setSelectedYesNoChoiceId(null);
-      addinputFunction(item, choiceId, 'dropdown');
-    } else {
-      setSelectedYesNoChoiceId(choiceId);
-      addinputFunction(item, choiceId, 'dropdown');
-    }
+    const isAlreadySelected = selectedYesNoChoiceId === choiceId;
+    setSelectedYesNoChoiceId(isAlreadySelected ? '' : choiceId);
+    addinputFunction(item, isAlreadySelected ? '' : choiceId, 'dropdown');
   };
 
   React.useEffect(() => {
@@ -953,12 +953,13 @@ const WorkFlowSteps = ({
             <View style={WorkFlowStyles.textInptStyle}>
               <View style={WorkFlowStyles.searchandtextView}>
                 <TextInput
+                  keyboardType="numeric"
                   style={{
                     marginTop: 1,
                     height: 28, // Set the desired height
                     borderColor: Colors.bgColor,
                     borderWidth: 1,
-                    width: (WINDOWWIDTH * 70) / 100,
+                    width: (WINDOWWIDTH * 45) / 100,
                     borderRadius: 8,
                     paddingHorizontal: 10,
                     paddingVertical: 0, // Add some padding for better styling
@@ -985,67 +986,75 @@ const WorkFlowSteps = ({
                     </View>
                   </TouchableOpacity>
                 </View>
+                <View>
+                  <Text style={WorkFlowStyles.customTextPer}>Per</Text>
+                </View>
+                <View style={WorkFlowStyles.customtxtinptView}>
+                  <TouchableOpacity>
+                    <View style={WorkFlowStyles.customTextInput}>
+                      <Text style={WorkFlowStyles.customText}>Hour</Text>
+                    </View>
+                  </TouchableOpacity>
+                </View>
               </View>
             </View>
-
-            {contentState ? (
+            {contentState && (
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle}>
                   Content :
                 </Text>
-              </View>
-            ) : (
-              ''
-            )}
-            <ScrollView>
-              <View style={WorkFlowStyles.attachmentView}>
-                <View key={item.attachment_list}>
-                  <WorkFlowAttachments
-                    key={item.attachment_list}
-                    media={item.attachment_list}
-                    route={route}
-                    data={imageget}
-                    showPdfFun={showPdfFun}
-                  />
-                </View>
-              </View>
-              {imageViewExpanded && item.attachment_list.length > 1 && (
-                <View style={Workorderstyles.mainexpandimagetagView}>
-                  {chunkArray(item.attachment_list.slice(5), 5).map(
-                    (chunk, rowIndex) => (
-                      <View
-                        key={rowIndex}
-                        style={Workorderstyles.secondimgExpanded}>
-                        {chunk.map(it => (
-                          <View style={Workorderstyles.specificImg} key={it.ID}>
-                            <TouchableOpacity
-                              onPress={() => NavigateToImage(it)}>
-                              <Image
-                                source={{uri: it.thumbnail}}
-                                style={Workorderstyles.imageStyle}
-                              />
-                            </TouchableOpacity>
-                          </View>
-                        ))}
-                      </View>
-                    ),
-                  )}
-                  {imageViewExpanded === true && (
-                    <TouchableOpacity
-                      onPress={() => setimageViewExpanded(false)}>
-                      <Icon
-                        name={IconNames.CHEVRONUPOUTLINE}
-                        size={IconSizes.MEDIUM}
-                        color={Colors.black2}
-                        style={Workorderstyles.imgLstIcon}
+                <ScrollView>
+                  <View style={WorkFlowStyles.attachmentView}>
+                    <View key={item.attachment_list}>
+                      <WorkFlowAttachments
+                        key={item.attachment_list}
+                        media={item.attachment_list}
+                        route={route}
+                        data={imageget}
+                        showPdfFun={showPdfFun}
                       />
-                    </TouchableOpacity>
+                    </View>
+                  </View>
+                  {imageViewExpanded && item.attachment_list.length > 1 && (
+                    <View style={Workorderstyles.mainexpandimagetagView}>
+                      {chunkArray(item.attachment_list.slice(5), 5).map(
+                        (chunk, rowIndex) => (
+                          <View
+                            key={rowIndex}
+                            style={Workorderstyles.secondimgExpanded}>
+                            {chunk.map(it => (
+                              <View
+                                style={Workorderstyles.specificImg}
+                                key={it.ID}>
+                                <TouchableOpacity
+                                  onPress={() => NavigateToImage(it)}>
+                                  <Image
+                                    source={{uri: it.thumbnail}}
+                                    style={Workorderstyles.imageStyle}
+                                  />
+                                </TouchableOpacity>
+                              </View>
+                            ))}
+                          </View>
+                        ),
+                      )}
+                      {imageViewExpanded === true && (
+                        <TouchableOpacity
+                          onPress={() => setimageViewExpanded(false)}>
+                          <Icon
+                            name={IconNames.CHEVRONUPOUTLINE}
+                            size={IconSizes.MEDIUM}
+                            color={Colors.black2}
+                            style={Workorderstyles.imgLstIcon}
+                          />
+                        </TouchableOpacity>
+                      )}
+                    </View>
                   )}
-                </View>
-              )}
-            </ScrollView>
-
-            {localdbnotes?.length > 0 ? (
+                </ScrollView>
+              </View>
+            )}
+            {localdbnotes?.length > 0 && (
               <View>
                 <View>
                   <FlatList
@@ -1065,8 +1074,6 @@ const WorkFlowSteps = ({
                   />
                 </View>
               </View>
-            ) : (
-              ''
             )}
           </View>
         ) : ContentTypes.COMPLETEFORM === item.type ? (
@@ -1625,7 +1632,6 @@ const WorkFlowSteps = ({
                 </Text>
               </View>
             )}
-
             <RadioForm
               formHorizontal={false}
               animation={true}
@@ -1649,7 +1655,11 @@ const WorkFlowSteps = ({
                     }
                     buttonSize={10}
                     buttonOuterSize={15}
-                    buttonStyle={{marginTop: 3}}
+                    buttonStyle={{
+                      marginTop: 3,
+                      width: 100,
+                      height: 100,
+                    }}
                     buttonWrapStyle={{marginLeft: 10}}
                   />
                   <RadioButtonLabel
@@ -1665,63 +1675,62 @@ const WorkFlowSteps = ({
               ))}
             </RadioForm>
 
-            {contentState ? (
+            {contentState && (
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle}>
                   Content :
                 </Text>
-              </View>
-            ) : (
-              ''
-            )}
-
-            <ScrollView>
-              <View style={WorkFlowStyles.attachmentView}>
-                <View key={item.attachment_list}>
-                  <WorkFlowAttachments
-                    key={item.attachment_list}
-                    media={item.attachment_list}
-                    route={route}
-                    data={imageget}
-                    showPdfFun={showPdfFun}
-                  />
-                </View>
-              </View>
-              {imageViewExpanded && item.attachment_list.length > 1 && (
-                <View style={Workorderstyles.mainexpandimagetagView}>
-                  {chunkArray(item.attachment_list.slice(5), 5).map(
-                    (chunk, rowIndex) => (
-                      <View
-                        key={rowIndex}
-                        style={Workorderstyles.secondimgExpanded}>
-                        {chunk.map(it => (
-                          <View style={Workorderstyles.specificImg} key={it.ID}>
-                            <TouchableOpacity
-                              onPress={() => NavigateToImage(it)}>
-                              <Image
-                                source={{uri: it.thumbnail}}
-                                style={Workorderstyles.imageStyle}
-                              />
-                            </TouchableOpacity>
-                          </View>
-                        ))}
-                      </View>
-                    ),
-                  )}
-                  {imageViewExpanded === true && (
-                    <TouchableOpacity
-                      onPress={() => setimageViewExpanded(false)}>
-                      <Icon
-                        name={IconNames.CHEVRONUPOUTLINE}
-                        size={IconSizes.MEDIUM}
-                        color={Colors.black2}
-                        style={Workorderstyles.imgLstIcon}
+                <ScrollView>
+                  <View style={WorkFlowStyles.attachmentView}>
+                    <View key={item.attachment_list}>
+                      <WorkFlowAttachments
+                        key={item.attachment_list}
+                        media={item.attachment_list}
+                        route={route}
+                        data={imageget}
+                        showPdfFun={showPdfFun}
                       />
-                    </TouchableOpacity>
+                    </View>
+                  </View>
+                  {imageViewExpanded && item.attachment_list.length > 1 && (
+                    <View style={Workorderstyles.mainexpandimagetagView}>
+                      {chunkArray(item.attachment_list.slice(5), 5).map(
+                        (chunk, rowIndex) => (
+                          <View
+                            key={rowIndex}
+                            style={Workorderstyles.secondimgExpanded}>
+                            {chunk.map(it => (
+                              <View
+                                style={Workorderstyles.specificImg}
+                                key={it.ID}>
+                                <TouchableOpacity
+                                  onPress={() => NavigateToImage(it)}>
+                                  <Image
+                                    source={{uri: it.thumbnail}}
+                                    style={Workorderstyles.imageStyle}
+                                  />
+                                </TouchableOpacity>
+                              </View>
+                            ))}
+                          </View>
+                        ),
+                      )}
+                      {imageViewExpanded === true && (
+                        <TouchableOpacity
+                          onPress={() => setimageViewExpanded(false)}>
+                          <Icon
+                            name={IconNames.CHEVRONUPOUTLINE}
+                            size={IconSizes.MEDIUM}
+                            color={Colors.black2}
+                            style={Workorderstyles.imgLstIcon}
+                          />
+                        </TouchableOpacity>
+                      )}
+                    </View>
                   )}
-                </View>
-              )}
-            </ScrollView>
+                </ScrollView>
+              </View>
+            )}
 
             {localdbnotes?.length > 0 ? (
               <View>
@@ -1871,54 +1880,6 @@ const WorkFlowSteps = ({
                 </Text>
               </View>
             )}
-            <RadioForm
-              formHorizontal={false}
-              animation={true}
-              style={{marginTop: 8}}>
-              {item.step_choice.map((obj, i) => (
-                <RadioButton labelVertical={true} key={i}>
-                  <RadioButtonInput
-                    obj={obj}
-                    index={i}
-                    isSelected={obj.choice_id === Number(item.choice_result)}
-                    onPress={() => handleRadioYesNoButtonPress(obj.choice_id)}
-                    borderWidth={1}
-                    buttonInnerColor={'black'}
-                    buttonOuterColor={
-                      obj.choice_id === Number(item.choice_id)
-                        ? 'black'
-                        : 'black'
-                    }
-                    buttonSize={10}
-                    buttonOuterSize={15}
-                    buttonStyle={{marginTop: 3}}
-                    buttonWrapStyle={{marginLeft: 10}}
-                  />
-                  <RadioButtonLabel
-                    obj={obj}
-                    index={i}
-                    labelStyle={{fontSize: 20, color: '#2ecc71'}}
-                    labelWrapStyle={{}}
-                    label="testing"
-                  />
-
-                  <Text style={{paddingHorizontal: 8, marginTop: 1}}>
-                    {i === 0 ? 'Yes' : 'No'}
-                  </Text>
-                </RadioButton>
-              ))}
-            </RadioForm>
-
-            {contentState ? (
-              <View>
-                <Text style={WorkflowLatestStyles.instructionStyle}>
-                  Content :
-                </Text>
-              </View>
-            ) : (
-              ''
-            )}
-
             <ScrollView>
               <View style={WorkFlowStyles.attachmentView}>
                 <View key={item.attachment_list}>
@@ -1966,6 +1927,114 @@ const WorkFlowSteps = ({
                 </View>
               )}
             </ScrollView>
+
+            {contentState ? (
+              <View>
+                <Text style={WorkflowLatestStyles.instructionStyle}>
+                  Content :
+                </Text>
+              </View>
+            ) : (
+              ''
+            )}
+
+            <RadioForm
+              formHorizontal={true}
+              animation={true}
+              style={{marginTop: 8}}>
+              {item.step_choice.map((obj, i) => (
+                <View
+                  style={{
+                    flex: 1,
+                    flexDirection: 'row',
+                    borderWidth: 1,
+                    borderColor: Colors.gray4,
+                    marginLeft: 5,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    borderRadius: 4,
+                    backgroundColor: Colors.bgColor,
+                  }}>
+                  <RadioButton labelVertical={true} key={i}>
+                    <RadioButtonInput
+                      obj={obj}
+                      index={i}
+                      isSelected={obj.choice_id === Number(item.choice_result)}
+                      onPress={() => handleRadioYesNoButtonPress(obj.choice_id)}
+                      borderWidth={1}
+                      buttonInnerColor={'black'}
+                      buttonOuterColor={
+                        obj.choice_id === Number(item.choice_id)
+                          ? 'black'
+                          : 'black'
+                      }
+                      buttonSize={20}
+                      buttonOuterSize={25}
+                      buttonStyle={{marginTop: 8}}
+                      buttonWrapStyle={{marginLeft: 10}}
+                    />
+
+                    <RadioButtonLabel
+                      obj={obj}
+                      index={i}
+                      labelStyle={{fontSize: 20, color: '#2ecc71'}}
+                      labelWrapStyle={{}}
+                      label="testing"
+                    />
+
+                    {i === 0 ? (
+                      <View
+                        style={{
+                          paddingHorizontal: 10,
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                        }}>
+                        <Text
+                          style={{
+                            fontSize: 14,
+                            marginTop: 5,
+                            fontFamily: FontsFamily.SOFIAPROREGULAR,
+                          }}>
+                          Yes the step is{' '}
+                        </Text>
+                        <Text
+                          style={{
+                            fontSize: 14,
+                            textAlign: 'center',
+                            fontFamily: FontsFamily.SOFIAPROREGULAR,
+                          }}>
+                          selected
+                        </Text>
+                      </View>
+                    ) : (
+                      <View
+                        style={{
+                          paddingHorizontal: 10,
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                        }}>
+                        <Text
+                          style={{
+                            fontSize: 14,
+                            marginTop: 5,
+                            fontFamily: FontsFamily.SOFIAPROREGULAR,
+                          }}>
+                          No the step is not
+                        </Text>
+                        <Text
+                          style={{
+                            fontSize: 14,
+                            textAlign: 'center',
+                            fontFamily: FontsFamily.SOFIAPROREGULAR,
+                          }}>
+                          selected
+                        </Text>
+                      </View>
+                    )}
+                  </RadioButton>
+                </View>
+              ))}
+            </RadioForm>
 
             {localdbnotes?.length > 0 ? (
               <View>

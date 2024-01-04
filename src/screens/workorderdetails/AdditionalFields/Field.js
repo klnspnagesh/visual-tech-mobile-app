@@ -2,6 +2,7 @@ import React from 'react';
 import {View, Text, TextInput, StyleSheet} from 'react-native';
 import {WINDOWWIDTH} from '../../../utils/constants';
 import Colors from '../../../utils/Colors';
+import {FontsFamily} from '../../../utils/Values';
 
 const Field = ({field}) => {
   // const [keyFieldValue, setKeyFieldValue] = React.useState(field?.value);
@@ -97,6 +98,11 @@ const styles = StyleSheet.create({
     height: 33,
     // backgroundColor: '#F4F4F4', // Gray background color
     padding: 7, // Adjust padding as needed
+  },
+  subTitle: {
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: 14,
+    color: '#585A5B',
   },
 });
 

@@ -40,7 +40,8 @@ const TagNameModal = ({
           onPress={handleTagNameModal}
           style={WorkFlowModalStyles.modalfirst}>
           <View style={WorkFlowModalStyles.centeredView}>
-            <TouchableWithoutFeedback style={WorkFlowModalStyles.pswdmodalView}>
+            <TouchableWithoutFeedback
+              style={WorkFlowModalStyles.tagnamemodalView}>
               <View style={WorkFlowModalStyles.DelTAGmodalView}>
                 <View>
                   <View style={styles.container}>

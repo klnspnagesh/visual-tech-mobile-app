@@ -53,7 +53,7 @@ const StepNotes = ({
           }}>
           <View style={{flexDirection: 'row'}}>
             <Text style={WorkFlowStyles.StepNOTESTEXT}>Note</Text>
-            {notesViewExpanded === true ? (
+            {/* {notesViewExpanded === true ? (
               <TouchableOpacity
                 onPress={() => setNotesViewExpanded(!notesViewExpanded)}>
                 <Icon
@@ -73,7 +73,7 @@ const StepNotes = ({
                   style={{marginLeft: 5, marginTop: 5}}
                 />
               </TouchableOpacity>
-            )}
+            )} */}
           </View>
 
           <View style={{flexDirection: 'row'}}>
@@ -88,6 +88,30 @@ const StepNotes = ({
               {moment(new Date()).format(YEARMONTHDATE.MMDDYYYY)}-
               {moment(new Date()).format(YEARMONTHDATE.HHMMA)}
             </Text>
+
+            <View>
+              {notesViewExpanded === true ? (
+                <TouchableOpacity
+                  onPress={() => setNotesViewExpanded(!notesViewExpanded)}>
+                  <Icon
+                    name={Strings.CHEVRONDOWNOUTLINE}
+                    size={IconSizes.VERYSMALL}
+                    color={Colors.black2}
+                    style={{marginLeft: 4, marginTop: 2}}
+                  />
+                </TouchableOpacity>
+              ) : (
+                <TouchableOpacity
+                  onPress={() => setNotesViewExpanded(!notesViewExpanded)}>
+                  <Icon
+                    name={Strings.ARROWUP}
+                    size={IconSizes.VERYSMALL}
+                    color={Colors.black2}
+                    style={{marginLeft: 4, marginTop: 2}}
+                  />
+                </TouchableOpacity>
+              )}
+            </View>
           </View>
         </View>
         <View style={WoDetailsStyles.IconNoteView}>
@@ -162,7 +186,7 @@ const StepNotes = ({
 
         {notesViewExpanded === true && (
           <View>
-            <View style={WoDetailsStyles.NotesDetailMainView}>
+            <View>
               {item?.content ? (
                 <Text style={WoDetailsStyles.NotesDetailTextView}>
                   {item?.content}
@@ -205,7 +229,7 @@ const StepNotes = ({
 };
 const styles = StyleSheet.create({
   SelectedNote: {
-    padding: 20,
+    // padding: 20,
     // backgroundColor: Colors.tochableColor,
   },
 });

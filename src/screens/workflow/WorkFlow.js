@@ -354,83 +354,85 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
                         null
                   }>
                   <TouchableOpacity onPress={() => toggleIconExpand(it)}>
-                    <View>
-                      <View style={WorkFlowStyles.iconView}>
-                        <View style={WorkFlowStyles.nameStyle}>
-                          <Icon
-                            name={
-                              !expandedLabel.includes(
-                                it.work_order_workflow_id,
-                              ) === false
-                                ? Strings.ARROWDOWN
-                                : Strings.FORWARDARROW
-                            }
-                            size={IconSizes.LARGE}
-                            color={Colors.shadow}
-                            style={WorkFlowStyles.iconStyle}
-                          />
-                          <View>
-                            <Text style={WorkFlowStyles.workflownameView}>
-                              {it.workflow_name}
-                            </Text>
-                          </View>
-
-                          <View>
-                            <Text style={WorkFlowStyles.stepsCount}>
-                              ({it.work_order_steps?.length})
-                            </Text>
-                          </View>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                        paddingHorizontal: 13,
+                      }}>
+                      <View style={{flexDirection: 'row'}}>
+                        <View>
+                          <Text style={WorkFlowStyles.workflownameView}>
+                            {it.workflow_name}
+                          </Text>
                         </View>
-                        <View
-                          pointerEvents={
-                            jobStatus === Status.COMPLETED
-                              ? Status.NONE
-                              : Status.AUTO
-                          }>
-                          <View style={WorkFlowStyles.addTagView}>
-                            <View style={WorkFlowStyles.addTagsecondView}>
-                              <TouchableOpacity
-                                onPress={() => {
-                                  setColorModalVisible(true);
-                                  setWorkflowId(it?.workflow_id);
-                                  setServiceId(sono);
-                                  setWorkorderworkflowId(
-                                    it?.work_order_workflow_id,
-                                  );
-                                }}>
-                                <View style={WorkFlowStyles.descTag}>
-                                  <Text style={WorkFlowStyles.descTagTxt}>
-                                    {Strings.TAGS}
-                                  </Text>
-                                  <Image
-                                    source={require('../../assets/Images/addround.png')}
-                                    style={WorkFlowStyles.tagImg}
-                                  />
-                                </View>
-                              </TouchableOpacity>
-                            </View>
-
-                            <View>
-                              <TouchableOpacity
-                                onPress={() => handleDeleteWorkflow(it)}>
-                                <Icon
-                                  name={IconNames.TRASH}
-                                  size={IconSizes.SEMISMALL}
-                                  color={Colors.red}
-                                  style={WorkFlowStyles.delIconView}
-                                />
-                              </TouchableOpacity>
-                            </View>
-                          </View>
+                        <View>
+                          <Text style={WorkFlowStyles.stepsCount}>
+                            ({it.work_order_steps?.length})
+                          </Text>
                         </View>
+                      </View>
+                      <View>
+                        <Icon
+                          name={
+                            !expandedLabel.includes(
+                              it.work_order_workflow_id,
+                            ) === false
+                              ? Strings.ARROWUP
+                              : Strings.ARROWDOWN
+                          }
+                          size={IconSizes.LARGE}
+                          color={Colors.shadow}
+                          style={WorkFlowStyles.iconStyle}
+                        />
                       </View>
                     </View>
                   </TouchableOpacity>
                   <View style={WorkFlowStyles.workorderLabelView}>
-                    <View>
-                      <Text style={WorkFlowStyles.labelText}>
-                        {it.work_order_label}
-                      </Text>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                      }}>
+                      <View>
+                        <Text style={WorkFlowStyles.labelText}>
+                          {it.work_order_label}
+                        </Text>
+                      </View>
+                      <View style={WorkFlowStyles.addTagView}>
+                        <View style={WorkFlowStyles.addTagsecondView}>
+                          <TouchableOpacity
+                            onPress={() => {
+                              setColorModalVisible(true);
+                              setWorkflowId(it?.workflow_id);
+                              setServiceId(sono);
+                              setWorkorderworkflowId(
+                                it?.work_order_workflow_id,
+                              );
+                            }}>
+                            <View style={WorkFlowStyles.descTag}>
+                              <Text style={WorkFlowStyles.descTagTxt}>
+                                {Strings.TAGS}
+                              </Text>
+                              <Image
+                                source={require('../../assets/Images/addround.png')}
+                                style={WorkFlowStyles.tagImg}
+                              />
+                            </View>
+                          </TouchableOpacity>
+                        </View>
+
+                        <View>
+                          <TouchableOpacity
+                            onPress={() => handleDeleteWorkflow(it)}>
+                            <Icon
+                              name={IconNames.TRASH}
+                              size={IconSizes.SEMISMALL}
+                              color={Colors.red}
+                            />
+                          </TouchableOpacity>
+                        </View>
+                      </View>
                     </View>
                   </View>
                   <View

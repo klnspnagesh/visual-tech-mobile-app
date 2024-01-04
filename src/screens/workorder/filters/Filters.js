@@ -5,21 +5,19 @@ import {FilterStyles} from './FilterStyles';
 import Strings from '../../../utils/Strings';
 import SelectDateModal from '../workorder/modals/SelectDateModal';
 
-
- const FilterImg = '../../../assets/Images/FilterStatus.jpg';
- const CalendarImg = '../../../assets/Images/Calender.png';
- const FilterMain = '../../../assets/Images/FilterIcon.png';
+const FilterImg = '../../../assets/Images/FilterStatus.jpg';
+const CalendarImg = '../../../assets/Images/Calender.png';
+const FilterMain = '../../../assets/Images/FilterIcon.png';
 
 const Filters = ({
   handleWOnumberfilter,
   handleWODatefilter,
   handleStatusFilter,
 }) => {
-
   return (
     <View style={FilterStyles.container}>
       <CustomButton
-        btnStyle={FilterStyles.filterView}
+        btnStyle={FilterStyles.filterViewWono}
         text={Strings.WONUMBER}
         textStyle={FilterStyles.txtStyle}
         onClick={handleWOnumberfilter}
@@ -27,7 +25,7 @@ const Filters = ({
         imageStyle={FilterStyles.IconStyle}
       />
       <CustomButton
-        btnStyle={FilterStyles.filterView}
+        btnStyle={FilterStyles.filterViewDate}
         text={Strings.DATE}
         textStyle={FilterStyles.txtStyle}
         onClick={handleWODatefilter}
@@ -35,15 +33,13 @@ const Filters = ({
         imageStyle={FilterStyles.calenderIconStyle}
       />
       <CustomButton
-        btnStyle={FilterStyles.filterView}
+        btnStyle={FilterStyles.filterViewStatus}
         text={Strings.STATUS}
         textStyle={FilterStyles.txtStyle}
         onClick={handleStatusFilter}
         imageUrl={require(FilterMain)}
         imageStyle={FilterStyles.filterIconStyle}
       />
-
-
     </View>
   );
 };

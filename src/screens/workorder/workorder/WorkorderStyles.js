@@ -127,10 +127,10 @@ const Workorderstyles = StyleSheet.create({
   woView: {
     alignSelf: alignProps.SELFCENTER,
     marginTop: 10,
-    borderWidth: 2,
+    borderWidth: 1.5,
     borderColor: Colors.bgColor,
     width: (WINDOWWIDTH * 96) / 100,
-    borderRadius: 10,
+    borderRadius: 4,
     paddingVertical: 5,
   },
   woNameText: {
@@ -244,6 +244,7 @@ const Workorderstyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 5,
+    width: 80,
   },
   statusInProgress: {
     backgroundColor: Colors.inprgsStatusbg,
@@ -253,6 +254,7 @@ const Workorderstyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 5,
+    width: 80,
   },
   statusToDo: {
     backgroundColor: Colors.todostatusbgColor,
@@ -262,15 +264,17 @@ const Workorderstyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 5,
+    width: 80,
   },
   statusHold: {
-    backgroundColor: Colors.red,
+    backgroundColor: '#FFEBEC',
     marginLeft: 3,
     height: 20,
     paddingHorizontal: 10,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 5,
+    width: 80,
   },
   statusCompletedtxt: {
     color: Colors.cmptdStatustxt,
@@ -294,7 +298,7 @@ const Workorderstyles = StyleSheet.create({
     fontWeight: FontWeight.BOLD,
   },
   statusHoldtxt: {
-    color: Colors.white,
+    color: Colors.red,
     fontSize: FontsValues.VERYSMALL,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     letterSpacing: LettersSpacing.EMTIGHT,

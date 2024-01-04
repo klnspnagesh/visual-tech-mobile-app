@@ -77,6 +77,12 @@ export const WorkFlowModalStyles = StyleSheet.create({
     width: (WINDOWWIDTH * 95) / 100,
     borderRadius: 10,
   },
+  tagnamemodalView: {
+    backgroundColor: 'red',
+    height: 165,
+    width: (WINDOWWIDTH * 95) / 100,
+    borderRadius: 10,
+  },
   DelWfmodalView: {
     backgroundColor: Colors.white,
     height: 140,
@@ -85,10 +91,11 @@ export const WorkFlowModalStyles = StyleSheet.create({
   },
   DelTAGmodalView: {
     backgroundColor: Colors.white,
-    height: 140,
+    // height: 140,
     width: (WINDOWWIDTH * 85) / 100,
     borderRadius: 10,
     justifyContent: JustifyContentProps.SPACEEVENLY,
+    paddingVertical: 10,
   },
   centeredView: {
     flex: 1,
