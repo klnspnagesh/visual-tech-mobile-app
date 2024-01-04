@@ -178,6 +178,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     setLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await getWorkorderDetailsasync(sono, user, custNo);
+    console.log(res, 'onlineDetails');
     setAdditionalFieldsRes(res?.WorkOrderDetails?.additional_fields);
     setId(user);
     setWorkOrderList(res?.WorkOrderDetails?.equipments);
@@ -288,7 +289,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     setWorkflowId('');
     setSearch('');
     getConverstaionList();
-    internetConnection ? getWorkOrdersDetails() : DetailsScriptsFun();
+    getWorkOrdersDetails();
     setSelectedNoteId2(selectedNoteId);
   }, [
     getConverstaionList,

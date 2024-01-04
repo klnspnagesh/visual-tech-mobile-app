@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react';
+import React, {useState} from 'react';
 import {StyleSheet, TouchableOpacity, View, Image,Dimensions} from 'react-native';
 import CustomText from '../atoms/CustomText';
 import CustomIcon from '../atoms/CustomIcon';
@@ -9,18 +9,19 @@ import {
   HeaderValues,
   alignProps,
   JustifyContentProps,
+  UpdateAppModal,
+  SearchDimensions,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import SettingsModal from '../organisms/SettingsModal';
 import {WINDOWWIDTH, TAGSEARCH} from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Strings from '../../utils/Strings';
-import {
-  getUserFromStorageAsync,
-  removeUserFromStorageAsync,
-} from '../../services/LocalStorage';
-import { HandleModeChange } from '../../utils/OrientationChange'; 
-
+// import {
+//   getUserFromStorageAsync,
+//   removeUserFromStorageAsync,
+// } from '../../services/LocalStorage';
+import { HandleModeChange } from '../../utils/OrientationChange';
 const SettingsIcon = require('../../assets/Images/Vectorsettings.png');
 const GlobalSearchIcon = require('../../assets/Images/GlobalSearch.png');
 const BackArrowIcon = require('../../assets/Images/BackArrow.png');
@@ -50,6 +51,7 @@ const Header = ({
 
   // need this code for offline sync and download indicator for future use
 
+  //Need terse commented code for offline sync indicator as well downloader for future ref
   // useEffect(() => {
   //   setShouldChangeIcons(loading && preAuthTracker);
   //   const intervalId = setInterval(async () => {
@@ -151,16 +153,16 @@ const Header = ({
 };
 
 const styles = StyleSheet.create({
-  container: (orientation) => (console.log(orientation,"stylesOrientation"),{width: orientation === 'PORTRAIT' ? HeaderValues.WIDTH : Dimensions.get('window').width , height: HeaderValues.HEIGHT}),
+  container: (orientation) => ({width: orientation === Strings.PORTRAIT ? HeaderValues.WIDTH : Dimensions.get(Strings.WINDOW).width , height: HeaderValues.HEIGHT}),
   borderLine:(orientation) => ({
-    width: orientation === 'LANDSCAPE' ? Dimensions.get('window').width : WINDOWWIDTH,
+    width: orientation === Strings.LANDSCAPE ? Dimensions.get(Strings.WINDOW).width : WINDOWWIDTH,
     height: 2,
     backgroundColor: Colors.blue7,
     marginVertical: 5,
   }),
   iconStyle:(orientation) => ({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    marginTop: orientation === 'LANDSCAPE' ? '3%' : '6%',
+    marginTop: orientation === Strings.LANDSCAPE ? UpdateAppModal.MARGNTOP3 : UpdateAppModal.MARGNTOP7,
   }),
   headerTextStyle: (textColor, textSize) => ({
     color: textColor,
@@ -169,7 +171,7 @@ const styles = StyleSheet.create({
     letterSpacing: LettersSpacing.NORMAL,
   }),
   headerVTStyle: {
-    width: '85%',
+    width: SearchDimensions.WIDTH85,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.FLEXEND,
   },

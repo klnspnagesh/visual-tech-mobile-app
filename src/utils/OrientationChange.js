@@ -1,14 +1,15 @@
 import React from 'react';
 import { Dimensions } from 'react-native';
+import Strings from './Strings';
 
 export function HandleModeChange(){
     const [orientation,setOrientation] = React.useState(null);
     const getOrientation = () => {
-        const { width, height } = Dimensions.get('window');
+        const { width, height } = Dimensions.get(Strings.WINDOW);
         if (width > height) {
-          setOrientation('LANDSCAPE');
+          setOrientation(Strings.LANDSCAPE);
         } else {
-          setOrientation('PORTRAIT');
+          setOrientation(Strings.PORTRAIT);
         }
       };
      React.useEffect(()=>{
@@ -16,7 +17,7 @@ export function HandleModeChange(){
             getOrientation();
           };
           // Add event listener
-          Dimensions.addEventListener('change', onOrientationChange);
+          Dimensions.addEventListener(Strings.CHANGE, onOrientationChange);
           // Initial orientation check
           getOrientation();
              },[orientation]);

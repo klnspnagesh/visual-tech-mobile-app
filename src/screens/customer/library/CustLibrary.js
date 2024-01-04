@@ -230,10 +230,8 @@ const CustLibrary = ({route, navigation}) => {
                       color={Colors.shadow}
                       style={CustLibraryStyles.forwardIcon}
                     />
-                    <Icon
-                      name={IconNames.IMAGES}
-                      size={IconSizes.SEMISMALL}
-                      color={Colors.black}
+                    <Image
+                      source={require('../../../assets/Images/recent.png')}
                       style={CustLibraryStyles.forwardIcon}
                     />
                     <Text style={CustLibraryStyles.typeText}>
@@ -265,10 +263,8 @@ const CustLibrary = ({route, navigation}) => {
                       color={Colors.shadow}
                       style={CustLibraryStyles.forwardIcon}
                     />
-                    <Icon
-                      name={IconNames.IMAGES}
-                      size={IconSizes.SEMISMALL}
-                      color={Colors.black}
+                    <Image
+                      source={require('../../../assets/Images/GalleryLib.png')}
                       style={CustLibraryStyles.forwardIcon}
                     />
                     <Text style={CustLibraryStyles.typeText}>
@@ -388,10 +384,8 @@ const CustLibrary = ({route, navigation}) => {
                       color={Colors.shadow}
                       style={CustLibraryStyles.forwardIcon}
                     />
-                    <Icon
-                      name={IconNames.IMAGES}
-                      size={IconSizes.SEMISMALL}
-                      color={Colors.black}
+                    <Image
+                      source={require('../../../assets/Images/DocumentLib.png')}
                       style={CustLibraryStyles.forwardIcon}
                     />
                     <Text style={CustLibraryStyles.typeText}>

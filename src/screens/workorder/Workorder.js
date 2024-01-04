@@ -81,82 +81,6 @@ const Workorder = ({navigation, route}) => {
       setLoading(false);
     });
   };
-
-  const insertWorkorderlistFn = React.useCallback(tx => {
-    WorkOrderscriptList.map(item => {
-      try {
-        tx.executeSql(
-          'INSERT INTO work_order(wrk_ord_nbr,customer_nbr,customer_name,email_address,description,address,address2,city,state,zip,date_enter,telephone,wrk_status,local_id,server_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
-          [
-            item.id,
-            item.Customer.id,
-            item.Customer.name,
-            item.Customer.email,
-            item.description,
-            item.Customer.address.street_1,
-            item.Customer.address.street_2,
-            item.Customer.address.city,
-            item.Customer.address.state,
-            item.Customer.address.zip,
-            item.request_date,
-            item.Customer.phone,
-            item.status,
-            0,
-            0,
-          ],
-          (tx, results) => {
-            if (results.rowsAffected > 0) {
-              item.attachments.map(attachment => {
-                tx.executeSql(
-                  'INSERT INTO attachment(id,type,filename, file_type, workorder_id, customer_id, company_id, technician_id,equipment_id,thumbnail,workorder_step_id,workorder_workflow_id,local_id,server_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?);',
-                  [
-                    attachment.id,
-                    attachment.attachment_type,
-                    attachment.attachment_name,
-                    attachment.file_type,
-                    attachment.workorder_id,
-                    attachment.customer_id,
-                    attachment.company_id,
-                    attachment.technician_id,
-                    attachment.equipment_id,
-                    attachment.thumbnail,
-                    attachment.wostepid,
-                    attachment.woworkflowid,
-                    0,
-                    0,
-                  ],
-                  (tx, results) => {
-                    if (results.rowsAffected > 0) {
-                    } else {
-                    }
-                  },
-                  (tx, error) => {},
-                );
-              });
-
-              // Insert into 'tag' table for each tag
-              item.tags.map(it => {
-                tx.executeSql(
-                  'INSERT INTO tag(id,work_order_id,workflow_id,tag_data,color,equipment_id,workorder_workflow_id,workorder_step_id,local_id,server_id) VALUES (?,?,?,?,?,?,?,?,?,?);',
-                  [it.id, 0, 0, it.name, it.color, 0, 0, 0, 0, 0],
-                  (tx, results) => {
-                    if (results.rowsAffected > 0) {
-                    } else {
-                    }
-                  },
-                  (tx, error) => {},
-                );
-              });
-            } else {
-            }
-          },
-          error => {},
-        );
-      } catch (error) {}
-      displayRecords(tx);
-    });
-  }, []);
-
   const getWorkOrdersList = useCallback(async () => {
     setLoading(true);
     if (internetConnection) {
@@ -188,8 +112,9 @@ const Workorder = ({navigation, route}) => {
     } else {
       const user = await getUserFromStorageAsync(Strings.EMPID);
       const res = await workorderListAsync(user, end, start);
-      console.log(res, 'line234');
+      console.log(res, 'line2345666');
       setWorkOrderList(res.WorkOrderList);
+      setLoading(false);
     }
   }, [end, filterWorkOrdersByDateRange, internetConnection, start]);
 
@@ -252,6 +177,7 @@ const Workorder = ({navigation, route}) => {
         setLoading(true);
         const user = await getUserFromStorageAsync(Strings.EMPID);
         const res = await workorderListAsync(user, endDate, startDate);
+        console.log(res, 'line257');
         const sorted = res.WorkOrderList?.sort((a, b) => b?.id - a?.id);
         if (wOStatusList.length > 0) {
           const WoListByStatus = res.WorkOrderList.filter(item =>
@@ -265,6 +191,7 @@ const Workorder = ({navigation, route}) => {
         setLoading(false);
       }
     },
+
     [getWorkOrdersList, wOStatusList],
   );
 

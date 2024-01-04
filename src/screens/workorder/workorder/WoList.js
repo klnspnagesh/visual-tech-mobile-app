@@ -39,6 +39,7 @@ import WoListAttachments from './WoListAttachments';
 import { HandleModeChange } from '../../../utils/OrientationChange';
 
 const WoList = ({item, params, navigation}) => {
+  console.log(item, 'line41');
   const CustNo = item?.Customer?.id;
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
   const [tagViewExpanded, settagViewExpanded] = React.useState(false);

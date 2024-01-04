@@ -1,6 +1,12 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../../utils/Colors';
-import {FontsFamily, FontsValues} from '../../../../utils/Values';
+import {
+  FlexProps,
+  FontsFamily,
+  FontsValues,
+  JustifyContentProps,
+  alignProps,
+} from '../../../../utils/Values';
 
 export const CommunicationTypeModalStyle = StyleSheet.create({
   statusIcon: {paddingVertical: 5, paddingRight: 5},
@@ -12,25 +18,32 @@ export const CommunicationTypeModalStyle = StyleSheet.create({
     paddingVertical: 5,
   },
   statusView: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
+    height: 36,
+    width: '100%',
+    alignSelf: alignProps.SELFCENTER,
+    borderWidth: 1,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    borderColor: Colors.lightGrey,
+    borderRadius: 10,
     backgroundColor: Colors.customTxInpts,
-    alignItems: 'center',
-    alignSelf: 'flex-end',
-    borderRadius: 8,
+  },
+  modalParent: {
+    height: '100%',
+    justifyContent: JustifyContentProps.SPACEAROUND,
     width: '100%',
   },
-  modalParent: {height: '100%', justifyContent: 'space-around', width: '100%'},
   modalView: {
     height: '60%',
     width: '45%',
-    alignSelf: 'flex-start',
+    alignSelf: alignProps.FLEXSTART,
   },
   mainView: {
     width: '97%',
     height: '35%',
-    justifyContent: 'center',
-    alignSelf: 'center',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignSelf: alignProps.SELFCENTER,
   },
   container: {flex: 1, backgroundColor: 'rgba(0,0,0,0.5)'},
   filterIcon: {
@@ -43,16 +56,19 @@ export const CommunicationTypeModalStyle = StyleSheet.create({
     color: Colors.shadow,
     fontSize: FontsValues.SMALL,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    paddingHorizontal: 8,
+    paddingHorizontal: 5,
     paddingVertical: 5,
   },
   comstatusView: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    backgroundColor: Colors.customTxInpts,
-    alignItems: 'center',
-    alignSelf: 'flex-end',
-    borderRadius: 8,
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
+    height: 36,
     width: '100%',
+    alignSelf: alignProps.SELFCENTER,
+    borderWidth: 1,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    borderColor: Colors.lightGrey,
+    borderRadius: 10,
+    backgroundColor: Colors.customTxInpts,
   },
 });
