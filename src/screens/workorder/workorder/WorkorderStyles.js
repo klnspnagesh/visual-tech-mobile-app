@@ -8,8 +8,10 @@ import {
   alignProps,
   FontWeight,
   JustifyContentProps,
+  SearchDimensions,
 } from '../../../utils/Values';
 import {WINDOWWIDTH} from '../../../utils/constants';
+import Strings from '../../../utils/Strings';
 
 const Workorderstyles = StyleSheet.create({
   mainView: {
@@ -124,15 +126,18 @@ const Workorderstyles = StyleSheet.create({
     color: Colors.red,
     letterSpacing: LettersSpacing.EMSMALLWide,
   },
-  woView: {
+  woView: orientation => ({
     alignSelf: alignProps.SELFCENTER,
     marginTop: 10,
     borderWidth: 1.5,
     borderColor: Colors.bgColor,
-    width: (WINDOWWIDTH * 96) / 100,
-    borderRadius: 4,
+    width:
+      orientation === Strings.LANDSCAPE
+        ? SearchDimensions.WIDTH96
+        : (WINDOWWIDTH * 96) / 100,
+    borderRadius: 10,
     paddingVertical: 5,
-  },
+  }),
   woNameText: {
     fontSize: FontsValues.MEDIUM,
     color: Colors.black2,

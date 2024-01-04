@@ -6,12 +6,14 @@ import {
   alignProps,
   FlexProps,
   JustifyContentProps,
+  SearchDimensions,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
+import Strings from '../../../utils/Strings';
 
 export const FilterStyles = StyleSheet.create({
   container: {
-    width: '95%',
+    width: SearchDimensions.WIDTH95,
     height: 50,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
