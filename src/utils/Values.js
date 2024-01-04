@@ -116,7 +116,8 @@ export const SearchDimensions = {
   HEIGHT2: 35,
   HEIGHT39: 39,
   WIDTH2: '90%',
-  WIDTHORIENTATION : '30%',
+  WIDTH95: '95%',
+  WIDTHORIENTATION: '30%',
   WIDTHAUTO: 'auto',
   WIDTH85: '85%',
   WIDTH96: '96%',
@@ -147,8 +148,8 @@ export const UpdateAppModal = {
   MARGINTOP: (WINDOWHEIGHT * 70) / 100,
   HEIGHT: (WINDOWHEIGHT * 30) / 100,
   WIDTH: WINDOWWIDTH,
-  MARGNTOP3:'3%',
-  MARGNTOP7:'7%',
+  MARGNTOP3: '3%',
+  MARGNTOP7: '7%',
 };
 export const CustModal = {
   HEIGHT: (WINDOWHEIGHT * 20) / 100,
