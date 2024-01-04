@@ -6,12 +6,14 @@ import {
   alignProps,
   FlexProps,
   JustifyContentProps,
+  SearchDimensions,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
+import Strings from '../../../utils/Strings';
 
 export const FilterStyles = StyleSheet.create({
   container: {
-    width: '90%',
+    width: SearchDimensions.WIDTH2,
     height: 50,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
@@ -43,7 +45,7 @@ export const FilterStyles = StyleSheet.create({
     marginTop:2,
     resizeMode: AttachmentDimensions.RESIZEMODE,
   },
-  filterView: {
+  filterView:(orientation)=>({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     height: 36,
@@ -52,6 +54,7 @@ export const FilterStyles = StyleSheet.create({
     borderColor: Colors.lightGrey,
     borderRadius: 10,
     paddingHorizontal: 10,
-
-  },
+    justifyContent: orientation === Strings.LANDSCAPE ? JustifyContentProps.SPACEBETWEEN : JustifyContentProps.SPACEAROUND ,
+    width: orientation === Strings.LANDSCAPE ? SearchDimensions.WIDTHORIENTATION : SearchDimensions.WIDTHAUTO,
+  }),
 });
