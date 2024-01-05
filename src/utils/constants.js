@@ -70,6 +70,13 @@ export const PickerTypes = {
   PICKERVIDEO: 'DocumentPickerTabs.VIDEO',
 };
 
+export const Varaitions = {
+  LANDSCAPE: 'LANDSCAPE',
+  PORTRAIT: 'PORTRAIT',
+  CHANGE:'change',
+  WINDOW:'window',
+};
+
 export const ContentTypes = {
   CONTENT_TYPE: 'Attach Content',
   NUMERIC: 'Add Input Field',

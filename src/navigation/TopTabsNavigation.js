@@ -11,6 +11,7 @@ import {
   IconSizes,
   FlexProps,
   JustifyContentProps,
+  alignProps,
 } from '../utils/Values';
 import {Dimensions, SafeAreaView, StyleSheet} from 'react-native';
 import {Image} from 'react-native';
@@ -32,6 +33,7 @@ import {
 } from '../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import Loader from '../utils/Loader';
 import db from '../sqlDatabase/SqliteMainDb';
+import { Varaitions } from '../utils/constants';
 
 const screenWidth = Dimensions.get('window').width;
 const FilledDoc = '../assets/Images/docfilled.png';
@@ -82,6 +84,12 @@ const TopTabsNavigation = ({route, navigation}) => {
   const LibraryComponent = () => renderLibrary(route, navigation, _title);
 
   const WorkdetailsComponent = () => renderWoDetails(route, navigation, _title);
+
+  // let orientation = HandleModeChange();
+  // const [tabwidth, settabwidth] = React.useState(orientation);
+// console.log(tabwidth,"orientation_change")
+const [orientation,setOrientation] = React.useState(null);
+
 
   const handleBIcon = (focused, tabName) => {
     if (tabName === WORK_ORDER_DETAILS) {
@@ -212,6 +220,27 @@ const TopTabsNavigation = ({route, navigation}) => {
     fetchData();
   }, [route.params.params, route.params.sono]);
 
+  const getOrientation = () => {
+    const { width, height } = Dimensions.get(Varaitions.WINDOW);
+    if (width > height) {
+      setOrientation(Varaitions.LANDSCAPE);
+    } else {
+      setOrientation(Varaitions.PORTRAIT);
+    }
+  };
+
+  useEffect(()=>{
+    // settabwidth(orientation);
+    const onOrientationChange = () => {
+      getOrientation();
+    };
+    // Add event listener
+    Dimensions.addEventListener(Varaitions.CHANGE, onOrientationChange);
+    // Initial orientation check
+    getOrientation();
+  },
+  [orientation]);
+
   if (loading) {
     return <Loader />;
   }
@@ -243,21 +272,21 @@ const TopTabsNavigation = ({route, navigation}) => {
             height: 40,
           },
           tabBarScrollEnabled: true,
-          tabBarItemStyle: {
-            width: (screenWidth * 33) / 100,
+          tabBarItemStyle:{
+            width: orientation === Varaitions.LANDSCAPE ? Dimensions.get(Varaitions.WINDOW).width / 3 :             (screenWidth * 33) / 100,
             flexDirection: FlexProps.DIRECTIONROW,
             height: 34,
           },
           tabBarIndicatorStyle: {
             backgroundColor: Colors.LibText,
-            width: 100,
+            width: orientation === Varaitions.LANDSCAPE ? 200 : 100,
             marginLeft: 18,
             justifyContent: JustifyContentProps.CONTENTCENTER,
           },
           tabBarStyle: {
             elevation: 0,
             shadowOpacity: 0,
-            justifyContent: 'space-between',
+            justifyContent: alignProps.SPACEBETWEEN,
           },
           tabBarIconStyle: {
             height: 40,
