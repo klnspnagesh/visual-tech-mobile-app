@@ -263,3 +263,5 @@ export const BottomTabValues = {
 export const EMPTY = 'Empty';
 export const TOP_EQUIP_TABS_NAVIGATION = 'TOP_EQUIP_TABS_NAVIGATION';
 export const EQUIPMENT_INFO = 'EQUIPMENT_INFO';
+export const WO = 'WO #';
+export const SUPPORT_CHAT_WITH = name => `Support Chat with ${name}`;

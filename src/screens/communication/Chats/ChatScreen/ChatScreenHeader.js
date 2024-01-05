@@ -4,7 +4,7 @@ import {ChatScreenHeaderStyle} from './ChatScreenHeaderStyle';
 import Strings from '../../../../utils/Strings';
 import AvatarOverlay from './AvatarOverlay/AvatarOverlay';
 import {getContactsAsync} from '../../../../services/AuthService';
-import {Telephone_Link} from '../../../../utils/constants';
+import {Telephone_Link, WO} from '../../../../utils/constants';
 
 const BACK_ARROW = require('../../../../assets/Images/ChatBackIcon.png');
 const CALL_ICON = require('../../../../assets/Images/Call.png');
@@ -49,7 +49,8 @@ const ChatScreenHeader = ({userId, conversation, navigation, wono}) => {
           {Strings.SUPPORT_CHAT}
         </Text>
         <Text style={ChatScreenHeaderStyle.secondaryTxt}>
-          {`WO #${wono}`} • {userId}
+          {WO}
+          {wono} • {userId}
         </Text>
       </View>
       <View style={ChatScreenHeaderStyle.rightView}>

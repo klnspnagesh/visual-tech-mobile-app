@@ -29,6 +29,7 @@ import {
   BEGINCHATERROR,
   TWILIO_TOKEN,
   AddTechnician_Values,
+  SUPPORT_CHAT_WITH,
 } from '../../../utils/constants';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import TechnicianList from './TechnicianList/TechnicianList';
@@ -130,7 +131,7 @@ const AddTechnician = ({navigation, route}) => {
         const client = TwilioClient(Ttoken);
         const res = await client.createConversation({
           attributes: {wono: JSON.parse(route?.params?.sono)},
-          friendlyName: `Support Chat with ${name}`,
+          friendlyName: SUPPORT_CHAT_WITH(name),
         });
         if (res?.sid) {
           setChatId(res.sid);
