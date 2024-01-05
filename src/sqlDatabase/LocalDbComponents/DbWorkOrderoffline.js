@@ -556,11 +556,11 @@ export async function fetchDetails(techcode, workorder, customer) {
         color: tagdetail.color,
       })),
       equipments: [],
-      // additional_fields: [],
-      additional_fields: woDetails.additional_fields?.map(it => ({
-        name: it.name,
-        value: it.value,
-      })),
+      additional_fields: [],
+      // additional_fields: woDetails.additional_fields?.map(it => ({
+      //   name: it.name,
+      //   value: it.value,
+      // })),
     }));
 
     return serviceOrder[0];
