@@ -589,11 +589,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                   placeholder={Strings.SEARCHEQPT}
                   placeholderTextColor={Colors.detailsSearch}
                   value={search}
-<<<<<<< HEAD
-                  width={SearchDimensions.WIDTH95}
-=======
                   width={SearchDimensions.WIDTH2}
->>>>>>> fb6b156a2beff26892f8905a64e2c2a7c570eb04
                   height={SearchDimensions.HEIGHT}
                   backgroundColor={Colors.searchbgColor}
                   inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
