@@ -66,7 +66,7 @@ const Header = ({
               onPress={() => {
                 SubNavigation({
                   to: TAGSEARCH,
-                  params: {action: true, isSearch : isSearch},
+                  params: {action: true, isSearch: isSearch},
                   navigation: navigation,
                 });
               }}>
@@ -77,10 +77,7 @@ const Header = ({
             </TouchableOpacity>
           ) : (
             <TouchableOpacity>
-              <Image
-                source={require(FilterMain)}
-                style={styles.imageReSize}
-              />
+              <Image source={require(FilterMain)} style={styles.imageReSize} />
             </TouchableOpacity>
           )}
         </View>
@@ -126,5 +123,5 @@ const styles = StyleSheet.create({
     height: IconHeight,
     resizeMode: AttachmentDimensions.RESIZEMODE,
   }),
-  imageReSize:{height: 20, width: 20},
+  imageReSize: {height: 20, width: 20},
 });
