@@ -1,11 +1,12 @@
 import React from 'react';
 import {View, Text, TextInput, StyleSheet} from 'react-native';
-import {WINDOWWIDTH} from '../../../utils/constants';
-import Colors from '../../../utils/Colors';
-
+// import {WINDOWWIDTH} from '../../../utils/constants';
+// import Colors from '../../../utils/Colors';
+import { HandleModeChange } from '../../../utils/OrientationChange';
+import { SearchDimensions,CustModal } from '../../../utils/Values';
 const Field = ({field}) => {
   // const [keyFieldValue, setKeyFieldValue] = React.useState(field?.value);
-
+  let orientation = HandleModeChange();
   const handleKeyFieldValChange = text => {
     // setKeyFieldValue(text);
   };
@@ -54,11 +55,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    width: (WINDOWWIDTH * 98) / 100,
+    width: CustModal.CALLCHATLOCHEIGHT,
     height: 40,
   },
   extraField: {
-    width: 133,
+    width: SearchDimensions.WIDTHORIENTATION,
     height: 64,
     fontFamily: 'Sofia Pro',
     fontStyle: 'normal',
@@ -73,30 +74,28 @@ const styles = StyleSheet.create({
   selfTextField: {
     display: 'flex',
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
     gap: 10,
-    width: 200,
-    height: 33, // Reduced height
-    // borderWidth: 1,
+    width: '60%',
+    height: 36, // Reduced height
     backgroundColor: '#F4F4F4',
-    // borderColor: '#CCCCCC',
     borderRadius: 5,
   },
 
-  keyFieldInput: {
+  keyFieldInput:{
     fontFamily: 'Sofia Pro',
     fontStyle: 'normal',
     fontWeight: '500',
     fontSize: 12,
     borderRadius: 5,
     letterSpacing: 0.01,
-
+    paddingLeft:12,
+    // alignSelf:'flex-start',
     // color: '#3A3D41',
-    width: (WINDOWWIDTH * 50) / 100,
-    height: 33,
+    // width: (WINDOWWIDTH * 50) / 100,
+    // height: 33,
     // backgroundColor: '#F4F4F4', // Gray background color
-    padding: 7, // Adjust padding as needed
+    // padding: 7,
+     // Adjust padding as needed
   },
 });
 
