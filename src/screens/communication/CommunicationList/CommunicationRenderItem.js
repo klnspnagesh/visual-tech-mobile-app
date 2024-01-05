@@ -77,10 +77,13 @@ const CommunicationRenderItem = ({navigation, item, page}) => {
     getCovMessages();
   }, [getCovMessages]);
 
-  const navigateToChatScreen = sid => {
+  const navigateToChatScreen = async sid => {
     SubNavigation({
       to: CHATSCREEN,
-      params: {chatId: sid},
+      params: {
+        chatId: sid,
+        wono: item?.attributes?.wono ? item?.attributes?.wono : '',
+      },
       navigation: navigation,
     });
   };

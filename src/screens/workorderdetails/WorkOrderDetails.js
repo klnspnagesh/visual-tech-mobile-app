@@ -41,6 +41,10 @@ import {
   TWILIO_TOKEN,
   EMAIL,
   PASSWORD,
+  Status,
+  EMPTY,
+  TOP_EQUIP_TABS_NAVIGATION,
+  EQUIPMENT_INFO,
 } from '../../utils/constants';
 import {searchEquipmentFilter} from '../../utils/SearchUtils';
 import {useIsFocused} from '@react-navigation/native';
@@ -255,6 +259,11 @@ const WorkOrderDetails = ({route, navigation}) => {
     const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
     const client = TwilioClient(Ttoken);
     const conversationList = (await client.getSubscribedConversations()).items;
+    const targetConversation = conversationList.filter(conversation => {
+      if (conversation.attributes.wono === JSON.parse(sono)) {
+        return conversation;
+      }
+    });
     let inpObj = {
       user: EMAIL,
       password: PASSWORD,
@@ -264,13 +273,13 @@ const WorkOrderDetails = ({route, navigation}) => {
       (a, b) => new Date(b.date) - new Date(a.date),
     );
     emailArr = emailArr === undefined ? [] : emailArr;
-    const conversationArr = conversationList.sort(
+    const conversationArr = targetConversation.sort(
       (a, b) => new Date(b.dateCreated) - new Date(a.dateCreated),
     );
     let communicationArr = [...conversationArr, ...emailArr];
     setDataArr(communicationArr);
     setLoading(false);
-  }, []);
+  }, [sono]);
 
   const TwilioClient = Ttoken => {
     return new Client(Ttoken);
@@ -320,7 +329,10 @@ const WorkOrderDetails = ({route, navigation}) => {
           <Loader />
         </View>
       ) : (
-        <View pointerEvents={jobStatus === 'Completed' ? 'none' : 'auto'}>
+        <View
+          pointerEvents={
+            jobStatus === Status.COMPLETED ? Status.NONE : Status.AUTO
+          }>
           <Collapse
             isExpanded={!DetailsExpanded}
             onToggle={isExpanded => setDetailsExpanded(isExpanded)}>
@@ -430,7 +442,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                         ]}>
                         {it.name && it.name.length > 8
                           ? it.name.substring(0, 8)
-                          : it.name || 'Empty'}
+                          : it.name || EMPTY}
                       </Text>
                     </View>
                   </TouchableOpacity>
@@ -463,7 +475,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                                 ]}>
                                 {it.name && it.name.length > 8
                                   ? it.name.substring(0, 8)
-                                  : it.name || 'Empty'}
+                                  : it.name || EMPTY}
                               </Text>
                             </View>
                           </TouchableOpacity>
@@ -904,6 +916,22 @@ const WorkOrderDetails = ({route, navigation}) => {
                         source={require('../../assets/Images/ForwardArrow.png')}
                         style={WoDetailsStyles.forwardArrowView}
                       />
+                      <TouchableOpacity />
+
+                      <TouchableOpacity
+                        onPress={() =>
+                          navigation.navigate(BOTTOM_TAB_NAVIGATION, {
+                            screen: Strings.COMMUNICATION,
+                            params: {
+                              ConArr: dataArr,
+                              sono: sono,
+                            },
+                          })
+                        }>
+                        <Image
+                          source={require('../../assets/Images/ForwardArrow.png')}
+                        />
+                      </TouchableOpacity>
                     </TouchableOpacity>
                   </View>
                 </View>

@@ -1,5 +1,11 @@
 import React, {useState} from 'react';
-import {StyleSheet, TouchableOpacity, View, Image,Dimensions} from 'react-native';
+import {
+  StyleSheet,
+  TouchableOpacity,
+  View,
+  Image,
+  Dimensions,
+} from 'react-native';
 import CustomText from '../atoms/CustomText';
 import CustomIcon from '../atoms/CustomIcon';
 import {
@@ -21,7 +27,7 @@ import Strings from '../../utils/Strings';
 //   getUserFromStorageAsync,
 //   removeUserFromStorageAsync,
 // } from '../../services/LocalStorage';
-import { HandleModeChange } from '../../utils/OrientationChange';
+import {HandleModeChange} from '../../utils/OrientationChange';
 const SettingsIcon = require('../../assets/Images/Vectorsettings.png');
 const GlobalSearchIcon = require('../../assets/Images/GlobalSearch.png');
 const BackArrowIcon = require('../../assets/Images/BackArrow.png');
@@ -153,16 +159,28 @@ const Header = ({
 };
 
 const styles = StyleSheet.create({
-  container: (orientation) => ({width: orientation === Strings.PORTRAIT ? HeaderValues.WIDTH : Dimensions.get(Strings.WINDOW).width , height: HeaderValues.HEIGHT}),
-  borderLine:(orientation) => ({
-    width: orientation === Strings.LANDSCAPE ? Dimensions.get(Strings.WINDOW).width : WINDOWWIDTH,
+  container: orientation => ({
+    width:
+      orientation === Strings.PORTRAIT
+        ? HeaderValues.WIDTH
+        : Dimensions.get(Strings.WINDOW).width,
+    height: HeaderValues.HEIGHT,
+  }),
+  borderLine: orientation => ({
+    width:
+      orientation === Strings.LANDSCAPE
+        ? Dimensions.get(Strings.WINDOW).width
+        : WINDOWWIDTH,
     height: 2,
     backgroundColor: Colors.blue7,
     marginVertical: 5,
   }),
-  iconStyle:(orientation) => ({
+  iconStyle: orientation => ({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    marginTop: orientation === Strings.LANDSCAPE ? UpdateAppModal.MARGNTOP3 : UpdateAppModal.MARGNTOP7,
+    marginTop:
+      orientation === Strings.LANDSCAPE
+        ? UpdateAppModal.MARGNTOP3
+        : UpdateAppModal.MARGNTOP7,
   }),
   headerTextStyle: (textColor, textSize) => ({
     color: textColor,
