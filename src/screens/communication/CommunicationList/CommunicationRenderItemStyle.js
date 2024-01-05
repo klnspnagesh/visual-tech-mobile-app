@@ -3,7 +3,6 @@ import {FontsFamily, FontsValues,CustModal} from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {COM_TAB} from '../../../utils/constants';
 
-// const windowWidth = Dimensions.get('window').width;
 const windowHeight = Dimensions.get('window').height;
 
 export const CommunicationRenderItemStyle = StyleSheet.create({

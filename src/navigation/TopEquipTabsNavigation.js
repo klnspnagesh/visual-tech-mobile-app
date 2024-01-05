@@ -16,6 +16,7 @@ import {Image} from 'react-native';
 import EquipDynamicHeader from '../components/molecules/EquipDynamicHeader';
 import Colors from '../utils/Colors';
 import Strings from '../utils/Strings';
+import { Varaitions } from '../utils/constants';
 
 const FilledDoc = '../assets/Images/docfilled.png';
 const UnFilledDoc = '../assets/Images/docunfilled.png';
@@ -93,11 +94,11 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
   };
 
   const getOrientation = () => {
-    const { width, height } = Dimensions.get(Strings.WINDOW);
+    const { width, height } = Dimensions.get(Varaitions.WINDOW);
     if (width > height) {
-      setOrientation(Strings.LANDSCAPE);
+      setOrientation(Varaitions.LANDSCAPE);
     } else {
-      setOrientation(Strings.PORTRAIT);
+      setOrientation(Varaitions.PORTRAIT);
     }
   };
 
@@ -107,7 +108,7 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
       getOrientation();
     };
     // Add event listener
-    Dimensions.addEventListener(Strings.CHANGE, onOrientationChange);
+    Dimensions.addEventListener(Varaitions.CHANGE, onOrientationChange);
     // Initial orientation check
     getOrientation();
   },
@@ -139,13 +140,13 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
           },
           tabBarScrollEnabled: false,
           tabBarItemStyle: {
-            width:  Dimensions.get(Strings.WINDOW).width / 4,
+            width:  Dimensions.get(Varaitions.WINDOW).width / 4,
             flexDirection: FlexProps.DIRECTIONROW,
             height: 34,
           },
           tabBarIndicatorStyle: {
             backgroundColor: Colors.LibText,
-            width: orientation === Strings.LANDSCAPE ? 180 : 100,
+            width: orientation === Varaitions.LANDSCAPE ? 180 : 100,
             // marginLeft: 18,
             justifyContent: JustifyContentProps.CONTENTCENTER,
           },
