@@ -9,7 +9,6 @@ import {
   SearchDimensions,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
-import Strings from '../../../utils/Strings';
 
 export const FilterStyles = StyleSheet.create({
   container: {

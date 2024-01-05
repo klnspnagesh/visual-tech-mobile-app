@@ -1,12 +1,5 @@
 import React from 'react';
-import {
-  View,
-  TouchableOpacity,
-  Image,
-  StyleSheet,
-  Alert,
-  Text,
-} from 'react-native';
+import {View, TouchableOpacity, Image, StyleSheet} from 'react-native';
 import {WorkFlowStyles} from './WorkFlowStyles';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -55,23 +48,24 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
     }
   }, [data, media]);
 
-  const handleLongPress = imageID => {
-    Alert.alert(
-      'Delete Image',
-      'Are you sure you want to delete ?',
-      [
-        {
-          text: 'Cancel',
-          style: 'cancel',
-        },
-        {
-          text: 'Delete',
-          // onPress: () => handleDeleteImage(imageID),
-        },
-      ],
-      {cancelable: true},
-    );
-  };
+  //commented code will be used further
+  // const handleLongPress = imageID => {
+  //   Alert.alert(
+  //     'Delete Image',
+  //     'Are you sure you want to delete ?',
+  //     [
+  //       {
+  //         text: 'Cancel',
+  //         style: 'cancel',
+  //       },
+  //       {
+  //         text: 'Delete',
+  //         // onPress: () => handleDeleteImage(imageID),
+  //       },
+  //     ],
+  //     {cancelable: true},
+  //   );
+  // };
   return (
     <View>
       <View style={styles.mainView}>

@@ -52,13 +52,13 @@ const renderWoDetails = (route, navigation, _title) =>
       navigation={navigation}
     />
   );
-const renderWorkFlows = (route, navigation, _title) =>
-  _title === WORKFLOWS && (
-    <WorkFlow
-      route={route.params.params !== undefined ? route.params : route}
-      navigation={navigation}
-    />
-  );
+// const renderWorkFlows = (route, navigation, _title) =>
+//   _title === WORKFLOWS && (
+//     <WorkFlow
+//       route={route.params.params !== undefined ? route.params : route}
+//       navigation={navigation}
+//     />
+//   );
 
 const renderLibrary = (route, navigation, _title) =>
   _title === LIBRARYs && (
@@ -77,7 +77,7 @@ const TopTabsNavigation = ({route, navigation}) => {
   );
   const [jobStatus, setJobStatus] = React.useState(route?.params?.jobStatus);
 
-  const WorkflowComponent = () => renderWorkFlows(route, navigation, _title);
+  // const WorkflowComponent = () => renderWorkFlows(route, navigation, _title);
 
   const LibraryComponent = () => renderLibrary(route, navigation, _title);
 
@@ -152,7 +152,8 @@ const TopTabsNavigation = ({route, navigation}) => {
           inpObj.content,
         );
         try {
-          const localAttachFun = await insertattachmentlistFn(
+          // const localAttachFun = await insertattachmentlistFn(
+          await insertattachmentlistFn(
             element,
             inpObj,
             localfileattachmentsoriginal,
@@ -163,10 +164,10 @@ const TopTabsNavigation = ({route, navigation}) => {
       }
     } catch (error) {}
   };
-  const memoizedParams = React.useMemo(
-    () => route?.params?.params ?? route?.params,
-    [route.params],
-  );
+  // const memoizedParams = React.useMemo(
+  //   () => route?.params?.params ?? route?.params,
+  //   [route.params],
+  // );
 
   useEffect(() => {
     const fetchData = async () => {
@@ -178,14 +179,12 @@ const TopTabsNavigation = ({route, navigation}) => {
         tx.executeSql(
           'SELECT work_order_id FROM work_order WHERE work_order_id = ?',
           [paramspath],
-          async (tx, results) => {
+          async (txn, results) => {
             try {
               const count = results.rows.length;
-              console.log(count, 'linecont');
               if (count === 0) {
                 const user = await getUserFromStorageAsync(Strings.EMPID);
                 const resDownload = await getDownloadData(user, paramspath);
-                console.log(resDownload, 'line187');
                 await Promise.all([
                   insertWorkorderlistFn(resDownload?.data),
                   insertWorkorderWorkflows(resDownload?.data?.woWorkflow),
@@ -257,7 +256,7 @@ const TopTabsNavigation = ({route, navigation}) => {
           tabBarStyle: {
             elevation: 0,
             shadowOpacity: 0,
-            justifyContent: 'space-between',
+            justifyContent: JustifyContentProps.SPACEBETWEEN,
           },
           tabBarIconStyle: {
             height: 40,

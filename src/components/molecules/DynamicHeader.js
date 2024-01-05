@@ -134,13 +134,14 @@ const DynamicHeader = ({route, navigation, title, handleWoStatusFun}) => {
               </View>
             ) : (
               <View>
-                <TouchableOpacity onPress={() => getActionOnHeader()}>
+                {/* //Commented Code is required for future */}
+                {/* <TouchableOpacity onPress={() => getActionOnHeader()}>
                   <Image
                     style={styles.filterMain}
                     source={require(FilterMain)}
                     color={Colors.shadow}
                   />
-                </TouchableOpacity>
+                </TouchableOpacity> */}
               </View>
             )}
           </View>

@@ -1,34 +1,23 @@
 import React from 'react';
-import {
-  View,
-  TouchableOpacity,
-  Image,
-  StyleSheet,
-  Alert,
-  Text,
-} from 'react-native';
-import {WorkFlowStyles} from '../../workflow/WorkFlowStyles';
+import {View, TouchableOpacity, Image, StyleSheet} from 'react-native';
 import FastImage from 'react-native-fast-image';
-
-import Icon from 'react-native-vector-icons/Ionicons';
-import {FlexProps, IconNames, IconSizes} from '../../../utils/Values';
+import {FlexProps} from '../../../utils/Values';
 import Workorderstyles from './WorkorderStyles';
+import {PICK_MEDIA} from '../../../utils/constants';
 
 const WoListAttachments = ({data}) => {
   return (
     <View>
       <View style={styles.mainView}>
-        {data?.thumbnail?.includes('application/') ? (
+        {data?.thumbnail?.includes(PICK_MEDIA.APPLICATION) ? (
           <View>
-            {data?.thumbnail?.includes('application/pdf') && (
-              // <TouchableOpacity key={data.ID}>
+            {data?.thumbnail?.includes(PICK_MEDIA.PDF) && (
               <Image
                 source={require('../../../assets/Images/pdfIcon.png')}
                 style={styles.pdfwordIcon}
               />
-              // </TouchableOpacity>
             )}
-            {data?.thumbnail?.includes('application/msword') && (
+            {data?.thumbnail?.includes(PICK_MEDIA.MSWORD) && (
               // <TouchableOpacity key={data.ID}>
               <Image
                 source={require('../../../assets/Images/word.png')}
@@ -37,48 +26,36 @@ const WoListAttachments = ({data}) => {
               // </TouchableOpacity>
             )}
 
-            {data?.thumbnail?.includes('application/vnd.ms-excel') && (
+            {data?.thumbnail?.includes(PICK_MEDIA.EXCEL) && (
               // <TouchableOpacity key={data.ID}>
               <Image
                 source={require('../../../assets/Images/excel.png')}
-                style={{
-                  height: 45,
-                  width: 45,
-                  marginTop: 3,
-                  marginLeft: 3,
-                  borderRadius: 5,
-                }}
+                style={styles.excelandText}
               />
               // </TouchableOpacity>
             )}
           </View>
         ) : (
           <View style={styles.mainView}>
-            {data?.thumbnail?.includes('video/') ? (
+            {data?.thumbnail?.includes(PICK_MEDIA.VIDEO) ? (
               <Image
                 source={require('../../../assets/Images/videoimage.png')}
                 style={styles.pdfwordIcon}
               />
-            ) : data?.thumbnail?.includes('audio/') ? (
+            ) : data?.thumbnail?.includes(PICK_MEDIA.AUDIO) ? (
               // <TouchableOpacity key={data.ID}>
               <Image
                 source={require('../../../assets/Images/audio.png')}
-                style={{height: 38, width: 38}}
+                style={styles.audioImg}
               />
             ) : (
               // </TouchableOpacity>
               <View>
-                {data?.thumbnail?.includes('text/') ? (
+                {data?.thumbnail?.includes(PICK_MEDIA.TEXT) ? (
                   <TouchableOpacity key={data.ID}>
                     <Image
                       source={require('../../../assets/Images/Notes.png')}
-                      style={{
-                        height: 45,
-                        width: 45,
-                        marginTop: 3,
-                        marginLeft: 3,
-                        borderRadius: 5,
-                      }}
+                      style={styles.excelandText}
                     />
                   </TouchableOpacity>
                 ) : (
@@ -112,4 +89,12 @@ const styles = StyleSheet.create({
     height: 50,
     width: 50,
   },
+  excelandText: {
+    height: 45,
+    width: 45,
+    marginTop: 3,
+    marginLeft: 3,
+    borderRadius: 5,
+  },
+  audioImg: {height: 38, width: 38},
 });

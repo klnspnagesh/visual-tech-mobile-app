@@ -30,16 +30,15 @@ import Colors from '../../../utils/Colors';
 import {WoListImageModal} from '../../workorder/modals/wolistimagemodal/WoListImageModal';
 import CustomerModal from '../../workorder/modals/customermodal/CustomerModal';
 import Strings from '../../../utils/Strings';
-import {IconSizes} from '../../../utils/Values';
+import {IconSizes, YEARMONTHDATE} from '../../../utils/Values';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import TagNameModal from '../modals/tagdeletemodal/TagNameModal';
 import TagItems from './tags/TagItems';
 import FileViewer from 'react-native-file-viewer';
 import WoListAttachments from './WoListAttachments';
-import { HandleModeChange } from '../../../utils/OrientationChange';
+import {HandleModeChange} from '../../../utils/OrientationChange';
 
 const WoList = ({item, params, navigation}) => {
-  console.log(item, 'line41');
   const CustNo = item?.Customer?.id;
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
   const [tagViewExpanded, settagViewExpanded] = React.useState(false);
@@ -238,7 +237,7 @@ const WoList = ({item, params, navigation}) => {
               </View>
             </View>
 
-            <View style={{paddingHorizontal: 5}}>
+            <View style={Workorderstyles.addressView}>
               <Text style={Workorderstyles.reqDate}>
                 {' '}
                 {item?.Customer?.address?.street_1}
@@ -249,7 +248,9 @@ const WoList = ({item, params, navigation}) => {
               <View style={Workorderstyles.reqDateView}>
                 <CustomText
                   txtStyle={Workorderstyles.reqDate}
-                  text={moment(item.request_date).format('MM/DD/YYYY')}
+                  text={moment(item.request_date).format(
+                    YEARMONTHDATE.MMDDYYYY,
+                  )}
                 />
               </View>
               <View style={Workorderstyles.threeIconsRow}>

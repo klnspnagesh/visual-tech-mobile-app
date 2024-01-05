@@ -10,13 +10,13 @@ import {
 import Icon from 'react-native-vector-icons/Ionicons';
 import {WorkFlowStyles} from './WorkFlowStyles';
 import Colors from '../../utils/Colors';
-import {IconNames, IconSizes} from '../../utils/Values';
+import {FlexProps, IconNames, IconSizes} from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import ColorModal from '../workorderdetails/ColorModal';
 import CompleteWoModal from '../workflow/WorkFlowModals/CompleteWoModal';
 import TagNameModal from '../workorder/modals/tagdeletemodal/TagNameModal';
 import {
-  getWorkFlowsAsync,
+  // getWorkFlowsAsync,
   deleteWorkFlowAsync,
 } from '../../services/WorkFlowService';
 import {Status, WINDOWHEIGHT} from '../../utils/constants';
@@ -25,7 +25,6 @@ import Loader from '../../utils/Loader';
 import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
 import DeleteWorkFlowModal from './WorkFlowModals/DeleteWorkFlowModal';
 import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
-import NetInfo from '@react-native-community/netinfo';
 import woresponse from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import {useFocusEffect} from '@react-navigation/native';
 import ErrorMsgModal from './WorkFlowModals/ErrorMsgModal';
@@ -42,7 +41,7 @@ import {
 const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
   const sono = route.params.sono;
   const customerNum = route.params.custNo;
-  const [JobStatusValue, setJobStatusValue] = React.useState(jobStatus);
+  // const [JobStatusValue, setJobStatusValue] = React.useState(jobStatus);
 
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
   const [tagViewExpanded, setTagViewExpanded] = React.useState({});
@@ -60,7 +59,7 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
   const [deleteobj, setdeleteobj] = React.useState('');
   const [DeleteWorkFlowModalVisible, SetDeleteWorkFlowModalVisible] =
     React.useState(false);
-  const [workorderwfId, setworkorderwfId] = React.useState('');
+  // const [workorderwfId, setworkorderwfId] = React.useState('');
   const [workorderworkflowId, setWorkorderworkflowId] = React.useState('');
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
     React.useState(false);
@@ -68,16 +67,11 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
   const [DeleteTag, SetDeleteTag] = React.useState({});
   const [TagFullName, SetTagFullName] = React.useState({});
   const [workflowData, setWorkflowData] = React.useState({steps: []});
-  const [internetConnection, setinternetConnection] = React.useState(false);
   const [ErrorMsgVisible, setErrorMsgVisible] = React.useState(false);
   const [ErrorMsg, setErrorMsg] = React.useState(null);
   const [requiredSteps, setRequiredSteps] = React.useState([]);
   const [requiredStepsVisible, setRequiredStepsVisibleVisible] =
     React.useState(false);
-
-  NetInfo.fetch().then(state => {
-    setinternetConnection(state.isConnected);
-  });
 
   const handleCheckbox = item => {
     let AttachContentRules = [];
@@ -165,13 +159,11 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
           'ExpandedLabel',
         );
         setExpandedLabel(LocalExpandedLabel || []); // Set to an empty array if LocalExpandedLabel is undefined or null
-      } catch (error) {
-        console.error('Error retrieving data from local storage:', error);
-      }
+      } catch (error) {}
     }
 
     fetchData();
-  }, []); // Empty dependency array because the effect doesn't depend on any props or state
+  }, []);
 
   const toggleIconExpand = async item => {
     let data = [...expandedLabel];
@@ -203,22 +195,23 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
     }));
   };
 
-  const getWorkFlows = React.useCallback(async () => {
-    setLoading(true);
-    const res = await getWorkFlowsAsync(sono);
-    // const res = await woresponse(sono);
-    setworkflows(res?.data?.workorder_workflow);
-    setLoading(false);
-  }, [sono]);
+  //commented code required
+  // const getWorkFlows = React.useCallback(async () => {
+  //   setLoading(true);
+  //   const res = await getWorkFlowsAsync(sono);
+  //   // const res = await woresponse(sono);
+  //   setworkflows(res?.data?.workorder_workflow);
+  //   setLoading(false);
+  // }, [sono]);
 
   const DeleteWorkFlows = React.useCallback(async () => {
-    const res = await deleteWorkFlowAsync(
+    const response = await deleteWorkFlowAsync(
       delworkflowId,
       delworkordWrkflowId,
       sono,
     );
 
-    if (res.success) {
+    if (response.success) {
       const res = await deleteWorkorderWorkflows(delworkordWrkflowId);
       if (res) {
         Alert.alert(Strings.DELETESUCCESS);
@@ -244,9 +237,9 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
       setServiceId('');
       setEquipmentId('');
       setWorkflowId('');
-      // getWorkFlows();
       getWoResponse();
-      // Alert.alert('workflow');
+      //commented code is required
+      // getWorkFlows();
       // woworkflowstep();
       // internetConnection ? getWorkFlows() : localdbWorkFlows();
       // localdbWorkFlows();
@@ -292,7 +285,7 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
         const res = await wostatusasync(sono, Status.COMPLETED);
         if (res?.success) {
           Alert.alert('Workorder completed successfully');
-          setJobStatusValue(jobStatus);
+          // setJobStatusValue(jobStatus);
           handleWoStatusFun(res);
         }
       }
@@ -315,12 +308,12 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
         const res = await wostatusasync(sono, Status.COMPLETED);
         if (res?.success) {
           Alert.alert('Workorder completed successfully');
-          setJobStatusValue(jobStatus);
+          // setJobStatusValue(jobStatus);
           handleWoStatusFun(res);
         }
       }
     },
-    [handleWoStatusFun, jobStatus, sono, workflows],
+    [handleWoStatusFun, sono, workflows],
   );
 
   React.useEffect(() => {
@@ -354,13 +347,8 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
                         null
                   }>
                   <TouchableOpacity onPress={() => toggleIconExpand(it)}>
-                    <View
-                      style={{
-                        flexDirection: 'row',
-                        justifyContent: 'space-between',
-                        paddingHorizontal: 13,
-                      }}>
-                      <View style={{flexDirection: 'row'}}>
+                    <View style={WorkFlowStyles.wfnameStyle}>
+                      <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
                         <View>
                           <Text style={WorkFlowStyles.workflownameView}>
                             {it.workflow_name}
@@ -389,11 +377,7 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
                     </View>
                   </TouchableOpacity>
                   <View style={WorkFlowStyles.workorderLabelView}>
-                    <View
-                      style={{
-                        flexDirection: 'row',
-                        justifyContent: 'space-between',
-                      }}>
+                    <View style={WorkFlowStyles.wflabel}>
                       <View>
                         <Text style={WorkFlowStyles.labelText}>
                           {it.work_order_label}
@@ -578,7 +562,7 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
             serviceId={serviceId}
             equipmentId={equipmentId}
             workflowId={workflowId}
-            work_order_workflow_id={workorderwfId}
+            // work_order_workflow_id={workorderwfId}
             onNewTagPush={handleNewTagPush}
             workorderworkflowId={workorderworkflowId}
             onNewTagPushWorkFlow={handleNewTagPush}

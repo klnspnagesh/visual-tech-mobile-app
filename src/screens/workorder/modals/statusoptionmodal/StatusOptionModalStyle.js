@@ -5,6 +5,7 @@ import {
   FlexProps,
   FontsFamily,
   FontsValues,
+  JustifyContentProps,
   alignProps,
 } from '../../../../utils/Values';
 
@@ -13,9 +14,7 @@ export const StatusOptionModalStyle = StyleSheet.create({
     width: 15,
     height: 15,
     resizeMode: AttachmentDimensions.AttachmentDimensions,
-    // paddingVertical: 5,
     paddingRight: 30,
-    //  paddingLeft: 0,
   },
   statusIcon: {
     paddingVertical: 5,
@@ -37,22 +36,22 @@ export const StatusOptionModalStyle = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.lightGrey,
     borderRadius: 10,
-    justifyContent: 'space-between',
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
     backgroundColor: Colors.customTxInpts,
   },
-  modalParent: {height: 190, justifyContent: 'space-around'},
+  modalParent: {height: 190, justifyContent: JustifyContentProps.SPACEAROUND},
   modalView: {
     height: 150,
     width: '34%',
-    alignSelf: 'flex-end',
+    alignSelf: alignProps.FLEXEND,
     marginTop: 80,
     // marginRight: 5,
   },
   mainView: {
     width: '95%',
     height: 190,
-    justifyContent: 'center',
-    alignSelf: 'center',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignSelf: alignProps.SELFCENTER,
   },
   container: {flex: 1, backgroundColor: 'rgba(0,0,0,0.5)'},
 });

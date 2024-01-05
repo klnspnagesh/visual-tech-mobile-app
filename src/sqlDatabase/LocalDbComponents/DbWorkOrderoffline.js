@@ -1,8 +1,4 @@
 import db from '../SqliteMainDb';
-import {Op} from 'sequelize'; // Import Sequelize Op
-// import {join} from 'path'; // React Native doesn't have 'path' from Node.js
-import {Image} from 'react-native'; // Use React Native's Image component for handling images
-import {FileSystem} from 'react-native-unimodules'; // Assuming you have 'react-native-unimodules' installed
 import {ReadFilesFromLocalStorage} from '../../services/LocalDeviceStorage';
 
 function fetchWorkOrders(workorder) {
@@ -13,7 +9,6 @@ function fetchWorkOrders(workorder) {
           'SELECT * FROM work_order WHERE work_order_id=?',
           [workorder],
           async (_, res) => {
-            console.log(res, 'line15');
             const woDetails = [];
             for (let i = 0; i < res.rows.length; i++) {
               woDetails.push(res.rows.item(i));
@@ -26,7 +21,6 @@ function fetchWorkOrders(workorder) {
         );
       },
       error => {
-        console.error(error);
         reject(error);
       },
       () => {
@@ -37,7 +31,6 @@ function fetchWorkOrders(workorder) {
 }
 
 function fetchCustomerDetails(customerId) {
-  console.log(customerId, 'Custdetails');
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
@@ -49,7 +42,7 @@ function fetchCustomerDetails(customerId) {
             for (let i = 0; i < res.rows.length; i++) {
               customers.push(res.rows.item(i));
             }
-            console.log(customerId, 'Custresp');
+
             resolve(customers[0]);
           },
           (_, error) => {
@@ -58,7 +51,6 @@ function fetchCustomerDetails(customerId) {
         );
       },
       error => {
-        console.error(error);
         reject(error);
       },
       () => {
@@ -88,7 +80,6 @@ function fetchTagDetails(workorderId) {
         );
       },
       error => {
-        console.error(error);
         reject(error);
       },
       () => {
@@ -118,7 +109,6 @@ function fetchEquipmentDetails(workorderId) {
         );
       },
       error => {
-        console.error(error);
         reject(error);
       },
       () => {
@@ -148,7 +138,6 @@ function fetchWorkOrderWorkflowDetails(workorderId) {
         );
       },
       error => {
-        console.error(error);
         reject(error);
       },
       () => {
@@ -166,7 +155,7 @@ export const getwoAttachmentDetails = async work_order_id => {
         tx.executeSql(
           'SELECT * FROM attachment WHERE workorder_id = ?',
           [work_order_id],
-          async (tx, results) => {
+          async (innertx, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
                 const content_type_compressed = await ReadFilesFromLocalStorage(
@@ -187,7 +176,6 @@ export const getwoAttachmentDetails = async work_order_id => {
                     technician_id: results.rows.item(i).technician_id,
                     file_path: results.rows.item(i).path_url,
                     // thumbnail_name : results.rows.item(i).filename,
-
                     // thumbnail: `data:${
                     //   results.rows.item(i).file_type
                     // };base64,${content_type_compressed}`,
@@ -215,6 +203,7 @@ export const getwoAttachmentDetails = async work_order_id => {
     }
   });
 };
+//code is required for future use
 // function fetchAttachmentDetails(workorderId) {
 //   return new Promise((resolve, reject) => {
 //     db.transaction(
@@ -245,64 +234,58 @@ export const getwoAttachmentDetails = async work_order_id => {
 //   });
 // }
 async function fetchWoListBasedOnTech(techcode) {
-  console.log(techcode, 'line188');
-
   try {
     const results = await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT technician_id,work_order_id,status FROM work_order WHERE technician_id = ?',
           [techcode],
-          (tx, results) => {
-            console.log(results, 'line194');
+          (techtx, woresults) => {
             const wolist = [];
-            for (let i = 0; i < results.rows.length; i++) {
-              wolist.push(results.rows.item(i));
+            for (let i = 0; i < woresults.rows.length; i++) {
+              wolist.push(woresults.rows.item(i));
             }
-            console.log(wolist, 'line198');
+
             resolve(wolist);
           },
           error => {
-            console.error('Error executing SELECT query:', error);
-            reject(error); // Reject the promise if there's an error
+            reject(error);
           },
         );
       });
     });
 
-    return results; // Return the result directly
+    return results;
   } catch (error) {
-    console.error('Error in fetchWoListBasedOnTech:', error);
-    throw error; // Rethrow the error to be caught by the caller
+    throw error;
   }
 }
-
-async function fetchEquipAttachments(db, equipmentId, workorder) {
-  return new Promise((resolve, reject) => {
-    db.transaction(
-      tx => {
-        tx.executeSql(
-          'SELECT * FROM attachment WHERE equipment_id=? AND workorder_id=?',
-          [equipmentId, workorder],
-          async (_, {rows}) => {
-            const attachmentsResponse = [];
-            for (let i = 0; i < rows.length; i++) {
-              attachmentsResponse.push(rows.item(i));
-            }
-            resolve(attachmentsResponse);
-          },
-          (_, error) => {
-            reject(error);
-          },
-        );
-      },
-      error => {
-        console.error(error);
-        reject(error);
-      },
-    );
-  });
-}
+//further functionality need to be implemented
+// async function fetchEquipAttachments(db, equipmentId, workorder) {
+//   return new Promise((resolve, reject) => {
+//     db.transaction(
+//       tx => {
+//         tx.executeSql(
+//           'SELECT * FROM attachment WHERE equipment_id=? AND workorder_id=?',
+//           [equipmentId, workorder],
+//           async (_, {rows}) => {
+//             const attachmentsResponse = [];
+//             for (let i = 0; i < rows.length; i++) {
+//               attachmentsResponse.push(rows.item(i));
+//             }
+//             resolve(attachmentsResponse);
+//           },
+//           (_, error) => {
+//             reject(error);
+//           },
+//         );
+//       },
+//       error => {
+//         reject(error);
+//       },
+//     );
+//   });
+// }
 
 // async function getEachAttachment(
 //   folder,
@@ -455,40 +438,29 @@ async function fetchEquipAttachments(db, equipmentId, workorder) {
 //   }
 // }
 export async function fetchWoList(techcode) {
-  console.log(techcode, 'line389');
-
   try {
     const wolist = await fetchWoListBasedOnTech(techcode);
     const workorders = [];
 
     for (const wo of wolist) {
       try {
-        console.log(techcode, wo.work_order_id, wo.customer_id, 'line465');
         const workorder = await fetchDetails(
           techcode,
           wo.work_order_id,
           wo.customer_id,
         );
-        console.log(workorder, 'line411');
+
         workorders.push(workorder);
-      } catch (error) {
-        console.error('Error fetching details:', error);
-        // Handle the error for this specific work order, if needed
-      }
+      } catch (error) {}
     }
 
-    console.log(workorders, 'line407');
-    // workOrderArr = res.WorkOrderList;
-    return {WorkOrderList: workorders}; // Return the value after the complete execution of the for loop
+    return {WorkOrderList: workorders};
   } catch (error) {
-    // Handle errors related to the initial fetchWoListBasedOnTech call
-    console.error('Error fetching work order list:', error);
-    throw error; // Re-throw the error if needed
+    throw error;
   }
 }
 
 export async function fetchDetails(techcode, workorder, customer) {
-  console.log(techcode, workorder, 'line429');
   try {
     const woDetails = await fetchWorkOrders(workorder);
 
@@ -497,23 +469,13 @@ export async function fetchDetails(techcode, workorder, customer) {
     const equipments = await fetchEquipmentDetails(workorder);
     const woWorkflowResponse = await fetchWorkOrderWorkflowDetails(workorder);
     const attachmentsResponse = await getwoAttachmentDetails(workorder);
-
-    console.log(
-      'wodetails',
-      woDetails ? woDetails : [],
-      'tags',
-      tags ? tags : [],
-      'woWorkflowResponse',
-      woWorkflowResponse ? woWorkflowResponse : [],
-      'attachments',
-      attachmentsResponse ? attachmentsResponse : [],
-      'line438',
-    );
+    //need to get from select
+    // const additionalFields = await getadditionalFields(workorder);
 
     let equipments_no = equipments.length || 0;
     let library_no = attachmentsResponse.length || 0;
     let workoflow_no = woWorkflowResponse.length || 0;
-    let attachmentContent = [];
+    // let attachmentContent = [];
 
     // if (attachmentsResponse) {
     //   for (const attach of attachmentsResponse) {
@@ -545,7 +507,7 @@ export async function fetchDetails(techcode, workorder, customer) {
     //   }
     // }
 
-    let ids = [];
+    // let ids = [];
 
     // This we can do later !important
     // for (const equip of equipments) {
@@ -560,7 +522,7 @@ export async function fetchDetails(techcode, workorder, customer) {
     //             }
     //         }
     //     }
-
+    console.log(woDetails, 'line523');
     let serviceOrder = woDetails.map(details => ({
       id: details.work_order_id,
       description: details.note || '',
@@ -594,16 +556,16 @@ export async function fetchDetails(techcode, workorder, customer) {
         color: tagdetail.color,
       })),
       equipments: [],
-      additional_fields: [],
+      // additional_fields: [],
+      additional_fields: woDetails.additional_fields?.map(it => ({
+        name: it.name,
+        value: it.value,
+      })),
     }));
-    console.log(serviceOrder, 'line521');
+
     return serviceOrder[0];
   } catch (error) {
-    console.error('Error:', error);
-    // Handle the error as needed
-    throw error; // Rethrow the error to be caught by the caller if necessary
+    throw error;
   } finally {
-    // Perform cleanup or finalization steps if needed
-    // This block will execute whether an error occurred or not
   }
 }

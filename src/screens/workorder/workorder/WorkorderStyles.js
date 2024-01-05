@@ -18,6 +18,7 @@ const Workorderstyles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
+  addressView: {paddingHorizontal: 5},
   custView: {width: 105},
   subView: {flex: 1},
   header3Views: {
@@ -272,7 +273,7 @@ const Workorderstyles = StyleSheet.create({
     width: 80,
   },
   statusHold: {
-    backgroundColor: '#FFEBEC',
+    backgroundColor: Colors.holdColor,
     marginLeft: 3,
     height: 20,
     paddingHorizontal: 10,
@@ -403,7 +404,7 @@ const Workorderstyles = StyleSheet.create({
     color: Colors.white,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     textTransform: 'capitalize',
-    textAlign: 'center',
+    textAlign: alignProps.ITEMSCENTER,
   },
   custNameView: {marginLeft: 3},
   threeIconsRow: {flexDirection: FlexProps.DIRECTIONROW},
@@ -427,6 +428,6 @@ const Workorderstyles = StyleSheet.create({
   newViewTop: {marginTop: 5},
   newSubView: {paddingHorizontal: 10, paddingVertical: 2},
   mBordImg: {height: 24, width: 24, marginRight: 5},
-  mBordView: {flexDirection: 'row'},
+  mBordView: {flexDirection: FlexProps.DIRECTIONROW},
 });
 export default Workorderstyles;

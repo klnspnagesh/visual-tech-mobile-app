@@ -21,7 +21,6 @@ export const getWorkorderDetailsasync = async (sono, user, custNo) => {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     if (!isConnected) {
       const res = {WorkOrderDetails: await fetchDetails(user, sono, custNo)};
-      console.log(res, 'offlinewodetails');
       return res;
     } else {
       const token = await getUserFromStorageAsync(TOKEN);
@@ -46,7 +45,6 @@ export const getWorkorderDetailsasync = async (sono, user, custNo) => {
       return res;
     }
   } catch (error) {
-    console.error('Error in getWorkorderDetailsasync:', error);
     throw error;
   }
 };
