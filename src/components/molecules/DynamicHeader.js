@@ -31,6 +31,7 @@ import {
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
+import { Varaitions } from '../../utils/constants';
 import SoStatusModal from './SoStatusModal';
 import WorkFlowHeaderModal from '../../screens/workflow/WorkFlowModals/WorkFlowHeaderModal';
 import DetailHeaderModal from '../../screens/workorderdetails/modals/DetailHeaderModal';
@@ -223,7 +224,7 @@ const styles = StyleSheet.create(
   {
   bottomLine:(orientation)=>({
     borderBottomWidth: 2,
-    width:  HandleModeChange() === Strings.LANDSCAPE ? Dimensions.get(Strings.WINDOW).width : WINDOWWIDTH,
+    width:  HandleModeChange() === Varaitions.LANDSCAPE ? Dimensions.get(Varaitions.WINDOW).width : WINDOWWIDTH,
   }),
   jobStatusStyle: {
     alignSelf: alignProps.FLEXEND,

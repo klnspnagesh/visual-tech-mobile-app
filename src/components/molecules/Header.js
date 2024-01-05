@@ -17,6 +17,7 @@ import SettingsModal from '../organisms/SettingsModal';
 import {WINDOWWIDTH, TAGSEARCH} from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Strings from '../../utils/Strings';
+import { Varaitions } from '../../utils/constants';
 // import {
 //   getUserFromStorageAsync,
 //   removeUserFromStorageAsync,
@@ -155,14 +156,14 @@ const Header = ({
 const styles = StyleSheet.create({
   container: (orientation) => ({width: orientation === Strings.PORTRAIT ? HeaderValues.WIDTH : Dimensions.get(Strings.WINDOW).width , height: HeaderValues.HEIGHT}),
   borderLine:(orientation) => ({
-    width: orientation === Strings.LANDSCAPE ? Dimensions.get(Strings.WINDOW).width : WINDOWWIDTH,
+    width: orientation === Varaitions.LANDSCAPE ? Dimensions.get(Varaitions.WINDOW).width : WINDOWWIDTH,
     height: 2,
     backgroundColor: Colors.blue7,
     marginVertical: 5,
   }),
   iconStyle:(orientation) => ({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    marginTop: orientation === Strings.LANDSCAPE ? UpdateAppModal.MARGNTOP3 : UpdateAppModal.MARGNTOP7,
+    marginTop: orientation === Varaitions.LANDSCAPE ? UpdateAppModal.MARGNTOP3 : UpdateAppModal.MARGNTOP7,
   }),
   headerTextStyle: (textColor, textSize) => ({
     color: textColor,

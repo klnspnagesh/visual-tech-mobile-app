@@ -33,6 +33,7 @@ import {
 } from '../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import Loader from '../utils/Loader';
 import db from '../sqlDatabase/SqliteMainDb';
+import { Varaitions } from '../utils/constants';
 
 const screenWidth = Dimensions.get('window').width;
 const FilledDoc = '../assets/Images/docfilled.png';
@@ -220,11 +221,11 @@ const [orientation,setOrientation] = React.useState(null);
   }, [route.params.params, route.params.sono]);
 
   const getOrientation = () => {
-    const { width, height } = Dimensions.get(Strings.WINDOW);
+    const { width, height } = Dimensions.get(Varaitions.WINDOW);
     if (width > height) {
-      setOrientation(Strings.LANDSCAPE);
+      setOrientation(Varaitions.LANDSCAPE);
     } else {
-      setOrientation(Strings.PORTRAIT);
+      setOrientation(Varaitions.PORTRAIT);
     }
   };
 
@@ -234,7 +235,7 @@ const [orientation,setOrientation] = React.useState(null);
       getOrientation();
     };
     // Add event listener
-    Dimensions.addEventListener(Strings.CHANGE, onOrientationChange);
+    Dimensions.addEventListener(Varaitions.CHANGE, onOrientationChange);
     // Initial orientation check
     getOrientation();
   },
@@ -272,13 +273,13 @@ const [orientation,setOrientation] = React.useState(null);
           },
           tabBarScrollEnabled: true,
           tabBarItemStyle:{
-            width: orientation === Strings.LANDSCAPE ? Dimensions.get(Strings.WINDOW).width / 3 :             (screenWidth * 33) / 100,
+            width: orientation === Varaitions.LANDSCAPE ? Dimensions.get(Varaitions.WINDOW).width / 3 :             (screenWidth * 33) / 100,
             flexDirection: FlexProps.DIRECTIONROW,
             height: 34,
           },
           tabBarIndicatorStyle: {
             backgroundColor: Colors.LibText,
-            width: orientation === Strings.LANDSCAPE ? 200 : 100,
+            width: orientation === Varaitions.LANDSCAPE ? 200 : 100,
             marginLeft: 18,
             justifyContent: JustifyContentProps.CONTENTCENTER,
           },

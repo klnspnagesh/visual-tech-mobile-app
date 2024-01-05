@@ -12,7 +12,7 @@ import {
   ModalPositions,
 } from '../../utils/Values';
 import {WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
-import Strings from '../../utils/Strings';
+import { Varaitions } from '../../utils/constants';
 
 export const WoDetailsStyles = StyleSheet.create({
   mainView: {
@@ -524,7 +524,7 @@ export const WoDetailsStyles = StyleSheet.create({
   itemDateView: {marginRight: 5},
   lineViewNotes: (orientation)=>({
     height: 2,
-    width:orientation === Strings.LANDSCAPE ? Dimensions.get(Strings.WINDOW).width :  (WINDOWWIDTH * 98) / 100,
+    width:orientation === Varaitions.LANDSCAPE ? Dimensions.get(Varaitions.WINDOW).width :  (WINDOWWIDTH * 98) / 100,
     backgroundColor: Colors.grey45,
     marginBottom: 2,
   }),
