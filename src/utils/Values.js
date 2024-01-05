@@ -152,7 +152,7 @@ export const UpdateAppModal = {
   MARGNTOP7: '7%',
 };
 export const CustModal = {
-  HEIGHT: (WINDOWHEIGHT * 20) / 100,
+  HEIGHT: (WINDOWHEIGHT * 18) / 100,
   HEIGHT2: (WINDOWHEIGHT * 27) / 100,
   WIDTH: (WINDOWWIDTH * 95) / 100,
   CALLCHATLOCHEIGHT: '100%',

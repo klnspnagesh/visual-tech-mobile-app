@@ -38,7 +38,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
         tx.executeSql(query, [], (_, resultSet) => {});
       });
     });
-    AsyncStorage.clear();
+    // AsyncStorage.clear();
     LogoutNavigation({
       to: 'Authpage',
       navigation: navigation,
