@@ -83,11 +83,7 @@ const Header = ({
     }
 
     if (headerText === Strings.MEDIACENTER) {
-      return (
-        <TouchableOpacity>
-          <Image source={FilterMain} style={styles.imageReSize} />
-        </TouchableOpacity>
-      );
+      return <View style={styles.imageReSize} />;
     }
 
     return (
