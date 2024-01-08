@@ -43,7 +43,7 @@ export const OriginalandCompressedModal = ({
   const webviewRef = React.useRef(null);
   const [workOrderAttachImage, setWorkOrderAttachImage] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
-  const [setAttachmentsLoaded] = React.useState(false);
+  const [attachmentsLoaded, setAttachmentsLoaded] = React.useState(false);
   const [originalFileMB, setOriginalFileMB] = React.useState(0);
   const [compressedFileMB, setCompressedFileMB] = React.useState(0);
   // const lastIndex = workOrderAttachments?.length - 1;
@@ -96,14 +96,14 @@ export const OriginalandCompressedModal = ({
 
   React.useEffect(() => {
     setAttachmentsLoaded(false);
-  }, [handleImage, setAttachmentsLoaded]);
+  }, [handleImage]);
 
   React.useEffect(() => {
     if (!loading) {
       setAttachmentsLoaded(true);
       handleImageIndex(Index);
     }
-  }, [loading, Index, handleImageIndex, setAttachmentsLoaded]);
+  }, [loading, Index, handleImageIndex]);
 
   // const openLibraryScreen = React.useCallback(async () => {
   //   await SubNavigation({

@@ -13,12 +13,15 @@ import Strings from '../../../../utils/Strings';
 import {WorkFlowModalStyles} from '../../../workflow/WorkFlowModals/WorkFlowModalStyles';
 import Colors from '../../../../utils/Colors';
 import {
+  AttachmentDimensions,
   FlexProps,
   FontsFamily,
   FontsValues,
   JustifyContentProps,
   ModalPositions,
 } from '../../../../utils/Values';
+import {ErrorMsgModalStyles} from '../../../workflow/WorkFlowModals/ErrorMsgModalStyles';
+const ForwardImg = '../../../../assets/Images/close.png';
 
 const TagNameModal = ({
   handleTagNameModal,
@@ -45,8 +48,9 @@ const TagNameModal = ({
                     <TouchableOpacity onPress={handleTagNameModal}>
                       <View style={styles.closeimgView}>
                         <Image
-                          source={require('../../../../assets/Images/close.png')}
-                          style={styles.closeimgStyle}
+                          source={require(ForwardImg)}
+                          resizeMode={AttachmentDimensions.RESIZEMODE}
+                          style={ErrorMsgModalStyles.TAG}
                         />
                       </View>
                     </TouchableOpacity>
