@@ -907,29 +907,16 @@ const WorkOrderDetails = ({route, navigation}) => {
                       onPress={() =>
                         navigation.navigate(BOTTOM_TAB_NAVIGATION, {
                           screen: Strings.COMMUNICATION,
-                          params: {ConArr: dataArr},
+                          params: {
+                            ConArr: dataArr,
+                            sono: sono,
+                          },
                         })
                       }>
                       <Image
                         source={require('../../assets/Images/ForwardArrow.png')}
                         style={WoDetailsStyles.forwardArrowView}
                       />
-                      <TouchableOpacity />
-
-                      {/* <TouchableOpacity
-                        onPress={() =>
-                          navigation.navigate(BOTTOM_TAB_NAVIGATION, {
-                            screen: Strings.COMMUNICATION,
-                            params: {
-                              ConArr: dataArr,
-                              sono: sono,
-                            },
-                          })
-                        }>
-                        <Image
-                          source={require('../../assets/Images/ForwardArrow.png')}
-                        />
-                      </TouchableOpacity> */}
                     </TouchableOpacity>
                   </View>
                 </View>
