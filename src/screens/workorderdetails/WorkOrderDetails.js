@@ -916,7 +916,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                       />
                       <TouchableOpacity />
 
-                      <TouchableOpacity
+                      {/* <TouchableOpacity
                         onPress={() =>
                           navigation.navigate(BOTTOM_TAB_NAVIGATION, {
                             screen: Strings.COMMUNICATION,
@@ -929,7 +929,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                         <Image
                           source={require('../../assets/Images/ForwardArrow.png')}
                         />
-                      </TouchableOpacity>
+                      </TouchableOpacity> */}
                     </TouchableOpacity>
                   </View>
                 </View>
