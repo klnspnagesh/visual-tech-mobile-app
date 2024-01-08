@@ -74,49 +74,36 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
     React.useState(false);
 
   const handleCheckbox = item => {
+    console.log(item, 'line77');
     let AttachContentRules = [];
-    if (
-      item.required === true ||
-      (item.required === false && item.resallowNote === false)
-    ) {
+    if (item.resallowNote === false) {
       setErrorMsgVisible(!ErrorMsgVisible);
       AttachContentRules.push('Note Required');
     }
-    if (
-      item.required === true ||
-      (item.required === false && item.resallowAttachment === false)
-    ) {
+    if (item.resallowAttachment === false) {
       setErrorMsgVisible(!ErrorMsgVisible);
       AttachContentRules.push('Attachment Required');
     }
-    if (
-      item.required === true ||
-      (item.required === false && item.resallowCustomerView === false)
-    ) {
+    // if (item.required === true && item.resallowCustomerView === false) {
+    //   setErrorMsgVisible(!ErrorMsgVisible);
+    //   AttachContentRules.push('Customer Share Required');
+    // }
+    // if (item.required === true || item.required === false) {
+    console.log(item.required, 'line92');
+    if (item.type === 'Add Input Field' && item.content_note === '') {
       setErrorMsgVisible(!ErrorMsgVisible);
-      AttachContentRules.push('Customer Share Required');
+      AttachContentRules.push('Value Required');
+    } else if (item.type === 'Create Equipment' && item.content_note === '') {
+      setErrorMsgVisible(!ErrorMsgVisible);
+      AttachContentRules.push('Value Required');
+    } else if (item.type === 'Create Drop Down' && item.choice_result === '') {
+      setErrorMsgVisible(!ErrorMsgVisible);
+      AttachContentRules.push('Choice Required');
+    } else if (item.type === 'Yes/No Selection' && item.choice_result === '') {
+      setErrorMsgVisible(!ErrorMsgVisible);
+      AttachContentRules.push('Choice Required');
     }
-    if (item.required === true || item.required === false) {
-      if (item.type === 'Add Input Field' && item.content_note === '') {
-        setErrorMsgVisible(!ErrorMsgVisible);
-        AttachContentRules.push('Value Required');
-      } else if (item.type === 'Create Equipment' && item.content_note === '') {
-        setErrorMsgVisible(!ErrorMsgVisible);
-        AttachContentRules.push('Value Required');
-      } else if (
-        item.type === 'Create Drop Down' &&
-        item.choice_result === ''
-      ) {
-        setErrorMsgVisible(!ErrorMsgVisible);
-        AttachContentRules.push('Choice Required');
-      } else if (
-        item.type === 'Yes/No Selection' &&
-        item.choice_result === ''
-      ) {
-        setErrorMsgVisible(!ErrorMsgVisible);
-        AttachContentRules.push('Choice Required');
-      }
-    }
+    // }
 
     setErrorMsg(AttachContentRules);
   };
@@ -293,7 +280,7 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
         const stepsMissing = workflow.Workflows_steps.filter(
           step => step.required && !checkStepRules(step),
         ).map(step => step.name);
-
+        console.log(stepsMissing, 'line297');
         return {
           work_order_workflow_id: workflow.work_order_workflow_id,
           workflow_name: workflow.workflow_name,
