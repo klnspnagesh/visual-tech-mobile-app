@@ -43,8 +43,6 @@ import {
   PASSWORD,
   Status,
   EMPTY,
-  TOP_EQUIP_TABS_NAVIGATION,
-  EQUIPMENT_INFO,
 } from '../../utils/constants';
 import {searchEquipmentFilter} from '../../utils/SearchUtils';
 import {useIsFocused} from '@react-navigation/native';
@@ -192,7 +190,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     try {
       const data = await new Promise((resolve, reject) => {
         db.transaction(function (txn) {
-          let data = {};
+          let dataObj = {};
           txn.executeSql(
             'SELECT * from notes WHERE wrk_ord_nbr = ?',
             [sono],
@@ -202,7 +200,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                 const noteItem = res.rows.item(i);
                 tempNotesArr.push(noteItem);
               }
-              data.notes = tempNotesArr;
+              dataObj.notes = tempNotesArr;
             },
           );
           txn.executeSql(
@@ -213,7 +211,7 @@ const WorkOrderDetails = ({route, navigation}) => {
               for (let i = 0; i < res.rows.length; i++) {
                 techArr.push(res.rows.item(i));
               }
-              data.technician = techArr;
+              dataObj.technician = techArr;
             },
           );
 
@@ -225,7 +223,7 @@ const WorkOrderDetails = ({route, navigation}) => {
               for (let i = 0; i < res.rows.length; i++) {
                 customerArr = res.rows.item(i);
               }
-              data.customer = customerArr;
+              dataObj.customer = customerArr;
             },
           );
 
@@ -237,8 +235,8 @@ const WorkOrderDetails = ({route, navigation}) => {
               for (let i = 0; i < res.rows.length; i++) {
                 tagArr.push(res.rows.item(i));
               }
-              data.tags = tagArr;
-              resolve(data);
+              dataObj.tags = tagArr;
+              resolve(dataObj);
             },
           );
         });

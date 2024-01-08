@@ -93,13 +93,7 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                 <TouchableOpacity key={it.ID} onPress={() => showPdfFun(it)}>
                   <Image
                     source={require('../../assets/Images/excel.png')}
-                    style={{
-                      height: 45,
-                      width: 45,
-                      marginTop: 3,
-                      marginLeft: 3,
-                      borderRadius: 5,
-                    }}
+                    style={styles.imgStyle}
                   />
                 </TouchableOpacity>
               )}
@@ -121,7 +115,7 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                   onPress={() => NavigateToImage(it)}>
                   <Image
                     source={require('../../assets/Images/audio.png')}
-                    style={{height: 38, width: 38}}
+                    style={styles.audio}
                   />
                 </TouchableOpacity>
               ) : (
@@ -132,13 +126,7 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                       onPress={() => showPdfFun(it)}>
                       <Image
                         source={require('../../assets/Images/Notes.png')}
-                        style={{
-                          height: 45,
-                          width: 45,
-                          marginTop: 3,
-                          marginLeft: 3,
-                          borderRadius: 5,
-                        }}
+                        style={styles.imgStyle}
                       />
                     </TouchableOpacity>
                   ) : (
@@ -181,7 +169,7 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                           onPress={() => showPdfFun(it)}>
                           <Image
                             source={require('../../assets/Images/pdfIcon.png')}
-                            style={{marginLeft: 3, height: 40, width: 40}}
+                            style={styles.pdfImage}
                           />
                         </TouchableOpacity>
                       )}
@@ -201,13 +189,7 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                           onPress={() => showPdfFun(it)}>
                           <Image
                             source={require('../../assets/Images/excel.png')}
-                            style={{
-                              height: 45,
-                              width: 45,
-                              marginTop: 3,
-                              marginLeft: 3,
-                              borderRadius: 5,
-                            }}
+                            style={styles.imgStyle}
                           />
                         </TouchableOpacity>
                       )}
@@ -231,13 +213,7 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                               onPress={() => showPdfFun(it)}>
                               <Image
                                 source={require('../../assets/Images/Notes.png')}
-                                style={{
-                                  height: 45,
-                                  width: 45,
-                                  marginTop: 3,
-                                  marginLeft: 3,
-                                  borderRadius: 5,
-                                }}
+                                style={styles.imgStyle}
                               />
                             </TouchableOpacity>
                           ) : (
@@ -304,4 +280,13 @@ const styles = StyleSheet.create({
     height: 50,
     width: 50,
   },
+  imgStyle: {
+    height: 45,
+    width: 45,
+    marginTop: 3,
+    marginLeft: 3,
+    borderRadius: 5,
+  },
+  pdfImage: {marginLeft: 3, height: 40, width: 40},
+  audio: {height: 38, width: 38},
 });

@@ -5,7 +5,6 @@ import {
   TouchableOpacity,
   KeyboardAvoidingView,
   ActivityIndicator,
-  Alert,
 } from 'react-native';
 import LoginStyles from '../login/LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
@@ -42,7 +41,7 @@ const Login = ({navigation}) => {
   const [isvalid, setisvalid] = React.useState(false);
   const [errTxt, seterrTxt] = React.useState('');
   const [isLoading, setIsLoading] = React.useState(false);
-  const [connectionStatus, setConnectionStatus] = React.useState(false);
+  // const [connectionStatus, setConnectionStatus] = React.useState(false);
   const [internetConnection, setinternetConnection] = React.useState(false);
   const [isChecked, setIsChecked] = React.useState(false); // Initialize isChecked state
 
@@ -55,7 +54,7 @@ const Login = ({navigation}) => {
   };
 
   NetInfo.fetch().then(state => {
-    setConnectionStatus(state.type);
+    // setConnectionStatus(state.type);
     setinternetConnection(state.isConnected);
   });
 
@@ -146,8 +145,8 @@ const Login = ({navigation}) => {
         } else {
           const user = await getUserFromStorageAsync(Strings.EMPID);
           const pswd = await getUserFromStorageAsync('pswd');
-          const companyId = await getUserFromStorageAsync('companyId');
-          console.log(user, pswd, companyId, 'offlinedata');
+          const company_Id = await getUserFromStorageAsync('companyId');
+          console.log(user, pswd, company_Id, 'offlinedata');
           SubNavigation({
             to: 'Homepage',
             params: username,

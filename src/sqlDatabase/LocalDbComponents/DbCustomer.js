@@ -16,7 +16,7 @@ const insertcustomerlistFn = async item => {
         item.address,
         item.city,
       ],
-      (tx, results) => {},
+      (txinsert, results) => {},
       error => {},
     );
   });

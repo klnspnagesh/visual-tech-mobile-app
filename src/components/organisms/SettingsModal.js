@@ -7,7 +7,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+// import AsyncStorage from '@react-native-async-storage/async-storage';
 import {LogoutNavigation} from '../../navigation/SubNavigation';
 import {WINDOWWIDTH} from '../../utils/constants';
 import ChangePasswordModal from './ChangePasswordModal';
@@ -17,6 +17,9 @@ import {
   FontsValues,
   LettersSpacing,
   IconSizes,
+  JustifyContentProps,
+  alignProps,
+  FlexProps,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import CustomText from '../atoms/CustomText';
@@ -185,8 +188,8 @@ export default SettingsModal;
 const styles = StyleSheet.create({
   modalfirst: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.modalbgColor,
   },
   headertext: {
@@ -198,9 +201,9 @@ const styles = StyleSheet.create({
   },
   firstView: {
     marginTop: 10,
-    alignSelf: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    alignSelf: alignProps.ITEMSCENTER,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
     height: 45,
     width: (WINDOWWIDTH * 78) / 100,
     borderRadius: 5,
@@ -228,7 +231,7 @@ const styles = StyleSheet.create({
   },
   centeredView: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
   },
 });

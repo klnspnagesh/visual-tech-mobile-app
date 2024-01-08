@@ -31,7 +31,7 @@ import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
 import Voice from '@react-native-voice/voice';
 import ImagePicker from 'react-native-image-crop-picker';
 import TextRecognition from '@react-native-ml-kit/text-recognition';
-import DocumentPicker from 'react-native-document-picker';
+// import DocumentPicker from 'react-native-document-picker';
 import {WorkflowLatestStyles} from './WorkflowLatestStyles';
 import RNFS from 'react-native-fs';
 import db from '../../sqlDatabase/SqliteMainDb';
@@ -118,7 +118,7 @@ const WorkFlowSteps = ({
   const [isListening, setIsListening] = React.useState(false);
   const [recognizedText, setRecognizedText] = React.useState('');
   const [imgSrc, setImgSrc] = React.useState(null);
-  const [pickimgSrc, setpickImgSrc] = React.useState(null);
+  // const [pickimgSrc, setpickImgSrc] = React.useState(null);
   const [text, setText] = React.useState('');
   const [progress, setProgress] = React.useState(0);
   const [noteState, setNoteState] = React.useState(false);
@@ -518,32 +518,32 @@ const WorkFlowSteps = ({
       });
     } catch (error) {}
   };
+  //commented code may required for future
+  // const openDocumentPicker = async (type, pickeritem) => {
+  //   try {
+  //     let res;
+  //     switch (type) {
+  //       case Strings.DOCPICKERTABS:
+  //         res = await DocumentPicker.pickSingle({
+  //           type: [DocumentPicker.types.images],
+  //           allowMultiSelection: false,
+  //           copyTo: 'documentDirectory',
+  //         });
+  //         if (res) {
+  //           if (res?.fileCopyUri) {
+  //             await recognizeTextFromImage(res?.fileCopyUri, pickeritem);
+  //             setpickImgSrc({uri: res?.fileCopyUri});
+  //             pickimgSrc;
+  //           } else {
+  //           }
+  //         }
 
-  const openDocumentPicker = async (type, pickeritem) => {
-    try {
-      let res;
-      switch (type) {
-        case Strings.DOCPICKERTABS:
-          res = await DocumentPicker.pickSingle({
-            type: [DocumentPicker.types.images],
-            allowMultiSelection: false,
-            copyTo: 'documentDirectory',
-          });
-          if (res) {
-            if (res?.fileCopyUri) {
-              await recognizeTextFromImage(res?.fileCopyUri, pickeritem);
-              setpickImgSrc({uri: res?.fileCopyUri});
-              pickimgSrc;
-            } else {
-            }
-          }
-
-          break;
-        default:
-          break;
-      }
-    } catch (err) {}
-  };
+  //         break;
+  //       default:
+  //         break;
+  //     }
+  //   } catch (err) {}
+  // };
 
   const handleRadioButtonPress = choiceId => {
     const isAlreadySelected = selectedYesNoChoiceId === choiceId;

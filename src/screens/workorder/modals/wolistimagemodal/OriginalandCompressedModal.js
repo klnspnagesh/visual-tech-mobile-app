@@ -7,13 +7,12 @@ import {
   TouchableWithoutFeedback,
   Image,
   ScrollView,
-  Alert,
   StyleSheet,
 } from 'react-native';
 import {
   AttachmentDimensions,
   FlexProps,
-  IconNames,
+  FontWeight,
   JustifyContentProps,
   ModalPositions,
   alignProps,
@@ -23,13 +22,10 @@ import {WoListImgModalStyles} from './WoListImgModalStyles';
 import Strings from '../../../../utils/Strings';
 import Loader from '../../../../utils/Loader';
 import ImageZoom from 'react-native-image-pan-zoom';
-import Icon from 'react-native-vector-icons/Ionicons';
-import {IconSizes} from '../../../../utils/Values';
 import {WebView} from 'react-native-webview';
 import Colors from '../../../../utils/Colors';
 import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../../utils/constants';
-import {SubNavigation} from '../../../../navigation/SubNavigation';
-import {TOP_TABS_NAVIGATION, LIBRARY} from '../../../../utils/constants';
+
 import RNFetchBlob from 'rn-fetch-blob';
 
 const closeImg = '../../../../assets/Images/close.png';
@@ -44,14 +40,13 @@ export const OriginalandCompressedModal = ({
   libProps,
   navigation,
 }) => {
-
   const webviewRef = React.useRef(null);
   const [workOrderAttachImage, setWorkOrderAttachImage] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
-  const [attachmentsLoaded, setAttachmentsLoaded] = React.useState(false);
+  const [setAttachmentsLoaded] = React.useState(false);
   const [originalFileMB, setOriginalFileMB] = React.useState(0);
   const [compressedFileMB, setCompressedFileMB] = React.useState(0);
-  const lastIndex = workOrderAttachments?.length - 1;
+  // const lastIndex = workOrderAttachments?.length - 1;
   const imageId = activeObject?.id;
   const custNum = activeObject?.customer_id;
   const woId = activeObject?.workorder_id;
@@ -101,44 +96,23 @@ export const OriginalandCompressedModal = ({
 
   React.useEffect(() => {
     setAttachmentsLoaded(false);
-  }, [handleImage]);
+  }, [handleImage, setAttachmentsLoaded]);
 
   React.useEffect(() => {
     if (!loading) {
       setAttachmentsLoaded(true);
       handleImageIndex(Index);
     }
-  }, [loading, Index, handleImageIndex]);
+  }, [loading, Index, handleImageIndex, setAttachmentsLoaded]);
 
-  const handleNext = () => {
-    if (Index < lastIndex) {
-      handleImageIndex(Index + 1);
-    } else {
-      Alert.alert('Alert', 'This is the last image.');
-    }
-  };
-
-  const handlePrevious = () => {
-    if (Index > 0) {
-      handleImageIndex(Index - 1);
-    } else {
-      Alert.alert('Alert', 'This is the first image.');
-    }
-  };
-
-  const openLibraryScreen = React.useCallback(async () => {
-    await SubNavigation({
-      to: TOP_TABS_NAVIGATION,
-      screen: LIBRARY,
-      params: libProps,
-      navigation: navigation,
-    });
-  }, [libProps, navigation]);
-
-  const onPressOpenLibrary = React.useMemo(
-    () => openLibraryScreen,
-    [openLibraryScreen],
-  );
+  // const openLibraryScreen = React.useCallback(async () => {
+  //   await SubNavigation({
+  //     to: TOP_TABS_NAVIGATION,
+  //     screen: LIBRARY,
+  //     params: libProps,
+  //     navigation: navigation,
+  //   });
+  // }, [libProps, navigation]);
 
   const htmlCompressedContent = `
   <html lang="en">
@@ -304,78 +278,45 @@ export const OriginalandCompressedModal = ({
                               <View style={styles.webViewStyle}>
                                 <WebView
                                   source={{html: htmlOriginalContent}}
-                                  style={{flex: 1}}
+                                  style={styles.flexStyle}
                                   javaScriptEnabled={true}
                                   domStorageEnabled={true}
                                   allowsFullscreenVideo={true}
                                 />
-                                <View
-                                  style={{
-                                    paddingHorizontal: 10,
-                                    flexDirection: 'row',
-                                    justifyContent: 'space-around',
-                                  }}>
-                                  <Text style={{fontWeight: 'bold'}}>
+                                <View style={styles.originalView}>
+                                  <Text style={{fontWeight: FontWeight.BOLD}}>
                                     Original
                                   </Text>
-                                  <Text
-                                    style={{
-                                      fontWeight: 'bold',
-                                      color: Colors.blue7,
-                                      marginLeft: 20,
-                                    }}>
-                                    hello
-                                    {activeObject.filename.split('.').pop()}kk
+                                  <Text style={styles.compressed}>
+                                    {activeObject.filename.split('.').pop()}
                                   </Text>
-                                  <Text
-                                    style={{
-                                      fontWeight: 'bold',
-                                      color: Colors.blue7,
-                                      marginLeft: 20,
-                                    }}>
+                                  <Text style={styles.compressed}>
                                     {originalFileMB.toFixed(2)}mb
                                   </Text>
                                 </View>
                               </View>
 
-                              <View
-                                style={{
-                                  backgroundColor: 'black',
-                                  height: 1,
-                                  width: WINDOWWIDTH,
-                                }}
-                              />
+                              <View style={styles.lineView} />
 
                               <View style={styles.webViewStyle}>
                                 <WebView
                                   source={{html: htmlCompressedContent}}
-                                  style={{flex: 1}}
+                                  style={styles.flexStyle}
                                   javaScriptEnabled={true}
                                   domStorageEnabled={true}
                                   allowsFullscreenVideo={true}
                                 />
-                                <View
-                                  style={{
-                                    paddingHorizontal: 10,
-                                    flexDirection: 'row',
-                                    marginBottom: 20,
-                                    // justifyContent: 'space-around',
-                                  }}>
-                                  <Text style={{fontWeight: 'bold'}}>
+                                <View style={styles.exact}>
+                                  <Text style={{fontWeight: FontWeight.BOLD}}>
                                     Compressed
                                   </Text>
-                                  <Text
-                                    style={{
-                                      fontWeight: 'bold',
-                                      color: Colors.blue7,
-                                      marginLeft: 20,
-                                    }}>
+                                  <Text style={styles.compressed}>
                                     {compressedFileMB.toFixed(2)}mb
                                   </Text>
                                 </View>
                               </View>
                             </View>
-                            <View style={{marginBottom: 20}}></View>
+                            {/* <View style={{marginBottom: 20}}></View> */}
                           </ScrollView>
                         ) : workOrderAttachImage?.file_type?.startsWith(
                             'image/',
@@ -396,48 +337,22 @@ export const OriginalandCompressedModal = ({
                                           : activeObject.thumbnail_original,
                                       }}
                                       resizeMode="contain"
-                                      style={{
-                                        height: 200,
-                                        width: AttachmentDimensions.WIDTH,
-                                      }}
+                                      style={styles.imgSize}
                                     />
                                   </ImageZoom>
-                                  <View
-                                    style={{
-                                      flex: 1,
-                                      paddingHorizontal: 10,
-                                      flexDirection: 'row',
-                                      marginBottom: 15,
-                                    }}>
-                                    <Text style={{fontWeight: 'bold'}}>
+                                  <View style={styles.fun}>
+                                    <Text style={{fontWeight: FontWeight.BOLD}}>
                                       Original size
                                     </Text>
-                                    <Text
-                                      style={{
-                                        fontWeight: 'bold',
-                                        color: Colors.blue7,
-                                        marginLeft: 20,
-                                      }}>
+                                    <Text style={styles.compressed}>
                                       {originalFileMB.toFixed(2)}mb
                                     </Text>
-                                    <Text
-                                      style={{
-                                        fontWeight: 'bold',
-                                        color: Colors.blue7,
-                                        marginLeft: 20,
-                                      }}>
+                                    <Text style={styles.compressed}>
                                       {activeObject?.filename?.split('.').pop()}
                                     </Text>
                                   </View>
                                 </View>
-                                <View
-                                  style={{
-                                    backgroundColor: 'black',
-                                    height: 1,
-                                    width: WINDOWWIDTH,
-                                  }}
-                                />
-
+                                <View style={styles.zoomView} />
                                 <ImageZoom
                                   cropWidth={AttachmentDimensions.WIDTH}
                                   cropHeight={220}
@@ -450,28 +365,15 @@ export const OriginalandCompressedModal = ({
                                         : activeObject.thumbnail,
                                     }}
                                     resizeMode="contain"
-                                    style={{
-                                      height: 200,
-                                      width: AttachmentDimensions.WIDTH,
-                                    }}
+                                    style={styles.imgSize}
                                   />
                                 </ImageZoom>
 
-                                <View
-                                  style={{
-                                    paddingHorizontal: 10,
-                                    flexDirection: 'row',
-                                    // justifyContent: 'space-around',
-                                  }}>
-                                  <Text style={{fontWeight: 'bold'}}>
+                                <View style={styles.compressedView}>
+                                  <Text style={{fontWeight: FontWeight.BOLD}}>
                                     Compressed
                                   </Text>
-                                  <Text
-                                    style={{
-                                      fontWeight: 'bold',
-                                      color: Colors.blue7,
-                                      marginLeft: 20,
-                                    }}>
+                                  <Text style={styles.compressed}>
                                     {compressedFileMB.toFixed(2)}mb
                                   </Text>
                                 </View>
@@ -502,67 +404,6 @@ export const OriginalandCompressedModal = ({
                   </>
                 )}
               </View>
-              {/* <View style={WoListImgModalStyles.bottomView}>
-                {!loading && Index > 0 && attachmentsLoaded && (
-                  <View>
-                    <TouchableOpacity
-                      onPress={handlePrevious}
-                      disabled={Index > 0 ? false : true}>
-                      {Index > 0 && (
-                        <View style={WoListImgModalStyles.opnLibView}>
-                          <Icon
-                            name={IconNames.CHEVRONBACKOUTLINE}
-                            size={IconSizes.MEDIUM}
-                            style={WoListImgModalStyles.iconStyle}
-                          />
-                          <Text style={styles.previousTxt}>
-                            {Strings.PREVIOUS}
-                          </Text>
-                        </View>
-                      )}
-                    </TouchableOpacity>
-                  </View>
-                )}
-
-                {!loading && Index < lastIndex && attachmentsLoaded && (
-                  <View style={styles.next}>
-                    <TouchableOpacity onPress={handleNext}>
-                      {Index < lastIndex && (
-                        <View style={WoListImgModalStyles.opnLibView}>
-                          <Text style={styles.previousTxt}>{Strings.NEXT}</Text>
-                          <View style={styles.forwardIcon}>
-                            <Icon
-                              name={IconNames.CHEVRONFORWARD}
-                              size={IconSizes.MEDIUM}
-                              style={WoListImgModalStyles.iconStyle}
-                            />
-                          </View>
-                        </View>
-                      )}
-                    </TouchableOpacity>
-                  </View>
-                )}
-              </View>
-              <View style={styles.libMainView}>
-                {libProps ? (
-                  <TouchableOpacity
-                    onPress={onPressOpenLibrary}
-                    pressDuration={1000} // Set to your desired duration
-                  >
-                    <View style={styles.librarysubView}>
-                      <Image
-                        source={require('../../../../assets/Images/Library.png')}
-                        style={styles.libImage}
-                      />
-                      <Text style={styles.openlibTxt}>
-                        {Strings.OPENLIBRARY}
-                      </Text>
-                    </View>
-                  </TouchableOpacity>
-                ) : (
-                  ''
-                )}
-              </View> */}
             </View>
           </TouchableWithoutFeedback>
         </TouchableOpacity>
@@ -574,10 +415,6 @@ export const OriginalandCompressedModal = ({
 const styles = StyleSheet.create({
   container: {
     flexDirection: FlexProps.DIRECTIONROW,
-  },
-  videoView: {
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
   },
   webViewStyle: {
     height: (WINDOWHEIGHT * 35) / 100,
@@ -594,6 +431,11 @@ const styles = StyleSheet.create({
   imageView: {
     // paddingHorizontal: 18,
     // alignItems: alignProps.ITEMSCENTER,
+  },
+  zoomView: {
+    backgroundColor: Colors.black,
+    height: 1,
+    width: WINDOWWIDTH,
   },
   previousTxt: {
     fontSize: 16,
@@ -626,4 +468,40 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   next: {flex: 1, alignItems: 'flex-end'},
+  originalView: {
+    paddingHorizontal: 10,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEAROUND,
+  },
+  compressed: {
+    fontWeight: 'bold',
+    color: Colors.blue7,
+    marginLeft: 20,
+  },
+  compressedView: {
+    paddingHorizontal: 10,
+    flexDirection: FlexProps.DIRECTIONROW,
+    // justifyContent: 'space-around',
+  },
+  exact: {
+    paddingHorizontal: 10,
+    flexDirection: FlexProps.DIRECTIONROW,
+    marginBottom: 20,
+  },
+  lineView: {
+    backgroundColor: 'black',
+    height: 1,
+    width: WINDOWWIDTH,
+  },
+  fun: {
+    flex: 1,
+    paddingHorizontal: 10,
+    flexDirection: FlexProps.DIRECTIONROW,
+    marginBottom: 15,
+  },
+  imgSize: {
+    height: 200,
+    width: AttachmentDimensions.WIDTH,
+  },
+  flexStyle: {flex: 1},
 });

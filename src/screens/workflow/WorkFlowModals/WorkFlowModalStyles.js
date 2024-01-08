@@ -505,4 +505,5 @@ export const WorkFlowModalStyles = StyleSheet.create({
     marginTop: 3,
   },
   iconView: {flexDirection: FlexProps.DIRECTIONROW},
+  addwfModalView: {marginBottom: 10},
 });

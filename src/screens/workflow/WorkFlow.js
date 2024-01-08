@@ -39,8 +39,8 @@ import {
 } from '../../services/LocalStorage';
 
 const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
-  const sono = route.params.sono;
-  const customerNum = route.params.custNo;
+  const sono = route?.params?.sono;
+  const customerNum = route?.params?.custNo;
   // const [JobStatusValue, setJobStatusValue] = React.useState(jobStatus);
 
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);

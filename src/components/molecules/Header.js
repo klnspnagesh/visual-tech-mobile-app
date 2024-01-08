@@ -1,11 +1,5 @@
 import React, {useState} from 'react';
-import {
-  StyleSheet,
-  TouchableOpacity,
-  View,
-  Image,
-  Dimensions,
-} from 'react-native';
+import {StyleSheet, TouchableOpacity, View, Dimensions} from 'react-native';
 import CustomText from '../atoms/CustomText';
 import CustomIcon from '../atoms/CustomIcon';
 import {
@@ -31,7 +25,7 @@ import {HandleModeChange} from '../../utils/OrientationChange';
 const SettingsIcon = require('../../assets/Images/Vectorsettings.png');
 const GlobalSearchIcon = require('../../assets/Images/GlobalSearch.png');
 const BackArrowIcon = require('../../assets/Images/BackArrow.png');
-const FilterMain = require('../../assets/Images/FilterIcon.png');
+// const FilterMain = require('../../assets/Images/FilterIcon.png');
 // const LightDownload = require('../../assets/Images/LightDownload.png');
 // const DarkDownload = require('../../assets/Images/DarkDownload.png');
 

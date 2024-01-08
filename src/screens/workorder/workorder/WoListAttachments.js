@@ -62,7 +62,7 @@ const WoListAttachments = ({data}) => {
                   <FastImage
                     key={data?.ID}
                     source={
-                      data?.thumbnail.includes('base64')
+                      data?.thumbnail?.includes('base64')
                         ? {uri: data?.thumbnail}
                         : {
                             uri: `data:${data.file_type};base64,${data.thumbnail}`,
