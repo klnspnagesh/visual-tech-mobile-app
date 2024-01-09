@@ -45,11 +45,19 @@ export const CAMERAPERMISSIONS = 'permission';
 export const CAMERAPERMISSIONERROR = 'Permission not satisfied';
 export const OTHERS = 'others';
 export const PICK_MEDIA = {
+  APPLICATION: 'application/',
   JPG: 'image/jpg',
   JPEG: 'image/jpeg',
   PNG: 'image/png',
   PDF: 'application/pdf',
   MP4: 'video/mp4',
+  MSWORD: 'application/msword',
+  EXCEL: 'application/vnd.ms-excel',
+  VIDEO: 'video/',
+  IMAGE: 'image/',
+  AUDIO: 'audio/',
+  TEXT: 'text/',
+  AUDIOMP3: 'audio/mp3',
 };
 export const BEGINCHATERROR = 'Please select at least one participant.';
 export const FORMDATAFILE = 'file';
@@ -261,3 +269,17 @@ export const Com_Status_Modal_Values = {
 
 export const Req_Failed_Status = 'Request failed with status ';
 export const BEARER_VALUE = 'Bearer';
+
+export const BottomTabValues = {
+  Chat_Focused: 'chatbubble',
+  CHat_NotFocused: 'chatbubble-outline',
+  Media_Focused: 'book',
+  Media_NotFocused: 'book-outline',
+  DeviceId: 'DeviceId',
+};
+
+export const EMPTY = 'Empty';
+export const TOP_EQUIP_TABS_NAVIGATION = 'TOP_EQUIP_TABS_NAVIGATION';
+export const EQUIPMENT_INFO = 'EQUIPMENT_INFO';
+export const WO = 'WO #';
+export const SUPPORT_CHAT_WITH = name => `Support Chat with ${name}`;

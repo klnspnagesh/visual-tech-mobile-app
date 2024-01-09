@@ -63,7 +63,6 @@ const ChatScreen = ({route, navigation}) => {
     setUserId(user);
     const res = await getContactsAsync();
     const deviceDetailsList = await getDeviceDetailsList();
-
     const technicianList = res.filter(
       item => item.name !== user && item.id !== 'EswarT',
     );
@@ -86,18 +85,11 @@ const ChatScreen = ({route, navigation}) => {
     const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
     const client = TwilioClient(Ttoken);
     const conversation = await client.getConversationBySid(chatId);
-    let participantsList = await conversation.getParticipants();
-    participantsList = participantsList.filter(
-      participant => participant.identity !== user,
+    await getParticipantDeviceIDs(
+      conversation,
+      lastDeviceDetailsByTechnician,
+      user,
     );
-    const filteredDeviceIds = Object.values(lastDeviceDetailsByTechnician)
-      .filter(device =>
-        participantsList.some(
-          participant => participant.identity === device.name,
-        ),
-      )
-      .map(device => device.device_id);
-    setParticipantsDeviceIds(filteredDeviceIds);
     setConversationId(conversation);
     const messagesCount = await conversation.getMessagesCount();
     if (messagesCount === 0) {
@@ -115,6 +107,24 @@ const ChatScreen = ({route, navigation}) => {
     return new Client(Ttoken);
   };
 
+  const getParticipantDeviceIDs = async (
+    conversation,
+    lastDeviceDetailsByTechnician,
+    user,
+  ) => {
+    let participantsList = await conversation.getParticipants();
+    participantsList = participantsList.filter(
+      participant => participant.identity !== user,
+    );
+    const filteredDeviceIds = Object.values(lastDeviceDetailsByTechnician)
+      .filter(device =>
+        participantsList.some(
+          participant => participant.identity === device.name,
+        ),
+      )
+      .map(device => device.device_id);
+    setParticipantsDeviceIds(filteredDeviceIds);
+  };
   const messageAdded = useCallback(msg => {
     setMessagesArr(messages => [...messages, msg]);
     setDupMsgArr(messages => [...messages, msg]);
@@ -263,6 +273,7 @@ const ChatScreen = ({route, navigation}) => {
         userId={userId}
         conversation={conversationId}
         navigation={navigation}
+        wono={route?.params?.wono}
       />
       <Search
         onChangeText={text => searchFilterFunction(text)}

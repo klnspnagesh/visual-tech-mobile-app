@@ -8,15 +8,12 @@ import {
   paddingValues,
 } from '../../../utils/Values';
 
-
-
-
 export const ErrorMsgModalStyles = StyleSheet.create({
   mainView: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor:Colors.modalbgColor,
+    backgroundColor: Colors.modalbgColor,
   },
   fisrtView: {flexDirection: 'row'},
   modalView: {
@@ -36,12 +33,11 @@ export const ErrorMsgModalStyles = StyleSheet.create({
     borderRadius: 2,
   },
   ImageGalleryView: {
-    padding:paddingValues.PADDING_10,
+    padding: paddingValues.PADDING_10,
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
   custdescTxtStyle: {
-
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontSize: FontsValues.SEMIMEDIUM,
@@ -60,7 +56,13 @@ export const ErrorMsgModalStyles = StyleSheet.create({
     height: 20,
     width: 20,
     marginTop: 7,
-    marginRight:10,
+    marginRight: 10,
+  },
+  TAG: {
+    height: 18,
+    width: 18,
+    marginTop: 2,
+    marginRight: 10,
   },
   locationIcon: {
     height: 15,
@@ -71,16 +73,16 @@ export const ErrorMsgModalStyles = StyleSheet.create({
     width: 40,
     marginTop: 2,
   },
-  footerView:{
+  footerView: {
     width: '100%',
     height: 35,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    position:'absolute',
-    top:15,
+    position: 'absolute',
+    top: 15,
   },
-  callView:{
+  callView: {
     flexDirection: 'row',
     borderColor: Colors.iconColor,
     borderTopWidth: 1,
@@ -90,15 +92,15 @@ export const ErrorMsgModalStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  calltxtStyle:{
+  calltxtStyle: {
     fontSize: FontsValues.SEMISMALL,
     color: Colors.black3,
     marginLeft: 5,
     lineHeight: 18,
-    fontFamily:FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: LettersSpacing.NORMAL,
   },
-  chatViewStyle:{
+  chatViewStyle: {
     flexDirection: 'row',
     borderColor: Colors.iconColor,
     borderTopWidth: 1,
@@ -107,15 +109,15 @@ export const ErrorMsgModalStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  chatTxtStyle:{
+  chatTxtStyle: {
     fontSize: FontsValues.SEMISMALL,
     color: Colors.black3,
     marginLeft: 5,
     lineHeight: 18,
-    fontFamily:FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: LettersSpacing.NORMAL,
   },
-  locationViewStyle:{
+  locationViewStyle: {
     flexDirection: 'row',
     borderColor: Colors.iconColor,
     borderTopWidth: 1,
@@ -125,13 +127,13 @@ export const ErrorMsgModalStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  locationTxtStyle:{
+  locationTxtStyle: {
     fontSize: FontsValues.SEMISMALL,
     color: Colors.black3,
     marginLeft: 5,
     lineHeight: 18,
-    fontFamily:FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: LettersSpacing.NORMAL,
   },
-  prtText:{flexDirection:'row',paddingHorizontal:40},
+  prtText: {flexDirection: 'row', paddingHorizontal: 40},
 });

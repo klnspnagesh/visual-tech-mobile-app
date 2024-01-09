@@ -54,14 +54,14 @@ export const getworkflows = workflow_id => {
       tx.executeSql(
         'SELECT * from work_Flows WHERE workflow_id=?',
         [workflow_id],
-        (tx, res) => {
+        (innerTx, res) => {
           const workflows = [];
           for (let i = 0; i < res.rows.length; i++) {
             workflows.push(res.rows.item(i));
           }
           resolve(workflows); // Resolve the promise with the data
         },
-        (tx, error) => {
+        (innerTx, error) => {
           reject(error); // Reject the promise if there's an error
         },
       );
@@ -75,14 +75,14 @@ export const getworkflowsteps = step_id => {
       tx.executeSql(
         'SELECT * FROM workflow_step WHERE step_id=?',
         [step_id],
-        (tx, res) => {
+        (innerTx, res) => {
           const workflowsteps = [];
           for (let i = 0; i < res.rows.length; i++) {
             workflowsteps.push(res.rows.item(i));
           }
           resolve(workflowsteps); // Resolve the promise with the data
         },
-        (tx, error) => {
+        (innerTx, error) => {
           reject(error); // Reject the promise if there's an error
         },
       );
@@ -185,17 +185,18 @@ const woresponse = async sono => {
           }));
         }
 
-        let queryAttachment = {
-          workorder: sono,
-          workflow: woworkflowitem.work_order_workflow_id,
-          step: wostepitem.work_order_step_id,
-          customer: 0,
-        };
-        let queryNotes = {
-          workorder: sono,
-          workorder_workflow: wostepitem.workorder_workflow_id,
-          workorder_step: wostepitem.work_order_step_id,
-        };
+        //further functionality need to be implemented
+        // let queryAttachment = {
+        //   workorder: sono,
+        //   workflow: woworkflowitem.work_order_workflow_id,
+        //   step: wostepitem.work_order_step_id,
+        //   customer: 0,
+        // };
+        // let queryNotes = {
+        //   workorder: sono,
+        //   workorder_workflow: wostepitem.workorder_workflow_id,
+        //   workorder_step: wostepitem.work_order_step_id,
+        // };
         work_order_step.push({
           work_order_step_id: wostepitem.work_order_step_id || '',
           content_note: wostepitem.content_note || '',

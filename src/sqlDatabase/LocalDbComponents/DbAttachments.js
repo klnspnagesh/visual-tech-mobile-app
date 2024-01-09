@@ -18,10 +18,10 @@ const insertattachmentlistFn = async (
             inpObj?.workorder_step,
             inpObj?.filename,
           ],
-          (tx, results) => {
+          (txselect, results) => {
             const count = results.rows.item(0)['count(*)'];
             if (count === 0) {
-              tx.executeSql(
+              txselect.executeSql(
                 'INSERT INTO attachment(filename, file_type, workorder_id, customer_id, company_id, technician_id, equipment_id, path_url, original_path_url, workorder_step_id, workorder_workflow_id, sponsor_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
                 [
                   inpObj.filename,
@@ -41,8 +41,8 @@ const insertattachmentlistFn = async (
                     : inpObj?.workorder_workflow,
                   1,
                 ],
-                (tx, results) => {
-                  if (results.rowsAffected > 0) {
+                (txinsert, insertresults) => {
+                  if (insertresults.rowsAffected > 0) {
                     resolve({success: true});
                   } else {
                     reject({success: false});
@@ -77,7 +77,7 @@ export const getAttachmentDetails = async (
         tx.executeSql(
           'SELECT * FROM attachment WHERE workorder_id = ? AND workorder_workflow_id = ? AND  workorder_step_id = ?',
           [work_order_id, work_order_workflow_id, work_order_step_id],
-          async (tx, results) => {
+          async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
                 const content_type_compressed = await ReadFilesFromLocalStorage(

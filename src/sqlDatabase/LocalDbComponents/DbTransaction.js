@@ -1,20 +1,8 @@
 import React from 'react';
-import {View, Text, StyleSheet, FlatList, TouchableOpacity} from 'react-native';
+import {View, Text, StyleSheet, FlatList} from 'react-native';
 import {WINDOWWIDTH} from '../../utils/constants';
 import {Platform} from 'react-native';
 import db from '../../sqlDatabase/SqliteMainDb';
-import {SafeAreaView} from 'react-native-safe-area-context';
-
-import Strings from '../../utils/Strings';
-import {WoDetailsStyles} from '../../screens/workorderdetails/WoDetailsStyles';
-import Icon from 'react-native-vector-icons/Ionicons';
-import {
-  FontsFamily,
-  FontsValues,
-  IconSizes,
-  paddingValues,
-} from '../../utils/Values';
-import Colors from '../../utils/Colors';
 import TransactionList from './TransactionList';
 
 const DbTransaction = () => {

@@ -31,6 +31,7 @@ export default {
   red: '#EB5757',
   shadow: '#000',
   grey45: '#E9E9E9',
+  holdColor: '#FFEBEC',
   detailsSearch: '#989a9c',
   details: '#585A5B',
   background: '#FAFAFA',
@@ -83,4 +84,5 @@ export default {
   DARKREF: '#f0f5f5',
   FEFEFE: '#fefefe',
   INGRAY: 'gray',
+  AddFields: '#F4F4F4',
 };

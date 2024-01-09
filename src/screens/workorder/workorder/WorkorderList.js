@@ -15,7 +15,7 @@ const WorkorderList = ({workorderList, params, navigation}) => {
           initialNumToRender={5}
           renderItem={({item}) => {
             if (!item) {
-              return null; // Skip rendering null items
+              return null;
             }
             return (
               <WoList item={item} params={params} navigation={navigation} />

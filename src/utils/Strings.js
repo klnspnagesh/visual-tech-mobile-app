@@ -15,9 +15,9 @@ export default {
   EQUIPMENTMODAL: 'equipment_modal',
   LANDSCAPE: 'LANDSCAPE',
   PORTRAIT: 'PORTRAIT',
-  CHANGE:'change',
-  WINDOW:'window',
-   //............Note search keys.............//
+  CHANGE: 'change',
+  WINDOW: 'window',
+  //............Note search keys.............//
   CONTENT: 'content',
   TITLE: 'title',
 
@@ -330,6 +330,7 @@ export default {
   TOP_EQUIP_TABS_NAVIGATION: 'TOP_EQUIP_TABS_NAVIGATION',
   EmailFunctionality: 'Email Functionality need to be done',
   OTHERMEMBERS: 'OTHER MEMBERS OF YOUR ORGANIZATION',
+  INSTRUCTIONS: 'Instructions:',
 
   CustHyst: 'Cust Work Order History',
 };

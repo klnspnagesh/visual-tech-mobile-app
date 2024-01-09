@@ -27,11 +27,13 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import {IconSizes} from '../../../../utils/Values';
 import {WebView} from 'react-native-webview';
 import Colors from '../../../../utils/Colors';
-import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../../utils/constants';
+import {
+  PICK_MEDIA,
+  WINDOWHEIGHT,
+  WINDOWWIDTH,
+} from '../../../../utils/constants';
 import {SubNavigation} from '../../../../navigation/SubNavigation';
 import {TOP_TABS_NAVIGATION, LIBRARY} from '../../../../utils/constants';
-import MyPDFViewer from '../../../../components/Pdfview';
-import FileViewer from 'react-native-file-viewer';
 import FastImage from 'react-native-fast-image';
 import NetInfo from '@react-native-community/netinfo';
 
@@ -47,7 +49,6 @@ export const WoListImageModal = ({
   libProps,
   navigation,
 }) => {
-  console.log(activeObject, 'line49clickedImage');
   const webviewRef = React.useRef(null);
   const [workOrderAttachImage, setWorkOrderAttachImage] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
@@ -78,9 +79,6 @@ export const WoListImageModal = ({
           id: activeObject.id,
         },
       };
-      // Handle the case where there is no internet connection
-
-      // You may set an error state or display a message to the user
       setLoading(false);
     } else {
       res = await getWorkorderAttachments(
@@ -93,7 +91,6 @@ export const WoListImageModal = ({
         user,
       );
     }
-    console.log(res, 'line76specificImage');
     setWorkOrderAttachImage(res.data);
     setLoading(false);
   }, [
@@ -140,24 +137,6 @@ export const WoListImageModal = ({
       handleImageIndex(Index - 1);
     } else {
       Alert.alert('Alert', 'This is the first image.');
-    }
-  };
-
-  const showPdfFun = async data => {
-    if (data.file_path.includes('.pdf')) {
-      SubNavigation({
-        to: MyPDFViewer,
-        params: {
-          uri: data?.thumbnail,
-          file_path: data?.file_path,
-          attachment_name: data?.attachment_name,
-        },
-        navigation: navigation,
-      });
-    } else {
-      FileViewer.open(data.file_path)
-        .then(() => {})
-        .catch(error => {});
     }
   };
 
@@ -271,13 +250,14 @@ export const WoListImageModal = ({
                       showsHorizontalScrollIndicator={false}>
                       <View style={styles.container}>
                         {workOrderAttachImage?.file_type?.startsWith(
-                          'video/',
-                        ) || activeObject?.thumbnail.includes('video/') ? (
+                          PICK_MEDIA.VIDEO,
+                        ) ||
+                        activeObject?.thumbnail.includes(PICK_MEDIA.VIDEO) ? (
                           <View style={styles.videoView}>
                             <View style={styles.webViewStyle}>
                               <WebView
                                 source={{html: htmlContent}}
-                                style={{flex: 1}}
+                                style={styles.webview}
                                 javaScriptEnabled={true}
                                 domStorageEnabled={true}
                                 allowsFullscreenVideo={true}
@@ -285,8 +265,9 @@ export const WoListImageModal = ({
                             </View>
                           </View>
                         ) : workOrderAttachImage?.file_type?.startsWith(
-                            'image/',
-                          ) || activeObject?.thumbnail.includes('image/') ? (
+                            PICK_MEDIA.IMAGE,
+                          ) ||
+                          activeObject?.thumbnail.includes(PICK_MEDIA.IMAGE) ? (
                           <View style={styles.imageView}>
                             <ImageZoom
                               cropWidth={AttachmentDimensions.WIDTH}
@@ -329,7 +310,7 @@ export const WoListImageModal = ({
                             </ImageZoom>
                           </View>
                         ) : workOrderAttachImage?.file_type?.startsWith(
-                            'audio/mp3',
+                            PICK_MEDIA.AUDIOMP3,
                           ) ? (
                           <TouchableOpacity>
                             <View style={styles.webViewaudioStyle}>
@@ -397,8 +378,7 @@ export const WoListImageModal = ({
                 {libProps ? (
                   <TouchableOpacity
                     onPress={onPressOpenLibrary}
-                    pressDuration={1000} // Set to your desired duration
-                  >
+                    pressDuration={1000}>
                     <View style={styles.librarysubView}>
                       <Image
                         source={require('../../../../assets/Images/Library.png')}
@@ -475,5 +455,6 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     letterSpacing: 0.5,
   },
-  next: {flex: 1, alignItems: 'flex-end'},
+  webview: {flex: 1},
+  next: {flex: 1, alignItems: alignProps.FLEXEND},
 });

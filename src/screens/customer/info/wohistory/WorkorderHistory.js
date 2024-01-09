@@ -90,10 +90,10 @@ const WorkorderHistory = ({navigation, route}) => {
             0,
             0,
           ],
-          (tx, results) => {
+          (txn, results) => {
             if (results.rowsAffected > 0) {
               item.attachments.map(attachment => {
-                tx.executeSql(
+                txn.executeSql(
                   'INSERT INTO attachment(id,type,filename, file_type, workorder_id, customer_id, company_id, technician_id,equipment_id,thumbnail,workorder_step_id,workorder_workflow_id,local_id,server_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?);',
                   [
                     attachment.id,
@@ -111,12 +111,12 @@ const WorkorderHistory = ({navigation, route}) => {
                     0,
                     0,
                   ],
-                  (tx, results) => {
-                    if (results.rowsAffected > 0) {
+                  (innertx, attachmentresults) => {
+                    if (attachmentresults.rowsAffected > 0) {
                     } else {
                     }
                   },
-                  (tx, error) => {},
+                  (innertx, error) => {},
                 );
               });
 
@@ -125,12 +125,12 @@ const WorkorderHistory = ({navigation, route}) => {
                 tx.executeSql(
                   'INSERT INTO tag(id,work_order_id,workflow_id,tag_data,color,equipment_id,workorder_workflow_id,workorder_step_id,local_id,server_id) VALUES (?,?,?,?,?,?,?,?,?,?);',
                   [it.id, 0, 0, it.name, it.color, 0, 0, 0, 0, 0],
-                  (tx, results) => {
-                    if (results.rowsAffected > 0) {
+                  (txtag, tagresults) => {
+                    if (tagresults.rowsAffected > 0) {
                     } else {
                     }
                   },
-                  (tx, error) => {},
+                  (txtag, error) => {},
                 );
               });
             } else {
