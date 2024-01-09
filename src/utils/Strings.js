@@ -20,7 +20,11 @@ export default {
   //............Note search keys.............//
   CONTENT: 'content',
   TITLE: 'title',
-
+  NOTES1:'notes',
+  CREATEDBY: 'created_by',
+  OWNER: 'owner',
+  DATECREATED: 'date_created',
+  MODIFIEDDATE: 'modified_date',
   EQUIPMENTPAGE: 'Equipment Page',
   //............Login.............//
   WELCOME: 'Welcome,',
@@ -342,4 +346,9 @@ export default {
   INSTRUCTIONS: 'Instructions:',
 
   CustHyst: 'Cust Work Order History',
+
+  ID: 'id',
+  TYPE: 'type',
+  WOWFID: 'workorder_workflow_id',
+  WOSID: 'workorder_step_id',
 };

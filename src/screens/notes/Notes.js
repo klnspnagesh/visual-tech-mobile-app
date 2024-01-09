@@ -83,14 +83,14 @@ const Notes = ({route, navigation}) => {
 
     // mappingProperties source to target optimized
     const mappingProperties = [
-      {sourceKey: 'id', targetKey: 'id'},
-      {sourceKey: 'modified_date', targetKey: 'date_created'},
-      {sourceKey: 'created_by', targetKey: 'owner'},
-      {sourceKey: 'notes', targetKey: 'content'},
-      {sourceKey: 'title', targetKey: 'title'},
-      {sourceKey: 'workorder_step_id', targetKey: 'workorder_step_id'},
-      {sourceKey: 'workorder_workflow_id', targetKey: 'workorder_workflow_id'},
-      {sourceKey: 'type', targetKey: 'type'},
+      {sourceKey: Strings.ID, targetKey: Strings.ID},
+      {sourceKey: Strings.MODIFIEDDATE, targetKey: Strings.DATECREATED},
+      {sourceKey: Strings.CREATEDBY, targetKey: Strings.OWNER},
+      {sourceKey: Strings.NOTES1, targetKey: Strings.CONTENT},
+      {sourceKey: Strings.TITLE, targetKey: Strings.TITLE},
+      {sourceKey: Strings.WOSID, targetKey: Strings.WOSID},
+      {sourceKey: Strings.WOWFID, targetKey: Strings.WOWFID},
+      {sourceKey: Strings.TYPE, targetKey: Strings.TYPE},
     ];
 
     const target = source.map(item =>
