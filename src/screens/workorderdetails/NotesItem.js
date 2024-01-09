@@ -5,7 +5,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import moment from 'moment';
 import NoteEditDeleteModal from '../notes/modals/NoteEditDeleteModal';
 import {WoDetailsStyles} from './WoDetailsStyles';
-import {IconSizes, YEARMONTHDATE} from '../../utils/Values';
+import {FlexProps, IconSizes, YEARMONTHDATE} from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 import { HandleModeChange } from '../../utils/OrientationChange';
@@ -81,7 +81,7 @@ const NotesItem = ({
                   {lock ? (
                     <View style={WoDetailsStyles.eventStyle} />
                   ) : (
-                    <View style={{flexDirection: 'row'}}>
+                    <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
                       <TouchableOpacity
                         style={WoDetailsStyles.threeview}
                         onPress={event =>
@@ -157,22 +157,6 @@ const NotesItem = ({
           iconPosition={iconPosition}
         />
       )}
-
-      {/* {notesViewExpanded === true ? (
-        <Icon
-          name={Strings.CHEVRONDOWNOUTLINE}
-          size={IconSizes.VERYSMALL}
-          color={Colors.black2}
-          style={WoDetailsStyles.itemExpandingView}
-        />
-      ) : (
-        <Icon
-          name={Strings.CHEVRONBACK}
-          size={IconSizes.VERYSMALL}
-          color={Colors.black2}
-          style={WoDetailsStyles.itemExpandingView}
-        />
-      )} */}
     </View>
   );
 };

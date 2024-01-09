@@ -18,6 +18,7 @@ const Workorderstyles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
+  addressView: {paddingHorizontal: 5},
   custView: {width: 105},
   subView: {flex: 1},
   header3Views: {
@@ -126,12 +127,15 @@ const Workorderstyles = StyleSheet.create({
     color: Colors.red,
     letterSpacing: LettersSpacing.EMSMALLWide,
   },
-  woView:(orientation)=>({
+  woView: orientation => ({
     alignSelf: alignProps.SELFCENTER,
     marginTop: 10,
-    borderWidth: 2,
+    borderWidth: 1.5,
     borderColor: Colors.bgColor,
-    width:orientation === Strings.LANDSCAPE ? SearchDimensions.WIDTH96 : (WINDOWWIDTH * 96) / 100,
+    width:
+      orientation === Strings.LANDSCAPE
+        ? SearchDimensions.WIDTH96
+        : (WINDOWWIDTH * 96) / 100,
     borderRadius: 10,
     paddingVertical: 5,
   }),
@@ -246,6 +250,7 @@ const Workorderstyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 5,
+    width: 80,
   },
   statusInProgress: {
     backgroundColor: Colors.inprgsStatusbg,
@@ -255,6 +260,7 @@ const Workorderstyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 5,
+    width: 80,
   },
   statusToDo: {
     backgroundColor: Colors.todostatusbgColor,
@@ -264,15 +270,17 @@ const Workorderstyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 5,
+    width: 80,
   },
   statusHold: {
-    backgroundColor: Colors.red,
+    backgroundColor: Colors.holdColor,
     marginLeft: 3,
     height: 20,
     paddingHorizontal: 10,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 5,
+    width: 80,
   },
   statusCompletedtxt: {
     color: Colors.cmptdStatustxt,
@@ -296,7 +304,7 @@ const Workorderstyles = StyleSheet.create({
     fontWeight: FontWeight.BOLD,
   },
   statusHoldtxt: {
-    color: Colors.white,
+    color: Colors.red,
     fontSize: FontsValues.VERYSMALL,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     letterSpacing: LettersSpacing.EMTIGHT,
@@ -396,7 +404,7 @@ const Workorderstyles = StyleSheet.create({
     color: Colors.white,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     textTransform: 'capitalize',
-    textAlign: 'center',
+    textAlign: alignProps.ITEMSCENTER,
   },
   custNameView: {marginLeft: 3},
   threeIconsRow: {flexDirection: FlexProps.DIRECTIONROW},
@@ -420,6 +428,6 @@ const Workorderstyles = StyleSheet.create({
   newViewTop: {marginTop: 5},
   newSubView: {paddingHorizontal: 10, paddingVertical: 2},
   mBordImg: {height: 24, width: 24, marginRight: 5},
-  mBordView: {flexDirection: 'row'},
+  mBordView: {flexDirection: FlexProps.DIRECTIONROW},
 });
 export default Workorderstyles;

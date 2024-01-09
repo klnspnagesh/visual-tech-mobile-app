@@ -1,4 +1,5 @@
 export const checkStepRules = item => {
+  console.log(item, 'line2');
   if (
     item.required &&
     (item.note_required ? item.notes.length > 0 : true) &&

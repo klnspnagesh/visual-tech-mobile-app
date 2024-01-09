@@ -6,11 +6,13 @@ import Workorder from '../screens/workorder/Workorder';
 import Communication from '../screens/communication/Communication';
 import Mediacenter from '../screens/mediacenter/Mediacenter';
 import {
+  BottomTabValues,
   CHANNEL_ID,
   CHATSCREEN,
   COMMUNICATION,
   EMP_NAME,
   MEDIA_FILE,
+  TWILIO_TOKEN,
   VIDEOROOM,
   WORK_ORDER,
 } from '../utils/constants';
@@ -53,7 +55,11 @@ const handleBIcon = (focused, tabName) => {
   if (tabName === COMMUNICATION) {
     return (
       <Icon
-        name={focused ? 'chatbubble' : 'chatbubble-outline'}
+        name={
+          focused
+            ? BottomTabValues.Chat_Focused
+            : BottomTabValues.CHat_NotFocused
+        }
         size={IconSizes.MEDIUMLARGE}
         color={focused ? Colors.Icon_black : Colors.Icon_grey}
         style={styles.iconStyle(orientation)}
@@ -65,7 +71,11 @@ const handleBIcon = (focused, tabName) => {
     return (
       <View>
         <Icon
-          name={focused ? 'book' : 'book-outline'}
+          name={
+            focused
+              ? BottomTabValues.Media_Focused
+              : BottomTabValues.Media_NotFocused
+          }
           size={IconSizes.MEDIUMLARGE}
           color={focused ? Colors.Icon_black : Colors.Icon_grey}
           style={styles.iconStyle(orientation)}
@@ -75,11 +85,11 @@ const handleBIcon = (focused, tabName) => {
   }
 };
 
-const BottomtabsNavigation = ({navigation}) => {
+const BottomtabsNavigation = ({navigation, route}) => {
   const getToken = useCallback(async () => {
     const user = await getUserFromStorageAsync(EMP_NAME);
     const res = await generateTokenAsync(user);
-    await saveUserInLocalStorageAsync(res.token, 'Ttoken');
+    await saveUserInLocalStorageAsync(res.token, TWILIO_TOKEN);
   }, []);
 
   useEffect(() => {
@@ -91,8 +101,11 @@ const BottomtabsNavigation = ({navigation}) => {
           name: deviceName,
           device_id: token.token,
         };
-        const addDeviceToServer = await addDeviceDetailsfun(inpObj);
-        await saveUserInLocalStorageAsync(token.token, 'DeviceId');
+        await addDeviceDetailsfun(inpObj);
+        await saveUserInLocalStorageAsync(
+          token.token,
+          BottomTabValues.DeviceId,
+        );
       },
       onNotification: async function (notification) {
         if (notification.userInteraction === true) {

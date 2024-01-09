@@ -1,10 +1,10 @@
 import React, {useState, useEffect} from 'react';
-import {View, Text, TouchableOpacity, Image, StyleSheet} from 'react-native';
+import {View, Text, TouchableOpacity, StyleSheet} from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import moment from 'moment';
 import NoteEditDeleteModal from '../notes/modals/NoteEditDeleteModal';
 import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
-import {IconSizes, YEARMONTHDATE} from '../../utils/Values';
+import {FlexProps, IconSizes, YEARMONTHDATE} from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 import {WorkFlowStyles} from './WorkFlowStyles';
@@ -23,17 +23,17 @@ const StepNotes = ({
   const [notesHistoryModalVisible, setNotesHistoryModalVisible] =
     useState(false);
   const [selectedItemId, setSelectedItemId] = useState('');
-  const [iconPosition, setIconPosition] = useState(0);
+  // const [iconPosition, setIconPosition] = useState(0);
   useEffect(() => {
     setSelectedItemId('');
     setNotesHistoryModalVisible(false);
   }, [refresh]);
 
-  const handleOpenModal = (itemId, position) => {
-    setSelectedItemId(itemId);
-    setIconPosition(position);
-    setNotesHistoryModalVisible(true);
-  };
+  // const handleOpenModal = (itemId, position) => {
+  //   setSelectedItemId(itemId);
+  //   setIconPosition(position);
+  //   setNotesHistoryModalVisible(true);
+  // };
   const handleCloseModal = () => {
     setSelectedItemId('');
     setNotesHistoryModalVisible(false);
@@ -46,14 +46,10 @@ const StepNotes = ({
           WoDetailsStyles.NotesDisplayMainView,
           selectedNoteId === item?.id && styles.SelectedNote,
         ]}>
-        <View
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-          }}>
-          <View style={{flexDirection: 'row'}}>
+        <View style={styles.noteView}>
+          <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
             <Text style={WorkFlowStyles.StepNOTESTEXT}>Note</Text>
-            {notesViewExpanded === true ? (
+            {/* {notesViewExpanded === true ? (
               <TouchableOpacity
                 onPress={() => setNotesViewExpanded(!notesViewExpanded)}>
                 <Icon
@@ -73,10 +69,10 @@ const StepNotes = ({
                   style={{marginLeft: 5, marginTop: 5}}
                 />
               </TouchableOpacity>
-            )}
+            )} */}
           </View>
 
-          <View style={{flexDirection: 'row'}}>
+          <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
             {/* <View>
               <Icon
                 name={'pencil'}
@@ -88,6 +84,30 @@ const StepNotes = ({
               {moment(new Date()).format(YEARMONTHDATE.MMDDYYYY)}-
               {moment(new Date()).format(YEARMONTHDATE.HHMMA)}
             </Text>
+
+            <View>
+              {notesViewExpanded === true ? (
+                <TouchableOpacity
+                  onPress={() => setNotesViewExpanded(!notesViewExpanded)}>
+                  <Icon
+                    name={Strings.CHEVRONDOWNOUTLINE}
+                    size={IconSizes.VERYSMALL}
+                    color={Colors.black2}
+                    style={styles.iconStyle}
+                  />
+                </TouchableOpacity>
+              ) : (
+                <TouchableOpacity
+                  onPress={() => setNotesViewExpanded(!notesViewExpanded)}>
+                  <Icon
+                    name={Strings.ARROWUP}
+                    size={IconSizes.VERYSMALL}
+                    color={Colors.black2}
+                    style={styles.iconStyle}
+                  />
+                </TouchableOpacity>
+              )}
+            </View>
           </View>
         </View>
         <View style={WoDetailsStyles.IconNoteView}>
@@ -162,7 +182,7 @@ const StepNotes = ({
 
         {notesViewExpanded === true && (
           <View>
-            <View style={WoDetailsStyles.NotesDetailMainView}>
+            <View>
               {item?.content ? (
                 <Text style={WoDetailsStyles.NotesDetailTextView}>
                   {item?.content}
@@ -197,15 +217,20 @@ const StepNotes = ({
           params={params}
           action={action}
           when={when}
-          iconPosition={iconPosition}
+          // iconPosition={iconPosition}
         />
       )}
     </View>
   );
 };
 const styles = StyleSheet.create({
+  noteView: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  iconStyle: {marginLeft: 4, marginTop: 2},
   SelectedNote: {
-    padding: 20,
+    // padding: 20,
     // backgroundColor: Colors.tochableColor,
   },
 });

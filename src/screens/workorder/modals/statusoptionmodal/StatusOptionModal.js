@@ -71,12 +71,6 @@ const StatusOptionModal = ({Visible, closeModal, handleWOListByStatus}) => {
                         source={require(FilterMain)}
                         style={StatusOptionModalStyle.statusTextIcon}
                       />
-                      {/* <Icon
-                        name={'filter'}
-                        size={IconSizes.SMALL}
-                        color={Colors.grey35}
-                        style={StatusOptionModalStyle.statusIcon}
-                      /> */}
                     </View>
                   </TouchableOpacity>
 

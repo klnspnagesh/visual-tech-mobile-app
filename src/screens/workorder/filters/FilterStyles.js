@@ -9,11 +9,10 @@ import {
   SearchDimensions,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
-import Strings from '../../../utils/Strings';
 
 export const FilterStyles = StyleSheet.create({
   container: {
-    width: SearchDimensions.WIDTH2,
+    width: SearchDimensions.WIDTH95,
     height: 50,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
@@ -30,31 +29,53 @@ export const FilterStyles = StyleSheet.create({
   },
   IconStyle: {
     width: 22,
-    height:20,
-    marginTop:2,
+    height: 20,
+    marginTop: 2,
     resizeMode: AttachmentDimensions.RESIZEMODE,
   },
-  calenderIconStyle:{
+  calenderIconStyle: {
     width: 18,
-    height:18,
+    height: 18,
     resizeMode: AttachmentDimensions.RESIZEMODE,
   },
-  filterIconStyle:{
+  filterIconStyle: {
     width: 15,
-    height:15,
-    marginTop:2,
+    height: 15,
+    marginTop: 2,
     resizeMode: AttachmentDimensions.RESIZEMODE,
   },
-  filterView:(orientation)=>({
+  filterViewStatus: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     height: 36,
+    width: '34%',
+    alignSelf: alignProps.SELFCENTER,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    borderWidth: 1,
+    borderColor: Colors.lightGrey,
+    borderRadius: 10,
+    paddingHorizontal: 10,
+  },
+  filterViewDate: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
+    height: 36,
+    width: '25%',
     alignSelf: alignProps.SELFCENTER,
     borderWidth: 1,
     borderColor: Colors.lightGrey,
     borderRadius: 10,
     paddingHorizontal: 10,
-    justifyContent: orientation === Strings.LANDSCAPE ? JustifyContentProps.SPACEBETWEEN : JustifyContentProps.SPACEAROUND ,
-    width: orientation === Strings.LANDSCAPE ? SearchDimensions.WIDTHORIENTATION : SearchDimensions.WIDTHAUTO,
-  }),
+  },
+  filterViewWono: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
+    height: 36,
+    width: '40%',
+    alignSelf: alignProps.SELFCENTER,
+    borderWidth: 1,
+    borderColor: Colors.lightGrey,
+    borderRadius: 10,
+    paddingHorizontal: 10,
+  },
 });

@@ -43,7 +43,7 @@ const AddNoteModal = ({
     setinternetConnection(state.isConnected);
   });
 
-  const WorkFlowaddNoteFun = async Item => {
+  const WorkFlowaddNoteFun = async ItemObj => {
     let note_id = 0;
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const Input = {
@@ -64,8 +64,8 @@ const AddNoteModal = ({
             Input,
           );
           if (res?.success) {
-            Item.notes = [];
-            Item.notes.push(Input);
+            ItemObj.notes = [];
+            ItemObj.notes.push(Input);
             handleAddNoteModal();
             // setDiscription('');
             note_id = res?.data?.id;
@@ -80,8 +80,8 @@ const AddNoteModal = ({
 
       const notesFinalArray = await getnotesDetails(
         sono,
-        Item.work_order_workflow_id,
-        Item.workorder_step_id,
+        ItemObj.work_order_workflow_id,
+        ItemObj.workorder_step_id,
       );
 
       if (notesFinalArray.length === 0) {
@@ -90,39 +90,39 @@ const AddNoteModal = ({
             db.transaction(tx => {
               tx.executeSql(
                 'SELECT * FROM notes where workorder_workflow_id=? and workorder_step_id=?',
-                [Item.work_order_workflow_id, Item.workorder_step_id],
-                (tx, results) => {
+                [ItemObj.work_order_workflow_id, ItemObj.workorder_step_id],
+                (txnotes, results) => {
                   if (results.rows.length === 0) {
-                    tx.executeSql(
+                    txnotes.executeSql(
                       'INSERT INTO notes(wrk_ord_nbr, owner, content, title,workorder_workflow_id,workorder_step_id,workflow_id,step_id) VALUES (?, ?, ?, ?, ?,?,?,?)',
                       [
                         sono,
                         user,
                         discription,
                         '',
-                        Item.work_order_workflow_id,
-                        Item.workorder_step_id,
-                        Item.workflow_id,
-                        Item.workflow_step_id,
+                        ItemObj.work_order_workflow_id,
+                        ItemObj.workorder_step_id,
+                        ItemObj.workflow_id,
+                        ItemObj.workflow_step_id,
                       ],
-                      async (tx, results) => {
-                        if (results.rowsAffected > 0) {
-                          tx.executeSql(
+                      async (txinsert, notesresults) => {
+                        if (notesresults.rowsAffected > 0) {
+                          txinsert.executeSql(
                             'INSERT INTO Transactions(table_name, transaction_type, index_id, server_sync, server_id) VALUES(?,?,?,?,?)',
-                            ['notes', 'add', results.insertId, 1, note_id],
-                            (tx, res) => {},
+                            ['notes', 'add', notesresults.insertId, 1, note_id],
+                            (txtran, res) => {},
                           );
 
-                          const notesFinalArray = await getnotesDetails(
+                          const notesFinalArr = await getnotesDetails(
                             sono,
-                            Item.work_order_workflow_id,
-                            Item.workorder_step_id,
+                            ItemObj.work_order_workflow_id,
+                            ItemObj.workorder_step_id,
                           );
 
                           handleAddNoteModal();
                           // setDiscription('');
                           setisvalid(false);
-                          handleAddedNote(notesFinalArray[0], Item);
+                          handleAddedNote(notesFinalArr[0], ItemObj);
                         } else {
                           setisvalid(true);
                           // seterrTxt(res.reason);
@@ -149,33 +149,29 @@ const AddNoteModal = ({
                 [
                   discription,
                   sono,
-                  Item.work_order_workflow_id,
-                  Item.workorder_step_id,
+                  ItemObj.work_order_workflow_id,
+                  ItemObj.workorder_step_id,
                 ],
-                async (tx, results) => {
+                async (txNupdate, results) => {
                   if (results.rowsAffected > 0) {
-                    tx.executeSql(
+                    txNupdate.executeSql(
                       'SELECT * FROM notes WHERE wrk_ord_nbr = ? AND workorder_workflow_id = ? AND workorder_step_id = ?',
                       [
                         sono,
-                        Item.work_order_workflow_id,
-                        Item.workorder_step_id,
+                        ItemObj.work_order_workflow_id,
+                        ItemObj.workorder_step_id,
                       ],
-                      (tx, results) => {
-                        let temp = [];
-                        for (let i = 0; i < results.rows.length; ++i) {
-                          let note_id = results.rows.item(i).id;
-                          tx.executeSql(
+                      (txSnotes, selectresults) => {
+                        for (let i = 0; i < selectresults.rows.length; ++i) {
+                          let Unote_id = selectresults.rows.item(i).id;
+                          txSnotes.executeSql(
                             'UPDATE transactions SET transaction_type = ? WHERE index_id = ? AND table_name = ?',
-                            ['edit', note_id, 'notes'],
-                            async (tx, resultsss) => {
-                              tx.executeSql(
+                            ['edit', Unote_id, 'notes'],
+                            async (txTU, resultsss) => {
+                              txTU.executeSql(
                                 'Select * from transactions where index_id = ? AND table_name = ?',
-                                [note_id, 'notes'],
-                                (tx, res) => {
-                                  let temp = [];
-                                  for (let i = 0; i < res.rows.length; ++i) {}
-                                },
+                                [Unote_id, 'notes'],
+                                (txTS, res) => {},
                               );
                             },
                           );
@@ -189,16 +185,16 @@ const AddNoteModal = ({
                       },
                     );
                     ///notes insertion
-                    const notesFinalArray = await getnotesDetails(
+                    const notesFinArray = await getnotesDetails(
                       sono,
-                      Item.work_order_workflow_id,
-                      Item.workorder_step_id,
+                      ItemObj.work_order_workflow_id,
+                      ItemObj.workorder_step_id,
                     );
 
                     handleAddNoteModal();
                     // setDiscription('');
                     setisvalid(false);
-                    handleAddedNote(notesFinalArray[0], Item);
+                    handleAddedNote(notesFinArray[0], ItemObj);
                   } else {
                     setisvalid(true);
                     // seterrTxt(res.reason);

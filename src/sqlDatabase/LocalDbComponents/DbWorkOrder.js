@@ -1,21 +1,12 @@
 import db from '../SqliteMainDb';
 import inserttaglistFn from '../LocalDbComponents/DbTags';
 import {insertnotestoDb} from '../LocalDbComponents/DbNotes';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
-import Strings from '../../utils/Strings';
-import moment from 'moment';
-import {FilterOfflineDate} from '../../utils/constants';
 import insertcustomerlistFn from './DbCustomer';
 
 const insertWorkorderlistFn = async route => {
-  console.log(route, 'line11');
   const woitem = route.workorders;
-  console.log(woitem, 'line13');
-  const user = await getUserFromStorageAsync(Strings.EMPID);
-  const date = moment(new Date()).format(FilterOfflineDate);
 
-  //Need this code
-
+  //Need this code for future use
   // const syncingworkorders = await getSpecificWorkOrdersAsync(user, date);
   // await syncingworkorders.data.workorders.map(async (item, index) => {
   // return new Promise(async (resolve, reject) => {
@@ -69,8 +60,7 @@ const insertWorkorderlistFn = async route => {
           woitem.extra_field_30,
         ],
 
-        async (tx, results) => {
-          console.log(route.customers, 'line41customers');
+        async (innertx, results) => {
           await insertcustomerlistFn(route?.customers);
           await insertnotestoDb(route?.notes);
           await inserttaglistFn(route?.tags);

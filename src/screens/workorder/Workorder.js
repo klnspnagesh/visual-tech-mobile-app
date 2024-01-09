@@ -23,8 +23,6 @@ import {
 } from '../../utils/Values';
 import {useIsFocused} from '@react-navigation/native';
 import NetInfo from '@react-native-community/netinfo';
-import {WorkOrderscriptList} from '../../sqlDatabase/WoListScript.json';
-import db from '../../sqlDatabase/SqliteMainDb';
 import SelectDateModal from './workorder/modals/SelectDateModal';
 import {FilterDate} from '../../utils/constants';
 
@@ -69,50 +67,19 @@ const Workorder = ({navigation, route}) => {
     setSearch(text);
   };
 
-  const displayRecords = tx => {
-    tx.executeSql('SELECT * FROM work_order', [], (_, resultSet) => {
-      const rows = resultSet.rows;
-      const data = [];
-      for (let i = 0; i < rows.length; i++) {
-        data.push(rows.item(i));
-      }
-      setWorkOrderList(data);
-      setWoListforFilter(data);
-      setLoading(false);
-    });
-  };
   const getWorkOrdersList = useCallback(async () => {
     setLoading(true);
     if (internetConnection) {
-      // if (
-      //   start === moment().format(FilterDate) &&
-      //   end === moment().format(FilterDate)
-      // ) {
-      // const user = await getUserFromStorageAsync(Strings.EMPID);
       const EWDateL = await getUserFromStorageAsync('EWDate');
       const LSDateL = await getUserFromStorageAsync('LSDate');
       filterWorkOrdersByDateRange(
         EWDateL ? EWDateL : start,
         LSDateL ? LSDateL : end,
       );
-      // const res = await workorderListAsync(
-      //   user,
-      //   LSDateL ? LSDateL : end,
-      //   EWDateL ? EWDateL : start,
-      // );
-      // const sorted = res.WorkOrderList?.sort((a, b) => b?.id - a?.id);
-      // setWorkOrderList(sorted);
-      // setWoListforFilter(sorted);
-      // setLoading(false);
       await removeUserFromStorageAsync('preAuthTracker');
-      // } else {
-      //   filterWorkOrdersByDateRange(start, end);
-      //   setLoading(false);
-      // }
     } else {
       const user = await getUserFromStorageAsync(Strings.EMPID);
       const res = await workorderListAsync(user, end, start);
-      console.log(res, 'line2345666');
       setWorkOrderList(res.WorkOrderList);
       setLoading(false);
     }
@@ -148,11 +115,9 @@ const Workorder = ({navigation, route}) => {
     });
     let workOrderArr = [];
     const user = await getUserFromStorageAsync(Strings.EMPID);
-
     if (status.length > 0) {
       if (start && end) {
         const res = await workorderListAsync(user, end, start);
-        console.log(res, 'line288');
         workOrderArr = res.WorkOrderList;
       } else {
         workOrderArr = [...workOrderList];
@@ -168,7 +133,6 @@ const Workorder = ({navigation, route}) => {
 
   const filterWorkOrdersByDateRange = useCallback(
     async (startDate, endDate) => {
-      console.log('entered second');
       if (startDate === null && endDate === null) {
         getWorkOrdersList();
       } else {
@@ -177,7 +141,6 @@ const Workorder = ({navigation, route}) => {
         setLoading(true);
         const user = await getUserFromStorageAsync(Strings.EMPID);
         const res = await workorderListAsync(user, endDate, startDate);
-        console.log(res, 'line257');
         const sorted = res.WorkOrderList?.sort((a, b) => b?.id - a?.id);
         if (wOStatusList.length > 0) {
           const WoListByStatus = res.WorkOrderList.filter(item =>
