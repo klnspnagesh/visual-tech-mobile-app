@@ -1,4 +1,3 @@
-/* eslint-disable react-native/no-inline-styles */
 import React, {useCallback, useEffect, useState} from 'react';
 import {
   View,
@@ -39,7 +38,6 @@ import {
   ADDEDITNOTE,
   NOTES,
   BOTTOM_TAB_NAVIGATION,
-  WINDOWWIDTH,
   TWILIO_TOKEN,
   EMAIL,
   PASSWORD,
@@ -58,7 +56,6 @@ import {readMailsFromCust} from '../../services/AuthService';
 import {Client} from '@twilio/conversations';
 import SelectComTypeModal from './modals/SelectComTypeModal';
 import AdditionalFields from './AdditionalFields/AdditionalFields';
-// import { HandleModeChange } from '../../utils/OrientationChange';
 
 const WorkOrderDetails = ({route, navigation}) => {
   const {sono, custNo, customerName, selectedNoteId, jobStatus} = route.params;
@@ -99,7 +96,6 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [internetConnection, setinternetConnection] = React.useState(false);
   const [additionalFields, setAdditionalFields] = React.useState(false);
   const [additionalFieldsRes, setAdditionalFieldsRes] = React.useState([]);
-  // let orientation = HandleModeChange();
 
   NetInfo.fetch().then(state => {
     setinternetConnection(state.isConnected);

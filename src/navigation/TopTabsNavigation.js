@@ -1,5 +1,5 @@
-import React, {useEffect} from 'react';
-import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs';
+import React, { useEffect } from 'react';
+import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
 import WorkFlow from '../screens/workflow/WorkFlow';
 import Library from '../screens/library/Library';
 import WorkOrderDetails from '../screens/workorderdetails/WorkOrderDetails';
@@ -13,8 +13,8 @@ import {
   JustifyContentProps,
   alignProps,
 } from '../utils/Values';
-import {Dimensions, SafeAreaView, StyleSheet} from 'react-native';
-import {Image} from 'react-native';
+import { Dimensions, SafeAreaView, StyleSheet } from 'react-native';
+import { Image } from 'react-native';
 import {
   WORK_ORDER_DETAILS,
   WORK_FLOW,
@@ -23,10 +23,10 @@ import {
 } from '../utils/constants';
 import DynamicHeader from '../components/molecules/DynamicHeader';
 import Colors from '../utils/Colors';
-import {getUserFromStorageAsync} from '../services/LocalStorage';
-import {storeLocalDeviceAttachments} from '../services/LocalDeviceStorage';
+import { getUserFromStorageAsync } from '../services/LocalStorage';
+import { storeLocalDeviceAttachments } from '../services/LocalDeviceStorage';
 import insertattachmentlistFn from '../sqlDatabase/LocalDbComponents/DbAttachments';
-import {getDownloadData} from '../services/WorkOrderService';
+import { getDownloadData } from '../services/WorkOrderService';
 import {
   insertWorkorderWorkflows,
   insertWorkorderWorkflowstep,
@@ -55,6 +55,16 @@ const renderWoDetails = (route, navigation, _title) =>
     />
   );
 
+  const renderWorkFlows = (route, navigation, _title,jobStatus,WoStatusFun) =>(
+    _title === WORKFLOWS &&
+            <WorkFlow
+              route={route.params.params !== undefined ? route.params : route}
+              navigation={navigation}
+              handleWoStatusFun={WoStatusFun}
+              jobStatus={jobStatus}
+            />
+  );
+
 
 const renderLibrary = (route, navigation, _title) =>
   _title === LIBRARYs && (
@@ -64,7 +74,7 @@ const renderLibrary = (route, navigation, _title) =>
     />
   );
 
-const TopTabsNavigation = ({route, navigation}) => {
+const TopTabsNavigation = ({ route, navigation }) => {
   const [focusEffectCompleted, setFocusEffectCompleted] = React.useState(false);
   const [loading, setLoading] = React.useState(true);
   const [_title, setTitle] = React.useState(WORK_ORDER_DETAILS);
@@ -78,7 +88,9 @@ const TopTabsNavigation = ({route, navigation}) => {
 
   const WorkdetailsComponent = () => renderWoDetails(route, navigation, _title);
 
-  const [orientation,setOrientation] = React.useState(null);
+  const WorkFlowCompoenent = () => renderWorkFlows(route, navigation, _title);
+
+  const [orientation, setOrientation] = React.useState(null);
 
 
   const handleBIcon = (focused, tabName) => {
@@ -112,7 +124,7 @@ const TopTabsNavigation = ({route, navigation}) => {
   const WoStatusFun = res => {
     if (res?.data?.status) {
       setJobStatus(res?.data?.status);
-      setParams({...params, jobStatus: res?.data?.status});
+      setParams({ ...params, jobStatus: res?.data?.status });
     }
   };
 
@@ -142,7 +154,7 @@ const TopTabsNavigation = ({route, navigation}) => {
         if (fileExists) {
           try {
             await RNFS.unlink(filePath);
-          } catch (error) {}
+          } catch (error) { }
         }
 
         const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
@@ -157,9 +169,9 @@ const TopTabsNavigation = ({route, navigation}) => {
             localfileattachmentsoriginal,
             companyId,
           );
-        } catch (error) {}
+        } catch (error) { }
       }
-    } catch (error) {}
+    } catch (error) { }
   };
 
 
@@ -214,7 +226,7 @@ const TopTabsNavigation = ({route, navigation}) => {
     }
   };
 
-  useEffect(()=>{
+  useEffect(() => {
     const onOrientationChange = () => {
       getOrientation();
     };
@@ -223,7 +235,7 @@ const TopTabsNavigation = ({route, navigation}) => {
     // Initial orientation check
     getOrientation();
   },
-  [orientation]);
+    [orientation]);
 
   if (loading) {
     return <Loader />;
@@ -253,8 +265,8 @@ const TopTabsNavigation = ({route, navigation}) => {
             height: 40,
           },
           tabBarScrollEnabled: true,
-          tabBarItemStyle:{
-            width: orientation === Varaitions.LANDSCAPE ? Dimensions.get(Varaitions.WINDOW).width / 3 :             (screenWidth * 33) / 100,
+          tabBarItemStyle: {
+            width: orientation === Varaitions.LANDSCAPE ? Dimensions.get(Varaitions.WINDOW).width / 3 : (screenWidth * 33) / 100,
             flexDirection: FlexProps.DIRECTIONROW,
             height: 34,
           },
@@ -280,28 +292,19 @@ const TopTabsNavigation = ({route, navigation}) => {
             lazy: true,
             unmountOnBlur: true,
             headerShown: false,
-            tabBarIcon: ({focused}) => handleBIcon(focused, WORK_ORDER_DETAILS),
+            tabBarIcon: ({ focused }) => handleBIcon(focused, WORK_ORDER_DETAILS),
           }}
           listeners={() => setTitle(WORK_ORDER_DETAILS)}
         />
 
         <Tab.Screen
           name={Strings.WORKFLOW}
-          component={() => {
-            _title === WORKFLOWS && (
-              <WorkFlow
-                route={route.params.params !== undefined ? route.params : route}
-                navigation={navigation}
-                handleWoStatusFun={WoStatusFun}
-                jobStatus={jobStatus}
-              />
-            );
-          }}
+          component={WorkFlowCompoenent}
           options={{
             lazy: true,
             unmountOnBlur: true,
             headerShown: false,
-            tabBarIcon: ({focused}) => handleBIcon(focused, WORK_FLOW),
+            tabBarIcon: ({ focused }) => handleBIcon(focused, WORK_FLOW),
           }}
           listeners={() => setTitle(WORKFLOWS)}
         />
@@ -313,7 +316,7 @@ const TopTabsNavigation = ({route, navigation}) => {
             lazy: true,
             unmountOnBlur: true,
             headerShown: false,
-            tabBarIcon: ({focused}) => handleBIcon(focused, LIBRARYs),
+            tabBarIcon: ({ focused }) => handleBIcon(focused, LIBRARYs),
           }}
           listeners={() => setTitle(LIBRARYs)}
         />
