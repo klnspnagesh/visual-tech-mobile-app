@@ -30,12 +30,12 @@ export const WoDetailsStyles = StyleSheet.create({
   iconTxtView: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
-    //justifyContent: 'space-between',
+    //justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   DetailsiconTxtView: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: 'space-between',
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   iconStyle: {marginTop: 2, marginLeft: 4},
   DetailIconStyle: {marginTop: 4, height: 20, width: 20},
@@ -62,16 +62,18 @@ export const WoDetailsStyles = StyleSheet.create({
     paddingHorizontal: paddingValues.PADDING_10,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
+    marginTop: 4,
   },
   servicedateView: {
     flexDirection: FlexProps.DIRECTIONROW,
   },
   servicetypeText: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.SEMIMEDIUM,
+    fontSize: 14,
     letterSpacing: 0.5,
     color: Colors.black3,
     marginLeft: 5,
+    marginTop: 1,
   },
   nameservicetypeText: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -91,8 +93,14 @@ export const WoDetailsStyles = StyleSheet.create({
   },
   WOtypeTxt: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.SEMIMEDIUM,
+    fontSize: 15,
     color: Colors.details,
+  },
+  WOtypeTxttech: {
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: 13,
+    color: Colors.details,
+    width: 90,
   },
   DetailsRighttagView: {
     height: 20,
@@ -111,6 +119,7 @@ export const WoDetailsStyles = StyleSheet.create({
   DetailsAddImage: {height: 13, width: 13, marginLeft: 4},
   DetailsTagsView: {
     // paddingHorizontal: 3,
+    marginTop: 3,
     flexDirection: FlexProps.DIRECTIONROW,
   },
   firstTagView: {
@@ -184,7 +193,7 @@ export const WoDetailsStyles = StyleSheet.create({
   eqptView: {
     alignSelf: alignProps.ITEMSCENTER,
     marginRight: 10,
-    flexDirection: 'row',
+    flexDirection: FlexProps.DIRECTIONROW,
   },
   allTagsTxt: {
     height: 20,
@@ -195,14 +204,24 @@ export const WoDetailsStyles = StyleSheet.create({
     color: Colors.white,
     marginLeft: 4,
   },
-  descriptionView: {paddingHorizontal: 11},
-  DetailsdescriptionView: {flexDirection: 'row', paddingHorizontal: 11},
+  descriptionView: {
+    flex: 1,
+    marginTop: 4,
+    paddingHorizontal: 11,
+    flexDirection: FlexProps.DIRECTIONROW,
+    flexWrap: 'wrap',
+  },
+  DetailsdescriptionView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    paddingHorizontal: 11,
+  },
   descTxt: {
+    marginRight: 10,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.SMALL,
+    fontSize: 14,
+    marginTop: 1,
     letterSpacing: LettersSpacing.NORMAL,
     color: Colors.black3,
-    marginTop: 1,
   },
   bottomView: {marginTop: 10},
   searchView: {
@@ -415,7 +434,7 @@ export const WoDetailsStyles = StyleSheet.create({
     marginLeft: 2,
   },
   NotesDetailMainView: {
-    paddingHorizontal: 6,
+    // paddingHorizontal: 6,
   },
   imageLeft: {marginLeft: 4},
   apiImage: {flex: 1, flexDirection: FlexProps.DIRECTIONROW},
@@ -517,7 +536,7 @@ export const WoDetailsStyles = StyleSheet.create({
   oneView: {flexDirection: FlexProps.DIRECTIONROW},
   stepNoteView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: 'space-between',
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   itemExpandingView: {marginLeft: 8, marginTop: 1},
   stepitemExpandingView: {marginLeft: 3, marginTop: 4},
@@ -535,14 +554,14 @@ export const WoDetailsStyles = StyleSheet.create({
   },
   detailsLocationTop: {marginRight: 15},
   addTchButtonMainView: {
-    flexDirection: 'row',
+    flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: 'space-evenly',
     marginTop: 5,
   },
   addTchButtonSubView: {
     justifyContent: 'center',
     alignItems: 'center',
-    flexDirection: 'row',
+    flexDirection: FlexProps.DIRECTIONROW,
     height: 36,
     width: 180,
     borderWidth: 1,
@@ -554,7 +573,7 @@ export const WoDetailsStyles = StyleSheet.create({
   reqEditWoMainView: {
     justifyContent: 'center',
     alignItems: 'center',
-    flexDirection: 'row',
+    flexDirection: FlexProps.DIRECTIONROW,
     height: 36,
     width: 160,
     borderWidth: 1,
@@ -566,7 +585,7 @@ export const WoDetailsStyles = StyleSheet.create({
   techsMainView: {
     marginTop: 5,
     paddingHorizontal: 10,
-    flexDirection: 'row',
+    flexDirection: FlexProps.DIRECTIONROW,
   },
   techsMainLeft: {marginLeft: 40},
   techCardView: {
@@ -579,7 +598,7 @@ export const WoDetailsStyles = StyleSheet.create({
   },
   techCardImgView: {
     flex: 1,
-    flexDirection: 'row',
+    flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: 'space-evenly',
     alignItems: 'center',
   },
@@ -591,7 +610,7 @@ export const WoDetailsStyles = StyleSheet.create({
     marginRight: 5,
     marginTop: 3,
   },
-  equipMbardSubView: {flexDirection: 'row'},
+  equipMbardSubView: {flexDirection: FlexProps.DIRECTIONROW},
   equipBorder: {
     borderColor: '#CCCCCC',
     borderWidth: 1,
@@ -606,7 +625,7 @@ export const WoDetailsStyles = StyleSheet.create({
   },
   techCardView2: {
     flex: 1,
-    flexDirection: 'row',
+    flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: 'center',
     marginTop: 5,
   },
@@ -621,7 +640,7 @@ export const WoDetailsStyles = StyleSheet.create({
   },
   techCardMainView2: {
     flex: 1,
-    flexDirection: 'row',
+    flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: 'space-evenly',
     alignItems: 'center',
   },
@@ -630,17 +649,80 @@ export const WoDetailsStyles = StyleSheet.create({
     width: 162,
     borderWidth: 1,
     borderRadius: 4,
-    backgroundColor: 'white',
+    backgroundColor: Colors.white,
     borderColor: '#CCCCCC',
   },
   techCardView3: {
     flex: 1,
-    flexDirection: 'row',
-    justifyContent: 'space-evenly',
-    alignItems: 'center',
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEEVENLY,
+    alignItems: alignProps.ITEMSCENTER,
   },
   newVectorIcon: {marginTop: 5, marginLeft: 5},
   newVectorEqptIcon: {marginTop: 5, marginLeft: 8},
   newPencilIcon: {height: 20, width: 20, marginTop: 5, marginLeft: 8},
+  DetailsStyles: {
+    flex: 1,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+  },
+  iconsView: {marginTop: 4, marginRight: 4},
+  iconsViewchat: {marginTop: 8, marginRight: 4},
+  locationIcon: {marginTop: 2, marginRight: 7},
+  techsView: {
+    paddingHorizontal: 14,
+    marginTop: 4,
+    flexDirection: FlexProps.DIRECTIONROW,
+  },
+  techsborderView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    height: 42,
+    width: 140,
+    borderWidth: 1,
+    borderColor: '#CCCCCC',
+    alignItems: alignProps.ITEMSCENTER,
+    borderRadius: 5,
+    justifyContent: JustifyContentProps.SPACEEVENLY,
+  },
+  techImageView: {height: 24, width: 24},
+  eqptViewlatest: {
+    alignSelf: alignProps.ITEMSCENTER,
+    marginRight: 7,
+    flexDirection: FlexProps.DIRECTIONROW,
+  },
+  eqptbordermainView: {
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    marginTop: 7,
+  },
+  eqptborderView: {
+    borderWidth: 1,
+    borderColor: Colors.grey45,
+    width: (WINDOWWIDTH * 97) / 100,
+    borderRadius: 5,
+  },
+  chatImg: {
+    marginTop: 5.5,
+    height: 19,
+    width: 20,
+    marginLeft: 10,
+  },
+  Notes: {
+    flex: 1,
+    flexDirection: FlexProps.DIRECTIONROW,
+  },
+  communicationadd: {
+    alignSelf: alignProps.ITEMSCENTER,
+    marginRight: 7,
+    flexDirection: FlexProps.DIRECTIONROW,
+  },
+  collapseNotes: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: FontsValues.MEDIUM,
+    color: Colors.shadow,
+    paddingLeft: 8,
+    marginTop: 1,
+  },
+  forwardArrowView: {marginTop: 5, height: 20, marginLeft: 5},
   // additionalIcon: {height: 23, width: 23,marginE},
 });

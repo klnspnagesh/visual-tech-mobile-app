@@ -1,36 +1,18 @@
 import React from 'react';
 import {View, Text, TextInput, StyleSheet} from 'react-native';
-// import {WINDOWWIDTH} from '../../../utils/constants';
-// import Colors from '../../../utils/Colors';
-import { HandleModeChange } from '../../../utils/OrientationChange';
-import { SearchDimensions,CustModal } from '../../../utils/Values';
+import {WINDOWWIDTH} from '../../../utils/constants';
+import Colors from '../../../utils/Colors';
+import {
+  FlexProps,
+  FontsFamily,
+  JustifyContentProps,
+  SearchDimensions,
+  alignProps,
+} from '../../../utils/Values';
+
 const Field = ({field}) => {
-  // const [keyFieldValue, setKeyFieldValue] = React.useState(field?.value);
-  let orientation = HandleModeChange();
-  const handleKeyFieldValChange = text => {
-    // setKeyFieldValue(text);
-  };
 
   return (
-    // <View style={{flex: 1, paddingHorizontal: 10}}>
-    //   <View style={{flexDirection: 'row'}}>
-    //     <View style={{padding: 10}}>
-    //       <Text style={{width: 80}} numberOfLines={2}>
-    //         {field?.name}
-    //       </Text>
-    //     </View>
-
-    //     <View style={{padding: 10}}>
-    //       <TextInput
-    //         style={styles.keyFieldInput}
-    //         placeholder="No value here..."
-    //         placeholderTextColor="#CCCCCC"
-    //         onChangeText={handleKeyFieldValChange}
-    //         value={field?.value}
-    //       />
-    //     </View>
-    //   </View>
-    // </View>
     <View style={styles.autoLayout}>
       <View style={styles.extraField}>
         <Text style={styles.subTitle} numberOfLines={3}>
@@ -42,7 +24,6 @@ const Field = ({field}) => {
           style={styles.keyFieldInput}
           placeholder="No value here..."
           placeholderTextColor="#CCCCCC"
-          onChangeText={handleKeyFieldValChange}
           value={field?.value}
         />
       </View>
@@ -52,38 +33,38 @@ const Field = ({field}) => {
 
 const styles = StyleSheet.create({
   autoLayout: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: CustModal.CALLCHATLOCHEIGHT,
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    width: (WINDOWWIDTH * 98) / 100,
     height: 40,
   },
   extraField: {
     width: SearchDimensions.WIDTHORIENTATION,
     height: 64,
-    fontFamily: 'Sofia Pro',
-    fontStyle: 'normal',
+    fontFamily: FontsFamily.SOFIAPRO,
     fontWeight: '400',
     fontSize: 14,
     display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: alignProps.ITEMSCENTER,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
     letterSpacing: 0.01,
     color: '#585A5B',
   },
   selfTextField: {
     display: 'flex',
-    flexDirection: 'row',
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
     gap: 10,
-    width: '60%',
-    height: 36, // Reduced height
-    backgroundColor: '#F4F4F4',
+    width: 200,
+    height: 33,
+    backgroundColor: Colors.AddFields,
     borderRadius: 5,
   },
 
-  keyFieldInput:{
-    fontFamily: 'Sofia Pro',
-    fontStyle: 'normal',
+  keyFieldInput: {
+    fontFamily: FontsFamily.SOFIAPRO,
     fontWeight: '500',
     fontSize: 12,
     borderRadius: 5,
@@ -96,6 +77,14 @@ const styles = StyleSheet.create({
     // backgroundColor: '#F4F4F4', // Gray background color
     // padding: 7,
      // Adjust padding as needed
+    width: (WINDOWWIDTH * 50) / 100,
+    height: 33,
+    padding: 7,
+  },
+  subTitle: {
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: 14,
+    color: Colors.details,
   },
 });
 

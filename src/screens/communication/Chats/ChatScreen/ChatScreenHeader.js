@@ -4,14 +4,14 @@ import {ChatScreenHeaderStyle} from './ChatScreenHeaderStyle';
 import Strings from '../../../../utils/Strings';
 import AvatarOverlay from './AvatarOverlay/AvatarOverlay';
 import {getContactsAsync} from '../../../../services/AuthService';
-import {Job, Telephone_Link} from '../../../../utils/constants';
+import {Telephone_Link, WO} from '../../../../utils/constants';
 
 const BACK_ARROW = require('../../../../assets/Images/ChatBackIcon.png');
 const CALL_ICON = require('../../../../assets/Images/Call.png');
 const VIDEO_CAM = require('../../../../assets/Images/videocam.png');
 const ELLIPSE = require('../../../../assets/Images/Ellipse.png');
 
-const ChatScreenHeader = ({userId, conversation, navigation}) => {
+const ChatScreenHeader = ({userId, conversation, navigation, wono}) => {
   const [participantList, setParticipantList] = useState([]);
   const getMembersList = useCallback(async () => {
     const res = await getContactsAsync();
@@ -49,7 +49,8 @@ const ChatScreenHeader = ({userId, conversation, navigation}) => {
           {Strings.SUPPORT_CHAT}
         </Text>
         <Text style={ChatScreenHeaderStyle.secondaryTxt}>
-          {Job} • {userId}
+          {WO}
+          {wono} • {userId}
         </Text>
       </View>
       <View style={ChatScreenHeaderStyle.rightView}>

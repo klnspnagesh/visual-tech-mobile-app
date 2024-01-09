@@ -14,6 +14,7 @@ const ForwardImg = '../../../assets/Images/close.png';
 
 const ErrorMsgModal = ({...props}) => {
   let list = props?.message;
+  console.log(list, 'line17');
   return (
     <View>
       <Modal

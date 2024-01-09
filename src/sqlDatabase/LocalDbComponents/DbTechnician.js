@@ -14,8 +14,8 @@ const insertTechnicianDetailsFn = async item => {
             item?.Technician?.phone,
             item?.Technician?.description,
           ],
-          (tx, results) => {
-            tx.executeSql(
+          (txinsert, results) => {
+            txinsert.executeSql(
               'SELECT wrk_ord_nbr, owner, customer_name, email_address, phone, description from technician',
               [],
               function (_tx, res) {

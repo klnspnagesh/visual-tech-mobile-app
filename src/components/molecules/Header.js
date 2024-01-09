@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {StyleSheet, TouchableOpacity, View, Image,Dimensions} from 'react-native';
+import {StyleSheet, TouchableOpacity, View, Dimensions} from 'react-native';
 import CustomText from '../atoms/CustomText';
 import CustomIcon from '../atoms/CustomIcon';
 import {
@@ -22,11 +22,11 @@ import { Varaitions } from '../../utils/constants';
 //   getUserFromStorageAsync,
 //   removeUserFromStorageAsync,
 // } from '../../services/LocalStorage';
-import { HandleModeChange } from '../../utils/OrientationChange';
+import {HandleModeChange} from '../../utils/OrientationChange';
 const SettingsIcon = require('../../assets/Images/Vectorsettings.png');
 const GlobalSearchIcon = require('../../assets/Images/GlobalSearch.png');
 const BackArrowIcon = require('../../assets/Images/BackArrow.png');
-const FilterMain = require('../../assets/Images/FilterIcon.png');
+// const FilterMain = require('../../assets/Images/FilterIcon.png');
 // const LightDownload = require('../../assets/Images/LightDownload.png');
 // const DarkDownload = require('../../assets/Images/DarkDownload.png');
 
@@ -78,11 +78,7 @@ const Header = ({
     }
 
     if (headerText === Strings.MEDIACENTER) {
-      return (
-        <TouchableOpacity>
-          <Image source={FilterMain} style={styles.imageReSize} />
-        </TouchableOpacity>
-      );
+      return <View style={styles.imageReSize} />;
     }
 
     return (
@@ -128,18 +124,6 @@ const Header = ({
             text={headerText}
           />
         </View>
-        {/* {shouldChangeIcons && (
-          <View
-            style={{
-              justifyContent: JustifyContentProps.SPACEBETWEEN,
-              marginTop: '7.3%',
-              right: '15.25%',
-            }}>
-            <TouchableOpacity>
-              <Image source={iconSource} style={styles.imageReSize} />
-            </TouchableOpacity>
-          </View>
-        )} */}
         <View style={styles.iconStyle(orientation)}>{renderSearchIcon()}</View>
       </View>
       <View style={styles.borderLine(orientation)} />
@@ -154,14 +138,23 @@ const Header = ({
 };
 
 const styles = StyleSheet.create({
-  container: (orientation) => ({width: orientation === Strings.PORTRAIT ? HeaderValues.WIDTH : Dimensions.get(Strings.WINDOW).width , height: HeaderValues.HEIGHT}),
-  borderLine:(orientation) => ({
-    width: orientation === Varaitions.LANDSCAPE ? Dimensions.get(Varaitions.WINDOW).width : WINDOWWIDTH,
+  container: orientation => ({
+    width:
+      orientation === Varaitions.PORTRAIT
+        ? HeaderValues.WIDTH
+        : Dimensions.get(Varaitions.WINDOW).width,
+    height: HeaderValues.HEIGHT,
+  }),
+  borderLine: orientation => ({
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? Dimensions.get(Varaitions.WINDOW).width
+        : WINDOWWIDTH,
     height: 2,
     backgroundColor: Colors.blue7,
     marginVertical: 5,
   }),
-  iconStyle:(orientation) => ({
+  iconStyle: orientation => ({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     marginTop: orientation === Varaitions.LANDSCAPE ? UpdateAppModal.MARGNTOP3 : UpdateAppModal.MARGNTOP7,
   }),

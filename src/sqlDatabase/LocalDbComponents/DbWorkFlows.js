@@ -16,7 +16,7 @@ export const insertWorkFlowlistFn = async () => {
             tx.executeSql(
               'SELECT * FROM work_Flows where workflow_id=? ',
               [item.workflow_id],
-              (tx, results) => {
+              (innertx, results) => {
                 if (results.rows.length === 0) {
                   tx.executeSql(
                     'INSERT INTO work_Flows(workflow_id,sponsor_id,workflow_name,local_id,server_id) VALUES (?,?,?,?,?)',
@@ -27,9 +27,8 @@ export const insertWorkFlowlistFn = async () => {
                       0,
                       0,
                     ],
-                    async (_tx, results) => {
-   
-                      resolve(results);
+                    async (_tx, txresults) => {
+                      resolve(txresults);
                     },
                   );
                 } else {
@@ -37,11 +36,9 @@ export const insertWorkFlowlistFn = async () => {
                   tx.executeSql(
                     'UPDATE  work_Flows SET workflow_name=? WHERE workflow_id=?',
                     [item.workflow_name, item.workflow_id],
-                    async (_tx, results) => {
-
-
+                    async (_tx, txresults) => {
                       // 'UPDATE notes SET content = ? WHERE wrk_ord_nbr = ? AND workorder_workflow_id = ? AND workorder_step_id = ?',
-                      resolve(results);
+                      resolve(txresults);
                     },
                   );
                 }
@@ -67,7 +64,7 @@ export const insertWorkorderWorkflows = async () => {
             tx.executeSql(
               'SELECT * FROM work_order_workflow where work_order_workflow_id=?',
               [item.work_order_workflow_id],
-              (tx, results) => {
+              (innertx, results) => {
                 if (results.rows.length === 0) {
                   tx.executeSql(
                     'INSERT INTO work_order_workflow(workflow_id,work_order_workflow_id, work_order_id, sponsor_id, label, notes, created_by, created_date) VALUES (?,?,?,?,?,?,?,?)',
@@ -81,8 +78,8 @@ export const insertWorkorderWorkflows = async () => {
                       item.created_by,
                       item.created_date,
                     ],
-                    async (_tx, results) => {
-                      resolve(results);
+                    async (_tx, woresults) => {
+                      resolve(woresults);
                     },
                   );
                 }
@@ -113,9 +110,9 @@ export const insertWorkorderWorkflowstep = async () => {
             tx.executeSql(
               'SELECT * FROM work_order_step where work_order_step_id=?',
               [it.work_order_step_id],
-              (tx, results) => {
+              (wotx, results) => {
                 if (results.rows.length === 0) {
-                  tx.executeSql(
+                  wotx.executeSql(
                     'INSERT INTO work_order_step(choice_result,sponsor_id, work_order_step_id, work_order_id, step_id, content_note, attachment_list, workorder_workflow_id, created_by, created_date) VALUES (?,?,?,?,?,?,?,?,?,?)',
                     [
                       it.choice_result === null ? '' : it.choice_result,
@@ -129,8 +126,8 @@ export const insertWorkorderWorkflowstep = async () => {
                       it.created_by,
                       it.created_date,
                     ],
-                    async (_tx, results) => {
-                      resolve(results);
+                    async (_tx, wostepresults) => {
+                      resolve(wostepresults);
                     },
                   );
                 }
@@ -162,18 +159,18 @@ export const deleteWorkorderWorkflows = async item => {
               tx.executeSql(
                 'DELETE FROM work_order_step WHERE workorder_workflow_id = ?',
                 [item],
-                async (_tx, res) => {
-                  tx.executeSql(
+                async (innertx, res) => {
+                  innertx.executeSql(
                     'DELETE FROM notes WHERE workorder_workflow_id = ?',
                     [item],
-                    async (_tx, notesres) => {
+                    async (steptx, notesres) => {
                       resolve(true);
                     },
                   );
                   tx.executeSql(
                     'DELETE FROM attachment WHERE workorder_workflow_id = ?',
                     [item],
-                    async (_tx, notesres) => {
+                    async (attachmenttx, notesres) => {
                       resolve(true);
                     },
                   );

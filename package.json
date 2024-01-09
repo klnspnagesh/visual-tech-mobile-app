@@ -61,7 +61,6 @@
     "react-native-paper": "^5.10.4",
     "react-native-pdf": "^6.7.1",
     "react-native-permissions": "^3.8.3",
-    "react-native-photoeditorsdk": "^3.0.0",
     "react-native-pin-view": "^3.0.3",
     "react-native-push-notification": "^8.1.1",
     "react-native-reanimated": "^3.3.0",
@@ -74,7 +73,6 @@
     "react-native-twilio-video-webrtc": "^3.2.0",
     "react-native-user-avatar": "^1.0.8",
     "react-native-vector-icons": "^9.2.0",
-    "react-native-videoeditorsdk": "^3.0.0",
     "react-native-webview": "^13.2.2",
     "rn-fetch-blob": "^0.12.0"
   },

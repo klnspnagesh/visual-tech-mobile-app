@@ -17,7 +17,7 @@ export const insertnotestoDb = async item => {
               it.workorder_workflow_id,
               it.workorder_step_id,
             ],
-            (tx, results) => {
+            (txinsert, results) => {
               resolve(it);
             },
             error => {
@@ -47,11 +47,10 @@ export const getnotesDetails = async (
   return new Promise((resolve, reject) => {
     try {
       db.transaction(tx => {
-        const NotesArray = [];
         tx.executeSql(
           'SELECT content, * FROM notes WHERE wrk_ord_nbr = ? AND workorder_workflow_id = ? AND  workorder_step_id = ?',
           [work_order_id, work_order_workflow_id, work_order_step_id],
-          (tx, results) => {
+          (txselect, results) => {
             let NotesArray = [];
             for (let i = 0; i < results.rows.length; i++) {
               NotesArray.push(results.rows.item(i));
@@ -59,12 +58,12 @@ export const getnotesDetails = async (
             resolve(NotesArray);
           },
           error => {
-            reject(error); // Reject the promise in case of an error
+            reject(error);
           },
         );
       });
     } catch (error) {
-      reject(error); // Reject the promise in case of an error
+      reject(error);
     }
   });
 };

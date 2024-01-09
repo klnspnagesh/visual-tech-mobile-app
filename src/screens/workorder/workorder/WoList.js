@@ -30,16 +30,15 @@ import Colors from '../../../utils/Colors';
 import {WoListImageModal} from '../../workorder/modals/wolistimagemodal/WoListImageModal';
 import CustomerModal from '../../workorder/modals/customermodal/CustomerModal';
 import Strings from '../../../utils/Strings';
-import {IconSizes} from '../../../utils/Values';
+import {IconSizes, YEARMONTHDATE} from '../../../utils/Values';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import TagNameModal from '../modals/tagdeletemodal/TagNameModal';
 import TagItems from './tags/TagItems';
 import FileViewer from 'react-native-file-viewer';
 import WoListAttachments from './WoListAttachments';
-import { HandleModeChange } from '../../../utils/OrientationChange';
+import {HandleModeChange} from '../../../utils/OrientationChange';
 
 const WoList = ({item, params, navigation}) => {
-  console.log(item, 'line41');
   const CustNo = item?.Customer?.id;
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
   const [tagViewExpanded, settagViewExpanded] = React.useState(false);
@@ -201,8 +200,8 @@ const WoList = ({item, params, navigation}) => {
                   <Icon
                     name={
                       woViewExpanded === true
-                        ? 'chevron-down-outline'
-                        : 'chevron-back-outline'
+                        ? Strings.ARROWUP
+                        : Strings.CHEVRONDOWNOUTLINE
                     }
                     size={IconSizes.MEDIUM}
                     color={Colors.black2}
@@ -238,11 +237,20 @@ const WoList = ({item, params, navigation}) => {
               </View>
             </View>
 
+            <View style={Workorderstyles.addressView}>
+              <Text style={Workorderstyles.reqDate}>
+                {' '}
+                {item?.Customer?.address?.street_1}
+              </Text>
+            </View>
+
             <View style={Workorderstyles.statusMainView}>
               <View style={Workorderstyles.reqDateView}>
                 <CustomText
                   txtStyle={Workorderstyles.reqDate}
-                  text={moment(item.request_date).format('MM/DD/YYYY')}
+                  text={moment(item.request_date).format(
+                    YEARMONTHDATE.MMDDYYYY,
+                  )}
                 />
               </View>
               <View style={Workorderstyles.threeIconsRow}>

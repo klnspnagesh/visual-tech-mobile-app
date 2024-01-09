@@ -12,17 +12,16 @@ import CustomButton from '../../../../components/atoms/CustomButton';
 import Strings from '../../../../utils/Strings';
 import {WorkFlowModalStyles} from '../../../workflow/WorkFlowModals/WorkFlowModalStyles';
 import Colors from '../../../../utils/Colors';
-import Icon from 'react-native-vector-icons/Ionicons';
 import {
   AttachmentDimensions,
   FlexProps,
   FontsFamily,
   FontsValues,
-  IconNames,
   JustifyContentProps,
   ModalPositions,
 } from '../../../../utils/Values';
 import {ErrorMsgModalStyles} from '../../../workflow/WorkFlowModals/ErrorMsgModalStyles';
+const ForwardImg = '../../../../assets/Images/close.png';
 
 const TagNameModal = ({
   handleTagNameModal,
@@ -40,16 +39,18 @@ const TagNameModal = ({
           onPress={handleTagNameModal}
           style={WorkFlowModalStyles.modalfirst}>
           <View style={WorkFlowModalStyles.centeredView}>
-            <TouchableWithoutFeedback style={WorkFlowModalStyles.pswdmodalView}>
+            <TouchableWithoutFeedback
+              style={WorkFlowModalStyles.tagnamemodalView}>
               <View style={WorkFlowModalStyles.DelTAGmodalView}>
                 <View>
                   <View style={styles.container}>
                     <Text style={styles.taginfoTxt}>{Strings.TAGINFO}</Text>
                     <TouchableOpacity onPress={handleTagNameModal}>
-                      <View style={{marginRight: 14, marginTop: 5}}>
+                      <View style={styles.closeimgView}>
                         <Image
-                          source={require('../../../../assets/Images/close.png')}
-                          style={{height: 17, width: 16}}
+                          source={require(ForwardImg)}
+                          resizeMode={AttachmentDimensions.RESIZEMODE}
+                          style={ErrorMsgModalStyles.TAG}
                         />
                       </View>
                     </TouchableOpacity>
@@ -89,7 +90,6 @@ const styles = StyleSheet.create({
     color: Colors.black3,
     paddingHorizontal: 19,
   },
-  closeicon: {marginRight: 15, marginTop: 5, color: Colors.black3},
   tagFullName: {
     fontSize: FontsValues.SEMIMEDIUM,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -97,4 +97,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 19,
     marginTop: 10,
   },
+  closeimgView: {marginRight: 14, marginTop: 5},
+  closeimgStyle: {height: 17, width: 16},
 });
