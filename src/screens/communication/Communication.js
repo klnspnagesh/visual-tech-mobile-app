@@ -51,8 +51,8 @@ const FAB_OPEN_ICON = require('../../assets/Images/AddMain.png');
 const Communication = ({route, navigation}) => {
   const [search, setSearch] = useState('');
   const [token, setToken] = useState('');
+  const [sono, setSono] = useState('');
   const [selectedDate, setSelectedDate] = useState(new Date());
-
   const [loading, setLoading] = useState(false);
   const [callConfirmation, setCallConfirmation] = useState(false);
   const [cTypeModal, setCTypeModal] = React.useState(false);
@@ -118,15 +118,20 @@ const Communication = ({route, navigation}) => {
   };
   const getConverstaionList = useCallback(async () => {
     setLoading(true);
-    if (route?.params?.ConArr) {
+    if (route?.params?.sono?.length > 0) {
       const {ConArr} = route?.params;
       sortByDateList(ConArr);
+      if (route?.params?.sono) {
+        setSono(route.params.sono);
+        route.params.sono = '';
+      }
     } else {
       const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
       setToken(Ttoken);
       const client = TwilioClient(Ttoken);
       const conversationList = (await client.getSubscribedConversations())
         .items;
+
       let inpObj = {
         user: EMAIL,
         password: PASSWORD,
@@ -145,7 +150,7 @@ const Communication = ({route, navigation}) => {
       setTempSearchArr(dataArr);
       sortByDateList(dataArr);
     }
-  }, [route?.params]);
+  }, [route]);
 
   const TwilioClient = Ttoken => {
     return new Client(Ttoken);
@@ -256,7 +261,7 @@ const Communication = ({route, navigation}) => {
   const navToAddTechnicianCall = () => {
     SubNavigation({
       to: ADDTECHNICIAN,
-      params: {type: CALL_TYPE},
+      params: {type: CALL_TYPE, sono: sono},
       navigation: navigation,
     });
     callConfirmationFun();
@@ -357,7 +362,7 @@ const Communication = ({route, navigation}) => {
           onPress={() =>
             SubNavigation({
               to: ADDTECHNICIAN,
-              params: {type: CHAT_TYPE},
+              params: {type: CHAT_TYPE, sono: sono},
               navigation: navigation,
             })
           }
