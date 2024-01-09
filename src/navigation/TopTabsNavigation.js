@@ -1,5 +1,5 @@
-import React, {useEffect} from 'react';
-import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs';
+import React, { useEffect } from 'react';
+import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
 import WorkFlow from '../screens/workflow/WorkFlow';
 import Library from '../screens/library/Library';
 import WorkOrderDetails from '../screens/workorderdetails/WorkOrderDetails';
@@ -13,8 +13,8 @@ import {
   JustifyContentProps,
   alignProps,
 } from '../utils/Values';
-import {Dimensions, SafeAreaView, StyleSheet} from 'react-native';
-import {Image} from 'react-native';
+import { Dimensions, SafeAreaView, StyleSheet } from 'react-native';
+import { Image } from 'react-native';
 import {
   WORK_ORDER_DETAILS,
   WORK_FLOW,
@@ -23,10 +23,10 @@ import {
 } from '../utils/constants';
 import DynamicHeader from '../components/molecules/DynamicHeader';
 import Colors from '../utils/Colors';
-import {getUserFromStorageAsync} from '../services/LocalStorage';
-import {storeLocalDeviceAttachments} from '../services/LocalDeviceStorage';
+import { getUserFromStorageAsync } from '../services/LocalStorage';
+import { storeLocalDeviceAttachments } from '../services/LocalDeviceStorage';
 import insertattachmentlistFn from '../sqlDatabase/LocalDbComponents/DbAttachments';
-import {getDownloadData} from '../services/WorkOrderService';
+import { getDownloadData } from '../services/WorkOrderService';
 import {
   insertWorkorderWorkflows,
   insertWorkorderWorkflowstep,
@@ -35,7 +35,7 @@ import Loader from '../utils/Loader';
 import db from '../sqlDatabase/SqliteMainDb';
 import { Varaitions } from '../utils/constants';
 
-const screenWidth = Dimensions.get('window').width;
+const screenWidth = Dimensions.get(Varaitions.WINDOW).width;
 const FilledDoc = '../assets/Images/docfilled.png';
 const UnFilledDoc = '../assets/Images/docunfilled.png';
 const FilledWrench = '../assets/Images/focusWrench.png';
@@ -54,13 +54,17 @@ const renderWoDetails = (route, navigation, _title) =>
       navigation={navigation}
     />
   );
-// const renderWorkFlows = (route, navigation, _title) =>
-//   _title === WORKFLOWS && (
-//     <WorkFlow
-//       route={route.params.params !== undefined ? route.params : route}
-//       navigation={navigation}
-//     />
-//   );
+
+const renderWorkFlows = (route, navigation, _title, jobStatus, WoStatusFun) => (
+  _title === WORKFLOWS &&
+  <WorkFlow
+    route={route.params.params !== undefined ? route.params : route}
+    navigation={navigation}
+    handleWoStatusFun={WoStatusFun}
+    jobStatus={jobStatus}
+  />
+);
+
 
 const renderLibrary = (route, navigation, _title) =>
   _title === LIBRARYs && (
@@ -70,7 +74,7 @@ const renderLibrary = (route, navigation, _title) =>
     />
   );
 
-const TopTabsNavigation = ({route, navigation}) => {
+const TopTabsNavigation = ({ route, navigation }) => {
   const [focusEffectCompleted, setFocusEffectCompleted] = React.useState(false);
   const [loading, setLoading] = React.useState(true);
   const [_title, setTitle] = React.useState(WORK_ORDER_DETAILS);
@@ -79,16 +83,14 @@ const TopTabsNavigation = ({route, navigation}) => {
   );
   const [jobStatus, setJobStatus] = React.useState(route?.params?.jobStatus);
 
-  // const WorkflowComponent = () => renderWorkFlows(route, navigation, _title);
 
   const LibraryComponent = () => renderLibrary(route, navigation, _title);
 
   const WorkdetailsComponent = () => renderWoDetails(route, navigation, _title);
 
-  // let orientation = HandleModeChange();
-  // const [tabwidth, settabwidth] = React.useState(orientation);
-// console.log(tabwidth,"orientation_change")
-const [orientation,setOrientation] = React.useState(null);
+  const WorkFlowCompoenent = () => renderWorkFlows(route, navigation, _title);
+
+  const [orientation, setOrientation] = React.useState(null);
 
 
   const handleBIcon = (focused, tabName) => {
@@ -122,16 +124,16 @@ const [orientation,setOrientation] = React.useState(null);
   const WoStatusFun = res => {
     if (res?.data?.status) {
       setJobStatus(res?.data?.status);
-      setParams({...params, jobStatus: res?.data?.status});
+      setParams({ ...params, jobStatus: res?.data?.status });
     }
   };
 
   const addAttachmentsfromServer = async attachments => {
     try {
-      const companyId = await getUserFromStorageAsync('companyId');
+      const companyId = await getUserFromStorageAsync(Strings.COMPANYID2);
 
       for (const element of attachments) {
-        const folderName = 'ninepack';
+        const folderName = Strings.NINEPACK;
         const externalDir = RNFS.ExternalDirectoryPath;
         const folderPath = `${externalDir}/${folderName}`;
         const filePath = `${folderPath}/${element.attachment_name}`;
@@ -152,7 +154,7 @@ const [orientation,setOrientation] = React.useState(null);
         if (fileExists) {
           try {
             await RNFS.unlink(filePath);
-          } catch (error) {}
+          } catch (error) { }
         }
 
         const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
@@ -160,7 +162,6 @@ const [orientation,setOrientation] = React.useState(null);
           inpObj.content,
         );
         try {
-          // const localAttachFun = await insertattachmentlistFn(
           await insertattachmentlistFn(
             element,
             inpObj,
@@ -168,14 +169,11 @@ const [orientation,setOrientation] = React.useState(null);
             localfileattachmentsoriginal,
             companyId,
           );
-        } catch (error) {}
+        } catch (error) { }
       }
-    } catch (error) {}
+    } catch (error) { }
   };
-  // const memoizedParams = React.useMemo(
-  //   () => route?.params?.params ?? route?.params,
-  //   [route.params],
-  // );
+
 
   useEffect(() => {
     const fetchData = async () => {
@@ -228,8 +226,7 @@ const [orientation,setOrientation] = React.useState(null);
     }
   };
 
-  useEffect(()=>{
-    // settabwidth(orientation);
+  useEffect(() => {
     const onOrientationChange = () => {
       getOrientation();
     };
@@ -238,7 +235,7 @@ const [orientation,setOrientation] = React.useState(null);
     // Initial orientation check
     getOrientation();
   },
-  [orientation]);
+    [orientation]);
 
   if (loading) {
     return <Loader />;
@@ -259,20 +256,17 @@ const [orientation,setOrientation] = React.useState(null);
         handleWoStatusFun={WoStatusFun}
       />
       <Tab.Navigator
-        // initialRouteName={
-        //   route?.params?.screenName ? Strings.WORKFLOW : Strings.DETAILS
-        // }
         screenOptions={{
           tabBarLabelStyle: {
-            textTransform: 'none',
+            textTransform: Strings.NONE,
             fontFamily: FontsFamily.SOFIAPROBOLD,
             letterSpacing: LettersSpacing.NORMAL,
             fontSize: FontsValues.MEDIUM,
             height: 40,
           },
           tabBarScrollEnabled: true,
-          tabBarItemStyle:{
-            width: orientation === Varaitions.LANDSCAPE ? Dimensions.get(Varaitions.WINDOW).width / 3 :             (screenWidth * 33) / 100,
+          tabBarItemStyle: {
+            width: orientation === Varaitions.LANDSCAPE ? Dimensions.get(Varaitions.WINDOW).width / 3 : (screenWidth * 33) / 100,
             flexDirection: FlexProps.DIRECTIONROW,
             height: 34,
           },
@@ -298,28 +292,19 @@ const [orientation,setOrientation] = React.useState(null);
             lazy: true,
             unmountOnBlur: true,
             headerShown: false,
-            tabBarIcon: ({focused}) => handleBIcon(focused, WORK_ORDER_DETAILS),
+            tabBarIcon: ({ focused }) => handleBIcon(focused, WORK_ORDER_DETAILS),
           }}
           listeners={() => setTitle(WORK_ORDER_DETAILS)}
         />
 
         <Tab.Screen
           name={Strings.WORKFLOW}
-          component={() =>
-            _title === WORKFLOWS && (
-              <WorkFlow
-                route={route.params.params !== undefined ? route.params : route}
-                navigation={navigation}
-                handleWoStatusFun={WoStatusFun}
-                jobStatus={jobStatus}
-              />
-            )
-          }
+          component={WorkFlowCompoenent}
           options={{
             lazy: true,
             unmountOnBlur: true,
             headerShown: false,
-            tabBarIcon: ({focused}) => handleBIcon(focused, WORK_FLOW),
+            tabBarIcon: ({ focused }) => handleBIcon(focused, WORK_FLOW),
           }}
           listeners={() => setTitle(WORKFLOWS)}
         />
@@ -331,7 +316,7 @@ const [orientation,setOrientation] = React.useState(null);
             lazy: true,
             unmountOnBlur: true,
             headerShown: false,
-            tabBarIcon: ({focused}) => handleBIcon(focused, LIBRARYs),
+            tabBarIcon: ({ focused }) => handleBIcon(focused, LIBRARYs),
           }}
           listeners={() => setTitle(LIBRARYs)}
         />

@@ -37,6 +37,7 @@ export const FontWeight = {
   WEIGHT_400: '400',
   WEIGHT_700: '700',
   WEIGHT_300: '300',
+  WEIGHT_500: '500',
   BOLD: 'bold',
 };
 
@@ -116,6 +117,8 @@ export const SearchDimensions = {
   HEIGHT2: 35,
   HEIGHT39: 39,
   WIDTH2: '90%',
+  WIDTH13: '13%',
+  WIDTH98: '98%',
   WIDTH95: '95%',
   WIDTHORIENTATION: '30%',
   WIDTHAUTO: 'auto',
@@ -195,6 +198,8 @@ export const JustifyContentProps = {
   SPACEAROUND: 'space-around',
   SPACEEVENLY: 'space-evenly',
   FLEXEND: 'flex-end',
+  FLEX : 'flex',
+  WRAP: 'wrap',
 };
 export const ToggleSwitchPositions = {
   ABSOLUTE: 'absolute',

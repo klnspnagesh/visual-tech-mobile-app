@@ -20,7 +20,11 @@ export default {
   //............Note search keys.............//
   CONTENT: 'content',
   TITLE: 'title',
-
+  NOTES1:'notes',
+  CREATEDBY: 'created_by',
+  OWNER: 'owner',
+  DATECREATED: 'date_created',
+  MODIFIEDDATE: 'modified_date',
   EQUIPMENTPAGE: 'Equipment Page',
   //............Login.............//
   WELCOME: 'Welcome,',
@@ -31,6 +35,15 @@ export default {
   COPYRIGHT: '© 2023 9PackSoftware - All Rights Reserved.',
   PLEASEENTERVALIDCREDENTIALS: 'Please Enter Valid Credentials',
   COMPANYID: 'Company ID',
+  COMPANYID2: 'companyId',
+  NINEPACK: 'ninepack',
+  NONE: 'none',
+  GLOBALSEARCH:'GLOBAL_SEARCH',
+  ADDITIONAL_FIELDS: 'Additional Fields',
+  LOCATION2 : 'location',
+  ADDPLUS: 'add',
+  PLACEHOLDER: 'No value here...',
+  CAPS: 'capitalize',
   USERNAMEEMAIL: 'Username/Email',
   PASSWORD: 'Password',
   SIGNIN: 'Sign In',
@@ -333,4 +346,9 @@ export default {
   INSTRUCTIONS: 'Instructions:',
 
   CustHyst: 'Cust Work Order History',
+
+  ID: 'id',
+  TYPE: 'type',
+  WOWFID: 'workorder_workflow_id',
+  WOSID: 'workorder_step_id',
 };
