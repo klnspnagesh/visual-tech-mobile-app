@@ -18,6 +18,7 @@ import {WINDOWWIDTH, TAGSEARCH} from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Strings from '../../utils/Strings';
 import { Varaitions } from '../../utils/constants';
+// This code is required for offline sync
 // import {
 //   getUserFromStorageAsync,
 //   removeUserFromStorageAsync,
@@ -26,6 +27,7 @@ import {HandleModeChange} from '../../utils/OrientationChange';
 const SettingsIcon = require('../../assets/Images/Vectorsettings.png');
 const GlobalSearchIcon = require('../../assets/Images/GlobalSearch.png');
 const BackArrowIcon = require('../../assets/Images/BackArrow.png');
+//This code is required for offline sync
 // const FilterMain = require('../../assets/Images/FilterIcon.png');
 // const LightDownload = require('../../assets/Images/LightDownload.png');
 // const DarkDownload = require('../../assets/Images/DarkDownload.png');
@@ -45,6 +47,7 @@ const Header = ({
   loading,
 }) => {
   const [SettingsModalVisible, setSettingsModalVisible] = useState(false);
+  //This code is required for offline sync
   // const [iconSource, setIconSource] = useState(LightDownload);
   // const [shouldChangeIcons, setShouldChangeIcons] = useState(loading);
   // const [preAuthTracker, setPreAuthTracker] = useState(false);

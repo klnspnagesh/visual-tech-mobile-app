@@ -35,7 +35,7 @@ import Loader from '../utils/Loader';
 import db from '../sqlDatabase/SqliteMainDb';
 import { Varaitions } from '../utils/constants';
 
-const screenWidth = Dimensions.get('window').width;
+const screenWidth = Dimensions.get(Varaitions.WINDOW).width;
 const FilledDoc = '../assets/Images/docfilled.png';
 const UnFilledDoc = '../assets/Images/docunfilled.png';
 const FilledWrench = '../assets/Images/focusWrench.png';
@@ -55,15 +55,15 @@ const renderWoDetails = (route, navigation, _title) =>
     />
   );
 
-  const renderWorkFlows = (route, navigation, _title,jobStatus,WoStatusFun) =>(
-    _title === WORKFLOWS &&
-            <WorkFlow
-              route={route.params.params !== undefined ? route.params : route}
-              navigation={navigation}
-              handleWoStatusFun={WoStatusFun}
-              jobStatus={jobStatus}
-            />
-  );
+const renderWorkFlows = (route, navigation, _title, jobStatus, WoStatusFun) => (
+  _title === WORKFLOWS &&
+  <WorkFlow
+    route={route.params.params !== undefined ? route.params : route}
+    navigation={navigation}
+    handleWoStatusFun={WoStatusFun}
+    jobStatus={jobStatus}
+  />
+);
 
 
 const renderLibrary = (route, navigation, _title) =>
@@ -130,10 +130,10 @@ const TopTabsNavigation = ({ route, navigation }) => {
 
   const addAttachmentsfromServer = async attachments => {
     try {
-      const companyId = await getUserFromStorageAsync('companyId');
+      const companyId = await getUserFromStorageAsync(Strings.COMPANYID2);
 
       for (const element of attachments) {
-        const folderName = 'ninepack';
+        const folderName = Strings.NINEPACK;
         const externalDir = RNFS.ExternalDirectoryPath;
         const folderPath = `${externalDir}/${folderName}`;
         const filePath = `${folderPath}/${element.attachment_name}`;
@@ -258,7 +258,7 @@ const TopTabsNavigation = ({ route, navigation }) => {
       <Tab.Navigator
         screenOptions={{
           tabBarLabelStyle: {
-            textTransform: 'none',
+            textTransform: Strings.NONE,
             fontFamily: FontsFamily.SOFIAPROBOLD,
             letterSpacing: LettersSpacing.NORMAL,
             fontSize: FontsValues.MEDIUM,

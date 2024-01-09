@@ -34,7 +34,7 @@ const AdditionalFields = ({
       onToggle={isExpanded => setAdditionalFields(isExpanded)}>
       <CollapseHeader>
         <TouchableOpacity
-          onPress={() => funExpand('Additional Fields')}
+          onPress={() => funExpand(Strings.ADDITIONAL_FIELDS)}
           style={WoDetailsStyles.collapseHeaderView}>
           <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
             <View style={styles.mainView}>

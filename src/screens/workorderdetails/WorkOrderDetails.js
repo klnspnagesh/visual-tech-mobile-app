@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   Image,
   FlatList,
-  // Dimensions,
 } from 'react-native';
 import {
   Collapse,
@@ -111,7 +110,7 @@ const WorkOrderDetails = ({route, navigation}) => {
       case Strings.WODETAILSNOTES:
         setNotesExpanded(!NotesExpanded);
         break;
-      case 'Additional Fields':
+      case Strings.ADDITIONAL_FIELDS:
         setAdditionalFields(!additionalFields);
         break;
       case Strings.WODETAILSEQUIPMENTS:
@@ -364,7 +363,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                     </View>
 
                     <Icon
-                      name={'location'}
+                      name={Strings.LOCATION2}
                       size={IconSizes.SMALL}
                       color={Colors.INGRAY}
                       style={WoDetailsStyles.locationIcon}
@@ -521,7 +520,8 @@ const WorkOrderDetails = ({route, navigation}) => {
                 </View>
               </View>
 
-              {/* <View style={WoDetailsStyles.descriptionView}>
+              {/* Its for dynamic data, Still api side is pending
+              <View style={WoDetailsStyles.descriptionView}>
                 <Text style={WoDetailsStyles.WOtypeTxt}>
                   Reason :
                   <Text style={WoDetailsStyles.descTxt}>
@@ -570,7 +570,7 @@ const WorkOrderDetails = ({route, navigation}) => {
 
                   <View style={WoDetailsStyles.eqptViewlatest}>
                     <Icon
-                      name={'add'}
+                      name={Strings.ADDPLUS}
                       size={IconSizes.LARGE}
                       color={Colors.shadow}
                       style={WoDetailsStyles.iconStyle}
@@ -805,13 +805,12 @@ const WorkOrderDetails = ({route, navigation}) => {
                                 workorder_step_id: 0,
                                 action: Strings.WORKORDERNOTE,
                                 flag: true,
-                                // navBack: true,
                               },
                               navigation: navigation,
                             });
                           }}>
                           <Icon
-                            name={'add'}
+                            name={Strings.ADDPLUS}
                             size={IconSizes.LARGE}
                             color={Colors.shadow}
                             style={WoDetailsStyles.iconStyle}
@@ -897,7 +896,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                     <TouchableOpacity
                       onPress={() => setSelComTypeModal(!selComTypeModal)}>
                       <Icon
-                        name={'add'}
+                        name={Strings.ADDPLUS}
                         size={IconSizes.LARGE}
                         color={Colors.shadow}
                         style={WoDetailsStyles.iconStyle}

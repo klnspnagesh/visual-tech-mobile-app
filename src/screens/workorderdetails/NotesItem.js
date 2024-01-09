@@ -19,7 +19,6 @@ const NotesItem = ({
   id,
   when,
 }) => {
-  console.log(item,'single_item');
   const [notesViewExpanded, setNotesViewExpanded] = useState(true);
   const [notesHistoryModalVisible, setNotesHistoryModalVisible] =
     useState(false);

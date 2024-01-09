@@ -8,7 +8,9 @@ import {
   JustifyContentProps,
   SearchDimensions,
   alignProps,
+  FontWeight,
 } from '../../../utils/Values';
+import Strings from '../../../utils/Strings';
 
 const Field = ({field}) => {
 
@@ -22,8 +24,8 @@ const Field = ({field}) => {
       <View style={styles.selfTextField}>
         <TextInput
           style={styles.keyFieldInput}
-          placeholder="No value here..."
-          placeholderTextColor="#CCCCCC"
+          placeholder={Strings.PLACEHOLDER}
+          placeholderTextColor={Colors.TXTINPT}
           value={field?.value}
         />
       </View>
@@ -43,16 +45,16 @@ const styles = StyleSheet.create({
     width: SearchDimensions.WIDTHORIENTATION,
     height: 64,
     fontFamily: FontsFamily.SOFIAPRO,
-    fontWeight: '400',
+    fontWeight: FontWeight.WEIGHT_400,
     fontSize: 14,
-    display: 'flex',
+    display: JustifyContentProps.FLEX,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     letterSpacing: 0.01,
-    color: '#585A5B',
+    color: Colors.details,
   },
   selfTextField: {
-    display: 'flex',
+    display: JustifyContentProps.FLEX,
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -65,18 +67,11 @@ const styles = StyleSheet.create({
 
   keyFieldInput: {
     fontFamily: FontsFamily.SOFIAPRO,
-    fontWeight: '500',
+    fontWeight: FontWeight.WEIGHT_500,
     fontSize: 12,
     borderRadius: 5,
     letterSpacing: 0.01,
     paddingLeft:12,
-    // alignSelf:'flex-start',
-    // color: '#3A3D41',
-    // width: (WINDOWWIDTH * 50) / 100,
-    // height: 33,
-    // backgroundColor: '#F4F4F4', // Gray background color
-    // padding: 7,
-     // Adjust padding as needed
     width: (WINDOWWIDTH * 50) / 100,
     height: 33,
     padding: 7,
