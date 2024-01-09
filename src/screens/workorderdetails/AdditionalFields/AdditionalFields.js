@@ -1,6 +1,5 @@
-/* eslint-disable react-native/no-inline-styles */
 import React from 'react';
-import {View, Image, Text, TouchableOpacity} from 'react-native';
+import {View, Image, Text, TouchableOpacity,StyleSheet} from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../../utils/Strings';
 import {
@@ -35,7 +34,7 @@ const AdditionalFields = ({
       onToggle={isExpanded => setAdditionalFields(isExpanded)}>
       <CollapseHeader>
         <TouchableOpacity
-          onPress={() => funExpand('Additional Fields')}
+          onPress={() => funExpand(Strings.ADDITIONAL_FIELDS)}
           style={WoDetailsStyles.collapseHeaderView}>
           <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
             <View style={styles.mainView}>

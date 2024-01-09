@@ -1,5 +1,4 @@
 import React from 'react';
-
 import {
   SafeAreaView,
   View,
@@ -20,6 +19,7 @@ import {
   FontWeight,
   IconSizes,
   IconNames,
+  AttachmentDimensions,
 } from '../../utils/Values';
 
 import {Image} from 'react-native';
@@ -39,7 +39,6 @@ const FilterMain = '../../assets/Images/FilterIcon.png';
 import LibraryFilterModal from '../../screens/library/modals/LibraryFilterModal';
 import {useIsFocused} from '@react-navigation/native';
 import { HandleModeChange } from '../../utils/OrientationChange';
-
 
 
 const DynamicHeader = ({route, navigation, title, handleWoStatusFun}) => {
@@ -92,10 +91,6 @@ const DynamicHeader = ({route, navigation, title, handleWoStatusFun}) => {
       setDetailsHeaderModalVisable(false);
     }
   }, [prevStatus, isFocused, title, route?.jobStatus]);
-
-  // React.useEffect(() => {
-  //   prevStatus === Status.TO_DO ? setAction(true) : setAction(false);
-  // }, [prevStatus, route?.jobStatus]);
 
   return (
     <SafeAreaView>
@@ -195,9 +190,10 @@ const DynamicHeader = ({route, navigation, title, handleWoStatusFun}) => {
           navigation={navigation}
           route={route}
           isFocused={isFocused}
-          isSearch={'GLOBAL_SEARCH'}
+          isSearch={Strings.GLOBALSEARCH}
         />
-        {/* <WorkFlowFilterModal
+        {/* This code is required for future
+        <WorkFlowFilterModal
           modalVisible={filterHeaderModalVisable}
           handleModal={() => setFilterHeaderModalVisable(false)}
           navigation={navigation}
@@ -225,7 +221,7 @@ const styles = StyleSheet.create(
   {
   bottomLine:(orientation)=>({
     borderBottomWidth: 2,
-    width:  HandleModeChange() === Varaitions.LANDSCAPE ? Dimensions.get(Varaitions.WINDOW).width : WINDOWWIDTH,
+    width:  orientation === Varaitions.LANDSCAPE ? Dimensions.get(Varaitions.WINDOW).width : WINDOWWIDTH,
   }),
   jobStatusStyle: {
     alignSelf: alignProps.FLEXEND,
@@ -267,7 +263,7 @@ const styles = StyleSheet.create(
   filterMain: {
     marginTop: 2,
     marginRight: 3,
-    resizeMode: 'contain',
+    resizeMode: AttachmentDimensions.AttachmentDimensions,
     width: 20,
     height: 20,
   },
