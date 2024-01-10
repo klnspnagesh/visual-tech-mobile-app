@@ -45,8 +45,7 @@ import {
   PASSWORD,
   Status,
   EMPTY,
-  TOP_EQUIP_TABS_NAVIGATION,
-  EQUIPMENT_INFO,
+  equipement_type,
 } from '../../utils/constants';
 import {searchEquipmentFilter} from '../../utils/SearchUtils';
 import {useIsFocused} from '@react-navigation/native';
@@ -62,8 +61,7 @@ import SelectComTypeModal from './modals/SelectComTypeModal';
 import AdditionalFields from './AdditionalFields/AdditionalFields';
 
 const WorkOrderDetails = ({route, navigation}) => {
-  const {sono, custNo, customerName, selectedNoteId, jobStatus, description} =
-    route.params;
+  const {sono, custNo, customerName, selectedNoteId, jobStatus} = route.params;
 
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
   const isFocused = useIsFocused();
@@ -196,7 +194,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     try {
       const data = await new Promise((resolve, reject) => {
         db.transaction(function (txn) {
-          let data = {};
+          let dataObj = {};
           txn.executeSql(
             'SELECT * from notes WHERE wrk_ord_nbr = ?',
             [sono],
@@ -206,7 +204,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                 const noteItem = res.rows.item(i);
                 tempNotesArr.push(noteItem);
               }
-              data.notes = tempNotesArr;
+              dataObj.notes = tempNotesArr;
             },
           );
           txn.executeSql(
@@ -217,7 +215,7 @@ const WorkOrderDetails = ({route, navigation}) => {
               for (let i = 0; i < res.rows.length; i++) {
                 techArr.push(res.rows.item(i));
               }
-              data.technician = techArr;
+              dataObj.technician = techArr;
             },
           );
 
@@ -229,7 +227,7 @@ const WorkOrderDetails = ({route, navigation}) => {
               for (let i = 0; i < res.rows.length; i++) {
                 customerArr = res.rows.item(i);
               }
-              data.customer = customerArr;
+              dataObj.customer = customerArr;
             },
           );
 
@@ -241,8 +239,8 @@ const WorkOrderDetails = ({route, navigation}) => {
               for (let i = 0; i < res.rows.length; i++) {
                 tagArr.push(res.rows.item(i));
               }
-              data.tags = tagArr;
-              resolve(data);
+              dataObj.tags = tagArr;
+              resolve(dataObj);
             },
           );
         });
@@ -631,17 +629,22 @@ const WorkOrderDetails = ({route, navigation}) => {
                               Strings.TOP_EQUIP_TABS_NAVIGATION,
                               {
                                 screen: Strings.EQUIPMENT_INFO,
-                                params: {equipmentName: item.equipment_name},
+                                params: {equipObj: item},
                               },
                             );
                           }}>
                           <View style={WoDetailsStyles.eqptMainView}>
                             <View>
+                              {console.log(item, 'line637')}
                               <View>
                                 <Text
                                   numberofLines={1}
                                   style={WoDetailsStyles.eqptTxtView}>
-                                  {item.equipment_name}
+                                  {
+                                    equipement_type.find(
+                                      type => type.key === item?.equipment_type,
+                                    )?.value
+                                  }
                                 </Text>
                               </View>
                             </View>
@@ -681,7 +684,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                                 {Strings.MODAL}
                               </Text>
                               <Text style={WoDetailsStyles.modaloutput}>
-                                {item.equipment_modal}
+                                {item.model_number}
                               </Text>
                             </View>
                           </View>
@@ -690,7 +693,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                         <View>
                           <View style={WoDetailsStyles.imagesView}>
                             <View style={WoDetailsStyles.apiImage}>
-                              {item.attachments.slice(0, 5).map(it => (
+                              {item?.attachments?.slice(0, 5).map(it => (
                                 <View style={WoDetailsStyles.imageLeft}>
                                   <TouchableOpacity
                                     onPress={() => NavigateToImage(it)}>
@@ -703,7 +706,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                                 </View>
                               ))}
                               <View>
-                                {item.attachments.length > 5 &&
+                                {item?.attachments?.length > 5 &&
                                   !imageViewExpanded && (
                                     <TouchableOpacity
                                       onPress={() =>

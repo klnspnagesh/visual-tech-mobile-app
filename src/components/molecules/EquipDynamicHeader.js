@@ -8,7 +8,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import { getStatusColor } from '../../utils/StatusColors';
+import {getStatusColor} from '../../utils/StatusColors';
 import {
   FontsValues,
   FontsFamily,
@@ -20,13 +20,13 @@ import {
   JustifyContentProps,
 } from '../../utils/Values';
 
-import { Image } from 'react-native';
+import {Image} from 'react-native';
 import {
   BOTTOM_TAB_NAVIGATION,
   Status,
   WINDOWWIDTH,
 } from '../../utils/constants';
-import { SubNavigation } from '../../navigation/SubNavigation';
+import {SubNavigation} from '../../navigation/SubNavigation';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 import SoStatusModal from './SoStatusModal';
@@ -35,9 +35,9 @@ import DetailHeaderModal from '../../screens/workorderdetails/modals/DetailHeade
 const FilterMain = '../../assets/Images/FilterIcon.png';
 import WorkFlowFilterModal from '../../screens/workflow/WorkFlowModals/WoStatusUpdateModal';
 import LibraryFilterModal from '../../screens/library/modals/LibraryFilterModal';
-import { useIsFocused } from '@react-navigation/native';
+import {useIsFocused} from '@react-navigation/native';
 
-const EquipDynamicHeader = ({ route, navigation, title }) => {
+const EquipDynamicHeader = ({route, navigation, title}) => {
   const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(route?.jobStatus);
   const [action, setAction] = React.useState(false ? action : true);
@@ -62,8 +62,8 @@ const EquipDynamicHeader = ({ route, navigation, title }) => {
     title === Strings.WODETAIL
       ? setDetailsHeaderModalVisable(true)
       : title === Strings.WOWORKFLOW
-        ? setWorkFlowsHeaderModalVisable(true)
-        : title === Strings.WOLIBRARY && setLibraryHeaderModalVisable(true);
+      ? setWorkFlowsHeaderModalVisable(true)
+      : title === Strings.WOLIBRARY && setLibraryHeaderModalVisable(true);
   };
 
   React.useEffect(() => {
@@ -72,10 +72,10 @@ const EquipDynamicHeader = ({ route, navigation, title }) => {
       title === Strings.WOWORKFLOW
         ? true
         : title === Strings.WOLIBRARY
-          ? false
-          : title === Strings.WODETAIL
-            ? (setDetailsHeaderModalVisable(false), false)
-            : false,
+        ? false
+        : title === Strings.WODETAIL
+        ? (setDetailsHeaderModalVisable(false), false)
+        : false,
     );
     setPrevStatus(route?.jobStatus);
   }, [prevStatus, isFocused, title, route?.jobStatus]);
@@ -124,7 +124,7 @@ const EquipDynamicHeader = ({ route, navigation, title }) => {
                     <Icon
                       name={IconNames.ELLIPSISVERTICAL}
                       size={IconSizes.SMALL}
-                      style={{ color: Colors.black }}
+                      style={{color: Colors.black}}
                     />
                   </TouchableOpacity>
                 </View>
@@ -145,9 +145,11 @@ const EquipDynamicHeader = ({ route, navigation, title }) => {
         <View style={styles.eqinfoDetails}>
           <Text style={styles.eqinfoDetailsText}>AC Unit</Text>
           <Text style={styles.eqinfoDetailsText}>Work Order #1752</Text>
-          <Text style={styles.eqinfoDetailsText}>{route?.params?.equipmentName}</Text>
+          <Text style={styles.eqinfoDetailsText}>
+            {route?.params?.equipmentName}
+          </Text>
         </View>
-        <View style={[styles.bottomLine, { borderBottomColor: getColor() }]} />
+        <View style={[styles.bottomLine, {borderBottomColor: getColor()}]} />
         <WorkFlowHeaderModal
           handleWorkFlowHeaderModal={() =>
             setWorkFlowsHeaderModalVisable(false)
@@ -210,7 +212,6 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
     marginTop: 5,
-
   },
   eqinfoDetails: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -232,9 +233,9 @@ const styles = StyleSheet.create({
     fontSize: FontsValues.SEMILARGE,
     fontWeight: FontWeight.BOLD,
   },
-  direction: { flexDirection: FlexProps.DIRECTIONROW },
-  backbutton: { marginTop: 2 },
-  headerDetails: { marginTop: 40 },
+  direction: {flexDirection: FlexProps.DIRECTIONROW},
+  backbutton: {marginTop: 2},
+  headerDetails: {marginTop: 40},
   threeViews: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
@@ -248,5 +249,5 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
   },
-  filterMainTop: { flexDirection: FlexProps.DIRECTIONROW },
+  filterMainTop: {flexDirection: FlexProps.DIRECTIONROW},
 });

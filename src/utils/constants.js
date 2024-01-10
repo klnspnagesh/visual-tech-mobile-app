@@ -147,6 +147,7 @@ export const VIDEOEDITORSCREEN = 'VideoEditorScreen';
 export const PHOTOVIDEOSCREEN = 'PhotoVideoScreen';
 export const TAGSEARCH = 'TagSearch';
 export const PDFVIEW = 'Pdfview';
+export const CREATEEQUIPMENT = 'CreateEquipment';
 //Workorder filter values
 export const WORK_ORDER_DETAILS = 'Detail';
 export const WORK_FLOW = 'Workflows';
@@ -262,6 +263,22 @@ export const BottomTabValues = {
   Media_NotFocused: 'book-outline',
   DeviceId: 'DeviceId',
 };
+
+export const equipement_type = [
+  {value: 'AC Unit', key: 1},
+  {value: 'Heaters', key: 2},
+  {value: 'Humedifer', key: 3},
+  {value: 'Evaporative Coolers', key: 4},
+  {value: 'Thermostats', key: 5},
+];
+
+export const manufacture_type = [
+  {value: 'LG', key: 1},
+  {value: 'Daikin', key: 2},
+  {value: 'Samsung', key: 3},
+  {value: 'Whirlphool', key: 4},
+  {value: 'Hitachi', key: 5},
+];
 
 export const EMPTY = 'Empty';
 export const TOP_EQUIP_TABS_NAVIGATION = 'TOP_EQUIP_TABS_NAVIGATION';

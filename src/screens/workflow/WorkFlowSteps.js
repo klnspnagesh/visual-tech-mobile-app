@@ -13,7 +13,7 @@ import {
 import {useIsFocused} from '@react-navigation/native';
 import {WorkFlowStyles} from './WorkFlowStyles';
 import Strings from '../../utils/Strings';
-import {IconNames, IconSizes} from '../../utils/Values';
+import {FlexProps, IconNames, IconSizes} from '../../utils/Values';
 import Icon from 'react-native-vector-icons/Ionicons';
 import AttachPickerModal from './WorkFlowModals/AttachPickerModal';
 import Colors from '../../utils/Colors';
@@ -25,6 +25,7 @@ import {
   WINDOWWIDTH,
   NOTES,
   DocumentPickerTabs,
+  CREATEEQUIPMENT,
 } from '../../utils/constants';
 import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
@@ -149,6 +150,10 @@ const WorkFlowSteps = ({
   NetInfo.fetch().then(state => {
     setinternetConnection(state.isConnected);
   });
+
+  const USER_ICON = require('../../assets/Images/image_add_overlay.png');
+  const PENCIL = require('../../assets/Images/pencil_filled_add.png');
+  const EDIT_ICON = require('../../assets/Images/EditIcon.png');
 
   const isFocused = useIsFocused();
 
@@ -2004,7 +2009,7 @@ const WorkFlowSteps = ({
                   />
                   <View>
                     <View>
-                      <View style={{flexDirection: 'row'}}>
+                      <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
                         <Text style={WorkflowLatestStyles.StepName}>
                           {item.name}
                         </Text>
@@ -2025,10 +2030,10 @@ const WorkFlowSteps = ({
                 <View style={WorkFlowStyles.nameStyle}>
                   {/* {item.image_required === true ? ( */}
                   <TouchableOpacity onPress={handleAttachModal}>
-                    <View style={{marginLeft: 4, marginTop: 3}}>
+                    <View style={WorkFlowStyles.userIconView}>
                       <Image
-                        source={require('../../assets/Images/image_add_overlay.png')}
-                        style={{height: 23, width: 23, marginTop: 4}}
+                        source={USER_ICON}
+                        style={WorkFlowStyles.usericon}
                       />
                     </View>
                   </TouchableOpacity>
@@ -2044,15 +2049,10 @@ const WorkFlowSteps = ({
                           sethandleAddNoteModalVisible(true, item);
                           setNoteState(false);
                         }}>
-                        <View
-                          style={{
-                            padding: 2,
-                            marginRight: 4,
-                            marginTop: 5,
-                          }}>
+                        <View style={WorkFlowStyles.pencilView}>
                           <Image
-                            source={require('../../assets/Images/pencil_filled_add.png')}
-                            style={{height: 24, width: 24, marginLeft: 5}}
+                            source={PENCIL}
+                            style={WorkFlowStyles.pencilImgstyle}
                           />
                         </View>
                       </TouchableOpacity>
@@ -2062,20 +2062,10 @@ const WorkFlowSteps = ({
                           sethandleAddNoteModalVisible(true, item);
                           setNoteState(true);
                         }}>
-                        <View
-                          style={{
-                            padding: 2,
-                            marginRight: 8,
-                            marginTop: 2,
-                          }}>
+                        <View style={WorkFlowStyles.editIconView2}>
                           <Image
-                            source={require('../../assets/Images/EditIcon.png')}
-                            style={{
-                              height: 20,
-                              width: 20,
-                              marginLeft: 5,
-                              marginTop: 4,
-                            }}
+                            source={EDIT_ICON}
+                            style={WorkFlowStyles.editimgstyle}
                           />
                         </View>
                       </TouchableOpacity>
@@ -2137,7 +2127,7 @@ const WorkFlowSteps = ({
                     key={item.attachment_list}
                     media={item.attachment_list}
                     route={route}
-                    data={imageget}
+                    // data={imageget}
                     showPdfFun={showPdfFun}
                   />
                 </View>
@@ -2201,7 +2191,7 @@ const WorkFlowSteps = ({
                         item={item}
                         params={route.params}
                         action={false}
-                        selectedNoteId={selectedNoteId2}
+                        // selectedNoteId={selectedNoteId2}
                       />
                     )}
                   />
@@ -2211,7 +2201,7 @@ const WorkFlowSteps = ({
               ''
             )}
             <View style={WorkFlowStyles.scanView}>
-              <View>
+              {/* <View>
                 <View style={WorkFlowStyles.titleSubView}>
                   <Icon
                     name={IconNames.SCANOUTLINE}
@@ -2229,25 +2219,100 @@ const WorkFlowSteps = ({
                     )}
                   </View>
                 </View>
-              </View>
+              </View> */}
 
               <View style={WorkFlowStyles.reconizeFromCamView}>
+                <TouchableOpacity
+                  onPress={() =>
+                    SubNavigation({
+                      to: CREATEEQUIPMENT,
+                      navigation: navigation,
+                      params: {
+                        sono: route.params.sono,
+                        jobStatus: route.params.jobStatus,
+                        custNo: route.params.custNo,
+                        customerName: route.params.customerName,
+                        work_order_workflow_id: item.work_order_workflow_id,
+                        workorder_step_id: item.workorder_step_id,
+                      },
+                    })
+                  }>
+                  <View style={WorkFlowStyles.galleryView}>
+                    <Icon
+                      name={'add'}
+                      size={IconSizes.VERYSMALL}
+                      style={WorkFlowStyles.manual}
+                    />
+                    <Text style={WorkFlowStyles.galleryText}>
+                      Manually Create
+                    </Text>
+                  </View>
+                </TouchableOpacity>
                 <TouchableOpacity
                   onPress={() => {
                     recognizeFromCamera(item);
                   }}>
-                  <View style={WorkFlowStyles.camMainView}>
-                    <Text style={WorkFlowStyles.camText}>Camera</Text>
+                  <View style={WorkFlowStyles.galleryView}>
+                    <Icon
+                      name={'camera'}
+                      size={IconSizes.VERYSMALL}
+                      style={WorkFlowStyles.manual}
+                    />
+                    <Text style={WorkFlowStyles.galleryText}>
+                      Scan Data Plate
+                    </Text>
                   </View>
                 </TouchableOpacity>
-                <TouchableOpacity
+                {/* //Commented Code is reqired */}
+                {/* <TouchableOpacity
                   onPress={() => {
                     openDocumentPicker(Strings.DOCPICKERTABS, item);
                   }}>
                   <View style={WorkFlowStyles.galleryView}>
                     <Text style={WorkFlowStyles.galleryText}>Gallery</Text>
                   </View>
-                </TouchableOpacity>
+                </TouchableOpacity> */}
+              </View>
+
+              <View
+                style={{
+                  height: 100,
+                  marginTop: 10,
+                  borderWidth: 1,
+                  borderColor: 'black',
+                  borderRadius: 4,
+                }}>
+                <View
+                  style={{
+                    paddingHorizontal: 4,
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                  }}>
+                  <View>
+                    <Text style={WorkflowLatestStyles.StepName}>
+                      Air condition unit
+                    </Text>
+                  </View>
+                  <View style={{flexDirection: 'row'}}>
+                    <Text style={WorkflowLatestStyles.StepName}>Tag</Text>
+                  </View>
+                </View>
+
+                <View
+                  style={{
+                    paddingHorizontal: 4,
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                  }}>
+                  <View style={{flexDirection: 'row'}}>
+                    <Text style={{fontSize: 13}}>Serial No</Text>
+                    <Text style={{fontSize: 13}}>kasdjn</Text>
+                  </View>
+                  <View style={{flexDirection: 'row'}}>
+                    <Text style={{fontSize: 13}}>Modal No</Text>
+                    <Text style={{fontSize: 13}}>kasdjn</Text>
+                  </View>
+                </View>
               </View>
 
               {item.content_note ? (
@@ -2264,7 +2329,293 @@ const WorkFlowSteps = ({
               )}
             </View>
           </View>
-        ) : ContentTypes.NOTEONLY === item.type ? (
+        ) : // <View style={WorkflowLatestStyles.mainBorderView}>
+        //   <View style={WorkFlowStyles.mainItemView}>
+        //     <View style={WorkflowLatestStyles.ImageNameView}>
+        //       <View style={WorkFlowStyles.titleSubView}>
+        //         <TouchableOpacity
+        //           onPress={() =>
+        //             SubNavigation({
+        //               to: CREATEEQUIPMENT,
+        //               navigation: navigation,
+        //               params: {
+        //                 sono: route.params.sono,
+        //                 jobStatus: route.params.jobStatus,
+        //                 custNo: route.params.custNo,
+        //                 customerName: route.params.customerName,
+        //                 work_order_workflow_id: item.work_order_workflow_id,
+        //                 workorder_step_id: item.workorder_step_id,
+        //               },
+        //             })
+        //           }>
+        //           <Image
+        //             source={require('../../assets/Images/Vector.png')}
+        //             style={WorkFlowStyles.titleAttachEqptView}
+        //           />
+        //         </TouchableOpacity>
+        //         <View>
+        //           <View>
+        //             <View style={{flexDirection: 'row'}}>
+        //               <Text style={WorkflowLatestStyles.StepName}>
+        //                 {item.name}
+        //               </Text>
+        //               {item?.required && (
+        //                 <Text style={WorkFlowStyles.required}>*</Text>
+        //               )}
+        //             </View>
+        //             {/* <Text style={WorkflowLatestStyles.CustHeading}>
+        //             Customer View Allowed
+        //           </Text> */}
+        //             {/* <Text style={WorkflowLatestStyles.NotifHeading}>
+        //               {item.name}
+        //             </Text> */}
+        //           </View>
+        //         </View>
+        //       </View>
+
+        //       <View style={WorkFlowStyles.nameStyle}>
+        //         {/* {item.image_required === true ? ( */}
+        //         <TouchableOpacity onPress={handleAttachModal}>
+        //           <View style={{marginLeft: 4, marginTop: 3}}>
+        //             <Image
+        //               source={require('../../assets/Images/image_add_overlay.png')}
+        //               style={{height: 23, width: 23, marginTop: 4}}
+        //             />
+        //           </View>
+        //         </TouchableOpacity>
+        //         {/* ) : (
+        //           ''
+        //         )} */}
+
+        //         {/* {item.note_required === true ? ( */}
+        //         <View>
+        //           {localdbnotes?.length === 0 ? (
+        //             <TouchableOpacity
+        //               onPress={() => {
+        //                 sethandleAddNoteModalVisible(true, item);
+        //                 setNoteState(false);
+        //               }}>
+        //               <View
+        //                 style={{
+        //                   padding: 2,
+        //                   marginRight: 4,
+        //                   marginTop: 5,
+        //                 }}>
+        //                 <Image
+        //                   source={require('../../assets/Images/pencil_filled_add.png')}
+        //                   style={{height: 24, width: 24, marginLeft: 5}}
+        //                 />
+        //               </View>
+        //             </TouchableOpacity>
+        //           ) : (
+        //             <TouchableOpacity
+        //               onPress={() => {
+        //                 sethandleAddNoteModalVisible(true, item);
+        //                 setNoteState(true);
+        //               }}>
+        //               <View
+        //                 style={{
+        //                   padding: 2,
+        //                   marginRight: 8,
+        //                   marginTop: 2,
+        //                 }}>
+        //                 <Image
+        //                   source={require('../../assets/Images/EditIcon.png')}
+        //                   style={{
+        //                     height: 20,
+        //                     width: 20,
+        //                     marginLeft: 5,
+        //                     marginTop: 4,
+        //                   }}
+        //                 />
+        //               </View>
+        //             </TouchableOpacity>
+        //           )}
+        //         </View>
+        //         {/* ) : (
+        //           ''
+        //         )} */}
+
+        //         <TouchableOpacity
+        //           onPress={() => handleCheckbox(item)}
+        //           disabled={checkStepRules(item) === true ? true : false}
+        //           activeOpacity={0.8}>
+        //           <View style={WorkFlowStyles.checkmarkView}>
+        //             {checkStepRules(item) ? (
+        //               <Icon
+        //                 name={IconNames.CHECKMARK}
+        //                 size={IconSizes.SMALL}
+        //                 style={WorkFlowStyles.checkMark}
+        //               />
+        //             ) : (
+        //               <Icon
+        //                 name={IconNames.STOP}
+        //                 size={IconSizes.SMALL}
+        //                 color={Colors.white}
+        //                 style={WorkFlowStyles.checkMark}
+        //               />
+        //             )}
+        //           </View>
+        //         </TouchableOpacity>
+        //       </View>
+        //     </View>
+        //   </View>
+
+        //   {item?.step_instructions && (
+        //     <View>
+        //       <Text style={WorkflowLatestStyles.instructionStyle}>
+        //         Instructions:
+        //       </Text>
+        //       <Text style={WorkflowLatestStyles.descTxt}>
+        //         {item.step_instructions}
+        //       </Text>
+        //     </View>
+        //   )}
+
+        //   {contentState ? (
+        //     <View>
+        //       <Text style={WorkflowLatestStyles.instructionStyle}>
+        //         Content :
+        //       </Text>
+        //     </View>
+        //   ) : (
+        //     ''
+        //   )}
+        //   <ScrollView>
+        //     <View style={WorkFlowStyles.attachmentView}>
+        //       <View key={item.attachment_list}>
+        //         <WorkFlowAttachments
+        //           key={item.attachment_list}
+        //           media={item.attachment_list}
+        //           route={route}
+        //           data={imageget}
+        //           showPdfFun={showPdfFun}
+        //         />
+        //       </View>
+        //     </View>
+        //     {imageViewExpanded && item.attachment_list.length > 1 && (
+        //       <View style={Workorderstyles.mainexpandimagetagView}>
+        //         {chunkArray(item.attachment_list.slice(5), 5).map(
+        //           (chunk, rowIndex) => (
+        //             <View
+        //               key={rowIndex}
+        //               style={Workorderstyles.secondimgExpanded}>
+        //               {chunk.map(it => (
+        //                 <View style={Workorderstyles.specificImg} key={it.ID}>
+        //                   <TouchableOpacity
+        //                     onPress={() => NavigateToImage(it)}>
+        //                     <Image
+        //                       source={{uri: it.thumbnail}}
+        //                       style={Workorderstyles.imageStyle}
+        //                     />
+        //                   </TouchableOpacity>
+        //                 </View>
+        //               ))}
+        //             </View>
+        //           ),
+        //         )}
+        //         {imageViewExpanded === true && (
+        //           <TouchableOpacity
+        //             onPress={() => setimageViewExpanded(false)}>
+        //             <Icon
+        //               name={IconNames.CHEVRONUPOUTLINE}
+        //               size={IconSizes.MEDIUM}
+        //               color={Colors.black2}
+        //               style={Workorderstyles.imgLstIcon}
+        //             />
+        //           </TouchableOpacity>
+        //         )}
+        //       </View>
+        //     )}
+        //   </ScrollView>
+
+        //   <View style={WorkFlowStyles.textInptStyle}>
+        //     <View style={WorkFlowStyles.searchandtextView}>
+        //       {/* // onChangeText={text => {
+        //           //   setaddinput(text);
+        //           //   // setisArray([]);
+        //           // }} // Changed from {text} to text
+        //           // value={item.content_note} */}
+        //     </View>
+        //   </View>
+        //   {localdbnotes?.length > 0 ? (
+        //     <View>
+        //       <View>
+        //         <FlatList
+        //           data={localdbnotes}
+        //           extraData={localdbnotes}
+        //           keyExtractor={localdbnotes.id}
+        //           initialNumToRender={localdbnotes.noteslength}
+        //           // eslint-disable-next-line no-shadow
+        //           renderItem={({item}) => (
+        //             <StepNotes
+        //               item={item}
+        //               params={route.params}
+        //               action={false}
+        //               selectedNoteId={selectedNoteId2}
+        //             />
+        //           )}
+        //         />
+        //       </View>
+        //     </View>
+        //   ) : (
+        //     ''
+        //   )}
+        //   <View style={WorkFlowStyles.scanView}>
+        //     <View>
+        //       <View style={WorkFlowStyles.titleSubView}>
+        //         <Icon
+        //           name={IconNames.SCANOUTLINE}
+        //           style={WorkFlowStyles.editIconView}
+        //           size={IconSizes.EXTRAL}
+        //         />
+        //         <View style={WorkFlowStyles.scanSubView}>
+        //           <Text style={WorkFlowStyles.titleofStepDropdown}>
+        //             {Strings.SCANDATAFROMIMG}
+        //           </Text>
+        //         </View>
+        //         <View style={WorkFlowStyles.starView}>
+        //           {item?.required && (
+        //             <Text style={WorkFlowStyles.required}>*</Text>
+        //           )}
+        //         </View>
+        //       </View>
+        //     </View>
+
+        //     <View style={WorkFlowStyles.reconizeFromCamView}>
+        //       <TouchableOpacity
+        //         onPress={() => {
+        //           recognizeFromCamera(item);
+        //         }}>
+        //         <View style={WorkFlowStyles.camMainView}>
+        //           <Text style={WorkFlowStyles.camText}>Camera</Text>
+        //         </View>
+        //       </TouchableOpacity>
+        //       <TouchableOpacity
+        //         onPress={() => {
+        //           openDocumentPicker(Strings.DOCPICKERTABS, item);
+        //         }}>
+        //         <View style={WorkFlowStyles.galleryView}>
+        //           <Text style={WorkFlowStyles.galleryText}>Gallery</Text>
+        //         </View>
+        //       </TouchableOpacity>
+        //     </View>
+
+        //     {item.content_note ? (
+        //       <View>
+        //         <Text style={WorkFlowStyles.recognizedData}>
+        //           {Strings.RECOGNIZDATA}
+        //         </Text>
+        //         <Text style={WorkFlowStyles.emptyText}>
+        //           {item.content_note}
+        //         </Text>
+        //       </View>
+        //     ) : (
+        //       ''
+        //     )}
+        //   </View>
+        // </View>
+        ContentTypes.NOTEONLY === item.type ? (
           <View>
             <View style={WorkFlowStyles.mainItemView}>
               <View>
