@@ -18,7 +18,7 @@ export const WoDetailsStyles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
-  collapseHeaderView: {},
+  collapseHeaderView: {marginTop: 10},
   collapseHeaderIconTxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
@@ -27,9 +27,12 @@ export const WoDetailsStyles = StyleSheet.create({
   chevronUpIcon: {marginLeft: 5, marginTop: 8},
   detailsTags: {flexDirection: FlexProps.DIRECTIONROW, marginLeft: 2},
   iconTxtView: {
+    paddingHorizontal: 10,
+    justifyContent: 'space-between',
     flexDirection: FlexProps.DIRECTIONROW,
   },
   iconStyle: {marginTop: 2, marginLeft: 4},
+  eqptIcon: {marginTop: 5},
   headerTextStyle: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: FontsValues.MEDIUM,
@@ -156,7 +159,11 @@ export const WoDetailsStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     marginTop: 4,
   },
-  eqptView: {alignSelf: alignProps.ITEMSCENTER, marginRight: 10},
+  eqptView: {
+    flexDirection: 'row',
+    alignSelf: alignProps.ITEMSCENTER,
+    marginRight: 10,
+  },
   allTagsTxt: {
     height: 20,
     width: 55,
@@ -417,13 +424,13 @@ export const WoDetailsStyles = StyleSheet.create({
   },
   searchImage: {marginTop: 8, marginStart: 2, height: 15, width: 15},
   technicianView: {
-    marginLeft: 23,
-    marginTop: 10,
+    // marginLeft: 23,
+    marginTop: 5,
     flexDirection: FlexProps.DIRECTIONROW,
   },
-  avatarView: {height: 30, width: 30},
+  avatarView: {height: 20, width: 20},
   techNameTxt: {
-    marginTop: 12,
+    marginTop: 2,
     marginLeft: 7,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: FontsValues.SMALLSEMI,
@@ -514,16 +521,17 @@ export const WoDetailsStyles = StyleSheet.create({
   },
   flexDirRow: {
     flexDirection: FlexProps.DIRECTIONROW,
+    paddingHorizontal: 10,
     justifyContent: JustifyContentProps.SPACEAROUND,
-    width: '97%',
-    height: 60,
+    // width: '97%',
+    // height: 60,
   },
   flexDirRow1: {flexDirection: FlexProps.DIRECTIONROW, width: '70%'},
-
-  marginView5: {height: 45, width: 45},
+  marginView5: {height: 35, width: 35},
   marginView6: {
-    width: '30%',
-    height: 60,
+    marginLeft: 10,
+    // width: '30%',
+    // height: 60,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
@@ -545,7 +553,7 @@ export const WoDetailsStyles = StyleSheet.create({
     marginTop: 4,
     marginRight: 5,
   },
-  flexAdd: {flexDirection: FlexProps.DIRECTIONROW},
+  flexAdd: {flexDirection: FlexProps.DIRECTIONROW, paddingHorizontal: 5},
   text9: {width: (WINDOWWIDTH * 60) / 100, marginRight: 5},
   textView9: {width: (WINDOWWIDTH * 60) / 100, marginRight: 5},
 });

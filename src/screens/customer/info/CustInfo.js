@@ -51,6 +51,9 @@ import CommunicationList from '../../communication/CommunicationList/Communicati
 import CustomText from '../../../components/atoms/CustomText';
 import {getCustomerInfoAsync} from '../../../services/WorkOrderService';
 import {SubNavigation} from '../../../navigation/SubNavigation';
+import AdditionalFields from '../../workorderdetails/AdditionalFields/AdditionalFields';
+import {AdditionalFieldsFakeFios} from '../../../fakefios/response_1690976881150';
+import WOCommunicationList from '../../workorderdetails/WOCommunicationList';
 
 const CustInfo = ({route, navigation}) => {
   const isFocused = useIsFocused();
@@ -73,6 +76,11 @@ const CustInfo = ({route, navigation}) => {
   const [contact, setContact] = React.useState('');
   const [previousWorkordersCust, setPreviousWorkordersCust] =
     React.useState('');
+  const [additionalFields, setAdditionalFields] = React.useState(false);
+  const [dataArr, setDataArr] = React.useState([]);
+  const [selComTypeModal, setSelComTypeModal] = React.useState(false);
+  const [startIndex, setStartIndex] = useState(0);
+  const [endIndex, setEndIndex] = useState(10);
 
   const funExpand = item => {
     switch (item) {
@@ -88,9 +96,13 @@ const CustInfo = ({route, navigation}) => {
       case Strings.WODETAILSCOMMUNICATIONS:
         setCommunicationsExpanded(!CommunicationsExpanded);
         break;
+      case 'Additional Fields':
+        setAdditionalFields(!additionalFields);
+        break;
       case Strings.WODETAILSTECHNICIANS:
         setTechniciansExpanded(!TechniciansExpanded);
         break;
+
       default:
         break;
     }
@@ -113,12 +125,17 @@ const CustInfo = ({route, navigation}) => {
   const getWorkOrdersList = React.useCallback(async () => {
     setLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
-    const res = await getCustomerInfoAsync(route?.params?.custNo, user);
+    const res = await getCustomerInfoAsync(
+      route?.params?.custNo,
+      user,
+      startIndex,
+      endIndex,
+    );
     setInfo(res?.data);
     setContact(res?.data?.contact);
     setPreviousWorkordersCust(res?.data?.previous_workorders_cust);
     setLoading(false);
-  }, [route?.params?.custNo]);
+  }, [endIndex, route?.params?.custNo, startIndex]);
 
   const getConverstaionList = React.useCallback(async () => {
     setLoadingConv(true);
@@ -236,24 +253,59 @@ const CustInfo = ({route, navigation}) => {
                 onPress={() => funExpand(Strings.WODETAILSDETAILS)}
                 style={WoDetailsStyles.collapseHeaderView}>
                 <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
-                  <View style={WoDetailsStyles.iconTxtView}>
-                    <Icon
-                      name={
-                        !DetailsExpanded
-                          ? Strings.CHEVRONDOWNOUTLINE
-                          : Strings.CHEVRONFORWARDOUTLINE
-                      }
-                      size={IconSizes.LARGE}
-                      color={Colors.shadow}
-                      style={WoDetailsStyles.iconStyle}
-                    />
-                    <Text style={WoDetailsStyles.headerTextStyle}>
-                      {Strings.PRIMARIES}
-                    </Text>
+                  <View
+                    style={{
+                      paddingHorizontal: 10,
+                      flex: 1,
+                      flexDirection: 'row',
+                      justifyContent: 'space-between',
+                    }}>
+                    <View style={{flexDirection: 'row'}}>
+                      <Image
+                        source={require('../../../assets/Images/customer.png')}
+                        style={{
+                          height: 23,
+                          width: 23,
+                          marginTop: 3,
+                          paddingHorizontal: 5,
+                        }}
+                      />
+                      {/* <Icon
+                        name={'person'}
+                        size={IconSizes.SMALL}
+                        color={Colors.shadow}
+                        style={WoDetailsStyles.iconStyle}
+                      /> */}
+                      <Text style={WoDetailsStyles.headerTextStyle}>
+                        Contacts
+                      </Text>
+                      <Icon
+                        name={
+                          !DetailsExpanded
+                            ? Strings.CHEVRONUPOUTLINE
+                            : Strings.CHEVRONDOWNOUTLINE
+                        }
+                        size={IconSizes.VERYSMALL}
+                        color={Colors.shadow}
+                        style={{marginTop: 6}}
+                      />
+                    </View>
+                    <View style={{flexDirection: 'row'}}>
+                      <Icon
+                        name={'add'}
+                        size={IconSizes.LARGE}
+                        color={Colors.shadow}
+                        style={WoDetailsStyles.iconStyle}
+                      />
+                      <Icon
+                        name={'pencil'}
+                        size={IconSizes.VERYSMALL}
+                        color={Colors.shadow}
+                        style={{marginTop: 7}}
+                      />
+                    </View>
                   </View>
                 </View>
-                <Text style={WoDetailsStyles.text5}>{Strings.FIRSTLINE}</Text>
-                <Text style={WoDetailsStyles.text6}>{Strings.SECNDLINE}</Text>
               </TouchableOpacity>
             </CollapseHeader>
             <CollapseBody>
@@ -273,101 +325,95 @@ const CustInfo = ({route, navigation}) => {
                         {contact?.name}
                       </Text>
                       {contact?.type === CustomerProperties.PRIMARY && (
-                        <Text style={[WoDetailsStyles.techdescTxt]}>
-                          {Strings.PRIMARYCONTACT}
-                        </Text>
-                      )}
-                      {contact?.type === CustomerProperties.SECONDARY && (
-                        <Text style={[WoDetailsStyles.techdescTxt]}>
-                          {Strings.SECONDARYCONTACT}
-                        </Text>
-                      )}
-                      {contact?.type === '' && (
-                        <Text style={[WoDetailsStyles.techdescTxt]}>
+                        <Text
+                          style={[
+                            WoDetailsStyles.techdescTxt,
+                            {fontFamily: FontsFamily.SOFIAPROBOLD},
+                          ]}>
                           {Strings.PRIMARYCONTACT}
                         </Text>
                       )}
                     </View>
                   </View>
-                  <View style={WoDetailsStyles.marginView6}>
-                    <View style={WoDetailsStyles.marginView7}>
-                      <View>
-                        <TouchableOpacity
-                          onPress={() => {
-                            Linking.openURL(`tel:${info.telephone}`);
-                          }}>
-                          <Icon
-                            name={IconNames.CALL}
-                            style={WoDetailsStyles.camIcon}
-                            size={IconSizes.SMALL}
-                            color={Colors.black}
-                          />
-                        </TouchableOpacity>
-                      </View>
-                      <View>
-                        <TouchableOpacity>
-                          <Icon
-                            name={IconNames.VIDEOCAMS}
-                            style={WoDetailsStyles.camIcon}
-                            size={IconSizes.SMALL}
-                            color={Colors.black}
-                          />
-                        </TouchableOpacity>
-                      </View>
-                      <View>
-                        <TouchableOpacity onPress={openEmailApp}>
-                          <Icon
-                            name={IconNames.MAIL}
-                            style={WoDetailsStyles.camIcon}
-                            size={IconSizes.SMALL}
-                            color={Colors.black}
-                          />
-                        </TouchableOpacity>
-                      </View>
-                    </View>
+
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      justifyContent: 'space-between',
+                      marginTop: 4,
+                    }}>
+                    <TouchableOpacity
+                      onPress={() => {
+                        Linking.openURL(`tel:${info.telephone}`);
+                      }}>
+                      <Icon
+                        name={IconNames.CALL}
+                        style={{marginLeft: 8}}
+                        // style={WoDetailsStyles.camIcon}
+                        size={IconSizes.VERYSMALL}
+                        color={Colors.black}
+                      />
+                    </TouchableOpacity>
+                    <TouchableOpacity>
+                      <Icon
+                        name={IconNames.VIDEOCAMS}
+                        style={{marginLeft: 8}}
+                        // style={WoDetailsStyles.camIcon}
+                        size={IconSizes.SMALL}
+                        color={Colors.black}
+                      />
+                    </TouchableOpacity>
+                    <TouchableOpacity onPress={openEmailApp}>
+                      <Icon
+                        name={IconNames.MAIL}
+                        style={{marginLeft: 8}}
+                        // style={WoDetailsStyles.camIcon}
+                        size={IconSizes.SMALL}
+                        color={Colors.black}
+                      />
+                    </TouchableOpacity>
                   </View>
                 </View>
-                <View style={WoDetailsStyles.techDescView}>
-                  <View style={WoDetailsStyles.flexAdd}>
-                    <View>
-                      <Text
-                        style={[
-                          WoDetailsStyles.techdescTxt,
-                          {fontFamily: FontsFamily.SOFIAPROBOLD},
-                        ]}>
-                        {Strings.PHNUMBER}
-                      </Text>
-                    </View>
-
-                    <View>
-                      <Text style={[WoDetailsStyles.techdescTxt]}>
-                        {contact?.telephone}
-                      </Text>
-                    </View>
+                <View style={WoDetailsStyles.flexAdd}>
+                  <View>
+                    <Text
+                      style={[
+                        WoDetailsStyles.techdescTxt,
+                        {fontFamily: FontsFamily.SOFIAPROBOLD},
+                      ]}>
+                      {Strings.PHNUMBER}
+                    </Text>
                   </View>
-                  <View style={WoDetailsStyles.flexAdd}>
-                    <View>
-                      <Text
-                        style={[
-                          WoDetailsStyles.techdescTxt,
-                          {fontFamily: FontsFamily.SOFIAPROBOLD},
-                        ]}>
-                        {Strings.EMAILADDRESS}
-                      </Text>
-                    </View>
 
-                    <View style={WoDetailsStyles.text9}>
-                      <Text
-                        numberOfLines={1}
-                        style={[WoDetailsStyles.techdescTxt, {}]}>
-                        {contact?.email}
-                      </Text>
-                    </View>
+                  <View>
+                    <Text style={[WoDetailsStyles.techdescTxt]}>
+                      {contact?.telephone}
+                    </Text>
                   </View>
                 </View>
-                <View style={WoDetailsStyles.callchatView} />
+                <View style={WoDetailsStyles.flexAdd}>
+                  <View>
+                    <Text
+                      style={[
+                        WoDetailsStyles.techdescTxt,
+                        {fontFamily: FontsFamily.SOFIAPROBOLD},
+                      ]}>
+                      {Strings.EMAILADDRESS}
+                    </Text>
+                  </View>
+
+                  <View style={WoDetailsStyles.text9}>
+                    <Text
+                      numberOfLines={1}
+                      style={[WoDetailsStyles.techdescTxt, {}]}>
+                      {contact?.email}
+                    </Text>
+                  </View>
+                </View>
+
+                {/* 
+                <View style={WoDetailsStyles.callchatView} /> */}
               </View>
-              <View style={WoDetailsStyles.bottomView} />
             </CollapseBody>
           </Collapse>
 
@@ -381,40 +427,36 @@ const CustInfo = ({route, navigation}) => {
                   style={WoDetailsStyles.collapseHeaderView}>
                   <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                     <View style={WoDetailsStyles.iconTxtView}>
+                      <Image
+                        source={require('../../../assets/Images/breifcase.png')}
+                        style={{
+                          height: 20,
+                          width: 20,
+                          marginTop: 3,
+                          paddingHorizontal: 6,
+                        }}
+                      />
+                      <Text style={WoDetailsStyles.headerTextStyle}>
+                        Work Orders ({previousWorkordersCust?.length ?? 0})
+                      </Text>
                       <Icon
                         name={
                           !NotesExpanded
-                            ? Strings.CHEVRONDOWNOUTLINE
-                            : Strings.CHEVRONFORWARDOUTLINE
+                            ? Strings.CHEVRONUPOUTLINE
+                            : Strings.CHEVRONDOWNOUTLINE
                         }
-                        size={IconSizes.LARGE}
+                        size={IconSizes.VERYSMALL}
                         color={Colors.shadow}
                         style={WoDetailsStyles.iconStyle}
                       />
-                      <Text style={WoDetailsStyles.headerTextStyle}>
-                        {Strings.WOHISTORY} (
-                        {previousWorkordersCust?.length ?? 0})
-                      </Text>
                     </View>
-
-                    <View style={WoDetailsStyles.eqptView}>
-                      <TouchableOpacity
-                        onPress={() => {
-                          SubNavigation({
-                            to: Strings.CUST_WO_HISTORY,
-                            params: {custNo: route?.params?.custNo},
-                            navigation: navigation,
-                          });
-                        }}>
-                        <Image
-                          source={require('../../../assets/Images/ForwardArrow.png')}
-                        />
-                      </TouchableOpacity>
+                    <View style={{flexDirection: 'row', marginRight: 10}}>
+                      <Image
+                        source={require('../../../assets/Images/ForwardArrow.png')}
+                        style={{marginTop: 5}}
+                      />
                     </View>
                   </View>
-                  <Text style={WoDetailsStyles.text7}>
-                    {Strings.PREVIOUSWO}
-                  </Text>
                 </TouchableOpacity>
               </View>
             </CollapseHeader>
@@ -435,51 +477,60 @@ const CustInfo = ({route, navigation}) => {
             isExpanded={!EquipmentsExpanded}
             onToggle={isExpanded => setEquipmentsExpanded(isExpanded)}>
             <CollapseHeader>
-              <TouchableOpacity
-                onPress={() => funExpand(Strings.WODETAILSEQUIPMENTS)}
-                style={WoDetailsStyles.collapseHeaderView}>
-                <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
-                  <View style={WoDetailsStyles.iconTxtView}>
-                    <Icon
-                      name={
-                        !EquipmentsExpanded
-                          ? Strings.CHEVRONDOWNOUTLINE
-                          : Strings.CHEVRONFORWARDOUTLINE
-                      }
-                      size={IconSizes.LARGE}
-                      color={Colors.shadow}
-                      style={WoDetailsStyles.iconStyle}
-                    />
-                    <Text style={WoDetailsStyles.headerTextStyle}>
-                      {Strings.EQUIPMENTS} ({workOrderList.length})
-                    </Text>
-                  </View>
-                  <View style={WoDetailsStyles.eqptView}>
-                    <TouchableOpacity>
+              <View style={WoDetailsStyles.notes}>
+                <TouchableOpacity
+                  onPress={() => funExpand(Strings.WODETAILSEQUIPMENTS)}
+                  style={WoDetailsStyles.collapseHeaderView}>
+                  <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
+                    <View style={WoDetailsStyles.iconTxtView}>
+                      <Image
+                        source={require('../../../assets/Images/Vector.png')}
+                        style={{
+                          height: 20,
+                          width: 20,
+                          marginTop: 3,
+                          paddingHorizontal: 5,
+                        }}
+                      />
+                      <Text style={WoDetailsStyles.headerTextStyle}>
+                        Equipment
+                      </Text>
+                      <Icon
+                        name={
+                          !EquipmentsExpanded
+                            ? Strings.CHEVRONUPOUTLINE
+                            : Strings.CHEVRONDOWNOUTLINE
+                        }
+                        size={IconSizes.VERYSMALL}
+                        color={Colors.shadow}
+                        style={WoDetailsStyles.eqptIcon}
+                      />
+                    </View>
+
+                    <View style={{flexDirection: 'row', marginRight: 10}}>
                       <Image
                         source={require('../../../assets/Images/ForwardArrow.png')}
+                        style={{marginTop: 5}}
                       />
-                    </TouchableOpacity>
+                    </View>
                   </View>
-                </View>
-              </TouchableOpacity>
+                </TouchableOpacity>
+              </View>
             </CollapseHeader>
             <CollapseBody>
               <View>
                 <Search
                   onChangeText={text => searchFilterFunction(text)}
                   value={search}
+                  placeholderTextColor={Colors.detailsSearch}
                   width={(WINDOWWIDTH * 95) / 100}
                   height={SearchDimensions.HEIGHT}
-                  borderWidth={1}
-                  borderColor={Colors.searchbgColor}
-                  placeholder={Strings.SEARCHEQPT}
+                  backgroundColor={Colors.searchbgColor}
                   inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
-                  borderBottomColor={'none'}
-                  borderBottomWidth={1}
-                  iconColor={Colors.iconColor}
-                  placeholderTextColor={Colors.detailsSearch}
+                  borderBottomWidth={2}
+                  borderBottomColor={Colors.shadowColor}
                   isIconVisible={true}
+                  iconColor={Colors.iconColor}
                 />
               </View>
               {WoData && WoData.WorkOrderDetails && workOrderList.length > 0 ? (
@@ -536,7 +587,7 @@ const CustInfo = ({route, navigation}) => {
                       <View>
                         <View style={WoDetailsStyles.imagesView}>
                           <View style={WoDetailsStyles.apiImage}>
-                            {item.attachments.slice(0, 5).map(it => (
+                            {item?.attachments?.slice(0, 5).map(it => (
                               <View style={WoDetailsStyles.imageLeft}>
                                 <TouchableOpacity>
                                   <Image
@@ -548,7 +599,7 @@ const CustInfo = ({route, navigation}) => {
                               </View>
                             ))}
                             <View>
-                              {item.attachments.length > 5 && (
+                              {item?.attachments?.length > 5 && (
                                 <TouchableOpacity>
                                   <Image
                                     source={require('../../../assets/Images/elipsehorizontal.png')}
@@ -560,9 +611,9 @@ const CustInfo = ({route, navigation}) => {
                           </View>
                         </View>
                       </View>
-                      {item.attachments.length > 1 && (
+                      {item?.attachments?.length > 1 && (
                         <View style={WoDetailsStyles.imagetagView}>
-                          {chunkArray(item.attachments.slice(6), 6).map(
+                          {chunkArray(item?.attachments?.slice(6), 6).map(
                             (chunk, rowIndex) => (
                               <View
                                 key={rowIndex}
@@ -609,53 +660,60 @@ const CustInfo = ({route, navigation}) => {
               )}
             </CollapseBody>
           </Collapse>
+          <View style={{marginTop: 8}}>
+            <AdditionalFields
+              additionalFields={additionalFields}
+              setAdditionalFields={() => setAdditionalFields(!additionalFields)}
+              navigation={navigation}
+              funExpand={funExpand}
+              additionalFieldsRes={AdditionalFieldsFakeFios}
+            />
+          </View>
 
           <Collapse
             isExpanded={!CommunicationsExpanded}
             onToggle={isExpanded => setCommunicationsExpanded(isExpanded)}>
             <CollapseHeader>
-              <TouchableOpacity
-                onPress={() => funExpand(Strings.WODETAILSCOMMUNICATIONS)}
-                style={WoDetailsStyles.collapseHeaderView}>
-                <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
-                  <View style={WoDetailsStyles.iconTxtView}>
-                    <Icon
-                      name={
-                        !CommunicationsExpanded
-                          ? Strings.CHEVRONDOWNOUTLINE
-                          : Strings.CHEVRONFORWARDOUTLINE
-                      }
-                      size={IconSizes.LARGE}
-                      color={Colors.shadow}
-                      style={WoDetailsStyles.iconStyle}
-                    />
-                    <Text style={WoDetailsStyles.headerTextStyle}>
-                      {Strings.COMMUNICATION} (
-                      {communicationList.slice(0, 2).length})
-                    </Text>
-                  </View>
-                  <View style={WoDetailsStyles.communicationIcn}>
-                    <TouchableOpacity style={WoDetailsStyles.imageIconView}>
+              <View style={WoDetailsStyles.notes}>
+                <TouchableOpacity
+                  onPress={() => funExpand(Strings.WODETAILSCOMMUNICATIONS)}
+                  style={WoDetailsStyles.collapseHeaderView}>
+                  <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
+                    <View style={WoDetailsStyles.iconTxtView}>
                       <Image
-                        source={require('../../../assets/Images/AddMain.png')}
-                        style={WoDetailsStyles.addNoteIcon}
+                        source={require('../../../assets/Images/ChatsImg.png')}
+                        style={{
+                          height: 19,
+                          width: 19,
+                          marginTop: 3,
+                          paddingHorizontal: 5,
+                        }}
                       />
-                      <TouchableOpacity />
+                      <Text style={WoDetailsStyles.headerTextStyle}>
+                        {Strings.COMMUNICATION} (
+                        {communicationList.slice(0, 2).length})
+                      </Text>
+                      <Icon
+                        name={
+                          !CommunicationsExpanded
+                            ? Strings.CHEVRONUPOUTLINE
+                            : Strings.CHEVRONDOWNOUTLINE
+                        }
+                        size={IconSizes.VERYSMALL}
+                        color={Colors.shadow}
+                        style={WoDetailsStyles.eqptIcon}
+                      />
+                    </View>
 
-                      <TouchableOpacity
-                        onPress={() =>
-                          navigation.navigate(BOTTOM_TAB_NAVIGATION, {
-                            screen: Strings.COMMUNICATION,
-                          })
-                        }>
-                        <Image
-                          source={require('../../../assets/Images/ForwardArrow.png')}
-                        />
-                      </TouchableOpacity>
-                    </TouchableOpacity>
+                    <View style={{flexDirection: 'row', marginRight: 10}}>
+                      <Image
+                        source={require('../../../assets/Images/ForwardArrow.png')}
+                        style={{marginTop: 5}}
+                      />
+                    </View>
                   </View>
-                </View>
-              </TouchableOpacity>
+                </TouchableOpacity>
+              </View>
             </CollapseHeader>
             <CollapseBody>
               <View style={WoDetailsStyles.bottomView} />

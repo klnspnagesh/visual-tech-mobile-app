@@ -129,9 +129,10 @@ const AddTechnician = ({navigation, route}) => {
         const user = await getUserFromStorageAsync(EMP_NAME);
         const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
         const client = TwilioClient(Ttoken);
-        console.log(route?.params?.sono, 'route?.params?.sono');
+        const wono = route?.params?.sono ? Number(route?.params?.sono) : '';
+        console.log(wono, 'wonoline133');
         const res = await client.createConversation({
-          attributes: {wono: JSON.parse(route?.params?.sono)},
+          attributes: {wono: wono},
           friendlyName: SUPPORT_CHAT_WITH(name),
         });
         if (res?.sid) {
@@ -208,9 +209,10 @@ const AddTechnician = ({navigation, route}) => {
           }
         } catch (err) {}
       } else if (route.params.type === CHAT_TYPE) {
+        const wono = route?.params?.sono ? Number(route?.params?.sono) : '';
         SubNavigation({
           to: CHATSCREEN,
-          params: {chatId: chatId, wono: JSON.parse(route?.params?.sono)},
+          params: {chatId: chatId, wono: wono},
           navigation: navigation,
         });
         setChatId('');

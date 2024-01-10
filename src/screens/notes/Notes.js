@@ -56,6 +56,7 @@ const Notes = ({route, navigation}) => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await getWorkorderDetailsasync(sono, user, custNo);
     const responseWorkFlows = await getWorkFlowsAsync(sono);
+    console.log(res, 'line59notes');
     setWoData(res?.notes);
     setId(user);
     setPrevStatus(res?.WorkOrderDetails?.status);

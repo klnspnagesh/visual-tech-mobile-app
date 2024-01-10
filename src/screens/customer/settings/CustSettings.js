@@ -1,5 +1,12 @@
-import React, {useState} from 'react';
-import {Text, TouchableOpacity, Image, View} from 'react-native';
+import React, {useCallback, useState} from 'react';
+import {
+  Text,
+  TouchableOpacity,
+  Image,
+  View,
+  TouchableHighlight,
+  SafeAreaView,
+} from 'react-native';
 import {CustSettingsStyles} from './CustSettingsStyles';
 import Colors from '../../../utils/Colors';
 import CustomText from '../../../components/atoms/CustomText';
@@ -13,207 +20,276 @@ import {
 import Icon from 'react-native-vector-icons/Ionicons';
 import UpdateModal from '../../../components/organisms/UpdateModal';
 import Search from '../../workorder/search/Search';
+import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
+import {HandleModeChange} from '../../../utils/OrientationChange';
+import Filters from '../../workorder/filters/Filters';
+import {
+  getUserFromStorageAsync,
+  removeUserFromStorageAsync,
+} from '../../../services/LocalStorage';
+import {workorderListAsync} from '../../../services/AuthService';
+import {useIsFocused} from '@react-navigation/native';
+import moment from 'moment';
+import {FilterDate} from '../../../utils/constants';
+import NetInfo from '@react-native-community/netinfo';
+import WorkorderList from '../../workorder/workorder/WorkorderList';
+import Loader from '../../../utils/Loader';
+import SelectDateModal from '../../workorder/workorder/modals/SelectDateModal';
+import StatusOptionModal from '../../workorder/modals/statusoptionmodal/StatusOptionModal';
+import {getCustomerInfoAsync} from '../../../services/WorkOrderService';
 
-const CustSettings = ({navigation}) => {
-  const [updateModalVisible, setUpdateModalVisible] = useState(false);
-  const [showPreferences, setShowPreferences] = useState(true);
-  const [search2, setSearch2] = useState('');
+const CustSettings = ({route, navigation}) => {
+  console.log(route, 'line42');
+  const [internetConnection, setinternetConnection] = React.useState(true);
+  const [workOrderList, setWorkOrderList] = useState([]);
+  const [woListforFilter, setWoListforFilter] = useState([]);
+  const [wOStatusList, setWOStatusList] = useState([]);
+  const [itemsLoaded, setItemsLoaded] = useState(0);
+  const [woNumFilter, setWoNumFilter] = useState(false);
+  const [statusModal, setStausModal] = useState(false);
+  const [loading, setLoading] = React.useState(true);
+  const [search, setSearch] = useState('');
+  const isFocused = useIsFocused();
+  const [selectDateModalVisible, setSelectDateModalVisible] =
+    React.useState(false);
+  const [start, setStart] = React.useState(moment().format(FilterDate));
+  const [end, setEnd] = React.useState(moment().format(FilterDate));
+  const [customerWorkOrders, setcustomerWorkOrders] = React.useState('');
+  const [info, setInfo] = React.useState('');
+  const [contact, setContact] = React.useState('');
+  const [startIndex, setStartIndex] = useState(0);
+  const [endIndex, setEndIndex] = useState(3);
 
-  const handlePreferencesPress = () => {
-    setShowPreferences(false);
-    setUpdateModalVisible(false);
+  const handleSelectedDates = (startDate, endDate) => {
+    filterWorkOrdersByDateRange(startDate, endDate);
+    setSelectDateModalVisible(false);
   };
-  const searchFilterFunction = (text, action) => {
-    if (action === -2) {
-      setSearch2(text);
+
+  NetInfo.fetch().then(state => {
+    setinternetConnection(state.isConnected);
+  });
+
+  const searchFilterFunction = text => {
+    console.log(text, 'line71');
+    const lowercaseText = text.toLowerCase();
+    const searchResults = text
+      ? [...woListforFilter].filter(
+          item =>
+            item?.id?.toString().toLowerCase().includes(lowercaseText) ||
+            item?.description?.toLowerCase().includes(lowercaseText) ||
+            item?.tags?.some(tag =>
+              tag.name?.toLowerCase().includes(lowercaseText),
+            ),
+        )
+      : woListforFilter;
+    setWorkOrderList(searchResults);
+    setSearch(text);
+  };
+
+  const getCustomerWorkOrdersList = React.useCallback(async () => {
+    setLoading(true);
+    const user = await getUserFromStorageAsync(Strings.EMPID);
+    const res = await getCustomerInfoAsync(
+      route?.params?.custNo,
+      user,
+      startIndex,
+      endIndex,
+    );
+    console.log(res, 'line89', startIndex, endIndex);
+    setInfo(res?.data);
+    setContact(res?.data?.contact);
+    setcustomerWorkOrders(prevData => [
+      ...prevData,
+      ...res?.data?.previous_workorders_cust,
+    ]);
+    setLoading(false);
+  }, [endIndex, route?.params?.custNo, startIndex]);
+
+  // const getWorkOrdersList = useCallback(async () => {
+  //   setLoading(true);
+  //   if (internetConnection) {
+  //     const EWDateL = await getUserFromStorageAsync('EWDate');
+  //     const LSDateL = await getUserFromStorageAsync('LSDate');
+  //     filterWorkOrdersByDateRange(
+  //       EWDateL ? EWDateL : start,
+  //       LSDateL ? LSDateL : end,
+  //     );
+  //     await removeUserFromStorageAsync('preAuthTracker');
+  //   } else {
+  //     const user = await getUserFromStorageAsync(Strings.EMPID);
+  //     const res = await workorderListAsync(user, end, start);
+  //     setWorkOrderList(res.WorkOrderList);
+  //     setLoading(false);
+  //   }
+  // }, [end, filterWorkOrdersByDateRange, internetConnection, start]);
+
+  React.useEffect(() => {
+    setSearch('');
+    getCustomerWorkOrdersList();
+  }, [getCustomerWorkOrdersList, isFocused]);
+
+  const sortList = typeofSort => {
+    const sortedWList = [...customerWorkOrders].sort(function (a, b) {
+      setWoNumFilter(!woNumFilter);
+      return typeofSort === 'asc' ? a.id - b.id : b.id - a.id;
+    });
+    setcustomerWorkOrders(sortedWList);
+  };
+  const handleWOFilter = () => {
+    woNumFilter === false ? sortList('asc') : sortList('desc');
+  };
+
+  const hideDatePicker = () => {
+    setSelectDateModalVisible(!selectDateModalVisible);
+  };
+
+  const hadleStatus = () => {
+    setStausModal(true);
+  };
+
+  const handleWOListByStatus = async status => {
+    setWOStatusList(status, () => {
+      filterWorkOrdersByDateRange(start, end);
+    });
+    let custworkOrderArr = [];
+    const user = await getUserFromStorageAsync(Strings.EMPID);
+    if (status.length > 0) {
+      if (start && end) {
+        const res = await getCustomerInfoAsync(user, end, start);
+        console.log(res, 'line146');
+        custworkOrderArr = res.customerWorkOrders;
+      } else {
+        custworkOrderArr = [...customerWorkOrders];
+      }
+      const WoListByStatus = custworkOrderArr.filter(item =>
+        status.includes(item.status),
+      );
+      setcustomerWorkOrders(WoListByStatus);
+    } else {
+      setcustomerWorkOrders(woListforFilter);
     }
   };
 
+  const filterWorkOrdersByDateRange = useCallback(
+    async (startDate, endDate) => {
+      if (startDate === null && endDate === null) {
+        getCustomerWorkOrdersList();
+      } else {
+        setStart(startDate);
+        setEnd(endDate);
+        setLoading(true);
+        const user = await getUserFromStorageAsync(Strings.EMPID);
+        const res = await getCustomerInfoAsync(
+          route?.params?.custNo,
+          user,
+          startIndex,
+          endIndex,
+        );
+        console.log(res, 'line124');
+        const sorted = res.customerWorkOrders?.sort((a, b) => b?.id - a?.id);
+        if (wOStatusList.length > 0) {
+          const WoListByStatus = res.customerWorkOrders.filter(item =>
+            wOStatusList.includes(item.status),
+          );
+          setcustomerWorkOrders(WoListByStatus);
+        } else {
+          setcustomerWorkOrders(sorted);
+        }
+        setWoListforFilter(sorted);
+        setLoading(false);
+      }
+    },
+
+    [
+      endIndex,
+      getCustomerWorkOrdersList,
+      route?.params?.custNo,
+      startIndex,
+      wOStatusList,
+    ],
+  );
+
+  const paginationListFun = () => {
+    setStartIndex(startIndex + 3);
+    setEndIndex(endIndex + 3);
+  };
+
+  let orientation = HandleModeChange();
   return (
-    <View style={CustSettingsStyles.mainView}>
-      <View style={CustSettingsStyles.flexOn}>
-        <View style={CustSettingsStyles.flexOn}>
-          <View style={CustSettingsStyles.flexOn}>
-            <TouchableOpacity onPress={handlePreferencesPress}>
-              {showPreferences && (
-                <View style={CustSettingsStyles.firstView}>
-                  <CustomText
-                    txtStyle={CustSettingsStyles.innerTextView}
-                    text={Strings.PREFERENCES}
-                  />
-                  <Icon
-                    name={IconNames.ARROWFORWARD}
-                    size={IconSizes.SMALL}
-                    style={CustSettingsStyles.iconSize}
-                    color={Colors.shadow}
-                  />
-                </View>
-              )}
-            </TouchableOpacity>
-
-            <TouchableOpacity onPress={() => setUpdateModalVisible(true)}>
-              {showPreferences && (
-                <View style={CustSettingsStyles.firstView}>
-                  <CustomText
-                    txtStyle={CustSettingsStyles.innerTextView}
-                    text={Strings.UPDATEAPP}
-                  />
-                  <Icon
-                    name={IconNames.ARROWFORWARD}
-                    size={IconSizes.SMALL}
-                    style={CustSettingsStyles.iconSize}
-                    color={Colors.shadow}
-                  />
-                </View>
-              )}
-            </TouchableOpacity>
-            {!showPreferences && (
-              <View style={CustSettingsStyles.flexOn}>
-                <View>
-                  <Text
-                    style={[
-                      CustSettingsStyles.headerTextStyle,
-                      CustSettingsStyles.headerTextMargin,
-                    ]}>
-                    {Strings.PRIMARIES}
-                  </Text>
-                </View>
-                <View
-                  style={[
-                    CustSettingsStyles.bottomLine,
-                    CustSettingsStyles.borderBottomColor,
-                  ]}
-                />
-
-                <View>
-                  <View style={CustSettingsStyles.flexDirRow}>
-                    <View style={CustSettingsStyles.flexDirRow1}>
-                      <View style={CustSettingsStyles.technicianView}>
-                        <Image
-                          source={require('../../../assets/Images/customerImg.png')}
-                          style={CustSettingsStyles.marginView5}
-                        />
-                      </View>
-                      <View>
-                        <Text
-                          numberOfLines={1}
-                          style={CustSettingsStyles.techNameTxt}>
-                          {Strings.NAMEPRIMARY}
-                        </Text>
-                        <Text style={[CustSettingsStyles.techdescTxt]}>
-                          {Strings.PRIMARYCONTACT}
-                        </Text>
-                      </View>
-                    </View>
-                    <View style={CustSettingsStyles.marginView6}>
-                      <View style={CustSettingsStyles.marginView7}>
-                        <View>
-                          <TouchableOpacity>
-                            <Icon
-                              name={IconNames.CALL}
-                              style={CustSettingsStyles.callIcon}
-                              size={IconSizes.SMALL}
-                              color={Colors.black}
-                            />
-                          </TouchableOpacity>
-                        </View>
-                        <View>
-                          <TouchableOpacity>
-                            <Icon
-                              name={IconNames.VIDEOCAMS}
-                              style={CustSettingsStyles.camIcon}
-                              size={IconSizes.LARGE}
-                              color={Colors.black}
-                            />
-                          </TouchableOpacity>
-                        </View>
-                        <View>
-                          <TouchableOpacity>
-                            <Icon
-                              name={IconNames.MAIL}
-                              style={CustSettingsStyles.emailIcon}
-                              size={IconSizes.SMALL}
-                              color={Colors.black}
-                            />
-                          </TouchableOpacity>
-                        </View>
-                      </View>
-                    </View>
-                  </View>
-                  <View style={CustSettingsStyles.techDescView}>
-                    <View style={CustSettingsStyles.flexAdd}>
-                      <View>
-                        <Text
-                          style={[
-                            CustSettingsStyles.techdescTxt,
-                            {fontFamily: FontsFamily.SOFIAPROBOLD},
-                          ]}>
-                          {Strings.PHNUMBER}
-                        </Text>
-                      </View>
-
-                      <View>
-                        <Text style={[CustSettingsStyles.techdescTxt]}>
-                          {Strings.PHONE}
-                        </Text>
-                      </View>
-                    </View>
-                    <View style={CustSettingsStyles.flexAdd}>
-                      <View>
-                        <Text
-                          style={[
-                            CustSettingsStyles.techdescTxt,
-                            {fontFamily: FontsFamily.SOFIAPROBOLD},
-                          ]}>
-                          {Strings.EMAIL}
-                        </Text>
-                      </View>
-
-                      <View style={CustSettingsStyles.text9}>
-                        <Text
-                          numberOfLines={1}
-                          style={[CustSettingsStyles.techdescTxt, {}]}>
-                          {Strings.FULLMAIL}
-                        </Text>
-                      </View>
-                    </View>
-                  </View>
-                  <View style={CustSettingsStyles.callchatView} />
-                </View>
-
-                <View style={CustSettingsStyles.flexOn}>
-                  <View style={{}}>
-                    <Text
-                      numberOfLines={1}
-                      style={CustSettingsStyles.techNameTxt}>
-                      {Strings.PRIMARYCNTCT}
-                    </Text>
-                  </View>
-
-                  <Search
-                    onChangeText={text => searchFilterFunction(text, -2)}
-                    placeholder={Strings.SEARCH}
-                    value={search2}
-                    width={SearchDimensions.WIDTH}
-                    height={SearchDimensions.HEIGHT}
-                    backgroundColor={Colors.searchbgColor}
-                    inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
-                    borderBottomWidth={2}
-                    borderBottomColor={Colors.shadowColor}
-                    isIconVisible={true}
-                  />
-                </View>
-              </View>
-            )}
-          </View>
-        </View>
-      </View>
-      <UpdateModal
-        handleUpdateModal={() => setUpdateModalVisible(false)}
-        handleModal={updateModalVisible}
+    <SafeAreaView style={Workorderstyles.mainView}>
+      {/* <Header
+        IconWidth={IconSizes.SMALL}
+        IconHeight={IconSizes.SMALL}
+        headerText={Strings.WORKORDERS}
+        headerStyle={Workorderstyles.headerStyle}
+        textColor={Colors.shadow}
+        textSize={FontsValues.SEMILARGE}
         navigation={navigation}
+        loading={loading}
+      /> */}
+      <Filters
+        handleWOnumberfilter={handleWOFilter}
+        handleWODatefilter={hideDatePicker}
+        handleStatusFilter={hadleStatus}
       />
-    </View>
+      <Search
+        onChangeText={text => searchFilterFunction(text)}
+        placeholder={Strings.SEARCH}
+        value={search}
+        width={SearchDimensions.WIDTH}
+        height={SearchDimensions.HEIGHT}
+        backgroundColor={Colors.searchbgColor}
+        inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
+        borderBottomWidth={2}
+        borderBottomColor={Colors.shadowColor}
+        isIconVisible={true}
+      />
+      {loading === false ? (
+        <View style={{flex: 1}}>
+          <WorkorderList
+            workorderList={customerWorkOrders}
+            params={route.params}
+            navigation={navigation}
+            loadMoreData={paginationListFun}
+          />
+          <TouchableOpacity
+            style={{
+              position: 'absolute',
+              bottom: 20,
+              right: 20,
+              backgroundColor: 'blue',
+              padding: 10,
+              borderRadius: 25,
+            }}
+            onPress={() => {
+              // Scroll to the top or implement your logic
+            }}>
+            <Image
+              source={require('../../../assets/Images/ChatBackIcon.png')}
+              style={{
+                width: 20,
+                height: 20,
+                transform: [{rotate: '270deg'}],
+                tintColor: 'white',
+              }}
+            />
+          </TouchableOpacity>
+        </View>
+      ) : (
+        <Loader />
+      )}
+      <SelectDateModal
+        props={() => setSelectDateModalVisible(false)}
+        props3={selectDateModalVisible}
+        handleSelectedDates={handleSelectedDates}
+        filterWorkOrdersByDateRange={filterWorkOrdersByDateRange}
+      />
+      <StatusOptionModal
+        Visible={statusModal}
+        closeModal={() => setStausModal(false)}
+        handleWOListByStatus={handleWOListByStatus}
+      />
+    </SafeAreaView>
   );
 };
 

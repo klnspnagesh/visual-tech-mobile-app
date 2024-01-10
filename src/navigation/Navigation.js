@@ -58,6 +58,7 @@ import TopEquipTabsNavigation from './TopEquipTabsNavigation';
 import WorkorderHistory from '../screens/customer/info/wohistory/WorkorderHistory';
 import Videoroom from '../screens/communication/Calls/Videoroom';
 import Strings from '../utils/Strings';
+import CustEquipments from '../screens/customer/equipments/CustEquipments';
 const Stack = createNativeStackNavigator();
 
 const AuthStack = () => (
@@ -176,6 +177,13 @@ const HomepageStack = () => (
     <Stack.Screen
       name={SETTINGS_CUSTOMER}
       component={CustSettings}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={'CUST_EQUIPMENTS'}
+      component={CustEquipments}
       options={{
         headerShown: false,
       }}

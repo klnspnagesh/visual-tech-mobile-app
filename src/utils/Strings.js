@@ -249,6 +249,7 @@ export default {
   TITLELIBRARY: 'Library',
   SINCECUST: 'Customer since Feb 26th, 1998',
   TITLECUSTSETTINGS: 'Settings',
+  TITLECUSTEQUIPMENTS: 'Equipments',
 
   //CAMERA PERMISSIONS
   TITTLE: 'Permission to use camera',
