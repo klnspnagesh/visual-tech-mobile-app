@@ -31,7 +31,6 @@ const AddEditNote = ({navigation, route}) => {
     customerName,
     flag,
     navBack,
-    action,
   } = route.params;
   const [discription, setDiscription] = useState('');
   const [title, setTitle] = useState('');

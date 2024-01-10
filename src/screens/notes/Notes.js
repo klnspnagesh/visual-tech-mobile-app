@@ -56,8 +56,17 @@ const Notes = ({route, navigation}) => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await getWorkorderDetailsasync(sono, user, custNo);
     const responseWorkFlows = await getWorkFlowsAsync(sono);
-    console.log(res, 'line59notes');
-    setWoData(res?.notes);
+    if (action === NoteDifferentiation.WONOTE) {
+      setWoData(res?.notes);
+      setNoteListforFilter(res?.notes);
+      setNoteList(res?.notes);
+    }
+    if (action === NoteDifferentiation.WOSTEPNOTE) {
+      setWorkOrderWorkFlowId(route?.params?.work_order_workflow_id);
+      setWorkOrderStepId(route?.params?.workorder_step_id);
+      setNoteListforFilter(target);
+      setNoteList(target);
+    }
     setId(user);
     setPrevStatus(res?.WorkOrderDetails?.status);
 
@@ -74,14 +83,14 @@ const Notes = ({route, navigation}) => {
 
     // mappingProperties source to target optimized
     const mappingProperties = [
-      {sourceKey: 'id', targetKey: 'id'},
-      {sourceKey: 'modified_date', targetKey: 'date_created'},
-      {sourceKey: 'created_by', targetKey: 'owner'},
-      {sourceKey: 'notes', targetKey: 'content'},
-      {sourceKey: 'title', targetKey: 'title'},
-      {sourceKey: 'workorder_step_id', targetKey: 'workorder_step_id'},
-      {sourceKey: 'workorder_workflow_id', targetKey: 'workorder_workflow_id'},
-      {sourceKey: 'type', targetKey: 'type'},
+      {sourceKey: Strings.ID, targetKey: Strings.ID},
+      {sourceKey: Strings.MODIFIEDDATE, targetKey: Strings.DATECREATED},
+      {sourceKey: Strings.CREATEDBY, targetKey: Strings.OWNER},
+      {sourceKey: Strings.NOTES1, targetKey: Strings.CONTENT},
+      {sourceKey: Strings.TITLE, targetKey: Strings.TITLE},
+      {sourceKey: Strings.WOSID, targetKey: Strings.WOSID},
+      {sourceKey: Strings.WOWFID, targetKey: Strings.WOWFID},
+      {sourceKey: Strings.TYPE, targetKey: Strings.TYPE},
     ];
 
     const target = source.map(item =>
@@ -90,16 +99,6 @@ const Notes = ({route, navigation}) => {
         return acc;
       }, {}),
     );
-    if (action === NoteDifferentiation.WONOTE) {
-      setNoteListforFilter(res?.notes);
-      setNoteList(res?.notes);
-    }
-    if (action === NoteDifferentiation.WOSTEPNOTE) {
-      setWorkOrderWorkFlowId(route?.params?.work_order_workflow_id);
-      setWorkOrderStepId(route?.params?.workorder_step_id);
-      setNoteListforFilter(target);
-      setNoteList(target);
-    }
   }, [
     sono,
     custNo,
@@ -242,7 +241,6 @@ const Notes = ({route, navigation}) => {
             <Loader />
           </View>
         )}
-        <View style={{marginBottom: 90}}></View>
       </View>
       <NoteSearchHeaderModal
         visible={notesSearchModalVisible}

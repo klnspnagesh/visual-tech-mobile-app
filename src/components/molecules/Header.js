@@ -17,6 +17,8 @@ import SettingsModal from '../organisms/SettingsModal';
 import {WINDOWWIDTH, TAGSEARCH} from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Strings from '../../utils/Strings';
+import { Varaitions } from '../../utils/constants';
+// This code is required for offline sync
 // import {
 //   getUserFromStorageAsync,
 //   removeUserFromStorageAsync,
@@ -25,6 +27,7 @@ import {HandleModeChange} from '../../utils/OrientationChange';
 const SettingsIcon = require('../../assets/Images/Vectorsettings.png');
 const GlobalSearchIcon = require('../../assets/Images/GlobalSearch.png');
 const BackArrowIcon = require('../../assets/Images/BackArrow.png');
+//This code is required for offline sync
 // const FilterMain = require('../../assets/Images/FilterIcon.png');
 // const LightDownload = require('../../assets/Images/LightDownload.png');
 // const DarkDownload = require('../../assets/Images/DarkDownload.png');
@@ -44,10 +47,11 @@ const Header = ({
   loading,
 }) => {
   const [SettingsModalVisible, setSettingsModalVisible] = useState(false);
-  let orientation = HandleModeChange();
+  //This code is required for offline sync
   // const [iconSource, setIconSource] = useState(LightDownload);
   // const [shouldChangeIcons, setShouldChangeIcons] = useState(loading);
   // const [preAuthTracker, setPreAuthTracker] = useState(false);
+  let orientation = HandleModeChange();
 
   // need this code for offline sync and download indicator for future use
 
@@ -123,18 +127,6 @@ const Header = ({
             text={headerText}
           />
         </View>
-        {/* {shouldChangeIcons && (
-          <View
-            style={{
-              justifyContent: JustifyContentProps.SPACEBETWEEN,
-              marginTop: '7.3%',
-              right: '15.25%',
-            }}>
-            <TouchableOpacity>
-              <Image source={iconSource} style={styles.imageReSize} />
-            </TouchableOpacity>
-          </View>
-        )} */}
         <View style={styles.iconStyle(orientation)}>{renderSearchIcon()}</View>
       </View>
       <View style={styles.borderLine(orientation)} />
@@ -151,15 +143,15 @@ const Header = ({
 const styles = StyleSheet.create({
   container: orientation => ({
     width:
-      orientation === Strings.PORTRAIT
+      orientation === Varaitions.PORTRAIT
         ? HeaderValues.WIDTH
-        : Dimensions.get(Strings.WINDOW).width,
+        : Dimensions.get(Varaitions.WINDOW).width,
     height: HeaderValues.HEIGHT,
   }),
   borderLine: orientation => ({
     width:
-      orientation === Strings.LANDSCAPE
-        ? Dimensions.get(Strings.WINDOW).width
+      orientation === Varaitions.LANDSCAPE
+        ? Dimensions.get(Varaitions.WINDOW).width
         : WINDOWWIDTH,
     height: 2,
     backgroundColor: Colors.blue7,
@@ -167,10 +159,7 @@ const styles = StyleSheet.create({
   }),
   iconStyle: orientation => ({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    marginTop:
-      orientation === Strings.LANDSCAPE
-        ? UpdateAppModal.MARGNTOP3
-        : UpdateAppModal.MARGNTOP7,
+    marginTop: orientation === Varaitions.LANDSCAPE ? UpdateAppModal.MARGNTOP3 : UpdateAppModal.MARGNTOP7,
   }),
   headerTextStyle: (textColor, textSize) => ({
     color: textColor,
