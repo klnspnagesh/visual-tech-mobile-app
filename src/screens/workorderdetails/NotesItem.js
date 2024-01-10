@@ -66,7 +66,8 @@ const NotesItem = ({
                 <Text style={WoDetailsStyles.NoteSubjectView} numberOfLines={1}>
                   {item?.title}
                 </Text>
-                {item?.owner === +id && <Text>(You)</Text>}
+
+                {+item?.owner === +id && <Text>(You)</Text>}
               </View>
 
               <View style={WoDetailsStyles.oneView}>
