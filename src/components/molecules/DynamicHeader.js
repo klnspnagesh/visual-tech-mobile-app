@@ -1,11 +1,11 @@
 import React from 'react';
-
 import {
   SafeAreaView,
   View,
   Text,
   TouchableOpacity,
   StyleSheet,
+  Dimensions,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {getStatusColor} from '../../utils/StatusColors';
@@ -19,6 +19,7 @@ import {
   FontWeight,
   IconSizes,
   IconNames,
+  AttachmentDimensions,
 } from '../../utils/Values';
 
 import {Image} from 'react-native';
@@ -30,15 +31,17 @@ import {
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
+import { Varaitions } from '../../utils/constants';
 import SoStatusModal from './SoStatusModal';
 import WorkFlowHeaderModal from '../../screens/workflow/WorkFlowModals/WorkFlowHeaderModal';
 import DetailHeaderModal from '../../screens/workorderdetails/modals/DetailHeaderModal';
 const FilterMain = '../../assets/Images/FilterIcon.png';
-import WorkFlowFilterModal from '../../screens/workflow/WorkFlowModals/WorkFlowFilterModal';
 import LibraryFilterModal from '../../screens/library/modals/LibraryFilterModal';
 import {useIsFocused} from '@react-navigation/native';
+import { HandleModeChange } from '../../utils/OrientationChange';
 
-const DynamicHeader = ({route, navigation, title}) => {
+
+const DynamicHeader = ({route, navigation, title, handleWoStatusFun}) => {
   const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(route?.jobStatus);
   const [action, setAction] = React.useState(false);
@@ -49,15 +52,17 @@ const DynamicHeader = ({route, navigation, title}) => {
   const [libraryHeaderModalVisable, setLibraryHeaderModalVisable] =
     React.useState(false);
   const [filterIconVisable, setFilterIconVisable] = React.useState(false);
-  const [filterHeaderModalVisable, setFilterHeaderModalVisable] =
-    React.useState(false);
+
   const isFocused = useIsFocused();
+  let orientation = HandleModeChange();
+
   const handleNewStatusPush = newStatus => {
-    setPrevStatus(newStatus);
+    setPrevStatus(newStatus.data.status);
+    handleWoStatusFun(newStatus);
   };
 
   const getColor = () => {
-    const color = getStatusColor(prevStatus);
+    const color = getStatusColor(route?.jobStatus);
     return color;
   };
   const getActionOnHeader = () => {
@@ -73,7 +78,8 @@ const DynamicHeader = ({route, navigation, title}) => {
   };
 
   React.useEffect(() => {
-    prevStatus === Status.TO_DO ? setAction(true) : setAction(false);
+    route?.jobStatus === Status.TO_DO ? setAction(true) : setAction(false);
+
     if (title === Strings.WOWORKFLOW) {
       setFilterIconVisable(true);
     }
@@ -84,7 +90,6 @@ const DynamicHeader = ({route, navigation, title}) => {
       setFilterIconVisable(false);
       setDetailsHeaderModalVisable(false);
     }
-    setPrevStatus(route?.jobStatus);
   }, [prevStatus, isFocused, title, route?.jobStatus]);
 
   return (
@@ -109,8 +114,7 @@ const DynamicHeader = ({route, navigation, title}) => {
           <View style={styles.filterMainTop}>
             {filterIconVisable && (
               <View>
-                <TouchableOpacity
-                  onPress={() => setFilterHeaderModalVisable(true)}>
+                <TouchableOpacity>
                   <Image
                     style={styles.filterMain}
                     source={filterIconVisable && require(FilterMain)}
@@ -131,13 +135,14 @@ const DynamicHeader = ({route, navigation, title}) => {
               </View>
             ) : (
               <View>
-                <TouchableOpacity onPress={() => getActionOnHeader()}>
+                {/* //Commented Code is required for future */}
+                {/* <TouchableOpacity onPress={() => getActionOnHeader()}>
                   <Image
                     style={styles.filterMain}
                     source={require(FilterMain)}
                     color={Colors.shadow}
                   />
-                </TouchableOpacity>
+                </TouchableOpacity> */}
               </View>
             )}
           </View>
@@ -156,18 +161,18 @@ const DynamicHeader = ({route, navigation, title}) => {
           {action ? (
             <TouchableOpacity onPress={() => setIsInSelection(true)}>
               <Text style={[styles.jobStatusStyle, {color: getColor()}]}>
-                {prevStatus}
+                {route?.jobStatus}
               </Text>
             </TouchableOpacity>
           ) : (
             <TouchableOpacity>
               <Text style={[styles.jobStatusStyle, {color: getColor()}]}>
-                {prevStatus}
+                {route?.jobStatus}
               </Text>
             </TouchableOpacity>
           )}
         </View>
-        <View style={[styles.bottomLine, {borderBottomColor: getColor()}]} />
+        <View style={[styles.bottomLine(orientation), {borderBottomColor: getColor()}]} />
         <WorkFlowHeaderModal
           handleWorkFlowHeaderModal={() =>
             setWorkFlowsHeaderModalVisable(false)
@@ -175,6 +180,9 @@ const DynamicHeader = ({route, navigation, title}) => {
           handleWorkflowHeaderCloseModal={workFlowsHeaderModalVisable}
           navigation={navigation}
           route={route}
+          status={route?.jobStatus}
+          sono={route?.sono}
+          handleNewStatusPush={handleNewStatusPush}
         />
         <DetailHeaderModal
           handleWorkFlowHeaderModal={() => setDetailsHeaderModalVisable(false)}
@@ -182,13 +190,14 @@ const DynamicHeader = ({route, navigation, title}) => {
           navigation={navigation}
           route={route}
           isFocused={isFocused}
-          isSearch={'GLOBAL_SEARCH'}
+          isSearch={Strings.GLOBALSEARCH}
         />
+        {/* This code is required for future
         <WorkFlowFilterModal
           modalVisible={filterHeaderModalVisable}
           handleModal={() => setFilterHeaderModalVisable(false)}
           navigation={navigation}
-        />
+        /> */}
         <LibraryFilterModal
           ModalVisible={() => setLibraryHeaderModalVisable(false)}
           handleModal={libraryHeaderModalVisable}
@@ -208,11 +217,12 @@ const DynamicHeader = ({route, navigation, title}) => {
 };
 export default DynamicHeader;
 
-const styles = StyleSheet.create({
-  bottomLine: {
+const styles = StyleSheet.create(
+  {
+  bottomLine:(orientation)=>({
     borderBottomWidth: 2,
-    width: WINDOWWIDTH,
-  },
+    width:  orientation === Varaitions.LANDSCAPE ? Dimensions.get(Varaitions.WINDOW).width : WINDOWWIDTH,
+  }),
   jobStatusStyle: {
     alignSelf: alignProps.FLEXEND,
     marginRight: 1,
@@ -242,7 +252,7 @@ const styles = StyleSheet.create({
     fontWeight: FontWeight.BOLD,
   },
   direction: {flexDirection: FlexProps.DIRECTIONROW},
-  backbutton: {marginTop: 2},
+  backbutton: {marginTop:2},
   headerDetails: {marginTop: 45},
   threeViews: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -253,7 +263,7 @@ const styles = StyleSheet.create({
   filterMain: {
     marginTop: 2,
     marginRight: 3,
-    resizeMode: 'contain',
+    resizeMode: AttachmentDimensions.AttachmentDimensions,
     width: 20,
     height: 20,
   },

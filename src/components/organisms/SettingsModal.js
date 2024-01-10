@@ -7,9 +7,9 @@ import {
   StyleSheet,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+// import AsyncStorage from '@react-native-async-storage/async-storage';
 import {LogoutNavigation} from '../../navigation/SubNavigation';
-import {LOGIN,WINDOWWIDTH} from '../../utils/constants';
+import {WINDOWWIDTH} from '../../utils/constants';
 import ChangePasswordModal from './ChangePasswordModal';
 import UpdateModal from './UpdateModal';
 import {
@@ -17,25 +17,46 @@ import {
   FontsValues,
   LettersSpacing,
   IconSizes,
+  JustifyContentProps,
+  alignProps,
+  FlexProps,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import CustomText from '../atoms/CustomText';
 import Strings from '../../utils/Strings';
-
-
+import {dropqueries} from '../../sqlDatabase/Script.json';
+import db from '../../sqlDatabase/SqliteMainDb';
+import MessageDialog from '../../technician/profile/modals/MessageDialog';
+// import db from '../../utils/SqliteDb';
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const [changePswdModalVisible, setchangePswdModalVisible] =
     React.useState(false);
   const [updateModalVisible, setupdateModalVisible] = React.useState(false);
+  const [messageDialogVisible, setMessageDialogVisible] = React.useState(false);
 
   const logoutFun = () => {
-    AsyncStorage.clear();
+    db.transaction(tx => {
+      dropqueries.forEach(query => {
+        tx.executeSql(query, [], (_, resultSet) => {});
+      });
+    });
+    // AsyncStorage.clear();
     LogoutNavigation({
-      to: LOGIN,
+      to: 'Authpage',
       navigation: navigation,
     });
   };
+
+  const transactionFun = () => {
+    ModalVisible();
+    navigation.navigate('DbTransaction');
+  };
+
+  const handleProfile = () => {
+    setMessageDialogVisible(true);
+  };
+
   return (
     <View>
       <Modal
@@ -48,8 +69,26 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
             <TouchableWithoutFeedback style={styles.settingsmodalView}>
               <View style={styles.settingsmodalView}>
                 <View style={styles.settingstxtView}>
-                  <CustomText txtStyle={styles.headertext} text={Strings.SETTINGS} />
+                  <CustomText
+                    txtStyle={styles.headertext}
+                    text={Strings.SETTINGS}
+                  />
                 </View>
+
+                <TouchableOpacity onPress={handleProfile}>
+                  <View style={styles.firstView}>
+                    <CustomText
+                      txtStyle={styles.innerTextView}
+                      text={'Profile'}
+                    />
+                    <Icon
+                      name="arrow-forward-outline"
+                      size={IconSizes.SMALL}
+                      style={styles.iconSize}
+                      color={Colors.shadow}
+                    />
+                  </View>
+                </TouchableOpacity>
 
                 <TouchableOpacity
                   onPress={() => setchangePswdModalVisible(true)}>
@@ -67,7 +106,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                   </View>
                 </TouchableOpacity>
 
-                <TouchableOpacity>
+                <TouchableOpacity onPress={transactionFun}>
                   <View style={styles.firstView}>
                     <CustomText
                       txtStyle={styles.innerTextView}
@@ -136,6 +175,11 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
         handleModal={updateModalVisible}
         navigation={navigation}
       />
+      <MessageDialog
+        isVisible={messageDialogVisible}
+        onClose={() => setMessageDialogVisible(false)}
+        navigation={navigation}
+      />
     </View>
   );
 };
@@ -144,8 +188,8 @@ export default SettingsModal;
 const styles = StyleSheet.create({
   modalfirst: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.modalbgColor,
   },
   headertext: {
@@ -157,9 +201,9 @@ const styles = StyleSheet.create({
   },
   firstView: {
     marginTop: 10,
-    alignSelf: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    alignSelf: alignProps.ITEMSCENTER,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
     height: 45,
     width: (WINDOWWIDTH * 78) / 100,
     borderRadius: 5,
@@ -173,7 +217,7 @@ const styles = StyleSheet.create({
   settingsmodalView: {
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
-    height: '48%',
+    height: '52%',
     width: (WINDOWWIDTH * 85) / 100,
     borderRadius: 10,
   },
@@ -187,7 +231,7 @@ const styles = StyleSheet.create({
   },
   centeredView: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
   },
 });

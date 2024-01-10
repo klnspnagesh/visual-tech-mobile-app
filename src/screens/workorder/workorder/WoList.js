@@ -11,7 +11,10 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import moment from 'moment';
 import Workorderstyles from './WorkorderStyles';
 import {SubNavigation} from '../../../navigation/SubNavigation';
-import {shareFun} from '../../../services/WorkOrderService';
+import {
+  getWorkorderAttachments,
+  shareFun,
+} from '../../../services/WorkOrderService';
 import {
   Status,
   TOP_TABS_NAVIGATION,
@@ -19,19 +22,24 @@ import {
   INFO_CUSTOMER,
   EQUIPMENT,
   LIBRARY,
-  TABWORKFLOW,
+  WORK_FLOW,
+  PDFVIEW,
 } from '../../../utils/constants';
 import CustomText from '../../../components/atoms/CustomText';
 import Colors from '../../../utils/Colors';
 import {WoListImageModal} from '../../workorder/modals/wolistimagemodal/WoListImageModal';
 import CustomerModal from '../../workorder/modals/customermodal/CustomerModal';
 import Strings from '../../../utils/Strings';
-import {IconSizes} from '../../../utils/Values';
+import {IconSizes, YEARMONTHDATE} from '../../../utils/Values';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import TagNameModal from '../modals/tagdeletemodal/TagNameModal';
+import TagItems from './tags/TagItems';
+import FileViewer from 'react-native-file-viewer';
+import WoListAttachments from './WoListAttachments';
+import {HandleModeChange} from '../../../utils/OrientationChange';
 
 const WoList = ({item, params, navigation}) => {
-  const CustNo = item.Customer.id;
+  const CustNo = item?.Customer?.id;
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
   const [tagViewExpanded, settagViewExpanded] = React.useState(false);
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
@@ -50,6 +58,9 @@ const WoList = ({item, params, navigation}) => {
   const [imageindex, setImageindex] = React.useState(0);
   const [Wonum, SetWonum] = React.useState('');
   const [custPhone, setcustPhone] = React.useState('');
+  const [latitude, setLatitude] = React.useState('');
+  const [longitude, setLongitude] = React.useState('');
+  let orientation = HandleModeChange();
 
   const statusStyles = () => {
     if (item.status === Status.COMPLETED) {
@@ -78,17 +89,52 @@ const WoList = ({item, params, navigation}) => {
     const updateTagArr = tagsArr.filter(it => it.id !== value.id);
     setTagsArr(updateTagArr);
   };
+
+  const showPdfFun = async data => {
+    const res = await getWorkorderAttachments(
+      data.id,
+      data.workorder_step_id,
+      data.workorder_workflow_id,
+      data.customer_id,
+      data.workorder_id,
+      data.equipment_id,
+      data.created_by,
+    );
+    if (res.success) {
+      if (res.data.file_type.includes('pdf')) {
+        SubNavigation({
+          to: PDFVIEW,
+          params: {
+            uri: res.data?.attachment,
+            // file_path: res.data?.file_path,
+            // attachment_name: res.data?.attachment_name,
+            file_type: res.data?.file_type,
+          },
+          navigation: navigation,
+        });
+      } else {
+        FileViewer.open(res.data.attachment)
+          .then(() => {})
+          .catch(error => {});
+      }
+    }
+  };
+
   const NavigateToImage = (it, index) => {
-    setImageModalVisible(true);
-    setImageindex(index);
-    SetWoImage(it);
-    setWorkOrderAttachments(item.attachments);
+    if (it.file_type?.startsWith('application/')) {
+      showPdfFun(it);
+    } else {
+      setImageModalVisible(true);
+      setImageindex(index);
+      SetWoImage(it);
+      setWorkOrderAttachments(item?.attachments);
+    }
   };
 
   const handleImageIndex = activeIndex => {
     setImageindex(activeIndex);
     SetWoImage(workOrderAttachments[activeIndex]);
-    setWorkOrderAttachments(item.attachments);
+    setWorkOrderAttachments(item?.attachments);
   };
   function chunkArray(arr, size) {
     const chunkedArr = [];
@@ -117,50 +163,52 @@ const WoList = ({item, params, navigation}) => {
       <TouchableHighlight
         activeOpacity={0.6}
         underlayColor={Colors.tochableColor}
-        onPress={() => {
-          SubNavigation({
-            to: TOP_TABS_NAVIGATION,
+        onPress={() =>
+          navigation.navigate(TOP_TABS_NAVIGATION, {
+            screen: Strings.DETAILS,
             params: {
-              sono: item.id,
-              custNo: item.Customer.id,
-              customerName: item.Customer.name,
-              customerDesc: item.Customer.description,
-              jobStatus: item.status,
+              sono: item?.id,
+              custNo: item?.Customer?.id,
+              customerName: item?.Customer?.name,
+              customerDesc: item?.Customer?.description,
+              jobStatus: item?.status,
               cookies: params?.cookies,
+              attachment: item?.attachments,
             },
             navigation: navigation,
-          });
-        }}>
+          })
+        }>
         <View key={item.id}>
-          <View style={Workorderstyles.woView}>
+          <View style={Workorderstyles.woView(orientation)}>
             <View style={Workorderstyles.woCustNameMainView}>
               <View style={Workorderstyles.iconandWoNameView}>
                 <View>
                   <CustomText
                     txtStyle={Workorderstyles.woNameText}
-                    text={Strings.WORKORDERNAME + item.id}
+                    text={Strings.WORKORDERNAME + item?.id}
                   />
                 </View>
               </View>
-              <TouchableOpacity
-                style={Workorderstyles.statusTouchableOpacity}
-                onPress={() => setwoViewExpanded(!woViewExpanded)}>
-                <View style={statusStyles()}>
-                  <CustomText txtStyle={statusTxtStyle()} text={item.status} />
-                </View>
-                <View>
+              <View style={Workorderstyles.mBordView}>
+                <Image
+                  source={require('../../../assets/Images/MBoard.png')}
+                  style={Workorderstyles.mBordImg}
+                />
+                <TouchableOpacity
+                  style={Workorderstyles.statusTouchableOpacity}
+                  onPress={() => setwoViewExpanded(!woViewExpanded)}>
                   <Icon
                     name={
                       woViewExpanded === true
-                        ? 'chevron-down-outline'
-                        : 'chevron-back-outline'
+                        ? Strings.ARROWUP
+                        : Strings.CHEVRONDOWNOUTLINE
                     }
                     size={IconSizes.MEDIUM}
                     color={Colors.black2}
                     style={Workorderstyles.lastIconView}
                   />
-                </View>
-              </TouchableOpacity>
+                </TouchableOpacity>
+              </View>
             </View>
 
             <View style={Workorderstyles.woCustNameandstatusView}>
@@ -181,13 +229,28 @@ const WoList = ({item, params, navigation}) => {
                   </Text>
                 </TouchableOpacity>
               </View>
+
+              <View>
+                <View style={statusStyles()}>
+                  <CustomText txtStyle={statusTxtStyle()} text={item?.status} />
+                </View>
+              </View>
+            </View>
+
+            <View style={Workorderstyles.addressView}>
+              <Text style={Workorderstyles.reqDate}>
+                {' '}
+                {item?.Customer?.address?.street_1}
+              </Text>
             </View>
 
             <View style={Workorderstyles.statusMainView}>
               <View style={Workorderstyles.reqDateView}>
                 <CustomText
                   txtStyle={Workorderstyles.reqDate}
-                  text={moment(item.request_date).format('MM/DD/YYYY')}
+                  text={moment(item.request_date).format(
+                    YEARMONTHDATE.MMDDYYYY,
+                  )}
                 />
               </View>
               <View style={Workorderstyles.threeIconsRow}>
@@ -208,6 +271,9 @@ const WoList = ({item, params, navigation}) => {
                       setCustName(item?.Customer?.name);
                       setCustDesc(item?.Customer?.description);
                       setcustPhone(item?.Customer?.phone);
+                      // Set latitude and longitude item value or default
+                      setLatitude(item?.Customer?.latitude || '38.8951');
+                      setLongitude(item?.Customer?.longitude || '-77.0364');
                     }}>
                     <Icon
                       name="person"
@@ -255,26 +321,16 @@ const WoList = ({item, params, navigation}) => {
             {woViewExpanded === true && (
               <View>
                 <View style={Workorderstyles.tagView}>
-                  {tagsArr.slice(0, 4).map((it, index) => (
-                    <TouchableOpacity
-                      onPress={() => handlerClick(it, item.id)}
-                      onLongPress={() => handlerLongClick(it)}
-                      style={Workorderstyles.tagNameView}
-                      key={it.id}>
-                      <View>
-                        <Text
-                          style={[
-                            Workorderstyles.tagnameColorStyle,
-                            {backgroundColor: it.color},
-                          ]}>
-                          {it.name && it.name.length > 8
-                            ? it.name.substring(0, 10)
-                            : it.name || 'Empty'}
-                        </Text>
-                      </View>
-                    </TouchableOpacity>
+                  {tagsArr?.slice(0, 4).map((it, index) => (
+                    <TagItems
+                      key={it.id}
+                      it={it}
+                      item={item}
+                      handlerClick={handlerClick}
+                      handlerLongClick={handlerLongClick}
+                    />
                   ))}
-                  {tagsArr.length > 4 && !tagViewExpanded && (
+                  {tagsArr?.length > 4 && !tagViewExpanded && (
                     <TouchableOpacity onPress={() => settagViewExpanded(true)}>
                       <Image
                         source={require('../../../assets/Images/elipsehorizontal.png')}
@@ -284,33 +340,23 @@ const WoList = ({item, params, navigation}) => {
                   )}
                 </View>
 
-                {tagViewExpanded && tagsArr.length > 1 && (
+                {tagViewExpanded && tagsArr?.length > 1 && (
                   <View style={Workorderstyles.tagFirstView}>
-                    {chunkArray(tagsArr.slice(4), 4).map((chunk, rowIndex) => (
+                    {chunkArray(tagsArr?.slice(4), 4).map((chunk, rowIndex) => (
                       <View
                         key={rowIndex}
                         style={Workorderstyles.threeIconsRow}>
                         {chunk.map(it => (
-                          <TouchableOpacity
-                            onLongPress={() => handlerLongClick(it)}
-                            onPress={() => handlerClick(it, item.id)}>
-                            <View
-                              style={Workorderstyles.tagNameView}
-                              key={it.id}>
-                              <Text
-                                style={[
-                                  Workorderstyles.tagnameColorStyle,
-                                  {backgroundColor: it.color},
-                                ]}>
-                                {it.name && it.name.length > 8
-                                  ? it.name.substring(0, 8)
-                                  : it.name || 'Empty'}
-                              </Text>
-                            </View>
-                          </TouchableOpacity>
+                          <TagItems
+                            key={it.id}
+                            it={it}
+                            item={item}
+                            handlerClick={handlerClick}
+                            handlerLongClick={handlerLongClick}
+                          />
                         ))}
                         {rowIndex ===
-                          chunkArray(tagsArr.slice(4), 4).length - 1 && (
+                          chunkArray(tagsArr?.slice(4), 4).length - 1 && (
                           <TouchableOpacity
                             onPress={() => settagViewExpanded(false)}>
                             <Icon
@@ -328,17 +374,18 @@ const WoList = ({item, params, navigation}) => {
 
                 <View style={Workorderstyles.woEquipLibMainView}>
                   <TouchableOpacity
-                    onPress={() => {
+                    onPress={async () => {
                       SubNavigation({
                         to: TOP_TABS_NAVIGATION,
-                        screen: TABWORKFLOW,
+                        // screen: WORK_FLOW,
                         params: {
-                          sono: item.id,
-                          custNo: item.Customer.id,
-                          customerName: item.Customer.name,
-                          customerDesc: item.Customer.description,
-                          jobStatus: item.status,
-                          screen: TABWORKFLOW,
+                          sono: item?.id,
+                          custNo: item?.Customer?.id,
+                          customerName: item?.Customer?.name,
+                          customerDesc: item?.Customer?.description,
+                          jobStatus: item?.status,
+                          screen: WORK_FLOW,
+                          // attachments: item?.attachments,
                         },
                         navigation: navigation,
                       });
@@ -351,8 +398,10 @@ const WoList = ({item, params, navigation}) => {
                       <CustomText
                         txtStyle={Workorderstyles.WoEquipLibText}
                         text={`${Strings.WORKFLOW}${
-                          item.workflow_count > 1 || item.workflow_count < 1 ? 's' : ''
-                        } (${item.workflow_count})`}
+                          item?.workflow_count > 1 || item?.workflow_count < 1
+                            ? ''
+                            : ''
+                        } (${item?.workflow_count})`}
                       />
                     </View>
                   </TouchableOpacity>
@@ -361,14 +410,14 @@ const WoList = ({item, params, navigation}) => {
                       SubNavigation({
                         to: EQUIPMENT,
                         params: {
-                          woId: item.id,
-                          custId: item.Customer.id,
-                          orderAttachments: item.attachments,
-                          sono: item.id,
-                          custNo: item.Customer.id,
-                          customerName: item.Customer.name,
-                          customerDesc: item.Customer.description,
-                          jobStatus: item.status,
+                          woId: item?.id,
+                          custId: item?.Customer.id,
+                          orderAttachments: item?.attachments,
+                          sono: item?.id,
+                          custNo: item?.Customer?.id,
+                          customerName: item?.Customer?.name,
+                          customerDesc: item?.Customer?.description,
+                          jobStatus: item?.status,
                         },
                         navigation: navigation,
                       });
@@ -381,7 +430,7 @@ const WoList = ({item, params, navigation}) => {
                       <View>
                         <CustomText
                           txtStyle={Workorderstyles.WoEquipLibText}
-                          text={`Equipment (${item.equipment_count})`}
+                          text={`Equipment (${item?.equipment_count})`}
                         />
                       </View>
                     </View>
@@ -389,13 +438,18 @@ const WoList = ({item, params, navigation}) => {
 
                   <TouchableOpacity
                     onPress={() => {
-                      navigation.navigate(TOP_TABS_NAVIGATION, {
-                        screen: LIBRARY,
-                        sono: item.id,
-                        custNo: item.Customer.id,
-                        customerName: item.Customer.name,
-                        customerDesc: item.Customer.description,
-                        jobStatus: item.status,
+                      SubNavigation({
+                        to: TOP_TABS_NAVIGATION,
+                        // screen: LIBRARY,
+                        params: {
+                          sono: item.id,
+                          custNo: item.Customer.id,
+                          customerName: item.Customer.name,
+                          customerDesc: item.Customer.description,
+                          jobStatus: item.status,
+                          screen: LIBRARY,
+                          attachment: item?.attachments,
+                        },
                         navigation: navigation,
                       });
                     }}>
@@ -422,20 +476,20 @@ const WoList = ({item, params, navigation}) => {
 
                 <View style={Workorderstyles.imagesView}>
                   <View style={Workorderstyles.apiImage}>
-                    {item.attachments.slice(0, 6).map((it, index) => (
+                    {item?.attachments?.slice(0, 6).map((it, index) => (
                       <View style={Workorderstyles.imageLeft} key={index}>
                         <TouchableOpacity
                           onPress={() => NavigateToImage(it, index)}>
-                          <Image
-                            key={it.ID}
-                            source={{uri: it.thumbnail}}
-                            style={Workorderstyles.imageStyle}
+                          <WoListAttachments
+                            key={it}
+                            data={it}
+                            navigation={navigation}
                           />
                         </TouchableOpacity>
                       </View>
                     ))}
                     <View>
-                      {item.attachments.length > 6 && !imageViewExpanded && (
+                      {item?.attachments?.length > 6 && !imageViewExpanded && (
                         <TouchableOpacity
                           onPress={() => setimageViewExpanded(true)}>
                           <Image
@@ -448,9 +502,9 @@ const WoList = ({item, params, navigation}) => {
                   </View>
                 </View>
 
-                {imageViewExpanded && item.attachments.length > 1 && (
+                {imageViewExpanded && item?.attachments?.length > 1 && (
                   <View style={Workorderstyles.expandimagetagView}>
-                    {chunkArray(item.attachments.slice(6), 6).map(
+                    {chunkArray(item?.attachments?.slice(6), 6).map(
                       (chunk, rowIndex) => (
                         <View
                           key={rowIndex}
@@ -458,11 +512,17 @@ const WoList = ({item, params, navigation}) => {
                           {chunk.map((it, index) => (
                             <View
                               style={Workorderstyles.specificImg}
-                              key={it.ID}>
+                              key={it?.ID}>
                               <TouchableOpacity
                                 onPress={() => NavigateToImage(it, index)}>
                                 <Image
-                                  source={{uri: it.thumbnail}}
+                                  source={
+                                    it?.thumbnail.includes('base64')
+                                      ? {uri: it?.thumbnail}
+                                      : {
+                                          uri: `data:${it.file_type};base64,${it.thumbnail}`,
+                                        }
+                                  }
                                   style={Workorderstyles.imageStyle}
                                 />
                               </TouchableOpacity>
@@ -499,6 +559,15 @@ const WoList = ({item, params, navigation}) => {
         SetActiveObject={SetWoImage}
         Index={imageindex}
         handleImageIndex={handleImageIndex}
+        libProps={{
+          sono: item.id,
+          custNo: item?.Customer.id,
+          customerName: item?.Customer?.name,
+          customerDesc: item?.Customer?.description,
+          jobStatus: item?.status,
+          screen: LIBRARY,
+        }}
+        navigation={navigation}
       />
       <CustomerModal
         props={() => setCustomerModalVisible(false)}
@@ -507,6 +576,8 @@ const WoList = ({item, params, navigation}) => {
         customerdesc={CustDesc}
         custNo={CustNo}
         Phone={custPhone}
+        latitude={latitude}
+        longitude={longitude}
       />
       <DeleteTagModal
         handleDeleteTagModal={() => setDeleteTagModalVisible(false)}

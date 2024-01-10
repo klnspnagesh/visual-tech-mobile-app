@@ -1,10 +1,12 @@
 import {Dimensions, StyleSheet} from 'react-native';
-import {FontsFamily, FontsValues} from '../../../utils/Values';
+import {FontsFamily, FontsValues, CustModal, FlexProps, alignProps, SearchDimensions} from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {COM_TAB} from '../../../utils/constants';
+import { Varaitions } from '../../../utils/constants';
 
-const windowWidth = Dimensions.get('window').width;
-const windowHeight = Dimensions.get('window').height;
+/** below line is useful for another functionality dont remove it */
+// const windowWidth = Dimensions.get('window').width;
+const windowHeight = Dimensions.get(Varaitions.WINDOW).height;
 
 export const CommunicationRenderItemStyle = StyleSheet.create({
   openchatText: {
@@ -13,9 +15,9 @@ export const CommunicationRenderItemStyle = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
   },
   openChatButton: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: alignProps.SPACEBETWEEN,
+    alignItems: alignProps.ITEMSCENTER,
   },
   authorText: {
     marginLeft: 5,
@@ -24,7 +26,7 @@ export const CommunicationRenderItemStyle = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
   },
   margView: {marginTop: 2},
-  secRowAlign: {flexDirection: 'row', alignItems: 'center'},
+  secRowAlign: {flexDirection: FlexProps.DIRECTIONROW, alignItems: alignProps.ITEMSCENTER},
   convDateText: {
     fontSize: FontsValues.SMALL,
     color: Colors.details,
@@ -36,41 +38,45 @@ export const CommunicationRenderItemStyle = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
   },
   rowAlign: {
-    flexDirection: 'row',
-    justifyContent: 'flex-start',
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: alignProps.FLEXSTART,
   },
   rowViewWithSpace: {
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
+    alignItems: alignProps.FLEXSTART,
+    justifyContent: alignProps.SPACEBETWEEN,
   },
   covJustCon: {
-    width: '98%',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    width: SearchDimensions.WIDTH98,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: alignProps.SPACEBETWEEN,
   },
   converstaionAlignVIew: {
-    alignSelf: 'center',
-    justifyContent: 'center',
-    width: '13%',
+    alignSelf: alignProps.ITEMSCENTER,
+    justifyContent: alignProps.ITEMSCENTER,
+    width: SearchDimensions.WIDTH13,
   },
   conversationInnerView: {
-    flexDirection: 'row',
-    alignSelf: 'center',
-    justifyContent: 'flex-start',
-    width: '90%',
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignSelf: alignProps.ITEMSCENTER,
+    justifyContent: alignProps.FLEXSTART,
+    width: SearchDimensions.WIDTH2,
   },
   conversationMainView: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    width: '100%',
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: alignProps.SPACEBETWEEN,
+    width: CustModal.CALLCHATLOCHEIGHT,
+    borderBottomWidth: 1,
+    borderColor: Colors.gray4,
   },
   coversationCardView: page => ({
     marginBottom: 10,
     height: (windowHeight * 5) / 100,
-    alignSelf: 'center',
+    alignSelf: alignProps.ITEMSCENTER,
     paddingHorizontal: page === COM_TAB ? 10 : 5,
-    justifyContent: 'center',
-    width: page === COM_TAB ? (windowWidth * 95) / 100 : windowWidth,
+    justifyContent: alignProps.ITEMSCENTER,
+    width: CustModal.CALLCHATLOCHEIGHT,
+    /** below line is useful for another functionality dont remove it */
+    // page === COM_TAB ? (windowWidth * 95) / 100 : windowWidth,
   }),
   userIconStyle: {width: 35, height: 35},
   smallIconStyle: {width: 8, height: 10},

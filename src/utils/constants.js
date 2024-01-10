@@ -45,11 +45,19 @@ export const CAMERAPERMISSIONS = 'permission';
 export const CAMERAPERMISSIONERROR = 'Permission not satisfied';
 export const OTHERS = 'others';
 export const PICK_MEDIA = {
+  APPLICATION: 'application/',
   JPG: 'image/jpg',
   JPEG: 'image/jpeg',
   PNG: 'image/png',
   PDF: 'application/pdf',
   MP4: 'video/mp4',
+  MSWORD: 'application/msword',
+  EXCEL: 'application/vnd.ms-excel',
+  VIDEO: 'video/',
+  IMAGE: 'image/',
+  AUDIO: 'audio/',
+  TEXT: 'text/',
+  AUDIOMP3: 'audio/mp3',
 };
 export const BEGINCHATERROR = 'Please select at least one participant.';
 export const FORMDATAFILE = 'file';
@@ -70,15 +78,24 @@ export const PickerTypes = {
   PICKERVIDEO: 'DocumentPickerTabs.VIDEO',
 };
 
+export const Varaitions = {
+  LANDSCAPE: 'LANDSCAPE',
+  PORTRAIT: 'PORTRAIT',
+  CHANGE:'change',
+  WINDOW:'window',
+};
+
 export const ContentTypes = {
-  CONTENT_TYPE: 'Content Only',
-  NUMERIC: 'Numeric ',
-  COMPLETEFORM: 'Complete a Form',
+  CONTENT_TYPE: 'Attach Content',
+  NUMERIC: 'Add Input Field',
+  COMPLETEFORM: 'Complete Form',
   DATE: 'Date',
-  MULTIPLECHOICE: 'Multiple Choice',
-  YESNO: 'Yes/No',
-  CONTENTANDNOTE: 'Content and Note Only',
-  NOTEONLY: 'Note Only',
+  // TABLE: 'Fill out table',
+  MULTIPLECHOICE: 'Create Drop Down',
+  YESNO: 'Yes/No Selection',
+  TABLE: 'Fill Out Table',
+  CREATEEQUIPMENT: 'Create Equipment',
+  // NOTEONLY: 'Fill out table',
   // VIDEO: DocumentPickerTabs.VIDEO,
 };
 
@@ -144,13 +161,14 @@ export const VIDEOSCREEN = 'VideoScreen';
 export const VIDEOEDITORSCREEN = 'VideoEditorScreen';
 export const PHOTOVIDEOSCREEN = 'PhotoVideoScreen';
 export const TAGSEARCH = 'TagSearch';
-
+export const PDFVIEW = 'Pdfview';
 //Workorder filter values
 export const WORK_ORDER_DETAILS = 'Detail';
-export const WORK_FLOW = 'workflows';
+export const WORK_FLOW = 'Workflows';
 export const LIBRARYs = 'Library';
 export const TABWORKFLOW = 'WorkFlows';
 export const CAMERASCREEN = 'CameraScreen';
+export const DBTRANSACTION = 'DbTransaction';
 
 export const FilterDate = 'YYYY-MM-DD';
 export const FilterDate2 = 'YYYY MM DD';

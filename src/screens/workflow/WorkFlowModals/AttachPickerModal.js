@@ -1,12 +1,5 @@
 import React from 'react';
-import {
-  View,
-  Modal,
-  TouchableOpacity,
-  Text,
-  StyleSheet,
-  Alert,
-} from 'react-native';
+import {View, Modal, TouchableOpacity, Text, StyleSheet} from 'react-native';
 import DocumentPicker from 'react-native-document-picker';
 import RNFS from 'react-native-fs';
 import {
@@ -18,13 +11,19 @@ import {
   IconNames,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
-import {WINDOWWIDTH, DocumentPickerTabs} from '../../../utils/constants';
+import {WINDOWWIDTH} from '../../../utils/constants';
 import Strings from '../../../utils/Strings';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {PostAttachMediaAsync} from '../../../services/WorkFlowService';
 import {PickerTypes} from '../../../utils/constants';
 import Loader from '../../../utils/Loader';
+
+import insertattachmentlistFn from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
+import {Image, Video} from 'react-native-compressor';
+// import RNFetchBlob from 'rn-fetch-blob';
+// import {compressImagefun} from '../../../components/organisms/CompressFunction';
+// import Loginstyles from '../../login/LoginStyles';
 
 const AttachPickerModal = ({
   handleAttachPickerModal,
@@ -34,26 +33,30 @@ const AttachPickerModal = ({
   handleimg,
   handleMediaImg,
   mediapicker,
+  handleNextPageNavigation,
+  handleVideoPageNavigation,
 }) => {
   const {sono, custNo} = route.params;
 
-  const [selectedDocument, setSelectedDocument] = React.useState({});
+  const [selectedDocument] = React.useState({});
   const [loading, setLoading] = React.useState(false);
 
   const openDocumentPicker = async type => {
+    const companyId = await getUserFromStorageAsync('companyId');
+    // const user = await getUserFromStorageAsync(Strings.EMPID);
     try {
       let res;
-      setLoading(true);
       switch (type) {
         case PickerTypes.PICKERIMAGE:
+          handleNextPageNavigation();
+          break;
+        case PickerTypes.DOCUMENT:
+          setLoading(true);
           res = await DocumentPicker.pick({
-            type: [DocumentPicker.types.images],
-            allowMultiSelection: true,
+            type: [DocumentPicker.types.allFiles],
+            copyTo: 'documentDirectory',
           });
-          break;
-        case PickerTypes.CALENDER:
-          break;
-        case PickerTypes.LOCATION:
+          PostAttachmentMedia(res[0], companyId);
           break;
         case PickerTypes.PICKERAUDIO:
           res = await DocumentPicker.pick({
@@ -61,18 +64,11 @@ const AttachPickerModal = ({
           });
           break;
         case PickerTypes.PICKERVIDEO:
-          res = await DocumentPicker.pick({
-            type: [DocumentPicker.types.video],
-          });
+          handleVideoPageNavigation();
           break;
         default:
           break;
       }
-
-      setSelectedDocument(res[0]);
-      PostAttachmentMedia(res[0]);
-      setLoading(false);
-      closeModal();
     } catch (err) {
       setLoading(false);
     }
@@ -83,40 +79,86 @@ const AttachPickerModal = ({
     }
   };
 
-  const PostAttachmentMedia = React.useCallback(
-    async item => {
-      const user = await getUserFromStorageAsync(Strings.EMPID);
-      const base64Content = await RNFS.readFile(item.uri, 'base64');
-      const inpObj = {
-        file_type: item.type,
-        filename: item.name,
-        content: base64Content,
-        technician: user,
-        customer: custNo,
-        workorder: sono,
-        equipment: 0,
-        workorder_workflow: selectedStep.work_order_workflow_id,
-        workorder_step: selectedStep.workorder_step_id,
-      };
+  const PostAttachmentMedia = async (item, companyId) => {
+    setLoading(true);
+    const user = await getUserFromStorageAsync(Strings.EMPID);
 
-      const res = await PostAttachMediaAsync(inpObj);
-      if (res.success) {
-        mediapicker === 'true'
-          ? handleMediaImg(res?.data?.attachment)
-          : Alert.alert('clicked');
-        handleimg(res?.data?.attachment);
-      }
-    },
-    [
-      custNo,
-      sono,
-      selectedStep.work_order_workflow_id,
-      selectedStep.workorder_step_id,
-      handleimg,
-      handleMediaImg,
-      mediapicker,
-    ],
-  );
+    let base64Content = '';
+    let base64Content_original = '';
+    let compressedUri = '';
+    if (item.type.includes('image/')) {
+      compressedUri = await Image.compress(item.fileCopyUri, {
+        compressionMethod: 'auto',
+      });
+
+      // const storagevideometaData = RNFetchBlob.fs.stat(result);
+      base64Content = await RNFS.readFile(compressedUri, 'base64');
+    } else if (item.type.includes('video/')) {
+      compressedUri = await Video.compress(
+        item.fileCopyUri,
+        {compressionMethod: 'auto'},
+        progress => {},
+      );
+      // const storagevideometaData = await getVideoMetaData(compressedUri);
+      base64Content = await RNFS.readFile(compressedUri, 'base64');
+    } else {
+      base64Content = await RNFS.readFile(item.uri, 'base64');
+    }
+    base64Content_original = await RNFS.readFile(item.fileCopyUri, 'base64');
+    const localinpObj = {
+      file_type: item.type,
+      filename: selectedStep.workorder_step_id + '_' + item.name,
+      content:
+        item.fileCopyUri.includes('.doc') ||
+        item.fileCopyUri.includes('.xls') ||
+        item.fileCopyUri.includes('.txt')
+          ? item.fileCopyUri
+          : item.uri,
+      technician: JSON.parse(user),
+      customer: custNo,
+      workorder: sono,
+      equipment: 0,
+      workorder_workflow: selectedStep?.work_order_workflow_id,
+      workorder_step: selectedStep?.workorder_step_id,
+      file_path: item.fileCopyUri,
+      compressed_uri: compressedUri,
+    };
+
+    await insertattachmentlistFn(
+      selectedStep,
+      localinpObj,
+      localinpObj.file_path,
+      localinpObj.compressed_uri,
+      companyId,
+    );
+
+    const inpObj = {
+      file_type: item?.type,
+      filename: selectedStep.workorder_step_id + '_' + item.name,
+      content: base64Content,
+      technician: JSON.parse(user),
+      customer: custNo,
+      workorder: sono,
+      equipment: 0,
+      workorder_workflow: selectedStep?.work_order_workflow_id,
+      workorder_step: selectedStep?.workorder_step_id,
+      content_original: base64Content_original,
+    };
+
+    const res = await PostAttachMediaAsync(inpObj);
+    if (res.success) {
+      mediapicker === 'true' && handleMediaImg(res?.data?.attachment);
+      handleimg({
+        thumbnail: `data:${inpObj.file_type};base64,${inpObj.content}`,
+        thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content_original}`,
+        'thumbnail-name': inpObj.filename,
+        filename: inpObj.filename,
+        file_path: item.fileCopyUri,
+      });
+      setLoading(false);
+      closeModal();
+    }
+  };
 
   return (
     <View>
@@ -129,44 +171,31 @@ const AttachPickerModal = ({
           activeOpacity={1}
           onPress={handleAttachPickerModal}>
           <View style={styles.modalContent}>
-            {loading ? (
-              <Loader />
-            ) : (
-              <View>
+            <View>
+              {loading ? (
+                <View style={styles.loadingStyle}>
+                  <Loader />
+                </View>
+              ) : (
                 <View style={styles.mainView}>
                   <TouchableOpacity
                     onPress={() => {
                       openDocumentPicker(PickerTypes.PICKERIMAGE);
                     }}>
-                    <View>
+                    <View style={styles.IconView}>
                       <View style={styles.viewStyles}>
                         <Icon
-                          name={IconNames.GALLERYIMAGE}
-                          color={Colors.PICKERIMAGE}
-                          size={IconSizes.MEDIUM}
+                          name={IconNames.CAMERA}
+                          size={IconSizes.LARGE}
+                          style={{color: Colors.white}}
                         />
                       </View>
-                      <Text style={styles.txtStyles}>{Strings.IMAGE}</Text>
-                    </View>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() =>
-                      openDocumentPicker(DocumentPickerTabs.LOCATION)
-                    }>
-                    <View>
-                      <View style={styles.viewStyles}>
-                        <Icon
-                          name={IconNames.LOCATION}
-                          color={Colors.PICKERLOCATION}
-                          size={IconSizes.MEDIUM}
-                        />
-                      </View>
-                      <Text style={styles.txtStyles}>{Strings.LOCATION}</Text>
+                      <Text style={styles.txtStyles}>{Strings.CAMERA}</Text>
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity
                     onPress={() => openDocumentPicker(PickerTypes.PICKERVIDEO)}>
-                    <View>
+                    <View style={styles.IconView}>
                       <View style={styles.viewStyles}>
                         <Icon
                           name={IconNames.YOUTUBE}
@@ -178,48 +207,34 @@ const AttachPickerModal = ({
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity
+                    onPress={() => openDocumentPicker(PickerTypes.DOCUMENT)}>
+                    <View style={styles.IconView}>
+                      <View style={styles.viewStyles}>
+                        <Icon
+                          name={IconNames.DOCUMENT}
+                          size={IconSizes.LARGE}
+                          style={{color: Colors.white}}
+                        />
+                      </View>
+                      <Text style={styles.txtStyles}>{Strings.GALLERY}</Text>
+                    </View>
+                  </TouchableOpacity>
+                  <TouchableOpacity
                     onPress={() => openDocumentPicker(PickerTypes.PICKERAUDIO)}>
-                    <View>
+                    <View style={styles.IconView}>
                       <View style={styles.viewStyles}>
                         <Icon
                           name={IconNames.MUSICALNOTE}
-                          color={Colors.PICKERAUDIO}
-                          size={IconSizes.MEDIUM}
+                          size={IconSizes.LARGE}
+                          style={{color: Colors.white}}
                         />
                       </View>
                       <Text style={styles.txtStyles}>{Strings.AUDIO}</Text>
                     </View>
                   </TouchableOpacity>
                 </View>
-
-                <View style={styles.SecondmainView}>
-                  <TouchableOpacity>
-                    <View>
-                      <View style={styles.view2Styles}>
-                        <Icon
-                          name={IconNames.CALENDAROUTLINE}
-                          color={Colors.PICKERCALENDER}
-                          size={IconSizes.MEDIUM}
-                        />
-                      </View>
-                      <Text style={styles.txtStyles}>{Strings.CALENDER}</Text>
-                    </View>
-                  </TouchableOpacity>
-                  <TouchableOpacity>
-                    <View>
-                      <View style={styles.SecondviewStyles}>
-                        <Icon
-                          name={IconNames.CLIPBORDOUTLINE}
-                          color={Colors.PICKERNOTES}
-                          size={IconSizes.MEDIUM}
-                        />
-                      </View>
-                      <Text style={styles.lstTxtStyle}>{Strings.NOTES}</Text>
-                    </View>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            )}
+              )}
+            </View>
           </View>
         </TouchableOpacity>
       </Modal>
@@ -239,7 +254,7 @@ const styles = StyleSheet.create({
   },
   modalContent: {
     backgroundColor: Colors.PickerbgColor,
-    height: 200,
+    height: 150,
     width: WINDOWWIDTH,
     paddingHorizontal: 20,
     borderTopLeftRadius: 50,
@@ -266,6 +281,7 @@ const styles = StyleSheet.create({
   mainView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEAROUND,
+    alignItems: 'center',
   },
   SecondmainView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -286,6 +302,17 @@ const styles = StyleSheet.create({
     color: Colors.white,
     textAlign: alignProps.ITEMSCENTER,
     marginLeft: 20,
+  },
+  IconView: {
+    alignItems: 'center',
+    width: 100,
+    height: 100,
+  },
+  loadingStyle: {
+    width: '100%',
+    height: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });
 export default AttachPickerModal;

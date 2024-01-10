@@ -18,7 +18,7 @@ import {
 } from '../utils/constants';
 import Colors from '../utils/Colors';
 import Strings from '../utils/Strings';
-import {IconSizes} from '../utils/Values';
+import {IconSizes,SearchDimensions} from '../utils/Values';
 import {
   getUserFromStorageAsync,
   saveUserInLocalStorageAsync,
@@ -34,9 +34,11 @@ import {firebase} from '@react-native-firebase/messaging';
 import CheckPermissions from '../components/organisms/CheckPermissions';
 import {SubNavigation} from './SubNavigation';
 import DeviceInfo from 'react-native-device-info';
+import { HandleModeChange } from '../utils/OrientationChange';
 
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName) => {
+  let orientation = HandleModeChange();
   if (tabName === WORK_ORDER) {
     return (
       <Image
@@ -60,7 +62,7 @@ const handleBIcon = (focused, tabName) => {
         }
         size={IconSizes.MEDIUMLARGE}
         color={focused ? Colors.Icon_black : Colors.Icon_grey}
-        style={styles.iconStyle}
+        style={styles.iconStyle(orientation)}
       />
     );
   }
@@ -76,7 +78,7 @@ const handleBIcon = (focused, tabName) => {
           }
           size={IconSizes.MEDIUMLARGE}
           color={focused ? Colors.Icon_black : Colors.Icon_grey}
-          style={styles.iconStyle}
+          style={styles.iconStyle(orientation)}
         />
       </View>
     );
@@ -237,7 +239,8 @@ const styles = StyleSheet.create({
     width: 24,
     marginTop: 3,
   },
-  iconStyle: {
+  iconStyle:(orientation)=>({
     marginTop: 5,
-  },
+    width: orientation === Strings.LANDSCAPE ? IconSizes.SIZE30 : SearchDimensions.WIDTHAUTO,
+  }),
 });

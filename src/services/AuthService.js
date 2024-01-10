@@ -1,4 +1,5 @@
 import RNFetchBlob from 'rn-fetch-blob';
+import NetInfo from '@react-native-community/netinfo';
 import {
   DEV_NINEPACK_URL,
   CONTENT_TYPE,
@@ -25,6 +26,9 @@ import {
 import {saveUserInLocalStorageAsync} from './LocalStorage';
 import {getUserFromStorageAsync} from './LocalStorage';
 
+import {fetchWoList} from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import Strings from '../utils/Strings';
+
 export const loginAsync = async (username, password, companyId) => {
   try {
     const res = await RNFetchBlob.config({
@@ -47,6 +51,11 @@ export const loginAsync = async (username, password, companyId) => {
             EMP_NAME,
           );
           await saveUserInLocalStorageAsync(resJson?.data.token, TOKEN);
+          await saveUserInLocalStorageAsync(
+            resJson?.data?.contact_number,
+            'PHONENBR',
+          );
+          await saveUserInLocalStorageAsync(resJson?.data?.email, 'EMAIL');
         }
         return resJson;
       })
@@ -58,28 +67,37 @@ export const loginAsync = async (username, password, companyId) => {
   } catch (error) {}
 };
 
-export const workorderListAsync = async userId => {
+export const workorderListAsync = async (userId, toDate, fromDate) => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+    if (!isConnected) {
+      const user = await getUserFromStorageAsync(Strings.EMPID);
+      const res = await fetchWoList(user);
+      return res;
+    } else {
+      const token = await getUserFromStorageAsync(TOKEN);
+      const headers = {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `Bearer ${token}`,
+      };
+      let url = DEV_NINEPACK_URL + `/workorder/list/${userId}`;
 
-    const headers = {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `${BEARER_VALUE} ${token}`,
-    };
+      if (toDate && fromDate) {
+        url += `?toDate=${toDate}&fromDate=${fromDate}`;
+      }
 
-    const url = DEV_NINEPACK_URL + `/workorder/list/${userId}`;
+      const response = await fetch(url, {
+        method: APIMETHODS.GET,
+        headers: headers,
+      });
 
-    const response = await fetch(url, {
-      method: APIMETHODS.GET,
-      headers: headers,
-    });
-
-    if (!response.ok) {
-      throw new Error(Req_Failed_Status + response.status);
+      if (!response.ok) {
+        throw new Error(Req_Failed_Status + response.status);
+      }
+      const responseJson = await response.json();
+      return responseJson;
     }
-    const responseJson = await response.json();
-    return responseJson;
   } catch (error) {
     throw error;
   }

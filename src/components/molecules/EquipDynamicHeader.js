@@ -8,40 +8,39 @@ import {
   StyleSheet,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {getStatusColor} from '../../utils/StatusColors';
+import { getStatusColor } from '../../utils/StatusColors';
 import {
   FontsValues,
   FontsFamily,
-  paddingValues,
   alignProps,
   FlexProps,
-  JustifyContentProps,
   FontWeight,
   IconSizes,
   IconNames,
+  SearchDimensions,
+  JustifyContentProps,
 } from '../../utils/Values';
 
-import {Image} from 'react-native';
+import { Image } from 'react-native';
 import {
   BOTTOM_TAB_NAVIGATION,
   Status,
-  WINDOWWIDTH,
 } from '../../utils/constants';
-import {SubNavigation} from '../../navigation/SubNavigation';
+import { SubNavigation } from '../../navigation/SubNavigation';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 import SoStatusModal from './SoStatusModal';
 import WorkFlowHeaderModal from '../../screens/workflow/WorkFlowModals/WorkFlowHeaderModal';
 import DetailHeaderModal from '../../screens/workorderdetails/modals/DetailHeaderModal';
 const FilterMain = '../../assets/Images/FilterIcon.png';
-import WorkFlowFilterModal from '../../screens/workflow/WorkFlowModals/WorkFlowFilterModal';
+import WorkFlowFilterModal from '../../screens/workflow/WorkFlowModals/WoStatusUpdateModal';
 import LibraryFilterModal from '../../screens/library/modals/LibraryFilterModal';
-import {useIsFocused} from '@react-navigation/native';
+import { useIsFocused } from '@react-navigation/native';
 
-const EquipDynamicHeader = ({route, navigation, title}) => {
+const EquipDynamicHeader = ({ route, navigation, title }) => {
   const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(route?.jobStatus);
-  const [action, setAction] = React.useState(false);
+  const [action, setAction] = React.useState(false ? action : true);
   const [detailsHeaderModalVisable, setDetailsHeaderModalVisable] =
     React.useState(false);
   const [workFlowsHeaderModalVisable, setWorkFlowsHeaderModalVisable] =
@@ -61,19 +60,22 @@ const EquipDynamicHeader = ({route, navigation, title}) => {
   };
   const getActionOnHeader = () => {
     title === Strings.WODETAIL
-    ? setDetailsHeaderModalVisable(true)
-    : title === Strings.WOWORKFLOW
-    ? setWorkFlowsHeaderModalVisable(true)
-    : title === Strings.WOLIBRARY
-    && setLibraryHeaderModalVisable(true);
+      ? setDetailsHeaderModalVisable(true)
+      : title === Strings.WOWORKFLOW
+        ? setWorkFlowsHeaderModalVisable(true)
+        : title === Strings.WOLIBRARY && setLibraryHeaderModalVisable(true);
   };
 
   React.useEffect(() => {
     prevStatus === Status.TO_DO ? setAction(true) : setAction(false);
     setFilterIconVisable(
-      title === Strings.WOWORKFLOW ? true :
-      title === Strings.WOLIBRARY ? false :
-      (title === Strings.WODETAIL ? (setDetailsHeaderModalVisable(false), false) : false)
+      title === Strings.WOWORKFLOW
+        ? true
+        : title === Strings.WOLIBRARY
+          ? false
+          : title === Strings.WODETAIL
+            ? (setDetailsHeaderModalVisable(false), false)
+            : false,
     );
     setPrevStatus(route?.jobStatus);
   }, [prevStatus, isFocused, title, route?.jobStatus]);
@@ -95,66 +97,57 @@ const EquipDynamicHeader = ({route, navigation, title}) => {
               style={styles.backbutton}
             />
           </TouchableOpacity>
-
-          <Text style={styles.titleColor}>{title}</Text>
-          <View style={styles.filterMainTop}>
-            {filterIconVisable && (
-              <View>
-                <TouchableOpacity
-                  onPress={() => setFilterHeaderModalVisable(true)}>
-                  <Image
-                    style={styles.filterMain}
-                    source={filterIconVisable && require(FilterMain)}
-                    color={Colors.shadow}
-                  />
-                </TouchableOpacity>
-              </View>
-            )}
-            {title !== Strings.WOLIBRARY ? (
-              <View>
-                <TouchableOpacity onPress={() => getActionOnHeader()}>
-                  <Icon
-                    name={IconNames.ELLIPSISVERTICAL}
-                    size={IconSizes.SMALL}
-                    style={{color: Colors.black}}
-                  />
-                </TouchableOpacity>
-              </View>
-            ) : (
-              <View>
-                <TouchableOpacity onPress={() => getActionOnHeader()}>
-                  <Image
-                    style={styles.filterMain}
-                    source={require(FilterMain)}
-                    color={Colors.shadow}
-                  />
-                </TouchableOpacity>
-              </View>
-            )}
+          <View style={styles.titleView}>
+            <Text style={styles.titleColor}>{title}</Text>
+          </View>
+          <View style={styles.cameraIcon}>
+            <Image
+              source={require('../../assets/Images/camera.png')}
+              color={Colors.shadow}
+            />
+            <View style={styles.filterMainTop}>
+              {filterIconVisable && (
+                <View>
+                  <TouchableOpacity
+                    onPress={() => setFilterHeaderModalVisable(true)}>
+                    <Image
+                      style={styles.filterMain}
+                      source={filterIconVisable && require(FilterMain)}
+                      color={Colors.shadow}
+                    />
+                  </TouchableOpacity>
+                </View>
+              )}
+              {title !== Strings.WOLIBRARY ? (
+                <View>
+                  <TouchableOpacity onPress={() => getActionOnHeader()}>
+                    <Icon
+                      name={IconNames.ELLIPSISVERTICAL}
+                      size={IconSizes.SMALL}
+                      style={{ color: Colors.black }}
+                    />
+                  </TouchableOpacity>
+                </View>
+              ) : (
+                <View>
+                  <TouchableOpacity onPress={() => getActionOnHeader()}>
+                    <Image
+                      style={styles.filterMain}
+                      source={require(FilterMain)}
+                      color={Colors.shadow}
+                    />
+                  </TouchableOpacity>
+                </View>
+              )}
+            </View>
           </View>
         </View>
-
-        <View style={styles.woView}>
-          <View style={styles.direction}>
-            <Text style={styles.wotxtStyle}>
-              {route?.params?.equipmentName}
-            </Text>
-          </View>
-          {action ? (
-            <TouchableOpacity onPress={() => setIsInSelection(true)}>
-              <Text style={[styles.jobStatusStyle, {color: getColor()}]}>
-                {prevStatus}
-              </Text>
-            </TouchableOpacity>
-          ) : (
-            <TouchableOpacity>
-              <Text style={[styles.jobStatusStyle, {color: getColor()}]}>
-                {'Active'}
-              </Text>
-            </TouchableOpacity>
-          )}
+        <View style={styles.eqinfoDetails}>
+          <Text style={styles.eqinfoDetailsText}>AC Unit</Text>
+          <Text style={styles.eqinfoDetailsText}>Work Order #1752</Text>
+          <Text style={styles.eqinfoDetailsText}>{route?.params?.equipmentName}</Text>
         </View>
-        <View style={[styles.bottomLine, {borderBottomColor: getColor()}]} />
+        <View style={[styles.bottomLine, { borderBottomColor: getColor() }]} />
         <WorkFlowHeaderModal
           handleWorkFlowHeaderModal={() =>
             setWorkFlowsHeaderModalVisable(false)
@@ -197,7 +190,7 @@ export default EquipDynamicHeader;
 const styles = StyleSheet.create({
   bottomLine: {
     borderBottomWidth: 2,
-    width: WINDOWWIDTH,
+    width: SearchDimensions.WIDTH100,
   },
   jobStatusStyle: {
     alignSelf: alignProps.FLEXEND,
@@ -215,27 +208,37 @@ const styles = StyleSheet.create({
     fontSize: FontsValues.SMALL,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
-    marginTop:5,
+    marginTop: 5,
+
   },
-  woView: {
+  eqinfoDetails: {
     flexDirection: FlexProps.DIRECTIONROW,
-    paddingHorizontal: paddingValues.PADDING_10,
-    marginTop: 2,
-    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    justifyContent: JustifyContentProps.SPACEAROUND,
+  },
+  titleView: {
+    marginLeft: 15,
+  },
+  cameraIcon: {
+    marginLeft: 20,
+    flexDirection: FlexProps.DIRECTIONROW,
+  },
+  eqinfoDetailsText: {
+    fontWeight: FontWeight.BOLD,
+    color: Colors.INBLACK,
   },
   titleColor: {
     color: Colors.black3,
     fontSize: FontsValues.SEMILARGE,
     fontWeight: FontWeight.BOLD,
   },
-  direction: {flexDirection: FlexProps.DIRECTIONROW},
-  backbutton: {marginTop: 2},
-  headerDetails: {marginTop: 45},
+  direction: { flexDirection: FlexProps.DIRECTIONROW },
+  backbutton: { marginTop: 2 },
+  headerDetails: { marginTop: 40 },
   threeViews: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    paddingHorizontal: paddingValues.PADDING_10,
-    marginTop: 2,
+    paddingHorizontal: 10,
+    marginTop: 1,
   },
   filterMain: {
     marginTop: 2,
@@ -244,5 +247,5 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
   },
-  filterMainTop: {flexDirection: FlexProps.DIRECTIONROW},
+  filterMainTop: { flexDirection: FlexProps.DIRECTIONROW },
 });

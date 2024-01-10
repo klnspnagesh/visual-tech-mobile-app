@@ -11,30 +11,42 @@ import {
 import {getUserFromStorageAsync} from '../services/LocalStorage';
 import CryptoJS from 'crypto-js';
 
+import NetInfo from '@react-native-community/netinfo';
+
+import {fetchDetails} from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+
 export const getWorkorderDetailsasync = async (sono, user, custNo) => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
-    const headers = {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `Bearer ${token}`,
-    };
+    // Check if there is an internet connection
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+    if (!isConnected) {
+      const res = {WorkOrderDetails: await fetchDetails(user, sono, custNo)};
+      return res;
+    } else {
+      const token = await getUserFromStorageAsync(TOKEN);
+      const headers = {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `Bearer ${token}`,
+      };
+      const url =
+        DEV_NINEPACK_URL + `/workorder/details/${sono}/${user}/${custNo}`;
 
-    const url =
-      DEV_NINEPACK_URL + `/workorder/details/${sono}/${user}/${custNo}`;
-
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(APIMETHODS.GET, url, headers)
-      .then(resp => resp.json())
-      .then(resJson => {
-        return resJson;
+      const res = await RNFetchBlob.config({
+        trusty: true,
       })
-      .catch(_err => {});
+        .fetch(APIMETHODS.GET, url, headers)
+        .then(resp => resp.json())
+        .then(resJson => {
+          return resJson;
+        })
+        .catch(_err => {});
 
-    return res;
-  } catch (error) {}
+      return res;
+    }
+  } catch (error) {
+    throw error;
+  }
 };
 
 export const getWorkorderAttachments = async (
@@ -195,6 +207,30 @@ export const getPreviousWoList = async user => {
     };
 
     const url = DEV_NINEPACK_URL + `/workorder/previous/technician/${user}`;
+
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(APIMETHODS.GET, url, headers)
+      .then(resp => resp.json())
+      .then(resJson => {
+        return resJson;
+      })
+      .catch(_err => {});
+
+    return res;
+  } catch (error) {}
+};
+
+export const getDownloadData = async (user, sono) => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const headers = {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `Bearer ${token}`,
+    };
+    const url = DEV_NINEPACK_URL + `/workorder/downLoadData/${user}/${sono}`;
 
     const res = await RNFetchBlob.config({
       trusty: true,

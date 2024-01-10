@@ -44,7 +44,7 @@ const NotesHistoryModal = ({
                   <View>
                     <CustomText
                       txtStyle={styles.headertext}
-                      text={params.title}
+                      text={params?.title}
                     />
                   </View>
                   <View style={styles.dateandtext}>

@@ -16,6 +16,7 @@ import {Client} from '@twilio/conversations';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import moment from 'moment';
 import CustomText from '../../components/atoms/CustomText';
+import {openComposer} from 'react-native-email-link';
 import {
   EMAIL,
   PASSWORD,
@@ -26,7 +27,6 @@ import {
   COVFILTERDATE,
   TODAY,
   YESTERDAY,
-  ADDEMAIL,
   ADDTECHNICIAN,
   CALL_TYPE,
   CHAT_TYPE,
@@ -107,7 +107,15 @@ const Communication = ({route, navigation}) => {
       setLoading(false);
     }
   };
+  const shareContent = () => {
+    const emailOptions = {
+      to: 'recipient@example.com',
+      subject: 'Subject of the email',
+      body: 'Content of the email',
+    };
 
+    openComposer(emailOptions);
+  };
   const getConverstaionList = useCallback(async () => {
     setLoading(true);
     if (route?.params?.sono?.length > 0) {
@@ -280,6 +288,7 @@ const Communication = ({route, navigation}) => {
         width={SearchDimensions.WIDTH}
         height={SearchDimensions.HEIGHT}
         onChangeText={text => searchFilterFunction(text)}
+        backgroundColor={Colors.searchbgColor}
         borderWidth={1}
         borderColor={Communications_Values.search_borderColor}
         borderBottomColor={Communications_Values.borderBottomColor}
@@ -325,14 +334,15 @@ const Communication = ({route, navigation}) => {
         }>
         <ActionButton.Item
           buttonColor={Colors.FAB_BTNCOLOR}
-          onPress={() =>
-            SubNavigation({
-              to: ADDEMAIL,
-              params: '',
-              navigation: navigation,
-            })
-          }
-          size={Communications_Values.size30}>
+          onPress={shareContent}
+          // onPress={() =>
+          //   SubNavigation({
+          //     to: ADDEMAIL,
+          //     params: '',
+          //     navigation: navigation,
+          //   })
+          // }
+          size={30}>
           <Image
             source={EMAIL_ICON}
             style={CommunicationsStyles.actionButtonIcon}

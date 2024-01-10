@@ -6,14 +6,19 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import {FlexProps, IconNames, IconSizes} from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
+import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 
-const WorkFlowAttachments = ({media, data, route}) => {
+const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
   const CustNo = route.params.custNo;
   const [imagedata, setimagedata] = React.useState(media);
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [imageindex, setImageindex] = React.useState(0);
   const [WoImage, SetWoImage] = React.useState('');
+  const [
+    OriginalAndCompressedModalVisible,
+    setOriginalAndCompressedModalVisible,
+  ] = React.useState(false);
 
   function chunkArray(arr, size) {
     const chunkedArr = [];
@@ -27,7 +32,8 @@ const WorkFlowAttachments = ({media, data, route}) => {
   }
 
   const NavigateToImage = (it, index) => {
-    setImageModalVisible(true);
+    // setImageModalVisible(true);
+    setOriginalAndCompressedModalVisible(true);
     setImageindex(index);
     SetWoImage(it);
   };
@@ -42,21 +48,104 @@ const WorkFlowAttachments = ({media, data, route}) => {
     }
   }, [data, media]);
 
+  //commented code will be used further
+  // const handleLongPress = imageID => {
+  //   Alert.alert(
+  //     'Delete Image',
+  //     'Are you sure you want to delete ?',
+  //     [
+  //       {
+  //         text: 'Cancel',
+  //         style: 'cancel',
+  //       },
+  //       {
+  //         text: 'Delete',
+  //         // onPress: () => handleDeleteImage(imageID),
+  //       },
+  //     ],
+  //     {cancelable: true},
+  //   );
+  // };
   return (
     <View>
       <View style={styles.mainView}>
-        {imagedata.slice(0, 5).map(it => (
-          <View style={styles.mainView}>
-            <TouchableOpacity key={it.ID} onPress={() => NavigateToImage(it)}>
-              <Image
-                source={{uri: it.thumbnail}}
-                style={WorkFlowStyles.attachment}
-              />
-            </TouchableOpacity>
-          </View>
-        ))}
+        {imagedata?.slice(0, 6).map(it =>
+          it?.thumbnail?.includes('application/') ? (
+            <View>
+              {it?.thumbnail?.includes('application/pdf') && (
+                <TouchableOpacity key={it.ID} onPress={() => showPdfFun(it)}>
+                  <Image
+                    source={require('../../assets/Images/pdfIcon.png')}
+                    style={styles.pdfwordIcon}
+                  />
+                </TouchableOpacity>
+              )}
+              {it?.thumbnail?.includes('application/msword') && (
+                <TouchableOpacity key={it.ID} onPress={() => showPdfFun(it)}>
+                  <Image
+                    source={require('../../assets/Images/word.png')}
+                    style={styles.pdfwordIcon}
+                  />
+                </TouchableOpacity>
+              )}
+
+              {it?.thumbnail?.includes('application/vnd.ms-excel') && (
+                <TouchableOpacity key={it.ID} onPress={() => showPdfFun(it)}>
+                  <Image
+                    source={require('../../assets/Images/excel.png')}
+                    style={styles.imgStyle}
+                  />
+                </TouchableOpacity>
+              )}
+            </View>
+          ) : (
+            <View style={styles.mainView}>
+              {it?.thumbnail?.includes('video/') ? (
+                <TouchableOpacity
+                  key={it.ID}
+                  onPress={() => NavigateToImage(it)}>
+                  <Image
+                    source={require('../../assets/Images/videoimage.png')}
+                    style={styles.pdfwordIcon}
+                  />
+                </TouchableOpacity>
+              ) : it?.thumbnail?.includes('audio/') ? (
+                <TouchableOpacity
+                  key={it.ID}
+                  onPress={() => NavigateToImage(it)}>
+                  <Image
+                    source={require('../../assets/Images/audio.png')}
+                    style={styles.audio}
+                  />
+                </TouchableOpacity>
+              ) : (
+                <View>
+                  {it?.thumbnail?.includes('text/') ? (
+                    <TouchableOpacity
+                      key={it.ID}
+                      onPress={() => showPdfFun(it)}>
+                      <Image
+                        source={require('../../assets/Images/Notes.png')}
+                        style={styles.imgStyle}
+                      />
+                    </TouchableOpacity>
+                  ) : (
+                    <TouchableOpacity
+                      key={it.ID}
+                      onPress={() => NavigateToImage(it)}>
+                      <Image
+                        source={{uri: it.thumbnail}}
+                        style={WorkFlowStyles.stepattachment}
+                      />
+                    </TouchableOpacity>
+                  )}
+                </View>
+              )}
+            </View>
+          ),
+        )}
         <View>
-          {imagedata.length > 5 && !imageViewExpanded && (
+          {imagedata?.length > 5 && !imageViewExpanded && (
             <TouchableOpacity onPress={() => setimageViewExpanded(true)}>
               <Image
                 source={require('../../assets/Images/elipsehorizontal.png')}
@@ -67,20 +156,82 @@ const WorkFlowAttachments = ({media, data, route}) => {
         </View>
       </View>
       <View>
-        {imageViewExpanded && imagedata.length > 1 && (
+        {imageViewExpanded && imagedata?.length > 1 && (
           <View style={Workorderstyles.expandimagetagView}>
-            {chunkArray(imagedata.slice(5), 5).map((chunk, rowIndex) => (
+            {chunkArray(imagedata?.slice(6), 6).map((chunk, rowIndex) => (
               <View key={rowIndex} style={Workorderstyles.secondimgExpanded}>
-                {chunk.map(it => (
-                  <View style={Workorderstyles.specificImg} key={it.ID}>
-                    <TouchableOpacity onPress={() => NavigateToImage(it)}>
-                      <Image
-                        source={{uri: it.thumbnail}}
-                        style={Workorderstyles.imageStyle}
-                      />
-                    </TouchableOpacity>
-                  </View>
-                ))}
+                {chunk.map(it =>
+                  it?.thumbnail?.includes('application/') ? (
+                    <View>
+                      {it?.thumbnail?.includes('application/pdf') && (
+                        <TouchableOpacity
+                          key={it.ID}
+                          onPress={() => showPdfFun(it)}>
+                          <Image
+                            source={require('../../assets/Images/pdfIcon.png')}
+                            style={styles.pdfImage}
+                          />
+                        </TouchableOpacity>
+                      )}
+                      {it?.thumbnail?.includes('application/msword') && (
+                        <TouchableOpacity
+                          key={it.ID}
+                          onPress={() => showPdfFun(it)}>
+                          <Image
+                            source={require('../../assets/Images/word.png')}
+                            style={styles.pdfwordIcon}
+                          />
+                        </TouchableOpacity>
+                      )}
+                      {it?.thumbnail?.includes('application/vnd.ms-excel') && (
+                        <TouchableOpacity
+                          key={it.ID}
+                          onPress={() => showPdfFun(it)}>
+                          <Image
+                            source={require('../../assets/Images/excel.png')}
+                            style={styles.imgStyle}
+                          />
+                        </TouchableOpacity>
+                      )}
+                    </View>
+                  ) : (
+                    <View style={styles.mainView}>
+                      {it?.thumbnail?.includes('video/') ? (
+                        <TouchableOpacity
+                          key={it.ID}
+                          onPress={() => NavigateToImage(it)}>
+                          <Image
+                            source={require('../../assets/Images/videoimage.png')}
+                            style={styles.pdfwordIcon}
+                          />
+                        </TouchableOpacity>
+                      ) : (
+                        <View>
+                          {it?.thumbnail?.includes('text/') ? (
+                            <TouchableOpacity
+                              key={it.ID}
+                              onPress={() => showPdfFun(it)}>
+                              <Image
+                                source={require('../../assets/Images/Notes.png')}
+                                style={styles.imgStyle}
+                              />
+                            </TouchableOpacity>
+                          ) : (
+                            <TouchableOpacity
+                              key={it.ID}
+                              onPress={() => NavigateToImage(it)}>
+                              {/* onLongPress={() => handleLongPress(it.ID)}> */}
+                              <Image
+                                source={{uri: it.thumbnail}}
+                                style={WorkFlowStyles.stepattachment}
+                              />
+                            </TouchableOpacity>
+                          )}
+                        </View>
+                      )}
+                    </View>
+                  ),
+                )}
               </View>
             ))}
             {imageViewExpanded === true && (
@@ -107,6 +258,16 @@ const WorkFlowAttachments = ({media, data, route}) => {
         Index={imageindex}
         handleImageIndex={handleImageIndex}
       />
+
+      <OriginalandCompressedModal
+        ImageModal={() => setOriginalAndCompressedModalVisible(false)}
+        handleImage={OriginalAndCompressedModalVisible}
+        activeObject={WoImage}
+        customerNum={CustNo}
+        workOrderAttachments={media}
+        SetActiveObject={SetWoImage}
+        handleImageIndex={handleImageIndex}
+      />
     </View>
   );
 };
@@ -114,4 +275,18 @@ const WorkFlowAttachments = ({media, data, route}) => {
 export default WorkFlowAttachments;
 const styles = StyleSheet.create({
   mainView: {flexDirection: FlexProps.DIRECTIONROW},
+  pdfwordIcon: {
+    marginLeft: 3,
+    height: 50,
+    width: 50,
+  },
+  imgStyle: {
+    height: 45,
+    width: 45,
+    marginTop: 3,
+    marginLeft: 3,
+    borderRadius: 5,
+  },
+  pdfImage: {marginLeft: 3, height: 40, width: 40},
+  audio: {height: 38, width: 38},
 });

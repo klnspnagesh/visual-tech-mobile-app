@@ -8,8 +8,9 @@ import {
   JustifyContentProps,
   FontsFamily,
   alignProps,
+  SearchDimensions,
 } from '../../../utils/Values';
-import {WINDOWWIDTH} from '../../../utils/constants';
+
 export const TagSearchStyles = StyleSheet.create({
   mainView: {
     flex: 1,
@@ -36,12 +37,21 @@ export const TagSearchStyles = StyleSheet.create({
     width: 20,
     height: 20,
   },
-  line: {borderBottomWidth: 2, width: WINDOWWIDTH, marginTop: 5},
+  line:{borderBottomWidth: 2, width: SearchDimensions.WIDTH100, marginTop: 5,marginBottom:7},
   searchView: {marginTop: 10, marginBottom: 10},
   tagSearchMsg:{
     textAlign: alignProps.ITEMSCENTER,
     fontSize: FontsValues.SMALL,
     color: Colors.gray_7,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
+  },
+  searchHeaderView: {
+    backgroundColor: Colors.white,
+    marginTop:40,
+  },
+  searchIsEmptyView:{
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    marginTop:10,
   },
 });

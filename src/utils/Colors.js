@@ -1,4 +1,6 @@
 export default {
+  eaeaea: '#eaeaea',
+  OOO: '#000',
   white: '#FFFFFF',
   white2: '#FFF',
   black: '#000000',
@@ -29,6 +31,7 @@ export default {
   red: '#EB5757',
   shadow: '#000',
   grey45: '#E9E9E9',
+  holdColor: '#FFEBEC',
   detailsSearch: '#989a9c',
   details: '#585A5B',
   background: '#FAFAFA',
@@ -76,7 +79,10 @@ export default {
   INBLACK: 'black',
   INWHITE: 'white',
   CHAT_TABS_BGC: '#F3F4F4',
-  DEFAULTGREY:'grey',
-  DEFAULTNONE:'none',
-  DARKREF:'#f0f5f5',
+  DEFAULTGREY: 'grey',
+  DEFAULTNONE: 'none',
+  DARKREF: '#f0f5f5',
+  FEFEFE: '#fefefe',
+  INGRAY: 'gray',
+  AddFields: '#F4F4F4',
 };

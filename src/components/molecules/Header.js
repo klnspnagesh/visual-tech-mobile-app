@@ -1,5 +1,5 @@
-import {StyleSheet, TouchableOpacity, View, Image} from 'react-native';
-import React from 'react';
+import React, {useState} from 'react';
+import {StyleSheet, TouchableOpacity, View, Dimensions} from 'react-native';
 import CustomText from '../atoms/CustomText';
 import CustomIcon from '../atoms/CustomIcon';
 import {
@@ -9,17 +9,28 @@ import {
   HeaderValues,
   alignProps,
   JustifyContentProps,
+  UpdateAppModal,
+  SearchDimensions,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import SettingsModal from '../organisms/SettingsModal';
 import {WINDOWWIDTH, TAGSEARCH} from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Strings from '../../utils/Strings';
-
-const SettingsIcon = '../../assets/Images/Vectorsettings.png';
-const GlobalSearchIcon = '../../assets/Images/GlobalSearch.png';
-const BackArrowIcon = '../../assets/Images/BackArrow.png';
-const FilterMain = '../../assets/Images/FilterIcon.png';
+import { Varaitions } from '../../utils/constants';
+// This code is required for offline sync
+// import {
+//   getUserFromStorageAsync,
+//   removeUserFromStorageAsync,
+// } from '../../services/LocalStorage';
+import {HandleModeChange} from '../../utils/OrientationChange';
+const SettingsIcon = require('../../assets/Images/Vectorsettings.png');
+const GlobalSearchIcon = require('../../assets/Images/GlobalSearch.png');
+const BackArrowIcon = require('../../assets/Images/BackArrow.png');
+//This code is required for offline sync
+// const FilterMain = require('../../assets/Images/FilterIcon.png');
+// const LightDownload = require('../../assets/Images/LightDownload.png');
+// const DarkDownload = require('../../assets/Images/DarkDownload.png');
 
 const Header = ({
   IconWidth,
@@ -32,23 +43,79 @@ const Header = ({
   navigation,
   hideSettings,
   isSearch,
+  tracker,
+  loading,
 }) => {
-  const [SettingsModalVisible, setSettingsModalVisible] = React.useState(false);
+  const [SettingsModalVisible, setSettingsModalVisible] = useState(false);
+  //This code is required for offline sync
+  // const [iconSource, setIconSource] = useState(LightDownload);
+  // const [shouldChangeIcons, setShouldChangeIcons] = useState(loading);
+  // const [preAuthTracker, setPreAuthTracker] = useState(false);
+  let orientation = HandleModeChange();
+
+  // need this code for offline sync and download indicator for future use
+
+  //Need terse commented code for offline sync indicator as well downloader for future ref
+  // useEffect(() => {
+  //   setShouldChangeIcons(loading && preAuthTracker);
+  //   const intervalId = setInterval(async () => {
+  //     const getPreAuthTracker = (await getUserFromStorageAsync(
+  //       'preAuthTracker',
+  //     ))
+  //       ? true
+  //       : false;
+  //     setPreAuthTracker(getPreAuthTracker);
+  //     if (shouldChangeIcons && getPreAuthTracker) {
+  //       setIconSource(prevSource =>
+  //         prevSource === LightDownload ? DarkDownload : LightDownload,
+  //       );
+  //     }
+  //   }, 400); // Change icons every 500 milliseconds
+
+  //   return () => clearInterval(intervalId); // Cleanup interval on component unmount
+  // }, [loading, preAuthTracker, shouldChangeIcons]); // Re-run effect when shouldChangeIcons changes
+
+  const renderSearchIcon = () => {
+    if (headerText === Strings.COMMUNICATION) {
+      return null;
+    }
+
+    if (headerText === Strings.MEDIACENTER) {
+      return <View style={styles.imageReSize} />;
+    }
+
+    return (
+      <TouchableOpacity
+        onPress={() => {
+          SubNavigation({
+            to: TAGSEARCH,
+            params: {action: true, isSearch: isSearch},
+            navigation: navigation,
+          });
+        }}>
+        <CustomIcon
+          imageUrl={GlobalSearchIcon}
+          imageStyle={styles.settingsIcon(IconWidth, IconHeight)}
+        />
+      </TouchableOpacity>
+    );
+  };
+
   return (
-    <View style={styles.container}>
+    <View style={styles.container(orientation)}>
       <View style={headerStyle}>
-        <View style={styles.iconStyle}>
-          {hideSettings ? (
+        <View style={styles.iconStyle(orientation)}>
+          {hideSettings || tracker ? (
             <TouchableOpacity onPress={() => navigation.goBack()}>
               <CustomIcon
-                imageUrl={require(BackArrowIcon)}
+                imageUrl={BackArrowIcon}
                 imageStyle={styles.settingsIcon(23, 23)}
               />
             </TouchableOpacity>
           ) : (
             <TouchableOpacity onPress={() => setSettingsModalVisible(true)}>
               <CustomIcon
-                imageUrl={require(SettingsIcon)}
+                imageUrl={SettingsIcon}
                 imageStyle={styles.settingsIcon(IconWidth, IconHeight)}
               />
             </TouchableOpacity>
@@ -60,29 +127,9 @@ const Header = ({
             text={headerText}
           />
         </View>
-        <View style={styles.iconStyle}>
-          {headerText !== Strings.MEDIACENTER ? (
-            <TouchableOpacity
-              onPress={() => {
-                SubNavigation({
-                  to: TAGSEARCH,
-                  params: {action: true, isSearch: isSearch},
-                  navigation: navigation,
-                });
-              }}>
-              <CustomIcon
-                imageUrl={require(GlobalSearchIcon)}
-                imageStyle={styles.settingsIcon(IconWidth, IconHeight)}
-              />
-            </TouchableOpacity>
-          ) : (
-            <TouchableOpacity>
-              <Image source={require(FilterMain)} style={styles.imageReSize} />
-            </TouchableOpacity>
-          )}
-        </View>
+        <View style={styles.iconStyle(orientation)}>{renderSearchIcon()}</View>
       </View>
-      <View style={styles.borderLine} />
+      <View style={styles.borderLine(orientation)} />
 
       <SettingsModal
         ModalVisible={() => setSettingsModalVisible(false)}
@@ -93,20 +140,27 @@ const Header = ({
   );
 };
 
-export default Header;
-
 const styles = StyleSheet.create({
-  container: {width: HeaderValues.WIDTH, height: HeaderValues.HEIGHT},
-  borderLine: {
-    width: WINDOWWIDTH,
+  container: orientation => ({
+    width:
+      orientation === Varaitions.PORTRAIT
+        ? HeaderValues.WIDTH
+        : Dimensions.get(Varaitions.WINDOW).width,
+    height: HeaderValues.HEIGHT,
+  }),
+  borderLine: orientation => ({
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? Dimensions.get(Varaitions.WINDOW).width
+        : WINDOWWIDTH,
     height: 2,
     backgroundColor: Colors.blue7,
     marginVertical: 5,
-  },
-  iconStyle: {
-    width: '10%',
-    justifyContent: JustifyContentProps.FLEXEND,
-  },
+  }),
+  iconStyle: orientation => ({
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    marginTop: orientation === Varaitions.LANDSCAPE ? UpdateAppModal.MARGNTOP3 : UpdateAppModal.MARGNTOP7,
+  }),
   headerTextStyle: (textColor, textSize) => ({
     color: textColor,
     fontSize: textSize,
@@ -114,7 +168,7 @@ const styles = StyleSheet.create({
     letterSpacing: LettersSpacing.NORMAL,
   }),
   headerVTStyle: {
-    width: '85%',
+    width: SearchDimensions.WIDTH85,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.FLEXEND,
   },
@@ -125,3 +179,5 @@ const styles = StyleSheet.create({
   }),
   imageReSize: {height: 20, width: 20},
 });
+
+export default Header;

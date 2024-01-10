@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import Strings from '../../../utils/Strings';
 import CustomText from '../../../components/atoms/CustomText';
-import CustomTextInput from '../../../components/molecules/CustomTextInput';
+// import CustomTextInput from '../../../components/molecules/CustomTextInput';
 import {WorkFlowModalStyles} from './WorkFlowModalStyles';
 import {IconSizes, ModalPositions} from '../../../utils/Values';
 import RNFS from 'react-native-fs';
@@ -49,14 +49,14 @@ const AttachMediaModal = ({
   const [discription, setDiscription] = React.useState('');
 
   const [loading, setLoading] = React.useState(false);
-  const [titleIsValid, setTitleIsValid] = React.useState(true);
-  const [descriptionIsValid, setDescriptionIsValid] = React.useState(true);
-  const [isNoteWithAttach, setIsNoteWithAttach] = React.useState(false);
+  // const [titleIsValid, setTitleIsValid] = React.useState(true);
+  // const [descriptionIsValid, setDescriptionIsValid] = React.useState(true);
+  // const [isNoteWithAttach, setIsNoteWithAttach] = React.useState(false);
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
     React.useState(false);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
-
+  const [notused] = React.useState(WorkFlowaddNoteFun || notused);
 
   const WorkFlowaddNoteFun = async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
@@ -88,7 +88,6 @@ const AttachMediaModal = ({
 
   const handleimgChange = img => {
     setmediathumbnail([...mediathumbnail, img.thumbnail]);
-
   };
 
   const PostAttachmentMedia = async () => {
@@ -99,7 +98,7 @@ const AttachMediaModal = ({
     base64Data.map(async (item, index) => {
       const inpObj = {
         file_type: item.fileType,
-        filename: item.fileName,
+        filename: workordStepId + '_' + item.fileName,
         content: item.base64,
         technician: JSON.parse(user),
         customer: custNo,
@@ -113,6 +112,9 @@ const AttachMediaModal = ({
       if (res.success) {
         handlenoteimg(res?.data?.attachment);
         indexNo++;
+        handleAttachMediaModal();
+        setBase64Data([]);
+        setLoading(false);
         if (base64Data.length === indexNo) {
         }
       }
@@ -153,33 +155,34 @@ const AttachMediaModal = ({
   }, [photoObj]);
 
   const handleSaveNoteAndAttachment = async () => {
-    let isValid = true;
+    // let isValid = true;
 
-    if (title.length === 0) {
-      setTitleIsValid(false);
-      isValid = false;
-    } else {
-      setTitleIsValid(true);
-    }
+    // if (title.length === 0) {
+    //   setTitleIsValid(false);
+    //   isValid = false;
+    // } else {
+    //   setTitleIsValid(true);
+    // }
 
-    if (discription.length === 0) {
-      setDescriptionIsValid(false);
-      isValid = false;
-    } else {
-      setDescriptionIsValid(true);
-    }
+    // if (discription.length === 0) {
+    //   setDescriptionIsValid(false);
+    //   isValid = false;
+    // } else {
+    //   setDescriptionIsValid(true);
+    // }
+    await PostAttachmentMedia();
 
-    if (base64Data.length === 0) {
-      setIsNoteWithAttach(false);
-    } else {
-      setIsNoteWithAttach(true);
-    }
+    // if (base64Data.length === 0) {
+    //   setIsNoteWithAttach(false);
+    // } else {
+    //   setIsNoteWithAttach(true);
+    // }
 
-    if (isValid) {
-      isNoteWithAttach
-        ? await PostAttachmentMedia()
-        : await WorkFlowaddNoteFun();
-    }
+    // if (isValid) {
+    //   isNoteWithAttach
+    //     ? await PostAttachmentMedia()
+    //     : await WorkFlowaddNoteFun();
+    // }
   };
 
   const combinedImages = [
@@ -273,7 +276,7 @@ const AttachMediaModal = ({
                   </View>
                 </View>
 
-                <View style={WorkFlowModalStyles.errMainView}>
+                {/* <View style={WorkFlowModalStyles.errMainView}>
                   {!titleIsValid && !descriptionIsValid && (
                     <Text style={WorkFlowModalStyles.errtxt}>
                       {Strings.ENTERALLFIELDS}
@@ -318,7 +321,7 @@ const AttachMediaModal = ({
                       placeholder={Strings.ENTERINPDESC}
                     />
                   </View>
-                </View>
+                </View> */}
 
                 <View style={WorkFlowModalStyles.firstView}>
                   {combinedImages.length > 0

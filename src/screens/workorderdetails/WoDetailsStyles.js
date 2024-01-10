@@ -1,4 +1,4 @@
-import {StyleSheet} from 'react-native';
+import {Dimensions, StyleSheet} from 'react-native';
 import Colors from '../../utils/Colors';
 import {
   FontsFamily,
@@ -10,15 +10,19 @@ import {
   paddingValues,
   JustifyContentProps,
   ModalPositions,
+  SearchDimensions,
+  CustModal,
 } from '../../utils/Values';
 import {WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
+import { Varaitions } from '../../utils/constants';
+import Strings from '../../utils/Strings';
 
 export const WoDetailsStyles = StyleSheet.create({
   mainView: {
     flex: 1,
     backgroundColor: Colors.white,
   },
-  collapseHeaderView: {},
+  collapseHeaderView: {marginTop: 5},
   collapseHeaderIconTxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
@@ -27,14 +31,28 @@ export const WoDetailsStyles = StyleSheet.create({
   chevronUpIcon: {marginLeft: 5, marginTop: 8},
   detailsTags: {flexDirection: FlexProps.DIRECTIONROW, marginLeft: 2},
   iconTxtView: {
+    flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
   },
+  DetailsiconTxtView: {
+    flex: 1,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+  },
   iconStyle: {marginTop: 2, marginLeft: 4},
+  DetailIconStyle: {marginTop: 4, height: 20, width: 20},
   headerTextStyle: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: FontsValues.MEDIUM,
     color: Colors.shadow,
     paddingLeft: paddingValues.PADDING_5,
+    marginTop: 1,
+  },
+  headerTextStyle2: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: FontsValues.MEDIUM,
+    color: Colors.shadow,
+    paddingLeft: 10,
     marginTop: 1,
   },
   lineView: {
@@ -45,16 +63,26 @@ export const WoDetailsStyles = StyleSheet.create({
     paddingHorizontal: paddingValues.PADDING_10,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
+    marginTop: 4,
   },
   servicedateView: {
     flexDirection: FlexProps.DIRECTIONROW,
   },
   servicetypeText: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: 14,
+    letterSpacing: 0.5,
+    color: Colors.black3,
+    marginLeft: 5,
+    marginTop: 1,
+  },
+  nameservicetypeText: {
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: FontsValues.SEMIMEDIUM,
     letterSpacing: 0.5,
     color: Colors.black3,
     marginLeft: 5,
+    width: (WINDOWWIDTH * 90) / 100,
   },
   reqDateTxt: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -66,8 +94,14 @@ export const WoDetailsStyles = StyleSheet.create({
   },
   WOtypeTxt: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.SEMIMEDIUM,
+    fontSize: 15,
     color: Colors.details,
+  },
+  WOtypeTxttech: {
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: 13,
+    color: Colors.details,
+    width: 90,
   },
   DetailsRighttagView: {
     height: 20,
@@ -85,7 +119,7 @@ export const WoDetailsStyles = StyleSheet.create({
   },
   DetailsAddImage: {height: 13, width: 13, marginLeft: 4},
   DetailsTagsView: {
-    paddingHorizontal: 3,
+    marginTop: 3,
     flexDirection: FlexProps.DIRECTIONROW,
   },
   firstTagView: {
@@ -136,7 +170,7 @@ export const WoDetailsStyles = StyleSheet.create({
     letterSpacing: 1,
     color: Colors.white,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    textTransform: 'capitalize',
+    textTransform: Strings.CAPS,
     textAlign: JustifyContentProps.CONTENTCENTER,
   },
   tagNameView: {marginTop: 6, marginLeft: 7},
@@ -156,7 +190,11 @@ export const WoDetailsStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     marginTop: 4,
   },
-  eqptView: {alignSelf: alignProps.ITEMSCENTER, marginRight: 10},
+  eqptView: {
+    alignSelf: alignProps.ITEMSCENTER,
+    marginRight: 10,
+    flexDirection: FlexProps.DIRECTIONROW,
+  },
   allTagsTxt: {
     height: 20,
     width: 55,
@@ -166,16 +204,28 @@ export const WoDetailsStyles = StyleSheet.create({
     color: Colors.white,
     marginLeft: 4,
   },
-  descriptionView: {paddingHorizontal: 11},
+  descriptionView: {
+    flex: 1,
+    marginTop: 4,
+    paddingHorizontal: 11,
+    flexDirection: FlexProps.DIRECTIONROW,
+    flexWrap: JustifyContentProps.WRAP,
+  },
+  DetailsdescriptionView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    paddingHorizontal: 11,
+  },
   descTxt: {
+    marginRight: 10,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.SMALL,
+    fontSize: 14,
+    marginTop: 1,
     letterSpacing: LettersSpacing.NORMAL,
     color: Colors.black3,
   },
   bottomView: {marginTop: 10},
   searchView: {
-    width: '95%',
+    width: SearchDimensions.WIDTH95,
     marginTop: 10,
     height: 35,
     flexDirection: FlexProps.DIRECTIONROW,
@@ -193,7 +243,7 @@ export const WoDetailsStyles = StyleSheet.create({
     paddingLeft: paddingValues.PADDING_10,
     height: 44,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    width: '100%',
+    width: CustModal.CALLCHATLOCHEIGHT,
   },
   collapseHeaderbgColor: {backgroundColor: Colors.bgColor},
   noeqptTxt: {
@@ -213,14 +263,16 @@ export const WoDetailsStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   imageIconView: {flexDirection: FlexProps.DIRECTIONROW},
-  notes: {justifyContent: JustifyContentProps.CONTENTCENTER},
+  notes: {
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+  },
   notesMain: {alignSelf: alignProps.ITEMSCENTER, marginRight: 10},
   eqptTxtView: {
     color: Colors.black3,
     fontSize: FontsValues.SMALLSEMI,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: LettersSpacing.EMSMALLWide,
-    textTransform: 'capitalize',
+    textTransform: Strings.CAPS,
   },
   srTxtView: {
     color: Colors.black3,
@@ -375,8 +427,13 @@ export const WoDetailsStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     marginLeft: 2,
   },
+  StepIconNoteView: {
+    flex: 1,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    marginLeft: 2,
+  },
   NotesDetailMainView: {
-    paddingHorizontal: 6,
   },
   imageLeft: {marginLeft: 4},
   apiImage: {flex: 1, flexDirection: FlexProps.DIRECTIONROW},
@@ -391,7 +448,7 @@ export const WoDetailsStyles = StyleSheet.create({
     marginTop: 5,
     flexDirection: FlexProps.DIRECTIONROW,
   },
-  NotesDisplayMainView: {
+  NotesDisplayMainView:{
     marginTop: 5,
     paddingHorizontal: 5,
   },
@@ -403,6 +460,14 @@ export const WoDetailsStyles = StyleSheet.create({
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.black3,
     marginLeft: 10,
+  },
+  StepNoteSubjectView: {
+    width: 100,
+    fontSize: FontsValues.SMALL,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontStyle: FontWeight.NORMAL,
+    letterSpacing: LettersSpacing.EMSMALLWide,
+    color: Colors.black3,
   },
   threeview: {flexDirection: FlexProps.DIRECTIONROW},
   pencilIcon: {color: Colors.black3, marginTop: 2},
@@ -467,18 +532,194 @@ export const WoDetailsStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   oneView: {flexDirection: FlexProps.DIRECTIONROW},
+  stepNoteView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+  },
   itemExpandingView: {marginLeft: 8, marginTop: 1},
+  stepitemExpandingView: {marginLeft: 3, marginTop: 4},
   itemDateView: {marginRight: 5},
-  lineViewNotes: {
+  lineViewNotes: (orientation)=>({
     height: 2,
-    width: (WINDOWWIDTH * 98) / 100,
+    width:orientation === Varaitions.LANDSCAPE ? Dimensions.get(Varaitions.WINDOW).width :  (WINDOWWIDTH * 98) / 100,
     backgroundColor: Colors.grey45,
     marginBottom: 2,
-  },
+  }),
   lineViewNotes2: {
     height: 2,
     width: (WINDOWWIDTH * 84) / 100,
     backgroundColor: Colors.grey45,
   },
-  newVectorIcon: {marginTop:5,marginLeft:3},
+  detailsLocationTop: {marginRight: 15},
+  addTchButtonMainView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEEVENLY,
+    marginTop: 5,
+  },
+  addTchButtonSubView: {
+    justifyContent: alignProps.ITEMSCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    flexDirection: FlexProps.DIRECTIONROW,
+    height: 36,
+    width: 180,
+    borderWidth: 1,
+    borderRadius: 8,
+    backgroundColor: Colors.searchbgColor,
+  },
+  addTchButtonText: {fontSize: 13, color: Colors.black},
+  addTchButtonImg: {height: 20, width: 20},
+  reqEditWoMainView: {
+    justifyContent: alignProps.ITEMSCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    flexDirection: FlexProps.DIRECTIONROW,
+    height: 36,
+    width: 160,
+    borderWidth: 1,
+    borderRadius: 8,
+    backgroundColor: Colors.searchbgColor,
+  },
+  reqEditWoText: {fontSize: 13, color: Colors.black},
+  reqEditWoImg: {height: 20, width: 20},
+  techsMainView: {
+    marginTop: 5,
+    paddingHorizontal: 10,
+    flexDirection: FlexProps.DIRECTIONROW,
+  },
+  techsMainLeft: {marginLeft: 40},
+  techCardView: {
+    height: 42,
+    width: 162,
+    borderWidth: 1,
+    borderRadius: 4,
+    backgroundColor: Colors.white,
+    borderColor: Colors.TXTINPT,
+  },
+  techCardImgView: {
+    flex: 1,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEEVENLY,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  techCardImg: {height: 32, width: 32, borderRadius: 149},
+  techCardName: {fontSize: 12, color: Colors.black},
+  equipMbardImg: {
+    height: 20,
+    width: 20,
+    marginRight: 5,
+    marginTop: 3,
+  },
+  equipMbardSubView: {flexDirection: FlexProps.DIRECTIONROW},
+  equipBorder: {
+    borderColor: Colors.TXTINPT,
+    borderWidth: 1,
+    width: (WINDOWWIDTH * 95) / 100,
+    borderRadius: 8,
+  },
+  quipTchView: {
+    flex: 1,
+    justifyContent: alignProps.ITEMSCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    marginTop: 5,
+  },
+  techCardView2: {
+    flex: 1,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: alignProps.ITEMSCENTER,
+    marginTop: 5,
+  },
+  techCardSubView2: {
+    height: 42,
+    width: 162,
+    borderWidth: 1,
+    borderRadius: 4,
+    backgroundColor: Colors.INWHITE,
+    borderColor: Colors.TXTINPT,
+    marginRight: 5,
+  },
+  techCardMainView2: {
+    flex: 1,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEEVENLY,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  techCardMainView3: {
+    height: 42,
+    width: 162,
+    borderWidth: 1,
+    borderRadius: 4,
+    backgroundColor: Colors.white,
+    borderColor: Colors.TXTINPT,
+  },
+  techCardView3: {
+    flex: 1,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEEVENLY,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  newVectorIcon: {marginTop: 5, marginLeft: 5},
+  newVectorEqptIcon: {marginTop: 5, marginLeft: 8},
+  newPencilIcon: {height: 20, width: 20, marginTop: 5, marginLeft: 8},
+  DetailsStyles: {
+    flex: 1,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+  },
+  iconsView: {marginTop: 4, marginRight: 4},
+  iconsViewchat: {marginTop: 8, marginRight: 4},
+  locationIcon: {marginTop: 2, marginRight: 7},
+  techsView: {
+    paddingHorizontal: 14,
+    marginTop: 4,
+    flexDirection: FlexProps.DIRECTIONROW,
+  },
+  techsborderView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    height: 42,
+    width: 140,
+    borderWidth: 1,
+    borderColor: Colors.TXTINPT,
+    alignItems: alignProps.ITEMSCENTER,
+    borderRadius: 5,
+    justifyContent: JustifyContentProps.SPACEEVENLY,
+  },
+  techImageView: {height: 24, width: 24},
+  eqptViewlatest: {
+    alignSelf: alignProps.ITEMSCENTER,
+    marginRight: 7,
+    flexDirection: FlexProps.DIRECTIONROW,
+  },
+  eqptbordermainView: {
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    marginTop: 7,
+  },
+  eqptborderView: {
+    borderWidth: 1,
+    borderColor: Colors.grey45,
+    width: (WINDOWWIDTH * 97) / 100,
+    borderRadius: 5,
+  },
+  chatImg: {
+    marginTop: 5.5,
+    height: 19,
+    width: 20,
+    marginLeft: 10,
+  },
+  Notes: {
+    flex: 1,
+    flexDirection: FlexProps.DIRECTIONROW,
+  },
+  communicationadd: {
+    alignSelf: alignProps.ITEMSCENTER,
+    marginRight: 7,
+    flexDirection: FlexProps.DIRECTIONROW,
+  },
+  collapseNotes: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: FontsValues.MEDIUM,
+    color: Colors.shadow,
+    paddingLeft: 8,
+    marginTop: 1,
+  },
+  forwardArrowView: {marginTop: 5, height: 20, marginLeft: 5},
 });

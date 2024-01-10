@@ -1,32 +1,57 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../../utils/Colors';
-import {FontsFamily, FontsValues} from '../../../../utils/Values';
+import {
+  AttachmentDimensions,
+  FlexProps,
+  FontsFamily,
+  FontsValues,
+  JustifyContentProps,
+  alignProps,
+} from '../../../../utils/Values';
 
 export const StatusOptionModalStyle = StyleSheet.create({
-  statusIcon: {paddingVertical: 5, paddingRight: 5},
+  statusTextIcon: {
+    width: 15,
+    height: 15,
+    resizeMode: AttachmentDimensions.AttachmentDimensions,
+    paddingRight: 30,
+  },
+  statusIcon: {
+    paddingVertical: 5,
+    paddingRight: 5,
+  },
   statusText: {
     color: Colors.shadow,
-    fontSize: FontsValues.SEMIMEDIUM,
+    fontSize: FontsValues.SMALL,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     paddingHorizontal: 10,
     paddingVertical: 5,
   },
   statusView: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
+    height: 36,
+    width: '100%',
+    alignSelf: alignProps.FLEXEND,
+    borderWidth: 1,
+    borderColor: Colors.lightGrey,
+    borderRadius: 10,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
     backgroundColor: Colors.customTxInpts,
-    alignItems: 'center',
-    alignSelf: 'flex-end',
-    borderRadius: 8,
   },
-  modalParent: {height: 150, justifyContent: 'space-around'},
+  modalParent: {height: 190, justifyContent: JustifyContentProps.SPACEAROUND},
   modalView: {
     height: 150,
-    width: 110,
-    alignSelf: 'flex-end',
-    marginTop: 140,
-    marginRight: 5,
+    width: '34%',
+    alignSelf: alignProps.FLEXEND,
+    marginTop: 80,
+    // marginRight: 5,
   },
-  mainView: {width: '90%', height: 190, justifyContent: 'center'},
+  mainView: {
+    width: '95%',
+    height: 190,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignSelf: alignProps.SELFCENTER,
+  },
   container: {flex: 1, backgroundColor: 'rgba(0,0,0,0.5)'},
 });

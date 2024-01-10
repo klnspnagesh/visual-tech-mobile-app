@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useState} from 'react';
 import {View, Modal, TouchableOpacity, Text, StyleSheet} from 'react-native';
 
 import {
@@ -13,6 +13,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
 import {WINDOWWIDTH} from '../../utils/constants';
+import Loader from '../../utils/Loader';
 
 const CameraModal = ({
   handleCameraModal,
@@ -24,6 +25,18 @@ const CameraModal = ({
   cameraFlip,
 }) => {
   const cameraRef = React.useRef(null);
+  const [loading, setLoading] = useState(false);
+
+  const capturePhoto = async camera => {
+    try {
+      setLoading(true); // Show loader
+      await takePicture(camera);
+    } catch (error) {
+      console.error('Error capturing photo:', error);
+    } finally {
+      setLoading(false); // Hide loader regardless of success or failure
+    }
+  };
 
   return (
     <View>
@@ -69,11 +82,13 @@ const CameraModal = ({
                 </View>
 
                 <View style={styles.buttonsView}>
-                  <View style={styles.capture}>
-                    <TouchableOpacity onPress={() => takePicture(camera)}>
+                  <TouchableOpacity
+                    style={styles.capture}
+                    onPress={() => capturePhoto(camera)}>
+                    <View>
                       <Text style={styles.cancelbutton}>{Strings.CAPTURE}</Text>
-                    </TouchableOpacity>
-                  </View>
+                    </View>
+                  </TouchableOpacity>
 
                   <View style={styles.capture}>
                     <TouchableOpacity onPress={handleCameraModal}>
@@ -81,6 +96,12 @@ const CameraModal = ({
                     </TouchableOpacity>
                   </View>
                 </View>
+
+                {loading && (
+                  <View style={styles.loaderContainer}>
+                    <Loader />
+                  </View>
+                )}
               </View>
             );
           }}
@@ -133,5 +154,15 @@ const styles = StyleSheet.create({
     top: '8%',
     right: '2%',
     borderRadius: 50,
+  },
+  loaderContainer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
   },
 });

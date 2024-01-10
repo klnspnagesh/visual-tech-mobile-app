@@ -17,7 +17,7 @@ const SoStatusModal = ({handleNewStatusPush, ...props}) => {
   const handleNewStatus = async () => {
     const res = await wostatusasync(props.sono, Status.IN_PROGRESS);
     if (res?.success) {
-      handleNewStatusPush(Status.IN_PROGRESS);
+      handleNewStatusPush(res);
     }
     props.props();
   };

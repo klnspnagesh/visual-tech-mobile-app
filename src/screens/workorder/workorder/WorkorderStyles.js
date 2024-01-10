@@ -8,14 +8,17 @@ import {
   alignProps,
   FontWeight,
   JustifyContentProps,
+  SearchDimensions,
 } from '../../../utils/Values';
 import {WINDOWWIDTH} from '../../../utils/constants';
+import Strings from '../../../utils/Strings';
 
 const Workorderstyles = StyleSheet.create({
   mainView: {
     flex: 1,
     backgroundColor: Colors.white,
   },
+  addressView: {paddingHorizontal: 5},
   custView: {width: 105},
   subView: {flex: 1},
   header3Views: {
@@ -124,15 +127,18 @@ const Workorderstyles = StyleSheet.create({
     color: Colors.red,
     letterSpacing: LettersSpacing.EMSMALLWide,
   },
-  woView: {
+  woView: orientation => ({
     alignSelf: alignProps.SELFCENTER,
     marginTop: 10,
-    borderWidth: 2,
+    borderWidth: 1.5,
     borderColor: Colors.bgColor,
-    width: (WINDOWWIDTH * 96) / 100,
+    width:
+      orientation === Strings.LANDSCAPE
+        ? SearchDimensions.WIDTH96
+        : (WINDOWWIDTH * 96) / 100,
     borderRadius: 10,
     paddingVertical: 5,
-  },
+  }),
   woNameText: {
     fontSize: FontsValues.MEDIUM,
     color: Colors.black2,
@@ -142,11 +148,11 @@ const Workorderstyles = StyleSheet.create({
   },
   customerText: {
     fontSize: FontsValues.SMALL,
-    color: Colors.Icon_black,
+    color: Colors.LibText,
     letterSpacing: LettersSpacing.NORMAL,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.blue7,
+    // borderBottomWidth: 1,
+    // borderBottomColor: Colors.blue7,
   },
   reqDate: {
     marginRight: 10,
@@ -184,6 +190,12 @@ const Workorderstyles = StyleSheet.create({
   expandimagetagView: {
     flexDirection: FlexProps.DIRECTIONROW,
     marginLeft: 5,
+    width: '90%',
+    flexWrap: 'wrap',
+  },
+  mainexpandimagetagView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    // marginLeft: 5,
     width: '90%',
     flexWrap: 'wrap',
   },
@@ -238,6 +250,7 @@ const Workorderstyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 5,
+    width: 80,
   },
   statusInProgress: {
     backgroundColor: Colors.inprgsStatusbg,
@@ -247,6 +260,7 @@ const Workorderstyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 5,
+    width: 80,
   },
   statusToDo: {
     backgroundColor: Colors.todostatusbgColor,
@@ -256,15 +270,17 @@ const Workorderstyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 5,
+    width: 80,
   },
   statusHold: {
-    backgroundColor: Colors.red,
+    backgroundColor: Colors.holdColor,
     marginLeft: 3,
     height: 20,
-    width: 96,
+    paddingHorizontal: 10,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 5,
+    width: 80,
   },
   statusCompletedtxt: {
     color: Colors.cmptdStatustxt,
@@ -288,7 +304,7 @@ const Workorderstyles = StyleSheet.create({
     fontWeight: FontWeight.BOLD,
   },
   statusHoldtxt: {
-    color: Colors.white,
+    color: Colors.red,
     fontSize: FontsValues.VERYSMALL,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     letterSpacing: LettersSpacing.EMTIGHT,
@@ -308,7 +324,11 @@ const Workorderstyles = StyleSheet.create({
   specificImg: {paddingLeft: 4.5},
   mediaspecificImg: {paddingHorizontal: 4, paddingVertical: 2},
   imgExpanded: {flexDirection: FlexProps.DIRECTIONROW, marginTop: 2},
-  secondimgExpanded: {flexDirection: FlexProps.DIRECTIONROW, marginTop: 5},
+  secondimgExpanded: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    marginTop: 5,
+    marginRight: 10,
+  },
   tagFirstView: {marginLeft: 2, marginTop: 1},
   ChevronupIcon: {marginTop: 8},
   contact: {
@@ -384,7 +404,7 @@ const Workorderstyles = StyleSheet.create({
     color: Colors.white,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     textTransform: 'capitalize',
-    textAlign: 'center',
+    textAlign: alignProps.ITEMSCENTER,
   },
   custNameView: {marginLeft: 3},
   threeIconsRow: {flexDirection: FlexProps.DIRECTIONROW},
@@ -393,18 +413,21 @@ const Workorderstyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
   },
-  lastIconView: {marginTop: 2},
+  lastIconView: {marginTop: 0},
   mediaImageStyle: {
-    height: 100,
-    width: 100,
+    height: 50,
+    width: 50,
     resizeMode: 'cover',
     borderRadius: 5,
   },
   newView: {
-    height: 108,
+    height: 50,
+    // height: 108,
     justifyContent: JustifyContentProps.FLEXEND,
   },
   newViewTop: {marginTop: 5},
   newSubView: {paddingHorizontal: 10, paddingVertical: 2},
+  mBordImg: {height: 24, width: 24, marginRight: 5},
+  mBordView: {flexDirection: FlexProps.DIRECTIONROW},
 });
 export default Workorderstyles;

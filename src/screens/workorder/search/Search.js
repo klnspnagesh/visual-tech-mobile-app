@@ -1,9 +1,17 @@
-import {TextInput,StyleSheet, View} from 'react-native';
+import {TextInput, StyleSheet, View} from 'react-native';
 import React from 'react';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {SearchStyles} from './SearchStyles';
 import Colors from '../../../utils/Colors';
-import { AttachmentDimensions, FontsFamily, IconNames, IconSizes, JustifyContentProps, LettersSpacing, alignProps } from '../../../utils/Values';
+import {
+  AttachmentDimensions,
+  FontsFamily,
+  IconNames,
+  IconSizes,
+  JustifyContentProps,
+  LettersSpacing,
+  alignProps,
+} from '../../../utils/Values';
 import CustomIcon from '../../../components/atoms/CustomIcon';
 const GlobalSearchIcon = '../../../assets/Images/GlobalSearch.png';
 
@@ -27,11 +35,30 @@ const Search = ({
   isSearch,
 }) => {
   return (
-    <View style={[SearchStyles.container(width, height), { backgroundColor, borderWidth, borderColor,borderBottomColor,borderBottomWidth }, containerStyle]}>
-     {isIconVisible && isSearch === undefined ? <Icon name={IconNames.SEARCH} size={IconSizes.SEMISMALL} color={iconColor || Colors.black2} /> :  <CustomIcon
-                imageUrl={require(GlobalSearchIcon)}
-                imageStyle={styles.settingsIcon(IconSizes.SMALL, IconSizes.SMALL)}
-              />}
+    <View
+      style={[
+        SearchStyles.container(width, height),
+        {
+          backgroundColor,
+          borderWidth,
+          borderColor,
+          borderBottomColor,
+          borderBottomWidth,
+        },
+        containerStyle,
+      ]}>
+      {isIconVisible && isSearch === undefined ? (
+        <Icon
+          name={IconNames.SEARCH}
+          size={IconSizes.SEMISMALL}
+          color={iconColor || Colors.black2}
+        />
+      ) : (
+        <CustomIcon
+          imageUrl={require(GlobalSearchIcon)}
+          imageStyle={styles.settingsIcon(IconSizes.SMALL, IconSizes.SMALL)}
+        />
+      )}
       <TextInput
         value={value}
         onChangeText={onChangeText}

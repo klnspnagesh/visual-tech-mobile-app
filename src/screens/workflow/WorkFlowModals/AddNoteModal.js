@@ -15,6 +15,9 @@ import {ModalProperties} from '../../../utils/constants';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {addWorkFlowNotesAsync} from '../../../services/NotesService';
 import LoginStyles from '../../login/LoginStyles';
+import db from '../../../sqlDatabase/SqliteMainDb';
+import {getnotesDetails} from '../../../sqlDatabase/LocalDbComponents/DbNotes';
+import NetInfo from '@react-native-community/netinfo';
 
 const AddNoteModal = ({
   handleAddNoteModal,
@@ -22,47 +25,194 @@ const AddNoteModal = ({
   route,
   Item,
   handleAddedNote,
+  noteState,
 }) => {
   const {sono} = route.params;
 
   const workordStepId = Item.workorder_step_id;
   const workordworkFlowId = Item.work_order_workflow_id;
-  const [title, setTitle] = React.useState('');
-  const [discription, setDiscription] = React.useState('');
+  const [discription, setDiscription] = React.useState(
+    Item?.notes[0]?.content ? Item?.notes[0]?.content : '',
+  );
   const [isvalid, setisvalid] = React.useState(false);
   const [errTxt, seterrTxt] = React.useState('');
+  const [internetConnection, setinternetConnection] = React.useState(false);
 
-  const WorkFlowaddNoteFun = async () => {
+  NetInfo.fetch().then(state => {
+    // setConnectionStatus(state.type);
+    setinternetConnection(state.isConnected);
+  });
+
+  const WorkFlowaddNoteFun = async ItemObj => {
+    let note_id = 0;
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const Input = {
       content: discription,
-      title: title,
+      title: user,
       technician: user,
     };
-    if (title.length === 0 || discription.length === 0) {
+    if (discription.length === 0) {
       setisvalid(true);
     } else {
-      try {
-        const res = await addWorkFlowNotesAsync(
-          sono,
-          workordworkFlowId,
-          workordStepId,
-          user,
-          Input,
-        );
-        if (res?.success) {
-          handleAddNoteModal();
-          setDiscription('');
-          setTitle('');
-          setisvalid(false);
-          handleAddedNote(res.data);
-        } else {
-          setisvalid(true);
-          seterrTxt(res.reason);
-        }
-      } catch (err) {}
+      if (internetConnection) {
+        try {
+          const res = await addWorkFlowNotesAsync(
+            sono,
+            workordworkFlowId,
+            workordStepId,
+            user,
+            Input,
+          );
+          if (res?.success) {
+            ItemObj.notes = [];
+            ItemObj.notes.push(Input);
+            handleAddNoteModal();
+            // setDiscription('');
+            note_id = res?.data?.id;
+            setisvalid(false);
+            handleAddedNote(res.data);
+          } else {
+            setisvalid(true);
+            seterrTxt(res.reason);
+          }
+        } catch (err) {}
+      }
+
+      const notesFinalArray = await getnotesDetails(
+        sono,
+        ItemObj.work_order_workflow_id,
+        ItemObj.workorder_step_id,
+      );
+
+      if (notesFinalArray.length === 0) {
+        return new Promise((resolve, reject) => {
+          try {
+            db.transaction(tx => {
+              tx.executeSql(
+                'SELECT * FROM notes where workorder_workflow_id=? and workorder_step_id=?',
+                [ItemObj.work_order_workflow_id, ItemObj.workorder_step_id],
+                (txnotes, results) => {
+                  if (results.rows.length === 0) {
+                    txnotes.executeSql(
+                      'INSERT INTO notes(wrk_ord_nbr, owner, content, title,workorder_workflow_id,workorder_step_id,workflow_id,step_id) VALUES (?, ?, ?, ?, ?,?,?,?)',
+                      [
+                        sono,
+                        user,
+                        discription,
+                        '',
+                        ItemObj.work_order_workflow_id,
+                        ItemObj.workorder_step_id,
+                        ItemObj.workflow_id,
+                        ItemObj.workflow_step_id,
+                      ],
+                      async (txinsert, notesresults) => {
+                        if (notesresults.rowsAffected > 0) {
+                          txinsert.executeSql(
+                            'INSERT INTO Transactions(table_name, transaction_type, index_id, server_sync, server_id) VALUES(?,?,?,?,?)',
+                            ['notes', 'add', notesresults.insertId, 1, note_id],
+                            (txtran, res) => {},
+                          );
+
+                          const notesFinalArr = await getnotesDetails(
+                            sono,
+                            ItemObj.work_order_workflow_id,
+                            ItemObj.workorder_step_id,
+                          );
+
+                          handleAddNoteModal();
+                          // setDiscription('');
+                          setisvalid(false);
+                          handleAddedNote(notesFinalArr[0], ItemObj);
+                        } else {
+                          setisvalid(true);
+                          // seterrTxt(res.reason);
+                        }
+                      },
+                      error => {
+                        reject(error); // Reject the promise in case of an error
+                      },
+                    );
+                  }
+                },
+              );
+            });
+          } catch (error) {
+            reject(error); // Reject the promise in case of an error
+          }
+        });
+      } else {
+        return new Promise((resolve, reject) => {
+          try {
+            db.transaction(tx => {
+              tx.executeSql(
+                'UPDATE notes SET content = ? WHERE wrk_ord_nbr = ? AND workorder_workflow_id = ? AND workorder_step_id = ?',
+                [
+                  discription,
+                  sono,
+                  ItemObj.work_order_workflow_id,
+                  ItemObj.workorder_step_id,
+                ],
+                async (txNupdate, results) => {
+                  if (results.rowsAffected > 0) {
+                    txNupdate.executeSql(
+                      'SELECT * FROM notes WHERE wrk_ord_nbr = ? AND workorder_workflow_id = ? AND workorder_step_id = ?',
+                      [
+                        sono,
+                        ItemObj.work_order_workflow_id,
+                        ItemObj.workorder_step_id,
+                      ],
+                      (txSnotes, selectresults) => {
+                        for (let i = 0; i < selectresults.rows.length; ++i) {
+                          let Unote_id = selectresults.rows.item(i).id;
+                          txSnotes.executeSql(
+                            'UPDATE transactions SET transaction_type = ? WHERE index_id = ? AND table_name = ?',
+                            ['edit', Unote_id, 'notes'],
+                            async (txTU, resultsss) => {
+                              txTU.executeSql(
+                                'Select * from transactions where index_id = ? AND table_name = ?',
+                                [Unote_id, 'notes'],
+                                (txTS, res) => {},
+                              );
+                            },
+                          );
+
+                          //  temp.push(results.rows.item(i));
+                          //  return temp;
+                        }
+
+                        // setuser_id(temp.id);
+                        // setUserListItems(temp);
+                      },
+                    );
+                    ///notes insertion
+                    const notesFinArray = await getnotesDetails(
+                      sono,
+                      ItemObj.work_order_workflow_id,
+                      ItemObj.workorder_step_id,
+                    );
+
+                    handleAddNoteModal();
+                    // setDiscription('');
+                    setisvalid(false);
+                    handleAddedNote(notesFinArray[0], ItemObj);
+                  } else {
+                    setisvalid(true);
+                    // seterrTxt(res.reason);
+                  }
+                },
+                error => {
+                  reject(error); // Reject the promise in case of an error
+                },
+              );
+            });
+          } catch (error) {
+            reject(error); // Reject the promise in case of an error
+          }
+        });
+      }
     }
   };
+
   return (
     <View>
       <Modal
@@ -76,11 +226,11 @@ const AddNoteModal = ({
           <View style={WorkFlowModalStyles.centeredViewaddnote}>
             <TouchableWithoutFeedback
               style={WorkFlowModalStyles.addnotemodalView}>
-              <View style={WorkFlowModalStyles.addnotemodalView}>
+              <View style={WorkFlowModalStyles.addnotemodalView(isvalid)}>
                 <View style={WorkFlowModalStyles.txtView}>
                   <CustomText
                     txtStyle={WorkFlowModalStyles.headertextaddnote}
-                    text={Strings.NEWNOTE}
+                    text={noteState ? Strings.EDITNOTE : Strings.NEWNOTE}
                   />
                   <TouchableOpacity onPress={handleAddNoteModal}>
                     <Image
@@ -89,26 +239,30 @@ const AddNoteModal = ({
                     />
                   </TouchableOpacity>
                 </View>
-                <View>
-                  {isvalid === true &&
-                  (title.length === 0 || discription.length === 0) ? (
+                {
+                  isvalid === true && (
                     <View style={LoginStyles.errorTextView}>
                       <CustomText
                         txtStyle={LoginStyles.errorText}
-                        text={Strings.FIELDSNOTEMPTY}
+                        text={
+                          discription.length === 0
+                            ? Strings.FIELDSNOTEMPTY
+                            : errTxt
+                        }
                       />
                     </View>
-                  ) : (
-                    <View style={LoginStyles.errorTextView}>
-                      <CustomText
-                        txtStyle={LoginStyles.errorText}
-                        text={errTxt}
-                      />
-                    </View>
-                  )}
-                </View>
+                  )
+                  // : (
+                  //   <View style={LoginStyles.errorTextView}>
+                  //     <CustomText
+                  //       txtStyle={LoginStyles.errorText}
+                  //       text={errTxt}
+                  //     />
+                  //   </View>
+                  // )
+                }
                 <View style={WorkFlowModalStyles.customTxtInptView}>
-                  <CustomTextInput
+                  {/* <CustomTextInput
                     style={WorkFlowModalStyles.customtxtnpttitleTxt}
                     multiline
                     placeholder={Strings.ENTERINPTTITLE}
@@ -117,7 +271,7 @@ const AddNoteModal = ({
                       setTitle(text);
                       setisvalid(false);
                     }}
-                  />
+                  /> */}
 
                   <CustomTextInput
                     style={WorkFlowModalStyles.customtxtnptdescTxt}
@@ -135,7 +289,7 @@ const AddNoteModal = ({
                       btnStyle={WorkFlowModalStyles.addnotecustomButton2}
                       text={Strings.SAVE}
                       textStyle={WorkFlowModalStyles.addnotebuttonText2}
-                      onClick={WorkFlowaddNoteFun}
+                      onClick={() => WorkFlowaddNoteFun(Item)}
                     />
                     <CustomButton
                       btnStyle={WorkFlowModalStyles.customButtonaddnote}

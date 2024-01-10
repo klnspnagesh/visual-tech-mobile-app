@@ -50,6 +50,7 @@ import {readMailsFromCust} from '../../../services/AuthService';
 import CommunicationList from '../../communication/CommunicationList/CommunicationList';
 import CustomText from '../../../components/atoms/CustomText';
 import {getCustomerInfoAsync} from '../../../services/WorkOrderService';
+import {SubNavigation} from '../../../navigation/SubNavigation';
 
 const CustInfo = ({route, navigation}) => {
   const isFocused = useIsFocused();
@@ -397,7 +398,14 @@ const CustInfo = ({route, navigation}) => {
                     </View>
 
                     <View style={WoDetailsStyles.eqptView}>
-                      <TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() => {
+                          SubNavigation({
+                            to: Strings.CUST_WO_HISTORY,
+                            params: {custNo: route?.params?.custNo},
+                            navigation: navigation,
+                          });
+                        }}>
                         <Image
                           source={require('../../../assets/Images/ForwardArrow.png')}
                         />
@@ -528,7 +536,7 @@ const CustInfo = ({route, navigation}) => {
                       <View>
                         <View style={WoDetailsStyles.imagesView}>
                           <View style={WoDetailsStyles.apiImage}>
-                            {item.attachments.slice(0, 5).map(it => (
+                            {item?.attachments?.slice(0, 5).map(it => (
                               <View style={WoDetailsStyles.imageLeft}>
                                 <TouchableOpacity>
                                   <Image
@@ -540,7 +548,7 @@ const CustInfo = ({route, navigation}) => {
                               </View>
                             ))}
                             <View>
-                              {item.attachments.length > 5 && (
+                              {item?.attachments?.length > 5 && (
                                 <TouchableOpacity>
                                   <Image
                                     source={require('../../../assets/Images/elipsehorizontal.png')}
@@ -552,7 +560,7 @@ const CustInfo = ({route, navigation}) => {
                           </View>
                         </View>
                       </View>
-                      {item.attachments.length > 1 && (
+                      {item?.attachments?.length > 1 && (
                         <View style={WoDetailsStyles.imagetagView}>
                           {chunkArray(item.attachments.slice(6), 6).map(
                             (chunk, rowIndex) => (

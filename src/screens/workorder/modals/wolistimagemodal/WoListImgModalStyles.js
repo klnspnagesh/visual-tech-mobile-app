@@ -22,9 +22,23 @@ export const WoListImgModalStyles = StyleSheet.create({
   modalView: {
     margin: 20,
     backgroundColor: Colors.white,
-    // marginTop: 10,
     shadowColor: Colors.shadow,
-    height: (WINDOWHEIGHT * 68) / 100,
+    height: (WINDOWHEIGHT * 70) / 100,
+    width: (WINDOWWIDTH * 95) / 100,
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    borderRadius: 16,
+  },
+  CompressedmodalView: {
+    margin: 20,
+    backgroundColor: Colors.white,
+    shadowColor: Colors.shadow,
+    height: (WINDOWHEIGHT * 90) / 100,
     width: (WINDOWWIDTH * 95) / 100,
     shadowOffset: {
       width: 0,
@@ -52,17 +66,13 @@ export const WoListImgModalStyles = StyleSheet.create({
     marginTop: 7,
   },
   mainImgView: {
-    // justifyContent: JustifyContentProps.CONTENTCENTER,
-    // alignItems: alignProps.ITEMSCENTER,
     flex: 1,
-    flexDirection: 'row',
+    flexDirection: FlexProps.DIRECTIONROW,
   },
   bottomView: {
     flexDirection: FlexProps.DIRECTIONROW,
     paddingHorizontal: 20,
-    justifyContent: JustifyContentProps.SPACEAROUND,
-    // marginTop: 10,
-    marginBottom: 10,
+    marginBottom: 18,
   },
   opnLibView: {
     height: 30,
@@ -72,7 +82,7 @@ export const WoListImgModalStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     flexDirection: FlexProps.DIRECTIONROW,
-    borderColor: 'black',
+    borderColor: Colors.black3,
     borderWidth: 1,
   },
   libImgView: {
@@ -95,7 +105,7 @@ export const WoListImgModalStyles = StyleSheet.create({
     width: 36,
     borderRadius: IconSizes.SEMISMALL,
     backgroundColor: '#B2BEB5',
-    alignSelf: 'center',
+    alignSelf: alignProps.ITEMSCENTER,
     padding: paddingValues.PADDING_2,
   },
 });

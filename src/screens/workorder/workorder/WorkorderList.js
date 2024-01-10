@@ -12,10 +12,10 @@ const WorkorderList = ({workorderList, params, navigation}) => {
         <FlatList
           data={workorderList}
           keyExtractor={item => item?.id?.toString()}
-          initialNumToRender={10}
+          initialNumToRender={5}
           renderItem={({item}) => {
             if (!item) {
-              return null; // Skip rendering null items
+              return null;
             }
             return (
               <WoList item={item} params={params} navigation={navigation} />

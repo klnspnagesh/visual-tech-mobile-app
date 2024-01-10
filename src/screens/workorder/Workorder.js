@@ -6,10 +6,12 @@ import Filters from '../workorder/filters/Filters';
 import WorkorderList from '../workorder/workorder/WorkorderList';
 import Search from './search/Search';
 import {workorderListAsync} from '../../services/AuthService';
-import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import StatusOptionModal from '../workorder/modals/statusoptionmodal/StatusOptionModal';
 import Loader from '../../utils/Loader';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import {
+  getUserFromStorageAsync,
+  removeUserFromStorageAsync,
+} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
 import moment from 'moment';
@@ -19,18 +21,35 @@ import {
   IconSizes,
   SearchDimensions,
 } from '../../utils/Values';
-import {FilterDate} from '../../utils/constants';
 import {useIsFocused} from '@react-navigation/native';
+import NetInfo from '@react-native-community/netinfo';
+import SelectDateModal from './workorder/modals/SelectDateModal';
+import {FilterDate} from '../../utils/constants';
 
 const Workorder = ({navigation, route}) => {
+  const [internetConnection, setinternetConnection] = React.useState(true);
   const [workOrderList, setWorkOrderList] = useState([]);
   const [woListforFilter, setWoListforFilter] = useState([]);
+  const [wOStatusList, setWOStatusList] = useState([]);
+
   const [woNumFilter, setWoNumFilter] = useState(false);
-  const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [statusModal, setStausModal] = useState(false);
   const [loading, setLoading] = React.useState(true);
   const [search, setSearch] = useState('');
   const isFocused = useIsFocused();
+  const [selectDateModalVisible, setSelectDateModalVisible] =
+    React.useState(false);
+  const [start, setStart] = React.useState(moment().format(FilterDate));
+  const [end, setEnd] = React.useState(moment().format(FilterDate));
+
+  const handleSelectedDates = (startDate, endDate) => {
+    filterWorkOrdersByDateRange(startDate, endDate);
+    setSelectDateModalVisible(false);
+  };
+
+  NetInfo.fetch().then(state => {
+    setinternetConnection(state.isConnected);
+  });
 
   const searchFilterFunction = text => {
     const lowercaseText = text.toLowerCase();
@@ -50,12 +69,21 @@ const Workorder = ({navigation, route}) => {
 
   const getWorkOrdersList = useCallback(async () => {
     setLoading(true);
-    const user = await getUserFromStorageAsync(Strings.EMPID);
-    const res = await workorderListAsync(user);
-    setWorkOrderList(res.WorkOrderList);
-    setWoListforFilter(res.WorkOrderList);
-    setLoading(false);
-  }, []);
+    if (internetConnection) {
+      const EWDateL = await getUserFromStorageAsync('EWDate');
+      const LSDateL = await getUserFromStorageAsync('LSDate');
+      filterWorkOrdersByDateRange(
+        EWDateL ? EWDateL : start,
+        LSDateL ? LSDateL : end,
+      );
+      await removeUserFromStorageAsync('preAuthTracker');
+    } else {
+      const user = await getUserFromStorageAsync(Strings.EMPID);
+      const res = await workorderListAsync(user, end, start);
+      setWorkOrderList(res.WorkOrderList);
+      setLoading(false);
+    }
+  }, [end, filterWorkOrdersByDateRange, internetConnection, start]);
 
   useEffect(() => {
     setSearch('');
@@ -63,7 +91,7 @@ const Workorder = ({navigation, route}) => {
   }, [getWorkOrdersList, isFocused]);
 
   const sortList = typeofSort => {
-    const sortedWList = [...woListforFilter].sort(function (a, b) {
+    const sortedWList = [...workOrderList].sort(function (a, b) {
       setWoNumFilter(!woNumFilter);
       return typeofSort === 'asc' ? a.id - b.id : b.id - a.id;
     });
@@ -74,26 +102,27 @@ const Workorder = ({navigation, route}) => {
   };
 
   const hideDatePicker = () => {
-    setDatePickerVisibility(!isDatePickerVisible);
-  };
-
-  const handleConfirm = date => {
-    const sortWOByDate = [...woListforFilter].filter(
-      item =>
-        moment(item.request_date).format(FilterDate) ===
-          moment(date).format(FilterDate) && item,
-    );
-    setWorkOrderList(sortWOByDate);
-    hideDatePicker();
+    setSelectDateModalVisible(!selectDateModalVisible);
   };
 
   const hadleStatus = () => {
     setStausModal(true);
   };
 
-  const handleWOListByStatus = status => {
+  const handleWOListByStatus = async status => {
+    setWOStatusList(status, () => {
+      filterWorkOrdersByDateRange(start, end);
+    });
+    let workOrderArr = [];
+    const user = await getUserFromStorageAsync(Strings.EMPID);
     if (status.length > 0) {
-      const WoListByStatus = [...woListforFilter].filter(item =>
+      if (start && end) {
+        const res = await workorderListAsync(user, end, start);
+        workOrderArr = res.WorkOrderList;
+      } else {
+        workOrderArr = [...workOrderList];
+      }
+      const WoListByStatus = workOrderArr.filter(item =>
         status.includes(item.status),
       );
       setWorkOrderList(WoListByStatus);
@@ -101,6 +130,33 @@ const Workorder = ({navigation, route}) => {
       setWorkOrderList(woListforFilter);
     }
   };
+
+  const filterWorkOrdersByDateRange = useCallback(
+    async (startDate, endDate) => {
+      if (startDate === null && endDate === null) {
+        getWorkOrdersList();
+      } else {
+        setStart(startDate);
+        setEnd(endDate);
+        setLoading(true);
+        const user = await getUserFromStorageAsync(Strings.EMPID);
+        const res = await workorderListAsync(user, endDate, startDate);
+        const sorted = res.WorkOrderList?.sort((a, b) => b?.id - a?.id);
+        if (wOStatusList.length > 0) {
+          const WoListByStatus = res.WorkOrderList.filter(item =>
+            wOStatusList.includes(item.status),
+          );
+          setWorkOrderList(WoListByStatus);
+        } else {
+          setWorkOrderList(sorted);
+        }
+        setWoListforFilter(sorted);
+        setLoading(false);
+      }
+    },
+
+    [getWorkOrdersList, wOStatusList],
+  );
 
   return (
     <SafeAreaView style={Workorderstyles.mainView}>
@@ -112,7 +168,7 @@ const Workorder = ({navigation, route}) => {
         textColor={Colors.shadow}
         textSize={FontsValues.SEMILARGE}
         navigation={navigation}
-        isSearch={'GLOBAL_SEARCH'}
+        loading={loading}
       />
       <Filters
         handleWOnumberfilter={handleWOFilter}
@@ -140,11 +196,11 @@ const Workorder = ({navigation, route}) => {
       ) : (
         <Loader />
       )}
-      <DateTimePickerModal
-        isVisible={isDatePickerVisible}
-        mode={Strings.DATE}
-        onCancel={hideDatePicker}
-        onConfirm={handleConfirm}
+      <SelectDateModal
+        props={() => setSelectDateModalVisible(false)}
+        props3={selectDateModalVisible}
+        handleSelectedDates={handleSelectedDates}
+        filterWorkOrdersByDateRange={filterWorkOrdersByDateRange}
       />
       <StatusOptionModal
         Visible={statusModal}

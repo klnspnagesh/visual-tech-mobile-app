@@ -43,7 +43,7 @@ const DeleteWorkFlowModal = ({
                 <View>
                   <View style={WorkFlowModalStyles.buttons}>
                     <CustomButton
-                      btnStyle={WorkFlowModalStyles.customButton2}
+                      btnStyle={WorkFlowModalStyles.customButton}
                       text={Strings.DELETION}
                       textStyle={WorkFlowModalStyles.buttonText2}
                       onClick={DeleteWorkFlowsFun}

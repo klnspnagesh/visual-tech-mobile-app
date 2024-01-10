@@ -37,6 +37,7 @@ export const FontWeight = {
   WEIGHT_400: '400',
   WEIGHT_700: '700',
   WEIGHT_300: '300',
+  WEIGHT_500: '500',
   BOLD: 'bold',
 };
 
@@ -105,7 +106,7 @@ export const FlexProps = {
 };
 
 export const AttachmentDimensions = {
-  HEIGHT: 375,
+  HEIGHT: 300,
   WIDTH: 310,
   AttachmentDimensions: 'contain',
 };
@@ -116,6 +117,14 @@ export const SearchDimensions = {
   HEIGHT2: 35,
   HEIGHT39: 39,
   WIDTH2: '90%',
+  WIDTH13: '13%',
+  WIDTH98: '98%',
+  WIDTH95: '95%',
+  WIDTHORIENTATION: '30%',
+  WIDTHAUTO: 'auto',
+  WIDTH85: '85%',
+  WIDTH96: '96%',
+  WIDTH100: '100%',
 };
 
 export const ImageDimensions = {
@@ -132,6 +141,7 @@ export const YEARMONTHDATE = {
   HHMMA: 'hh:mm A',
   YYYYMMDDHHMMSS: 'YYYY-MM-DD[T]hh:mm:ss',
   MMDYYYYATHMM: 'MMM D, YYYY [at] h:mm',
+  WODateFilter: 'YYYY-MM-DD',
 };
 export const ChangePswdModal = {
   HEIGHT: '25%',
@@ -142,9 +152,12 @@ export const UpdateAppModal = {
   MARGINTOP: (WINDOWHEIGHT * 70) / 100,
   HEIGHT: (WINDOWHEIGHT * 30) / 100,
   WIDTH: WINDOWWIDTH,
+  MARGNTOP3: '3%',
+  MARGNTOP7: '7%',
 };
 export const CustModal = {
-  HEIGHT: (WINDOWHEIGHT * 20) / 100,
+  HEIGHT: (WINDOWHEIGHT * 22) / 100,
+  HEIGHT2: (WINDOWHEIGHT * 27) / 100,
   WIDTH: (WINDOWWIDTH * 95) / 100,
   CALLCHATLOCHEIGHT: '100%',
   CALLCHATLOCWIDTH: '33.33%',
@@ -185,6 +198,8 @@ export const JustifyContentProps = {
   SPACEAROUND: 'space-around',
   SPACEEVENLY: 'space-evenly',
   FLEXEND: 'flex-end',
+  FLEX : 'flex',
+  WRAP: 'wrap',
 };
 export const ToggleSwitchPositions = {
   ABSOLUTE: 'absolute',

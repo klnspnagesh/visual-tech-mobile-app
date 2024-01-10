@@ -16,6 +16,7 @@ import {
   VIDEO_FILE,
 } from '../../../utils/constants';
 import {SubNavigation} from '../../../navigation/SubNavigation';
+import {YEARMONTHDATE} from '../../../utils/Values';
 
 const USER_ICON = require('../../../assets/Images/UserCircle.png');
 const CHAT_ICON = require('../../../assets/Images/FocussedChat.png');
@@ -168,11 +169,17 @@ const CommunicationRenderItem = ({navigation, item, page}) => {
                   </View>
                 </View>
                 <View style={CommunicationRenderItemStyle.openChatButton}>
-                  <Text style={CommunicationRenderItemStyle.convDateText}>
+                  <Text style={CommunicationRenderItemStyle.authorText}>
                     {item.lastMessage === undefined
-                      ? moment(item.dateCreated).format(CONVERSATION_TIME)
+                      ? moment(item?.date).format(YEARMONTHDATE.MMDDYYYY) +
+                        '-' +
+                        moment(item?.date).format(YEARMONTHDATE.HHMMA)
                       : moment(item.lastMessage.dateCreated).format(
-                          CONVERSATION_TIME,
+                          YEARMONTHDATE.MMDDYYYY,
+                        ) +
+                        '-' +
+                        moment(item.lastMessage.dateCreated).format(
+                          YEARMONTHDATE.HHMMA,
                         )}
                   </Text>
                 </View>

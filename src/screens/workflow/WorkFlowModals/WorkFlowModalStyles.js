@@ -18,6 +18,12 @@ export const WorkFlowModalStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.modalbgColor,
   },
+  addwoflowheader: {
+    fontSize: 16,
+    marginTop: 4,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    color: 'black',
+  },
   wfHeadermodalfirst: {
     flex: 1,
     justifyContent: JustifyContentProps.FLEXEND,
@@ -51,9 +57,9 @@ export const WorkFlowModalStyles = StyleSheet.create({
   },
   addworkflowHeadermodalView: {
     backgroundColor: Colors.white,
-    height: 400,
+    height: 240,
     width: (WINDOWWIDTH * 85) / 100,
-    borderRadius: 10,
+    borderRadius: 5,
     marginTop: 4,
   },
   headertext: {
@@ -71,6 +77,12 @@ export const WorkFlowModalStyles = StyleSheet.create({
     width: (WINDOWWIDTH * 95) / 100,
     borderRadius: 10,
   },
+  tagnamemodalView: {
+    backgroundColor: 'red',
+    height: 165,
+    width: (WINDOWWIDTH * 95) / 100,
+    borderRadius: 10,
+  },
   DelWfmodalView: {
     backgroundColor: Colors.white,
     height: 140,
@@ -79,10 +91,11 @@ export const WorkFlowModalStyles = StyleSheet.create({
   },
   DelTAGmodalView: {
     backgroundColor: Colors.white,
-    height: 140,
+    // height: 140,
     width: (WINDOWWIDTH * 85) / 100,
     borderRadius: 10,
     justifyContent: JustifyContentProps.SPACEEVENLY,
+    paddingVertical: 10,
   },
   centeredView: {
     flex: 1,
@@ -105,13 +118,15 @@ export const WorkFlowModalStyles = StyleSheet.create({
   customButton2: {
     marginTop: 10,
     flexDirection: FlexProps.DIRECTIONROW,
-    width: '43%',
+    width: '34%',
     alignSelf: alignProps.SELFCENTER,
     backgroundColor: Colors.bgColor,
     height: 35,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
+    borderWidth: 1,
+    borderColor: 'black',
   },
   buttonText: {
     fontSize: FontsValues.SEMISMALL,
@@ -129,7 +144,7 @@ export const WorkFlowModalStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
   },
-  completeWoView: {paddingHorizontal: 15, marginTop: 6},
+  completeWoView: {paddingHorizontal: 15, marginTop: 6, borderColor: 'red'},
   completeWoTxt: {
     textAlign: 'center',
     fontSize: FontsValues.SEMILARGE,
@@ -168,6 +183,8 @@ export const WorkFlowModalStyles = StyleSheet.create({
     marginRight: 10,
   },
   txtView: {
+    width: '95%',
+    alignSelf: 'center',
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.SPACEBETWEEN,
   },
@@ -180,16 +197,17 @@ export const WorkFlowModalStyles = StyleSheet.create({
     letterSpacing: LettersSpacing.EMSMALLWide,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
-    paddingTop: 10,
+    // paddingTop: 10,
     paddingHorizontal: 10,
     textAlign: 'center',
   },
-  addnotemodalView: {
+  addnotemodalView: isValid => ({
     backgroundColor: Colors.white,
-    height: 265,
+    height: isValid ? 240 : 220,
     width: (WINDOWWIDTH * 95) / 100,
     borderRadius: 20,
-  },
+    justifyContent: 'space-evenly',
+  }),
   attachmediamodalView: {
     backgroundColor: Colors.white,
     height: 500,
@@ -278,7 +296,7 @@ export const WorkFlowModalStyles = StyleSheet.create({
   closeImgaddnote: {
     height: 20,
     width: 20,
-    marginTop: 10,
+    // marginTop: 10,
     marginRight: 15,
   },
   attachmediaIcons: {
@@ -487,4 +505,5 @@ export const WorkFlowModalStyles = StyleSheet.create({
     marginTop: 3,
   },
   iconView: {flexDirection: FlexProps.DIRECTIONROW},
+  addwfModalView: {marginBottom: 10},
 });

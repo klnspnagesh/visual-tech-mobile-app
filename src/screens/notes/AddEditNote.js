@@ -31,7 +31,6 @@ const AddEditNote = ({navigation, route}) => {
     customerName,
     flag,
     navBack,
-    action,
   } = route.params;
   const [discription, setDiscription] = useState('');
   const [title, setTitle] = useState('');
@@ -152,11 +151,11 @@ const AddEditNote = ({navigation, route}) => {
                   jobStatus: prevStatus,
                   custNo: custNo,
                   customerName: customerName,
-                  // action: Strings.WORKORDERNOTE,
+                  action: Strings.WORKORDERNOTE,
                   work_order_workflow_id: work_order_workflow_id,
                   workorder_step_id: workorder_step_id,
                   selectedNoteId: flag ? res?.data?.note?.id : item?.id,
-                  action: action,
+                  // action: action,
                 },
 
                 navigation: navigation,

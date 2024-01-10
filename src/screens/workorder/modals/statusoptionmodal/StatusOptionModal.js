@@ -1,74 +1,52 @@
 import {
+  Image,
   Modal,
   Text,
   TouchableOpacity,
   TouchableWithoutFeedback,
   View,
+  StyleSheet,
 } from 'react-native';
-import React from 'react';
+import React, {useState} from 'react';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {StatusOptionModalStyle} from './StatusOptionModalStyle';
 import {Status} from '../../../../utils/constants';
 import Colors from '../../../../utils/Colors';
 import {IconSizes} from '../../../../utils/Values';
 
-let statusArr = [];
+const FilterMain = '../../../../assets/Images/FilterIcon.png';
 
 const StatusOptionModal = ({Visible, closeModal, handleWOListByStatus}) => {
-  const [isTodo, setIsTodo] = React.useState(false);
-  const [isInProgress, setIsInProgress] = React.useState(false);
-  const [isHold, setHold] = React.useState(false);
-  const [isCompleted, setCompleted] = React.useState(false);
+  const [selectedStatus, setSelectedStatus] = useState(new Set());
 
-  const statusSelectFun = status => {
-    switch (status) {
-      case Status.TO_DO:
-        setIsTodo(!isTodo);
-        if (isTodo === false) {
-          statusArr = [...statusArr, status];
-        } else {
-          const newSArr = statusArr.filter(element => element !== status);
-          statusArr = newSArr;
-        }
-        break;
-      case Status.IN_PROGRESS:
-        setIsInProgress(!isInProgress);
-        if (isInProgress === false) {
-          statusArr = [...statusArr, status];
-        } else {
-          const newSArr = statusArr.filter(element => element !== status);
-          statusArr = newSArr;
-        }
-        break;
-      case Status.HOLD:
-        setHold(!isHold);
-        if (isHold === false) {
-          statusArr = [...statusArr, status];
-        } else {
-          const newSArr = statusArr.filter(element => element !== status);
-          statusArr = newSArr;
-        }
-        break;
-      case Status.COMPLETED:
-        setCompleted(!isCompleted);
-        if (isCompleted === false) {
-          statusArr = [...statusArr, status];
-        } else {
-          const newSArr = statusArr.filter(element => element !== status);
-          statusArr = newSArr;
-        }
-        break;
+  const toggleStatus = status => {
+    const updatedStatus = new Set(selectedStatus);
 
-      default:
-        setIsTodo(false);
-        setIsInProgress(false);
-        setHold(false);
-        setCompleted(false);
-
-        break;
+    if (updatedStatus.has(status)) {
+      updatedStatus.delete(status);
+    } else {
+      updatedStatus.add(status);
     }
-    handleWOListByStatus(statusArr);
+
+    setSelectedStatus(updatedStatus);
+    handleWOListByStatus(Array.from(updatedStatus));
   };
+
+  const renderStatusButton = status => (
+    <TouchableOpacity
+      style={styles.renderStatusTuchView}
+      onPress={() => toggleStatus(status)}>
+      <View style={StatusOptionModalStyle.statusView}>
+        <Text style={StatusOptionModalStyle.statusText}>{status}</Text>
+        <Icon
+          name={selectedStatus.has(status) ? 'ellipse' : 'ellipse-outline'}
+          size={IconSizes.SMALL}
+          color={Colors.grey35}
+          style={StatusOptionModalStyle.statusIcon}
+        />
+      </View>
+    </TouchableOpacity>
+  );
 
   return (
     <View>
@@ -84,66 +62,22 @@ const StatusOptionModal = ({Visible, closeModal, handleWOListByStatus}) => {
             <TouchableWithoutFeedback>
               <View style={StatusOptionModalStyle.modalView}>
                 <View style={StatusOptionModalStyle.modalParent}>
-                  <TouchableOpacity
-                    onPress={() => statusSelectFun(Status.TO_DO)}>
+                  <TouchableOpacity onPress={closeModal}>
                     <View style={StatusOptionModalStyle.statusView}>
                       <Text style={StatusOptionModalStyle.statusText}>
-                        {Status.TO_DO}
+                        Status
                       </Text>
-                      <Icon
-                        name={isTodo === false ? 'ellipse-outline' : 'ellipse'}
-                        size={IconSizes.SMALL}
-                        color={Colors.grey35}
-                        style={StatusOptionModalStyle.statusIcon}
+                      <Image
+                        source={require(FilterMain)}
+                        style={StatusOptionModalStyle.statusTextIcon}
                       />
                     </View>
                   </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => statusSelectFun(Status.IN_PROGRESS)}>
-                    <View style={StatusOptionModalStyle.statusView}>
-                      <Text style={StatusOptionModalStyle.statusText}>
-                        {Status.IN_PROGRESS}
-                      </Text>
-                      <Icon
-                        name={
-                          isInProgress === false ? 'ellipse-outline' : 'ellipse'
-                        }
-                        size={IconSizes.SMALL}
-                        color={Colors.grey35}
-                        style={StatusOptionModalStyle.statusIcon}
-                      />
-                    </View>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => statusSelectFun(Status.HOLD)}>
-                    <View style={StatusOptionModalStyle.statusView}>
-                      <Text style={StatusOptionModalStyle.statusText}>
-                        {Status.HOLD}
-                      </Text>
-                      <Icon
-                        name={isHold === false ? 'ellipse-outline' : 'ellipse'}
-                        size={IconSizes.SMALL}
-                        color={Colors.grey35}
-                        style={StatusOptionModalStyle.statusIcon}
-                      />
-                    </View>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => statusSelectFun(Status.COMPLETED)}>
-                    <View style={StatusOptionModalStyle.statusView}>
-                      <Text style={StatusOptionModalStyle.statusText}>
-                        {Status.COMPLETED}
-                      </Text>
-                      <Icon
-                        name={
-                          isCompleted === false ? 'ellipse-outline' : 'ellipse'
-                        }
-                        size={IconSizes.SMALL}
-                        color={Colors.grey35}
-                        style={StatusOptionModalStyle.statusIcon}
-                      />
-                    </View>
-                  </TouchableOpacity>
+
+                  {renderStatusButton(Status.TO_DO)}
+                  {renderStatusButton(Status.IN_PROGRESS)}
+                  {renderStatusButton(Status.HOLD)}
+                  {renderStatusButton(Status.COMPLETED)}
                 </View>
               </View>
             </TouchableWithoutFeedback>
@@ -155,3 +89,7 @@ const StatusOptionModal = ({Visible, closeModal, handleWOListByStatus}) => {
 };
 
 export default StatusOptionModal;
+
+const styles = StyleSheet.create({
+  renderStatusTuchView: {marginTop: 12},
+});
