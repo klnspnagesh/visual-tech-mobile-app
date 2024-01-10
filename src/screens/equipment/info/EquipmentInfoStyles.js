@@ -3,7 +3,7 @@ import {
   Dimensions,
 } from 'react-native';
 import Colors from '../../../utils/Colors';
-import {FontsFamily, LettersSpacing} from '../../../utils/Values';
+import {FontsFamily, LettersSpacing, SearchDimensions} from '../../../utils/Values';
 
 const windowWidth = Dimensions.get('window').width;
 const windowHeight = Dimensions.get('window').height;
@@ -214,7 +214,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     paddingHorizontal: 15,
     paddingLeft:5,
     height: 37,
-    width: (windowWidth * 93) / 100,
+    width: SearchDimensions.WIDTH2,
     borderWidth: 1,
     alignSelf: 'center',
     borderRadius: 7,

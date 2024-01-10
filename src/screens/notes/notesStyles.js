@@ -303,7 +303,7 @@ const NotesStyles = StyleSheet.create({
   headerView: {
     flexDirection: FlexProps.DIRECTIONROW,
     marginTop: 35,
-    justifyContent: 'space-evenly',
+    justifyContent: alignProps.SPACEBETWEEN,
     alignItems: alignProps.ITEMSCENTER,
   },
   headerView2: {

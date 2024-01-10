@@ -17,6 +17,7 @@ import {
   FontWeight,
   IconSizes,
   IconNames,
+  SearchDimensions,
   JustifyContentProps,
 } from '../../utils/Values';
 
@@ -24,7 +25,6 @@ import { Image } from 'react-native';
 import {
   BOTTOM_TAB_NAVIGATION,
   Status,
-  WINDOWWIDTH,
 } from '../../utils/constants';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import Colors from '../../utils/Colors';
@@ -190,8 +190,7 @@ export default EquipDynamicHeader;
 const styles = StyleSheet.create({
   bottomLine: {
     borderBottomWidth: 2,
-    width: WINDOWWIDTH,
-    marginTop: 5,
+    width: SearchDimensions.WIDTH100,
   },
   jobStatusStyle: {
     alignSelf: alignProps.FLEXEND,

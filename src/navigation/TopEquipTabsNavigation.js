@@ -4,7 +4,6 @@ import EquipmentInfo from '../screens/equipment/info/EquipmentInfo';
 import EquipmentLibrary from '../screens/equipment/library/EquipmentLibrary';
 import EquipmentNotes from '../screens/equipment/notes/EquipmentNotes';
 import EquipmentWorkFlows from '../screens/equipment/workflows/EquipmentWorkFlows';
-
 import {
   FontsValues,
   FontsFamily,
@@ -12,11 +11,12 @@ import {
   FlexProps,
   JustifyContentProps,
 } from '../utils/Values';
-import {SafeAreaView, StyleSheet} from 'react-native';
+import {Dimensions, SafeAreaView, StyleSheet} from 'react-native';
 import {Image} from 'react-native';
 import EquipDynamicHeader from '../components/molecules/EquipDynamicHeader';
 import Colors from '../utils/Colors';
 import Strings from '../utils/Strings';
+import { Varaitions } from '../utils/constants';
 
 const FilledDoc = '../assets/Images/docfilled.png';
 const UnFilledDoc = '../assets/Images/docunfilled.png';
@@ -56,6 +56,7 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
   const [_title, setTitle] = React.useState(
     route?.params?.params?.customerName,
   );
+  const [orientation,setOrientation] = React.useState(null);
 
   const handleBIcon = (focused, tabName) => {
     switch (tabName) {
@@ -92,6 +93,26 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
     }
   };
 
+  const getOrientation = () => {
+    const { width, height } = Dimensions.get(Varaitions.WINDOW);
+    if (width > height) {
+      setOrientation(Varaitions.LANDSCAPE);
+    } else {
+      setOrientation(Varaitions.PORTRAIT);
+    }
+  };
+
+  React.useEffect(()=>{
+    const onOrientationChange = () => {
+      getOrientation();
+    };
+    // Add event listener
+    Dimensions.addEventListener(Varaitions.CHANGE, onOrientationChange);
+    // Initial orientation check
+    getOrientation();
+  },
+  [orientation]);
+
   return (
     <SafeAreaView style={styles.MainView}>
       <EquipDynamicHeader
@@ -118,14 +139,13 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
           },
           tabBarScrollEnabled: false,
           tabBarItemStyle: {
-            width: 95,
+            width:  Dimensions.get(Varaitions.WINDOW).width / 4,
             flexDirection: FlexProps.DIRECTIONROW,
             height: 34,
           },
           tabBarIndicatorStyle: {
             backgroundColor: Colors.LibText,
-            width: 100,
-            // marginLeft: 18,
+            width: orientation === Varaitions.LANDSCAPE ? 180 : 100,
             justifyContent: JustifyContentProps.CONTENTCENTER,
           },
           tabBarStyle: {
