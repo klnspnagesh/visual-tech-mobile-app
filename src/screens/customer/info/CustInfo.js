@@ -536,7 +536,7 @@ const CustInfo = ({route, navigation}) => {
                       <View>
                         <View style={WoDetailsStyles.imagesView}>
                           <View style={WoDetailsStyles.apiImage}>
-                            {item.attachments.slice(0, 5).map(it => (
+                            {item?.attachments?.slice(0, 5).map(it => (
                               <View style={WoDetailsStyles.imageLeft}>
                                 <TouchableOpacity>
                                   <Image
@@ -548,7 +548,7 @@ const CustInfo = ({route, navigation}) => {
                               </View>
                             ))}
                             <View>
-                              {item.attachments.length > 5 && (
+                              {item?.attachments?.length > 5 && (
                                 <TouchableOpacity>
                                   <Image
                                     source={require('../../../assets/Images/elipsehorizontal.png')}
@@ -560,7 +560,7 @@ const CustInfo = ({route, navigation}) => {
                           </View>
                         </View>
                       </View>
-                      {item.attachments.length > 1 && (
+                      {item?.attachments?.length > 1 && (
                         <View style={WoDetailsStyles.imagetagView}>
                           {chunkArray(item.attachments.slice(6), 6).map(
                             (chunk, rowIndex) => (

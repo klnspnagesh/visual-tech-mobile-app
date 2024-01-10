@@ -681,7 +681,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                         <View>
                           <View style={WoDetailsStyles.imagesView}>
                             <View style={WoDetailsStyles.apiImage}>
-                              {item.attachments.slice(0, 5).map(it => (
+                              {item.attachments?.slice(0, 5).map(it => (
                                 <View style={WoDetailsStyles.imageLeft}>
                                   <TouchableOpacity
                                     onPress={() => NavigateToImage(it)}>
@@ -694,7 +694,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                                 </View>
                               ))}
                               <View>
-                                {item.attachments.length > 5 &&
+                                {item.attachments?.length > 5 &&
                                   !imageViewExpanded && (
                                     <TouchableOpacity
                                       onPress={() =>
