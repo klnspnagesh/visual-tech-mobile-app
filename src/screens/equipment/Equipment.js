@@ -13,7 +13,6 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import {IconSizes} from '../../utils/Values';
 import {searchEquipmentFilter} from '../../utils/SearchUtils';
 import Colors from '../../utils/Colors';
-import {WINDOWWIDTH} from '../../utils/constants';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 
 const Equipment = ({route, navigation}) => {
@@ -104,7 +103,7 @@ const Equipment = ({route, navigation}) => {
             onChangeText={text => searchFilterFunction(text)}
             value={search}
             height={SearchDimensions.HEIGHT}
-            width={(WINDOWWIDTH * 95) / 100}
+            width={SearchDimensions.WIDTH2}
             borderWidth={1}
             borderColor={Colors.searchbgColor}
             placeholder={Strings.NAME}
@@ -163,7 +162,7 @@ const Equipment = ({route, navigation}) => {
                       <View>
                         <View style={EquipmentStyles.imagesView}>
                           <View style={EquipmentStyles.apiImage}>
-                            {item.attachments.slice(0, 5).map(it => (
+                            {item.attachments?.slice(0, 5).map(it => (
                               <View style={EquipmentStyles.imageLeft}>
                                 <TouchableOpacity
                                   onPress={() => NavigateToImage(it)}>
@@ -176,7 +175,7 @@ const Equipment = ({route, navigation}) => {
                               </View>
                             ))}
                             <View>
-                              {item.attachments.length > 5 &&
+                              {item.attachments?.length > 5 &&
                                 !imageViewExpanded && (
                                   <TouchableOpacity
                                     onPress={() => setimageViewExpanded(true)}>
