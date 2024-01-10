@@ -351,4 +351,5 @@ export default {
   TYPE: 'type',
   WOWFID: 'workorder_workflow_id',
   WOSID: 'workorder_step_id',
+  ICONAFO: 'arrow-forward-outline',
 };

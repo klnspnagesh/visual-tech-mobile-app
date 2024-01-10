@@ -124,6 +124,7 @@ export const SearchDimensions = {
   WIDTHAUTO: 'auto',
   WIDTH85: '85%',
   WIDTH96: '96%',
+  WIDTH52: '52%',
 };
 
 export const ImageDimensions = {

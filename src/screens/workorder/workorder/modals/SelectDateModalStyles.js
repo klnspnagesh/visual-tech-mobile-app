@@ -11,7 +11,7 @@ import {
   FlexProps,
   FontWeight,
 } from '../../../../utils/Values';
-import {WINDOWHEIGHT} from '../../../../utils/constants';
+import {Varaitions, WINDOWHEIGHT} from '../../../../utils/constants';
 const windowWidth = Dimensions.get('window').width;
 
 export const SelectDateModalStyles = StyleSheet.create({
@@ -42,9 +42,9 @@ export const SelectDateModalStyles = StyleSheet.create({
     elevation: 5,
     borderRadius: 2,
   },
-  dateModalView: {
+  dateModalView:(orientation)=>({
     backgroundColor: Colors.white,
-    marginTop: (WINDOWHEIGHT * 32) / 100,
+    marginTop: orientation === Varaitions.LANDSCAPE ? 100 : (WINDOWHEIGHT * 32) / 100,
     shadowColor: Colors.shadow,
     height: CustModal.HEIGHT2,
     width: CustModal.WIDTH,
@@ -52,7 +52,7 @@ export const SelectDateModalStyles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 5,
     borderRadius: 4,
-  },
+  }),
   ImageGalleryView: {
     padding: paddingValues.PADDING_10,
     flexDirection: FlexProps.DIRECTIONROW,

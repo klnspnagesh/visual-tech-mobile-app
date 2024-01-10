@@ -18,24 +18,25 @@ import {
   ModalPositions,
   alignProps,
 } from '../../../../utils/Values';
-import {getWorkorderAttachments} from '../../../../services/WorkOrderService';
-import {WoListImgModalStyles} from './WoListImgModalStyles';
+import { getWorkorderAttachments } from '../../../../services/WorkOrderService';
+import { WoListImgModalStyles } from './WoListImgModalStyles';
 import Strings from '../../../../utils/Strings';
 import Loader from '../../../../utils/Loader';
 import ImageZoom from 'react-native-image-pan-zoom';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {IconSizes} from '../../../../utils/Values';
-import {WebView} from 'react-native-webview';
+import { IconSizes } from '../../../../utils/Values';
+import { WebView } from 'react-native-webview';
 import Colors from '../../../../utils/Colors';
 import {
   PICK_MEDIA,
   WINDOWHEIGHT,
   WINDOWWIDTH,
 } from '../../../../utils/constants';
-import {SubNavigation} from '../../../../navigation/SubNavigation';
-import {TOP_TABS_NAVIGATION, LIBRARY} from '../../../../utils/constants';
+import { SubNavigation } from '../../../../navigation/SubNavigation';
+import { TOP_TABS_NAVIGATION, LIBRARY } from '../../../../utils/constants';
 import FastImage from 'react-native-fast-image';
 import NetInfo from '@react-native-community/netinfo';
+import { HandleModeChange } from '../../../../utils/OrientationChange';
 
 const closeImg = '../../../../assets/Images/close.png';
 
@@ -63,7 +64,7 @@ export const WoListImageModal = ({
   const wowf_id =
     activeObject?.workorder_workflow_id || activeObject.woworkflowid;
   const wos_id = activeObject?.workorder_step_id || activeObject.wostepid;
-
+  let orientation = HandleModeChange();
   const getWoAttachments = React.useCallback(async () => {
     setLoading(true);
 
@@ -188,11 +189,10 @@ export const WoListImageModal = ({
   </head>
   <body>
   <video id="myVideo" controls style="object-fit: contain;">
-  <source src="${
-    workOrderAttachImage?.attachment
+  <source src="${workOrderAttachImage?.attachment
       ? `data:${workOrderAttachImage?.file_type};base64,${workOrderAttachImage?.attachment}`
       : activeObject.thumbnail
-  }" type="video/mp4">
+    }" type="video/mp4">
         Your browser does not support the video tag.
   </video>
    
@@ -226,7 +226,7 @@ export const WoListImageModal = ({
           onPress={ImageModal}
           style={WoListImgModalStyles.mainView}>
           <TouchableWithoutFeedback>
-            <View style={WoListImgModalStyles.modalView}>
+            <View style={WoListImgModalStyles.modalView(orientation)}>
               <View style={WoListImgModalStyles.ImageGalleryView}>
                 <Text style={WoListImgModalStyles.ImageGallerytxt}>
                   {Strings.IMAGEGALLERY}
@@ -252,11 +252,11 @@ export const WoListImageModal = ({
                         {workOrderAttachImage?.file_type?.startsWith(
                           PICK_MEDIA.VIDEO,
                         ) ||
-                        activeObject?.thumbnail.includes(PICK_MEDIA.VIDEO) ? (
+                          activeObject?.thumbnail.includes(PICK_MEDIA.VIDEO) ? (
                           <View style={styles.videoView}>
                             <View style={styles.webViewStyle}>
                               <WebView
-                                source={{html: htmlContent}}
+                                source={{ html: htmlContent }}
                                 style={styles.webview}
                                 javaScriptEnabled={true}
                                 domStorageEnabled={true}
@@ -265,8 +265,8 @@ export const WoListImageModal = ({
                             </View>
                           </View>
                         ) : workOrderAttachImage?.file_type?.startsWith(
-                            PICK_MEDIA.IMAGE,
-                          ) ||
+                          PICK_MEDIA.IMAGE,
+                        ) ||
                           activeObject?.thumbnail.includes(PICK_MEDIA.IMAGE) ? (
                           <View style={styles.imageView}>
                             <ImageZoom
@@ -279,20 +279,20 @@ export const WoListImageModal = ({
                                   priority: FastImage.priority.normal,
                                   uri: workOrderAttachImage?.attachment
                                     ? workOrderAttachImage?.attachment.includes(
-                                        'base64',
-                                      )
+                                      'base64',
+                                    )
                                       ? workOrderAttachImage?.attachment
                                       : `data:${workOrderAttachImage.file_type};base64,${workOrderAttachImage?.attachment}`
                                     : activeObject.thumbnail.includes('base64')
-                                    ? activeObject.thumbnail
-                                    : `data:image/jpeg;base64,${activeObject.thumbnail}`,
+                                      ? activeObject.thumbnail
+                                      : `data:image/jpeg;base64,${activeObject.thumbnail}`,
                                 }}
                                 resizeMode="contain"
                                 style={{
                                   height: AttachmentDimensions.HEIGHT,
                                   width: AttachmentDimensions.WIDTH,
                                 }}
-                                // defaultSource={require('path/to/placeholderImage.jpg')}
+                              // defaultSource={require('path/to/placeholderImage.jpg')}
                               />
 
                               {/* <Image
@@ -310,13 +310,13 @@ export const WoListImageModal = ({
                             </ImageZoom>
                           </View>
                         ) : workOrderAttachImage?.file_type?.startsWith(
-                            PICK_MEDIA.AUDIOMP3,
-                          ) ? (
+                          PICK_MEDIA.AUDIOMP3,
+                        ) ? (
                           <TouchableOpacity>
                             <View style={styles.webViewaudioStyle}>
                               <WebView
                                 ref={webviewRef}
-                                source={{uri: workOrderAttachImage?.attachment}}
+                                source={{ uri: workOrderAttachImage?.attachment }}
                                 injectedJavaScript={`
                                 document.getElementsByTagName("audio")[0].removeAttribute("autoplay"); // this one was the key for me!
                             `}
@@ -431,7 +431,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     letterSpacing: 0.5,
   },
-  forwardIcon: {marginTop: 2},
+  forwardIcon: { marginTop: 2 },
   libMainView: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
@@ -448,13 +448,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     marginBottom: 10,
   },
-  libImage: {height: 15},
+  libImage: { height: 15 },
   openlibTxt: {
     fontSize: 16,
     color: Colors.black3,
     fontWeight: 'bold',
     letterSpacing: 0.5,
   },
-  webview: {flex: 1},
-  next: {flex: 1, alignItems: alignProps.FLEXEND},
+  webview: { flex: 1 },
+  next: { flex: 1, alignItems: alignProps.FLEXEND },
 });

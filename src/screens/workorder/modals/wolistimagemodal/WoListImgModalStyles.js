@@ -10,7 +10,7 @@ import {
   alignProps,
   IconSizes,
 } from '../../../../utils/Values';
-import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../../utils/constants';
+import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../../../utils/constants';
 
 export const WoListImgModalStyles = StyleSheet.create({
   mainView: {
@@ -19,11 +19,11 @@ export const WoListImgModalStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.modalbgColor,
   },
-  modalView: {
+  modalView:(orientation)=>({
     margin: 20,
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
-    height: (WINDOWHEIGHT * 70) / 100,
+    height: orientation === Varaitions.LANDSCAPE ? 300 : (WINDOWHEIGHT * 70) / 100,
     width: (WINDOWWIDTH * 95) / 100,
     shadowOffset: {
       width: 0,
@@ -33,7 +33,7 @@ export const WoListImgModalStyles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 5,
     borderRadius: 16,
-  },
+  }),
   CompressedmodalView: {
     margin: 20,
     backgroundColor: Colors.white,

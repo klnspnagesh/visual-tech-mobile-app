@@ -18,6 +18,8 @@ import {
   removeUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../../../services/LocalStorage';
+import { HandleModeChange } from '../../../../utils/OrientationChange';
+
 const SelectDateModal = ({...props}) => {
   const [isDatePickerVisibleEW, setDatePickerVisibilityEW] =
     React.useState(false);
@@ -38,6 +40,7 @@ const SelectDateModal = ({...props}) => {
   const [LSDate, setLSDate] = React.useState(moment().format(FilterDate));
 
   const [EWDate, setEWDate] = React.useState(moment().format(FilterDate));
+  let orientation = HandleModeChange();
 
   const showDatePickerEW = () => {
     setDatePickerVisibilityEW(true);
@@ -112,7 +115,7 @@ const SelectDateModal = ({...props}) => {
           onPress={props.props}>
           <View>
             <TouchableWithoutFeedback>
-              <View style={SelectDateModalStyles.dateModalView}>
+              <View style={SelectDateModalStyles.dateModalView(orientation)}>
                 <View>
                   <View style={SelectDateModalStyles.dateModalSubView}>
                     <Text style={SelectDateModalStyles.dateModalSelectionText}>

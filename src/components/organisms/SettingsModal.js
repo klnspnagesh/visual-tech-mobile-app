@@ -5,11 +5,11 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
   StyleSheet,
+  ScrollView,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-// import AsyncStorage from '@react-native-async-storage/async-storage';
-import {LogoutNavigation} from '../../navigation/SubNavigation';
-import {WINDOWWIDTH} from '../../utils/constants';
+import { LogoutNavigation } from '../../navigation/SubNavigation';
+import { WINDOWWIDTH } from '../../utils/constants';
 import ChangePasswordModal from './ChangePasswordModal';
 import UpdateModal from './UpdateModal';
 import {
@@ -20,16 +20,16 @@ import {
   JustifyContentProps,
   alignProps,
   FlexProps,
+  SearchDimensions,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import CustomText from '../atoms/CustomText';
 import Strings from '../../utils/Strings';
-import {dropqueries} from '../../sqlDatabase/Script.json';
+import { dropqueries } from '../../sqlDatabase/Script.json';
 import db from '../../sqlDatabase/SqliteMainDb';
 import MessageDialog from '../../technician/profile/modals/MessageDialog';
-// import db from '../../utils/SqliteDb';
 
-const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
+const SettingsModal = ({ ModalVisible, handleModal, navigation }) => {
   const [changePswdModalVisible, setchangePswdModalVisible] =
     React.useState(false);
   const [updateModalVisible, setupdateModalVisible] = React.useState(false);
@@ -38,10 +38,9 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const logoutFun = () => {
     db.transaction(tx => {
       dropqueries.forEach(query => {
-        tx.executeSql(query, [], (_, resultSet) => {});
+        tx.executeSql(query, [], (_, resultSet) => { });
       });
     });
-    // AsyncStorage.clear();
     LogoutNavigation({
       to: 'Authpage',
       navigation: navigation,
@@ -68,96 +67,98 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback style={styles.settingsmodalView}>
               <View style={styles.settingsmodalView}>
-                <View style={styles.settingstxtView}>
-                  <CustomText
-                    txtStyle={styles.headertext}
-                    text={Strings.SETTINGS}
-                  />
-                </View>
+                <ScrollView scrollEnabled={true}>
+                  <View style={styles.settingstxtView}>
+                    <CustomText
+                      txtStyle={styles.headertext}
+                      text={Strings.SETTINGS}
+                    />
+                  </View>
 
-                <TouchableOpacity onPress={handleProfile}>
-                  <View style={styles.firstView}>
-                    <CustomText
-                      txtStyle={styles.innerTextView}
-                      text={'Profile'}
-                    />
-                    <Icon
-                      name="arrow-forward-outline"
-                      size={IconSizes.SMALL}
-                      style={styles.iconSize}
-                      color={Colors.shadow}
-                    />
-                  </View>
-                </TouchableOpacity>
+                  <TouchableOpacity onPress={handleProfile}>
+                    <View style={styles.firstView}>
+                      <CustomText
+                        txtStyle={styles.innerTextView}
+                        text={'Profile'}
+                      />
+                      <Icon
+                        name="arrow-forward-outline"
+                        size={IconSizes.SMALL}
+                        style={styles.iconSize}
+                        color={Colors.shadow}
+                      />
+                    </View>
+                  </TouchableOpacity>
 
-                <TouchableOpacity
-                  onPress={() => setchangePswdModalVisible(true)}>
-                  <View style={styles.firstView}>
-                    <CustomText
-                      txtStyle={styles.innerTextView}
-                      text={Strings.CHANGEPSWD}
-                    />
-                    <Icon
-                      name="arrow-forward-outline"
-                      size={IconSizes.SMALL}
-                      style={styles.iconSize}
-                      color={Colors.shadow}
-                    />
-                  </View>
-                </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => setchangePswdModalVisible(true)}>
+                    <View style={styles.firstView}>
+                      <CustomText
+                        txtStyle={styles.innerTextView}
+                        text={Strings.CHANGEPSWD}
+                      />
+                      <Icon
+                        name="arrow-forward-outline"
+                        size={IconSizes.SMALL}
+                        style={styles.iconSize}
+                        color={Colors.shadow}
+                      />
+                    </View>
+                  </TouchableOpacity>
 
-                <TouchableOpacity onPress={transactionFun}>
-                  <View style={styles.firstView}>
-                    <CustomText
-                      txtStyle={styles.innerTextView}
-                      text={Strings.TRANSACTIONLOG}
-                    />
-                    <Icon
-                      name="arrow-forward-outline"
-                      size={IconSizes.SMALL}
-                      style={styles.iconSize}
-                      color={Colors.shadow}
-                    />
-                  </View>
-                </TouchableOpacity>
-                <TouchableOpacity onPress={() => setupdateModalVisible(true)}>
-                  <View style={styles.firstView}>
-                    <CustomText
-                      txtStyle={styles.innerTextView}
-                      text={Strings.UPDATEAPP}
-                    />
-                    <Icon
-                      name="arrow-forward-outline"
-                      size={IconSizes.SMALL}
-                      style={styles.iconSize}
-                      color={Colors.shadow}
-                    />
-                  </View>
-                </TouchableOpacity>
+                  <TouchableOpacity onPress={transactionFun}>
+                    <View style={styles.firstView}>
+                      <CustomText
+                        txtStyle={styles.innerTextView}
+                        text={Strings.TRANSACTIONLOG}
+                      />
+                      <Icon
+                        name="arrow-forward-outline"
+                        size={IconSizes.SMALL}
+                        style={styles.iconSize}
+                        color={Colors.shadow}
+                      />
+                    </View>
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={() => setupdateModalVisible(true)}>
+                    <View style={styles.firstView}>
+                      <CustomText
+                        txtStyle={styles.innerTextView}
+                        text={Strings.UPDATEAPP}
+                      />
+                      <Icon
+                        name="arrow-forward-outline"
+                        size={IconSizes.SMALL}
+                        style={styles.iconSize}
+                        color={Colors.shadow}
+                      />
+                    </View>
+                  </TouchableOpacity>
 
-                <TouchableOpacity onPress={() => logoutFun()}>
-                  <View style={styles.firstView}>
-                    <CustomText
-                      txtStyle={styles.innerTextView}
-                      text={Strings.LOGOUT}
-                    />
-                    <Icon
-                      name="arrow-forward-outline"
-                      size={IconSizes.SMALL}
-                      style={styles.iconSize}
-                      color={Colors.shadow}
-                    />
-                  </View>
-                </TouchableOpacity>
+                  <TouchableOpacity onPress={() => logoutFun()}>
+                    <View style={styles.firstView}>
+                      <CustomText
+                        txtStyle={styles.innerTextView}
+                        text={Strings.LOGOUT}
+                      />
+                      <Icon
+                        name="arrow-forward-outline"
+                        size={IconSizes.SMALL}
+                        style={styles.iconSize}
+                        color={Colors.shadow}
+                      />
+                    </View>
+                  </TouchableOpacity>
 
-                <TouchableOpacity>
-                  <View style={styles.firstView}>
-                    <CustomText
-                      txtStyle={styles.innerTextView}
-                      text={Strings.APPVERSION}
-                    />
-                  </View>
-                </TouchableOpacity>
+                  <TouchableOpacity>
+                    <View style={styles.firstView}>
+                      <CustomText
+                        txtStyle={styles.innerTextView}
+                        text={Strings.APPVERSION}
+                      />
+                    </View>
+                  </TouchableOpacity>
+                </ScrollView>
               </View>
             </TouchableWithoutFeedback>
           </View>
@@ -213,11 +214,12 @@ const styles = StyleSheet.create({
   settingstxtView: {
     padding: 8,
   },
-  iconSize: {marginTop: 9, marginRight: 13},
+  iconSize: { marginTop: 9, marginRight: 13 },
   settingsmodalView: {
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
-    height: '52%',
+    height: SearchDimensions.WIDTH52,
+    paddingVertical:10,
     width: (WINDOWWIDTH * 85) / 100,
     borderRadius: 10,
   },
