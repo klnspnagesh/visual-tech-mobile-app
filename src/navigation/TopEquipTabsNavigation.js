@@ -103,7 +103,6 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
   };
 
   React.useEffect(()=>{
-    // settabwidth(orientation);
     const onOrientationChange = () => {
       getOrientation();
     };
@@ -147,7 +146,6 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
           tabBarIndicatorStyle: {
             backgroundColor: Colors.LibText,
             width: orientation === Varaitions.LANDSCAPE ? 180 : 100,
-            // marginLeft: 18,
             justifyContent: JustifyContentProps.CONTENTCENTER,
           },
           tabBarStyle: {
