@@ -1,13 +1,5 @@
 import React from 'react';
-import {
-  View,
-  Modal,
-  TouchableOpacity,
-  Text,
-  StyleSheet,
-  Alert,
-  ActivityIndicator,
-} from 'react-native';
+import {View, Modal, TouchableOpacity, Text, StyleSheet} from 'react-native';
 import DocumentPicker from 'react-native-document-picker';
 import RNFS from 'react-native-fs';
 import {
@@ -19,19 +11,19 @@ import {
   IconNames,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
-import {WINDOWWIDTH, DocumentPickerTabs} from '../../../utils/constants';
+import {WINDOWWIDTH} from '../../../utils/constants';
 import Strings from '../../../utils/Strings';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {PostAttachMediaAsync} from '../../../services/WorkFlowService';
 import {PickerTypes} from '../../../utils/constants';
 import Loader from '../../../utils/Loader';
-import {storeLocalDeviceAttachments} from '../../../services/LocalDeviceStorage';
+
 import insertattachmentlistFn from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
-import {Image, Video, getVideoMetaData} from 'react-native-compressor';
-import RNFetchBlob from 'rn-fetch-blob';
-import {compressImagefun} from '../../../components/organisms/CompressFunction';
-import Loginstyles from '../../login/LoginStyles';
+import {Image, Video} from 'react-native-compressor';
+// import RNFetchBlob from 'rn-fetch-blob';
+// import {compressImagefun} from '../../../components/organisms/CompressFunction';
+// import Loginstyles from '../../login/LoginStyles';
 
 const AttachPickerModal = ({
   handleAttachPickerModal,
@@ -46,12 +38,12 @@ const AttachPickerModal = ({
 }) => {
   const {sono, custNo} = route.params;
 
-  const [selectedDocument, setSelectedDocument] = React.useState({});
+  const [selectedDocument] = React.useState({});
   const [loading, setLoading] = React.useState(false);
 
   const openDocumentPicker = async type => {
     const companyId = await getUserFromStorageAsync('companyId');
-    const user = await getUserFromStorageAsync(Strings.EMPID);
+    // const user = await getUserFromStorageAsync(Strings.EMPID);
     try {
       let res;
       switch (type) {
@@ -107,7 +99,7 @@ const AttachPickerModal = ({
         {compressionMethod: 'auto'},
         progress => {},
       );
-      const storagevideometaData = await getVideoMetaData(compressedUri);
+      // const storagevideometaData = await getVideoMetaData(compressedUri);
       base64Content = await RNFS.readFile(compressedUri, 'base64');
     } else {
       base64Content = await RNFS.readFile(item.uri, 'base64');
@@ -132,7 +124,7 @@ const AttachPickerModal = ({
       compressed_uri: compressedUri,
     };
 
-    const localAttachFun = await insertattachmentlistFn(
+    await insertattachmentlistFn(
       selectedStep,
       localinpObj,
       localinpObj.file_path,
@@ -181,13 +173,7 @@ const AttachPickerModal = ({
           <View style={styles.modalContent}>
             <View>
               {loading ? (
-                <View
-                  style={{
-                    width: '100%',
-                    height: '100%',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                  }}>
+                <View style={styles.loadingStyle}>
                   <Loader />
                 </View>
               ) : (
@@ -321,6 +307,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     width: 100,
     height: 100,
+  },
+  loadingStyle: {
+    width: '100%',
+    height: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });
 export default AttachPickerModal;

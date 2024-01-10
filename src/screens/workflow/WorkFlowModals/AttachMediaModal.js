@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import Strings from '../../../utils/Strings';
 import CustomText from '../../../components/atoms/CustomText';
-import CustomTextInput from '../../../components/molecules/CustomTextInput';
+// import CustomTextInput from '../../../components/molecules/CustomTextInput';
 import {WorkFlowModalStyles} from './WorkFlowModalStyles';
 import {IconSizes, ModalPositions} from '../../../utils/Values';
 import RNFS from 'react-native-fs';
@@ -49,13 +49,14 @@ const AttachMediaModal = ({
   const [discription, setDiscription] = React.useState('');
 
   const [loading, setLoading] = React.useState(false);
-  const [titleIsValid, setTitleIsValid] = React.useState(true);
-  const [descriptionIsValid, setDescriptionIsValid] = React.useState(true);
-  const [isNoteWithAttach, setIsNoteWithAttach] = React.useState(false);
+  // const [titleIsValid, setTitleIsValid] = React.useState(true);
+  // const [descriptionIsValid, setDescriptionIsValid] = React.useState(true);
+  // const [isNoteWithAttach, setIsNoteWithAttach] = React.useState(false);
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
     React.useState(false);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
+  const [notused] = React.useState(WorkFlowaddNoteFun || notused);
 
   const WorkFlowaddNoteFun = async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
@@ -154,7 +155,7 @@ const AttachMediaModal = ({
   }, [photoObj]);
 
   const handleSaveNoteAndAttachment = async () => {
-    let isValid = true;
+    // let isValid = true;
 
     // if (title.length === 0) {
     //   setTitleIsValid(false);

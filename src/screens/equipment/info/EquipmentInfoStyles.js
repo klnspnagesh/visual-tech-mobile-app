@@ -6,6 +6,7 @@ import {
   JustifyContentProps,
   LettersSpacing,
   alignProps,
+  SearchDimensions,
 } from '../../../utils/Values';
 
 const windowWidth = Dimensions.get('window').width;
@@ -217,8 +218,8 @@ const EquipmentInfoStyles = StyleSheet.create({
     marginTop: 5,
     paddingHorizontal: 15,
     paddingLeft: 5,
-    height: 36,
-    width: (windowWidth * 93) / 100,
+    height: 37,
+    width: SearchDimensions.WIDTH2,
     borderWidth: 1,
     borderColor: '#CCCCCC',
     alignSelf: 'center',

@@ -9,7 +9,7 @@ import {
   Text,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {Status, WINDOWWIDTH} from '../../../utils/constants';
+import {WINDOWWIDTH} from '../../../utils/constants';
 import {
   FontsFamily,
   FontsValues,
@@ -123,16 +123,7 @@ const WoStatusUpdateModal = ({
                         text={Strings.WORKORDERSTATUS}
                       />
                     </View>
-                    <View
-                      style={{
-                        marginRight: 40,
-                        backgroundColor: '#d2d6d3',
-                        borderRadius: 250,
-                        width: 22,
-                        height: 22,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}>
+                    <View style={styles.handleModalstyle}>
                       <TouchableOpacity style={{}} onPress={handleModal}>
                         <Icon
                           name={IconNames.CLOSE}
@@ -281,6 +272,15 @@ const WoStatusUpdateModal = ({
 export default WoStatusUpdateModal;
 
 const styles = StyleSheet.create({
+  handleModalstyle: {
+    marginRight: 40,
+    backgroundColor: '#d2d6d3',
+    borderRadius: 250,
+    width: 22,
+    height: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   modalfirst: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,

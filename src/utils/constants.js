@@ -45,11 +45,19 @@ export const CAMERAPERMISSIONS = 'permission';
 export const CAMERAPERMISSIONERROR = 'Permission not satisfied';
 export const OTHERS = 'others';
 export const PICK_MEDIA = {
+  APPLICATION: 'application/',
   JPG: 'image/jpg',
   JPEG: 'image/jpeg',
   PNG: 'image/png',
   PDF: 'application/pdf',
   MP4: 'video/mp4',
+  MSWORD: 'application/msword',
+  EXCEL: 'application/vnd.ms-excel',
+  VIDEO: 'video/',
+  IMAGE: 'image/',
+  AUDIO: 'audio/',
+  TEXT: 'text/',
+  AUDIOMP3: 'audio/mp3',
 };
 export const BEGINCHATERROR = 'Please select at least one participant.';
 export const FORMDATAFILE = 'file';
@@ -68,6 +76,13 @@ export const PickerTypes = {
   LOCATION: 'DocumentPickerTabs.LOCATION',
   PICKERAUDIO: 'DocumentPickerTabs.AUDIO',
   PICKERVIDEO: 'DocumentPickerTabs.VIDEO',
+};
+
+export const Varaitions = {
+  LANDSCAPE: 'LANDSCAPE',
+  PORTRAIT: 'PORTRAIT',
+  CHANGE:'change',
+  WINDOW:'window',
 };
 
 export const ContentTypes = {

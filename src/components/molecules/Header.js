@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {StyleSheet, TouchableOpacity, View, Image} from 'react-native';
+import {StyleSheet, TouchableOpacity, View, Dimensions} from 'react-native';
 import CustomText from '../atoms/CustomText';
 import CustomIcon from '../atoms/CustomIcon';
 import {
@@ -9,17 +9,26 @@ import {
   HeaderValues,
   alignProps,
   JustifyContentProps,
+  UpdateAppModal,
+  SearchDimensions,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import SettingsModal from '../organisms/SettingsModal';
 import {WINDOWWIDTH, TAGSEARCH} from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Strings from '../../utils/Strings';
-
+import {Varaitions} from '../../utils/constants';
+// This code is required for offline sync
+// import {
+//   getUserFromStorageAsync,
+//   removeUserFromStorageAsync,
+// } from '../../services/LocalStorage';
+import {HandleModeChange} from '../../utils/OrientationChange';
 const SettingsIcon = require('../../assets/Images/Vectorsettings.png');
 const GlobalSearchIcon = require('../../assets/Images/GlobalSearch.png');
 const BackArrowIcon = require('../../assets/Images/BackArrow.png');
-const FilterMain = require('../../assets/Images/FilterIcon.png');
+//This code is required for offline sync
+// const FilterMain = require('../../assets/Images/FilterIcon.png');
 // const LightDownload = require('../../assets/Images/LightDownload.png');
 // const DarkDownload = require('../../assets/Images/DarkDownload.png');
 
@@ -38,12 +47,15 @@ const Header = ({
   loading,
 }) => {
   const [SettingsModalVisible, setSettingsModalVisible] = useState(false);
+  //This code is required for offline sync
   // const [iconSource, setIconSource] = useState(LightDownload);
   // const [shouldChangeIcons, setShouldChangeIcons] = useState(loading);
   // const [preAuthTracker, setPreAuthTracker] = useState(false);
+  let orientation = HandleModeChange();
 
   // need this code for offline sync and download indicator for future use
 
+  //Need terse commented code for offline sync indicator as well downloader for future ref
   // useEffect(() => {
   //   setShouldChangeIcons(loading && preAuthTracker);
   //   const intervalId = setInterval(async () => {
@@ -69,11 +81,7 @@ const Header = ({
     }
 
     if (headerText === Strings.MEDIACENTER) {
-      return (
-        <TouchableOpacity>
-          <Image source={FilterMain} style={styles.imageReSize} />
-        </TouchableOpacity>
-      );
+      return <View style={styles.imageReSize} />;
     }
 
     return (
@@ -94,9 +102,9 @@ const Header = ({
   };
 
   return (
-    <View style={styles.container}>
+    <View style={styles.container(orientation)}>
       <View style={headerStyle}>
-        <View style={styles.iconStyle}>
+        <View style={styles.iconStyle(orientation)}>
           {hideSettings || tracker ? (
             <TouchableOpacity onPress={() => navigation.goBack()}>
               <CustomIcon
@@ -119,21 +127,9 @@ const Header = ({
             text={headerText}
           />
         </View>
-        {/* {shouldChangeIcons && (
-          <View
-            style={{
-              justifyContent: JustifyContentProps.SPACEBETWEEN,
-              marginTop: '7.3%',
-              right: '15.25%',
-            }}>
-            <TouchableOpacity>
-              <Image source={iconSource} style={styles.imageReSize} />
-            </TouchableOpacity>
-          </View>
-        )} */}
-        <View style={styles.iconStyle}>{renderSearchIcon()}</View>
+        <View style={styles.iconStyle(orientation)}>{renderSearchIcon()}</View>
       </View>
-      <View style={styles.borderLine} />
+      <View style={styles.borderLine(orientation)} />
 
       <SettingsModal
         ModalVisible={() => setSettingsModalVisible(false)}
@@ -145,17 +141,29 @@ const Header = ({
 };
 
 const styles = StyleSheet.create({
-  container: {width: HeaderValues.WIDTH, height: HeaderValues.HEIGHT},
-  borderLine: {
-    width: WINDOWWIDTH,
+  container: orientation => ({
+    width:
+      orientation === Varaitions.PORTRAIT
+        ? HeaderValues.WIDTH
+        : Dimensions.get(Varaitions.WINDOW).width,
+    height: HeaderValues.HEIGHT,
+  }),
+  borderLine: orientation => ({
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? Dimensions.get(Varaitions.WINDOW).width
+        : WINDOWWIDTH,
     height: 2,
     backgroundColor: Colors.blue7,
     marginVertical: 5,
-  },
-  iconStyle: {
+  }),
+  iconStyle: orientation => ({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    marginTop: '7%',
-  },
+    marginTop:
+      orientation === Varaitions.LANDSCAPE
+        ? UpdateAppModal.MARGNTOP3
+        : UpdateAppModal.MARGNTOP7,
+  }),
   headerTextStyle: (textColor, textSize) => ({
     color: textColor,
     fontSize: textSize,
@@ -163,7 +171,7 @@ const styles = StyleSheet.create({
     letterSpacing: LettersSpacing.NORMAL,
   }),
   headerVTStyle: {
-    width: '85%',
+    width: SearchDimensions.WIDTH85,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.FLEXEND,
   },

@@ -25,7 +25,6 @@ import {
 } from '../utils/constants';
 import {saveUserInLocalStorageAsync} from './LocalStorage';
 import {getUserFromStorageAsync} from './LocalStorage';
-import React, {useCallback, useEffect, useState} from 'react';
 
 import {fetchWoList} from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import Strings from '../utils/Strings';
@@ -72,10 +71,8 @@ export const workorderListAsync = async (userId, toDate, fromDate) => {
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     if (!isConnected) {
-      // throw new Error('No internet connection');
       const user = await getUserFromStorageAsync(Strings.EMPID);
       const res = await fetchWoList(user);
-      console.log(res, 'offlinewolist');
       return res;
     } else {
       const token = await getUserFromStorageAsync(TOKEN);
@@ -84,8 +81,6 @@ export const workorderListAsync = async (userId, toDate, fromDate) => {
         Accept: ACCEPT,
         Authorization: `Bearer ${token}`,
       };
-
-      // Construct the URL with optional query parameters
       let url = DEV_NINEPACK_URL + `/workorder/list/${userId}`;
 
       if (toDate && fromDate) {
@@ -100,9 +95,7 @@ export const workorderListAsync = async (userId, toDate, fromDate) => {
       if (!response.ok) {
         throw new Error(Req_Failed_Status + response.status);
       }
-
       const responseJson = await response.json();
-      console.log(responseJson, 'onlineresponse');
       return responseJson;
     }
   } catch (error) {

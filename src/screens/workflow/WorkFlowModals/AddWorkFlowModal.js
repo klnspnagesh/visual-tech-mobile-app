@@ -40,14 +40,12 @@ const AddWorkFlowModal = ({
   const [searchQuery, setSearchQuery] = React.useState('');
   const [filteredWorkflows, setFilteredWorkflows] = React.useState([]);
   const [internetConnection, setinternetConnection] = React.useState(false);
-  const [loading, setLoading] = React.useState(true);
 
   NetInfo.fetch().then(state => {
     setinternetConnection(state.isConnected);
   });
 
   const localdbaddWorkFlows = () => {
-    setLoading(true);
     db.transaction(function (tx) {
       tx.executeSql('SELECT * FROM work_Flows', [], (_, results) => {
         const rows = results.rows;
@@ -98,10 +96,10 @@ const AddWorkFlowModal = ({
       };
       workFlowArr = [...workFlowArr, workflowObj];
     });
-    const inpObj = {
-      workorder_id: sono,
-      workflows: [...workFlowArr],
-    };
+    // const inpObj = {
+    //   workorder_id: sono,
+    //   workflows: [...workFlowArr],
+    // };
 
     const Today = new Date();
 
@@ -151,7 +149,7 @@ const AddWorkFlowModal = ({
             tx.executeSql(
               'SELECT * FROM work_order_step',
               [],
-              (_tx, wostepsselection) => {
+              (_txwos, wostepsselection) => {
                 const woflowsteparray = [];
                 for (let i = 0; i < wostepsselection.rows.length; i++) {
                   woflowsteparray.push(wostepsselection.rows.item(i));
@@ -180,15 +178,15 @@ const AddWorkFlowModal = ({
       });
     } catch (error) {}
   };
-  function insertData(selectedOptions, sono, user, Today) {
+  function insertData(selOptions, wono, user, Today) {
     return new Promise((resolve, reject) => {
       // const promises = [];
 
-      selectedOptions.forEach(async (it, index) => {
+      selOptions.forEach(async (it, index) => {
         let workorder_workflow_id = 0;
         if (internetConnection) {
           const res = await InsertWorkorderWorkFlow({
-            work_order_id: JSON.parse(sono),
+            work_order_id: JSON.parse(wono),
             label: it.workflow_name,
             notes: it.workflow_name,
             workflow_id: it.workflow_id,
@@ -231,7 +229,7 @@ const AddWorkFlowModal = ({
                     tx.executeSql(
                       'SELECT * FROM workflow_step WHERE workflow_id=?',
                       [it.workflow_id],
-                      (_tx, workflowstepresults) => {
+                      (_txres, workflowstepresults) => {
                         const workflowsteparray = [];
                         for (
                           let i = 0;
@@ -328,7 +326,7 @@ const AddWorkFlowModal = ({
       return;
     }
     // PostWorkFlows();
-    const workflowres = await PostWorkFlows();
+    await PostWorkFlows();
     // const res = await getdbdata();
   };
 
@@ -478,7 +476,7 @@ const AddWorkFlowModal = ({
                   </ScrollView>
                   {(searchQuery !== '' ? filteredWorkflows : specificWorkFlow)
                     .length > 0 && (
-                    <View style={{marginBottom: 10}}>
+                    <View style={WorkFlowModalStyles.addwfModalView}>
                       <View style={WorkFlowModalStyles.AddCancelBtnView}>
                         <TouchableOpacity onPress={handleButtonClick}>
                           <View style={WorkFlowModalStyles.AddView}>

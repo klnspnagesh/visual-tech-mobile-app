@@ -10,13 +10,13 @@ import {
 import Icon from 'react-native-vector-icons/Ionicons';
 import {WorkFlowStyles} from './WorkFlowStyles';
 import Colors from '../../utils/Colors';
-import {IconNames, IconSizes} from '../../utils/Values';
+import {FlexProps, IconNames, IconSizes} from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import ColorModal from '../workorderdetails/ColorModal';
 import CompleteWoModal from '../workflow/WorkFlowModals/CompleteWoModal';
 import TagNameModal from '../workorder/modals/tagdeletemodal/TagNameModal';
 import {
-  getWorkFlowsAsync,
+  // getWorkFlowsAsync,
   deleteWorkFlowAsync,
 } from '../../services/WorkFlowService';
 import {Status, WINDOWHEIGHT} from '../../utils/constants';
@@ -25,7 +25,6 @@ import Loader from '../../utils/Loader';
 import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
 import DeleteWorkFlowModal from './WorkFlowModals/DeleteWorkFlowModal';
 import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
-import NetInfo from '@react-native-community/netinfo';
 import woresponse from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import {useFocusEffect} from '@react-navigation/native';
 import ErrorMsgModal from './WorkFlowModals/ErrorMsgModal';
@@ -40,9 +39,9 @@ import {
 } from '../../services/LocalStorage';
 
 const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
-  const sono = route.params.sono;
-  const customerNum = route.params.custNo;
-  const [JobStatusValue, setJobStatusValue] = React.useState(jobStatus);
+  const sono = route?.params?.sono;
+  const customerNum = route?.params?.custNo;
+  // const [JobStatusValue, setJobStatusValue] = React.useState(jobStatus);
 
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
   const [tagViewExpanded, setTagViewExpanded] = React.useState({});
@@ -60,7 +59,7 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
   const [deleteobj, setdeleteobj] = React.useState('');
   const [DeleteWorkFlowModalVisible, SetDeleteWorkFlowModalVisible] =
     React.useState(false);
-  const [workorderwfId, setworkorderwfId] = React.useState('');
+  // const [workorderwfId, setworkorderwfId] = React.useState('');
   const [workorderworkflowId, setWorkorderworkflowId] = React.useState('');
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
     React.useState(false);
@@ -68,61 +67,43 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
   const [DeleteTag, SetDeleteTag] = React.useState({});
   const [TagFullName, SetTagFullName] = React.useState({});
   const [workflowData, setWorkflowData] = React.useState({steps: []});
-  const [internetConnection, setinternetConnection] = React.useState(false);
   const [ErrorMsgVisible, setErrorMsgVisible] = React.useState(false);
   const [ErrorMsg, setErrorMsg] = React.useState(null);
   const [requiredSteps, setRequiredSteps] = React.useState([]);
   const [requiredStepsVisible, setRequiredStepsVisibleVisible] =
     React.useState(false);
 
-  NetInfo.fetch().then(state => {
-    setinternetConnection(state.isConnected);
-  });
-
   const handleCheckbox = item => {
+    console.log(item, 'line77');
     let AttachContentRules = [];
-    if (
-      item.required === true ||
-      (item.required === false && item.resallowNote === false)
-    ) {
+    if (item.resallowNote === false) {
       setErrorMsgVisible(!ErrorMsgVisible);
       AttachContentRules.push('Note Required');
     }
-    if (
-      item.required === true ||
-      (item.required === false && item.resallowAttachment === false)
-    ) {
+    if (item.resallowAttachment === false) {
       setErrorMsgVisible(!ErrorMsgVisible);
       AttachContentRules.push('Attachment Required');
     }
-    if (
-      item.required === true ||
-      (item.required === false && item.resallowCustomerView === false)
-    ) {
+    // if (item.required === true && item.resallowCustomerView === false) {
+    //   setErrorMsgVisible(!ErrorMsgVisible);
+    //   AttachContentRules.push('Customer Share Required');
+    // }
+    // if (item.required === true || item.required === false) {
+    console.log(item.required, 'line92');
+    if (item.type === 'Add Input Field' && item.content_note === '') {
       setErrorMsgVisible(!ErrorMsgVisible);
-      AttachContentRules.push('Customer Share Required');
+      AttachContentRules.push('Value Required');
+    } else if (item.type === 'Create Equipment' && item.content_note === '') {
+      setErrorMsgVisible(!ErrorMsgVisible);
+      AttachContentRules.push('Value Required');
+    } else if (item.type === 'Create Drop Down' && item.choice_result === '') {
+      setErrorMsgVisible(!ErrorMsgVisible);
+      AttachContentRules.push('Choice Required');
+    } else if (item.type === 'Yes/No Selection' && item.choice_result === '') {
+      setErrorMsgVisible(!ErrorMsgVisible);
+      AttachContentRules.push('Choice Required');
     }
-    if (item.required === true || item.required === false) {
-      if (item.type === 'Add Input Field' && item.content_note === '') {
-        setErrorMsgVisible(!ErrorMsgVisible);
-        AttachContentRules.push('Value Required');
-      } else if (item.type === 'Create Equipment' && item.content_note === '') {
-        setErrorMsgVisible(!ErrorMsgVisible);
-        AttachContentRules.push('Value Required');
-      } else if (
-        item.type === 'Create Drop Down' &&
-        item.choice_result === ''
-      ) {
-        setErrorMsgVisible(!ErrorMsgVisible);
-        AttachContentRules.push('Choice Required');
-      } else if (
-        item.type === 'Yes/No Selection' &&
-        item.choice_result === ''
-      ) {
-        setErrorMsgVisible(!ErrorMsgVisible);
-        AttachContentRules.push('Choice Required');
-      }
-    }
+    // }
 
     setErrorMsg(AttachContentRules);
   };
@@ -165,13 +146,11 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
           'ExpandedLabel',
         );
         setExpandedLabel(LocalExpandedLabel || []); // Set to an empty array if LocalExpandedLabel is undefined or null
-      } catch (error) {
-        console.error('Error retrieving data from local storage:', error);
-      }
+      } catch (error) {}
     }
 
     fetchData();
-  }, []); // Empty dependency array because the effect doesn't depend on any props or state
+  }, []);
 
   const toggleIconExpand = async item => {
     let data = [...expandedLabel];
@@ -203,22 +182,23 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
     }));
   };
 
-  const getWorkFlows = React.useCallback(async () => {
-    setLoading(true);
-    const res = await getWorkFlowsAsync(sono);
-    // const res = await woresponse(sono);
-    setworkflows(res?.data?.workorder_workflow);
-    setLoading(false);
-  }, [sono]);
+  //commented code required
+  // const getWorkFlows = React.useCallback(async () => {
+  //   setLoading(true);
+  //   const res = await getWorkFlowsAsync(sono);
+  //   // const res = await woresponse(sono);
+  //   setworkflows(res?.data?.workorder_workflow);
+  //   setLoading(false);
+  // }, [sono]);
 
   const DeleteWorkFlows = React.useCallback(async () => {
-    const res = await deleteWorkFlowAsync(
+    const response = await deleteWorkFlowAsync(
       delworkflowId,
       delworkordWrkflowId,
       sono,
     );
 
-    if (res.success) {
+    if (response.success) {
       const res = await deleteWorkorderWorkflows(delworkordWrkflowId);
       if (res) {
         Alert.alert(Strings.DELETESUCCESS);
@@ -244,9 +224,9 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
       setServiceId('');
       setEquipmentId('');
       setWorkflowId('');
-      // getWorkFlows();
       getWoResponse();
-      // Alert.alert('workflow');
+      //commented code is required
+      // getWorkFlows();
       // woworkflowstep();
       // internetConnection ? getWorkFlows() : localdbWorkFlows();
       // localdbWorkFlows();
@@ -292,7 +272,7 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
         const res = await wostatusasync(sono, Status.COMPLETED);
         if (res?.success) {
           Alert.alert('Workorder completed successfully');
-          setJobStatusValue(jobStatus);
+          // setJobStatusValue(jobStatus);
           handleWoStatusFun(res);
         }
       }
@@ -300,7 +280,7 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
         const stepsMissing = workflow.Workflows_steps.filter(
           step => step.required && !checkStepRules(step),
         ).map(step => step.name);
-
+        console.log(stepsMissing, 'line297');
         return {
           work_order_workflow_id: workflow.work_order_workflow_id,
           workflow_name: workflow.workflow_name,
@@ -315,12 +295,12 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
         const res = await wostatusasync(sono, Status.COMPLETED);
         if (res?.success) {
           Alert.alert('Workorder completed successfully');
-          setJobStatusValue(jobStatus);
+          // setJobStatusValue(jobStatus);
           handleWoStatusFun(res);
         }
       }
     },
-    [handleWoStatusFun, jobStatus, sono, workflows],
+    [handleWoStatusFun, sono, workflows],
   );
 
   React.useEffect(() => {
@@ -354,83 +334,76 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
                         null
                   }>
                   <TouchableOpacity onPress={() => toggleIconExpand(it)}>
-                    <View>
-                      <View style={WorkFlowStyles.iconView}>
-                        <View style={WorkFlowStyles.nameStyle}>
-                          <Icon
-                            name={
-                              !expandedLabel.includes(
-                                it.work_order_workflow_id,
-                              ) === false
-                                ? Strings.ARROWDOWN
-                                : Strings.FORWARDARROW
-                            }
-                            size={IconSizes.LARGE}
-                            color={Colors.shadow}
-                            style={WorkFlowStyles.iconStyle}
-                          />
-                          <View>
-                            <Text style={WorkFlowStyles.workflownameView}>
-                              {it.workflow_name}
-                            </Text>
-                          </View>
-
-                          <View>
-                            <Text style={WorkFlowStyles.stepsCount}>
-                              ({it.work_order_steps?.length})
-                            </Text>
-                          </View>
+                    <View style={WorkFlowStyles.wfnameStyle}>
+                      <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
+                        <View>
+                          <Text style={WorkFlowStyles.workflownameView}>
+                            {it.workflow_name}
+                          </Text>
                         </View>
-                        <View
-                          pointerEvents={
-                            jobStatus === Status.COMPLETED
-                              ? Status.NONE
-                              : Status.AUTO
-                          }>
-                          <View style={WorkFlowStyles.addTagView}>
-                            <View style={WorkFlowStyles.addTagsecondView}>
-                              <TouchableOpacity
-                                onPress={() => {
-                                  setColorModalVisible(true);
-                                  setWorkflowId(it?.workflow_id);
-                                  setServiceId(sono);
-                                  setWorkorderworkflowId(
-                                    it?.work_order_workflow_id,
-                                  );
-                                }}>
-                                <View style={WorkFlowStyles.descTag}>
-                                  <Text style={WorkFlowStyles.descTagTxt}>
-                                    {Strings.TAGS}
-                                  </Text>
-                                  <Image
-                                    source={require('../../assets/Images/addround.png')}
-                                    style={WorkFlowStyles.tagImg}
-                                  />
-                                </View>
-                              </TouchableOpacity>
-                            </View>
-
-                            <View>
-                              <TouchableOpacity
-                                onPress={() => handleDeleteWorkflow(it)}>
-                                <Icon
-                                  name={IconNames.TRASH}
-                                  size={IconSizes.SEMISMALL}
-                                  color={Colors.red}
-                                  style={WorkFlowStyles.delIconView}
-                                />
-                              </TouchableOpacity>
-                            </View>
-                          </View>
+                        <View>
+                          <Text style={WorkFlowStyles.stepsCount}>
+                            ({it.work_order_steps?.length})
+                          </Text>
                         </View>
+                      </View>
+                      <View>
+                        <Icon
+                          name={
+                            !expandedLabel.includes(
+                              it.work_order_workflow_id,
+                            ) === false
+                              ? Strings.ARROWUP
+                              : Strings.ARROWDOWN
+                          }
+                          size={IconSizes.LARGE}
+                          color={Colors.shadow}
+                          style={WorkFlowStyles.iconStyle}
+                        />
                       </View>
                     </View>
                   </TouchableOpacity>
                   <View style={WorkFlowStyles.workorderLabelView}>
-                    <View>
-                      <Text style={WorkFlowStyles.labelText}>
-                        {it.work_order_label}
-                      </Text>
+                    <View style={WorkFlowStyles.wflabel}>
+                      <View>
+                        <Text style={WorkFlowStyles.labelText}>
+                          {it.work_order_label}
+                        </Text>
+                      </View>
+                      <View style={WorkFlowStyles.addTagView}>
+                        <View style={WorkFlowStyles.addTagsecondView}>
+                          <TouchableOpacity
+                            onPress={() => {
+                              setColorModalVisible(true);
+                              setWorkflowId(it?.workflow_id);
+                              setServiceId(sono);
+                              setWorkorderworkflowId(
+                                it?.work_order_workflow_id,
+                              );
+                            }}>
+                            <View style={WorkFlowStyles.descTag}>
+                              <Text style={WorkFlowStyles.descTagTxt}>
+                                {Strings.TAGS}
+                              </Text>
+                              <Image
+                                source={require('../../assets/Images/addround.png')}
+                                style={WorkFlowStyles.tagImg}
+                              />
+                            </View>
+                          </TouchableOpacity>
+                        </View>
+
+                        <View>
+                          <TouchableOpacity
+                            onPress={() => handleDeleteWorkflow(it)}>
+                            <Icon
+                              name={IconNames.TRASH}
+                              size={IconSizes.SEMISMALL}
+                              color={Colors.red}
+                            />
+                          </TouchableOpacity>
+                        </View>
+                      </View>
                     </View>
                   </View>
                   <View
@@ -576,7 +549,7 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
             serviceId={serviceId}
             equipmentId={equipmentId}
             workflowId={workflowId}
-            work_order_workflow_id={workorderwfId}
+            // work_order_workflow_id={workorderwfId}
             onNewTagPush={handleNewTagPush}
             workorderworkflowId={workorderworkflowId}
             onNewTagPushWorkFlow={handleNewTagPush}

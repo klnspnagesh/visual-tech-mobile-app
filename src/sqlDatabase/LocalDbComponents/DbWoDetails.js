@@ -1,7 +1,5 @@
 import {WoDetailsScriptList} from '../../sqlDatabase/WoDetailsScript.json';
 import db from '../../sqlDatabase/SqliteMainDb';
-import insertcustomerlistFn from '../../sqlDatabase/LocalDbComponents/DbCustomer';
-import inserttaglistFn from '../../sqlDatabase/LocalDbComponents/DbTags';
 
 const insertWorkorderDetails = async () => {
   const woDetails = WoDetailsScriptList;
@@ -13,8 +11,7 @@ const insertWorkorderDetails = async () => {
           tx.executeSql(
             'INSERT INTO wo_details(id,wrk_ord_nbr,customer_nbr,customer_name,email_address,description,wrk_status,local_id,server_id) VALUES (?,?,?,?,?,?,?,?,?)',
             [0, 0, 0, 0, 0, 0, 0, 0, 0],
-            async (tx, results) => {
-            },
+            async (txinsert, results) => {},
             error => {
               reject(error); // Reject the promise on error
             },

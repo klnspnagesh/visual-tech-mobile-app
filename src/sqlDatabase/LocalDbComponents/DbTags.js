@@ -25,7 +25,7 @@ export const inserttaglistFn = async item => {
                 it.modified_date,
                 it.sponsor_id,
               ],
-              (tx, results) => {
+              (txinsert, results) => {
                 if (results && results.insertId) {
                   resolve(it);
                 } else {
@@ -57,11 +57,10 @@ export const gettagDetails = async (work_order_id, work_order_workflow_id) => {
           for (let i = 0; i < results.rows.length; i++) {
             tagsArray.push(results.rows.item(i));
           }
-
           resolve(tagsArray);
         },
         (_, error) => {
-          reject(error); // Reject the promise in case of an error
+          reject(error);
         },
       );
     });

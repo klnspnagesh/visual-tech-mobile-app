@@ -4,9 +4,10 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import moment from 'moment';
 import NoteEditDeleteModal from '../notes/modals/NoteEditDeleteModal';
 import {WoDetailsStyles} from './WoDetailsStyles';
-import {IconSizes, YEARMONTHDATE} from '../../utils/Values';
+import {FlexProps, IconSizes, YEARMONTHDATE} from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
+import { HandleModeChange } from '../../utils/OrientationChange';
 
 const NotesItem = ({
   item,
@@ -23,6 +24,7 @@ const NotesItem = ({
     useState(false);
   const [selectedItemId, setSelectedItemId] = useState('');
   const [iconPosition, setIconPosition] = useState(0);
+  let orientation = HandleModeChange();
   useEffect(() => {
     setSelectedItemId('');
     setNotesHistoryModalVisible(false);
@@ -44,10 +46,11 @@ const NotesItem = ({
         style={[
           WoDetailsStyles.NotesDisplayMainView,
           selectedNoteId === item?.id && styles.SelectedNote,
-        ]}>
+        ]}
+        >
         <TouchableOpacity
           style={WoDetailsStyles.IconNoteView}
-          onPress={() => setNotesViewExpanded(!notesViewExpanded)}>
+          onPress={() => setNotesViewExpanded(notesViewExpanded)}>
           <View style={WoDetailsStyles.IconNoteView}>
             <View style={WoDetailsStyles.threeiconsView}>
               <View style={WoDetailsStyles.oneView}>
@@ -77,7 +80,7 @@ const NotesItem = ({
                   {lock ? (
                     <View style={WoDetailsStyles.eventStyle} />
                   ) : (
-                    <View style={{flexDirection: 'row'}}>
+                    <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
                       <TouchableOpacity
                         style={WoDetailsStyles.threeview}
                         onPress={event =>
@@ -128,14 +131,15 @@ const NotesItem = ({
           </View>
         )}
       </View>
+
       {lock ? (
         <View style={WoDetailsStyles.lineCenterView2}>
           <View style={WoDetailsStyles.lineViewNotes2} />
         </View>
       ) : (
         <View style={WoDetailsStyles.lineCenterView}>
-          <View style={WoDetailsStyles.lineViewNotes} />
-        </View>
+        <View style={WoDetailsStyles.lineViewNotes(orientation)} />
+      </View>
       )}
 
       {lock ? (
@@ -152,22 +156,6 @@ const NotesItem = ({
           iconPosition={iconPosition}
         />
       )}
-
-      {/* {notesViewExpanded === true ? (
-        <Icon
-          name={Strings.CHEVRONDOWNOUTLINE}
-          size={IconSizes.VERYSMALL}
-          color={Colors.black2}
-          style={WoDetailsStyles.itemExpandingView}
-        />
-      ) : (
-        <Icon
-          name={Strings.CHEVRONBACK}
-          size={IconSizes.VERYSMALL}
-          color={Colors.black2}
-          style={WoDetailsStyles.itemExpandingView}
-        />
-      )} */}
     </View>
   );
 };
