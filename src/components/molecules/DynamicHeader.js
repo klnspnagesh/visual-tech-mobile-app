@@ -1,11 +1,11 @@
 import React from 'react';
-
 import {
   SafeAreaView,
   View,
   Text,
   TouchableOpacity,
   StyleSheet,
+  Dimensions,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {getStatusColor} from '../../utils/StatusColors';
@@ -19,6 +19,7 @@ import {
   FontWeight,
   IconSizes,
   IconNames,
+  AttachmentDimensions,
 } from '../../utils/Values';
 
 import {Image} from 'react-native';
@@ -30,12 +31,15 @@ import {
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
+import { Varaitions } from '../../utils/constants';
 import SoStatusModal from './SoStatusModal';
 import WorkFlowHeaderModal from '../../screens/workflow/WorkFlowModals/WorkFlowHeaderModal';
 import DetailHeaderModal from '../../screens/workorderdetails/modals/DetailHeaderModal';
 const FilterMain = '../../assets/Images/FilterIcon.png';
 import LibraryFilterModal from '../../screens/library/modals/LibraryFilterModal';
 import {useIsFocused} from '@react-navigation/native';
+import { HandleModeChange } from '../../utils/OrientationChange';
+
 
 const DynamicHeader = ({route, navigation, title, handleWoStatusFun}) => {
   const [isInSelection, setIsInSelection] = React.useState(false);
@@ -50,6 +54,7 @@ const DynamicHeader = ({route, navigation, title, handleWoStatusFun}) => {
   const [filterIconVisable, setFilterIconVisable] = React.useState(false);
 
   const isFocused = useIsFocused();
+  let orientation = HandleModeChange();
 
   const handleNewStatusPush = newStatus => {
     setPrevStatus(newStatus.data.status);
@@ -86,10 +91,6 @@ const DynamicHeader = ({route, navigation, title, handleWoStatusFun}) => {
       setDetailsHeaderModalVisable(false);
     }
   }, [prevStatus, isFocused, title, route?.jobStatus]);
-
-  // React.useEffect(() => {
-  //   prevStatus === Status.TO_DO ? setAction(true) : setAction(false);
-  // }, [prevStatus, route?.jobStatus]);
 
   return (
     <SafeAreaView>
@@ -171,7 +172,7 @@ const DynamicHeader = ({route, navigation, title, handleWoStatusFun}) => {
             </TouchableOpacity>
           )}
         </View>
-        <View style={[styles.bottomLine, {borderBottomColor: getColor()}]} />
+        <View style={[styles.bottomLine(orientation), {borderBottomColor: getColor()}]} />
         <WorkFlowHeaderModal
           handleWorkFlowHeaderModal={() =>
             setWorkFlowsHeaderModalVisable(false)
@@ -189,9 +190,10 @@ const DynamicHeader = ({route, navigation, title, handleWoStatusFun}) => {
           navigation={navigation}
           route={route}
           isFocused={isFocused}
-          isSearch={'GLOBAL_SEARCH'}
+          isSearch={Strings.GLOBALSEARCH}
         />
-        {/* <WorkFlowFilterModal
+        {/* This code is required for future
+        <WorkFlowFilterModal
           modalVisible={filterHeaderModalVisable}
           handleModal={() => setFilterHeaderModalVisable(false)}
           navigation={navigation}
@@ -215,11 +217,12 @@ const DynamicHeader = ({route, navigation, title, handleWoStatusFun}) => {
 };
 export default DynamicHeader;
 
-const styles = StyleSheet.create({
-  bottomLine: {
+const styles = StyleSheet.create(
+  {
+  bottomLine:(orientation)=>({
     borderBottomWidth: 2,
-    width: WINDOWWIDTH,
-  },
+    width:  orientation === Varaitions.LANDSCAPE ? Dimensions.get(Varaitions.WINDOW).width : WINDOWWIDTH,
+  }),
   jobStatusStyle: {
     alignSelf: alignProps.FLEXEND,
     marginRight: 1,
@@ -249,7 +252,7 @@ const styles = StyleSheet.create({
     fontWeight: FontWeight.BOLD,
   },
   direction: {flexDirection: FlexProps.DIRECTIONROW},
-  backbutton: {marginTop: 2},
+  backbutton: {marginTop:2},
   headerDetails: {marginTop: 45},
   threeViews: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -260,7 +263,7 @@ const styles = StyleSheet.create({
   filterMain: {
     marginTop: 2,
     marginRight: 3,
-    resizeMode: 'contain',
+    resizeMode: AttachmentDimensions.AttachmentDimensions,
     width: 20,
     height: 20,
   },
