@@ -36,6 +36,7 @@ import AdditionalFields from '../../workorderdetails/AdditionalFields/Additional
 import {AdditionalFieldsFakeFios} from '../../../fakefios/response_1690976881150';
 
 const CustInfo = ({route, navigation, data}) => {
+  console.log(data, 'totaldata');
   const [WoData, setWoData] = useState(null);
   const [DetailsExpanded, setDetailsExpanded] = React.useState(false);
   const [NotesExpanded, setNotesExpanded] = React.useState(false);

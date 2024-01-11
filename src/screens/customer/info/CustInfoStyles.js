@@ -562,8 +562,8 @@ export const WoDetailsStyles = StyleSheet.create({
   contactView: {
     paddingHorizontal: 10,
     flex: 1,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   chatImg: {
     height: 19,
@@ -573,7 +573,7 @@ export const WoDetailsStyles = StyleSheet.create({
   },
   addfields: {marginTop: 8},
   forwardarrowtop: {marginTop: 5},
-  forwardArrow: {flexDirection: 'row', marginRight: 10},
+  forwardArrow: {flexDirection: FlexProps.DIRECTIONROW, marginRight: 10},
   vector: {
     height: 20,
     width: 20,
@@ -593,8 +593,8 @@ export const WoDetailsStyles = StyleSheet.create({
     paddingHorizontal: 5,
   },
   callimg: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
     marginTop: 4,
   },
 });
