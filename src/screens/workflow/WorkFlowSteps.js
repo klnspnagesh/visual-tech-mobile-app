@@ -19,7 +19,13 @@ import Colors from '../../utils/Colors';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import StepNotes from '../workflow/StepNotes';
 import {checkStepRules} from './CheckStepRules';
-import {ContentTypes, NOTES, DocumentPickerTabs} from '../../utils/constants';
+import {
+  ContentTypes,
+  WINDOWWIDTH,
+  NOTES,
+  DocumentPickerTabs,
+  CREATEEQUIPMENT,
+} from '../../utils/constants';
 import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import WorkFlowAttachments from './WorkFlowAttachments';
@@ -2041,7 +2047,21 @@ const WorkFlowSteps = ({
               </View> */}
 
               <View style={WorkFlowStyles.reconizeFromCamView}>
-                <TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() =>
+                    SubNavigation({
+                      to: CREATEEQUIPMENT,
+                      navigation: navigation,
+                      params: {
+                        sono: route.params.sono,
+                        jobStatus: route.params.jobStatus,
+                        custNo: route.params.custNo,
+                        customerName: route.params.customerName,
+                        work_order_workflow_id: item.work_order_workflow_id,
+                        workorder_step_id: item.workorder_step_id,
+                      },
+                    })
+                  }>
                   <View style={WorkFlowStyles.galleryView}>
                     <Icon
                       name={'add'}
@@ -2068,15 +2088,47 @@ const WorkFlowSteps = ({
                     </Text>
                   </View>
                 </TouchableOpacity>
-                {/* //Commented Code is reqired */}
-                {/* <TouchableOpacity
-                  onPress={() => {
-                    openDocumentPicker(Strings.DOCPICKERTABS, item);
+              </View>
+
+              <View
+                style={{
+                  height: 100,
+                  marginTop: 10,
+                  borderWidth: 1,
+                  borderColor: 'black',
+                  borderRadius: 4,
+                }}>
+                <View
+                  style={{
+                    paddingHorizontal: 4,
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
                   }}>
-                  <View style={WorkFlowStyles.galleryView}>
-                    <Text style={WorkFlowStyles.galleryText}>Gallery</Text>
+                  <View>
+                    <Text style={WorkflowLatestStyles.StepName}>
+                      Air condition unit
+                    </Text>
                   </View>
-                </TouchableOpacity> */}
+                  <View style={{flexDirection: 'row'}}>
+                    <Text style={WorkflowLatestStyles.StepName}>Tag</Text>
+                  </View>
+                </View>
+
+                <View
+                  style={{
+                    paddingHorizontal: 4,
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                  }}>
+                  <View style={{flexDirection: 'row'}}>
+                    <Text style={{fontSize: 13}}>Serial No</Text>
+                    <Text style={{fontSize: 13}}>kasdjn</Text>
+                  </View>
+                  <View style={{flexDirection: 'row'}}>
+                    <Text style={{fontSize: 13}}>Modal No</Text>
+                    <Text style={{fontSize: 13}}>kasdjn</Text>
+                  </View>
+                </View>
               </View>
 
               {item.content_note ? (

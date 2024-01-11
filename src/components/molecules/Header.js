@@ -17,7 +17,7 @@ import SettingsModal from '../organisms/SettingsModal';
 import {WINDOWWIDTH, TAGSEARCH} from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Strings from '../../utils/Strings';
-import { Varaitions } from '../../utils/constants';
+import {Varaitions} from '../../utils/constants';
 // This code is required for offline sync
 // import {
 //   getUserFromStorageAsync,
@@ -159,7 +159,10 @@ const styles = StyleSheet.create({
   }),
   iconStyle: orientation => ({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    marginTop: orientation === Varaitions.LANDSCAPE ? UpdateAppModal.MARGNTOP3 : UpdateAppModal.MARGNTOP7,
+    marginTop:
+      orientation === Varaitions.LANDSCAPE
+        ? UpdateAppModal.MARGNTOP3
+        : UpdateAppModal.MARGNTOP7,
   }),
   headerTextStyle: (textColor, textSize) => ({
     color: textColor,

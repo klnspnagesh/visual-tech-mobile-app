@@ -12,7 +12,7 @@ export default {
   EQUIPMENTNAME: 'equipment_name',
   EQUIPMENTTYPE: 'equipment_type',
   SERIALNUMBERS: 'serial_number',
-  EQUIPMENTMODAL: 'equipment_modal',
+  EQUIPMENTMODAL: 'model_number',
   LANDSCAPE: 'LANDSCAPE',
   PORTRAIT: 'PORTRAIT',
   CHANGE: 'change',

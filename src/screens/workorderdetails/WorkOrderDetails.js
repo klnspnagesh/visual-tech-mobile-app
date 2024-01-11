@@ -42,6 +42,7 @@ import {
   PASSWORD,
   Status,
   EMPTY,
+  equipement_type,
 } from '../../utils/constants';
 import {searchEquipmentFilter} from '../../utils/SearchUtils';
 import {useIsFocused} from '@react-navigation/native';
@@ -577,9 +578,22 @@ const WorkOrderDetails = ({route, navigation}) => {
                     />
                     <TouchableOpacity
                       onPress={() => {
+                        const newRoute = {...route};
+                        delete newRoute?.params?.attachment;
+                        delete newRoute?.params?.cookies;
                         SubNavigation({
                           to: EQUIPMENT,
-                          params: {woId: sono, custId: custNo},
+                          params: {
+                            woId: sono,
+                            custId: custNo,
+                            params: {
+                              equipmentName: 'Ac Unit',
+                              equipmentId: '',
+                              id: id,
+                              isCameraIconNotRequiard: true,
+                              route: newRoute,
+                            },
+                          },
                           navigation: navigation,
                         });
                       }}>
@@ -618,21 +632,36 @@ const WorkOrderDetails = ({route, navigation}) => {
                       <View style={WoDetailsStyles.eqptborderView}>
                         <TouchableOpacity
                           onPress={() => {
+                            const newRoute = {...route};
+                            delete newRoute?.params?.attachment;
+                            delete newRoute?.params?.cookies;
+                            // Navigate to the specified screen with the updated parameters
                             navigation.navigate(
                               Strings.TOP_EQUIP_TABS_NAVIGATION,
                               {
                                 screen: Strings.EQUIPMENT_INFO,
-                                params: {equipmentName: item.equipment_name},
+                                params: {
+                                  equipmentName: item?.equipment_name,
+                                  equipmentId: item?.equipment_id,
+                                  id: id,
+                                  route: newRoute,
+                                  equipObj: item,
+                                },
                               },
                             );
                           }}>
                           <View style={WoDetailsStyles.eqptMainView}>
                             <View>
+                              {console.log(item, 'line637')}
                               <View>
                                 <Text
                                   numberofLines={1}
                                   style={WoDetailsStyles.eqptTxtView}>
-                                  {item.equipment_name}
+                                  {
+                                    equipement_type.find(
+                                      type => type.key === item?.equipment_type,
+                                    )?.value
+                                  }
                                 </Text>
                               </View>
                             </View>
@@ -672,7 +701,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                                 {Strings.MODAL}
                               </Text>
                               <Text style={WoDetailsStyles.modaloutput}>
-                                {item.equipment_modal}
+                                {item.model_number}
                               </Text>
                             </View>
                           </View>
@@ -681,7 +710,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                         <View>
                           <View style={WoDetailsStyles.imagesView}>
                             <View style={WoDetailsStyles.apiImage}>
-                              {item.attachments?.slice(0, 5).map(it => (
+                              {item?.attachments?.slice(0, 5).map(it => (
                                 <View style={WoDetailsStyles.imageLeft}>
                                   <TouchableOpacity
                                     onPress={() => NavigateToImage(it)}>
@@ -694,7 +723,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                                 </View>
                               ))}
                               <View>
-                                {item.attachments?.length > 5 &&
+                                {item?.attachments?.length > 5 &&
                                   !imageViewExpanded && (
                                     <TouchableOpacity
                                       onPress={() =>
@@ -710,9 +739,9 @@ const WorkOrderDetails = ({route, navigation}) => {
                             </View>
                           </View>
                         </View>
-                        {imageViewExpanded && item.attachments.length > 1 && (
+                        {imageViewExpanded && item?.attachments?.length > 1 && (
                           <View style={WoDetailsStyles.imagetagView}>
-                            {chunkArray(item.attachments.slice(6), 6).map(
+                            {chunkArray(item?.attachments?.slice(6), 6).map(
                               (chunk, rowIndex) => (
                                 <View
                                   key={rowIndex}
@@ -730,7 +759,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                                     </View>
                                   ))}
                                   {rowIndex ===
-                                    chunkArray(item.attachments.slice(5), 5)
+                                    chunkArray(item?.attachments?.slice(5), 5)
                                       .length -
                                       1 && (
                                     <TouchableOpacity

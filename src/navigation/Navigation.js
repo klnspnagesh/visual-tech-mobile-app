@@ -34,6 +34,7 @@ import {
   TOP_CUST_TABS_NAVIGATION,
   PDFVIEW,
   DBTRANSACTION,
+  CREATEEQUIPMENT,
 } from '../utils/constants';
 import TopTabsNavigation from '../navigation/TopTabsNavigation';
 import TopCustTabsNavigation from './TopCustTabsNavigation';
@@ -59,6 +60,7 @@ import WorkorderHistory from '../screens/customer/info/wohistory/WorkorderHistor
 import Videoroom from '../screens/communication/Calls/Videoroom';
 import Strings from '../utils/Strings';
 import CustEquipments from '../screens/customer/equipments/CustEquipments';
+import CreateEquipment from '../screens/equipment/CreateEquipment';
 const Stack = createNativeStackNavigator();
 
 const AuthStack = () => (
@@ -281,6 +283,13 @@ const HomepageStack = () => (
       component={MyPDFViewer}
       options={{
         headerShown: true,
+      }}
+    />
+    <Stack.Screen
+      name={CREATEEQUIPMENT}
+      component={CreateEquipment}
+      options={{
+        headerShown: false,
       }}
     />
   </Stack.Navigator>
