@@ -11,9 +11,9 @@ export const searchEquipmentFilter = (
         const searchKeys = [
           Strings.EQUIPMENTMODAL,
           Strings.SERIALNUMBERS,
-          Strings.EQUIPMENTID,
-          Strings.EQUIPMENTNAME,
-          Strings.EQUIPMENTTYPE,
+          // Strings.EQUIPMENTID,
+          // Strings.EQUIPMENTNAME,
+          // Strings.EQUIPMENTTYPE,
         ];
         return searchKeys.some(key => {
           const itemValue =

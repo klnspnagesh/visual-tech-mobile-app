@@ -37,7 +37,7 @@ const EquipmentCard = ({
       <View style={EquipmentStyles.eqptMainView}>
         <View>
           <Text numberofLines={1} style={EquipmentStyles.EqHeaderText}>
-            {equipement_type[item?.equipment_type + 1]?.value}
+            {item?.equipment_type}
           </Text>
         </View>
         <View style={EquipmentStyles.srNoView}>
