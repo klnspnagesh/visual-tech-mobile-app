@@ -288,9 +288,8 @@ const EquipementUI = ({data, showSaveBtn, params, createEquipFun}) => {
                           data={equipement_type}
                           maxHeight={180}
                           placeholder={
-                            equipement_type.find(
-                              type => type.key === equipObject?.equipment_type,
-                            )?.value || equipementUI_keys.EquipType_Placeholder
+                            equipObject?.equipment_type ||
+                            equipementUI_keys.EquipType_Placeholder
                           }
                           onChange={item => {
                             setEquipType(item);

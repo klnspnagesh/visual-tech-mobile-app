@@ -19,7 +19,9 @@ import Loader from '../../../utils/Loader';
 
 const EquipmentNotes = ({route, navigation}) => {
   console.log('EquipmentNotes', route);
-  const {sono, custNo, customerName, jobStatus} = route?.params?.route?.params;
+  const {sono, custNo, customerName, jobStatus} = route?.params?.route?.params
+    ? route?.params?.route?.params
+    : route?.params?.route;
   const [NotesExpanded, setNotesExpanded] = React.useState(false);
   const [Notes, setNotes] = React.useState([]);
   const [uid] = React.useState(route.params.id);

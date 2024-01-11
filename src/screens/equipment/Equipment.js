@@ -19,7 +19,7 @@ import EquipmentCard from './components/EquipmentCard';
 
 import EquipmentFilters from './components/filters/EquipmentFilters';
 const Equipment = ({route, navigation}) => {
-  console.log('Route', route);
+  console.log('line22', route);
   const {woId, custId} = route.params;
 
   const [WoData, setWoData] = useState(null);

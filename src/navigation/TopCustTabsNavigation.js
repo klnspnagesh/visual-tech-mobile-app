@@ -226,7 +226,7 @@ const TopCustTabsNavigation = ({route, navigation}) => {
         <Tab.Screen
           name={Strings.TITLECUSTEQUIPMENTS}
           // initialParams={info}
-          component={() => renderCustEquipments(route, navigation)}
+          component={() => renderCustEquipments(route, navigation, info)}
           options={{
             // unmountOnBlur: true,
             headerShown: false,
