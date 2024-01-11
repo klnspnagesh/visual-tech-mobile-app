@@ -13,13 +13,26 @@ const EquipmentFilters = ({
   handleWODatefilter,
   handleStatusFilter,
 }) => {
+  const [serNobool, setSerNoBool] = React.useState(false);
+  const handleWONfilter = bool => {
+    handleWOnumberfilter(!bool);
+    setSerNoBool(!bool);
+  };
+  const handleModelfilter = bool => {
+    handleWODatefilter(!bool);
+    setSerNoBool(!bool);
+  };
+  const handleEqTypeFilter = bool => {
+    handleStatusFilter(!bool);
+    setSerNoBool(!bool);
+  };
   return (
     <View style={EquipmentFilterStyles.container}>
       <CustomButton
         btnStyle={EquipmentFilterStyles.filterViewWono}
         text={'Equipment Name'}
         textStyle={EquipmentFilterStyles.txtStyle}
-        onClick={handleWOnumberfilter}
+        onClick={() => handleEqTypeFilter(serNobool)}
         imageUrl={require(FilterImg)}
         imageStyle={EquipmentFilterStyles.IconStyle}
       />
@@ -27,7 +40,7 @@ const EquipmentFilters = ({
         btnStyle={EquipmentFilterStyles.filterViewWono}
         text={'Serial Number'}
         textStyle={EquipmentFilterStyles.txtStyle}
-        onClick={handleWOnumberfilter}
+        onClick={() => handleWONfilter(serNobool)}
         imageUrl={require(FilterImg)}
         imageStyle={EquipmentFilterStyles.IconStyle}
       />
@@ -35,7 +48,7 @@ const EquipmentFilters = ({
         btnStyle={EquipmentFilterStyles.filterViewWono}
         text={'Modal'}
         textStyle={EquipmentFilterStyles.txtStyle}
-        onClick={handleWOnumberfilter}
+        onClick={() => handleModelfilter(serNobool)}
         imageUrl={require(FilterImg)}
         imageStyle={EquipmentFilterStyles.IconStyle}
       />

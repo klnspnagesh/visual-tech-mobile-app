@@ -46,7 +46,23 @@ const Equipment = ({route, navigation}) => {
   const [uId, setUId] = React.useState(null);
 
   const searchFilterFunction = text => {
-    searchEquipmentFilter(text, woListforFilter, setWorkOrderList, setSearch);
+    const lowercaseText = text.toLowerCase();
+    const searchResults = text
+      ? [...woListforFilter].filter(
+          item =>
+            item?.equipment_type
+              ?.toString()
+              .toLowerCase()
+              .includes(lowercaseText) ||
+            item?.serial_number?.toLowerCase().includes(lowercaseText) ||
+            item?.model_number?.toLowerCase().includes(lowercaseText),
+          // item?.model_number?.some(tag =>
+          //   tag.name?.toLowerCase().includes(lowercaseText),
+          //     ),
+        )
+      : woListforFilter;
+    setWorkOrderList(searchResults);
+    setSearch(text);
   };
 
   const tagUpdated = value => {
@@ -88,10 +104,52 @@ const Equipment = ({route, navigation}) => {
     setTagNameModalVisible(true);
     SetTagFullName(tag);
   };
-  const handleWOFilter = () => {};
-  const hideDatePicker = () => {};
+  const sortSerialNo = typeofSort => {
+    const sortedWList = [...woListforFilter].sort(function (a, b) {
+      return typeofSort === 'asc'
+        ? a.serial_number - b.serial_number
+        : b.serial_number - a.serial_number;
+    });
+    console.log('Work', sortedWList);
 
-  const hadleStatus = () => {};
+    setWorkOrderList(sortedWList);
+  };
+  const handleSnoFilter = bool => {
+    console.log(bool, 'bool');
+    bool === true ? sortSerialNo('asc') : sortSerialNo('desc');
+  };
+  const modelSort = typeofSort => {
+    const sortedWList = [...woListforFilter].sort(function (a, b) {
+      return typeofSort === 'asc'
+        ? a.model_number - b.model_number
+        : b.model_number - a.model_number;
+    });
+    // console.log('Work', sortedWList);
+
+    setWorkOrderList(sortedWList);
+  };
+  const handleModelfilter = bool => {
+    bool === true ? modelSort('asc') : modelSort('desc');
+  };
+  const etypeSort = typeofSort => {
+    const sortedWList = [...woListforFilter].sort(function (a, b) {
+      const typeA = a.equipment_type.toUpperCase(); // Convert to uppercase for case-insensitive sorting
+      const typeB = b.equipment_type.toUpperCase();
+
+      if (typeofSort === 'asc') {
+        return typeA.localeCompare(typeB);
+      } else {
+        return typeB.localeCompare(typeA);
+      }
+    });
+
+    console.log('Work', sortedWList);
+    setWorkOrderList(sortedWList);
+  };
+  const handleEqTypeFilter = bool => {
+    bool === true ? etypeSort('asc') : etypeSort('desc');
+  };
+
   return (
     <View style={EquipmentStyles.mainView}>
       <EquipDynamicHeader
@@ -101,9 +159,9 @@ const Equipment = ({route, navigation}) => {
         reload={''}
       />
       <EquipmentFilters
-        handleWOnumberfilter={handleWOFilter}
-        handleWODatefilter={hideDatePicker}
-        handleStatusFilter={hadleStatus}
+        handleWOnumberfilter={handleSnoFilter}
+        handleWODatefilter={handleModelfilter}
+        handleStatusFilter={handleEqTypeFilter}
       />
       <View style={EquipmentStyles.mainView}>
         <View style={NotesStyles.searchTop}>
