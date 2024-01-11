@@ -22,10 +22,7 @@ import {
 } from '../../utils/Values';
 
 import {Image} from 'react-native';
-import {
-  BOTTOM_TAB_NAVIGATION,
-  Status,
-} from '../../utils/constants';
+import {BOTTOM_TAB_NAVIGATION, Status} from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
@@ -101,10 +98,13 @@ const EquipDynamicHeader = ({route, navigation, title}) => {
             <Text style={styles.titleColor}>{title}</Text>
           </View>
           <View style={styles.cameraIcon}>
-            <Image
-              source={require('../../assets/Images/camera.png')}
-              color={Colors.shadow}
-            />
+            {!route?.params?.isCameraIconNotRequiard && (
+              <Image
+                source={require('../../assets/Images/camera.png')}
+                color={Colors.shadow}
+              />
+            )}
+
             <View style={styles.filterMainTop}>
               {filterIconVisable && (
                 <View>

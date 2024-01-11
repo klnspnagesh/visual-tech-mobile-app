@@ -81,8 +81,8 @@ export const PickerTypes = {
 export const Varaitions = {
   LANDSCAPE: 'LANDSCAPE',
   PORTRAIT: 'PORTRAIT',
-  CHANGE:'change',
-  WINDOW:'window',
+  CHANGE: 'change',
+  WINDOW: 'window',
 };
 
 export const ContentTypes = {
@@ -278,6 +278,20 @@ export const BottomTabValues = {
   DeviceId: 'DeviceId',
 };
 
+export const equipement_type = [
+  {value: 'AC Unit', key: 1},
+  {value: 'Heaters', key: 2},
+  {value: 'Humedifer', key: 3},
+  {value: 'Evaporative Coolers', key: 4},
+  {value: 'Thermostats', key: 5},
+];
+export const manufacture_type = [
+  {value: 'LG', key: 1},
+  {value: 'Daikin', key: 2},
+  {value: 'Samsung', key: 3},
+  {value: 'Whirlphool', key: 4},
+  {value: 'Hitachi', key: 5},
+];
 export const EMPTY = 'Empty';
 export const TOP_EQUIP_TABS_NAVIGATION = 'TOP_EQUIP_TABS_NAVIGATION';
 export const EQUIPMENT_INFO = 'EQUIPMENT_INFO';

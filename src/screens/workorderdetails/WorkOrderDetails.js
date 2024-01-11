@@ -577,9 +577,22 @@ const WorkOrderDetails = ({route, navigation}) => {
                     />
                     <TouchableOpacity
                       onPress={() => {
+                        const newRoute = {...route};
+                        delete newRoute?.params?.attachment;
+                        delete newRoute?.params?.cookies;
                         SubNavigation({
                           to: EQUIPMENT,
-                          params: {woId: sono, custId: custNo},
+                          params: {
+                            woId: sono,
+                            custId: custNo,
+                            params: {
+                              equipmentName: 'Ac Unit',
+                              equipmentId: '',
+                              id: id,
+                              isCameraIconNotRequiard: true,
+                              route: newRoute,
+                            },
+                          },
                           navigation: navigation,
                         });
                       }}>
