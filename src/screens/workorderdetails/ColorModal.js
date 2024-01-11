@@ -281,7 +281,7 @@ const styles = StyleSheet.create({
     padding: paddingValues.PADDING_10,
   },
   centeredView: {
-    marginTop: 125,
+    alignSelf:'center',
   },
   customButton: {
     marginTop: 10,

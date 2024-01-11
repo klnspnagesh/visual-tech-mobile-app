@@ -20,8 +20,9 @@ import {
 import Strings from '../../utils/Strings';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
 import CustomButton from '../../components/atoms/CustomButton';
-import {WINDOWWIDTH} from '../../utils/constants';
+import {Varaitions, WINDOWWIDTH} from '../../utils/constants';
 import {BitMapColorPicker as ColorPicker} from 'react-native-bitmap-color-picker';
+import { HandleModeChange } from '../../utils/OrientationChange';
 
 const ColorPickerModal = ({
   handlecolorModal,
@@ -31,6 +32,7 @@ const ColorPickerModal = ({
 }) => {
   const [oldColor, setOldColor] = React.useState(Colors.gray_7);
   const colorPickerRef = React.useRef(null);
+  let orientation = HandleModeChange();
 
   const changeColor = (colorRgb, resType) => {
     if (resType === Strings.END) {
@@ -61,7 +63,7 @@ const ColorPickerModal = ({
         <TouchableOpacity onPress={handlecolorModal} style={styles.modalfirst}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback style={styles.pswdmodalView}>
-              <View style={styles.pswdmodalView}>
+              <View style={styles.pswdmodalView(orientation)}>
                 <View style={[styles.viewTxt]}>
                   <View style={[styles.inputStyle2]}>
                     <ColorPicker
@@ -112,7 +114,6 @@ export default ColorPickerModal;
 const styles = StyleSheet.create({
   modalfirst: {
     flex: 1,
-
     backgroundColor: Colors.modalbgColor,
   },
   headertext: {
@@ -124,14 +125,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: paddingValues.PADDING_10,
     textAlign: alignProps.ITEMSCENTER,
   },
-  pswdmodalView: {
+  pswdmodalView:(orientation)=>({
     margin: 20,
-    marginTop: 300,
+    marginTop: orientation === Varaitions.LANDSCAPE ? 0 : 300,
     backgroundColor: Colors.white,
     height: 330,
     width: (WINDOWWIDTH * 75) / 100,
     borderRadius: 4,
-  },
+  }),
   textdesc: {
     fontSize: FontsValues.SEMISMALL,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
