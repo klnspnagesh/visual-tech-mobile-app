@@ -15,8 +15,6 @@ import {
 } from 'accordion-collapse-react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {WoDetailsStyles} from './CustInfoStyles';
-import moment from 'moment';
-import {Client} from '@twilio/conversations';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {getWorkorderDetailsasync} from '../../../services/WorkOrderService';
 import Loader from '../../../utils/Loader';
@@ -28,36 +26,16 @@ import {
   SearchDimensions,
   FontsFamily,
   IconNames,
+  FlexProps,
 } from '../../../utils/Values';
 import Search from '../../workorder/search/Search';
-import {
-  BOTTOM_TAB_NAVIGATION,
-  WINDOWWIDTH,
-  EMAIL,
-  PASSWORD,
-  FilterDate,
-  FilterDate2,
-  COVFILTERDATE,
-  TODAY,
-  YESTERDAY,
-  NO_CONVERSATIONS,
-  TWILIO_TOKEN,
-} from '../../../utils/constants';
+import {WINDOWWIDTH} from '../../../utils/constants';
 import {searchEquipmentFilter} from '../../../utils/SearchUtils';
-import {useIsFocused} from '@react-navigation/native';
 import WorkorderList from '../../workorder/workorder/WorkorderList';
-import {readMailsFromCust} from '../../../services/AuthService';
-import CommunicationList from '../../communication/CommunicationList/CommunicationList';
-import CustomText from '../../../components/atoms/CustomText';
-import {getCustomerInfoAsync} from '../../../services/WorkOrderService';
-import {SubNavigation} from '../../../navigation/SubNavigation';
 import AdditionalFields from '../../workorderdetails/AdditionalFields/AdditionalFields';
 import {AdditionalFieldsFakeFios} from '../../../fakefios/response_1690976881150';
-import WOCommunicationList from '../../workorderdetails/WOCommunicationList';
 
 const CustInfo = ({route, navigation, data}) => {
-  console.log(data, 'line70');
-  // const isFocused = useIsFocused();
   const [WoData, setWoData] = useState(null);
   const [DetailsExpanded, setDetailsExpanded] = React.useState(false);
   const [NotesExpanded, setNotesExpanded] = React.useState(false);
@@ -66,22 +44,14 @@ const CustInfo = ({route, navigation, data}) => {
     React.useState(false);
   const [TechniciansExpanded, setTechniciansExpanded] = React.useState(false);
   const [workOrderList, setWorkOrderList] = React.useState([]);
-  const [token, setToken] = React.useState('');
   const [woListforFilter, setWoListforFilter] = React.useState([]);
   const [search, setSearch] = React.useState('');
   const [loading, setLoading] = React.useState(true);
-  const [loadingConv, setLoadingConv] = React.useState(false);
-  const [noCoverstaions, setnoCoverstaions] = React.useState(false);
-  const [communicationList, setCommunicationList] = React.useState([]);
   const [info, setInfo] = React.useState('');
   const [contact, setContact] = React.useState('');
   const [previousWorkordersCust, setPreviousWorkordersCust] =
     React.useState('');
   const [additionalFields, setAdditionalFields] = React.useState(false);
-  const [dataArr, setDataArr] = React.useState([]);
-  const [selComTypeModal, setSelComTypeModal] = React.useState(false);
-  const [startIndex, setStartIndex] = useState(0);
-  const [endIndex, setEndIndex] = useState(10);
 
   const funExpand = item => {
     switch (item) {
@@ -131,75 +101,11 @@ const CustInfo = ({route, navigation, data}) => {
     setLoading(false);
   }, [data]);
 
-  const getConverstaionList = React.useCallback(async () => {
-    setLoadingConv(true);
-    const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
-    setToken(Ttoken);
-    const client = TwilioClient(Ttoken);
-    const conversationList = (await client.getSubscribedConversations()).items;
-    let inpObj = {
-      user: EMAIL,
-      password: PASSWORD,
-    };
-    const res = await readMailsFromCust(inpObj);
-    const emailArr = res?.data.emails.sort((a, b) => new Date(b.date - a.date));
-    const conversationArr = conversationList.sort(
-      (a, b) => new Date(b.dateCreated - a.dateCreated),
-    );
-    const dataArr = [...conversationArr, ...emailArr];
-    sortByDateList(dataArr);
-    setLoadingConv(false);
-  }, []);
-
-  const TwilioClient = Ttoken => {
-    return new Client(Ttoken);
-  };
-
-  const sortByDateList = list => {
-    const Today = new Date();
-    const Yesterday = new Date().setDate(Today.getDate() - 1);
-    if (list.length > 0) {
-      const DATA = Object.values(
-        list.reduce((acc, item) => {
-          const itemDate = item.date ? item.date : item.dateCreated;
-          const dateCreated = moment(new Date(itemDate)).format(FilterDate);
-          if (!acc[dateCreated]) {
-            acc[dateCreated] = {
-              title: dateCreated,
-              data: [],
-            };
-          }
-          if (
-            moment(dateCreated).format(FilterDate2) ===
-            moment(Today).format(FilterDate2)
-          ) {
-            acc[dateCreated].title = TODAY;
-            acc[dateCreated].data.push(item);
-          } else if (
-            moment(dateCreated).format(FilterDate2) ===
-            moment(Yesterday).format(FilterDate2)
-          ) {
-            acc[dateCreated].title = YESTERDAY;
-            acc[dateCreated].data.push(item);
-          } else {
-            acc[dateCreated].title = moment(dateCreated).format(COVFILTERDATE);
-            acc[dateCreated].data.push(item);
-          }
-          return acc;
-        }, {}),
-      );
-      setCommunicationList(DATA);
-    } else {
-      setnoCoverstaions(true);
-    }
-  };
-
   React.useEffect(() => {
     setSearch('');
-    getConverstaionList();
     getWorkOrdersDetails();
     getWorkOrdersList();
-  }, [getWorkOrdersDetails, getWorkOrdersList, getConverstaionList]);
+  }, [getWorkOrdersDetails, getWorkOrdersList]);
 
   function chunkArray(arr, size) {
     const chunkedArr = [];
@@ -247,29 +153,12 @@ const CustInfo = ({route, navigation, data}) => {
                 onPress={() => funExpand(Strings.WODETAILSDETAILS)}
                 style={WoDetailsStyles.collapseHeaderView}>
                 <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
-                  <View
-                    style={{
-                      paddingHorizontal: 10,
-                      flex: 1,
-                      flexDirection: 'row',
-                      justifyContent: 'space-between',
-                    }}>
-                    <View style={{flexDirection: 'row'}}>
+                  <View style={WoDetailsStyles.contactView}>
+                    <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
                       <Image
                         source={require('../../../assets/Images/customer.png')}
-                        style={{
-                          height: 23,
-                          width: 23,
-                          marginTop: 3,
-                          paddingHorizontal: 5,
-                        }}
+                        style={WoDetailsStyles.custImgView}
                       />
-                      {/* <Icon
-                        name={'person'}
-                        size={IconSizes.SMALL}
-                        color={Colors.shadow}
-                        style={WoDetailsStyles.iconStyle}
-                      /> */}
                       <Text style={WoDetailsStyles.headerTextStyle}>
                         Contacts
                       </Text>
@@ -281,10 +170,10 @@ const CustInfo = ({route, navigation, data}) => {
                         }
                         size={IconSizes.VERYSMALL}
                         color={Colors.shadow}
-                        style={{marginTop: 6}}
+                        style={WoDetailsStyles.topView}
                       />
                     </View>
-                    <View style={{flexDirection: 'row'}}>
+                    <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
                       <Icon
                         name={'add'}
                         size={IconSizes.LARGE}
@@ -295,7 +184,7 @@ const CustInfo = ({route, navigation, data}) => {
                         name={'pencil'}
                         size={IconSizes.VERYSMALL}
                         color={Colors.shadow}
-                        style={{marginTop: 7}}
+                        style={WoDetailsStyles.pencilIconView}
                       />
                     </View>
                   </View>
@@ -330,20 +219,14 @@ const CustInfo = ({route, navigation, data}) => {
                     </View>
                   </View>
 
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      justifyContent: 'space-between',
-                      marginTop: 4,
-                    }}>
+                  <View style={WoDetailsStyles.callimg}>
                     <TouchableOpacity
                       onPress={() => {
                         Linking.openURL(`tel:${info.telephone}`);
                       }}>
                       <Icon
                         name={IconNames.CALL}
-                        style={{marginLeft: 8}}
-                        // style={WoDetailsStyles.camIcon}
+                        style={WoDetailsStyles.callIconView}
                         size={IconSizes.VERYSMALL}
                         color={Colors.black}
                       />
@@ -351,8 +234,7 @@ const CustInfo = ({route, navigation, data}) => {
                     <TouchableOpacity>
                       <Icon
                         name={IconNames.VIDEOCAMS}
-                        style={{marginLeft: 8}}
-                        // style={WoDetailsStyles.camIcon}
+                        style={WoDetailsStyles.callIconView}
                         size={IconSizes.SMALL}
                         color={Colors.black}
                       />
@@ -360,8 +242,7 @@ const CustInfo = ({route, navigation, data}) => {
                     <TouchableOpacity onPress={openEmailApp}>
                       <Icon
                         name={IconNames.MAIL}
-                        style={{marginLeft: 8}}
-                        // style={WoDetailsStyles.camIcon}
+                        style={WoDetailsStyles.callIconView}
                         size={IconSizes.SMALL}
                         color={Colors.black}
                       />
@@ -404,9 +285,6 @@ const CustInfo = ({route, navigation, data}) => {
                     </Text>
                   </View>
                 </View>
-
-                {/* 
-                <View style={WoDetailsStyles.callchatView} /> */}
               </View>
             </CollapseBody>
           </Collapse>
@@ -423,12 +301,7 @@ const CustInfo = ({route, navigation, data}) => {
                     <View style={WoDetailsStyles.iconTxtView}>
                       <Image
                         source={require('../../../assets/Images/breifcase.png')}
-                        style={{
-                          height: 20,
-                          width: 20,
-                          marginTop: 3,
-                          paddingHorizontal: 6,
-                        }}
+                        style={WoDetailsStyles.woimage}
                       />
                       <Text style={WoDetailsStyles.headerTextStyle}>
                         Work Orders ({previousWorkordersCust?.length ?? 0})
@@ -444,10 +317,10 @@ const CustInfo = ({route, navigation, data}) => {
                         style={WoDetailsStyles.iconStyle}
                       />
                     </View>
-                    <View style={{flexDirection: 'row', marginRight: 10}}>
+                    <View style={WoDetailsStyles.forwardArrow}>
                       <Image
                         source={require('../../../assets/Images/ForwardArrow.png')}
-                        style={{marginTop: 5}}
+                        style={WoDetailsStyles.forwardarrowtop}
                       />
                     </View>
                   </View>
@@ -479,12 +352,7 @@ const CustInfo = ({route, navigation, data}) => {
                     <View style={WoDetailsStyles.iconTxtView}>
                       <Image
                         source={require('../../../assets/Images/Vector.png')}
-                        style={{
-                          height: 20,
-                          width: 20,
-                          marginTop: 3,
-                          paddingHorizontal: 5,
-                        }}
+                        style={WoDetailsStyles.vector}
                       />
                       <Text style={WoDetailsStyles.headerTextStyle}>
                         Equipment
@@ -501,10 +369,10 @@ const CustInfo = ({route, navigation, data}) => {
                       />
                     </View>
 
-                    <View style={{flexDirection: 'row', marginRight: 10}}>
+                    <View style={WoDetailsStyles.forwardArrow}>
                       <Image
                         source={require('../../../assets/Images/ForwardArrow.png')}
-                        style={{marginTop: 5}}
+                        style={WoDetailsStyles.forwardarrowtop}
                       />
                     </View>
                   </View>
@@ -654,7 +522,7 @@ const CustInfo = ({route, navigation, data}) => {
               )}
             </CollapseBody>
           </Collapse>
-          <View style={{marginTop: 8}}>
+          <View style={WoDetailsStyles.addfields}>
             <AdditionalFields
               additionalFields={additionalFields}
               setAdditionalFields={() => setAdditionalFields(!additionalFields)}
@@ -676,16 +544,10 @@ const CustInfo = ({route, navigation, data}) => {
                     <View style={WoDetailsStyles.iconTxtView}>
                       <Image
                         source={require('../../../assets/Images/ChatsImg.png')}
-                        style={{
-                          height: 19,
-                          width: 19,
-                          marginTop: 3,
-                          paddingHorizontal: 5,
-                        }}
+                        style={WoDetailsStyles.chatImg}
                       />
                       <Text style={WoDetailsStyles.headerTextStyle}>
-                        {Strings.COMMUNICATION} (
-                        {communicationList.slice(0, 2).length})
+                        {Strings.COMMUNICATION}
                       </Text>
                       <Icon
                         name={
@@ -699,10 +561,10 @@ const CustInfo = ({route, navigation, data}) => {
                       />
                     </View>
 
-                    <View style={{flexDirection: 'row', marginRight: 10}}>
+                    <View style={WoDetailsStyles.forwardArrow}>
                       <Image
                         source={require('../../../assets/Images/ForwardArrow.png')}
-                        style={{marginTop: 5}}
+                        style={WoDetailsStyles.forwardarrowtop}
                       />
                     </View>
                   </View>
@@ -711,28 +573,6 @@ const CustInfo = ({route, navigation, data}) => {
             </CollapseHeader>
             <CollapseBody>
               <View style={WoDetailsStyles.bottomView} />
-              {/* //need to implement */}
-              {/* <View style={WoDetailsStyles.listStyle}>
-                {!loadingConv ? (
-                  <View style={WoDetailsStyles.listStyle}>
-                    {noCoverstaions !== true ? (
-                      <CommunicationList
-                        params={route.params}
-                        navigation={navigation}
-                        conversations={communicationList.slice(0, 2)}
-                        token={token}
-                      />
-                    ) : (
-                      <CustomText
-                        txtStyle={WoDetailsStyles.noCovStyle}
-                        text={NO_CONVERSATIONS}
-                      />
-                    )}
-                  </View>
-                ) : (
-                  <Loader />
-                )}
-              </View> */}
             </CollapseBody>
           </Collapse>
         </View>

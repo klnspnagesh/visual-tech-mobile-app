@@ -7,8 +7,6 @@ import Strings from '../utils/Strings';
 import {
   FontsValues,
   FontsFamily,
-  LettersSpacing,
-  IconSizes,
   FlexProps,
   JustifyContentProps,
 } from '../utils/Values';
@@ -23,7 +21,6 @@ import {getCustomerInfoAsync} from '../services/WorkOrderService';
 const FilledDoc = '../assets/Images/docfilled.png';
 const UnFilledDoc = '../assets/Images/docunfilled.png';
 const Filledbreifcase = '../assets/Images/breifcase.png';
-const UnFilledWrench = '../assets/Images/WrenchImg.png';
 const FilledLibrary = '../assets/Images/bookshelf.png';
 const UnFilledLibrary = '../assets/Images/Library.png';
 const FilledEquipment = '../assets/Images/Vector.png';
