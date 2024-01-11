@@ -261,7 +261,8 @@ export default {
   TITLECUSTINFO: 'Info',
   TITLELIBRARY: 'Library',
   SINCECUST: 'Customer since Feb 26th, 1998',
-  TITLECUSTSETTINGS: 'Settings',
+  TITLECUSTSETTINGS: 'Work Order',
+  TITLECUSTEQUIPMENTS: 'Equipments',
 
   //CAMERA PERMISSIONS
   TITTLE: 'Permission to use camera',

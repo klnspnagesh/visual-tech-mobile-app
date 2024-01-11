@@ -25,6 +25,7 @@ const FilterMain = '../../assets/Images/FilterIcon.png';
 const BackArrow = '../../assets/Images/BackArrow.png';
 
 const CustDynamicHeader = ({route, navigation, title}) => {
+  console.log(route, 'line28');
   return (
     <SafeAreaView>
       <View style={styles.mainView}>
@@ -61,7 +62,9 @@ const CustDynamicHeader = ({route, navigation, title}) => {
         </View>
         <View style={styles.bottomView}>
           <View style={styles.flexDir}>
-            <Text style={styles.subText}>{Strings.SINCECUST}</Text>
+            <Text style={styles.subText}>
+              Work Order # {route?.params?.sono}
+            </Text>
           </View>
         </View>
         <View
@@ -82,6 +85,7 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontWeight: FontWeight.WEIGHT_300,
     color: Colors.black3,
+    fontSize: 16,
   },
   flexDir: {flexDirection: FlexProps.DIRECTIONROW},
   bottomView: {

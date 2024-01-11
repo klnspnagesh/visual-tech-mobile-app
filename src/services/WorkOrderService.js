@@ -172,7 +172,12 @@ export const deleteTagAsync = async tagId => {
   } catch (error) {}
 };
 
-export const getCustomerInfoAsync = async (custId, userId) => {
+export const getCustomerInfoAsync = async (
+  custId,
+  userId,
+  startIndex,
+  endIndex,
+) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
@@ -181,7 +186,9 @@ export const getCustomerInfoAsync = async (custId, userId) => {
       Authorization: `Bearer ${token}`,
     };
 
-    const url = DEV_NINEPACK_URL + `/customer/${custId}/${userId}/info`;
+    const url =
+      DEV_NINEPACK_URL +
+      `/customer/${custId}/${userId}/${startIndex}/${endIndex}/info`;
 
     const res = await RNFetchBlob.config({
       trusty: true,
