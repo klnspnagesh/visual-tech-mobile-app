@@ -87,7 +87,9 @@ const WorkFlowSteps = ({
   sono,
   handleCheckbox,
   jobStatus,
+  itemEquipmets,
 }) => {
+  console.log(itemEquipmets[0].equipment_id, 'line91workflows');
   const [workflownotes, setworkflownotes] = React.useState(
     workorder_workflow_step_notes,
   );
@@ -125,6 +127,9 @@ const WorkFlowSteps = ({
   const [imgSrc, setImgSrc] = React.useState(null);
   // const [pickimgSrc, setpickImgSrc] = React.useState(null);
   const [text, setText] = React.useState('');
+  const [addedEquipment, setaddedEquipment] = React.useState(
+    itemEquipmets[0] || {},
+  );
   const [progress, setProgress] = React.useState(0);
   const [noteState, setNoteState] = React.useState(false);
   const [contentState, setContentState] = React.useState(
@@ -144,6 +149,7 @@ const WorkFlowSteps = ({
 
   const getWorkOrdersDetails = React.useCallback(async () => {
     const responseWorkFlows = await getWorkFlowsAsync(sono);
+    console.log(responseWorkFlows, 'responseWorkFlows');
     const source =
       responseWorkFlows?.data?.workorder_workflow
         .find(
@@ -406,15 +412,6 @@ const WorkFlowSteps = ({
   };
 
   React.useEffect(() => {
-    const {resOfAddEquip} = route.params || {};
-
-    if (resOfAddEquip) {
-      // Do something with resOfAddEquip
-      console.log(resOfAddEquip, 'resOfAddEquip');
-    }
-  }, [route.params]);
-
-  React.useEffect(() => {
     Voice.onSpeechStart = onSpeechStartHandler;
     Voice.onSpeechRecognized = onSpeechRecognizedHandler;
     Voice.onSpeechResults = onSpeechResultsHandler;
@@ -443,6 +440,10 @@ const WorkFlowSteps = ({
     setIsListening(false);
   };
 
+  const refreshnewEquipment = equipment => {
+    console.log(equipment, 'equipmentline447');
+    setaddedEquipment(equipment?.data);
+  };
   const startListening = async () => {
     try {
       await Voice.start('en-US');
@@ -2054,91 +2055,56 @@ const WorkFlowSteps = ({
                 </View>
               </View> */}
 
-              <View style={WorkFlowStyles.reconizeFromCamView}>
-                <TouchableOpacity
-                  onPress={() =>
-                    SubNavigation({
-                      to: CREATEEQUIPMENT,
-                      navigation: navigation,
-                      params: {
-                        sono: route.params.sono,
-                        jobStatus: route.params.jobStatus,
-                        custNo: route.params.custNo,
-                        customerName: route.params.customerName,
-                        work_order_workflow_id: item.work_order_workflow_id,
-                        workorder_step_id: item.workorder_step_id,
-                      },
-                    })
-                  }>
-                  <View style={WorkFlowStyles.galleryView}>
-                    <Icon
-                      name={'add'}
-                      size={IconSizes.VERYSMALL}
-                      style={WorkFlowStyles.manual}
-                    />
-                    <Text style={WorkFlowStyles.galleryText}>
-                      Manually Create
-                    </Text>
-                  </View>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => {
-                    recognizeFromCamera(item);
-                  }}>
-                  <View style={WorkFlowStyles.galleryView}>
-                    <Icon
-                      name={'camera'}
-                      size={IconSizes.VERYSMALL}
-                      style={WorkFlowStyles.manual}
-                    />
-                    <Text style={WorkFlowStyles.galleryText}>
-                      Scan Data Plate
-                    </Text>
-                  </View>
-                </TouchableOpacity>
-              </View>
-
-              <View
-                style={{
-                  height: 100,
-                  marginTop: 10,
-                  borderWidth: 1,
-                  borderColor: 'black',
-                  borderRadius: 4,
-                }}>
-                <View
-                  style={{
-                    paddingHorizontal: 4,
-                    flexDirection: 'row',
-                    justifyContent: 'space-between',
-                  }}>
-                  <View>
-                    <Text style={WorkflowLatestStyles.StepName}>
-                      Air condition unit
-                    </Text>
-                  </View>
-                  <View style={{flexDirection: 'row'}}>
-                    <Text style={WorkflowLatestStyles.StepName}>Tag</Text>
-                  </View>
+              {addedEquipment?.equipment_id ? (
+                <View style={{height: 30}}>
+                  <Text>Added Equipment</Text>
                 </View>
-
-                <View
-                  style={{
-                    paddingHorizontal: 4,
-                    flexDirection: 'row',
-                    justifyContent: 'space-between',
-                  }}>
-                  <View style={{flexDirection: 'row'}}>
-                    <Text style={{fontSize: 13}}>Serial No</Text>
-                    <Text style={{fontSize: 13}}>kasdjn</Text>
-                  </View>
-                  <View style={{flexDirection: 'row'}}>
-                    <Text style={{fontSize: 13}}>Modal No</Text>
-                    <Text style={{fontSize: 13}}>kasdjn</Text>
-                  </View>
+              ) : (
+                <View style={WorkFlowStyles.reconizeFromCamView}>
+                  <TouchableOpacity
+                    onPress={() =>
+                      SubNavigation({
+                        to: CREATEEQUIPMENT,
+                        navigation: navigation,
+                        params: {
+                          sono: route.params.sono,
+                          jobStatus: route.params.jobStatus,
+                          custNo: route.params.custNo,
+                          customerName: route.params.customerName,
+                          work_order_workflow_id: item.work_order_workflow_id,
+                          workorder_step_id: item.workorder_step_id,
+                          refreshnewEquipment: refreshnewEquipment,
+                        },
+                      })
+                    }>
+                    <View style={WorkFlowStyles.galleryView}>
+                      <Icon
+                        name={'add'}
+                        size={IconSizes.VERYSMALL}
+                        style={WorkFlowStyles.manual}
+                      />
+                      <Text style={WorkFlowStyles.galleryText}>
+                        Manually Create
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => {
+                      recognizeFromCamera(item);
+                    }}>
+                    <View style={WorkFlowStyles.galleryView}>
+                      <Icon
+                        name={'camera'}
+                        size={IconSizes.VERYSMALL}
+                        style={WorkFlowStyles.manual}
+                      />
+                      <Text style={WorkFlowStyles.galleryText}>
+                        Scan Data Plate
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
                 </View>
-              </View>
-
+              )}
               {item.content_note ? (
                 <View>
                   <Text style={WorkFlowStyles.recognizedData}>

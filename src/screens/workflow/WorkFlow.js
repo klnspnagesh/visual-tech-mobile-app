@@ -18,6 +18,7 @@ import TagNameModal from '../workorder/modals/tagdeletemodal/TagNameModal';
 import {
   // getWorkFlowsAsync,
   deleteWorkFlowAsync,
+  getWorkFlowsAsync,
 } from '../../services/WorkFlowService';
 import {Status, WINDOWHEIGHT} from '../../utils/constants';
 import WorkFlowSteps from './WorkFlowSteps';
@@ -209,26 +210,35 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
     }
   }, [delworkflowId, delworkordWrkflowId, sono, workflows]);
 
-  const getWoResponse = React.useCallback(async () => {
-    await woresponse(sono)
+  const getWorkFlows = React.useCallback(async () => {
+    getWorkFlowsAsync(sono)
       .then(woresult => {
-        setworkflows(woresult[0]);
+        console.log(woresult, 'line216');
+        setworkflows(woresult?.data?.workorder_workflow);
         setLoading(false);
       })
       .catch(error => {});
   }, [sono]);
+  // const getWoResponse = React.useCallback(async () => {
+  //   await woresponse(sono)
+  //     .then(woresult => {
+  //       setworkflows(woresult[0]);
+  //       setLoading(false);
+  //     })
+  //     .catch(error => {});
+  // }, [sono]);
   useFocusEffect(
     React.useCallback(() => {
       setServiceId('');
       setEquipmentId('');
       setWorkflowId('');
-      getWoResponse();
+      // getWoResponse();
       //commented code is required
-      // getWorkFlows();
+      getWorkFlows();
       // woworkflowstep();
       // internetConnection ? getWorkFlows() : localdbWorkFlows();
       // localdbWorkFlows();
-    }, [getWoResponse]),
+    }, [getWorkFlows]),
   );
 
   function chunkArray(arr, size) {
@@ -504,6 +514,7 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
                             workorder_workflow_step_notes={
                               item.notes.workorder_workflow_step_notes
                             }
+                            itemEquipmets={it?.Equipments}
                             sono={sono}
                             jobStatus={jobStatus}
                           />
@@ -513,6 +524,15 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
                       ))}
                     </View>
                   )}
+
+                  <View>
+                    {it?.Equipments?.map((item, index) => (
+                      <Text key={index}>
+                        {item?.equipment_id}
+                        {console.log(item, 'line529')}
+                      </Text>
+                    ))}
+                  </View>
                 </View>
               ))}
               <View

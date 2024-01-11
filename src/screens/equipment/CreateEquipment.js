@@ -63,6 +63,7 @@ const CreateEquipment = ({route, navigation}) => {
         inpObj,
       );
       if (resOfAddEquip.success) {
+        route?.params?.refreshnewEquipment(resOfAddEquip);
         navigation.goBack({resOfAddEquip});
       } else {
         console.log('failed');
