@@ -129,7 +129,6 @@ const AddTechnician = ({navigation, route}) => {
         const user = await getUserFromStorageAsync(EMP_NAME);
         const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
         const client = TwilioClient(Ttoken);
-        console.log(route?.params?.sono, 'route?.params?.sono');
         const res = await client.createConversation({
           attributes: {wono: JSON.parse(route?.params?.sono)},
           friendlyName: SUPPORT_CHAT_WITH(name),

@@ -32,7 +32,6 @@ export const addEquipmentFun = async (
     )
     .then(resp => resp.json())
     .then(resJson => {
-      console.log(resJson);
       return resJson;
     })
     .catch(_err => {});

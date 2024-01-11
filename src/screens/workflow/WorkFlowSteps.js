@@ -21,7 +21,6 @@ import StepNotes from '../workflow/StepNotes';
 import {checkStepRules} from './CheckStepRules';
 import {
   ContentTypes,
-  WINDOWWIDTH,
   NOTES,
   DocumentPickerTabs,
   CREATEEQUIPMENT,
@@ -405,6 +404,15 @@ const WorkFlowSteps = ({
     newitem.content_note = inpttext;
     setText(inpttext);
   };
+
+  React.useEffect(() => {
+    const {resOfAddEquip} = route.params || {};
+
+    if (resOfAddEquip) {
+      // Do something with resOfAddEquip
+      console.log(resOfAddEquip, 'resOfAddEquip');
+    }
+  }, [route.params]);
 
   React.useEffect(() => {
     Voice.onSpeechStart = onSpeechStartHandler;

@@ -106,7 +106,6 @@ const Videoroom = ({route, navigation}) => {
 
   return (
     <View style={VideoroomStyle.container}>
-      {console.log(videoTracks.size, 'videoTracks')}
       {(status === VC_ROOM_CONNECT || status === VC_ROOM_CONNECTING) && (
         <View style={VideoroomStyle.callContainer}>
           {status === VC_ROOM_CONNECT && (

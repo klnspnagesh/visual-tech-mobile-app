@@ -522,7 +522,6 @@ export async function fetchDetails(techcode, workorder, customer) {
     //             }
     //         }
     //     }
-    console.log(woDetails, 'line523');
     let serviceOrder = woDetails.map(details => ({
       id: details.work_order_id,
       description: details.note || '',

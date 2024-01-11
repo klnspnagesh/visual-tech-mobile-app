@@ -74,7 +74,6 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
     React.useState(false);
 
   const handleCheckbox = item => {
-    console.log(item, 'line77');
     let AttachContentRules = [];
     if (item.resallowNote === false) {
       setErrorMsgVisible(!ErrorMsgVisible);
@@ -89,7 +88,6 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
     //   AttachContentRules.push('Customer Share Required');
     // }
     // if (item.required === true || item.required === false) {
-    console.log(item.required, 'line92');
     if (item.type === 'Add Input Field' && item.content_note === '') {
       setErrorMsgVisible(!ErrorMsgVisible);
       AttachContentRules.push('Value Required');
@@ -280,7 +278,6 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
         const stepsMissing = workflow.Workflows_steps.filter(
           step => step.required && !checkStepRules(step),
         ).map(step => step.name);
-        console.log(stepsMissing, 'line297');
         return {
           work_order_workflow_id: workflow.work_order_workflow_id,
           workflow_name: workflow.workflow_name,

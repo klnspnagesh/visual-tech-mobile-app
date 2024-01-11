@@ -6,7 +6,6 @@ import {
   TouchableWithoutFeedback,
   View,
   Image,
-  ToastAndroid,
 } from 'react-native';
 import React, {useState} from 'react';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
@@ -15,13 +14,19 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
 import {Checkbox} from 'react-native-paper';
-import {YEARMONTHDATE} from '../../utils/Values';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
-import {equipement_type, manufacture_type} from '../../utils/constants';
-import {addEquipmentFun} from '../../services/EquipmentServices';
+import {
+  FilterDate,
+  Status,
+  equipRequiredFields,
+  equipementUI_keys,
+  equipement_type,
+  manufacture_type,
+} from '../../utils/constants';
+import Colors from '../../utils/Colors';
 
-const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
+const EquipementUI = ({data, showSaveBtn, params, createEquipFun}) => {
   const equipObject = data?.equipObj;
   const paramsObj = params;
   const [LSDate, setLSDate] = React.useState(equipObject?.warranty_date || '');
@@ -117,7 +122,7 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
   };
 
   const handleConfirmEndofWarnty = date => {
-    let FDate = moment(date).format('MM/DD/YYYY');
+    let FDate = moment(date).format(FilterDate);
     setEWDate(FDate);
     hideDatePickerEW();
   };
@@ -131,7 +136,7 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
   };
 
   const handleConfirmLastServd = date => {
-    let FDate = moment(date).format('MM/DD/YYYY');
+    let FDate = moment(date).format(FilterDate);
     setLSDate(FDate);
     hideDatePickerLS();
   };
@@ -170,35 +175,9 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
     );
   };
 
-  const validateNotNull = (obj, requiredFields) => {
-    for (const field of requiredFields) {
-      if (!obj[field]) {
-        // Validation failed
-        const errorMessage = `Validation failed: Field ${field} is empty`;
-        ToastAndroid.showWithGravity(
-          errorMessage,
-          ToastAndroid.SHORT,
-          ToastAndroid.CENTER,
-        );
-        return false;
-      }
-    }
-
-    return true; // Validation passed
-  };
-
   const handleSaveFun = async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const {custNo, sono, work_order_workflow_id} = paramsObj;
-    const requiredFields = [
-      'equipment_type',
-      'location',
-      'manufacturer_id',
-      'model_number',
-      'serial_number',
-      'installed_date',
-      'warranty_date',
-    ];
     const inpObj = {
       equipment_id: 0,
       customer_id: custNo,
@@ -244,30 +223,13 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
       extra_field_29: equipAdF29,
       extra_field_30: equipAdF30,
     };
-    console.log(
+    createEquipFun(
       inpObj,
-      'equipment Request Object',
+      equipRequiredFields,
       user,
       sono,
       work_order_workflow_id,
-      custNo,
     );
-    const isValidationPassed = validateNotNull(inpObj, requiredFields);
-    if (isValidationPassed) {
-      const resOfAddEquip = await addEquipmentFun(
-        user,
-        sono,
-        work_order_workflow_id,
-        inpObj,
-      );
-      console.log(resOfAddEquip, 'resOfAddEquip');
-      if (resOfAddEquip.success) {
-        console.log('success');
-        navigation.goBack();
-      } else {
-        console.log('failed');
-      }
-    }
   };
 
   return (
@@ -275,7 +237,9 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
       <ScrollView>
         <View
           pointerEvents={
-            Object?.keys(equipObject ?? {}).length > 0 ? 'none' : 'auto'
+            Object?.keys(equipObject ?? {}).length > 0
+              ? Status.NONE
+              : Status.AUTO
           }>
           <TouchableWithoutFeedback>
             <View>
@@ -286,14 +250,16 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                       <View style={EquipmentInfoStyles.custEquipNbrView}>
                         <View>
                           <Text style={EquipmentInfoStyles.headingText}>
-                            Equipment ID
+                            {equipementUI_keys.Equipment_ID}
                           </Text>
                         </View>
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
                             editable={false}
                             style={EquipmentInfoStyles.custEquipNbrInput}
-                            placeholder="Input Equipment Name"
+                            placeholder={
+                              equipementUI_keys.EquipName_Placeholder
+                            }
                             value={String(equipID)}
                             onChangeText={text => setEquipID(text)}
                           />
@@ -302,7 +268,7 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                       <View style={EquipmentInfoStyles.eqTypeView}>
                         <View style={EquipmentInfoStyles.eqTypeSubView}>
                           <Text style={EquipmentInfoStyles.headingText}>
-                            Equipment Type
+                            {equipementUI_keys.Equipment_Type}
                           </Text>
                         </View>
                         <Dropdown
@@ -316,15 +282,15 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                           inputSearchStyle={
                             EquipmentInfoStyles.inputSearchStyle
                           }
-                          labelField={'value'}
-                          valueField={'key'}
+                          labelField={equipementUI_keys.EquipDropdownlabel}
+                          valueField={equipementUI_keys.EquipDropdownvalue}
                           iconStyle={EquipmentInfoStyles.iconStyle}
                           data={equipement_type}
                           maxHeight={180}
                           placeholder={
                             equipement_type.find(
                               type => type.key === equipObject?.equipment_type,
-                            )?.value || 'Select Equipment Type'
+                            )?.value || equipementUI_keys.EquipType_Placeholder
                           }
                           onChange={item => {
                             setEquipType(item);
@@ -335,13 +301,15 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                       <View style={EquipmentInfoStyles.partNbrView}>
                         <View>
                           <Text style={EquipmentInfoStyles.headingText}>
-                            Location
+                            {equipementUI_keys.Equipment_Loacation}
                           </Text>
                         </View>
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.custEquipNbrInput}
-                            placeholder="Enter Location"
+                            placeholder={
+                              equipementUI_keys.EquipLocation_Placeholder
+                            }
                             value={equipLoc}
                             onChangeText={text => setEquipLoc(text)}
                           />
@@ -350,7 +318,7 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                       <View style={EquipmentInfoStyles.manuView}>
                         <View style={EquipmentInfoStyles.manuSubView}>
                           <Text style={EquipmentInfoStyles.headingText}>
-                            Manufacturer
+                            {equipementUI_keys.Equipment_Manufacturer}
                           </Text>
                         </View>
                         <Dropdown
@@ -367,12 +335,13 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                           iconStyle={EquipmentInfoStyles.iconStyle}
                           data={manufacture_type}
                           maxHeight={180}
-                          labelField="value"
-                          valueField="key"
+                          labelField={equipementUI_keys.EquipDropdownlabel}
+                          valueField={equipementUI_keys.EquipDropdownvalue}
                           placeholder={
                             manufacture_type.find(
                               type => type.key === equipObject?.manufacturer_id,
-                            )?.value || 'Select Manufacturer'
+                            )?.value ||
+                            equipementUI_keys.Manufacturer_Placeholder
                           }
                           onChange={item => {
                             setManfactureID(item);
@@ -383,13 +352,15 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                       <View style={EquipmentInfoStyles.eqModalView}>
                         <View style={EquipmentInfoStyles.eqModalSubView}>
                           <Text style={EquipmentInfoStyles.headingText}>
-                            Model Number
+                            {equipementUI_keys.Model_Number}
                           </Text>
                         </View>
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.custEquipNbrInput}
-                            placeholder="Input Equipment Model"
+                            placeholder={
+                              equipementUI_keys.ModelNumber_Placeholder
+                            }
                             value={equipModel}
                             onChangeText={text => setEquipModel(text)}
                           />
@@ -398,13 +369,15 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                       <View style={EquipmentInfoStyles.serialNbrView}>
                         <View style={EquipmentInfoStyles.serialNbrSubView}>
                           <Text style={EquipmentInfoStyles.headingText}>
-                            Serial Number
+                            {equipementUI_keys.Serial_Number}
                           </Text>
                         </View>
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.custEquipNbrInput}
-                            placeholder="Write in Serial Number"
+                            placeholder={
+                              equipementUI_keys.SerialNumber_Placeholder
+                            }
                             value={String(equipSeqNo)}
                             onChangeText={text => setEquipSeqNo(text)}
                           />
@@ -414,7 +387,7 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                         <View>
                           <View>
                             <Text style={EquipmentInfoStyles.headingText}>
-                              Install Date
+                              {equipementUI_keys.Install_Date}
                             </Text>
                           </View>
                           <TouchableOpacity
@@ -422,23 +395,21 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                             style={EquipmentInfoStyles.callenderTuch}>
                             <View style={EquipmentInfoStyles.callenderIconView}>
                               <Icon
-                                name="calendar"
+                                name={equipementUI_keys.Calendar_Icon}
                                 size={22}
                                 style={EquipmentInfoStyles.callender}
-                                color={'#000'}
+                                color={Colors.black}
                               />
                               <Text style={EquipmentInfoStyles.installWarr}>
                                 {EWDate !== ''
-                                  ? moment(EWDate).format(
-                                      YEARMONTHDATE.MMDDYYYY,
-                                    )
-                                  : 'Select Date'}
+                                  ? moment(EWDate).format(FilterDate)
+                                  : equipementUI_keys.InstallDate_Placeholder}
                               </Text>
                             </View>
                           </TouchableOpacity>
                           <DateTimePickerModal
                             isVisible={isDatePickerVisibleEW}
-                            mode="date"
+                            mode={equipementUI_keys.Calendar_Mode}
                             onConfirm={handleConfirmEndofWarnty}
                             onCancel={hideDatePickerEW}
                           />
@@ -447,7 +418,7 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                         <View>
                           <View>
                             <Text style={EquipmentInfoStyles.headingText}>
-                              Warranty Date
+                              {equipementUI_keys.Warranty_Date}
                             </Text>
                           </View>
                           <TouchableOpacity
@@ -455,39 +426,40 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                             style={EquipmentInfoStyles.lastServicedTuch}>
                             <View style={EquipmentInfoStyles.iconCalenderView}>
                               <Icon
-                                name="calendar"
+                                name={equipementUI_keys.Calendar_Icon}
                                 size={22}
                                 style={EquipmentInfoStyles.iconCalender}
-                                color={'#000'}
+                                color={Colors.black}
                               />
                               <Text style={EquipmentInfoStyles.lastSerDate}>
                                 {LSDate !== ''
-                                  ? moment(LSDate).format(
-                                      YEARMONTHDATE.MMDDYYYY,
-                                    )
-                                  : 'Select Date'}
+                                  ? moment(LSDate).format(FilterDate)
+                                  : equipementUI_keys.InstallDate_Placeholder}
                               </Text>
                             </View>
                           </TouchableOpacity>
                           <DateTimePickerModal
                             isVisible={isDatePickerVisibleLS}
-                            mode="date"
+                            mode={equipementUI_keys.Calendar_Mode}
                             onConfirm={handleConfirmLastServd}
                             onCancel={hideDatePickerLS}
                           />
                         </View>
                       </View>
-
                       <View style={EquipmentInfoStyles.safeIssueView}>
                         <View style={EquipmentInfoStyles.safeIssueSubView}>
                           <View style={EquipmentInfoStyles.safeIssueBottomView}>
                             <Text style={EquipmentInfoStyles.safeIssue}>
-                              Active?
+                              {equipementUI_keys.Active}
                             </Text>
                           </View>
                           <View style={EquipmentInfoStyles.safeIssueBox}>
                             <Checkbox
-                              status={isActive ? 'checked' : 'unchecked'}
+                              status={
+                                isActive
+                                  ? equipementUI_keys.Checkbox
+                                  : equipementUI_keys.UnCheckbox
+                              }
                               onPress={() => {
                                 setIsActive(!isActive);
                               }}
@@ -498,13 +470,13 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                       <View style={EquipmentInfoStyles.eqModalView}>
                         <View style={EquipmentInfoStyles.eqModalSubView}>
                           <Text style={EquipmentInfoStyles.headingText}>
-                            Note
+                            {equipementUI_keys.Note}
                           </Text>
                         </View>
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.custEquipNbrInput}
-                            placeholder="Input any additional notes."
+                            placeholder={equipementUI_keys.Note_Placehokder}
                             value={equipNote}
                             onChangeText={text => setEquipNote(text)}
                           />
@@ -514,13 +486,15 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                       <View style={EquipmentInfoStyles.serialNbrView}>
                         <View style={EquipmentInfoStyles.serialNbrSubView}>
                           <Text style={EquipmentInfoStyles.headingText}>
-                            Additional Field
+                            {equipementUI_keys.Additional_Field}
                           </Text>
                         </View>
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.custEquipNbrInput}
-                            placeholder="Input Additional Field"
+                            placeholder={
+                              equipementUI_keys.AdditionalField_Placeholder
+                            }
                             value={equipAdF1}
                             onChangeText={text => setEquipAdF1(text)}
                           />
@@ -529,13 +503,15 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                       <View style={EquipmentInfoStyles.serialNbrView}>
                         <View style={EquipmentInfoStyles.serialNbrSubView}>
                           <Text style={EquipmentInfoStyles.headingText}>
-                            Additional Field
+                            {equipementUI_keys.Additional_Field}
                           </Text>
                         </View>
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.custEquipNbrInput}
-                            placeholder="Input Additional Field"
+                            placeholder={
+                              equipementUI_keys.AdditionalField_Placeholder
+                            }
                             value={equipAdF2}
                             onChangeText={text => setEquipAdF2(text)}
                           />
@@ -544,13 +520,15 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                       <View style={EquipmentInfoStyles.serialNbrView}>
                         <View style={EquipmentInfoStyles.serialNbrSubView}>
                           <Text style={EquipmentInfoStyles.headingText}>
-                            Additional Field
+                            {equipementUI_keys.Additional_Field}
                           </Text>
                         </View>
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.custEquipNbrInput}
-                            placeholder="Input Additional Field"
+                            placeholder={
+                              equipementUI_keys.AdditionalField_Placeholder
+                            }
                             value={equipAdF3}
                             onChangeText={text => setEquipAdF3(text)}
                           />
@@ -559,13 +537,15 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                       <View style={EquipmentInfoStyles.serialNbrView}>
                         <View style={EquipmentInfoStyles.serialNbrSubView}>
                           <Text style={EquipmentInfoStyles.headingText}>
-                            Additional Field
+                            {equipementUI_keys.Additional_Field}
                           </Text>
                         </View>
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.custEquipNbrInput}
-                            placeholder="Input Additional Field"
+                            placeholder={
+                              equipementUI_keys.AdditionalField_Placeholder
+                            }
                             value={equipAdF4}
                             onChangeText={text => setEquipAdF4(text)}
                           />
@@ -574,13 +554,15 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                       <View style={EquipmentInfoStyles.serialNbrView}>
                         <View style={EquipmentInfoStyles.serialNbrSubView}>
                           <Text style={EquipmentInfoStyles.headingText}>
-                            Additional Field
+                            {equipementUI_keys.Additional_Field}
                           </Text>
                         </View>
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.custEquipNbrInput}
-                            placeholder="Input Additional Field"
+                            placeholder={
+                              equipementUI_keys.AdditionalField_Placeholder
+                            }
                             value={equipAdF5}
                             onChangeText={text => setEquipAdF5(text)}
                           />
@@ -589,13 +571,15 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                       <View style={EquipmentInfoStyles.serialNbrView}>
                         <View style={EquipmentInfoStyles.serialNbrSubView}>
                           <Text style={EquipmentInfoStyles.headingText}>
-                            Additional Field
+                            {equipementUI_keys.Additional_Field}
                           </Text>
                         </View>
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.custEquipNbrInput}
-                            placeholder="Input Additional Field"
+                            placeholder={
+                              equipementUI_keys.AdditionalField_Placeholder
+                            }
                             value={equipAdF6}
                             onChangeText={text => setEquipAdF6(text)}
                           />
@@ -604,13 +588,15 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                       <View style={EquipmentInfoStyles.serialNbrView}>
                         <View style={EquipmentInfoStyles.serialNbrSubView}>
                           <Text style={EquipmentInfoStyles.headingText}>
-                            Additional Field
+                            {equipementUI_keys.Additional_Field}
                           </Text>
                         </View>
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.custEquipNbrInput}
-                            placeholder="Input Additional Field"
+                            placeholder={
+                              equipementUI_keys.AdditionalField_Placeholder
+                            }
                             value={equipAdF7}
                             onChangeText={text => setEquipAdF7(text)}
                           />
@@ -619,13 +605,15 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                       <View style={EquipmentInfoStyles.serialNbrView}>
                         <View style={EquipmentInfoStyles.serialNbrSubView}>
                           <Text style={EquipmentInfoStyles.headingText}>
-                            Additional Field
+                            {equipementUI_keys.Additional_Field}
                           </Text>
                         </View>
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.custEquipNbrInput}
-                            placeholder="Input Additional Field"
+                            placeholder={
+                              equipementUI_keys.AdditionalField_Placeholder
+                            }
                             value={equipAdF8}
                             onChangeText={text => setEquipAdF8(text)}
                           />
@@ -634,13 +622,15 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                       <View style={EquipmentInfoStyles.serialNbrView}>
                         <View style={EquipmentInfoStyles.serialNbrSubView}>
                           <Text style={EquipmentInfoStyles.headingText}>
-                            Additional Field
+                            {equipementUI_keys.Additional_Field}
                           </Text>
                         </View>
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.custEquipNbrInput}
-                            placeholder="Input Additional Field"
+                            placeholder={
+                              equipementUI_keys.AdditionalField_Placeholder
+                            }
                             value={equipAdF9}
                             onChangeText={text => setEquipAdF9(text)}
                           />
@@ -649,13 +639,15 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                       <View style={EquipmentInfoStyles.serialNbrView}>
                         <View style={EquipmentInfoStyles.serialNbrSubView}>
                           <Text style={EquipmentInfoStyles.headingText}>
-                            Additional Field
+                            {equipementUI_keys.Additional_Field}
                           </Text>
                         </View>
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.custEquipNbrInput}
-                            placeholder="Input Additional Field"
+                            placeholder={
+                              equipementUI_keys.AdditionalField_Placeholder
+                            }
                             value={equipAdF10}
                             onChangeText={text => setEquipAdF10(text)}
                           />
@@ -664,13 +656,15 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                       <View style={EquipmentInfoStyles.serialNbrView}>
                         <View style={EquipmentInfoStyles.serialNbrSubView}>
                           <Text style={EquipmentInfoStyles.headingText}>
-                            Additional Field
+                            {equipementUI_keys.Additional_Field}
                           </Text>
                         </View>
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.custEquipNbrInput}
-                            placeholder="Input Additional Field"
+                            placeholder={
+                              equipementUI_keys.AdditionalField_Placeholder
+                            }
                             value={equipAdF11}
                             onChangeText={text => setEquipAdF11(text)}
                           />
@@ -679,13 +673,15 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                       <View style={EquipmentInfoStyles.serialNbrView}>
                         <View style={EquipmentInfoStyles.serialNbrSubView}>
                           <Text style={EquipmentInfoStyles.headingText}>
-                            Additional Field
+                            {equipementUI_keys.Additional_Field}
                           </Text>
                         </View>
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.custEquipNbrInput}
-                            placeholder="Input Additional Field"
+                            placeholder={
+                              equipementUI_keys.AdditionalField_Placeholder
+                            }
                             value={equipAdF12}
                             onChangeText={text => setEquipAdF12(text)}
                           />
@@ -694,13 +690,15 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                       <View style={EquipmentInfoStyles.serialNbrView}>
                         <View style={EquipmentInfoStyles.serialNbrSubView}>
                           <Text style={EquipmentInfoStyles.headingText}>
-                            Additional Field
+                            {equipementUI_keys.Additional_Field}
                           </Text>
                         </View>
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.custEquipNbrInput}
-                            placeholder="Input Additional Field"
+                            placeholder={
+                              equipementUI_keys.AdditionalField_Placeholder
+                            }
                             value={equipAdF13}
                             onChangeText={text => setEquipAdF13(text)}
                           />
@@ -709,13 +707,15 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                       <View style={EquipmentInfoStyles.serialNbrView}>
                         <View style={EquipmentInfoStyles.serialNbrSubView}>
                           <Text style={EquipmentInfoStyles.headingText}>
-                            Additional Field
+                            {equipementUI_keys.Additional_Field}
                           </Text>
                         </View>
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.custEquipNbrInput}
-                            placeholder="Input Additional Field"
+                            placeholder={
+                              equipementUI_keys.AdditionalField_Placeholder
+                            }
                             value={equipAdF14}
                             onChangeText={text => setEquipAdF14(text)}
                           />
@@ -724,13 +724,15 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                       <View style={EquipmentInfoStyles.serialNbrView}>
                         <View style={EquipmentInfoStyles.serialNbrSubView}>
                           <Text style={EquipmentInfoStyles.headingText}>
-                            Additional Field
+                            {equipementUI_keys.Additional_Field}
                           </Text>
                         </View>
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.custEquipNbrInput}
-                            placeholder="Input Additional Field"
+                            placeholder={
+                              equipementUI_keys.AdditionalField_Placeholder
+                            }
                             value={equipAdF15}
                             onChangeText={text => setEquipAdF15(text)}
                           />
@@ -739,13 +741,15 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                       <View style={EquipmentInfoStyles.serialNbrView}>
                         <View style={EquipmentInfoStyles.serialNbrSubView}>
                           <Text style={EquipmentInfoStyles.headingText}>
-                            Additional Field
+                            {equipementUI_keys.Additional_Field}
                           </Text>
                         </View>
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.custEquipNbrInput}
-                            placeholder="Input Additional Field"
+                            placeholder={
+                              equipementUI_keys.AdditionalField_Placeholder
+                            }
                             value={equipAdF16}
                             onChangeText={text => setEquipAdF16(text)}
                           />
@@ -754,13 +758,15 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                       <View style={EquipmentInfoStyles.serialNbrView}>
                         <View style={EquipmentInfoStyles.serialNbrSubView}>
                           <Text style={EquipmentInfoStyles.headingText}>
-                            Additional Field
+                            {equipementUI_keys.Additional_Field}
                           </Text>
                         </View>
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.custEquipNbrInput}
-                            placeholder="Input Additional Field"
+                            placeholder={
+                              equipementUI_keys.AdditionalField_Placeholder
+                            }
                             value={equipAdF17}
                             onChangeText={text => setEquipAdF17(text)}
                           />
@@ -769,13 +775,15 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                       <View style={EquipmentInfoStyles.serialNbrView}>
                         <View style={EquipmentInfoStyles.serialNbrSubView}>
                           <Text style={EquipmentInfoStyles.headingText}>
-                            Additional Field
+                            {equipementUI_keys.Additional_Field}
                           </Text>
                         </View>
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.custEquipNbrInput}
-                            placeholder="Input Additional Field"
+                            placeholder={
+                              equipementUI_keys.AdditionalField_Placeholder
+                            }
                             value={equipAdF18}
                             onChangeText={text => setEquipAdF18(text)}
                           />
@@ -784,13 +792,15 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                       <View style={EquipmentInfoStyles.serialNbrView}>
                         <View style={EquipmentInfoStyles.serialNbrSubView}>
                           <Text style={EquipmentInfoStyles.headingText}>
-                            Additional Field
+                            {equipementUI_keys.Additional_Field}
                           </Text>
                         </View>
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.custEquipNbrInput}
-                            placeholder="Input Additional Field"
+                            placeholder={
+                              equipementUI_keys.AdditionalField_Placeholder
+                            }
                             value={equipAdF19}
                             onChangeText={text => setEquipAdF19(text)}
                           />
@@ -799,13 +809,15 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                       <View style={EquipmentInfoStyles.serialNbrView}>
                         <View style={EquipmentInfoStyles.serialNbrSubView}>
                           <Text style={EquipmentInfoStyles.headingText}>
-                            Additional Field
+                            {equipementUI_keys.Additional_Field}
                           </Text>
                         </View>
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.custEquipNbrInput}
-                            placeholder="Input Additional Field"
+                            placeholder={
+                              equipementUI_keys.AdditionalField_Placeholder
+                            }
                             value={equipAdF20}
                             onChangeText={text => setEquipAdF20(text)}
                           />
@@ -814,13 +826,15 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                       <View style={EquipmentInfoStyles.serialNbrView}>
                         <View style={EquipmentInfoStyles.serialNbrSubView}>
                           <Text style={EquipmentInfoStyles.headingText}>
-                            Additional Field
+                            {equipementUI_keys.Additional_Field}
                           </Text>
                         </View>
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.custEquipNbrInput}
-                            placeholder="Input Additional Field"
+                            placeholder={
+                              equipementUI_keys.AdditionalField_Placeholder
+                            }
                             value={equipAdF21}
                             onChangeText={text => setEquipAdF21(text)}
                           />
@@ -829,13 +843,15 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                       <View style={EquipmentInfoStyles.serialNbrView}>
                         <View style={EquipmentInfoStyles.serialNbrSubView}>
                           <Text style={EquipmentInfoStyles.headingText}>
-                            Additional Field
+                            {equipementUI_keys.Additional_Field}
                           </Text>
                         </View>
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.custEquipNbrInput}
-                            placeholder="Input Additional Field"
+                            placeholder={
+                              equipementUI_keys.AdditionalField_Placeholder
+                            }
                             value={equipAdF22}
                             onChangeText={text => setEquipAdF22(text)}
                           />
@@ -844,13 +860,15 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                       <View style={EquipmentInfoStyles.serialNbrView}>
                         <View style={EquipmentInfoStyles.serialNbrSubView}>
                           <Text style={EquipmentInfoStyles.headingText}>
-                            Additional Field
+                            {equipementUI_keys.Additional_Field}
                           </Text>
                         </View>
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.custEquipNbrInput}
-                            placeholder="Input Additional Field"
+                            placeholder={
+                              equipementUI_keys.AdditionalField_Placeholder
+                            }
                             value={equipAdF23}
                             onChangeText={text => setEquipAdF23(text)}
                           />
@@ -859,13 +877,15 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                       <View style={EquipmentInfoStyles.serialNbrView}>
                         <View style={EquipmentInfoStyles.serialNbrSubView}>
                           <Text style={EquipmentInfoStyles.headingText}>
-                            Additional Field
+                            {equipementUI_keys.Additional_Field}
                           </Text>
                         </View>
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.custEquipNbrInput}
-                            placeholder="Input Additional Field"
+                            placeholder={
+                              equipementUI_keys.AdditionalField_Placeholder
+                            }
                             value={equipAdF24}
                             onChangeText={text => setEquipAdF24(text)}
                           />
@@ -874,13 +894,15 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                       <View style={EquipmentInfoStyles.serialNbrView}>
                         <View style={EquipmentInfoStyles.serialNbrSubView}>
                           <Text style={EquipmentInfoStyles.headingText}>
-                            Additional Field
+                            {equipementUI_keys.Additional_Field}
                           </Text>
                         </View>
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.custEquipNbrInput}
-                            placeholder="Input Additional Field"
+                            placeholder={
+                              equipementUI_keys.AdditionalField_Placeholder
+                            }
                             value={equipAdF25}
                             onChangeText={text => setEquipAdF25(text)}
                           />
@@ -889,13 +911,15 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                       <View style={EquipmentInfoStyles.serialNbrView}>
                         <View style={EquipmentInfoStyles.serialNbrSubView}>
                           <Text style={EquipmentInfoStyles.headingText}>
-                            Additional Field
+                            {equipementUI_keys.Additional_Field}
                           </Text>
                         </View>
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.custEquipNbrInput}
-                            placeholder="Input Additional Field"
+                            placeholder={
+                              equipementUI_keys.AdditionalField_Placeholder
+                            }
                             value={equipAdF26}
                             onChangeText={text => setEquipAdF26(text)}
                           />
@@ -904,13 +928,15 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                       <View style={EquipmentInfoStyles.serialNbrView}>
                         <View style={EquipmentInfoStyles.serialNbrSubView}>
                           <Text style={EquipmentInfoStyles.headingText}>
-                            Additional Field
+                            {equipementUI_keys.Additional_Field}
                           </Text>
                         </View>
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.custEquipNbrInput}
-                            placeholder="Input Additional Field"
+                            placeholder={
+                              equipementUI_keys.AdditionalField_Placeholder
+                            }
                             value={equipAdF27}
                             onChangeText={text => setEquipAdF27(text)}
                           />
@@ -919,13 +945,15 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                       <View style={EquipmentInfoStyles.serialNbrView}>
                         <View style={EquipmentInfoStyles.serialNbrSubView}>
                           <Text style={EquipmentInfoStyles.headingText}>
-                            Additional Field
+                            {equipementUI_keys.Additional_Field}
                           </Text>
                         </View>
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.custEquipNbrInput}
-                            placeholder="Input Additional Field"
+                            placeholder={
+                              equipementUI_keys.AdditionalField_Placeholder
+                            }
                             value={equipAdF28}
                             onChangeText={text => setEquipAdF28(text)}
                           />
@@ -934,13 +962,15 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                       <View style={EquipmentInfoStyles.serialNbrView}>
                         <View style={EquipmentInfoStyles.serialNbrSubView}>
                           <Text style={EquipmentInfoStyles.headingText}>
-                            Additional Field
+                            {equipementUI_keys.Additional_Field}
                           </Text>
                         </View>
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.custEquipNbrInput}
-                            placeholder="Input Additional Field"
+                            placeholder={
+                              equipementUI_keys.AdditionalField_Placeholder
+                            }
                             value={equipAdF29}
                             onChangeText={text => setEquipAdF29(text)}
                           />
@@ -949,13 +979,15 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                       <View style={EquipmentInfoStyles.serialNbrView}>
                         <View style={EquipmentInfoStyles.serialNbrSubView}>
                           <Text style={EquipmentInfoStyles.headingText}>
-                            Additional Field
+                            {equipementUI_keys.Additional_Field}
                           </Text>
                         </View>
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
                             style={EquipmentInfoStyles.custEquipNbrInput}
-                            placeholder="Input Additional Field"
+                            placeholder={
+                              equipementUI_keys.AdditionalField_Placeholder
+                            }
                             value={equipAdF30}
                             onChangeText={text => setEquipAdF30(text)}
                           />
