@@ -42,6 +42,7 @@ import {
   PASSWORD,
   Status,
   EMPTY,
+  equipement_type,
 } from '../../utils/constants';
 import {searchEquipmentFilter} from '../../utils/SearchUtils';
 import {useIsFocused} from '@react-navigation/native';
@@ -644,17 +645,23 @@ const WorkOrderDetails = ({route, navigation}) => {
                                   equipmentId: item?.equipment_id,
                                   id: id,
                                   route: newRoute,
+                                  equipObj: item,
                                 },
                               },
                             );
                           }}>
                           <View style={WoDetailsStyles.eqptMainView}>
                             <View>
+                              {console.log(item, 'line637')}
                               <View>
                                 <Text
                                   numberofLines={1}
                                   style={WoDetailsStyles.eqptTxtView}>
-                                  {item.equipment_name}
+                                  {
+                                    equipement_type.find(
+                                      type => type.key === item?.equipment_type,
+                                    )?.value
+                                  }
                                 </Text>
                               </View>
                             </View>
@@ -694,7 +701,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                                 {Strings.MODAL}
                               </Text>
                               <Text style={WoDetailsStyles.modaloutput}>
-                                {item.equipment_modal}
+                                {item.model_number}
                               </Text>
                             </View>
                           </View>

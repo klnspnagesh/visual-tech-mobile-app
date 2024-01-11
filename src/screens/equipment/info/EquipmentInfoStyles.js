@@ -1,9 +1,13 @@
-import {
-  StyleSheet,
-  Dimensions,
-} from 'react-native';
+import {StyleSheet, Dimensions} from 'react-native';
 import Colors from '../../../utils/Colors';
-import {FontsFamily, LettersSpacing, SearchDimensions} from '../../../utils/Values';
+import {
+  FlexProps,
+  FontsFamily,
+  JustifyContentProps,
+  LettersSpacing,
+  alignProps,
+  SearchDimensions,
+} from '../../../utils/Values';
 
 const windowWidth = Dimensions.get('window').width;
 const windowHeight = Dimensions.get('window').height;
@@ -12,18 +16,18 @@ const EquipmentInfoStyles = StyleSheet.create({
   eqdescView: {
     paddingVertical: 5,
     paddingHorizontal: 15,
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
   },
   eqdescText: {
     fontSize: 20,
     color: 'black',
     letterSpacing: 1,
-    fontFamily: 'Sofia_Pro_Bold',
+    fontFamily: FontsFamily.SOFIAPROBOLD,
   },
   eqmodalView: {
-    flexDirection: 'row',
+    flexDirection: FlexProps.DIRECTIONROW,
   },
   eqmodalText: {
     fontSize: 16,
@@ -35,37 +39,37 @@ const EquipmentInfoStyles = StyleSheet.create({
   },
   installMainView: {
     paddingHorizontal: 15,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   installDateMainView: {
-    flexDirection: 'row',
+    flexDirection: FlexProps.DIRECTIONROW,
   },
   installDateTextView: {
     fontSize: 16,
     color: 'black',
-    fontFamily: 'Sofia_Pro_Regular',
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
   },
   installDateView: {
     marginTop: 3,
   },
   serialmainView: {
-    flexDirection: 'row',
+    flexDirection: FlexProps.DIRECTIONROW,
   },
   serialTextView: {
     fontSize: 16,
     color: 'black',
-    fontFamily: 'Sofia_Pro_Regular',
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
   },
   serialNoView: {
     marginTop: 3,
   },
 
   IconsView: {
-    flexDirection: 'row',
+    flexDirection: FlexProps.DIRECTIONROW,
     marginTop: 5,
 
-    justifyContent: 'space-evenly',
+    justifyContent: JustifyContentProps.SPACEEVENLY,
   },
   collapseScrollView: {
     marginTop: 5,
@@ -76,14 +80,14 @@ const EquipmentInfoStyles = StyleSheet.create({
   },
   collapseMainView: {
     marginTop: 10,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   collapseIconTextView: {
-    flexDirection: 'row',
+    flexDirection: FlexProps.DIRECTIONROW,
   },
   collapseHeaderTextView: {
-    fontFamily: 'Sofia_Pro_Bold',
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontSize: 19,
     color: '#000',
     paddingLeft: 5,
@@ -93,8 +97,8 @@ const EquipmentInfoStyles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   searchinsidemainview: {
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: alignProps.ITEMSCENTER,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   searchinsideView: {
     height: 38,
@@ -103,8 +107,8 @@ const EquipmentInfoStyles = StyleSheet.create({
     borderColor: '#000',
     marginTop: 10,
     borderRadius: 8,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
     width: (windowWidth * 92) / 100,
     backgroundColor: '#EFF0F1',
   },
@@ -126,7 +130,7 @@ const EquipmentInfoStyles = StyleSheet.create({
   },
   editequiptextview: {
     color: 'white',
-    fontFamily: 'Sofia_Pro_Bold',
+    fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: 16,
     textAlign: 'center',
     letterSpacing: 0.5,
@@ -156,19 +160,20 @@ const EquipmentInfoStyles = StyleSheet.create({
   dropdown: {
     height: 40,
     marginHorizontal: 10,
-    // backgroundColor: '#e9ebec',
-    justifyContent:'flex-start',
+    backgroundColor: '#e9ebec',
+    justifyContent: 'flex-start',
     borderRadius: 7,
-    alignItems: 'center',
+    alignItems: alignProps.ITEMSCENTER,
     marginTop: 5,
     borderWidth: 1,
+    borderColor: '#CCCCCC',
   },
   placeholderStyle: {
     fontSize: 15,
     alignSelf: 'center',
     color: '#000',
     letterSpacing: 0.5,
-    fontFamily: 'Sofia Pro',
+    fontFamily: FontsFamily.SOFIAPRO,
     marginHorizontal: 15,
   },
   iconStyle: {
@@ -185,7 +190,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     height: 25,
     borderWidth: 1,
     backgroundColor: '#fff',
-    alignItems: 'center',
+    alignItems: alignProps.ITEMSCENTER,
     marginVertical: 10,
     color: '#000',
   },
@@ -193,108 +198,119 @@ const EquipmentInfoStyles = StyleSheet.create({
     fontSize: 14,
     color: '#000',
     fontWeight: 'bold',
-    alignItems: 'center',
+    alignItems: alignProps.ITEMSCENTER,
   },
-  topMainView:{flex: 1, backgroundColor: 'white'},
+  topMainView: {flex: 1, backgroundColor: 'white'},
   scrollTopView: {flex: 1},
   installedView: {
     marginTop: 10,
     paddingHorizontal: 15,
-    // flexDirection: 'row',
+    // flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: 'space-around',
   },
   installedText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
-    color:'black',
+    color: 'black',
     fontSize: 17,
   },
   callenderTuch: {
     marginTop: 5,
     paddingHorizontal: 15,
-    paddingLeft:5,
+    paddingLeft: 5,
     height: 37,
-    width: SearchDimensions.WIDTH2,
+    width: SearchDimensions.WIDTH100,
     borderWidth: 1,
+    borderColor: '#CCCCCC',
     alignSelf: 'center',
     borderRadius: 7,
-    flexDirection:'row',
+    flexDirection: FlexProps.DIRECTIONROW,
   },
-  callenderIconView: {flexDirection:'row',justifyContent: 'flex-start'},
-  callender : {alignSelf:'center',justifyContent: 'flex-start'},
-  installWarr:{
+  callenderIconView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: 'flex-start',
+  },
+  callender: {alignSelf: 'center', justifyContent: 'flex-start'},
+  installWarr: {
     marginTop: 5,
     fontSize: 18,
     color: '#000',
     fontWeight: 'bold',
-    marginLeft : 100 ,
+    marginLeft: 100,
   },
   lastServicedText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     // textAlign: 'center',
     letterSpacing: 0.5,
-    color:'black',
+    color: 'black',
     fontSize: 17,
   },
-  lastServicedTuch:{
+  lastServicedTuch: {
     marginTop: 5,
     paddingHorizontal: 15,
-    paddingLeft:5,
+    paddingLeft: 5,
     height: 37,
-    width: (windowWidth * 93) / 100,
+    width: SearchDimensions.WIDTH100,
     // backgroundColor: '#e9ebec',
     borderWidth: 1,
+    borderColor: '#CCCCCC',
     alignSelf: 'center',
     borderRadius: 7,
-    flexDirection:'row',
+    flexDirection: FlexProps.DIRECTIONROW,
   },
-  iconCalenderView:{flexDirection:'row'},
-  iconCalender:{marginTop: 6,
-    textAlign:'center'},
-   lastSerDate: {
-      marginTop: 5,
-      fontSize: 18,
-      color: '#000',
-      fontWeight: 'bold',
-      marginLeft: 100,
-    },
-  custEquipNbrView: {marginTop: 10, marginHorizontal: 15},
-  custEquipNbrText:{
+  iconCalenderView: {flexDirection: FlexProps.DIRECTIONROW},
+  iconCalender: {marginTop: 6, textAlign: 'center'},
+  lastSerDate: {
+    marginTop: 5,
+    fontSize: 18,
+    color: '#000',
+    fontWeight: 'bold',
+    marginLeft: 100,
+  },
+  headingText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
-    color:'black',
-    fontSize: 17,
+    color: 'black',
+    fontSize: 14,
+  },
+  custEquipNbrView: {marginTop: 10, marginHorizontal: 15},
+  custEquipNbrText: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    letterSpacing: 0.5,
+    color: 'black',
+    fontSize: 12,
   },
   custEquipNbrInputView: {
     marginTop: 4,
     paddingHorizontal: 15,
-    paddingLeft:5,
-    height: 37,
+    paddingLeft: 5,
+    height: 36,
     width: (windowWidth * 93) / 100,
     // backgroundColor: '#e9ebec',
     borderWidth: 1,
+    borderColor: '#CCCCCC',
     alignSelf: 'center',
     borderRadius: 7,
   },
-  custEquipNbrInput:{
-    fontSize: 16,
-    fontFamily: 'Sofia Pro',
-    letterSpacing : 0.12,
-    height: 20,
-    marginTop: 6,
+  custEquipNbrInput: {
+    fontSize: 14,
+    fontFamily: FontsFamily.SOFIAPRO,
+    letterSpacing: 1,
+    height: 36,
+    // marginTop: 6,
     paddingVertical: 0,
   },
   partNbrView: {marginTop: 10, marginHorizontal: 15},
-  partNbrText:{
+  partNbrText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
-    color:'black',
+    color: 'black',
     fontSize: 17,
   },
-  partNbrInputView :{
+  partNbrInputView: {
     marginTop: 4,
     paddingHorizontal: 15,
-    paddingLeft:5,
+    paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
     // backgroundColor: '#e9ebec',
@@ -302,27 +318,31 @@ const EquipmentInfoStyles = StyleSheet.create({
     alignSelf: 'center',
     borderRadius: 7,
   },
-  partNbrInput:{
+  partNbrInput: {
     fontSize: 16,
-    fontFamily: 'Sofia Pro',
-    letterSpacing : 0.12,
+    fontFamily: FontsFamily.SOFIAPRO,
+    letterSpacing: 0.12,
     height: 20,
     marginTop: 6,
     paddingVertical: 0,
   },
-  eqTypeView:{marginTop: 10, marginHorizontal: 5},
-  eqTypeSubView:{paddingHorizontal: 10},
-  manuView:{marginTop: 10, marginHorizontal: 5},
+  eqTypeView: {marginTop: 10, marginHorizontal: 5},
+  eqTypeSubView: {paddingHorizontal: 10},
+  manuView: {marginTop: 10, marginHorizontal: 5},
   manuSubView: {paddingHorizontal: 10},
-  manuText :{fontFamily: FontsFamily.SOFIAPROBOLD,color:'black', fontSize: 17},
-  yearView: {marginTop: 10, marginHorizontal: 15},
-  yearText:{
+  manuText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    letterSpacing: 0.5,
-    color:'black',
+    color: 'black',
     fontSize: 17,
   },
-  yearInputView:{
+  yearView: {marginTop: 10, marginHorizontal: 15},
+  yearText: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    letterSpacing: 0.5,
+    color: 'black',
+    fontSize: 17,
+  },
+  yearInputView: {
     marginTop: 4,
     paddingHorizontal: 15,
     height: 37,
@@ -332,9 +352,9 @@ const EquipmentInfoStyles = StyleSheet.create({
     alignSelf: 'center',
     borderRadius: 7,
   },
-  yearInput:{
+  yearInput: {
     fontSize: 16,
-    fontFamily: 'Sofia_Pro_Bold',
+    fontFamily: FontsFamily.SOFIAPROBOLD,
     height: 20,
     marginTop: 6,
 
@@ -343,33 +363,37 @@ const EquipmentInfoStyles = StyleSheet.create({
   safeIssueView: {
     paddingHorizontal: 20,
     marginTop: 15,
-    flexDirection: 'row',
-    justifyContent: 'space-around',
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: 'flex-start',
   },
-  safeIssueSubView:{flexDirection: 'row'},
-  safeIssueBottomView:{alignSelf: 'center'},
-  safeIssue:{fontFamily: FontsFamily.SOFIAPROBOLD,letterSpacing: 0.5},
-  safeIssueBox : {alignSelf: 'center'},
-  maintainanceView: {flexDirection: 'row'},
-  maintainanceSubView:{alignSelf: 'center'},
-  maintainanceText:{
+  safeIssueSubView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    width: '40%',
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+  },
+  safeIssueBottomView: {alignSelf: 'center'},
+  safeIssue: {fontFamily: FontsFamily.SOFIAPROBOLD, letterSpacing: 0.5},
+  safeIssueBox: {alignSelf: 'center'},
+  maintainanceView: {flexDirection: FlexProps.DIRECTIONROW},
+  maintainanceSubView: {alignSelf: 'center'},
+  maintainanceText: {
     marginRight: 0,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
   },
   maintainanceBoxView: {alignSelf: 'center'},
-  eqModalView:{marginTop: 10},
-  eqModalSubView:{paddingHorizontal: 15},
-  eqText:{
+  eqModalView: {marginTop: 10},
+  eqModalSubView: {paddingHorizontal: 15},
+  eqText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
     fontSize: 17,
-    color:'black',
+    color: 'black',
   },
-  eqModalText:{
+  eqModalText: {
     marginTop: 4,
     paddingHorizontal: 15,
-    paddingLeft:5,
+    paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
     // backgroundColor: '#e9ebec',
@@ -379,25 +403,25 @@ const EquipmentInfoStyles = StyleSheet.create({
   },
   eqModalInput: {
     fontSize: 16,
-    fontFamily: 'Sofia_Pro_Bold',
+    fontFamily: FontsFamily.SOFIAPROBOLD,
     height: 25,
     marginTop: 4,
-    paddingLeft:5,
-    paddingRight:10,
+    paddingLeft: 5,
+    paddingRight: 10,
     paddingVertical: 0,
   },
-  serialNbrView : {marginTop: 10},
-  serialNbrSubView:{paddingHorizontal: 15},
-  serialNbrText:{
+  serialNbrView: {marginTop: 10},
+  serialNbrSubView: {paddingHorizontal: 15},
+  serialNbrText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
     fontSize: 17,
-    color:'black',
+    color: 'black',
   },
-  serialNbrInputView:{
+  serialNbrInputView: {
     marginTop: 4,
     paddingHorizontal: 15,
-    paddingLeft:5,
+    paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
     // backgroundColor: '#e9ebec',
@@ -405,26 +429,26 @@ const EquipmentInfoStyles = StyleSheet.create({
     alignSelf: 'center',
     borderRadius: 7,
   },
-  serialNbrInput:{
+  serialNbrInput: {
     fontSize: 16,
-    fontFamily: 'Sofia_Pro_Bold',
+    fontFamily: FontsFamily.SOFIAPROBOLD,
     height: 25,
     marginTop: 4,
 
     paddingVertical: 0,
   },
-  alEqView:{marginTop: 10},
-  alEqSubView : {paddingHorizontal: 15},
-  alEqText:{
+  alEqView: {marginTop: 10},
+  alEqSubView: {paddingHorizontal: 15},
+  alEqText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
     fontSize: 17,
-    color:'black',
+    color: 'black',
   },
-  alEqInputView:{
+  alEqInputView: {
     marginTop: 4,
     paddingHorizontal: 15,
-    paddingLeft:5,
+    paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
     // backgroundColor: '#e9ebec',
@@ -432,26 +456,26 @@ const EquipmentInfoStyles = StyleSheet.create({
     alignSelf: 'center',
     borderRadius: 7,
   },
-  alEqInput : {
+  alEqInput: {
     fontSize: 16,
-    fontFamily: 'Sofia_Pro_Bold',
+    fontFamily: FontsFamily.SOFIAPROBOLD,
     height: 25,
     marginTop: 4,
 
     paddingVertical: 0,
   },
-  eqLView:{marginTop: 10},
-  eqLSubView:{paddingHorizontal: 15},
-  eqLText:{
+  eqLView: {marginTop: 10},
+  eqLSubView: {paddingHorizontal: 15},
+  eqLText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
     fontSize: 17,
-    color:'black',
+    color: 'black',
   },
-  eqLInputView:{
+  eqLInputView: {
     marginTop: 4,
     paddingHorizontal: 15,
-    paddingLeft:5,
+    paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
     // backgroundColor: '#e9ebec',
@@ -459,38 +483,39 @@ const EquipmentInfoStyles = StyleSheet.create({
     alignSelf: 'center',
     borderRadius: 7,
   },
-  eqLInput:{
+  eqLInput: {
     fontSize: 16,
-    fontFamily: 'Sofia_Pro_Bold',
+    fontFamily: FontsFamily.SOFIAPROBOLD,
     height: 25,
     marginTop: 4,
 
     paddingVertical: 0,
   },
-  priSerView:{marginTop: 10, marginHorizontal: 5},
-  priSerSubView :{paddingHorizontal: 10},
+  priSerView: {marginTop: 10, marginHorizontal: 5},
+  priSerSubView: {paddingHorizontal: 10},
   qanView: {
     marginTop: 4,
     // flexDirection: 'row',
     justifyContent: 'space-around',
     paddingHorizontal: 10,
   },
-  priSerText : {fontFamily: FontsFamily.SOFIAPROBOLD,
+  priSerText: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: 17,
-    color:'black',
+    color: 'black',
   },
   qaSubView: {marginTop: 10},
-  qaSubView2:{paddingHorizontal: 5},
+  qaSubView2: {paddingHorizontal: 5},
   quaText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
     fontSize: 17,
-    color:'black',
+    color: 'black',
   },
-  quaInputView:{
+  quaInputView: {
     marginTop: 4,
     paddingHorizontal: 15,
-    paddingLeft:5,
+    paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
     // backgroundColor: '#e9ebec',
@@ -500,24 +525,24 @@ const EquipmentInfoStyles = StyleSheet.create({
   },
   quaInput: {
     fontSize: 16,
-    fontFamily: 'Sofia_Pro_Bold',
+    fontFamily: FontsFamily.SOFIAPROBOLD,
     height: 25,
     marginTop: 4,
 
     paddingVertical: 0,
   },
-  costView:{marginTop: 10},
+  costView: {marginTop: 10},
   costSubView: {paddingHorizontal: 5},
-  costText:{
+  costText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
     fontSize: 17,
-    color:'black',
+    color: 'black',
   },
-  costInputView:{
+  costInputView: {
     marginTop: 4,
     paddingHorizontal: 15,
-    paddingLeft:5,
+    paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
     // backgroundColor: '#e9ebec',
@@ -525,9 +550,9 @@ const EquipmentInfoStyles = StyleSheet.create({
     alignSelf: 'center',
     borderRadius: 7,
   },
-  costInput:{
+  costInput: {
     fontSize: 16,
-    fontFamily: 'Sofia_Pro_Bold',
+    fontFamily: FontsFamily.SOFIAPROBOLD,
     height: 25,
     marginTop: 4,
 
@@ -539,12 +564,12 @@ const EquipmentInfoStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
     fontSize: 17,
-    color:'black',
+    color: 'black',
   },
-  paidInputView:{
+  paidInputView: {
     marginTop: 4,
     paddingHorizontal: 15,
-    paddingLeft:5,
+    paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
     // backgroundColor: '#e9ebec',
@@ -554,24 +579,24 @@ const EquipmentInfoStyles = StyleSheet.create({
   },
   paidInput: {
     fontSize: 16,
-    fontFamily: 'Sofia_Pro_Bold',
+    fontFamily: FontsFamily.SOFIAPROBOLD,
     height: 25,
     marginTop: 4,
 
     paddingVertical: 0,
   },
   instactionView: {marginTop: 10},
-  instactionSubView:{paddingHorizontal: 15},
-  instactionText:{
+  instactionSubView: {paddingHorizontal: 15},
+  instactionText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
     fontSize: 17,
-    color:'black',
+    color: 'black',
   },
-  instactionInputView:{
+  instactionInputView: {
     marginTop: 4,
     paddingHorizontal: 15,
-    paddingLeft:5,
+    paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
     // backgroundColor: '#e9ebec',
@@ -579,26 +604,26 @@ const EquipmentInfoStyles = StyleSheet.create({
     alignSelf: 'center',
     borderRadius: 7,
   },
-  instactionInput:{
+  instactionInput: {
     fontSize: 16,
-    fontFamily: 'Sofia_Pro_Bold',
+    fontFamily: FontsFamily.SOFIAPROBOLD,
     height: 25,
     marginTop: 4,
 
     paddingVertical: 0,
   },
   bNameView: {marginTop: 10},
-  bNameSubView:{paddingHorizontal: 15},
-  bNameText:{
+  bNameSubView: {paddingHorizontal: 15},
+  bNameText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
     fontSize: 17,
-    color:'black',
+    color: 'black',
   },
   bNameInputView: {
     marginTop: 4,
     paddingHorizontal: 15,
-    paddingLeft:5,
+    paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
     // backgroundColor: '#e9ebec',
@@ -606,9 +631,9 @@ const EquipmentInfoStyles = StyleSheet.create({
     alignSelf: 'center',
     borderRadius: 7,
   },
-  bNameInput :{
+  bNameInput: {
     fontSize: 16,
-    fontFamily: 'Sofia_Pro_Bold',
+    fontFamily: FontsFamily.SOFIAPROBOLD,
     height: 25,
     marginTop: 4,
 
@@ -620,12 +645,12 @@ const EquipmentInfoStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
     fontSize: 17,
-    color:'black',
+    color: 'black',
   },
   areaInputView: {
     marginTop: 4,
     paddingHorizontal: 15,
-    paddingLeft:5,
+    paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
     // backgroundColor: '#e9ebec',
@@ -635,24 +660,24 @@ const EquipmentInfoStyles = StyleSheet.create({
   },
   areaInput: {
     fontSize: 16,
-    fontFamily: 'Sofia_Pro_Bold',
+    fontFamily: FontsFamily.SOFIAPROBOLD,
     height: 25,
 
     paddingVertical: 0,
     marginTop: 5,
   },
   rartingView: {marginTop: 10},
-  rartingSubView:{paddingHorizontal: 15},
+  rartingSubView: {paddingHorizontal: 15},
   ratingText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
     fontSize: 17,
-    color:'black',
+    color: 'black',
   },
-  rartingInputView:{
+  rartingInputView: {
     marginTop: 4,
     paddingHorizontal: 15,
-    paddingLeft:5,
+    paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
     // backgroundColor: '#e9ebec',
@@ -660,9 +685,9 @@ const EquipmentInfoStyles = StyleSheet.create({
     alignSelf: 'center',
     borderRadius: 7,
   },
-  rartingInput:{
+  rartingInput: {
     fontSize: 16,
-    fontFamily: 'Sofia_Pro_Bold',
+    fontFamily: FontsFamily.SOFIAPROBOLD,
     marginTop: 5,
     height: 25,
 
@@ -674,12 +699,12 @@ const EquipmentInfoStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
     fontSize: 17,
-    color:'black',
+    color: 'black',
   },
-  barCInputView:{
+  barCInputView: {
     marginTop: 4,
     paddingHorizontal: 15,
-    paddingLeft:5,
+    paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
     // backgroundColor: '#e9ebec',
@@ -687,13 +712,13 @@ const EquipmentInfoStyles = StyleSheet.create({
     alignSelf: 'center',
     borderRadius: 7,
   },
-  barCInput : {
+  barCInput: {
     fontSize: 16,
     marginTop: 5,
     height: 25,
 
     paddingVertical: 0,
-    fontFamily: 'Sofia_Pro_Bold',
+    fontFamily: FontsFamily.SOFIAPROBOLD,
   },
   eIdView: {marginTop: 10},
   eIdSubView: {paddingHorizontal: 15},
@@ -701,12 +726,12 @@ const EquipmentInfoStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
     fontSize: 17,
-    color:'black',
+    color: 'black',
   },
-  eIdInputView:{
+  eIdInputView: {
     marginTop: 4,
     paddingHorizontal: 15,
-    paddingLeft:5,
+    paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
     // backgroundColor: '#e9ebec',
@@ -714,23 +739,23 @@ const EquipmentInfoStyles = StyleSheet.create({
     alignSelf: 'center',
     borderRadius: 7,
   },
-  eIdInput : {
+  eIdInput: {
     fontSize: 16,
-    fontFamily: 'Sofia_Pro_Bold',
+    fontFamily: FontsFamily.SOFIAPROBOLD,
     marginTop: 7,
   },
-  refTypeView : {marginTop: 10},
+  refTypeView: {marginTop: 10},
   refSubTypeView: {paddingHorizontal: 15},
-  refTypeText:{
+  refTypeText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
     fontSize: 17,
-    color:'black',
+    color: 'black',
   },
   refTypeInputView: {
     marginTop: 4,
     paddingHorizontal: 15,
-    paddingLeft:4,
+    paddingLeft: 4,
     height: 37,
     width: (windowWidth * 93) / 100,
     // backgroundColor: '#e9ebec',
@@ -740,24 +765,24 @@ const EquipmentInfoStyles = StyleSheet.create({
   },
   refTypeInput: {
     fontSize: 16,
-    fontFamily: 'Sofia_Pro_Bold',
+    fontFamily: FontsFamily.SOFIAPROBOLD,
     height: 25,
     marginTop: 5,
     paddingVertical: 0,
   },
   refQView: {marginTop: 10},
-  refQSubView:{paddingHorizontal: 15},
-  refQText:{
+  refQSubView: {paddingHorizontal: 15},
+  refQText: {
     textTransform: 'none',
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: LettersSpacing.NORMAL,
     fontSize: 17,
-    color:'black',
+    color: 'black',
   },
   refQInputView: {
     marginTop: 4,
     paddingHorizontal: 15,
-    paddingLeft:5,
+    paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
     // backgroundColor: '#e9ebec',
@@ -765,24 +790,24 @@ const EquipmentInfoStyles = StyleSheet.create({
     alignSelf: 'center',
     borderRadius: 7,
   },
-  refQInput:{
+  refQInput: {
     fontSize: 16,
-    fontFamily: 'Sofia_Pro_Bold',
+    fontFamily: FontsFamily.SOFIAPROBOLD,
     marginTop: 7,
   },
   userView: {marginTop: 10},
-  userSubView:{paddingHorizontal: 15},
+  userSubView: {paddingHorizontal: 15},
   userText: {
     textTransform: 'none',
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: LettersSpacing.NORMAL,
     fontSize: 17,
-    color:'black',
+    color: 'black',
   },
   userInput: {
     marginTop: 4,
     paddingHorizontal: 15,
-    paddingLeft:5,
+    paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
     // backgroundColor: '#e9ebec',
@@ -790,9 +815,9 @@ const EquipmentInfoStyles = StyleSheet.create({
     alignSelf: 'center',
     borderRadius: 7,
   },
-  userInputText:{
+  userInputText: {
     fontSize: 16,
-    fontFamily: 'Sofia_Pro_Bold',
+    fontFamily: FontsFamily.SOFIAPROBOLD,
     marginTop: 7,
   },
   noteView: {marginTop: 10},
@@ -802,12 +827,12 @@ const EquipmentInfoStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: LettersSpacing.NORMAL,
     fontSize: 17,
-    color:'black',
+    color: 'black',
   },
-  noteInputView:{
+  noteInputView: {
     marginTop: 4,
     paddingHorizontal: 15,
-    paddingLeft:5,
+    paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
     // backgroundColor: '#e9ebec',
@@ -817,10 +842,10 @@ const EquipmentInfoStyles = StyleSheet.create({
   },
   noteInput: {
     fontSize: 16,
-    fontFamily: 'Sofia_Pro_Bold',
+    fontFamily: FontsFamily.SOFIAPROBOLD,
     marginTop: 7,
   },
-  bottomView: {marginBottom: 30},
+  bottomView: {marginBottom: 10},
   buttonView: {
     height: 40,
     backgroundColor: Colors.INBLACK,
@@ -830,57 +855,98 @@ const EquipmentInfoStyles = StyleSheet.create({
     width: (windowWidth * 75) / 100,
     borderRadius: 5,
   },
-  buttonSubView: {marginBottom: 80},
+  buttonSubView: {marginBottom: 50},
   buttonSubView2: {height: 10},
   quantityView: {
-    flexDirection:'row',
-    justifyContent:'space-around',
-    marginTop:5,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEAROUND,
+    marginTop: 5,
   },
-  quantityText : {
-    color:'black',
+  quantityText: {
+    color: 'black',
   },
-  quantityBackground : {
-    flexDirection:'row',
-    justifyContent:'space-around',
-    alignItems:'center',
-    marginTop:5,
+  quantityBackground: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEAROUND,
+    alignItems: alignProps.ITEMSCENTER,
+    marginTop: 5,
   },
-  quantityBackgroundStyles : {
-    backgroundColor:'#d3d3d3',
-    height:40,
-    width:'30%',
-    marginLeft:10,
-    borderRadius:5,
+  quantityBackgroundStyles: {
+    backgroundColor: '#d3d3d3',
+    height: 40,
+    width: '30%',
+    marginLeft: 10,
+    borderRadius: 5,
   },
-  quantityTextinput : {
-    textAlign:'center',
-    marginTop:5,
-    fontSize:20,
-    fontWeight:'800',
+  quantityTextinput: {
+    textAlign: 'center',
+    marginTop: 5,
+    fontSize: 20,
+    fontWeight: '800',
   },
-  costViewBackground : {
-    backgroundColor:'#d3d3d3',
-    height:40,
-    width:'30%',
-    borderRadius:5},
-  costViewTextinput : {
-      textAlign:'center',
-      marginTop:5,
-      fontSize:20,
-      fontWeight:'800'},
-  paidBackgroundView : {
-    backgroundColor:'#d3d3d3',
-    height:40,
-    width:'25%',
-    marginRight:5,
-    borderRadius:5,
+  costViewBackground: {
+    backgroundColor: '#d3d3d3',
+    height: 40,
+    width: '30%',
+    borderRadius: 5,
   },
-  paidTextinput : {
-    textAlign:'center',
-    marginTop:5,
-    fontSize:20,
-    fontWeight:'800',
+  costViewTextinput: {
+    textAlign: 'center',
+    marginTop: 5,
+    fontSize: 20,
+    fontWeight: '800',
+  },
+  paidBackgroundView: {
+    backgroundColor: '#d3d3d3',
+    height: 40,
+    width: '25%',
+    marginRight: 5,
+    borderRadius: 5,
+  },
+  paidTextinput: {
+    textAlign: 'center',
+    marginTop: 5,
+    fontSize: 20,
+    fontWeight: '800',
+  },
+  saveTxt: {color: 'white', fontWeight: 'bold'},
+  saveImage: {width: 15, height: 15, tintColor: 'white', marginLeft: 8},
+  saveButton: {
+    position: 'absolute',
+    bottom: 16,
+    right: 16,
+    width: 180,
+    height: 40,
+    borderRadius: 8,
+    backgroundColor: Colors.blue7,
+    alignItems: alignProps.ITEMSCENTER,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    elevation: 3, // for shadow on Android
+    shadowColor: '#000', // for shadow on iOS
+    shadowOffset: {width: 0, height: 2}, // for shadow on iOS
+    shadowOpacity: 0.2, // for shadow on iOS
+    flexDirection: FlexProps.DIRECTIONROW,
+  },
+  container: {flex: 1},
+  dropdownItem: {
+    padding: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: '#ccc',
+  },
+  selectedItemText: {
+    color: 'blue',
+    fontWeight: 'bold',
+  },
+  itemText: {
+    color: 'black',
+  },
+  selectedTextStyle: {
+    fontSize: 15,
+    alignSelf: 'center',
+    color: '#000',
+    letterSpacing: 0.5,
+    fontFamily: FontsFamily.SOFIAPRO,
+    marginHorizontal: 15,
   },
 });
 export default EquipmentInfoStyles;

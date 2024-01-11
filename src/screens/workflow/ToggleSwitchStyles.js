@@ -391,6 +391,7 @@ export const ToggleSwitchStyles = StyleSheet.create({
   },
   headerModal: {
     flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
   },
   woheadericon: {marginTop: 9, marginLeft: 4},
   woheaderupdateicon: {marginTop: 12, marginLeft: 4},

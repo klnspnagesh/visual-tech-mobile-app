@@ -162,6 +162,7 @@ export const VIDEOEDITORSCREEN = 'VideoEditorScreen';
 export const PHOTOVIDEOSCREEN = 'PhotoVideoScreen';
 export const TAGSEARCH = 'TagSearch';
 export const PDFVIEW = 'Pdfview';
+export const CREATEEQUIPMENT = 'CreateEquipment';
 //Workorder filter values
 export const WORK_ORDER_DETAILS = 'Detail';
 export const WORK_FLOW = 'Workflows';
