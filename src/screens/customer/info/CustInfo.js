@@ -55,8 +55,9 @@ import AdditionalFields from '../../workorderdetails/AdditionalFields/Additional
 import {AdditionalFieldsFakeFios} from '../../../fakefios/response_1690976881150';
 import WOCommunicationList from '../../workorderdetails/WOCommunicationList';
 
-const CustInfo = ({route, navigation}) => {
-  const isFocused = useIsFocused();
+const CustInfo = ({route, navigation, data}) => {
+  console.log(data, 'line70');
+  // const isFocused = useIsFocused();
   const [WoData, setWoData] = useState(null);
   const [DetailsExpanded, setDetailsExpanded] = React.useState(false);
   const [NotesExpanded, setNotesExpanded] = React.useState(false);
@@ -124,18 +125,11 @@ const CustInfo = ({route, navigation}) => {
 
   const getWorkOrdersList = React.useCallback(async () => {
     setLoading(true);
-    const user = await getUserFromStorageAsync(Strings.EMPID);
-    const res = await getCustomerInfoAsync(
-      route?.params?.custNo,
-      user,
-      startIndex,
-      endIndex,
-    );
-    setInfo(res?.data);
-    setContact(res?.data?.contact);
-    setPreviousWorkordersCust(res?.data?.previous_workorders_cust);
+    setInfo(data);
+    setContact(data?.contact);
+    setPreviousWorkordersCust(data?.previous_workorders_cust);
     setLoading(false);
-  }, [endIndex, route?.params?.custNo, startIndex]);
+  }, [data]);
 
   const getConverstaionList = React.useCallback(async () => {
     setLoadingConv(true);
@@ -205,7 +199,7 @@ const CustInfo = ({route, navigation}) => {
     getConverstaionList();
     getWorkOrdersDetails();
     getWorkOrdersList();
-  }, [getWorkOrdersDetails, getWorkOrdersList, getConverstaionList, isFocused]);
+  }, [getWorkOrdersDetails, getWorkOrdersList, getConverstaionList]);
 
   function chunkArray(arr, size) {
     const chunkedArr = [];
@@ -717,8 +711,8 @@ const CustInfo = ({route, navigation}) => {
             </CollapseHeader>
             <CollapseBody>
               <View style={WoDetailsStyles.bottomView} />
-
-              <View style={WoDetailsStyles.listStyle}>
+              {/* //need to implement */}
+              {/* <View style={WoDetailsStyles.listStyle}>
                 {!loadingConv ? (
                   <View style={WoDetailsStyles.listStyle}>
                     {noCoverstaions !== true ? (
@@ -738,7 +732,7 @@ const CustInfo = ({route, navigation}) => {
                 ) : (
                   <Loader />
                 )}
-              </View>
+              </View> */}
             </CollapseBody>
           </Collapse>
         </View>

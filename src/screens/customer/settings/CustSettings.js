@@ -38,7 +38,7 @@ import SelectDateModal from '../../workorder/workorder/modals/SelectDateModal';
 import StatusOptionModal from '../../workorder/modals/statusoptionmodal/StatusOptionModal';
 import {getCustomerInfoAsync} from '../../../services/WorkOrderService';
 
-const CustSettings = ({route, navigation}) => {
+const CustSettings = ({route, navigation, data}) => {
   console.log(route, 'line42');
   const [internetConnection, setinternetConnection] = React.useState(true);
   const [workOrderList, setWorkOrderList] = useState([]);
@@ -49,7 +49,7 @@ const CustSettings = ({route, navigation}) => {
   const [statusModal, setStausModal] = useState(false);
   const [loading, setLoading] = React.useState(true);
   const [search, setSearch] = useState('');
-  const isFocused = useIsFocused();
+  // const isFocused = useIsFocused();
   const [selectDateModalVisible, setSelectDateModalVisible] =
     React.useState(false);
   const [start, setStart] = React.useState(moment().format(FilterDate));
@@ -87,23 +87,13 @@ const CustSettings = ({route, navigation}) => {
   };
 
   const getCustomerWorkOrdersList = React.useCallback(async () => {
+    console.log(data, 'line90');
     setLoading(true);
-    const user = await getUserFromStorageAsync(Strings.EMPID);
-    const res = await getCustomerInfoAsync(
-      route?.params?.custNo,
-      user,
-      startIndex,
-      endIndex,
-    );
-    console.log(res, 'line89', startIndex, endIndex);
-    setInfo(res?.data);
-    setContact(res?.data?.contact);
-    setcustomerWorkOrders(prevData => [
-      ...prevData,
-      ...res?.data?.previous_workorders_cust,
-    ]);
+    setInfo(data);
+    setContact(data?.contact);
+    setcustomerWorkOrders(data?.previous_workorders_cust);
     setLoading(false);
-  }, [endIndex, route?.params?.custNo, startIndex]);
+  }, [data]);
 
   // const getWorkOrdersList = useCallback(async () => {
   //   setLoading(true);
@@ -126,7 +116,7 @@ const CustSettings = ({route, navigation}) => {
   React.useEffect(() => {
     setSearch('');
     getCustomerWorkOrdersList();
-  }, [getCustomerWorkOrdersList, isFocused]);
+  }, [getCustomerWorkOrdersList]);
 
   const sortList = typeofSort => {
     const sortedWList = [...customerWorkOrders].sort(function (a, b) {
@@ -155,7 +145,12 @@ const CustSettings = ({route, navigation}) => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
     if (status.length > 0) {
       if (start && end) {
-        const res = await getCustomerInfoAsync(user, end, start);
+        const res = await getCustomerInfoAsync(
+          route?.params?.custNo,
+          user,
+          startIndex,
+          endIndex,
+        );
         console.log(res, 'line146');
         custworkOrderArr = res.customerWorkOrders;
       } else {

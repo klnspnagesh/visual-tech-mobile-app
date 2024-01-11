@@ -7,7 +7,7 @@ import {WoDetailsStyles} from './WoDetailsStyles';
 import {FlexProps, IconSizes, YEARMONTHDATE} from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
-import { HandleModeChange } from '../../utils/OrientationChange';
+import {HandleModeChange} from '../../utils/OrientationChange';
 
 const NotesItem = ({
   item,
@@ -46,11 +46,10 @@ const NotesItem = ({
         style={[
           WoDetailsStyles.NotesDisplayMainView,
           selectedNoteId === item?.id && styles.SelectedNote,
-        ]}
-        >
+        ]}>
         <TouchableOpacity
           style={WoDetailsStyles.IconNoteView}
-          onPress={() => setNotesViewExpanded(notesViewExpanded)}>
+          onPress={() => setNotesViewExpanded(!notesViewExpanded)}>
           <View style={WoDetailsStyles.IconNoteView}>
             <View style={WoDetailsStyles.threeiconsView}>
               <View style={WoDetailsStyles.oneView}>
@@ -93,6 +92,7 @@ const NotesItem = ({
                           />
                         </View>
                       </TouchableOpacity>
+
                       {notesViewExpanded === true ? (
                         <Icon
                           name={Strings.CHEVRONDOWNOUTLINE}
@@ -102,7 +102,7 @@ const NotesItem = ({
                         />
                       ) : (
                         <Icon
-                          name={Strings.CHEVRONBACK}
+                          name={Strings.ARROWUP}
                           size={IconSizes.VERYSMALL}
                           color={Colors.black2}
                           style={WoDetailsStyles.itemExpandingView}
@@ -138,8 +138,8 @@ const NotesItem = ({
         </View>
       ) : (
         <View style={WoDetailsStyles.lineCenterView}>
-        <View style={WoDetailsStyles.lineViewNotes(orientation)} />
-      </View>
+          <View style={WoDetailsStyles.lineViewNotes(orientation)} />
+        </View>
       )}
 
       {lock ? (
