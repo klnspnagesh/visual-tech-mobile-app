@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {View, Text, TouchableOpacity, ScrollView, Image} from 'react-native';
+import {View, Text, ScrollView} from 'react-native';
 import EquipmentStyles from './EquipmentStyles';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
@@ -9,20 +9,14 @@ import {SearchDimensions, FontsFamily} from '../../utils/Values';
 import Search from '../workorder/search/Search';
 import NotesStyles from '../notes/notesStyles';
 import ColorModal from '../workorderdetails/ColorModal';
-import Icon from 'react-native-vector-icons/Ionicons';
-import {IconSizes} from '../../utils/Values';
 import {searchEquipmentFilter} from '../../utils/SearchUtils';
 import Colors from '../../utils/Colors';
-import {equipement_type} from '../../utils/constants';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
-import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import EquipDynamicHeader from '../../components/molecules/EquipDynamicHeader';
-import TagItems from '../workorder/workorder/tags/TagItems';
 import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
 import TagNameModal from '../workorder/modals/tagdeletemodal/TagNameModal';
 import EquipmentCard from './components/EquipmentCard';
 
-import Filters from '../workorder/filters/Filters';
 import EquipmentFilters from './components/filters/EquipmentFilters';
 const Equipment = ({route, navigation}) => {
   console.log('Route', route);
@@ -39,16 +33,17 @@ const Equipment = ({route, navigation}) => {
   const [equipmentId, setEquipmentId] = React.useState('');
   const [serviceId, setServiceId] = React.useState('');
   const [workflowId, setWorkflowId] = React.useState('');
-  const [workOrderAttachments, setWorkOrderAttachments] = React.useState('');
-  const [woViewExpanded, setwoViewExpanded] = React.useState(true);
+  const [workOrderAttachments] = React.useState('');
+  const [woViewExpanded] = React.useState(true);
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
     React.useState(false);
   const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
   const [TagFullName, SetTagFullName] = React.useState({});
-  const [Wonum, SetWonum] = React.useState('');
+  const [Wonum] = React.useState('');
   const [tagsArr, setTagsArr] = React.useState([]);
-  const [tagViewExpanded, settagViewExpanded] = React.useState(false);
+  const [settagViewExpanded] = React.useState(false);
   const [DeleteTag, SetDeleteTag] = React.useState({});
+  const [uId, setUId] = React.useState(null);
 
   const searchFilterFunction = text => {
     searchEquipmentFilter(text, woListforFilter, setWorkOrderList, setSearch);
@@ -63,6 +58,7 @@ const Equipment = ({route, navigation}) => {
     setLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await getWorkorderDetailsasync(woId, user, custId);
+    setUId(user);
     setWorkOrderList(res?.WorkOrderDetails?.equipments);
     setWoListforFilter(res?.WorkOrderDetails?.equipments);
     console.log('LoggerEquipments', res?.WorkOrderDetails?.equipments);
@@ -82,25 +78,6 @@ const Equipment = ({route, navigation}) => {
     setSearch('');
     getWorkOrdersDetails();
   }, [getWorkOrdersDetails]);
-
-  const NavigateToImage = it => {
-    setImageModalVisible(true);
-    SetWoImage(it);
-    setWorkOrderAttachments(workOrderList.attachments);
-  };
-
-  function chunkArray(arr, size) {
-    const chunkedArr = [];
-    let index = 0;
-
-    while (index < arr.length) {
-      const chunk = arr.slice(index, index + size);
-      chunkedArr.push(chunk);
-      index += size;
-    }
-
-    return chunkedArr;
-  }
 
   const handlerLongClick = tag => {
     setDeleteTagModalVisible(true);
@@ -158,6 +135,10 @@ const Equipment = ({route, navigation}) => {
                     settagViewExpanded={settagViewExpanded}
                     handlerClick={handlerClick}
                     handlerLongClick={handlerLongClick}
+                    navigation={navigation}
+                    woId={woId}
+                    uId={uId}
+                    route={route}
                   />
                 ))}
 
