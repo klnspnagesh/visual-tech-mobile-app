@@ -146,7 +146,6 @@ const Mediacenter = ({route, navigation}) => {
       (acc, wo) => [...acc, ...wo?.attachments],
       [],
     );
-    console.log('Logger attachments response', response);
     let galleryAttach = attachments?.filter(
       attachment =>
         attachment.file_type?.includes('image') ||
@@ -489,7 +488,7 @@ const Mediacenter = ({route, navigation}) => {
                       color={Colors.shadow}
                       style={MediacenterStyles.forwardIcon}
                     />
-                 <Image
+                    <Image
                       source={require('../../assets/Images/DocumentLib.png')}
                       style={MediacenterStyles.forwardIcon}
                     />
@@ -499,7 +498,7 @@ const Mediacenter = ({route, navigation}) => {
                   </View>
                 </View>
               </TouchableOpacity>
-             <View style={MediacenterStyles.borderLine} />
+              <View style={MediacenterStyles.borderLine} />
             </CollapseHeader>
             <CollapseBody>
               <View style={Workorderstyles.newViewTop2}>

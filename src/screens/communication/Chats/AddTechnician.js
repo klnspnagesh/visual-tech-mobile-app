@@ -130,7 +130,6 @@ const AddTechnician = ({navigation, route}) => {
         const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
         const client = TwilioClient(Ttoken);
         const wono = route?.params?.sono ? Number(route?.params?.sono) : '';
-        console.log(wono, 'wonoline133');
         const res = await client.createConversation({
           attributes: {wono: wono},
           friendlyName: SUPPORT_CHAT_WITH(name),

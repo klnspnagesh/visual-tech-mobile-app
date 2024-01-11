@@ -298,3 +298,42 @@ export const TOP_EQUIP_TABS_NAVIGATION = 'TOP_EQUIP_TABS_NAVIGATION';
 export const EQUIPMENT_INFO = 'EQUIPMENT_INFO';
 export const WO = 'WO #';
 export const SUPPORT_CHAT_WITH = name => `Support Chat with ${name}`;
+
+export const equipementUI_keys = {
+  Equipment_ID: 'Equipment ID',
+  EquipName_Placeholder: 'Input Equipment Name',
+  Equipment_Type: 'Equipment Type',
+  EquipType_Placeholder: 'Select Equipment Type',
+  EquipDropdownlabel: 'value',
+  EquipDropdownvalue: 'key',
+  Equipment_Loacation: 'Location',
+  EquipLocation_Placeholder: 'Enter Location',
+  Equipment_Manufacturer: 'Manufacturer',
+  Manufacturer_Placeholder: 'Select Manufacturer',
+  Model_Number: 'Model Number',
+  ModelNumber_Placeholder: 'Input Equipment Model',
+  Serial_Number: 'Serial Number',
+  SerialNumber_Placeholder: 'Write in Serial Number',
+  Install_Date: 'Install Date',
+  Calendar_Icon: 'calendar',
+  InstallDate_Placeholder: 'Select Date',
+  Calendar_Mode: 'date',
+  Warranty_Date: 'Warranty Date',
+  Active: 'Active?',
+  Checkbox: 'checked',
+  UnCheckbox: 'unchecked',
+  Note: 'Note',
+  Note_Placehokder: 'Input any additional notes.',
+  Additional_Field: 'Additional Field',
+  AdditionalField_Placeholder: 'Input Additional Field',
+};
+
+export const equipRequiredFields = [
+  'equipment_type',
+  'location',
+  'manufacturer_id',
+  'model_number',
+  'serial_number',
+  'installed_date',
+  'warranty_date',
+];

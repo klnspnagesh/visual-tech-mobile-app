@@ -652,7 +652,6 @@ const WorkOrderDetails = ({route, navigation}) => {
                           }}>
                           <View style={WoDetailsStyles.eqptMainView}>
                             <View>
-                              {console.log(item, 'line637')}
                               <View>
                                 <Text
                                   numberofLines={1}

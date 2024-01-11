@@ -146,7 +146,6 @@ const Login = ({navigation}) => {
           const user = await getUserFromStorageAsync(Strings.EMPID);
           const pswd = await getUserFromStorageAsync('pswd');
           const company_Id = await getUserFromStorageAsync('companyId');
-          console.log(user, pswd, company_Id, 'offlinedata');
           SubNavigation({
             to: 'Homepage',
             params: username,
