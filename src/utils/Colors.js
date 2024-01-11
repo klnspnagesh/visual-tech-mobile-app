@@ -1,5 +1,6 @@
 export default {
   eaeaea: '#eaeaea',
+  D2D6D3: '#d2d6d3',
   OOO: '#000',
   white: '#FFFFFF',
   white2: '#FFF',

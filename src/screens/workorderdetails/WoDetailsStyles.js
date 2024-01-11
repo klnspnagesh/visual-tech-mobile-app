@@ -696,7 +696,7 @@ export const WoDetailsStyles = StyleSheet.create({
   eqptborderView: {
     borderWidth: 1,
     borderColor: Colors.grey45,
-    width: '100%',
+    width: SearchDimensions.WIDTH100,
     borderRadius: 5,
   },
   chatImg: {

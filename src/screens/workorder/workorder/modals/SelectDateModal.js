@@ -19,6 +19,7 @@ import {
   saveUserInLocalStorageAsync,
 } from '../../../../services/LocalStorage';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
+import Strings from '../../../../utils/Strings';
 
 const SelectDateModal = ({...props}) => {
   const [isDatePickerVisibleEW, setDatePickerVisibilityEW] =
@@ -28,7 +29,7 @@ const SelectDateModal = ({...props}) => {
 
   const handleConfirmLastServd = async date => {
     let FDate = moment(date).format(FilterDate);
-    await saveUserInLocalStorageAsync(FDate, 'LSDate');
+    await saveUserInLocalStorageAsync(FDate, Strings.LASTDATE);
     setLSDate(FDate);
     hideDatePickerLS();
   };
@@ -47,7 +48,7 @@ const SelectDateModal = ({...props}) => {
   };
   const handleConfirmEndofWarnty = async date => {
     let FDate = moment(date).format(FilterDate);
-    await saveUserInLocalStorageAsync(FDate, 'EWDate');
+    await saveUserInLocalStorageAsync(FDate, Strings.EWWWDATE);
     setEWDate(FDate);
     hideDatePickerEW();
   };
@@ -66,20 +67,20 @@ const SelectDateModal = ({...props}) => {
     setLSDate(currentDate);
     setEWDate(currentDate);
     props.filterWorkOrdersByDateRange(currentDate, currentDate);
-    await removeUserFromStorageAsync('EWDate');
-    await removeUserFromStorageAsync('LSDate');
+    await removeUserFromStorageAsync(Strings.EWWWDATE);
+    await removeUserFromStorageAsync(Strings.LASTDATE);
   };
 
   const saveDates = async () => {
     props.handleSelectedDates(EWDate, LSDate);
-    await saveUserInLocalStorageAsync(EWDate, 'EWDate');
-    await saveUserInLocalStorageAsync(LSDate, 'LSDate');
+    await saveUserInLocalStorageAsync(EWDate, Strings.EWWWDATE);
+    await saveUserInLocalStorageAsync(LSDate, Strings.LASTDATE);
   };
 
   const formatDate = inputDate => {
-    const options = {day: '2-digit', month: 'short', year: 'numeric'};
+    const options = {day: Strings.TWODIGIT, month: Strings.SHORT, year: Strings.NUMERIC};
     const formattedDate = new Date(inputDate).toLocaleDateString(
-      'en-US',
+      Strings.EN_US,
       options,
     );
     return formattedDate;
@@ -95,8 +96,8 @@ const SelectDateModal = ({...props}) => {
   React.useEffect(() => {
     (async () => {
       try {
-        const EWDateL = await getUserFromStorageAsync('EWDate');
-        const LSDateL = await getUserFromStorageAsync('LSDate');
+        const EWDateL = await getUserFromStorageAsync(Strings.EWWWDATE);
+        const LSDateL = await getUserFromStorageAsync(Strings.LASTDATE);
         setEWDate(EWDateL ? EWDateL : EWDate);
         setLSDate(LSDateL ? LSDateL : LSDate);
       } catch (error) {}
@@ -151,13 +152,13 @@ const SelectDateModal = ({...props}) => {
                         style={SelectDateModalStyles.startTuch}>
                         <View style={SelectDateModalStyles.startIconView}>
                           <Icon
-                            name="calendar"
+                            name={Strings.CALENDERS}
                             size={15}
                             style={SelectDateModalStyles.startIcon}
-                            color={'#000'}
+                            color={Colors.OOO}
                           />
                           <Text style={SelectDateModalStyles.startDateText}>
-                            {EWDate !== '' ? formatDate(EWDate) : 'Select Date'}
+                            {EWDate !== '' ? formatDate(EWDate) : Strings.SELECTDATE}
                           </Text>
                         </View>
                       </TouchableOpacity>
@@ -179,7 +180,7 @@ const SelectDateModal = ({...props}) => {
                             style={SelectDateModalStyles.endTuch}>
                             <View style={SelectDateModalStyles.endIconView}>
                               <Icon
-                                name="calendar"
+                                name={Strings.CALENDERS}
                                 size={15}
                                 style={SelectDateModalStyles.endIcon}
                                 color={Colors.INBLACK}
@@ -187,7 +188,7 @@ const SelectDateModal = ({...props}) => {
                               <Text style={SelectDateModalStyles.endDateText}>
                                 {LSDate !== ''
                                   ? formatDate(LSDate)
-                                  : 'Select Date'}
+                                  : Strings.SELECTDATE}
                               </Text>
                             </View>
                           </TouchableOpacity>
@@ -196,7 +197,7 @@ const SelectDateModal = ({...props}) => {
 
                       <DateTimePickerModal
                         isVisible={isDatePickerVisibleEW}
-                        mode="date"
+                        mode={Strings.DATEE}
                         onConfirm={handleConfirmEndofWarnty}
                         onCancel={hideDatePickerEW}
                         maximumDate={maximumDate}
@@ -206,7 +207,7 @@ const SelectDateModal = ({...props}) => {
                     <View>
                       <DateTimePickerModal
                         isVisible={isDatePickerVisibleLS}
-                        mode="date"
+                        mode={Strings.DATEE}
                         onConfirm={handleConfirmLastServd}
                         onCancel={hideDatePickerLS}
                         maximumDate={maximumDate}

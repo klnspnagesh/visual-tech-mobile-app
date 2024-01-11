@@ -42,14 +42,14 @@ const SettingsModal = ({ ModalVisible, handleModal, navigation }) => {
       });
     });
     LogoutNavigation({
-      to: 'Authpage',
+      to: Strings.AUTHPAGE,
       navigation: navigation,
     });
   };
 
   const transactionFun = () => {
     ModalVisible();
-    navigation.navigate('DbTransaction');
+    navigation.navigate(Strings.DBTRANSACTION);
   };
 
   const handleProfile = () => {
@@ -59,7 +59,7 @@ const SettingsModal = ({ ModalVisible, handleModal, navigation }) => {
   return (
     <View>
       <Modal
-        animationType="fade"
+        animationType={Strings.FADE}
         transparent={true}
         propagateSwipe={true}
         visible={handleModal}>
@@ -79,10 +79,10 @@ const SettingsModal = ({ ModalVisible, handleModal, navigation }) => {
                     <View style={styles.firstView}>
                       <CustomText
                         txtStyle={styles.innerTextView}
-                        text={'Profile'}
+                        text={Strings.PROFILE}
                       />
                       <Icon
-                        name="arrow-forward-outline"
+                        name={Strings.ICONAFO}
                         size={IconSizes.SMALL}
                         style={styles.iconSize}
                         color={Colors.shadow}
@@ -98,7 +98,7 @@ const SettingsModal = ({ ModalVisible, handleModal, navigation }) => {
                         text={Strings.CHANGEPSWD}
                       />
                       <Icon
-                        name="arrow-forward-outline"
+                        name={Strings.ICONAFO}
                         size={IconSizes.SMALL}
                         style={styles.iconSize}
                         color={Colors.shadow}
@@ -113,7 +113,7 @@ const SettingsModal = ({ ModalVisible, handleModal, navigation }) => {
                         text={Strings.TRANSACTIONLOG}
                       />
                       <Icon
-                        name="arrow-forward-outline"
+                        name={Strings.ICONAFO}
                         size={IconSizes.SMALL}
                         style={styles.iconSize}
                         color={Colors.shadow}
@@ -127,7 +127,7 @@ const SettingsModal = ({ ModalVisible, handleModal, navigation }) => {
                         text={Strings.UPDATEAPP}
                       />
                       <Icon
-                        name="arrow-forward-outline"
+                        name={Strings.ICONAFO}
                         size={IconSizes.SMALL}
                         style={styles.iconSize}
                         color={Colors.shadow}
@@ -142,7 +142,7 @@ const SettingsModal = ({ ModalVisible, handleModal, navigation }) => {
                         text={Strings.LOGOUT}
                       />
                       <Icon
-                        name="arrow-forward-outline"
+                        name={Strings.ICONAFO}
                         size={IconSizes.SMALL}
                         style={styles.iconSize}
                         color={Colors.shadow}

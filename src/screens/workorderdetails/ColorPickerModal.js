@@ -16,6 +16,7 @@ import {
   JustifyContentProps,
   FlexProps,
   ModalPositions,
+  SearchDimensions,
 } from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
@@ -90,14 +91,12 @@ const ColorPickerModal = ({
                       text={Strings.SAVE}
                       textStyle={styles.buttonText}
                       onClick={handleSaveColor}
-                      // onClick={() => setIsSelected(true)}
                     />
                     <CustomButton
                       btnStyle={styles.customButton2}
                       text={Strings.CANCEL}
                       textStyle={styles.buttonText2}
                       onClick={handleCancelColor}
-                      // onClick={handlecolorModal}
                     />
                   </View>
                 </View>
@@ -149,7 +148,7 @@ const styles = StyleSheet.create({
   },
   customButton: {
     marginTop: 10,
-    width: '40%',
+    width: SearchDimensions.WIDTH40,
     alignSelf: alignProps.ITEMSCENTER,
     backgroundColor: Colors.black3,
     height: 35,
@@ -159,7 +158,7 @@ const styles = StyleSheet.create({
   },
   customButton2: {
     marginTop: 10,
-    width: '40%',
+    width: SearchDimensions.WIDTH40,
     alignSelf: alignProps.ITEMSCENTER,
     backgroundColor: Colors.white,
     height: 35,
@@ -192,7 +191,7 @@ const styles = StyleSheet.create({
   inptstyle: {
     marginTop: 4,
     height: 30,
-    width: '95%',
+    width: SearchDimensions.WIDTH95,
     borderColor: Colors.shadow,
     borderWidth: 1,
     borderRadius: 5,

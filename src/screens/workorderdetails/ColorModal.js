@@ -19,6 +19,7 @@ import {
   JustifyContentProps,
   FlexProps,
   ModalPositions,
+  SearchDimensions,
 } from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import CustomText from '../../components/atoms/CustomText';
@@ -29,8 +30,6 @@ import ColorPickerModal from './ColorPickerModal';
 import {addNewTag} from '../../services/WorkOrderService';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import LoginStyles from '../../screens/login/LoginStyles';
-import Workorder from '../workorder/Workorder';
-import NetInfo from '@react-native-community/netinfo';
 import inserttaglistFn from '../../sqlDatabase/LocalDbComponents/DbTags';
 
 const ColorModal = ({
@@ -51,7 +50,7 @@ const ColorModal = ({
   const [title, setTitle] = React.useState('');
   const [isvalid, setisvalid] = React.useState(false);
   const [errTxt, seterrTxt] = React.useState('');
-  const [internetConnection, setinternetConnection] = React.useState(true);
+  let internetConnection = true;
   const handleColorChange = color => {
     setOldColor(color);
   };
@@ -62,7 +61,7 @@ const ColorModal = ({
     const error = !title ? Strings.TAGERROR : '';
 
     if (!error) {
-      const handleSuccessCase = async res => {
+      const handleSuccessCase = async resp => {
         handlecolorModal();
 
         setTitle('');
@@ -70,12 +69,12 @@ const ColorModal = ({
 
         const fakeRes = {
           color: oldColor,
-          id: res?.data?.tag?.tag_id,
+          id: resp?.data?.tag?.tag_id,
           name: title,
           workorder_workflow: workorderworkflowId,
-          workflow_id: res?.data?.tag?.workflow_id,
+          workflow_id: resp?.data?.tag?.workflow_id,
           work_order_id: serviceId,
-          equipment_id: res?.data?.tag?.equipment_id,
+          equipment_id: resp?.data?.tag?.equipment_id,
         };
 
         if (serviceId) {
@@ -87,7 +86,7 @@ const ColorModal = ({
         }
         let item = [];
         item.push({
-          work_order_id: parseInt(serviceId),
+          work_order_id: Number(serviceId),
           workflow_id: res?.data?.tag?.workflow_id,
           tag_data: title,
           color: oldColor,
@@ -97,8 +96,8 @@ const ColorModal = ({
           workorder_step_id: 0,
           created_by: 124,
           modified_by: 124,
-          created_date: '29-12-2023',
-          modified_date: '29-12-2023',
+          created_date: Strings.CREATEMODIFYDATE,
+          modified_date: Strings.CREATEMODIFYDATE,
           sponsor_id: 1,
         });
 
@@ -165,7 +164,7 @@ const ColorModal = ({
                   }}>
                   <CustomText
                     txtStyle={styles.headertext}
-                    text={`Tag Creation - WorkOrder`}
+                    text={Strings.TEXTTAG}
                   />
                   <CustomText
                     txtStyle={styles.headertext}
@@ -281,11 +280,11 @@ const styles = StyleSheet.create({
     padding: paddingValues.PADDING_10,
   },
   centeredView: {
-    alignSelf:'center',
+    alignSelf:alignProps.ITEMSCENTER,
   },
   customButton: {
     marginTop: 10,
-    width: '40%',
+    width: SearchDimensions.WIDTH40,
     alignSelf: alignProps.ITEMSCENTER,
     backgroundColor: Colors.black3,
     height: 30,
@@ -295,7 +294,7 @@ const styles = StyleSheet.create({
   },
   customButton2: {
     marginTop: 10,
-    width: '40%',
+    width: SearchDimensions.WIDTH40,
     alignSelf: alignProps.ITEMSCENTER,
     backgroundColor: Colors.white,
     height: 30,
@@ -328,7 +327,7 @@ const styles = StyleSheet.create({
   inptstyle: {
     marginTop: 4,
     height: 30,
-    width: '95%',
+    width: SearchDimensions.WIDTH95,
     borderColor: Colors.shadow,
     borderWidth: 1,
     borderRadius: 5,

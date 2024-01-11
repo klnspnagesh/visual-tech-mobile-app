@@ -127,6 +127,9 @@ export const SearchDimensions = {
   WIDTH52: '52%',
   WIDTH100: '100%',
   WIDTH50: '50%',
+  WIDTH34: '34%',
+  WIDTH25: '25%',
+  WIDTH40: '40%',
 };
 
 export const ImageDimensions = {
@@ -156,6 +159,10 @@ export const UpdateAppModal = {
   WIDTH: WINDOWWIDTH,
   MARGNTOP3: '3%',
   MARGNTOP7: '7%',
+  MARGNTOP23: '23%',
+  MARGNLEFT: '4%',
+  MARGNLEFT7: '7%',
+  LEFT: 'left',
 };
 export const CustModal = {
   HEIGHT: (WINDOWHEIGHT * 22) / 100,

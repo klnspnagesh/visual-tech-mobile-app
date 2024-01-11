@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
   Image,
-  Alert,
   StyleSheet,
 } from 'react-native';
 import {
@@ -130,16 +129,12 @@ export const WoListImageModal = ({
   const handleNext = () => {
     if (Index < lastIndex) {
       handleImageIndex(Index + 1);
-    } else {
-      Alert.alert('Alert', 'This is the last image.');
     }
   };
 
   const handlePrevious = () => {
     if (Index > 0) {
       handleImageIndex(Index - 1);
-    } else {
-      Alert.alert('Alert', 'This is the first image.');
     }
   };
 
@@ -275,11 +270,11 @@ export const WoListImageModal = ({
                                   priority: FastImage.priority.normal,
                                   uri: workOrderAttachImage?.attachment
                                     ? workOrderAttachImage?.attachment.includes(
-                                      'base64',
-                                    )
+                                      Strings.BASE64,
+                                      )
                                       ? workOrderAttachImage?.attachment
                                       : `data:${workOrderAttachImage.file_type};base64,${workOrderAttachImage?.attachment}`
-                                    : activeObject.thumbnail.includes('base64')
+                                    : activeObject.thumbnail.includes(Strings.BASE64)
                                       ? activeObject.thumbnail
                                       : `data:image/jpeg;base64,${activeObject.thumbnail}`,
                                 }}

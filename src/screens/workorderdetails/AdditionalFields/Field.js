@@ -1,6 +1,5 @@
 import React from 'react';
 import {View, Text, TextInput, StyleSheet} from 'react-native';
-import {WINDOWWIDTH} from '../../../utils/constants';
 import Colors from '../../../utils/Colors';
 import {
   FlexProps,
@@ -9,6 +8,7 @@ import {
   SearchDimensions,
   alignProps,
   FontWeight,
+  UpdateAppModal,
 } from '../../../utils/Values';
 import Strings from '../../../utils/Strings';
 
@@ -38,11 +38,11 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    width: '100%',
+    width: SearchDimensions.WIDTH100,
     height: 40,
   },
   extraField: {
-    width: '30%',
+    width: SearchDimensions.WIDTHORIENTATION,
     height: 64,
     fontFamily: FontsFamily.SOFIAPRO,
     fontWeight: FontWeight.WEIGHT_400,
@@ -69,9 +69,9 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     letterSpacing: 0.01,
     paddingLeft:12,
-    width: '50%',
+    width: SearchDimensions.WIDTH50,
     height: 33,
-    textAlign: 'left',
+    textAlign: UpdateAppModal.LEFT,
   },
   subTitle: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
