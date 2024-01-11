@@ -89,7 +89,6 @@ const WorkFlowSteps = ({
   jobStatus,
   itemEquipmets,
 }) => {
-  console.log(itemEquipmets[0].equipment_id, 'line91workflows');
   const [workflownotes, setworkflownotes] = React.useState(
     workorder_workflow_step_notes,
   );
