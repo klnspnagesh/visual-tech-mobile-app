@@ -18,7 +18,11 @@ import {Checkbox} from 'react-native-paper';
 import {YEARMONTHDATE} from '../../utils/Values';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
-import {equipement_type, manufacture_type} from '../../utils/constants';
+import {
+  FilterDate,
+  equipement_type,
+  manufacture_type,
+} from '../../utils/constants';
 import {addEquipmentFun} from '../../services/EquipmentServices';
 
 const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
@@ -117,7 +121,7 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
   };
 
   const handleConfirmEndofWarnty = date => {
-    let FDate = moment(date).format('MM/DD/YYYY');
+    let FDate = moment(date).format(FilterDate);
     setEWDate(FDate);
     hideDatePickerEW();
   };
@@ -131,7 +135,7 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
   };
 
   const handleConfirmLastServd = date => {
-    let FDate = moment(date).format('MM/DD/YYYY');
+    let FDate = moment(date).format(FilterDate);
     setLSDate(FDate);
     hideDatePickerLS();
   };
@@ -429,9 +433,7 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                               />
                               <Text style={EquipmentInfoStyles.installWarr}>
                                 {EWDate !== ''
-                                  ? moment(EWDate).format(
-                                      YEARMONTHDATE.MMDDYYYY,
-                                    )
+                                  ? moment(EWDate).format(FilterDate)
                                   : 'Select Date'}
                               </Text>
                             </View>
@@ -462,9 +464,7 @@ const EquipementUI = ({data, navigation, showSaveBtn, params}) => {
                               />
                               <Text style={EquipmentInfoStyles.lastSerDate}>
                                 {LSDate !== ''
-                                  ? moment(LSDate).format(
-                                      YEARMONTHDATE.MMDDYYYY,
-                                    )
+                                  ? moment(LSDate).format(FilterDate)
                                   : 'Select Date'}
                               </Text>
                             </View>
