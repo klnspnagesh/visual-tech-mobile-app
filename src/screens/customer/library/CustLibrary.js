@@ -28,8 +28,9 @@ import {PDFVIEW} from '../../../utils/constants';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {getCustomerInfoAsync} from '../../../services/WorkOrderService';
 
-const CustLibrary = ({route, navigation}) => {
-  const isFocused = useIsFocused();
+const CustLibrary = ({route, navigation, data}) => {
+  console.log(data, 'line32');
+  // const isFocused = useIsFocused();
 
   const [pExpanded, setpExpanded] = React.useState(true);
   const [GalleryExpanded, setGalleryExpanded] = React.useState(true);
@@ -130,11 +131,11 @@ const CustLibrary = ({route, navigation}) => {
 
   const getPreviousWorkorders = React.useCallback(async () => {
     setLoading(true);
-    const user = await getUserFromStorageAsync(Strings.EMPID);
-    const res = await getCustomerInfoAsync(route?.params?.custNo, user);
+    // const user = await getUserFromStorageAsync(Strings.EMPID);
+    // const res = await getCustomerInfoAsync(route?.params?.custNo, user);
 
     // Use reduce to accumulate attachments
-    const attachments = res?.data?.previous_workorders_cust.reduce(
+    const attachments = data?.previous_workorders_cust.reduce(
       (accumulator, workorder) => {
         // Get attachments for the current work order
         const attachments1 = workorder.attachments;
@@ -159,12 +160,12 @@ const CustLibrary = ({route, navigation}) => {
     setGalleryAttachments(galleryAttach);
     setDocAttachments(docAttach);
     setLoading(false);
-  }, [route?.params?.custNo]);
+  }, [data?.previous_workorders_cust]);
 
   React.useEffect(() => {
     setSearch('');
     getPreviousWorkorders();
-  }, [getPreviousWorkorders, isFocused]);
+  }, [getPreviousWorkorders]);
 
   function chunkArray(arr, size) {
     const chunkedArr = [];

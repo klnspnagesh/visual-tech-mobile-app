@@ -5,7 +5,7 @@ import WoList from './WoList';
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
 
-const WorkorderList = ({workorderList, params, navigation}) => {
+const WorkorderList = ({workorderList, params, navigation, loadMoreData}) => {
   return (
     <View style={styles.container}>
       {workorderList?.length > 0 ? (
@@ -13,6 +13,8 @@ const WorkorderList = ({workorderList, params, navigation}) => {
           data={workorderList}
           keyExtractor={item => item?.id?.toString()}
           initialNumToRender={5}
+          onEndReached={loadMoreData}
+          onEndReachedThreshold={0.1}
           renderItem={({item}) => {
             if (!item) {
               return null;

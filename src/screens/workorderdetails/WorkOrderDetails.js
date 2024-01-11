@@ -578,9 +578,22 @@ const WorkOrderDetails = ({route, navigation}) => {
                     />
                     <TouchableOpacity
                       onPress={() => {
+                        const newRoute = {...route};
+                        delete newRoute?.params?.attachment;
+                        delete newRoute?.params?.cookies;
                         SubNavigation({
                           to: EQUIPMENT,
-                          params: {woId: sono, custId: custNo},
+                          params: {
+                            woId: sono,
+                            custId: custNo,
+                            params: {
+                              equipmentName: 'Ac Unit',
+                              equipmentId: '',
+                              id: id,
+                              isCameraIconNotRequiard: true,
+                              route: newRoute,
+                            },
+                          },
                           navigation: navigation,
                         });
                       }}>
@@ -619,11 +632,21 @@ const WorkOrderDetails = ({route, navigation}) => {
                       <View style={WoDetailsStyles.eqptborderView}>
                         <TouchableOpacity
                           onPress={() => {
+                            const newRoute = {...route};
+                            delete newRoute?.params?.attachment;
+                            delete newRoute?.params?.cookies;
+                            // Navigate to the specified screen with the updated parameters
                             navigation.navigate(
                               Strings.TOP_EQUIP_TABS_NAVIGATION,
                               {
                                 screen: Strings.EQUIPMENT_INFO,
-                                params: {equipObj: item},
+                                params: {
+                                  equipmentName: item?.equipment_name,
+                                  equipmentId: item?.equipment_id,
+                                  id: id,
+                                  route: newRoute,
+                                  equipObj: item,
+                                },
                               },
                             );
                           }}>
@@ -715,9 +738,9 @@ const WorkOrderDetails = ({route, navigation}) => {
                             </View>
                           </View>
                         </View>
-                        {imageViewExpanded && item.attachments.length > 1 && (
+                        {imageViewExpanded && item?.attachments?.length > 1 && (
                           <View style={WoDetailsStyles.imagetagView}>
-                            {chunkArray(item.attachments.slice(6), 6).map(
+                            {chunkArray(item?.attachments?.slice(6), 6).map(
                               (chunk, rowIndex) => (
                                 <View
                                   key={rowIndex}
@@ -735,7 +758,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                                     </View>
                                   ))}
                                   {rowIndex ===
-                                    chunkArray(item.attachments.slice(5), 5)
+                                    chunkArray(item?.attachments?.slice(5), 5)
                                       .length -
                                       1 && (
                                     <TouchableOpacity

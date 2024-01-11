@@ -286,7 +286,6 @@ export const equipement_type = [
   {value: 'Evaporative Coolers', key: 4},
   {value: 'Thermostats', key: 5},
 ];
-
 export const manufacture_type = [
   {value: 'LG', key: 1},
   {value: 'Daikin', key: 2},
@@ -294,7 +293,6 @@ export const manufacture_type = [
   {value: 'Whirlphool', key: 4},
   {value: 'Hitachi', key: 5},
 ];
-
 export const EMPTY = 'Empty';
 export const TOP_EQUIP_TABS_NAVIGATION = 'TOP_EQUIP_TABS_NAVIGATION';
 export const EQUIPMENT_INFO = 'EQUIPMENT_INFO';

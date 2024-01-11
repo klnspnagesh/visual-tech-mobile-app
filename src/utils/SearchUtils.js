@@ -9,15 +9,16 @@ export const searchEquipmentFilter = (
   const searchResults = text
     ? [...woListforFilter].filter(item => {
         const searchKeys = [
+          Strings.EQUIPMENTMODAL,
+          Strings.SERIALNUMBERS,
           Strings.EQUIPMENTID,
           Strings.EQUIPMENTNAME,
           Strings.EQUIPMENTTYPE,
-          Strings.SERIALNUMBERS,
-          Strings.EQUIPMENTMODAL,
         ];
         return searchKeys.some(key => {
-          const itemValue = item[key] != null ? item[key].toString().toLowerCase() : '';
-          return  itemValue.includes(text.toLowerCase());
+          const itemValue =
+            item[key] != null ? item[key].toString().toLowerCase() : '';
+          return itemValue.includes(text.toLowerCase());
         });
       })
     : woListforFilter;
@@ -36,8 +37,9 @@ export const searchNotesFilter = (
     ? [...noteListforFilter].filter(item => {
         const searchKeys = [Strings.CONTENT, Strings.TITLE];
         return searchKeys.some(key => {
-          const itemValue = item[key] != null ? item[key].toString().toLowerCase() : '';
-          return  itemValue.includes(text.toLowerCase());
+          const itemValue =
+            item[key] != null ? item[key].toString().toLowerCase() : '';
+          return itemValue.includes(text.toLowerCase());
         });
       })
     : noteListforFilter;

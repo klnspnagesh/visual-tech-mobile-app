@@ -22,10 +22,7 @@ import {
 } from '../../utils/Values';
 
 import {Image} from 'react-native';
-import {
-  BOTTOM_TAB_NAVIGATION,
-  Status,
-} from '../../utils/constants';
+import {BOTTOM_TAB_NAVIGATION, Status} from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
@@ -101,10 +98,13 @@ const EquipDynamicHeader = ({route, navigation, title}) => {
             <Text style={styles.titleColor}>{title}</Text>
           </View>
           <View style={styles.cameraIcon}>
-            <Image
-              source={require('../../assets/Images/camera.png')}
-              color={Colors.shadow}
-            />
+            {!route?.params?.isCameraIconNotRequiard && (
+              <Image
+                source={require('../../assets/Images/camera.png')}
+                color={Colors.shadow}
+              />
+            )}
+
             <View style={styles.filterMainTop}>
               {filterIconVisable && (
                 <View>
@@ -143,10 +143,14 @@ const EquipDynamicHeader = ({route, navigation, title}) => {
           </View>
         </View>
         <View style={styles.eqinfoDetails}>
-          <Text style={styles.eqinfoDetailsText}>AC Unit</Text>
-          <Text style={styles.eqinfoDetailsText}>Work Order #1752</Text>
-          <Text style={styles.eqinfoDetailsText}>
+          <Text numberOfLines={1} style={styles.eqinfoDetailsText}>
             {route?.params?.equipmentName}
+          </Text>
+          <Text numberOfLines={1} style={styles.eqinfoDetailsText2}>
+            Work Order #{route?.params?.route?.params?.sono}
+          </Text>
+          <Text numberOfLines={1} style={styles.eqinfoDetailsText}>
+            {route?.params?.route?.params?.customerName}
           </Text>
         </View>
         <View style={[styles.bottomLine, {borderBottomColor: getColor()}]} />
@@ -224,6 +228,11 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
   },
   eqinfoDetailsText: {
+    fontWeight: FontWeight.BOLD,
+    color: Colors.INBLACK,
+    width: 100,
+  },
+  eqinfoDetailsText2: {
     fontWeight: FontWeight.BOLD,
     color: Colors.INBLACK,
   },
