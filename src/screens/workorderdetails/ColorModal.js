@@ -87,11 +87,11 @@ const ColorModal = ({
         let item = [];
         item.push({
           work_order_id: Number(serviceId),
-          workflow_id: res?.data?.tag?.workflow_id,
+          workflow_id: resp?.data?.tag?.workflow_id,
           tag_data: title,
           color: oldColor,
-          equipment_id: res?.data?.tag?.equipment_id,
-          tag_id: res?.data?.tag?.tag_id,
+          equipment_id: resp?.data?.tag?.equipment_id,
+          tag_id: resp?.data?.tag?.tag_id,
           workorder_workflow_id: workorderworkflowId,
           workorder_step_id: 0,
           created_by: 124,
