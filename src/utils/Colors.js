@@ -85,4 +85,5 @@ export default {
   FEFEFE: '#fefefe',
   INGRAY: 'gray',
   AddFields: '#F4F4F4',
+  SOMECOLOR: '#B2BEB5',
 };

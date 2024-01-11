@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
   Image,
-  ScrollView,
   Alert,
   StyleSheet,
 } from 'react-native';
@@ -17,6 +16,8 @@ import {
   JustifyContentProps,
   ModalPositions,
   alignProps,
+  SearchDimensions,
+  FontWeight,
 } from '../../../../utils/Values';
 import { getWorkorderAttachments } from '../../../../services/WorkOrderService';
 import { WoListImgModalStyles } from './WoListImgModalStyles';
@@ -29,6 +30,7 @@ import { WebView } from 'react-native-webview';
 import Colors from '../../../../utils/Colors';
 import {
   PICK_MEDIA,
+  Varaitions,
   WINDOWHEIGHT,
   WINDOWWIDTH,
 } from '../../../../utils/constants';
@@ -216,7 +218,6 @@ export const WoListImageModal = ({
 `;
 
   return (
-    <View>
       <Modal
         animationType={ModalPositions.FADE}
         transparent={true}
@@ -244,11 +245,6 @@ export const WoListImageModal = ({
                   <Loader />
                 ) : (
                   <>
-                    <ScrollView
-                      horizontal
-                      pagingEnabled
-                      showsHorizontalScrollIndicator={false}>
-                      <View style={styles.container}>
                         {workOrderAttachImage?.file_type?.startsWith(
                           PICK_MEDIA.VIDEO,
                         ) ||
@@ -287,26 +283,12 @@ export const WoListImageModal = ({
                                       ? activeObject.thumbnail
                                       : `data:image/jpeg;base64,${activeObject.thumbnail}`,
                                 }}
-                                resizeMode="contain"
+                                resizeMode={AttachmentDimensions.AttachmentDimensions}
                                 style={{
-                                  height: AttachmentDimensions.HEIGHT,
+                                  height: orientation === Varaitions.LANDSCAPE ? SearchDimensions.WIDTH50 : AttachmentDimensions.HEIGHT,
                                   width: AttachmentDimensions.WIDTH,
                                 }}
-                              // defaultSource={require('path/to/placeholderImage.jpg')}
                               />
-
-                              {/* <Image
-                                source={{
-                                  uri: workOrderAttachImage?.attachment
-                                    ? workOrderAttachImage?.attachment
-                                    : activeObject.thumbnail,
-                                }}
-                                resizeMode="contain"
-                                style={{
-                                  height: AttachmentDimensions.HEIGHT,
-                                  width: AttachmentDimensions.WIDTH,
-                                }}
-                              /> */}
                             </ImageZoom>
                           </View>
                         ) : workOrderAttachImage?.file_type?.startsWith(
@@ -328,8 +310,6 @@ export const WoListImageModal = ({
                             <Text>{Strings.UNKNOWNFILE}</Text>
                           </View>
                         )}
-                      </View>
-                    </ScrollView>
                   </>
                 )}
               </View>
@@ -397,7 +377,6 @@ export const WoListImageModal = ({
           </TouchableWithoutFeedback>
         </TouchableOpacity>
       </Modal>
-    </View>
   );
 };
 
@@ -428,7 +407,7 @@ const styles = StyleSheet.create({
   previousTxt: {
     fontSize: 16,
     color: Colors.black3,
-    fontWeight: 'bold',
+    fontWeight: FontWeight.BOLD,
     letterSpacing: 0.5,
   },
   forwardIcon: { marginTop: 2 },
@@ -452,7 +431,7 @@ const styles = StyleSheet.create({
   openlibTxt: {
     fontSize: 16,
     color: Colors.black3,
-    fontWeight: 'bold',
+    fontWeight: FontWeight.BOLD,
     letterSpacing: 0.5,
   },
   webview: { flex: 1 },

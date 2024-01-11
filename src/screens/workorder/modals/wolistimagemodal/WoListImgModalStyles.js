@@ -9,15 +9,16 @@ import {
   FlexProps,
   alignProps,
   IconSizes,
+  SearchDimensions,
 } from '../../../../utils/Values';
 import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../../../utils/constants';
 
 export const WoListImgModalStyles = StyleSheet.create({
   mainView: {
-    flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.modalbgColor,
+    height:SearchDimensions.WIDTH100,
   },
   modalView:(orientation)=>({
     margin: 20,
@@ -67,7 +68,6 @@ export const WoListImgModalStyles = StyleSheet.create({
   },
   mainImgView: {
     flex: 1,
-    flexDirection: FlexProps.DIRECTIONROW,
   },
   bottomView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -104,7 +104,7 @@ export const WoListImgModalStyles = StyleSheet.create({
     height: 36,
     width: 36,
     borderRadius: IconSizes.SEMISMALL,
-    backgroundColor: '#B2BEB5',
+    backgroundColor: Colors.SOMECOLOR,
     alignSelf: alignProps.ITEMSCENTER,
     padding: paddingValues.PADDING_2,
   },
