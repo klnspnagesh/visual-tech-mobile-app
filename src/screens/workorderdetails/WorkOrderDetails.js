@@ -636,6 +636,9 @@ const WorkOrderDetails = ({route, navigation}) => {
                       handlerClick={handlerClick}
                       handlerLongClick={handlerLongClick}
                       navigation={navigation}
+                      woId={sono}
+                      uId={id}
+                      route={route}
                     />
                   ))}
                 </View>

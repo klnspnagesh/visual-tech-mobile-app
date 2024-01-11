@@ -34,9 +34,10 @@ import {searchEquipmentFilter} from '../../../utils/SearchUtils';
 import WorkorderList from '../../workorder/workorder/WorkorderList';
 import AdditionalFields from '../../workorderdetails/AdditionalFields/AdditionalFields';
 import {AdditionalFieldsFakeFios} from '../../../fakefios/response_1690976881150';
+import EquipmentCard from '../../equipment/components/EquipmentCard';
 
 const CustInfo = ({route, navigation, data}) => {
-  console.log(data, 'totaldata');
+  console.log(route, 'totaldata');
   const [WoData, setWoData] = useState(null);
   const [DetailsExpanded, setDetailsExpanded] = React.useState(false);
   const [NotesExpanded, setNotesExpanded] = React.useState(false);
@@ -52,7 +53,10 @@ const CustInfo = ({route, navigation, data}) => {
   const [contact, setContact] = React.useState('');
   const [previousWorkordersCust, setPreviousWorkordersCust] =
     React.useState('');
+  const [previousEquipmentsCust, setpreviousEquipmentsCust] =
+    React.useState('');
   const [additionalFields, setAdditionalFields] = React.useState(false);
+  const [userId, setuserId] = React.useState('');
 
   const funExpand = item => {
     switch (item) {
@@ -87,6 +91,7 @@ const CustInfo = ({route, navigation, data}) => {
   const getWorkOrdersDetails = React.useCallback(async () => {
     setLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
+    setuserId(user);
     const res = await getWorkorderDetailsasync(1752, user, 63);
     setWorkOrderList(res?.WorkOrderDetails?.equipments);
     setWoListforFilter(res?.WorkOrderDetails?.equipments);
@@ -99,6 +104,7 @@ const CustInfo = ({route, navigation, data}) => {
     setInfo(data);
     setContact(data?.contact);
     setPreviousWorkordersCust(data?.previous_workorders_cust);
+    setpreviousEquipmentsCust(data?.Equipments);
     setLoading(false);
   }, [data]);
 
@@ -396,124 +402,19 @@ const CustInfo = ({route, navigation, data}) => {
                   iconColor={Colors.iconColor}
                 />
               </View>
-              {WoData && WoData.WorkOrderDetails && workOrderList.length > 0 ? (
+              {previousEquipmentsCust?.length > 0 ? (
                 <View>
-                  {workOrderList.map(item => (
-                    <View>
-                      <View style={WoDetailsStyles.eqptMainView}>
-                        <View>
-                          <View>
-                            <Text
-                              numberofLines={1}
-                              style={WoDetailsStyles.eqptTxtView}>
-                              {item.equipment_name}
-                            </Text>
-                          </View>
-                        </View>
-                        <View style={WoDetailsStyles.srNoView}>
-                          <TouchableOpacity>
-                            <View style={WoDetailsStyles.tagImgView}>
-                              <Text style={WoDetailsStyles.tagImgTxt}>
-                                {Strings.TAGS}
-                              </Text>
-                              <Image
-                                source={require('../../../assets/Images/addround.png')}
-                                style={WoDetailsStyles.addImgWhite}
-                              />
-                            </View>
-                          </TouchableOpacity>
-                        </View>
-                      </View>
-
-                      <View style={WoDetailsStyles.srmodalMainView}>
-                        <View style={WoDetailsStyles.modalView}>
-                          <Text
-                            numberofLines={1}
-                            style={WoDetailsStyles.srTxtView}>
-                            {Strings.SERIAL}
-                          </Text>
-                          <Text style={WoDetailsStyles.modalserialop}>
-                            {item.serial_number}
-                          </Text>
-                        </View>
-
-                        <View style={WoDetailsStyles.modalRightView}>
-                          <Text style={WoDetailsStyles.eqptmodalTxtView}>
-                            {Strings.MODAL}
-                          </Text>
-                          <Text style={WoDetailsStyles.modaloutput}>
-                            {item.equipment_modal}
-                          </Text>
-                        </View>
-                      </View>
-
-                      <View>
-                        <View style={WoDetailsStyles.imagesView}>
-                          <View style={WoDetailsStyles.apiImage}>
-                            {item?.attachments?.slice(0, 5).map(it => (
-                              <View style={WoDetailsStyles.imageLeft}>
-                                <TouchableOpacity>
-                                  <Image
-                                    key={it.ID}
-                                    source={{uri: it.thumbnail}}
-                                    style={WoDetailsStyles.imageStyle}
-                                  />
-                                </TouchableOpacity>
-                              </View>
-                            ))}
-                            <View>
-                              {item?.attachments?.length > 5 && (
-                                <TouchableOpacity>
-                                  <Image
-                                    source={require('../../../assets/Images/elipsehorizontal.png')}
-                                    style={WoDetailsStyles.imagethreedots}
-                                  />
-                                </TouchableOpacity>
-                              )}
-                            </View>
-                          </View>
-                        </View>
-                      </View>
-                      {item?.attachments?.length > 1 && (
-                        <View style={WoDetailsStyles.imagetagView}>
-                          {chunkArray(item?.attachments?.slice(6), 6).map(
-                            (chunk, rowIndex) => (
-                              <View
-                                key={rowIndex}
-                                style={WoDetailsStyles.expandedView}>
-                                {chunk.map((it, index) => (
-                                  <View style={WoDetailsStyles.specfImg}>
-                                    <TouchableOpacity>
-                                      <Image
-                                        key={it.ID}
-                                        source={{uri: it.thumbnail}}
-                                        style={WoDetailsStyles.imageStyle}
-                                      />
-                                    </TouchableOpacity>
-                                  </View>
-                                ))}
-                                {rowIndex ===
-                                  chunkArray(item.attachments.slice(5), 5)
-                                    .length -
-                                    1 && (
-                                  <TouchableOpacity>
-                                    <Icon
-                                      name={Strings.CHEVRONUPOUTLINE}
-                                      size={IconSizes.MEDIUM}
-                                      color={Colors.black2}
-                                      style={WoDetailsStyles.upicon}
-                                    />
-                                  </TouchableOpacity>
-                                )}
-                              </View>
-                            ),
-                          )}
-                        </View>
-                      )}
-                      <View style={WoDetailsStyles.lineCenterView}>
-                        <View style={WoDetailsStyles.notelineView} />
-                      </View>
-                    </View>
+                  {previousEquipmentsCust?.slice(0, 3).map((item, index) => (
+                    <EquipmentCard
+                      key={index}
+                      item={item}
+                      index={index}
+                      woViewExpanded
+                      navigation={navigation}
+                      woId={route?.params?.sono}
+                      uId={userId}
+                      route={route}
+                    />
                   ))}
                 </View>
               ) : (

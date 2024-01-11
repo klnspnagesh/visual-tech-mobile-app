@@ -13,7 +13,9 @@ import ColorModal from '../../workorderdetails/ColorModal';
 import WoListAttachments from '../../workorder/workorder/WoListAttachments';
 import {useNavigation} from '@react-navigation/native';
 const EquipmentCard = ({item, index, woId, uId, route}) => {
-  const newBuildRoute = route?.params?.params?.route;
+  const newBuildRoute = route?.params?.params?.route
+    ? route?.params?.params?.route
+    : route?.params;
   const navigation = useNavigation();
   const [tagViewExpanded, settagViewExpanded] = React.useState(false);
   const [tagsArr, setTagsArr] = React.useState(item?.tags);
@@ -64,7 +66,7 @@ const EquipmentCard = ({item, index, woId, uId, route}) => {
     setEquipmentId('');
   };
   return (
-    <View>
+    <View style={{paddingHorizontal: 10, marginTop: 5}}>
       <TouchableOpacity
         onPress={() => {
           // Navigate to the specified screen with the updated parameters
