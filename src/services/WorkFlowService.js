@@ -25,6 +25,7 @@ export const getWorkFlowsAsync = async sono => {
       )
       .then(resp => resp.json())
       .then(resJson => {
+        console.log(resJson, 'line28');
         return resJson;
       });
     return res;
@@ -101,8 +102,7 @@ export const PostAttachMediaAsync = async inpObj => {
         return resJson;
       });
     return res;
-  } catch (error) {
-  }
+  } catch (error) {}
 };
 
 export const UpdateWorkorderstep = async inpObj => {
@@ -353,4 +353,3 @@ export const getworkFlowsAttachments = async (
     return res;
   } catch (error) {}
 };
-

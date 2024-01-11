@@ -83,11 +83,12 @@ const EquipDynamicHeader = ({route, navigation, title}) => {
         <View style={styles.threeViews}>
           <TouchableOpacity
             onPress={() => {
-              SubNavigation({
-                to: BOTTOM_TAB_NAVIGATION,
-                params: '',
-                navigation: navigation,
-              });
+              navigation.goBack();
+              // SubNavigation({
+              //   to: BOTTOM_TAB_NAVIGATION,
+              //   params: '',
+              //   navigation: navigation,
+              // });
             }}>
             <Image
               source={require('../../assets/Images/BackArrow.png')}
