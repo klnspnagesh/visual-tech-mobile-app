@@ -126,33 +126,64 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
           <Loader />
         ) : (
           <View style={EquipmentStyles.mainElseView}>
-            {WoData && WoData.WorkOrderDetails && workOrderList?.length > 0 ? (
-              <ScrollView>
-                {workOrderList.map((item, index) => (
-                  <EquipmentCard
-                    key={index}
-                    item={item}
-                    index={index}
-                    woViewExpanded={woViewExpanded}
-                    settagViewExpanded={settagViewExpanded}
-                    handlerClick={handlerClick}
-                    handlerLongClick={handlerLongClick}
-                    navigation={navigation}
-                    woId={woId}
-                    uId={uId}
-                    route={route}
-                  />
-                ))}
+            {dynamicHeader ? (
+              <View>
+                {eqptData?.length > 0 ? (
+                  <ScrollView>
+                    {eqptData.map((item, index) => (
+                      <EquipmentCard
+                        key={index}
+                        item={item}
+                        index={index}
+                        woViewExpanded={woViewExpanded}
+                        settagViewExpanded={settagViewExpanded}
+                        handlerClick={handlerClick}
+                        handlerLongClick={handlerLongClick}
+                        navigation={navigation}
+                        woId={woId}
+                        uId={uId}
+                        route={route}
+                      />
+                    ))}
 
-                <View style={EquipmentStyles.bottomStyle} />
-              </ScrollView>
+                    <View style={EquipmentStyles.bottomStyle} />
+                  </ScrollView>
+                ) : (
+                  <Text style={EquipmentStyles.noeqptTxt}>
+                    {Strings.NOEQUIPMENTS}
+                  </Text>
+                )}
+              </View>
             ) : (
-              <Text style={EquipmentStyles.noeqptTxt}>
-                {Strings.NOEQUIPMENTS}
-              </Text>
-            )}
-            {eqptData && (
-              <EquipmentCard item={eqptData} navigation={navigation} />
+              <View>
+                {WoData &&
+                WoData.WorkOrderDetails &&
+                workOrderList?.length > 0 ? (
+                  <ScrollView>
+                    {workOrderList.map((item, index) => (
+                      <EquipmentCard
+                        key={index}
+                        item={item}
+                        index={index}
+                        woViewExpanded={woViewExpanded}
+                        settagViewExpanded={settagViewExpanded}
+                        handlerClick={handlerClick}
+                        handlerLongClick={handlerLongClick}
+                        navigation={navigation}
+                        woId={woId}
+                        uId={uId}
+                        route={route}
+                      />
+                    ))}
+
+                    <View style={EquipmentStyles.bottomStyle} />
+                  </ScrollView>
+                ) : (
+                  <Text style={EquipmentStyles.noeqptTxt}>
+                    {Strings.NOEQUIPMENTS}
+                  </Text>
+                )}
+              </View>
             )}
           </View>
         )}

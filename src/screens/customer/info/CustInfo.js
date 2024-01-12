@@ -62,6 +62,7 @@ const CustInfo = ({route, navigation, data}) => {
     React.useState('');
   const [CustomerEquipments, setCustomerEquipments] = React.useState('');
   const [additionalFields, setAdditionalFields] = React.useState(false);
+  const [FieldValues, setFieldValues] = React.useState(false);
   const [userId, setuserId] = React.useState('');
 
   const funExpand = item => {
@@ -115,6 +116,7 @@ const CustInfo = ({route, navigation, data}) => {
     setInfo(data);
     setContact(data?.contact);
     setPreviousWorkordersCust(data?.previous_workorders_cust);
+    setFieldValues(data?.additional_fields);
     setCustomerEquipments(data?.Equipments);
     setWoListforFilter(data?.Equipments);
     // setLoading(false);
@@ -437,51 +439,15 @@ const CustInfo = ({route, navigation, data}) => {
             )}
           </CollapseBody>
         </Collapse>
-
-        <Collapse
-          isExpanded={!additionalFields}
-          onToggle={isExpanded => setAdditionalFields(isExpanded)}>
-          <CollapseHeader>
-            <TouchableOpacity
-              onPress={() => funExpand(Strings.ADDITIONAL_FIELDS)}
-              style={WoDetailsStyles.collapseHeaderView}>
-              <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
-                <View style={WoDetailsStyles.iconTxtView}>
-                  <Image
-                    source={require('../../../assets/Images/Info.png')}
-                    style={WoDetailsStyles.vector}
-                  />
-                  <Text style={WoDetailsStyles.headerTextStyle}>
-                    Additional Fields
-                  </Text>
-                  <Icon
-                    name={
-                      !additionalFields
-                        ? Strings.ARROWUP
-                        : Strings.CHEVRONDOWNOUTLINE
-                    }
-                    size={IconSizes.VERYSMALL}
-                    color={Colors.shadow}
-                    style={WoDetailsStyles.eqptIcon}
-                  />
-                </View>
-              </View>
-            </TouchableOpacity>
-          </CollapseHeader>
-
-          <CollapseBody>
-            <View style={WoDetailsStyles.addfieldView}>
-              <View style={{justifyContent: 'center'}}>
-                <Text>Additional Field 1</Text>
-              </View>
-              <View>
-                <Text style={WoDetailsStyles.addFieldTxt}>
-                  {info?.extra_field_1}
-                </Text>
-              </View>
-            </View>
-          </CollapseBody>
-        </Collapse>
+        <View>
+          <AdditionalFields
+            additionalFields={additionalFields}
+            setAdditionalFields={() => setAdditionalFields(!additionalFields)}
+            navigation={navigation}
+            funExpand={funExpand}
+            additionalFieldsRes={FieldValues?.length > 0 ? FieldValues : []}
+          />
+        </View>
 
         <Collapse
           isExpanded={!CommunicationsExpanded}

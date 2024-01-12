@@ -230,7 +230,7 @@ const CustSettings = ({route, navigation, data}) => {
       />
       <Search
         onChangeText={text => searchFilterFunction(text)}
-        placeholder={'hiiii'}
+        placeholder={'Search'}
         value={search}
         width={SearchDimensions.WIDTH}
         height={SearchDimensions.HEIGHT}
