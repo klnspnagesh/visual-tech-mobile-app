@@ -89,6 +89,7 @@ const WorkFlowSteps = ({
   jobStatus,
   itemEquipmets,
 }) => {
+  console.log(itemEquipmets, 'itemEquipmets');
   const [workflownotes, setworkflownotes] = React.useState(
     workorder_workflow_step_notes,
   );
@@ -127,7 +128,7 @@ const WorkFlowSteps = ({
   // const [pickimgSrc, setpickImgSrc] = React.useState(null);
   const [text, setText] = React.useState('');
   const [addedEquipment, setaddedEquipment] = React.useState(
-    itemEquipmets[0] || {},
+    itemEquipmets !== undefined ? itemEquipmets[0] : {},
   );
   const [progress, setProgress] = React.useState(0);
   const [noteState, setNoteState] = React.useState(false);

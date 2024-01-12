@@ -419,6 +419,13 @@ const WoList = ({item, params, navigation}) => {
                           customerName: item?.Customer?.name,
                           customerDesc: item?.Customer?.description,
                           jobStatus: item?.status,
+                          params: {
+                            equipmentName: 'Ac Unit',
+                            route: {
+                              sono: item?.id,
+                              customerName: item?.Customer?.name,
+                            },
+                          },
                         },
                         navigation: navigation,
                       });

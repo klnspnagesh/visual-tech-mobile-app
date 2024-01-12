@@ -18,6 +18,7 @@ import TagNameModal from '../../workorder/modals/tagdeletemodal/TagNameModal';
 import {
   getWorkFlowsAsync,
   deleteWorkFlowAsync,
+  getEquipmentWorkFlows,
 } from '../../../services/WorkFlowService';
 
 import {Status, WINDOWHEIGHT} from '../../../utils/constants';
@@ -51,6 +52,7 @@ const EquipmentWorkFlows = ({
   const customerNum = '135'; // Static data for now
   const [JobStatusValue, setJobStatusValue] = React.useState(jobStatus);
 
+  console.log('Route EquipmentWorkFlows', route);
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
   const [tagViewExpanded, setTagViewExpanded] = React.useState({});
   const [CompleteWoModalVisible, setCompleteWoModalVisible] =
@@ -212,11 +214,11 @@ const EquipmentWorkFlows = ({
 
   const getWorkFlows = React.useCallback(async () => {
     setLoading(true);
-    const res = await getWorkFlowsAsync(sono);
-    // const res = await woresponse(sono);
+    const equipId = route?.params?.equipmentId;
+    const res = await getEquipmentWorkFlows(equipId);
     setworkflows(res?.data?.workorder_workflow);
     setLoading(false);
-  }, [sono]);
+  }, [route?.params?.equipmentId]);
 
   const DeleteWorkFlows = React.useCallback(async () => {
     const res = await deleteWorkFlowAsync(
@@ -251,13 +253,13 @@ const EquipmentWorkFlows = ({
       setServiceId('');
       setEquipmentId('');
       setWorkflowId('');
-      // getWorkFlows();
-      getWoResponse();
+      getWorkFlows();
+      // getWoResponse();
       // Alert.alert('workflow');
       // woworkflowstep();
       // internetConnection ? getWorkFlows() : localdbWorkFlows();
       // localdbWorkFlows();
-    }, [getWoResponse]),
+    }, [getWorkFlows]),
   );
 
   function chunkArray(arr, size) {

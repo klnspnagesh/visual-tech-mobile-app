@@ -42,7 +42,7 @@ import {
   PASSWORD,
   Status,
   EMPTY,
-  equipement_type,
+  CREATEEQUIPMENT,
 } from '../../utils/constants';
 import {searchEquipmentFilter} from '../../utils/SearchUtils';
 import {useIsFocused} from '@react-navigation/native';
@@ -79,7 +79,6 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [woListforFilter, setWoListforFilter] = React.useState([]);
   const [search, setSearch] = React.useState('');
   const [loading, setLoading] = React.useState(true);
-  const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
   const [equipmentId, setEquipmentId] = React.useState('');
@@ -129,11 +128,12 @@ const WorkOrderDetails = ({route, navigation}) => {
     }
   };
 
-  const NavigateToImage = it => {
-    setImageModalVisible(true);
-    SetWoImage(it);
-    setWorkOrderAttachments(workOrderList?.attachments);
-  };
+  /* need to impliment in further time */
+  // const NavigateToImage = it => {
+  //   setImageModalVisible(true);
+  //   SetWoImage(it);
+  //   setWorkOrderAttachments(workOrderList?.attachments);
+  // };
 
   const searchFilterFunction = text => {
     searchEquipmentFilter(text, woListforFilter, setWorkOrderList, setSearch);
@@ -299,6 +299,10 @@ const WorkOrderDetails = ({route, navigation}) => {
     selectedNoteId,
     DetailsScriptsFun,
   ]);
+
+  const refreshnewEquipment = equipment => {
+    console.log(equipment, 'equipmentline447');
+  };
 
   function chunkArray(arr, size) {
     const chunkedArr = [];
@@ -570,12 +574,29 @@ const WorkOrderDetails = ({route, navigation}) => {
                   </View>
 
                   <View style={WoDetailsStyles.eqptViewlatest}>
-                    <Icon
-                      name={Strings.ADDPLUS}
-                      size={IconSizes.LARGE}
-                      color={Colors.shadow}
-                      style={WoDetailsStyles.iconStyle}
-                    />
+                    <TouchableOpacity
+                      onPress={() =>
+                        SubNavigation({
+                          to: CREATEEQUIPMENT,
+                          navigation: navigation,
+                          params: {
+                            sono: route.params.sono,
+                            jobStatus: route.params.jobStatus,
+                            custNo: route.params.custNo,
+                            customerName: route.params.customerName,
+                            work_order_workflow_id: 0,
+                            workorder_step_id: 0,
+                            refreshnewEquipment: refreshnewEquipment,
+                          },
+                        })
+                      }>
+                      <Icon
+                        name={Strings.ADDPLUS}
+                        size={IconSizes.LARGE}
+                        color={Colors.shadow}
+                        style={WoDetailsStyles.iconStyle}
+                      />
+                    </TouchableOpacity>
                     <TouchableOpacity
                       onPress={() => {
                         const newRoute = {...route};
@@ -586,13 +607,11 @@ const WorkOrderDetails = ({route, navigation}) => {
                           params: {
                             woId: sono,
                             custId: custNo,
-                            params: {
-                              equipmentName: 'Ac Unit',
-                              equipmentId: '',
-                              id: id,
-                              isCameraIconNotRequiard: true,
-                              route: newRoute,
-                            },
+                            equipmentName: 'Ac Unit',
+                            equipmentId: '',
+                            id: id,
+                            isCameraIconNotRequiard: true,
+                            route: newRoute,
                           },
                           navigation: navigation,
                         });
@@ -626,7 +645,7 @@ const WorkOrderDetails = ({route, navigation}) => {
               {WoData &&
               WoData?.WorkOrderDetails &&
               workOrderList?.length > 0 ? (
-                <View style={{paddingHorizontal: 10, marginTop: 5}}>
+                <View>
                   {workOrderList?.slice(0, 3).map((item, index) => (
                     <EquipmentCard
                       key={index}

@@ -166,7 +166,7 @@ export const updateWorkFlowAsync = async inpObj => {
     })
       .fetch(
         APIMETHODS.PUT,
-        DEV_NINEPACK_URL + `/workorder_workflow/update/steps`,
+        DEV_NINEPACK_URL + '/workorder_workflow/update/steps',
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -352,4 +352,54 @@ export const getworkFlowsAttachments = async (
       });
     return res;
   } catch (error) {}
+};
+
+export const getEquipmentWorkFlows = async equipmentId => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(
+        APIMETHODS.GET,
+        DEV_NINEPACK_URL + `/workorder_workflow/equipment/${equipmentId}`,
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${token}`,
+        },
+      )
+      .then(resp => resp.json())
+      .then(resJson => {
+        return resJson;
+      });
+    return res;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const getEquipmentLibrary = async equipmentId => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(
+        APIMETHODS.GET,
+        DEV_NINEPACK_URL + `/attachment/library/equipment/${equipmentId}`,
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${token}`,
+        },
+      )
+      .then(resp => resp.json())
+      .then(resJson => {
+        return resJson;
+      });
+    return res;
+  } catch (error) {
+    throw error;
+  }
 };
