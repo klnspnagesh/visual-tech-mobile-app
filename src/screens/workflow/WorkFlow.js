@@ -26,7 +26,6 @@ import Loader from '../../utils/Loader';
 import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
 import DeleteWorkFlowModal from './WorkFlowModals/DeleteWorkFlowModal';
 import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
-import woresponse from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import {useFocusEffect} from '@react-navigation/native';
 import ErrorMsgModal from './WorkFlowModals/ErrorMsgModal';
 import {checkStepRules} from './CheckStepRules';
@@ -38,6 +37,7 @@ import {
   getUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
+import EquipmentCard from '../equipment/components/EquipmentCard';
 
 const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
   const sono = route?.params?.sono;
@@ -526,11 +526,14 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
                   )}
 
                   <View>
-                    {it?.Equipments?.map((item, index) => (
-                      <Text key={index}>
-                        {item?.equipment_id}
-                        {console.log(item, 'line529')}
-                      </Text>
+                    {it?.Equipments?.map((item, eindex) => (
+                      <EquipmentCard
+                        key={eindex}
+                        item={item}
+                        index={eindex}
+                        navigation={navigation}
+                        route={route}
+                      />
                     ))}
                   </View>
                 </View>

@@ -2056,7 +2056,7 @@ const WorkFlowSteps = ({
               </View> */}
 
               {addedEquipment?.equipment_id ? (
-                <View style={{height: 30}}>
+                <View style={WorkFlowStyles.addedEquip}>
                   <Text>Added Equipment</Text>
                 </View>
               ) : (

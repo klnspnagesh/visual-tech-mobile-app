@@ -66,7 +66,7 @@ const EquipmentCard = ({item, index, woId, uId, route}) => {
     setEquipmentId('');
   };
   return (
-    <View style={{paddingHorizontal: 10, marginTop: 5}}>
+    <View style={EquipmentStyles.equipView}>
       <TouchableOpacity
         onPress={() => {
           // Navigate to the specified screen with the updated parameters

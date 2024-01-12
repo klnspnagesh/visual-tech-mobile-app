@@ -18,6 +18,7 @@ export const EquipmentStyles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
+  equipView: {paddingHorizontal: 10, marginTop: 5},
   collapseHeaderIconTxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.SPACEBETWEEN,
