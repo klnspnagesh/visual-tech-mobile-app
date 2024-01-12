@@ -35,7 +35,6 @@ import LibraryFilterModal from '../../screens/library/modals/LibraryFilterModal'
 import {useIsFocused} from '@react-navigation/native';
 
 const EquipDynamicHeader = ({route, navigation, title}) => {
-  console.log(route, 'routeEquipDynamicHeader');
   const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(route?.jobStatus);
   const [action, setAction] = React.useState(false ? action : true);
@@ -149,14 +148,11 @@ const EquipDynamicHeader = ({route, navigation, title}) => {
             {route?.params?.equipmentName}
           </Text>
           <Text numberOfLines={1} style={styles.eqinfoDetailsText2}>
-            Work Order #
-            {route?.params?.route?.params
-              ? route?.params?.route?.params?.sono
-              : route?.params?.route?.sono}
+            Work Order #{route?.sono ? route?.sono : route?.params?.route?.sono}
           </Text>
           <Text numberOfLines={1} style={styles.eqinfoDetailsText}>
-            {route?.params?.route?.params
-              ? route?.params?.route?.params?.customerName
+            {route?.customerName
+              ? route?.customerName
               : route?.params?.route?.customerName}
           </Text>
         </View>

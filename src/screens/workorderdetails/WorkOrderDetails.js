@@ -607,6 +607,10 @@ const WorkOrderDetails = ({route, navigation}) => {
                           params: {
                             woId: sono,
                             custId: custNo,
+                            sono: route.params.sono,
+                            jobStatus: route.params.jobStatus,
+                            custNo: route.params.custNo,
+                            customerName: route.params.customerName,
                             equipmentName: 'Ac Unit',
                             equipmentId: '',
                             id: id,
