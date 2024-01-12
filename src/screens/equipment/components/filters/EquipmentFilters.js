@@ -2,11 +2,8 @@ import {View} from 'react-native';
 import React from 'react';
 import CustomButton from '../../../../components/atoms/CustomButton';
 import {EquipmentFilterStyles} from './EquipmentFilterStyles';
-import Strings from '../../../../utils/Strings';
 
 const FilterImg = '../../../../assets/Images/FilterStatus.jpg';
-const CalendarImg = '../../../../assets/Images/Calender.png';
-const FilterMain = '../../../../assets/Images/FilterIcon.png';
 
 const EquipmentFilters = ({
   handleWOnumberfilter,
@@ -30,17 +27,17 @@ const EquipmentFilters = ({
     <View style={EquipmentFilterStyles.container}>
       <CustomButton
         btnStyle={EquipmentFilterStyles.filterViewWono}
-        text={'Equipment Name'}
+        text={'Equipment Id'}
         textStyle={EquipmentFilterStyles.txtStyle}
-        onClick={() => handleEqTypeFilter(serNobool)}
+        onClick={() => handleWONfilter(serNobool)}
         imageUrl={require(FilterImg)}
         imageStyle={EquipmentFilterStyles.IconStyle}
       />
       <CustomButton
         btnStyle={EquipmentFilterStyles.filterViewWono}
-        text={'Serial Number'}
+        text={'Equipment Type'}
         textStyle={EquipmentFilterStyles.txtStyle}
-        onClick={() => handleWONfilter(serNobool)}
+        onClick={() => handleEqTypeFilter(serNobool)}
         imageUrl={require(FilterImg)}
         imageStyle={EquipmentFilterStyles.IconStyle}
       />
