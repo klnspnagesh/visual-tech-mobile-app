@@ -597,4 +597,18 @@ export const WoDetailsStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     marginTop: 4,
   },
+  addfieldView: {
+    flexDirection: 'row',
+    paddingHorizontal: 10,
+    justifyContent: 'space-between',
+  },
+  addFieldTxt: {
+    width: (WINDOWWIDTH * 55) / 100,
+    height: 33,
+    backgroundColor: Colors.AddFields,
+    borderRadius: 5,
+    color: 'red',
+    textAlign: 'center',
+    paddingVertical: 4,
+  },
 });

@@ -147,6 +147,7 @@ export default {
   WODETAILSDETAILS: 'Details',
   WODETAILSNOTES: 'Notes',
   WODETAILSEQUIPMENTS: 'Equipments',
+  WODETAILSADDITIONALFIELDS: 'Additional Fields',
   WODETAILSCOMMUNICATIONS: 'Communications',
   WODETAILSTECHNICIANS: 'Technicians',
 
