@@ -7,6 +7,7 @@ import {
   JustifyContentProps,
   alignProps,
 } from '../../../../utils/Values';
+import { Varaitions } from '../../../../utils/constants';
 
 export const CommunicationTypeModalStyle = StyleSheet.create({
   statusIcon: {paddingVertical: 5, paddingRight: 5},
@@ -34,11 +35,12 @@ export const CommunicationTypeModalStyle = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEAROUND,
     width: '100%',
   },
-  modalView: {
-    height: '60%',
+  modalView:(orientation)=>({
+    height: orientation === Varaitions.LANDSCAPE ? '130%'  : '50%',
     width: '45%',
+    marginTop: orientation === Varaitions.LANDSCAPE ? '20%' : '4%',
     alignSelf: alignProps.FLEXSTART,
-  },
+  }),
   mainView: {
     width: '97%',
     height: '35%',
