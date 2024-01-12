@@ -82,7 +82,7 @@ const CustSettings = ({route, navigation, data}) => {
             ),
         )
       : woListforFilter;
-    setWorkOrderList(searchResults);
+    setcustomerWorkOrders(searchResults);
     setSearch(text);
   };
 
@@ -92,6 +92,7 @@ const CustSettings = ({route, navigation, data}) => {
     setInfo(data);
     setContact(data?.contact);
     setcustomerWorkOrders(data?.previous_workorders_cust);
+    setWoListforFilter(data?.previous_workorders_cust);
     setLoading(false);
   }, [data]);
 
@@ -229,7 +230,7 @@ const CustSettings = ({route, navigation, data}) => {
       />
       <Search
         onChangeText={text => searchFilterFunction(text)}
-        placeholder={Strings.SEARCH}
+        placeholder={'hiiii'}
         value={search}
         width={SearchDimensions.WIDTH}
         height={SearchDimensions.HEIGHT}

@@ -18,8 +18,8 @@ import TagNameModal from '../workorder/modals/tagdeletemodal/TagNameModal';
 import EquipmentCard from './components/EquipmentCard';
 
 import EquipmentFilters from './components/filters/EquipmentFilters';
-const Equipment = ({route, navigation}) => {
-  console.log('line22', route);
+const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
+  console.log('eqpts', eqptData);
   const {woId, custId} = route.params;
 
   const [WoData, setWoData] = useState(null);
@@ -94,12 +94,14 @@ const Equipment = ({route, navigation}) => {
   const hadleStatus = () => {};
   return (
     <View style={EquipmentStyles.mainView}>
-      <EquipDynamicHeader
-        title={'Equipment Info'}
-        route={route.params}
-        navigation={navigation}
-        reload={''}
-      />
+      {!dynamicHeader && (
+        <EquipDynamicHeader
+          title={'Equipment Info'}
+          route={route.params}
+          navigation={navigation}
+          reload={''}
+        />
+      )}
       <EquipmentFilters
         handleWOnumberfilter={handleWOFilter}
         handleWODatefilter={hideDatePicker}
@@ -148,6 +150,9 @@ const Equipment = ({route, navigation}) => {
               <Text style={EquipmentStyles.noeqptTxt}>
                 {Strings.NOEQUIPMENTS}
               </Text>
+            )}
+            {eqptData && (
+              <EquipmentCard item={eqptData} navigation={navigation} />
             )}
           </View>
         )}
