@@ -28,7 +28,7 @@ export const WoDetailsStyles = StyleSheet.create({
   detailsTags: {flexDirection: FlexProps.DIRECTIONROW, marginLeft: 2},
   iconTxtView: {
     paddingHorizontal: 10,
-    justifyContent: 'space-between',
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
     flexDirection: FlexProps.DIRECTIONROW,
   },
   iconStyle: {marginTop: 2, marginLeft: 4},
@@ -160,7 +160,7 @@ export const WoDetailsStyles = StyleSheet.create({
     marginTop: 4,
   },
   eqptView: {
-    flexDirection: 'row',
+    flexDirection: FlexProps.DIRECTIONROW,
     alignSelf: alignProps.ITEMSCENTER,
     marginRight: 10,
   },
@@ -424,7 +424,6 @@ export const WoDetailsStyles = StyleSheet.create({
   },
   searchImage: {marginTop: 8, marginStart: 2, height: 15, width: 15},
   technicianView: {
-    // marginLeft: 23,
     marginTop: 5,
     flexDirection: FlexProps.DIRECTIONROW,
   },
@@ -523,15 +522,12 @@ export const WoDetailsStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     paddingHorizontal: 10,
     justifyContent: JustifyContentProps.SPACEAROUND,
-    // width: '97%',
-    // height: 60,
   },
   flexDirRow1: {flexDirection: FlexProps.DIRECTIONROW, width: '70%'},
   marginView5: {height: 35, width: 35},
   marginView6: {
     marginLeft: 10,
-    // width: '30%',
-    // height: 60,
+
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
@@ -598,17 +594,17 @@ export const WoDetailsStyles = StyleSheet.create({
     marginTop: 4,
   },
   addfieldView: {
-    flexDirection: 'row',
+    flexDirection: FlexProps.DIRECTIONROW,
     paddingHorizontal: 10,
-    justifyContent: 'space-between',
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   addFieldTxt: {
     width: (WINDOWWIDTH * 55) / 100,
     height: 33,
     backgroundColor: Colors.AddFields,
     borderRadius: 5,
-    color: 'red',
-    textAlign: 'center',
+    color: Colors.red,
+    textAlign: alignProps.ITEMSCENTER,
     paddingVertical: 4,
   },
 });

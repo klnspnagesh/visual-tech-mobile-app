@@ -196,6 +196,7 @@ export const CHAT_AUTH_ENDPOINT = '/communication/chat/auth';
 export const GET_TECH_ENDPOINT = '/technician/list';
 export const GET_EMAILS_ENDPOINT = '/technician/read/emails';
 export const GET_MEDIA_CENTER_GALLERY = '/attachment/library/124/date/0';
+export const EQUIPADDFIELDS_API = '/equipment/Equipmentadditional/fields';
 
 export const EMAIL = '9packsoftware1234@gmail.com';
 export const PASSWORD = 'dpylfxkopzxdkizn';
@@ -326,6 +327,10 @@ export const equipementUI_keys = {
   Note_Placehokder: 'Input any additional notes.',
   Additional_Field: 'Additional Field',
   AdditionalField_Placeholder: 'Input Additional Field',
+};
+
+export const equipmentHeader_values = {
+  WONAME: 'Work Order #',
 };
 
 export const equipRequiredFields = [

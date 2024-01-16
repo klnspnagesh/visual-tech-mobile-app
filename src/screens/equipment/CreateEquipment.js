@@ -6,7 +6,6 @@ import EquipementUI from './EquipementUI';
 import {addEquipmentFun} from '../../services/EquipmentServices';
 
 const CreateEquipment = ({route, navigation}) => {
-  console.log(route, 'consolelogroute');
   const equipmentTypeFun = async () => {
     try {
     } catch (err) {}
@@ -25,7 +24,6 @@ const CreateEquipment = ({route, navigation}) => {
   const validateNotNull = (obj, requiredFields) => {
     for (const field of requiredFields) {
       if (!obj[field]) {
-        // Validation failed
         const errorMessage = `Validation failed: Field ${field} is empty`;
         ToastAndroid.showWithGravity(
           errorMessage,
@@ -36,7 +34,7 @@ const CreateEquipment = ({route, navigation}) => {
       }
     }
 
-    return true; // Validation passed
+    return true;
   };
 
   const createEquipFun = async (
@@ -46,14 +44,6 @@ const CreateEquipment = ({route, navigation}) => {
     sono,
     work_order_workflow_id,
   ) => {
-    console.log(
-      inpObj,
-      equipRequiredFields,
-      user,
-      sono,
-      work_order_workflow_id,
-      'createEquipFun',
-    );
     const isValidationPassed = validateNotNull(inpObj, equipRequiredFields);
     if (isValidationPassed) {
       const resOfAddEquip = await addEquipmentFun(
@@ -65,8 +55,6 @@ const CreateEquipment = ({route, navigation}) => {
       if (resOfAddEquip.success) {
         route?.params?.refreshnewEquipment(resOfAddEquip);
         navigation.goBack({resOfAddEquip});
-      } else {
-        console.log('failed');
       }
     }
   };

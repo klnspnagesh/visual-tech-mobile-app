@@ -25,7 +25,6 @@ export const getWorkFlowsAsync = async sono => {
       )
       .then(resp => resp.json())
       .then(resJson => {
-        console.log(resJson, 'line28');
         return resJson;
       });
     return res;

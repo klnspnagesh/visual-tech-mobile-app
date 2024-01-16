@@ -7,7 +7,10 @@ import {
   LettersSpacing,
   alignProps,
   SearchDimensions,
+  FontWeight,
+  ModalPositions,
 } from '../../../utils/Values';
+import {Status} from '../../../utils/constants';
 
 const windowWidth = Dimensions.get('window').width;
 const windowHeight = Dimensions.get('window').height;
@@ -22,7 +25,7 @@ const EquipmentInfoStyles = StyleSheet.create({
   },
   eqdescText: {
     fontSize: 20,
-    color: 'black',
+    color: Colors.black,
     letterSpacing: 1,
     fontFamily: FontsFamily.SOFIAPROBOLD,
   },
@@ -31,7 +34,7 @@ const EquipmentInfoStyles = StyleSheet.create({
   },
   eqmodalText: {
     fontSize: 16,
-    color: 'black',
+    color: Colors.black,
   },
   eqmodalno: {
     fontSize: 16,
@@ -47,7 +50,7 @@ const EquipmentInfoStyles = StyleSheet.create({
   },
   installDateTextView: {
     fontSize: 16,
-    color: 'black',
+    color: Colors.black,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
   },
   installDateView: {
@@ -58,7 +61,7 @@ const EquipmentInfoStyles = StyleSheet.create({
   },
   serialTextView: {
     fontSize: 16,
-    color: 'black',
+    color: Colors.black,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
   },
   serialNoView: {
@@ -73,8 +76,8 @@ const EquipmentInfoStyles = StyleSheet.create({
   },
   collapseScrollView: {
     marginTop: 5,
-    alignSelf: 'center',
-    borderBottomColor: 'black',
+    alignSelf: alignProps.SELFCENTER,
+    borderBottomColor: Colors.black,
     width: (windowWidth * 85) / 100,
     borderBottomWidth: 1,
   },
@@ -89,11 +92,11 @@ const EquipmentInfoStyles = StyleSheet.create({
   collapseHeaderTextView: {
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontSize: 19,
-    color: '#000',
+    color: Colors.black,
     paddingLeft: 5,
   },
   collapseHeaderLine: {
-    borderBottomColor: 'black',
+    borderBottomColor: Colors.black,
     borderBottomWidth: 1,
   },
   searchinsidemainview: {
@@ -104,13 +107,13 @@ const EquipmentInfoStyles = StyleSheet.create({
     height: 38,
     marginHorizontal: 15,
 
-    borderColor: '#000',
+    borderColor: Colors.black,
     marginTop: 10,
     borderRadius: 8,
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     width: (windowWidth * 92) / 100,
-    backgroundColor: '#EFF0F1',
+    backgroundColor: Colors.searchContainer,
   },
   textinputstyle: {
     fontSize: 17,
@@ -124,28 +127,28 @@ const EquipmentInfoStyles = StyleSheet.create({
     backgroundColor: Colors.blue7,
 
     marginBottom: 10,
-    alignSelf: 'center',
+    alignSelf: alignProps.SELFCENTER,
     width: (windowWidth * 50) / 100,
     borderRadius: 50,
   },
   editequiptextview: {
-    color: 'white',
+    color: Colors.white,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: 16,
-    textAlign: 'center',
+    textAlign: alignProps.SELFCENTER,
     letterSpacing: 0.5,
     marginTop: 7,
   },
   center: {
-    justifyContent: 'flex-end',
+    justifyContent: JustifyContentProps.FLEXEND,
   },
   equipmodalView: {
     margin: 20,
-    backgroundColor: 'white',
+    backgroundColor: Colors.white,
 
     marginTop: 10,
 
-    shadowColor: '#000',
+    shadowColor: Colors.black,
     height: (windowHeight * 72) / 100,
     width: (windowWidth * 93) / 100,
     shadowOffset: {
@@ -160,18 +163,18 @@ const EquipmentInfoStyles = StyleSheet.create({
   dropdown: {
     height: 40,
     marginHorizontal: 10,
-    backgroundColor: '#e9ebec',
-    justifyContent: 'flex-start',
+    backgroundColor: Colors.inptContainerColor,
+    justifyContent: JustifyContentProps.FLEXSTART,
     borderRadius: 7,
     alignItems: alignProps.ITEMSCENTER,
     marginTop: 5,
     borderWidth: 1,
-    borderColor: '#CCCCCC',
+    borderColor: Colors.TXTINPT,
   },
   placeholderStyle: {
     fontSize: 15,
-    alignSelf: 'center',
-    color: '#000',
+    alignSelf: alignProps.SELFCENTER,
+    color: Colors.black,
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPRO,
     marginHorizontal: 15,
@@ -186,32 +189,31 @@ const EquipmentInfoStyles = StyleSheet.create({
     fontSize: 16,
   },
   item: {
-    borderColor: '#000',
+    borderColor: Colors.black,
     height: 25,
     borderWidth: 1,
-    backgroundColor: '#fff',
+    backgroundColor: Colors.white,
     alignItems: alignProps.ITEMSCENTER,
     marginVertical: 10,
-    color: '#000',
+    color: Colors.black,
   },
   textItem: {
     fontSize: 14,
-    color: '#000',
-    fontWeight: 'bold',
+    color: Colors.black,
+    fontWeight: FontWeight.BOLD,
     alignItems: alignProps.ITEMSCENTER,
   },
-  topMainView: {flex: 1, backgroundColor: 'white'},
+  topMainView: {flex: 1, backgroundColor: Colors.white},
   scrollTopView: {flex: 1},
   installedView: {
     marginTop: 10,
     paddingHorizontal: 15,
-    // flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: 'space-around',
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   installedText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
-    color: 'black',
+    color: Colors.black,
     fontSize: 17,
   },
   callenderTuch: {
@@ -221,28 +223,30 @@ const EquipmentInfoStyles = StyleSheet.create({
     height: 37,
     width: SearchDimensions.WIDTH100,
     borderWidth: 1,
-    borderColor: '#CCCCCC',
-    alignSelf: 'center',
+    borderColor: Colors.TXTINPT,
+    alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
     flexDirection: FlexProps.DIRECTIONROW,
   },
   callenderIconView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: 'flex-start',
+    justifyContent: JustifyContentProps.FLEXSTART,
   },
-  callender: {alignSelf: 'center', justifyContent: 'flex-start'},
+  callender: {
+    alignSelf: alignProps.SELFCENTER,
+    justifyContent: JustifyContentProps.FLEXSTART,
+  },
   installWarr: {
     marginTop: 5,
     fontSize: 18,
-    color: '#000',
-    fontWeight: 'bold',
+    color: Colors.black,
+    fontWeight: FontWeight.BOLD,
     marginLeft: 100,
   },
   lastServicedText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    // textAlign: 'center',
     letterSpacing: 0.5,
-    color: 'black',
+    color: Colors.black,
     fontSize: 17,
   },
   lastServicedTuch: {
@@ -251,33 +255,32 @@ const EquipmentInfoStyles = StyleSheet.create({
     paddingLeft: 5,
     height: 37,
     width: SearchDimensions.WIDTH100,
-    // backgroundColor: '#e9ebec',
     borderWidth: 1,
-    borderColor: '#CCCCCC',
-    alignSelf: 'center',
+    borderColor: Colors.TXTINPT,
+    alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
     flexDirection: FlexProps.DIRECTIONROW,
   },
   iconCalenderView: {flexDirection: FlexProps.DIRECTIONROW},
-  iconCalender: {marginTop: 6, textAlign: 'center'},
+  iconCalender: {marginTop: 6, textAlign: alignProps.SELFCENTER},
   lastSerDate: {
     marginTop: 5,
     fontSize: 18,
-    color: '#000',
-    fontWeight: 'bold',
+    color: Colors.black,
+    fontWeight: FontWeight.BOLD,
     marginLeft: 100,
   },
   headingText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
-    color: 'black',
+    color: Colors.black,
     fontSize: 14,
   },
   custEquipNbrView: {marginTop: 10, marginHorizontal: 15},
   custEquipNbrText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
-    color: 'black',
+    color: Colors.black,
     fontSize: 12,
   },
   custEquipNbrInputView: {
@@ -286,10 +289,10 @@ const EquipmentInfoStyles = StyleSheet.create({
     paddingLeft: 5,
     height: 36,
     width: (windowWidth * 93) / 100,
-    // backgroundColor: '#e9ebec',
+
     borderWidth: 1,
-    borderColor: '#CCCCCC',
-    alignSelf: 'center',
+    borderColor: Colors.TXTINPT,
+    alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   },
   custEquipNbrInput: {
@@ -304,7 +307,7 @@ const EquipmentInfoStyles = StyleSheet.create({
   partNbrText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
-    color: 'black',
+    color: Colors.black,
     fontSize: 17,
   },
   partNbrInputView: {
@@ -313,9 +316,9 @@ const EquipmentInfoStyles = StyleSheet.create({
     paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
-    // backgroundColor: '#e9ebec',
+
     borderWidth: 1,
-    alignSelf: 'center',
+    alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   },
   partNbrInput: {
@@ -332,14 +335,14 @@ const EquipmentInfoStyles = StyleSheet.create({
   manuSubView: {paddingHorizontal: 10},
   manuText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    color: 'black',
+    color: Colors.black,
     fontSize: 17,
   },
   yearView: {marginTop: 10, marginHorizontal: 15},
   yearText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
-    color: 'black',
+    color: Colors.black,
     fontSize: 17,
   },
   yearInputView: {
@@ -347,9 +350,9 @@ const EquipmentInfoStyles = StyleSheet.create({
     paddingHorizontal: 15,
     height: 37,
     width: (windowWidth * 93) / 100,
-    // backgroundColor: '#e9ebec',
+
     borderWidth: 1,
-    alignSelf: 'center',
+    alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   },
   yearInput: {
@@ -364,31 +367,31 @@ const EquipmentInfoStyles = StyleSheet.create({
     paddingHorizontal: 20,
     marginTop: 15,
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: 'flex-start',
+    justifyContent: JustifyContentProps.FLEXSTART,
   },
   safeIssueSubView: {
     flexDirection: FlexProps.DIRECTIONROW,
     width: '40%',
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  safeIssueBottomView: {alignSelf: 'center'},
+  safeIssueBottomView: {alignSelf: alignProps.SELFCENTER},
   safeIssue: {fontFamily: FontsFamily.SOFIAPROBOLD, letterSpacing: 0.5},
-  safeIssueBox: {alignSelf: 'center'},
+  safeIssueBox: {alignSelf: alignProps.SELFCENTER},
   maintainanceView: {flexDirection: FlexProps.DIRECTIONROW},
-  maintainanceSubView: {alignSelf: 'center'},
+  maintainanceSubView: {alignSelf: alignProps.SELFCENTER},
   maintainanceText: {
     marginRight: 0,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
   },
-  maintainanceBoxView: {alignSelf: 'center'},
+  maintainanceBoxView: {alignSelf: alignProps.SELFCENTER},
   eqModalView: {marginTop: 10},
   eqModalSubView: {paddingHorizontal: 15},
   eqText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
     fontSize: 17,
-    color: 'black',
+    color: Colors.black,
   },
   eqModalText: {
     marginTop: 4,
@@ -396,9 +399,9 @@ const EquipmentInfoStyles = StyleSheet.create({
     paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
-    // backgroundColor: '#e9ebec',
+
     borderWidth: 1,
-    alignSelf: 'center',
+    alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   },
   eqModalInput: {
@@ -416,7 +419,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
     fontSize: 17,
-    color: 'black',
+    color: Colors.black,
   },
   serialNbrInputView: {
     marginTop: 4,
@@ -424,9 +427,9 @@ const EquipmentInfoStyles = StyleSheet.create({
     paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
-    // backgroundColor: '#e9ebec',
+
     borderWidth: 1,
-    alignSelf: 'center',
+    alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   },
   serialNbrInput: {
@@ -443,7 +446,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
     fontSize: 17,
-    color: 'black',
+    color: Colors.black,
   },
   alEqInputView: {
     marginTop: 4,
@@ -451,9 +454,9 @@ const EquipmentInfoStyles = StyleSheet.create({
     paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
-    // backgroundColor: '#e9ebec',
+
     borderWidth: 1,
-    alignSelf: 'center',
+    alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   },
   alEqInput: {
@@ -470,7 +473,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
     fontSize: 17,
-    color: 'black',
+    color: Colors.black,
   },
   eqLInputView: {
     marginTop: 4,
@@ -478,9 +481,8 @@ const EquipmentInfoStyles = StyleSheet.create({
     paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
-    // backgroundColor: '#e9ebec',
     borderWidth: 1,
-    alignSelf: 'center',
+    alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   },
   eqLInput: {
@@ -495,14 +497,13 @@ const EquipmentInfoStyles = StyleSheet.create({
   priSerSubView: {paddingHorizontal: 10},
   qanView: {
     marginTop: 4,
-    // flexDirection: 'row',
-    justifyContent: 'space-around',
+    justifyContent: JustifyContentProps.SPACEAROUND,
     paddingHorizontal: 10,
   },
   priSerText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: 17,
-    color: 'black',
+    color: Colors.black,
   },
   qaSubView: {marginTop: 10},
   qaSubView2: {paddingHorizontal: 5},
@@ -510,7 +511,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
     fontSize: 17,
-    color: 'black',
+    color: Colors.black,
   },
   quaInputView: {
     marginTop: 4,
@@ -518,9 +519,8 @@ const EquipmentInfoStyles = StyleSheet.create({
     paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
-    // backgroundColor: '#e9ebec',
     borderWidth: 1,
-    alignSelf: 'center',
+    alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   },
   quaInput: {
@@ -537,7 +537,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
     fontSize: 17,
-    color: 'black',
+    color: Colors.black,
   },
   costInputView: {
     marginTop: 4,
@@ -545,9 +545,8 @@ const EquipmentInfoStyles = StyleSheet.create({
     paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
-    // backgroundColor: '#e9ebec',
     borderWidth: 1,
-    alignSelf: 'center',
+    alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   },
   costInput: {
@@ -564,7 +563,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
     fontSize: 17,
-    color: 'black',
+    color: Colors.black,
   },
   paidInputView: {
     marginTop: 4,
@@ -572,9 +571,8 @@ const EquipmentInfoStyles = StyleSheet.create({
     paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
-    // backgroundColor: '#e9ebec',
     borderWidth: 1,
-    alignSelf: 'center',
+    alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   },
   paidInput: {
@@ -591,7 +589,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
     fontSize: 17,
-    color: 'black',
+    color: Colors.black,
   },
   instactionInputView: {
     marginTop: 4,
@@ -599,9 +597,8 @@ const EquipmentInfoStyles = StyleSheet.create({
     paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
-    // backgroundColor: '#e9ebec',
     borderWidth: 1,
-    alignSelf: 'center',
+    alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   },
   instactionInput: {
@@ -609,7 +606,6 @@ const EquipmentInfoStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     height: 25,
     marginTop: 4,
-
     paddingVertical: 0,
   },
   bNameView: {marginTop: 10},
@@ -618,7 +614,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
     fontSize: 17,
-    color: 'black',
+    color: Colors.black,
   },
   bNameInputView: {
     marginTop: 4,
@@ -626,9 +622,8 @@ const EquipmentInfoStyles = StyleSheet.create({
     paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
-    // backgroundColor: '#e9ebec',
     borderWidth: 1,
-    alignSelf: 'center',
+    alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   },
   bNameInput: {
@@ -645,7 +640,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
     fontSize: 17,
-    color: 'black',
+    color: Colors.black,
   },
   areaInputView: {
     marginTop: 4,
@@ -653,9 +648,8 @@ const EquipmentInfoStyles = StyleSheet.create({
     paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
-    // backgroundColor: '#e9ebec',
     borderWidth: 1,
-    alignSelf: 'center',
+    alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   },
   areaInput: {
@@ -672,7 +666,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
     fontSize: 17,
-    color: 'black',
+    color: Colors.black,
   },
   rartingInputView: {
     marginTop: 4,
@@ -680,9 +674,8 @@ const EquipmentInfoStyles = StyleSheet.create({
     paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
-    // backgroundColor: '#e9ebec',
     borderWidth: 1,
-    alignSelf: 'center',
+    alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   },
   rartingInput: {
@@ -699,7 +692,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
     fontSize: 17,
-    color: 'black',
+    color: Colors.black,
   },
   barCInputView: {
     marginTop: 4,
@@ -707,9 +700,8 @@ const EquipmentInfoStyles = StyleSheet.create({
     paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
-    // backgroundColor: '#e9ebec',
     borderWidth: 1,
-    alignSelf: 'center',
+    alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   },
   barCInput: {
@@ -726,7 +718,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
     fontSize: 17,
-    color: 'black',
+    color: Colors.black,
   },
   eIdInputView: {
     marginTop: 4,
@@ -734,9 +726,8 @@ const EquipmentInfoStyles = StyleSheet.create({
     paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
-    // backgroundColor: '#e9ebec',
     borderWidth: 1,
-    alignSelf: 'center',
+    alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   },
   eIdInput: {
@@ -750,7 +741,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
     fontSize: 17,
-    color: 'black',
+    color: Colors.black,
   },
   refTypeInputView: {
     marginTop: 4,
@@ -758,9 +749,8 @@ const EquipmentInfoStyles = StyleSheet.create({
     paddingLeft: 4,
     height: 37,
     width: (windowWidth * 93) / 100,
-    // backgroundColor: '#e9ebec',
     borderWidth: 1,
-    alignSelf: 'center',
+    alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   },
   refTypeInput: {
@@ -773,11 +763,11 @@ const EquipmentInfoStyles = StyleSheet.create({
   refQView: {marginTop: 10},
   refQSubView: {paddingHorizontal: 15},
   refQText: {
-    textTransform: 'none',
+    textTransform: Status.NONE,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: LettersSpacing.NORMAL,
     fontSize: 17,
-    color: 'black',
+    color: Colors.black,
   },
   refQInputView: {
     marginTop: 4,
@@ -785,9 +775,8 @@ const EquipmentInfoStyles = StyleSheet.create({
     paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
-    // backgroundColor: '#e9ebec',
     borderWidth: 1,
-    alignSelf: 'center',
+    alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   },
   refQInput: {
@@ -798,11 +787,11 @@ const EquipmentInfoStyles = StyleSheet.create({
   userView: {marginTop: 10},
   userSubView: {paddingHorizontal: 15},
   userText: {
-    textTransform: 'none',
+    textTransform: Status.NONE,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: LettersSpacing.NORMAL,
     fontSize: 17,
-    color: 'black',
+    color: Colors.black,
   },
   userInput: {
     marginTop: 4,
@@ -810,9 +799,8 @@ const EquipmentInfoStyles = StyleSheet.create({
     paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
-    // backgroundColor: '#e9ebec',
     borderWidth: 1,
-    alignSelf: 'center',
+    alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   },
   userInputText: {
@@ -823,11 +811,11 @@ const EquipmentInfoStyles = StyleSheet.create({
   noteView: {marginTop: 10},
   noteSubView: {paddingHorizontal: 15},
   noteText: {
-    textTransform: 'none',
+    textTransform: Status.NONE,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: LettersSpacing.NORMAL,
     fontSize: 17,
-    color: 'black',
+    color: Colors.black,
   },
   noteInputView: {
     marginTop: 4,
@@ -835,9 +823,8 @@ const EquipmentInfoStyles = StyleSheet.create({
     paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
-    // backgroundColor: '#e9ebec',
     borderWidth: 1,
-    alignSelf: 'center',
+    alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
   },
   noteInput: {
@@ -851,7 +838,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     backgroundColor: Colors.INBLACK,
 
     marginBottom: 10,
-    alignSelf: 'center',
+    alignSelf: alignProps.SELFCENTER,
     width: (windowWidth * 75) / 100,
     borderRadius: 5,
   },
@@ -863,7 +850,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     marginTop: 5,
   },
   quantityText: {
-    color: 'black',
+    color: Colors.black,
   },
   quantityBackground: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -872,47 +859,47 @@ const EquipmentInfoStyles = StyleSheet.create({
     marginTop: 5,
   },
   quantityBackgroundStyles: {
-    backgroundColor: '#d3d3d3',
+    backgroundColor: Colors.QBGCOLOR,
     height: 40,
     width: '30%',
     marginLeft: 10,
     borderRadius: 5,
   },
   quantityTextinput: {
-    textAlign: 'center',
+    textAlign: alignProps.SELFCENTER,
     marginTop: 5,
     fontSize: 20,
     fontWeight: '800',
   },
   costViewBackground: {
-    backgroundColor: '#d3d3d3',
+    backgroundColor: Colors.QBGCOLOR,
     height: 40,
     width: '30%',
     borderRadius: 5,
   },
   costViewTextinput: {
-    textAlign: 'center',
+    textAlign: alignProps.SELFCENTER,
     marginTop: 5,
     fontSize: 20,
     fontWeight: '800',
   },
   paidBackgroundView: {
-    backgroundColor: '#d3d3d3',
+    backgroundColor: Colors.QBGCOLOR,
     height: 40,
     width: '25%',
     marginRight: 5,
     borderRadius: 5,
   },
   paidTextinput: {
-    textAlign: 'center',
+    textAlign: alignProps.SELFCENTER,
     marginTop: 5,
     fontSize: 20,
     fontWeight: '800',
   },
-  saveTxt: {color: 'white', fontWeight: 'bold'},
-  saveImage: {width: 15, height: 15, tintColor: 'white', marginLeft: 8},
+  saveTxt: {color: Colors.white, fontWeight: FontWeight.BOLD},
+  saveImage: {width: 15, height: 15, tintColor: Colors.white, marginLeft: 8},
   saveButton: {
-    position: 'absolute',
+    position: ModalPositions.ABSOLUTE,
     bottom: 16,
     right: 16,
     width: 180,
@@ -921,29 +908,29 @@ const EquipmentInfoStyles = StyleSheet.create({
     backgroundColor: Colors.blue7,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    elevation: 3, // for shadow on Android
-    shadowColor: '#000', // for shadow on iOS
-    shadowOffset: {width: 0, height: 2}, // for shadow on iOS
-    shadowOpacity: 0.2, // for shadow on iOS
+    elevation: 3,
+    shadowColor: Colors.black,
+    shadowOffset: {width: 0, height: 2},
+    shadowOpacity: 0.2,
     flexDirection: FlexProps.DIRECTIONROW,
   },
   container: {flex: 1},
   dropdownItem: {
     padding: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#ccc',
+    borderBottomColor: Colors.TXTINPT,
   },
   selectedItemText: {
-    color: 'blue',
-    fontWeight: 'bold',
+    color: Colors.blue,
+    fontWeight: FontWeight.BOLD,
   },
   itemText: {
-    color: 'black',
+    color: Colors.black,
   },
   selectedTextStyle: {
     fontSize: 15,
-    alignSelf: 'center',
-    color: '#000',
+    alignSelf: alignProps.SELFCENTER,
+    color: Colors.black,
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPRO,
     marginHorizontal: 15,

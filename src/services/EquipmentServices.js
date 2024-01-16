@@ -5,6 +5,7 @@ import {
   BEARER_VALUE,
   CONTENT_TYPE,
   DEV_NINEPACK_URL,
+  EQUIPADDFIELDS_API,
   TOKEN,
 } from '../utils/constants';
 import {getUserFromStorageAsync} from './LocalStorage';
@@ -30,6 +31,24 @@ export const addEquipmentFun = async (
       },
       JSON.stringify(inpObj),
     )
+    .then(resp => resp.json())
+    .then(resJson => {
+      return resJson;
+    })
+    .catch(_err => {});
+  return res;
+};
+
+export const equipAdditionalFieldFun = async () => {
+  const token = await getUserFromStorageAsync(TOKEN);
+  const res = await RNFetchBlob.config({
+    trusty: true,
+  })
+    .fetch(APIMETHODS.GET, DEV_NINEPACK_URL + EQUIPADDFIELDS_API, {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `${BEARER_VALUE} ${token}`,
+    })
     .then(resp => resp.json())
     .then(resJson => {
       return resJson;

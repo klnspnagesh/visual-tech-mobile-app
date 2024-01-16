@@ -213,12 +213,13 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
   const getWorkFlows = React.useCallback(async () => {
     getWorkFlowsAsync(sono)
       .then(woresult => {
-        console.log(woresult, 'line216');
         setworkflows(woresult?.data?.workorder_workflow);
         setLoading(false);
       })
       .catch(error => {});
   }, [sono]);
+
+  //This will be used for Offline functionality in future
   // const getWoResponse = React.useCallback(async () => {
   //   await woresponse(sono)
   //     .then(woresult => {

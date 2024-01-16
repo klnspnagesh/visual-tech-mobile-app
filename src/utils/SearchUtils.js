@@ -8,13 +8,7 @@ export const searchEquipmentFilter = (
 ) => {
   const searchResults = text
     ? [...woListforFilter].filter(item => {
-        const searchKeys = [
-          Strings.EQUIPMENTMODAL,
-          Strings.SERIALNUMBERS,
-          // Strings.EQUIPMENTID,
-          // Strings.EQUIPMENTNAME,
-          // Strings.EQUIPMENTTYPE,
-        ];
+        const searchKeys = [Strings.EQUIPMENTMODAL, Strings.SERIALNUMBERS];
         return searchKeys.some(key => {
           const itemValue =
             item[key] != null ? item[key].toString().toLowerCase() : '';
