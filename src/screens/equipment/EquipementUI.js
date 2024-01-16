@@ -110,9 +110,7 @@ const EquipementUI = ({data, showSaveBtn, params, createEquipFun}) => {
     return (
       <View style={EquipmentInfoStyles.serialNbrView}>
         <View style={EquipmentInfoStyles.serialNbrSubView}>
-          <Text style={EquipmentInfoStyles.headingText}>
-            {equipementUI_keys.Additional_Field}
-          </Text>
+          <Text style={EquipmentInfoStyles.headingText}>{item.name}</Text>
         </View>
         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
           <TextInput
@@ -332,6 +330,7 @@ const EquipementUI = ({data, showSaveBtn, params, createEquipFun}) => {
                         </View>
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
+                            keyboardType="number-pad"
                             style={EquipmentInfoStyles.custEquipNbrInput}
                             placeholder={
                               equipementUI_keys.SerialNumber_Placeholder
