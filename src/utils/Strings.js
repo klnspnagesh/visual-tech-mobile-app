@@ -28,6 +28,7 @@ export default {
   EQUIPMENTPAGE: 'Equipment Page',
   //............Login.............//
   WELCOME: 'Welcome,',
+  FILEROOM: 'File Room',
   SIGININTOCONTINUE: 'Sign in to continue!',
   REMEMBERME: 'Remember Me',
   FORGOTPASSWORD: 'Forgot Password?',

@@ -95,7 +95,7 @@ const Header = ({
         }}>
         <CustomIcon
           imageUrl={GlobalSearchIcon}
-          imageStyle={styles.settingsIcon(IconWidth, IconHeight)}
+          imageStyle={{height: 23, width: 23, marginTop: 4}}
         />
       </TouchableOpacity>
     );

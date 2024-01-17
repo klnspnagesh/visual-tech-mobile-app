@@ -201,7 +201,7 @@ const Mediacenter = ({route, navigation}) => {
       <Header
         IconWidth={IconSizes.SMALL}
         IconHeight={IconSizes.SMALL}
-        headerText={Strings.MEDIACENTER}
+        headerText={Strings.FILEROOM}
         headerStyle={CommunicationsStyles.headerStyle}
         textColor={Colors.shadow}
         textSize={FontsValues.SEMILARGE}
@@ -291,18 +291,11 @@ const Mediacenter = ({route, navigation}) => {
                         {galleryAttachments?.slice(0, 6).map((items, index) => (
                           <View style={{paddingHorizontal: 4}} key={index}>
                             <TouchableOpacity
-                              onPress={() => NavigateToImage(data, index)}>
-                              <Image
-                                key={data.id}
-                                source={
-                                  data?.thumbnail.includes('base64')
-                                    ? {uri: data?.thumbnail}
-                                    : {
-                                        uri: `data:${data.file_type};base64,${data.thumbnail}`,
-                                      }
-                                }
-                                // source={{uri: data.thumbnail}}
-                                style={Workorderstyles.mediaImageStyle}
+                              onPress={() => NavigateToImage(items, index)}>
+                              <WoListAttachments
+                                key={items}
+                                data={items}
+                                navigation={navigation}
                               />
                             </TouchableOpacity>
                           </View>
@@ -334,16 +327,11 @@ const Mediacenter = ({route, navigation}) => {
                           {chunk.map((items, index) => (
                             <View style={{paddingHorizontal: 4}} key={index}>
                               <TouchableOpacity
-                                onPress={() => NavigateToImage(it, index)}>
-                                <Image
-                                  source={
-                                    it?.thumbnail.includes('base64')
-                                      ? {uri: it?.thumbnail}
-                                      : {
-                                          uri: `data:${it.file_type};base64,${it.thumbnail}`,
-                                        }
-                                  }
-                                  style={Workorderstyles.mediaImageStyle}
+                                onPress={() => NavigateToImage(items, index)}>
+                                <WoListAttachments
+                                  key={items}
+                                  data={items}
+                                  navigation={navigation}
                                 />
                               </TouchableOpacity>
                             </View>
@@ -411,11 +399,11 @@ const Mediacenter = ({route, navigation}) => {
                         {docAttachments.slice(0, 6).map((docitem, index) => (
                           <View style={{paddingHorizontal: 3}} key={index}>
                             <TouchableOpacity
-                              onPress={() => NavigateToImage(data, index)}>
-                              <Image
-                                key={data.id}
-                                source={{uri: data.thumbnail}}
-                                style={Workorderstyles.mediaImageStyle}
+                              onPress={() => NavigateToImage(docitem, index)}>
+                              <WoListAttachments
+                                key={docitem}
+                                data={docitem}
+                                navigation={navigation}
                               />
                             </TouchableOpacity>
                           </View>
@@ -446,10 +434,11 @@ const Mediacenter = ({route, navigation}) => {
                           {chunk.map((docitem, index) => (
                             <View style={{paddingHorizontal: 3}} key={index}>
                               <TouchableOpacity
-                                onPress={() => NavigateToImage(it, index)}>
-                                <Image
-                                  source={{uri: it.thumbnail}}
-                                  style={Workorderstyles.mediaImageStyle}
+                                onPress={() => NavigateToImage(docitem, index)}>
+                                <WoListAttachments
+                                  key={docitem}
+                                  data={docitem}
+                                  navigation={navigation}
                                 />
                               </TouchableOpacity>
                             </View>
@@ -494,7 +483,7 @@ const Mediacenter = ({route, navigation}) => {
                       color={Colors.shadow}
                       style={MediacenterStyles.forwardIcon}
                     />
-                 <Image
+                    <Image
                       source={require('../../assets/Images/DocumentLib.png')}
                       style={MediacenterStyles.forwardIcon}
                     />
