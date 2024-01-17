@@ -64,6 +64,7 @@ export default {
   loader: '#59A9F4',
   plcTxtColor: '#aaa',
   modalbgColor: 'rgba(0, 0, 0, 0.5)',
+  colorRGBA: 'rgba(0, 42, 81, 0.08)',
   DARKCONTENT: 'dark-content',
   TXTINPT: '#CCCCCC',
   ToggleonColor: '#26A688',

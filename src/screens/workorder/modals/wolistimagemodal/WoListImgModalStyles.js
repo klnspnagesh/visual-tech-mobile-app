@@ -10,6 +10,8 @@ import {
   alignProps,
   IconSizes,
   SearchDimensions,
+  AttachmentDimensions,
+  ChangePswdModal,
 } from '../../../../utils/Values';
 import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../../../utils/constants';
 
@@ -20,6 +22,10 @@ export const WoListImgModalStyles = StyleSheet.create({
     backgroundColor: Colors.modalbgColor,
     height:SearchDimensions.WIDTH100,
   },
+  compressedImageView:(orientation)=>({
+    height: orientation === Varaitions.LANDSCAPE ? ChangePswdModal.HEIGHT80 : AttachmentDimensions.HEIGHT,
+    width: AttachmentDimensions.WIDTH,
+  }),
   modalView:(orientation)=>({
     margin: 20,
     backgroundColor: Colors.white,
@@ -35,11 +41,11 @@ export const WoListImgModalStyles = StyleSheet.create({
     elevation: 5,
     borderRadius: 16,
   }),
-  CompressedmodalView: {
+  CompressedmodalView:(orientation)=>({
     margin: 20,
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
-    height: (WINDOWHEIGHT * 90) / 100,
+    height: orientation === Varaitions.LANDSCAPE ? ChangePswdModal.HEIGHT80 : ChangePswdModal.HEIGHT60,
     width: (WINDOWWIDTH * 95) / 100,
     shadowOffset: {
       width: 0,
@@ -49,7 +55,7 @@ export const WoListImgModalStyles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 5,
     borderRadius: 16,
-  },
+  }),
   ImageGalleryView: {
     padding: paddingValues.PADDING_10,
     flexDirection: FlexProps.DIRECTIONROW,

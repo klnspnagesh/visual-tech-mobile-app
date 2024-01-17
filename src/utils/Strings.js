@@ -3,10 +3,11 @@ export default {
   EMPID: 'EmpID',
   MSG_TEXT: 'text',
   MSG_MEDIA: 'media',
+  OFFLINEDATA: 'offlinedata',
+  UNDERLINE: 'underline',
   //............WoList in Cust Keys.............//
   LATITUDE: 'latitude',
   LONGITUDE: 'longitude',
-
   //............Equipment search keys.............//
   EQUIPMENTID: 'equipment_id',
   EQUIPMENTNAME: 'equipment_name',
@@ -36,6 +37,7 @@ export default {
   PLEASEENTERVALIDCREDENTIALS: 'Please Enter Valid Credentials',
   COMPANYID: 'Company ID',
   COMPANYID2: 'companyId',
+  ISCHECKED: 'isChecked',
   NINEPACK: 'ninepack',
   NONE: 'none',
   GLOBALSEARCH:'GLOBAL_SEARCH',
@@ -256,12 +258,16 @@ export default {
   NEXT: 'Next',
   UNKNOWNFILE: 'unknown file type',
   AUDIOPICKER: 'audio',
-
+  DARKCONTENT: 'dark-content',
   TAGSEARCH: 'Tag Search',
   TITLECUSTINFO: 'Info',
   TITLELIBRARY: 'Library',
   SINCECUST: 'Customer since Feb 26th, 1998',
   TITLECUSTSETTINGS: 'Settings',
+  PADDINGS: 'padding',
+  HOMEPAGE: 'Homepage',
+  PREAUTH: 'preAuthTracker',
+  PASWD: 'pswd',
 
   //CAMERA PERMISSIONS
   TITTLE: 'Permission to use camera',
@@ -334,6 +340,11 @@ export default {
   TAGSEARCHEMPTYMSG: 'Search for messages, people, files and more',
   SELECTCOMMETHOD: 'Please select your communication method',
   TRANSACTIONLOG: 'Transaction Log',
+  LARGE: 'large',
+  CHECKED: 'checked',
+  UNCHECKED: 'unchecked',
+  EYE: 'eye',
+  EYE_OFF: 'eye-off',
 
   CUST_WO_HISTORY: 'CUST_WO_HISTORY',
   EQUIPMENT_INFO: 'EQUIPMENT_INFO',
@@ -368,4 +379,7 @@ export default {
   DATEE: 'date',
   TEXTTAG: 'Tag Creation - WorkOrder',
   CREATEMODIFYDATE: '29-12-2023',
+  AUDIOSLASH:'audio/',
+  IMAGESLASH: 'image/',
+  VIDEOSLASH: 'video/',
 };

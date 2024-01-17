@@ -7,7 +7,14 @@ import {
   JustifyContentProps,
   FlexProps,
   alignProps,
+  UpdateAppModal,
+  SearchDimensions,
+  AttachmentDimensions,
+  ChangePswdModal,
+  FontStyle,
 } from '../../utils/Values';
+import { Varaitions } from '../../utils/constants';
+import Strings from '../../utils/Strings';
 
 const Loginstyles = StyleSheet.create({
   mainView: {
@@ -22,7 +29,7 @@ const Loginstyles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    marginBottom: '10%',
+    marginBottom: UpdateAppModal.MARGINBOTTOM10,
   },
   inputContainer: {
     height: 135,
@@ -32,7 +39,7 @@ const Loginstyles = StyleSheet.create({
     borderRadius: 8,
   },
   largeView: {marginTop: 10},
-  checkBoxView: {flexDirection: 'row'},
+  checkBoxView: {flexDirection: FlexProps.DIRECTIONROW},
   customTIstyle: {
     height: 40,
     backgroundColor: Colors.customTxInpt,
@@ -86,7 +93,7 @@ const Loginstyles = StyleSheet.create({
     color: Colors.red2,
   },
   customButton: {
-    width: '100%',
+    width: SearchDimensions.WIDTH100,
     alignSelf: alignProps.ITEMSCENTER,
     backgroundColor: Colors.blue7,
     height: 40,
@@ -106,7 +113,7 @@ const Loginstyles = StyleSheet.create({
       height: 4,
     },
     shadowRadius: 8,
-    shadowColor: 'rgba(0, 42, 81, 0.08)',
+    shadowColor: Colors.colorRGBA,
     shadowOpacity: 1,
     backgroundColor: Colors.white,
     alignItems: alignProps.ITEMSCENTER,
@@ -119,19 +126,18 @@ const Loginstyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
-  logoImg: {
-    resizeMode: 'contain',
-    height: '70%',
-    width: '100%',
-    marginTop: '7%',
-  },
-  logoContainer: {
+  logoImg:(orientation) =>({
+    resizeMode: AttachmentDimensions.AttachmentDimensions,
+    height: orientation === Varaitions.LANDSCAPE ? ChangePswdModal.HEIGHT40  : ChangePswdModal.HEIGHT40,
+    width: SearchDimensions.WIDTH100,
+    marginTop: orientation === Varaitions.LANDSCAPE ? UpdateAppModal.MARGINTOP8 : UpdateAppModal.MARGINTOP30,
+  }),
+  logoContainer:(orientation)=>({
     backgroundColor: Colors.blue7,
-    flex: 1,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    height: 80,
-  },
+    height: orientation === Varaitions.LANDSCAPE ? ChangePswdModal.HEIGHT20 : ChangePswdModal.HEIGHT50,
+  }),
   logoTextView: {
     fontSize: FontsValues.FONT30,
     color: Colors.white,
@@ -139,8 +145,7 @@ const Loginstyles = StyleSheet.create({
   },
   bodyContainer: {
     backgroundColor: Colors.white,
-    flex: 2,
-    width: '90%',
+    width: SearchDimensions.WIDTH2,
     alignSelf: alignProps.ITEMSCENTER,
     marginTop: 20,
   },
@@ -160,7 +165,7 @@ const Loginstyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROREGULAR,
   },
   pin: {
-    textDecorationLine: 'underline',
+    textDecorationLine: Strings.UNDERLINE,
     fontSize: FontsValues.SMALL,
     color: Colors.gray_7,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -169,7 +174,7 @@ const Loginstyles = StyleSheet.create({
     fontSize: FontsValues.SMALL,
     color: Colors.gray_7,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    textDecorationLine: 'underline',
+    textDecorationLine: Strings.UNDERLINE,
   },
   errorTextView: {
     marginTop: 6,
@@ -182,12 +187,12 @@ const Loginstyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   copyrightView: {
-    marginTop: '45%',
+    marginTop: UpdateAppModal.MARGINTOP45,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
   pinforgot: {
-    marginTop: '10%',
+    marginTop: UpdateAppModal.MARGINTOP10,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEAROUND,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
@@ -196,10 +201,10 @@ const Loginstyles = StyleSheet.create({
   copyright: {
     textAlign: alignProps.ITEMSCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    marginTop: '-12%',
+    marginTop: UpdateAppModal.MARGINTOP_12,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontStyle: 'normal',
-    marginBottom: '10%',
+    fontStyle: FontStyle.NORMAL,
+    marginBottom: UpdateAppModal.MARGINBOTTOM10,
     color: Colors.grey12,
   },
   loginInputBox: {
@@ -210,7 +215,7 @@ const Loginstyles = StyleSheet.create({
     borderRadius: 8,
   },
   resetPasswordButton: {
-    marginTop: '5%',
+    marginTop: UpdateAppModal.MARGINTOP5,
     height: 42,
     backgroundColor: Colors.blue7,
     shadowColor: Colors.blue_9,
@@ -225,40 +230,37 @@ const Loginstyles = StyleSheet.create({
     flexGrow: 0,
   },
   cancelButton: {
-    marginTop: '3%',
+    marginTop: UpdateAppModal.MARGNTOP3,
     fontFamily: FontsFamily.ROBOTO,
-    fontStyle: 'normal',
+    fontStyle: FontStyle.NORMAL,
     fontSize: FontsValues.SEMISMALL,
     lineHeight: 14,
     color: Colors.black3,
     flex: 0,
     flexGrow: 0,
   },
-  text: {
+  text:(orientation)=>({
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontStyle: 'normal',
+    fontStyle: FontStyle.NORMAL,
     fontSize: FontsValues.SEMISMALL,
-    lineHeight: 12,
-    display: 'flex',
     textAlign: alignProps.ITEMSCENTER,
-    letterSpacing: parseFloat('0.04em'),
     color: Colors.white,
-    marginTop: '5%',
-  },
+    marginTop:orientation === Varaitions.LANDSCAPE ? UpdateAppModal.MARGNTOP2 : UpdateAppModal.MARGNTOP3,
+  }),
   logo: {
     width: 70,
     height: 80,
     marginBottom: 50,
-    marginTop: '19%',
+    marginTop: UpdateAppModal.MARGNTOP19,
   },
   copyRight: {
-    marginLeft: '10%',
-    alignItems: alignProps.ITEMSCENTER,
+    marginLeft: UpdateAppModal.MARGINTOP10,
+    alignSelf: alignProps.ITEMSCENTER,
     color: Colors.grey12,
-    marginTop: '83%',
+    marginTop: UpdateAppModal.MARGINTOP83,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontStyle: 'normal',
-    marginBottom: '15%',
+    fontStyle: FontStyle.NORMAL,
+    marginBottom: UpdateAppModal.MARGINBOTTOM15,
   },
 });
 export default Loginstyles;

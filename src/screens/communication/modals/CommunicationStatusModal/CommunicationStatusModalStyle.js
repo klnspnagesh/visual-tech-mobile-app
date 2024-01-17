@@ -6,6 +6,9 @@ import {
   FontsValues,
   JustifyContentProps,
   alignProps,
+  SearchDimensions,
+  ChangePswdModal,
+  UpdateAppModal,
 } from '../../../../utils/Values';
 import { Varaitions } from '../../../../utils/constants';
 
@@ -25,26 +28,26 @@ export const CommunicationStatusModalStyle = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     alignSelf: alignProps.FLEXEND,
     borderRadius: 8,
-    width: '100%',
+    width: SearchDimensions.WIDTH100,
   },
   modalParent: {
-    height: '100%',
+    height: ChangePswdModal.HEIGHT100,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    width: '100%',
+    width: SearchDimensions.WIDTH100,
   },
   modalView:(orientation)=>({
-    height: orientation === Varaitions.LANDSCAPE ? '120%' : '60%',
-    width: '33%',
+    height: orientation === Varaitions.LANDSCAPE ? ChangePswdModal.HEIGHT120 : ChangePswdModal.HEIGHT60,
+    width: ChangePswdModal.WIDTH33,
     alignSelf: alignProps.FLEXEND,
-    marginTop: orientation === Varaitions.LANDSCAPE ? '19%' : '0%',
+    marginTop: orientation === Varaitions.LANDSCAPE ? UpdateAppModal.MARGNTOP19 : UpdateAppModal.MARGNTOP0,
   }),
   mainView: {
-    width: '97%',
-    height: '40%',
+    width: SearchDimensions.WIDTH,
+    height: ChangePswdModal.HEIGHT40,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignSelf: alignProps.SELFCENTER,
   },
-  container: {flex: 1, backgroundColor: 'rgba(0,0,0,0.5)'},
+  container: {flex: 1, backgroundColor: Colors.modalbgColor},
   filterIcon: {
     width: 15,
     height: 15,
