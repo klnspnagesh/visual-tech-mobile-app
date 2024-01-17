@@ -317,29 +317,28 @@ const Workorderstyles = StyleSheet.create({
     marginTop: 6,
   },
   personIconFigma: {
-    marginTop: 1,
-    width: 25.5,
-    height: 25.5,
+    width: 24,
+    height: 24,
 
-    flex: 0,
-    flexGrow: 0,
-    right: '50.88%',
+    // flex: 0,
+    // flexGrow: 0,
+    // right: '50.88%',
   },
   locationIconFigma: {
     width: 24,
     height: 24,
 
-    flex: 0,
-    flexGrow: 0,
-    right: '25.88%',
+    // flex: 0,
+    // flexGrow: 0,
+    // right: '25.88%',
   },
   shareIconFigma: {
-    top: 1,
-    width: 23,
-    height: 23,
+    // top: 1,
+    width: 24,
+    height: 24,
 
-    flex: 0,
-    flexGrow: 0,
+    // flex: 0,
+    // flexGrow: 0,
   },
   unCollapseIconFigma: {
     width: 16,

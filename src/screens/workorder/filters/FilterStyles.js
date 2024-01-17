@@ -20,6 +20,13 @@ export const FilterStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     marginTop: 8,
   },
+  commtxtStyle: {
+    color: Colors.black3,
+    fontSize: 12,
+    paddingLeft: 3,
+    paddingRight: 8,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+  },
   txtStyle: {
     color: Colors.black3,
     fontSize: FontsValues.SMALL,

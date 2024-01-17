@@ -10,7 +10,7 @@ import {
 import Icon from 'react-native-vector-icons/Ionicons';
 // import AsyncStorage from '@react-native-async-storage/async-storage';
 import {LogoutNavigation} from '../../navigation/SubNavigation';
-import {WINDOWWIDTH} from '../../utils/constants';
+import {EMP_NAME, WINDOWWIDTH} from '../../utils/constants';
 import ChangePasswordModal from './ChangePasswordModal';
 import UpdateModal from './UpdateModal';
 import {
@@ -28,6 +28,7 @@ import Strings from '../../utils/Strings';
 import {dropqueries} from '../../sqlDatabase/Script.json';
 import db from '../../sqlDatabase/SqliteMainDb';
 import MessageDialog from '../../technician/profile/modals/MessageDialog';
+import {getUserFromStorageAsync} from '../../services/LocalStorage';
 // import db from '../../utils/SqliteDb';
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
@@ -35,6 +36,24 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     React.useState(false);
   const [updateModalVisible, setupdateModalVisible] = React.useState(false);
   const [messageDialogVisible, setMessageDialogVisible] = React.useState(false);
+  const [techname, settechName] = React.useState('');
+  const [techid, settechid] = React.useState('');
+  const [phone, setPhone] = React.useState('');
+  const [email, setEmail] = React.useState('');
+  const getUserFromStorage = React.useCallback(async () => {
+    const name = await getUserFromStorageAsync(EMP_NAME);
+    settechName(name);
+    const id = await getUserFromStorageAsync('EmpID');
+    settechid(id);
+    const phonenbr = await getUserFromStorageAsync('PHONENBR');
+    setPhone(phonenbr);
+    const mail = await getUserFromStorageAsync('EMAIL');
+    setEmail(mail);
+  }, []);
+
+  React.useEffect(() => {
+    getUserFromStorage();
+  }, [getUserFromStorage]);
 
   const logoutFun = () => {
     db.transaction(tx => {
@@ -72,7 +91,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                 <View style={styles.settingstxtView}>
                   <CustomText
                     txtStyle={styles.headertext}
-                    text={'Hello (Username)!'}
+                    text={`Hello (${techname})!`}
                   />
                 </View>
                 <View style={{paddingHorizontal: 17}}>
@@ -82,7 +101,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                       fontFamily: FontsFamily.SOFIAPRO,
                       fontWeight: '500',
                     }}>
-                    User ID: 124
+                    User ID: {techid}
                   </Text>
                   <Text
                     style={{
@@ -90,7 +109,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                       fontFamily: FontsFamily.SOFIAPRO,
                       fontWeight: '500',
                     }}>
-                    Phone Number: 555-555-5555
+                    Phone Number: {phone}
                   </Text>
                   <Text
                     style={{
@@ -98,7 +117,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                       fontFamily: FontsFamily.SOFIAPRO,
                       fontWeight: '500',
                     }}>
-                    Email: test@9packsoftware.com
+                    Email: {email}
                   </Text>
                 </View>
 
@@ -235,7 +254,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.modalbgColor,
   },
   headertext: {
-    fontSize: 20,
+    fontSize: 17,
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,

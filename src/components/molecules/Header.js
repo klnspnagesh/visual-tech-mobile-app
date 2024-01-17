@@ -24,7 +24,7 @@ import {Varaitions} from '../../utils/constants';
 //   removeUserFromStorageAsync,
 // } from '../../services/LocalStorage';
 import {HandleModeChange} from '../../utils/OrientationChange';
-const SettingsIcon = require('../../assets/Images/Vectorsettings.png');
+const SettingsIcon = require('../../assets/Images/settings.png');
 const GlobalSearchIcon = require('../../assets/Images/GlobalSearch.png');
 const BackArrowIcon = require('../../assets/Images/BackArrow.png');
 //This code is required for offline sync
@@ -116,7 +116,7 @@ const Header = ({
             <TouchableOpacity onPress={() => setSettingsModalVisible(true)}>
               <CustomIcon
                 imageUrl={SettingsIcon}
-                imageStyle={styles.settingsIcon(IconWidth, IconHeight)}
+                imageStyle={{height: 28, width: 28}}
               />
             </TouchableOpacity>
           )}
