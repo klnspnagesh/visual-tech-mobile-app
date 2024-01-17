@@ -297,7 +297,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPRO,
     letterSpacing: 1,
     height: 36,
-    // marginTop: 6,
+    color: Colors.black,
     paddingVertical: 0,
   },
   partNbrView: {marginTop: 10, marginHorizontal: 15},

@@ -327,6 +327,8 @@ export const equipementUI_keys = {
   Note_Placehokder: 'Input any additional notes.',
   Additional_Field: 'Additional Field',
   AdditionalField_Placeholder: 'Input Additional Field',
+  Created_Date: 'Created Date',
+  Created_By: 'Created By',
 };
 
 export const equipmentHeader_values = {
