@@ -10,13 +10,13 @@ import {
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {CustomerModalStyles} from './CustomerModalStyles';
-import Icon from 'react-native-vector-icons/Ionicons';
 import {
   AttachmentDimensions,
   IconNames,
   IconSizes,
   ModalPositions,
 } from '../../../../utils/Values';
+import Icon from 'react-native-vector-icons/Ionicons';
 import CustomText from '../../../../components/atoms/CustomText';
 import Strings from '../../../../utils/Strings';
 import {BOTTOM_TAB_NAVIGATION} from '../../../../utils/constants';
@@ -43,18 +43,38 @@ const CustomerModal = ({...props}) => {
           onPress={props.props}>
           <View>
             <TouchableWithoutFeedback>
-              <View style={CustomerModalStyles.modalView}>
-                <View style={CustomerModalStyles.ImageGalleryView}>
-                  <View style={CustomerModalStyles.fisrtView}>
-                    <Image
-                      source={require(CustomerImg)}
-                      resizeMode={AttachmentDimensions.RESIZEMODE}
-                      style={CustomerModalStyles.custImage}
-                    />
-                    <CustomText
-                      txtStyle={CustomerModalStyles.ImageGallerytxt}
-                      text={props.customerName}
-                    />
+              <View style={CustomerModalStyles.viewAlign1}>
+                <View style={CustomerModalStyles.viewAlign2}>
+                  <View style={CustomerModalStyles.viewAlign3}>
+                    <View style={CustomerModalStyles.fisrtView}>
+                      <Image
+                        source={require(CustomerImg)}
+                        resizeMode={AttachmentDimensions.RESIZEMODE}
+                        style={CustomerModalStyles.custImage}
+                      />
+                      <CustomText
+                        txtStyle={CustomerModalStyles.ImageGallerytxt}
+                        text={props.customerName}
+                      />
+                    </View>
+
+                    <View>
+                      <TouchableOpacity
+                        onPress={() => {
+                          navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
+                            screen: 'INFO_CUSTOMER',
+                            params: {
+                              ...props,
+                            },
+                          });
+                        }}>
+                        <Image
+                          source={require(ForwardImg)}
+                          resizeMode={AttachmentDimensions.RESIZEMODE}
+                          style={CustomerModalStyles.closeIcon}
+                        />
+                      </TouchableOpacity>
+                    </View>
                   </View>
                   {props?.params ? (
                     <View style={{marginTop: 4}}>

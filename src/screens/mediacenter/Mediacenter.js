@@ -217,18 +217,8 @@ const Mediacenter = ({route, navigation}) => {
               <TouchableOpacity
                 onPress={() => funExpand(LibraryCategories.PHOTOS)}
                 style={MediacenterStyles.innerView}>
-                <View style={[MediacenterStyles.mainIconTxt]}>
-                  <View style={[MediacenterStyles.iconTxt]}>
-                    <Icon
-                      name={
-                        pExpanded === true
-                          ? IconNames.CHEVRONDOWN
-                          : IconNames.CHEVRONFORWARD
-                      }
-                      size={IconSizes.SMALL}
-                      color={Colors.shadow}
-                      style={MediacenterStyles.forwardIcon}
-                    />
+                <View style={MediacenterStyles.MainIconsContainer}>
+                  <View style={MediacenterStyles.iconTxt}>
                     <Image
                       source={require('../../assets/Images/recent.png')}
                       style={MediacenterStyles.forwardIcon}
@@ -237,7 +227,21 @@ const Mediacenter = ({route, navigation}) => {
                       {Strings.RECENTLYVIEWD}
                     </Text>
                   </View>
+
+                  <View>
+                    <Icon
+                      name={
+                        pExpanded === true
+                          ? IconNames.CHEVRONUPOUTLINE
+                          : IconNames.CHEVRONDOWN
+                      }
+                      size={IconSizes.SMALL}
+                      color={Colors.shadow}
+                      style={MediacenterStyles.forwardIcon}
+                    />
+                  </View>
                 </View>
+
                 <View style={MediacenterStyles.borderLine} />
               </TouchableOpacity>
             </CollapseHeader>
@@ -250,18 +254,8 @@ const Mediacenter = ({route, navigation}) => {
             <CollapseHeader>
               <TouchableOpacity
                 onPress={() => funExpand(LibraryCategories.GALLERY)}>
-                <View style={MediacenterStyles.mainIconTxt}>
+                <View style={MediacenterStyles.MainIconsContainer}>
                   <View style={MediacenterStyles.iconTxt}>
-                    <Icon
-                      name={
-                        GalleryExpanded === true
-                          ? IconNames.CHEVRONDOWN
-                          : IconNames.CHEVRONFORWARD
-                      }
-                      size={IconSizes.SMALL}
-                      color={Colors.shadow}
-                      style={MediacenterStyles.forwardIcon}
-                    />
                     <Image
                       source={require('../../assets/Images/GalleryLib.png')}
                       style={MediacenterStyles.forwardIcon}
@@ -270,7 +264,21 @@ const Mediacenter = ({route, navigation}) => {
                       {Strings.GALLERY} ({galleryAttachments?.length})
                     </Text>
                   </View>
+
+                  <View>
+                    <Icon
+                      name={
+                        GalleryExpanded === true
+                          ? IconNames.CHEVRONUPOUTLINE
+                          : IconNames.CHEVRONDOWN
+                      }
+                      size={IconSizes.SMALL}
+                      color={Colors.shadow}
+                      style={MediacenterStyles.forwardIcon}
+                    />
+                  </View>
                 </View>
+
                 <View style={MediacenterStyles.borderLine} />
               </TouchableOpacity>
             </CollapseHeader>
@@ -283,11 +291,18 @@ const Mediacenter = ({route, navigation}) => {
                         {galleryAttachments?.slice(0, 6).map((items, index) => (
                           <View style={{paddingHorizontal: 4}} key={index}>
                             <TouchableOpacity
-                              onPress={() => NavigateToImage(items, index)}>
-                              <WoListAttachments
-                                key={items}
-                                data={items}
-                                navigation={navigation}
+                              onPress={() => NavigateToImage(data, index)}>
+                              <Image
+                                key={data.id}
+                                source={
+                                  data?.thumbnail.includes('base64')
+                                    ? {uri: data?.thumbnail}
+                                    : {
+                                        uri: `data:${data.file_type};base64,${data.thumbnail}`,
+                                      }
+                                }
+                                // source={{uri: data.thumbnail}}
+                                style={Workorderstyles.mediaImageStyle}
                               />
                             </TouchableOpacity>
                           </View>
@@ -319,11 +334,16 @@ const Mediacenter = ({route, navigation}) => {
                           {chunk.map((items, index) => (
                             <View style={{paddingHorizontal: 4}} key={index}>
                               <TouchableOpacity
-                                onPress={() => NavigateToImage(items, index)}>
-                                <WoListAttachments
-                                  key={items}
-                                  data={items}
-                                  navigation={navigation}
+                                onPress={() => NavigateToImage(it, index)}>
+                                <Image
+                                  source={
+                                    it?.thumbnail.includes('base64')
+                                      ? {uri: it?.thumbnail}
+                                      : {
+                                          uri: `data:${it.file_type};base64,${it.thumbnail}`,
+                                        }
+                                  }
+                                  style={Workorderstyles.mediaImageStyle}
                                 />
                               </TouchableOpacity>
                             </View>
@@ -355,18 +375,8 @@ const Mediacenter = ({route, navigation}) => {
             <CollapseHeader>
               <TouchableOpacity
                 onPress={() => funExpand(LibraryCategories.DOCS)}>
-                <View style={MediacenterStyles.mainIconTxt}>
+                <View style={MediacenterStyles.MainIconsContainer}>
                   <View style={MediacenterStyles.iconTxt}>
-                    <Icon
-                      name={
-                        dExpanded === true
-                          ? IconNames.CHEVRONDOWN
-                          : IconNames.CHEVRONFORWARD
-                      }
-                      size={IconSizes.SMALL}
-                      color={Colors.shadow}
-                      style={MediacenterStyles.forwardIcon}
-                    />
                     <Image
                       source={require('../../assets/Images/DocumentLib.png')}
                       style={MediacenterStyles.forwardIcon}
@@ -374,6 +384,19 @@ const Mediacenter = ({route, navigation}) => {
                     <Text style={MediacenterStyles.typeText}>
                       {Strings.DOCUMENTS} ({docAttachments?.length})
                     </Text>
+                  </View>
+
+                  <View>
+                    <Icon
+                      name={
+                        dExpanded === true
+                          ? IconNames.CHEVRONUPOUTLINE
+                          : IconNames.CHEVRONDOWN
+                      }
+                      size={IconSizes.SMALL}
+                      color={Colors.shadow}
+                      style={MediacenterStyles.forwardIcon}
+                    />
                   </View>
                 </View>
               </TouchableOpacity>
@@ -388,11 +411,11 @@ const Mediacenter = ({route, navigation}) => {
                         {docAttachments.slice(0, 6).map((docitem, index) => (
                           <View style={{paddingHorizontal: 3}} key={index}>
                             <TouchableOpacity
-                              onPress={() => NavigateToImage(docitem, index)}>
-                              <WoListAttachments
-                                key={docitem}
-                                data={docitem}
-                                navigation={navigation}
+                              onPress={() => NavigateToImage(data, index)}>
+                              <Image
+                                key={data.id}
+                                source={{uri: data.thumbnail}}
+                                style={Workorderstyles.mediaImageStyle}
                               />
                             </TouchableOpacity>
                           </View>
@@ -423,11 +446,10 @@ const Mediacenter = ({route, navigation}) => {
                           {chunk.map((docitem, index) => (
                             <View style={{paddingHorizontal: 3}} key={index}>
                               <TouchableOpacity
-                                onPress={() => NavigateToImage(docitem, index)}>
-                                <WoListAttachments
-                                  key={docitem}
-                                  data={docitem}
-                                  navigation={navigation}
+                                onPress={() => NavigateToImage(it, index)}>
+                                <Image
+                                  source={{uri: it.thumbnail}}
+                                  style={Workorderstyles.mediaImageStyle}
                                 />
                               </TouchableOpacity>
                             </View>
@@ -458,7 +480,9 @@ const Mediacenter = ({route, navigation}) => {
             onToggle={isExpanded => setwExpanded(isExpanded)}>
             <CollapseHeader>
               <TouchableOpacity onPress={() => funExpand('WORKORDERHIST')}>
-                <View style={MediacenterStyles.mainIconTxt}>
+                <View style={MediacenterStyles.MainIconsContainer}>
+
+
                   <View style={MediacenterStyles.iconTxt}>
                     <Icon
                       name={
@@ -470,7 +494,7 @@ const Mediacenter = ({route, navigation}) => {
                       color={Colors.shadow}
                       style={MediacenterStyles.forwardIcon}
                     />
-                    <Image
+                 <Image
                       source={require('../../assets/Images/DocumentLib.png')}
                       style={MediacenterStyles.forwardIcon}
                     />
@@ -478,6 +502,20 @@ const Mediacenter = ({route, navigation}) => {
                       {'Work Order History'} ({previousWorkorders?.length ?? 0})
                     </Text>
                   </View>
+
+                  <View>
+                    <Icon
+                      name={
+                        wExpanded === true
+                          ? IconNames.CHEVRONUPOUTLINE
+                          :  IconNames.CHEVRONDOWN 
+                      }
+                      size={IconSizes.SMALL}
+                      color={Colors.shadow}
+                      style={MediacenterStyles.forwardIcon}
+                    />
+                  </View>
+
                 </View>
               </TouchableOpacity>
               <View style={MediacenterStyles.borderLine} />
@@ -487,7 +525,7 @@ const Mediacenter = ({route, navigation}) => {
                 {loading === false ? (
                   <WorkorderList
                     workorderList={previousWorkorders}
-                    params={{...route?.params, cookies: true}}
+                    params={{ ...route?.params, cookies: true }}
                     navigation={navigation}
                   />
                 ) : (

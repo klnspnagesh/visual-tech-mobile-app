@@ -6,7 +6,9 @@ import {
   paddingValues,
   FlexProps,
   alignProps,
+  JustifyContentProps
 } from '../../utils/Values';
+
 
 const MediacenterStyles = StyleSheet.create({
   header1: {
@@ -27,8 +29,24 @@ const MediacenterStyles = StyleSheet.create({
     borderBottomWidth: 2,
   },
   forwardIcon: {marginTop: 2, marginLeft: 4},
-  iconTxt: {flexDirection: FlexProps.DIRECTIONROW},
-  mainIconTxt: {flexDirection: FlexProps.DIRECTIONROW},
+  
+  iconTxt: {
+    display:'flex',
+    flexDirection:'row',
+    jusutifyContent:'center'
+  },
+  mainIconTxt: {
+    display:JustifyContentProps.FLEX,
+    jusutifyContent:JustifyContentProps.SPACEBETWEEN,
+    flexDirection:FlexProps.DIRECTIONROW,
+  },
+
+  MainIconsContainer:{
+    display:'flex',
+    justifyContent:'space-between',
+    flexDirection:'row'
+  },
+  
   bottomLine: {height: 10},
   bottomLineTop: {marginBottom: 80},
   text: {
