@@ -64,6 +64,7 @@ export const IconSizes = {
   EXTRALARGE: 60,
   SIZE40: 40,
   SIZE30: 30,
+  ICONFIGMA: 24,
 };
 
 export const IconNames = {

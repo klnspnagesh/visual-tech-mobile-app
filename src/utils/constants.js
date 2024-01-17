@@ -278,6 +278,8 @@ export const BottomTabValues = {
   Media_Focused: 'book',
   Media_NotFocused: 'book-outline',
   DeviceId: 'DeviceId',
+  Document: 'document',
+  Document_NotFocused: 'document-outline',
 };
 
 export const equipement_type = [
