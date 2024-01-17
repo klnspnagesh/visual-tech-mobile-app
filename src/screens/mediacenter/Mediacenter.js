@@ -28,6 +28,7 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import Header from '../../components/molecules/Header';
 import {CommunicationsStyles} from '../communication/CommunicationStyles';
 import WorkorderList from '../workorder/workorder/WorkorderList';
+import WoListAttachments from '../workorder/workorder/WoListAttachments';
 
 const Mediacenter = ({route, navigation}) => {
   const isFocused = useIsFocused();
@@ -51,6 +52,7 @@ const Mediacenter = ({route, navigation}) => {
   const [galleryAttachments, setGalleryAttachments] = React.useState('');
   const [docAttachments, setDocAttachments] = React.useState('');
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
+  const [docViewExpanded, setdocViewExpanded] = React.useState(false);
   const [previousWorkorders, setPreviousWorkorders] = React.useState('');
 
   const funExpand = item => {
@@ -133,9 +135,9 @@ const Mediacenter = ({route, navigation}) => {
     const EWDateL = await getUserFromStorageAsync('EWDate');
     const LSDateL = await getUserFromStorageAsync('LSDate');
 
-    const res = await getPreviousWoList(user);
+    // const res = await getPreviousWoList(user);
 
-    setPreviousWorkorders(res?.PreviousWorkorders);
+    // setPreviousWorkorders(res?.PreviousWorkorders);
 
     const response = await workorderListAsync(
       user,
@@ -206,7 +208,6 @@ const Mediacenter = ({route, navigation}) => {
         navigation={navigation}
       />
       <View style={MediacenterStyles.subView} />
-
       {!loading ? (
         <ScrollView>
           <Collapse
@@ -279,29 +280,20 @@ const Mediacenter = ({route, navigation}) => {
                   <View style={Workorderstyles.imagesView}>
                     {galleryAttachments?.length > 0 && (
                       <View style={Workorderstyles.apiImage}>
-                        {galleryAttachments?.slice(0, 5).map((data, index) => (
-                          <View
-                            style={Workorderstyles.mediaimageLeft}
-                            key={index}>
+                        {galleryAttachments?.slice(0, 6).map((items, index) => (
+                          <View style={{paddingHorizontal: 4}} key={index}>
                             <TouchableOpacity
-                              onPress={() => NavigateToImage(data, index)}>
-                              <Image
-                                key={data.id}
-                                source={
-                                  data?.thumbnail.includes('base64')
-                                    ? {uri: data?.thumbnail}
-                                    : {
-                                        uri: `data:${data.file_type};base64,${data.thumbnail}`,
-                                      }
-                                }
-                                // source={{uri: data.thumbnail}}
-                                style={Workorderstyles.mediaImageStyle}
+                              onPress={() => NavigateToImage(items, index)}>
+                              <WoListAttachments
+                                key={items}
+                                data={items}
+                                navigation={navigation}
                               />
                             </TouchableOpacity>
                           </View>
                         ))}
                         <View>
-                          {galleryAttachments?.length > 5 &&
+                          {galleryAttachments?.length > 6 &&
                             !imageViewExpanded && (
                               <TouchableOpacity
                                 onPress={() => setimageViewExpanded(true)}
@@ -317,28 +309,21 @@ const Mediacenter = ({route, navigation}) => {
                     )}
                   </View>
                 )}
-                {imageViewExpanded && galleryAttachments?.length > 5 && (
+                {imageViewExpanded && galleryAttachments?.length > 6 && (
                   <View style={Workorderstyles.expandimagetagView}>
-                    {chunkArray(galleryAttachments?.slice(5), 5).map(
+                    {chunkArray(galleryAttachments?.slice(6), 6).map(
                       (chunk, rowIndex) => (
                         <View
                           key={rowIndex}
                           style={Workorderstyles.secondimgExpanded}>
-                          {chunk.map((it, index) => (
-                            <View
-                              style={Workorderstyles.newSubView}
-                              key={it.ID}>
+                          {chunk.map((items, index) => (
+                            <View style={{paddingHorizontal: 4}} key={index}>
                               <TouchableOpacity
-                                onPress={() => NavigateToImage(it, index)}>
-                                <Image
-                                  source={
-                                    it?.thumbnail.includes('base64')
-                                      ? {uri: it?.thumbnail}
-                                      : {
-                                          uri: `data:${it.file_type};base64,${it.thumbnail}`,
-                                        }
-                                  }
-                                  style={Workorderstyles.mediaImageStyle}
+                                onPress={() => NavigateToImage(items, index)}>
+                                <WoListAttachments
+                                  key={items}
+                                  data={items}
+                                  navigation={navigation}
                                 />
                               </TouchableOpacity>
                             </View>
@@ -400,24 +385,22 @@ const Mediacenter = ({route, navigation}) => {
                   <View style={Workorderstyles.imagesView}>
                     {docAttachments?.length > 0 && (
                       <View style={Workorderstyles.apiImage}>
-                        {docAttachments.slice(0, 5).map((data, index) => (
-                          <View
-                            style={Workorderstyles.mediaimageLeft}
-                            key={index}>
+                        {docAttachments.slice(0, 6).map((docitem, index) => (
+                          <View style={{paddingHorizontal: 3}} key={index}>
                             <TouchableOpacity
-                              onPress={() => NavigateToImage(data, index)}>
-                              <Image
-                                key={data.id}
-                                source={{uri: data.thumbnail}}
-                                style={Workorderstyles.mediaImageStyle}
+                              onPress={() => NavigateToImage(docitem, index)}>
+                              <WoListAttachments
+                                key={docitem}
+                                data={docitem}
+                                navigation={navigation}
                               />
                             </TouchableOpacity>
                           </View>
                         ))}
                         <View>
-                          {docAttachments?.length > 5 && !imageViewExpanded && (
+                          {docAttachments?.length > 6 && !docViewExpanded && (
                             <TouchableOpacity
-                              onPress={() => setimageViewExpanded(true)}
+                              onPress={() => setdocViewExpanded(true)}
                               style={Workorderstyles.newView}>
                               <Image
                                 source={require('../../assets/Images/elipsehorizontal.png')}
@@ -430,22 +413,21 @@ const Mediacenter = ({route, navigation}) => {
                     )}
                   </View>
                 )}
-                {imageViewExpanded && docAttachments.length > 5 && (
+                {docViewExpanded && docAttachments.length > 6 && (
                   <View style={Workorderstyles.expandimagetagView}>
-                    {chunkArray(docAttachments?.slice(3), 3).map(
+                    {chunkArray(docAttachments?.slice(6), 6).map(
                       (chunk, rowIndex) => (
                         <View
                           key={rowIndex}
                           style={Workorderstyles.secondimgExpanded}>
-                          {chunk.map((it, index) => (
-                            <View
-                              style={Workorderstyles.newSubView}
-                              key={it.ID}>
+                          {chunk.map((docitem, index) => (
+                            <View style={{paddingHorizontal: 3}} key={index}>
                               <TouchableOpacity
-                                onPress={() => NavigateToImage(it, index)}>
-                                <Image
-                                  source={{uri: it.thumbnail}}
-                                  style={Workorderstyles.mediaImageStyle}
+                                onPress={() => NavigateToImage(docitem, index)}>
+                                <WoListAttachments
+                                  key={docitem}
+                                  data={docitem}
+                                  navigation={navigation}
                                 />
                               </TouchableOpacity>
                             </View>
@@ -453,9 +435,9 @@ const Mediacenter = ({route, navigation}) => {
                         </View>
                       ),
                     )}
-                    {imageViewExpanded === true && (
+                    {docViewExpanded === true && (
                       <TouchableOpacity
-                        onPress={() => setimageViewExpanded(false)}
+                        onPress={() => setdocViewExpanded(false)}
                         style={Workorderstyles.newView}>
                         <Icon
                           name="chevron-up-outline"
@@ -471,7 +453,7 @@ const Mediacenter = ({route, navigation}) => {
             </CollapseBody>
           </Collapse>
 
-          <Collapse
+          {/* <Collapse
             isExpanded={wExpanded}
             onToggle={isExpanded => setwExpanded(isExpanded)}>
             <CollapseHeader>
@@ -513,7 +495,7 @@ const Mediacenter = ({route, navigation}) => {
                 )}
               </View>
             </CollapseBody>
-          </Collapse>
+          </Collapse> */}
 
           <View style={MediacenterStyles.bottomLineTop} />
         </ScrollView>
