@@ -286,7 +286,7 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
       }
       const result = workflows.map(workflow => {
         const stepsMissing = workflow.Workflows_steps.filter(
-          step => step.required && !checkStepRules(step),
+          step => step.step_required && !checkStepRules(step),
         ).map(step => step.name);
         return {
           work_order_workflow_id: workflow.work_order_workflow_id,

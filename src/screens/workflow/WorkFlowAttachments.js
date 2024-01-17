@@ -7,8 +7,10 @@ import {FlexProps, IconNames, IconSizes} from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
+import TagItems from '../workorder/workorder/tags/TagItems';
 
 const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
+  console.log(media, 'line12');
   const CustNo = route.params.custNo;
   const [imagedata, setimagedata] = React.useState(media);
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
@@ -32,8 +34,8 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
   }
 
   const NavigateToImage = (it, index) => {
-    // setImageModalVisible(true);
-    setOriginalAndCompressedModalVisible(true);
+    setImageModalVisible(true);
+    // setOriginalAndCompressedModalVisible(true);
     setImageindex(index);
     SetWoImage(it);
   };
@@ -133,8 +135,21 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                     <TouchableOpacity
                       key={it.ID}
                       onPress={() => NavigateToImage(it)}>
+                      {/* source={
+                                  data?.thumbnail.includes('base64')
+                                    ? {uri: data?.thumbnail}
+                                    : {
+                                        uri: `data:${data.file_type};base64,${data.thumbnail}`,
+                                      }
+                                } */}
                       <Image
-                        source={{uri: it.thumbnail}}
+                        source={
+                          it?.thumbnail.includes('base64')
+                            ? {uri: it?.thumbnail}
+                            : {
+                                uri: `data:${it.file_type};base64,${it.thumbnail}`,
+                              }
+                        }
                         style={WorkFlowStyles.stepattachment}
                       />
                     </TouchableOpacity>

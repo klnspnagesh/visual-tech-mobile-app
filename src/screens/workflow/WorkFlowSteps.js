@@ -89,7 +89,7 @@ const WorkFlowSteps = ({
   jobStatus,
   itemEquipmets,
 }) => {
-  console.log(itemEquipmets, 'itemEquipmets');
+  console.log(item, 'itemEquipmets');
   const [workflownotes, setworkflownotes] = React.useState(
     workorder_workflow_step_notes,
   );
@@ -599,7 +599,7 @@ const WorkFlowSteps = ({
                         <Text style={WorkflowLatestStyles.StepName}>
                           {item.name}
                         </Text>
-                        {item?.required && (
+                        {item?.step_required && (
                           <Text style={WorkFlowStyles.required}>*</Text>
                         )}
                       </View>
@@ -780,7 +780,7 @@ const WorkFlowSteps = ({
                           {item.name}
                         </Text>
 
-                        {item?.required && (
+                        {item?.step_required && (
                           <Text style={WorkFlowStyles.required}>*</Text>
                         )}
                       </View>
@@ -789,16 +789,16 @@ const WorkFlowSteps = ({
                 </View>
 
                 <View style={WorkFlowStyles.nameStyle}>
-                  {item?.image_required === 1 && (
-                    <TouchableOpacity onPress={handleAttachModal}>
-                      <View style={WorkFlowStyles.userIconView}>
-                        <Image
-                          source={USER_ICON}
-                          style={WorkFlowStyles.usericon}
-                        />
-                      </View>
-                    </TouchableOpacity>
-                  )}
+                  {/* {item?.image_required === 1 && ( */}
+                  <TouchableOpacity onPress={handleAttachModal}>
+                    <View style={WorkFlowStyles.userIconView}>
+                      <Image
+                        source={USER_ICON}
+                        style={WorkFlowStyles.usericon}
+                      />
+                    </View>
+                  </TouchableOpacity>
+                  {/* )} */}
 
                   {/* {item.note_required === true ? ( */}
                   <View>
@@ -999,7 +999,7 @@ const WorkFlowSteps = ({
                           {item.name}
                         </Text>
 
-                        {item?.required && (
+                        {item?.step_required && (
                           <Text style={WorkFlowStyles.required}>*</Text>
                         )}
 
@@ -1015,16 +1015,16 @@ const WorkFlowSteps = ({
                 </View>
 
                 <View style={WorkFlowStyles.nameStyle}>
-                  {item?.image_required === 1 && (
-                    <TouchableOpacity onPress={handleAttachModal}>
-                      <View style={WorkFlowStyles.userIconView}>
-                        <Image
-                          source={USER_ICON}
-                          style={WorkFlowStyles.usericon}
-                        />
-                      </View>
-                    </TouchableOpacity>
-                  )}
+                  {/* {item?.image_required === 1 && ( */}
+                  <TouchableOpacity onPress={handleAttachModal}>
+                    <View style={WorkFlowStyles.userIconView}>
+                      <Image
+                        source={USER_ICON}
+                        style={WorkFlowStyles.usericon}
+                      />
+                    </View>
+                  </TouchableOpacity>
+                  {/* )} */}
                   <View>
                     {localdbnotes?.length === 0 ? (
                       <TouchableOpacity
@@ -1190,7 +1190,7 @@ const WorkFlowSteps = ({
                           {item.name}
                         </Text>
 
-                        {item?.required && (
+                        {item?.step_required && (
                           <Text style={WorkFlowStyles.required}>*</Text>
                         )}
                         <TouchableOpacity>
@@ -1208,16 +1208,16 @@ const WorkFlowSteps = ({
                 </View>
 
                 <View style={WorkFlowStyles.nameStyle}>
-                  {item?.image_required === 1 && (
-                    <TouchableOpacity onPress={handleAttachModal}>
-                      <View style={WorkFlowStyles.userIconView}>
-                        <Image
-                          source={USER_ICON}
-                          style={WorkFlowStyles.usericon}
-                        />
-                      </View>
-                    </TouchableOpacity>
-                  )}
+                  {/* {item?.image_required === 1 && ( */}
+                  <TouchableOpacity onPress={handleAttachModal}>
+                    <View style={WorkFlowStyles.userIconView}>
+                      <Image
+                        source={USER_ICON}
+                        style={WorkFlowStyles.usericon}
+                      />
+                    </View>
+                  </TouchableOpacity>
+                  {/* )} */}
                   <View>
                     {localdbnotes.length === 0 ? (
                       <TouchableOpacity
@@ -1382,7 +1382,7 @@ const WorkFlowSteps = ({
                         <Text style={WorkflowLatestStyles.StepName}>
                           {item.name}
                         </Text>
-                        {item?.required && (
+                        {item?.step_required && (
                           <Text style={WorkFlowStyles.required}>*</Text>
                         )}
                       </View>
@@ -1391,16 +1391,16 @@ const WorkFlowSteps = ({
                 </View>
 
                 <View style={WorkFlowStyles.nameStyle}>
-                  {item?.image_required === 1 && (
-                    <TouchableOpacity onPress={handleAttachModal}>
-                      <View style={WorkFlowStyles.userIconView}>
-                        <Image
-                          source={USER_ICON}
-                          style={WorkFlowStyles.usericon}
-                        />
-                      </View>
-                    </TouchableOpacity>
-                  )}
+                  {/* {item?.image_required === 1 && ( */}
+                  <TouchableOpacity onPress={handleAttachModal}>
+                    <View style={WorkFlowStyles.userIconView}>
+                      <Image
+                        source={USER_ICON}
+                        style={WorkFlowStyles.usericon}
+                      />
+                    </View>
+                  </TouchableOpacity>
+                  {/* )} */}
                   {/* {item.note_required === true ? ( */}
                   <View>
                     {localdbnotes?.length === 0 ? (
@@ -1603,7 +1603,7 @@ const WorkFlowSteps = ({
                         <Text style={WorkflowLatestStyles.StepName}>
                           {item.name}
                         </Text>
-                        {item?.required && (
+                        {item?.step_required && (
                           <Text style={WorkFlowStyles.required}>*</Text>
                         )}
                       </View>
@@ -1619,16 +1619,16 @@ const WorkFlowSteps = ({
 
                 <View style={WorkFlowStyles.nameStyle}>
                   {/* {item.image_required === true ? ( */}
-                  {item?.image_required === 1 && (
-                    <TouchableOpacity onPress={handleAttachModal}>
-                      <View style={WorkFlowStyles.userIconView}>
-                        <Image
-                          source={USER_ICON}
-                          style={WorkFlowStyles.usericon}
-                        />
-                      </View>
-                    </TouchableOpacity>
-                  )}
+                  {/* {item?.image_required === 1 && ( */}
+                  <TouchableOpacity onPress={handleAttachModal}>
+                    <View style={WorkFlowStyles.userIconView}>
+                      <Image
+                        source={USER_ICON}
+                        style={WorkFlowStyles.usericon}
+                      />
+                    </View>
+                  </TouchableOpacity>
+                  {/* )} */}
                   <View>
                     {localdbnotes?.length === 0 ? (
                       <TouchableOpacity
@@ -1847,7 +1847,7 @@ const WorkFlowSteps = ({
                         <Text style={WorkflowLatestStyles.StepName}>
                           {item.name}
                         </Text>
-                        {item?.required && (
+                        {item?.step_required && (
                           <Text style={WorkFlowStyles.required}>*</Text>
                         )}
                       </View>

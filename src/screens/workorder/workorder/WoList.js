@@ -190,10 +190,10 @@ const WoList = ({item, params, navigation}) => {
                 </View>
               </View>
               <View style={Workorderstyles.mBordView}>
-                <Image
+                {/* <Image
                   source={require('../../../assets/Images/MBoard.png')}
                   style={Workorderstyles.mBordImg}
-                />
+                /> */}
                 <TouchableOpacity
                   style={Workorderstyles.statusTouchableOpacity}
                   onPress={() => setwoViewExpanded(!woViewExpanded)}>

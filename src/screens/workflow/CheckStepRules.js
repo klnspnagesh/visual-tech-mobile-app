@@ -1,6 +1,7 @@
 export const checkStepRules = item => {
+  console.log(item, 'line2');
   if (
-    item.required &&
+    item.step_required &&
     (item.note_required ? item.notes.length > 0 : true) &&
     (item.image_required ? item.attachment_list.length > 0 : true) &&
     // (item.share_customeritem ? item.resallowCustomerView : true) &&
@@ -18,7 +19,7 @@ export const checkStepRules = item => {
   ) {
     return true;
   } else if (
-    !item.required &&
+    !item.step_required &&
     (item.note_required ? item.notes.length > 0 : true) &&
     (item.image_required ? item.attachment_list.length > 0 : true) &&
     // (item.share_customeritem ? item.resallowCustomerView : true) &&
