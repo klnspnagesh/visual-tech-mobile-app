@@ -163,7 +163,6 @@ const EquipmentInfoStyles = StyleSheet.create({
   dropdown: {
     height: 40,
     marginHorizontal: 10,
-    backgroundColor: Colors.inptContainerColor,
     justifyContent: JustifyContentProps.FLEXSTART,
     borderRadius: 7,
     alignItems: alignProps.ITEMSCENTER,
@@ -240,7 +239,6 @@ const EquipmentInfoStyles = StyleSheet.create({
     marginTop: 5,
     fontSize: 18,
     color: Colors.black,
-    fontWeight: FontWeight.BOLD,
     marginLeft: 100,
   },
   lastServicedText: {
@@ -267,7 +265,6 @@ const EquipmentInfoStyles = StyleSheet.create({
     marginTop: 5,
     fontSize: 18,
     color: Colors.black,
-    fontWeight: FontWeight.BOLD,
     marginLeft: 100,
   },
   headingText: {
