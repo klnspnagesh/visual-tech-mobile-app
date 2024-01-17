@@ -149,7 +149,6 @@ const WorkFlowSteps = ({
 
   const getWorkOrdersDetails = React.useCallback(async () => {
     const responseWorkFlows = await getWorkFlowsAsync(sono);
-    console.log(responseWorkFlows, 'responseWorkFlows');
     const source =
       responseWorkFlows?.data?.workorder_workflow
         .find(
@@ -441,7 +440,6 @@ const WorkFlowSteps = ({
   };
 
   const refreshnewEquipment = equipment => {
-    console.log(equipment, 'equipmentline447');
     setaddedEquipment(equipment?.data);
   };
   const startListening = async () => {

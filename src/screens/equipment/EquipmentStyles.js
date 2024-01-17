@@ -233,7 +233,6 @@ export const EquipmentStyles = StyleSheet.create({
   srNoView: {flexDirection: FlexProps.DIRECTIONROW, marginTop: 3},
   srNoTxt: {
     marginRight: 5,
-    // marginTop: 3,
     fontSize: 14,
     fontFamily: FontsFamily.SOFIAPRO,
     letterSpacing: 1,

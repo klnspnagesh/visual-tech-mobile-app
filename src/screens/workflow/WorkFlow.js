@@ -224,12 +224,13 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
   const getWorkFlows = React.useCallback(async () => {
     getWorkFlowsAsync(sono)
       .then(woresult => {
-        console.log(woresult, 'line216');
         setworkflows(woresult?.data?.workorder_workflow);
         setLoading(false);
       })
       .catch(error => {});
   }, [sono]);
+
+  //This will be used for Offline functionality in future
   // const getWoResponse = React.useCallback(async () => {
   //   await woresponse(sono)
   //     .then(woresult => {
@@ -461,6 +462,7 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
                           </TouchableOpacity>
                         )}
                     </View>
+
                     {tagViewExpanded[it.workflow_id] && it.tags.length > 4 && (
                       <View style={WorkFlowStyles.tagsexpand}>
                         {chunkArray(it.tags.slice(4), 4).map(
@@ -510,6 +512,17 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
                       </View>
                     )}
                   </View>
+                  <View>
+                    {it?.Equipments?.map((item, eindex) => (
+                      <EquipmentCard
+                        key={eindex}
+                        item={item}
+                        index={eindex}
+                        navigation={navigation}
+                        route={route}
+                      />
+                    ))}
+                  </View>
                   {expandedLabel.includes(it?.work_order_workflow_id) && (
                     <View style={WorkFlowStyles.labelStyle}>
                       {it.Workflows_steps.map(item => (
@@ -535,18 +548,6 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
                       ))}
                     </View>
                   )}
-
-                  <View>
-                    {it?.Equipments?.map((item, eindex) => (
-                      <EquipmentCard
-                        key={eindex}
-                        item={item}
-                        index={eindex}
-                        navigation={navigation}
-                        route={route}
-                      />
-                    ))}
-                  </View>
                 </View>
               ))}
               <View

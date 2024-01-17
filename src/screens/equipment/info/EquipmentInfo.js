@@ -4,7 +4,6 @@ import EquipmentInfoStyles from './EquipmentInfoStyles';
 import EquipementUI from '../EquipementUI';
 
 const EquipmentInfo = ({route}) => {
-  console.log(route, 'roureeqip');
   const data = route?.params?.params ? route?.params?.params : route?.params;
   const equipmentTypeFun = async () => {
     try {

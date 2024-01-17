@@ -300,9 +300,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     DetailsScriptsFun,
   ]);
 
-  const refreshnewEquipment = equipment => {
-    console.log(equipment, 'equipmentline447');
-  };
+  const refreshnewEquipment = equipment => {};
 
   function chunkArray(arr, size) {
     const chunkedArr = [];
@@ -650,20 +648,27 @@ const WorkOrderDetails = ({route, navigation}) => {
               WoData?.WorkOrderDetails &&
               workOrderList?.length > 0 ? (
                 <View>
-                  {workOrderList?.slice(0, 3).map((item, index) => (
-                    <EquipmentCard
-                      key={index}
-                      item={item}
-                      index={index}
-                      woViewExpanded
-                      handlerClick={handlerClick}
-                      handlerLongClick={handlerLongClick}
-                      navigation={navigation}
-                      woId={sono}
-                      uId={id}
-                      route={route}
-                    />
-                  ))}
+                  {console.log(workOrderList, 'workOrderList')}
+                  {workOrderList
+                    ?.sort(
+                      (a, b) =>
+                        new Date(b.created_date) - new Date(a.created_date),
+                    )
+                    .slice(0, 3)
+                    .map((item, index) => (
+                      <EquipmentCard
+                        key={index}
+                        item={item}
+                        index={index}
+                        woViewExpanded
+                        handlerClick={handlerClick}
+                        handlerLongClick={handlerLongClick}
+                        navigation={navigation}
+                        woId={sono}
+                        uId={id}
+                        route={route}
+                      />
+                    ))}
                 </View>
               ) : (
                 <Text style={WoDetailsStyles.noeqptTxt}>

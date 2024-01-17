@@ -190,14 +190,14 @@ const WoList = ({item, params, navigation}) => {
                 </View>
               </View>
               <View style={Workorderstyles.mBordView}>
-                {/* <Image
-                  source={require('../../../assets/Images/MBoard.png')}
+                <Image
+                  source={require('../../../assets/Images/Memory-Board_outlined_Main.png')}
                   style={Workorderstyles.mBordImg}
-                /> */}
+                />
                 <TouchableOpacity
                   style={Workorderstyles.statusTouchableOpacity}
                   onPress={() => setwoViewExpanded(!woViewExpanded)}>
-                  <Icon
+                  {/* <Icon
                     name={
                       woViewExpanded === true
                         ? Strings.ARROWUP
@@ -205,7 +205,15 @@ const WoList = ({item, params, navigation}) => {
                     }
                     size={IconSizes.MEDIUM}
                     color={Colors.black2}
-                    style={Workorderstyles.lastIconView}
+                    style={Workorderstyles.unCollapseIconFigma}
+                  /> */}
+                  <Image
+                    source={
+                      woViewExpanded === true
+                        ? require('../../../assets/Images/chevron_rounded_main.png')
+                        : require('../../../assets/Images/chevron_rounded_main2.png')
+                    }
+                    style={Workorderstyles.unCollapseIconFigma}
                   />
                 </TouchableOpacity>
               </View>
@@ -258,11 +266,9 @@ const WoList = ({item, params, navigation}) => {
                 {item?.Customer?.id === undefined ||
                 item?.Customer?.id === 0 ? (
                   <TouchableOpacity>
-                    <Icon
-                      name="person"
-                      size={IconSizes.SMALL}
-                      color={Colors.black4}
-                      style={Workorderstyles.iconsStyle}
+                    <Image
+                      source={require('../../../assets/Images/User_main_fill.png')}
+                      style={Workorderstyles.personIconFigma}
                     />
                   </TouchableOpacity>
                 ) : (
@@ -276,11 +282,15 @@ const WoList = ({item, params, navigation}) => {
                       setLatitude(item?.Customer?.latitude || '38.8951');
                       setLongitude(item?.Customer?.longitude || '-77.0364');
                     }}>
-                    <Icon
+                    {/* <Icon
                       name="person"
                       size={IconSizes.SMALL}
                       color={Colors.black2}
                       style={Workorderstyles.iconsStyle}
+                    /> */}
+                    <Image
+                      source={require('../../../assets/Images/User_main_fill.png')}
+                      style={Workorderstyles.personIconFigma}
                     />
                   </TouchableOpacity>
                 )}
@@ -291,29 +301,36 @@ const WoList = ({item, params, navigation}) => {
                         `google.navigation:q=${item.Customer.latitude}+${item.Customer.longitude}`,
                       )
                     }>
-                    <Icon
-                      name="location"
-                      size={IconSizes.SMALL}
-                      color={Colors.black2}
-                      style={Workorderstyles.iconsStyle}
+                    <Image
+                      source={require('../../../assets/Images/location_main.png')}
+                      style={Workorderstyles.locationIconFigma}
                     />
                   </TouchableOpacity>
                 ) : (
                   <TouchableOpacity>
-                    <Icon
+                    {/* <Icon
                       name="location"
                       size={IconSizes.SMALL}
                       color={Colors.black4}
                       style={Workorderstyles.iconsStyle}
+                    /> */}
+
+                    <Image
+                      source={require('../../../assets/Images/Navigation-Button.png')}
+                      style={Workorderstyles.locationIconFigma}
                     />
                   </TouchableOpacity>
                 )}
                 <TouchableOpacity onPress={() => shareFun(item)}>
-                  <Icon
+                  {/* <Icon
                     name="share-social"
                     size={IconSizes.SMALL}
                     color={Colors.black2}
                     style={Workorderstyles.iconsStyle}
+                  /> */}
+                  <Image
+                    source={require('../../../assets/Images/share.png')}
+                    style={Workorderstyles.shareIconFigma}
                   />
                 </TouchableOpacity>
               </View>

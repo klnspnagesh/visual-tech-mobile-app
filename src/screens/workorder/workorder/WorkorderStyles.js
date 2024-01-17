@@ -316,6 +316,39 @@ const Workorderstyles = StyleSheet.create({
     width: 23,
     marginTop: 6,
   },
+  personIconFigma: {
+    marginTop: 1,
+    width: 25.5,
+    height: 25.5,
+
+    flex: 0,
+    flexGrow: 0,
+    right: '50.88%',
+  },
+  locationIconFigma: {
+    width: 24,
+    height: 24,
+
+    flex: 0,
+    flexGrow: 0,
+    right: '25.88%',
+  },
+  shareIconFigma: {
+    top: 1,
+    width: 23,
+    height: 23,
+
+    flex: 0,
+    flexGrow: 0,
+  },
+  unCollapseIconFigma: {
+    width: 16,
+    height: 16,
+
+    flex: 0,
+    flexGrow: 0,
+    right: '3.88%',
+  },
   location: {
     height: 22,
     width: 18,
@@ -427,7 +460,15 @@ const Workorderstyles = StyleSheet.create({
   },
   newViewTop: {marginTop: 5},
   newSubView: {paddingHorizontal: 10, paddingVertical: 2},
-  mBordImg: {height: 24, width: 24, marginRight: 5},
+  mBordImg: {
+    width: 24,
+    height: 24,
+
+    flex: 0,
+    flexGrow: 0,
+
+    right: '26.88%',
+  },
   mBordView: {flexDirection: FlexProps.DIRECTIONROW},
 });
 export default Workorderstyles;

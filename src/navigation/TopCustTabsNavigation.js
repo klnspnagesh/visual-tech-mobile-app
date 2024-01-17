@@ -10,13 +10,14 @@ import {
   FlexProps,
   JustifyContentProps,
 } from '../utils/Values';
-import {Dimensions, SafeAreaView, StyleSheet} from 'react-native';
+import {SafeAreaView, StyleSheet} from 'react-native';
 import {Image, Text} from 'react-native';
 import CustDynamicHeader from '../components/molecules/CustDynamicHeader';
 import Colors from '../utils/Colors';
 import CustEquipments from '../screens/customer/equipments/CustEquipments';
 import {getUserFromStorageAsync} from '../services/LocalStorage';
 import {getCustomerInfoAsync} from '../services/WorkOrderService';
+import {Status, WINDOWWIDTH} from '../utils/constants';
 
 const FilledDoc = '../assets/Images/docfilled.png';
 const UnFilledDoc = '../assets/Images/docunfilled.png';
@@ -58,33 +59,29 @@ const renderCustEquipments = (route, navigation, info) => (
   />
 );
 
+const CustomTabLabel = (label, focused) => (
+  <Text numberOfLines={1} style={styles.customLabelStyle(focused)}>
+    {label}
+  </Text>
+);
+
 const TopCustTabsNavigation = ({route, navigation}) => {
-  console.log(route, 'navigation');
   const [_title, setTitle] = React.useState(
     route?.params?.params?.customerName,
   );
-
+  //this are for future implimentation setStartIndex setEndIndex
   const [startIndex, setStartIndex] = React.useState(0);
   const [endIndex, setEndIndex] = React.useState(3);
   const [info, setInfo] = React.useState('');
 
   const getCustomerWorkOrdersList = React.useCallback(async () => {
-    // setLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
-    // console.log(
-    //   user,
-    //   route?.params?.custNo,
-    //   startIndex,
-    //   endIndex,
-    //   'line72beforeres',
-    // );
     const res = await getCustomerInfoAsync(
       route?.params?.params?.custNo,
       user,
       startIndex,
       endIndex,
     );
-    console.log(res, 'toptabs', startIndex, endIndex);
     setInfo(res?.data);
   }, [endIndex, route?.params?.params?.custNo, startIndex]);
 
@@ -92,35 +89,20 @@ const TopCustTabsNavigation = ({route, navigation}) => {
     getCustomerWorkOrdersList();
   }, [getCustomerWorkOrdersList]);
 
-  const CustomTabLabel = ({label, focused}) => (
-    <Text
-      numberOfLines={1}
-      style={{
-        textTransform: 'none',
-        fontFamily: FontsFamily.SOFIAPROBOLD,
-        fontSize: FontsValues.SMALL,
-        height: 40,
-        maxWidth: '100%',
-        color: focused ? 'blue' : 'black',
-      }}>
-      {label}
-    </Text>
-  );
-
   const handleBIcon = (focused, tabName) => {
     switch (tabName) {
       case Strings.TITLECUSTINFO:
         return (
           <Image
             source={focused ? require(FilledDoc) : require(UnFilledDoc)}
-            style={{height: 20, width: 20}}
+            style={styles.tabIconStyle}
           />
         );
       case Strings.TITLELIBRARY:
         return (
           <Image
             source={focused ? require(FilledLibrary) : require(UnFilledLibrary)}
-            style={{height: 20, width: 20}}
+            style={styles.tabIconStyle}
           />
         );
       case Strings.TITLECUSTSETTINGS:
@@ -129,7 +111,7 @@ const TopCustTabsNavigation = ({route, navigation}) => {
             source={
               focused ? require(Filledbreifcase) : require(UnFilledBriefCase)
             }
-            style={{height: 20, width: 20}}
+            style={styles.tabIconStyle}
           />
         );
 
@@ -139,7 +121,7 @@ const TopCustTabsNavigation = ({route, navigation}) => {
             source={
               focused ? require(UnFilledEquipment) : require(FilledEquipment)
             }
-            style={{height: 20, width: 20, marginLeft: 8}}
+            style={styles.tabIconStyle}
           />
         );
       default:
@@ -164,25 +146,23 @@ const TopCustTabsNavigation = ({route, navigation}) => {
           tabBarLabelStyle: {
             textTransform: 'none',
             fontFamily: FontsFamily.SOFIAPROBOLD,
-            // letterSpacing: LettersSpacing.NORMAL,
             fontSize: FontsValues.SMALLSEMI,
             height: 40,
             width: '80%',
           },
           tabBarScrollEnabled: true,
           tabBarItemStyle: {
-            width: Dimensions.get('window').width / 4,
+            width: WINDOWWIDTH / 4,
             flexDirection: FlexProps.DIRECTIONROW,
             height: 34,
           },
           tabBarIndicatorStyle: {
             backgroundColor: Colors.LibText,
-            width: Dimensions.get('window').width / 4,
-            // marginLeft: 10,
+            width: WINDOWWIDTH / 4,
             justifyContent: JustifyContentProps.CONTENTCENTER,
           },
           tabBarStyle: {
-            width: Dimensions.get('window').width,
+            width: WINDOWWIDTH,
             elevation: 0,
             shadowOpacity: 0,
           },
@@ -195,65 +175,47 @@ const TopCustTabsNavigation = ({route, navigation}) => {
           name={Strings.TITLECUSTINFO}
           component={() => renderCustInfo(route, navigation, info)}
           options={{
-            // unmountOnBlur: true,
             headerShown: false,
             tabBarIcon: ({focused}) =>
               handleBIcon(focused, Strings.TITLECUSTINFO),
-            tabBarLabel: ({focused}) => (
-              <CustomTabLabel label={Strings.TITLECUSTINFO} focused={focused} />
-            ),
+            tabBarLabel: ({focused}) =>
+              CustomTabLabel(Strings.TITLECUSTINFO, focused),
           }}
           listeners={() => setTitle(Strings.TITLECUSTINFO)}
         />
         <Tab.Screen
           name={Strings.TITLECUSTSETTINGS}
           component={() => renderSettings(route, navigation, info)}
-          // initialParams={info}
           options={{
-            // unmountOnBlur: true,
             headerShown: false,
             tabBarIcon: ({focused}) =>
               handleBIcon(focused, Strings.TITLECUSTSETTINGS),
-            tabBarLabel: ({focused}) => (
-              <CustomTabLabel
-                label={Strings.TITLECUSTSETTINGS}
-                focused={focused}
-              />
-            ),
+            tabBarLabel: ({focused}) =>
+              CustomTabLabel(Strings.TITLECUSTSETTINGS, focused),
           }}
           listeners={() => setTitle(Strings.TITLECUSTSETTINGS)}
         />
         <Tab.Screen
           name={Strings.TITLECUSTEQUIPMENTS}
-          // initialParams={info}
           component={() => renderCustEquipments(route, navigation, info)}
           options={{
-            // unmountOnBlur: true,
             headerShown: false,
             tabBarIcon: ({focused}) =>
               handleBIcon(focused, Strings.TITLECUSTEQUIPMENTS),
-            tabBarLabel: ({focused}) => (
-              <CustomTabLabel
-                label={Strings.TITLECUSTEQUIPMENTS}
-                focused={focused}
-              />
-            ),
+            tabBarLabel: ({focused}) =>
+              CustomTabLabel(Strings.TITLECUSTEQUIPMENTS, focused),
           }}
           listeners={() => setTitle(Strings.TITLECUSTEQUIPMENTS)}
         />
-
         <Tab.Screen
           name={Strings.TITLELIBRARY}
           component={() => renderCustLibrary(route, navigation, info)}
-          // initialParams={info}
           options={{
-            // unmountOnBlur: true,
             headerShown: false,
             tabBarIcon: ({focused}) =>
               handleBIcon(focused, Strings.TITLELIBRARY),
-            tabBarLabel: ({focused}) => (
-              <CustomTabLabel label={Strings.TITLELIBRARY} focused={focused} />
-            ),
+            tabBarLabel: ({focused}) =>
+              CustomTabLabel(Strings.TITLELIBRARY, focused),
           }}
           listeners={() => setTitle(Strings.TITLELIBRARY)}
         />
@@ -261,8 +223,19 @@ const TopCustTabsNavigation = ({route, navigation}) => {
     </SafeAreaView>
   );
 };
+
 export default TopCustTabsNavigation;
+
 const styles = StyleSheet.create({
+  tabIconStyle: {height: 20, width: 20},
+  customLabelStyle: focused => ({
+    textTransform: Status.NONE,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: FontsValues.SMALL,
+    height: 40,
+    maxWidth: '100%',
+    color: focused ? Colors.blue : Colors.black,
+  }),
   MainView: {
     flex: 1,
     backgroundColor: Colors.white,

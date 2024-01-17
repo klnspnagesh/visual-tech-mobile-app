@@ -19,10 +19,15 @@ import {
   IconNames,
   SearchDimensions,
   JustifyContentProps,
+  AttachmentDimensions,
 } from '../../utils/Values';
 
 import {Image} from 'react-native';
-import {BOTTOM_TAB_NAVIGATION, Status} from '../../utils/constants';
+import {
+  BOTTOM_TAB_NAVIGATION,
+  Status,
+  equipmentHeader_values,
+} from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
@@ -148,7 +153,8 @@ const EquipDynamicHeader = ({route, navigation, title}) => {
             {route?.params?.equipmentName}
           </Text>
           <Text numberOfLines={1} style={styles.eqinfoDetailsText2}>
-            Work Order #{route?.sono ? route?.sono : route?.params?.route?.sono}
+            {equipmentHeader_values.WONAME}
+            {route?.sono ? route?.sono : route?.params?.route?.sono}
           </Text>
           <Text numberOfLines={1} style={styles.eqinfoDetailsText}>
             {route?.customerName
@@ -256,7 +262,7 @@ const styles = StyleSheet.create({
   filterMain: {
     marginTop: 2,
     marginRight: 3,
-    resizeMode: 'contain',
+    resizeMode: AttachmentDimensions.AttachmentDimensions,
     width: 20,
     height: 20,
   },

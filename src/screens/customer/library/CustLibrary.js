@@ -29,9 +29,6 @@ import {SubNavigation} from '../../../navigation/SubNavigation';
 import {getCustomerInfoAsync} from '../../../services/WorkOrderService';
 
 const CustLibrary = ({route, navigation, data}) => {
-  console.log(data, 'line32');
-  // const isFocused = useIsFocused();
-
   const [pExpanded, setpExpanded] = React.useState(true);
   const [GalleryExpanded, setGalleryExpanded] = React.useState(true);
   const [dExpanded, setdExpanded] = React.useState(true);
@@ -115,8 +112,6 @@ const CustLibrary = ({route, navigation, data}) => {
           to: PDFVIEW,
           params: {
             uri: res.data?.attachment,
-            // file_path: res.data?.file_path,
-            // attachment_name: res.data?.attachment_name,
             file_type: res.data?.file_type,
           },
           navigation: navigation,
@@ -131,16 +126,9 @@ const CustLibrary = ({route, navigation, data}) => {
 
   const getPreviousWorkorders = React.useCallback(async () => {
     setLoading(true);
-    // const user = await getUserFromStorageAsync(Strings.EMPID);
-    // const res = await getCustomerInfoAsync(route?.params?.custNo, user);
-
-    // Use reduce to accumulate attachments
     const attachments = data?.previous_workorders_cust.reduce(
       (accumulator, workorder) => {
-        // Get attachments for the current work order
         const attachments1 = workorder.attachments;
-
-        // Add attachments to the accumulator
         return accumulator.concat(attachments1);
       },
       [],
@@ -297,7 +285,6 @@ const CustLibrary = ({route, navigation, data}) => {
                                         uri: `data:${data.file_type};base64,${data.thumbnail}`,
                                       }
                                 }
-                                // source={{uri: data.thumbnail}}
                                 style={Workorderstyles.mediaImageStyle}
                               />
                             </TouchableOpacity>

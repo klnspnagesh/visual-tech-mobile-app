@@ -14,6 +14,7 @@ import {
   FlexProps,
   FontWeight,
   JustifyContentProps,
+  AttachmentDimensions,
 } from '../../utils/Values';
 import {Image} from 'react-native';
 import {WINDOWWIDTH} from '../../utils/constants';
@@ -111,7 +112,7 @@ const styles = StyleSheet.create({
   filterMain: {
     marginTop: 2,
     marginRight: 3,
-    resizeMode: 'contain',
+    resizeMode: AttachmentDimensions.AttachmentDimensions,
     width: 20,
     height: 20,
   },
