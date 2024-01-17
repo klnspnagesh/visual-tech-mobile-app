@@ -268,7 +268,7 @@ const WoList = ({item, params, navigation}) => {
                 ) : (
                   <TouchableOpacity
                     onPress={() => {
-                      setCustomerModalVisible(true);
+                      setCustomerModalVisible(true, item);
                       setCustName(item?.Customer?.name);
                       setCustDesc(item?.Customer?.description);
                       setcustPhone(item?.Customer?.phone);

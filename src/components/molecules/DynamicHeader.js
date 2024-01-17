@@ -243,6 +243,7 @@ const DynamicHeader = ({route, navigation, title, handleWoStatusFun}) => {
         Phone={custPhone}
         latitude={latitude}
         longitude={longitude}
+        params={'dynamicheader'}
       />
     </SafeAreaView>
   );

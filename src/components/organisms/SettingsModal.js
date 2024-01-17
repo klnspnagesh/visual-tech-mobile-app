@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   View,
+  Text,
   Modal,
   TouchableOpacity,
   TouchableWithoutFeedback,
@@ -71,11 +72,37 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                 <View style={styles.settingstxtView}>
                   <CustomText
                     txtStyle={styles.headertext}
-                    text={Strings.SETTINGS}
+                    text={'Hello (Username)!'}
                   />
                 </View>
+                <View style={{paddingHorizontal: 17}}>
+                  <Text
+                    style={{
+                      fontSize: 12,
+                      fontFamily: FontsFamily.SOFIAPRO,
+                      fontWeight: '500',
+                    }}>
+                    User ID: 124
+                  </Text>
+                  <Text
+                    style={{
+                      fontSize: 12,
+                      fontFamily: FontsFamily.SOFIAPRO,
+                      fontWeight: '500',
+                    }}>
+                    Phone Number: 555-555-5555
+                  </Text>
+                  <Text
+                    style={{
+                      fontSize: 12,
+                      fontFamily: FontsFamily.SOFIAPRO,
+                      fontWeight: '500',
+                    }}>
+                    Email: test@9packsoftware.com
+                  </Text>
+                </View>
 
-                <TouchableOpacity onPress={handleProfile}>
+                {/* <TouchableOpacity onPress={handleProfile}>
                   <View style={styles.firstView}>
                     <CustomText
                       txtStyle={styles.innerTextView}
@@ -88,7 +115,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                       color={Colors.shadow}
                     />
                   </View>
-                </TouchableOpacity>
+                </TouchableOpacity> */}
 
                 <TouchableOpacity
                   onPress={() => setchangePswdModalVisible(true)}>
@@ -120,7 +147,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                     />
                   </View>
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => setupdateModalVisible(true)}>
+                {/* <TouchableOpacity onPress={() => setupdateModalVisible(true)}>
                   <View style={styles.firstView}>
                     <CustomText
                       txtStyle={styles.innerTextView}
@@ -133,7 +160,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                       color={Colors.shadow}
                     />
                   </View>
-                </TouchableOpacity>
+                </TouchableOpacity> */}
 
                 <TouchableOpacity onPress={() => logoutFun()}>
                   <View style={styles.firstView}>
@@ -149,15 +176,30 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                     />
                   </View>
                 </TouchableOpacity>
+                <View
+                  style={{
+                    alignItems: 'flex-end',
+                    marginTop: 5,
+                    marginRight: 20,
+                  }}>
+                  <Text
+                    style={{
+                      fontSize: 12,
+                      color: '#585A5B',
+                      fontFamily: FontsFamily.SOFIAPRO,
+                    }}>
+                    App Version 1.2
+                  </Text>
+                </View>
 
-                <TouchableOpacity>
+                {/* <TouchableOpacity>
                   <View style={styles.firstView}>
                     <CustomText
                       txtStyle={styles.innerTextView}
                       text={Strings.APPVERSION}
                     />
                   </View>
-                </TouchableOpacity>
+                </TouchableOpacity> */}
               </View>
             </TouchableWithoutFeedback>
           </View>
@@ -193,7 +235,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.modalbgColor,
   },
   headertext: {
-    fontSize: FontsValues.SEMILARGE,
+    fontSize: 20,
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
@@ -204,28 +246,28 @@ const styles = StyleSheet.create({
     alignSelf: alignProps.ITEMSCENTER,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    height: 45,
-    width: (WINDOWWIDTH * 78) / 100,
+    height: 48,
+    width: 250,
     borderRadius: 5,
     borderWidth: 1,
-    borderColor: Colors.black3,
+    borderColor: '#CCCCCC',
   },
   settingstxtView: {
-    padding: 8,
+    padding: 5,
   },
-  iconSize: {marginTop: 9, marginRight: 13},
+  iconSize: {marginTop: 11, marginRight: 13},
   settingsmodalView: {
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
-    height: '52%',
-    width: (WINDOWWIDTH * 85) / 100,
+    height: 290,
+    width: 286,
     borderRadius: 10,
   },
   innerTextView: {
     letterSpacing: LettersSpacing.EMSMALLWide,
     fontSize: FontsValues.SMALLSEMI,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    marginTop: 8,
+    marginTop: 10,
     marginLeft: 5,
     color: Colors.black3,
   },

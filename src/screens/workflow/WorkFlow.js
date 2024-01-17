@@ -113,11 +113,10 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
     setWorkflowId('');
     setWorkorderworkflowId('');
   };
-
   const handleNewTagPush = tag => {
     const updatedWorkflows = workflows?.map(workflow => {
       if (workflow.work_order_workflow_id === workorderworkflowId) {
-        const updatedTags = [...workflow.tags, tag];
+        const updatedTags = [tag, ...workflow.tags]; // Add the new tag to the front
         return {...workflow, tags: updatedTags};
       }
       return workflow;
@@ -125,6 +124,18 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
     setworkflows(updatedWorkflows);
     setWorkorderworkflowId('');
   };
+
+  // const handleNewTagPush = tag => {
+  //   const updatedWorkflows = workflows?.map(workflow => {
+  //     if (workflow.work_order_workflow_id === workorderworkflowId) {
+  //       const updatedTags = [...workflow.tags, tag];
+  //       return {...workflow, tags: updatedTags};
+  //     }
+  //     return workflow;
+  //   });
+  //   setworkflows(updatedWorkflows);
+  //   setWorkorderworkflowId('');
+  // };
 
   const handleWorkflowData = (stepName, data, workorderstepId) => {
     setWorkflowData(prevData => ({

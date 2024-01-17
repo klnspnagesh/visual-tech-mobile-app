@@ -87,8 +87,8 @@ const styles = StyleSheet.create({
   mainView: {flexDirection: FlexProps.DIRECTIONROW},
   pdfwordIcon: {
     marginLeft: 3,
-    height: 50,
-    width: 50,
+    height: 45,
+    width: 45,
   },
   excelandText: {
     height: 45,
