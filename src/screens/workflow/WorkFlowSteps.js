@@ -2033,29 +2033,11 @@ const WorkFlowSteps = ({
               ''
             )}
             <View style={WorkFlowStyles.scanView}>
-              {/* <View>
-                <View style={WorkFlowStyles.titleSubView}>
-                  <Icon
-                    name={IconNames.SCANOUTLINE}
-                    style={WorkFlowStyles.editIconView}
-                    size={IconSizes.EXTRAL}
-                  />
-                  <View style={WorkFlowStyles.scanSubView}>
-                    <Text style={WorkFlowStyles.titleofStepDropdown}>
-                      {Strings.SCANDATAFROMIMG}
-                    </Text>
-                  </View>
-                  <View style={WorkFlowStyles.starView}>
-                    {item?.required && (
-                      <Text style={WorkFlowStyles.required}>*</Text>
-                    )}
-                  </View>
-                </View>
-              </View> */}
-
               {addedEquipment?.equipment_id ? (
                 <View style={WorkFlowStyles.addedEquip}>
-                  <Text>Added Equipment</Text>
+                  <Text style={WorkflowLatestStyles.instructionStyle}>
+                    Added Equipment
+                  </Text>
                 </View>
               ) : (
                 <View style={WorkFlowStyles.reconizeFromCamView}>

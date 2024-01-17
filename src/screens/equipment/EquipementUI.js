@@ -29,9 +29,15 @@ import Colors from '../../utils/Colors';
 import {equipAdditionalFieldFun} from '../../services/EquipmentServices';
 
 const EquipementUI = ({data, showSaveBtn, params, createEquipFun}) => {
-  const equipObject = data?.equipObj || {};
+  const equipObject = React.useMemo(() => data?.equipObj || {}, [data]);
   const paramsObj = params;
   const [LSDate, setLSDate] = React.useState(equipObject?.warranty_date || '');
+  const [createdBy, setCreatedBy] = React.useState(
+    equipObject?.created_by || '',
+  );
+  const CDate =
+    moment(equipObject?.created_date).format(FilterDate) ||
+    moment().format(FilterDate);
   const [EWDate, setEWDate] = React.useState(equipObject?.install_date || '');
   const [isDatePickerVisibleEW, setDatePickerVisibilityEW] = useState(false);
   const [isDatePickerVisibleLS, setDatePickerVisibilityLS] = useState(false);
@@ -78,13 +84,21 @@ const EquipementUI = ({data, showSaveBtn, params, createEquipFun}) => {
   };
 
   const getAdditionalFieldsFun = React.useCallback(async () => {
-    if (equipObject?.equipmentAdditionalField) {
-      setAdditionalFields(equipObject?.equipmentAdditionalField);
-    } else {
-      const res = await equipAdditionalFieldFun();
-      setAdditionalFields(res.data);
+    const user = await getUserFromStorageAsync(Strings.EMPID);
+
+    if (!equipObject || !equipObject.created_by) {
+      setCreatedBy(user);
     }
-  }, [equipObject?.equipmentAdditionalField]);
+
+    if (equipObject && equipObject.equipmentAdditionalField) {
+      setAdditionalFields(equipObject.equipmentAdditionalField);
+    } else {
+      try {
+        const res = await equipAdditionalFieldFun();
+        setAdditionalFields(res.data);
+      } catch (error) {}
+    }
+  }, [equipObject]);
 
   React.useEffect(() => {
     getAdditionalFieldsFun();
@@ -340,7 +354,46 @@ const EquipementUI = ({data, showSaveBtn, params, createEquipFun}) => {
                           />
                         </View>
                       </View>
+                      <View style={EquipmentInfoStyles.serialNbrView}>
+                        <View style={EquipmentInfoStyles.serialNbrSubView}>
+                          <Text style={EquipmentInfoStyles.headingText}>
+                            {equipementUI_keys.Created_By}
+                          </Text>
+                        </View>
+                        <View style={EquipmentInfoStyles.custEquipNbrInputView}>
+                          <TextInput
+                            editable={false}
+                            keyboardType="number-pad"
+                            style={EquipmentInfoStyles.custEquipNbrInput}
+                            placeholder={String(createdBy)}
+                            value={String(createdBy)}
+                            onChangeText={text => setEquipSeqNo(text)}
+                          />
+                        </View>
+                      </View>
                       <View style={EquipmentInfoStyles.installedView}>
+                        <View>
+                          <View>
+                            <Text style={EquipmentInfoStyles.headingText}>
+                              {equipementUI_keys.Created_Date}
+                            </Text>
+                          </View>
+                          <TouchableOpacity
+                            disabled
+                            style={EquipmentInfoStyles.callenderTuch}>
+                            <View style={EquipmentInfoStyles.callenderIconView}>
+                              <Icon
+                                name={equipementUI_keys.Calendar_Icon}
+                                size={22}
+                                style={EquipmentInfoStyles.callender}
+                                color={Colors.black}
+                              />
+                              <Text style={EquipmentInfoStyles.installWarr}>
+                                {CDate}
+                              </Text>
+                            </View>
+                          </TouchableOpacity>
+                        </View>
                         <View>
                           <View>
                             <Text style={EquipmentInfoStyles.headingText}>

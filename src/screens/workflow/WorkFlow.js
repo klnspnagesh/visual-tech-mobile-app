@@ -512,19 +512,20 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
                       </View>
                     )}
                   </View>
-                  <View>
-                    {it?.Equipments?.map((item, eindex) => (
-                      <EquipmentCard
-                        key={eindex}
-                        item={item}
-                        index={eindex}
-                        navigation={navigation}
-                        route={route}
-                      />
-                    ))}
-                  </View>
+
                   {expandedLabel.includes(it?.work_order_workflow_id) && (
                     <View style={WorkFlowStyles.labelStyle}>
+                      <View>
+                        {it?.Equipments?.map((item, eindex) => (
+                          <EquipmentCard
+                            key={eindex}
+                            item={item}
+                            index={eindex}
+                            navigation={navigation}
+                            route={route}
+                          />
+                        ))}
+                      </View>
                       {it.Workflows_steps.map(item => (
                         <View key={item?.name}>
                           <WorkFlowSteps
