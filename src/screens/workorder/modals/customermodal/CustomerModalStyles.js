@@ -10,14 +10,30 @@ import {
   FlexProps,
 } from '../../../../utils/Values';
 
+
+
+
 export const CustomerModalStyles = StyleSheet.create({
   mainView: {
     flex: 1,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: JustifyContentProps.CONTENTCENTER,
-    backgroundColor: Colors.modalbgColor,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor:Colors.modalbgColor,
   },
-  fisrtView: {flexDirection: FlexProps.DIRECTIONROW},
+
+  viewAlign1:{
+    display: 'flex', justifyContent: 'center', maxWidth: '95%'
+  },
+
+  viewAlign2:{
+    backgroundColor: '#fff', borderRadius: 5 
+  },
+
+  viewAlign3:{
+    display: 'flex', justifyContent: 'space-between', flexDirection: 'row', width: '90%', padding: 10 
+  },
+
+  fisrtView: {flexDirection: 'row'},
   modalView: {
     margin: 20,
     backgroundColor: Colors.white,
@@ -35,9 +51,9 @@ export const CustomerModalStyles = StyleSheet.create({
     borderRadius: 2,
   },
   ImageGalleryView: {
-    padding: paddingValues.PADDING_10,
-    flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    padding:paddingValues.PADDING_10,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
   },
   custdescTxtStyle: {
     letterSpacing: LettersSpacing.NORMAL,
@@ -58,6 +74,8 @@ export const CustomerModalStyles = StyleSheet.create({
     height: 20,
     width: 20,
     marginTop: 10,
+    position:'absolute',
+    right:-40
   },
   locationIcon: {
     height: 15,
@@ -68,23 +86,13 @@ export const CustomerModalStyles = StyleSheet.create({
     width: 40,
     marginTop: 2,
   },
-  footerView: {
+  footerView:{
     width: '100%',
-    height: 35,
-    flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEBETWEEN,
-    alignItems: JustifyContentProps.CONTENTCENTER,
-    position: 'absolute',
-    top: 15,
-  },
-  footerView2: {
-    width: '100%',
-    height: 35,
-    flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEBETWEEN,
-    alignItems: JustifyContentProps.CONTENTCENTER,
-    position: 'absolute',
-    top: 33,
+    height:50,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+   
   },
   callView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -140,3 +148,4 @@ export const CustomerModalStyles = StyleSheet.create({
     letterSpacing: LettersSpacing.NORMAL,
   },
 });
+
