@@ -233,8 +233,8 @@ const Mediacenter = ({ route, navigation }) => {
                     <Icon
                       name={
                         pExpanded === true
-                          ? IconNames.CHEVRONDOWN
-                          : IconNames.CHEVRONFORWARD
+                          ? IconNames.CHEVRONUPOUTLINE 
+                          : IconNames.CHEVRONDOWN
                       }
                       size={IconSizes.SMALL}
                       color={Colors.shadow}
@@ -273,8 +273,8 @@ const Mediacenter = ({ route, navigation }) => {
                     <Icon
                       name={
                         GalleryExpanded === true
-                          ? IconNames.CHEVRONDOWN
-                          : IconNames.CHEVRONFORWARD
+                          ? IconNames.CHEVRONUPOUTLINE
+                          : IconNames.CHEVRONDOWN 
                       }
                       size={IconSizes.SMALL}
                       color={Colors.shadow}
@@ -400,8 +400,8 @@ const Mediacenter = ({ route, navigation }) => {
                     <Icon
                       name={
                         dExpanded === true
-                          ? IconNames.CHEVRONDOWN
-                          : IconNames.CHEVRONFORWARD
+                          ?  IconNames.CHEVRONUPOUTLINE
+                          : IconNames.CHEVRONDOWN
                       }
                       size={IconSizes.SMALL}
                       color={Colors.shadow}
@@ -513,8 +513,8 @@ const Mediacenter = ({ route, navigation }) => {
                     <Icon
                       name={
                         wExpanded === true
-                          ? IconNames.CHEVRONDOWN
-                          : IconNames.CHEVRONFORWARD
+                          ? IconNames.CHEVRONUPOUTLINE
+                          :  IconNames.CHEVRONDOWN 
                       }
                       size={IconSizes.SMALL}
                       color={Colors.shadow}

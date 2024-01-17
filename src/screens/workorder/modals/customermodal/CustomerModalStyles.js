@@ -61,6 +61,8 @@ export const CustomerModalStyles = StyleSheet.create({
     color: Colors.black3,
     fontSize: FontsValues.SMALL,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
+    bottom:10,
+    marginBottom:10
   },
   ImageGallerytxt: {
     paddingHorizontal: 5,
