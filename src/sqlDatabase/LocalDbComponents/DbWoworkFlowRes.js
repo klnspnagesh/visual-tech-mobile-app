@@ -151,7 +151,7 @@ const woresponse = async sono => {
           wostepitem.workorder_workflow_id,
           wostepitem.work_order_step_id,
         );
-
+        console.log(fetchnotesDetails, 'line154');
         const fetchattachmentDetails = getAttachmentDetails(
           sono,
           wostepitem.workorder_workflow_id,
@@ -242,6 +242,7 @@ const woresponse = async sono => {
           resallowCustomerView: true,
         });
       });
+
       await Promise.all(setPromises);
       // ... (Rest of your code)
 

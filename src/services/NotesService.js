@@ -63,7 +63,7 @@ export const addWorkFlowNotesAsync = async (
         return resJson;
       })
       .catch(_err => {});
-
+    console.log(res, 'addnoteservice');
     return res;
   } catch (error) {}
 };

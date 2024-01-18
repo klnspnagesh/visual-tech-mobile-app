@@ -93,7 +93,9 @@ const WorkFlowSteps = ({
   const [workflownotes, setworkflownotes] = React.useState(
     workorder_workflow_step_notes,
   );
-  const [localdbnotes, setlocaldbnotes] = React.useState(item.notes);
+  const [localdbnotes, setlocaldbnotes] = React.useState(
+    item.notes.workorder_workflow_step_notes,
+  );
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
     React.useState(false);
   // const [loading, setLoading] = React.useState(true);
@@ -137,7 +139,7 @@ const WorkFlowSteps = ({
   );
 
   const [selectedYesNoChoiceId, setSelectedYesNoChoiceId] = React.useState(
-    Number(item.content_note),
+    Number(item.choice_result),
   );
   const [internetConnection, setinternetConnection] = React.useState(false);
 
@@ -163,11 +165,29 @@ const WorkFlowSteps = ({
   }, [item?.work_order_workflow_id, item?.workorder_step_id, sono]);
 
   const NoteSuccess = (val, Item) => {
-    let x = [...localdbnotes];
-    x[0] = val;
-    item.resallowNote = true;
-    setlocaldbnotes(x);
+    console.log(Item, 'noteItem');
+    console.log(val, 'valItem');
+    Item.notes.workorder_workflow_step_notes.push(val);
+    // let x = [...localdbnotes];
+    console.log(Item.notes.workorder_workflow_step_notes, 'line169notes');
+    // x[0] = val;
+    // Item.notes.content = val.content;
+    Item.resallowNote = true;
+    // setShowNotes(true);
+    setlocaldbnotes(Item.notes.workorder_workflow_step_notes);
+    console.log(localdbnotes, 'line174');
   };
+
+  // const NoteSuccess = (val, Item) => {
+  //   console.log(Item.notes, 'line166');
+  //   // Item.notes = [...Item.notes, val];
+  //   let x = [...localdbnotes];
+  //   console.log(x, 'line168');
+  //   x[0] = val;
+  //   Item.resallowNote = true; // Fix the case here
+  //   setlocaldbnotes(x);
+  //   // console.log(localdbnotes, 'line173');
+  // };
 
   //commented code required
   // const NoteSuccess = (val, Item) => {
@@ -746,7 +766,7 @@ const WorkFlowSteps = ({
                     data={localdbnotes}
                     extraData={localdbnotes}
                     keyExtractor={localdbnotes.id}
-                    initialNumToRender={localdbnotes.noteslength}
+                    initialNumToRender={localdbnotes?.notes?.length}
                     // eslint-disable-next-line no-shadow
                     renderItem={({item}) => (
                       <StepNotes

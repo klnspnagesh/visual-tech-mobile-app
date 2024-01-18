@@ -28,6 +28,7 @@ const AddNoteModal = ({
   noteState,
 }) => {
   const {sono} = route.params;
+  const {custNo} = route.params;
 
   const workordStepId = Item.workorder_step_id;
   const workordworkFlowId = Item.work_order_workflow_id;
@@ -64,8 +65,9 @@ const AddNoteModal = ({
             Input,
           );
           if (res?.success) {
-            ItemObj.notes = [];
-            ItemObj.notes.push(Input);
+            console.log(res, 'line67');
+            ItemObj.notes.workorder_workflow_step_notes = [];
+            // ItemObj.notes.workorder_workflow_step_notes.push(Input);
             handleAddNoteModal();
             // setDiscription('');
             note_id = res?.data?.id;

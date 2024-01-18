@@ -42,6 +42,7 @@ import {HandleModeChange} from '../../utils/OrientationChange';
 import CustomerModal from '../../screens/workorder/modals/customermodal/CustomerModal';
 
 const DynamicHeader = ({route, navigation, title, handleWoStatusFun}) => {
+  console.log(handleWoStatusFun, 'line45');
   const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(route?.jobStatus);
   const [action, setAction] = React.useState(false);
@@ -63,6 +64,7 @@ const DynamicHeader = ({route, navigation, title, handleWoStatusFun}) => {
   let orientation = HandleModeChange();
 
   const handleNewStatusPush = newStatus => {
+    console.log(newStatus, 'line66');
     setPrevStatus(newStatus.data.status);
     handleWoStatusFun(newStatus);
   };

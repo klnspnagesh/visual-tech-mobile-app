@@ -63,7 +63,7 @@ const NotesHistoryModal = ({
                 <ScrollView style={styles.contentScrollView}>
                   <CustomText
                     txtStyle={styles.contentheadertext}
-                    text={params.content}
+                    text={params?.content}
                   />
                 </ScrollView>
               </View>

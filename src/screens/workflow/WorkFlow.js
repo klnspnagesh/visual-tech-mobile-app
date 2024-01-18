@@ -39,7 +39,14 @@ import {
 } from '../../services/LocalStorage';
 import EquipmentCard from '../equipment/components/EquipmentCard';
 
-const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
+const WorkFlow = ({
+  route,
+  navigation,
+  title,
+  handleWoStatusFun,
+  jobStatus,
+  handleNewStatusPush,
+}) => {
   const sono = route?.params?.sono;
   const customerNum = route?.params?.custNo;
   // const [JobStatusValue, setJobStatusValue] = React.useState(jobStatus);
@@ -75,12 +82,13 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
     React.useState(false);
 
   const handleCheckbox = item => {
+    console.log(item, 'line78');
     let AttachContentRules = [];
-    if (item.resallowNote === false) {
+    if (item.notes.workorder_workflow_step_notes.length === 0) {
       setErrorMsgVisible(!ErrorMsgVisible);
       AttachContentRules.push('Note Required');
     }
-    if (item.resallowAttachment === false) {
+    if (item.attachment_list.length === 0) {
       setErrorMsgVisible(!ErrorMsgVisible);
       AttachContentRules.push('Attachment Required');
     }
@@ -95,16 +103,20 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
     } else if (item.type === 'Create Equipment' && item.content_note === '') {
       setErrorMsgVisible(!ErrorMsgVisible);
       AttachContentRules.push('Value Required');
-    } else if (item.type === 'Create Drop Down' && item.choice_result === '') {
+    } else if (
+      item.type === 'Create Drop Down' &&
+      (item.choice_result === '' || item.choice_result === null)
+    ) {
       setErrorMsgVisible(!ErrorMsgVisible);
       AttachContentRules.push('Choice Required');
-    } else if (item.type === 'Yes/No Selection' && item.choice_result === '') {
+    } else if (item.type === 'Yes/No Selection' && !item.choice_result) {
       setErrorMsgVisible(!ErrorMsgVisible);
       AttachContentRules.push('Choice Required');
     }
     // }
 
     setErrorMsg(AttachContentRules);
+    console.log(ErrorMsg, 'line109');
   };
 
   const handleClearAction = () => {
@@ -286,11 +298,32 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
     setWorkorderworkflowId('');
   };
 
+  // const statusFun = React.useCallback(
+  //   async jobStatus => {
+  //     console.log(jobStatus, 'line295');
+  //     if (jobStatus === 'Completed') {
+  //       const res = await wostatusasync(sono, jobStatus);
+  //       if (res?.success) {
+  //         handleNewStatusPush(res);
+  //         // handleModal(!modalVisible);
+  //         // handleWorkFlowHeaderModal();
+  //       }
+  //     }
+  //   },
+  //   [handleNewStatusPush, sono],
+  // );
+
   const setCompleteWoFun = React.useCallback(
     async newJobStatus => {
+      console.log(newJobStatus, 'line296');
+      console.log('clicked');
+
       if (!workflows && newJobStatus) {
+        console.log(sono, 'line298');
         const res = await wostatusasync(sono, Status.COMPLETED);
+        console.log(res, 'line299');
         if (res?.success) {
+          console.log(res, 'line300');
           Alert.alert('Workorder completed successfully');
           // setJobStatusValue(jobStatus);
           handleWoStatusFun(res);
