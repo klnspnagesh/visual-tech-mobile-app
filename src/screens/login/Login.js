@@ -158,13 +158,13 @@ const Login = ({ navigation }) => {
   };
 
   return (
+    <ScrollView scrollEnabled={orientation === Varaitions.LANDSCAPE ? true : false}>
     <KeyboardAvoidingView style={LoginStyles.mainView} behavior={Strings.PADDINGS}>
       <StatusBar
         translucent={true}
         backgroundColor={Colors.blue7}
         barStyle={Strings.DARKCONTENT}
       />
-      <ScrollView scrollEnabled={orientation === Varaitions.LANDSCAPE ? true : false}>
         <View style={LoginStyles.container}>
           <LoginHeader />
           <View style={LoginStyles.bodyContainer}>
@@ -291,8 +291,8 @@ const Login = ({ navigation }) => {
             </View>
           </View>
         </View>
-      </ScrollView>
     </KeyboardAvoidingView>
+    </ScrollView>
   );
 };
 

@@ -22,13 +22,13 @@ const ForgetPassword = ({ navigation }) => {
     React.useState(false);
   let orientation = HandleModeChange();
   return (
+    <ScrollView scrollEnabled={orientation === Varaitions.LANDSCAPE ? true : false}>
     <KeyboardAvoidingView style={LoginStyles.mainView}>
       <StatusBar
         translucent={true}
         backgroundColor={Colors.blue7}
         barStyle={Strings.DARKCONTENT}
       />
-      <ScrollView scrollEnabled={orientation === Varaitions.LANDSCAPE ? true : false}>
         <View style={LoginStyles.container}>
           <LoginHeader />
 
@@ -75,8 +75,8 @@ const ForgetPassword = ({ navigation }) => {
             when={Strings.FORGETPASSWORD}
           />
         </View>
-      </ScrollView>
     </KeyboardAvoidingView>
+    </ScrollView>
   );
 };
 
