@@ -69,7 +69,7 @@ export const Status = {
   NONE: 'none',
   AUTO: 'auto',
 };
-
+export const BASE64 = 'base64';
 export const PickerTypes = {
   PICKERIMAGE: 'DocumentPickerTabs.PICKIMAGE',
   CALENDER: 'DocumentPickerTabs.CALENDER',
@@ -105,6 +105,8 @@ export const DocumentPickerTabs = {
   LOCATION: 'location',
   AUDIO: 'audio',
   VIDEO: 'video',
+  PDF: 'pdf',
+  textplain: 'text/plain',
 };
 
 export const ComType = {
@@ -344,3 +346,37 @@ export const equipRequiredFields = [
   'installed_date',
   'warranty_date',
 ];
+
+export const EquipmentFilters_values = {
+  Equipment_Id: 'Equipment Id',
+  Equipment_Type: 'Equipment Type',
+  Modal: 'Modal',
+};
+
+export const EquipmentWorkFlows_Values = {
+  workflow: 'workflow',
+  eventListener: 'EventListener for work order status change',
+  WOCompleted: 'Workorder completed successfully',
+  ExpandedLabel: 'ExpandedLabel',
+  LocalStorageError: 'Error retrieving data from local storage:',
+  Note_Required: 'Note Required',
+  Attachment_Required: 'Attachment Required',
+  Customer_Share_Required: 'Customer Share Required',
+  Add_Input_Field: 'Add Input Field',
+  Value_Required: 'Value Required',
+  Create_Equipment: 'Create Equipment',
+  Create_Drop_Down: 'Create Drop Down',
+  Choice_Required: 'Choice Required',
+  YesNo_Selection: 'Yes/No Selection',
+  Static_SONO: '1752',
+  Static_custNo: '135',
+};
+
+export const Mediacenter_values = {
+  WORKORDERHIST: 'WORKORDERHIST',
+  EWDate: 'EWDate',
+  LSDate: 'LSDate',
+  chevron_up_outline: 'chevron-up-outline',
+  Work_Order_History: 'Work Order History',
+  Req_success: 'Request process is successful',
+};

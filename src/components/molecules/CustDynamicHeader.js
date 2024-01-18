@@ -25,7 +25,6 @@ const FilterMain = '../../assets/Images/FilterIcon.png';
 const BackArrow = '../../assets/Images/BackArrow.png';
 
 const CustDynamicHeader = ({route, navigation, title}) => {
-  console.log(route, 'line28');
   return (
     <SafeAreaView>
       <View style={styles.mainView}>

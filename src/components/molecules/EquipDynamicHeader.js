@@ -23,12 +23,7 @@ import {
 } from '../../utils/Values';
 
 import {Image} from 'react-native';
-import {
-  BOTTOM_TAB_NAVIGATION,
-  Status,
-  equipmentHeader_values,
-} from '../../utils/constants';
-import {SubNavigation} from '../../navigation/SubNavigation';
+import {Status, equipmentHeader_values} from '../../utils/constants';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 import SoStatusModal from './SoStatusModal';
@@ -89,11 +84,6 @@ const EquipDynamicHeader = ({route, navigation, title}) => {
           <TouchableOpacity
             onPress={() => {
               navigation.goBack();
-              // SubNavigation({
-              //   to: BOTTOM_TAB_NAVIGATION,
-              //   params: '',
-              //   navigation: navigation,
-              // });
             }}>
             <Image
               source={require('../../assets/Images/BackArrow.png')}

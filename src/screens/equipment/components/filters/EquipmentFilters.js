@@ -2,6 +2,7 @@ import {View} from 'react-native';
 import React from 'react';
 import CustomButton from '../../../../components/atoms/CustomButton';
 import {EquipmentFilterStyles} from './EquipmentFilterStyles';
+import {EquipmentFilters_values} from '../../../../utils/constants';
 
 const FilterImg = '../../../../assets/Images/FilterStatus.jpg';
 
@@ -27,7 +28,7 @@ const EquipmentFilters = ({
     <View style={EquipmentFilterStyles.container}>
       <CustomButton
         btnStyle={EquipmentFilterStyles.filterViewWono}
-        text={'Equipment Id'}
+        text={EquipmentFilters_values.Equipment_Id}
         textStyle={EquipmentFilterStyles.txtStyle}
         onClick={() => handleWONfilter(serNobool)}
         imageUrl={require(FilterImg)}
@@ -35,7 +36,7 @@ const EquipmentFilters = ({
       />
       <CustomButton
         btnStyle={EquipmentFilterStyles.filterViewWono}
-        text={'Equipment Type'}
+        text={EquipmentFilters_values.Equipment_Type}
         textStyle={EquipmentFilterStyles.txtStyle}
         onClick={() => handleEqTypeFilter(serNobool)}
         imageUrl={require(FilterImg)}
@@ -43,7 +44,7 @@ const EquipmentFilters = ({
       />
       <CustomButton
         btnStyle={EquipmentFilterStyles.filterViewWono}
-        text={'Modal'}
+        text={EquipmentFilters_values.Modal}
         textStyle={EquipmentFilterStyles.txtStyle}
         onClick={() => handleModelfilter(serNobool)}
         imageUrl={require(FilterImg)}

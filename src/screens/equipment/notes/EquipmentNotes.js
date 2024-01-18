@@ -18,7 +18,6 @@ import {useIsFocused} from '@react-navigation/native';
 import Loader from '../../../utils/Loader';
 
 const EquipmentNotes = ({route, navigation}) => {
-  console.log('EquipmentNotes', route);
   const {sono, custNo, customerName, jobStatus} = route?.params?.route?.params
     ? route?.params?.route?.params
     : route?.params?.route;
@@ -81,7 +80,6 @@ const EquipmentNotes = ({route, navigation}) => {
         setNotes(newListNotes);
       })
       .catch(error => {
-        // Handle errors if any
         console.error('Error:', error);
       })
       .finally(() => {
@@ -135,7 +133,6 @@ const EquipmentNotes = ({route, navigation}) => {
                             workorder_step_id: 0,
                             action: Strings.WORKORDERNOTE,
                             flag: true,
-                            // navBack: true,
                             isEquipmentNotes: true,
                             newNotePush: newNotePush,
                             newHighlightedNoteIdPush: newHighlightedNoteIdPush,
@@ -150,12 +147,6 @@ const EquipmentNotes = ({route, navigation}) => {
                         style={WoDetailsStyles.iconStyle}
                       />
                     </TouchableOpacity>
-                    {/* <TouchableOpacity>
-                      <Image
-                        source={require('../../../assets/Images/ForwardArrow.png')}
-                        style={WoDetailsStyles.forwardArrowView}
-                      />
-                    </TouchableOpacity> */}
                   </View>
                 </View>
               </View>

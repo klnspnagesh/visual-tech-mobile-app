@@ -18,12 +18,12 @@ const EquipmentLibraryStyles = StyleSheet.create({
   },
   typeText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: 16,
-    color: '#000',
+    fontSize: FontsValues.SEMIMEDIUM,
+    color: Colors.black,
     paddingLeft: 5,
   },
   borderLine: {
-    borderBottomColor: '#eaeaea',
+    borderBottomColor: Colors.eaeaea,
     borderBottomWidth: 2,
   },
   forwardIcon: {marginTop: 2, marginLeft: 4},
@@ -33,7 +33,7 @@ const EquipmentLibraryStyles = StyleSheet.create({
   bottomLineTop: {marginBottom: 80},
   text: {
     fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: 14,
+    fontSize: FontsValues.SMALL,
     letterSpacing: 0.9,
     color: Colors.shadow,
     paddingLeft: 35,
