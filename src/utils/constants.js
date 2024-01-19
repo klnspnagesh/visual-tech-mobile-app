@@ -36,6 +36,9 @@ export const APIMETHODS = {
   PUT: 'PUT',
   DELETE: 'DELETE',
 };
+export const KeyBoardTypes = {
+  Number_Pad: 'number-pad',
+};
 export const PRESENTATIONSTYLE = 'fullScreen';
 export const COPYTO = 'cachesDirectory';
 export const USERCANCELCAMERA = 'User cancelled camera picker';
@@ -172,7 +175,7 @@ export const LIBRARYs = 'Library';
 export const TABWORKFLOW = 'WorkFlows';
 export const CAMERASCREEN = 'CameraScreen';
 export const DBTRANSACTION = 'DbTransaction';
-
+export const CREATE_EQUIPMENT = 'Create Equipement';
 export const FilterDate = 'YYYY-MM-DD';
 export const FilterDate2 = 'YYYY MM DD';
 export const COVFILTERDATE = 'MMMM DD, YYYY';
@@ -347,6 +350,16 @@ export const equipRequiredFields = [
   'warranty_date',
 ];
 
+export const fieldDisplayNames = {
+  equipment_type: 'Equipment Type',
+  location: 'Location',
+  manufacturer_id: 'Manufacturer ID',
+  model_number: 'Model Number',
+  serial_number: 'Serial Number',
+  installed_date: 'Installed Date',
+  warranty_date: 'Warranty Date',
+};
+
 export const EquipmentFilters_values = {
   Equipment_Id: 'Equipment Id',
   Equipment_Type: 'Equipment Type',
@@ -379,4 +392,14 @@ export const Mediacenter_values = {
   chevron_up_outline: 'chevron-up-outline',
   Work_Order_History: 'Work Order History',
   Req_success: 'Request process is successful',
+};
+
+export const CreateEquipPage_values = {
+  Alert_Title: 'Confirmation',
+  Alert_Msg: 'Do you want to save your changes?',
+  Alert_Save: '   Save   ',
+  Alert_Back: '   Back   ',
+  createErrorMessage: field => {
+    return `Validation failed: The ${field} field is required.`;
+  },
 };

@@ -1,11 +1,19 @@
 import React from 'react';
-import {ToastAndroid, View} from 'react-native';
+import {Alert, View} from 'react-native';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
 import CreateEQHeader from './CreateEQHeader';
 import EquipementUI from './EquipementUI';
 import {addEquipmentFun} from '../../services/EquipmentServices';
+import {
+  CHANNEL_SOUND,
+  CREATE_EQUIPMENT,
+  CreateEquipPage_values,
+  equipRequiredFields,
+  fieldDisplayNames,
+} from '../../utils/constants';
 
 const CreateEquipment = ({route, navigation}) => {
+  const [equipObj, setEquipObj] = React.useState({});
   const equipmentTypeFun = async () => {
     try {
     } catch (err) {}
@@ -24,26 +32,21 @@ const CreateEquipment = ({route, navigation}) => {
   const validateNotNull = (obj, requiredFields) => {
     for (const field of requiredFields) {
       if (!obj[field]) {
-        const errorMessage = `Validation failed: Field ${field} is empty`;
-        ToastAndroid.showWithGravity(
-          errorMessage,
-          ToastAndroid.SHORT,
-          ToastAndroid.CENTER,
+        const errorMessage = CreateEquipPage_values.createErrorMessage(
+          getDisplayName(field),
         );
+        Alert.alert(errorMessage);
         return false;
       }
     }
-
     return true;
   };
 
-  const createEquipFun = async (
-    inpObj,
-    equipRequiredFields,
-    user,
-    sono,
-    work_order_workflow_id,
-  ) => {
+  const getDisplayName = field => {
+    return fieldDisplayNames[field] || field;
+  };
+
+  const createEquipFun = async (inpObj, user, sono, work_order_workflow_id) => {
     const isValidationPassed = validateNotNull(inpObj, equipRequiredFields);
     if (isValidationPassed) {
       const resOfAddEquip = await addEquipmentFun(
@@ -59,6 +62,36 @@ const CreateEquipment = ({route, navigation}) => {
     }
   };
 
+  const parametersFun = React.useCallback(
+    inpObj => {
+      setEquipObj(inpObj);
+    },
+    [setEquipObj],
+  );
+  const handleBackFun = () => {
+    Alert.alert(
+      CreateEquipPage_values.Alert_Title,
+      CreateEquipPage_values.Alert_Msg,
+      [
+        {
+          text: CreateEquipPage_values.Alert_Save,
+          onPress: () => {
+            const {user, sono, work_order_workflow_id} = route?.params;
+            createEquipFun(equipObj, user, sono, work_order_workflow_id);
+          },
+        },
+        {text: '', style: CHANNEL_SOUND},
+        {
+          text: CreateEquipPage_values.Alert_Back,
+          onPress: () => {
+            navigation.goBack();
+          },
+        },
+      ],
+      {cancelable: false},
+    );
+  };
+
   React.useEffect(() => {
     equipmentTypeFun();
     getManufacturDataFun();
@@ -68,16 +101,17 @@ const CreateEquipment = ({route, navigation}) => {
   return (
     <View style={EquipmentInfoStyles.topMainView}>
       <CreateEQHeader
-        title={'Create Equipement'}
+        title={CREATE_EQUIPMENT}
         route={route?.params}
-        navigation={navigation}
         reload={''}
+        handleBackFun={handleBackFun}
       />
       <EquipementUI
         showSaveBtn={true}
         params={route?.params}
         navigation={navigation}
         createEquipFun={createEquipFun}
+        parametersFun={parametersFun}
       />
     </View>
   );
