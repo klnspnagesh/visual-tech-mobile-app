@@ -353,8 +353,11 @@ const WorkFlowSteps = ({
   };
 
   const handleimgChange = img => {
+    console.log(workOrderAttachments, 'line356');
     item.resallowAttachment = true;
     item?.attachment_list?.push(img);
+    setWorkOrderAttachments(item?.attachment_list);
+    console.log(workOrderAttachments, 'line359');
   };
 
   const handleTakeaPhoto = () => {
@@ -383,7 +386,7 @@ const WorkFlowSteps = ({
 
   const handlenoteImageFun = img => {
     item.resallowAttachment = true;
-    item?.attachment_list?.push(img);
+    workOrderAttachments?.push(img);
     setContentState(true);
     // setcameraModalVisible(false);
   };
@@ -675,7 +678,7 @@ const WorkFlowSteps = ({
               </View>
             )}
 
-            {contentState ? (
+            {/* {contentState ? (
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle}>
                   Content :
@@ -683,23 +686,23 @@ const WorkFlowSteps = ({
               </View>
             ) : (
               ''
-            )}
+            )} */}
 
             <ScrollView>
               <View style={WorkFlowStyles.attachmentView}>
-                <View key={item.attachment_list}>
+                <View key={workOrderAttachments}>
                   <WorkFlowAttachments
-                    key={item.attachment_list}
-                    media={item.attachment_list}
+                    key={workOrderAttachments}
+                    media={workOrderAttachments}
                     route={route}
                     // data={imageget}
                     showPdfFun={showPdfFun}
                   />
                 </View>
               </View>
-              {imageViewExpanded && item.attachment_list.length > 1 && (
+              {imageViewExpanded && workOrderAttachments.length > 1 && (
                 <View style={Workorderstyles.mainexpandimagetagView}>
-                  {chunkArray(item.attachment_list.slice(5), 5).map(
+                  {chunkArray(workOrderAttachments.slice(5), 5).map(
                     (chunk, rowIndex) => (
                       <View
                         key={rowIndex}
@@ -860,6 +863,63 @@ const WorkFlowSteps = ({
                 </Text>
               </View>
             )}
+            <View>
+              <ScrollView>
+                <View style={WorkFlowStyles.attachmentView}>
+                  <View key={workOrderAttachments}>
+                    <WorkFlowAttachments
+                      key={workOrderAttachments}
+                      media={workOrderAttachments}
+                      route={route}
+                      // data={imageget}
+                      showPdfFun={showPdfFun}
+                    />
+                  </View>
+                </View>
+                {imageViewExpanded && workOrderAttachments.length > 1 && (
+                  <View style={Workorderstyles.mainexpandimagetagView}>
+                    {chunkArray(workOrderAttachments.slice(5), 5).map(
+                      (chunk, rowIndex) => (
+                        <View
+                          key={rowIndex}
+                          style={Workorderstyles.secondimgExpanded}>
+                          {chunk.map(it => (
+                            <View
+                              style={Workorderstyles.specificImg}
+                              key={it.ID}>
+                              <TouchableOpacity
+                                onPress={() => NavigateToImage(it)}>
+                                <Image
+                                  source={{uri: it.thumbnail}}
+                                  style={Workorderstyles.imageStyle}
+                                />
+                              </TouchableOpacity>
+                            </View>
+                          ))}
+                        </View>
+                      ),
+                    )}
+                    {imageViewExpanded === true && (
+                      <TouchableOpacity
+                        onPress={() => setimageViewExpanded(false)}>
+                        <Icon
+                          name={IconNames.CHEVRONUPOUTLINE}
+                          size={IconSizes.MEDIUM}
+                          color={Colors.black2}
+                          style={Workorderstyles.imgLstIcon}
+                        />
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                )}
+              </ScrollView>
+            </View>
+
+            <View>
+              <Text style={WorkflowLatestStyles.instructionStyle}>
+                Content :
+              </Text>
+            </View>
 
             <View style={WorkFlowStyles.textInptStyle}>
               <View style={WorkFlowStyles.searchandtextView}>
@@ -895,62 +955,7 @@ const WorkFlowSteps = ({
                 </View>
               </View>
             </View>
-            {contentState && (
-              <View>
-                <Text style={WorkflowLatestStyles.instructionStyle}>
-                  Content :
-                </Text>
-                <ScrollView>
-                  <View style={WorkFlowStyles.attachmentView}>
-                    <View key={item.attachment_list}>
-                      <WorkFlowAttachments
-                        key={item.attachment_list}
-                        media={item.attachment_list}
-                        route={route}
-                        // data={imageget}
-                        showPdfFun={showPdfFun}
-                      />
-                    </View>
-                  </View>
-                  {imageViewExpanded && item.attachment_list.length > 1 && (
-                    <View style={Workorderstyles.mainexpandimagetagView}>
-                      {chunkArray(item.attachment_list.slice(5), 5).map(
-                        (chunk, rowIndex) => (
-                          <View
-                            key={rowIndex}
-                            style={Workorderstyles.secondimgExpanded}>
-                            {chunk.map(it => (
-                              <View
-                                style={Workorderstyles.specificImg}
-                                key={it.ID}>
-                                <TouchableOpacity
-                                  onPress={() => NavigateToImage(it)}>
-                                  <Image
-                                    source={{uri: it.thumbnail}}
-                                    style={Workorderstyles.imageStyle}
-                                  />
-                                </TouchableOpacity>
-                              </View>
-                            ))}
-                          </View>
-                        ),
-                      )}
-                      {imageViewExpanded === true && (
-                        <TouchableOpacity
-                          onPress={() => setimageViewExpanded(false)}>
-                          <Icon
-                            name={IconNames.CHEVRONUPOUTLINE}
-                            size={IconSizes.MEDIUM}
-                            color={Colors.black2}
-                            style={Workorderstyles.imgLstIcon}
-                          />
-                        </TouchableOpacity>
-                      )}
-                    </View>
-                  )}
-                </ScrollView>
-              </View>
-            )}
+
             {localdbnotes?.length > 0 && (
               <View>
                 <View>
@@ -1097,19 +1102,19 @@ const WorkFlowSteps = ({
 
             <ScrollView>
               <View style={WorkFlowStyles.attachmentView}>
-                <View key={item.attachment_list}>
+                <View key={workOrderAttachments}>
                   <WorkFlowAttachments
-                    key={item.attachment_list}
-                    media={item.attachment_list}
+                    key={workOrderAttachments}
+                    media={workOrderAttachments}
                     route={route}
                     // data={imageget}
                     showPdfFun={showPdfFun}
                   />
                 </View>
               </View>
-              {imageViewExpanded && item.attachment_list.length > 1 && (
+              {imageViewExpanded && workOrderAttachments.length > 1 && (
                 <View style={Workorderstyles.mainexpandimagetagView}>
-                  {chunkArray(item.attachment_list.slice(5), 5).map(
+                  {chunkArray(workOrderAttachments.slice(5), 5).map(
                     (chunk, rowIndex) => (
                       <View
                         key={rowIndex}
@@ -1289,19 +1294,19 @@ const WorkFlowSteps = ({
 
             <ScrollView>
               <View style={WorkFlowStyles.attachmentView}>
-                <View key={item.attachment_list}>
+                <View key={workOrderAttachments}>
                   <WorkFlowAttachments
-                    key={item.attachment_list}
-                    media={item.attachment_list}
+                    key={workOrderAttachments}
+                    media={workOrderAttachments}
                     route={route}
                     // data={imageget}
                     showPdfFun={showPdfFun}
                   />
                 </View>
               </View>
-              {imageViewExpanded && item.attachment_list.length > 1 && (
+              {imageViewExpanded && workOrderAttachments.length > 1 && (
                 <View style={Workorderstyles.expandimagetagView}>
-                  {chunkArray(item.attachment_list.slice(5), 5).map(
+                  {chunkArray(workOrderAttachments.slice(5), 5).map(
                     (chunk, rowIndex) => (
                       <View
                         key={rowIndex}
@@ -1462,6 +1467,65 @@ const WorkFlowSteps = ({
                 </Text>
               </View>
             )}
+
+            <View>
+              <ScrollView>
+                <View style={WorkFlowStyles.attachmentView}>
+                  <View key={workOrderAttachments}>
+                    <WorkFlowAttachments
+                      key={workOrderAttachments}
+                      media={workOrderAttachments}
+                      route={route}
+                      // data={imageget}
+                      showPdfFun={showPdfFun}
+                    />
+                  </View>
+                </View>
+                {imageViewExpanded && workOrderAttachments.length > 1 && (
+                  <View style={Workorderstyles.mainexpandimagetagView}>
+                    {chunkArray(workOrderAttachments.slice(5), 5).map(
+                      (chunk, rowIndex) => (
+                        <View
+                          key={rowIndex}
+                          style={Workorderstyles.secondimgExpanded}>
+                          {chunk.map(it => (
+                            <View
+                              style={Workorderstyles.specificImg}
+                              key={it.ID}>
+                              <TouchableOpacity
+                                onPress={() => NavigateToImage(it)}>
+                                <Image
+                                  source={{uri: it.thumbnail}}
+                                  style={Workorderstyles.imageStyle}
+                                />
+                              </TouchableOpacity>
+                            </View>
+                          ))}
+                        </View>
+                      ),
+                    )}
+                    {imageViewExpanded === true && (
+                      <TouchableOpacity
+                        onPress={() => setimageViewExpanded(false)}>
+                        <Icon
+                          name={IconNames.CHEVRONUPOUTLINE}
+                          size={IconSizes.MEDIUM}
+                          color={Colors.black2}
+                          style={Workorderstyles.imgLstIcon}
+                        />
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                )}
+              </ScrollView>
+            </View>
+
+            <View>
+              <Text style={WorkflowLatestStyles.instructionStyle}>
+                Content :
+              </Text>
+            </View>
+
             <RadioForm
               formHorizontal={false}
               animation={true}
@@ -1498,63 +1562,6 @@ const WorkFlowSteps = ({
                 </RadioButton>
               ))}
             </RadioForm>
-
-            {contentState && (
-              <View>
-                <Text style={WorkflowLatestStyles.instructionStyle}>
-                  Content :
-                </Text>
-                <ScrollView>
-                  <View style={WorkFlowStyles.attachmentView}>
-                    <View key={item.attachment_list}>
-                      <WorkFlowAttachments
-                        key={item.attachment_list}
-                        media={item.attachment_list}
-                        route={route}
-                        // data={imageget}
-                        showPdfFun={showPdfFun}
-                      />
-                    </View>
-                  </View>
-                  {imageViewExpanded && item.attachment_list.length > 1 && (
-                    <View style={Workorderstyles.mainexpandimagetagView}>
-                      {chunkArray(item.attachment_list.slice(5), 5).map(
-                        (chunk, rowIndex) => (
-                          <View
-                            key={rowIndex}
-                            style={Workorderstyles.secondimgExpanded}>
-                            {chunk.map(it => (
-                              <View
-                                style={Workorderstyles.specificImg}
-                                key={it.ID}>
-                                <TouchableOpacity
-                                  onPress={() => NavigateToImage(it)}>
-                                  <Image
-                                    source={{uri: it.thumbnail}}
-                                    style={Workorderstyles.imageStyle}
-                                  />
-                                </TouchableOpacity>
-                              </View>
-                            ))}
-                          </View>
-                        ),
-                      )}
-                      {imageViewExpanded === true && (
-                        <TouchableOpacity
-                          onPress={() => setimageViewExpanded(false)}>
-                          <Icon
-                            name={IconNames.CHEVRONUPOUTLINE}
-                            size={IconSizes.MEDIUM}
-                            color={Colors.black2}
-                            style={Workorderstyles.imgLstIcon}
-                          />
-                        </TouchableOpacity>
-                      )}
-                    </View>
-                  )}
-                </ScrollView>
-              </View>
-            )}
 
             {localdbnotes?.length > 0 ? (
               <View>
@@ -1691,19 +1698,19 @@ const WorkFlowSteps = ({
             )}
             <ScrollView>
               <View style={WorkFlowStyles.attachmentView}>
-                <View key={item.attachment_list}>
+                <View key={workOrderAttachments}>
                   <WorkFlowAttachments
-                    key={item.attachment_list}
-                    media={item.attachment_list}
+                    key={workOrderAttachments}
+                    media={workOrderAttachments}
                     route={route}
                     // data={imageget}
                     showPdfFun={showPdfFun}
                   />
                 </View>
               </View>
-              {imageViewExpanded && item.attachment_list.length > 1 && (
+              {imageViewExpanded && workOrderAttachments.length > 1 && (
                 <View style={Workorderstyles.mainexpandimagetagView}>
-                  {chunkArray(item.attachment_list.slice(5), 5).map(
+                  {chunkArray(workOrderAttachments.slice(5), 5).map(
                     (chunk, rowIndex) => (
                       <View
                         key={rowIndex}
@@ -1737,15 +1744,15 @@ const WorkFlowSteps = ({
               )}
             </ScrollView>
 
-            {contentState ? (
-              <View>
-                <Text style={WorkflowLatestStyles.instructionStyle}>
-                  Content :
-                </Text>
-              </View>
-            ) : (
+            {/* {contentState ? ( */}
+            <View>
+              <Text style={WorkflowLatestStyles.instructionStyle}>
+                Content :
+              </Text>
+            </View>
+            {/* ) : (
               ''
-            )}
+            )} */}
 
             <RadioForm
               formHorizontal={true}
@@ -1937,30 +1944,21 @@ const WorkFlowSteps = ({
               </View>
             )}
 
-            {contentState ? (
-              <View>
-                <Text style={WorkflowLatestStyles.instructionStyle}>
-                  Content :
-                </Text>
-              </View>
-            ) : (
-              ''
-            )}
             <ScrollView>
               <View style={WorkFlowStyles.attachmentView}>
-                <View key={item.attachment_list}>
+                <View key={workOrderAttachments}>
                   <WorkFlowAttachments
-                    key={item.attachment_list}
-                    media={item.attachment_list}
+                    key={workOrderAttachments}
+                    media={workOrderAttachments}
                     route={route}
                     // data={imageget}
                     showPdfFun={showPdfFun}
                   />
                 </View>
               </View>
-              {imageViewExpanded && item.attachment_list.length > 1 && (
+              {imageViewExpanded && workOrderAttachments.length > 1 && (
                 <View style={Workorderstyles.mainexpandimagetagView}>
-                  {chunkArray(item.attachment_list.slice(5), 5).map(
+                  {chunkArray(workOrderAttachments.slice(5), 5).map(
                     (chunk, rowIndex) => (
                       <View
                         key={rowIndex}
@@ -2034,49 +2032,55 @@ const WorkFlowSteps = ({
                   </Text>
                 </View>
               ) : (
-                <View style={WorkFlowStyles.reconizeFromCamView}>
-                  <TouchableOpacity
-                    onPress={() =>
-                      SubNavigation({
-                        to: CREATEEQUIPMENT,
-                        navigation: navigation,
-                        params: {
-                          sono: route.params.sono,
-                          jobStatus: route.params.jobStatus,
-                          custNo: route.params.custNo,
-                          customerName: route.params.customerName,
-                          work_order_workflow_id: item.work_order_workflow_id,
-                          workorder_step_id: item.workorder_step_id,
-                          refreshnewEquipment: refreshnewEquipment,
-                        },
-                      })
-                    }>
-                    <View style={WorkFlowStyles.galleryView}>
-                      <Icon
-                        name={'add'}
-                        size={IconSizes.VERYSMALL}
-                        style={WorkFlowStyles.manual}
-                      />
-                      <Text style={WorkFlowStyles.galleryText}>
-                        Manually Create
-                      </Text>
-                    </View>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => {
-                      recognizeFromCamera(item);
-                    }}>
-                    <View style={WorkFlowStyles.galleryView}>
-                      <Icon
-                        name={'camera'}
-                        size={IconSizes.VERYSMALL}
-                        style={WorkFlowStyles.manual}
-                      />
-                      <Text style={WorkFlowStyles.galleryText}>
-                        Scan Data Plate
-                      </Text>
-                    </View>
-                  </TouchableOpacity>
+                <View>
+                  <Text style={WorkflowLatestStyles.instructionStyle}>
+                    Content :
+                  </Text>
+
+                  <View style={WorkFlowStyles.reconizeFromCamView}>
+                    <TouchableOpacity
+                      onPress={() =>
+                        SubNavigation({
+                          to: CREATEEQUIPMENT,
+                          navigation: navigation,
+                          params: {
+                            sono: route.params.sono,
+                            jobStatus: route.params.jobStatus,
+                            custNo: route.params.custNo,
+                            customerName: route.params.customerName,
+                            work_order_workflow_id: item.work_order_workflow_id,
+                            workorder_step_id: item.workorder_step_id,
+                            refreshnewEquipment: refreshnewEquipment,
+                          },
+                        })
+                      }>
+                      <View style={WorkFlowStyles.galleryView}>
+                        <Icon
+                          name={'add'}
+                          size={IconSizes.VERYSMALL}
+                          style={WorkFlowStyles.manual}
+                        />
+                        <Text style={WorkFlowStyles.galleryText}>
+                          Manually Create
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() => {
+                        recognizeFromCamera(item);
+                      }}>
+                      <View style={WorkFlowStyles.galleryView}>
+                        <Icon
+                          name={'camera'}
+                          size={IconSizes.VERYSMALL}
+                          style={WorkFlowStyles.manual}
+                        />
+                        <Text style={WorkFlowStyles.galleryText}>
+                          Scan Data Plate
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+                  </View>
                 </View>
               )}
               {item.content_note ? (
