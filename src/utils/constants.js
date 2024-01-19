@@ -399,6 +399,7 @@ export const CreateEquipPage_values = {
   Alert_Msg: 'Do you want to save your changes?',
   Alert_Save: '   Save   ',
   Alert_Back: '   Back   ',
+  hardwareBackPress: 'hardwareBackPress',
   createErrorMessage: field => {
     return `Validation failed: The ${field} field is required.`;
   },

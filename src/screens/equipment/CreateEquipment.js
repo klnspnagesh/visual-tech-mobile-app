@@ -1,5 +1,5 @@
 import React from 'react';
-import {Alert, View} from 'react-native';
+import {Alert, BackHandler, View} from 'react-native';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
 import CreateEQHeader from './CreateEQHeader';
 import EquipementUI from './EquipementUI';
@@ -14,6 +14,16 @@ import {
 
 const CreateEquipment = ({route, navigation}) => {
   const [equipObj, setEquipObj] = React.useState({});
+
+  React.useEffect(() => {
+    const backHandler = BackHandler.addEventListener(
+      CreateEquipPage_values.hardwareBackPress,
+      hardwareBackPressHandler,
+    );
+
+    return () => backHandler.remove();
+  }, [hardwareBackPressHandler]);
+
   const equipmentTypeFun = async () => {
     try {
     } catch (err) {}
@@ -29,7 +39,7 @@ const CreateEquipment = ({route, navigation}) => {
     } catch (err) {}
   };
 
-  const validateNotNull = (obj, requiredFields) => {
+  const validateNotNull = React.useCallback((obj, requiredFields) => {
     for (const field of requiredFields) {
       if (!obj[field]) {
         const errorMessage = CreateEquipPage_values.createErrorMessage(
@@ -40,27 +50,30 @@ const CreateEquipment = ({route, navigation}) => {
       }
     }
     return true;
-  };
+  }, []);
 
   const getDisplayName = field => {
     return fieldDisplayNames[field] || field;
   };
 
-  const createEquipFun = async (inpObj, user, sono, work_order_workflow_id) => {
-    const isValidationPassed = validateNotNull(inpObj, equipRequiredFields);
-    if (isValidationPassed) {
-      const resOfAddEquip = await addEquipmentFun(
-        user,
-        sono,
-        work_order_workflow_id,
-        inpObj,
-      );
-      if (resOfAddEquip.success) {
-        route?.params?.refreshnewEquipment(resOfAddEquip);
-        navigation.goBack({resOfAddEquip});
+  const createEquipFun = React.useCallback(
+    async (inpObj, user, sono, work_order_workflow_id) => {
+      const isValidationPassed = validateNotNull(inpObj, equipRequiredFields);
+      if (isValidationPassed) {
+        const resOfAddEquip = await addEquipmentFun(
+          user,
+          sono,
+          work_order_workflow_id,
+          inpObj,
+        );
+        if (resOfAddEquip.success) {
+          route?.params?.refreshnewEquipment(resOfAddEquip);
+          navigation.goBack({resOfAddEquip});
+        }
       }
-    }
-  };
+    },
+    [navigation, route?.params, validateNotNull],
+  );
 
   const parametersFun = React.useCallback(
     inpObj => {
@@ -68,7 +81,7 @@ const CreateEquipment = ({route, navigation}) => {
     },
     [setEquipObj],
   );
-  const handleBackFun = () => {
+  const hardwareBackPressHandler = React.useCallback(() => {
     Alert.alert(
       CreateEquipPage_values.Alert_Title,
       CreateEquipPage_values.Alert_Msg,
@@ -90,7 +103,9 @@ const CreateEquipment = ({route, navigation}) => {
       ],
       {cancelable: false},
     );
-  };
+
+    return true;
+  }, [createEquipFun, equipObj, navigation, route?.params]);
 
   React.useEffect(() => {
     equipmentTypeFun();
@@ -104,7 +119,7 @@ const CreateEquipment = ({route, navigation}) => {
         title={CREATE_EQUIPMENT}
         route={route?.params}
         reload={''}
-        handleBackFun={handleBackFun}
+        handleBackFun={hardwareBackPressHandler}
       />
       <EquipementUI
         showSaveBtn={true}
