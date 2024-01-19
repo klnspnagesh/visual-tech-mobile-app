@@ -13,8 +13,9 @@ import CustomButton from '../../components/atoms/CustomButton';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import LoginHeader from '../../components/organisms/LoginHeader';
 import { loginAsync } from '../../services/AuthService';
+/** Required for offline sync */
 import {
-  getUserFromStorageAsync,
+  // getUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
 import CustomText from '../../components/atoms/CustomText';
@@ -136,10 +137,11 @@ const Login = ({ navigation }) => {
             seterrTxt(res.reason);
           }
         } else {
-          const user = await getUserFromStorageAsync(Strings.EMPID);
-          const pswd = await getUserFromStorageAsync(Strings.PASWD);
-          const company_Id = await getUserFromStorageAsync(Strings.COMPANYID2);
-          console.log(user, pswd, company_Id, Strings.OFFLINEDATA);
+          /** Required for offline sync */
+          // const user = await getUserFromStorageAsync(Strings.EMPID);
+          // const pswd = await getUserFromStorageAsync(Strings.PASWD);
+          // const company_Id = await getUserFromStorageAsync(Strings.COMPANYID2);
+          // console.log(user, pswd, company_Id, Strings.OFFLINEDATA);
           SubNavigation({
             to: Strings.HOMEPAGE,
             params: username,

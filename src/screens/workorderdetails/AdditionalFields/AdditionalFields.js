@@ -1,5 +1,5 @@
 import React from 'react';
-import {View, Image, Text, TouchableOpacity,StyleSheet} from 'react-native';
+import {View, Image, Text, TouchableOpacity, StyleSheet} from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../../utils/Strings';
 import {
@@ -24,10 +24,7 @@ const AdditionalFields = ({
   funExpand,
   additionalFieldsRes,
 }) => {
-  const sortedFields = [...additionalFieldsRes].sort(
-    (a, b) => a?.order - b?.order || a?.field_id - b?.field_id,
-  );
-
+  console.log(additionalFieldsRes, 'nextline');
   return (
     <Collapse
       isExpanded={!additionalFields}
@@ -65,7 +62,7 @@ const AdditionalFields = ({
         </TouchableOpacity>
       </CollapseHeader>
       <CollapseBody>
-        {sortedFields?.map((field, index) => (
+        {additionalFieldsRes?.map((field, index) => (
           <View key={index}>
             <Field field={field} />
           </View>

@@ -16,6 +16,7 @@ export const WorkFlowStyles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
+  addedEquip: {height: 30},
   collapseHeaderView: {},
   collapseHeaderIconTxtView: {
     flexDirection: FlexProps.DIRECTIONROW,

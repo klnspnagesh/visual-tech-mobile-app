@@ -7,6 +7,7 @@ import {
   TOKEN,
 } from '../utils/constants';
 import {getUserFromStorageAsync} from './LocalStorage';
+import Strings from '../utils/Strings';
 
 export const addWONotesAsync = async (user, sono, inpObj) => {
   try {
@@ -35,6 +36,7 @@ export const addWONotesAsync = async (user, sono, inpObj) => {
 
 export const addWorkFlowNotesAsync = async (
   sono,
+  equipmentId,
   workordworkFlowId,
   workordStepId,
   user,
@@ -48,8 +50,7 @@ export const addWorkFlowNotesAsync = async (
       .fetch(
         APIMETHODS.POST,
         DEV_NINEPACK_URL +
-          `/notes?workorder=${sono}&workorder_workflow=${workordworkFlowId}&workorder_step=${workordStepId}&technician=${user}`,
-
+          `/notes?equipment=${equipmentId}&workorder=${sono}&workorder_workflow=${workordworkFlowId}&workorder_step=${workordStepId}&technician=${user}`,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -115,4 +116,39 @@ export const deleteNoteAsync = async noteId => {
 
     return res;
   } catch (error) {}
+};
+
+export const getNotesBasedOnIds = async (
+  sono,
+  equipmentId,
+  workordWorkflowId, // Fixed typo in the parameter name
+  workordStepId,
+) => {
+  const user = await getUserFromStorageAsync(Strings.EMPID);
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(
+        APIMETHODS.GET,
+        DEV_NINEPACK_URL +
+          `/notes?equipment=${equipmentId}&workorder=${sono}&workorder_workflow=${workordWorkflowId}&workorder_step=${workordStepId}&technician=${user}`,
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${token}`,
+        },
+      )
+      .then(resp => resp.json())
+      .then(resJson => {
+        return resJson;
+      })
+      .catch(_err => {
+        // Handle error if needed
+      });
+    return res;
+  } catch (error) {
+    // Handle error if needed
+  }
 };

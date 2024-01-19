@@ -42,6 +42,7 @@ import {
   PASSWORD,
   Status,
   EMPTY,
+  CREATEEQUIPMENT,
 } from '../../utils/constants';
 import {searchEquipmentFilter} from '../../utils/SearchUtils';
 import {useIsFocused} from '@react-navigation/native';
@@ -55,6 +56,7 @@ import {readMailsFromCust} from '../../services/AuthService';
 import {Client} from '@twilio/conversations';
 import SelectComTypeModal from './modals/SelectComTypeModal';
 import AdditionalFields from './AdditionalFields/AdditionalFields';
+import EquipmentCard from '../equipment/components/EquipmentCard';
 
 const WorkOrderDetails = ({route, navigation}) => {
   const {sono, custNo, customerName, selectedNoteId, jobStatus} = route.params;
@@ -77,7 +79,6 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [woListforFilter, setWoListforFilter] = React.useState([]);
   const [search, setSearch] = React.useState('');
   const [loading, setLoading] = React.useState(true);
-  const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
   const [equipmentId, setEquipmentId] = React.useState('');
@@ -127,11 +128,12 @@ const WorkOrderDetails = ({route, navigation}) => {
     }
   };
 
-  const NavigateToImage = it => {
-    setImageModalVisible(true);
-    SetWoImage(it);
-    setWorkOrderAttachments(workOrderList?.attachments);
-  };
+  /* need to impliment in further time */
+  // const NavigateToImage = it => {
+  //   setImageModalVisible(true);
+  //   SetWoImage(it);
+  //   setWorkOrderAttachments(workOrderList?.attachments);
+  // };
 
   const searchFilterFunction = text => {
     searchEquipmentFilter(text, woListforFilter, setWorkOrderList, setSearch);
@@ -151,16 +153,6 @@ const WorkOrderDetails = ({route, navigation}) => {
     setServiceId('');
     setEquipmentId('');
     setWorkflowId('');
-  };
-
-  const handlerLongClick = tag => {
-    setDeleteTagModalVisible(true);
-    SetDeleteTag(tag);
-  };
-
-  const handlerClick = tag => {
-    setTagNameModalVisible(true);
-    SetTagFullName(tag);
   };
 
   const tagUpdated = value => {
@@ -251,6 +243,16 @@ const WorkOrderDetails = ({route, navigation}) => {
     } catch (error) {}
   }, [custNo, jobStatus, sono]);
 
+  const handlerLongClick = tag => {
+    setDeleteTagModalVisible(true);
+    SetDeleteTag(tag);
+  };
+
+  const handlerClick = tag => {
+    setTagNameModalVisible(true);
+    SetTagFullName(tag);
+  };
+
   const getConverstaionList = useCallback(async () => {
     setLoading(true);
     const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
@@ -297,6 +299,8 @@ const WorkOrderDetails = ({route, navigation}) => {
     selectedNoteId,
     DetailsScriptsFun,
   ]);
+
+  const refreshnewEquipment = equipment => {};
 
   function chunkArray(arr, size) {
     const chunkedArr = [];
@@ -519,7 +523,6 @@ const WorkOrderDetails = ({route, navigation}) => {
                   </Text>
                 </View>
               </View>
-
               {/* Its for dynamic data, Still api side is pending
               <View style={WoDetailsStyles.descriptionView}>
                 <Text style={WoDetailsStyles.WOtypeTxt}>
@@ -569,17 +572,49 @@ const WorkOrderDetails = ({route, navigation}) => {
                   </View>
 
                   <View style={WoDetailsStyles.eqptViewlatest}>
-                    <Icon
-                      name={Strings.ADDPLUS}
-                      size={IconSizes.LARGE}
-                      color={Colors.shadow}
-                      style={WoDetailsStyles.iconStyle}
-                    />
+                    <TouchableOpacity
+                      onPress={() =>
+                        SubNavigation({
+                          to: CREATEEQUIPMENT,
+                          navigation: navigation,
+                          params: {
+                            sono: route.params.sono,
+                            jobStatus: route.params.jobStatus,
+                            custNo: route.params.custNo,
+                            customerName: route.params.customerName,
+                            work_order_workflow_id: 0,
+                            workorder_step_id: 0,
+                            refreshnewEquipment: refreshnewEquipment,
+                          },
+                        })
+                      }>
+                      <Icon
+                        name={Strings.ADDPLUS}
+                        size={IconSizes.LARGE}
+                        color={Colors.shadow}
+                        style={WoDetailsStyles.iconStyle}
+                      />
+                    </TouchableOpacity>
                     <TouchableOpacity
                       onPress={() => {
+                        const newRoute = {...route};
+                        delete newRoute?.params?.attachment;
+                        delete newRoute?.params?.cookies;
                         SubNavigation({
                           to: EQUIPMENT,
-                          params: {woId: sono, custId: custNo},
+                          params: {
+                            woId: sono,
+                            custId: custNo,
+                            sono: route.params.sono,
+                            jobStatus: route.params.jobStatus,
+                            custNo: route.params.custNo,
+                            customerName: route.params.customerName,
+                            equipmentName: 'Ac Unit',
+                            equipmentId: '',
+                            id: id,
+                            isCameraIconNotRequiard: true,
+                            route: newRoute,
+                          },
                           navigation: navigation,
                         });
                       }}>
@@ -613,146 +648,27 @@ const WorkOrderDetails = ({route, navigation}) => {
               WoData?.WorkOrderDetails &&
               workOrderList?.length > 0 ? (
                 <View>
-                  {workOrderList?.slice(0, 3).map(item => (
-                    <View style={WoDetailsStyles.eqptbordermainView}>
-                      <View style={WoDetailsStyles.eqptborderView}>
-                        <TouchableOpacity
-                          onPress={() => {
-                            navigation.navigate(
-                              Strings.TOP_EQUIP_TABS_NAVIGATION,
-                              {
-                                screen: Strings.EQUIPMENT_INFO,
-                                params: {equipmentName: item.equipment_name},
-                              },
-                            );
-                          }}>
-                          <View style={WoDetailsStyles.eqptMainView}>
-                            <View>
-                              <View>
-                                <Text
-                                  numberofLines={1}
-                                  style={WoDetailsStyles.eqptTxtView}>
-                                  {item.equipment_name}
-                                </Text>
-                              </View>
-                            </View>
-                            <View style={WoDetailsStyles.srNoView}>
-                              <TouchableOpacity
-                                onPress={() => {
-                                  setColorModalVisible(true);
-                                  setEquipmentId(item?.alternate_equipment);
-                                }}>
-                                <View style={WoDetailsStyles.tagImgView}>
-                                  <Text style={WoDetailsStyles.tagImgTxt}>
-                                    {Strings.TAGS}
-                                  </Text>
-                                  <Image
-                                    source={require('../../assets/Images/addround.png')}
-                                    style={WoDetailsStyles.addImgWhite}
-                                  />
-                                </View>
-                              </TouchableOpacity>
-                            </View>
-                          </View>
-
-                          <View style={WoDetailsStyles.srmodalMainView}>
-                            <View style={WoDetailsStyles.modalView}>
-                              <Text
-                                numberofLines={1}
-                                style={WoDetailsStyles.srTxtView}>
-                                {Strings.SERIAL}
-                              </Text>
-                              <Text style={WoDetailsStyles.modalserialop}>
-                                {item.serial_number}
-                              </Text>
-                            </View>
-
-                            <View style={WoDetailsStyles.modalRightView}>
-                              <Text style={WoDetailsStyles.eqptmodalTxtView}>
-                                {Strings.MODAL}
-                              </Text>
-                              <Text style={WoDetailsStyles.modaloutput}>
-                                {item.equipment_modal}
-                              </Text>
-                            </View>
-                          </View>
-                        </TouchableOpacity>
-
-                        <View>
-                          <View style={WoDetailsStyles.imagesView}>
-                            <View style={WoDetailsStyles.apiImage}>
-                              {item.attachments?.slice(0, 5).map(it => (
-                                <View style={WoDetailsStyles.imageLeft}>
-                                  <TouchableOpacity
-                                    onPress={() => NavigateToImage(it)}>
-                                    <Image
-                                      key={it.ID}
-                                      source={{uri: it.thumbnail}}
-                                      style={WoDetailsStyles.imageStyle}
-                                    />
-                                  </TouchableOpacity>
-                                </View>
-                              ))}
-                              <View>
-                                {item.attachments?.length > 5 &&
-                                  !imageViewExpanded && (
-                                    <TouchableOpacity
-                                      onPress={() =>
-                                        setimageViewExpanded(true)
-                                      }>
-                                      <Image
-                                        source={require('../../assets/Images/elipsehorizontal.png')}
-                                        style={WoDetailsStyles.imagethreedots}
-                                      />
-                                    </TouchableOpacity>
-                                  )}
-                              </View>
-                            </View>
-                          </View>
-                        </View>
-                        {imageViewExpanded && item.attachments.length > 1 && (
-                          <View style={WoDetailsStyles.imagetagView}>
-                            {chunkArray(item.attachments.slice(6), 6).map(
-                              (chunk, rowIndex) => (
-                                <View
-                                  key={rowIndex}
-                                  style={WoDetailsStyles.expandedView}>
-                                  {chunk.map((it, index) => (
-                                    <View style={WoDetailsStyles.specfImg}>
-                                      <TouchableOpacity
-                                        onPress={() => NavigateToImage(it)}>
-                                        <Image
-                                          key={it.ID}
-                                          source={{uri: it.thumbnail}}
-                                          style={WoDetailsStyles.imageStyle}
-                                        />
-                                      </TouchableOpacity>
-                                    </View>
-                                  ))}
-                                  {rowIndex ===
-                                    chunkArray(item.attachments.slice(5), 5)
-                                      .length -
-                                      1 && (
-                                    <TouchableOpacity
-                                      onPress={() =>
-                                        setimageViewExpanded(false)
-                                      }>
-                                      <Icon
-                                        name={Strings.CHEVRONUPOUTLINE}
-                                        size={IconSizes.MEDIUM}
-                                        color={Colors.black2}
-                                        style={WoDetailsStyles.upicon}
-                                      />
-                                    </TouchableOpacity>
-                                  )}
-                                </View>
-                              ),
-                            )}
-                          </View>
-                        )}
-                      </View>
-                    </View>
-                  ))}
+                  {console.log(workOrderList, 'workOrderList')}
+                  {workOrderList
+                    ?.sort(
+                      (a, b) =>
+                        new Date(b.created_date) - new Date(a.created_date),
+                    )
+                    .slice(0, 3)
+                    .map((item, index) => (
+                      <EquipmentCard
+                        key={index}
+                        item={item}
+                        index={index}
+                        woViewExpanded
+                        handlerClick={handlerClick}
+                        handlerLongClick={handlerLongClick}
+                        navigation={navigation}
+                        woId={sono}
+                        uId={id}
+                        route={route}
+                      />
+                    ))}
                 </View>
               ) : (
                 <Text style={WoDetailsStyles.noeqptTxt}>

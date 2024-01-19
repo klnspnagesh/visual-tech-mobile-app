@@ -1,4 +1,5 @@
 export default {
+  blue: 'blue',
   eaeaea: '#eaeaea',
   D2D6D3: '#d2d6d3',
   OOO: '#000',
@@ -88,4 +89,5 @@ export default {
   INGRAY: 'gray',
   AddFields: '#F4F4F4',
   SOMECOLOR: '#B2BEB5',
+  QBGCOLOR: '#d3d3d3',
 };

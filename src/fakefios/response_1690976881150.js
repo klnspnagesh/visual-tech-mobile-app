@@ -653,3 +653,38 @@ export const WorkFlowsResponseFakeFios = {
   },
   reason: '',
 };
+
+export const AdditionalFieldsFakeFios = [
+  {
+    field_id: 1,
+    control_type: 'string',
+    name: '9pack',
+    value: 'test',
+    required: true,
+    order: 1,
+  },
+  {
+    field_id: 2,
+    control_type: 'integer',
+    name: 'Extra field 2',
+    value: '45566777',
+    required: true,
+    order: 2,
+  },
+  {
+    field_id: 29,
+    control_type: 'date',
+    name: 'Extra field 29',
+    value: null,
+    required: false,
+    order: 29,
+  },
+  {
+    field_id: 30,
+    control_type: 'string',
+    name: 'Extra field 30 ',
+    value: null,
+    required: false,
+    order: 30,
+  },
+];

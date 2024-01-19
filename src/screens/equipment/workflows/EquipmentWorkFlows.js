@@ -16,18 +16,20 @@ import ColorModal from '../../workorderdetails/ColorModal';
 import CompleteWoModal from '../../workflow/WorkFlowModals/CompleteWoModal';
 import TagNameModal from '../../workorder/modals/tagdeletemodal/TagNameModal';
 import {
-  getWorkFlowsAsync,
   deleteWorkFlowAsync,
+  getEquipmentWorkFlows,
 } from '../../../services/WorkFlowService';
 
-import {Status, WINDOWHEIGHT} from '../../../utils/constants';
+import {
+  EquipmentWorkFlows_Values,
+  Status,
+  WINDOWHEIGHT,
+} from '../../../utils/constants';
 import WorkFlowSteps from '../../workflow/WorkFlowSteps';
 import Loader from '../../../utils/Loader';
 import {WoDetailsStyles} from '../../workorderdetails/WoDetailsStyles';
 import DeleteWorkFlowModal from '../../workflow/WorkFlowModals/DeleteWorkFlowModal';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
-import NetInfo from '@react-native-community/netinfo';
-import woresponse from '../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import {useFocusEffect} from '@react-navigation/native';
 import ErrorMsgModal from '../../workflow/WorkFlowModals/ErrorMsgModal';
 import {checkStepRules} from '../../workflow/CheckStepRules';
@@ -43,14 +45,11 @@ import {
 const EquipmentWorkFlows = ({
   route,
   navigation,
-  title,
   handleWoStatusFun,
   jobStatus,
 }) => {
-  const sono = '1752'; // Static data for now
-  const customerNum = '135'; // Static data for now
-  const [JobStatusValue, setJobStatusValue] = React.useState(jobStatus);
-
+  const sono = EquipmentWorkFlows_Values.Static_SONO;
+  const customerNum = EquipmentWorkFlows_Values.Static_custNo;
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
   const [tagViewExpanded, setTagViewExpanded] = React.useState({});
   const [CompleteWoModalVisible, setCompleteWoModalVisible] =
@@ -67,7 +66,7 @@ const EquipmentWorkFlows = ({
   const [deleteobj, setdeleteobj] = React.useState('');
   const [DeleteWorkFlowModalVisible, SetDeleteWorkFlowModalVisible] =
     React.useState(false);
-  const [workorderwfId, setworkorderwfId] = React.useState('');
+  const [workorderwfId] = React.useState('');
   const [workorderworkflowId, setWorkorderworkflowId] = React.useState('');
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
     React.useState(false);
@@ -75,16 +74,11 @@ const EquipmentWorkFlows = ({
   const [DeleteTag, SetDeleteTag] = React.useState({});
   const [TagFullName, SetTagFullName] = React.useState({});
   const [workflowData, setWorkflowData] = React.useState({steps: []});
-  const [internetConnection, setinternetConnection] = React.useState(false);
   const [ErrorMsgVisible, setErrorMsgVisible] = React.useState(false);
   const [ErrorMsg, setErrorMsg] = React.useState(null);
   const [requiredSteps, setRequiredSteps] = React.useState([]);
   const [requiredStepsVisible, setRequiredStepsVisibleVisible] =
     React.useState(false);
-
-  NetInfo.fetch().then(state => {
-    setinternetConnection(state.isConnected);
-  });
 
   const handleCheckbox = item => {
     let AttachContentRules = [];
@@ -93,41 +87,49 @@ const EquipmentWorkFlows = ({
       (item.required === false && item.resallowNote === false)
     ) {
       setErrorMsgVisible(!ErrorMsgVisible);
-      AttachContentRules.push('Note Required');
+      AttachContentRules.push(EquipmentWorkFlows_Values.Note_Required);
     }
     if (
       item.required === true ||
       (item.required === false && item.resallowAttachment === false)
     ) {
       setErrorMsgVisible(!ErrorMsgVisible);
-      AttachContentRules.push('Attachment Required');
+      AttachContentRules.push(EquipmentWorkFlows_Values.Attachment_Required);
     }
     if (
       item.required === true ||
       (item.required === false && item.resallowCustomerView === false)
     ) {
       setErrorMsgVisible(!ErrorMsgVisible);
-      AttachContentRules.push('Customer Share Required');
+      AttachContentRules.push(
+        EquipmentWorkFlows_Values.Customer_Share_Required,
+      );
     }
     if (item.required === true || item.required === false) {
-      if (item.type === 'Add Input Field' && item.content_note === '') {
+      if (
+        item.type === EquipmentWorkFlows_Values.Add_Input_Field &&
+        item.content_note === ''
+      ) {
         setErrorMsgVisible(!ErrorMsgVisible);
-        AttachContentRules.push('Value Required');
-      } else if (item.type === 'Create Equipment' && item.content_note === '') {
-        setErrorMsgVisible(!ErrorMsgVisible);
-        AttachContentRules.push('Value Required');
+        AttachContentRules.push(EquipmentWorkFlows_Values.Value_Required);
       } else if (
-        item.type === 'Create Drop Down' &&
+        item.type === EquipmentWorkFlows_Values.Create_Equipment &&
+        item.content_note === ''
+      ) {
+        setErrorMsgVisible(!ErrorMsgVisible);
+        AttachContentRules.push(EquipmentWorkFlows_Values.Value_Required);
+      } else if (
+        item.type === EquipmentWorkFlows_Values.Create_Drop_Down &&
         item.choice_result === ''
       ) {
         setErrorMsgVisible(!ErrorMsgVisible);
-        AttachContentRules.push('Choice Required');
+        AttachContentRules.push(EquipmentWorkFlows_Values.Choice_Required);
       } else if (
-        item.type === 'Yes/No Selection' &&
+        item.type === EquipmentWorkFlows_Values.YesNo_Selection &&
         item.choice_result === ''
       ) {
         setErrorMsgVisible(!ErrorMsgVisible);
-        AttachContentRules.push('Choice Required');
+        AttachContentRules.push(EquipmentWorkFlows_Values.Choice_Required);
       }
     }
 
@@ -159,7 +161,6 @@ const EquipmentWorkFlows = ({
 
       [stepName]: {
         content_note: data,
-
         work_order_step_id: workorderstepId,
       },
     }));
@@ -169,16 +170,16 @@ const EquipmentWorkFlows = ({
     async function fetchData() {
       try {
         const LocalExpandedLabel = await getUserFromStorageAsync(
-          'ExpandedLabel',
+          EquipmentWorkFlows_Values.ExpandedLabel,
         );
-        setExpandedLabel(LocalExpandedLabel || []); // Set to an empty array if LocalExpandedLabel is undefined or null
+        setExpandedLabel(LocalExpandedLabel || []);
       } catch (error) {
-        console.error('Error retrieving data from local storage:', error);
+        console.error(EquipmentWorkFlows_Values.LocalStorageError, error);
       }
     }
 
     fetchData();
-  }, []); // Empty dependency array because the effect doesn't depend on any props or state
+  }, []);
 
   const toggleIconExpand = async item => {
     let data = [...expandedLabel];
@@ -189,14 +190,18 @@ const EquipmentWorkFlows = ({
       data.push(item.work_order_workflow_id);
     }
 
-    await saveUserInLocalStorageAsync(data, 'ExpandedLabel');
+    await saveUserInLocalStorageAsync(
+      data,
+      EquipmentWorkFlows_Values.ExpandedLabel,
+    );
 
-    const LocalExpandedLabel = await getUserFromStorageAsync('ExpandedLabel');
+    const LocalExpandedLabel = await getUserFromStorageAsync(
+      EquipmentWorkFlows_Values.ExpandedLabel,
+    );
     setExpandedLabel(LocalExpandedLabel || data);
   };
 
   const handleDeleteWorkflow = async it => {
-    // const res = await deleteWorkorderWorkflows(it);
     setdeleteobj(it);
     setdelWorkflowId(it.workflow_id);
     setworkordWrkflowId(it.work_order_workflow_id);
@@ -212,11 +217,11 @@ const EquipmentWorkFlows = ({
 
   const getWorkFlows = React.useCallback(async () => {
     setLoading(true);
-    const res = await getWorkFlowsAsync(sono);
-    // const res = await woresponse(sono);
+    const equipId = route?.params?.equipmentId;
+    const res = await getEquipmentWorkFlows(equipId);
     setworkflows(res?.data?.workorder_workflow);
     setLoading(false);
-  }, [sono]);
+  }, [route?.params?.equipmentId]);
 
   const DeleteWorkFlows = React.useCallback(async () => {
     const res = await deleteWorkFlowAsync(
@@ -226,8 +231,8 @@ const EquipmentWorkFlows = ({
     );
 
     if (res.success) {
-      const res = await deleteWorkorderWorkflows(delworkordWrkflowId);
-      if (res) {
+      const result = await deleteWorkorderWorkflows(delworkordWrkflowId);
+      if (result) {
         Alert.alert(Strings.DELETESUCCESS);
         const deletedWFArr = workflows.filter(
           item => item.work_order_workflow_id !== delworkordWrkflowId,
@@ -238,26 +243,13 @@ const EquipmentWorkFlows = ({
     }
   }, [delworkflowId, delworkordWrkflowId, sono, workflows]);
 
-  const getWoResponse = React.useCallback(async () => {
-    await woresponse(sono)
-      .then(woresult => {
-        setworkflows(woresult[0]);
-        setLoading(false);
-      })
-      .catch(error => {});
-  }, [sono]);
   useFocusEffect(
     React.useCallback(() => {
       setServiceId('');
       setEquipmentId('');
       setWorkflowId('');
-      // getWorkFlows();
-      getWoResponse();
-      // Alert.alert('workflow');
-      // woworkflowstep();
-      // internetConnection ? getWorkFlows() : localdbWorkFlows();
-      // localdbWorkFlows();
-    }, [getWoResponse]),
+      getWorkFlows();
+    }, [getWorkFlows]),
   );
 
   function chunkArray(arr, size) {
@@ -298,8 +290,7 @@ const EquipmentWorkFlows = ({
       if (!workflows && newJobStatus) {
         const res = await wostatusasync(sono, Status.COMPLETED);
         if (res?.success) {
-          Alert.alert('Workorder completed successfully');
-          setJobStatusValue(jobStatus);
+          Alert.alert(EquipmentWorkFlows_Values.WOCompleted);
           handleWoStatusFun(res);
         }
       }
@@ -321,26 +312,25 @@ const EquipmentWorkFlows = ({
       } else {
         const res = await wostatusasync(sono, Status.COMPLETED);
         if (res?.success) {
-          Alert.alert('Workorder completed successfully');
-          setJobStatusValue(jobStatus);
+          Alert.alert(EquipmentWorkFlows_Values.WOCompleted);
           handleWoStatusFun(res);
         }
       }
     },
-    [handleWoStatusFun, jobStatus, sono, workflows],
+    [handleWoStatusFun, sono, workflows],
   );
 
   React.useEffect(() => {
     const zoneWoStatusListener = EventRegister.addEventListener(
-      'EventListener for work order status change',
+      EquipmentWorkFlows_Values.eventListener,
       newStatus => {
-        setCompleteWoFun('Completed');
+        setCompleteWoFun(Status.COMPLETED);
       },
     );
     return () => {
       EventRegister.removeEventListener(zoneWoStatusListener);
     };
-  }, [setCompleteWoFun]); // Empty dependency array because the effect doesn't depend on any props or state
+  }, [setCompleteWoFun]);
   return (
     <ScrollView style={WorkFlowStyles.mainView}>
       {loading ? (
@@ -355,10 +345,7 @@ const EquipmentWorkFlows = ({
                 <View
                   key={it.workflow_id}
                   style={
-                    workflows.length - 1 === index
-                      ? 'white'
-                      : // ? WorkFlowStyles.highlightedWorkflow
-                        null
+                    workflows.length - 1 === index ? Colors.INWHITE : null
                   }>
                   <TouchableOpacity onPress={() => toggleIconExpand(it)}>
                     <View>
@@ -556,16 +543,6 @@ const EquipmentWorkFlows = ({
                 pointerEvents={
                   jobStatus === Status.COMPLETED ? Status.NONE : Status.AUTO
                 }>
-                {/* <TouchableOpacity onPress={setCompleteWoFun}>
-                  <View style={WorkFlowStyles.cmpltBtnMainView}>
-                    <View style={WorkFlowStyles.cmpltBtnSubView}>
-                      <Icon name={IconNames.CLIPBORD} size={IconSizes.MEDIUM} />
-                      <Text style={WorkFlowStyles.dropdownStatusTxt}>
-                        {Strings.COMPLETEWORKORDER}
-                      </Text>
-                    </View>
-                  </View>
-                </TouchableOpacity> */}
                 <View style={WorkFlowStyles.bottomView} />
               </View>
             </View>
@@ -623,7 +600,7 @@ const EquipmentWorkFlows = ({
             navigation={navigation}
             tagname={DeleteTag}
             onHandleTagDeletePush={handleTagDeletePush}
-            action={'workflow'}
+            action={EquipmentWorkFlows_Values.workflow}
           />
           <ErrorMsgModal
             props={() => setErrorMsgVisible(false)}
