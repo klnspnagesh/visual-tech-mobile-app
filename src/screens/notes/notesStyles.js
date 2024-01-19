@@ -455,7 +455,7 @@ const NotesStyles = StyleSheet.create({
   IconLeftMargin: {marginLeft: 15, marginTop: 8},
   headerMainView: {flex: 1, marginTop: 5, alignItems: alignProps.ITEMSCENTER},
   iconViewTopMargin: {marginRight: 10, marginTop: 10},
-  searchTop: {marginTop: 7},
+
   searchTop2: {marginTop: 15},
   headerText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,

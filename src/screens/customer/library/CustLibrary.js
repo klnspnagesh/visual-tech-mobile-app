@@ -7,7 +7,6 @@ import {
 } from 'accordion-collapse-react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import CustLibraryStyles from './CustLibraryStyles';
-import {useIsFocused} from '@react-navigation/native';
 import Search from '../../workorder/search/Search';
 import Strings from '../../../utils/Strings';
 import FileViewer from 'react-native-file-viewer';
@@ -20,17 +19,13 @@ import {
 import Colors from '../../../utils/Colors';
 import Loader from '../../../utils/Loader';
 import {getWorkorderAttachments} from '../../../services/WorkOrderService';
-import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {LibraryCategories} from '../../../utils/Values';
 import {WoListImageModal} from '../../workorder/modals/wolistimagemodal/WoListImageModal';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
-import {PDFVIEW} from '../../../utils/constants';
+import {BASE64, Mediacenter_values, PDFVIEW} from '../../../utils/constants';
 import {SubNavigation} from '../../../navigation/SubNavigation';
-import {getCustomerInfoAsync} from '../../../services/WorkOrderService';
 
-const CustLibrary = ({route, navigation}) => {
-  const isFocused = useIsFocused();
-
+const CustLibrary = ({route, navigation, data}) => {
   const [pExpanded, setpExpanded] = React.useState(true);
   const [GalleryExpanded, setGalleryExpanded] = React.useState(true);
   const [dExpanded, setdExpanded] = React.useState(true);
@@ -98,15 +93,15 @@ const CustLibrary = ({route, navigation}) => {
     setSearch(text);
   };
 
-  const showPdfFun = async data => {
+  const showPdfFun = async dataObj => {
     const res = await getWorkorderAttachments(
-      data.id,
-      data.workorder_step_id,
-      data.workorder_workflow_id,
-      data.customer_id,
-      data.workorder_id,
-      data.equipment_id,
-      data.created_by,
+      dataObj.id,
+      dataObj.workorder_step_id,
+      dataObj.workorder_workflow_id,
+      dataObj.customer_id,
+      dataObj.workorder_id,
+      dataObj.equipment_id,
+      dataObj.created_by,
     );
     if (res.success) {
       if (res.data.file_type.includes('pdf')) {
@@ -114,8 +109,6 @@ const CustLibrary = ({route, navigation}) => {
           to: PDFVIEW,
           params: {
             uri: res.data?.attachment,
-            // file_path: res.data?.file_path,
-            // attachment_name: res.data?.attachment_name,
             file_type: res.data?.file_type,
           },
           navigation: navigation,
@@ -130,16 +123,9 @@ const CustLibrary = ({route, navigation}) => {
 
   const getPreviousWorkorders = React.useCallback(async () => {
     setLoading(true);
-    const user = await getUserFromStorageAsync(Strings.EMPID);
-    const res = await getCustomerInfoAsync(route?.params?.custNo, user);
-
-    // Use reduce to accumulate attachments
-    const attachments = res?.data?.previous_workorders_cust.reduce(
+    const attachments = data?.previous_workorders_cust.reduce(
       (accumulator, workorder) => {
-        // Get attachments for the current work order
         const attachments1 = workorder.attachments;
-
-        // Add attachments to the accumulator
         return accumulator.concat(attachments1);
       },
       [],
@@ -159,12 +145,12 @@ const CustLibrary = ({route, navigation}) => {
     setGalleryAttachments(galleryAttach);
     setDocAttachments(docAttach);
     setLoading(false);
-  }, [route?.params?.custNo]);
+  }, [data?.previous_workorders_cust]);
 
   React.useEffect(() => {
     setSearch('');
     getPreviousWorkorders();
-  }, [getPreviousWorkorders, isFocused]);
+  }, [getPreviousWorkorders]);
 
   function chunkArray(arr, size) {
     const chunkedArr = [];
@@ -281,27 +267,32 @@ const CustLibrary = ({route, navigation}) => {
                   <View style={Workorderstyles.imagesView}>
                     {galleryAttachments?.length > 0 && (
                       <View style={Workorderstyles.apiImage}>
-                        {galleryAttachments?.slice(0, 5).map((data, index) => (
-                          <View
-                            style={Workorderstyles.mediaimageLeft}
-                            key={index}>
-                            <TouchableOpacity
-                              onPress={() => NavigateToImage(data, index)}>
-                              <Image
-                                key={data.id}
-                                source={
-                                  data?.thumbnail.includes('base64')
-                                    ? {uri: data?.thumbnail}
-                                    : {
-                                        uri: `data:${data.file_type};base64,${data.thumbnail}`,
-                                      }
-                                }
-                                // source={{uri: data.thumbnail}}
-                                style={Workorderstyles.mediaImageStyle}
-                              />
-                            </TouchableOpacity>
-                          </View>
-                        ))}
+                        {galleryAttachments
+                          ?.slice(0, 5)
+                          .map((galleryAttachItem, index) => (
+                            <View
+                              style={Workorderstyles.mediaimageLeft}
+                              key={index}>
+                              <TouchableOpacity
+                                onPress={() =>
+                                  NavigateToImage(galleryAttachItem, index)
+                                }>
+                                <Image
+                                  key={galleryAttachItem.id}
+                                  source={
+                                    galleryAttachItem?.thumbnail.includes(
+                                      BASE64,
+                                    )
+                                      ? {uri: galleryAttachItem?.thumbnail}
+                                      : {
+                                          uri: `data:${galleryAttachItem.file_type};base64,${galleryAttachItem.thumbnail}`,
+                                        }
+                                  }
+                                  style={Workorderstyles.mediaImageStyle}
+                                />
+                              </TouchableOpacity>
+                            </View>
+                          ))}
                         <View>
                           {galleryAttachments?.length > 5 &&
                             !imageViewExpanded && (
@@ -334,7 +325,7 @@ const CustLibrary = ({route, navigation}) => {
                                 onPress={() => NavigateToImage(it, index)}>
                                 <Image
                                   source={
-                                    it?.thumbnail.includes('base64')
+                                    it?.thumbnail.includes(BASE64)
                                       ? {uri: it?.thumbnail}
                                       : {
                                           uri: `data:${it.file_type};base64,${it.thumbnail}`,
@@ -402,20 +393,24 @@ const CustLibrary = ({route, navigation}) => {
                   <View style={Workorderstyles.imagesView}>
                     {docAttachments?.length > 0 && (
                       <View style={Workorderstyles.apiImage}>
-                        {docAttachments.slice(0, 5).map((data, index) => (
-                          <View
-                            style={Workorderstyles.mediaimageLeft}
-                            key={index}>
-                            <TouchableOpacity
-                              onPress={() => NavigateToImage(data, index)}>
-                              <Image
-                                key={data.id}
-                                source={{uri: data.thumbnail}}
-                                style={Workorderstyles.mediaImageStyle}
-                              />
-                            </TouchableOpacity>
-                          </View>
-                        ))}
+                        {docAttachments
+                          .slice(0, 5)
+                          .map((docAttachItem, index) => (
+                            <View
+                              style={Workorderstyles.mediaimageLeft}
+                              key={index}>
+                              <TouchableOpacity
+                                onPress={() =>
+                                  NavigateToImage(docAttachItem, index)
+                                }>
+                                <Image
+                                  key={docAttachItem.id}
+                                  source={{uri: docAttachItem.thumbnail}}
+                                  style={Workorderstyles.mediaImageStyle}
+                                />
+                              </TouchableOpacity>
+                            </View>
+                          ))}
                         <View>
                           {docAttachments?.length > 5 && !imageViewExpanded && (
                             <TouchableOpacity
@@ -460,7 +455,7 @@ const CustLibrary = ({route, navigation}) => {
                         onPress={() => setimageViewExpanded(false)}
                         style={Workorderstyles.newView}>
                         <Icon
-                          name="chevron-up-outline"
+                          name={Mediacenter_values.chevron_up_outline}
                           size={IconSizes.MEDIUM}
                           color={Colors.black2}
                           style={Workorderstyles.imgLstIcon}

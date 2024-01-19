@@ -13,7 +13,7 @@ import {
 } from '../../services/NotesService';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import NotesStyles from './notesStyles';
-import {Status, NOTES} from '../../utils/constants';
+import {Status, NOTES, Mediacenter_values} from '../../utils/constants';
 import {IconSizes} from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
@@ -31,12 +31,17 @@ const AddEditNote = ({navigation, route}) => {
     customerName,
     flag,
     navBack,
+    equipmentId,
+    isEquipmentNotes,
+    newNotePush,
+    newHighlightedNoteIdPush,
   } = route.params;
   const [discription, setDiscription] = useState('');
   const [title, setTitle] = useState('');
   const panelRef = useRef(null);
   const [prevStatus, setPrevStatus] = React.useState(route?.params?.jobStatus);
-  const [noteCannotBeSavedModal, setNoteCannotBeSavedModal] = React.useState(false);
+  const [noteCannotBeSavedModal, setNoteCannotBeSavedModal] =
+    React.useState(false);
 
   const getWorkOrdersDetails = React.useCallback(async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
@@ -102,29 +107,32 @@ const AddEditNote = ({navigation, route}) => {
             title: title,
             technician: user,
           };
-          // Add note
           const response = await addWorkFlowNotesAsync(
-            sono,
-            work_order_workflow_id,
-            workorder_step_id,
-            user,
+            sono ? sono : 0,
+            equipmentId ? equipmentId : 0,
+            work_order_workflow_id ? work_order_workflow_id : 0,
+            workorder_step_id ? workorder_step_id : 0,
+            user ? user : 0,
             requestBody,
           );
 
           const {data} = response;
+
           res = {
             data: {
               note: {
-                id: data.id,
-                last_modified: data.created_date,
-                owner: data.created_by,
-                owner_id: data.created_by,
+                content: data?.notes,
+                date_created: data?.modified_date,
+                id: data?.id,
+                owner: data?.created_by,
+                owner_id: data?.created_by,
+                title: data?.title,
                 owner_avatar: null,
-                title: data.title,
-                workorder_id: data.workorder_id,
+                workorder_id: data?.workorder_id,
+                equipment_id: data?.equipment_id,
               },
             },
-            reason: 'Request process is successful',
+            reason: Mediacenter_values.Req_success,
             success: true,
           };
         } else {
@@ -136,30 +144,58 @@ const AddEditNote = ({navigation, route}) => {
           // Edit note
           res = await editWONotesAsync(user, sono, item.id, requestBody);
         }
+        if (isEquipmentNotes) {
+          if (res?.success) {
+            [res.data.note.owner] = [res.data.note.owner_id];
 
-        if (res?.success) {
-          setDiscription('');
-          setTitle('');
-          navBack
-            ? SubNavigation({
-                navigation: navigation.goBack(),
-              })
-            : SubNavigation({
-                to: NOTES,
-                params: {
-                  sono: sono,
-                  jobStatus: prevStatus,
-                  custNo: custNo,
-                  customerName: customerName,
-                  action: Strings.WORKORDERNOTE,
-                  work_order_workflow_id: work_order_workflow_id,
-                  workorder_step_id: workorder_step_id,
-                  selectedNoteId: flag ? res?.data?.note?.id : item?.id,
-                  // action: action,
-                },
+            let target = {
+              content: null,
+              date_created: null,
+              id: null,
+              owner: null,
+              title: null,
+            };
 
-                navigation: navigation,
-              });
+            target.content = res?.data?.note?.content;
+            target.date_created = res?.data?.note?.last_modified; // Assuming you want to use last_modified for date_created
+            target.id = parseInt(res?.data?.note?.id, 10);
+            target.owner = parseInt(res?.data?.note?.owner, 10);
+            target.title = res?.data?.note?.title;
+
+            newNotePush(target);
+            newHighlightedNoteIdPush(target?.id);
+
+            setDiscription('');
+            setTitle('');
+            SubNavigation({
+              navigation: navigation.goBack(),
+            });
+          }
+        } else {
+          if (res?.success) {
+            setDiscription('');
+            setTitle('');
+            navBack
+              ? SubNavigation({
+                  navigation: navigation.goBack(),
+                })
+              : SubNavigation({
+                  to: NOTES,
+                  params: {
+                    sono: sono,
+                    jobStatus: prevStatus,
+                    custNo: custNo,
+                    customerName: customerName,
+                    action: Strings.WORKORDERNOTE,
+                    work_order_workflow_id: work_order_workflow_id,
+                    workorder_step_id: workorder_step_id,
+                    selectedNoteId: flag ? res?.data?.note?.id : item?.id,
+                    // action: action,
+                  },
+
+                  navigation: navigation,
+                });
+          }
         }
       } catch (err) {
         // Handle error

@@ -19,7 +19,12 @@ import Colors from '../../utils/Colors';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import StepNotes from '../workflow/StepNotes';
 import {checkStepRules} from './CheckStepRules';
-import {ContentTypes, NOTES, DocumentPickerTabs} from '../../utils/constants';
+import {
+  ContentTypes,
+  NOTES,
+  DocumentPickerTabs,
+  CREATEEQUIPMENT,
+} from '../../utils/constants';
 import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import WorkFlowAttachments from './WorkFlowAttachments';
@@ -82,6 +87,7 @@ const WorkFlowSteps = ({
   sono,
   handleCheckbox,
   jobStatus,
+  itemEquipmets,
 }) => {
   const [workflownotes, setworkflownotes] = React.useState(
     workorder_workflow_step_notes,
@@ -120,6 +126,9 @@ const WorkFlowSteps = ({
   const [imgSrc, setImgSrc] = React.useState(null);
   // const [pickimgSrc, setpickImgSrc] = React.useState(null);
   const [text, setText] = React.useState('');
+  const [addedEquipment, setaddedEquipment] = React.useState(
+    itemEquipmets !== undefined ? itemEquipmets[0] : {},
+  );
   const [progress, setProgress] = React.useState(0);
   const [noteState, setNoteState] = React.useState(false);
   const [contentState, setContentState] = React.useState(
@@ -429,6 +438,9 @@ const WorkFlowSteps = ({
     setIsListening(false);
   };
 
+  const refreshnewEquipment = equipment => {
+    setaddedEquipment(equipment?.data);
+  };
   const startListening = async () => {
     try {
       await Voice.start('en-US');
@@ -2020,65 +2032,58 @@ const WorkFlowSteps = ({
               ''
             )}
             <View style={WorkFlowStyles.scanView}>
-              {/* <View>
-                <View style={WorkFlowStyles.titleSubView}>
-                  <Icon
-                    name={IconNames.SCANOUTLINE}
-                    style={WorkFlowStyles.editIconView}
-                    size={IconSizes.EXTRAL}
-                  />
-                  <View style={WorkFlowStyles.scanSubView}>
-                    <Text style={WorkFlowStyles.titleofStepDropdown}>
-                      {Strings.SCANDATAFROMIMG}
-                    </Text>
-                  </View>
-                  <View style={WorkFlowStyles.starView}>
-                    {item?.required && (
-                      <Text style={WorkFlowStyles.required}>*</Text>
-                    )}
-                  </View>
+              {addedEquipment?.equipment_id ? (
+                <View style={WorkFlowStyles.addedEquip}>
+                  <Text style={WorkflowLatestStyles.instructionStyle}>
+                    Added Equipment
+                  </Text>
                 </View>
-              </View> */}
-
-              <View style={WorkFlowStyles.reconizeFromCamView}>
-                <TouchableOpacity>
-                  <View style={WorkFlowStyles.galleryView}>
-                    <Icon
-                      name={'add'}
-                      size={IconSizes.VERYSMALL}
-                      style={WorkFlowStyles.manual}
-                    />
-                    <Text style={WorkFlowStyles.galleryText}>
-                      Manually Create
-                    </Text>
-                  </View>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => {
-                    recognizeFromCamera(item);
-                  }}>
-                  <View style={WorkFlowStyles.galleryView}>
-                    <Icon
-                      name={'camera'}
-                      size={IconSizes.VERYSMALL}
-                      style={WorkFlowStyles.manual}
-                    />
-                    <Text style={WorkFlowStyles.galleryText}>
-                      Scan Data Plate
-                    </Text>
-                  </View>
-                </TouchableOpacity>
-                {/* //Commented Code is reqired */}
-                {/* <TouchableOpacity
-                  onPress={() => {
-                    openDocumentPicker(Strings.DOCPICKERTABS, item);
-                  }}>
-                  <View style={WorkFlowStyles.galleryView}>
-                    <Text style={WorkFlowStyles.galleryText}>Gallery</Text>
-                  </View>
-                </TouchableOpacity> */}
-              </View>
-
+              ) : (
+                <View style={WorkFlowStyles.reconizeFromCamView}>
+                  <TouchableOpacity
+                    onPress={() =>
+                      SubNavigation({
+                        to: CREATEEQUIPMENT,
+                        navigation: navigation,
+                        params: {
+                          sono: route.params.sono,
+                          jobStatus: route.params.jobStatus,
+                          custNo: route.params.custNo,
+                          customerName: route.params.customerName,
+                          work_order_workflow_id: item.work_order_workflow_id,
+                          workorder_step_id: item.workorder_step_id,
+                          refreshnewEquipment: refreshnewEquipment,
+                        },
+                      })
+                    }>
+                    <View style={WorkFlowStyles.galleryView}>
+                      <Icon
+                        name={'add'}
+                        size={IconSizes.VERYSMALL}
+                        style={WorkFlowStyles.manual}
+                      />
+                      <Text style={WorkFlowStyles.galleryText}>
+                        Manually Create
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => {
+                      recognizeFromCamera(item);
+                    }}>
+                    <View style={WorkFlowStyles.galleryView}>
+                      <Icon
+                        name={'camera'}
+                        size={IconSizes.VERYSMALL}
+                        style={WorkFlowStyles.manual}
+                      />
+                      <Text style={WorkFlowStyles.galleryText}>
+                        Scan Data Plate
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                </View>
+              )}
               {item.content_note ? (
                 <View>
                   <Text style={WorkFlowStyles.recognizedData}>

@@ -36,6 +36,9 @@ export const APIMETHODS = {
   PUT: 'PUT',
   DELETE: 'DELETE',
 };
+export const KeyBoardTypes = {
+  Number_Pad: 'number-pad',
+};
 export const PRESENTATIONSTYLE = 'fullScreen';
 export const COPYTO = 'cachesDirectory';
 export const USERCANCELCAMERA = 'User cancelled camera picker';
@@ -69,7 +72,7 @@ export const Status = {
   NONE: 'none',
   AUTO: 'auto',
 };
-
+export const BASE64 = 'base64';
 export const PickerTypes = {
   PICKERIMAGE: 'DocumentPickerTabs.PICKIMAGE',
   CALENDER: 'DocumentPickerTabs.CALENDER',
@@ -81,8 +84,8 @@ export const PickerTypes = {
 export const Varaitions = {
   LANDSCAPE: 'LANDSCAPE',
   PORTRAIT: 'PORTRAIT',
-  CHANGE:'change',
-  WINDOW:'window',
+  CHANGE: 'change',
+  WINDOW: 'window',
 };
 
 export const ContentTypes = {
@@ -105,6 +108,8 @@ export const DocumentPickerTabs = {
   LOCATION: 'location',
   AUDIO: 'audio',
   VIDEO: 'video',
+  PDF: 'pdf',
+  textplain: 'text/plain',
 };
 
 export const ComType = {
@@ -162,6 +167,7 @@ export const VIDEOEDITORSCREEN = 'VideoEditorScreen';
 export const PHOTOVIDEOSCREEN = 'PhotoVideoScreen';
 export const TAGSEARCH = 'TagSearch';
 export const PDFVIEW = 'Pdfview';
+export const CREATEEQUIPMENT = 'CreateEquipment';
 //Workorder filter values
 export const WORK_ORDER_DETAILS = 'Detail';
 export const WORK_FLOW = 'Workflows';
@@ -169,7 +175,7 @@ export const LIBRARYs = 'Library';
 export const TABWORKFLOW = 'WorkFlows';
 export const CAMERASCREEN = 'CameraScreen';
 export const DBTRANSACTION = 'DbTransaction';
-
+export const CREATE_EQUIPMENT = 'Create Equipement';
 export const FilterDate = 'YYYY-MM-DD';
 export const FilterDate2 = 'YYYY MM DD';
 export const COVFILTERDATE = 'MMMM DD, YYYY';
@@ -195,6 +201,7 @@ export const CHAT_AUTH_ENDPOINT = '/communication/chat/auth';
 export const GET_TECH_ENDPOINT = '/technician/list';
 export const GET_EMAILS_ENDPOINT = '/technician/read/emails';
 export const GET_MEDIA_CENTER_GALLERY = '/attachment/library/124/date/0';
+export const EQUIPADDFIELDS_API = '/equipment/Equipmentadditional/fields';
 
 export const EMAIL = '9packsoftware1234@gmail.com';
 export const PASSWORD = 'dpylfxkopzxdkizn';
@@ -278,8 +285,122 @@ export const BottomTabValues = {
   DeviceId: 'DeviceId',
 };
 
+export const equipement_type = [
+  {value: 'AC Unit', key: 1},
+  {value: 'Heaters', key: 2},
+  {value: 'Humedifer', key: 3},
+  {value: 'Evaporative Coolers', key: 4},
+  {value: 'Thermostats', key: 5},
+];
+export const manufacture_type = [
+  {value: 'LG', key: 1},
+  {value: 'Daikin', key: 2},
+  {value: 'Samsung', key: 3},
+  {value: 'Whirlphool', key: 4},
+  {value: 'Hitachi', key: 5},
+];
 export const EMPTY = 'Empty';
 export const TOP_EQUIP_TABS_NAVIGATION = 'TOP_EQUIP_TABS_NAVIGATION';
 export const EQUIPMENT_INFO = 'EQUIPMENT_INFO';
 export const WO = 'WO #';
 export const SUPPORT_CHAT_WITH = name => `Support Chat with ${name}`;
+
+export const equipementUI_keys = {
+  Equipment_ID: 'Equipment ID',
+  EquipName_Placeholder: 'Input Equipment Name',
+  Equipment_Type: 'Equipment Type',
+  EquipType_Placeholder: 'Select Equipment Type',
+  EquipDropdownlabel: 'value',
+  EquipDropdownvalue: 'key',
+  Equipment_Loacation: 'Location',
+  EquipLocation_Placeholder: 'Enter Location',
+  Equipment_Manufacturer: 'Manufacturer',
+  Manufacturer_Placeholder: 'Select Manufacturer',
+  Model_Number: 'Model Number',
+  ModelNumber_Placeholder: 'Input Equipment Model',
+  Serial_Number: 'Serial Number',
+  SerialNumber_Placeholder: 'Write in Serial Number',
+  Install_Date: 'Install Date',
+  Calendar_Icon: 'calendar',
+  InstallDate_Placeholder: 'Select Date',
+  Calendar_Mode: 'date',
+  Warranty_Date: 'Warranty Date',
+  Active: 'Active?',
+  Checkbox: 'checked',
+  UnCheckbox: 'unchecked',
+  Note: 'Note',
+  Note_Placehokder: 'Input any additional notes.',
+  Additional_Field: 'Additional Field',
+  AdditionalField_Placeholder: 'Input Additional Field',
+  Created_Date: 'Created Date',
+  Created_By: 'Created By',
+};
+
+export const equipmentHeader_values = {
+  WONAME: 'Work Order #',
+};
+
+export const equipRequiredFields = [
+  'equipment_type',
+  'location',
+  'manufacturer_id',
+  'model_number',
+  'serial_number',
+  'installed_date',
+  'warranty_date',
+];
+
+export const fieldDisplayNames = {
+  equipment_type: 'Equipment Type',
+  location: 'Location',
+  manufacturer_id: 'Manufacturer ID',
+  model_number: 'Model Number',
+  serial_number: 'Serial Number',
+  installed_date: 'Installed Date',
+  warranty_date: 'Warranty Date',
+};
+
+export const EquipmentFilters_values = {
+  Equipment_Id: 'Equipment Id',
+  Equipment_Type: 'Equipment Type',
+  Modal: 'Modal',
+};
+
+export const EquipmentWorkFlows_Values = {
+  workflow: 'workflow',
+  eventListener: 'EventListener for work order status change',
+  WOCompleted: 'Workorder completed successfully',
+  ExpandedLabel: 'ExpandedLabel',
+  LocalStorageError: 'Error retrieving data from local storage:',
+  Note_Required: 'Note Required',
+  Attachment_Required: 'Attachment Required',
+  Customer_Share_Required: 'Customer Share Required',
+  Add_Input_Field: 'Add Input Field',
+  Value_Required: 'Value Required',
+  Create_Equipment: 'Create Equipment',
+  Create_Drop_Down: 'Create Drop Down',
+  Choice_Required: 'Choice Required',
+  YesNo_Selection: 'Yes/No Selection',
+  Static_SONO: '1752',
+  Static_custNo: '135',
+};
+
+export const Mediacenter_values = {
+  WORKORDERHIST: 'WORKORDERHIST',
+  EWDate: 'EWDate',
+  LSDate: 'LSDate',
+  chevron_up_outline: 'chevron-up-outline',
+  Work_Order_History: 'Work Order History',
+  Req_success: 'Request process is successful',
+};
+
+export const CreateEquipPage_values = {
+  Alert_Title: 'Confirmation',
+  Alert_Msg: 'Do you want to save your changes?',
+  Alert_Save: '   Save   ',
+  Alert_Back: '   Back   ',
+  hardwareBackPress: 'hardwareBackPress',
+  createErrorMessage: field => {
+    return `Validation failed: The ${field} field is required.`;
+  },
+};
