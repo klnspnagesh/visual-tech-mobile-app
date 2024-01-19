@@ -1,34 +1,14 @@
+//customer workorders
 import React, {useCallback, useState} from 'react';
-import {
-  Text,
-  TouchableOpacity,
-  Image,
-  View,
-  TouchableHighlight,
-  SafeAreaView,
-} from 'react-native';
-import {CustSettingsStyles} from './CustSettingsStyles';
+import {View, SafeAreaView} from 'react-native';
 import Colors from '../../../utils/Colors';
-import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
-import {
-  IconSizes,
-  FontsFamily,
-  SearchDimensions,
-  IconNames,
-} from '../../../utils/Values';
-import Icon from 'react-native-vector-icons/Ionicons';
-import UpdateModal from '../../../components/organisms/UpdateModal';
+import {FontsFamily, SearchDimensions} from '../../../utils/Values';
 import Search from '../../workorder/search/Search';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import Filters from '../../workorder/filters/Filters';
-import {
-  getUserFromStorageAsync,
-  removeUserFromStorageAsync,
-} from '../../../services/LocalStorage';
-import {workorderListAsync} from '../../../services/AuthService';
-import {useIsFocused} from '@react-navigation/native';
+import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import moment from 'moment';
 import {FilterDate} from '../../../utils/constants';
 import NetInfo from '@react-native-community/netinfo';
@@ -39,12 +19,9 @@ import StatusOptionModal from '../../workorder/modals/statusoptionmodal/StatusOp
 import {getCustomerInfoAsync} from '../../../services/WorkOrderService';
 
 const CustSettings = ({route, navigation, data}) => {
-  console.log(route, 'line42');
-  const [internetConnection, setinternetConnection] = React.useState(true);
-  const [workOrderList, setWorkOrderList] = useState([]);
+  const [setinternetConnection] = React.useState(true);
   const [woListforFilter, setWoListforFilter] = useState([]);
   const [wOStatusList, setWOStatusList] = useState([]);
-  const [itemsLoaded, setItemsLoaded] = useState(0);
   const [woNumFilter, setWoNumFilter] = useState(false);
   const [statusModal, setStausModal] = useState(false);
   const [loading, setLoading] = React.useState(true);
@@ -55,8 +32,8 @@ const CustSettings = ({route, navigation, data}) => {
   const [start, setStart] = React.useState(moment().format(FilterDate));
   const [end, setEnd] = React.useState(moment().format(FilterDate));
   const [customerWorkOrders, setcustomerWorkOrders] = React.useState('');
-  const [info, setInfo] = React.useState('');
-  const [contact, setContact] = React.useState('');
+  // const [setInfo] = React.useState('');
+  // const [contact, setContact] = React.useState('');
   const [startIndex, setStartIndex] = useState(0);
   const [endIndex, setEndIndex] = useState(3);
 
@@ -70,7 +47,6 @@ const CustSettings = ({route, navigation, data}) => {
   });
 
   const searchFilterFunction = text => {
-    console.log(text, 'line71');
     const lowercaseText = text.toLowerCase();
     const searchResults = text
       ? [...woListforFilter].filter(
@@ -87,10 +63,9 @@ const CustSettings = ({route, navigation, data}) => {
   };
 
   const getCustomerWorkOrdersList = React.useCallback(async () => {
-    console.log(data, 'line90');
     setLoading(true);
-    setInfo(data);
-    setContact(data?.contact);
+    // setInfo(data);
+    // setContact(data?.contact);
     setcustomerWorkOrders(data?.previous_workorders_cust);
     setWoListforFilter(data?.previous_workorders_cust);
     setLoading(false);
@@ -152,7 +127,6 @@ const CustSettings = ({route, navigation, data}) => {
           startIndex,
           endIndex,
         );
-        console.log(res, 'line146');
         custworkOrderArr = res.customerWorkOrders;
       } else {
         custworkOrderArr = [...customerWorkOrders];
@@ -181,7 +155,6 @@ const CustSettings = ({route, navigation, data}) => {
           startIndex,
           endIndex,
         );
-        console.log(res, 'line124');
         const sorted = res.customerWorkOrders?.sort((a, b) => b?.id - a?.id);
         if (wOStatusList.length > 0) {
           const WoListByStatus = res.customerWorkOrders.filter(item =>
@@ -213,16 +186,6 @@ const CustSettings = ({route, navigation, data}) => {
   let orientation = HandleModeChange();
   return (
     <SafeAreaView style={Workorderstyles.mainView}>
-      {/* <Header
-        IconWidth={IconSizes.SMALL}
-        IconHeight={IconSizes.SMALL}
-        headerText={Strings.WORKORDERS}
-        headerStyle={Workorderstyles.headerStyle}
-        textColor={Colors.shadow}
-        textSize={FontsValues.SEMILARGE}
-        navigation={navigation}
-        loading={loading}
-      /> */}
       <Filters
         handleWOnumberfilter={handleWOFilter}
         handleWODatefilter={hideDatePicker}
@@ -248,7 +211,8 @@ const CustSettings = ({route, navigation, data}) => {
             navigation={navigation}
             loadMoreData={paginationListFun}
           />
-          <TouchableOpacity
+          {/* //commented code is required */}
+          {/* <TouchableOpacity
             style={{
               position: 'absolute',
               bottom: 20,
@@ -269,7 +233,7 @@ const CustSettings = ({route, navigation, data}) => {
                 tintColor: 'white',
               }}
             />
-          </TouchableOpacity>
+          </TouchableOpacity> */}
         </View>
       ) : (
         <Loader />

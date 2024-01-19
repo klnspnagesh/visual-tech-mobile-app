@@ -35,11 +35,15 @@ export const addWONotesAsync = async (user, sono, inpObj) => {
 };
 
 export const addWorkFlowNotesAsync = async (
-  sono,
+  id,
   equipmentId,
+  user,
+  sono,
   workordworkFlowId,
   workordStepId,
-  user,
+  workflowid,
+  custNo,
+  company,
   inpObj,
 ) => {
   try {
@@ -50,7 +54,8 @@ export const addWorkFlowNotesAsync = async (
       .fetch(
         APIMETHODS.POST,
         DEV_NINEPACK_URL +
-          `/notes?equipment=${equipmentId}&workorder=${sono}&workorder_workflow=${workordworkFlowId}&workorder_step=${workordStepId}&technician=${user}`,
+          `/notes?id=${id}&equipment=${equipmentId}&technician=${user}&workorder=${sono}&workorder_workflow=${workordworkFlowId}&workorder_step=${workordStepId}&workflow=${workflowid}&customer=${custNo}&company=${company}`,
+
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -63,7 +68,7 @@ export const addWorkFlowNotesAsync = async (
         return resJson;
       })
       .catch(_err => {});
-    console.log(res, 'addnoteservice');
+
     return res;
   } catch (error) {}
 };

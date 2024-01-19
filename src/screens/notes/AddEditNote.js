@@ -22,7 +22,6 @@ import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
 import NoteCannotBeSavedModal from './modals/NoteCannotBeSavedModal';
 
 const AddEditNote = ({navigation, route}) => {
-  console.log('AddEditNote', route);
   const {
     sono,
     item,
@@ -85,6 +84,7 @@ const AddEditNote = ({navigation, route}) => {
 
   const addEditNoteFun = async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
+    const companyId = await getUserFromStorageAsync(Strings.COMPANYID2);
     let error = '';
 
     if (flag && !title) {
@@ -110,11 +110,15 @@ const AddEditNote = ({navigation, route}) => {
           };
           // Add note
           const response = await addWorkFlowNotesAsync(
-            sono ? sono : 0,
+            0, //id
             equipmentId ? equipmentId : 0,
+            user ? user : 0,
+            sono ? sono : 0,
             work_order_workflow_id ? work_order_workflow_id : 0,
             workorder_step_id ? workorder_step_id : 0,
-            user ? user : 0,
+            0, //workflowid
+            custNo,
+            companyId, //companyid
             requestBody,
           );
 

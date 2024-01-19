@@ -75,7 +75,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [workOrderList, setWorkOrderList] = React.useState([]);
   const [workOrderTechnician, setWorkOrderTechnician] = React.useState([]);
   const [workodrDetailsTags, setworkodrDetailsTags] = React.useState([]);
-  const [workOrderAttachments, setWorkOrderAttachments] = React.useState('');
+  const [workOrderAttachments] = React.useState('');
   const [woListforFilter, setWoListforFilter] = React.useState([]);
   const [search, setSearch] = React.useState('');
   const [loading, setLoading] = React.useState(true);
@@ -648,7 +648,6 @@ const WorkOrderDetails = ({route, navigation}) => {
               WoData?.WorkOrderDetails &&
               workOrderList?.length > 0 ? (
                 <View>
-                  {console.log(workOrderList, 'workOrderList')}
                   {workOrderList
                     ?.sort(
                       (a, b) =>

@@ -7,10 +7,8 @@ import {FlexProps, IconNames, IconSizes} from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
-import TagItems from '../workorder/workorder/tags/TagItems';
 
 const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
-  console.log(media, 'line12');
   const CustNo = route.params.custNo;
   const [imagedata, setimagedata] = React.useState(media);
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);

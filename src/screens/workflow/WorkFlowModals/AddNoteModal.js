@@ -33,7 +33,10 @@ const AddNoteModal = ({
   const workordStepId = Item.workorder_step_id;
   const workordworkFlowId = Item.work_order_workflow_id;
   const [discription, setDiscription] = React.useState(
-    Item?.notes[0]?.content ? Item?.notes[0]?.content : '',
+    Item?.notes?.workorder_workflow_step_notes?.length > 0 &&
+      Item?.notes?.workorder_workflow_step_notes[0].notes !== undefined
+      ? Item?.notes?.workorder_workflow_step_notes[0].notes
+      : '',
   );
   const [isvalid, setisvalid] = React.useState(false);
   const [errTxt, seterrTxt] = React.useState('');
@@ -47,6 +50,7 @@ const AddNoteModal = ({
   const WorkFlowaddNoteFun = async ItemObj => {
     let note_id = 0;
     const user = await getUserFromStorageAsync(Strings.EMPID);
+    const companyId = await getUserFromStorageAsync(Strings.COMPANYID2);
     const Input = {
       content: discription,
       title: user,
@@ -58,21 +62,36 @@ const AddNoteModal = ({
       if (internetConnection) {
         try {
           const res = await addWorkFlowNotesAsync(
+            ItemObj.notes.workorder_workflow_step_notes.length > 0
+              ? ItemObj.notes.workorder_workflow_step_notes[0].id
+              : 0,
+            // note_id, //id
+            0, //equipmentid
+            user, //technician
             sono,
             workordworkFlowId,
             workordStepId,
-            user,
+            0, //workflowid
+            custNo,
+            companyId, //company
             Input,
           );
           if (res?.success) {
-            console.log(res, 'line67');
-            ItemObj.notes.workorder_workflow_step_notes = [];
-            // ItemObj.notes.workorder_workflow_step_notes.push(Input);
+            if (ItemObj.notes.workorder_workflow_step_notes.length === 0) {
+              ItemObj.notes.workorder_workflow_step_notes = [];
+              ItemObj.notes.workorder_workflow_step_notes.push(res?.data);
+            } else {
+              ItemObj.notes.workorder_workflow_step_notes[0].notes =
+                discription;
+            }
+
+            note_id = res?.data?.id;
+            // ItemObj.notes.workorder_workflow_step_notes[0].id = note_id;
+            setisvalid(false);
+
+            handleAddedNote(res.data);
             handleAddNoteModal();
             // setDiscription('');
-            note_id = res?.data?.id;
-            setisvalid(false);
-            handleAddedNote(res.data);
           } else {
             setisvalid(true);
             seterrTxt(res.reason);

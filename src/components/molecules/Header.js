@@ -95,7 +95,7 @@ const Header = ({
         }}>
         <CustomIcon
           imageUrl={GlobalSearchIcon}
-          imageStyle={{height: 23, width: 23, marginTop: 4}}
+          imageStyle={{height: 23, width: 23}}
         />
       </TouchableOpacity>
     );
@@ -109,15 +109,17 @@ const Header = ({
             <TouchableOpacity onPress={() => navigation.goBack()}>
               <CustomIcon
                 imageUrl={BackArrowIcon}
-                imageStyle={styles.settingsIcon(23, 23)}
+                imageStyle={styles.settingsIcon(22, 22)}
               />
             </TouchableOpacity>
           ) : (
             <TouchableOpacity onPress={() => setSettingsModalVisible(true)}>
-              <CustomIcon
-                imageUrl={SettingsIcon}
-                imageStyle={{height: 28, width: 28}}
-              />
+              <View style={{}}>
+                <CustomIcon
+                  imageUrl={SettingsIcon}
+                  imageStyle={{height: 26, width: 26}}
+                />
+              </View>
             </TouchableOpacity>
           )}
         </View>

@@ -61,10 +61,7 @@ import RadioForm, {
   RadioButtonInput,
   RadioButtonLabel,
 } from 'react-native-simple-radio-button';
-import {
-  ReadFilesFromLocalStorage,
-  storeLocalDeviceAttachments,
-} from '../../services/LocalDeviceStorage';
+import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import NetInfo from '@react-native-community/netinfo';
 import insertattachmentlistFn from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 // import RNFetchBlob from 'rn-fetch-blob';
@@ -89,7 +86,6 @@ const WorkFlowSteps = ({
   jobStatus,
   itemEquipmets,
 }) => {
-  console.log(item, 'itemEquipmets');
   const [workflownotes, setworkflownotes] = React.useState(
     workorder_workflow_step_notes,
   );
@@ -165,39 +161,14 @@ const WorkFlowSteps = ({
   }, [item?.work_order_workflow_id, item?.workorder_step_id, sono]);
 
   const NoteSuccess = (val, Item) => {
-    console.log(Item, 'noteItem');
-    console.log(val, 'valItem');
-    Item.notes.workorder_workflow_step_notes.push(val);
+    // Item.notes.workorder_workflow_step_notes.push(val);
     // let x = [...localdbnotes];
-    console.log(Item.notes.workorder_workflow_step_notes, 'line169notes');
     // x[0] = val;
     // Item.notes.content = val.content;
     Item.resallowNote = true;
     // setShowNotes(true);
     setlocaldbnotes(Item.notes.workorder_workflow_step_notes);
-    console.log(localdbnotes, 'line174');
   };
-
-  // const NoteSuccess = (val, Item) => {
-  //   console.log(Item.notes, 'line166');
-  //   // Item.notes = [...Item.notes, val];
-  //   let x = [...localdbnotes];
-  //   console.log(x, 'line168');
-  //   x[0] = val;
-  //   Item.resallowNote = true; // Fix the case here
-  //   setlocaldbnotes(x);
-  //   // console.log(localdbnotes, 'line173');
-  // };
-
-  //commented code required
-  // const NoteSuccess = (val, Item) => {
-  //   let x = [...localdbnotes];
-  //   x[0] = val;
-  //   // Item.notes.content = val.content;
-  //   // setShowNotes(true);
-  //   setlocaldbnotes(x);
-  // };
-  // const notesArr = await insertnotestoDb(item);
 
   const PostAttachmentMedia = async (data, type) => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
@@ -230,7 +201,7 @@ const WorkFlowSteps = ({
       inpObj.filename,
       data.base64Compressed,
     );
-
+    //will be used later
     try {
       localAttachFun = await insertattachmentlistFn(
         item,
@@ -240,20 +211,22 @@ const WorkFlowSteps = ({
         conpanyId,
       );
     } catch (error) {}
+
     const res = await PostAttachMediaAsync(inpObj);
 
     if (res.success) {
-      const base64forpathUrl = await ReadFilesFromLocalStorage(
-        localAttachFun.path_url,
-      );
-      const base64forOriginalpathUrl = await ReadFilesFromLocalStorage(
-        localAttachFun.original_path_url,
-      );
+      //inside attachmentData called base64forpathUrl base64forOriginalpathUrl for offline
+      // const base64forpathUrl = await ReadFilesFromLocalStorage(
+      //   localAttachFun.path_url,
+      // );
+      // const base64forOriginalpathUrl = await ReadFilesFromLocalStorage(
+      //   localAttachFun.original_path_url,
+      // );
       let attachmentData = {
         ...res?.data?.attachment,
-        thumbnail: `data:${localAttachFun.file_type};base64,${base64forpathUrl}`,
-        'thumbnail-name': localAttachFun.filename,
-        thumbnail_original: `data:${localAttachFun.file_type};base64,${base64forOriginalpathUrl}`,
+        thumbnail: `data:${res?.data?.attachment.file_type};base64,${res?.data?.attachment.thumbnail_content}`,
+        'thumbnail-name': res?.data?.attachment.filename,
+        thumbnail_original: `data:${res?.data?.attachment.file_type};base64,${res?.data?.attachment.content}`,
       };
 
       handlenoteImageFun(attachmentData);
@@ -278,6 +251,7 @@ const WorkFlowSteps = ({
       uri: data.uri,
     };
     const res = await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
+
     if (res) {
       setcameraModalVisible(false);
       // setLoading(false);
@@ -411,7 +385,7 @@ const WorkFlowSteps = ({
     item.resallowAttachment = true;
     item?.attachment_list?.push(img);
     setContentState(true);
-    setcameraModalVisible(false);
+    // setcameraModalVisible(false);
   };
 
   function chunkArray(arr, size) {
@@ -2360,15 +2334,6 @@ const WorkFlowSteps = ({
         onCancel={hideDatePicker}
       />
 
-      {/* <WoListImageModal
-          ImageModal={() => setImageModalVisible(false)}
-          handleImage={ImageModalVisible}
-          activeObject={WoImage}
-          customerNum={custNo}
-          workOrderAttachments={workOrderAttachments}
-          SetActiveObject={SetWoImage}
-        /> */}
-
       <OriginalandCompressedModal
         ImageModal={() => setOriginalAndCompressedModalVisible(false)}
         handleImage={OriginalAndCompressedModalVisible}
@@ -2388,21 +2353,6 @@ const WorkFlowSteps = ({
         noteState={noteState}
       />
 
-      {/* <AttachMediaModal
-        handleAttachMediaModal={() => sethandleAttachMediaModalVisible(false)}
-        handleAttachMediaCloseModal={handleAttachMediaModalVisible}
-        navigation={navigation}
-        route={route}
-        Item={item}
-        isVisible={handleAttachMediaModalVisible}
-        handleNextPageNavigation={handleTakeaPhoto}
-        handleVideoPageNavigation={handleTakeaVideo}
-        photoObj={photoObj}
-        onaddednote={onAddNote}
-        handleWorkflowAddedNote={NoteSuccess}
-        handlenoteimg={handlenoteImageFun}
-        videoObj={videoObj}
-      /> */}
       <CameraModal
         handleCameraModal={() => setcameraModalVisible(false)}
         handleCameraCloseModal={cameraModalVisible}

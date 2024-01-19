@@ -82,7 +82,6 @@ const WorkFlow = ({
     React.useState(false);
 
   const handleCheckbox = item => {
-    console.log(item, 'line78');
     let AttachContentRules = [];
     if (item.notes.workorder_workflow_step_notes.length === 0) {
       setErrorMsgVisible(!ErrorMsgVisible);
@@ -116,7 +115,6 @@ const WorkFlow = ({
     // }
 
     setErrorMsg(AttachContentRules);
-    console.log(ErrorMsg, 'line109');
   };
 
   const handleClearAction = () => {
@@ -136,7 +134,7 @@ const WorkFlow = ({
     setworkflows(updatedWorkflows);
     setWorkorderworkflowId('');
   };
-
+  //code is required
   // const handleNewTagPush = tag => {
   //   const updatedWorkflows = workflows?.map(workflow => {
   //     if (workflow.work_order_workflow_id === workorderworkflowId) {
@@ -298,33 +296,12 @@ const WorkFlow = ({
     setWorkorderworkflowId('');
   };
 
-  // const statusFun = React.useCallback(
-  //   async jobStatus => {
-  //     console.log(jobStatus, 'line295');
-  //     if (jobStatus === 'Completed') {
-  //       const res = await wostatusasync(sono, jobStatus);
-  //       if (res?.success) {
-  //         handleNewStatusPush(res);
-  //         // handleModal(!modalVisible);
-  //         // handleWorkFlowHeaderModal();
-  //       }
-  //     }
-  //   },
-  //   [handleNewStatusPush, sono],
-  // );
-
   const setCompleteWoFun = React.useCallback(
     async newJobStatus => {
-      console.log(newJobStatus, 'line296');
-      console.log('clicked');
-
       if (!workflows && newJobStatus) {
-        console.log(sono, 'line298');
         const res = await wostatusasync(sono, Status.COMPLETED);
-        console.log(res, 'line299');
         if (res?.success) {
-          console.log(res, 'line300');
-          Alert.alert('Workorder completed successfully');
+          // Alert.alert('Workorder completed successfully');
           // setJobStatusValue(jobStatus);
           handleWoStatusFun(res);
         }

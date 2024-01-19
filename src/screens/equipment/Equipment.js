@@ -9,7 +9,6 @@ import {SearchDimensions, FontsFamily} from '../../utils/Values';
 import Search from '../workorder/search/Search';
 import NotesStyles from '../notes/notesStyles';
 import ColorModal from '../workorderdetails/ColorModal';
-import {searchEquipmentFilter} from '../../utils/SearchUtils';
 import Colors from '../../utils/Colors';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import EquipDynamicHeader from '../../components/molecules/EquipDynamicHeader';
@@ -19,7 +18,6 @@ import EquipmentCard from './components/EquipmentCard';
 
 import EquipmentFilters from './components/filters/EquipmentFilters';
 const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
-  console.log('eqpts', eqptData);
   const {woId, custId} = route.params;
 
   const [WoData, setWoData] = useState(null);
@@ -77,7 +75,6 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
     setUId(user);
     setWorkOrderList(res?.WorkOrderDetails?.equipments);
     setWoListforFilter(res?.WorkOrderDetails?.equipments);
-    console.log('LoggerEquipments', res?.WorkOrderDetails?.equipments);
     setWoData(res);
     setLoading(false);
   }, [woId, custId]);
@@ -110,12 +107,10 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
         ? a.serial_number - b.serial_number
         : b.serial_number - a.serial_number;
     });
-    console.log('Work', sortedWList);
 
     setWorkOrderList(sortedWList);
   };
   const handleSnoFilter = bool => {
-    console.log(bool, 'bool');
     bool === true ? sortSerialNo('asc') : sortSerialNo('desc');
   };
   const modelSort = typeofSort => {
@@ -124,7 +119,6 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
         ? a.model_number - b.model_number
         : b.model_number - a.model_number;
     });
-    // console.log('Work', sortedWList);
 
     setWorkOrderList(sortedWList);
   };
@@ -143,7 +137,6 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
       }
     });
 
-    console.log('Work', sortedWList);
     setWorkOrderList(sortedWList);
   };
   const handleEqTypeFilter = bool => {

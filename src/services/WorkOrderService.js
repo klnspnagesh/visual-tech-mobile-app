@@ -145,7 +145,7 @@ export const wostatusasync = async (sono, status) => {
         return resJson;
       })
       .catch(_err => {});
-    console.log(res, 'statusapi');
+
     return res;
   } catch (error) {}
 };

@@ -13,9 +13,8 @@ import CustomText from '../../../components/atoms/CustomText';
 const ForwardImg = '../../../assets/Images/close.png';
 
 const ErrorMsgModal = ({...props}) => {
-  console.log(props, 'line16');
   let list = props?.message;
-  console.log(list, 'line18');
+
   return (
     <View>
       <Modal

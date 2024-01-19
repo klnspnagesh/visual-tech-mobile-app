@@ -8,9 +8,9 @@ import {
   StyleSheet,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-// import AsyncStorage from '@react-native-async-storage/async-storage';
+
 import {LogoutNavigation} from '../../navigation/SubNavigation';
-import {EMP_NAME, WINDOWWIDTH} from '../../utils/constants';
+import {EMP_NAME} from '../../utils/constants';
 import ChangePasswordModal from './ChangePasswordModal';
 import UpdateModal from './UpdateModal';
 import {
@@ -73,9 +73,9 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     navigation.navigate('DbTransaction');
   };
 
-  const handleProfile = () => {
-    setMessageDialogVisible(true);
-  };
+  // const handleProfile = () => {
+  //   setMessageDialogVisible(true);
+  // };
 
   return (
     <View>
@@ -94,33 +94,12 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                     text={`Hello (${techname})!`}
                   />
                 </View>
-                <View style={{paddingHorizontal: 17}}>
-                  <Text
-                    style={{
-                      fontSize: 12,
-                      fontFamily: FontsFamily.SOFIAPRO,
-                      fontWeight: '500',
-                    }}>
-                    User ID: {techid}
-                  </Text>
-                  <Text
-                    style={{
-                      fontSize: 12,
-                      fontFamily: FontsFamily.SOFIAPRO,
-                      fontWeight: '500',
-                    }}>
-                    Phone Number: {phone}
-                  </Text>
-                  <Text
-                    style={{
-                      fontSize: 12,
-                      fontFamily: FontsFamily.SOFIAPRO,
-                      fontWeight: '500',
-                    }}>
-                    Email: {email}
-                  </Text>
+                <View style={styles.profileView}>
+                  <Text style={styles.profileInfo}>User ID: {techid}</Text>
+                  <Text style={styles.profileInfo}>Phone Number: {phone}</Text>
+                  <Text style={styles.profileInfo}>Email: {email}</Text>
                 </View>
-
+                {/* //commented Code Required */}
                 {/* <TouchableOpacity onPress={handleProfile}>
                   <View style={styles.firstView}>
                     <CustomText
@@ -166,6 +145,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                     />
                   </View>
                 </TouchableOpacity>
+                {/* commented Code Required */}
                 {/* <TouchableOpacity onPress={() => setupdateModalVisible(true)}>
                   <View style={styles.firstView}>
                     <CustomText
@@ -195,20 +175,8 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                     />
                   </View>
                 </TouchableOpacity>
-                <View
-                  style={{
-                    alignItems: 'flex-end',
-                    marginTop: 5,
-                    marginRight: 20,
-                  }}>
-                  <Text
-                    style={{
-                      fontSize: 12,
-                      color: '#585A5B',
-                      fontFamily: FontsFamily.SOFIAPRO,
-                    }}>
-                    App Version 1.2
-                  </Text>
+                <View style={styles.versionView}>
+                  <Text style={styles.profileInfo}>App Version 18.01.2024</Text>
                 </View>
 
                 {/* <TouchableOpacity>
@@ -295,4 +263,16 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
+  profileInfo: {
+    fontSize: 12,
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontWeight: '500',
+    color: '#585A5B',
+  },
+  versionView: {
+    alignItems: 'flex-end',
+    marginTop: 5,
+    marginRight: 20,
+  },
+  profileView: {paddingHorizontal: 17},
 });

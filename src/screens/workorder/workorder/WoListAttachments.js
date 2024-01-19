@@ -6,7 +6,6 @@ import Workorderstyles from './WorkorderStyles';
 import {PICK_MEDIA} from '../../../utils/constants';
 
 const WoListAttachments = ({data}) => {
-  console.log(data, 'line9');
   return (
     <View>
       <View style={styles.mainView}>

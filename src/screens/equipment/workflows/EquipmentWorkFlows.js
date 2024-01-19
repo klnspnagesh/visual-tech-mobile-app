@@ -16,7 +16,6 @@ import ColorModal from '../../workorderdetails/ColorModal';
 import CompleteWoModal from '../../workflow/WorkFlowModals/CompleteWoModal';
 import TagNameModal from '../../workorder/modals/tagdeletemodal/TagNameModal';
 import {
-  getWorkFlowsAsync,
   deleteWorkFlowAsync,
   getEquipmentWorkFlows,
 } from '../../../services/WorkFlowService';
@@ -28,7 +27,7 @@ import {WoDetailsStyles} from '../../workorderdetails/WoDetailsStyles';
 import DeleteWorkFlowModal from '../../workflow/WorkFlowModals/DeleteWorkFlowModal';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import NetInfo from '@react-native-community/netinfo';
-import woresponse from '../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
+// import woresponse from '../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import {useFocusEffect} from '@react-navigation/native';
 import ErrorMsgModal from '../../workflow/WorkFlowModals/ErrorMsgModal';
 import {checkStepRules} from '../../workflow/CheckStepRules';
@@ -50,9 +49,8 @@ const EquipmentWorkFlows = ({
 }) => {
   const sono = '1752'; // Static data for now
   const customerNum = '135'; // Static data for now
-  const [JobStatusValue, setJobStatusValue] = React.useState(jobStatus);
+  // const [JobStatusValue, setJobStatusValue] = React.useState(jobStatus);
 
-  console.log('Route EquipmentWorkFlows', route);
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
   const [tagViewExpanded, setTagViewExpanded] = React.useState({});
   const [CompleteWoModalVisible, setCompleteWoModalVisible] =
@@ -69,7 +67,7 @@ const EquipmentWorkFlows = ({
   const [deleteobj, setdeleteobj] = React.useState('');
   const [DeleteWorkFlowModalVisible, SetDeleteWorkFlowModalVisible] =
     React.useState(false);
-  const [workorderwfId, setworkorderwfId] = React.useState('');
+  const [workorderwfId] = React.useState('');
   const [workorderworkflowId, setWorkorderworkflowId] = React.useState('');
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
     React.useState(false);
@@ -77,7 +75,7 @@ const EquipmentWorkFlows = ({
   const [DeleteTag, SetDeleteTag] = React.useState({});
   const [TagFullName, SetTagFullName] = React.useState({});
   const [workflowData, setWorkflowData] = React.useState({steps: []});
-  const [internetConnection, setinternetConnection] = React.useState(false);
+  const [setinternetConnection] = React.useState(false);
   const [ErrorMsgVisible, setErrorMsgVisible] = React.useState(false);
   const [ErrorMsg, setErrorMsg] = React.useState(null);
   const [requiredSteps, setRequiredSteps] = React.useState([]);
@@ -228,8 +226,8 @@ const EquipmentWorkFlows = ({
     );
 
     if (res.success) {
-      const res = await deleteWorkorderWorkflows(delworkordWrkflowId);
-      if (res) {
+      const reswo = await deleteWorkorderWorkflows(delworkordWrkflowId);
+      if (reswo) {
         Alert.alert(Strings.DELETESUCCESS);
         const deletedWFArr = workflows.filter(
           item => item.work_order_workflow_id !== delworkordWrkflowId,
@@ -239,15 +237,15 @@ const EquipmentWorkFlows = ({
       }
     }
   }, [delworkflowId, delworkordWrkflowId, sono, workflows]);
-
-  const getWoResponse = React.useCallback(async () => {
-    await woresponse(sono)
-      .then(woresult => {
-        setworkflows(woresult[0]);
-        setLoading(false);
-      })
-      .catch(error => {});
-  }, [sono]);
+  //required
+  // const getWoResponse = React.useCallback(async () => {
+  //   await woresponse(sono)
+  //     .then(woresult => {
+  //       setworkflows(woresult[0]);
+  //       setLoading(false);
+  //     })
+  //     .catch(error => {});
+  // }, [sono]);
   useFocusEffect(
     React.useCallback(() => {
       setServiceId('');
@@ -301,7 +299,7 @@ const EquipmentWorkFlows = ({
         const res = await wostatusasync(sono, Status.COMPLETED);
         if (res?.success) {
           Alert.alert('Workorder completed successfully');
-          setJobStatusValue(jobStatus);
+          // setJobStatusValue(jobStatus);
           handleWoStatusFun(res);
         }
       }
@@ -324,12 +322,12 @@ const EquipmentWorkFlows = ({
         const res = await wostatusasync(sono, Status.COMPLETED);
         if (res?.success) {
           Alert.alert('Workorder completed successfully');
-          setJobStatusValue(jobStatus);
+          // setJobStatusValue(jobStatus);
           handleWoStatusFun(res);
         }
       }
     },
-    [handleWoStatusFun, jobStatus, sono, workflows],
+    [handleWoStatusFun, sono, workflows],
   );
 
   React.useEffect(() => {
