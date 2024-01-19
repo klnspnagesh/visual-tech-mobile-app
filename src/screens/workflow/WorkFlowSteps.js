@@ -1,4 +1,4 @@
-import React, {useCallback} from 'react';
+import React, { useCallback } from 'react';
 import {
   View,
   Text,
@@ -9,34 +9,34 @@ import {
   TextInput,
   Alert,
 } from 'react-native';
-import {useIsFocused} from '@react-navigation/native';
-import {WorkFlowStyles} from './WorkFlowStyles';
+import { useIsFocused } from '@react-navigation/native';
+import { WorkFlowStyles } from './WorkFlowStyles';
 import Strings from '../../utils/Strings';
-import {FlexProps, IconNames, IconSizes} from '../../utils/Values';
+import { FlexProps, IconNames, IconSizes } from '../../utils/Values';
 import Icon from 'react-native-vector-icons/Ionicons';
 import AttachPickerModal from './WorkFlowModals/AttachPickerModal';
 import Colors from '../../utils/Colors';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import StepNotes from '../workflow/StepNotes';
-import {checkStepRules} from './CheckStepRules';
-import {ContentTypes, NOTES, DocumentPickerTabs} from '../../utils/constants';
-import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
+import { checkStepRules } from './CheckStepRules';
+import { ContentTypes, NOTES, DocumentPickerTabs, Varaitions } from '../../utils/constants';
+import { OriginalandCompressedModal } from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import WorkFlowAttachments from './WorkFlowAttachments';
 import AddNoteModal from './WorkFlowModals/AddNoteModal';
 import CameraModal from './CameraModal';
 import VideoModal from './VideoModal';
-import {SubNavigation} from '../../navigation/SubNavigation';
-import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
+import { SubNavigation } from '../../navigation/SubNavigation';
+import { WoDetailsStyles } from '../workorderdetails/WoDetailsStyles';
 import Voice from '@react-native-voice/voice';
 import ImagePicker from 'react-native-image-crop-picker';
 import TextRecognition from '@react-native-ml-kit/text-recognition';
 // import DocumentPicker from 'react-native-document-picker';
-import {WorkflowLatestStyles} from './WorkflowLatestStyles';
+import { WorkflowLatestStyles } from './WorkflowLatestStyles';
 import RNFS from 'react-native-fs';
 import db from '../../sqlDatabase/SqliteMainDb';
-import {UpdateWorkorderstep} from '../../services/WorkFlowService';
-import {Video} from 'react-native-compressor';
+import { UpdateWorkorderstep } from '../../services/WorkFlowService';
+import { Video } from 'react-native-compressor';
 import FileViewer from 'react-native-file-viewer';
 
 const DEFAULT_HEIGHT = 500;
@@ -50,7 +50,7 @@ import {
   PostAttachMediaAsync,
   getWorkFlowsAsync,
 } from '../../services/WorkFlowService';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import RadioForm, {
   RadioButton,
   RadioButtonInput,
@@ -63,9 +63,9 @@ import {
 import NetInfo from '@react-native-community/netinfo';
 import insertattachmentlistFn from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 // import RNFetchBlob from 'rn-fetch-blob';
-import {compressImagefun} from '../../components/organisms/CompressFunction';
-import {RNCamera} from 'react-native-camera';
-
+import { compressImagefun } from '../../components/organisms/CompressFunction';
+import { RNCamera } from 'react-native-camera';
+import { HandleModeChange } from '../../utils/OrientationChange';
 const USER_ICON = require('../../assets/Images/image_add_overlay.png');
 const PENCIL = require('../../assets/Images/pencil_filled_add.png');
 const EDIT_ICON = require('../../assets/Images/EditIcon.png');
@@ -92,7 +92,7 @@ const WorkFlowSteps = ({
   // const [loading, setLoading] = React.useState(true);
   // const [selectedNoteId2, setSelectedNoteId2] = React.useState(null);
   const [checked] = React.useState(defaultChecked || false);
-
+  let orientation = HandleModeChange();
   const [isDatePickerVisible, setDatePickerVisibility] = React.useState(false);
   const [
     OriginalAndCompressedModalVisible,
@@ -209,7 +209,7 @@ const WorkFlowSteps = ({
         localfileattachmentsoriginal,
         conpanyId,
       );
-    } catch (error) {}
+    } catch (error) { }
     const res = await PostAttachMediaAsync(inpObj);
 
     if (res.success) {
@@ -235,7 +235,7 @@ const WorkFlowSteps = ({
 
   const takePicture = async function (camera) {
     // setLoading(true);
-    const options = {quality: 1, base64: true};
+    const options = { quality: 1, base64: true };
     const data = await camera.takePictureAsync(options);
 
     // const metaDataaa = await RNFetchBlob.fs.stat(data.uri);
@@ -262,7 +262,7 @@ const WorkFlowSteps = ({
           maxFileSize: 20 * 1024 * 1024,
           quality: RNCamera.Constants.VideoQuality['480p'],
         };
-        const {uri} = await camera.current.recordAsync(options);
+        const { uri } = await camera.current.recordAsync(options);
 
         const fileInfo = await RNFS.stat(uri);
         const fileSizeInBytes = fileInfo.size;
@@ -271,7 +271,7 @@ const WorkFlowSteps = ({
           Alert.alert(
             'File Size Exceeded',
             'Video file size exceeds the limit. Please record a shorter video.',
-            [{text: 'OK', onPress: () => setRecVideo(false)}],
+            [{ text: 'OK', onPress: () => setRecVideo(false) }],
           );
           return;
         }
@@ -305,7 +305,7 @@ const WorkFlowSteps = ({
         //     }
         //   })
         //   .catch(error => {});
-      } catch (error) {}
+      } catch (error) { }
     }
   };
 
@@ -323,8 +323,8 @@ const WorkFlowSteps = ({
     //   // });
     // } else {
     FileViewer.open(data.file_path)
-      .then(() => {})
-      .catch(error => {});
+      .then(() => { })
+      .catch(error => { });
     // }
   };
 
@@ -432,7 +432,7 @@ const WorkFlowSteps = ({
   const startListening = async () => {
     try {
       await Voice.start('en-US');
-    } catch (e) {}
+    } catch (e) { }
   };
 
   const recognizeTextFromImage = async (path, item2) => {
@@ -452,7 +452,7 @@ const WorkFlowSteps = ({
     try {
       const image = await ImagePicker.openCamera(options);
       await recognizeTextFromImage(image.path, item3);
-      setImgSrc({uri: image.path});
+      setImgSrc({ uri: image.path });
       imgSrc;
     } catch (err) {
       if (err.message !== Strings.USERCALLEDIMGSECTION) {
@@ -473,7 +473,7 @@ const WorkFlowSteps = ({
           }
           // setisArray(DataArray);
         },
-        error => {},
+        error => { },
       );
     });
   }, []);
@@ -502,7 +502,7 @@ const WorkFlowSteps = ({
                 'SELECT * from work_order_step',
                 [],
                 (_tx2, res) => {
-                  for (let i = 0; i < res.rows.length; i++) {}
+                  for (let i = 0; i < res.rows.length; i++) { }
                   resolve();
                 },
                 error => {
@@ -516,7 +516,7 @@ const WorkFlowSteps = ({
           );
         });
       });
-    } catch (error) {}
+    } catch (error) { }
   };
   //commented code may required for future
   // const openDocumentPicker = async (type, pickeritem) => {
@@ -580,7 +580,7 @@ const WorkFlowSteps = ({
                   </TouchableOpacity>
                   <View>
                     <View>
-                      <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
+                      <View style={{ flexDirection: FlexProps.DIRECTIONROW }}>
                         <Text style={WorkflowLatestStyles.StepName}>
                           {item.name}
                         </Text>
@@ -702,7 +702,7 @@ const WorkFlowSteps = ({
                             <TouchableOpacity
                               onPress={() => NavigateToImage(it)}>
                               <Image
-                                source={{uri: it.thumbnail}}
+                                source={{ uri: it.thumbnail }}
                                 style={Workorderstyles.imageStyle}
                               />
                             </TouchableOpacity>
@@ -735,7 +735,7 @@ const WorkFlowSteps = ({
                     keyExtractor={localdbnotes.id}
                     initialNumToRender={localdbnotes.noteslength}
                     // eslint-disable-next-line no-shadow
-                    renderItem={({item}) => (
+                    renderItem={({ item }) => (
                       <StepNotes
                         item={item}
                         params={route.params}
@@ -760,7 +760,7 @@ const WorkFlowSteps = ({
                   />
                   <View>
                     <View>
-                      <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
+                      <View style={{ flexDirection: FlexProps.DIRECTIONROW }}>
                         <Text style={WorkflowLatestStyles.StepName}>
                           {item.name}
                         </Text>
@@ -919,7 +919,7 @@ const WorkFlowSteps = ({
                                 <TouchableOpacity
                                   onPress={() => NavigateToImage(it)}>
                                   <Image
-                                    source={{uri: it.thumbnail}}
+                                    source={{ uri: it.thumbnail }}
                                     style={Workorderstyles.imageStyle}
                                   />
                                 </TouchableOpacity>
@@ -953,12 +953,12 @@ const WorkFlowSteps = ({
                     keyExtractor={localdbnotes.id}
                     initialNumToRender={localdbnotes.noteslength}
                     // eslint-disable-next-line no-shadow
-                    renderItem={({item}) => (
+                    renderItem={({ item }) => (
                       <StepNotes
                         item={item}
                         params={route.params}
                         action={false}
-                        // selectedNoteId={selectedNoteId2}
+                      // selectedNoteId={selectedNoteId2}
                       />
                     )}
                   />
@@ -979,7 +979,7 @@ const WorkFlowSteps = ({
                   </TouchableOpacity>
                   <View>
                     <View>
-                      <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
+                      <View style={{ flexDirection: FlexProps.DIRECTIONROW }}>
                         <Text style={WorkflowLatestStyles.StepName}>
                           {item.name}
                         </Text>
@@ -1112,7 +1112,7 @@ const WorkFlowSteps = ({
                             <TouchableOpacity
                               onPress={() => NavigateToImage(it)}>
                               <Image
-                                source={{uri: it.thumbnail}}
+                                source={{ uri: it.thumbnail }}
                                 style={Workorderstyles.imageStyle}
                               />
                             </TouchableOpacity>
@@ -1144,12 +1144,12 @@ const WorkFlowSteps = ({
                     keyExtractor={localdbnotes.id}
                     initialNumToRender={localdbnotes.noteslength}
                     // eslint-disable-next-line no-shadow
-                    renderItem={({item}) => (
+                    renderItem={({ item }) => (
                       <StepNotes
                         item={item}
                         params={route.params}
                         action={false}
-                        // selectedNoteId={selectedNoteId2}
+                      // selectedNoteId={selectedNoteId2}
                       />
                     )}
                   />
@@ -1170,7 +1170,7 @@ const WorkFlowSteps = ({
                   />
                   <View>
                     <View>
-                      <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
+                      <View style={{ flexDirection: FlexProps.DIRECTIONROW }}>
                         <Text style={WorkflowLatestStyles.StepName}>
                           {item.name}
                         </Text>
@@ -1304,7 +1304,7 @@ const WorkFlowSteps = ({
                             <TouchableOpacity
                               onPress={() => NavigateToImage(it)}>
                               <Image
-                                source={{uri: it.thumbnail}}
+                                source={{ uri: it.thumbnail }}
                                 style={Workorderstyles.imageStyle}
                               />
                             </TouchableOpacity>
@@ -1337,12 +1337,12 @@ const WorkFlowSteps = ({
                     keyExtractor={localdbnotes.id}
                     initialNumToRender={localdbnotes.noteslength}
                     // eslint-disable-next-line no-shadow
-                    renderItem={({item}) => (
+                    renderItem={({ item }) => (
                       <StepNotes
                         item={item}
                         params={route.params}
                         action={false}
-                        // selectedNoteId={selectedNoteId2}
+                      // selectedNoteId={selectedNoteId2}
                       />
                     )}
                   />
@@ -1363,7 +1363,7 @@ const WorkFlowSteps = ({
                   />
                   <View>
                     <View>
-                      <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
+                      <View style={{ flexDirection: FlexProps.DIRECTIONROW }}>
                         <Text style={WorkflowLatestStyles.StepName}>
                           {item.name}
                         </Text>
@@ -1523,7 +1523,7 @@ const WorkFlowSteps = ({
                                 <TouchableOpacity
                                   onPress={() => NavigateToImage(it)}>
                                   <Image
-                                    source={{uri: it.thumbnail}}
+                                    source={{ uri: it.thumbnail }}
                                     style={Workorderstyles.imageStyle}
                                   />
                                 </TouchableOpacity>
@@ -1558,12 +1558,12 @@ const WorkFlowSteps = ({
                     keyExtractor={localdbnotes.id}
                     initialNumToRender={localdbnotes.noteslength}
                     // eslint-disable-next-line no-shadow
-                    renderItem={({item}) => (
+                    renderItem={({ item }) => (
                       <StepNotes
                         item={item}
                         params={route.params}
                         action={false}
-                        // selectedNoteId={selectedNoteId2}
+                      // selectedNoteId={selectedNoteId2}
                       />
                     )}
                   />
@@ -1584,7 +1584,7 @@ const WorkFlowSteps = ({
                   />
                   <View>
                     <View>
-                      <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
+                      <View style={{ flexDirection: FlexProps.DIRECTIONROW }}>
                         <Text style={WorkflowLatestStyles.StepName}>
                           {item.name}
                         </Text>
@@ -1706,7 +1706,7 @@ const WorkFlowSteps = ({
                             <TouchableOpacity
                               onPress={() => NavigateToImage(it)}>
                               <Image
-                                source={{uri: it.thumbnail}}
+                                source={{ uri: it.thumbnail }}
                                 style={Workorderstyles.imageStyle}
                               />
                             </TouchableOpacity>
@@ -1773,21 +1773,29 @@ const WorkFlowSteps = ({
                       label="testing"
                     />
 
-                    {i === 0 ? (
-                      <View style={WorkFlowStyles.selectedView}>
-                        <Text style={WorkFlowStyles.yesSelected}>
-                          Yes the step is{' '}
-                        </Text>
-                        <Text style={WorkFlowStyles.selected}>selected</Text>
-                      </View>
-                    ) : (
-                      <View style={WorkFlowStyles.selectedView}>
-                        <Text style={WorkFlowStyles.yesSelected}>
-                          No the step is not
-                        </Text>
-                        <Text style={WorkFlowStyles.selected}>selected</Text>
-                      </View>
-                    )}
+                    {i === 0 ?
+                      (orientation === Varaitions.LANDSCAPE ?
+                        <Text style={WorkFlowStyles.onelineText}>  Yes the step is selected</Text>
+                        : (
+                          <View style={WorkFlowStyles.selectedView}>
+                            <Text style={WorkFlowStyles.yesSelected}>
+                              Yes the step is{' '}
+                            </Text>
+                            <Text style={WorkFlowStyles.selected}>selected</Text>
+                          </View>
+                        ))
+                      : (
+                        orientation === Varaitions.LANDSCAPE ?
+                          <Text style={WorkFlowStyles.onelineText}>  No the step is not selected</Text>
+                          : (
+                            <View style={WorkFlowStyles.selectedView}>
+                              <Text style={WorkFlowStyles.yesSelected}>
+                                No the step is not
+                              </Text>
+                              <Text style={WorkFlowStyles.selected}>selected</Text>
+                            </View>
+                          )
+                      )}
                   </RadioButton>
                 </View>
               ))}
@@ -1802,12 +1810,12 @@ const WorkFlowSteps = ({
                     keyExtractor={localdbnotes.id}
                     initialNumToRender={localdbnotes.noteslength}
                     // eslint-disable-next-line no-shadow
-                    renderItem={({item}) => (
+                    renderItem={({ item }) => (
                       <StepNotes
                         item={item}
                         params={route.params}
                         action={false}
-                        // selectedNoteId={selectedNoteId2}
+                      // selectedNoteId={selectedNoteId2}
                       />
                     )}
                   />
@@ -1828,7 +1836,7 @@ const WorkFlowSteps = ({
                   />
                   <View>
                     <View>
-                      <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
+                      <View style={{ flexDirection: FlexProps.DIRECTIONROW }}>
                         <Text style={WorkflowLatestStyles.StepName}>
                           {item.name}
                         </Text>
@@ -1963,7 +1971,7 @@ const WorkFlowSteps = ({
                             <TouchableOpacity
                               onPress={() => NavigateToImage(it)}>
                               <Image
-                                source={{uri: it.thumbnail}}
+                                source={{ uri: it.thumbnail }}
                                 style={Workorderstyles.imageStyle}
                               />
                             </TouchableOpacity>
@@ -2005,12 +2013,12 @@ const WorkFlowSteps = ({
                     keyExtractor={localdbnotes.id}
                     initialNumToRender={localdbnotes.noteslength}
                     // eslint-disable-next-line no-shadow
-                    renderItem={({item}) => (
+                    renderItem={({ item }) => (
                       <StepNotes
                         item={item}
                         params={route.params}
                         action={false}
-                        // selectedNoteId={selectedNoteId2}
+                      // selectedNoteId={selectedNoteId2}
                       />
                     )}
                   />
@@ -2201,12 +2209,12 @@ const WorkFlowSteps = ({
                           extraData={workflownotes}
                           keyExtractor={workflownotes.id}
                           initialNumToRender={workflownotes.noteslength}
-                          renderItem={({obj}) => (
+                          renderItem={({ obj }) => (
                             <StepNotes
                               item={obj}
                               params={route.params}
                               action={false}
-                              // selectedNoteId={selectedNoteId2}
+                            // selectedNoteId={selectedNoteId2}
                             />
                           )}
                         />

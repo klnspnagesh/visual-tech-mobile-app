@@ -478,6 +478,12 @@ export const WorkFlowStyles = StyleSheet.create({
     marginTop: 5,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
   },
+  onelineText:{
+    fontSize: 14,
+    textAlign: alignProps.ITEMSCENTER,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    paddingVertical:10,
+  },
   selected: {
     fontSize: 14,
     textAlign: alignProps.ITEMSCENTER,

@@ -37,7 +37,7 @@ export const CommunicationStatusModalStyle = StyleSheet.create({
   },
   modalView:(orientation)=>({
     height: orientation === Varaitions.LANDSCAPE ? ChangePswdModal.HEIGHT120 : ChangePswdModal.HEIGHT60,
-    width: ChangePswdModal.WIDTH33,
+    width: SearchDimensions.WIDTH33,
     alignSelf: alignProps.FLEXEND,
     marginTop: orientation === Varaitions.LANDSCAPE ? UpdateAppModal.MARGNTOP19 : UpdateAppModal.MARGNTOP0,
   }),

@@ -20,6 +20,7 @@ import {
   IconSizes,
   IconNames,
   AttachmentDimensions,
+  SearchDimensions,
 } from '../../utils/Values';
 
 import {Image} from 'react-native';
@@ -154,7 +155,7 @@ const DynamicHeader = ({route, navigation, title, handleWoStatusFun}) => {
               {Strings.WORKORDER3}
               {route?.sono}
             </Text>
-            <Text numberOfLines={1} style={styles.custName}>
+            <Text numberOfLines={1} style={styles.custName(orientation)}>
               • {route?.customerName}
             </Text>
           </View>
@@ -228,13 +229,13 @@ const styles = StyleSheet.create(
     marginRight: 1,
     marginTop: 8,
   },
-  custName: {
+  custName:(orientation)=>({
     fontSize: FontsValues.MEDIUM,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
     marginLeft: 5,
-    width: 80,
-  },
+    width: orientation === Varaitions.LANDSCAPE ? SearchDimensions.WIDTHAUTO  : 80,
+  }),
   wotxtStyle: {
     fontSize: FontsValues.MEDIUM,
     fontFamily: FontsFamily.SOFIAPROBOLD,

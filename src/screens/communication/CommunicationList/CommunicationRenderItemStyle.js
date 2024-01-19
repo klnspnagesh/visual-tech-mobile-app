@@ -49,11 +49,11 @@ export const CommunicationRenderItemStyle = StyleSheet.create({
     width: SearchDimensions.WIDTH98,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.SPACEBETWEEN,
+    marginLeft:10,
   },
   converstaionAlignVIew: {
     alignSelf: alignProps.ITEMSCENTER,
     justifyContent: alignProps.ITEMSCENTER,
-    width: SearchDimensions.WIDTH13,
   },
   conversationInnerView: {
     flexDirection: FlexProps.DIRECTIONROW,

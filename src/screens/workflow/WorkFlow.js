@@ -8,9 +8,9 @@ import {
   Alert,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {WorkFlowStyles} from './WorkFlowStyles';
+import { WorkFlowStyles } from './WorkFlowStyles';
 import Colors from '../../utils/Colors';
-import {FlexProps, IconNames, IconSizes} from '../../utils/Values';
+import { FlexProps, IconNames, IconSizes } from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import ColorModal from '../workorderdetails/ColorModal';
 import CompleteWoModal from '../workflow/WorkFlowModals/CompleteWoModal';
@@ -19,26 +19,26 @@ import {
   // getWorkFlowsAsync,
   deleteWorkFlowAsync,
 } from '../../services/WorkFlowService';
-import {Status, WINDOWHEIGHT} from '../../utils/constants';
+import { Status, WINDOWHEIGHT } from '../../utils/constants';
 import WorkFlowSteps from './WorkFlowSteps';
 import Loader from '../../utils/Loader';
-import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
+import { WoDetailsStyles } from '../workorderdetails/WoDetailsStyles';
 import DeleteWorkFlowModal from './WorkFlowModals/DeleteWorkFlowModal';
 import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
 import woresponse from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
-import {useFocusEffect} from '@react-navigation/native';
+import { useFocusEffect } from '@react-navigation/native';
 import ErrorMsgModal from './WorkFlowModals/ErrorMsgModal';
-import {checkStepRules} from './CheckStepRules';
-import {wostatusasync} from '../../services/WorkOrderService';
-import {deleteWorkorderWorkflows} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
+import { checkStepRules } from './CheckStepRules';
+import { wostatusasync } from '../../services/WorkOrderService';
+import { deleteWorkorderWorkflows } from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import WorkflowErrorModal from './WorkFlowModals/WorkflowErrorModal';
-import {EventRegister} from 'react-native-event-listeners';
+import { EventRegister } from 'react-native-event-listeners';
 import {
   getUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
 
-const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
+const WorkFlow = ({ route, navigation, title, handleWoStatusFun, jobStatus }) => {
   const sono = route?.params?.sono;
   const customerNum = route?.params?.custNo;
   // const [JobStatusValue, setJobStatusValue] = React.useState(jobStatus);
@@ -66,7 +66,7 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
   const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
   const [DeleteTag, SetDeleteTag] = React.useState({});
   const [TagFullName, SetTagFullName] = React.useState({});
-  const [workflowData, setWorkflowData] = React.useState({steps: []});
+  const [workflowData, setWorkflowData] = React.useState({ steps: [] });
   const [ErrorMsgVisible, setErrorMsgVisible] = React.useState(false);
   const [ErrorMsg, setErrorMsg] = React.useState(null);
   const [requiredSteps, setRequiredSteps] = React.useState([]);
@@ -119,7 +119,7 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
     const updatedWorkflows = workflows?.map(workflow => {
       if (workflow.work_order_workflow_id === workorderworkflowId) {
         const updatedTags = [...workflow.tags, tag];
-        return {...workflow, tags: updatedTags};
+        return { ...workflow, tags: updatedTags };
       }
       return workflow;
     });
@@ -146,7 +146,7 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
           'ExpandedLabel',
         );
         setExpandedLabel(LocalExpandedLabel || []); // Set to an empty array if LocalExpandedLabel is undefined or null
-      } catch (error) {}
+      } catch (error) { }
     }
 
     fetchData();
@@ -217,7 +217,7 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
         setworkflows(woresult[0]);
         setLoading(false);
       })
-      .catch(error => {});
+      .catch(error => { });
   }, [sono]);
   useFocusEffect(
     React.useCallback(() => {
@@ -258,7 +258,7 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
     const updatedWorkflows = workflows.map(workflow => {
       if (workflow.work_order_workflow_id === workorderworkflowId) {
         const updatedTags = workflow.tags.filter(tag => tag.id !== tagId);
-        return {...workflow, tags: updatedTags};
+        return { ...workflow, tags: updatedTags };
       }
       return workflow;
     });
@@ -331,11 +331,11 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
                     workflows.length - 1 === index
                       ? 'white'
                       : // ? WorkFlowStyles.highlightedWorkflow
-                        null
+                      null
                   }>
                   <TouchableOpacity onPress={() => toggleIconExpand(it)}>
                     <View style={WorkFlowStyles.wfnameStyle}>
-                      <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
+                      <View style={{ flexDirection: FlexProps.DIRECTIONROW }}>
                         <View>
                           <Text style={WorkFlowStyles.workflownameView}>
                             {it.workflow_name}
@@ -364,47 +364,45 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
                     </View>
                   </TouchableOpacity>
                   <View style={WorkFlowStyles.workorderLabelView}>
-                    <View style={WorkFlowStyles.wflabel}>
                       <View>
                         <Text style={WorkFlowStyles.labelText}>
                           {it.work_order_label}
                         </Text>
                       </View>
-                      <View style={WorkFlowStyles.addTagView}>
-                        <View style={WorkFlowStyles.addTagsecondView}>
-                          <TouchableOpacity
-                            onPress={() => {
-                              setColorModalVisible(true);
-                              setWorkflowId(it?.workflow_id);
-                              setServiceId(sono);
-                              setWorkorderworkflowId(
-                                it?.work_order_workflow_id,
-                              );
-                            }}>
-                            <View style={WorkFlowStyles.descTag}>
-                              <Text style={WorkFlowStyles.descTagTxt}>
-                                {Strings.TAGS}
-                              </Text>
-                              <Image
-                                source={require('../../assets/Images/addround.png')}
-                                style={WorkFlowStyles.tagImg}
-                              />
-                            </View>
-                          </TouchableOpacity>
-                        </View>
+                        <View style={WorkFlowStyles.addTagView}>
+                          <View style={WorkFlowStyles.addTagsecondView}>
+                            <TouchableOpacity
+                              onPress={() => {
+                                setColorModalVisible(true);
+                                setWorkflowId(it?.workflow_id);
+                                setServiceId(sono);
+                                setWorkorderworkflowId(
+                                  it?.work_order_workflow_id,
+                                );
+                              }}>
+                              <View style={WorkFlowStyles.descTag}>
+                                <Text style={WorkFlowStyles.descTagTxt}>
+                                  {Strings.TAGS}
+                                </Text>
+                                <Image
+                                  source={require('../../assets/Images/addround.png')}
+                                  style={WorkFlowStyles.tagImg}
+                                />
+                              </View>
+                            </TouchableOpacity>
+                          </View>
 
-                        <View>
-                          <TouchableOpacity
-                            onPress={() => handleDeleteWorkflow(it)}>
-                            <Icon
-                              name={IconNames.TRASH}
-                              size={IconSizes.SEMISMALL}
-                              color={Colors.red}
-                            />
-                          </TouchableOpacity>
+                          <View>
+                            <TouchableOpacity
+                              onPress={() => handleDeleteWorkflow(it)}>
+                              <Icon
+                                name={IconNames.TRASH}
+                                size={IconSizes.SEMISMALL}
+                                color={Colors.red}
+                              />
+                            </TouchableOpacity>
+                          </View>
                         </View>
-                      </View>
-                    </View>
                   </View>
                   <View
                     pointerEvents={
@@ -424,7 +422,7 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
                             <Text
                               style={[
                                 WoDetailsStyles.tagnameColorStyle,
-                                {backgroundColor: tagnames.color},
+                                { backgroundColor: tagnames.color },
                               ]}>
                               {tagnames.name && tagnames.name.length > 8
                                 ? tagnames.name.substring(0, 8)
@@ -465,7 +463,7 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
                                     <Text
                                       style={[
                                         WoDetailsStyles.tagnameColorStyle,
-                                        {backgroundColor: tg.color},
+                                        { backgroundColor: tg.color },
                                       ]}>
                                       {tg.name && tg.name.length > 8
                                         ? tg.name.substring(0, 8)
@@ -476,16 +474,16 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
                               ))}
                               {rowIndex ===
                                 chunkArray(it.tags.slice(4), 4).length - 1 && (
-                                <TouchableOpacity
-                                  onPress={() => toggleExpands(it)}>
-                                  <Icon
-                                    name={Strings.CHEVRONUPOUTLINE}
-                                    size={IconSizes.MEDIUM}
-                                    color={Colors.black2}
-                                    style={WoDetailsStyles.chevronUpIcon}
-                                  />
-                                </TouchableOpacity>
-                              )}
+                                  <TouchableOpacity
+                                    onPress={() => toggleExpands(it)}>
+                                    <Icon
+                                      name={Strings.CHEVRONUPOUTLINE}
+                                      size={IconSizes.MEDIUM}
+                                      color={Colors.black2}
+                                      style={WoDetailsStyles.chevronUpIcon}
+                                    />
+                                  </TouchableOpacity>
+                                )}
                             </View>
                           ),
                         )}
@@ -537,7 +535,7 @@ const WorkFlow = ({route, navigation, title, handleWoStatusFun, jobStatus}) => {
             </View>
           ) : (
             <View style={WorkFlowStyles.noWorkFlowsView}>
-              <View style={{marginTop: (WINDOWHEIGHT * 40) / 100}}>
+              <View style={{ marginTop: (WINDOWHEIGHT * 40) / 100 }}>
                 <Text>{Strings.NOWORKFLOWS}</Text>
               </View>
             </View>
