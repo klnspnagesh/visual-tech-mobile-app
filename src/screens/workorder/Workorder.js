@@ -111,8 +111,6 @@ const Workorder = ({navigation, route}) => {
   };
 
   const handleWOListByStatus = async status => {
-    console.log('handleWOListByStatus', status);
-
     setSelectedStatus(status);
     setWOStatusList(status, () => {
       filterWorkOrdersByDateRange(start, end);
@@ -172,7 +170,7 @@ const Workorder = ({navigation, route}) => {
       } catch (error) {}
     })();
   }, [isFocused]);
-  console.log('getUserFromStorageAsync', selectedStatus);
+
   return (
     <SafeAreaView style={Workorderstyles.mainView}>
       <Header

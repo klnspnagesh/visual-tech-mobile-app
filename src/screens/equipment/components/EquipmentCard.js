@@ -77,6 +77,7 @@ const EquipmentCard = ({item, index, woId, uId, route}) => {
               id: uId,
               route: newBuildRoute,
               equipObj: item,
+              sono: woId,
             },
           });
         }}>

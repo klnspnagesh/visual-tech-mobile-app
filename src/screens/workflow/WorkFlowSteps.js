@@ -353,11 +353,9 @@ const WorkFlowSteps = ({
   };
 
   const handleimgChange = img => {
-    console.log(workOrderAttachments, 'line356');
     item.resallowAttachment = true;
     item?.attachment_list?.push(img);
     setWorkOrderAttachments(item?.attachment_list);
-    console.log(workOrderAttachments, 'line359');
   };
 
   const handleTakeaPhoto = () => {

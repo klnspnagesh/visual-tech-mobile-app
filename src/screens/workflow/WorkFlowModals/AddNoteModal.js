@@ -51,12 +51,13 @@ const AddNoteModal = ({
     let note_id = 0;
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const companyId = await getUserFromStorageAsync(Strings.COMPANYID2);
+    const trimmedDescription = discription.trim();
     const Input = {
-      content: discription,
+      content: trimmedDescription,
       title: user,
       technician: user,
     };
-    if (discription.length === 0) {
+    if (trimmedDescription.length === 0) {
       setisvalid(true);
     } else {
       if (internetConnection) {
@@ -82,7 +83,7 @@ const AddNoteModal = ({
               ItemObj.notes.workorder_workflow_step_notes.push(res?.data);
             } else {
               ItemObj.notes.workorder_workflow_step_notes[0].notes =
-                discription;
+                trimmedDescription;
             }
 
             note_id = res?.data?.id;
@@ -119,7 +120,7 @@ const AddNoteModal = ({
                       [
                         sono,
                         user,
-                        discription,
+                        trimmedDescription,
                         '',
                         ItemObj.work_order_workflow_id,
                         ItemObj.workorder_step_id,
@@ -168,7 +169,7 @@ const AddNoteModal = ({
               tx.executeSql(
                 'UPDATE notes SET content = ? WHERE wrk_ord_nbr = ? AND workorder_workflow_id = ? AND workorder_step_id = ?',
                 [
-                  discription,
+                  trimmedDescription,
                   sono,
                   ItemObj.work_order_workflow_id,
                   ItemObj.workorder_step_id,
@@ -266,7 +267,7 @@ const AddNoteModal = ({
                       <CustomText
                         txtStyle={LoginStyles.errorText}
                         text={
-                          discription.length === 0
+                          discription.trim().length === 0
                             ? Strings.FIELDSNOTEMPTY
                             : errTxt
                         }

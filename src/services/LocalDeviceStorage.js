@@ -21,9 +21,7 @@ export const storeLocalDeviceAttachments = async (
     await stream.write(base64ImageData, 'base64');
     await stream.close();
     return filePath;
-  } catch (error) {
-    console.error('Error:', error);
-  }
+  } catch (error) {}
 };
 
 export const ReadFilesFromLocalStorage = async filepath => {
@@ -31,7 +29,5 @@ export const ReadFilesFromLocalStorage = async filepath => {
     const filePathh = filepath;
     const fileContents = await RNFetchBlob.fs.readFile(filePathh, 'base64');
     return fileContents;
-  } catch (error) {
-    console.error('Error:', error);
-  }
+  } catch (error) {}
 };

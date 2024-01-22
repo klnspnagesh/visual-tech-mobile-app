@@ -36,6 +36,7 @@ const AddEditNote = ({navigation, route}) => {
     newNotePush,
     newHighlightedNoteIdPush,
   } = route.params;
+
   const [discription, setDiscription] = useState('');
   const [title, setTitle] = useState('');
   const panelRef = useRef(null);
@@ -116,8 +117,8 @@ const AddEditNote = ({navigation, route}) => {
             work_order_workflow_id ? work_order_workflow_id : 0,
             workorder_step_id ? workorder_step_id : 0,
             0, //workflowid
-            custNo,
-            companyId, //companyid
+            custNo ? custNo : 0,
+            companyId ? companyId : 0,
             requestBody,
           );
 
@@ -147,6 +148,7 @@ const AddEditNote = ({navigation, route}) => {
             technician: user,
           };
           // Edit note
+
           res = await editWONotesAsync(user, sono, item.id, requestBody);
         }
         if (isEquipmentNotes) {
