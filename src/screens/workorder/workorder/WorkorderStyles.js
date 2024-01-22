@@ -108,7 +108,16 @@ const Workorderstyles = StyleSheet.create({
   },
   calenderFiltericonStyle: {marginTop: 2, marginLeft: 3},
   // ....................Listui..................
-  listPageMainView: {flex: 1, backgroundColor: Colors.white},
+
+  listPageMainView: {
+    flex: 1,
+    backgroundColor: Colors.white,
+    borderWidth: 1.5,
+    borderColor: Colors.bgColor,
+    margin: 10,
+    marginTop: 5,
+    borderRadius: 10,
+  },
   woCustNameMainView: {
     paddingHorizontal: 5,
     // marginTop: 3,
@@ -130,15 +139,25 @@ const Workorderstyles = StyleSheet.create({
   woView: orientation => ({
     alignSelf: alignProps.SELFCENTER,
     marginTop: 10,
-    borderWidth: 1.5,
-    borderColor: Colors.bgColor,
     width:
       orientation === Strings.LANDSCAPE
         ? SearchDimensions.WIDTH96
         : (WINDOWWIDTH * 96) / 100,
-    borderRadius: 10,
     paddingVertical: 5,
+    borderRadius: 10,
   }),
+  // woView: orientation => ({
+  //   alignSelf: alignProps.SELFCENTER,
+  //   marginTop: 10,
+  //   borderWidth: 1.5,
+  //   borderColor: Colors.bgColor,
+  //   width:
+  //     orientation === Strings.LANDSCAPE
+  //       ? SearchDimensions.WIDTH96
+  //       : (WINDOWWIDTH * 96) / 100,
+  //   borderRadius: 10,
+  //   paddingVertical: 5,
+  // }),
   woNameText: {
     fontSize: FontsValues.MEDIUM,
     color: Colors.black2,

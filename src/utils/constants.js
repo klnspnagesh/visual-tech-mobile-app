@@ -125,6 +125,7 @@ export const ComStatus = {
   VOICEMAILS: 'Voicemails',
   MISSEDCALLS: 'Missedcalls',
   STATUS: 'Status',
+  CANCEL: 'Cancel',
 };
 
 export const ModalProperties = {

@@ -43,10 +43,10 @@ import ActionButton from 'react-native-action-button';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import CallConfirmationModal from './modals/CallConfirmationModal/CallConfirmationModal';
 
-const CHAT_ICON = require('../../assets/Images/FocussedChat.png');
+const CHAT_ICON = require('../../assets/Images/add_chat.png');
 const EMAIL_ICON = require('../../assets/Images/EmailIcon.png');
 const CALL_ICON = require('../../assets/Images/Call_FAB.png');
-const FAB_OPEN_ICON = require('../../assets/Images/AddMain.png');
+const FAB_OPEN_ICON = require('../../assets/Images/add_main.png');
 
 const Communication = ({route, navigation}) => {
   const [search, setSearch] = useState('');
