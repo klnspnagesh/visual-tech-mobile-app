@@ -23,7 +23,7 @@ const ForgetPassword = ({ navigation }) => {
   let orientation = HandleModeChange();
   return (
     <ScrollView scrollEnabled={orientation === Varaitions.LANDSCAPE ? true : false}>
-    <KeyboardAvoidingView style={LoginStyles.mainView}>
+    <KeyboardAvoidingView style={LoginStyles.mainView(orientation)}>
       <StatusBar
         translucent={true}
         backgroundColor={Colors.blue7}
@@ -42,7 +42,7 @@ const ForgetPassword = ({ navigation }) => {
             <View>
               <View style={LoginStyles.loginInputBox}>
                 <CustomTextInput
-                  style={LoginStyles.customTIPswdstyle}
+                  style={LoginStyles.customTIstyle}
                   placeholder={Strings.USERNAMEEMAIL}
                   value={username}
                   inputStyle={LoginStyles.inputStyle}
@@ -63,7 +63,7 @@ const ForgetPassword = ({ navigation }) => {
                 <CustomText txtStyle={LoginStyles.cancelButton} text={Strings.CANCEL} />
               </TouchableOpacity>
                 <CustomText
-                  txtStyle={LoginStyles.copyRight}
+                  txtStyle={LoginStyles.copyRight(orientation)}
                   text={Strings.COPYRIGHT}
                 />
             </View>

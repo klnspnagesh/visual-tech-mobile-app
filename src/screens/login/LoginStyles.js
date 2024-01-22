@@ -1,4 +1,4 @@
-import {StyleSheet} from 'react-native';
+import {Dimensions, StyleSheet} from 'react-native';
 import Colors from '../../utils/Colors';
 import {
   FontsValues,
@@ -13,22 +13,21 @@ import {
   ChangePswdModal,
   FontStyle,
 } from '../../utils/Values';
-import { Varaitions } from '../../utils/constants';
+import { Varaitions,SCREENHEIGHT } from '../../utils/constants';
 import Strings from '../../utils/Strings';
 
 const Loginstyles = StyleSheet.create({
-  mainView: {
+  mainView:(orientation)=>({
     flex: 1,
     backgroundColor: Colors.white,
-  },
+    height: orientation === Varaitions.PORTRAIT ? SCREENHEIGHT : ChangePswdModal.HEIGHTAUTO,
+  }),
   checkboxStyle: {
     height: 100,
     width: 100,
   },
   indicator: {marginTop: 10},
   container: {
-    flex: 1,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
     marginBottom: UpdateAppModal.MARGINBOTTOM10,
   },
   inputContainer: {
@@ -138,7 +137,7 @@ const Loginstyles = StyleSheet.create({
     backgroundColor: Colors.blue7,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    height: orientation === Varaitions.LANDSCAPE ? ChangePswdModal.HEIGHT20 : ChangePswdModal.HEIGHT50,
+    height: orientation === Varaitions.LANDSCAPE ? ChangePswdModal.HEIGHT20 : ChangePswdModal.HEIGHT35,
   }),
   logoTextView: {
     fontSize: FontsValues.FONT30,
@@ -189,9 +188,7 @@ const Loginstyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   copyrightView: {
-    marginTop: UpdateAppModal.MARGINTOP45,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
+    marginTop: UpdateAppModal.MARGINTOP35,
   },
   pinforgot: {
     marginTop: UpdateAppModal.MARGINTOP10,
@@ -255,14 +252,12 @@ const Loginstyles = StyleSheet.create({
     marginBottom: 50,
     marginTop: UpdateAppModal.MARGNTOP19,
   },
-  copyRight: {
-    marginLeft: UpdateAppModal.MARGINTOP10,
+  copyRight:(orientation) => ({
     alignSelf: alignProps.ITEMSCENTER,
     color: Colors.grey12,
-    marginTop: UpdateAppModal.MARGINTOP83,
+    marginTop: orientation === Varaitions.LANDSCAPE ? UpdateAppModal.MARGNTOP25  : UpdateAppModal.MARGINTOP45,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontStyle: FontStyle.NORMAL,
-    marginBottom: UpdateAppModal.MARGINBOTTOM15,
-  },
+  }),
 });
 export default Loginstyles;

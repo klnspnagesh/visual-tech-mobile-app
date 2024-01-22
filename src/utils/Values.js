@@ -161,6 +161,7 @@ export const ChangePswdModal = {
   HEIGHT40: '40%',
   HEIGHT20 : '20%',
   HEIGHT80: '80%',
+  HEIGHTAUTO: 'auto',
   WIDTH: (WINDOWWIDTH * 89) / 100,
 };
 
@@ -172,6 +173,7 @@ export const UpdateAppModal = {
   MARGNTOP2: '2%',
   MARGNTOP7: '7%',
   MARGNTOP23: '23%',
+  MARGNTOP25: '25%',
   MARGNLEFT: '4%',
   MARGNLEFT7: '7%',
   MARGNTOP20: '20%',
@@ -179,6 +181,7 @@ export const UpdateAppModal = {
   MARGNTOP19: '19%',
   MARGNTOP0: '0%',
   MARGINTOP5: '5%',
+  MARGINTOP35: '35%',
   MARGINTOP45: '45%',
   MARGINTOP10: '10%',
   MARGINTOP_12 : '-12%',
