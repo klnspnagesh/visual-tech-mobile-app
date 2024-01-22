@@ -51,16 +51,18 @@ const Loginstyles = StyleSheet.create({
     marginTop: 5,
     borderBottomColor: Colors.thickwhite,
   },
-  customTIPswdstyle: {
+  customTIPswdstyle:(orientation)=>({
     height: 35,
     backgroundColor: Colors.customTxInpt,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
     fontSize: FontsValues.SEMILARGE,
-    paddingHorizontal: 2,
+    paddingHorizontal: 0,
+    marginRight:0,
+    marginLeft: orientation === Varaitions.LANDSCAPE ? -6 : 0,
     marginTop: 5,
     borderBottomColor: Colors.inptContainerColor,
-  },
+  }),
   welcomeText: {
     fontSize: FontsValues.FONTSIZE24,
     color: Colors.black2,

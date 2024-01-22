@@ -46,6 +46,7 @@ const Login = ({ navigation }) => {
   const [internetConnection, setinternetConnection] = React.useState(false);
   const [isChecked, setIsChecked] = React.useState(false); // Initialize isChecked state
   let orientation = HandleModeChange();
+
   const clearTextInputs = () => {
     setCompanyId('');
     setUsername('');
@@ -222,7 +223,7 @@ const Login = ({ navigation }) => {
                   />
 
                   <CustomTextInput
-                    style={LoginStyles.customTIPswdstyle}
+                    style={LoginStyles.customTIPswdstyle(orientation)}
                     placeholder={Strings.PASSWORD}
                     value={password}
                     inputStyle={LoginStyles.inputStyle}
