@@ -17,18 +17,15 @@ import {
   AttachmentDimensions,
 } from '../../utils/Values';
 import {Image} from 'react-native';
-import {WINDOWWIDTH} from '../../utils/constants';
+import {Status, WINDOWWIDTH} from '../../utils/constants';
 import Colors from '../../utils/Colors';
 
-const CreateEQHeader = ({route, navigation, title}) => {
+const CreateEQHeader = ({route, title, handleBackFun}) => {
   return (
     <SafeAreaView>
       <View style={styles.headerDetails}>
         <View style={styles.threeViews}>
-          <TouchableOpacity
-            onPress={() => {
-              navigation.goBack();
-            }}>
+          <TouchableOpacity onPress={handleBackFun}>
             <Image
               source={require('../../assets/Images/BackArrow.png')}
               style={styles.backbutton}
@@ -85,7 +82,7 @@ const styles = StyleSheet.create({
   titleView: {
     marginLeft: 15,
     width: '75%',
-    alignSelf: 'auto',
+    alignSelf: Status.AUTO,
   },
   cameraIcon: {
     marginLeft: 20,

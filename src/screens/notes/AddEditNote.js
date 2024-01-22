@@ -13,7 +13,7 @@ import {
 } from '../../services/NotesService';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import NotesStyles from './notesStyles';
-import {Status, NOTES} from '../../utils/constants';
+import {Status, NOTES, Mediacenter_values} from '../../utils/constants';
 import {IconSizes} from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
@@ -108,7 +108,6 @@ const AddEditNote = ({navigation, route}) => {
             title: title,
             technician: user,
           };
-          // Add note
           const response = await addWorkFlowNotesAsync(
             0, //id
             equipmentId ? equipmentId : 0,
@@ -138,7 +137,7 @@ const AddEditNote = ({navigation, route}) => {
                 equipment_id: data?.equipment_id,
               },
             },
-            reason: 'Request process is successful',
+            reason: Mediacenter_values.Req_success,
             success: true,
           };
         } else {

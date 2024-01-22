@@ -36,6 +36,9 @@ export const APIMETHODS = {
   PUT: 'PUT',
   DELETE: 'DELETE',
 };
+export const KeyBoardTypes = {
+  Number_Pad: 'number-pad',
+};
 export const PRESENTATIONSTYLE = 'fullScreen';
 export const COPYTO = 'cachesDirectory';
 export const USERCANCELCAMERA = 'User cancelled camera picker';
@@ -69,7 +72,7 @@ export const Status = {
   NONE: 'none',
   AUTO: 'auto',
 };
-
+export const BASE64 = 'base64';
 export const PickerTypes = {
   PICKERIMAGE: 'DocumentPickerTabs.PICKIMAGE',
   CALENDER: 'DocumentPickerTabs.CALENDER',
@@ -105,6 +108,8 @@ export const DocumentPickerTabs = {
   LOCATION: 'location',
   AUDIO: 'audio',
   VIDEO: 'video',
+  PDF: 'pdf',
+  textplain: 'text/plain',
 };
 
 export const ComType = {
@@ -170,7 +175,7 @@ export const LIBRARYs = 'Library';
 export const TABWORKFLOW = 'WorkFlows';
 export const CAMERASCREEN = 'CameraScreen';
 export const DBTRANSACTION = 'DbTransaction';
-
+export const CREATE_EQUIPMENT = 'Create Equipement';
 export const FilterDate = 'YYYY-MM-DD';
 export const FilterDate2 = 'YYYY MM DD';
 export const COVFILTERDATE = 'MMMM DD, YYYY';
@@ -346,3 +351,58 @@ export const equipRequiredFields = [
   'installed_date',
   'warranty_date',
 ];
+
+export const fieldDisplayNames = {
+  equipment_type: 'Equipment Type',
+  location: 'Location',
+  manufacturer_id: 'Manufacturer ID',
+  model_number: 'Model Number',
+  serial_number: 'Serial Number',
+  installed_date: 'Installed Date',
+  warranty_date: 'Warranty Date',
+};
+
+export const EquipmentFilters_values = {
+  Equipment_Id: 'Equipment Id',
+  Equipment_Type: 'Equipment Type',
+  Modal: 'Modal',
+};
+
+export const EquipmentWorkFlows_Values = {
+  workflow: 'workflow',
+  eventListener: 'EventListener for work order status change',
+  WOCompleted: 'Workorder completed successfully',
+  ExpandedLabel: 'ExpandedLabel',
+  LocalStorageError: 'Error retrieving data from local storage:',
+  Note_Required: 'Note Required',
+  Attachment_Required: 'Attachment Required',
+  Customer_Share_Required: 'Customer Share Required',
+  Add_Input_Field: 'Add Input Field',
+  Value_Required: 'Value Required',
+  Create_Equipment: 'Create Equipment',
+  Create_Drop_Down: 'Create Drop Down',
+  Choice_Required: 'Choice Required',
+  YesNo_Selection: 'Yes/No Selection',
+  Static_SONO: '1752',
+  Static_custNo: '135',
+};
+
+export const Mediacenter_values = {
+  WORKORDERHIST: 'WORKORDERHIST',
+  EWDate: 'EWDate',
+  LSDate: 'LSDate',
+  chevron_up_outline: 'chevron-up-outline',
+  Work_Order_History: 'Work Order History',
+  Req_success: 'Request process is successful',
+};
+
+export const CreateEquipPage_values = {
+  Alert_Title: 'Confirmation',
+  Alert_Msg: 'Do you want to save your changes?',
+  Alert_Save: '   Save   ',
+  Alert_Back: '   Back   ',
+  hardwareBackPress: 'hardwareBackPress',
+  createErrorMessage: field => {
+    return `Validation failed: The ${field} field is required.`;
+  },
+};

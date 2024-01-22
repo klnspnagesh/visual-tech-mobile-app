@@ -23,7 +23,14 @@ import {workorderListAsync} from '../../services/AuthService';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import moment from 'moment';
-import {FilterDate, PDFVIEW} from '../../utils/constants';
+import {
+  BASE64,
+  DocumentPickerTabs,
+  FilterDate,
+  Mediacenter_values,
+  PDFVIEW,
+  PICK_MEDIA,
+} from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Header from '../../components/molecules/Header';
 import {CommunicationsStyles} from '../communication/CommunicationStyles';
@@ -63,7 +70,7 @@ const Mediacenter = ({route, navigation}) => {
       case LibraryCategories.GALLERY:
         setGalleryExpanded(!GalleryExpanded);
         break;
-      case 'WORKORDERHIST':
+      case Mediacenter_values.WORKORDERHIST:
         setwExpanded(!wExpanded);
         break;
       case LibraryCategories.DOCS:
@@ -112,7 +119,7 @@ const Mediacenter = ({route, navigation}) => {
       data.created_by,
     );
     if (res.success) {
-      if (res.data.file_type.includes('pdf')) {
+      if (res.data.file_type.includes(DocumentPickerTabs.PDF)) {
         SubNavigation({
           to: PDFVIEW,
           params: {
@@ -132,8 +139,8 @@ const Mediacenter = ({route, navigation}) => {
   const getPreviousWorkorders = React.useCallback(async () => {
     setLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
-    const EWDateL = await getUserFromStorageAsync('EWDate');
-    const LSDateL = await getUserFromStorageAsync('LSDate');
+    const EWDateL = await getUserFromStorageAsync(Mediacenter_values.EWDate);
+    const LSDateL = await getUserFromStorageAsync(Mediacenter_values.LSDate);
 
     // const res = await getPreviousWoList(user);
 
@@ -150,14 +157,14 @@ const Mediacenter = ({route, navigation}) => {
     );
     let galleryAttach = attachments?.filter(
       attachment =>
-        attachment.file_type?.includes('image') ||
-        attachment.file_type?.includes('video'),
+        attachment.file_type?.includes(DocumentPickerTabs.IMAGE) ||
+        attachment.file_type?.includes(DocumentPickerTabs.VIDEO),
     );
 
     let docAttach = attachments?.filter(
       attachment =>
-        attachment.file_type?.includes('application/') ||
-        attachment.file_type === 'text/plain',
+        attachment.file_type?.includes(PICK_MEDIA.APPLICATION) ||
+        attachment.file_type === DocumentPickerTabs.textplain,
     );
     setGalleryAttachments(galleryAttach);
     setDocAttachments(docAttach);
@@ -180,7 +187,7 @@ const Mediacenter = ({route, navigation}) => {
   }
 
   const NavigateToImage = (it, index) => {
-    if (it.file_type?.startsWith('application/')) {
+    if (it.file_type?.startsWith(PICK_MEDIA.APPLICATION)) {
       showPdfFun(it);
     } else {
       setImageModalVisible(true);
@@ -451,7 +458,7 @@ const Mediacenter = ({route, navigation}) => {
                         onPress={() => setdocViewExpanded(false)}
                         style={Workorderstyles.newView}>
                         <Icon
-                          name="chevron-up-outline"
+                          name={Mediacenter_values.chevron_up_outline}
                           size={IconSizes.MEDIUM}
                           color={Colors.black2}
                           style={Workorderstyles.imgLstIcon}
@@ -468,10 +475,9 @@ const Mediacenter = ({route, navigation}) => {
             isExpanded={wExpanded}
             onToggle={isExpanded => setwExpanded(isExpanded)}>
             <CollapseHeader>
-              <TouchableOpacity onPress={() => funExpand('WORKORDERHIST')}>
-                <View style={MediacenterStyles.MainIconsContainer}>
-
-
+              <TouchableOpacity
+                onPress={() => funExpand(Mediacenter_values.WORKORDERHIST)}>
+                <View style={MediacenterStyles.mainIconTxt}>
                   <View style={MediacenterStyles.iconTxt}>
                     <Icon
                       name={
@@ -488,7 +494,8 @@ const Mediacenter = ({route, navigation}) => {
                       style={MediacenterStyles.forwardIcon}
                     />
                     <Text style={MediacenterStyles.typeText}>
-                      {'Work Order History'} ({previousWorkorders?.length ?? 0})
+                      {Mediacenter_values.Work_Order_History} (
+                      {previousWorkorders?.length ?? 0})
                     </Text>
                   </View>
 

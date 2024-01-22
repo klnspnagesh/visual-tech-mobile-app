@@ -6,9 +6,9 @@ import {
   alignProps,
   FlexProps,
   JustifyContentProps,
-  SearchDimensions,
 } from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
+import {Status} from '../../../../utils/constants';
 
 export const EquipmentFilterStyles = StyleSheet.create({
   container: {
@@ -70,7 +70,7 @@ export const EquipmentFilterStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     height: 36,
-    width: 'auto',
+    width: Status.AUTO,
     alignSelf: alignProps.SELFCENTER,
     borderWidth: 1,
     borderColor: Colors.lightGrey,

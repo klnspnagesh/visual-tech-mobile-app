@@ -70,8 +70,8 @@ const TopCustTabsNavigation = ({route, navigation}) => {
     route?.params?.params?.customerName,
   );
   //this are for future implimentation setStartIndex setEndIndex
-  const [startIndex, setStartIndex] = React.useState(0);
-  const [endIndex, setEndIndex] = React.useState(3);
+  const [startIndex] = React.useState(0);
+  const [endIndex] = React.useState(3);
   const [info, setInfo] = React.useState('');
 
   const getCustomerWorkOrdersList = React.useCallback(async () => {

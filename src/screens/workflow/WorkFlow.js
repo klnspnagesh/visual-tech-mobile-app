@@ -16,11 +16,14 @@ import ColorModal from '../workorderdetails/ColorModal';
 import CompleteWoModal from '../workflow/WorkFlowModals/CompleteWoModal';
 import TagNameModal from '../workorder/modals/tagdeletemodal/TagNameModal';
 import {
-  // getWorkFlowsAsync,
   deleteWorkFlowAsync,
   getWorkFlowsAsync,
 } from '../../services/WorkFlowService';
-import {Status, WINDOWHEIGHT} from '../../utils/constants';
+import {
+  EquipmentWorkFlows_Values,
+  Status,
+  WINDOWHEIGHT,
+} from '../../utils/constants';
 import WorkFlowSteps from './WorkFlowSteps';
 import Loader from '../../utils/Loader';
 import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
@@ -49,8 +52,6 @@ const WorkFlow = ({
 }) => {
   const sono = route?.params?.sono;
   const customerNum = route?.params?.custNo;
-  // const [JobStatusValue, setJobStatusValue] = React.useState(jobStatus);
-
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
   const [tagViewExpanded, setTagViewExpanded] = React.useState({});
   const [CompleteWoModalVisible, setCompleteWoModalVisible] =
@@ -67,7 +68,6 @@ const WorkFlow = ({
   const [deleteobj, setdeleteobj] = React.useState('');
   const [DeleteWorkFlowModalVisible, SetDeleteWorkFlowModalVisible] =
     React.useState(false);
-  // const [workorderwfId, setworkorderwfId] = React.useState('');
   const [workorderworkflowId, setWorkorderworkflowId] = React.useState('');
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
     React.useState(false);
@@ -85,34 +85,37 @@ const WorkFlow = ({
     let AttachContentRules = [];
     if (item.notes.workorder_workflow_step_notes.length === 0) {
       setErrorMsgVisible(!ErrorMsgVisible);
-      AttachContentRules.push('Note Required');
+      AttachContentRules.push(EquipmentWorkFlows_Values.Note_Required);
     }
     if (item.attachment_list.length === 0) {
       setErrorMsgVisible(!ErrorMsgVisible);
-      AttachContentRules.push('Attachment Required');
+      AttachContentRules.push(EquipmentWorkFlows_Values.Attachment_Required);
     }
-    // if (item.required === true && item.resallowCustomerView === false) {
-    //   setErrorMsgVisible(!ErrorMsgVisible);
-    //   AttachContentRules.push('Customer Share Required');
-    // }
-    // if (item.required === true || item.required === false) {
-    if (item.type === 'Add Input Field' && item.content_note === '') {
+    if (
+      item.type === EquipmentWorkFlows_Values.Add_Input_Field &&
+      item.content_note === ''
+    ) {
       setErrorMsgVisible(!ErrorMsgVisible);
-      AttachContentRules.push('Value Required');
-    } else if (item.type === 'Create Equipment' && item.content_note === '') {
-      setErrorMsgVisible(!ErrorMsgVisible);
-      AttachContentRules.push('Value Required');
+      AttachContentRules.push(EquipmentWorkFlows_Values.Value_Required);
     } else if (
-      item.type === 'Create Drop Down' &&
+      item.type === EquipmentWorkFlows_Values.Create_Equipment &&
+      item.content_note === ''
+    ) {
+      setErrorMsgVisible(!ErrorMsgVisible);
+      AttachContentRules.push(EquipmentWorkFlows_Values.Value_Required);
+    } else if (
+      item.type === EquipmentWorkFlows_Values.Create_Drop_Down &&
       (item.choice_result === '' || item.choice_result === null)
     ) {
       setErrorMsgVisible(!ErrorMsgVisible);
-      AttachContentRules.push('Choice Required');
-    } else if (item.type === 'Yes/No Selection' && !item.choice_result) {
+      AttachContentRules.push(EquipmentWorkFlows_Values.Choice_Required);
+    } else if (
+      item.type === EquipmentWorkFlows_Values.YesNo_Selection &&
+      !item.choice_result
+    ) {
       setErrorMsgVisible(!ErrorMsgVisible);
-      AttachContentRules.push('Choice Required');
+      AttachContentRules.push(EquipmentWorkFlows_Values.Choice_Required);
     }
-    // }
 
     setErrorMsg(AttachContentRules);
   };
@@ -163,9 +166,9 @@ const WorkFlow = ({
     async function fetchData() {
       try {
         const LocalExpandedLabel = await getUserFromStorageAsync(
-          'ExpandedLabel',
+          EquipmentWorkFlows_Values.ExpandedLabel,
         );
-        setExpandedLabel(LocalExpandedLabel || []); // Set to an empty array if LocalExpandedLabel is undefined or null
+        setExpandedLabel(LocalExpandedLabel || []);
       } catch (error) {}
     }
 
@@ -181,14 +184,18 @@ const WorkFlow = ({
       data.push(item.work_order_workflow_id);
     }
 
-    await saveUserInLocalStorageAsync(data, 'ExpandedLabel');
+    await saveUserInLocalStorageAsync(
+      data,
+      EquipmentWorkFlows_Values.ExpandedLabel,
+    );
 
-    const LocalExpandedLabel = await getUserFromStorageAsync('ExpandedLabel');
+    const LocalExpandedLabel = await getUserFromStorageAsync(
+      EquipmentWorkFlows_Values.ExpandedLabel,
+    );
     setExpandedLabel(LocalExpandedLabel || data);
   };
 
   const handleDeleteWorkflow = async it => {
-    // const res = await deleteWorkorderWorkflows(it);
     setdeleteobj(it);
     setdelWorkflowId(it.workflow_id);
     setworkordWrkflowId(it.work_order_workflow_id);
@@ -201,15 +208,6 @@ const WorkFlow = ({
       [item.workflow_id]: !prevState[item.workflow_id],
     }));
   };
-
-  //commented code required
-  // const getWorkFlows = React.useCallback(async () => {
-  //   setLoading(true);
-  //   const res = await getWorkFlowsAsync(sono);
-  //   // const res = await woresponse(sono);
-  //   setworkflows(res?.data?.workorder_workflow);
-  //   setLoading(false);
-  // }, [sono]);
 
   const DeleteWorkFlows = React.useCallback(async () => {
     const response = await deleteWorkFlowAsync(
@@ -240,26 +238,12 @@ const WorkFlow = ({
       .catch(error => {});
   }, [sono]);
 
-  //This will be used for Offline functionality in future
-  // const getWoResponse = React.useCallback(async () => {
-  //   await woresponse(sono)
-  //     .then(woresult => {
-  //       setworkflows(woresult[0]);
-  //       setLoading(false);
-  //     })
-  //     .catch(error => {});
-  // }, [sono]);
   useFocusEffect(
     React.useCallback(() => {
       setServiceId('');
       setEquipmentId('');
       setWorkflowId('');
-      // getWoResponse();
-      //commented code is required
       getWorkFlows();
-      // woworkflowstep();
-      // internetConnection ? getWorkFlows() : localdbWorkFlows();
-      // localdbWorkFlows();
     }, [getWorkFlows]),
   );
 
@@ -301,8 +285,7 @@ const WorkFlow = ({
       if (!workflows && newJobStatus) {
         const res = await wostatusasync(sono, Status.COMPLETED);
         if (res?.success) {
-          // Alert.alert('Workorder completed successfully');
-          // setJobStatusValue(jobStatus);
+          Alert.alert(EquipmentWorkFlows_Values.WOCompleted);
           handleWoStatusFun(res);
         }
       }
@@ -323,8 +306,7 @@ const WorkFlow = ({
       } else {
         const res = await wostatusasync(sono, Status.COMPLETED);
         if (res?.success) {
-          Alert.alert('Workorder completed successfully');
-          // setJobStatusValue(jobStatus);
+          Alert.alert(EquipmentWorkFlows_Values.WOCompleted);
           handleWoStatusFun(res);
         }
       }
@@ -334,9 +316,9 @@ const WorkFlow = ({
 
   React.useEffect(() => {
     const zoneWoStatusListener = EventRegister.addEventListener(
-      'EventListener for work order status change',
+      EquipmentWorkFlows_Values.eventListener,
       newStatus => {
-        setCompleteWoFun('Completed');
+        setCompleteWoFun(Status.COMPLETED);
       },
     );
     return () => {
@@ -357,10 +339,7 @@ const WorkFlow = ({
                 <View
                   key={it.workflow_id}
                   style={
-                    workflows.length - 1 === index
-                      ? 'white'
-                      : // ? WorkFlowStyles.highlightedWorkflow
-                        null
+                    workflows.length - 1 === index ? Colors.INWHITE : null
                   }>
                   <TouchableOpacity onPress={() => toggleIconExpand(it)}>
                     <View style={WorkFlowStyles.wfnameStyle}>
@@ -592,7 +571,6 @@ const WorkFlow = ({
             serviceId={serviceId}
             equipmentId={equipmentId}
             workflowId={workflowId}
-            // work_order_workflow_id={workorderwfId}
             onNewTagPush={handleNewTagPush}
             workorderworkflowId={workorderworkflowId}
             onNewTagPushWorkFlow={handleNewTagPush}

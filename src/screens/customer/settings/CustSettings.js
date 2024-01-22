@@ -1,17 +1,21 @@
 //customer workorders
 import React, {useCallback, useState} from 'react';
-import {View, SafeAreaView} from 'react-native';
+import {
+  TouchableOpacity,
+  Image,
+  View,
+  SafeAreaView,
+  StyleSheet,
+} from 'react-native';
 import Colors from '../../../utils/Colors';
 import Strings from '../../../utils/Strings';
 import {FontsFamily, SearchDimensions} from '../../../utils/Values';
 import Search from '../../workorder/search/Search';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
-import {HandleModeChange} from '../../../utils/OrientationChange';
 import Filters from '../../workorder/filters/Filters';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import moment from 'moment';
 import {FilterDate} from '../../../utils/constants';
-import NetInfo from '@react-native-community/netinfo';
 import WorkorderList from '../../workorder/workorder/WorkorderList';
 import Loader from '../../../utils/Loader';
 import SelectDateModal from '../../workorder/workorder/modals/SelectDateModal';
@@ -26,14 +30,11 @@ const CustSettings = ({route, navigation, data}) => {
   const [statusModal, setStausModal] = useState(false);
   const [loading, setLoading] = React.useState(true);
   const [search, setSearch] = useState('');
-  // const isFocused = useIsFocused();
   const [selectDateModalVisible, setSelectDateModalVisible] =
     React.useState(false);
   const [start, setStart] = React.useState(moment().format(FilterDate));
   const [end, setEnd] = React.useState(moment().format(FilterDate));
   const [customerWorkOrders, setcustomerWorkOrders] = React.useState('');
-  // const [setInfo] = React.useState('');
-  // const [contact, setContact] = React.useState('');
   const [startIndex, setStartIndex] = useState(0);
   const [endIndex, setEndIndex] = useState(3);
 
@@ -41,10 +42,6 @@ const CustSettings = ({route, navigation, data}) => {
     filterWorkOrdersByDateRange(startDate, endDate);
     setSelectDateModalVisible(false);
   };
-
-  NetInfo.fetch().then(state => {
-    setinternetConnection(state.isConnected);
-  });
 
   const searchFilterFunction = text => {
     const lowercaseText = text.toLowerCase();
@@ -64,30 +61,10 @@ const CustSettings = ({route, navigation, data}) => {
 
   const getCustomerWorkOrdersList = React.useCallback(async () => {
     setLoading(true);
-    // setInfo(data);
-    // setContact(data?.contact);
     setcustomerWorkOrders(data?.previous_workorders_cust);
     setWoListforFilter(data?.previous_workorders_cust);
     setLoading(false);
   }, [data]);
-
-  // const getWorkOrdersList = useCallback(async () => {
-  //   setLoading(true);
-  //   if (internetConnection) {
-  //     const EWDateL = await getUserFromStorageAsync('EWDate');
-  //     const LSDateL = await getUserFromStorageAsync('LSDate');
-  //     filterWorkOrdersByDateRange(
-  //       EWDateL ? EWDateL : start,
-  //       LSDateL ? LSDateL : end,
-  //     );
-  //     await removeUserFromStorageAsync('preAuthTracker');
-  //   } else {
-  //     const user = await getUserFromStorageAsync(Strings.EMPID);
-  //     const res = await workorderListAsync(user, end, start);
-  //     setWorkOrderList(res.WorkOrderList);
-  //     setLoading(false);
-  //   }
-  // }, [end, filterWorkOrdersByDateRange, internetConnection, start]);
 
   React.useEffect(() => {
     setSearch('');
@@ -183,7 +160,6 @@ const CustSettings = ({route, navigation, data}) => {
     setEndIndex(endIndex + 3);
   };
 
-  let orientation = HandleModeChange();
   return (
     <SafeAreaView style={Workorderstyles.mainView}>
       <Filters
@@ -204,36 +180,23 @@ const CustSettings = ({route, navigation, data}) => {
         isIconVisible={true}
       />
       {loading === false ? (
-        <View style={{flex: 1}}>
+        <View style={styles.container}>
           <WorkorderList
             workorderList={customerWorkOrders}
             params={route.params}
             navigation={navigation}
             loadMoreData={paginationListFun}
           />
-          {/* //commented code is required */}
-          {/* <TouchableOpacity
-            style={{
-              position: 'absolute',
-              bottom: 20,
-              right: 20,
-              backgroundColor: 'blue',
-              padding: 10,
-              borderRadius: 25,
-            }}
+          <TouchableOpacity
+            style={styles.chatButtonStyle}
             onPress={() => {
               // Scroll to the top or implement your logic
             }}>
             <Image
               source={require('../../../assets/Images/ChatBackIcon.png')}
-              style={{
-                width: 20,
-                height: 20,
-                transform: [{rotate: '270deg'}],
-                tintColor: 'white',
-              }}
+              style={styles.chatIconStyle}
             />
-          </TouchableOpacity> */}
+          </TouchableOpacity>
         </View>
       ) : (
         <Loader />
@@ -254,3 +217,21 @@ const CustSettings = ({route, navigation, data}) => {
 };
 
 export default CustSettings;
+
+const styles = StyleSheet.create({
+  chatIconStyle: {
+    width: 20,
+    height: 20,
+    transform: [{rotate: '270deg'}],
+    tintColor: 'white',
+  },
+  chatButtonStyle: {
+    position: 'absolute',
+    bottom: 20,
+    right: 20,
+    backgroundColor: 'blue',
+    padding: 10,
+    borderRadius: 25,
+  },
+  container: {flex: 1},
+});

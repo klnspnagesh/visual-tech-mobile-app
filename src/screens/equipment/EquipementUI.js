@@ -19,8 +19,8 @@ import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import {
   FilterDate,
+  KeyBoardTypes,
   Status,
-  equipRequiredFields,
   equipementUI_keys,
   equipement_type,
   manufacture_type,
@@ -28,7 +28,13 @@ import {
 import Colors from '../../utils/Colors';
 import {equipAdditionalFieldFun} from '../../services/EquipmentServices';
 
-const EquipementUI = ({data, showSaveBtn, params, createEquipFun}) => {
+const EquipementUI = ({
+  data,
+  showSaveBtn,
+  params,
+  createEquipFun,
+  parametersFun,
+}) => {
   const equipObject = React.useMemo(() => data?.equipObj || {}, [data]);
   const paramsObj = params;
   const [LSDate, setLSDate] = React.useState(equipObject?.warranty_date || '');
@@ -82,6 +88,48 @@ const EquipementUI = ({data, showSaveBtn, params, createEquipFun}) => {
   const hideDatePickerLS = () => {
     setDatePickerVisibilityLS(false);
   };
+
+  React.useEffect(() => {
+    if (paramsObj !== undefined) {
+      const {custNo} = paramsObj;
+
+      const additionalFieldsObj = addtionalFields.reduce((acc, field) => {
+        acc[`extra_field_${field.field_id}`] = field.value;
+        return acc;
+      }, {});
+
+      const inpObj = {
+        equipment_id: 0,
+        customer_id: custNo,
+        equipment_type: equipType.key,
+        location: equipLoc,
+        manufacturer_id: manufactureID.key,
+        model_number: equipModel,
+        note: equipNote,
+        sequence_id: 0,
+        serial_number: equipSeqNo,
+        installed_date: EWDate,
+        warranty_date: LSDate,
+        active: isActive ? 1 : 0,
+        unit_reference: '1',
+        ...additionalFieldsObj,
+      };
+      parametersFun(inpObj);
+    }
+  }, [
+    EWDate,
+    LSDate,
+    addtionalFields,
+    equipLoc,
+    equipModel,
+    equipNote,
+    equipSeqNo,
+    equipType.key,
+    isActive,
+    manufactureID.key,
+    parametersFun,
+    paramsObj,
+  ]);
 
   const getAdditionalFieldsFun = React.useCallback(async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
@@ -193,13 +241,7 @@ const EquipementUI = ({data, showSaveBtn, params, createEquipFun}) => {
       unit_reference: '1',
       ...additionalFieldsObj,
     };
-    createEquipFun(
-      inpObj,
-      equipRequiredFields,
-      user,
-      sono,
-      work_order_workflow_id,
-    );
+    createEquipFun(inpObj, user, sono, work_order_workflow_id);
   };
 
   return (
@@ -326,7 +368,7 @@ const EquipementUI = ({data, showSaveBtn, params, createEquipFun}) => {
                         </View>
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
-                            keyboardType="number-pad"
+                            keyboardType={KeyBoardTypes.Number_Pad}
                             style={EquipmentInfoStyles.custEquipNbrInput}
                             placeholder={
                               equipementUI_keys.ModelNumber_Placeholder
@@ -344,7 +386,7 @@ const EquipementUI = ({data, showSaveBtn, params, createEquipFun}) => {
                         </View>
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
-                            keyboardType="number-pad"
+                            keyboardType={KeyBoardTypes.Number_Pad}
                             style={EquipmentInfoStyles.custEquipNbrInput}
                             placeholder={
                               equipementUI_keys.SerialNumber_Placeholder
@@ -363,7 +405,7 @@ const EquipementUI = ({data, showSaveBtn, params, createEquipFun}) => {
                         <View style={EquipmentInfoStyles.custEquipNbrInputView}>
                           <TextInput
                             editable={false}
-                            keyboardType="number-pad"
+                            keyboardType={KeyBoardTypes.Number_Pad}
                             style={EquipmentInfoStyles.custEquipNbrInput}
                             placeholder={String(createdBy)}
                             value={String(createdBy)}
