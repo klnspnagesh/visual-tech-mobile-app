@@ -13,10 +13,7 @@ import FileViewer from 'react-native-file-viewer';
 import {IconSizes, IconNames, FontsValues} from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import Loader from '../../utils/Loader';
-import {
-  getPreviousWoList,
-  getWorkorderAttachments,
-} from '../../services/WorkOrderService';
+import {getWorkorderAttachments} from '../../services/WorkOrderService';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {LibraryCategories} from '../../utils/Values';
 import {workorderListAsync} from '../../services/AuthService';
@@ -24,7 +21,6 @@ import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImage
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import moment from 'moment';
 import {
-  BASE64,
   DocumentPickerTabs,
   FilterDate,
   Mediacenter_values,
@@ -34,7 +30,6 @@ import {
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Header from '../../components/molecules/Header';
 import {CommunicationsStyles} from '../communication/CommunicationStyles';
-import WorkorderList from '../workorder/workorder/WorkorderList';
 import WoListAttachments from '../workorder/workorder/WoListAttachments';
 
 const Mediacenter = ({route, navigation}) => {
@@ -60,7 +55,6 @@ const Mediacenter = ({route, navigation}) => {
   const [docAttachments, setDocAttachments] = React.useState('');
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
   const [docViewExpanded, setdocViewExpanded] = React.useState(false);
-  const [previousWorkorders, setPreviousWorkorders] = React.useState('');
 
   const funExpand = item => {
     switch (item) {
@@ -471,6 +465,7 @@ const Mediacenter = ({route, navigation}) => {
             </CollapseBody>
           </Collapse>
 
+          {/* //commented code is required  */}
           {/* <Collapse
             isExpanded={wExpanded}
             onToggle={isExpanded => setwExpanded(isExpanded)}>
@@ -504,7 +499,7 @@ const Mediacenter = ({route, navigation}) => {
                       name={
                         wExpanded === true
                           ? IconNames.CHEVRONUPOUTLINE
-                          :  IconNames.CHEVRONDOWN 
+                          :  IconNames.CHEVRONDOWN
                       }
                       size={IconSizes.SMALL}
                       color={Colors.shadow}

@@ -73,11 +73,18 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await getWorkorderDetailsasync(woId, user, custId);
     setUId(user);
-    setWorkOrderList(res?.WorkOrderDetails?.equipments);
-    setWoListforFilter(res?.WorkOrderDetails?.equipments);
+
+    dynamicHeader
+      ? setWorkOrderList(eqptData)
+      : setWorkOrderList(res?.WorkOrderDetails?.equipments);
+
+    dynamicHeader
+      ? setWoListforFilter(eqptData)
+      : setWoListforFilter(res?.WorkOrderDetails?.equipments);
+
     setWoData(res);
     setLoading(false);
-  }, [woId, custId]);
+  }, [woId, custId, dynamicHeader, eqptData]);
 
   const handleClearAction = () => {
     setServiceId('');
@@ -179,9 +186,9 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
           <View style={EquipmentStyles.mainElseView}>
             {dynamicHeader ? (
               <View>
-                {eqptData?.length > 0 ? (
+                {workOrderList?.length > 0 ? (
                   <ScrollView>
-                    {eqptData.map((item, index) => (
+                    {workOrderList.map((item, index) => (
                       <EquipmentCard
                         key={index}
                         item={item}
