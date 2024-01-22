@@ -323,12 +323,18 @@ const Communication = ({route, navigation}) => {
           !active ? (
             <Image
               source={FAB_OPEN_ICON}
-              style={CommunicationsStyles.actionButtonIcon}
+              style={[
+                CommunicationsStyles.actionButtonIcon,
+                {transform: [{rotate: '45deg'}]},
+              ]}
             />
           ) : (
             <Image
               source={FAB_OPEN_ICON}
-              style={CommunicationsStyles.actionButtonIcon}
+              style={[
+                CommunicationsStyles.actionButtonIcon,
+                {transform: [{rotate: '45deg'}]},
+              ]}
             />
           )
         }>

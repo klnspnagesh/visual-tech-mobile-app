@@ -27,6 +27,7 @@ export const CommunicationsStyles = StyleSheet.create({
     gap: 10,
     color: Colors.white,
     resizeMode: 'contain',
+
     tintColor: Colors.white,
   },
 });

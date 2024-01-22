@@ -187,7 +187,8 @@ const CustSettings = ({route, navigation, data}) => {
             navigation={navigation}
             loadMoreData={paginationListFun}
           />
-          <TouchableOpacity
+          {/* //code is required in future */}
+          {/* <TouchableOpacity
             style={styles.chatButtonStyle}
             onPress={() => {
               // Scroll to the top or implement your logic
@@ -196,7 +197,7 @@ const CustSettings = ({route, navigation, data}) => {
               source={require('../../../assets/Images/ChatBackIcon.png')}
               style={styles.chatIconStyle}
             />
-          </TouchableOpacity>
+          </TouchableOpacity> */}
         </View>
       ) : (
         <Loader />
