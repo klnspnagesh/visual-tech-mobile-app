@@ -53,7 +53,7 @@ const DynamicHeader = ({route, navigation, title, handleWoStatusFun}) => {
     React.useState(false);
   const [filterIconVisable, setFilterIconVisable] = React.useState(false);
   const [CustomerModalVisible, setCustomerModalVisible] = React.useState(false);
-  const [setCustName] = React.useState('');
+  const [CustName, setCustName] = React.useState('');
   const [CustDesc, setCustDesc] = React.useState('');
   const [custPhone, setcustPhone] = React.useState('');
   const [latitude, setLatitude] = React.useState('');

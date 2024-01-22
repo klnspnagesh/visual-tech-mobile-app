@@ -47,6 +47,15 @@ const AddNoteModal = ({
     setinternetConnection(state.isConnected);
   });
 
+  const handleCancel = () => {
+    setDiscription(
+      Item?.notes?.workorder_workflow_step_notes?.length > 0 &&
+        Item?.notes?.workorder_workflow_step_notes[0].notes !== undefined
+        ? Item?.notes?.workorder_workflow_step_notes[0].notes
+        : '',
+    );
+    handleAddNoteModal();
+  };
   const WorkFlowaddNoteFun = async ItemObj => {
     let note_id = 0;
     const user = await getUserFromStorageAsync(Strings.EMPID);
@@ -317,7 +326,7 @@ const AddNoteModal = ({
                       btnStyle={WorkFlowModalStyles.customButtonaddnote}
                       text={Strings.CANCEL}
                       textStyle={WorkFlowModalStyles.addnotebuttonText}
-                      onClick={handleAddNoteModal}
+                      onClick={() => handleCancel()}
                     />
                   </View>
                 </View>
