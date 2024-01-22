@@ -1,5 +1,12 @@
 import React from 'react';
-import {View, Text, ScrollView, TouchableOpacity, Image} from 'react-native';
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  Image,
+  StyleSheet,
+} from 'react-native';
 import {
   Collapse,
   CollapseHeader,
@@ -290,7 +297,7 @@ const Mediacenter = ({route, navigation}) => {
                     {galleryAttachments?.length > 0 && (
                       <View style={Workorderstyles.apiImage}>
                         {galleryAttachments?.slice(0, 6).map((items, index) => (
-                          <View style={{paddingHorizontal: 4}} key={index}>
+                          <View style={styles.galleryView} key={index}>
                             <TouchableOpacity
                               onPress={() => NavigateToImage(items, index)}>
                               <WoListAttachments
@@ -326,7 +333,7 @@ const Mediacenter = ({route, navigation}) => {
                           key={rowIndex}
                           style={Workorderstyles.secondimgExpanded}>
                           {chunk.map((items, index) => (
-                            <View style={{paddingHorizontal: 4}} key={index}>
+                            <View style={styles.gallerySubView} key={index}>
                               <TouchableOpacity
                                 onPress={() => NavigateToImage(items, index)}>
                                 <WoListAttachments
@@ -398,7 +405,7 @@ const Mediacenter = ({route, navigation}) => {
                     {docAttachments?.length > 0 && (
                       <View style={Workorderstyles.apiImage}>
                         {docAttachments.slice(0, 6).map((docitem, index) => (
-                          <View style={{paddingHorizontal: 3}} key={index}>
+                          <View style={styles.documentView} key={index}>
                             <TouchableOpacity
                               onPress={() => NavigateToImage(docitem, index)}>
                               <WoListAttachments
@@ -433,7 +440,7 @@ const Mediacenter = ({route, navigation}) => {
                           key={rowIndex}
                           style={Workorderstyles.secondimgExpanded}>
                           {chunk.map((docitem, index) => (
-                            <View style={{paddingHorizontal: 3}} key={index}>
+                            <View style={styles.documentSubView} key={index}>
                               <TouchableOpacity
                                 onPress={() => NavigateToImage(docitem, index)}>
                                 <WoListAttachments
@@ -546,3 +553,10 @@ const Mediacenter = ({route, navigation}) => {
 };
 
 export default Mediacenter;
+
+const styles = StyleSheet.create({
+  documentSubView: {paddingHorizontal: 3},
+  documentView: {paddingHorizontal: 3},
+  gallerySubView: {paddingHorizontal: 4},
+  galleryView: {paddingHorizontal: 4},
+});
