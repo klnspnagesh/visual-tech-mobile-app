@@ -13,15 +13,15 @@ import {
   ChangePswdModal,
   FontStyle,
 } from '../../utils/Values';
-import { Varaitions,SCREENHEIGHT } from '../../utils/constants';
+import { Varaitions,WINDOWHEIGHT } from '../../utils/constants';
 import Strings from '../../utils/Strings';
 
 const Loginstyles = StyleSheet.create({
-  mainView:(orientation)=>({
+  mainView:{
     flex: 1,
     backgroundColor: Colors.white,
-    height: orientation === Varaitions.PORTRAIT ? SCREENHEIGHT : ChangePswdModal.HEIGHTAUTO,
-  }),
+     height: WINDOWHEIGHT,
+  },
   checkboxStyle: {
     height: 100,
     width: 100,

@@ -162,7 +162,7 @@ const Login = ({ navigation }) => {
 
   return (
     <ScrollView scrollEnabled={orientation === Varaitions.LANDSCAPE ? true : false}>
-    <KeyboardAvoidingView style={LoginStyles.mainView(orientation)} behavior={Strings.PADDINGS}>
+    <KeyboardAvoidingView style={LoginStyles.mainView} behavior={Strings.PADDINGS}>
       <StatusBar
         translucent={true}
         backgroundColor={Colors.blue7}

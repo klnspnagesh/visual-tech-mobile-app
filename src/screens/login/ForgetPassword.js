@@ -23,7 +23,7 @@ const ForgetPassword = ({ navigation }) => {
   let orientation = HandleModeChange();
   return (
     <ScrollView scrollEnabled={orientation === Varaitions.LANDSCAPE ? true : false}>
-    <KeyboardAvoidingView style={LoginStyles.mainView(orientation)}>
+    <KeyboardAvoidingView style={LoginStyles.mainView}>
       <StatusBar
         translucent={true}
         backgroundColor={Colors.blue7}
