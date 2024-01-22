@@ -127,6 +127,8 @@ export const SearchDimensions = {
   WIDTH52: '52%',
   WIDTH100: '100%',
   WIDTH50: '50%',
+  WIDTH70: '70%',
+  WIDTH60: '60%',
   WIDTH34: '34%',
   WIDTH33: '33%',
   WIDTH25: '25%',

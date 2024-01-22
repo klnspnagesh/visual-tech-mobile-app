@@ -11,9 +11,11 @@ import {
   UpdateAppModal,
 } from '../../../utils/Values';
 import Strings from '../../../utils/Strings';
+import { HandleModeChange } from '../../../utils/OrientationChange';
+import { Varaitions } from '../../../utils/constants';
 
 const Field = ({field}) => {
-
+ let orientation = HandleModeChange();
   return (
     <View style={styles.autoLayout}>
       <View style={styles.extraField}>
@@ -23,7 +25,7 @@ const Field = ({field}) => {
       </View>
       <View style={styles.selfTextField}>
         <TextInput
-          style={styles.keyFieldInput}
+          style={styles.keyFieldInput(orientation)}
           placeholder={Strings.PLACEHOLDER}
           placeholderTextColor={Colors.TXTINPT}
           value={field?.value}
@@ -41,7 +43,7 @@ const styles = StyleSheet.create({
     width: SearchDimensions.WIDTH100,
     height: 40,
   },
-  extraField: {
+  extraField:{
     width: SearchDimensions.WIDTHORIENTATION,
     height: 64,
     fontFamily: FontsFamily.SOFIAPRO,
@@ -62,17 +64,17 @@ const styles = StyleSheet.create({
     borderRadius: 5,
   },
 
-  keyFieldInput: {
+  keyFieldInput:(orientation)=>({
     fontFamily: FontsFamily.SOFIAPRO,
     fontWeight: FontWeight.WEIGHT_500,
     fontSize: 12,
     borderRadius: 5,
     letterSpacing: 0.01,
     paddingLeft:12,
-    width: SearchDimensions.WIDTH50,
+    width: orientation === Varaitions.LANDSCAPE ? SearchDimensions.WIDTH70 : SearchDimensions.WIDTH50,
     height: 33,
     textAlign: UpdateAppModal.LEFT,
-  },
+  }),
   subTitle: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: 14,

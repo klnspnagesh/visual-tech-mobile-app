@@ -67,6 +67,7 @@ export const CommunicationRenderItemStyle = StyleSheet.create({
     width: CustModal.CALLCHATLOCHEIGHT,
     borderBottomWidth: 1,
     borderColor: Colors.gray4,
+    paddingBottom:6,
   },
   coversationCardView: page => ({
     marginBottom: 10,

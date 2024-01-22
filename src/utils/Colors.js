@@ -90,4 +90,5 @@ export default {
   AddFields: '#F4F4F4',
   SOMECOLOR: '#B2BEB5',
   QBGCOLOR: '#d3d3d3',
+  COLORSTEPS: '#2ecc71',
 };
