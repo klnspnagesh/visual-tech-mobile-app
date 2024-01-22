@@ -1531,35 +1531,39 @@ const WorkFlowSteps = ({
               animation={true}
               style={WorkFlowStyles.topview}>
               {item.step_choice.map((obj, i) => (
-                <RadioButton labelVertical={true} key={i}>
-                  <RadioButtonInput
-                    obj={obj}
-                    index={i}
-                    isSelected={obj.choice_id === Number(item.choice_result)}
-                    // onPress={() =>
-                    //   addinputFunction(item, obj.choice_id, 'dropdown')
-                    // }
-                    onPress={() => handleRadioButtonPress(obj.choice_id)}
-                    borderWidth={1}
-                    buttonInnerColor={Colors.black3}
-                    buttonOuterColor={
-                      obj.choice_id === Number(item.choice_result)
-                        ? Colors.black3
-                        : Colors.black3
-                    }
-                    buttonSize={10}
-                    buttonOuterSize={15}
-                    buttonStyle={WorkFlowStyles.btnstyle2}
-                    buttonWrapStyle={WorkFlowStyles.btnWrap}
-                  />
-                  <RadioButtonLabel
-                    obj={obj}
-                    index={i}
-                    labelStyle={WorkFlowStyles.labelview}
-                    labelWrapStyle={{}}
-                  />
-                  <Text style={WorkFlowStyles.res}>{obj.response}</Text>
-                </RadioButton>
+                <TouchableOpacity
+                  key={i}
+                  onPress={() => handleRadioButtonPress(obj.choice_id)}>
+                  <RadioButton labelVertical={true} key={i}>
+                    <RadioButtonInput
+                      obj={obj}
+                      index={i}
+                      isSelected={obj.choice_id === Number(item.choice_result)}
+                      // onPress={() =>
+                      //   addinputFunction(item, obj.choice_id, 'dropdown')
+                      // }
+                      onPress={() => handleRadioButtonPress(obj.choice_id)}
+                      borderWidth={1}
+                      buttonInnerColor={Colors.black3}
+                      buttonOuterColor={
+                        obj.choice_id === Number(item.choice_result)
+                          ? Colors.black3
+                          : Colors.black3
+                      }
+                      buttonSize={10}
+                      buttonOuterSize={15}
+                      buttonStyle={WorkFlowStyles.btnstyle2}
+                      buttonWrapStyle={WorkFlowStyles.btnWrap}
+                    />
+                    <RadioButtonLabel
+                      obj={obj}
+                      index={i}
+                      labelStyle={WorkFlowStyles.labelview}
+                      labelWrapStyle={{}}
+                    />
+                    <Text style={WorkFlowStyles.res}>{obj.response}</Text>
+                  </RadioButton>
+                </TouchableOpacity>
               ))}
             </RadioForm>
 
@@ -1759,51 +1763,59 @@ const WorkFlowSteps = ({
               animation={true}
               style={WorkFlowStyles.topradio}>
               {item.step_choice.map((obj, i) => (
-                <View style={WorkFlowStyles.yesRadiobtn}>
-                  <RadioButton labelVertical={true} key={i}>
-                    <RadioButtonInput
-                      obj={obj}
-                      index={i}
-                      isSelected={obj.choice_id === Number(item.choice_result)}
-                      onPress={() => handleRadioYesNoButtonPress(obj.choice_id)}
-                      borderWidth={1}
-                      buttonInnerColor={Colors.black3}
-                      buttonOuterColor={
-                        obj.choice_id === Number(item.choice_id)
-                          ? Colors.black3
-                          : Colors.black3
-                      }
-                      buttonSize={20}
-                      buttonOuterSize={25}
-                      buttonStyle={WorkFlowStyles.btnstyle}
-                      buttonWrapStyle={WorkFlowStyles.btnWrapStyle}
-                    />
+                <TouchableOpacity
+                  key={i}
+                  onPress={() => handleRadioYesNoButtonPress(obj.choice_id)}>
+                  <View style={WorkFlowStyles.yesRadiobtn}>
+                    <RadioButton labelVertical={true} key={i}>
+                      <RadioButtonInput
+                        obj={obj}
+                        index={i}
+                        isSelected={
+                          obj.choice_id === Number(item.choice_result)
+                        }
+                        onPress={() =>
+                          handleRadioYesNoButtonPress(obj.choice_id)
+                        }
+                        borderWidth={1}
+                        buttonInnerColor={Colors.black3}
+                        buttonOuterColor={
+                          obj.choice_id === Number(item.choice_id)
+                            ? Colors.black3
+                            : Colors.black3
+                        }
+                        buttonSize={20}
+                        buttonOuterSize={25}
+                        buttonStyle={WorkFlowStyles.btnstyle}
+                        buttonWrapStyle={WorkFlowStyles.btnWrapStyle}
+                      />
 
-                    <RadioButtonLabel
-                      obj={obj}
-                      index={i}
-                      labelStyle={WorkFlowStyles.yesnobtn}
-                      labelWrapStyle={{}}
-                      label="testing"
-                    />
+                      <RadioButtonLabel
+                        obj={obj}
+                        index={i}
+                        labelStyle={WorkFlowStyles.yesnobtn}
+                        labelWrapStyle={{}}
+                        label="testing"
+                      />
 
-                    {i === 0 ? (
-                      <View style={WorkFlowStyles.selectedView}>
-                        <Text style={WorkFlowStyles.yesSelected}>
-                          Yes the step is{' '}
-                        </Text>
-                        <Text style={WorkFlowStyles.selected}>selected</Text>
-                      </View>
-                    ) : (
-                      <View style={WorkFlowStyles.selectedView}>
-                        <Text style={WorkFlowStyles.yesSelected}>
-                          No the step is not
-                        </Text>
-                        <Text style={WorkFlowStyles.selected}>selected</Text>
-                      </View>
-                    )}
-                  </RadioButton>
-                </View>
+                      {i === 0 ? (
+                        <View style={WorkFlowStyles.selectedView}>
+                          <Text style={WorkFlowStyles.yesSelected}>
+                            Yes the step is{' '}
+                          </Text>
+                          <Text style={WorkFlowStyles.selected}>selected</Text>
+                        </View>
+                      ) : (
+                        <View style={WorkFlowStyles.selectedView}>
+                          <Text style={WorkFlowStyles.yesSelected}>
+                            No the step is not
+                          </Text>
+                          <Text style={WorkFlowStyles.selected}>selected</Text>
+                        </View>
+                      )}
+                    </RadioButton>
+                  </View>
+                </TouchableOpacity>
               ))}
             </RadioForm>
 
