@@ -248,7 +248,7 @@ export default {
   FILTERREQUIRED: 'Required Steps',
   FILTERREQUIRED2: 'REQUIRED',
 
-  WODETAIL: 'Detail',
+  WODETAIL: 'Details',
   WOWORKFLOW: 'Workflow',
   WOLIBRARY: 'Library',
 
