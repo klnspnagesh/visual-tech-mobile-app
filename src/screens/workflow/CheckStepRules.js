@@ -23,8 +23,8 @@ export const checkStepRules = item => {
     return true;
   } else if (
     !item.step_required &&
-    (item.note_required
-      ? item.notes.workorder_workflow_step_notes.length > 0
+    (item?.note_required
+      ? item?.notes.workorder_workflow_step_notes?.length > 0
       : true) &&
     (item.image_required ? item.attachment_list.length > 0 : true) &&
     ((item.type === ContentTypes.NUMERIC && item.content_note !== '') ||
