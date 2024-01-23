@@ -9,15 +9,15 @@ const WoListAttachments = ({data}) => {
   return (
     <View>
       <View style={styles.mainView}>
-        {data?.thumbnail?.includes(PICK_MEDIA.APPLICATION) ? (
+        {data?.file_type?.includes(PICK_MEDIA.APPLICATION) ? (
           <View>
-            {data?.thumbnail?.includes(PICK_MEDIA.PDF) && (
+            {data?.file_type?.includes(PICK_MEDIA.PDF) && (
               <Image
                 source={require('../../../assets/Images/pdfIcon.png')}
                 style={styles.pdfwordIcon}
               />
             )}
-            {data?.thumbnail?.includes(PICK_MEDIA.MSWORD) && (
+            {data?.file_type?.includes(PICK_MEDIA.MSWORD) && (
               // <TouchableOpacity key={data.ID}>
               <Image
                 source={require('../../../assets/Images/word.png')}
@@ -26,7 +26,7 @@ const WoListAttachments = ({data}) => {
               // </TouchableOpacity>
             )}
 
-            {data?.thumbnail?.includes(PICK_MEDIA.EXCEL) && (
+            {data?.file_type?.includes(PICK_MEDIA.EXCEL) && (
               // <TouchableOpacity key={data.ID}>
               <Image
                 source={require('../../../assets/Images/excel.png')}
@@ -37,12 +37,12 @@ const WoListAttachments = ({data}) => {
           </View>
         ) : (
           <View style={styles.mainView}>
-            {data?.thumbnail?.includes(PICK_MEDIA.VIDEO) ? (
+            {data?.file_type?.includes(PICK_MEDIA.VIDEO) ? (
               <Image
                 source={require('../../../assets/Images/videoimage.png')}
                 style={styles.pdfwordIcon}
               />
-            ) : data?.thumbnail?.includes(PICK_MEDIA.AUDIO) ? (
+            ) : data?.file_type?.includes(PICK_MEDIA.AUDIO) ? (
               // <TouchableOpacity key={data.ID}>
               <Image
                 source={require('../../../assets/Images/audio.png')}
@@ -51,7 +51,7 @@ const WoListAttachments = ({data}) => {
             ) : (
               // </TouchableOpacity>
               <View>
-                {data?.thumbnail?.includes(PICK_MEDIA.TEXT) ? (
+                {data?.file_type?.includes(PICK_MEDIA.TEXT) ? (
                   <TouchableOpacity key={data.ID}>
                     <Image
                       source={require('../../../assets/Images/Notes.png')}
@@ -86,8 +86,8 @@ const styles = StyleSheet.create({
   mainView: {flexDirection: FlexProps.DIRECTIONROW},
   pdfwordIcon: {
     marginLeft: 3,
-    height: 50,
-    width: 50,
+    height: 45,
+    width: 45,
   },
   excelandText: {
     height: 45,

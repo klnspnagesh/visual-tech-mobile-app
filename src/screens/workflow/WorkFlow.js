@@ -44,7 +44,14 @@ import {
 } from '../../services/LocalStorage';
 import EquipmentCard from '../equipment/components/EquipmentCard';
 
-const WorkFlow = ({ route, navigation, title, handleWoStatusFun, jobStatus }) => {
+const WorkFlow = ({
+  route,
+  navigation,
+  title,
+  handleWoStatusFun,
+  jobStatus,
+  handleNewStatusPush,
+}) => {
   const sono = route?.params?.sono;
   const customerNum = route?.params?.custNo;
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
@@ -78,11 +85,11 @@ const WorkFlow = ({ route, navigation, title, handleWoStatusFun, jobStatus }) =>
 
   const handleCheckbox = item => {
     let AttachContentRules = [];
-    if (item.resallowNote === false) {
+    if (item.notes.workorder_workflow_step_notes.length === 0) {
       setErrorMsgVisible(!ErrorMsgVisible);
       AttachContentRules.push(EquipmentWorkFlows_Values.Note_Required);
     }
-    if (item.resallowAttachment === false) {
+    if (item.attachment_list.length === 0) {
       setErrorMsgVisible(!ErrorMsgVisible);
       AttachContentRules.push(EquipmentWorkFlows_Values.Attachment_Required);
     }
@@ -100,13 +107,13 @@ const WorkFlow = ({ route, navigation, title, handleWoStatusFun, jobStatus }) =>
       AttachContentRules.push(EquipmentWorkFlows_Values.Value_Required);
     } else if (
       item.type === EquipmentWorkFlows_Values.Create_Drop_Down &&
-      item.choice_result === ''
+      (item.choice_result === '' || item.choice_result === null)
     ) {
       setErrorMsgVisible(!ErrorMsgVisible);
       AttachContentRules.push(EquipmentWorkFlows_Values.Choice_Required);
     } else if (
       item.type === EquipmentWorkFlows_Values.YesNo_Selection &&
-      item.choice_result === ''
+      !item.choice_result
     ) {
       setErrorMsgVisible(!ErrorMsgVisible);
       AttachContentRules.push(EquipmentWorkFlows_Values.Choice_Required);
@@ -121,18 +128,29 @@ const WorkFlow = ({ route, navigation, title, handleWoStatusFun, jobStatus }) =>
     setWorkflowId('');
     setWorkorderworkflowId('');
   };
-
   const handleNewTagPush = tag => {
     const updatedWorkflows = workflows?.map(workflow => {
       if (workflow.work_order_workflow_id === workorderworkflowId) {
-        const updatedTags = [...workflow.tags, tag];
-        return { ...workflow, tags: updatedTags };
+        const updatedTags = [tag, ...workflow.tags]; // Add the new tag to the front
+        return {...workflow, tags: updatedTags};
       }
       return workflow;
     });
     setworkflows(updatedWorkflows);
     setWorkorderworkflowId('');
   };
+  //code is required
+  // const handleNewTagPush = tag => {
+  //   const updatedWorkflows = workflows?.map(workflow => {
+  //     if (workflow.work_order_workflow_id === workorderworkflowId) {
+  //       const updatedTags = [...workflow.tags, tag];
+  //       return {...workflow, tags: updatedTags};
+  //     }
+  //     return workflow;
+  //   });
+  //   setworkflows(updatedWorkflows);
+  //   setWorkorderworkflowId('');
+  // };
 
   const handleWorkflowData = (stepName, data, workorderstepId) => {
     setWorkflowData(prevData => ({
@@ -275,7 +293,7 @@ const WorkFlow = ({ route, navigation, title, handleWoStatusFun, jobStatus }) =>
       }
       const result = workflows.map(workflow => {
         const stepsMissing = workflow.Workflows_steps.filter(
-          step => step.required && !checkStepRules(step),
+          step => step.step_required && !checkStepRules(step),
         ).map(step => step.name);
         return {
           work_order_workflow_id: workflow.work_order_workflow_id,

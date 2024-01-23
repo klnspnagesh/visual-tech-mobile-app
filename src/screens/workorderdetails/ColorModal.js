@@ -85,9 +85,10 @@ const ColorModal = ({
           onNewTagPushWorkFlow(fakeRes);
         }
         let item = [];
-        item.push({
-          work_order_id: Number(serviceId),
-          workflow_id: resp?.data?.tag?.workflow_id,
+
+        item.unshift({
+          work_order_id: parseInt(serviceId),
+          workflow_id: res?.data?.tag?.workflow_id,
           tag_data: title,
           color: oldColor,
           equipment_id: resp?.data?.tag?.equipment_id,
@@ -100,6 +101,7 @@ const ColorModal = ({
           modified_date: Strings.CREATEMODIFYDATE,
           sponsor_id: 1,
         });
+        item.sort((a, b) => b.tag_id - a.tag_id);
 
         await inserttaglistFn(item);
 

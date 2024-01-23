@@ -200,7 +200,7 @@ const SelectDateModal = ({...props}) => {
                         mode={Strings.DATEE}
                         onConfirm={handleConfirmEndofWarnty}
                         onCancel={hideDatePickerEW}
-                        maximumDate={maximumDate}
+                        // maximumDate={maximumDate}
                       />
                     </View>
 
@@ -210,7 +210,7 @@ const SelectDateModal = ({...props}) => {
                         mode={Strings.DATEE}
                         onConfirm={handleConfirmLastServd}
                         onCancel={hideDatePickerLS}
-                        maximumDate={maximumDate}
+                        // maximumDate={maximumDate}
                       />
                     </View>
                   </View>

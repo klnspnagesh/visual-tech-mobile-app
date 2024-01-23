@@ -1,11 +1,11 @@
 import React from 'react';
-import {View, Text} from 'react-native';
+import {View, StyleSheet} from 'react-native';
 import Equipment from '../../equipment/Equipment';
+import Colors from '../../../utils/Colors';
 
 const CustEquipments = ({route, navigation, data}) => {
-  console.log(data, 'line5');
   return (
-    <View style={{flex: 1, backgroundColor: 'white'}}>
+    <View style={styles.header}>
       <Equipment
         route={route}
         navigation={navigation}
@@ -15,4 +15,7 @@ const CustEquipments = ({route, navigation, data}) => {
     </View>
   );
 };
+const styles = StyleSheet.create({
+  header: {flex: 1, backgroundColor: Colors.white},
+});
 export default CustEquipments;

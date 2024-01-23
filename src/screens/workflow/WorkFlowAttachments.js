@@ -32,8 +32,8 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
   }
 
   const NavigateToImage = (it, index) => {
-    // setImageModalVisible(true);
-    setOriginalAndCompressedModalVisible(true);
+    setImageModalVisible(true);
+    // setOriginalAndCompressedModalVisible(true);
     setImageindex(index);
     SetWoImage(it);
   };
@@ -133,8 +133,21 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                     <TouchableOpacity
                       key={it.ID}
                       onPress={() => NavigateToImage(it)}>
+                      {/* source={
+                                  data?.thumbnail.includes('base64')
+                                    ? {uri: data?.thumbnail}
+                                    : {
+                                        uri: `data:${data.file_type};base64,${data.thumbnail}`,
+                                      }
+                                } */}
                       <Image
-                        source={{uri: it.thumbnail}}
+                        source={
+                          it?.thumbnail.includes('base64')
+                            ? {uri: it?.thumbnail}
+                            : {
+                                uri: `data:${it.file_type};base64,${it.thumbnail}`,
+                              }
+                        }
                         style={WorkFlowStyles.stepattachment}
                       />
                     </TouchableOpacity>

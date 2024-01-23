@@ -13,10 +13,18 @@ import {StatusOptionModalStyle} from './StatusOptionModalStyle';
 import {Status} from '../../../../utils/constants';
 import Colors from '../../../../utils/Colors';
 import {IconSizes} from '../../../../utils/Values';
-
+import {
+  getUserFromStorageAsync,
+  saveUserInLocalStorageAsync,
+} from '../../../../services/LocalStorage';
 const FilterMain = '../../../../assets/Images/FilterIcon.png';
 
-const StatusOptionModal = ({Visible, closeModal, handleWOListByStatus}) => {
+const StatusOptionModal = ({
+  Visible,
+  closeModal,
+  handleWOListByStatus,
+  isFocused,
+}) => {
   const [selectedStatus, setSelectedStatus] = useState(new Set());
 
   const toggleStatus = status => {
@@ -27,7 +35,10 @@ const StatusOptionModal = ({Visible, closeModal, handleWOListByStatus}) => {
     } else {
       updatedStatus.add(status);
     }
-
+    saveUserInLocalStorageAsync(
+      Array.from(updatedStatus),
+      'SET_SELECTED_STATUS',
+    );
     setSelectedStatus(updatedStatus);
     handleWOListByStatus(Array.from(updatedStatus));
   };
@@ -47,6 +58,17 @@ const StatusOptionModal = ({Visible, closeModal, handleWOListByStatus}) => {
       </View>
     </TouchableOpacity>
   );
+
+  React.useEffect(() => {
+    (async () => {
+      try {
+        let getSelectedStatus = await getUserFromStorageAsync(
+          'SET_SELECTED_STATUS',
+        );
+        setSelectedStatus(new Set(getSelectedStatus));
+      } catch (error) {}
+    })();
+  }, [isFocused]);
 
   return (
     <View>

@@ -32,15 +32,15 @@ import {
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
-import { Varaitions } from '../../utils/constants';
+import {Varaitions} from '../../utils/constants';
 import SoStatusModal from './SoStatusModal';
 import WorkFlowHeaderModal from '../../screens/workflow/WorkFlowModals/WorkFlowHeaderModal';
 import DetailHeaderModal from '../../screens/workorderdetails/modals/DetailHeaderModal';
 const FilterMain = '../../assets/Images/FilterIcon.png';
 import LibraryFilterModal from '../../screens/library/modals/LibraryFilterModal';
 import {useIsFocused} from '@react-navigation/native';
-import { HandleModeChange } from '../../utils/OrientationChange';
-
+import {HandleModeChange} from '../../utils/OrientationChange';
+import CustomerModal from '../../screens/workorder/modals/customermodal/CustomerModal';
 
 const DynamicHeader = ({route, navigation, title, handleWoStatusFun}) => {
   const [isInSelection, setIsInSelection] = React.useState(false);
@@ -53,6 +53,12 @@ const DynamicHeader = ({route, navigation, title, handleWoStatusFun}) => {
   const [libraryHeaderModalVisable, setLibraryHeaderModalVisable] =
     React.useState(false);
   const [filterIconVisable, setFilterIconVisable] = React.useState(false);
+  const [CustomerModalVisible, setCustomerModalVisible] = React.useState(false);
+  const [CustName, setCustName] = React.useState('');
+  const [CustDesc, setCustDesc] = React.useState('');
+  const [custPhone, setcustPhone] = React.useState('');
+  const [latitude, setLatitude] = React.useState('');
+  const [longitude, setLongitude] = React.useState('');
 
   const isFocused = useIsFocused();
   let orientation = HandleModeChange();
@@ -155,9 +161,20 @@ const DynamicHeader = ({route, navigation, title, handleWoStatusFun}) => {
               {Strings.WORKORDER3}
               {route?.sono}
             </Text>
-            <Text numberOfLines={1} style={styles.custName(orientation)}>
-              • {route?.customerName}
-            </Text>
+            <TouchableOpacity
+              onPress={() => {
+                setCustomerModalVisible(true);
+                setCustName(route?.Customer?.name);
+                setCustDesc(route?.Customer?.description);
+                setcustPhone(route?.Customer?.phone);
+                // Set latitude and longitude item value or default
+                setLatitude(route?.Customer?.latitude || '38.8951');
+                setLongitude(route?.Customer?.longitude || '-77.0364');
+              }}>
+              <Text numberOfLines={1} style={styles.custName(orientation)}>
+                • {route?.customerName}
+              </Text>
+            </TouchableOpacity>
           </View>
           {action ? (
             <TouchableOpacity onPress={() => setIsInSelection(true)}>
@@ -173,7 +190,12 @@ const DynamicHeader = ({route, navigation, title, handleWoStatusFun}) => {
             </TouchableOpacity>
           )}
         </View>
-        <View style={[styles.bottomLine(orientation), {borderBottomColor: getColor()}]} />
+        <View
+          style={[
+            styles.bottomLine(orientation),
+            {borderBottomColor: getColor()},
+          ]}
+        />
         <WorkFlowHeaderModal
           handleWorkFlowHeaderModal={() =>
             setWorkFlowsHeaderModalVisable(false)
@@ -213,16 +235,29 @@ const DynamicHeader = ({route, navigation, title, handleWoStatusFun}) => {
         sono={route?.sono}
         handleNewStatusPush={handleNewStatusPush}
       />
+      <CustomerModal
+        props={() => setCustomerModalVisible(false)}
+        props3={CustomerModalVisible}
+        customerName={route?.customerName}
+        customerdesc={CustDesc}
+        custNo={route?.custNo}
+        Phone={custPhone}
+        latitude={latitude}
+        longitude={longitude}
+        params={'dynamicheader'}
+      />
     </SafeAreaView>
   );
 };
 export default DynamicHeader;
 
-const styles = StyleSheet.create(
-  {
-  bottomLine:(orientation)=>({
+const styles = StyleSheet.create({
+  bottomLine: orientation => ({
     borderBottomWidth: 2,
-    width:  orientation === Varaitions.LANDSCAPE ? Dimensions.get(Varaitions.WINDOW).width : WINDOWWIDTH,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? Dimensions.get(Varaitions.WINDOW).width
+        : WINDOWWIDTH,
   }),
   jobStatusStyle: {
     alignSelf: alignProps.FLEXEND,
@@ -253,7 +288,7 @@ const styles = StyleSheet.create(
     fontWeight: FontWeight.BOLD,
   },
   direction: {flexDirection: FlexProps.DIRECTIONROW},
-  backbutton: {marginTop:2},
+  backbutton: {marginTop: 2},
   headerDetails: {marginTop: 45},
   threeViews: {
     flexDirection: FlexProps.DIRECTIONROW,

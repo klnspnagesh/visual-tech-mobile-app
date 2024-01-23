@@ -18,7 +18,7 @@ import {
 } from '../utils/constants';
 import Colors from '../utils/Colors';
 import Strings from '../utils/Strings';
-import {IconSizes,SearchDimensions} from '../utils/Values';
+import {IconSizes, SearchDimensions} from '../utils/Values';
 import {
   getUserFromStorageAsync,
   saveUserInLocalStorageAsync,
@@ -34,7 +34,7 @@ import {firebase} from '@react-native-firebase/messaging';
 import CheckPermissions from '../components/organisms/CheckPermissions';
 import {SubNavigation} from './SubNavigation';
 import DeviceInfo from 'react-native-device-info';
-import { HandleModeChange } from '../utils/OrientationChange';
+import {HandleModeChange} from '../utils/OrientationChange';
 
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName) => {
@@ -60,7 +60,7 @@ const handleBIcon = (focused, tabName) => {
             ? BottomTabValues.Chat_Focused
             : BottomTabValues.CHat_NotFocused
         }
-        size={IconSizes.MEDIUMLARGE}
+        size={24}
         color={focused ? Colors.Icon_black : Colors.Icon_grey}
         style={styles.iconStyle(orientation)}
       />
@@ -71,12 +71,8 @@ const handleBIcon = (focused, tabName) => {
     return (
       <View>
         <Icon
-          name={
-            focused
-              ? BottomTabValues.Media_Focused
-              : BottomTabValues.Media_NotFocused
-          }
-          size={IconSizes.MEDIUMLARGE}
+          name={focused ? BottomTabValues.Document : 'document-outline'}
+          size={24}
           color={focused ? Colors.Icon_black : Colors.Icon_grey}
           style={styles.iconStyle(orientation)}
         />
@@ -235,12 +231,15 @@ const styles = StyleSheet.create({
     paddingTop: StatusBar.currentHeight - 10,
   },
   documentStyle: {
-    height: 30,
-    width: 24,
+    height: 23,
+    width: 18,
     marginTop: 3,
   },
-  iconStyle:(orientation)=>({
+  iconStyle: orientation => ({
     marginTop: 5,
-    width: orientation === Strings.LANDSCAPE ? IconSizes.SIZE30 : SearchDimensions.WIDTHAUTO,
+    width:
+      orientation === Strings.LANDSCAPE
+        ? IconSizes.SEMISMALL
+        : SearchDimensions.WIDTHAUTO,
   }),
 });

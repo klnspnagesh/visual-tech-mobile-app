@@ -18,7 +18,7 @@ import {IconSizes} from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 let statusArr = [];
-const FilterImg = '../../../../assets/Images/FilterIcon.png';
+const FilterImg = '../../../../assets/Images/Status.png';
 
 const CommunicationStatusModal = ({
   Visible,
@@ -97,7 +97,7 @@ const CommunicationStatusModal = ({
                   <TouchableOpacity onPress={closeModal}>
                     <View style={CommunicationStatusModalStyle.statusView}>
                       <Text style={CommunicationStatusModalStyle.statusText}>
-                        {ComStatus.STATUS}
+                        {ComStatus.CANCEL}
                       </Text>
                       <Image
                         source={require(FilterImg)}
