@@ -29,6 +29,7 @@ import {dropqueries} from '../../sqlDatabase/Script.json';
 import db from '../../sqlDatabase/SqliteMainDb';
 import MessageDialog from '../../technician/profile/modals/MessageDialog';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import moment from 'moment';
 // import db from '../../utils/SqliteDb';
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
@@ -176,7 +177,9 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                   </View>
                 </TouchableOpacity>
                 <View style={styles.versionView}>
-                  <Text style={styles.profileInfo}>App Version 22.01.2024</Text>
+                  <Text style={styles.profileInfo}>
+                    App Version : {moment().format('DD.MM.YYYY')}
+                  </Text>
                 </View>
 
                 {/* <TouchableOpacity>

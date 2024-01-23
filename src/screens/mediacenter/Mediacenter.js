@@ -45,10 +45,10 @@ import WorkorderList from '../workorder/workorder/WorkorderList';
 
 const Mediacenter = ({route, navigation}) => {
   const isFocused = useIsFocused();
-  const [pExpanded, setpExpanded] = React.useState(true);
-  const [GalleryExpanded, setGalleryExpanded] = React.useState(true);
-  const [wExpanded, setwExpanded] = React.useState(true);
-  const [dExpanded, setdExpanded] = React.useState(true);
+  const [pExpanded, setpExpanded] = React.useState(false);
+  const [GalleryExpanded, setGalleryExpanded] = React.useState(false);
+  const [wExpanded, setwExpanded] = React.useState(false);
+  const [dExpanded, setdExpanded] = React.useState(false);
   const [partsExpanded, setpartsExpanded] = React.useState(true);
   const [mExpanded, setmExpanded] = React.useState(true);
   const [uExpanded, setuExpanded] = React.useState(true);

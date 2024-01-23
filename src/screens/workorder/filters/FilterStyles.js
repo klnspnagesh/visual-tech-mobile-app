@@ -1,6 +1,5 @@
 import {StyleSheet} from 'react-native';
 import {
-  FontsValues,
   FontsFamily,
   AttachmentDimensions,
   alignProps,
@@ -29,7 +28,7 @@ export const FilterStyles = StyleSheet.create({
   },
   txtStyle: {
     color: Colors.black3,
-    fontSize: FontsValues.SMALL,
+    fontSize: 12,
     paddingLeft: 3,
     paddingRight: 8,
     fontFamily: FontsFamily.SOFIAPROBOLD,
@@ -67,22 +66,24 @@ export const FilterStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     height: 36,
-    width: '25%',
+    width: '22%',
     alignSelf: alignProps.SELFCENTER,
     borderWidth: 1,
     borderColor: Colors.lightGrey,
     borderRadius: 10,
     paddingHorizontal: 10,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   filterViewWono: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     height: 36,
-    width: '40%',
+    width: '33%',
     alignSelf: alignProps.SELFCENTER,
     borderWidth: 1,
     borderColor: Colors.lightGrey,
     borderRadius: 10,
     paddingHorizontal: 10,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
 });

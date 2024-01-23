@@ -26,9 +26,19 @@ export const CommunicationFiltersStyle = StyleSheet.create({
     paddingRight: 8,
     fontFamily: FontsFamily.SOFIAPROBOLD,
   },
+  iconStyle3: {
+    width: 18,
+    height: 18,
+    resizeMode: AttachmentDimensions.RESIZEMODE,
+  },
   IconStyle: {
-    width: 16,
-    height: 16,
+    width: 15,
+    height: 15,
+    resizeMode: AttachmentDimensions.RESIZEMODE,
+  },
+  IconStyle2: {
+    width: 24,
+    height: 24,
     resizeMode: AttachmentDimensions.RESIZEMODE,
   },
   ctype_filterView: {
