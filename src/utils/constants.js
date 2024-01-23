@@ -356,10 +356,10 @@ export const equipRequiredFields = [
 export const fieldDisplayNames = {
   equipment_type: 'Equipment Type',
   location: 'Location',
-  manufacturer_id: 'Manufacturer ID',
+  manufacturer_id: 'Manufacturer',
   model_number: 'Model Number',
   serial_number: 'Serial Number',
-  installed_date: 'Installed Date',
+  installed_date: 'Install Date',
   warranty_date: 'Warranty Date',
 };
 
@@ -406,4 +406,10 @@ export const CreateEquipPage_values = {
   createErrorMessage: field => {
     return `Validation failed: The ${field} field is required.`;
   },
+};
+
+export const EquipmentAlert_Values = {
+  Validation_Error: 'Validation Error',
+  Required_Feilds: 'Required Feilds :',
+  OK: 'OK',
 };

@@ -124,11 +124,7 @@ export const WorkFlowStyles = StyleSheet.create({
   titleAttachEqptView: {
     height: 20,
     width: 20,
-    // padding: 20,
-    // marginRight: 20,
-    // borderRadius: 2,
     marginTop: 6,
-    // paddingHorizontal: 10,
   },
   txtIptSideTxt: {
     marginTop: 12,
@@ -151,7 +147,6 @@ export const WorkFlowStyles = StyleSheet.create({
     fontSize: 14,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
-
     alignSelf: alignProps.SELFCENTER,
   },
   titleofStepDropdown: {
@@ -183,30 +178,27 @@ export const WorkFlowStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
   },
   dropDownMainViewSub: {
-    // paddingHorizontal: 10,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     marginTop: 8,
   },
   dropdownStatusTxt: {
     fontSize: 12,
-    color: 'black',
+    color: Colors.black,
     fontFamily: FontsValues.SOFIAPRO,
   },
   dropDownSubView: {
     height: 36,
     width: (WINDOWWIDTH * 80) / 100,
-    backgroundColor: '#E9EBEC',
+    backgroundColor: Colors.searchbgColor,
     borderWidth: 1,
-    borderColor: '#050709',
-    // borderBottomWidth: 3,
+    borderColor: Colors.black3,
     borderRadius: 10,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     flexDirection: FlexProps.DIRECTIONROW,
   },
   required: {
-    // marginLeft: 3,
     fontSize: 20,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.red,
@@ -217,14 +209,12 @@ export const WorkFlowStyles = StyleSheet.create({
   mainItemView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    alignItems: 'flex-start',
-    // marginTop: 4,
+    alignItems: alignProps.FLEXSTART,
   },
   textInptStyle: {marginTop: 5, paddingVertical: 0},
   searchandtextView: {flexDirection: FlexProps.DIRECTIONROW},
   searchinptStyle: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    // marginLeft: 40,
     paddingVertical: 0,
   },
   loaderStyle: {marginTop: (WINDOWHEIGHT * 40) / 100},
@@ -285,14 +275,11 @@ export const WorkFlowStyles = StyleSheet.create({
     width: 20,
     borderWidth: 1,
     marginTop: 8,
-    // backgroundColor: 'red',
-    // marginLeft: 4,
   },
   stepcheckmarkView: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
-    // marginTop: 5,
-    // marginLeft: 4,
+
     marginBottom: 3,
   },
   checkMark: {
@@ -302,7 +289,6 @@ export const WorkFlowStyles = StyleSheet.create({
   stepcheckMark: {
     height: 20,
     width: 20,
-    // borderWidth: 2,
   },
   woname: {marginLeft: 2, flexDirection: FlexProps.DIRECTIONROW},
   nameStyle: {
@@ -336,7 +322,6 @@ export const WorkFlowStyles = StyleSheet.create({
   OnlyNotesView: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
-    // justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   NOTESTEXT: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
@@ -350,8 +335,6 @@ export const WorkFlowStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: FontsValues.SMALL,
     color: Colors.shadow,
-    // paddingLeft: 5,
-    // marginRight: 10,
     marginTop: 1,
     textAlign: alignProps.ITEMSCENTER,
   },
@@ -416,7 +399,6 @@ export const WorkFlowStyles = StyleSheet.create({
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
-    // justifyContent: 'center',
   },
   camMainView: {
     height: 27,
@@ -446,8 +428,6 @@ export const WorkFlowStyles = StyleSheet.create({
   galleryText: {
     color: Colors.black,
     letterSpacing: 0.5,
-    // borderWidth: 1,
-    // borderRadius: 5,
     fontSize: 12,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     textAlign: alignProps.ITEMSCENTER,
@@ -486,17 +466,17 @@ export const WorkFlowStyles = StyleSheet.create({
   },
   txtInptStyle: {
     marginTop: 1,
-    height: 28, // Set the desired height
+    height: 28,
     borderColor: Colors.bgColor,
     borderWidth: 1,
     width: (WINDOWWIDTH * 45) / 100,
     borderRadius: 8,
     paddingHorizontal: 10,
-    paddingVertical: 0, // Add some padding for better styling
+    paddingVertical: 0,
   },
   addInpt: {
     borderWidth: 1,
-    borderColor: '#CCCCCC',
+    borderColor: Colors.TXTINPT,
     marginTop: 5,
     padding: 5,
     borderRadius: 8,
@@ -527,7 +507,7 @@ export const WorkFlowStyles = StyleSheet.create({
     marginLeft: 3,
     marginTop: 8,
   },
-  yesnobtn: {fontSize: 20, color: '#2ecc71'},
+  yesnobtn: {fontSize: 20, color: Colors.PICKERCALENDER},
   btnstyle: {marginTop: 8},
   btnWrapStyle: {marginLeft: 10},
   topview: {marginTop: 5},
@@ -538,7 +518,7 @@ export const WorkFlowStyles = StyleSheet.create({
     height: 100,
   },
   res: {paddingHorizontal: 8, marginTop: 1},
-  labelview: {fontSize: 20, color: '#2ecc71'},
+  labelview: {fontSize: 20, color: Colors.PICKERCALENDER},
   btnWrap: {marginLeft: 10},
   yesRadiobtn: {
     flex: 1,
