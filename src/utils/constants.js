@@ -125,6 +125,7 @@ export const ComStatus = {
   VOICEMAILS: 'Voicemails',
   MISSEDCALLS: 'Missedcalls',
   STATUS: 'Status',
+  CANCEL: 'Cancel',
 };
 
 export const ModalProperties = {
@@ -169,7 +170,7 @@ export const TAGSEARCH = 'TagSearch';
 export const PDFVIEW = 'Pdfview';
 export const CREATEEQUIPMENT = 'CreateEquipment';
 //Workorder filter values
-export const WORK_ORDER_DETAILS = 'Detail';
+export const WORK_ORDER_DETAILS = 'Details';
 export const WORK_FLOW = 'Workflows';
 export const LIBRARYs = 'Library';
 export const TABWORKFLOW = 'WorkFlows';
@@ -283,6 +284,8 @@ export const BottomTabValues = {
   Media_Focused: 'book',
   Media_NotFocused: 'book-outline',
   DeviceId: 'DeviceId',
+  Document: 'document',
+  Document_NotFocused: 'document-outline',
 };
 
 export const equipement_type = [

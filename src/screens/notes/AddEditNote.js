@@ -36,6 +36,7 @@ const AddEditNote = ({navigation, route}) => {
     newNotePush,
     newHighlightedNoteIdPush,
   } = route.params;
+
   const [discription, setDiscription] = useState('');
   const [title, setTitle] = useState('');
   const panelRef = useRef(null);
@@ -84,6 +85,7 @@ const AddEditNote = ({navigation, route}) => {
 
   const addEditNoteFun = async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
+    const companyId = await getUserFromStorageAsync(Strings.COMPANYID2);
     let error = '';
 
     if (flag && !title) {
@@ -108,11 +110,15 @@ const AddEditNote = ({navigation, route}) => {
             technician: user,
           };
           const response = await addWorkFlowNotesAsync(
-            sono ? sono : 0,
+            0, //id
             equipmentId ? equipmentId : 0,
+            user ? user : 0,
+            sono ? sono : 0,
             work_order_workflow_id ? work_order_workflow_id : 0,
             workorder_step_id ? workorder_step_id : 0,
-            user ? user : 0,
+            0, //workflowid
+            custNo ? custNo : 0,
+            companyId ? companyId : 0,
             requestBody,
           );
 
@@ -142,6 +148,7 @@ const AddEditNote = ({navigation, route}) => {
             technician: user,
           };
           // Edit note
+
           res = await editWONotesAsync(user, sono, item.id, requestBody);
         }
         if (isEquipmentNotes) {

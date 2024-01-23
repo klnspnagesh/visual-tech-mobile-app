@@ -5,12 +5,22 @@ import WoList from './WoList';
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
 
-const WorkorderList = ({workorderList, params, navigation, loadMoreData}) => {
+const WorkorderList = ({
+  workorderList,
+  params,
+  navigation,
+  loadMoreData,
+  selectedStatus,
+}) => {
+  const filteredWorkOrders =
+    selectedStatus && selectedStatus?.length
+      ? workorderList.filter(order => selectedStatus.includes(order.status))
+      : workorderList;
   return (
     <View style={styles.container}>
-      {workorderList?.length > 0 ? (
+      {filteredWorkOrders?.length > 0 ? (
         <FlatList
-          data={workorderList}
+          data={filteredWorkOrders}
           keyExtractor={item => item?.id?.toString()}
           initialNumToRender={5}
           onEndReached={loadMoreData}

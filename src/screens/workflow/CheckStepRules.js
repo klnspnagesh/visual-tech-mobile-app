@@ -2,8 +2,10 @@ import {ContentTypes} from '../../utils/constants';
 
 export const checkStepRules = item => {
   if (
-    item.required &&
-    (item.note_required ? item.notes.length > 0 : true) &&
+    item.step_required &&
+    (item.note_required
+      ? item.notes.workorder_workflow_step_notes.length > 0
+      : true) &&
     (item.image_required ? item.attachment_list.length > 0 : true) &&
     ((item.type === ContentTypes.NUMERIC && item.content_note !== '') ||
       (item.type === ContentTypes.CREATEEQUIPMENT &&
@@ -11,18 +13,19 @@ export const checkStepRules = item => {
       (item.type === ContentTypes.CONTENT_TYPE && item.content_note === '') ||
       (item.type === ContentTypes.COMPLETEFORM &&
         item?.attachment_list?.length > 0 &&
-        item?.notes?.length > 0) ||
+        item?.notes?.workorder_workflow_step_notes.length > 0) ||
       (item.type === ContentTypes.TABLE &&
         item?.attachment_list?.length > 0 &&
-        item?.notes?.length > 0) ||
-      (item.type === ContentTypes.MULTIPLECHOICE &&
-        item.choice_result !== '') ||
-      (item.type === ContentTypes.YESNO && item.choice_result !== ''))
+        item?.notes?.workorder_workflow_step_notes.length > 0) ||
+      (item.type === ContentTypes.MULTIPLECHOICE && item.choice_result) ||
+      (item.type === ContentTypes.YESNO && item.choice_result))
   ) {
     return true;
   } else if (
-    !item.required &&
-    (item.note_required ? item.notes.length > 0 : true) &&
+    !item.step_required &&
+    (item.note_required
+      ? item.notes.workorder_workflow_step_notes.length > 0
+      : true) &&
     (item.image_required ? item.attachment_list.length > 0 : true) &&
     ((item.type === ContentTypes.NUMERIC && item.content_note !== '') ||
       (item.type === ContentTypes.CREATEEQUIPMENT &&
@@ -30,13 +33,12 @@ export const checkStepRules = item => {
       (item.type === ContentTypes.CONTENT_TYPE && item.content_note === '') ||
       (item.type === ContentTypes.COMPLETEFORM &&
         item?.attachment_list?.length > 0 &&
-        item?.notes?.length > 0) ||
+        item?.notes?.workorder_workflow_step_notes.length > 0) ||
       (item.type === ContentTypes.TABLE &&
         item?.attachment_list?.length > 0 &&
-        item?.notes?.length > 0) ||
-      (item.type === ContentTypes.MULTIPLECHOICE &&
-        item.choice_result !== '') ||
-      (item.type === ContentTypes.YESNO && item.choice_result !== ''))
+        item?.notes?.workorder_workflow_step_notes.length > 0) ||
+      (item.type === ContentTypes.MULTIPLECHOICE && !item.choice_result) ||
+      (item.type === ContentTypes.YESNO && !item.choice_result))
   ) {
     return true;
   }

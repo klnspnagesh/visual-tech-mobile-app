@@ -140,7 +140,6 @@ const AttachMediaModal = ({
         // Check if the file exists before reading
         const fileExists = await RNFS.exists(fileUri);
         if (!fileExists) {
-          console.error('Edited video file does not exist:', fileUri);
           return;
         }
         const base64 = await RNFS.readFile(fileUri, 'base64');

@@ -24,7 +24,6 @@ const AdditionalFields = ({
   funExpand,
   additionalFieldsRes,
 }) => {
-  console.log(additionalFieldsRes, 'nextline');
   return (
     <Collapse
       isExpanded={!additionalFields}

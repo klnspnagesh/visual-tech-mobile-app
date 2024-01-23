@@ -45,8 +45,8 @@ export const CommunicationStatusModalStyle = StyleSheet.create({
   container: {flex: 1, backgroundColor: 'rgba(0,0,0,0.5)'},
   filterIcon: {
     width: 15,
-    height: 15,
+    height: 25,
     marginVertical: 5,
-    marginRight: 5,
+    marginRight: 10,
   },
 });

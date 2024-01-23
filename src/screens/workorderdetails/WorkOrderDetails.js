@@ -6,6 +6,8 @@ import {
   TouchableOpacity,
   Image,
   FlatList,
+  Linking,
+  StyleSheet,
 } from 'react-native';
 import {
   Collapse,
@@ -75,7 +77,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [workOrderList, setWorkOrderList] = React.useState([]);
   const [workOrderTechnician, setWorkOrderTechnician] = React.useState([]);
   const [workodrDetailsTags, setworkodrDetailsTags] = React.useState([]);
-  const [workOrderAttachments, setWorkOrderAttachments] = React.useState('');
+  const [workOrderAttachments] = React.useState('');
   const [woListforFilter, setWoListforFilter] = React.useState([]);
   const [search, setSearch] = React.useState('');
   const [loading, setLoading] = React.useState(true);
@@ -92,7 +94,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
   const [TagFullName, SetTagFullName] = React.useState({});
   const [serviceOrderNotes, setServiceOrderNotes] = React.useState([]);
-
+  const [woDetails, setWoDetails] = React.useState({});
   const [internetConnection, setinternetConnection] = React.useState(false);
   const [additionalFields, setAdditionalFields] = React.useState(false);
   const [additionalFieldsRes, setAdditionalFieldsRes] = React.useState([]);
@@ -127,13 +129,6 @@ const WorkOrderDetails = ({route, navigation}) => {
         break;
     }
   };
-
-  /* need to impliment in further time */
-  // const NavigateToImage = it => {
-  //   setImageModalVisible(true);
-  //   SetWoImage(it);
-  //   setWorkOrderAttachments(workOrderList?.attachments);
-  // };
 
   const searchFilterFunction = text => {
     searchEquipmentFilter(text, woListforFilter, setWorkOrderList, setSearch);
@@ -170,8 +165,10 @@ const WorkOrderDetails = ({route, navigation}) => {
     setWorkOrderTechnician(res?.WorkOrderDetails?.Technician);
     setworkodrDetailsTags(res?.WorkOrderDetails?.tags);
     setServiceOrderNotes(res?.notes);
+    setWoDetails(res?.WorkOrderDetails);
     setPrevStatus(res?.WorkOrderDetails?.status);
     setWoListforFilter(res?.WorkOrderDetails?.equipments);
+
     setWoData(res);
     setLoading(false);
   }, [sono, custNo]);
@@ -365,13 +362,26 @@ const WorkOrderDetails = ({route, navigation}) => {
                         style={WoDetailsStyles.iconsView}
                       />
                     </View>
-
-                    <Icon
-                      name={Strings.LOCATION2}
-                      size={IconSizes.SMALL}
-                      color={Colors.INGRAY}
-                      style={WoDetailsStyles.locationIcon}
-                    />
+                    {woDetails.latitude && woDetails?.longitude ? (
+                      <TouchableOpacity
+                        onPress={() =>
+                          Linking.openURL(
+                            `google.navigation:q=${woDetails.latitude}+${woDetails.longitude}`,
+                          )
+                        }>
+                        <Image
+                          source={require('../../assets/Images/location_main.png')}
+                          style={styles.locationDetailsIconFigma}
+                        />
+                      </TouchableOpacity>
+                    ) : (
+                      <TouchableOpacity>
+                        <Image
+                          source={require('../../assets/Images/Navigation-Button.png')}
+                          style={styles.locationDetailsIconFigma}
+                        />
+                      </TouchableOpacity>
+                    )}
                   </View>
                 </View>
               </TouchableOpacity>
@@ -523,17 +533,6 @@ const WorkOrderDetails = ({route, navigation}) => {
                   </Text>
                 </View>
               </View>
-              {/* Its for dynamic data, Still api side is pending
-              <View style={WoDetailsStyles.descriptionView}>
-                <Text style={WoDetailsStyles.WOtypeTxt}>
-                  Reason :
-                  <Text style={WoDetailsStyles.descTxt}>
-                    {WoData?.WorkOrderDetails?.description}
-                  </Text>
-                </Text>
-              </View> */}
-
-              {/* <View style={WoDetailsStyles.bottomView} /> */}
             </CollapseBody>
           </Collapse>
           <AdditionalFields
@@ -648,7 +647,6 @@ const WorkOrderDetails = ({route, navigation}) => {
               WoData?.WorkOrderDetails &&
               workOrderList?.length > 0 ? (
                 <View>
-                  {console.log(workOrderList, 'workOrderList')}
                   {workOrderList
                     ?.sort(
                       (a, b) =>
@@ -960,3 +958,13 @@ const WorkOrderDetails = ({route, navigation}) => {
 };
 
 export default WorkOrderDetails;
+
+const styles = StyleSheet.create({
+  locationDetailsIconFigma: {
+    width: 24,
+    height: 24,
+    flex: 0,
+    flexGrow: 0,
+    right: '25.88%',
+  },
+});

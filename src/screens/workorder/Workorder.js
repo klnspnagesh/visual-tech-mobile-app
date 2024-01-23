@@ -27,6 +27,7 @@ import SelectDateModal from './workorder/modals/SelectDateModal';
 import {FilterDate} from '../../utils/constants';
 
 const Workorder = ({navigation, route}) => {
+  const [selectedStatus, setSelectedStatus] = useState([]);
   const [internetConnection, setinternetConnection] = React.useState(true);
   const [workOrderList, setWorkOrderList] = useState([]);
   const [woListforFilter, setWoListforFilter] = useState([]);
@@ -110,6 +111,7 @@ const Workorder = ({navigation, route}) => {
   };
 
   const handleWOListByStatus = async status => {
+    setSelectedStatus(status);
     setWOStatusList(status, () => {
       filterWorkOrdersByDateRange(start, end);
     });
@@ -158,6 +160,17 @@ const Workorder = ({navigation, route}) => {
     [getWorkOrdersList, wOStatusList],
   );
 
+  React.useEffect(() => {
+    (async () => {
+      try {
+        let getSelectedStatus = await getUserFromStorageAsync(
+          'SET_SELECTED_STATUS',
+        );
+        setSelectedStatus(getSelectedStatus);
+      } catch (error) {}
+    })();
+  }, [isFocused]);
+
   return (
     <SafeAreaView style={Workorderstyles.mainView}>
       <Header
@@ -192,6 +205,7 @@ const Workorder = ({navigation, route}) => {
           workorderList={workOrderList}
           params={route.params}
           navigation={navigation}
+          selectedStatus={selectedStatus}
         />
       ) : (
         <Loader />
@@ -206,6 +220,7 @@ const Workorder = ({navigation, route}) => {
         Visible={statusModal}
         closeModal={() => setStausModal(false)}
         handleWOListByStatus={handleWOListByStatus}
+        isFocused={isFocused}
       />
     </SafeAreaView>
   );

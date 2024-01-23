@@ -28,11 +28,15 @@ const AddNoteModal = ({
   noteState,
 }) => {
   const {sono} = route.params;
+  const {custNo} = route.params;
 
   const workordStepId = Item.workorder_step_id;
   const workordworkFlowId = Item.work_order_workflow_id;
   const [discription, setDiscription] = React.useState(
-    Item?.notes[0]?.content ? Item?.notes[0]?.content : '',
+    Item?.notes?.workorder_workflow_step_notes?.length > 0 &&
+      Item?.notes?.workorder_workflow_step_notes[0].notes !== undefined
+      ? Item?.notes?.workorder_workflow_step_notes[0].notes
+      : '',
   );
   const [isvalid, setisvalid] = React.useState(false);
   const [errTxt, seterrTxt] = React.useState('');
@@ -43,34 +47,61 @@ const AddNoteModal = ({
     setinternetConnection(state.isConnected);
   });
 
+  const handleCancel = () => {
+    setDiscription(
+      Item?.notes?.workorder_workflow_step_notes?.length > 0 &&
+        Item?.notes?.workorder_workflow_step_notes[0].notes !== undefined
+        ? Item?.notes?.workorder_workflow_step_notes[0].notes
+        : '',
+    );
+    handleAddNoteModal();
+  };
   const WorkFlowaddNoteFun = async ItemObj => {
     let note_id = 0;
     const user = await getUserFromStorageAsync(Strings.EMPID);
+    const companyId = await getUserFromStorageAsync(Strings.COMPANYID2);
+    const trimmedDescription = discription.trim();
     const Input = {
-      content: discription,
+      content: trimmedDescription,
       title: user,
       technician: user,
     };
-    if (discription.length === 0) {
+    if (trimmedDescription.length === 0) {
       setisvalid(true);
     } else {
       if (internetConnection) {
         try {
           const res = await addWorkFlowNotesAsync(
+            ItemObj.notes.workorder_workflow_step_notes.length > 0
+              ? ItemObj.notes.workorder_workflow_step_notes[0].id
+              : 0,
+            // note_id, //id
+            0, //equipmentid
+            user, //technician
             sono,
             workordworkFlowId,
             workordStepId,
-            user,
+            0, //workflowid
+            custNo,
+            companyId, //company
             Input,
           );
           if (res?.success) {
-            ItemObj.notes = [];
-            ItemObj.notes.push(Input);
+            if (ItemObj.notes.workorder_workflow_step_notes.length === 0) {
+              ItemObj.notes.workorder_workflow_step_notes = [];
+              ItemObj.notes.workorder_workflow_step_notes.push(res?.data);
+            } else {
+              ItemObj.notes.workorder_workflow_step_notes[0].notes =
+                trimmedDescription;
+            }
+
+            note_id = res?.data?.id;
+            // ItemObj.notes.workorder_workflow_step_notes[0].id = note_id;
+            setisvalid(false);
+
+            handleAddedNote(res.data);
             handleAddNoteModal();
             // setDiscription('');
-            note_id = res?.data?.id;
-            setisvalid(false);
-            handleAddedNote(res.data);
           } else {
             setisvalid(true);
             seterrTxt(res.reason);
@@ -98,7 +129,7 @@ const AddNoteModal = ({
                       [
                         sono,
                         user,
-                        discription,
+                        trimmedDescription,
                         '',
                         ItemObj.work_order_workflow_id,
                         ItemObj.workorder_step_id,
@@ -147,7 +178,7 @@ const AddNoteModal = ({
               tx.executeSql(
                 'UPDATE notes SET content = ? WHERE wrk_ord_nbr = ? AND workorder_workflow_id = ? AND workorder_step_id = ?',
                 [
-                  discription,
+                  trimmedDescription,
                   sono,
                   ItemObj.work_order_workflow_id,
                   ItemObj.workorder_step_id,
@@ -245,7 +276,7 @@ const AddNoteModal = ({
                       <CustomText
                         txtStyle={LoginStyles.errorText}
                         text={
-                          discription.length === 0
+                          discription.trim().length === 0
                             ? Strings.FIELDSNOTEMPTY
                             : errTxt
                         }
@@ -295,7 +326,7 @@ const AddNoteModal = ({
                       btnStyle={WorkFlowModalStyles.customButtonaddnote}
                       text={Strings.CANCEL}
                       textStyle={WorkFlowModalStyles.addnotebuttonText}
-                      onClick={handleAddNoteModal}
+                      onClick={() => handleCancel()}
                     />
                   </View>
                 </View>

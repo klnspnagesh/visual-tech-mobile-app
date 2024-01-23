@@ -405,8 +405,7 @@ const Library = ({route, navigation}) => {
                             <TouchableOpacity
                               onPress={() => NavigateToImage(data, index)}>
                               <Image
-                                key={data.id}
-                                source={{uri: data.thumbnail}}
+                                source={require('../../assets/Images/pdfIcon.png')}
                                 style={Workorderstyles.mediaImageStyle}
                               />
                             </TouchableOpacity>

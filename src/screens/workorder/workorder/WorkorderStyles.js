@@ -108,7 +108,16 @@ const Workorderstyles = StyleSheet.create({
   },
   calenderFiltericonStyle: {marginTop: 2, marginLeft: 3},
   // ....................Listui..................
-  listPageMainView: {flex: 1, backgroundColor: Colors.white},
+
+  listPageMainView: {
+    flex: 1,
+    backgroundColor: Colors.white,
+    borderWidth: 1.5,
+    borderColor: Colors.bgColor,
+    margin: 10,
+    marginTop: 5,
+    borderRadius: 10,
+  },
   woCustNameMainView: {
     paddingHorizontal: 5,
     // marginTop: 3,
@@ -130,15 +139,25 @@ const Workorderstyles = StyleSheet.create({
   woView: orientation => ({
     alignSelf: alignProps.SELFCENTER,
     marginTop: 10,
-    borderWidth: 1.5,
-    borderColor: Colors.bgColor,
     width:
       orientation === Strings.LANDSCAPE
         ? SearchDimensions.WIDTH96
         : (WINDOWWIDTH * 96) / 100,
-    borderRadius: 10,
     paddingVertical: 5,
+    borderRadius: 10,
   }),
+  // woView: orientation => ({
+  //   alignSelf: alignProps.SELFCENTER,
+  //   marginTop: 10,
+  //   borderWidth: 1.5,
+  //   borderColor: Colors.bgColor,
+  //   width:
+  //     orientation === Strings.LANDSCAPE
+  //       ? SearchDimensions.WIDTH96
+  //       : (WINDOWWIDTH * 96) / 100,
+  //   borderRadius: 10,
+  //   paddingVertical: 5,
+  // }),
   woNameText: {
     fontSize: FontsValues.MEDIUM,
     color: Colors.black2,
@@ -316,6 +335,38 @@ const Workorderstyles = StyleSheet.create({
     width: 23,
     marginTop: 6,
   },
+  personIconFigma: {
+    width: 24,
+    height: 24,
+
+    // flex: 0,
+    // flexGrow: 0,
+    // right: '50.88%',
+  },
+  locationIconFigma: {
+    width: 24,
+    height: 24,
+
+    // flex: 0,
+    // flexGrow: 0,
+    // right: '25.88%',
+  },
+  shareIconFigma: {
+    // top: 1,
+    width: 24,
+    height: 24,
+
+    // flex: 0,
+    // flexGrow: 0,
+  },
+  unCollapseIconFigma: {
+    width: 16,
+    height: 16,
+
+    flex: 0,
+    flexGrow: 0,
+    right: '3.88%',
+  },
   location: {
     height: 22,
     width: 18,
@@ -427,7 +478,15 @@ const Workorderstyles = StyleSheet.create({
   },
   newViewTop: {marginTop: 5},
   newSubView: {paddingHorizontal: 10, paddingVertical: 2},
-  mBordImg: {height: 24, width: 24, marginRight: 5},
+  mBordImg: {
+    width: 24,
+    height: 24,
+
+    flex: 0,
+    flexGrow: 0,
+
+    right: '26.88%',
+  },
   mBordView: {flexDirection: FlexProps.DIRECTIONROW},
 });
 export default Workorderstyles;

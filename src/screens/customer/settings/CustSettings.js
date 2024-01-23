@@ -1,3 +1,4 @@
+//customer workorders
 import React, {useCallback, useState} from 'react';
 import {
   TouchableOpacity,
@@ -22,7 +23,7 @@ import StatusOptionModal from '../../workorder/modals/statusoptionmodal/StatusOp
 import {getCustomerInfoAsync} from '../../../services/WorkOrderService';
 
 const CustSettings = ({route, navigation, data}) => {
-  console.log(route, 'line42');
+  const [setinternetConnection] = React.useState(true);
   const [woListforFilter, setWoListforFilter] = useState([]);
   const [wOStatusList, setWOStatusList] = useState([]);
   const [woNumFilter, setWoNumFilter] = useState(false);
@@ -43,7 +44,6 @@ const CustSettings = ({route, navigation, data}) => {
   };
 
   const searchFilterFunction = text => {
-    console.log(text, 'line71');
     const lowercaseText = text.toLowerCase();
     const searchResults = text
       ? [...woListforFilter].filter(
@@ -60,7 +60,6 @@ const CustSettings = ({route, navigation, data}) => {
   };
 
   const getCustomerWorkOrdersList = React.useCallback(async () => {
-    console.log(data, 'line90');
     setLoading(true);
     setcustomerWorkOrders(data?.previous_workorders_cust);
     setWoListforFilter(data?.previous_workorders_cust);
@@ -105,7 +104,6 @@ const CustSettings = ({route, navigation, data}) => {
           startIndex,
           endIndex,
         );
-        console.log(res, 'line146');
         custworkOrderArr = res.customerWorkOrders;
       } else {
         custworkOrderArr = [...customerWorkOrders];
@@ -134,7 +132,6 @@ const CustSettings = ({route, navigation, data}) => {
           startIndex,
           endIndex,
         );
-        console.log(res, 'line124');
         const sorted = res.customerWorkOrders?.sort((a, b) => b?.id - a?.id);
         if (wOStatusList.length > 0) {
           const WoListByStatus = res.customerWorkOrders.filter(item =>
@@ -190,7 +187,8 @@ const CustSettings = ({route, navigation, data}) => {
             navigation={navigation}
             loadMoreData={paginationListFun}
           />
-          <TouchableOpacity
+          {/* //code is required in future */}
+          {/* <TouchableOpacity
             style={styles.chatButtonStyle}
             onPress={() => {
               // Scroll to the top or implement your logic
@@ -199,7 +197,7 @@ const CustSettings = ({route, navigation, data}) => {
               source={require('../../../assets/Images/ChatBackIcon.png')}
               style={styles.chatIconStyle}
             />
-          </TouchableOpacity>
+          </TouchableOpacity> */}
         </View>
       ) : (
         <Loader />

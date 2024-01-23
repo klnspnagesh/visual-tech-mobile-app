@@ -34,102 +34,104 @@ const CustomerModal = ({...props}) => {
           onPress={props.props}>
           <View>
             <TouchableWithoutFeedback>
-              <View style={CustomerModalStyles.modalView}>
-                <View style={CustomerModalStyles.ImageGalleryView}>
-                  <View style={CustomerModalStyles.fisrtView}>
-                    <Image
-                      source={require(CustomerImg)}
-                      resizeMode={AttachmentDimensions.RESIZEMODE}
-                      style={CustomerModalStyles.custImage}
-                    />
-                    <CustomText
-                      txtStyle={CustomerModalStyles.ImageGallerytxt}
-                      text={props.customerName}
-                    />
+              <View style={CustomerModalStyles.viewAlign1}>
+                <View style={CustomerModalStyles.viewAlign2}>
+                  <View style={CustomerModalStyles.viewAlign3}>
+                    <View style={CustomerModalStyles.fisrtView}>
+                      <Image
+                        source={require(CustomerImg)}
+                        resizeMode={AttachmentDimensions.RESIZEMODE}
+                        style={CustomerModalStyles.custImage}
+                      />
+                      <CustomText
+                        txtStyle={CustomerModalStyles.ImageGallerytxt}
+                        text={props.customerName}
+                      />
+                    </View>
+
+                    <View>
+                      <TouchableOpacity
+                        onPress={() => {
+                          navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
+                            screen: 'INFO_CUSTOMER',
+                            params: {
+                              ...props,
+                            },
+                          });
+                        }}>
+                        <Image
+                          source={require(ForwardImg)}
+                          resizeMode={AttachmentDimensions.RESIZEMODE}
+                          style={CustomerModalStyles.closeIcon}
+                        />
+                      </TouchableOpacity>
+                    </View>
                   </View>
 
-                  <TouchableOpacity
-                    onPress={() => {
-                      navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
-                        screen: 'INFO_CUSTOMER',
-                        params: {
-                          ...props,
-                        },
-                      });
-                    }}>
-                    <Image
-                      source={require(ForwardImg)}
-                      resizeMode={AttachmentDimensions.RESIZEMODE}
-                      style={CustomerModalStyles.closeIcon}
-                    />
-                  </TouchableOpacity>
-                </View>
+                  {props.customerdesc && (
+                    <View>
+                      <Text
+                        numberOfLines={2}
+                        style={CustomerModalStyles.custdescTxtStyle}>
+                        {props.customerdesc}
+                      </Text>
+                    </View>
+                  )}
+                  <View></View>
 
-                <View>
-                  <Text
-                    numberOfLines={2}
-                    style={CustomerModalStyles.custdescTxtStyle}>
-                    {props.customerdesc}
-                  </Text>
-                </View>
-                <View>
-                  {/* <View
-                    style={
-                      props.customerdesc
-                        ? CustomerModalStyles.footerView
-                        : CustomerModalStyles.footerView2
-                    }> */}
-                  <View style={CustomerModalStyles.footerView}>
-                    <TouchableOpacity
-                      style={CustomerModalStyles.callView}
-                      onPress={() => {
-                        Linking.openURL(`tel:${props.Phone}`);
-                      }}>
-                      <Image
-                        source={require(CallImg)}
-                        resizeMode={AttachmentDimensions.RESIZEMODE}
-                        style={CustomerModalStyles.locationIcon}
-                      />
-                      <CustomText
-                        txtStyle={CustomerModalStyles.calltxtStyle}
-                        text={Strings.CALL}
-                      />
-                    </TouchableOpacity>
+                  <View>
+                    <View style={CustomerModalStyles.footerView}>
+                      <TouchableOpacity
+                        style={CustomerModalStyles.callView}
+                        onPress={() => {
+                          Linking.openURL(`tel:${props.Phone}`);
+                        }}>
+                        <Image
+                          source={require(CallImg)}
+                          resizeMode={AttachmentDimensions.RESIZEMODE}
+                          style={CustomerModalStyles.locationIcon}
+                        />
+                        <CustomText
+                          txtStyle={CustomerModalStyles.calltxtStyle}
+                          text={Strings.CALL}
+                        />
+                      </TouchableOpacity>
 
-                    <TouchableOpacity
-                      onPress={() =>
-                        navigation.navigate(BOTTOM_TAB_NAVIGATION, {
-                          screen: Strings.COMMUNICATION,
-                        })
-                      }
-                      style={CustomerModalStyles.chatViewStyle}>
-                      <Image
-                        source={require(ChatImg)}
-                        resizeMode={AttachmentDimensions.RESIZEMODE}
-                        style={CustomerModalStyles.locationIcon}
-                      />
-                      <CustomText
-                        txtStyle={CustomerModalStyles.chatTxtStyle}
-                        text={Strings.MESSAGE}
-                      />
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      onPress={() =>
-                        Linking.openURL(
-                          `google.navigation:q=${props.latitude}+${props.longitude}`,
-                        )
-                      }
-                      style={CustomerModalStyles.locationViewStyle}>
-                      <Image
-                        source={require(LocationImg)}
-                        resizeMode={AttachmentDimensions.RESIZEMODE}
-                        style={CustomerModalStyles.locationIcon}
-                      />
-                      <CustomText
-                        txtStyle={CustomerModalStyles.locationTxtStyle}
-                        text={Strings.DIRECTION}
-                      />
-                    </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() =>
+                          navigation.navigate(BOTTOM_TAB_NAVIGATION, {
+                            screen: Strings.COMMUNICATION,
+                          })
+                        }
+                        style={CustomerModalStyles.chatViewStyle}>
+                        <Image
+                          source={require(ChatImg)}
+                          resizeMode={AttachmentDimensions.RESIZEMODE}
+                          style={CustomerModalStyles.locationIcon}
+                        />
+                        <CustomText
+                          txtStyle={CustomerModalStyles.chatTxtStyle}
+                          text={Strings.MESSAGE}
+                        />
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() =>
+                          Linking.openURL(
+                            `google.navigation:q=${props.latitude}+${props.longitude}`,
+                          )
+                        }
+                        style={CustomerModalStyles.locationViewStyle}>
+                        <Image
+                          source={require(LocationImg)}
+                          resizeMode={AttachmentDimensions.RESIZEMODE}
+                          style={CustomerModalStyles.locationIcon}
+                        />
+                        <CustomText
+                          txtStyle={CustomerModalStyles.locationTxtStyle}
+                          text={Strings.DIRECTION}
+                        />
+                      </TouchableOpacity>
+                    </View>
                   </View>
                 </View>
               </View>

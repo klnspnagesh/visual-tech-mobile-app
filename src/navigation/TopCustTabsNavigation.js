@@ -9,15 +9,16 @@ import {
   FontsFamily,
   FlexProps,
   JustifyContentProps,
+  LettersSpacing,
 } from '../utils/Values';
-import {SafeAreaView, StyleSheet} from 'react-native';
+import {Dimensions, SafeAreaView, StyleSheet} from 'react-native';
 import {Image, Text} from 'react-native';
 import CustDynamicHeader from '../components/molecules/CustDynamicHeader';
 import Colors from '../utils/Colors';
 import CustEquipments from '../screens/customer/equipments/CustEquipments';
 import {getUserFromStorageAsync} from '../services/LocalStorage';
 import {getCustomerInfoAsync} from '../services/WorkOrderService';
-import {Status, WINDOWWIDTH} from '../utils/constants';
+import {Status, Varaitions, WINDOWWIDTH} from '../utils/constants';
 
 const FilledDoc = '../assets/Images/docfilled.png';
 const UnFilledDoc = '../assets/Images/docunfilled.png';
@@ -146,29 +147,27 @@ const TopCustTabsNavigation = ({route, navigation}) => {
           tabBarLabelStyle: {
             textTransform: 'none',
             fontFamily: FontsFamily.SOFIAPROBOLD,
-            fontSize: FontsValues.SMALLSEMI,
+            letterSpacing: LettersSpacing.NORMAL,
+            fontSize: FontsValues.SMALL,
             height: 40,
-            width: '80%',
           },
-          tabBarScrollEnabled: true,
+          tabBarScrollEnabled: false,
           tabBarItemStyle: {
-            width: WINDOWWIDTH / 4,
+            width: Dimensions.get(Varaitions.WINDOW).width / 4,
             flexDirection: FlexProps.DIRECTIONROW,
             height: 34,
           },
           tabBarIndicatorStyle: {
             backgroundColor: Colors.LibText,
-            width: WINDOWWIDTH / 4,
+            width: 80,
             justifyContent: JustifyContentProps.CONTENTCENTER,
           },
           tabBarStyle: {
-            width: WINDOWWIDTH,
             elevation: 0,
             shadowOpacity: 0,
           },
           tabBarIconStyle: {
             height: 40,
-            width: '20%',
           },
         }}>
         <Tab.Screen

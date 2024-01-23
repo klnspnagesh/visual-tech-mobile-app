@@ -18,9 +18,11 @@ import {useIsFocused} from '@react-navigation/native';
 import Loader from '../../../utils/Loader';
 
 const EquipmentNotes = ({route, navigation}) => {
-  const {sono, custNo, customerName, jobStatus} = route?.params?.route?.params
+  const {custNo, customerName, jobStatus} = route?.params?.route?.params
     ? route?.params?.route?.params
     : route?.params?.route;
+  const {sono} = route?.params;
+
   const [NotesExpanded, setNotesExpanded] = React.useState(false);
   const [Notes, setNotes] = React.useState([]);
   const [uid] = React.useState(route.params.id);
@@ -79,9 +81,7 @@ const EquipmentNotes = ({route, navigation}) => {
         });
         setNotes(newListNotes);
       })
-      .catch(error => {
-        console.error('Error:', error);
-      })
+      .catch(error => {})
       .finally(() => {
         setLoading(false);
       });
@@ -168,6 +168,7 @@ const EquipmentNotes = ({route, navigation}) => {
                     isEquipmentNotes: true,
                     newNotePush: newNotePush,
                     newHighlightedNoteIdPush: newHighlightedNoteIdPush,
+                    sono: sono,
                   }}
                   action={true}
                   refresh={isFocused}

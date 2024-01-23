@@ -242,6 +242,7 @@ const woresponse = async sono => {
           resallowCustomerView: true,
         });
       });
+
       await Promise.all(setPromises);
       // ... (Rest of your code)
 
