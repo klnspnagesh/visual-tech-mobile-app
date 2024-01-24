@@ -30,6 +30,7 @@ import {Checkbox} from 'react-native-paper';
 import {insertWorkFlowlistFn} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import {localdbStepSummary} from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import localdbStepChoice from '../../sqlDatabase/LocalDbComponents/DbWorkFlowStepChoice';
+import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 
 const CompanyImg = '../../assets/Images/company.png';
 
@@ -57,6 +58,15 @@ const Login = ({navigation}) => {
     // setConnectionStatus(state.type);
     setinternetConnection(state.isConnected);
   });
+
+  const connectionCheck = React.useCallback(async () => {
+    const network = await InternetConnectionCheck();
+    setinternetConnection(network);
+  }, []);
+
+  React.useEffect(() => {
+    connectionCheck();
+  }, [connectionCheck]);
 
   const createTable = async () => {
     try {

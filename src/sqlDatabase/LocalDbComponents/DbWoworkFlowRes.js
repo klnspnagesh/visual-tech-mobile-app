@@ -236,7 +236,7 @@ const woresponse = async sono => {
           notes: notesDetails,
           content_note: wostepitem.content_note,
           choice_result: wostepitem.choice_result,
-          required: workflowsteps.step_required === 1 ? true : false,
+          step_required: workflowsteps.step_required === 1 ? true : false,
           resallowNote:
             notesDetails.workorder_workflow_step_notes.length > 0
               ? true

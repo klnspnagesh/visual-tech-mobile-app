@@ -61,12 +61,16 @@ import RadioForm, {
   RadioButtonInput,
   RadioButtonLabel,
 } from 'react-native-simple-radio-button';
-import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
+import {
+  ReadFilesFromLocalStorage,
+  storeLocalDeviceAttachments,
+} from '../../services/LocalDeviceStorage';
 import NetInfo from '@react-native-community/netinfo';
 import insertattachmentlistFn from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 // import RNFetchBlob from 'rn-fetch-blob';
 import {compressImagefun} from '../../components/organisms/CompressFunction';
 import {RNCamera} from 'react-native-camera';
+import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 
 const USER_ICON = require('../../assets/Images/image_add_overlay.png');
 const PENCIL = require('../../assets/Images/pencil_filled_add.png');
@@ -172,6 +176,9 @@ const WorkFlowSteps = ({
   };
 
   const PostAttachmentMedia = async (data, type) => {
+    console.log(data, 'line179');
+    const network = await InternetConnectionCheck();
+    console.log(network, 'line180');
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const conpanyId = await getUserFromStorageAsync('companyId');
     let localAttachFun = {};
@@ -203,37 +210,50 @@ const WorkFlowSteps = ({
       data.base64Compressed,
     );
     //will be used later
-    try {
-      localAttachFun = await insertattachmentlistFn(
-        item,
-        inpObj,
-        localfileattachmentscompressed,
-        localfileattachmentsoriginal,
-        conpanyId,
-      );
-    } catch (error) {}
+    console.log(network, 'line21');
+    if (network) {
+      const res = await PostAttachMediaAsync(inpObj);
+      if (res.success) {
+        let attachmentData = {
+          ...res?.data?.attachment,
+          thumbnail: `data:${res?.data?.attachment.file_type};base64,${res?.data?.attachment.thumbnail_content}`,
+          'thumbnail-name': res?.data?.attachment.filename,
+          thumbnail_original: `data:${res?.data?.attachment.file_type};base64,${res?.data?.attachment.content}`,
+        };
 
-    const res = await PostAttachMediaAsync(inpObj);
-
-    if (res.success) {
-      //inside attachmentData called base64forpathUrl base64forOriginalpathUrl for offline
-      // const base64forpathUrl = await ReadFilesFromLocalStorage(
-      //   localAttachFun.path_url,
-      // );
-      // const base64forOriginalpathUrl = await ReadFilesFromLocalStorage(
-      //   localAttachFun.original_path_url,
-      // );
-      let attachmentData = {
-        ...res?.data?.attachment,
-        thumbnail: `data:${res?.data?.attachment.file_type};base64,${res?.data?.attachment.thumbnail_content}`,
-        'thumbnail-name': res?.data?.attachment.filename,
-        thumbnail_original: `data:${res?.data?.attachment.file_type};base64,${res?.data?.attachment.content}`,
-      };
-
-      handlenoteImageFun(attachmentData);
-      return true;
+        handlenoteImageFun(attachmentData);
+        return true;
+      } else {
+        return false;
+      }
     } else {
-      return false;
+      try {
+        localAttachFun = await insertattachmentlistFn(
+          item,
+          inpObj,
+          localfileattachmentscompressed,
+          localfileattachmentsoriginal,
+          conpanyId,
+        );
+        //inside attachmentData called base64forpathUrl base64forOriginalpathUrl for offline
+        const base64forpathUrl = await ReadFilesFromLocalStorage(
+          localAttachFun.path_url,
+        );
+        const base64forOriginalpathUrl = await ReadFilesFromLocalStorage(
+          localAttachFun.original_path_url,
+        );
+
+        let attachmentData = {
+          ...localAttachFun,
+          thumbnail: `data:${localAttachFun.file_type};base64,${base64forpathUrl}`,
+          'thumbnail-name': localAttachFun.filename,
+          thumbnail_original: `data:${localAttachFun.file_type};base64,${base64forOriginalpathUrl}`,
+        };
+        handlenoteImageFun(attachmentData);
+        return true;
+      } catch (error) {
+        return false;
+      }
     }
   };
 

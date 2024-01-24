@@ -42,6 +42,7 @@ import {
 } from '../../services/LocalStorage';
 import EquipmentCard from '../equipment/components/EquipmentCard';
 import woresponse from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
+import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 
 const WorkFlow = ({
   route,
@@ -211,23 +212,19 @@ const WorkFlow = ({
   };
 
   const DeleteWorkFlows = React.useCallback(async () => {
-    const response = await deleteWorkFlowAsync(
-      delworkflowId,
-      delworkordWrkflowId,
-      sono,
-    );
+    await deleteWorkFlowAsync(delworkflowId, delworkordWrkflowId, sono);
 
-    if (response.success) {
-      const res = await deleteWorkorderWorkflows(delworkordWrkflowId);
-      if (res) {
-        Alert.alert(Strings.DELETESUCCESS);
-        const deletedWFArr = workflows.filter(
-          item => item.work_order_workflow_id !== delworkordWrkflowId,
-        );
-        setworkflows(deletedWFArr);
-        SetDeleteWorkFlowModalVisible(false);
-      }
+    // if (response.success) {
+    const res = await deleteWorkorderWorkflows(delworkordWrkflowId);
+    if (res) {
+      Alert.alert(Strings.DELETESUCCESS);
+      const deletedWFArr = workflows.filter(
+        item => item.work_order_workflow_id !== delworkordWrkflowId,
+      );
+      setworkflows(deletedWFArr);
+      SetDeleteWorkFlowModalVisible(false);
     }
+    // }
   }, [delworkflowId, delworkordWrkflowId, sono, workflows]);
 
   const getWoResponse = React.useCallback(async () => {
@@ -293,8 +290,10 @@ const WorkFlow = ({
 
   const setCompleteWoFun = React.useCallback(
     async newJobStatus => {
+      const network = await InternetConnectionCheck();
       if (!workflows && newJobStatus) {
         const res = await wostatusasync(sono, Status.COMPLETED);
+        console.log(res, '316');
         if (res?.success) {
           Alert.alert(EquipmentWorkFlows_Values.WOCompleted);
           handleWoStatusFun(res);
@@ -315,8 +314,19 @@ const WorkFlow = ({
         setRequiredSteps(result.filter(r => r.stepsMissing?.length > 0));
         setRequiredStepsVisibleVisible(true);
       } else {
-        const res = await wostatusasync(sono, Status.COMPLETED);
-        if (res?.success) {
+        if (network) {
+          const res = await wostatusasync(sono, Status.COMPLETED);
+          console.log(res, '316');
+          if (res?.success) {
+            Alert.alert(EquipmentWorkFlows_Values.WOCompleted);
+            handleWoStatusFun(res);
+          }
+        } else {
+          const res = {
+            data: {
+              status: Status.COMPLETED,
+            },
+          };
           Alert.alert(EquipmentWorkFlows_Values.WOCompleted);
           handleWoStatusFun(res);
         }
