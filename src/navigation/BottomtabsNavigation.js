@@ -235,11 +235,11 @@ const styles = StyleSheet.create({
     width: 18,
     marginTop: 3,
   },
-  iconStyle: orientation => ({
+  iconStyle: (orientation) => ({
     marginTop: 5,
     width:
       orientation === Strings.LANDSCAPE
-        ? IconSizes.SEMISMALL
+        ? 22
         : SearchDimensions.WIDTHAUTO,
   }),
 });

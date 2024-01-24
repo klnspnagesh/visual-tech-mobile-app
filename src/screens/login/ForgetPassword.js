@@ -4,8 +4,9 @@ import {
   StatusBar,
   TouchableOpacity,
   KeyboardAvoidingView,
+  ScrollView,
 } from 'react-native';
-
+import { Varaitions } from '../../utils/constants';
 import LoginStyles from './LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
 import CustomText from '../../components/atoms/CustomText';
@@ -14,63 +15,68 @@ import LoginHeader from '../../components/organisms/LoginHeader';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
 import ChangePasswordModal from '../../components/organisms/ChangePasswordModal';
-const ForgetPassword = ({navigation}) => {
+import { HandleModeChange } from '../../utils/OrientationChange';
+const ForgetPassword = ({ navigation }) => {
   const [username, setUsername] = React.useState('');
   const [changePswdModalVisible, setchangePswdModalVisible] =
-  React.useState(false);
+    React.useState(false);
+  let orientation = HandleModeChange();
   return (
+    <ScrollView scrollEnabled={orientation === Varaitions.LANDSCAPE ? true : false}>
     <KeyboardAvoidingView style={LoginStyles.mainView}>
       <StatusBar
         translucent={true}
         backgroundColor={Colors.blue7}
-        barStyle="dark-content"
+        barStyle={Strings.DARKCONTENT}
       />
+        <View style={LoginStyles.container}>
+          <LoginHeader />
 
-      <LoginHeader />
-
-      <View style={LoginStyles.bodyContainer}>
-        <CustomText txtStyle={LoginStyles.welcomeText} text={Strings.WELCOME} />
-        <CustomText
-          txtStyle={LoginStyles.signintocontinue}
-          text={Strings.PLEASEFILLYOUREMAILBELOW}
-        />
-        <View />
-        <View>
-          <View style={LoginStyles.loginInputBox}>
-            <CustomTextInput
-              style={LoginStyles.customTIPswdstyle}
-              placeholder={Strings.USERNAMEEMAIL}
-              value={username}
-              inputStyle={LoginStyles.inputStyle}
-              onChangeText={text => {
-                setUsername(text);
-              }}
-              imageurl={require('../../assets/Images/user.png')}
+          <View style={LoginStyles.bodyContainer}>
+            <CustomText txtStyle={LoginStyles.welcomeText} text={Strings.WELCOME} />
+            <CustomText
+              txtStyle={LoginStyles.signintocontinue}
+              text={Strings.PLEASEFILLYOUREMAILBELOW}
             />
-          </View>
+            <View />
+            <View>
+              <View style={LoginStyles.loginInputBox}>
+                <CustomTextInput
+                  style={LoginStyles.customTIstyle}
+                  placeholder={Strings.USERNAMEEMAIL}
+                  value={username}
+                  inputStyle={LoginStyles.inputStyle}
+                  onChangeText={text => {
+                    setUsername(text);
+                  }}
+                  imageurl={require('../../assets/Images/user.png')}
+                />
+              </View>
 
-          <CustomButton
-            btnStyle={LoginStyles.resetPasswordButton}
-            text={Strings.RESETPASSWORD}
-            textStyle={LoginStyles.text}
-            onClick={() => setchangePswdModalVisible(true)}
-          />
-          <TouchableOpacity onPress={() => navigation.goBack()}>
-            <CustomText txtStyle={LoginStyles.cancelButton} text={Strings.CANCEL} />
-          </TouchableOpacity>
-          <CustomText
-            txtStyle={LoginStyles.copyRight}
-            text={Strings.COPYRIGHT}
+              <CustomButton
+                btnStyle={LoginStyles.resetPasswordButton}
+                text={Strings.RESETPASSWORD}
+                textStyle={LoginStyles.text(orientation)}
+                onClick={() => setchangePswdModalVisible(true)}
+              />
+              <TouchableOpacity onPress={() => navigation.goBack()}>
+                <CustomText txtStyle={LoginStyles.cancelButton} text={Strings.CANCEL} />
+              </TouchableOpacity>
+                <CustomText
+                  txtStyle={LoginStyles.copyRight(orientation)}
+                  text={Strings.COPYRIGHT}
+                />
+            </View>
+          </View>
+          <ChangePasswordModal
+            handlePswdModal={() => setchangePswdModalVisible(false)}
+            handleModal={changePswdModalVisible}
+            navigation={navigation}
+            when={Strings.FORGETPASSWORD}
           />
         </View>
-      </View>
-         <ChangePasswordModal
-        handlePswdModal={() => setchangePswdModalVisible(false)}
-        handleModal={changePswdModalVisible}
-        navigation={navigation}
-        when={'FORGET_PASSWORD'}
-      />
     </KeyboardAvoidingView>
+    </ScrollView>
   );
 };
 
