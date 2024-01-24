@@ -41,6 +41,7 @@ import {
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
 import EquipmentCard from '../equipment/components/EquipmentCard';
+import woresponse from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 
 const WorkFlow = ({
   route,
@@ -83,7 +84,7 @@ const WorkFlow = ({
 
   const handleCheckbox = item => {
     let AttachContentRules = [];
-    if (item.notes.workorder_workflow_step_notes.length === 0) {
+    if (item?.notes?.workorder_workflow_step_notes?.length === 0) {
       setErrorMsgVisible(!ErrorMsgVisible);
       AttachContentRules.push(EquipmentWorkFlows_Values.Note_Required);
     }
@@ -229,22 +230,32 @@ const WorkFlow = ({
     }
   }, [delworkflowId, delworkordWrkflowId, sono, workflows]);
 
-  const getWorkFlows = React.useCallback(async () => {
-    getWorkFlowsAsync(sono)
+  const getWoResponse = React.useCallback(async () => {
+    await woresponse(sono)
       .then(woresult => {
-        setworkflows(woresult?.data?.workorder_workflow);
+        setworkflows(woresult[0]);
         setLoading(false);
       })
       .catch(error => {});
   }, [sono]);
+
+  // const getWorkFlows = React.useCallback(async () => {
+  //   getWorkFlowsAsync(sono)
+  //     .then(woresult => {
+  //       setworkflows(woresult?.data?.workorder_workflow);
+  //       setLoading(false);
+  //     })
+  //     .catch(error => {});
+  // }, [sono]);
 
   useFocusEffect(
     React.useCallback(() => {
       setServiceId('');
       setEquipmentId('');
       setWorkflowId('');
-      getWorkFlows();
-    }, [getWorkFlows]),
+      getWoResponse();
+      // getWorkFlows();
+    }, [getWoResponse]),
   );
 
   function chunkArray(arr, size) {

@@ -202,7 +202,7 @@ const woresponse = async sono => {
           content_note: wostepitem.content_note || '',
           attachment_list: '',
         });
-
+        console.log(notesDetails, 'line205');
         workflow_steps.push({
           workflow_step_id: workflowsteps.step_id,
           workflow_id: workflowsteps.workflow_id,
@@ -237,7 +237,10 @@ const woresponse = async sono => {
           content_note: wostepitem.content_note,
           choice_result: wostepitem.choice_result,
           required: workflowsteps.step_required === 1 ? true : false,
-          resallowNote: notesDetails.length > 0 ? true : false,
+          resallowNote:
+            notesDetails.workorder_workflow_step_notes.length > 0
+              ? true
+              : false,
           resallowAttachment: attachmentDetails.length > 0 ? true : false,
           resallowCustomerView: true,
         });

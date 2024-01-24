@@ -176,7 +176,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                   </View>
                 </TouchableOpacity>
                 <View style={styles.versionView}>
-                  <Text style={styles.profileInfo}>App Version 22.01.2024</Text>
+                  <Text style={styles.profileInfo}>App Version 23.01.2024</Text>
                 </View>
 
                 {/* <TouchableOpacity>

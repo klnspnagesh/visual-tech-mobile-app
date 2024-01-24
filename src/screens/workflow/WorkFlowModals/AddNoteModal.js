@@ -34,8 +34,8 @@ const AddNoteModal = ({
   const workordworkFlowId = Item.work_order_workflow_id;
   const [discription, setDiscription] = React.useState(
     Item?.notes?.workorder_workflow_step_notes?.length > 0 &&
-      Item?.notes?.workorder_workflow_step_notes[0].notes !== undefined
-      ? Item?.notes?.workorder_workflow_step_notes[0].notes
+      Item?.notes?.workorder_workflow_step_notes[0] !== undefined
+      ? Item?.notes?.workorder_workflow_step_notes[0]
       : '',
   );
   const [isvalid, setisvalid] = React.useState(false);
@@ -50,8 +50,8 @@ const AddNoteModal = ({
   const handleCancel = () => {
     setDiscription(
       Item?.notes?.workorder_workflow_step_notes?.length > 0 &&
-        Item?.notes?.workorder_workflow_step_notes[0].notes !== undefined
-        ? Item?.notes?.workorder_workflow_step_notes[0].notes
+        Item?.notes?.workorder_workflow_step_notes[0] !== undefined
+        ? Item?.notes?.workorder_workflow_step_notes[0]
         : '',
     );
     handleAddNoteModal();
@@ -86,27 +86,31 @@ const AddNoteModal = ({
             companyId, //company
             Input,
           );
+          console.log(res, 'line899', ItemObj.notes);
           if (res?.success) {
             if (ItemObj.notes.workorder_workflow_step_notes.length === 0) {
               ItemObj.notes.workorder_workflow_step_notes = [];
               ItemObj.notes.workorder_workflow_step_notes.push(res?.data);
             } else {
-              ItemObj.notes.workorder_workflow_step_notes[0].notes =
-                trimmedDescription;
+              console.log(trimmedDescription, 'trimmedDescription');
+              ItemObj.notes.workorder_workflow_step_notes[0] = Input;
             }
 
             note_id = res?.data?.id;
             // ItemObj.notes.workorder_workflow_step_notes[0].id = note_id;
             setisvalid(false);
 
-            handleAddedNote(res.data);
+            handleAddedNote(res.data, ItemObj);
             handleAddNoteModal();
             // setDiscription('');
           } else {
             setisvalid(true);
             seterrTxt(res.reason);
           }
-        } catch (err) {}
+        } catch (err) {
+          console.log(err, 'consoleErr');
+        }
+      } else {
       }
 
       const notesFinalArray = await getnotesDetails(

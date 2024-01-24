@@ -167,6 +167,7 @@ const WorkFlowSteps = ({
     // Item.notes.content = val.content;
     Item.resallowNote = true;
     // setShowNotes(true);
+    console.log(Item, 'line170');
     setlocaldbnotes(Item.notes.workorder_workflow_step_notes);
   };
 
@@ -1214,7 +1215,7 @@ const WorkFlowSteps = ({
                   </TouchableOpacity>
                   {/* )} */}
                   <View>
-                    {localdbnotes.length === 0 ? (
+                    {localdbnotes?.length === 0 ? (
                       <TouchableOpacity
                         onPress={() => {
                           sethandleAddNoteModalVisible(true, item);
