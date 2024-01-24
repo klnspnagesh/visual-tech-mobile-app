@@ -1,15 +1,15 @@
 import React from 'react';
-
 import {View, Image} from 'react-native';
-
 import LoginStyles from '../../screens/login/LoginStyles';
+import { HandleModeChange } from '../../utils/OrientationChange';
 
 export default function LoginHeader() {
+  let orientation = HandleModeChange();
   return (
-    <View style={LoginStyles.logoContainer}>
+    <View style={LoginStyles.logoContainer(orientation)}>
       <Image
         source={require('../../assets/Images/nlogo.png')}
-        style={LoginStyles.logoImg}
+        style={LoginStyles.logoImg(orientation)}
       />
     </View>
   );

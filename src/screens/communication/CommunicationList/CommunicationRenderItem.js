@@ -1,7 +1,7 @@
-import {Text, TouchableOpacity, View, Image} from 'react-native';
+import { Text, TouchableOpacity, View, Image } from 'react-native';
 import React from 'react';
 import moment from 'moment/moment';
-import {CommunicationRenderItemStyle} from './CommunicationRenderItemStyle';
+import { CommunicationRenderItemStyle } from './CommunicationRenderItemStyle';
 import {
   CHATSCREEN,
   CHATSEP,
@@ -15,14 +15,14 @@ import {
   LAST_MESSAGE_IS_VIDEO,
   VIDEO_FILE,
 } from '../../../utils/constants';
-import {SubNavigation} from '../../../navigation/SubNavigation';
-import {YEARMONTHDATE} from '../../../utils/Values';
+import { SubNavigation } from '../../../navigation/SubNavigation';
+import { YEARMONTHDATE } from '../../../utils/Values';
 
 const USER_ICON = require('../../../assets/Images/UserCircle.png');
 const CHAT_ICON = require('../../../assets/Images/FocussedChat.png');
 const EMAIL_ICON = require('../../../assets/Images/EmailIcon.png');
 
-const CommunicationRenderItem = ({navigation, item, page}) => {
+const CommunicationRenderItem = ({ navigation, item, page }) => {
   const [author, setAuthor] = React.useState('');
   const [lastMsg, setLastMsg] = React.useState('');
   const getlastMessageOfConv = React.useCallback(messages => {
@@ -118,6 +118,7 @@ const CommunicationRenderItem = ({navigation, item, page}) => {
                       resizeMode={CommunicationRenderItem_Values.Resize_Mode}
                     />
                     <Text
+                      numberOfLines={1}
                       style={
                         CommunicationRenderItemStyle.authorText
                       }>{`${item.subject}`}</Text>
@@ -163,24 +164,26 @@ const CommunicationRenderItem = ({navigation, item, page}) => {
                       resizeMode={CommunicationRenderItem_Values.Resize_Mode}
                     />
                     <Text
-                      style={
-                        CommunicationRenderItemStyle.authorText
-                      }>{`${lastMsg}`}</Text>
+                      numberOfLines={1}
+                      style={[
+                        CommunicationRenderItemStyle.authorText,
+                        CommunicationRenderItemStyle.authorTextWidth,
+                      ]}>{`${lastMsg}`}</Text>
                   </View>
                 </View>
                 <View style={CommunicationRenderItemStyle.openChatButton}>
                   <Text style={CommunicationRenderItemStyle.authorText}>
                     {item.lastMessage === undefined
                       ? moment(item?.date).format(YEARMONTHDATE.MMDDYYYY) +
-                        '-' +
-                        moment(item?.date).format(YEARMONTHDATE.HHMMA)
+                      '-' +
+                      moment(item?.date).format(YEARMONTHDATE.HHMMA)
                       : moment(item.lastMessage.dateCreated).format(
-                          YEARMONTHDATE.MMDDYYYY,
-                        ) +
-                        '-' +
-                        moment(item.lastMessage.dateCreated).format(
-                          YEARMONTHDATE.HHMMA,
-                        )}
+                        YEARMONTHDATE.MMDDYYYY,
+                      ) +
+                      '-' +
+                      moment(item.lastMessage.dateCreated).format(
+                        YEARMONTHDATE.HHMMA,
+                      )}
                   </Text>
                 </View>
               </View>

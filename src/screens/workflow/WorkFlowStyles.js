@@ -8,8 +8,9 @@ import {
   alignProps,
   JustifyContentProps,
   FontWeight,
+  SearchDimensions,
 } from '../../utils/Values';
-import {WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
+import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
 
 export const WorkFlowStyles = StyleSheet.create({
   mainView: {
@@ -279,7 +280,6 @@ export const WorkFlowStyles = StyleSheet.create({
   stepcheckmarkView: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
-
     marginBottom: 3,
   },
   checkMark: {
@@ -459,6 +459,12 @@ export const WorkFlowStyles = StyleSheet.create({
     marginTop: 5,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
   },
+  onelineText: {
+    fontSize: 14,
+    textAlign: alignProps.ITEMSCENTER,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    paddingVertical: 10,
+  },
   selected: {
     fontSize: 14,
     textAlign: alignProps.ITEMSCENTER,
@@ -507,28 +513,28 @@ export const WorkFlowStyles = StyleSheet.create({
     marginLeft: 3,
     marginTop: 8,
   },
-  yesnobtn: {fontSize: 20, color: Colors.PICKERCALENDER},
+  yesnobtn: {fontSize: 20, color: Colors.COLORSTEPS},
   btnstyle: {marginTop: 8},
   btnWrapStyle: {marginLeft: 10},
   topview: {marginTop: 5},
-  topradio: {marginTop: 8},
+  topradio: {marginTop: 8, justifyContent: JustifyContentProps.SPACEEVENLY},
   btnstyle2: {
     marginTop: 3,
     width: 100,
     height: 100,
   },
   res: {paddingHorizontal: 8, marginTop: 1},
-  labelview: {fontSize: 20, color: Colors.PICKERCALENDER},
+  labelview: {fontSize: 20, color: Colors.COLORSTEPS},
   btnWrap: {marginLeft: 10},
-  yesRadiobtn: {
+  yesRadiobtn: orientation => ({
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     borderWidth: 1,
     borderColor: Colors.gray4,
     marginLeft: 5,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    borderRadius: 4,
     backgroundColor: Colors.bgColor,
-  },
+    borderRadius: 4,
+    width:
+      orientation === Varaitions.LANDSCAPE ? 400 : SearchDimensions.WIDTHAUTO,
+  }),
 });

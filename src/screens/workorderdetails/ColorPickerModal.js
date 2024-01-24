@@ -16,12 +16,14 @@ import {
   JustifyContentProps,
   FlexProps,
   ModalPositions,
+  SearchDimensions,
 } from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
 import CustomButton from '../../components/atoms/CustomButton';
-import {WINDOWWIDTH} from '../../utils/constants';
+import {Varaitions, WINDOWWIDTH} from '../../utils/constants';
 import {BitMapColorPicker as ColorPicker} from 'react-native-bitmap-color-picker';
+import { HandleModeChange } from '../../utils/OrientationChange';
 
 const ColorPickerModal = ({
   handlecolorModal,
@@ -31,6 +33,7 @@ const ColorPickerModal = ({
 }) => {
   const [oldColor, setOldColor] = React.useState(Colors.gray_7);
   const colorPickerRef = React.useRef(null);
+  let orientation = HandleModeChange();
 
   const changeColor = (colorRgb, resType) => {
     if (resType === Strings.END) {
@@ -61,7 +64,7 @@ const ColorPickerModal = ({
         <TouchableOpacity onPress={handlecolorModal} style={styles.modalfirst}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback style={styles.pswdmodalView}>
-              <View style={styles.pswdmodalView}>
+              <View style={styles.pswdmodalView(orientation)}>
                 <View style={[styles.viewTxt]}>
                   <View style={[styles.inputStyle2]}>
                     <ColorPicker
@@ -88,14 +91,12 @@ const ColorPickerModal = ({
                       text={Strings.SAVE}
                       textStyle={styles.buttonText}
                       onClick={handleSaveColor}
-                      // onClick={() => setIsSelected(true)}
                     />
                     <CustomButton
                       btnStyle={styles.customButton2}
                       text={Strings.CANCEL}
                       textStyle={styles.buttonText2}
                       onClick={handleCancelColor}
-                      // onClick={handlecolorModal}
                     />
                   </View>
                 </View>
@@ -112,7 +113,6 @@ export default ColorPickerModal;
 const styles = StyleSheet.create({
   modalfirst: {
     flex: 1,
-
     backgroundColor: Colors.modalbgColor,
   },
   headertext: {
@@ -124,14 +124,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: paddingValues.PADDING_10,
     textAlign: alignProps.ITEMSCENTER,
   },
-  pswdmodalView: {
+  pswdmodalView:(orientation)=>({
     margin: 20,
-    marginTop: 300,
+    marginTop: orientation === Varaitions.LANDSCAPE ? 0 : 300,
     backgroundColor: Colors.white,
     height: 330,
     width: (WINDOWWIDTH * 75) / 100,
     borderRadius: 4,
-  },
+  }),
   textdesc: {
     fontSize: FontsValues.SEMISMALL,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
   },
   customButton: {
     marginTop: 10,
-    width: '40%',
+    width: SearchDimensions.WIDTH40,
     alignSelf: alignProps.ITEMSCENTER,
     backgroundColor: Colors.black3,
     height: 35,
@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
   },
   customButton2: {
     marginTop: 10,
-    width: '40%',
+    width: SearchDimensions.WIDTH40,
     alignSelf: alignProps.ITEMSCENTER,
     backgroundColor: Colors.white,
     height: 35,
@@ -191,7 +191,7 @@ const styles = StyleSheet.create({
   inptstyle: {
     marginTop: 4,
     height: 30,
-    width: '95%',
+    width: SearchDimensions.WIDTH95,
     borderColor: Colors.shadow,
     borderWidth: 1,
     borderRadius: 5,

@@ -10,9 +10,12 @@ import {
   JustifyContentProps,
   FlexProps,
   FontWeight,
+  UpdateAppModal,
+  SearchDimensions,
+  ModalPositions,
 } from '../../../../utils/Values';
-import {WINDOWHEIGHT} from '../../../../utils/constants';
-const windowWidth = Dimensions.get('window').width;
+import {Varaitions, WINDOWHEIGHT} from '../../../../utils/constants';
+const windowWidth = Dimensions.get(Varaitions.WINDOW).width;
 
 export const SelectDateModalStyles = StyleSheet.create({
   mainView: {
@@ -29,7 +32,7 @@ export const SelectDateModalStyles = StyleSheet.create({
   modalView: {
     margin: 20,
     backgroundColor: Colors.white,
-    marginTop: '23%',
+    marginTop: UpdateAppModal.MARGNTOP23,
     shadowColor: Colors.shadow,
     height: CustModal.HEIGHT2,
     width: CustModal.WIDTH,
@@ -42,9 +45,9 @@ export const SelectDateModalStyles = StyleSheet.create({
     elevation: 5,
     borderRadius: 2,
   },
-  dateModalView: {
+  dateModalView:(orientation)=>({
     backgroundColor: Colors.white,
-    marginTop: (WINDOWHEIGHT * 32) / 100,
+    marginTop: orientation === Varaitions.LANDSCAPE ? 100 : (WINDOWHEIGHT * 32) / 100,
     shadowColor: Colors.shadow,
     height: CustModal.HEIGHT2,
     width: CustModal.WIDTH,
@@ -52,7 +55,7 @@ export const SelectDateModalStyles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 5,
     borderRadius: 4,
-  },
+  }),
   ImageGalleryView: {
     padding: paddingValues.PADDING_10,
     flexDirection: FlexProps.DIRECTIONROW,
@@ -88,12 +91,12 @@ export const SelectDateModalStyles = StyleSheet.create({
     marginTop: 2,
   },
   footerView: {
-    width: '100%',
+    width: SearchDimensions.WIDTH100,
     height: 35,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignItems: alignProps.ITEMSCENTER,
-    position: 'absolute',
+    position: ModalPositions.ABSOLUTE,
     top: 10,
   },
   callView: {
@@ -163,7 +166,7 @@ export const SelectDateModalStyles = StyleSheet.create({
   dateModalCloseIcon: {
     marginTop: 3,
     marginRight: 10,
-    backgroundColor: '#d2d6d3',
+    backgroundColor: Colors.D2D6D3,
     height: 20,
     width: 20,
     borderRadius: 10,
@@ -171,7 +174,7 @@ export const SelectDateModalStyles = StyleSheet.create({
   dateModalCloseIconStyle: {alignSelf: JustifyContentProps.CONTENTCENTER},
   startView: {flex: 1, alignSelf: JustifyContentProps.CONTENTCENTER},
   startSubView: {
-    marginLeft: '4%',
+    marginLeft: UpdateAppModal.MARGNLEFT,
     flexDirection: FlexProps.DIRECTIONROW,
     marginTop: 10,
   },
@@ -214,7 +217,7 @@ export const SelectDateModalStyles = StyleSheet.create({
     fontWeight: FontWeight.BOLD,
     color: Colors.INBLACK,
   },
-  endTuchView: {marginLeft: '7%'},
+  endTuchView: {marginLeft: UpdateAppModal.MARGNLEFT7},
   endTuch: {
     marginTop: 9,
     paddingHorizontal: 15,
