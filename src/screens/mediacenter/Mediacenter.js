@@ -300,7 +300,7 @@ const Mediacenter = ({route, navigation}) => {
                   <View style={Workorderstyles.imagesView}>
                     {galleryAttachments?.length > 0 && (
                       <View style={Workorderstyles.apiImage}>
-                        {galleryAttachments?.slice(0, 6).map((items, index) => (
+                        {galleryAttachments?.map((items, index) => (
                           <View style={styles.galleryView} key={index}>
                             <TouchableOpacity
                               onPress={() => NavigateToImage(items, index)}>
@@ -312,19 +312,6 @@ const Mediacenter = ({route, navigation}) => {
                             </TouchableOpacity>
                           </View>
                         ))}
-                        <View>
-                          {galleryAttachments?.length > 6 &&
-                            !imageViewExpanded && (
-                              <TouchableOpacity
-                                onPress={() => setimageViewExpanded(true)}
-                                style={Workorderstyles.newView}>
-                                <Image
-                                  source={require('../../assets/Images/elipsehorizontal.png')}
-                                  style={Workorderstyles.mediaimgthreedots}
-                                />
-                              </TouchableOpacity>
-                            )}
-                        </View>
                       </View>
                     )}
                   </View>
@@ -408,7 +395,7 @@ const Mediacenter = ({route, navigation}) => {
                   <View style={Workorderstyles.imagesView}>
                     {docAttachments?.length > 0 && (
                       <View style={Workorderstyles.apiImage}>
-                        {docAttachments.slice(0, 6).map((docitem, index) => (
+                        {docAttachments.map((docitem, index) => (
                           <View style={styles.documentView} key={index}>
                             <TouchableOpacity
                               onPress={() => NavigateToImage(docitem, index)}>
@@ -420,18 +407,6 @@ const Mediacenter = ({route, navigation}) => {
                             </TouchableOpacity>
                           </View>
                         ))}
-                        <View>
-                          {docAttachments?.length > 6 && !docViewExpanded && (
-                            <TouchableOpacity
-                              onPress={() => setdocViewExpanded(true)}
-                              style={Workorderstyles.newView}>
-                              <Image
-                                source={require('../../assets/Images/elipsehorizontal.png')}
-                                style={Workorderstyles.mediaimgthreedots}
-                              />
-                            </TouchableOpacity>
-                          )}
-                        </View>
                       </View>
                     )}
                   </View>

@@ -237,8 +237,8 @@ const Library = ({route, navigation}) => {
                       <Icon
                         name={
                           pExpanded === true
-                            ? IconNames.CHEVRONDOWN
-                            : IconNames.CHEVRONFORWARD
+                            ? IconNames.CHEVRONUPOUTLINE
+                            : IconNames.CHEVRONDOWN
                         }
                         size={IconSizes.SMALL}
                         color={Colors.shadow}
@@ -274,8 +274,8 @@ const Library = ({route, navigation}) => {
                       <Icon
                         name={
                           GalleryExpanded === true
-                            ? IconNames.CHEVRONDOWN
-                            : IconNames.CHEVRONFORWARD
+                            ? IconNames.CHEVRONUPOUTLINE
+                            : IconNames.CHEVRONDOWN
                         }
                         size={IconSizes.SMALL}
                         color={Colors.shadow}
@@ -293,7 +293,7 @@ const Library = ({route, navigation}) => {
                   <View style={Workorderstyles.imagesView}>
                     {galleryAttachments?.length > 0 && (
                       <View style={Workorderstyles.apiImage}>
-                        {galleryAttachments?.slice(0, 5).map((data, index) => (
+                        {galleryAttachments?.map((data, index) => (
                           <View
                             style={Workorderstyles.mediaimageLeft}
                             key={index}>
@@ -314,19 +314,6 @@ const Library = ({route, navigation}) => {
                             </TouchableOpacity>
                           </View>
                         ))}
-                        {/* <View>
-                          {galleryAttachments?.length > 5 &&
-                            !imageViewExpanded && (
-                              <TouchableOpacity
-                                onPress={() => setimageViewExpanded(true)}
-                                style={Workorderstyles.newView}>
-                                <Image
-                                  source={require('../../assets/Images/elipsehorizontal.png')}
-                                  style={Workorderstyles.mediaimgthreedots}
-                                />
-                              </TouchableOpacity>
-                            )}
-                        </View> */}
                       </View>
                     )}
                   </View>
@@ -399,8 +386,8 @@ const Library = ({route, navigation}) => {
                       <Icon
                         name={
                           dExpanded === true
-                            ? IconNames.CHEVRONDOWN
-                            : IconNames.CHEVRONFORWARD
+                            ? IconNames.CHEVRONUPOUTLINE
+                            : IconNames.CHEVRONDOWN
                         }
                         size={IconSizes.SMALL}
                         color={Colors.shadow}
@@ -418,7 +405,7 @@ const Library = ({route, navigation}) => {
                   <View style={Workorderstyles.imagesView}>
                     {docAttachments?.length > 0 && (
                       <View style={Workorderstyles.apiImage}>
-                        {docAttachments.slice(0, 5).map((data, index) => (
+                        {docAttachments.map((data, index) => (
                           <View
                             style={Workorderstyles.mediaimageLeft}
                             key={index}>
@@ -431,18 +418,6 @@ const Library = ({route, navigation}) => {
                             </TouchableOpacity>
                           </View>
                         ))}
-                        <View>
-                          {docAttachments?.length > 5 && !imageViewExpanded && (
-                            <TouchableOpacity
-                              onPress={() => setimageViewExpanded(true)}
-                              style={Workorderstyles.newView}>
-                              <Image
-                                source={require('../../assets/Images/elipsehorizontal.png')}
-                                style={Workorderstyles.mediaimgthreedots}
-                              />
-                            </TouchableOpacity>
-                          )}
-                        </View>
                       </View>
                     )}
                   </View>

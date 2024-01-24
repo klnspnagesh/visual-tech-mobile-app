@@ -410,7 +410,7 @@ const Workorderstyles = StyleSheet.create({
     width: 22,
     marginTop: 2,
   },
-  apiImage: {flex: 1, flexDirection: FlexProps.DIRECTIONROW},
+  apiImage: {flex: 1, flexDirection: FlexProps.DIRECTIONROW, flexWrap: 'wrap'},
   libraryIcon: {
     height: 22,
     width: 11,
