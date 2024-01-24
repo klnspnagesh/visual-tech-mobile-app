@@ -1,12 +1,12 @@
-import {Dimensions, StyleSheet} from 'react-native';
+import {StyleSheet} from 'react-native';
 import {FontsFamily, FontsValues, CustModal, FlexProps, alignProps, SearchDimensions} from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {COM_TAB} from '../../../utils/constants';
-import { Varaitions } from '../../../utils/constants';
 
 /** below line is useful for another functionality dont remove it */
+// import { Varaitions } from '../../../utils/constants';
 // const windowWidth = Dimensions.get('window').width;
-const windowHeight = Dimensions.get(Varaitions.WINDOW).height;
+// const windowHeight = Dimensions.get(Varaitions.WINDOW).height;
 
 export const CommunicationRenderItemStyle = StyleSheet.create({
   openchatText: {
@@ -24,6 +24,9 @@ export const CommunicationRenderItemStyle = StyleSheet.create({
     fontSize: FontsValues.SEMISMALL,
     color: Colors.details,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
+  },
+  authorTextWidth:{
+    width: SearchDimensions.WIDTH60,
   },
   margView: {marginTop: 2},
   secRowAlign: {flexDirection: FlexProps.DIRECTIONROW, alignItems: alignProps.ITEMSCENTER},
@@ -67,11 +70,11 @@ export const CommunicationRenderItemStyle = StyleSheet.create({
     width: CustModal.CALLCHATLOCHEIGHT,
     borderBottomWidth: 1,
     borderColor: Colors.gray4,
-    paddingBottom:6,
+    paddingBottom:8,
   },
   coversationCardView: page => ({
     marginBottom: 10,
-    height: (windowHeight * 5) / 100,
+    height: 50,
     alignSelf: alignProps.ITEMSCENTER,
     paddingHorizontal: page === COM_TAB ? 10 : 5,
     justifyContent: alignProps.ITEMSCENTER,

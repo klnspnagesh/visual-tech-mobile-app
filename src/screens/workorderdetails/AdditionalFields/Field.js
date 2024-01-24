@@ -18,7 +18,7 @@ const Field = ({field}) => {
  let orientation = HandleModeChange();
   return (
     <View style={styles.autoLayout}>
-      <View style={styles.extraField}>
+      <View style={styles.extraField(orientation)}>
         <Text style={styles.subTitle} numberOfLines={3}>
           {field?.name}
         </Text>
@@ -43,8 +43,8 @@ const styles = StyleSheet.create({
     width: SearchDimensions.WIDTH100,
     height: 40,
   },
-  extraField:{
-    width: SearchDimensions.WIDTHORIENTATION,
+  extraField:(orientation)=>({
+    width: orientation === Varaitions.LANDSCAPE ? SearchDimensions.WIDTH25 : SearchDimensions.WIDTHORIENTATION,
     height: 64,
     fontFamily: FontsFamily.SOFIAPRO,
     fontWeight: FontWeight.WEIGHT_400,
@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     letterSpacing: 0.01,
     color: Colors.details,
-  },
+  }),
   selfTextField: {
     display: JustifyContentProps.FLEX,
     flexDirection: FlexProps.DIRECTIONROW,
@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     letterSpacing: 0.01,
     paddingLeft:12,
-    width: orientation === Varaitions.LANDSCAPE ? SearchDimensions.WIDTH70 : SearchDimensions.WIDTH50,
+    width: orientation === Varaitions.LANDSCAPE ? SearchDimensions.WIDTH75 : SearchDimensions.WIDTH50,
     height: 33,
     textAlign: UpdateAppModal.LEFT,
   }),

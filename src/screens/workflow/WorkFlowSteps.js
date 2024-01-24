@@ -1878,7 +1878,7 @@ const WorkFlowSteps = ({
                 <TouchableOpacity
                   key={i}
                   onPress={() => handleRadioYesNoButtonPress(obj.choice_id)}>
-                  <View style={WorkFlowStyles.yesRadiobtn}>
+                  <View style={WorkFlowStyles.yesRadiobtn(orientation)}>
                     <RadioButton labelVertical={true} key={i}>
                       <RadioButtonInput
                         obj={obj}

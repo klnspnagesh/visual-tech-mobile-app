@@ -8,8 +8,9 @@ import {
   alignProps,
   JustifyContentProps,
   FontWeight,
+  SearchDimensions,
 } from '../../utils/Values';
-import {WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
+import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
 
 export const WorkFlowStyles = StyleSheet.create({
   mainView: {
@@ -517,7 +518,7 @@ export const WorkFlowStyles = StyleSheet.create({
   btnstyle: {marginTop: 8},
   btnWrapStyle: {marginLeft: 10},
   topview: {marginTop: 5},
-  topradio: {marginTop: 8},
+  topradio: {marginTop: 8,justifyContent: JustifyContentProps.SPACEEVENLY},
   btnstyle2: {
     marginTop: 3,
     width: 100,
@@ -526,14 +527,14 @@ export const WorkFlowStyles = StyleSheet.create({
   res: {paddingHorizontal: 8, marginTop: 1},
   labelview: {fontSize: 20, color: Colors.COLORSTEPS},
   btnWrap: {marginLeft: 10},
-  yesRadiobtn: {
+  yesRadiobtn:(orientation)=>({
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     borderWidth: 1,
     borderColor: Colors.gray4,
     marginLeft: 5,
-    alignSelf:alignProps.FLEXSTART,
     backgroundColor: Colors.bgColor,
     borderRadius: 4,
-  },
+    width: orientation === Varaitions.LANDSCAPE ? 400 : SearchDimensions.WIDTHAUTO,
+  }),
 });
