@@ -249,16 +249,27 @@ const WoList = ({item, params, navigation}) => {
             <View style={Workorderstyles.addressView}>
               <Text style={Workorderstyles.reqDate}>
                 {' '}
-                {item?.Customer?.address?.street_1}
+                {item?.Customer?.address?.street_1
+                  ? `${item.Customer.address.street_1}, `
+                  : ''}
+                {item?.Customer?.address?.city
+                  ? `${item.Customer.address.city}, `
+                  : ''}
+                {item?.Customer?.address?.state
+                  ? `${item.Customer.address.state}, `
+                  : ''}
+                {item?.Customer?.address?.zip
+                  ? `${item.Customer.address.zip}`
+                  : ''}
               </Text>
             </View>
 
             <View style={Workorderstyles.statusMainView}>
-              <View style={Workorderstyles.reqDateView}>
+              <View style={Workorderstyles.reqDate}>
                 <CustomText
                   txtStyle={Workorderstyles.reqDate}
                   text={moment(item.request_date).format(
-                    YEARMONTHDATE.MMDDYYYY,
+                    'h:mm A [on] MM/DD/YY',
                   )}
                 />
               </View>
