@@ -22,10 +22,12 @@ export const CommunicationsStyles = StyleSheet.create({
     flex: 1,
   },
   actionButtonIcon: {
-    width: 19,
-    height: 19,
+    width: 20,
+    height: 20,
+    gap: 10,
     color: Colors.white,
     resizeMode: 'contain',
+
     tintColor: Colors.white,
   },
 });

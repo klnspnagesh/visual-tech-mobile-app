@@ -242,7 +242,6 @@ const EquipmentWorkFlows = ({
       }
     }
   }, [delworkflowId, delworkordWrkflowId, sono, workflows]);
-
   useFocusEffect(
     React.useCallback(() => {
       setServiceId('');

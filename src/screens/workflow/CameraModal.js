@@ -32,7 +32,6 @@ const CameraModal = ({
       setLoading(true); // Show loader
       await takePicture(camera);
     } catch (error) {
-      console.error('Error capturing photo:', error);
     } finally {
       setLoading(false); // Hide loader regardless of success or failure
     }

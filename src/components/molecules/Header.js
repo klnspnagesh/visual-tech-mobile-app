@@ -24,7 +24,7 @@ import {Varaitions} from '../../utils/constants';
 //   removeUserFromStorageAsync,
 // } from '../../services/LocalStorage';
 import {HandleModeChange} from '../../utils/OrientationChange';
-const SettingsIcon = require('../../assets/Images/Vectorsettings.png');
+const SettingsIcon = require('../../assets/Images/settings.png');
 const GlobalSearchIcon = require('../../assets/Images/GlobalSearch.png');
 const BackArrowIcon = require('../../assets/Images/BackArrow.png');
 //This code is required for offline sync
@@ -95,7 +95,7 @@ const Header = ({
         }}>
         <CustomIcon
           imageUrl={GlobalSearchIcon}
-          imageStyle={styles.settingsIcon(IconWidth, IconHeight)}
+          imageStyle={{height: 23, width: 23}}
         />
       </TouchableOpacity>
     );
@@ -109,15 +109,17 @@ const Header = ({
             <TouchableOpacity onPress={() => navigation.goBack()}>
               <CustomIcon
                 imageUrl={BackArrowIcon}
-                imageStyle={styles.settingsIcon(23, 23)}
+                imageStyle={styles.settingsIcon(22, 22)}
               />
             </TouchableOpacity>
           ) : (
             <TouchableOpacity onPress={() => setSettingsModalVisible(true)}>
-              <CustomIcon
-                imageUrl={SettingsIcon}
-                imageStyle={styles.settingsIcon(IconWidth, IconHeight)}
-              />
+              <View style={{}}>
+                <CustomIcon
+                  imageUrl={SettingsIcon}
+                  imageStyle={{height: 26, width: 26}}
+                />
+              </View>
             </TouchableOpacity>
           )}
         </View>

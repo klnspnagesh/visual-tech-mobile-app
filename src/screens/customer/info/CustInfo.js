@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React from 'react';
 import {
   View,
   Text,
@@ -7,7 +7,6 @@ import {
   Image,
   Linking,
   Alert,
-  StyleSheet,
 } from 'react-native';
 import {
   Collapse,
@@ -16,9 +15,6 @@ import {
 } from 'accordion-collapse-react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {WoDetailsStyles} from './CustInfoStyles';
-import {getUserFromStorageAsync} from '../../../services/LocalStorage';
-import {getWorkorderDetailsasync} from '../../../services/WorkOrderService';
-import Loader from '../../../utils/Loader';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
 import {CustomerProperties, STATIC_EMIAL} from '../../../utils/constants';
@@ -28,34 +24,23 @@ import {
   FontsFamily,
   IconNames,
   FlexProps,
-  JustifyContentProps,
-  FontsValues,
-  alignProps,
 } from '../../../utils/Values';
 import Search from '../../workorder/search/Search';
 import {WINDOWWIDTH} from '../../../utils/constants';
 import {searchEquipmentFilter} from '../../../utils/SearchUtils';
 import WorkorderList from '../../workorder/workorder/WorkorderList';
 import AdditionalFields from '../../workorderdetails/AdditionalFields/AdditionalFields';
-import {AdditionalFieldsFakeFios} from '../../../fakefios/response_1690976881150';
 import EquipmentCard from '../../equipment/components/EquipmentCard';
-import {TextInput} from 'react-native-paper';
 
 const CustInfo = ({route, navigation, data}) => {
-  console.log(data, 'totaldata');
-  const [WoData, setWoData] = useState(null);
   const [DetailsExpanded, setDetailsExpanded] = React.useState(false);
   const [NotesExpanded, setNotesExpanded] = React.useState(false);
   const [EquipmentsExpanded, setEquipmentsExpanded] = React.useState(false);
-  const [AdditionalFieldsExpanded, setAdditionalFieldsExpanded] =
-    React.useState(false);
   const [CommunicationsExpanded, setCommunicationsExpanded] =
     React.useState(false);
   const [TechniciansExpanded, setTechniciansExpanded] = React.useState(false);
-  const [workOrderList, setWorkOrderList] = React.useState([]);
   const [woListforFilter, setWoListforFilter] = React.useState([]);
   const [search, setSearch] = React.useState('');
-  const [loading, setLoading] = React.useState(true);
   const [info, setInfo] = React.useState('');
   const [contact, setContact] = React.useState('');
   const [previousWorkordersCust, setPreviousWorkordersCust] =
@@ -63,7 +48,7 @@ const CustInfo = ({route, navigation, data}) => {
   const [CustomerEquipments, setCustomerEquipments] = React.useState('');
   const [additionalFields, setAdditionalFields] = React.useState(false);
   const [FieldValues, setFieldValues] = React.useState(false);
-  const [userId, setuserId] = React.useState('');
+  const [userId] = React.useState('');
 
   const funExpand = item => {
     switch (item) {
@@ -100,17 +85,6 @@ const CustInfo = ({route, navigation, data}) => {
     );
   };
 
-  // const getWorkOrdersDetails = React.useCallback(async () => {
-  //   setLoading(true);
-  //   const user = await getUserFromStorageAsync(Strings.EMPID);
-  //   setuserId(user);
-  //   const res = await getWorkorderDetailsasync(1752, user, 63);
-  //   setWorkOrderList(res?.WorkOrderDetails?.equipments);
-  //   setWoListforFilter(res?.WorkOrderDetails?.equipments);
-  //   setWoData(res);
-  //   setLoading(false);
-  // }, []);
-
   const getCustomerWoList = React.useCallback(async () => {
     // setLoading(true);
     setInfo(data);
@@ -124,30 +98,8 @@ const CustInfo = ({route, navigation, data}) => {
 
   React.useEffect(() => {
     setSearch('');
-    // getWorkOrdersDetails();
     getCustomerWoList();
   }, [getCustomerWoList]);
-
-  function chunkArray(arr, size) {
-    const chunkedArr = [];
-    let index = 0;
-
-    while (index < arr.length) {
-      const chunk = arr.slice(index, index + size);
-      chunkedArr.push(chunk);
-      index += size;
-    }
-
-    return chunkedArr;
-  }
-
-  // if (!WoData) {
-  //   return (
-  //     <View style={WoDetailsStyles.loaderView}>
-  //       <Loader />
-  //     </View>
-  //   );
-  // }
 
   const openEmailApp = () => {
     const email = STATIC_EMIAL;
@@ -494,19 +446,5 @@ const CustInfo = ({route, navigation, data}) => {
     </ScrollView>
   );
 };
-const styles = StyleSheet.create({
-  addFieldsText: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.MEDIUM,
-    color: Colors.shadow,
-    paddingLeft: 6,
-  },
-  addFieldsView: {marginTop: 2, flexDirection: FlexProps.DIRECTIONROW},
-  iconStyle: {marginTop: 4, marginRight: 7},
-  mainView: {
-    flex: 1,
-    flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEBETWEEN,
-  },
-});
+
 export default CustInfo;

@@ -29,7 +29,6 @@ const EquipmentCard = ({item, index, woId, uId, route}) => {
   const [equipmentId, setEquipmentId] = React.useState('');
   const [serviceId, setServiceId] = React.useState('');
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
-  console.log('LoggerNew', route);
 
   const handlerLongClick = tag => {
     setDeleteTagModalVisible(true);
@@ -78,6 +77,7 @@ const EquipmentCard = ({item, index, woId, uId, route}) => {
               id: uId,
               route: newBuildRoute,
               equipObj: item,
+              sono: woId,
             },
           });
         }}>

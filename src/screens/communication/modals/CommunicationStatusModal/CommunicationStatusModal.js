@@ -16,9 +16,9 @@ import {
 import Icon from 'react-native-vector-icons/Ionicons';
 import {IconSizes} from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
-
+import { HandleModeChange } from '../../../../utils/OrientationChange';
 let statusArr = [];
-const FilterImg = '../../../../assets/Images/FilterIcon.png';
+const FilterImg = '../../../../assets/Images/Status.png';
 
 const CommunicationStatusModal = ({
   Visible,
@@ -29,7 +29,7 @@ const CommunicationStatusModal = ({
   const [isInProgress, setIsInProgress] = React.useState(false);
   const [isHold, setHold] = React.useState(false);
   const [isCompleted, setCompleted] = React.useState(false);
-
+  let orientation = HandleModeChange();
   const statusSelectFun = status => {
     switch (status) {
       case ComStatus.READ:
@@ -92,12 +92,12 @@ const CommunicationStatusModal = ({
           onPress={closeModal}>
           <View style={CommunicationStatusModalStyle.mainView}>
             <TouchableWithoutFeedback>
-              <View style={CommunicationStatusModalStyle.modalView}>
+              <View style={CommunicationStatusModalStyle.modalView(orientation)}>
                 <View style={CommunicationStatusModalStyle.modalParent}>
                   <TouchableOpacity onPress={closeModal}>
                     <View style={CommunicationStatusModalStyle.statusView}>
                       <Text style={CommunicationStatusModalStyle.statusText}>
-                        {ComStatus.STATUS}
+                        {ComStatus.CANCEL}
                       </Text>
                       <Image
                         source={require(FilterImg)}

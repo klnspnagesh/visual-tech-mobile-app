@@ -9,6 +9,7 @@ import {
   SearchDimensions,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
+import { Varaitions } from '../../../utils/constants';
 
 export const FilterStyles = StyleSheet.create({
   container: {
@@ -19,6 +20,13 @@ export const FilterStyles = StyleSheet.create({
     alignSelf: alignProps.SELFCENTER,
     alignItems: alignProps.ITEMSCENTER,
     marginTop: 8,
+  },
+  commtxtStyle: {
+    color: Colors.black3,
+    fontSize: 12,
+    paddingLeft: 3,
+    paddingRight: 8,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
   },
   txtStyle: {
     color: Colors.black3,
@@ -44,11 +52,23 @@ export const FilterStyles = StyleSheet.create({
     marginTop: 2,
     resizeMode: AttachmentDimensions.RESIZEMODE,
   },
-  filterViewStatus: {
+  filterViewStatus: (orientation)=>({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     height: 36,
-    width: '34%',
+    width: orientation === Varaitions.LANDSCAPE ? SearchDimensions.WIDTHORIENTATION : SearchDimensions.WIDTH34,
+    alignSelf: alignProps.SELFCENTER,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    borderWidth: 1,
+    borderColor: Colors.lightGrey,
+    borderRadius: 10,
+    paddingHorizontal: 10,
+  }),
+  filterViewDate: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
+    height: 36,
+    width: SearchDimensions.WIDTH25,
     alignSelf: alignProps.SELFCENTER,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     borderWidth: 1,
@@ -56,26 +76,16 @@ export const FilterStyles = StyleSheet.create({
     borderRadius: 10,
     paddingHorizontal: 10,
   },
-  filterViewDate: {
+  filterViewWono:(orientation)=>({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     height: 36,
-    width: '25%',
+    width: orientation === Varaitions.LANDSCAPE ? SearchDimensions.WIDTHORIENTATION : SearchDimensions.WIDTH40,
     alignSelf: alignProps.SELFCENTER,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
     borderWidth: 1,
     borderColor: Colors.lightGrey,
     borderRadius: 10,
     paddingHorizontal: 10,
-  },
-  filterViewWono: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    alignItems: alignProps.ITEMSCENTER,
-    height: 36,
-    width: '40%',
-    alignSelf: alignProps.SELFCENTER,
-    borderWidth: 1,
-    borderColor: Colors.lightGrey,
-    borderRadius: 10,
-    paddingHorizontal: 10,
-  },
+  }),
 });

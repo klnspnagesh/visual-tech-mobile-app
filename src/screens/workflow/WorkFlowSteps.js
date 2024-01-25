@@ -1,4 +1,4 @@
-import React, {useCallback} from 'react';
+import React, { useCallback } from 'react';
 import {
   View,
   Text,
@@ -9,10 +9,10 @@ import {
   TextInput,
   Alert,
 } from 'react-native';
-import {useIsFocused} from '@react-navigation/native';
-import {WorkFlowStyles} from './WorkFlowStyles';
+import { useIsFocused } from '@react-navigation/native';
+import { WorkFlowStyles } from './WorkFlowStyles';
 import Strings from '../../utils/Strings';
-import {FlexProps, IconNames, IconSizes} from '../../utils/Values';
+import { FlexProps, IconNames, IconSizes } from '../../utils/Values';
 import Icon from 'react-native-vector-icons/Ionicons';
 import AttachPickerModal from './WorkFlowModals/AttachPickerModal';
 import Colors from '../../utils/Colors';
@@ -24,6 +24,7 @@ import {
   NOTES,
   DocumentPickerTabs,
   CREATEEQUIPMENT,
+  Varaitions,
 } from '../../utils/constants';
 import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
@@ -31,17 +32,17 @@ import WorkFlowAttachments from './WorkFlowAttachments';
 import AddNoteModal from './WorkFlowModals/AddNoteModal';
 import CameraModal from './CameraModal';
 import VideoModal from './VideoModal';
-import {SubNavigation} from '../../navigation/SubNavigation';
-import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
+import { SubNavigation } from '../../navigation/SubNavigation';
+import { WoDetailsStyles } from '../workorderdetails/WoDetailsStyles';
 import Voice from '@react-native-voice/voice';
 import ImagePicker from 'react-native-image-crop-picker';
 import TextRecognition from '@react-native-ml-kit/text-recognition';
 // import DocumentPicker from 'react-native-document-picker';
-import {WorkflowLatestStyles} from './WorkflowLatestStyles';
+import { WorkflowLatestStyles } from './WorkflowLatestStyles';
 import RNFS from 'react-native-fs';
 import db from '../../sqlDatabase/SqliteMainDb';
-import {UpdateWorkorderstep} from '../../services/WorkFlowService';
-import {Video} from 'react-native-compressor';
+import { UpdateWorkorderstep } from '../../services/WorkFlowService';
+import { Video } from 'react-native-compressor';
 import FileViewer from 'react-native-file-viewer';
 
 const DEFAULT_HEIGHT = 500;
@@ -55,22 +56,19 @@ import {
   PostAttachMediaAsync,
   getWorkFlowsAsync,
 } from '../../services/WorkFlowService';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import RadioForm, {
   RadioButton,
   RadioButtonInput,
   RadioButtonLabel,
 } from 'react-native-simple-radio-button';
-import {
-  ReadFilesFromLocalStorage,
-  storeLocalDeviceAttachments,
-} from '../../services/LocalDeviceStorage';
+import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import NetInfo from '@react-native-community/netinfo';
 import insertattachmentlistFn from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 // import RNFetchBlob from 'rn-fetch-blob';
-import {compressImagefun} from '../../components/organisms/CompressFunction';
-import {RNCamera} from 'react-native-camera';
-
+import { compressImagefun } from '../../components/organisms/CompressFunction';
+import { RNCamera } from 'react-native-camera';
+import { HandleModeChange } from '../../utils/OrientationChange';
 const USER_ICON = require('../../assets/Images/image_add_overlay.png');
 const PENCIL = require('../../assets/Images/pencil_filled_add.png');
 const EDIT_ICON = require('../../assets/Images/EditIcon.png');
@@ -92,13 +90,15 @@ const WorkFlowSteps = ({
   const [workflownotes, setworkflownotes] = React.useState(
     workorder_workflow_step_notes,
   );
-  const [localdbnotes, setlocaldbnotes] = React.useState(item.notes);
+  const [localdbnotes, setlocaldbnotes] = React.useState(
+    item.notes.workorder_workflow_step_notes,
+  );
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
     React.useState(false);
   // const [loading, setLoading] = React.useState(true);
   // const [selectedNoteId2, setSelectedNoteId2] = React.useState(null);
   const [checked] = React.useState(defaultChecked || false);
-
+  let orientation = HandleModeChange();
   const [isDatePickerVisible, setDatePickerVisibility] = React.useState(false);
   const [
     OriginalAndCompressedModalVisible,
@@ -136,7 +136,7 @@ const WorkFlowSteps = ({
   );
 
   const [selectedYesNoChoiceId, setSelectedYesNoChoiceId] = React.useState(
-    Number(item.content_note),
+    Number(item.choice_result),
   );
   const [internetConnection, setinternetConnection] = React.useState(false);
 
@@ -162,21 +162,14 @@ const WorkFlowSteps = ({
   }, [item?.work_order_workflow_id, item?.workorder_step_id, sono]);
 
   const NoteSuccess = (val, Item) => {
-    let x = [...localdbnotes];
-    x[0] = val;
-    item.resallowNote = true;
-    setlocaldbnotes(x);
+    // Item.notes.workorder_workflow_step_notes.push(val);
+    // let x = [...localdbnotes];
+    // x[0] = val;
+    // Item.notes.content = val.content;
+    Item.resallowNote = true;
+    // setShowNotes(true);
+    setlocaldbnotes(Item.notes.workorder_workflow_step_notes);
   };
-
-  //commented code required
-  // const NoteSuccess = (val, Item) => {
-  //   let x = [...localdbnotes];
-  //   x[0] = val;
-  //   // Item.notes.content = val.content;
-  //   // setShowNotes(true);
-  //   setlocaldbnotes(x);
-  // };
-  // const notesArr = await insertnotestoDb(item);
 
   const PostAttachmentMedia = async (data, type) => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
@@ -209,7 +202,7 @@ const WorkFlowSteps = ({
       inpObj.filename,
       data.base64Compressed,
     );
-
+    //will be used later
     try {
       localAttachFun = await insertattachmentlistFn(
         item,
@@ -219,20 +212,22 @@ const WorkFlowSteps = ({
         conpanyId,
       );
     } catch (error) {}
+
     const res = await PostAttachMediaAsync(inpObj);
 
     if (res.success) {
-      const base64forpathUrl = await ReadFilesFromLocalStorage(
-        localAttachFun.path_url,
-      );
-      const base64forOriginalpathUrl = await ReadFilesFromLocalStorage(
-        localAttachFun.original_path_url,
-      );
+      //inside attachmentData called base64forpathUrl base64forOriginalpathUrl for offline
+      // const base64forpathUrl = await ReadFilesFromLocalStorage(
+      //   localAttachFun.path_url,
+      // );
+      // const base64forOriginalpathUrl = await ReadFilesFromLocalStorage(
+      //   localAttachFun.original_path_url,
+      // );
       let attachmentData = {
         ...res?.data?.attachment,
-        thumbnail: `data:${localAttachFun.file_type};base64,${base64forpathUrl}`,
-        'thumbnail-name': localAttachFun.filename,
-        thumbnail_original: `data:${localAttachFun.file_type};base64,${base64forOriginalpathUrl}`,
+        thumbnail: `data:${res?.data?.attachment.file_type};base64,${res?.data?.attachment.thumbnail_content}`,
+        'thumbnail-name': res?.data?.attachment.filename,
+        thumbnail_original: `data:${res?.data?.attachment.file_type};base64,${res?.data?.attachment.content}`,
       };
 
       handlenoteImageFun(attachmentData);
@@ -244,7 +239,7 @@ const WorkFlowSteps = ({
 
   const takePicture = async function (camera) {
     // setLoading(true);
-    const options = {quality: 1, base64: true};
+    const options = { quality: 1, base64: true };
     const data = await camera.takePictureAsync(options);
 
     // const metaDataaa = await RNFetchBlob.fs.stat(data.uri);
@@ -257,6 +252,7 @@ const WorkFlowSteps = ({
       uri: data.uri,
     };
     const res = await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
+
     if (res) {
       setcameraModalVisible(false);
       // setLoading(false);
@@ -271,7 +267,7 @@ const WorkFlowSteps = ({
           maxFileSize: 20 * 1024 * 1024,
           quality: RNCamera.Constants.VideoQuality['480p'],
         };
-        const {uri} = await camera.current.recordAsync(options);
+        const { uri } = await camera.current.recordAsync(options);
 
         const fileInfo = await RNFS.stat(uri);
         const fileSizeInBytes = fileInfo.size;
@@ -280,7 +276,7 @@ const WorkFlowSteps = ({
           Alert.alert(
             'File Size Exceeded',
             'Video file size exceeds the limit. Please record a shorter video.',
-            [{text: 'OK', onPress: () => setRecVideo(false)}],
+            [{ text: 'OK', onPress: () => setRecVideo(false) }],
           );
           return;
         }
@@ -314,7 +310,7 @@ const WorkFlowSteps = ({
         //     }
         //   })
         //   .catch(error => {});
-      } catch (error) {}
+      } catch (error) { }
     }
   };
 
@@ -332,8 +328,8 @@ const WorkFlowSteps = ({
     //   // });
     // } else {
     FileViewer.open(data.file_path)
-      .then(() => {})
-      .catch(error => {});
+      .then(() => { })
+      .catch(error => { });
     // }
   };
 
@@ -360,6 +356,7 @@ const WorkFlowSteps = ({
   const handleimgChange = img => {
     item.resallowAttachment = true;
     item?.attachment_list?.push(img);
+    setWorkOrderAttachments(item?.attachment_list);
   };
 
   const handleTakeaPhoto = () => {
@@ -388,9 +385,9 @@ const WorkFlowSteps = ({
 
   const handlenoteImageFun = img => {
     item.resallowAttachment = true;
-    item?.attachment_list?.push(img);
+    workOrderAttachments?.push(img);
     setContentState(true);
-    setcameraModalVisible(false);
+    // setcameraModalVisible(false);
   };
 
   function chunkArray(arr, size) {
@@ -444,7 +441,7 @@ const WorkFlowSteps = ({
   const startListening = async () => {
     try {
       await Voice.start('en-US');
-    } catch (e) {}
+    } catch (e) { }
   };
 
   const recognizeTextFromImage = async (path, item2) => {
@@ -464,7 +461,7 @@ const WorkFlowSteps = ({
     try {
       const image = await ImagePicker.openCamera(options);
       await recognizeTextFromImage(image.path, item3);
-      setImgSrc({uri: image.path});
+      setImgSrc({ uri: image.path });
       imgSrc;
     } catch (err) {
       if (err.message !== Strings.USERCALLEDIMGSECTION) {
@@ -485,7 +482,7 @@ const WorkFlowSteps = ({
           }
           // setisArray(DataArray);
         },
-        error => {},
+        error => { },
       );
     });
   }, []);
@@ -514,7 +511,7 @@ const WorkFlowSteps = ({
                 'SELECT * from work_order_step',
                 [],
                 (_tx2, res) => {
-                  for (let i = 0; i < res.rows.length; i++) {}
+                  for (let i = 0; i < res.rows.length; i++) { }
                   resolve();
                 },
                 error => {
@@ -528,7 +525,7 @@ const WorkFlowSteps = ({
           );
         });
       });
-    } catch (error) {}
+    } catch (error) { }
   };
   //commented code may required for future
   // const openDocumentPicker = async (type, pickeritem) => {
@@ -592,11 +589,11 @@ const WorkFlowSteps = ({
                   </TouchableOpacity>
                   <View>
                     <View>
-                      <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
+                      <View style={{ flexDirection: FlexProps.DIRECTIONROW }}>
                         <Text style={WorkflowLatestStyles.StepName}>
                           {item.name}
                         </Text>
-                        {item?.required && (
+                        {item?.step_required && (
                           <Text style={WorkFlowStyles.required}>*</Text>
                         )}
                       </View>
@@ -680,7 +677,7 @@ const WorkFlowSteps = ({
               </View>
             )}
 
-            {contentState ? (
+            {/* {contentState ? (
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle}>
                   Content :
@@ -688,23 +685,23 @@ const WorkFlowSteps = ({
               </View>
             ) : (
               ''
-            )}
+            )} */}
 
             <ScrollView>
               <View style={WorkFlowStyles.attachmentView}>
-                <View key={item.attachment_list}>
+                <View key={workOrderAttachments}>
                   <WorkFlowAttachments
-                    key={item.attachment_list}
-                    media={item.attachment_list}
+                    key={workOrderAttachments}
+                    media={workOrderAttachments}
                     route={route}
                     // data={imageget}
                     showPdfFun={showPdfFun}
                   />
                 </View>
               </View>
-              {imageViewExpanded && item.attachment_list.length > 1 && (
+              {imageViewExpanded && workOrderAttachments.length > 1 && (
                 <View style={Workorderstyles.mainexpandimagetagView}>
-                  {chunkArray(item.attachment_list.slice(5), 5).map(
+                  {chunkArray(workOrderAttachments.slice(5), 5).map(
                     (chunk, rowIndex) => (
                       <View
                         key={rowIndex}
@@ -714,7 +711,7 @@ const WorkFlowSteps = ({
                             <TouchableOpacity
                               onPress={() => NavigateToImage(it)}>
                               <Image
-                                source={{uri: it.thumbnail}}
+                                source={{ uri: it.thumbnail }}
                                 style={Workorderstyles.imageStyle}
                               />
                             </TouchableOpacity>
@@ -745,9 +742,9 @@ const WorkFlowSteps = ({
                     data={localdbnotes}
                     extraData={localdbnotes}
                     keyExtractor={localdbnotes.id}
-                    initialNumToRender={localdbnotes.noteslength}
+                    initialNumToRender={localdbnotes?.notes?.length}
                     // eslint-disable-next-line no-shadow
-                    renderItem={({item}) => (
+                    renderItem={({ item }) => (
                       <StepNotes
                         item={item}
                         params={route.params}
@@ -772,12 +769,12 @@ const WorkFlowSteps = ({
                   />
                   <View>
                     <View>
-                      <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
+                      <View style={{ flexDirection: FlexProps.DIRECTIONROW }}>
                         <Text style={WorkflowLatestStyles.StepName}>
                           {item.name}
                         </Text>
 
-                        {item?.required && (
+                        {item?.step_required && (
                           <Text style={WorkFlowStyles.required}>*</Text>
                         )}
                       </View>
@@ -786,16 +783,16 @@ const WorkFlowSteps = ({
                 </View>
 
                 <View style={WorkFlowStyles.nameStyle}>
-                  {item?.image_required === 1 && (
-                    <TouchableOpacity onPress={handleAttachModal}>
-                      <View style={WorkFlowStyles.userIconView}>
-                        <Image
-                          source={USER_ICON}
-                          style={WorkFlowStyles.usericon}
-                        />
-                      </View>
-                    </TouchableOpacity>
-                  )}
+                  {/* {item?.image_required === 1 && ( */}
+                  <TouchableOpacity onPress={handleAttachModal}>
+                    <View style={WorkFlowStyles.userIconView}>
+                      <Image
+                        source={USER_ICON}
+                        style={WorkFlowStyles.usericon}
+                      />
+                    </View>
+                  </TouchableOpacity>
+                  {/* )} */}
 
                   {/* {item.note_required === true ? ( */}
                   <View>
@@ -865,6 +862,63 @@ const WorkFlowSteps = ({
                 </Text>
               </View>
             )}
+            <View>
+              <ScrollView>
+                <View style={WorkFlowStyles.attachmentView}>
+                  <View key={workOrderAttachments}>
+                    <WorkFlowAttachments
+                      key={workOrderAttachments}
+                      media={workOrderAttachments}
+                      route={route}
+                      // data={imageget}
+                      showPdfFun={showPdfFun}
+                    />
+                  </View>
+                </View>
+                {imageViewExpanded && workOrderAttachments.length > 1 && (
+                  <View style={Workorderstyles.mainexpandimagetagView}>
+                    {chunkArray(workOrderAttachments.slice(5), 5).map(
+                      (chunk, rowIndex) => (
+                        <View
+                          key={rowIndex}
+                          style={Workorderstyles.secondimgExpanded}>
+                          {chunk.map(it => (
+                            <View
+                              style={Workorderstyles.specificImg}
+                              key={it.ID}>
+                              <TouchableOpacity
+                                onPress={() => NavigateToImage(it)}>
+                                <Image
+                                  source={{uri: it.thumbnail}}
+                                  style={Workorderstyles.imageStyle}
+                                />
+                              </TouchableOpacity>
+                            </View>
+                          ))}
+                        </View>
+                      ),
+                    )}
+                    {imageViewExpanded === true && (
+                      <TouchableOpacity
+                        onPress={() => setimageViewExpanded(false)}>
+                        <Icon
+                          name={IconNames.CHEVRONUPOUTLINE}
+                          size={IconSizes.MEDIUM}
+                          color={Colors.black2}
+                          style={Workorderstyles.imgLstIcon}
+                        />
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                )}
+              </ScrollView>
+            </View>
+
+            <View>
+              <Text style={WorkflowLatestStyles.instructionStyle}>
+                Content :
+              </Text>
+            </View>
 
             <View style={WorkFlowStyles.textInptStyle}>
               <View style={WorkFlowStyles.searchandtextView}>
@@ -931,7 +985,7 @@ const WorkFlowSteps = ({
                                 <TouchableOpacity
                                   onPress={() => NavigateToImage(it)}>
                                   <Image
-                                    source={{uri: it.thumbnail}}
+                                    source={{ uri: it.thumbnail }}
                                     style={Workorderstyles.imageStyle}
                                   />
                                 </TouchableOpacity>
@@ -956,6 +1010,7 @@ const WorkFlowSteps = ({
                 </ScrollView>
               </View>
             )}
+
             {localdbnotes?.length > 0 && (
               <View>
                 <View>
@@ -965,12 +1020,12 @@ const WorkFlowSteps = ({
                     keyExtractor={localdbnotes.id}
                     initialNumToRender={localdbnotes.noteslength}
                     // eslint-disable-next-line no-shadow
-                    renderItem={({item}) => (
+                    renderItem={({ item }) => (
                       <StepNotes
                         item={item}
                         params={route.params}
                         action={false}
-                        // selectedNoteId={selectedNoteId2}
+                      // selectedNoteId={selectedNoteId2}
                       />
                     )}
                   />
@@ -991,12 +1046,12 @@ const WorkFlowSteps = ({
                   </TouchableOpacity>
                   <View>
                     <View>
-                      <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
+                      <View style={{ flexDirection: FlexProps.DIRECTIONROW }}>
                         <Text style={WorkflowLatestStyles.StepName}>
                           {item.name}
                         </Text>
 
-                        {item?.required && (
+                        {item?.step_required && (
                           <Text style={WorkFlowStyles.required}>*</Text>
                         )}
 
@@ -1012,16 +1067,16 @@ const WorkFlowSteps = ({
                 </View>
 
                 <View style={WorkFlowStyles.nameStyle}>
-                  {item?.image_required === 1 && (
-                    <TouchableOpacity onPress={handleAttachModal}>
-                      <View style={WorkFlowStyles.userIconView}>
-                        <Image
-                          source={USER_ICON}
-                          style={WorkFlowStyles.usericon}
-                        />
-                      </View>
-                    </TouchableOpacity>
-                  )}
+                  {/* {item?.image_required === 1 && ( */}
+                  <TouchableOpacity onPress={handleAttachModal}>
+                    <View style={WorkFlowStyles.userIconView}>
+                      <Image
+                        source={USER_ICON}
+                        style={WorkFlowStyles.usericon}
+                      />
+                    </View>
+                  </TouchableOpacity>
+                  {/* )} */}
                   <View>
                     {localdbnotes?.length === 0 ? (
                       <TouchableOpacity
@@ -1102,19 +1157,19 @@ const WorkFlowSteps = ({
 
             <ScrollView>
               <View style={WorkFlowStyles.attachmentView}>
-                <View key={item.attachment_list}>
+                <View key={workOrderAttachments}>
                   <WorkFlowAttachments
-                    key={item.attachment_list}
-                    media={item.attachment_list}
+                    key={workOrderAttachments}
+                    media={workOrderAttachments}
                     route={route}
                     // data={imageget}
                     showPdfFun={showPdfFun}
                   />
                 </View>
               </View>
-              {imageViewExpanded && item.attachment_list.length > 1 && (
+              {imageViewExpanded && workOrderAttachments.length > 1 && (
                 <View style={Workorderstyles.mainexpandimagetagView}>
-                  {chunkArray(item.attachment_list.slice(5), 5).map(
+                  {chunkArray(workOrderAttachments.slice(5), 5).map(
                     (chunk, rowIndex) => (
                       <View
                         key={rowIndex}
@@ -1124,7 +1179,7 @@ const WorkFlowSteps = ({
                             <TouchableOpacity
                               onPress={() => NavigateToImage(it)}>
                               <Image
-                                source={{uri: it.thumbnail}}
+                                source={{ uri: it.thumbnail }}
                                 style={Workorderstyles.imageStyle}
                               />
                             </TouchableOpacity>
@@ -1156,12 +1211,12 @@ const WorkFlowSteps = ({
                     keyExtractor={localdbnotes.id}
                     initialNumToRender={localdbnotes.noteslength}
                     // eslint-disable-next-line no-shadow
-                    renderItem={({item}) => (
+                    renderItem={({ item }) => (
                       <StepNotes
                         item={item}
                         params={route.params}
                         action={false}
-                        // selectedNoteId={selectedNoteId2}
+                      // selectedNoteId={selectedNoteId2}
                       />
                     )}
                   />
@@ -1182,12 +1237,12 @@ const WorkFlowSteps = ({
                   />
                   <View>
                     <View>
-                      <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
+                      <View style={{ flexDirection: FlexProps.DIRECTIONROW }}>
                         <Text style={WorkflowLatestStyles.StepName}>
                           {item.name}
                         </Text>
 
-                        {item?.required && (
+                        {item?.step_required && (
                           <Text style={WorkFlowStyles.required}>*</Text>
                         )}
                         <TouchableOpacity>
@@ -1205,16 +1260,16 @@ const WorkFlowSteps = ({
                 </View>
 
                 <View style={WorkFlowStyles.nameStyle}>
-                  {item?.image_required === 1 && (
-                    <TouchableOpacity onPress={handleAttachModal}>
-                      <View style={WorkFlowStyles.userIconView}>
-                        <Image
-                          source={USER_ICON}
-                          style={WorkFlowStyles.usericon}
-                        />
-                      </View>
-                    </TouchableOpacity>
-                  )}
+                  {/* {item?.image_required === 1 && ( */}
+                  <TouchableOpacity onPress={handleAttachModal}>
+                    <View style={WorkFlowStyles.userIconView}>
+                      <Image
+                        source={USER_ICON}
+                        style={WorkFlowStyles.usericon}
+                      />
+                    </View>
+                  </TouchableOpacity>
+                  {/* )} */}
                   <View>
                     {localdbnotes.length === 0 ? (
                       <TouchableOpacity
@@ -1294,19 +1349,19 @@ const WorkFlowSteps = ({
 
             <ScrollView>
               <View style={WorkFlowStyles.attachmentView}>
-                <View key={item.attachment_list}>
+                <View key={workOrderAttachments}>
                   <WorkFlowAttachments
-                    key={item.attachment_list}
-                    media={item.attachment_list}
+                    key={workOrderAttachments}
+                    media={workOrderAttachments}
                     route={route}
                     // data={imageget}
                     showPdfFun={showPdfFun}
                   />
                 </View>
               </View>
-              {imageViewExpanded && item.attachment_list.length > 1 && (
+              {imageViewExpanded && workOrderAttachments.length > 1 && (
                 <View style={Workorderstyles.expandimagetagView}>
-                  {chunkArray(item.attachment_list.slice(5), 5).map(
+                  {chunkArray(workOrderAttachments.slice(5), 5).map(
                     (chunk, rowIndex) => (
                       <View
                         key={rowIndex}
@@ -1316,7 +1371,7 @@ const WorkFlowSteps = ({
                             <TouchableOpacity
                               onPress={() => NavigateToImage(it)}>
                               <Image
-                                source={{uri: it.thumbnail}}
+                                source={{ uri: it.thumbnail }}
                                 style={Workorderstyles.imageStyle}
                               />
                             </TouchableOpacity>
@@ -1349,12 +1404,12 @@ const WorkFlowSteps = ({
                     keyExtractor={localdbnotes.id}
                     initialNumToRender={localdbnotes.noteslength}
                     // eslint-disable-next-line no-shadow
-                    renderItem={({item}) => (
+                    renderItem={({ item }) => (
                       <StepNotes
                         item={item}
                         params={route.params}
                         action={false}
-                        // selectedNoteId={selectedNoteId2}
+                      // selectedNoteId={selectedNoteId2}
                       />
                     )}
                   />
@@ -1375,11 +1430,11 @@ const WorkFlowSteps = ({
                   />
                   <View>
                     <View>
-                      <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
+                      <View style={{ flexDirection: FlexProps.DIRECTIONROW }}>
                         <Text style={WorkflowLatestStyles.StepName}>
                           {item.name}
                         </Text>
-                        {item?.required && (
+                        {item?.step_required && (
                           <Text style={WorkFlowStyles.required}>*</Text>
                         )}
                       </View>
@@ -1388,16 +1443,16 @@ const WorkFlowSteps = ({
                 </View>
 
                 <View style={WorkFlowStyles.nameStyle}>
-                  {item?.image_required === 1 && (
-                    <TouchableOpacity onPress={handleAttachModal}>
-                      <View style={WorkFlowStyles.userIconView}>
-                        <Image
-                          source={USER_ICON}
-                          style={WorkFlowStyles.usericon}
-                        />
-                      </View>
-                    </TouchableOpacity>
-                  )}
+                  {/* {item?.image_required === 1 && ( */}
+                  <TouchableOpacity onPress={handleAttachModal}>
+                    <View style={WorkFlowStyles.userIconView}>
+                      <Image
+                        source={USER_ICON}
+                        style={WorkFlowStyles.usericon}
+                      />
+                    </View>
+                  </TouchableOpacity>
+                  {/* )} */}
                   {/* {item.note_required === true ? ( */}
                   <View>
                     {localdbnotes?.length === 0 ? (
@@ -1467,40 +1522,103 @@ const WorkFlowSteps = ({
                 </Text>
               </View>
             )}
+
+            <View>
+              <ScrollView>
+                <View style={WorkFlowStyles.attachmentView}>
+                  <View key={workOrderAttachments}>
+                    <WorkFlowAttachments
+                      key={workOrderAttachments}
+                      media={workOrderAttachments}
+                      route={route}
+                      // data={imageget}
+                      showPdfFun={showPdfFun}
+                    />
+                  </View>
+                </View>
+                {imageViewExpanded && workOrderAttachments.length > 1 && (
+                  <View style={Workorderstyles.mainexpandimagetagView}>
+                    {chunkArray(workOrderAttachments.slice(5), 5).map(
+                      (chunk, rowIndex) => (
+                        <View
+                          key={rowIndex}
+                          style={Workorderstyles.secondimgExpanded}>
+                          {chunk.map(it => (
+                            <View
+                              style={Workorderstyles.specificImg}
+                              key={it.ID}>
+                              <TouchableOpacity
+                                onPress={() => NavigateToImage(it)}>
+                                <Image
+                                  source={{uri: it.thumbnail}}
+                                  style={Workorderstyles.imageStyle}
+                                />
+                              </TouchableOpacity>
+                            </View>
+                          ))}
+                        </View>
+                      ),
+                    )}
+                    {imageViewExpanded === true && (
+                      <TouchableOpacity
+                        onPress={() => setimageViewExpanded(false)}>
+                        <Icon
+                          name={IconNames.CHEVRONUPOUTLINE}
+                          size={IconSizes.MEDIUM}
+                          color={Colors.black2}
+                          style={Workorderstyles.imgLstIcon}
+                        />
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                )}
+              </ScrollView>
+            </View>
+
+            <View>
+              <Text style={WorkflowLatestStyles.instructionStyle}>
+                Content :
+              </Text>
+            </View>
+
             <RadioForm
               formHorizontal={false}
               animation={true}
               style={WorkFlowStyles.topview}>
               {item.step_choice.map((obj, i) => (
-                <RadioButton labelVertical={true} key={i}>
-                  <RadioButtonInput
-                    obj={obj}
-                    index={i}
-                    isSelected={obj.choice_id === Number(item.choice_result)}
-                    // onPress={() =>
-                    //   addinputFunction(item, obj.choice_id, 'dropdown')
-                    // }
-                    onPress={() => handleRadioButtonPress(obj.choice_id)}
-                    borderWidth={1}
-                    buttonInnerColor={Colors.black3}
-                    buttonOuterColor={
-                      obj.choice_id === Number(item.choice_result)
-                        ? Colors.black3
-                        : Colors.black3
-                    }
-                    buttonSize={10}
-                    buttonOuterSize={15}
-                    buttonStyle={WorkFlowStyles.btnstyle2}
-                    buttonWrapStyle={WorkFlowStyles.btnWrap}
-                  />
-                  <RadioButtonLabel
-                    obj={obj}
-                    index={i}
-                    labelStyle={WorkFlowStyles.labelview}
-                    labelWrapStyle={{}}
-                  />
-                  <Text style={WorkFlowStyles.res}>{obj.response}</Text>
-                </RadioButton>
+                <TouchableOpacity
+                  key={i}
+                  onPress={() => handleRadioButtonPress(obj.choice_id)}>
+                  <RadioButton labelVertical={true} key={i}>
+                    <RadioButtonInput
+                      obj={obj}
+                      index={i}
+                      isSelected={obj.choice_id === Number(item.choice_result)}
+                      // onPress={() =>
+                      //   addinputFunction(item, obj.choice_id, 'dropdown')
+                      // }
+                      onPress={() => handleRadioButtonPress(obj.choice_id)}
+                      borderWidth={1}
+                      buttonInnerColor={Colors.black3}
+                      buttonOuterColor={
+                        obj.choice_id === Number(item.choice_result)
+                          ? Colors.black3
+                          : Colors.black3
+                      }
+                      buttonSize={10}
+                      buttonOuterSize={15}
+                      buttonStyle={WorkFlowStyles.btnstyle2}
+                      buttonWrapStyle={WorkFlowStyles.btnWrap}
+                    />
+                    <RadioButtonLabel
+                      obj={obj}
+                      index={i}
+                      labelStyle={WorkFlowStyles.labelview}
+                      labelWrapStyle={{}}
+                    />
+                    <Text style={WorkFlowStyles.res}>{obj.response}</Text>
+                  </RadioButton>
+                </TouchableOpacity>
               ))}
             </RadioForm>
 
@@ -1535,7 +1653,7 @@ const WorkFlowSteps = ({
                                 <TouchableOpacity
                                   onPress={() => NavigateToImage(it)}>
                                   <Image
-                                    source={{uri: it.thumbnail}}
+                                    source={{ uri: it.thumbnail }}
                                     style={Workorderstyles.imageStyle}
                                   />
                                 </TouchableOpacity>
@@ -1570,12 +1688,12 @@ const WorkFlowSteps = ({
                     keyExtractor={localdbnotes.id}
                     initialNumToRender={localdbnotes.noteslength}
                     // eslint-disable-next-line no-shadow
-                    renderItem={({item}) => (
+                    renderItem={({ item }) => (
                       <StepNotes
                         item={item}
                         params={route.params}
                         action={false}
-                        // selectedNoteId={selectedNoteId2}
+                      // selectedNoteId={selectedNoteId2}
                       />
                     )}
                   />
@@ -1596,11 +1714,11 @@ const WorkFlowSteps = ({
                   />
                   <View>
                     <View>
-                      <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
+                      <View style={{ flexDirection: FlexProps.DIRECTIONROW }}>
                         <Text style={WorkflowLatestStyles.StepName}>
                           {item.name}
                         </Text>
-                        {item?.required && (
+                        {item?.step_required && (
                           <Text style={WorkFlowStyles.required}>*</Text>
                         )}
                       </View>
@@ -1616,16 +1734,16 @@ const WorkFlowSteps = ({
 
                 <View style={WorkFlowStyles.nameStyle}>
                   {/* {item.image_required === true ? ( */}
-                  {item?.image_required === 1 && (
-                    <TouchableOpacity onPress={handleAttachModal}>
-                      <View style={WorkFlowStyles.userIconView}>
-                        <Image
-                          source={USER_ICON}
-                          style={WorkFlowStyles.usericon}
-                        />
-                      </View>
-                    </TouchableOpacity>
-                  )}
+                  {/* {item?.image_required === 1 && ( */}
+                  <TouchableOpacity onPress={handleAttachModal}>
+                    <View style={WorkFlowStyles.userIconView}>
+                      <Image
+                        source={USER_ICON}
+                        style={WorkFlowStyles.usericon}
+                      />
+                    </View>
+                  </TouchableOpacity>
+                  {/* )} */}
                   <View>
                     {localdbnotes?.length === 0 ? (
                       <TouchableOpacity
@@ -1696,19 +1814,19 @@ const WorkFlowSteps = ({
             )}
             <ScrollView>
               <View style={WorkFlowStyles.attachmentView}>
-                <View key={item.attachment_list}>
+                <View key={workOrderAttachments}>
                   <WorkFlowAttachments
-                    key={item.attachment_list}
-                    media={item.attachment_list}
+                    key={workOrderAttachments}
+                    media={workOrderAttachments}
                     route={route}
                     // data={imageget}
                     showPdfFun={showPdfFun}
                   />
                 </View>
               </View>
-              {imageViewExpanded && item.attachment_list.length > 1 && (
+              {imageViewExpanded && workOrderAttachments.length > 1 && (
                 <View style={Workorderstyles.mainexpandimagetagView}>
-                  {chunkArray(item.attachment_list.slice(5), 5).map(
+                  {chunkArray(workOrderAttachments.slice(5), 5).map(
                     (chunk, rowIndex) => (
                       <View
                         key={rowIndex}
@@ -1718,7 +1836,7 @@ const WorkFlowSteps = ({
                             <TouchableOpacity
                               onPress={() => NavigateToImage(it)}>
                               <Image
-                                source={{uri: it.thumbnail}}
+                                source={{ uri: it.thumbnail }}
                                 style={Workorderstyles.imageStyle}
                               />
                             </TouchableOpacity>
@@ -1742,66 +1860,82 @@ const WorkFlowSteps = ({
               )}
             </ScrollView>
 
-            {contentState ? (
-              <View>
-                <Text style={WorkflowLatestStyles.instructionStyle}>
-                  Content :
-                </Text>
-              </View>
-            ) : (
+            {/* {contentState ? ( */}
+            <View>
+              <Text style={WorkflowLatestStyles.instructionStyle}>
+                Content :
+              </Text>
+            </View>
+            {/* ) : (
               ''
-            )}
+            )} */}
 
             <RadioForm
               formHorizontal={true}
               animation={true}
               style={WorkFlowStyles.topradio}>
               {item.step_choice.map((obj, i) => (
-                <View style={WorkFlowStyles.yesRadiobtn}>
-                  <RadioButton labelVertical={true} key={i}>
-                    <RadioButtonInput
-                      obj={obj}
-                      index={i}
-                      isSelected={obj.choice_id === Number(item.choice_result)}
-                      onPress={() => handleRadioYesNoButtonPress(obj.choice_id)}
-                      borderWidth={1}
-                      buttonInnerColor={Colors.black3}
-                      buttonOuterColor={
-                        obj.choice_id === Number(item.choice_id)
-                          ? Colors.black3
-                          : Colors.black3
-                      }
-                      buttonSize={20}
-                      buttonOuterSize={25}
-                      buttonStyle={WorkFlowStyles.btnstyle}
-                      buttonWrapStyle={WorkFlowStyles.btnWrapStyle}
-                    />
+                <TouchableOpacity
+                  key={i}
+                  onPress={() => handleRadioYesNoButtonPress(obj.choice_id)}>
+                  <View style={WorkFlowStyles.yesRadiobtn(orientation)}>
+                    <RadioButton labelVertical={true} key={i}>
+                      <RadioButtonInput
+                        obj={obj}
+                        index={i}
+                        isSelected={
+                          obj.choice_id === Number(item.choice_result)
+                        }
+                        onPress={() =>
+                          handleRadioYesNoButtonPress(obj.choice_id)
+                        }
+                        borderWidth={1}
+                        buttonInnerColor={Colors.black3}
+                        buttonOuterColor={
+                          obj.choice_id === Number(item.choice_id)
+                            ? Colors.black3
+                            : Colors.black3
+                        }
+                        buttonSize={20}
+                        buttonOuterSize={25}
+                        buttonStyle={WorkFlowStyles.btnstyle}
+                        buttonWrapStyle={WorkFlowStyles.btnWrapStyle}
+                      />
 
-                    <RadioButtonLabel
-                      obj={obj}
-                      index={i}
-                      labelStyle={WorkFlowStyles.yesnobtn}
-                      labelWrapStyle={{}}
-                      label="testing"
-                    />
+                      <RadioButtonLabel
+                        obj={obj}
+                        index={i}
+                        labelStyle={WorkFlowStyles.yesnobtn}
+                        labelWrapStyle={{}}
+                        label="testing"
+                      />
 
-                    {i === 0 ? (
-                      <View style={WorkFlowStyles.selectedView}>
-                        <Text style={WorkFlowStyles.yesSelected}>
-                          Yes the step is{' '}
-                        </Text>
-                        <Text style={WorkFlowStyles.selected}>selected</Text>
-                      </View>
-                    ) : (
-                      <View style={WorkFlowStyles.selectedView}>
-                        <Text style={WorkFlowStyles.yesSelected}>
-                          No the step is not
-                        </Text>
-                        <Text style={WorkFlowStyles.selected}>selected</Text>
-                      </View>
-                    )}
+                    {i === 0 ?
+                      (orientation === Varaitions.LANDSCAPE ?
+                        <Text style={WorkFlowStyles.onelineText}>  Yes the step is selected</Text>
+                        : (
+                          <View style={WorkFlowStyles.selectedView}>
+                            <Text style={WorkFlowStyles.yesSelected}>
+                              Yes the step is{' '}
+                            </Text>
+                            <Text style={WorkFlowStyles.selected}>selected</Text>
+                          </View>
+                        ))
+                      : (
+                        orientation === Varaitions.LANDSCAPE ?
+                          <Text style={WorkFlowStyles.onelineText}>  No the step is not selected</Text>
+                          : (
+                            <View style={WorkFlowStyles.selectedView}>
+                              <Text style={WorkFlowStyles.yesSelected}>
+                                No the step is not
+                              </Text>
+                              <Text style={WorkFlowStyles.selected}>selected</Text>
+                            </View>
+                          )
+                      )}
                   </RadioButton>
                 </View>
+                </TouchableOpacity>
               ))}
             </RadioForm>
 
@@ -1814,12 +1948,12 @@ const WorkFlowSteps = ({
                     keyExtractor={localdbnotes.id}
                     initialNumToRender={localdbnotes.noteslength}
                     // eslint-disable-next-line no-shadow
-                    renderItem={({item}) => (
+                    renderItem={({ item }) => (
                       <StepNotes
                         item={item}
                         params={route.params}
                         action={false}
-                        // selectedNoteId={selectedNoteId2}
+                      // selectedNoteId={selectedNoteId2}
                       />
                     )}
                   />
@@ -1840,11 +1974,11 @@ const WorkFlowSteps = ({
                   />
                   <View>
                     <View>
-                      <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
+                      <View style={{ flexDirection: FlexProps.DIRECTIONROW }}>
                         <Text style={WorkflowLatestStyles.StepName}>
                           {item.name}
                         </Text>
-                        {item?.required && (
+                        {item?.step_required && (
                           <Text style={WorkFlowStyles.required}>*</Text>
                         )}
                       </View>
@@ -1942,30 +2076,21 @@ const WorkFlowSteps = ({
               </View>
             )}
 
-            {contentState ? (
-              <View>
-                <Text style={WorkflowLatestStyles.instructionStyle}>
-                  Content :
-                </Text>
-              </View>
-            ) : (
-              ''
-            )}
             <ScrollView>
               <View style={WorkFlowStyles.attachmentView}>
-                <View key={item.attachment_list}>
+                <View key={workOrderAttachments}>
                   <WorkFlowAttachments
-                    key={item.attachment_list}
-                    media={item.attachment_list}
+                    key={workOrderAttachments}
+                    media={workOrderAttachments}
                     route={route}
                     // data={imageget}
                     showPdfFun={showPdfFun}
                   />
                 </View>
               </View>
-              {imageViewExpanded && item.attachment_list.length > 1 && (
+              {imageViewExpanded && workOrderAttachments.length > 1 && (
                 <View style={Workorderstyles.mainexpandimagetagView}>
-                  {chunkArray(item.attachment_list.slice(5), 5).map(
+                  {chunkArray(workOrderAttachments.slice(5), 5).map(
                     (chunk, rowIndex) => (
                       <View
                         key={rowIndex}
@@ -1975,7 +2100,7 @@ const WorkFlowSteps = ({
                             <TouchableOpacity
                               onPress={() => NavigateToImage(it)}>
                               <Image
-                                source={{uri: it.thumbnail}}
+                                source={{ uri: it.thumbnail }}
                                 style={Workorderstyles.imageStyle}
                               />
                             </TouchableOpacity>
@@ -2017,12 +2142,12 @@ const WorkFlowSteps = ({
                     keyExtractor={localdbnotes.id}
                     initialNumToRender={localdbnotes.noteslength}
                     // eslint-disable-next-line no-shadow
-                    renderItem={({item}) => (
+                    renderItem={({ item }) => (
                       <StepNotes
                         item={item}
                         params={route.params}
                         action={false}
-                        // selectedNoteId={selectedNoteId2}
+                      // selectedNoteId={selectedNoteId2}
                       />
                     )}
                   />
@@ -2039,49 +2164,55 @@ const WorkFlowSteps = ({
                   </Text>
                 </View>
               ) : (
-                <View style={WorkFlowStyles.reconizeFromCamView}>
-                  <TouchableOpacity
-                    onPress={() =>
-                      SubNavigation({
-                        to: CREATEEQUIPMENT,
-                        navigation: navigation,
-                        params: {
-                          sono: route.params.sono,
-                          jobStatus: route.params.jobStatus,
-                          custNo: route.params.custNo,
-                          customerName: route.params.customerName,
-                          work_order_workflow_id: item.work_order_workflow_id,
-                          workorder_step_id: item.workorder_step_id,
-                          refreshnewEquipment: refreshnewEquipment,
-                        },
-                      })
-                    }>
-                    <View style={WorkFlowStyles.galleryView}>
-                      <Icon
-                        name={'add'}
-                        size={IconSizes.VERYSMALL}
-                        style={WorkFlowStyles.manual}
-                      />
-                      <Text style={WorkFlowStyles.galleryText}>
-                        Manually Create
-                      </Text>
-                    </View>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => {
-                      recognizeFromCamera(item);
-                    }}>
-                    <View style={WorkFlowStyles.galleryView}>
-                      <Icon
-                        name={'camera'}
-                        size={IconSizes.VERYSMALL}
-                        style={WorkFlowStyles.manual}
-                      />
-                      <Text style={WorkFlowStyles.galleryText}>
-                        Scan Data Plate
-                      </Text>
-                    </View>
-                  </TouchableOpacity>
+                <View>
+                  <Text style={WorkflowLatestStyles.instructionStyle}>
+                    Content :
+                  </Text>
+
+                  <View style={WorkFlowStyles.reconizeFromCamView}>
+                    <TouchableOpacity
+                      onPress={() =>
+                        SubNavigation({
+                          to: CREATEEQUIPMENT,
+                          navigation: navigation,
+                          params: {
+                            sono: route.params.sono,
+                            jobStatus: route.params.jobStatus,
+                            custNo: route.params.custNo,
+                            customerName: route.params.customerName,
+                            work_order_workflow_id: item.work_order_workflow_id,
+                            workorder_step_id: item.workorder_step_id,
+                            refreshnewEquipment: refreshnewEquipment,
+                          },
+                        })
+                      }>
+                      <View style={WorkFlowStyles.galleryView}>
+                        <Icon
+                          name={'add'}
+                          size={IconSizes.VERYSMALL}
+                          style={WorkFlowStyles.manual}
+                        />
+                        <Text style={WorkFlowStyles.galleryText}>
+                          Manually Create
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() => {
+                        recognizeFromCamera(item);
+                      }}>
+                      <View style={WorkFlowStyles.galleryView}>
+                        <Icon
+                          name={'camera'}
+                          size={IconSizes.VERYSMALL}
+                          style={WorkFlowStyles.manual}
+                        />
+                        <Text style={WorkFlowStyles.galleryText}>
+                          Scan Data Plate
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+                  </View>
                 </View>
               )}
               {item.content_note ? (
@@ -2206,12 +2337,12 @@ const WorkFlowSteps = ({
                           extraData={workflownotes}
                           keyExtractor={workflownotes.id}
                           initialNumToRender={workflownotes.noteslength}
-                          renderItem={({obj}) => (
+                          renderItem={({ obj }) => (
                             <StepNotes
                               item={obj}
                               params={route.params}
                               action={false}
-                              // selectedNoteId={selectedNoteId2}
+                            // selectedNoteId={selectedNoteId2}
                             />
                           )}
                         />
@@ -2339,15 +2470,6 @@ const WorkFlowSteps = ({
         onCancel={hideDatePicker}
       />
 
-      {/* <WoListImageModal
-          ImageModal={() => setImageModalVisible(false)}
-          handleImage={ImageModalVisible}
-          activeObject={WoImage}
-          customerNum={custNo}
-          workOrderAttachments={workOrderAttachments}
-          SetActiveObject={SetWoImage}
-        /> */}
-
       <OriginalandCompressedModal
         ImageModal={() => setOriginalAndCompressedModalVisible(false)}
         handleImage={OriginalAndCompressedModalVisible}
@@ -2367,21 +2489,6 @@ const WorkFlowSteps = ({
         noteState={noteState}
       />
 
-      {/* <AttachMediaModal
-        handleAttachMediaModal={() => sethandleAttachMediaModalVisible(false)}
-        handleAttachMediaCloseModal={handleAttachMediaModalVisible}
-        navigation={navigation}
-        route={route}
-        Item={item}
-        isVisible={handleAttachMediaModalVisible}
-        handleNextPageNavigation={handleTakeaPhoto}
-        handleVideoPageNavigation={handleTakeaVideo}
-        photoObj={photoObj}
-        onaddednote={onAddNote}
-        handleWorkflowAddedNote={NoteSuccess}
-        handlenoteimg={handlenoteImageFun}
-        videoObj={videoObj}
-      /> */}
       <CameraModal
         handleCameraModal={() => setcameraModalVisible(false)}
         handleCameraCloseModal={cameraModalVisible}
