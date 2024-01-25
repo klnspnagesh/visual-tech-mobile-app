@@ -52,6 +52,7 @@
     "react-native-file-viewer": "^2.1.5",
     "react-native-fs": "^2.20.0",
     "react-native-gesture-handler": "^2.12.0",
+    "react-native-hyperlink": "^0.0.22",
     "react-native-image-crop-picker": "^0.40.0",
     "react-native-image-pan-zoom": "^2.1.12",
     "react-native-internet-connection-alert": "^0.1.9",
