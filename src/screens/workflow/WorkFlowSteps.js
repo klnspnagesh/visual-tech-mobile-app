@@ -1622,63 +1622,6 @@ const WorkFlowSteps = ({
               ))}
             </RadioForm>
 
-            {contentState && (
-              <View>
-                <Text style={WorkflowLatestStyles.instructionStyle}>
-                  Content :
-                </Text>
-                <ScrollView>
-                  <View style={WorkFlowStyles.attachmentView}>
-                    <View key={item.attachment_list}>
-                      <WorkFlowAttachments
-                        key={item.attachment_list}
-                        media={item.attachment_list}
-                        route={route}
-                        // data={imageget}
-                        showPdfFun={showPdfFun}
-                      />
-                    </View>
-                  </View>
-                  {imageViewExpanded && item.attachment_list.length > 1 && (
-                    <View style={Workorderstyles.mainexpandimagetagView}>
-                      {chunkArray(item.attachment_list.slice(5), 5).map(
-                        (chunk, rowIndex) => (
-                          <View
-                            key={rowIndex}
-                            style={Workorderstyles.secondimgExpanded}>
-                            {chunk.map(it => (
-                              <View
-                                style={Workorderstyles.specificImg}
-                                key={it.ID}>
-                                <TouchableOpacity
-                                  onPress={() => NavigateToImage(it)}>
-                                  <Image
-                                    source={{uri: it.thumbnail}}
-                                    style={Workorderstyles.imageStyle}
-                                  />
-                                </TouchableOpacity>
-                              </View>
-                            ))}
-                          </View>
-                        ),
-                      )}
-                      {imageViewExpanded === true && (
-                        <TouchableOpacity
-                          onPress={() => setimageViewExpanded(false)}>
-                          <Icon
-                            name={IconNames.CHEVRONUPOUTLINE}
-                            size={IconSizes.MEDIUM}
-                            color={Colors.black2}
-                            style={Workorderstyles.imgLstIcon}
-                          />
-                        </TouchableOpacity>
-                      )}
-                    </View>
-                  )}
-                </ScrollView>
-              </View>
-            )}
-
             {localdbnotes?.length > 0 ? (
               <View>
                 <View>

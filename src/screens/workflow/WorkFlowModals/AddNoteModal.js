@@ -71,6 +71,7 @@ const AddNoteModal = ({
     } else {
       if (internetConnection) {
         try {
+          handleAddNoteModal();
           const res = await addWorkFlowNotesAsync(
             ItemObj.notes.workorder_workflow_step_notes.length > 0
               ? ItemObj.notes.workorder_workflow_step_notes[0].id
@@ -100,7 +101,7 @@ const AddNoteModal = ({
             setisvalid(false);
 
             handleAddedNote(res.data);
-            handleAddNoteModal();
+
             // setDiscription('');
           } else {
             setisvalid(true);
