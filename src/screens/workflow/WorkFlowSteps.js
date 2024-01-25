@@ -230,7 +230,6 @@ const WorkFlowSteps = ({
           localfileattachmentsoriginal,
           conpanyId,
         );
-        //inside attachmentData called base64forpathUrl base64forOriginalpathUrl for offline
         const base64forpathUrl = await ReadFilesFromLocalStorage(
           localAttachFun.path_url,
         );

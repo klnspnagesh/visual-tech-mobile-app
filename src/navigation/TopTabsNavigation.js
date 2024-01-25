@@ -44,8 +44,6 @@ const FilledLibrary = '../assets/Images/bookshelf.png';
 const UnFilledLibrary = '../assets/Images/Library.png';
 import RNFS from 'react-native-fs';
 import insertWorkorderlistFn from '../sqlDatabase/LocalDbComponents/DbWorkOrder';
-import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
-
 const Tab = createMaterialTopTabNavigator();
 
 const renderWoDetails = (route, navigation, _title) =>
@@ -175,7 +173,6 @@ const TopTabsNavigation = ({route, navigation}) => {
 
   useEffect(() => {
     const fetchData = async () => {
-      const network = await InternetConnectionCheck();
       const paramspath = route?.params?.params
         ? route.params.params.sono
         : route.params.sono;
