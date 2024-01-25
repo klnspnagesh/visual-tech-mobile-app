@@ -182,8 +182,6 @@ const AddWorkFlowModal = ({
     return new Promise((resolve, reject) => {
       // const promises = [];
       selOptions.forEach(async (it, index) => {
-        console.log(it, 'itline84');
-
         let workorder_workflow_id = 0;
         if (internetConnection) {
           const res = await InsertWorkorderWorkFlow({
@@ -204,7 +202,6 @@ const AddWorkFlowModal = ({
               [],
               (_tx, result) => {
                 try {
-                  console.log(result.rows.item(0), 'maxWorkorderId');
                   if (result.rows.length > 0) {
                     workorder_workflow_id = result.rows.item(0).maxId || 0;
                     workorder_workflow_id = workorder_workflow_id + 1;
@@ -264,7 +261,7 @@ const AddWorkFlowModal = ({
                     }
 
                     const promises = workflowsteparray.map(
-                      async workflowstepitem => {
+                      async (workflowstepitem, index) => {
                         let workorder_step_id = 0;
 
                         // let responseforwflowstep = [];
@@ -307,7 +304,8 @@ const AddWorkFlowModal = ({
                                 if (result.rows.length > 0) {
                                   workorder_step_id =
                                     result.rows.item(0).maxId || 0;
-                                  workorder_step_id = workorder_step_id + 1;
+                                  workorder_step_id =
+                                    workorder_step_id + index + 1;
                                 } else {
                                   workorder_step_id = 1;
                                 }

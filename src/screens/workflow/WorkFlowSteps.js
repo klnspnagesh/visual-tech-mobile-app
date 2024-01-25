@@ -68,7 +68,6 @@ import {
 } from '../../services/LocalDeviceStorage';
 import NetInfo from '@react-native-community/netinfo';
 import insertattachmentlistFn from '../../sqlDatabase/LocalDbComponents/DbAttachments';
-// import RNFetchBlob from 'rn-fetch-blob';
 import {compressImagefun} from '../../components/organisms/CompressFunction';
 import {RNCamera} from 'react-native-camera';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
@@ -128,7 +127,6 @@ const WorkFlowSteps = ({
   const [isListening, setIsListening] = React.useState(false);
   const [recognizedText, setRecognizedText] = React.useState('');
   const [imgSrc, setImgSrc] = React.useState(null);
-  // const [pickimgSrc, setpickImgSrc] = React.useState(null);
   const [text, setText] = React.useState('');
   const [addedEquipment, setaddedEquipment] = React.useState(
     itemEquipmets !== undefined ? itemEquipmets[0] : {},
@@ -172,14 +170,11 @@ const WorkFlowSteps = ({
     // Item.notes.content = val.content;
     Item.resallowNote = true;
     // setShowNotes(true);
-    console.log(Item, 'line170');
     setlocaldbnotes(Item.notes.workorder_workflow_step_notes);
   };
 
   const PostAttachmentMedia = async (data, type) => {
-    console.log(data, 'line179');
     const network = await InternetConnectionCheck();
-    console.log(network, 'line180');
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const conpanyId = await getUserFromStorageAsync('companyId');
     let localAttachFun = {};
@@ -210,8 +205,7 @@ const WorkFlowSteps = ({
       inpObj.filename,
       data.base64Compressed,
     );
-    //will be used later
-    console.log(network, 'line21');
+
     if (network) {
       const res = await PostAttachMediaAsync(inpObj);
       if (res.success) {
@@ -1643,7 +1637,7 @@ const WorkFlowSteps = ({
               ))}
             </RadioForm>
 
-            {contentState && (
+            {/* {contentState && (
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle}>
                   Content :
@@ -1698,7 +1692,7 @@ const WorkFlowSteps = ({
                   )}
                 </ScrollView>
               </View>
-            )}
+            )} */}
 
             {localdbnotes?.length > 0 ? (
               <View>

@@ -29,7 +29,6 @@ const AddNoteModal = ({
 }) => {
   const {sono} = route.params;
   const {custNo} = route.params;
-  console.log(Item?.notes?.workorder_workflow_step_notes[0], 'line32');
   const workordStepId = Item.workorder_step_id;
   const workordworkFlowId = Item.work_order_workflow_id;
   const [discription, setDiscription] = React.useState(
@@ -57,7 +56,6 @@ const AddNoteModal = ({
     handleAddNoteModal();
   };
   const WorkFlowaddNoteFun = async ItemObj => {
-    console.log(ItemObj, 'line60');
     let note_id = 0;
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const companyId = await getUserFromStorageAsync(Strings.COMPANYID2);
@@ -87,13 +85,11 @@ const AddNoteModal = ({
             companyId, //company
             Input,
           );
-          console.log(res, 'line899', ItemObj.notes);
           if (res?.success) {
             if (ItemObj.notes.workorder_workflow_step_notes.length === 0) {
               ItemObj.notes.workorder_workflow_step_notes = [];
               ItemObj.notes.workorder_workflow_step_notes.push(res?.data);
             } else {
-              console.log(trimmedDescription, 'trimmedDescription');
               ItemObj.notes.workorder_workflow_step_notes[0] = Input;
             }
 
@@ -108,9 +104,7 @@ const AddNoteModal = ({
             setisvalid(true);
             seterrTxt(res.reason);
           }
-        } catch (err) {
-          console.log(err, 'consoleErr');
-        }
+        } catch (err) {}
       } else {
       }
 
@@ -153,10 +147,7 @@ const AddNoteModal = ({
                             ItemObj.work_order_workflow_id,
                             ItemObj.workorder_step_id,
                           );
-                          // console.log(
-                          //   notesFinalArr.workorder_workflow_step_notes,
-                          //   'line122',
-                          // );
+
                           if (
                             ItemObj.notes.workorder_workflow_step_notes
                               .length === 0

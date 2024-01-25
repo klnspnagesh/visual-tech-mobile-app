@@ -202,7 +202,6 @@ const woresponse = async sono => {
           content_note: wostepitem.content_note || '',
           attachment_list: '',
         });
-        console.log(notesDetails, 'line205');
         workflow_steps.push({
           workflow_step_id: workflowsteps.step_id,
           workflow_id: workflowsteps.workflow_id,

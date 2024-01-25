@@ -55,7 +55,6 @@ export const getnotesDetails = async (
             for (let i = 0; i < results.rows.length; i++) {
               NotesArray.push(results.rows.item(i));
             }
-            console.log(NotesArray, 'line58');
             const NotesObj = {workorder_workflow_step_notes: NotesArray};
             resolve(NotesObj);
           },
