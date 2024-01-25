@@ -177,7 +177,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     marginTop: 5,
     borderWidth: 1,
-    borderColor: highlightedFields.includes(field)
+    borderColor: highlightedFields?.includes(field)
       ? Colors.requiredRed
       : Colors.TXTINPT,
   }),
@@ -233,7 +233,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     height: 37,
     width: SearchDimensions.WIDTH100,
     borderWidth: 1,
-    borderColor: highlightedFields.includes(field)
+    borderColor: highlightedFields?.includes(field)
       ? Colors.requiredRed
       : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
@@ -267,7 +267,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     height: 37,
     width: SearchDimensions.WIDTH100,
     borderWidth: 1,
-    borderColor: highlightedFields.includes(field)
+    borderColor: highlightedFields?.includes(field)
       ? Colors.requiredRed
       : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
@@ -303,7 +303,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     height: 36,
     width: (windowWidth * 93) / 100,
     borderWidth: 1,
-    borderColor: highlightedFields.includes(field)
+    borderColor: highlightedFields?.includes(field)
       ? Colors.requiredRed
       : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
