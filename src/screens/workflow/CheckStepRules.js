@@ -10,7 +10,7 @@ export const checkStepRules = item => {
     ((item.type === ContentTypes.NUMERIC && item.content_note !== '') ||
       (item.type === ContentTypes.CREATEEQUIPMENT &&
         item.content_note !== '') ||
-      (item.type === ContentTypes.CONTENT_TYPE && item.content_note === '') ||
+      item.type === ContentTypes.CONTENT_TYPE ||
       (item.type === ContentTypes.COMPLETEFORM &&
         item?.attachment_list?.length > 0 &&
         item?.notes?.workorder_workflow_step_notes.length > 0) ||
