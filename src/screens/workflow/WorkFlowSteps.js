@@ -24,6 +24,7 @@ import {
   NOTES,
   DocumentPickerTabs,
   CREATEEQUIPMENT,
+  Varaitions,
 } from '../../utils/constants';
 import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
@@ -71,7 +72,7 @@ import insertattachmentlistFn from '../../sqlDatabase/LocalDbComponents/DbAttach
 import {compressImagefun} from '../../components/organisms/CompressFunction';
 import {RNCamera} from 'react-native-camera';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
-
+import {HandleModeChange} from '../../utils/OrientationChange';
 const USER_ICON = require('../../assets/Images/image_add_overlay.png');
 const PENCIL = require('../../assets/Images/pencil_filled_add.png');
 const EDIT_ICON = require('../../assets/Images/EditIcon.png');
@@ -101,7 +102,7 @@ const WorkFlowSteps = ({
   // const [loading, setLoading] = React.useState(true);
   // const [selectedNoteId2, setSelectedNoteId2] = React.useState(null);
   const [checked] = React.useState(defaultChecked || false);
-
+  let orientation = HandleModeChange();
   const [isDatePickerVisible, setDatePickerVisibility] = React.useState(false);
   const [
     OriginalAndCompressedModalVisible,
@@ -974,6 +975,62 @@ const WorkFlowSteps = ({
                 </View>
               </View>
             </View>
+            {contentState && (
+              <View>
+                <Text style={WorkflowLatestStyles.instructionStyle}>
+                  Content :
+                </Text>
+                <ScrollView>
+                  <View style={WorkFlowStyles.attachmentView}>
+                    <View key={item.attachment_list}>
+                      <WorkFlowAttachments
+                        key={item.attachment_list}
+                        media={item.attachment_list}
+                        route={route}
+                        // data={imageget}
+                        showPdfFun={showPdfFun}
+                      />
+                    </View>
+                  </View>
+                  {imageViewExpanded && item.attachment_list.length > 1 && (
+                    <View style={Workorderstyles.mainexpandimagetagView}>
+                      {chunkArray(item.attachment_list.slice(5), 5).map(
+                        (chunk, rowIndex) => (
+                          <View
+                            key={rowIndex}
+                            style={Workorderstyles.secondimgExpanded}>
+                            {chunk.map(it => (
+                              <View
+                                style={Workorderstyles.specificImg}
+                                key={it.ID}>
+                                <TouchableOpacity
+                                  onPress={() => NavigateToImage(it)}>
+                                  <Image
+                                    source={{uri: it.thumbnail}}
+                                    style={Workorderstyles.imageStyle}
+                                  />
+                                </TouchableOpacity>
+                              </View>
+                            ))}
+                          </View>
+                        ),
+                      )}
+                      {imageViewExpanded === true && (
+                        <TouchableOpacity
+                          onPress={() => setimageViewExpanded(false)}>
+                          <Icon
+                            name={IconNames.CHEVRONUPOUTLINE}
+                            size={IconSizes.MEDIUM}
+                            color={Colors.black2}
+                            style={Workorderstyles.imgLstIcon}
+                          />
+                        </TouchableOpacity>
+                      )}
+                    </View>
+                  )}
+                </ScrollView>
+              </View>
+            )}
 
             {localdbnotes?.length > 0 && (
               <View>
@@ -1586,6 +1643,63 @@ const WorkFlowSteps = ({
               ))}
             </RadioForm>
 
+            {contentState && (
+              <View>
+                <Text style={WorkflowLatestStyles.instructionStyle}>
+                  Content :
+                </Text>
+                <ScrollView>
+                  <View style={WorkFlowStyles.attachmentView}>
+                    <View key={item.attachment_list}>
+                      <WorkFlowAttachments
+                        key={item.attachment_list}
+                        media={item.attachment_list}
+                        route={route}
+                        // data={imageget}
+                        showPdfFun={showPdfFun}
+                      />
+                    </View>
+                  </View>
+                  {imageViewExpanded && item.attachment_list.length > 1 && (
+                    <View style={Workorderstyles.mainexpandimagetagView}>
+                      {chunkArray(item.attachment_list.slice(5), 5).map(
+                        (chunk, rowIndex) => (
+                          <View
+                            key={rowIndex}
+                            style={Workorderstyles.secondimgExpanded}>
+                            {chunk.map(it => (
+                              <View
+                                style={Workorderstyles.specificImg}
+                                key={it.ID}>
+                                <TouchableOpacity
+                                  onPress={() => NavigateToImage(it)}>
+                                  <Image
+                                    source={{uri: it.thumbnail}}
+                                    style={Workorderstyles.imageStyle}
+                                  />
+                                </TouchableOpacity>
+                              </View>
+                            ))}
+                          </View>
+                        ),
+                      )}
+                      {imageViewExpanded === true && (
+                        <TouchableOpacity
+                          onPress={() => setimageViewExpanded(false)}>
+                          <Icon
+                            name={IconNames.CHEVRONUPOUTLINE}
+                            size={IconSizes.MEDIUM}
+                            color={Colors.black2}
+                            style={Workorderstyles.imgLstIcon}
+                          />
+                        </TouchableOpacity>
+                      )}
+                    </View>
+                  )}
+                </ScrollView>
+              </View>
+            )}
+
             {localdbnotes?.length > 0 ? (
               <View>
                 <View>
@@ -1785,7 +1899,7 @@ const WorkFlowSteps = ({
                 <TouchableOpacity
                   key={i}
                   onPress={() => handleRadioYesNoButtonPress(obj.choice_id)}>
-                  <View style={WorkFlowStyles.yesRadiobtn}>
+                  <View style={WorkFlowStyles.yesRadiobtn(orientation)}>
                     <RadioButton labelVertical={true} key={i}>
                       <RadioButtonInput
                         obj={obj}
@@ -1818,12 +1932,26 @@ const WorkFlowSteps = ({
                       />
 
                       {i === 0 ? (
-                        <View style={WorkFlowStyles.selectedView}>
-                          <Text style={WorkFlowStyles.yesSelected}>
-                            Yes the step is{' '}
+                        orientation === Varaitions.LANDSCAPE ? (
+                          <Text style={WorkFlowStyles.onelineText}>
+                            {' '}
+                            Yes the step is selected
                           </Text>
-                          <Text style={WorkFlowStyles.selected}>selected</Text>
-                        </View>
+                        ) : (
+                          <View style={WorkFlowStyles.selectedView}>
+                            <Text style={WorkFlowStyles.yesSelected}>
+                              Yes the step is{' '}
+                            </Text>
+                            <Text style={WorkFlowStyles.selected}>
+                              selected
+                            </Text>
+                          </View>
+                        )
+                      ) : orientation === Varaitions.LANDSCAPE ? (
+                        <Text style={WorkFlowStyles.onelineText}>
+                          {' '}
+                          No the step is not selected
+                        </Text>
                       ) : (
                         <View style={WorkFlowStyles.selectedView}>
                           <Text style={WorkFlowStyles.yesSelected}>

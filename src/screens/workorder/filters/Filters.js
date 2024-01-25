@@ -3,6 +3,7 @@ import React from 'react';
 import CustomButton from '../../../components/atoms/CustomButton';
 import {FilterStyles} from './FilterStyles';
 import Strings from '../../../utils/Strings';
+import { HandleModeChange } from '../../../utils/OrientationChange';
 
 const FilterImg = '../../../assets/Images/FilterStatus.jpg';
 const CalendarImg = '../../../assets/Images/Calender.png';
@@ -13,10 +14,11 @@ const Filters = ({
   handleWODatefilter,
   handleStatusFilter,
 }) => {
+  let orientation = HandleModeChange();
   return (
     <View style={FilterStyles.container}>
       <CustomButton
-        btnStyle={FilterStyles.filterViewWono}
+        btnStyle={FilterStyles.filterViewWono(orientation)}
         text={Strings.WONUMBER}
         textStyle={FilterStyles.txtStyle}
         onClick={handleWOnumberfilter}
@@ -32,7 +34,7 @@ const Filters = ({
         imageStyle={FilterStyles.calenderIconStyle}
       />
       <CustomButton
-        btnStyle={FilterStyles.filterViewStatus}
+        btnStyle={FilterStyles.filterViewStatus(orientation)}
         text={Strings.STATUS}
         textStyle={FilterStyles.txtStyle}
         onClick={handleStatusFilter}

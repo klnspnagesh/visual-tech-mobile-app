@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   KeyboardAvoidingView,
   ActivityIndicator,
+  ScrollView,
 } from 'react-native';
 import LoginStyles from '../login/LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
@@ -12,14 +13,15 @@ import CustomButton from '../../components/atoms/CustomButton';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import LoginHeader from '../../components/organisms/LoginHeader';
 import {loginAsync} from '../../services/AuthService';
+/** Required for offline sync */
 import {
-  getUserFromStorageAsync,
+  // getUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
 import CustomText from '../../components/atoms/CustomText';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
-import {FORGET_PASSWORD} from '../../utils/constants';
+import {FORGET_PASSWORD, Varaitions} from '../../utils/constants';
 import db from '../../sqlDatabase/SqliteMainDb';
 import NetInfo from '@react-native-community/netinfo';
 import {
@@ -32,6 +34,7 @@ import {localdbStepSummary} from '../../sqlDatabase/LocalDbComponents/DbWorkFlow
 import localdbStepChoice from '../../sqlDatabase/LocalDbComponents/DbWorkFlowStepChoice';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 
+import {HandleModeChange} from '../../utils/OrientationChange';
 const CompanyImg = '../../assets/Images/company.png';
 
 const Login = ({navigation}) => {
@@ -42,9 +45,9 @@ const Login = ({navigation}) => {
   const [isvalid, setisvalid] = React.useState(false);
   const [errTxt, seterrTxt] = React.useState('');
   const [isLoading, setIsLoading] = React.useState(false);
-  // const [connectionStatus, setConnectionStatus] = React.useState(false);
   const [internetConnection, setinternetConnection] = React.useState(false);
   const [isChecked, setIsChecked] = React.useState(false); // Initialize isChecked state
+  let orientation = HandleModeChange();
 
   const clearTextInputs = () => {
     setCompanyId('');
@@ -55,7 +58,6 @@ const Login = ({navigation}) => {
   };
 
   NetInfo.fetch().then(state => {
-    // setConnectionStatus(state.type);
     setinternetConnection(state.isConnected);
   });
 
@@ -105,7 +107,7 @@ const Login = ({navigation}) => {
               localdbStepSummary();
               localdbStepChoice();
               SubNavigation({
-                to: 'Homepage',
+                to: Strings.HOMEPAGE,
                 params: username,
                 navigation: navigation,
               });
@@ -133,19 +135,13 @@ const Login = ({navigation}) => {
         if (internetConnection) {
           const res = await loginAsync(username, password, companyId);
           if (res.success === true) {
-            await saveUserInLocalStorageAsync(true, 'preAuthTracker');
-            await saveUserInLocalStorageAsync(password, 'pswd');
-            await saveUserInLocalStorageAsync(companyId, 'companyId');
+            await saveUserInLocalStorageAsync(true, Strings.PREAUTH);
+            await saveUserInLocalStorageAsync(password, Strings.PASWD);
+            await saveUserInLocalStorageAsync(companyId, Strings.COMPANYID2);
             setisvalid(false);
             const jsonValue = res.data.techcode;
-            await saveUserInLocalStorageAsync(isChecked, 'isChecked');
-            await saveUserInLocalStorageAsync(jsonValue, 'EmpID');
-
-            // SubNavigation({
-            //   to: 'Homepage',
-            //   params: username,
-            //   navigation: navigation,
-            // });
+            await saveUserInLocalStorageAsync(isChecked, Strings.ISCHECKED);
+            await saveUserInLocalStorageAsync(jsonValue, Strings.EMPID);
             createTable();
             clearTextInputs();
           } else {
@@ -153,16 +149,16 @@ const Login = ({navigation}) => {
             seterrTxt(res.reason);
           }
         } else {
-          const user = await getUserFromStorageAsync(Strings.EMPID);
-          const pswd = await getUserFromStorageAsync('pswd');
-          const company_Id = await getUserFromStorageAsync('companyId');
+          /** Required for offline sync */
+          // const user = await getUserFromStorageAsync(Strings.EMPID);
+          // const pswd = await getUserFromStorageAsync(Strings.PASWD);
+          // const company_Id = await getUserFromStorageAsync(Strings.COMPANYID2);
+          // console.log(user, pswd, company_Id, Strings.OFFLINEDATA);
           SubNavigation({
-            to: 'Homepage',
+            to: Strings.HOMEPAGE,
             params: username,
             navigation: navigation,
           });
-          // Alert.alert('No internet', 'Please check your internet connection.');
-          // createTable();
         }
       } catch (error) {
       } finally {
@@ -176,140 +172,151 @@ const Login = ({navigation}) => {
   };
 
   return (
-    <KeyboardAvoidingView style={LoginStyles.mainView} behavior="padding">
-      <StatusBar
-        translucent={true}
-        backgroundColor={Colors.blue7}
-        barStyle="dark-content"
-      />
+    <ScrollView
+      scrollEnabled={orientation === Varaitions.LANDSCAPE ? true : false}>
+      <KeyboardAvoidingView
+        style={LoginStyles.mainView}
+        behavior={Strings.PADDINGS}>
+        <StatusBar
+          translucent={true}
+          backgroundColor={Colors.blue7}
+          barStyle={Strings.DARKCONTENT}
+        />
+        <View style={LoginStyles.container}>
+          <LoginHeader />
+          <View style={LoginStyles.bodyContainer}>
+            <CustomText
+              txtStyle={LoginStyles.welcomeText}
+              text={Strings.WELCOME}
+            />
+            <CustomText
+              txtStyle={LoginStyles.signintocontinue}
+              text={Strings.SIGININTOCONTINUE}
+            />
+            <View />
 
-      <View style={LoginStyles.container}>
-        <LoginHeader />
-        <View style={LoginStyles.bodyContainer}>
-          <CustomText
-            txtStyle={LoginStyles.welcomeText}
-            text={Strings.WELCOME}
-          />
-          <CustomText
-            txtStyle={LoginStyles.signintocontinue}
-            text={Strings.SIGININTOCONTINUE}
-          />
-          <View />
-
-          {isvalid === true &&
-          (companyId.length === 0 ||
-            username.length === 0 ||
-            password.length === 0) ? (
-            <View style={LoginStyles.errorTextView}>
-              <CustomText
-                txtStyle={LoginStyles.errorText}
-                text={Strings.PLEASEENTERVALIDCREDENTIALS}
-              />
-            </View>
-          ) : (
-            <View style={LoginStyles.errorTextView}>
-              <CustomText txtStyle={LoginStyles.errorText} text={errTxt} />
-            </View>
-          )}
-          <View>
-            <View style={LoginStyles.inputContainer}>
-              <View>
-                <CustomTextInput
-                  style={LoginStyles.customTIstyle}
-                  placeholder={Strings.COMPANYID}
-                  value={companyId}
-                  inputStyle={LoginStyles.inputStyle}
-                  onChangeText={text => {
-                    setCompanyId(text);
-                    setisvalid(false);
-                  }}
-                  imageurl={require(CompanyImg)}
-                />
-                <CustomTextInput
-                  style={LoginStyles.customTIstyle}
-                  placeholder={Strings.USERNAMEEMAIL}
-                  value={username}
-                  inputStyle={LoginStyles.inputStyle}
-                  onChangeText={text => {
-                    setUsername(text);
-                    setisvalid(false);
-                  }}
-                  imageurl={require('../../assets/Images/user.png')}
-                />
-
-                <CustomTextInput
-                  style={LoginStyles.customTIPswdstyle}
-                  placeholder={Strings.PASSWORD}
-                  value={password}
-                  inputStyle={LoginStyles.inputStyle}
-                  onChangeText={text => {
-                    setPassword(text);
-                    setisvalid(false);
-                  }}
-                  imageurl={require('../../assets/Images/lock.png')}
-                  secureText={pwdEye}
-                  pwdIcon={pwdEye === false ? 'eye' : 'eye-off'}
-                  pwdSize={20}
-                  pwdIconColor={Colors.gray3}
-                  handlePwdSecure={handlePwdEyeIcon}
-                />
-              </View>
-            </View>
-            {!isLoading ? (
-              <View style={LoginStyles.signinbutton}>
-                <CustomButton
-                  btnStyle={LoginStyles.customButton}
-                  text={Strings.SIGNIN}
-                  textStyle={LoginStyles.buttonText}
-                  onClick={handleButton}
+            {isvalid === true &&
+            (companyId.length === 0 ||
+              username.length === 0 ||
+              password.length === 0) ? (
+              <View style={LoginStyles.errorTextView}>
+                <CustomText
+                  txtStyle={LoginStyles.errorText}
+                  text={Strings.PLEASEENTERVALIDCREDENTIALS}
                 />
               </View>
             ) : (
-              <View
-                style={[LoginStyles.rememberView, LoginStyles.checkBoxView]}>
-                <ActivityIndicator size="large" color={Colors.blue7} />
+              <View style={LoginStyles.errorTextView}>
+                <CustomText txtStyle={LoginStyles.errorText} text={errTxt} />
               </View>
             )}
+            <View>
+              <View style={LoginStyles.inputContainer}>
+                <View>
+                  <CustomTextInput
+                    style={LoginStyles.customTIstyle}
+                    placeholder={Strings.COMPANYID}
+                    value={companyId}
+                    inputStyle={LoginStyles.inputStyle}
+                    onChangeText={text => {
+                      setCompanyId(text);
+                      setisvalid(false);
+                    }}
+                    imageurl={require(CompanyImg)}
+                  />
+                  <CustomTextInput
+                    style={LoginStyles.customTIstyle}
+                    placeholder={Strings.USERNAMEEMAIL}
+                    value={username}
+                    inputStyle={LoginStyles.inputStyle}
+                    onChangeText={text => {
+                      setUsername(text);
+                      setisvalid(false);
+                    }}
+                    imageurl={require('../../assets/Images/user.png')}
+                  />
 
-            <View style={[LoginStyles.rememberView, LoginStyles.checkBoxView]}>
-              <CustomText
-                txtStyle={LoginStyles.remembertxt}
-                text={Strings.REMEMBERME}
-              />
-              <Checkbox
-                status={isChecked ? 'checked' : 'unchecked'}
-                onPress={() => setIsChecked(!isChecked)}
-                style={LoginStyles.checkboxStyle}
-              />
-            </View>
+                  <CustomTextInput
+                    style={LoginStyles.customTIPswdstyle(orientation)}
+                    placeholder={Strings.PASSWORD}
+                    value={password}
+                    inputStyle={LoginStyles.inputStyle}
+                    onChangeText={text => {
+                      setPassword(text);
+                      setisvalid(false);
+                    }}
+                    imageurl={require('../../assets/Images/lock.png')}
+                    secureText={pwdEye}
+                    pwdIcon={pwdEye === false ? Strings.EYE : Strings.EYE_OFF}
+                    pwdSize={20}
+                    pwdIconColor={Colors.gray3}
+                    handlePwdSecure={handlePwdEyeIcon}
+                  />
+                </View>
+              </View>
+              {!isLoading ? (
+                <View style={LoginStyles.signinbutton}>
+                  <CustomButton
+                    btnStyle={LoginStyles.customButton}
+                    text={Strings.SIGNIN}
+                    textStyle={LoginStyles.buttonText}
+                    onClick={handleButton}
+                  />
+                </View>
+              ) : (
+                <View
+                  style={[LoginStyles.rememberView, LoginStyles.checkBoxView]}>
+                  <ActivityIndicator
+                    size={Strings.LARGE}
+                    color={Colors.blue7}
+                  />
+                </View>
+              )}
 
-            <View style={LoginStyles.pinforgot}>
-              <CustomText txtStyle={LoginStyles.pin} text={Strings.PINLOGIN} />
-              <TouchableOpacity
-                onPress={() => {
-                  SubNavigation({
-                    to: FORGET_PASSWORD,
-                    params: '',
-                    navigation: navigation,
-                  });
-                }}>
+              <View
+                style={[LoginStyles.rememberView, LoginStyles.checkBoxView]}>
                 <CustomText
-                  txtStyle={LoginStyles.fogotpasTxt}
-                  text={Strings.FORGOTPASSWORD}
+                  txtStyle={LoginStyles.remembertxt}
+                  text={Strings.REMEMBERME}
                 />
-              </TouchableOpacity>
-            </View>
+                <Checkbox
+                  status={isChecked ? Strings.CHECKED : Strings.UNCHECKED}
+                  onPress={() => setIsChecked(!isChecked)}
+                  style={LoginStyles.checkboxStyle}
+                />
+              </View>
 
-            <View style={LoginStyles.copyrightView}>
-              <CustomText
-                txtStyle={LoginStyles.copyright}
-                text={Strings.COPYRIGHT}
-              />
+              <View style={LoginStyles.pinforgot}>
+                <CustomText
+                  txtStyle={LoginStyles.pin}
+                  text={Strings.PINLOGIN}
+                />
+                <TouchableOpacity
+                  onPress={() => {
+                    SubNavigation({
+                      to: FORGET_PASSWORD,
+                      params: '',
+                      navigation: navigation,
+                    });
+                  }}>
+                  <CustomText
+                    txtStyle={LoginStyles.fogotpasTxt}
+                    text={Strings.FORGOTPASSWORD}
+                  />
+                </TouchableOpacity>
+              </View>
+
+              <View style={LoginStyles.copyrightView}>
+                <CustomText
+                  txtStyle={LoginStyles.copyright}
+                  text={Strings.COPYRIGHT}
+                />
+              </View>
             </View>
           </View>
         </View>
-      </View>
-    </KeyboardAvoidingView>
+      </KeyboardAvoidingView>
+    </ScrollView>
   );
 };
 

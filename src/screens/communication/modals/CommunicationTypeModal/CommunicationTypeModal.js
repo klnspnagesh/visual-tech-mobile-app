@@ -16,12 +16,12 @@ import {
 import Icon from 'react-native-vector-icons/Ionicons';
 import {IconSizes} from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
-
+import { HandleModeChange } from '../../../../utils/OrientationChange';
 const FilterImg = '../../../../assets/Images/FilterIcon.png';
 
 const CommunicationTypeModal = ({Visible, closeModal, handleCommType}) => {
   const [selectedTypes, setSelectedTypes] = useState([]);
-
+  let orientation = HandleModeChange();
   const toggleTypeSelection = type => {
     const updatedTypes = [...selectedTypes];
     const index = updatedTypes.indexOf(type);
@@ -79,7 +79,7 @@ const CommunicationTypeModal = ({Visible, closeModal, handleCommType}) => {
         onPress={closeModal}>
         <View style={CommunicationTypeModalStyle.mainView}>
           <TouchableWithoutFeedback>
-            <View style={CommunicationTypeModalStyle.modalView}>
+            <View style={CommunicationTypeModalStyle.modalView(orientation)}>
               <View style={CommunicationTypeModalStyle.modalParent}>
                 {renderStatusView(ComType.COM_TYPE)}
                 {renderStatusView(ComType.CHATS)}
