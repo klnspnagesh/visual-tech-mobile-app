@@ -1,4 +1,4 @@
-import {StyleSheet, Dimensions} from 'react-native';
+import {StyleSheet} from 'react-native';
 import Colors from '../../../utils/Colors';
 import {
   FlexProps,
@@ -9,22 +9,31 @@ import {
   SearchDimensions,
   FontWeight,
   ModalPositions,
+  FontsValues,
 } from '../../../utils/Values';
-import {Status} from '../../../utils/constants';
+import {Status, WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 
-const windowWidth = Dimensions.get('window').width;
-const windowHeight = Dimensions.get('window').height;
+const windowWidth = WINDOWWIDTH;
+const windowHeight = WINDOWHEIGHT;
 
 const EquipmentInfoStyles = StyleSheet.create({
   eqdescView: {
     paddingVertical: 5,
-    paddingHorizontal: 15,
+    paddingHorizontal: FontsValues.SMALLSEMI,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
+  required: {
+    fontSize: FontsValues.SEMILARGE,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.requiredRed,
+    lineHeight: FontsValues.SEMILARGE,
+    alignSelf: alignProps.ITEMSCENTER,
+    marginTop: 3,
+  },
   eqdescText: {
-    fontSize: 20,
+    fontSize: FontsValues.SEMILARGE,
     color: Colors.black,
     letterSpacing: 1,
     fontFamily: FontsFamily.SOFIAPROBOLD,
@@ -33,15 +42,15 @@ const EquipmentInfoStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
   },
   eqmodalText: {
-    fontSize: 16,
+    fontSize: FontsValues.SEMIMEDIUM,
     color: Colors.black,
   },
   eqmodalno: {
-    fontSize: 16,
-    fontWeight: '600',
+    fontSize: FontsValues.SEMIMEDIUM,
+    fontWeight: FontWeight.WEIGHT_600,
   },
   installMainView: {
-    paddingHorizontal: 15,
+    paddingHorizontal: FontsValues.SMALLSEMI,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
@@ -49,7 +58,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
   },
   installDateTextView: {
-    fontSize: 16,
+    fontSize: FontsValues.SEMIMEDIUM,
     color: Colors.black,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
   },
@@ -60,7 +69,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
   },
   serialTextView: {
-    fontSize: 16,
+    fontSize: FontsValues.SEMIMEDIUM,
     color: Colors.black,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
   },
@@ -105,7 +114,7 @@ const EquipmentInfoStyles = StyleSheet.create({
   },
   searchinsideView: {
     height: 38,
-    marginHorizontal: 15,
+    marginHorizontal: FontsValues.SMALLSEMI,
 
     borderColor: Colors.black,
     marginTop: 10,
@@ -116,7 +125,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     backgroundColor: Colors.searchContainer,
   },
   textinputstyle: {
-    fontSize: 17,
+    fontSize: FontsValues.SMALLMEDIUM,
     height: 45,
     width: '100%',
     marginLeft: 10,
@@ -134,7 +143,7 @@ const EquipmentInfoStyles = StyleSheet.create({
   editequiptextview: {
     color: Colors.white,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: 16,
+    fontSize: FontsValues.SEMIMEDIUM,
     textAlign: alignProps.SELFCENTER,
     letterSpacing: 0.5,
     marginTop: 7,
@@ -143,7 +152,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.FLEXEND,
   },
   equipmodalView: {
-    margin: 20,
+    margin: FontsValues.SEMILARGE,
     backgroundColor: Colors.white,
 
     marginTop: 10,
@@ -160,7 +169,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     elevation: 5,
     borderRadius: 5,
   },
-  dropdown: {
+  dropdown: (highlightedFields, field) => ({
     height: 40,
     marginHorizontal: 10,
     justifyContent: JustifyContentProps.FLEXSTART,
@@ -168,15 +177,17 @@ const EquipmentInfoStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     marginTop: 5,
     borderWidth: 1,
-    borderColor: Colors.TXTINPT,
-  },
+    borderColor: highlightedFields.includes(field)
+      ? Colors.requiredRed
+      : Colors.TXTINPT,
+  }),
   placeholderStyle: {
-    fontSize: 15,
+    fontSize: FontsValues.SMALLSEMI,
     alignSelf: alignProps.SELFCENTER,
     color: Colors.black,
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPRO,
-    marginHorizontal: 15,
+    marginHorizontal: FontsValues.SMALLSEMI,
   },
   iconStyle: {
     width: 30,
@@ -185,7 +196,7 @@ const EquipmentInfoStyles = StyleSheet.create({
   },
   inputSearchStyle: {
     height: 40,
-    fontSize: 16,
+    fontSize: FontsValues.SEMIMEDIUM,
   },
   item: {
     borderColor: Colors.black,
@@ -206,27 +217,29 @@ const EquipmentInfoStyles = StyleSheet.create({
   scrollTopView: {flex: 1},
   installedView: {
     marginTop: 10,
-    paddingHorizontal: 15,
+    paddingHorizontal: FontsValues.SMALLSEMI,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   installedText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
     color: Colors.black,
-    fontSize: 17,
+    fontSize: FontsValues.SMALLMEDIUM,
   },
-  callenderTuch: {
+  callenderTuch: (highlightedFields, field) => ({
     marginTop: 5,
-    paddingHorizontal: 15,
+    paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 37,
     width: SearchDimensions.WIDTH100,
     borderWidth: 1,
-    borderColor: Colors.TXTINPT,
+    borderColor: highlightedFields.includes(field)
+      ? Colors.requiredRed
+      : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
     flexDirection: FlexProps.DIRECTIONROW,
-  },
+  }),
   callenderIconView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.FLEXSTART,
@@ -245,20 +258,22 @@ const EquipmentInfoStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
     color: Colors.black,
-    fontSize: 17,
+    fontSize: FontsValues.SMALLMEDIUM,
   },
-  lastServicedTuch: {
+  lastServicedTuch: (highlightedFields, field) => ({
     marginTop: 5,
-    paddingHorizontal: 15,
+    paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 37,
     width: SearchDimensions.WIDTH100,
     borderWidth: 1,
-    borderColor: Colors.TXTINPT,
+    borderColor: highlightedFields.includes(field)
+      ? Colors.requiredRed
+      : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
     flexDirection: FlexProps.DIRECTIONROW,
-  },
+  }),
   iconCalenderView: {flexDirection: FlexProps.DIRECTIONROW},
   iconCalender: {marginTop: 6, textAlign: alignProps.SELFCENTER},
   lastSerDate: {
@@ -272,26 +287,28 @@ const EquipmentInfoStyles = StyleSheet.create({
     letterSpacing: 0.5,
     color: Colors.black,
     fontSize: 14,
+    paddingLeft: 5,
   },
-  custEquipNbrView: {marginTop: 10, marginHorizontal: 15},
+  custEquipNbrView: {marginTop: 10, marginHorizontal: FontsValues.SMALLSEMI},
   custEquipNbrText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
     color: Colors.black,
     fontSize: 12,
   },
-  custEquipNbrInputView: {
+  custEquipNbrInputView: (highlightedFields, field) => ({
     marginTop: 4,
-    paddingHorizontal: 15,
+    paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 36,
     width: (windowWidth * 93) / 100,
-
     borderWidth: 1,
-    borderColor: Colors.TXTINPT,
+    borderColor: highlightedFields.includes(field)
+      ? Colors.requiredRed
+      : Colors.TXTINPT,
     alignSelf: alignProps.SELFCENTER,
     borderRadius: 7,
-  },
+  }),
   custEquipNbrInput: {
     fontSize: 14,
     fontFamily: FontsFamily.SOFIAPRO,
@@ -300,16 +317,16 @@ const EquipmentInfoStyles = StyleSheet.create({
     color: Colors.black,
     paddingVertical: 0,
   },
-  partNbrView: {marginTop: 10, marginHorizontal: 15},
+  partNbrView: {marginTop: 10, marginHorizontal: FontsValues.SMALLSEMI},
   partNbrText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
     color: Colors.black,
-    fontSize: 17,
+    fontSize: FontsValues.SMALLMEDIUM,
   },
   partNbrInputView: {
     marginTop: 4,
-    paddingHorizontal: 15,
+    paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
@@ -319,32 +336,32 @@ const EquipmentInfoStyles = StyleSheet.create({
     borderRadius: 7,
   },
   partNbrInput: {
-    fontSize: 16,
+    fontSize: FontsValues.SEMIMEDIUM,
     fontFamily: FontsFamily.SOFIAPRO,
     letterSpacing: 0.12,
-    height: 20,
+    height: FontsValues.SEMILARGE,
     marginTop: 6,
     paddingVertical: 0,
   },
   eqTypeView: {marginTop: 10, marginHorizontal: 5},
-  eqTypeSubView: {paddingHorizontal: 10},
+  eqTypeSubView: {paddingHorizontal: 10, flexDirection: FlexProps.DIRECTIONROW},
   manuView: {marginTop: 10, marginHorizontal: 5},
-  manuSubView: {paddingHorizontal: 10},
+  manuSubView: {paddingHorizontal: 10, flexDirection: FlexProps.DIRECTIONROW},
   manuText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black,
-    fontSize: 17,
+    fontSize: FontsValues.SMALLMEDIUM,
   },
-  yearView: {marginTop: 10, marginHorizontal: 15},
+  yearView: {marginTop: 10, marginHorizontal: FontsValues.SMALLSEMI},
   yearText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
     color: Colors.black,
-    fontSize: 17,
+    fontSize: FontsValues.SMALLMEDIUM,
   },
   yearInputView: {
     marginTop: 4,
-    paddingHorizontal: 15,
+    paddingHorizontal: FontsValues.SMALLSEMI,
     height: 37,
     width: (windowWidth * 93) / 100,
 
@@ -353,16 +370,16 @@ const EquipmentInfoStyles = StyleSheet.create({
     borderRadius: 7,
   },
   yearInput: {
-    fontSize: 16,
+    fontSize: FontsValues.SEMIMEDIUM,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    height: 20,
+    height: FontsValues.SEMILARGE,
     marginTop: 6,
 
     paddingVertical: 0,
   },
   safeIssueView: {
-    paddingHorizontal: 20,
-    marginTop: 15,
+    paddingHorizontal: FontsValues.SEMILARGE,
+    marginTop: FontsValues.SMALLSEMI,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.FLEXSTART,
   },
@@ -383,16 +400,19 @@ const EquipmentInfoStyles = StyleSheet.create({
   },
   maintainanceBoxView: {alignSelf: alignProps.SELFCENTER},
   eqModalView: {marginTop: 10},
-  eqModalSubView: {paddingHorizontal: 15},
+  eqModalSubView: {
+    paddingHorizontal: FontsValues.SMALLSEMI,
+    flexDirection: FlexProps.DIRECTIONROW,
+  },
   eqText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
-    fontSize: 17,
+    fontSize: FontsValues.SMALLMEDIUM,
     color: Colors.black,
   },
   eqModalText: {
     marginTop: 4,
-    paddingHorizontal: 15,
+    paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
@@ -402,7 +422,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     borderRadius: 7,
   },
   eqModalInput: {
-    fontSize: 16,
+    fontSize: FontsValues.SEMIMEDIUM,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     height: 25,
     marginTop: 4,
@@ -411,16 +431,19 @@ const EquipmentInfoStyles = StyleSheet.create({
     paddingVertical: 0,
   },
   serialNbrView: {marginTop: 10},
-  serialNbrSubView: {paddingHorizontal: 15},
+  serialNbrSubView: {
+    paddingHorizontal: FontsValues.SMALLSEMI,
+    flexDirection: FlexProps.DIRECTIONROW,
+  },
   serialNbrText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
-    fontSize: 17,
+    fontSize: FontsValues.SMALLMEDIUM,
     color: Colors.black,
   },
   serialNbrInputView: {
     marginTop: 4,
-    paddingHorizontal: 15,
+    paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
@@ -430,7 +453,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     borderRadius: 7,
   },
   serialNbrInput: {
-    fontSize: 16,
+    fontSize: FontsValues.SEMIMEDIUM,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     height: 25,
     marginTop: 4,
@@ -438,16 +461,16 @@ const EquipmentInfoStyles = StyleSheet.create({
     paddingVertical: 0,
   },
   alEqView: {marginTop: 10},
-  alEqSubView: {paddingHorizontal: 15},
+  alEqSubView: {paddingHorizontal: FontsValues.SMALLSEMI},
   alEqText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
-    fontSize: 17,
+    fontSize: FontsValues.SMALLMEDIUM,
     color: Colors.black,
   },
   alEqInputView: {
     marginTop: 4,
-    paddingHorizontal: 15,
+    paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
@@ -457,7 +480,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     borderRadius: 7,
   },
   alEqInput: {
-    fontSize: 16,
+    fontSize: FontsValues.SEMIMEDIUM,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     height: 25,
     marginTop: 4,
@@ -465,16 +488,16 @@ const EquipmentInfoStyles = StyleSheet.create({
     paddingVertical: 0,
   },
   eqLView: {marginTop: 10},
-  eqLSubView: {paddingHorizontal: 15},
+  eqLSubView: {paddingHorizontal: FontsValues.SMALLSEMI},
   eqLText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
-    fontSize: 17,
+    fontSize: FontsValues.SMALLMEDIUM,
     color: Colors.black,
   },
   eqLInputView: {
     marginTop: 4,
-    paddingHorizontal: 15,
+    paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
@@ -483,7 +506,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     borderRadius: 7,
   },
   eqLInput: {
-    fontSize: 16,
+    fontSize: FontsValues.SEMIMEDIUM,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     height: 25,
     marginTop: 4,
@@ -499,7 +522,7 @@ const EquipmentInfoStyles = StyleSheet.create({
   },
   priSerText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: 17,
+    fontSize: FontsValues.SMALLMEDIUM,
     color: Colors.black,
   },
   qaSubView: {marginTop: 10},
@@ -507,12 +530,12 @@ const EquipmentInfoStyles = StyleSheet.create({
   quaText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
-    fontSize: 17,
+    fontSize: FontsValues.SMALLMEDIUM,
     color: Colors.black,
   },
   quaInputView: {
     marginTop: 4,
-    paddingHorizontal: 15,
+    paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
@@ -521,7 +544,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     borderRadius: 7,
   },
   quaInput: {
-    fontSize: 16,
+    fontSize: FontsValues.SEMIMEDIUM,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     height: 25,
     marginTop: 4,
@@ -533,12 +556,12 @@ const EquipmentInfoStyles = StyleSheet.create({
   costText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
-    fontSize: 17,
+    fontSize: FontsValues.SMALLMEDIUM,
     color: Colors.black,
   },
   costInputView: {
     marginTop: 4,
-    paddingHorizontal: 15,
+    paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
@@ -547,7 +570,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     borderRadius: 7,
   },
   costInput: {
-    fontSize: 16,
+    fontSize: FontsValues.SEMIMEDIUM,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     height: 25,
     marginTop: 4,
@@ -559,12 +582,12 @@ const EquipmentInfoStyles = StyleSheet.create({
   paidText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
-    fontSize: 17,
+    fontSize: FontsValues.SMALLMEDIUM,
     color: Colors.black,
   },
   paidInputView: {
     marginTop: 4,
-    paddingHorizontal: 15,
+    paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
@@ -573,7 +596,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     borderRadius: 7,
   },
   paidInput: {
-    fontSize: 16,
+    fontSize: FontsValues.SEMIMEDIUM,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     height: 25,
     marginTop: 4,
@@ -581,16 +604,16 @@ const EquipmentInfoStyles = StyleSheet.create({
     paddingVertical: 0,
   },
   instactionView: {marginTop: 10},
-  instactionSubView: {paddingHorizontal: 15},
+  instactionSubView: {paddingHorizontal: FontsValues.SMALLSEMI},
   instactionText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
-    fontSize: 17,
+    fontSize: FontsValues.SMALLMEDIUM,
     color: Colors.black,
   },
   instactionInputView: {
     marginTop: 4,
-    paddingHorizontal: 15,
+    paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
@@ -599,23 +622,23 @@ const EquipmentInfoStyles = StyleSheet.create({
     borderRadius: 7,
   },
   instactionInput: {
-    fontSize: 16,
+    fontSize: FontsValues.SEMIMEDIUM,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     height: 25,
     marginTop: 4,
     paddingVertical: 0,
   },
   bNameView: {marginTop: 10},
-  bNameSubView: {paddingHorizontal: 15},
+  bNameSubView: {paddingHorizontal: FontsValues.SMALLSEMI},
   bNameText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
-    fontSize: 17,
+    fontSize: FontsValues.SMALLMEDIUM,
     color: Colors.black,
   },
   bNameInputView: {
     marginTop: 4,
-    paddingHorizontal: 15,
+    paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
@@ -624,24 +647,24 @@ const EquipmentInfoStyles = StyleSheet.create({
     borderRadius: 7,
   },
   bNameInput: {
-    fontSize: 16,
+    fontSize: FontsValues.SEMIMEDIUM,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     height: 25,
     marginTop: 4,
 
     paddingVertical: 0,
   },
-  areaView: {marginTop: 15},
-  areaSubView: {paddingHorizontal: 15},
+  areaView: {marginTop: FontsValues.SMALLSEMI},
+  areaSubView: {paddingHorizontal: FontsValues.SMALLSEMI},
   areaText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
-    fontSize: 17,
+    fontSize: FontsValues.SMALLMEDIUM,
     color: Colors.black,
   },
   areaInputView: {
     marginTop: 4,
-    paddingHorizontal: 15,
+    paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
@@ -650,7 +673,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     borderRadius: 7,
   },
   areaInput: {
-    fontSize: 16,
+    fontSize: FontsValues.SEMIMEDIUM,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     height: 25,
 
@@ -658,16 +681,16 @@ const EquipmentInfoStyles = StyleSheet.create({
     marginTop: 5,
   },
   rartingView: {marginTop: 10},
-  rartingSubView: {paddingHorizontal: 15},
+  rartingSubView: {paddingHorizontal: FontsValues.SMALLSEMI},
   ratingText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
-    fontSize: 17,
+    fontSize: FontsValues.SMALLMEDIUM,
     color: Colors.black,
   },
   rartingInputView: {
     marginTop: 4,
-    paddingHorizontal: 15,
+    paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
@@ -676,7 +699,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     borderRadius: 7,
   },
   rartingInput: {
-    fontSize: 16,
+    fontSize: FontsValues.SEMIMEDIUM,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     marginTop: 5,
     height: 25,
@@ -684,16 +707,16 @@ const EquipmentInfoStyles = StyleSheet.create({
     paddingVertical: 0,
   },
   barCView: {marginTop: 10},
-  barCSubView: {paddingHorizontal: 15},
+  barCSubView: {paddingHorizontal: FontsValues.SMALLSEMI},
   barCText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
-    fontSize: 17,
+    fontSize: FontsValues.SMALLMEDIUM,
     color: Colors.black,
   },
   barCInputView: {
     marginTop: 4,
-    paddingHorizontal: 15,
+    paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
@@ -702,7 +725,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     borderRadius: 7,
   },
   barCInput: {
-    fontSize: 16,
+    fontSize: FontsValues.SEMIMEDIUM,
     marginTop: 5,
     height: 25,
 
@@ -710,16 +733,16 @@ const EquipmentInfoStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
   },
   eIdView: {marginTop: 10},
-  eIdSubView: {paddingHorizontal: 15},
+  eIdSubView: {paddingHorizontal: FontsValues.SMALLSEMI},
   eIdText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
-    fontSize: 17,
+    fontSize: FontsValues.SMALLMEDIUM,
     color: Colors.black,
   },
   eIdInputView: {
     marginTop: 4,
-    paddingHorizontal: 15,
+    paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
@@ -728,21 +751,21 @@ const EquipmentInfoStyles = StyleSheet.create({
     borderRadius: 7,
   },
   eIdInput: {
-    fontSize: 16,
+    fontSize: FontsValues.SEMIMEDIUM,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     marginTop: 7,
   },
   refTypeView: {marginTop: 10},
-  refSubTypeView: {paddingHorizontal: 15},
+  refSubTypeView: {paddingHorizontal: FontsValues.SMALLSEMI},
   refTypeText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
-    fontSize: 17,
+    fontSize: FontsValues.SMALLMEDIUM,
     color: Colors.black,
   },
   refTypeInputView: {
     marginTop: 4,
-    paddingHorizontal: 15,
+    paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 4,
     height: 37,
     width: (windowWidth * 93) / 100,
@@ -751,24 +774,24 @@ const EquipmentInfoStyles = StyleSheet.create({
     borderRadius: 7,
   },
   refTypeInput: {
-    fontSize: 16,
+    fontSize: FontsValues.SEMIMEDIUM,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     height: 25,
     marginTop: 5,
     paddingVertical: 0,
   },
   refQView: {marginTop: 10},
-  refQSubView: {paddingHorizontal: 15},
+  refQSubView: {paddingHorizontal: FontsValues.SMALLSEMI},
   refQText: {
     textTransform: Status.NONE,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: LettersSpacing.NORMAL,
-    fontSize: 17,
+    fontSize: FontsValues.SMALLMEDIUM,
     color: Colors.black,
   },
   refQInputView: {
     marginTop: 4,
-    paddingHorizontal: 15,
+    paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
@@ -777,22 +800,22 @@ const EquipmentInfoStyles = StyleSheet.create({
     borderRadius: 7,
   },
   refQInput: {
-    fontSize: 16,
+    fontSize: FontsValues.SEMIMEDIUM,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     marginTop: 7,
   },
   userView: {marginTop: 10},
-  userSubView: {paddingHorizontal: 15},
+  userSubView: {paddingHorizontal: FontsValues.SMALLSEMI},
   userText: {
     textTransform: Status.NONE,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: LettersSpacing.NORMAL,
-    fontSize: 17,
+    fontSize: FontsValues.SMALLMEDIUM,
     color: Colors.black,
   },
   userInput: {
     marginTop: 4,
-    paddingHorizontal: 15,
+    paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
@@ -801,22 +824,22 @@ const EquipmentInfoStyles = StyleSheet.create({
     borderRadius: 7,
   },
   userInputText: {
-    fontSize: 16,
+    fontSize: FontsValues.SEMIMEDIUM,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     marginTop: 7,
   },
   noteView: {marginTop: 10},
-  noteSubView: {paddingHorizontal: 15},
+  noteSubView: {paddingHorizontal: FontsValues.SMALLSEMI},
   noteText: {
     textTransform: Status.NONE,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: LettersSpacing.NORMAL,
-    fontSize: 17,
+    fontSize: FontsValues.SMALLMEDIUM,
     color: Colors.black,
   },
   noteInputView: {
     marginTop: 4,
-    paddingHorizontal: 15,
+    paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
     height: 37,
     width: (windowWidth * 93) / 100,
@@ -825,7 +848,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     borderRadius: 7,
   },
   noteInput: {
-    fontSize: 16,
+    fontSize: FontsValues.SEMIMEDIUM,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     marginTop: 7,
   },
@@ -865,8 +888,8 @@ const EquipmentInfoStyles = StyleSheet.create({
   quantityTextinput: {
     textAlign: alignProps.SELFCENTER,
     marginTop: 5,
-    fontSize: 20,
-    fontWeight: '800',
+    fontSize: FontsValues.SEMILARGE,
+    fontWeight: FontWeight.WEIGHT_800,
   },
   costViewBackground: {
     backgroundColor: Colors.QBGCOLOR,
@@ -877,8 +900,8 @@ const EquipmentInfoStyles = StyleSheet.create({
   costViewTextinput: {
     textAlign: alignProps.SELFCENTER,
     marginTop: 5,
-    fontSize: 20,
-    fontWeight: '800',
+    fontSize: FontsValues.SEMILARGE,
+    fontWeight: FontWeight.WEIGHT_800,
   },
   paidBackgroundView: {
     backgroundColor: Colors.QBGCOLOR,
@@ -890,15 +913,20 @@ const EquipmentInfoStyles = StyleSheet.create({
   paidTextinput: {
     textAlign: alignProps.SELFCENTER,
     marginTop: 5,
-    fontSize: 20,
-    fontWeight: '800',
+    fontSize: FontsValues.SEMILARGE,
+    fontWeight: FontWeight.WEIGHT_800,
   },
   saveTxt: {color: Colors.white, fontWeight: FontWeight.BOLD},
-  saveImage: {width: 15, height: 15, tintColor: Colors.white, marginLeft: 8},
+  saveImage: {
+    width: FontsValues.SMALLSEMI,
+    height: FontsValues.SMALLSEMI,
+    tintColor: Colors.white,
+    marginLeft: 8,
+  },
   saveButton: {
     position: ModalPositions.ABSOLUTE,
-    bottom: 16,
-    right: 16,
+    bottom: FontsValues.SEMIMEDIUM,
+    right: FontsValues.SEMIMEDIUM,
     width: 180,
     height: 40,
     borderRadius: 8,
@@ -925,12 +953,12 @@ const EquipmentInfoStyles = StyleSheet.create({
     color: Colors.black,
   },
   selectedTextStyle: {
-    fontSize: 15,
+    fontSize: FontsValues.SMALLSEMI,
     alignSelf: alignProps.SELFCENTER,
     color: Colors.black,
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPRO,
-    marginHorizontal: 15,
+    marginHorizontal: FontsValues.SMALLSEMI,
   },
 });
 export default EquipmentInfoStyles;
