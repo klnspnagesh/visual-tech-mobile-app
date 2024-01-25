@@ -1,6 +1,7 @@
 export default {
   blue: 'blue',
   eaeaea: '#eaeaea',
+  D2D6D3: '#d2d6d3',
   OOO: '#000',
   white: '#FFFFFF',
   white2: '#FFF',
@@ -64,6 +65,7 @@ export default {
   loader: '#59A9F4',
   plcTxtColor: '#aaa',
   modalbgColor: 'rgba(0, 0, 0, 0.5)',
+  colorRGBA: 'rgba(0, 42, 81, 0.08)',
   DARKCONTENT: 'dark-content',
   TXTINPT: '#CCCCCC',
   ToggleonColor: '#26A688',
@@ -86,5 +88,7 @@ export default {
   FEFEFE: '#fefefe',
   INGRAY: 'gray',
   AddFields: '#F4F4F4',
+  SOMECOLOR: '#B2BEB5',
   QBGCOLOR: '#d3d3d3',
+  COLORSTEPS: '#2ecc71',
 };

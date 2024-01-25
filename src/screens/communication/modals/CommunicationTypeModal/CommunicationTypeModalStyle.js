@@ -6,7 +6,11 @@ import {
   FontsValues,
   JustifyContentProps,
   alignProps,
+  SearchDimensions,
+  ChangePswdModal,
+  UpdateAppModal,
 } from '../../../../utils/Values';
+import { Varaitions } from '../../../../utils/constants';
 
 export const CommunicationTypeModalStyle = StyleSheet.create({
   statusIcon: {paddingVertical: 5, paddingRight: 5},
@@ -21,7 +25,7 @@ export const CommunicationTypeModalStyle = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     height: 36,
-    width: '100%',
+    width: SearchDimensions.WIDTH100,
     alignSelf: alignProps.SELFCENTER,
     borderWidth: 1,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
@@ -30,22 +34,23 @@ export const CommunicationTypeModalStyle = StyleSheet.create({
     backgroundColor: Colors.customTxInpts,
   },
   modalParent: {
-    height: '100%',
+    height: ChangePswdModal.HEIGHT100,
     justifyContent: JustifyContentProps.SPACEAROUND,
-    width: '100%',
+    width: SearchDimensions.WIDTH100,
   },
-  modalView: {
-    height: '60%',
-    width: '45%',
+  modalView:(orientation)=>({
+    height: orientation === Varaitions.LANDSCAPE ? ChangePswdModal.HEIGHT130  : ChangePswdModal.HEIGHT50,
+    width: SearchDimensions.WIDTH45,
+    marginTop: orientation === Varaitions.LANDSCAPE ? UpdateAppModal.MARGNTOP20 : UpdateAppModal.MARGNTOP4,
     alignSelf: alignProps.FLEXSTART,
-  },
+  }),
   mainView: {
-    width: '97%',
-    height: '35%',
+    width: SearchDimensions.WIDTH,
+    height: ChangePswdModal.HEIGHT35,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignSelf: alignProps.SELFCENTER,
   },
-  container: {flex: 1, backgroundColor: 'rgba(0,0,0,0.5)'},
+  container: {flex: 1, backgroundColor: Colors.modalbgColor},
   filterIcon: {
     width: 15,
     height: 15,
@@ -63,7 +68,7 @@ export const CommunicationTypeModalStyle = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     height: 36,
-    width: '100%',
+    width: SearchDimensions.WIDTH100,
     alignSelf: alignProps.SELFCENTER,
     borderWidth: 1,
     justifyContent: JustifyContentProps.SPACEBETWEEN,

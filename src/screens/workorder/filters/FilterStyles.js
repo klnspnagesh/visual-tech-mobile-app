@@ -8,6 +8,7 @@ import {
   SearchDimensions,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
+import {Varaitions} from '../../../utils/constants';
 
 export const FilterStyles = StyleSheet.create({
   container: {
@@ -50,40 +51,46 @@ export const FilterStyles = StyleSheet.create({
     marginTop: 2,
     resizeMode: AttachmentDimensions.RESIZEMODE,
   },
-  filterViewStatus: {
+  filterViewStatus: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     height: 36,
-    width: '34%',
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? SearchDimensions.WIDTHORIENTATION
+        : SearchDimensions.WIDTH34,
     alignSelf: alignProps.SELFCENTER,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     borderWidth: 1,
     borderColor: Colors.lightGrey,
     borderRadius: 10,
     paddingHorizontal: 10,
-  },
+  }),
   filterViewDate: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     height: 36,
-    width: '22%',
+    width: SearchDimensions.WIDTH25,
     alignSelf: alignProps.SELFCENTER,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
     borderWidth: 1,
     borderColor: Colors.lightGrey,
     borderRadius: 10,
     paddingHorizontal: 10,
-    justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  filterViewWono: {
+  filterViewWono: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     height: 36,
-    width: '33%',
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? SearchDimensions.WIDTHORIENTATION
+        : '33%',
     alignSelf: alignProps.SELFCENTER,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
     borderWidth: 1,
     borderColor: Colors.lightGrey,
     borderRadius: 10,
     paddingHorizontal: 10,
-    justifyContent: JustifyContentProps.SPACEBETWEEN,
-  },
+  }),
 });

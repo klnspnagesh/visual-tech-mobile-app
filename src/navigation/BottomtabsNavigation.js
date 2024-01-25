@@ -236,11 +236,11 @@ const styles = StyleSheet.create({
     marginTop: 3,
     resizeMode: 'contain',
   },
-  iconStyle: orientation => ({
+  iconStyle: (orientation) => ({
     marginTop: 5,
     width:
       orientation === Strings.LANDSCAPE
-        ? IconSizes.SEMISMALL
+        ? 22
         : SearchDimensions.WIDTHAUTO,
   }),
 });
