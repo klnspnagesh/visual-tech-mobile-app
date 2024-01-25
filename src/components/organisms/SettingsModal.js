@@ -25,14 +25,14 @@ import {
 import Colors from '../../utils/Colors';
 import CustomText from '../atoms/CustomText';
 import Strings from '../../utils/Strings';
-import { dropqueries } from '../../sqlDatabase/Script.json';
+import {dropqueries} from '../../sqlDatabase/Script.json';
 import db from '../../sqlDatabase/SqliteMainDb';
 import MessageDialog from '../../technician/profile/modals/MessageDialog';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import moment from 'moment';
 // import db from '../../utils/SqliteDb';
 
-const SettingsModal = ({ ModalVisible, handleModal, navigation }) => {
+const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const [changePswdModalVisible, setchangePswdModalVisible] =
     React.useState(false);
   const [updateModalVisible, setupdateModalVisible] = React.useState(false);
@@ -59,7 +59,7 @@ const SettingsModal = ({ ModalVisible, handleModal, navigation }) => {
   const logoutFun = () => {
     db.transaction(tx => {
       dropqueries.forEach(query => {
-        tx.executeSql(query, [], (_, resultSet) => { });
+        tx.executeSql(query, [], (_, resultSet) => {});
       });
     });
     LogoutNavigation({
@@ -115,21 +115,21 @@ const SettingsModal = ({ ModalVisible, handleModal, navigation }) => {
                   </View>
                 </TouchableOpacity> */}
 
-                  <TouchableOpacity
-                    onPress={() => setchangePswdModalVisible(true)}>
-                    <View style={styles.firstView}>
-                      <CustomText
-                        txtStyle={styles.innerTextView}
-                        text={Strings.CHANGEPSWD}
-                      />
-                      <Icon
-                        name={Strings.ICONAFO}
-                        size={IconSizes.SMALL}
-                        style={styles.iconSize}
-                        color={Colors.shadow}
-                      />
-                    </View>
-                  </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => setchangePswdModalVisible(true)}>
+                  <View style={styles.firstView}>
+                    <CustomText
+                      txtStyle={styles.innerTextView}
+                      text={Strings.CHANGEPSWD}
+                    />
+                    <Icon
+                      name={Strings.ICONAFO}
+                      size={IconSizes.SMALL}
+                      style={styles.iconSize}
+                      color={Colors.shadow}
+                    />
+                  </View>
+                </TouchableOpacity>
 
                 <TouchableOpacity onPress={transactionFun}>
                   <View style={styles.firstView}>
@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
   settingsmodalView: {
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
-    height: 290,
+    height: '36%',
     width: 286,
     borderRadius: 10,
   },
