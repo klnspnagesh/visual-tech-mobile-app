@@ -691,16 +691,6 @@ const WorkFlowSteps = ({
               </View>
             )}
 
-            {/* {contentState ? (
-              <View>
-                <Text style={WorkflowLatestStyles.instructionStyle}>
-                  Content :
-                </Text>
-              </View>
-            ) : (
-              ''
-            )} */}
-
             <ScrollView>
               <View style={WorkFlowStyles.attachmentView}>
                 <View key={workOrderAttachments}>
