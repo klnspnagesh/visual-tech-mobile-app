@@ -1,6 +1,5 @@
 import {StyleSheet} from 'react-native';
 import {
-  FontsValues,
   FontsFamily,
   AttachmentDimensions,
   alignProps,
@@ -9,7 +8,7 @@ import {
   SearchDimensions,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
-import { Varaitions } from '../../../utils/constants';
+import {Varaitions} from '../../../utils/constants';
 
 export const FilterStyles = StyleSheet.create({
   container: {
@@ -30,7 +29,7 @@ export const FilterStyles = StyleSheet.create({
   },
   txtStyle: {
     color: Colors.black3,
-    fontSize: FontsValues.SMALL,
+    fontSize: 12,
     paddingLeft: 3,
     paddingRight: 8,
     fontFamily: FontsFamily.SOFIAPROBOLD,
@@ -52,11 +51,14 @@ export const FilterStyles = StyleSheet.create({
     marginTop: 2,
     resizeMode: AttachmentDimensions.RESIZEMODE,
   },
-  filterViewStatus: (orientation)=>({
+  filterViewStatus: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     height: 36,
-    width: orientation === Varaitions.LANDSCAPE ? SearchDimensions.WIDTHORIENTATION : SearchDimensions.WIDTH34,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? SearchDimensions.WIDTHORIENTATION
+        : SearchDimensions.WIDTH34,
     alignSelf: alignProps.SELFCENTER,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     borderWidth: 1,
@@ -76,11 +78,14 @@ export const FilterStyles = StyleSheet.create({
     borderRadius: 10,
     paddingHorizontal: 10,
   },
-  filterViewWono:(orientation)=>({
+  filterViewWono: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     height: 36,
-    width: orientation === Varaitions.LANDSCAPE ? SearchDimensions.WIDTHORIENTATION : SearchDimensions.WIDTH40,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? SearchDimensions.WIDTHORIENTATION
+        : '33%',
     alignSelf: alignProps.SELFCENTER,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     borderWidth: 1,

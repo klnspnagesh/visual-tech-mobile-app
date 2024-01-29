@@ -1,5 +1,12 @@
 import React from 'react';
-import {View, Text, ScrollView, TouchableOpacity, Image} from 'react-native';
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  Image,
+  StyleSheet,
+} from 'react-native';
 import {
   Collapse,
   CollapseHeader,
@@ -16,6 +23,7 @@ import {
   FontsFamily,
   IconSizes,
   IconNames,
+  FlexProps,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import Loader from '../../utils/Loader';
@@ -32,17 +40,17 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 const Library = ({route, navigation}) => {
   const isFocused = useIsFocused();
 
-  const [pExpanded, setpExpanded] = React.useState(true);
-  const [GalleryExpanded, setGalleryExpanded] = React.useState(true);
-  const [dExpanded, setdExpanded] = React.useState(true);
-  const [partsExpanded, setpartsExpanded] = React.useState(true);
-  const [mExpanded, setmExpanded] = React.useState(true);
-  const [uExpanded, setuExpanded] = React.useState(true);
-  const [IExpanded, setIExpanded] = React.useState(true);
-  const [SExpanded, setSExpanded] = React.useState(true);
-  const [interExpanded, setinterExpanded] = React.useState(true);
-  const [vExpanded, setvExpanded] = React.useState(true);
-  const [yExpanded, setyExpanded] = React.useState(true);
+  const [pExpanded, setpExpanded] = React.useState(false);
+  const [GalleryExpanded, setGalleryExpanded] = React.useState(false);
+  const [dExpanded, setdExpanded] = React.useState(false);
+  const [partsExpanded, setpartsExpanded] = React.useState(false);
+  const [mExpanded, setmExpanded] = React.useState(false);
+  const [uExpanded, setuExpanded] = React.useState(false);
+  const [IExpanded, setIExpanded] = React.useState(false);
+  const [SExpanded, setSExpanded] = React.useState(false);
+  const [interExpanded, setinterExpanded] = React.useState(false);
+  const [vExpanded, setvExpanded] = React.useState(false);
+  const [yExpanded, setyExpanded] = React.useState(false);
   const [NotesExpanded, setNotesExpanded] = React.useState(false);
   const [loading, setLoading] = React.useState(true);
   const [search, setSearch] = React.useState('');
@@ -216,23 +224,27 @@ const Library = ({route, navigation}) => {
                 style={LibraryStyles.innerView}>
                 <View style={[LibraryStyles.mainIconTxt]}>
                   <View style={[LibraryStyles.iconTxt]}>
-                    <Icon
-                      name={
-                        pExpanded === true
-                          ? IconNames.CHEVRONDOWN
-                          : IconNames.CHEVRONFORWARD
-                      }
-                      size={IconSizes.SMALL}
-                      color={Colors.shadow}
-                      style={LibraryStyles.forwardIcon}
-                    />
-                    <Image
-                      source={require('../../assets/Images/recent.png')}
-                      style={LibraryStyles.forwardIcon}
-                    />
-                    <Text style={LibraryStyles.typeText}>
-                      {Strings.RECENTLYVIEWD}
-                    </Text>
+                    <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
+                      <Image
+                        source={require('../../assets/Images/recent.png')}
+                        style={LibraryStyles.forwardIcon}
+                      />
+                      <Text style={LibraryStyles.typeText}>
+                        {Strings.RECENTLYVIEWD}
+                      </Text>
+                    </View>
+                    <View>
+                      <Icon
+                        name={
+                          pExpanded === true
+                            ? IconNames.CHEVRONUPOUTLINE
+                            : IconNames.CHEVRONDOWN
+                        }
+                        size={IconSizes.SMALL}
+                        color={Colors.shadow}
+                        style={LibraryStyles.forwardIcon}
+                      />
+                    </View>
                   </View>
                 </View>
                 <View style={LibraryStyles.borderLine} />
@@ -247,25 +259,29 @@ const Library = ({route, navigation}) => {
             <CollapseHeader>
               <TouchableOpacity
                 onPress={() => funExpand(LibraryCategories.GALLERY)}>
-                <View style={LibraryStyles.mainIconTxt}>
+                <View>
                   <View style={LibraryStyles.iconTxt}>
-                    <Icon
-                      name={
-                        GalleryExpanded === true
-                          ? IconNames.CHEVRONDOWN
-                          : IconNames.CHEVRONFORWARD
-                      }
-                      size={IconSizes.SMALL}
-                      color={Colors.shadow}
-                      style={LibraryStyles.forwardIcon}
-                    />
-                    <Image
-                      source={require('../../assets/Images/GalleryLib.png')}
-                      style={LibraryStyles.forwardIcon}
-                    />
-                    <Text style={LibraryStyles.typeText}>
-                      {Strings.GALLERY} ({galleryAttachments?.length})
-                    </Text>
+                    <View style={styles.funLnline}>
+                      <Image
+                        source={require('../../assets/Images/GalleryLib.png')}
+                        style={LibraryStyles.forwardIcon}
+                      />
+                      <Text style={LibraryStyles.typeText}>
+                        {Strings.GALLERY} ({galleryAttachments?.length})
+                      </Text>
+                    </View>
+                    <View>
+                      <Icon
+                        name={
+                          GalleryExpanded === true
+                            ? IconNames.CHEVRONUPOUTLINE
+                            : IconNames.CHEVRONDOWN
+                        }
+                        size={IconSizes.SMALL}
+                        color={Colors.shadow}
+                        style={LibraryStyles.forwardIcon}
+                      />
+                    </View>
                   </View>
                 </View>
                 <View style={LibraryStyles.borderLine} />
@@ -277,7 +293,7 @@ const Library = ({route, navigation}) => {
                   <View style={Workorderstyles.imagesView}>
                     {galleryAttachments?.length > 0 && (
                       <View style={Workorderstyles.apiImage}>
-                        {galleryAttachments?.slice(0, 5).map((data, index) => (
+                        {galleryAttachments?.map((data, index) => (
                           <View
                             style={Workorderstyles.mediaimageLeft}
                             key={index}>
@@ -298,19 +314,6 @@ const Library = ({route, navigation}) => {
                             </TouchableOpacity>
                           </View>
                         ))}
-                        <View>
-                          {galleryAttachments?.length > 5 &&
-                            !imageViewExpanded && (
-                              <TouchableOpacity
-                                onPress={() => setimageViewExpanded(true)}
-                                style={Workorderstyles.newView}>
-                                <Image
-                                  source={require('../../assets/Images/elipsehorizontal.png')}
-                                  style={Workorderstyles.mediaimgthreedots}
-                                />
-                              </TouchableOpacity>
-                            )}
-                        </View>
                       </View>
                     )}
                   </View>
@@ -370,23 +373,27 @@ const Library = ({route, navigation}) => {
                 onPress={() => funExpand(LibraryCategories.DOCS)}>
                 <View style={LibraryStyles.mainIconTxt}>
                   <View style={LibraryStyles.iconTxt}>
-                    <Icon
-                      name={
-                        dExpanded === true
-                          ? IconNames.CHEVRONDOWN
-                          : IconNames.CHEVRONFORWARD
-                      }
-                      size={IconSizes.SMALL}
-                      color={Colors.shadow}
-                      style={LibraryStyles.forwardIcon}
-                    />
-                    <Image
-                      source={require('../../assets/Images/DocumentLib.png')}
-                      style={LibraryStyles.forwardIcon}
-                    />
-                    <Text style={LibraryStyles.typeText}>
-                      {Strings.DOCUMENTS} ({docAttachments?.length})
-                    </Text>
+                    <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
+                      <Image
+                        source={require('../../assets/Images/DocumentLib.png')}
+                        style={LibraryStyles.forwardIcon}
+                      />
+                      <Text style={LibraryStyles.typeText}>
+                        {Strings.DOCUMENTS} ({docAttachments?.length})
+                      </Text>
+                    </View>
+                    <View>
+                      <Icon
+                        name={
+                          dExpanded === true
+                            ? IconNames.CHEVRONUPOUTLINE
+                            : IconNames.CHEVRONDOWN
+                        }
+                        size={IconSizes.SMALL}
+                        color={Colors.shadow}
+                        style={LibraryStyles.forwardIcon}
+                      />
+                    </View>
                   </View>
                 </View>
               </TouchableOpacity>
@@ -398,7 +405,7 @@ const Library = ({route, navigation}) => {
                   <View style={Workorderstyles.imagesView}>
                     {docAttachments?.length > 0 && (
                       <View style={Workorderstyles.apiImage}>
-                        {docAttachments.slice(0, 5).map((data, index) => (
+                        {docAttachments.map((data, index) => (
                           <View
                             style={Workorderstyles.mediaimageLeft}
                             key={index}>
@@ -411,18 +418,6 @@ const Library = ({route, navigation}) => {
                             </TouchableOpacity>
                           </View>
                         ))}
-                        <View>
-                          {docAttachments?.length > 5 && !imageViewExpanded && (
-                            <TouchableOpacity
-                              onPress={() => setimageViewExpanded(true)}
-                              style={Workorderstyles.newView}>
-                              <Image
-                                source={require('../../assets/Images/elipsehorizontal.png')}
-                                style={Workorderstyles.mediaimgthreedots}
-                              />
-                            </TouchableOpacity>
-                          )}
-                        </View>
                       </View>
                     )}
                   </View>
@@ -487,3 +482,7 @@ const Library = ({route, navigation}) => {
 };
 
 export default Library;
+
+const styles = StyleSheet.create({
+  funLnline: {flexDirection: 'row'},
+});

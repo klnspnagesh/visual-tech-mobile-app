@@ -404,7 +404,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                   <Text style={WoDetailsStyles.servicetypeText}>
                     {WoData && WoData.WorkOrderDetails
                       ? moment(WoData.WorkOrderDetails.request_date).format(
-                          YEARMONTHDATE.MMDDYYYY,
+                          'h:mm A [on] MM/DD/YY',
                         )
                       : ''}
                   </Text>

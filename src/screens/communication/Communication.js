@@ -1,7 +1,12 @@
 import React, {useCallback, useEffect, useState} from 'react';
 import {Image, SafeAreaView, View} from 'react-native';
 import Header from '../../components/molecules/Header';
-import {FontsValues, IconSizes, SearchDimensions} from '../../utils/Values';
+import {
+  FontsFamily,
+  FontsValues,
+  IconSizes,
+  SearchDimensions,
+} from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import {CommunicationsStyles} from './CommunicationStyles';
 import Colors from '../../utils/Colors';
@@ -289,12 +294,12 @@ const Communication = ({route, navigation}) => {
         height={SearchDimensions.HEIGHT}
         onChangeText={text => searchFilterFunction(text)}
         backgroundColor={Colors.searchbgColor}
-        borderWidth={1}
-        borderColor={Communications_Values.search_borderColor}
-        borderBottomColor={Communications_Values.borderBottomColor}
-        borderBottomWidth={1}
-        isIconVisible={Communications_Values.isIconVisible}
+        inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
+        borderBottomWidth={2}
+        borderBottomColor={Colors.shadowColor}
+        isIconVisible={true}
       />
+
       {!loading ? (
         <View style={CommunicationsStyles.listStyle}>
           {noCoverstaions !== true ? (

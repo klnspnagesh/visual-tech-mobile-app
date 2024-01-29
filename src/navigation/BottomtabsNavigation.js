@@ -234,6 +234,7 @@ const styles = StyleSheet.create({
     height: 23,
     width: 18,
     marginTop: 3,
+    resizeMode: 'contain',
   },
   iconStyle: (orientation) => ({
     marginTop: 5,

@@ -7,6 +7,7 @@ import {FilterStyles} from '../../workorder/filters/FilterStyles';
 
 const FilterImg = '../../../assets/Images/FilterIcon.png';
 const CalendarImg = '../../../assets/Images/Calender.png';
+const StatusImg = '../../../assets/Images/Status.png';
 
 const CommunicationFilters = ({
   handleCTypefilter,
@@ -29,15 +30,15 @@ const CommunicationFilters = ({
         textStyle={FilterStyles.commtxtStyle}
         onClick={handleCDatefilter}
         imageUrl={require(CalendarImg)}
-        imageStyle={CommunicationFiltersStyle.IconStyle}
+        imageStyle={CommunicationFiltersStyle.iconStyle3}
       />
       <CustomButton
         btnStyle={CommunicationFiltersStyle.cstatus_filterView}
         text={Strings.STATUS}
         textStyle={FilterStyles.commtxtStyle}
         onClick={handleCStatusFilter}
-        imageUrl={require(FilterImg)}
-        imageStyle={CommunicationFiltersStyle.IconStyle}
+        imageUrl={require(StatusImg)}
+        imageStyle={CommunicationFiltersStyle.IconStyle2}
       />
     </View>
   );
