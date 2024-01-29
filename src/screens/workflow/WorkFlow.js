@@ -45,6 +45,7 @@ import {
 import EquipmentCard from '../equipment/components/EquipmentCard';
 import woresponse from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
+import {updateOfflineStatus} from '../../utils/SearchUtils';
 
 const WorkFlow = ({
   route,
@@ -327,7 +328,9 @@ const WorkFlow = ({
               status: Status.COMPLETED,
             },
           };
+
           Alert.alert(EquipmentWorkFlows_Values.WOCompleted);
+          updateOfflineStatus(sono, Status.COMPLETED);
           handleWoStatusFun(res);
         }
       }
