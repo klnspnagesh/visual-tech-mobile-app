@@ -26,6 +26,7 @@ import {ToggleSwitchStyles} from '../ToggleSwitchStyles';
 import {wostatusasync} from '../../../services/WorkOrderService';
 const FilterMain = '../../../assets/Images/FilterAltFill.png';
 import {EventRegister} from 'react-native-event-listeners';
+import {EquipmentWorkFlows_Values} from '../../../utils/constants';
 
 const WoStatusUpdateModal = ({
   modalVisible,
@@ -78,10 +79,7 @@ const WoStatusUpdateModal = ({
       if (newstatus === 'Completed') {
         handleWorkFlowHeaderModal();
         handleModal(!modalVisible);
-        EventRegister.emit(
-          'EventListener for work order status change',
-          newstatus,
-        );
+        EventRegister.emit(EquipmentWorkFlows_Values.eventListener, newstatus);
       }
 
       if (newstatus !== 'Completed') {
@@ -197,7 +195,7 @@ const WoStatusUpdateModal = ({
                       <View style={styles.changestatussubview}>
                         <View style={styles.rowStyle}>
                           <Text style={styles.changeStatusText}>
-                            Change Stauts
+                            Change Status
                           </Text>
                           <Image
                             source={require('../../../assets/Images/update.png')}

@@ -20,7 +20,10 @@ import FileViewer from 'react-native-file-viewer';
 import {IconSizes, IconNames, FontsValues} from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import Loader from '../../utils/Loader';
-import {getWorkorderAttachments} from '../../services/WorkOrderService';
+import {
+  getPreviousWoList,
+  getWorkorderAttachments,
+} from '../../services/WorkOrderService';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {LibraryCategories} from '../../utils/Values';
 import {workorderListAsync} from '../../services/AuthService';
@@ -38,13 +41,14 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import Header from '../../components/molecules/Header';
 import {CommunicationsStyles} from '../communication/CommunicationStyles';
 import WoListAttachments from '../workorder/workorder/WoListAttachments';
+import WorkorderList from '../workorder/workorder/WorkorderList';
 
 const Mediacenter = ({route, navigation}) => {
   const isFocused = useIsFocused();
-  const [pExpanded, setpExpanded] = React.useState(true);
-  const [GalleryExpanded, setGalleryExpanded] = React.useState(true);
-  const [wExpanded, setwExpanded] = React.useState(true);
-  const [dExpanded, setdExpanded] = React.useState(true);
+  const [pExpanded, setpExpanded] = React.useState(false);
+  const [GalleryExpanded, setGalleryExpanded] = React.useState(false);
+  const [wExpanded, setwExpanded] = React.useState(false);
+  const [dExpanded, setdExpanded] = React.useState(false);
   const [partsExpanded, setpartsExpanded] = React.useState(true);
   const [mExpanded, setmExpanded] = React.useState(true);
   const [uExpanded, setuExpanded] = React.useState(true);
@@ -62,6 +66,7 @@ const Mediacenter = ({route, navigation}) => {
   const [docAttachments, setDocAttachments] = React.useState('');
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
   const [docViewExpanded, setdocViewExpanded] = React.useState(false);
+  const [historyOfWos, setHistoryOfWos] = React.useState([]);
 
   const funExpand = item => {
     switch (item) {
@@ -143,9 +148,8 @@ const Mediacenter = ({route, navigation}) => {
     const EWDateL = await getUserFromStorageAsync(Mediacenter_values.EWDate);
     const LSDateL = await getUserFromStorageAsync(Mediacenter_values.LSDate);
 
-    // const res = await getPreviousWoList(user);
-
-    // setPreviousWorkorders(res?.PreviousWorkorders);
+    const res = await getPreviousWoList(user);
+    setHistoryOfWos(res?.PreviousWorkorders);
 
     const response = await workorderListAsync(
       user,
@@ -296,7 +300,7 @@ const Mediacenter = ({route, navigation}) => {
                   <View style={Workorderstyles.imagesView}>
                     {galleryAttachments?.length > 0 && (
                       <View style={Workorderstyles.apiImage}>
-                        {galleryAttachments?.slice(0, 6).map((items, index) => (
+                        {galleryAttachments?.map((items, index) => (
                           <View style={styles.galleryView} key={index}>
                             <TouchableOpacity
                               onPress={() => NavigateToImage(items, index)}>
@@ -308,19 +312,6 @@ const Mediacenter = ({route, navigation}) => {
                             </TouchableOpacity>
                           </View>
                         ))}
-                        <View>
-                          {galleryAttachments?.length > 6 &&
-                            !imageViewExpanded && (
-                              <TouchableOpacity
-                                onPress={() => setimageViewExpanded(true)}
-                                style={Workorderstyles.newView}>
-                                <Image
-                                  source={require('../../assets/Images/elipsehorizontal.png')}
-                                  style={Workorderstyles.mediaimgthreedots}
-                                />
-                              </TouchableOpacity>
-                            )}
-                        </View>
                       </View>
                     )}
                   </View>
@@ -404,7 +395,7 @@ const Mediacenter = ({route, navigation}) => {
                   <View style={Workorderstyles.imagesView}>
                     {docAttachments?.length > 0 && (
                       <View style={Workorderstyles.apiImage}>
-                        {docAttachments.slice(0, 6).map((docitem, index) => (
+                        {docAttachments.map((docitem, index) => (
                           <View style={styles.documentView} key={index}>
                             <TouchableOpacity
                               onPress={() => NavigateToImage(docitem, index)}>
@@ -416,18 +407,6 @@ const Mediacenter = ({route, navigation}) => {
                             </TouchableOpacity>
                           </View>
                         ))}
-                        <View>
-                          {docAttachments?.length > 6 && !docViewExpanded && (
-                            <TouchableOpacity
-                              onPress={() => setdocViewExpanded(true)}
-                              style={Workorderstyles.newView}>
-                              <Image
-                                source={require('../../assets/Images/elipsehorizontal.png')}
-                                style={Workorderstyles.mediaimgthreedots}
-                              />
-                            </TouchableOpacity>
-                          )}
-                        </View>
                       </View>
                     )}
                   </View>
@@ -472,32 +451,21 @@ const Mediacenter = ({route, navigation}) => {
             </CollapseBody>
           </Collapse>
 
-          {/* //commented code is required  */}
-          {/* <Collapse
+          <Collapse
             isExpanded={wExpanded}
             onToggle={isExpanded => setwExpanded(isExpanded)}>
             <CollapseHeader>
               <TouchableOpacity
                 onPress={() => funExpand(Mediacenter_values.WORKORDERHIST)}>
-                <View style={MediacenterStyles.mainIconTxt}>
+                <View style={MediacenterStyles.MainIconsContainer}>
                   <View style={MediacenterStyles.iconTxt}>
-                    <Icon
-                      name={
-                        wExpanded === true
-                          ? IconNames.CHEVRONDOWN
-                          : IconNames.CHEVRONFORWARD
-                      }
-                      size={IconSizes.SMALL}
-                      color={Colors.shadow}
-                      style={MediacenterStyles.forwardIcon}
-                    />
                     <Image
                       source={require('../../assets/Images/DocumentLib.png')}
                       style={MediacenterStyles.forwardIcon}
                     />
                     <Text style={MediacenterStyles.typeText}>
                       {Mediacenter_values.Work_Order_History} (
-                      {previousWorkorders?.length ?? 0})
+                      {historyOfWos?.length})
                     </Text>
                   </View>
 
@@ -506,24 +474,24 @@ const Mediacenter = ({route, navigation}) => {
                       name={
                         wExpanded === true
                           ? IconNames.CHEVRONUPOUTLINE
-                          :  IconNames.CHEVRONDOWN
+                          : IconNames.CHEVRONDOWN
                       }
                       size={IconSizes.SMALL}
                       color={Colors.shadow}
                       style={MediacenterStyles.forwardIcon}
                     />
                   </View>
-
                 </View>
               </TouchableOpacity>
+
               <View style={MediacenterStyles.borderLine} />
             </CollapseHeader>
             <CollapseBody>
               <View style={Workorderstyles.newViewTop2}>
                 {loading === false ? (
                   <WorkorderList
-                    workorderList={previousWorkorders}
-                    params={{ ...route?.params, cookies: true }}
+                    workorderList={historyOfWos}
+                    params={{...route?.params, cookies: true}}
                     navigation={navigation}
                   />
                 ) : (
@@ -531,7 +499,7 @@ const Mediacenter = ({route, navigation}) => {
                 )}
               </View>
             </CollapseBody>
-          </Collapse> */}
+          </Collapse>
 
           <View style={MediacenterStyles.bottomLineTop} />
         </ScrollView>

@@ -1,5 +1,5 @@
 import {StyleSheet} from 'react-native';
-import {FontsFamily, FontsValues, CustModal, FlexProps, alignProps, SearchDimensions} from '../../../utils/Values';
+import {FontsFamily, FontsValues, CustModal, FlexProps, alignProps, SearchDimensions,JustifyContentProps} from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {COM_TAB} from '../../../utils/constants';
 
@@ -84,4 +84,14 @@ export const CommunicationRenderItemStyle = StyleSheet.create({
   }),
   userIconStyle: {width: 35, height: 35},
   smallIconStyle: {width: 8, height: 10},
+
+  lastMessageStyle:{
+    display:'flex',
+    justifyContent:JustifyContentProps.CONTENTCENTER,
+    flexDirection:FlexProps.DIRECTIONROW,
+    alignItems:alignProps.ITEMSCENTER
+  }
+
+ 
+
 });

@@ -111,16 +111,18 @@ const Workorderstyles = StyleSheet.create({
 
   listPageMainView: {
     flex: 1,
+    width: '98%',
+    alignSelf: alignProps.SELFCENTER,
     backgroundColor: Colors.white,
-    borderWidth: 1.5,
-    borderColor: Colors.bgColor,
-    margin: 10,
+    borderWidth: 1,
+    borderColor: '#CCCCCC',
     marginTop: 5,
-    borderRadius: 10,
+    borderRadius: 4,
+    overflow: 'hidden',
+    elevation: 5,
   },
   woCustNameMainView: {
     paddingHorizontal: 5,
-    // marginTop: 3,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
@@ -138,26 +140,14 @@ const Workorderstyles = StyleSheet.create({
   },
   woView: orientation => ({
     alignSelf: alignProps.SELFCENTER,
-    marginTop: 10,
     width:
       orientation === Strings.LANDSCAPE
         ? SearchDimensions.WIDTH96
-        : (WINDOWWIDTH * 96) / 100,
+        : WINDOWWIDTH,
     paddingVertical: 5,
     borderRadius: 10,
+    paddingRight: 5,
   }),
-  // woView: orientation => ({
-  //   alignSelf: alignProps.SELFCENTER,
-  //   marginTop: 10,
-  //   borderWidth: 1.5,
-  //   borderColor: Colors.bgColor,
-  //   width:
-  //     orientation === Strings.LANDSCAPE
-  //       ? SearchDimensions.WIDTH96
-  //       : (WINDOWWIDTH * 96) / 100,
-  //   borderRadius: 10,
-  //   paddingVertical: 5,
-  // }),
   woNameText: {
     fontSize: FontsValues.MEDIUM,
     color: Colors.black2,
@@ -420,7 +410,7 @@ const Workorderstyles = StyleSheet.create({
     width: 22,
     marginTop: 2,
   },
-  apiImage: {flex: 1, flexDirection: FlexProps.DIRECTIONROW},
+  apiImage: {flex: 1, flexDirection: FlexProps.DIRECTIONROW, flexWrap: 'wrap'},
   libraryIcon: {
     height: 22,
     width: 11,

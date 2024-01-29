@@ -173,38 +173,51 @@ const TopTabsNavigation = ({route, navigation}) => {
 
   useEffect(() => {
     const fetchData = async () => {
-      const paramspath = route?.params?.params
-        ? route.params.params.sono
-        : route.params.sono;
+      try {
+        const paramspath = route?.params?.params
+          ? route.params.params.sono
+          : route.params.sono;
 
-      db.transaction(async tx => {
+        await db.transaction(async tx => {
+          const results = await executeSqlAsync(
+            tx,
+            'SELECT work_order_id FROM work_order WHERE work_order_id = ?',
+            [paramspath],
+          );
+
+          const count = results.rows.length;
+
+          if (count === 0) {
+            const user = await getUserFromStorageAsync(Strings.EMPID);
+            const resDownload = await getDownloadData(user, paramspath);
+
+            await Promise.all([
+              insertWorkorderlistFn(resDownload?.data),
+              insertWorkorderWorkflows(resDownload?.data?.woWorkflow),
+              insertWorkorderWorkflowstep(resDownload?.data?.woWorkflowStep),
+            ]);
+
+            addAttachmentsfromServer(resDownload?.data?.attachmentResponse);
+          }
+        });
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      } finally {
+        setLoading(false);
+        setFocusEffectCompleted(true);
+      }
+    };
+
+    const executeSqlAsync = (tx, sql, params) => {
+      return new Promise((resolve, reject) => {
         tx.executeSql(
-          'SELECT work_order_id FROM work_order WHERE work_order_id = ?',
-          [paramspath],
-          async (txn, results) => {
-            try {
-              const count = results.rows.length;
-              if (count === 0) {
-                const user = await getUserFromStorageAsync(Strings.EMPID);
-                const resDownload = await getDownloadData(user, paramspath);
-                await Promise.all([
-                  insertWorkorderlistFn(resDownload?.data),
-                  insertWorkorderWorkflows(resDownload?.data?.woWorkflow),
-                  insertWorkorderWorkflowstep(
-                    resDownload?.data?.woWorkflowStep,
-                  ),
-                ]);
-
-                await addAttachmentsfromServer(
-                  resDownload?.data?.attachmentResponse,
-                );
-              }
-            } catch (error) {
-              setLoading(false);
-            } finally {
-              setLoading(false);
-              setFocusEffectCompleted(true);
-            }
+          sql,
+          params,
+          (txn, results) => {
+            resolve(results);
+          },
+          error => {
+            reject(error);
           },
         );
       });

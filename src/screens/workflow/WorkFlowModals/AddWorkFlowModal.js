@@ -184,6 +184,7 @@ const AddWorkFlowModal = ({
       selOptions.forEach(async (it, index) => {
         let workorder_workflow_id = 0;
         if (internetConnection) {
+          handleAddWorkFlowModal();
           const res = await InsertWorkorderWorkFlow({
             work_order_id: JSON.parse(wono),
             label: it.workflow_name,

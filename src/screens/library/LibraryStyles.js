@@ -27,7 +27,11 @@ const LibraryStyles = StyleSheet.create({
     borderBottomWidth: 2,
   },
   forwardIcon: {marginTop: 2, marginLeft: 4},
-  iconTxt: {flexDirection: FlexProps.DIRECTIONROW},
+  iconTxt: {
+    flex: 1,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: 'space-between',
+  },
   mainIconTxt: {flexDirection: FlexProps.DIRECTIONROW},
   bottomLine: {height: 10},
   bottomLineTop: {marginBottom: 80},

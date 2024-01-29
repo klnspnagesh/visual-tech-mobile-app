@@ -180,8 +180,8 @@ const WoList = ({item, params, navigation}) => {
         }>
         <View key={item.id}>
           <View style={Workorderstyles.woView(orientation)}>
-            <View style={Workorderstyles.woCustNameMainView}>
-              <View style={Workorderstyles.iconandWoNameView}>
+            <TouchableOpacity style={Workorderstyles.woCustNameMainView} onPress={() => setwoViewExpanded(!woViewExpanded)}>
+              <View style={Workorderstyles.iconandWoNameView} >
                 <View>
                   <CustomText
                     txtStyle={Workorderstyles.woNameText}
@@ -217,7 +217,7 @@ const WoList = ({item, params, navigation}) => {
                   />
                 </TouchableOpacity>
               </View>
-            </View>
+            </TouchableOpacity>
 
             <View style={Workorderstyles.woCustNameandstatusView}>
               <View style={Workorderstyles.custNameView}>
@@ -249,16 +249,27 @@ const WoList = ({item, params, navigation}) => {
             <View style={Workorderstyles.addressView}>
               <Text style={Workorderstyles.reqDate}>
                 {' '}
-                {item?.Customer?.address?.street_1}
+                {item?.Customer?.address?.street_1
+                  ? `${item.Customer.address.street_1}, `
+                  : ''}
+                {item?.Customer?.address?.city
+                  ? `${item.Customer.address.city}, `
+                  : ''}
+                {item?.Customer?.address?.state
+                  ? `${item.Customer.address.state}, `
+                  : ''}
+                {item?.Customer?.address?.zip
+                  ? `${item.Customer.address.zip}`
+                  : ''}
               </Text>
             </View>
 
             <View style={Workorderstyles.statusMainView}>
-              <View style={Workorderstyles.reqDateView}>
+              <View style={Workorderstyles.reqDate}>
                 <CustomText
                   txtStyle={Workorderstyles.reqDate}
                   text={moment(item.request_date).format(
-                    YEARMONTHDATE.MMDDYYYY,
+                    'h:mm A [on] MM/DD/YY',
                   )}
                 />
               </View>
