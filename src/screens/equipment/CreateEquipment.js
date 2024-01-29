@@ -11,9 +11,13 @@ import {
   equipRequiredFields,
   fieldDisplayNames,
 } from '../../utils/constants';
+import EquipmentAlert from './EquipmentAlert';
 
 const CreateEquipment = ({route, navigation}) => {
   const [equipObj, setEquipObj] = React.useState({});
+  const [isModalVisible, setModalVisible] = React.useState(false);
+  const [modalMessage, setModalMessage] = React.useState('');
+  const [highlightedFields, setHighlightedFields] = React.useState([]);
 
   React.useEffect(() => {
     const backHandler = BackHandler.addEventListener(
@@ -40,21 +44,20 @@ const CreateEquipment = ({route, navigation}) => {
   };
 
   const validateNotNull = React.useCallback((obj, requiredFields) => {
-    for (const field of requiredFields) {
-      if (!obj[field]) {
-        const errorMessage = CreateEquipPage_values.createErrorMessage(
-          getDisplayName(field),
-        );
-        Alert.alert(errorMessage);
-        return false;
-      }
+    const missingFields = requiredFields.filter(field => !obj[field]);
+    if (missingFields.length > 0) {
+      const missingFieldNames = missingFields.map(
+        field => fieldDisplayNames[field] || field,
+      );
+      setHighlightedFields(missingFieldNames);
+      const errorMessage = `${missingFieldNames.join(',' + '\n')}`;
+      setModalMessage(errorMessage);
+      setModalVisible(true);
+      return false;
     }
+
     return true;
   }, []);
-
-  const getDisplayName = field => {
-    return fieldDisplayNames[field] || field;
-  };
 
   const createEquipFun = React.useCallback(
     async (inpObj, user, sono, work_order_workflow_id) => {
@@ -82,27 +85,37 @@ const CreateEquipment = ({route, navigation}) => {
     [setEquipObj],
   );
   const hardwareBackPressHandler = React.useCallback(() => {
-    Alert.alert(
-      CreateEquipPage_values.Alert_Title,
-      CreateEquipPage_values.Alert_Msg,
-      [
-        {
-          text: CreateEquipPage_values.Alert_Save,
-          onPress: () => {
-            const {user, sono, work_order_workflow_id} = route?.params;
-            createEquipFun(equipObj, user, sono, work_order_workflow_id);
+    setEquipObj(currentEquipObj => {
+      Alert.alert(
+        CreateEquipPage_values.Alert_Title,
+        CreateEquipPage_values.Alert_Msg,
+        [
+          {
+            text: CreateEquipPage_values.Alert_Save,
+            onPress: () => {
+              const {user, sono, work_order_workflow_id} = route?.params;
+              createEquipFun(
+                currentEquipObj,
+                user,
+                sono,
+                work_order_workflow_id,
+              );
+            },
           },
-        },
-        {text: '', style: CHANNEL_SOUND},
-        {
-          text: CreateEquipPage_values.Alert_Back,
-          onPress: () => {
-            navigation.goBack();
+          {text: '', style: CHANNEL_SOUND},
+          {
+            text: CreateEquipPage_values.Alert_Back,
+            onPress: () => {
+              setEquipObj(equipObj);
+              navigation.goBack();
+            },
           },
-        },
-      ],
-      {cancelable: false},
-    );
+        ],
+        {cancelable: false},
+      );
+
+      return currentEquipObj;
+    });
 
     return true;
   }, [createEquipFun, equipObj, navigation, route?.params]);
@@ -127,6 +140,12 @@ const CreateEquipment = ({route, navigation}) => {
         navigation={navigation}
         createEquipFun={createEquipFun}
         parametersFun={parametersFun}
+        highlightField={highlightedFields}
+      />
+      <EquipmentAlert
+        isVisible={isModalVisible}
+        message={modalMessage}
+        onClose={() => setModalVisible(false)}
       />
     </View>
   );

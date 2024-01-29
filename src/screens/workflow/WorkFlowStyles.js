@@ -148,7 +148,6 @@ export const WorkFlowStyles = StyleSheet.create({
     fontSize: 14,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
-
     alignSelf: alignProps.SELFCENTER,
   },
   titleofStepDropdown: {
@@ -460,11 +459,11 @@ export const WorkFlowStyles = StyleSheet.create({
     marginTop: 5,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
   },
-  onelineText:{
+  onelineText: {
     fontSize: 14,
     textAlign: alignProps.ITEMSCENTER,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
-    paddingVertical:10,
+    paddingVertical: 10,
   },
   selected: {
     fontSize: 14,
@@ -473,13 +472,13 @@ export const WorkFlowStyles = StyleSheet.create({
   },
   txtInptStyle: {
     marginTop: 1,
-    height: 28, // Set the desired height
+    height: 28,
     borderColor: Colors.bgColor,
     borderWidth: 1,
     width: (WINDOWWIDTH * 45) / 100,
     borderRadius: 8,
     paddingHorizontal: 10,
-    paddingVertical: 0, // Add some padding for better styling
+    paddingVertical: 0,
   },
   addInpt: {
     borderWidth: 1,
@@ -518,7 +517,7 @@ export const WorkFlowStyles = StyleSheet.create({
   btnstyle: {marginTop: 8},
   btnWrapStyle: {marginLeft: 10},
   topview: {marginTop: 5},
-  topradio: {marginTop: 8,justifyContent: JustifyContentProps.SPACEEVENLY},
+  topradio: {marginTop: 8, justifyContent: JustifyContentProps.SPACEEVENLY},
   btnstyle2: {
     marginTop: 3,
     width: 100,
@@ -527,7 +526,7 @@ export const WorkFlowStyles = StyleSheet.create({
   res: {paddingHorizontal: 8, marginTop: 1},
   labelview: {fontSize: 20, color: Colors.COLORSTEPS},
   btnWrap: {marginLeft: 10},
-  yesRadiobtn:(orientation)=>({
+  yesRadiobtn: orientation => ({
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     borderWidth: 1,
@@ -535,6 +534,7 @@ export const WorkFlowStyles = StyleSheet.create({
     marginLeft: 5,
     backgroundColor: Colors.bgColor,
     borderRadius: 4,
-    width: orientation === Varaitions.LANDSCAPE ? 400 : SearchDimensions.WIDTHAUTO,
+    width:
+      orientation === Varaitions.LANDSCAPE ? 400 : SearchDimensions.WIDTHAUTO,
   }),
 });

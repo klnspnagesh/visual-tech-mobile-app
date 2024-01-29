@@ -27,6 +27,7 @@ import {
 } from '../../utils/constants';
 import Colors from '../../utils/Colors';
 import {equipAdditionalFieldFun} from '../../services/EquipmentServices';
+import {FlexProps} from '../../utils/Values';
 
 const EquipementUI = ({
   data,
@@ -34,6 +35,7 @@ const EquipementUI = ({
   params,
   createEquipFun,
   parametersFun,
+  highlightField,
 }) => {
   const equipObject = React.useMemo(() => data?.equipObj || {}, [data]);
   const paramsObj = params;
@@ -60,7 +62,7 @@ const EquipementUI = ({
   const [equipNote, setEquipNote] = useState(equipObject?.note || '');
   const [equipType, setEquipType] = useState('');
   const [manufactureID, setManfactureID] = useState('');
-
+  const [highlightedFields, setHighlightedFields] = useState(highlightField);
   const showDatePickerEW = () => {
     setDatePickerVisibilityEW(true);
   };
@@ -149,8 +151,9 @@ const EquipementUI = ({
   }, [equipObject]);
 
   React.useEffect(() => {
+    setHighlightedFields(highlightField);
     getAdditionalFieldsFun();
-  }, [getAdditionalFieldsFun]);
+  }, [getAdditionalFieldsFun, highlightField]);
 
   const onChangeTextHandler = (text, field_id) => {
     setAdditionalFields(prevValues => {
@@ -174,7 +177,11 @@ const EquipementUI = ({
         <View style={EquipmentInfoStyles.serialNbrSubView}>
           <Text style={EquipmentInfoStyles.headingText}>{item.name}</Text>
         </View>
-        <View style={EquipmentInfoStyles.custEquipNbrInputView}>
+        <View
+          style={EquipmentInfoStyles.custEquipNbrInputView(
+            highlightedFields,
+            item.name,
+          )}>
           <TextInput
             style={EquipmentInfoStyles.custEquipNbrInput}
             placeholder={equipementUI_keys.AdditionalField_Placeholder}
@@ -265,7 +272,11 @@ const EquipementUI = ({
                             {equipementUI_keys.Equipment_ID}
                           </Text>
                         </View>
-                        <View style={EquipmentInfoStyles.custEquipNbrInputView}>
+                        <View
+                          style={EquipmentInfoStyles.custEquipNbrInputView(
+                            highlightedFields,
+                            equipementUI_keys.Equipment_ID,
+                          )}>
                           <TextInput
                             editable={false}
                             style={EquipmentInfoStyles.custEquipNbrInput}
@@ -279,12 +290,16 @@ const EquipementUI = ({
                       </View>
                       <View style={EquipmentInfoStyles.eqTypeView}>
                         <View style={EquipmentInfoStyles.eqTypeSubView}>
+                          <Text style={EquipmentInfoStyles.required}>*</Text>
                           <Text style={EquipmentInfoStyles.headingText}>
                             {equipementUI_keys.Equipment_Type}
                           </Text>
                         </View>
                         <Dropdown
-                          style={EquipmentInfoStyles.dropdown}
+                          style={EquipmentInfoStyles.dropdown(
+                            highlightedFields,
+                            equipementUI_keys.Equipment_Type,
+                          )}
                           placeholderStyle={
                             EquipmentInfoStyles.placeholderStyle
                           }
@@ -304,36 +319,57 @@ const EquipementUI = ({
                             equipementUI_keys.EquipType_Placeholder
                           }
                           onChange={item => {
+                            const higlitField = highlightedFields.filter(
+                              it => it !== equipementUI_keys.Equipment_Type,
+                            );
+                            setHighlightedFields(higlitField);
                             setEquipType(item);
                           }}
                           renderItem={renderItemPartNum}
                         />
                       </View>
                       <View style={EquipmentInfoStyles.partNbrView}>
-                        <View>
+                        <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
+                          <Text style={EquipmentInfoStyles.required}>*</Text>
                           <Text style={EquipmentInfoStyles.headingText}>
                             {equipementUI_keys.Equipment_Loacation}
                           </Text>
                         </View>
-                        <View style={EquipmentInfoStyles.custEquipNbrInputView}>
+                        <View
+                          style={EquipmentInfoStyles.custEquipNbrInputView(
+                            highlightedFields,
+                            equipementUI_keys.Equipment_Loacation,
+                          )}>
                           <TextInput
                             style={EquipmentInfoStyles.custEquipNbrInput}
                             placeholder={
                               equipementUI_keys.EquipLocation_Placeholder
                             }
                             value={equipLoc}
-                            onChangeText={text => setEquipLoc(text)}
+                            onChangeText={text => {
+                              const higlitField = highlightedFields.filter(
+                                item =>
+                                  item !==
+                                  equipementUI_keys.Equipment_Loacation,
+                              );
+                              setHighlightedFields(higlitField);
+                              setEquipLoc(text);
+                            }}
                           />
                         </View>
                       </View>
                       <View style={EquipmentInfoStyles.manuView}>
                         <View style={EquipmentInfoStyles.manuSubView}>
+                          <Text style={EquipmentInfoStyles.required}>*</Text>
                           <Text style={EquipmentInfoStyles.headingText}>
                             {equipementUI_keys.Equipment_Manufacturer}
                           </Text>
                         </View>
                         <Dropdown
-                          style={EquipmentInfoStyles.dropdown}
+                          style={EquipmentInfoStyles.dropdown(
+                            highlightedFields,
+                            equipementUI_keys.Equipment_Manufacturer,
+                          )}
                           placeholderStyle={
                             EquipmentInfoStyles.placeholderStyle
                           }
@@ -355,6 +391,11 @@ const EquipementUI = ({
                             equipementUI_keys.Manufacturer_Placeholder
                           }
                           onChange={item => {
+                            const higlitField = highlightedFields.filter(
+                              it =>
+                                it !== equipementUI_keys.Equipment_Manufacturer,
+                            );
+                            setHighlightedFields(higlitField);
                             setManfactureID(item);
                           }}
                           renderItem={renderManufactureitem}
@@ -362,37 +403,57 @@ const EquipementUI = ({
                       </View>
                       <View style={EquipmentInfoStyles.eqModalView}>
                         <View style={EquipmentInfoStyles.eqModalSubView}>
+                          <Text style={EquipmentInfoStyles.required}>*</Text>
                           <Text style={EquipmentInfoStyles.headingText}>
                             {equipementUI_keys.Model_Number}
                           </Text>
                         </View>
-                        <View style={EquipmentInfoStyles.custEquipNbrInputView}>
+                        <View
+                          style={EquipmentInfoStyles.custEquipNbrInputView(
+                            highlightedFields,
+                            equipementUI_keys.Model_Number,
+                          )}>
                           <TextInput
-                            keyboardType={KeyBoardTypes.Number_Pad}
                             style={EquipmentInfoStyles.custEquipNbrInput}
                             placeholder={
                               equipementUI_keys.ModelNumber_Placeholder
                             }
                             value={equipModel}
-                            onChangeText={text => setEquipModel(text)}
+                            onChangeText={text => {
+                              const higlitField = highlightedFields.filter(
+                                it => it !== equipementUI_keys.Model_Number,
+                              );
+                              setHighlightedFields(higlitField);
+                              setEquipModel(text);
+                            }}
                           />
                         </View>
                       </View>
                       <View style={EquipmentInfoStyles.serialNbrView}>
                         <View style={EquipmentInfoStyles.serialNbrSubView}>
+                          <Text style={EquipmentInfoStyles.required}>*</Text>
                           <Text style={EquipmentInfoStyles.headingText}>
                             {equipementUI_keys.Serial_Number}
                           </Text>
                         </View>
-                        <View style={EquipmentInfoStyles.custEquipNbrInputView}>
+                        <View
+                          style={EquipmentInfoStyles.custEquipNbrInputView(
+                            highlightedFields,
+                            equipementUI_keys.Serial_Number,
+                          )}>
                           <TextInput
-                            keyboardType={KeyBoardTypes.Number_Pad}
                             style={EquipmentInfoStyles.custEquipNbrInput}
                             placeholder={
                               equipementUI_keys.SerialNumber_Placeholder
                             }
                             value={String(equipSeqNo)}
-                            onChangeText={text => setEquipSeqNo(text)}
+                            onChangeText={text => {
+                              const higlitField = highlightedFields.filter(
+                                it => it !== equipementUI_keys.Serial_Number,
+                              );
+                              setHighlightedFields(higlitField);
+                              setEquipSeqNo(text);
+                            }}
                           />
                         </View>
                       </View>
@@ -402,7 +463,11 @@ const EquipementUI = ({
                             {equipementUI_keys.Created_By}
                           </Text>
                         </View>
-                        <View style={EquipmentInfoStyles.custEquipNbrInputView}>
+                        <View
+                          style={EquipmentInfoStyles.custEquipNbrInputView(
+                            highlightedFields,
+                            equipementUI_keys.Created_By,
+                          )}>
                           <TextInput
                             editable={false}
                             keyboardType={KeyBoardTypes.Number_Pad}
@@ -422,7 +487,10 @@ const EquipementUI = ({
                           </View>
                           <TouchableOpacity
                             disabled
-                            style={EquipmentInfoStyles.callenderTuch}>
+                            style={EquipmentInfoStyles.callenderTuch(
+                              highlightedFields,
+                              equipementUI_keys.Created_Date,
+                            )}>
                             <View style={EquipmentInfoStyles.callenderIconView}>
                               <Icon
                                 name={equipementUI_keys.Calendar_Icon}
@@ -436,15 +504,19 @@ const EquipementUI = ({
                             </View>
                           </TouchableOpacity>
                         </View>
-                        <View>
-                          <View>
+                        <View style={EquipmentInfoStyles.serialNbrView}>
+                          <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
+                            <Text style={EquipmentInfoStyles.required}>*</Text>
                             <Text style={EquipmentInfoStyles.headingText}>
                               {equipementUI_keys.Install_Date}
                             </Text>
                           </View>
                           <TouchableOpacity
                             onPress={showDatePickerEW}
-                            style={EquipmentInfoStyles.callenderTuch}>
+                            style={EquipmentInfoStyles.callenderTuch(
+                              highlightedFields,
+                              equipementUI_keys.Install_Date,
+                            )}>
                             <View style={EquipmentInfoStyles.callenderIconView}>
                               <Icon
                                 name={equipementUI_keys.Calendar_Icon}
@@ -462,20 +534,29 @@ const EquipementUI = ({
                           <DateTimePickerModal
                             isVisible={isDatePickerVisibleEW}
                             mode={equipementUI_keys.Calendar_Mode}
-                            onConfirm={handleConfirmEndofWarnty}
+                            onConfirm={() => {
+                              const higlitField = highlightedFields.filter(
+                                it => it !== equipementUI_keys.Install_Date,
+                              );
+                              setHighlightedFields(higlitField);
+                              handleConfirmEndofWarnty();
+                            }}
                             onCancel={hideDatePickerEW}
                           />
                         </View>
-
-                        <View>
-                          <View>
+                        <View style={EquipmentInfoStyles.serialNbrView}>
+                          <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
+                            <Text style={EquipmentInfoStyles.required}>*</Text>
                             <Text style={EquipmentInfoStyles.headingText}>
                               {equipementUI_keys.Warranty_Date}
                             </Text>
                           </View>
                           <TouchableOpacity
                             onPress={showDatePickerLS}
-                            style={EquipmentInfoStyles.lastServicedTuch}>
+                            style={EquipmentInfoStyles.lastServicedTuch(
+                              highlightedFields,
+                              equipementUI_keys.Warranty_Date,
+                            )}>
                             <View style={EquipmentInfoStyles.iconCalenderView}>
                               <Icon
                                 name={equipementUI_keys.Calendar_Icon}
@@ -493,7 +574,13 @@ const EquipementUI = ({
                           <DateTimePickerModal
                             isVisible={isDatePickerVisibleLS}
                             mode={equipementUI_keys.Calendar_Mode}
-                            onConfirm={handleConfirmLastServd}
+                            onConfirm={() => {
+                              const higlitField = highlightedFields.filter(
+                                it => it !== equipementUI_keys.Warranty_Date,
+                              );
+                              setHighlightedFields(higlitField);
+                              handleConfirmLastServd();
+                            }}
                             onCancel={hideDatePickerLS}
                           />
                         </View>
@@ -525,7 +612,11 @@ const EquipementUI = ({
                             {equipementUI_keys.Note}
                           </Text>
                         </View>
-                        <View style={EquipmentInfoStyles.custEquipNbrInputView}>
+                        <View
+                          style={EquipmentInfoStyles.custEquipNbrInputView(
+                            highlightedFields,
+                            equipementUI_keys.Note,
+                          )}>
                           <TextInput
                             style={EquipmentInfoStyles.custEquipNbrInput}
                             placeholder={equipementUI_keys.Note_Placehokder}
