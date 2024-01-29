@@ -157,18 +157,32 @@ const CommunicationRenderItem = ({ navigation, item, page }) => {
                       {author}
                     </Text>
                   </View>
-                  <View style={CommunicationRenderItemStyle.secRowAlign}>
+                  
+                  <View style={CommunicationRenderItemStyle.lastMessageStyle}>
+
+                    <View>
                     <Image
                       source={CHAT_ICON}
                       style={CommunicationRenderItemStyle.smallIconStyle}
                       resizeMode={CommunicationRenderItem_Values.Resize_Mode}
                     />
-                    <Text
-                      numberOfLines={1}
+                    </View>
+                  
+               
+               <View style={{width:'90%'}}>
+               <Text
                       style={[
                         CommunicationRenderItemStyle.authorText,
                         CommunicationRenderItemStyle.authorTextWidth,
-                      ]}>{`${lastMsg}`}</Text>
+                      ]}
+                    >
+                      {lastMsg.length > 10 ? `${lastMsg.slice(0, 25)}...` : lastMsg}
+                    </Text>
+               </View>
+
+                  
+
+
                   </View>
                 </View>
                 <View style={CommunicationRenderItemStyle.openChatButton}>
