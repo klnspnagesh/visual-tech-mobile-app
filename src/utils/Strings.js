@@ -58,7 +58,7 @@ export default {
   //............wolist.............//
   WORKORDERS: 'Work Orders',
   DATE: 'Date',
-  WORKORDERNAME: 'Work Order # ',
+  WORKORDERNAME: 'Work Order #',
   WORKFLOWS: 'Workflow (0)',
   LIBRARY2: 'Library (0)',
   SEARCH: 'Search ',
@@ -382,7 +382,7 @@ export default {
   DATEE: 'date',
   TEXTTAG: 'Tag Creation - WorkOrder',
   CREATEMODIFYDATE: '29-12-2023',
-  AUDIOSLASH:'audio/',
+  AUDIOSLASH: 'audio/',
   IMAGESLASH: 'image/',
   VIDEOSLASH: 'video/',
 };
