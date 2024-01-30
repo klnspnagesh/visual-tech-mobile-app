@@ -30,6 +30,8 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import MessageDialog from '../../technician/profile/modals/MessageDialog';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import moment from 'moment';
+import { SubNavigation } from '../../navigation/SubNavigation';
+import { UseAppContext } from '../../screens/AppContextLogin/LoginAppContext';
 // import db from '../../utils/SqliteDb';
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
@@ -41,6 +43,10 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const [techid, settechid] = React.useState('');
   const [phone, setPhone] = React.useState('');
   const [email, setEmail] = React.useState('');
+  const state = UseAppContext()
+  const {hasPin} = state
+  console.log(hasPin,'vgyuiojkbhiuojkgy')
+
   const getUserFromStorage = React.useCallback(async () => {
     const name = await getUserFromStorageAsync(EMP_NAME);
     settechName(name);
@@ -57,6 +63,13 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   }, [getUserFromStorage]);
 
   const logoutFun = () => {
+    if(hasPin){
+      SubNavigation({
+        to: 'EnterPin',
+        params: '',
+        navigation: navigation,
+      });
+    }else{
     db.transaction(tx => {
       dropqueries.forEach(query => {
         tx.executeSql(query, [], (_, resultSet) => {});
@@ -66,6 +79,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
       to: Strings.AUTHPAGE,
       navigation: navigation,
     });
+  }
   };
 
   const transactionFun = () => {

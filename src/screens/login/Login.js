@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   View,
   StatusBar,
@@ -15,7 +15,7 @@ import LoginHeader from '../../components/organisms/LoginHeader';
 import { loginAsync } from '../../services/AuthService';
 /** Required for offline sync */
 import {
-  // getUserFromStorageAsync,
+  getUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
 import CustomText from '../../components/atoms/CustomText';
@@ -33,19 +33,43 @@ import { insertWorkFlowlistFn } from '../../sqlDatabase/LocalDbComponents/DbWork
 import { localdbStepSummary } from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import localdbStepChoice from '../../sqlDatabase/LocalDbComponents/DbWorkFlowStepChoice';
 import { HandleModeChange } from '../../utils/OrientationChange';
+import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 const CompanyImg = '../../assets/Images/company.png';
 
 const Login = ({ navigation }) => {
   const [username, setUsername] = React.useState('');
   const [companyId, setCompanyId] = React.useState('');
   const [password, setPassword] = React.useState('');
+  const [storedUser, setStoredUser] = React.useState('');
+  const [storedPswd, setStoredPswd] = React.useState('');
+  const [storedCompanyId, setStoredCompanyId] = React.useState('');
   const [pwdEye, setPwdEye] = React.useState(true);
   const [isvalid, setisvalid] = React.useState(false);
   const [errTxt, seterrTxt] = React.useState('');
   const [isLoading, setIsLoading] = React.useState(false);
   const [internetConnection, setinternetConnection] = React.useState(false);
   const [isChecked, setIsChecked] = React.useState(false); // Initialize isChecked state
+  const state = UseAppContext()
+  const { hasPin } = state
   let orientation = HandleModeChange();
+
+
+
+  useEffect(() => {
+    const getUserId = async () => {
+      const user = await getUserFromStorageAsync(Strings.EMPID);
+      const pswd = await getUserFromStorageAsync('pswd');
+      const company_Id = await getUserFromStorageAsync('companyId');
+
+      setStoredUser(user);
+      setStoredPswd(pswd);
+      setStoredCompanyId(company_Id);
+    }
+    getUserId()
+  }, [])
+
+
+
 
   const clearTextInputs = () => {
     setCompanyId('');
@@ -95,12 +119,19 @@ const Login = ({ navigation }) => {
               insertWorkFlowlistFn();
               localdbStepSummary();
               localdbStepChoice();
-              SubNavigation({
-                to: Strings.HOMEPAGE,
-                params: username,
-                navigation: navigation,
-              });
-
+              if (!hasPin) {
+                SubNavigation({
+                  to: 'PinLogin',
+                  params: username,
+                  navigation: navigation,
+                });
+              } else {
+                SubNavigation({
+                  to: Strings.HOMEPAGE,
+                  params: username,
+                  navigation: navigation,
+                });
+              }
               resolve(); // Resolve the outer promise to indicate completion
             })
             .catch(error => {
@@ -162,12 +193,12 @@ const Login = ({ navigation }) => {
 
   return (
     <ScrollView scrollEnabled={orientation === Varaitions.LANDSCAPE ? true : false}>
-    <KeyboardAvoidingView style={LoginStyles.mainView} behavior={Strings.PADDINGS}>
-      <StatusBar
-        translucent={true}
-        backgroundColor={Colors.blue7}
-        barStyle={Strings.DARKCONTENT}
-      />
+      <KeyboardAvoidingView style={LoginStyles.mainView} behavior={Strings.PADDINGS}>
+        <StatusBar
+          translucent={true}
+          backgroundColor={Colors.blue7}
+          barStyle={Strings.DARKCONTENT}
+        />
         <View style={LoginStyles.container}>
           <LoginHeader />
           <View style={LoginStyles.bodyContainer}>
@@ -269,7 +300,33 @@ const Login = ({ navigation }) => {
               </View>
 
               <View style={LoginStyles.pinforgot}>
-                <CustomText txtStyle={LoginStyles.pin} text={Strings.PINLOGIN} />
+
+                {storedPswd && storedCompanyId && storedUser && (<View>
+                  {hasPin ? <TouchableOpacity
+                    onPress={() => {
+                      SubNavigation({
+                        to: 'EnterPin',
+                        params: '',
+                        navigation: navigation,
+                      });
+                    }}>
+
+                    <CustomText txtStyle={LoginStyles.pin} text='Enter Pin' />
+                  </TouchableOpacity> :
+                    <TouchableOpacity
+                      onPress={() => {
+                        SubNavigation({
+                          to: 'PinLogin',
+                          params: '',
+                          navigation: navigation,
+                        });
+                      }}>
+
+                      <CustomText txtStyle={LoginStyles.pin} text={Strings.PINLOGIN} />
+                    </TouchableOpacity>
+                  }
+                </View>)}
+
                 <TouchableOpacity
                   onPress={() => {
                     SubNavigation({
@@ -294,9 +351,37 @@ const Login = ({ navigation }) => {
             </View>
           </View>
         </View>
-    </KeyboardAvoidingView>
+      </KeyboardAvoidingView>
     </ScrollView>
   );
 };
 
 export default Login;
+
+// import { StyleSheet, Text, View ,StatusBar } from 'react-native'
+// import React from 'react'
+// import EnterPin from './EnterPin'
+// import PinLogin from './PinLogin'
+// import LoginHeader from '../../components/organisms/LoginHeader'
+// import Colors from '../../utils/Colors';
+// import Strings from '../../utils/Strings';
+
+// const Login = () => {
+//   return (
+//     <View style={{flex:1}}>
+//           <StatusBar
+//          translucent={true}
+//          backgroundColor={Colors.blue7}
+//          barStyle={Strings.DARKCONTENT}
+//       />
+//        <LoginHeader />
+//       <PinLogin />
+//       {/* <Text>sns</Text> */}
+//     </View>
+//   )
+// }
+
+// export default Login
+
+// const styles = StyleSheet.create({})
+
