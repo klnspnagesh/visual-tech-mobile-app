@@ -92,4 +92,5 @@ export default {
   SOMECOLOR: '#B2BEB5',
   QBGCOLOR: '#d3d3d3',
   COLORSTEPS: '#2ecc71',
+  LINK: '#0045E8',
 };

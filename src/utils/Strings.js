@@ -80,6 +80,9 @@ export default {
   MESSAGE: 'Message',
   DIRECTION: 'Direction',
   WORKORDERSDETAILS: 'Details',
+  CUSTOMERNAMEDETAILS: 'Customer Name :',
+  DETAILSDATEANDTIME: 'Date and Time :',
+  OPENPAGE: 'Open Page',
 
   // settings......
   SETTINGS: 'Settings',
@@ -118,7 +121,7 @@ export default {
   TAGCOLOR: 'Tag Color:',
   SAVE: 'Save',
   CANCEL: 'Cancel',
-  WORKORDER3: 'Work Order # ',
+  WORKORDER3: 'Work Order #',
   SEARCHEQPT: 'Search Equipment  ',
 
   // Add note......
