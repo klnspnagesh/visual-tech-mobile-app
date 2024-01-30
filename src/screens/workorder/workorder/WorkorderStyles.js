@@ -170,6 +170,21 @@ const Workorderstyles = StyleSheet.create({
     letterSpacing: LettersSpacing.NORMAL,
     color: Colors.Icon_black,
   },
+  addresstext: {
+    marginRight: 10,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: FontsValues.SMALL,
+    letterSpacing: LettersSpacing.NORMAL,
+    color: '#0045E8',
+    textDecorationLine: 'underline',
+  },
+  noaddresstext: {
+    marginRight: 10,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: FontsValues.SMALL,
+    letterSpacing: LettersSpacing.NORMAL,
+    color: Colors.Icon_black,
+  },
   reqDateView: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignSelf: alignProps.ITEMSCENTER,

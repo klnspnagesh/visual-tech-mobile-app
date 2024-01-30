@@ -107,16 +107,16 @@ const EquipmentCard = ({item, index, woId, uId, route}) => {
           </View>
 
           <View style={EquipmentStyles.eqCardRowView}>
-            <View style={EquipmentStyles.eqSnoView}>
-              <Text style={EquipmentStyles.serNoText}>Serial No :</Text>
-              <Text style={EquipmentStyles.serNoValText}>
-                {item?.serial_number}
-              </Text>
-            </View>
             <View style={EquipmentStyles.modelView}>
               <Text style={EquipmentStyles.modelText}>Modal No # :</Text>
               <Text style={EquipmentStyles.modelTextVal}>
                 {item?.model_number}
+              </Text>
+            </View>
+            <View style={EquipmentStyles.eqSnoView}>
+              <Text style={EquipmentStyles.serNoText}>Serial No # :</Text>
+              <Text style={EquipmentStyles.serNoValText}>
+                {item?.serial_number}
               </Text>
             </View>
           </View>
