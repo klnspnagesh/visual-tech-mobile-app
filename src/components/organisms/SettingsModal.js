@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
   settingsmodalView: {
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
-    height: '36%',
+    height: '40%',
     width: 286,
     borderRadius: 10,
   },
