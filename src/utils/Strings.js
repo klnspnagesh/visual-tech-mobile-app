@@ -34,7 +34,7 @@ export default {
   REMEMBERME: 'Remember Me',
   FORGOTPASSWORD: 'Forgot Password?',
   PINLOGIN: 'Pin Login',
-  COPYRIGHT: '© 2023 9PackSoftware - All Rights Reserved.',
+  COPYRIGHT: '© 2024 9PackSoftware - All Rights Reserved.',
   PLEASEENTERVALIDCREDENTIALS: 'Please Enter Valid Credentials',
   COMPANYID: 'Company ID',
   COMPANYID2: 'companyId',

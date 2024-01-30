@@ -177,7 +177,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                 </TouchableOpacity>
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo}>
-                    App Version : {moment().format('DD.MM.YYYY')}
+                    App Version : 30.01.2024
                   </Text>
                 </View>
 
