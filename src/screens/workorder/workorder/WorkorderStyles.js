@@ -328,7 +328,7 @@ const Workorderstyles = StyleSheet.create({
   personIconFigma: {
     width: 24,
     height: 24,
-
+    marginRight: 8,
     // flex: 0,
     // flexGrow: 0,
     // right: '50.88%',
@@ -336,7 +336,7 @@ const Workorderstyles = StyleSheet.create({
   locationIconFigma: {
     width: 24,
     height: 24,
-
+    marginRight: 8,
     // flex: 0,
     // flexGrow: 0,
     // right: '25.88%',
