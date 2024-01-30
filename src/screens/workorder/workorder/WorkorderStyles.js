@@ -343,6 +343,7 @@ const Workorderstyles = StyleSheet.create({
   personIconFigma: {
     width: 24,
     height: 24,
+    marginRight: 8,
 
     // flex: 0,
     // flexGrow: 0,
@@ -351,6 +352,7 @@ const Workorderstyles = StyleSheet.create({
   locationIconFigma: {
     width: 24,
     height: 24,
+    marginRight: 8,
 
     // flex: 0,
     // flexGrow: 0,

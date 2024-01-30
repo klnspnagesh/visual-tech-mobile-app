@@ -198,7 +198,7 @@ const Loginstyles = StyleSheet.create({
   },
   copyrightView: {
     marginTop: UpdateAppModal.MARGINTOP35,
-    // marginBottom: -30,
+    marginBottom: -30,
   },
   pinforgot: {
     marginTop: UpdateAppModal.MARGINTOP10,
