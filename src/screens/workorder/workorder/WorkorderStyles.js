@@ -151,7 +151,7 @@ const Workorderstyles = StyleSheet.create({
   woNameText: {
     fontSize: FontsValues.MEDIUM,
     color: Colors.black2,
-    letterSpacing: LettersSpacing.MEDIUM,
+    letterSpacing: LettersSpacing.NORMAL,
     marginLeft: 3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
   },
@@ -228,7 +228,7 @@ const Workorderstyles = StyleSheet.create({
   },
   descriptionView: {paddingHorizontal: 8, marginTop: 3},
   descTextView: {
-    fontSize: FontsValues.SEMISMALL,
+    fontSize: FontsValues.SMALL,
     color: Colors.black3,
     letterSpacing: LettersSpacing.NORMAL,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,

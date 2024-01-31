@@ -54,6 +54,7 @@ export const LettersSpacing = {
   EMTIGHT: 0.8,
   PXWIDE: 0.8,
   EMLARGE: 1.5,
+  MEDIUM: 0.3,
 };
 
 export const IconSizes = {
