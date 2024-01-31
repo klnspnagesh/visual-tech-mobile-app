@@ -1,5 +1,4 @@
 import { StyleSheet, Text, View, TouchableOpacity, StatusBar ,Image} from 'react-native'
-import { useIsFocused } from '@react-navigation/native';
 import PINCode, { hasUserSetPinCode, resetPinCodeInternalStates, deleteUserPinCode } from '@haskkor/react-native-pincode';
 import React, { useEffect , useState} from 'react'
 import LoginHeader from '../../components/organisms/LoginHeader'
@@ -19,7 +18,7 @@ const EnterPin = ({ navigation }) => {
   const [storedPswd, setStoredPswd] = React.useState('');
   const [storedCompanyId, setStoredCompanyId] = React.useState('');
   const [CreatePassword,setCreatePassword] = useState(false)
-  const isFocused = useIsFocused()
+
 
 
 

@@ -1,26 +1,55 @@
-import React, { useState } from "react";
+import React, { useState ,useEffect} from "react";
 import { View, Text, StyleSheet, StatusBar} from "react-native";
 import LoginHeader from '../../components/organisms/LoginHeader'
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 import LoginStyles from '../login/LoginStyles';
 import CustomText from '../../components/atoms/CustomText';
-import PINCode, { hasUserSetPinCode, resetPinCodeInternalStates, deleteUserPinCode } from '@haskkor/react-native-pincode';
+import PINCode, { hasUserSetPinCode } from '@haskkor/react-native-pincode';
 import { UseAppContext } from "../AppContextLogin/LoginAppContext";
+import { SubNavigation } from '../../navigation/SubNavigation';
+import { getUserFromStorageAsync } from '../../services/LocalStorage';
 
 const PinLogin = ({ navigation }) => {
     const [PINCodeStatus, setPINCodeStatus] = useState("choose");
     const { handleSetPassword } = UseAppContext()
+    const [storedUser, setStoredUser] = React.useState('');
+    const [storedPswd, setStoredPswd] = React.useState('');
+    const [storedCompanyId, setStoredCompanyId] = React.useState('');
+
+    useEffect(() => {
+        const getUserId = async () => {
+          const user = await getUserFromStorageAsync(Strings.EMPID);
+          const pswd = await getUserFromStorageAsync('pswd');
+          const company_Id = await getUserFromStorageAsync('companyId');
+          setStoredPswd(pswd);
+          setStoredCompanyId(company_Id);
+          setStoredUser(user)
+        }
+        getUserId()
+    
+      }, [])
 
 
+    // const finishProcess = async () => {
+    //     const hasPin = await hasUserSetPinCode();
+    //     if (hasPin) {
+    //         navigation.navigate('Homepage');
+    //         handleSetPassword()
+    //     }
+    // };
 
-
+    
     const finishProcess = async () => {
         const hasPin = await hasUserSetPinCode();
-        if (hasPin) {
-            navigation.navigate('Homepage');
+       if(hasPin){
+            SubNavigation({
+                to: 'Homepage',
+                params: storedUser,
+                navigation: navigation,
+              });
             handleSetPassword()
-        }
+            }
     };
 
 

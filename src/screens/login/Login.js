@@ -287,7 +287,7 @@ const Login = ({ navigation }) => {
                 </View>
               )}
 
-              <View style={[LoginStyles.rememberView, LoginStyles.checkBoxView]}>
+              {/* <View style={[LoginStyles.rememberView, LoginStyles.checkBoxView]}>
                 <CustomText
                   txtStyle={LoginStyles.remembertxt}
                   text={Strings.REMEMBERME}
@@ -297,11 +297,11 @@ const Login = ({ navigation }) => {
                   onPress={() => setIsChecked(!isChecked)}
                   style={LoginStyles.checkboxStyle}
                 />
-              </View>
+              </View> */}
 
               <View style={LoginStyles.pinforgot}>
 
-                {storedPswd && storedCompanyId && storedUser && (<View>
+                {/* {storedPswd && storedCompanyId && storedUser && (<View>
                   {hasPin ? <TouchableOpacity
                     onPress={() => {
                       SubNavigation({
@@ -325,7 +325,7 @@ const Login = ({ navigation }) => {
                       <CustomText txtStyle={LoginStyles.pin} text={Strings.PINLOGIN} />
                     </TouchableOpacity>
                   }
-                </View>)}
+                </View>)} */}
 
                 <TouchableOpacity
                   onPress={() => {
