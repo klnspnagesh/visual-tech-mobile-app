@@ -139,6 +139,10 @@ export default {
     'Description and a Title. Please enter both or discard',
   NOTECONNOTBESAVEDDESC3: 'the note to continue.',
 
+  ECONNOTBESAVEDDESC1: 'This euipment cannot be saved without entering all',
+  ECONNOTBESAVEDDESC2: 'required fields. Please enter all or discard',
+  ECONNOTBESAVEDDESC3: 'the equipment to continue.',
+
   // IconS......
   ARROWBACK: 'arrow-back',
   ADD: 'save',
@@ -326,6 +330,7 @@ export default {
   SECONDARYCONTACT: 'Secondary Contact',
 
   NOTECANNOTBESAVED: 'Note Cannot be saved.',
+  ECANNOTBESAVED: 'Equipment Cannot be saved.',
   RETURNTONOTE: 'Return to Note',
   DISCARD: 'Discard',
 

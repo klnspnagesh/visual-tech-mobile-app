@@ -1,0 +1,139 @@
+import React from 'react';
+import {
+  View,
+  Text,
+  Modal,
+  TouchableOpacity,
+  TouchableWithoutFeedback,
+} from 'react-native';
+import Icon from 'react-native-vector-icons/Ionicons';
+import {EquipmentCannotBeSavedModalStyles} from './EquipmentCannotBeSavedModalStyles';
+import {IconNames, ModalPositions, IconSizes} from '../../../utils/Values';
+import CustomText from '../../../components/atoms/CustomText';
+import Strings from '../../../utils/Strings';
+
+const EquipmentCannotBeSavedModal = ({
+  isVisible,
+  onClose,
+  onCloseAlert,
+  equipObj,
+  setEquipObj,
+  createEquipFun,
+  route,
+  navigation,
+}) => {
+  return (
+    <View>
+      <Modal
+        animationType={ModalPositions.FADE}
+        transparent={true}
+        propagateSwipe={true}
+        visible={isVisible}>
+        <TouchableOpacity
+          style={EquipmentCannotBeSavedModalStyles.mainView}
+          onPress={onClose}>
+          <View>
+            <TouchableWithoutFeedback>
+              <View style={EquipmentCannotBeSavedModalStyles.modalView}>
+                <View
+                  style={EquipmentCannotBeSavedModalStyles.ImageGalleryView}>
+                  <View style={EquipmentCannotBeSavedModalStyles.fisrtView}>
+                    <CustomText
+                      txtStyle={
+                        EquipmentCannotBeSavedModalStyles.ImageGallerytxt
+                      }
+                      text={Strings.ECANNOTBESAVED}
+                    />
+                  </View>
+                </View>
+
+                <View>
+                  <Text
+                    numberOfLines={1}
+                    style={EquipmentCannotBeSavedModalStyles.custdescTxtStyle}>
+                    {Strings.ECONNOTBESAVEDDESC1}
+                  </Text>
+                  <Text
+                    numberOfLines={1}
+                    style={EquipmentCannotBeSavedModalStyles.custdescTxtStyle2}>
+                    {Strings.ECONNOTBESAVEDDESC2}
+                  </Text>
+                  <Text
+                    numberOfLines={1}
+                    style={EquipmentCannotBeSavedModalStyles.custdescTxtStyle3}>
+                    {Strings.ECONNOTBESAVEDDESC3}
+                  </Text>
+                </View>
+                <View>
+                  <View style={EquipmentCannotBeSavedModalStyles.iconTop}>
+                    <View style={EquipmentCannotBeSavedModalStyles.button1}>
+                      <TouchableOpacity
+                        onPress={() => {
+                          const {user, sono, work_order_workflow_id} =
+                            route?.params;
+                          setEquipObj(currentEquipObj => {
+                            // Assuming createEquipFun is a function defined somewhere else
+                            createEquipFun(
+                              currentEquipObj,
+                              user,
+                              sono,
+                              work_order_workflow_id,
+                            );
+                            onClose(!isVisible);
+                            onCloseAlert(!isVisible);
+                            // Assuming you need to return the updated object or state
+                            return currentEquipObj; // or whatever your updated object should be
+                          });
+                        }}>
+                        <View
+                          style={
+                            EquipmentCannotBeSavedModalStyles.buttonReturn
+                          }>
+                          <Text
+                            style={
+                              EquipmentCannotBeSavedModalStyles.buttonReturnText
+                            }>
+                            {'Save Equipment'}
+                          </Text>
+                          <Icon
+                            name={IconNames.PENCIL}
+                            size={IconSizes.VERYSMALL}
+                            style={EquipmentCannotBeSavedModalStyles.icon1}
+                          />
+                        </View>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() => {
+                          setEquipObj(equipObj);
+                          navigation.goBack();
+                        }}>
+                        <View
+                          style={
+                            EquipmentCannotBeSavedModalStyles.buttonDiscard
+                          }>
+                          <Text
+                            style={
+                              EquipmentCannotBeSavedModalStyles.buttonDiscardText
+                            }>
+                            {Strings.DISCARD}
+                          </Text>
+                          <Icon
+                            name={IconNames.TRASH}
+                            size={IconSizes.VERYSMALL}
+                            style={EquipmentCannotBeSavedModalStyles.icon2}
+                          />
+                        </View>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                </View>
+              </View>
+            </TouchableWithoutFeedback>
+          </View>
+        </TouchableOpacity>
+      </Modal>
+    </View>
+  );
+};
+
+export default EquipmentCannotBeSavedModal;
