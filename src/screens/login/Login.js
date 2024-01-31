@@ -106,6 +106,7 @@ const Login = ({navigation}) => {
               insertWorkFlowlistFn();
               localdbStepSummary();
               localdbStepChoice();
+              //SPONSOR FOR ADDITIONAL FIELDS API CALL
               SubNavigation({
                 to: Strings.HOMEPAGE,
                 params: username,

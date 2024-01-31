@@ -246,6 +246,7 @@ export const getDownloadData = async (user, sono) => {
       .fetch(APIMETHODS.GET, url, headers)
       .then(resp => resp.json())
       .then(resJson => {
+        console.log(resJson, 'line249');
         return resJson;
       })
       .catch(_err => {});

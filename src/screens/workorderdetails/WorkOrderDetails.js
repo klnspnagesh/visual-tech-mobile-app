@@ -61,6 +61,7 @@ import AdditionalFields from './AdditionalFields/AdditionalFields';
 import EquipmentCard from '../equipment/components/EquipmentCard';
 
 const WorkOrderDetails = ({route, navigation}) => {
+  console.log(route, 'line64');
   const {sono, custNo, customerName, selectedNoteId, jobStatus} = route.params;
 
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
@@ -362,11 +363,11 @@ const WorkOrderDetails = ({route, navigation}) => {
                         style={WoDetailsStyles.iconsView}
                       />
                     </View>
-                    {woDetails.latitude && woDetails?.longitude ? (
+                    {woDetails?.latitude && woDetails?.longitude ? (
                       <TouchableOpacity
                         onPress={() =>
                           Linking.openURL(
-                            `google.navigation:q=${woDetails.latitude}+${woDetails.longitude}`,
+                            `google.navigation:q=${woDetails?.latitude}+${woDetails?.longitude}`,
                           )
                         }>
                         <Image
