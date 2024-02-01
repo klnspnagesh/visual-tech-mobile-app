@@ -358,30 +358,5 @@ const Login = ({ navigation }) => {
 
 export default Login;
 
-// import { StyleSheet, Text, View ,StatusBar } from 'react-native'
-// import React from 'react'
-// import EnterPin from './EnterPin'
-// import PinLogin from './PinLogin'
-// import LoginHeader from '../../components/organisms/LoginHeader'
-// import Colors from '../../utils/Colors';
-// import Strings from '../../utils/Strings';
 
-// const Login = () => {
-//   return (
-//     <View style={{flex:1}}>
-//           <StatusBar
-//          translucent={true}
-//          backgroundColor={Colors.blue7}
-//          barStyle={Strings.DARKCONTENT}
-//       />
-//        <LoginHeader />
-//       <PinLogin />
-//       {/* <Text>sns</Text> */}
-//     </View>
-//   )
-// }
-
-// export default Login
-
-// const styles = StyleSheet.create({})
 
