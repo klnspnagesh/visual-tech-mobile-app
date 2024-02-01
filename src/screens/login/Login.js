@@ -358,5 +358,19 @@ const Login = ({ navigation }) => {
 
 export default Login;
 
+// import { StyleSheet, Text, View } from 'react-native'
+// import React from 'react'
+// import Workorder from '../workorder/Workorder'
 
+// const Login = () => {
+//   return (
+//     <View>
+//      <Workorder/>
+//     </View>
+//   )
+// }
+
+// export default Login
+
+// const styles = StyleSheet.create({})
 

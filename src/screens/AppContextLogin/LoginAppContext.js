@@ -5,7 +5,8 @@ import  { hasUserSetPinCode,deleteUserPinCode,resetPinCodeInternalStates} from '
 const AppContext = createContext()
 
 const initialState = {
-  hasPin:false
+  hasPin:false,
+  logoutModalStatus:false
 }
 
 const AppProvider = ({children}) =>{
@@ -30,7 +31,15 @@ const handleSetPassword = () =>{
     dispatch({type:'SET_PIN',hasPin:true})
 }
 
-   return <AppContext.Provider value={{...state,handleClearPassword,handleSetPassword}}>
+const handleOpenLogoutModal = () =>{
+    dispatch({type:'OPEN_LOGOUT_MODAL'})
+}
+
+const handleCloseLogoutModal = () =>{
+    dispatch({type:'CLOSE_LOGOUT_MODAL'})
+}
+
+   return <AppContext.Provider value={{...state,handleClearPassword,handleSetPassword,handleOpenLogoutModal,handleCloseLogoutModal}}>
     {children}
     </AppContext.Provider>
 }

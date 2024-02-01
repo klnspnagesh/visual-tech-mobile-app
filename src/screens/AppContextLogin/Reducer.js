@@ -20,6 +20,18 @@ const Reducer = (state,action) =>{
         hasPin:true
        }
 
+       case"OPEN_LOGOUT_MODAL":
+       return{
+        ...state,
+        logoutModalStatus:true,
+       }
+
+       case"CLOSE_LOGOUT_MODAL":
+       return{
+        ...state,
+        logoutModalStatus:false,
+       }
+
         default:
             return state
     }
