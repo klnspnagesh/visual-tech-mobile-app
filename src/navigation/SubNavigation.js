@@ -1,4 +1,5 @@
 export const SubNavigation = props => {
+  console.log(props,'subnavigation')
   props.navigation.navigate(props.to, props.params);
 };
 export const LogoutNavigation = props => {

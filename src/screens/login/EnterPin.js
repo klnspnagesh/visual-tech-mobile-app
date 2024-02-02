@@ -1,0 +1,179 @@
+import { StyleSheet, Text, View, TouchableOpacity, StatusBar ,Image} from 'react-native'
+import PINCode, { hasUserSetPinCode, resetPinCodeInternalStates, deleteUserPinCode } from '@haskkor/react-native-pincode';
+import React, { useEffect , useState} from 'react'
+import LoginHeader from '../../components/organisms/LoginHeader'
+import Colors from '../../utils/Colors';
+import Strings from '../../utils/Strings';
+import LoginStyles from '../login/LoginStyles';
+import CustomText from '../../components/atoms/CustomText';
+import { SubNavigation } from '../../navigation/SubNavigation';
+import { UseAppContext } from '../AppContextLogin/LoginAppContext';
+import { getUserFromStorageAsync } from '../../services/LocalStorage';
+
+
+
+const EnterPin = ({ navigation }) => {
+  const { handleClearPassword } = UseAppContext()
+  const [storedUser, setStoredUser] = React.useState('');
+  const [storedPswd, setStoredPswd] = React.useState('');
+  const [storedCompanyId, setStoredCompanyId] = React.useState('');
+  const [CreatePassword,setCreatePassword] = useState(false)
+
+
+
+
+  useEffect(() => {
+    const getUserId = async () => {
+      const user = await getUserFromStorageAsync(Strings.EMPID);
+      const pswd = await getUserFromStorageAsync('pswd');
+      const company_Id = await getUserFromStorageAsync('companyId');
+      setStoredPswd(pswd);
+      setStoredCompanyId(company_Id);
+      setStoredUser(user)
+    }
+    getUserId()
+
+  }, [])
+
+
+
+  const finishProcess = async () => {
+    const hasPin = await hasUserSetPinCode();
+    if (hasPin) {
+      if (storedPswd && storedCompanyId) {
+        SubNavigation({
+          to: 'Homepage',
+          params: storedUser,
+          navigation: navigation,
+        });
+      } else {
+        navigation.navigate('Login');
+      }
+    }
+  };
+
+  const clearPin = async () => {
+    await deleteUserPinCode();
+    await resetPinCodeInternalStates();
+    navigation.navigate('Login')
+    handleClearPassword()
+  };
+
+  // const LeftComponent = () => {
+  //   return (
+  //     <View style={{ justifyContent: 'center', alignItems: 'center', display: 'flex', top: -16 }}>
+  //       <TouchableOpacity onPress={() => { clearPin() }}>
+  //         <Text style={{ fontSize: 16, fontWeight: '900', color: 'black' }}>Log Out</Text>
+  //       </TouchableOpacity>
+  //     </View>
+  //   );
+  // };
+
+  const LeftComponentCreatePassword = () => {
+    return (
+      <View style={{ justifyContent: 'center', alignItems: 'center', display: 'flex', top: -16,width:150,right:80}}>
+        <TouchableOpacity onPress={async() => {
+             await clearPin()
+             SubNavigation({
+              to: 'PinLogin',
+              params: storedUser,
+              navigation: navigation,
+            });
+         }}>
+          <Text style={{ fontSize: 16, fontWeight: '900', color: 'black'}}>Create Password</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  };
+
+  const handlefailed = (e) =>{
+    if(e){
+      setCreatePassword(true)
+    }
+  }
+
+  const handleReset = async() =>{
+   await clearPin()
+   SubNavigation({
+    to: 'PinLogin',
+    params: storedUser,
+    navigation: navigation,
+  });
+  }
+
+
+
+
+
+
+  return (
+    <View style={styles.container}>
+
+      <StatusBar
+        translucent={true}
+        backgroundColor={Colors.blue7}
+        barStyle={Strings.DARKCONTENT}
+      />
+      <LoginHeader />
+
+       {CreatePassword &&
+       (<View style={{position:'absolute',top:275,zIndex:100,right:5}}>
+        <TouchableOpacity onPress={()=>{handleReset()}}>
+        <Image
+          source={require('../../assets/Images/lock_reset.png')}
+          style={{height:30,width:30}}
+          resizeMode='contain'
+        />
+        </TouchableOpacity>
+       </View>)}
+
+      <PINCode
+        status='enter'
+        touchIDDisabled={true}
+        finishProcess={finishProcess}
+        stylePinCodeButtonCircle={{ borderColor: 'black', borderWidth: 1, backgroundColor: 'white', color: '#fff !important' }}
+        styleMainContainer={{ backgroundColor: 'white' }}
+        stylePinCodeCircle={{ backgroundColor: 'black', height: 20, width: 20, borderRadius: 40, top: -35 }}
+        stylePinCodeTextButtonCircle={{ fontSize: 30, fontWeight: '900' }}
+        stylePinCodeTextSubtitle={{ fontSize: 18, fontWeight: '300' }}
+        stylePinCodeTextTitle={{ fontSize: 25, fontWeight: '500', marginBottom: 0 }}
+        bottomLeftComponent={CreatePassword && (LeftComponentCreatePassword)}
+        buttonDeleteText='Delete'
+        iconButtonDeleteDisabled={true}
+        stylePinCodeColumnDeleteButton={{ top: 40, color: 'black' }}
+        stylePinCodeDeleteButtonText={{ color: 'red', fontSize: 16, fontWeight: '900' }}
+        titleEnter='Login passcode required'
+        numbersButtonOverlayColor='white'
+        stylePinCodeDeleteButtonColorHideUnderlay='black'
+        stylePinCodeDeleteButtonColorShowUnderlay='black'
+        stylePinCodeButtonNumber='black'
+        stylePinCodeColorTitle='black'
+        stylePinCodeHiddenPasswordCircle='red'
+        subtitleChoose=' '
+        stylePinCodeColumnButtons={{ top: -60 }}
+        onFail={(e)=>{handlefailed(e)}}
+        colorPasswordError='yellow'
+        stylePinCodeColorSubtitleError='black'
+        stylePinCodeColorTitleError='black'
+      />
+
+      <View style={{}}>
+        <CustomText
+          txtStyle={LoginStyles.copyright}
+          text={Strings.COPYRIGHT}
+        />
+      </View>
+
+    </View>
+  )
+}
+
+export default EnterPin
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#F5FCFF",
+    position:'relative'
+  },
+})
