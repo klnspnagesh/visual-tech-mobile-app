@@ -14,7 +14,7 @@ import {
   CustModal,
 } from '../../utils/Values';
 import {WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
-import { Varaitions } from '../../utils/constants';
+import {Varaitions} from '../../utils/constants';
 import Strings from '../../utils/Strings';
 
 export const WoDetailsStyles = StyleSheet.create({
@@ -433,8 +433,7 @@ export const WoDetailsStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     marginLeft: 2,
   },
-  NotesDetailMainView: {
-  },
+  NotesDetailMainView: {},
   imageLeft: {marginLeft: 4},
   apiImage: {flex: 1, flexDirection: FlexProps.DIRECTIONROW},
   reqDatesTxt: {
@@ -448,7 +447,7 @@ export const WoDetailsStyles = StyleSheet.create({
     marginTop: 5,
     flexDirection: FlexProps.DIRECTIONROW,
   },
-  NotesDisplayMainView:{
+  NotesDisplayMainView: {
     marginTop: 5,
     paddingHorizontal: 5,
   },
@@ -539,9 +538,12 @@ export const WoDetailsStyles = StyleSheet.create({
   itemExpandingView: {marginLeft: 8, marginTop: 1},
   stepitemExpandingView: {marginLeft: 3, marginTop: 4},
   itemDateView: {marginRight: 5},
-  lineViewNotes: (orientation)=>({
+  lineViewNotes: orientation => ({
     height: 2,
-    width:orientation === Varaitions.LANDSCAPE ? Dimensions.get(Varaitions.WINDOW).width :  (WINDOWWIDTH * 98) / 100,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? Dimensions.get(Varaitions.WINDOW).width
+        : (WINDOWWIDTH * 98) / 100,
     backgroundColor: Colors.grey45,
     marginBottom: 2,
   }),
