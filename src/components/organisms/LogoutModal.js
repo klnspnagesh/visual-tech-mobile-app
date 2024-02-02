@@ -148,6 +148,7 @@ import CustomText from '../atoms/CustomText';
 import Strings from '../../utils/Strings';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import { LogoutNavigation } from '../../navigation/SubNavigation';
+import { dropqueries } from '../../sqlDatabase/Script.json';
 import db from '../../sqlDatabase/SqliteMainDb';
 import { UseAppContext } from '../../screens/AppContextLogin/LoginAppContext';
 
@@ -164,6 +165,7 @@ const LogoutModal = ({ handlePswdModal, handleModal, navigation, when }) => {
             params: '',
             navigation: navigation,
           });
+          handleCloseLogoutModal()
         } else {
           db.transaction(tx => {
             dropqueries.forEach(query => {
@@ -174,6 +176,7 @@ const LogoutModal = ({ handlePswdModal, handleModal, navigation, when }) => {
             to: Strings.AUTHPAGE,
             navigation: navigation,
           });
+          handleCloseLogoutModal()
         }
       };
     

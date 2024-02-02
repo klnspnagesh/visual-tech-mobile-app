@@ -47,7 +47,7 @@ const SettingsModal = ({ ModalVisible, handleModal, navigation }) => {
   const state = UseAppContext()
   const { hasPin, logoutModalStatus, handleOpenLogoutModal, handleCloseLogoutModal } = state
 
-  console.log(logoutModalStatus, 'gvyiujhbvjh')
+
 
   const getUserFromStorage = React.useCallback(async () => {
     const name = await getUserFromStorageAsync(EMP_NAME);
@@ -244,7 +244,11 @@ const SettingsModal = ({ ModalVisible, handleModal, navigation }) => {
         navigation={navigation}
       />
 
-      {logoutModalStatus && (<LogoutModal />)}
+      {logoutModalStatus && (
+      <LogoutModal 
+      navigation={navigation}
+      handlePswdModal={() => setchangePswdModalVisible(false)}
+      />)}
 
     </View>
   );
