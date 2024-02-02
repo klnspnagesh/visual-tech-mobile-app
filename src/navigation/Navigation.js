@@ -61,8 +61,6 @@ import Videoroom from '../screens/communication/Calls/Videoroom';
 import Strings from '../utils/Strings';
 import CustEquipments from '../screens/customer/equipments/CustEquipments';
 import CreateEquipment from '../screens/equipment/CreateEquipment';
-import PinLogin from '../screens/login/PinLogin';
-import EnterPin from '../screens/login/EnterPin';
 const Stack = createNativeStackNavigator();
 
 const AuthStack = () => (
@@ -81,23 +79,6 @@ const AuthStack = () => (
         headerShown: false,
       }}
     />
-
-<Stack.Screen
-      name='PinLogin'
-      component={PinLogin}
-      options={{
-        headerShown: false,
-      }}
-    />
-
-<Stack.Screen
-      name='EnterPin'
-      component={EnterPin}
-      options={{
-        headerShown: false,
-      }}
-    />
-    
   </Stack.Navigator>
 );
 

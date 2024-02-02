@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React from 'react';
 import {
   View,
   StatusBar,
@@ -15,7 +15,7 @@ import LoginHeader from '../../components/organisms/LoginHeader';
 import {loginAsync} from '../../services/AuthService';
 /** Required for offline sync */
 import {
-  getUserFromStorageAsync,
+  // getUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
 import CustomText from '../../components/atoms/CustomText';
@@ -33,38 +33,20 @@ import {insertWorkFlowlistFn} from '../../sqlDatabase/LocalDbComponents/DbWorkFl
 import {localdbStepSummary} from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import localdbStepChoice from '../../sqlDatabase/LocalDbComponents/DbWorkFlowStepChoice';
 import {HandleModeChange} from '../../utils/OrientationChange';
-import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 const CompanyImg = '../../assets/Images/company.png';
 
 const Login = ({navigation}) => {
   const [username, setUsername] = React.useState('');
   const [companyId, setCompanyId] = React.useState('');
   const [password, setPassword] = React.useState('');
-  const [storedUser, setStoredUser] = React.useState('');
-  const [storedPswd, setStoredPswd] = React.useState('');
-  const [storedCompanyId, setStoredCompanyId] = React.useState('');
   const [pwdEye, setPwdEye] = React.useState(true);
   const [isvalid, setisvalid] = React.useState(false);
   const [errTxt, seterrTxt] = React.useState('');
   const [isLoading, setIsLoading] = React.useState(false);
   const [internetConnection, setinternetConnection] = React.useState(false);
-  const [isChecked, setIsChecked] = React.useState(false); // Initialize isChecked state
-  const state = UseAppContext();
-  const {hasPin} = state;
+  // const [isChecked, setIsChecked] = React.useState(false); // Initialize isChecked state
+  const [isChecked] = React.useState(false); // Initialize isChecked state repace with above if remember me
   let orientation = HandleModeChange();
-
-  useEffect(() => {
-    const getUserId = async () => {
-      const user = await getUserFromStorageAsync(Strings.EMPID);
-      const pswd = await getUserFromStorageAsync('pswd');
-      const company_Id = await getUserFromStorageAsync('companyId');
-
-      setStoredUser(user);
-      setStoredPswd(pswd);
-      setStoredCompanyId(company_Id);
-    };
-    getUserId();
-  }, []);
 
   const clearTextInputs = () => {
     setCompanyId('');
@@ -114,19 +96,12 @@ const Login = ({navigation}) => {
               insertWorkFlowlistFn();
               localdbStepSummary();
               localdbStepChoice();
-              if (!hasPin) {
-                SubNavigation({
-                  to: 'PinLogin',
-                  params: username,
-                  navigation: navigation,
-                });
-              } else {
-                SubNavigation({
-                  to: Strings.HOMEPAGE,
-                  params: username,
-                  navigation: navigation,
-                });
-              }
+              SubNavigation({
+                to: Strings.HOMEPAGE,
+                params: username,
+                navigation: navigation,
+              });
+
               resolve(); // Resolve the outer promise to indicate completion
             })
             .catch(error => {
@@ -302,32 +277,10 @@ const Login = ({navigation}) => {
               </View> */}
 
               <View style={LoginStyles.pinforgot}>
-                {/* {storedPswd && storedCompanyId && storedUser && (<View>
-                  {hasPin ? <TouchableOpacity
-                    onPress={() => {
-                      SubNavigation({
-                        to: 'EnterPin',
-                        params: '',
-                        navigation: navigation,
-                      });
-                    }}>
-
-                    <CustomText txtStyle={LoginStyles.pin} text='Enter Pin' />
-                  </TouchableOpacity> :
-                    <TouchableOpacity
-                      onPress={() => {
-                        SubNavigation({
-                          to: 'PinLogin',
-                          params: '',
-                          navigation: navigation,
-                        });
-                      }}>
-
-                      <CustomText txtStyle={LoginStyles.pin} text={Strings.PINLOGIN} />
-                    </TouchableOpacity>
-                  }
-                </View>)} */}
-
+                <CustomText
+                  txtStyle={LoginStyles.pin}
+                  text={Strings.PINLOGIN}
+                />
                 <TouchableOpacity
                   onPress={() => {
                     SubNavigation({
@@ -358,19 +311,3 @@ const Login = ({navigation}) => {
 };
 
 export default Login;
-
-// import { StyleSheet, Text, View } from 'react-native'
-// import React from 'react'
-// import Workorder from '../workorder/Workorder'
-
-// const Login = () => {
-//   return (
-//     <View>
-//      <Workorder/>
-//     </View>
-//   )
-// }
-
-// export default Login
-
-// const styles = StyleSheet.create({})
