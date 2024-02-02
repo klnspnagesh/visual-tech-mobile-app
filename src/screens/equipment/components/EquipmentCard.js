@@ -106,17 +106,17 @@ const EquipmentCard = ({item, index, woId, uId, route}) => {
             </View>
           </View>
 
-          <View style={EquipmentStyles.eqCardRowView}>
-            <View style={EquipmentStyles.modelView}>
-              <Text style={EquipmentStyles.modelText}>Modal No # :</Text>
-              <Text style={EquipmentStyles.modelTextVal}>
-                {item?.model_number}
-              </Text>
-            </View>
+          <View>
             <View style={EquipmentStyles.eqSnoView}>
               <Text style={EquipmentStyles.serNoText}>Serial No # :</Text>
               <Text style={EquipmentStyles.serNoValText}>
                 {item?.serial_number}
+              </Text>
+            </View>
+            <View style={EquipmentStyles.modelView}>
+              <Text style={EquipmentStyles.modelText}>Modal No # :</Text>
+              <Text style={EquipmentStyles.modelTextVal}>
+                {item?.model_number}
               </Text>
             </View>
           </View>
@@ -129,6 +129,7 @@ const EquipmentCard = ({item, index, woId, uId, route}) => {
                 item={item}
                 handlerClick={handlerClick}
                 handlerLongClick={handlerLongClick}
+                isEquipmentTag={true}
               />
             ))}
             {tagsArr?.length > 4 && !tagViewExpanded && (
@@ -142,7 +143,7 @@ const EquipmentCard = ({item, index, woId, uId, route}) => {
           </View>
 
           {tagViewExpanded && tagsArr?.length > 1 && (
-            <View style={Workorderstyles.tagFirstView}>
+            <View style={Workorderstyles.tagSecondView}>
               {chunkArray(tagsArr?.slice(4), 4).map((chunk, rowIndex) => (
                 <View key={rowIndex} style={Workorderstyles.threeIconsRow}>
                   {chunk.map(it => (

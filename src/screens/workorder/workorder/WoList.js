@@ -180,8 +180,10 @@ const WoList = ({item, params, navigation}) => {
         }>
         <View key={item.id}>
           <View style={Workorderstyles.woView(orientation)}>
-            <TouchableOpacity style={Workorderstyles.woCustNameMainView} onPress={() => setwoViewExpanded(!woViewExpanded)}>
-              <View style={Workorderstyles.iconandWoNameView} >
+            <TouchableOpacity
+              style={Workorderstyles.woCustNameMainView}
+              onPress={() => setwoViewExpanded(!woViewExpanded)}>
+              <View style={Workorderstyles.iconandWoNameView}>
                 <View>
                   <CustomText
                     txtStyle={Workorderstyles.woNameText}

@@ -203,7 +203,7 @@ const Workorderstyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
   },
   tagNameView: {marginTop: 3, marginLeft: 7},
-  tagView: {flexDirection: FlexProps.DIRECTIONROW, marginLeft: 1},
+  tagView: {flexDirection: FlexProps.DIRECTIONROW, marginLeft: 3},
   imagetagView: {
     flexDirection: FlexProps.DIRECTIONROW,
     marginLeft: 6,
@@ -387,7 +387,8 @@ const Workorderstyles = StyleSheet.create({
     marginTop: 5,
     marginRight: 10,
   },
-  tagFirstView: {marginLeft: 2, marginTop: 1},
+  tagFirstView: {marginLeft: 3, marginTop: 1},
+  tagSecondView: {marginLeft: 5, marginTop: 1},
   ChevronupIcon: {marginTop: 8},
   contact: {
     height: 25,
