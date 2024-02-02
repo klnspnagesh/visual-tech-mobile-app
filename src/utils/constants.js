@@ -289,11 +289,6 @@ export const BottomTabValues = {
   Document_NotFocused: 'document-outline',
 };
 
-export const dropdownOptions = [
-  {key: 'all_tables', value: 'All Tables'},
-  {key: 'transactions_only', value: 'Transactions Only'},
-];
-
 export const equipement_type = [
   {value: 'AC Unit', key: 1},
   {value: 'Heaters', key: 2},
