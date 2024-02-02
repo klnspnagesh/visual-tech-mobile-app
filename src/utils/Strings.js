@@ -91,8 +91,8 @@ export default {
   UPDATEAPP: 'Update App',
   APPVERSION: 'App Version 1.2',
   PASSWORDRESET: 'Password Reset',
-  LOGOUT:'Logout !',
-  SUBTITLELOGOUT:'Are you sure? you want to logout?',
+  LOGOUTDESIGN: 'Logout !',
+  SUBTITLELOGOUT: 'Are you sure? you want to logout?',
 
   PSWDTXT:
     'An email has been sent to cscott@9packsoftware.com. If this is a valid email you should recieve instructions on how to reset your password. Check your Spam or Junk folder if you do not find it in your inbox.',
