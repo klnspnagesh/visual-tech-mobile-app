@@ -160,6 +160,7 @@ export const YEARMONTHDATE = {
 };
 export const ChangePswdModal = {
   HEIGHT: '25%',
+  HEIGHT20: '20%',
   HEIGHT100: '100%',
   HEIGHT130: '130%',
   HEIGHT120: '120%',
