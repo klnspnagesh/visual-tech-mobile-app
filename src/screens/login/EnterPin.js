@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, TouchableOpacity, StatusBar, Image } from 'react-native'
+import { StyleSheet, Text, View, TouchableOpacity, StatusBar, Image ,BackHandler } from 'react-native'
 import PINCode, { hasUserSetPinCode, resetPinCodeInternalStates, deleteUserPinCode } from '@haskkor/react-native-pincode';
 import React, { useEffect, useState } from 'react'
 import LoginHeader from '../../components/organisms/LoginHeader'
@@ -23,7 +23,17 @@ const EnterPin = ({ navigation }) => {
   const isFocused = useIsFocused();
 
 
+  useEffect(() => {
+    const backAction = () => {
+      return true; 
+    };
 
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      backAction
+    );
+    return () => backHandler.remove();
+  }, []);
 
 
   useEffect(() => {

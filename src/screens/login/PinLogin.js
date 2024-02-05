@@ -1,5 +1,5 @@
 import React, { useState ,useEffect} from "react";
-import { View, Text, StyleSheet, StatusBar} from "react-native";
+import { View, Text, StyleSheet, StatusBar,BackHandler} from "react-native";
 import LoginHeader from '../../components/organisms/LoginHeader'
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
@@ -29,17 +29,21 @@ const PinLogin = ({ navigation }) => {
           setStoredUser(user)
         }
         getUserId()
-    
+      
       }, [])
 
 
-    // const finishProcess = async () => {
-    //     const hasPin = await hasUserSetPinCode();
-    //     if (hasPin) {
-    //         navigation.navigate('Homepage');
-    //         handleSetPassword()
-    //     }
-    // };
+      useEffect(() => {
+        const backAction = () => {
+          return true; 
+        };
+    
+        const backHandler = BackHandler.addEventListener(
+          'hardwareBackPress',
+          backAction
+        );
+        return () => backHandler.remove();
+      }, []);
 
     
     const finishProcess = async () => {
