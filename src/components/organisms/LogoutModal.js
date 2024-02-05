@@ -162,7 +162,7 @@ const LogoutModal = ({ handlePswdModal, handleModal, navigation, when }) => {
         if (hasPin) {
           SubNavigation({
             to: 'EnterPin',
-            params: '',
+            params: { refresh: true }, 
             navigation: navigation,
           });
           handleCloseLogoutModal()
@@ -206,7 +206,7 @@ const LogoutModal = ({ handlePswdModal, handleModal, navigation, when }) => {
 
                 <View style={{display:'flex',justifyContent:'space-evenly',alignItems:'center',flexDirection:'row',borderTopColor:'rgb(194,194,194)',borderTopWidth:1,width:'100%',bottom:3,position:'absolute'}}>
                     <TouchableOpacity onPress={()=>{handleCloseLogoutModal()}} style={{width:'50%',padding:10}}>
-                        <Text style={{textAlign:'center',fontSize:20}}>Cancle</Text>
+                        <Text style={{textAlign:'center',fontSize:20}}>Cancel</Text>
                     </TouchableOpacity>
                    <TouchableOpacity 
                    onPress={() => {logoutFun()}}

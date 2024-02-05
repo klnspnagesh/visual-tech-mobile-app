@@ -55,6 +55,7 @@ const Login = ({ navigation }) => {
 
 
 
+
   useEffect(() => {
     const getUserId = async () => {
       const user = await getUserFromStorageAsync(Strings.EMPID);
@@ -66,6 +67,7 @@ const Login = ({ navigation }) => {
       setStoredCompanyId(company_Id);
     }
     getUserId()
+
   }, [])
 
 

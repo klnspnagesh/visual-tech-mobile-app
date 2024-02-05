@@ -9,6 +9,7 @@ import CustomText from '../../components/atoms/CustomText';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
+import { JustifyContentProps, alignProps } from '../../utils/Values';
 
 
 
@@ -18,6 +19,7 @@ const EnterPin = ({ navigation }) => {
   const [storedPswd, setStoredPswd] = React.useState('');
   const [storedCompanyId, setStoredCompanyId] = React.useState('');
   const [CreatePassword,setCreatePassword] = useState(false)
+
 
 
 
@@ -35,7 +37,17 @@ const EnterPin = ({ navigation }) => {
 
   }, [])
 
+  
+  useEffect(() => {
+    const timer = setTimeout(() => {
+ 
+    }, 2000);
 
+    return () => clearTimeout(timer); // Clear the timer when component unmounts
+  }, []);
+
+
+ 
 
   const finishProcess = async () => {
     const hasPin = await hasUserSetPinCode();
@@ -71,7 +83,7 @@ const EnterPin = ({ navigation }) => {
 
   const LeftComponentCreatePassword = () => {
     return (
-      <View style={{ justifyContent: 'center', alignItems: 'center', display: 'flex', top: -16,width:150,right:80}}>
+      <View style={styles.LeftComponentMainView}>
         <TouchableOpacity onPress={async() => {
              await clearPin()
              SubNavigation({
@@ -100,7 +112,6 @@ const EnterPin = ({ navigation }) => {
     navigation: navigation,
   });
   }
-
 
 
 
@@ -155,6 +166,7 @@ const EnterPin = ({ navigation }) => {
         colorPasswordError='yellow'
         stylePinCodeColorSubtitleError='black'
         stylePinCodeColorTitleError='black'
+       
       />
 
       <View style={{}}>
@@ -176,4 +188,13 @@ const styles = StyleSheet.create({
     backgroundColor: "#F5FCFF",
     position:'relative'
   },
+
+  LeftComponentMainView:{
+   justifyContent:JustifyContentProps.CONTENTCENTER,
+   alignItems:alignProps.ITEMSCENTER,
+   display:'flex',
+   top:-16,
+   width:150,
+   right:80
+  }
 })

@@ -63,17 +63,30 @@ import CustEquipments from '../screens/customer/equipments/CustEquipments';
 import CreateEquipment from '../screens/equipment/CreateEquipment';
 import PinLogin from '../screens/login/PinLogin';
 import EnterPin from '../screens/login/EnterPin';
+import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
 const Stack = createNativeStackNavigator();
 
-const AuthStack = () => (
-  <Stack.Navigator>
-    <Stack.Screen
-      name={LOGIN}
-      component={Login}
+const AuthStack = () => {
+  const state = UseAppContext()
+  const {hasPin} = state
+  
+  return(
+    <Stack.Navigator>
+    
+    {hasPin?<Stack.Screen
+      name='EnterPin'
+      component={EnterPin}
       options={{
         headerShown: false,
       }}
-    />
+    />: <Stack.Screen
+    name={LOGIN}
+    component={Login}
+    options={{
+      headerShown: false,
+    }}
+  />}
+   
     <Stack.Screen
       name={FORGET_PASSWORD}
       component={ForgetPassword}
@@ -90,16 +103,11 @@ const AuthStack = () => (
       }}
     />
 
-<Stack.Screen
-      name='EnterPin'
-      component={EnterPin}
-      options={{
-        headerShown: false,
-      }}
-    />
+
     
   </Stack.Navigator>
 );
+    }
 
 const HomepageStack = () => (
   <Stack.Navigator initialRouteName={BOTTOM_TAB_NAVIGATION}>
@@ -315,6 +323,7 @@ const HomepageStack = () => (
 );
 const Navigation = () => {
   const [user, setUser] = React.useState('');
+
 
   const checkUser = async () => {
     let checked = await getUserFromStorageAsync('isChecked');
