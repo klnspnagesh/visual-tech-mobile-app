@@ -9,6 +9,7 @@ import PINCode, { hasUserSetPinCode } from '@haskkor/react-native-pincode';
 import { UseAppContext } from "../AppContextLogin/LoginAppContext";
 import { SubNavigation } from '../../navigation/SubNavigation';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
+import { useIsFocused } from '@react-navigation/native';
 
 const PinLogin = ({ navigation }) => {
     const [PINCodeStatus, setPINCodeStatus] = useState("choose");
@@ -16,6 +17,7 @@ const PinLogin = ({ navigation }) => {
     const [storedUser, setStoredUser] = React.useState('');
     const [storedPswd, setStoredPswd] = React.useState('');
     const [storedCompanyId, setStoredCompanyId] = React.useState('');
+    const isFocused = useIsFocused();
 
     useEffect(() => {
         const getUserId = async () => {
@@ -71,7 +73,7 @@ const PinLogin = ({ navigation }) => {
     }
 
     return (
-        <View style={styles.container}>
+        <View style={styles.container} key={isFocused ? 'focused' : 'unfocused'}>
                <StatusBar
          translucent={true}
          backgroundColor={Colors.blue7}
@@ -105,7 +107,7 @@ const PinLogin = ({ navigation }) => {
                 subtitleChoose=' '
                 stylePinCodeColumnButtons={{top:-60}}   
                 stylePinCodeColorSubtitleError='black'
-                stylePinCodeColorTitleError='black'      
+                stylePinCodeColorTitleError='black'       
             />
 
 <View >

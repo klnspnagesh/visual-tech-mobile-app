@@ -1,6 +1,6 @@
-import { StyleSheet, Text, View, TouchableOpacity, StatusBar ,Image} from 'react-native'
+import { StyleSheet, Text, View, TouchableOpacity, StatusBar, Image } from 'react-native'
 import PINCode, { hasUserSetPinCode, resetPinCodeInternalStates, deleteUserPinCode } from '@haskkor/react-native-pincode';
-import React, { useEffect , useState} from 'react'
+import React, { useEffect, useState } from 'react'
 import LoginHeader from '../../components/organisms/LoginHeader'
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
@@ -10,15 +10,17 @@ import { SubNavigation } from '../../navigation/SubNavigation';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { JustifyContentProps, alignProps } from '../../utils/Values';
+import { useIsFocused } from '@react-navigation/native';
+
 
 
 
 const EnterPin = ({ navigation }) => {
-  const { handleClearPassword } = UseAppContext()
+  const { handleClearPassword, handleShowResetPin, resetPin } = UseAppContext()
   const [storedUser, setStoredUser] = React.useState('');
   const [storedPswd, setStoredPswd] = React.useState('');
   const [storedCompanyId, setStoredCompanyId] = React.useState('');
-  const [CreatePassword,setCreatePassword] = useState(false)
+  const isFocused = useIsFocused();
 
 
 
@@ -35,19 +37,14 @@ const EnterPin = ({ navigation }) => {
     }
     getUserId()
 
+
   }, [])
 
-  
-  useEffect(() => {
-    const timer = setTimeout(() => {
- 
-    }, 2000);
-
-    return () => clearTimeout(timer); // Clear the timer when component unmounts
-  }, []);
 
 
- 
+
+
+
 
   const finishProcess = async () => {
     const hasPin = await hasUserSetPinCode();
@@ -84,33 +81,33 @@ const EnterPin = ({ navigation }) => {
   const LeftComponentCreatePassword = () => {
     return (
       <View style={styles.LeftComponentMainView}>
-        <TouchableOpacity onPress={async() => {
-             await clearPin()
-             SubNavigation({
-              to: 'PinLogin',
-              params: storedUser,
-              navigation: navigation,
-            });
-         }}>
-          <Text style={{ fontSize: 16, fontWeight: '900', color: 'black'}}>Create Password</Text>
+        <TouchableOpacity onPress={async () => {
+          await clearPin()
+          SubNavigation({
+            to: 'PinLogin',
+            params: storedUser,
+            navigation: navigation,
+          });
+        }}>
+          <Text style={{ fontSize: 16, fontWeight: '900', color: 'black' }}>Create Password</Text>
         </TouchableOpacity>
       </View>
     );
   };
 
-  const handlefailed = (e) =>{
-    if(e){
-      setCreatePassword(true)
+  const handlefailed = (e) => {
+    if (e) {
+      handleShowResetPin()
     }
   }
 
-  const handleReset = async() =>{
-   await clearPin()
-   SubNavigation({
-    to: 'PinLogin',
-    params: storedUser,
-    navigation: navigation,
-  });
+  const handleReset = async () => {
+    await clearPin()
+    SubNavigation({
+      to: 'PinLogin',
+      params: storedUser,
+      navigation: navigation,
+    });
   }
 
 
@@ -118,7 +115,7 @@ const EnterPin = ({ navigation }) => {
 
 
   return (
-    <View style={styles.container}>
+    <View style={styles.container} key={isFocused ? 'focused' : 'unfocused'}>
 
       <StatusBar
         translucent={true}
@@ -127,16 +124,16 @@ const EnterPin = ({ navigation }) => {
       />
       <LoginHeader />
 
-       {CreatePassword &&
-       (<View style={{position:'absolute',top:275,zIndex:100,right:5}}>
-        <TouchableOpacity onPress={()=>{handleReset()}}>
-        <Image
-          source={require('../../assets/Images/lock_reset.png')}
-          style={{height:30,width:30}}
-          resizeMode='contain'
-        />
-        </TouchableOpacity>
-       </View>)}
+      {resetPin &&
+        (<View style={{ position: 'absolute', top: 275, zIndex: 100, right: 5 }}>
+          <TouchableOpacity onPress={() => { handleReset() }}>
+            <Image
+              source={require('../../assets/Images/lock_reset.png')}
+              style={{ height: 30, width: 30 }}
+              resizeMode='contain'
+            />
+          </TouchableOpacity>
+        </View>)}
 
       <PINCode
         status='enter'
@@ -148,7 +145,7 @@ const EnterPin = ({ navigation }) => {
         stylePinCodeTextButtonCircle={{ fontSize: 30, fontWeight: '900' }}
         stylePinCodeTextSubtitle={{ fontSize: 18, fontWeight: '300' }}
         stylePinCodeTextTitle={{ fontSize: 25, fontWeight: '500', marginBottom: 0 }}
-        bottomLeftComponent={CreatePassword && (LeftComponentCreatePassword)}
+        bottomLeftComponent={resetPin && (LeftComponentCreatePassword)}
         buttonDeleteText='Delete'
         iconButtonDeleteDisabled={true}
         stylePinCodeColumnDeleteButton={{ top: 40, color: 'black' }}
@@ -162,11 +159,10 @@ const EnterPin = ({ navigation }) => {
         stylePinCodeHiddenPasswordCircle='red'
         subtitleChoose=' '
         stylePinCodeColumnButtons={{ top: -60 }}
-        onFail={(e)=>{handlefailed(e)}}
+        onFail={(e) => { handlefailed(e) }}
         colorPasswordError='yellow'
         stylePinCodeColorSubtitleError='black'
         stylePinCodeColorTitleError='black'
-       
       />
 
       <View style={{}}>
@@ -186,15 +182,15 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#F5FCFF",
-    position:'relative'
+    position: 'relative'
   },
 
-  LeftComponentMainView:{
-   justifyContent:JustifyContentProps.CONTENTCENTER,
-   alignItems:alignProps.ITEMSCENTER,
-   display:'flex',
-   top:-16,
-   width:150,
-   right:80
+  LeftComponentMainView: {
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    display: 'flex',
+    top: -16,
+    width: 150,
+    right: 80
   }
 })

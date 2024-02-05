@@ -135,7 +135,6 @@ import {
   StyleSheet,
   Text
 } from 'react-native';
-import CustomButton from '../atoms/CustomButton';
 import Colors from '../../utils/Colors';
 import {
   ChangePswdModal,
@@ -154,32 +153,38 @@ import { UseAppContext } from '../../screens/AppContextLogin/LoginAppContext';
 
 
 
-const LogoutModal = ({ handlePswdModal, handleModal, navigation, when }) => {
-    const state = UseAppContext()
-    const { handleCloseLogoutModal ,hasPin} = state
 
-    const logoutFun = () => {
-        if (hasPin) {
-          SubNavigation({
-            to: 'EnterPin',
-            params: { refresh: true }, 
-            navigation: navigation,
-          });
-          handleCloseLogoutModal()
-        } else {
-          db.transaction(tx => {
-            dropqueries.forEach(query => {
-              tx.executeSql(query, [], (_, resultSet) => { });
-            });
-          });
-          LogoutNavigation({
-            to: Strings.AUTHPAGE,
-            navigation: navigation,
-          });
-          handleCloseLogoutModal()
-        }
-      };
-    
+
+const LogoutModal = ({ handlePswdModal, handleModal, navigation, when }) => {
+  const state = UseAppContext()
+  const { handleCloseLogoutModal, hasPin ,handleHideResetPin} = state
+
+
+
+
+  const logoutFun = () => {
+    if (hasPin) {
+      SubNavigation({
+        to: 'EnterPin',
+        params: { refresh: true },
+        navigation: navigation,
+      });
+      handleCloseLogoutModal()
+      handleHideResetPin()
+    } else {
+      db.transaction(tx => {
+        dropqueries.forEach(query => {
+          tx.executeSql(query, [], (_, resultSet) => { });
+        });
+      });
+      LogoutNavigation({
+        to: Strings.AUTHPAGE,
+        navigation: navigation,
+      });
+      handleCloseLogoutModal()
+    }
+  };
+
   const closeModalAndNavigateBack = () => {
     handlePswdModal(); // Close the current modal
 
@@ -196,24 +201,24 @@ const LogoutModal = ({ handlePswdModal, handleModal, navigation, when }) => {
             <TouchableWithoutFeedback style={styles.pswdmodalView}>
               <View style={styles.pswdmodalView}>
 
-              <View>
-                   <CustomText txtStyle={styles.headertextLogout} text={Strings.LOGOUT} />
+                <View>
+                  <CustomText txtStyle={styles.headertextLogout} text={Strings.LOGOUT} />
                 </View>
 
-                 <View>
-                   <CustomText txtStyle={styles.SubtitleLogout} text={Strings.SUBTITLELOGOUT} />
+                <View>
+                  <CustomText txtStyle={styles.SubtitleLogout} text={Strings.SUBTITLELOGOUT} />
                 </View>
 
-                <View style={{display:'flex',justifyContent:'space-evenly',alignItems:'center',flexDirection:'row',borderTopColor:'rgb(194,194,194)',borderTopWidth:1,width:'100%',bottom:3,position:'absolute'}}>
-                    <TouchableOpacity onPress={()=>{handleCloseLogoutModal()}} style={{width:'50%',padding:10}}>
-                        <Text style={{textAlign:'center',fontSize:20}}>Cancel</Text>
-                    </TouchableOpacity>
-                   <TouchableOpacity 
-                   onPress={() => {logoutFun()}}
-                   style={{borderLeftColor:'rgb(194,194,194)',borderLeftWidth:1,width:'50%',padding:10}}>
-                    <Text style={{textAlign:'center',fontSize:20}}>Conform</Text>
-                   </TouchableOpacity>
-                    
+                <View style={{ display: 'flex', justifyContent: 'space-evenly', alignItems: 'center', flexDirection: 'row', borderTopColor: 'rgb(194,194,194)', borderTopWidth: 1, width: '100%', bottom: 3, position: 'absolute' }}>
+                  <TouchableOpacity onPress={() => { handleCloseLogoutModal() }} style={{ width: '50%', padding: 10 }}>
+                    <Text style={{ textAlign: 'center', fontSize: 20 }}>Cancel</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => { logoutFun() }}
+                    style={{ borderLeftColor: 'rgb(194,194,194)', borderLeftWidth: 1, width: '50%', padding: 10 }}>
+                    <Text style={{ textAlign: 'center', fontSize: 20 }}>Conform</Text>
+                  </TouchableOpacity>
+
                 </View>
 
               </View>
@@ -234,7 +239,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: Colors.modalbgColor,
   },
- 
+
   headertextLogout: {
     fontSize: FontsValues.EXTRALARGE,
     letterSpacing: LettersSpacing.EMSMALLWide,
@@ -244,7 +249,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 
-  SubtitleLogout:{
+  SubtitleLogout: {
     fontSize: FontsValues.SMALLMEDIUM,
     letterSpacing: LettersSpacing.EMSMALLWide,
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,

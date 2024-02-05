@@ -6,7 +6,8 @@ const AppContext = createContext()
 
 const initialState = {
   hasPin:false,
-  logoutModalStatus:false
+  logoutModalStatus:false,
+  resetPin:false,
 }
 
 const AppProvider = ({children}) =>{
@@ -39,7 +40,17 @@ const handleCloseLogoutModal = () =>{
     dispatch({type:'CLOSE_LOGOUT_MODAL'})
 }
 
-   return <AppContext.Provider value={{...state,handleClearPassword,handleSetPassword,handleOpenLogoutModal,handleCloseLogoutModal}}>
+const handleShowResetPin = () =>{
+    dispatch({type:'SHOW_RESET_PIN'})
+}
+
+const handleHideResetPin = () =>{
+    dispatch({type:'HIDE_RESET_PIN'})
+}
+
+
+   return <AppContext.Provider value={{...state,handleClearPassword,handleSetPassword,handleOpenLogoutModal,
+   handleCloseLogoutModal,handleShowResetPin,handleHideResetPin}}>
     {children}
     </AppContext.Provider>
 }
