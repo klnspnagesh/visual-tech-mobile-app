@@ -99,6 +99,10 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [additionalFields, setAdditionalFields] = React.useState(false);
   const [additionalFieldsRes, setAdditionalFieldsRes] = React.useState([]);
 
+  const handleDetailsSelectedNoteId = noteId => {
+    console.log('handleDetailsSelectedNoteId', noteId);
+    setSelectedNoteId2(noteId);
+  };
   NetInfo.fetch().then(state => {
     setinternetConnection(state.isConnected);
   });
@@ -320,6 +324,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     );
   }
 
+  console.log('handleDetailsSelectedNoteId2', selectedNoteId2);
   return (
     <ScrollView style={WoDetailsStyles.mainView}>
       {loading ? (
@@ -804,6 +809,10 @@ const WorkOrderDetails = ({route, navigation}) => {
                                 workorder_step_id: 0,
                                 action: Strings.WORKORDERNOTE,
                                 flag: true,
+                                isDetailsNotes: true,
+                                handleDetailsSelectedNoteId: {
+                                  handleDetailsSelectedNoteId,
+                                },
                               },
                               navigation: navigation,
                             });
@@ -855,9 +864,11 @@ const WorkOrderDetails = ({route, navigation}) => {
                     params={route.params}
                     action={false}
                     refresh={isFocused}
-                    selectedNoteId={selectedNoteId2}
+                    selectedNoteId={+selectedNoteId2}
                     id={id}
                     when={handleDeletedNotePush}
+                    isDetailsNotes={true}
+                    handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
                   />
                 )}
               />

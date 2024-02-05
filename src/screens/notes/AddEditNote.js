@@ -20,6 +20,7 @@ import Strings from '../../utils/Strings';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
 import NoteCannotBeSavedModal from './modals/NoteCannotBeSavedModal';
+import NoteSaveLoader from './NoteSaveLoader';
 
 const AddEditNote = ({navigation, route}) => {
   const {
@@ -33,8 +34,11 @@ const AddEditNote = ({navigation, route}) => {
     navBack,
     equipmentId,
     isEquipmentNotes,
+    isDetailsNotes,
     newNotePush,
     newHighlightedNoteIdPush,
+    navigateTwoStop,
+    handleDetailsSelectedNoteId,
   } = route.params;
 
   const [discription, setDiscription] = useState('');
@@ -43,6 +47,7 @@ const AddEditNote = ({navigation, route}) => {
   const [prevStatus, setPrevStatus] = React.useState(route?.params?.jobStatus);
   const [noteCannotBeSavedModal, setNoteCannotBeSavedModal] =
     React.useState(false);
+  const [noteLoading, setNoteLoading] = React.useState(false);
 
   const getWorkOrdersDetails = React.useCallback(async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
@@ -84,6 +89,7 @@ const AddEditNote = ({navigation, route}) => {
   const {statusStyles, statusLineStyle} = getStatusStyles();
 
   const addEditNoteFun = async () => {
+    setNoteLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const companyId = await getUserFromStorageAsync(Strings.COMPANYID2);
     let error = '';
@@ -178,6 +184,17 @@ const AddEditNote = ({navigation, route}) => {
               navigation: navigation.goBack(),
             });
           }
+        } else if (isDetailsNotes) {
+          //res.get(2);
+          console.log('NoLOGGER', res);
+          if (res?.success) {
+            handleDetailsSelectedNoteId(res?.data?.note?.id);
+            setDiscription('');
+            setTitle('');
+            SubNavigation({
+              navigation: navigation.goBack(),
+            });
+          }
         } else {
           if (res?.success) {
             setDiscription('');
@@ -197,6 +214,7 @@ const AddEditNote = ({navigation, route}) => {
                     work_order_workflow_id: work_order_workflow_id,
                     workorder_step_id: workorder_step_id,
                     selectedNoteId: flag ? res?.data?.note?.id : item?.id,
+                    navigateTwoStop: navigateTwoStop,
                     // action: action,
                   },
 
@@ -210,6 +228,7 @@ const AddEditNote = ({navigation, route}) => {
     } else {
       setNoteCannotBeSavedModal(true);
     }
+    setNoteLoading(false);
   };
 
   return (
@@ -236,15 +255,19 @@ const AddEditNote = ({navigation, route}) => {
           />
         </View>
 
-        <TouchableOpacity onPress={addEditNoteFun}>
-          <View style={NotesStyles.saveMargin2}>
-            <Icon
-              name={Strings.ADD}
-              size={IconSizes.MEDIUM}
-              color={flag ? Colors.shadow : Colors.gray1}
-            />
-          </View>
-        </TouchableOpacity>
+        {!noteLoading ? (
+          <TouchableOpacity onPress={addEditNoteFun}>
+            <View style={NotesStyles.saveMargin2}>
+              <Icon
+                name={Strings.ADD}
+                size={IconSizes.MEDIUM}
+                color={flag ? Colors.shadow : Colors.gray1}
+              />
+            </View>
+          </TouchableOpacity>
+        ) : (
+          <NoteSaveLoader />
+        )}
       </View>
       <View style={NotesStyles.headerPadding}>
         <View style={NotesStyles.headerFlex}>

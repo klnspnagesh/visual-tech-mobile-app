@@ -20,6 +20,8 @@ const NoteEditDeleteModal = ({
   params,
   action,
   when,
+  isDetailsNotes,
+  handleDetailsSelectedNoteId,
 }) => {
   const modalTopPosition = iconPosition - 29;
   const navigation = useNavigation();
@@ -69,6 +71,9 @@ const NoteEditDeleteModal = ({
                       ...params,
                       item: newItem,
                       flag: false, // Add flag: true to params
+                      isDetailsNotes: isDetailsNotes,
+                      navigateTwoStop: true,
+                      handleDetailsSelectedNoteId: handleDetailsSelectedNoteId,
                     },
                     navigation: navigation,
                   });

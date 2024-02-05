@@ -22,8 +22,15 @@ import {searchNotesFilter} from '../../utils/SearchUtils';
 import {getWorkFlowsAsync} from '../../services/WorkFlowService';
 
 const Notes = ({route, navigation}) => {
-  const {sono, custNo, customerName, jobStatus, selectedNoteId, action} =
-    route.params;
+  const {
+    sono,
+    navigateTwoStop,
+    custNo,
+    customerName,
+    jobStatus,
+    selectedNoteId,
+    action,
+  } = route.params;
   const [WoData, setWoData] = useState(null);
   const isFocused = useIsFocused();
 
@@ -145,7 +152,7 @@ const Notes = ({route, navigation}) => {
     <View style={NotesStyles.mainView}>
       <View style={NotesStyles.marginViewTop}>
         <View style={NotesStyles.iconMainView}>
-          {route?.params?.navFalsey ? (
+          {navigateTwoStop ? (
             <TouchableOpacity onPress={() => navigation.goBack()}>
               <Icon
                 name={Strings.ARROWBACK}
@@ -155,7 +162,7 @@ const Notes = ({route, navigation}) => {
               />
             </TouchableOpacity>
           ) : (
-            <TouchableOpacity onPress={() => navigation.pop(2)}>
+            <TouchableOpacity onPress={() => navigation.pop(1)}>
               <Icon
                 name={Strings.ARROWBACK}
                 size={IconSizes.MEDIUM}
