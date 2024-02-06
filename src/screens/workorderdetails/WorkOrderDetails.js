@@ -100,7 +100,6 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [additionalFieldsRes, setAdditionalFieldsRes] = React.useState([]);
 
   const handleDetailsSelectedNoteId = noteId => {
-    console.log('handleDetailsSelectedNoteId', noteId);
     setSelectedNoteId2(noteId);
   };
   NetInfo.fetch().then(state => {
@@ -281,6 +280,15 @@ const WorkOrderDetails = ({route, navigation}) => {
     setLoading(false);
   }, [sono]);
 
+  React.useEffect(() => {
+    (async () => {
+      try {
+        let getSelected = await getUserFromStorageAsync('SelectedNoteId');
+        setSelectedNoteId2(getSelected);
+      } catch (error) {}
+    })();
+  }, [isFocused, setSelectedNoteId2]);
+
   const TwilioClient = Ttoken => {
     return new Client(Ttoken);
   };
@@ -324,7 +332,6 @@ const WorkOrderDetails = ({route, navigation}) => {
     );
   }
 
-  console.log('handleDetailsSelectedNoteId2', selectedNoteId2);
   return (
     <ScrollView style={WoDetailsStyles.mainView}>
       {loading ? (
@@ -810,9 +817,8 @@ const WorkOrderDetails = ({route, navigation}) => {
                                 action: Strings.WORKORDERNOTE,
                                 flag: true,
                                 isDetailsNotes: true,
-                                handleDetailsSelectedNoteId: {
+                                handleDetailsSelectedNoteId:
                                   handleDetailsSelectedNoteId,
-                                },
                               },
                               navigation: navigation,
                             });
@@ -864,7 +870,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                     params={route.params}
                     action={false}
                     refresh={isFocused}
-                    selectedNoteId={+selectedNoteId2}
+                    selectedNoteId={selectedNoteId2}
                     id={id}
                     when={handleDeletedNotePush}
                     isDetailsNotes={true}

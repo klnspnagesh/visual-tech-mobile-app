@@ -11,7 +11,10 @@ import {
   addWorkFlowNotesAsync,
   editWONotesAsync,
 } from '../../services/NotesService';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import {
+  getUserFromStorageAsync,
+  saveUserInLocalStorageAsync,
+} from '../../services/LocalStorage';
 import NotesStyles from './notesStyles';
 import {Status, NOTES, Mediacenter_values} from '../../utils/constants';
 import {IconSizes} from '../../utils/Values';
@@ -185,10 +188,12 @@ const AddEditNote = ({navigation, route}) => {
             });
           }
         } else if (isDetailsNotes) {
-          //res.get(2);
-          console.log('NoLOGGER', res);
           if (res?.success) {
-            handleDetailsSelectedNoteId(res?.data?.note?.id);
+            handleDetailsSelectedNoteId(+res?.data?.note?.id);
+            await saveUserInLocalStorageAsync(
+              +res?.data?.note?.id,
+              'SelectedNoteId',
+            );
             setDiscription('');
             setTitle('');
             SubNavigation({
