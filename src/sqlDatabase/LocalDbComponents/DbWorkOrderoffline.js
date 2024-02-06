@@ -31,6 +31,7 @@ function fetchWorkOrders(workorder) {
 }
 
 function fetchCustomerDetails(customerId) {
+  console.log(customerId, 'line34');
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
@@ -42,7 +43,7 @@ function fetchCustomerDetails(customerId) {
             for (let i = 0; i < res.rows.length; i++) {
               customers.push(res.rows.item(i));
             }
-
+            console.log(customers, 'offlinecu56');
             resolve(customers[0]);
           },
           (_, error) => {
@@ -472,10 +473,7 @@ export async function fetchDetails(techcode, workorder, customer) {
     const attachmentsResponse = await getwoAttachmentDetails(workorder);
     console.log(
       customers,
-      tags,
-      // equipments,
-      woWorkflowResponse,
-      attachmentsResponse,
+
       'offlinecustomers',
     );
     //need to get from select
@@ -544,7 +542,7 @@ export async function fetchDetails(techcode, workorder, customer) {
       workflow_count: workoflow_no || 0,
       Customer: {
         id: details.customer_id || '',
-        name: customers?.name || '',
+        name: details?.customer_name || '',
         phone: customers?.telephone || '',
         email: customers?.email || '',
         longitude: customers?.longitude || '',

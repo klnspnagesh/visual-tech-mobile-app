@@ -59,6 +59,7 @@ import {Client} from '@twilio/conversations';
 import SelectComTypeModal from './modals/SelectComTypeModal';
 import AdditionalFields from './AdditionalFields/AdditionalFields';
 import EquipmentCard from '../equipment/components/EquipmentCard';
+import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 
 const WorkOrderDetails = ({route, navigation}) => {
   console.log(route, 'line64');
@@ -99,6 +100,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [internetConnection, setinternetConnection] = React.useState(false);
   const [additionalFields, setAdditionalFields] = React.useState(false);
   const [additionalFieldsRes, setAdditionalFieldsRes] = React.useState([]);
+  const [internetconnection, setinternetconnection] = React.useState('');
 
   NetInfo.fetch().then(state => {
     setinternetConnection(state.isConnected);
@@ -155,6 +157,14 @@ const WorkOrderDetails = ({route, navigation}) => {
     const updateTagArr = workodrDetailsTags?.filter(it => it.id !== value.id);
     setworkodrDetailsTags(updateTagArr);
   };
+
+  const networkConnection = async () => {
+    const network = await InternetConnectionCheck();
+    setinternetconnection(network);
+  };
+  React.useEffect(() => {
+    networkConnection();
+  }, []);
 
   const getWorkOrdersDetails = React.useCallback(async () => {
     setLoading(true);
@@ -391,11 +401,19 @@ const WorkOrderDetails = ({route, navigation}) => {
               <View style={WoDetailsStyles.detailsMainView}>
                 <View style={WoDetailsStyles.servicedateView}>
                   <Text style={WoDetailsStyles.WOtypeTxt}>Customer Name :</Text>
-                  <Text style={WoDetailsStyles.servicetypeText}>
-                    {WoData && WoData.WorkOrderDetails
-                      ? WoData.WorkOrderDetails.Customer.name
-                      : ''}
-                  </Text>
+                  {internetconnection ? (
+                    <Text style={WoDetailsStyles.servicetypeText}>
+                      {WoData && WoData.WorkOrderDetails
+                        ? WoData.WorkOrderDetails.Customer.name
+                        : ''}
+                    </Text>
+                  ) : (
+                    <Text style={WoDetailsStyles.servicetypeText}>
+                      {WoData && WoData.WorkOrderDetails
+                        ? WoData.WorkOrderDetails.Customer.name
+                        : ''}
+                    </Text>
+                  )}
                 </View>
               </View>
 
