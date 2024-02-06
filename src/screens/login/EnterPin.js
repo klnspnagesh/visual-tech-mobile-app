@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View, TouchableOpacity, StatusBar, Image ,BackHandler } from 'react-native'
 import PINCode, { hasUserSetPinCode, resetPinCodeInternalStates, deleteUserPinCode } from '@haskkor/react-native-pincode';
-import React, { useEffect, useState } from 'react'
+import React, { useEffect } from 'react'
 import LoginHeader from '../../components/organisms/LoginHeader'
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';

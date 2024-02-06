@@ -72,9 +72,7 @@ const PinLogin = ({ navigation }) => {
 
 
 
-    const handlePin = (e) =>{  
-        console.log(e,'<<<<<<<<<<<<>>>>>>>>>>>')
-    }
+   
 
     return (
         <View style={styles.container} key={isFocused ? 'focused' : 'unfocused'}>
@@ -89,7 +87,7 @@ const PinLogin = ({ navigation }) => {
                 touchIDDisabled={true}
                 finishProcess={finishProcess}
                 endProcessFunction={(e)=>{handlePin(e)}}
-                stylePinCodeButtonCircle={{ borderColor: 'black', borderWidth: 1, backgroundColor: 'white' ,color:'#fff !important'}}
+                stylePinCodeButtonCircle={{ borderColor: 'black', borderWidth: 1, backgroundColor: 'white' ,color:'#fff'}}
                 styleMainContainer={{ backgroundColor: 'white' }}
                 stylePinCodeCircle={{ backgroundColor: 'black', height: 20, width: 20, borderRadius: 40 ,top:-35}}
                 stylePinCodeTextButtonCircle={{ fontSize: 30, fontWeight: '900' }}
