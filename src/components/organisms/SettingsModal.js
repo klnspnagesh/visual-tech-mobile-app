@@ -176,9 +176,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                   </View>
                 </TouchableOpacity>
                 <View style={styles.versionView}>
-                  <Text style={styles.profileInfo}>
-                    App Version : {moment().format('DD.MM.YYYY')}
-                  </Text>
+                  <Text style={styles.profileInfo}>App Version 29.01.2024</Text>
                 </View>
 
                 {/* <TouchableOpacity>
@@ -248,7 +246,7 @@ const styles = StyleSheet.create({
   settingsmodalView: {
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
-    height: '36%',
+    height: '39%',
     width: 286,
     borderRadius: 10,
   },

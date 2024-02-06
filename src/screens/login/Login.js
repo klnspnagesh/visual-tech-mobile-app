@@ -10,9 +10,9 @@ import {
 import LoginStyles from '../login/LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
 import CustomButton from '../../components/atoms/CustomButton';
-import { SubNavigation } from '../../navigation/SubNavigation';
+import {SubNavigation} from '../../navigation/SubNavigation';
 import LoginHeader from '../../components/organisms/LoginHeader';
-import { loginAsync } from '../../services/AuthService';
+import {loginAsync} from '../../services/AuthService';
 /** Required for offline sync */
 import {
   // getUserFromStorageAsync,
@@ -21,21 +21,23 @@ import {
 import CustomText from '../../components/atoms/CustomText';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
-import { FORGET_PASSWORD, Varaitions } from '../../utils/constants';
+import {FORGET_PASSWORD, Varaitions} from '../../utils/constants';
 import db from '../../sqlDatabase/SqliteMainDb';
 import NetInfo from '@react-native-community/netinfo';
 import {
   transactionqueries,
   maintenancequeries,
 } from '../../sqlDatabase/Script.json';
-import { Checkbox } from 'react-native-paper';
-import { insertWorkFlowlistFn } from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
-import { localdbStepSummary } from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
+import {Checkbox} from 'react-native-paper';
+import {insertWorkFlowlistFn} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
+import {localdbStepSummary} from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import localdbStepChoice from '../../sqlDatabase/LocalDbComponents/DbWorkFlowStepChoice';
-import { HandleModeChange } from '../../utils/OrientationChange';
+import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
+
+import {HandleModeChange} from '../../utils/OrientationChange';
 const CompanyImg = '../../assets/Images/company.png';
 
-const Login = ({ navigation }) => {
+const Login = ({navigation}) => {
   const [username, setUsername] = React.useState('');
   const [companyId, setCompanyId] = React.useState('');
   const [password, setPassword] = React.useState('');
@@ -58,6 +60,15 @@ const Login = ({ navigation }) => {
   NetInfo.fetch().then(state => {
     setinternetConnection(state.isConnected);
   });
+
+  const connectionCheck = React.useCallback(async () => {
+    const network = await InternetConnectionCheck();
+    setinternetConnection(network);
+  }, []);
+
+  React.useEffect(() => {
+    connectionCheck();
+  }, [connectionCheck]);
 
   const createTable = async () => {
     try {
@@ -95,6 +106,7 @@ const Login = ({ navigation }) => {
               insertWorkFlowlistFn();
               localdbStepSummary();
               localdbStepChoice();
+              //SPONSOR FOR ADDITIONAL FIELDS API CALL
               SubNavigation({
                 to: Strings.HOMEPAGE,
                 params: username,
@@ -108,7 +120,7 @@ const Login = ({ navigation }) => {
             });
         });
       });
-    } catch (error) { }
+    } catch (error) {}
   };
 
   const handleButton = async () => {
@@ -161,13 +173,16 @@ const Login = ({ navigation }) => {
   };
 
   return (
-    <ScrollView scrollEnabled={orientation === Varaitions.LANDSCAPE ? true : false}>
-    <KeyboardAvoidingView style={LoginStyles.mainView} behavior={Strings.PADDINGS}>
-      <StatusBar
-        translucent={true}
-        backgroundColor={Colors.blue7}
-        barStyle={Strings.DARKCONTENT}
-      />
+    <ScrollView
+      scrollEnabled={orientation === Varaitions.LANDSCAPE ? true : false}>
+      <KeyboardAvoidingView
+        style={LoginStyles.mainView}
+        behavior={Strings.PADDINGS}>
+        <StatusBar
+          translucent={true}
+          backgroundColor={Colors.blue7}
+          barStyle={Strings.DARKCONTENT}
+        />
         <View style={LoginStyles.container}>
           <LoginHeader />
           <View style={LoginStyles.bodyContainer}>
@@ -182,9 +197,9 @@ const Login = ({ navigation }) => {
             <View />
 
             {isvalid === true &&
-              (companyId.length === 0 ||
-                username.length === 0 ||
-                password.length === 0) ? (
+            (companyId.length === 0 ||
+              username.length === 0 ||
+              password.length === 0) ? (
               <View style={LoginStyles.errorTextView}>
                 <CustomText
                   txtStyle={LoginStyles.errorText}
@@ -252,11 +267,15 @@ const Login = ({ navigation }) => {
               ) : (
                 <View
                   style={[LoginStyles.rememberView, LoginStyles.checkBoxView]}>
-                  <ActivityIndicator size={Strings.LARGE} color={Colors.blue7} />
+                  <ActivityIndicator
+                    size={Strings.LARGE}
+                    color={Colors.blue7}
+                  />
                 </View>
               )}
 
-              <View style={[LoginStyles.rememberView, LoginStyles.checkBoxView]}>
+              <View
+                style={[LoginStyles.rememberView, LoginStyles.checkBoxView]}>
                 <CustomText
                   txtStyle={LoginStyles.remembertxt}
                   text={Strings.REMEMBERME}
@@ -269,7 +288,10 @@ const Login = ({ navigation }) => {
               </View>
 
               <View style={LoginStyles.pinforgot}>
-                <CustomText txtStyle={LoginStyles.pin} text={Strings.PINLOGIN} />
+                <CustomText
+                  txtStyle={LoginStyles.pin}
+                  text={Strings.PINLOGIN}
+                />
                 <TouchableOpacity
                   onPress={() => {
                     SubNavigation({
@@ -294,7 +316,7 @@ const Login = ({ navigation }) => {
             </View>
           </View>
         </View>
-    </KeyboardAvoidingView>
+      </KeyboardAvoidingView>
     </ScrollView>
   );
 };

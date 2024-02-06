@@ -2,6 +2,7 @@ import db from '../SqliteMainDb';
 import inserttaglistFn from '../LocalDbComponents/DbTags';
 import {insertnotestoDb} from '../LocalDbComponents/DbNotes';
 import insertcustomerlistFn from './DbCustomer';
+import insertwoequipmentlistFn from './DbWorkOrderEquipment';
 
 const insertWorkorderlistFn = async route => {
   const woitem = route.workorders;
@@ -61,9 +62,11 @@ const insertWorkorderlistFn = async route => {
         ],
 
         async (innertx, results) => {
+          console.log(route?.equipments, 'line65');
           await insertcustomerlistFn(route?.customers);
           await insertnotestoDb(route?.notes);
           await inserttaglistFn(route?.tags);
+          await insertwoequipmentlistFn(route?.equipments);
         },
 
         error => {},
