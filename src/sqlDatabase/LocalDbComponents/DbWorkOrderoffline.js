@@ -467,13 +467,21 @@ export async function fetchDetails(techcode, workorder, customer) {
 
     const customers = await fetchCustomerDetails(customer);
     const tags = await fetchTagDetails(workorder);
-    const equipments = await fetchEquipmentDetails(workorder);
+    // const equipments = await fetchEquipmentDetails(workorder);
     const woWorkflowResponse = await fetchWorkOrderWorkflowDetails(workorder);
     const attachmentsResponse = await getwoAttachmentDetails(workorder);
+    console.log(
+      customers,
+      tags,
+      // equipments,
+      woWorkflowResponse,
+      attachmentsResponse,
+      'offlinecustomers',
+    );
     //need to get from select
     // const additionalFields = await getadditionalFields(workorder);
 
-    let equipments_no = equipments.length || 0;
+    let equipments_no = 0;
     let library_no = attachmentsResponse.length || 0;
     let workoflow_no = woWorkflowResponse.length || 0;
     // let attachmentContent = [];

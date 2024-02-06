@@ -66,7 +66,7 @@ const insertWorkorderlistFn = async route => {
           await insertcustomerlistFn(route?.customers);
           await insertnotestoDb(route?.notes);
           await inserttaglistFn(route?.tags);
-          await insertwoequipmentlistFn(route?.equipments);
+          // await insertwoequipmentlistFn(route?.equipments);
         },
 
         error => {},
