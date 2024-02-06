@@ -29,7 +29,7 @@ import { UseAppContext } from '../../screens/AppContextLogin/LoginAppContext';
 
 const LogoutModal = ({ handlePswdModal, handleModal, navigation, when }) => {
   const state = UseAppContext()
-  const { handleCloseLogoutModal, hasPin ,handleHideResetPin} = state
+  const { handleCloseLogoutModal, hasPin, handleHideResetPin } = state
 
 
 
@@ -81,14 +81,14 @@ const LogoutModal = ({ handlePswdModal, handleModal, navigation, when }) => {
                   <CustomText txtStyle={styles.SubtitleLogout} text={Strings.SUBTITLELOGOUT} />
                 </View>
 
-                <View style={{ display: 'flex', justifyContent: 'space-evenly', alignItems: 'center', flexDirection: 'row', borderTopColor: 'rgb(194,194,194)', borderTopWidth: 1, width: '100%', bottom: 3, position: 'absolute' }}>
-                  <TouchableOpacity onPress={() => { handleCloseLogoutModal() }} style={{ width: '50%', padding: 10 }}>
-                    <Text style={{ textAlign: 'center', fontSize: 20 }}>Cancel</Text>
+                <View style={styles.ConformCancelMainView}>
+                  <TouchableOpacity onPress={() => { handleCloseLogoutModal() }} style={styles.CancelView}>
+                    <Text style={styles.ConformCancelText}>Cancel</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     onPress={() => { logoutFun() }}
-                    style={{ borderLeftColor: 'rgb(194,194,194)', borderLeftWidth: 1, width: '50%', padding: 10 }}>
-                    <Text style={{ textAlign: 'center', fontSize: 20 }}>Conform</Text>
+                    style={styles.ConformView}>
+                    <Text style={styles.ConformCancelText}>Conform</Text>
                   </TouchableOpacity>
 
                 </View>
@@ -165,5 +165,35 @@ const styles = StyleSheet.create({
     letterSpacing: LettersSpacing.EMWIDER,
     textTransform: 'uppercase',
   },
+
+  ConformCancelMainView: {
+    display: 'flex',
+    justifyContent: 'space-evenly',
+    alignItems: 'center',
+    flexDirection: 'row',
+    position: 'absolute',
+    borderTopColor: 'rgb(194,194,194)',
+    borderTopWidth: 1,
+    width: '100%',
+    bottom: 3
+  },
+
+  CancelView: {
+    width: '50%',
+    padding: 10
+  },
+
+  ConformView: {
+    borderLeftColor: 'rgb(194,194,194)', 
+    borderLeftWidth: 1, 
+    width: '50%', 
+    padding: 10 
+  },
+
+  ConformCancelText:{
+    textAlign: 'center', 
+    fontSize: 20 
+  }
+
 });
 
