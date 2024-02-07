@@ -206,6 +206,7 @@ export default {
   TAGNAMEPLACEHOLDER: 'Input tag name',
   END: 'end',
   HEX: 'HEX: ',
+  HEX2: 'HEX2: ',
 
   STATUSALERT1: 'Are you sure that you want to',
   STATUSALERT2: 'make the workorder from',
