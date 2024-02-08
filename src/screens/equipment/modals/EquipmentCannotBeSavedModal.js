@@ -80,7 +80,7 @@ const EquipmentCannotBeSavedModal = ({
                               work_order_workflow_id,
                             );
                             onClose(!isVisible);
-                            onCloseAlert(!isVisible);
+                            // onCloseAlert(!isVisible);
                             // Assuming you need to return the updated object or state
                             return currentEquipObj; // or whatever your updated object should be
                           });
