@@ -203,7 +203,11 @@ const Workorderstyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
   },
   tagNameView: {marginTop: 3, marginLeft: 7},
-  tagView: {flexDirection: FlexProps.DIRECTIONROW, marginLeft: 3},
+  tagView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    marginLeft: 3,
+    flexWrap: 'wrap',
+  },
   imagetagView: {
     flexDirection: FlexProps.DIRECTIONROW,
     marginLeft: 6,

@@ -629,9 +629,13 @@ const WorkOrderDetails = ({route, navigation}) => {
                             navigation: navigation,
                           });
                         }}>
-                        <Text style={WoDetailsStyles.OpenPageStyle}>
-                          {Strings.OPENPAGE}
-                        </Text>
+                        {workOrderList?.length > 0 ? (
+                          <Text style={WoDetailsStyles.OpenPageStyle}>
+                            {Strings.OPENPAGE}
+                          </Text>
+                        ) : (
+                          ''
+                        )}
                       </TouchableOpacity>
                     </View>
                     <Icon
@@ -785,9 +789,13 @@ const WorkOrderDetails = ({route, navigation}) => {
                               navigation: navigation,
                             });
                           }}>
-                          <Text style={WoDetailsStyles.OpenPageStyle}>
-                            {Strings.OPENPAGE}
-                          </Text>
+                          {serviceOrderNotes?.length > 0 ? (
+                            <Text style={WoDetailsStyles.OpenPageStyle}>
+                              {Strings.OPENPAGE}
+                            </Text>
+                          ) : (
+                            ''
+                          )}
                         </TouchableOpacity>
                       </View>
                       <Icon
