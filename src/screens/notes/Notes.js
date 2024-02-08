@@ -20,6 +20,7 @@ import {getStatusColor} from '../../utils/StatusColors';
 import Search from '../workorder/search/Search';
 import {searchNotesFilter} from '../../utils/SearchUtils';
 import {getWorkFlowsAsync} from '../../services/WorkFlowService';
+import NetInfo from '@react-native-community/netinfo';
 
 const Notes = ({route, navigation}) => {
   const {sono, custNo, customerName, jobStatus, selectedNoteId, action} =
@@ -53,13 +54,16 @@ const Notes = ({route, navigation}) => {
     );
   };
   const getWorkOrdersDetails = useCallback(async () => {
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await getWorkorderDetailsasync(sono, user, custNo);
     const responseWorkFlows = await getWorkFlowsAsync(sono);
     if (action === NoteDifferentiation.WONOTE) {
-      setWoData(res?.notes);
-      setNoteListforFilter(res?.notes);
-      setNoteList(res?.notes);
+      setWoData(!isConnected ? res?.WorkOrderDetails?.notes : res?.notes);
+      setNoteListforFilter(
+        !isConnected ? res?.WorkOrderDetails?.notes : res?.notes,
+      );
+      setNoteList(!isConnected ? res?.WorkOrderDetails?.notes : res?.notes);
     }
     if (action === NoteDifferentiation.WOSTEPNOTE) {
       setWorkOrderWorkFlowId(route?.params?.work_order_workflow_id);

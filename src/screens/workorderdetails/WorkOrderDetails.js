@@ -168,14 +168,19 @@ const WorkOrderDetails = ({route, navigation}) => {
 
   const getWorkOrdersDetails = React.useCallback(async () => {
     setLoading(true);
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await getWorkorderDetailsasync(sono, user, custNo);
+    console.log(res, 'line173');
     setAdditionalFieldsRes(res?.WorkOrderDetails?.additional_fields);
     setId(user);
     setWorkOrderList(res?.WorkOrderDetails?.equipments);
     setWorkOrderTechnician(res?.WorkOrderDetails?.Technician);
     setworkodrDetailsTags(res?.WorkOrderDetails?.tags);
-    setServiceOrderNotes(res?.WorkOrderDetails?.notes);
+    setServiceOrderNotes(
+      !isConnected ? res?.WorkOrderDetails?.notes : res?.notes,
+    );
+    // setServiceOrderNotes(res?.WorkOrderDetails?.notes);
     setWoDetails(res?.WorkOrderDetails);
     setPrevStatus(res?.WorkOrderDetails?.status);
     setWoListforFilter(res?.WorkOrderDetails?.equipments);
