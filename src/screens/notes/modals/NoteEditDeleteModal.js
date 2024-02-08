@@ -21,7 +21,6 @@ const NoteEditDeleteModal = ({
   action,
   when,
 }) => {
-  console.log(item, 'itemowner');
   const modalTopPosition = iconPosition - 29;
   const navigation = useNavigation();
   const [NoteshistoryModal, setNoteshistoryModal] = React.useState(false);
@@ -44,7 +43,6 @@ const NoteEditDeleteModal = ({
   const actionStyles = action ? styles.modalContent5 : styles.modalContent6;
   return (
     <View>
-      {console.log(userID, '<===>', item.owner)}
       <Modal visible={visible} animationType="fade" transparent>
         <TouchableOpacity
           activeOpacity={1}

@@ -19,17 +19,6 @@ const NotesItem = ({
   id,
   when,
 }) => {
-  console.log(
-    item,
-    params,
-    action,
-    refresh,
-    selectedNoteId,
-    lock,
-    id,
-    when,
-    'opnotes',
-  );
   const [notesViewExpanded, setNotesViewExpanded] = useState(true);
   const [notesHistoryModalVisible, setNotesHistoryModalVisible] =
     useState(false);

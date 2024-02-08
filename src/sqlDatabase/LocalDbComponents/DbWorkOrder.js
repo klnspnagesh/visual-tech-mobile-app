@@ -6,7 +6,6 @@ import insertwoequipmentlistFn from './DbWorkOrderEquipment';
 
 const insertWorkorderlistFn = async route => {
   const woitem = route.workorders;
-  console.log(woitem, 'line09', route);
 
   //Need this code for future use
   // const syncingworkorders = await getSpecificWorkOrdersAsync(user, date);
@@ -63,7 +62,6 @@ const insertWorkorderlistFn = async route => {
         ],
 
         async (innertx, results) => {
-          console.log(results, 'line65');
           let wono = route.workorders.interface_number;
           await insertcustomerlistFn(route?.customers);
           await insertnotestoDb(route?.notes);
@@ -71,14 +69,10 @@ const insertWorkorderlistFn = async route => {
           await insertwoequipmentlistFn(route?.equipments, wono);
         },
 
-        error => {
-          console.log(error, 'errror ');
-        },
+        error => {},
       );
     });
-  } catch (error) {
-    console.log(error, 'errrorkjafhkjds');
-  }
+  } catch (error) {}
 };
 
 export default insertWorkorderlistFn;

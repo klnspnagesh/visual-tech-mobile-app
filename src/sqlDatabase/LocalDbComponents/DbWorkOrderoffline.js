@@ -32,7 +32,6 @@ function fetchWorkOrders(workorder) {
 }
 
 function fetchCustomerDetails(customerId) {
-  console.log(customerId, 'line34');
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
@@ -44,7 +43,7 @@ function fetchCustomerDetails(customerId) {
             for (let i = 0; i < res.rows.length; i++) {
               customers.push(res.rows.item(i));
             }
-            console.log(customers, 'offlinecu56');
+
             resolve(customers[0]);
           },
           (_, error) => {
@@ -63,7 +62,6 @@ function fetchCustomerDetails(customerId) {
 }
 
 function fetchDetailsPageNotes(workorder) {
-  console.log(workorder, 'line66');
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
@@ -75,7 +73,7 @@ function fetchDetailsPageNotes(workorder) {
             for (let i = 0; i < res.rows.length; i++) {
               DetailsPagenotes.push(res.rows.item(i));
             }
-            console.log(DetailsPagenotes, 'offlinenotes');
+
             resolve(DetailsPagenotes); // Resolve with the array of notes
           },
           (_, error) => {
@@ -120,7 +118,6 @@ function fetchTagDetails(workorderId) {
 }
 
 function fetchEquipmentDetails(workorderId) {
-  console.log(workorderId, 'line94');
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
@@ -132,11 +129,10 @@ function fetchEquipmentDetails(workorderId) {
             for (let i = 0; i < res.rows.length; i++) {
               equipments.push(res.rows.item(i));
             }
-            console.log(equipments, 'line106');
+
             resolve(equipments);
           },
           (_, error) => {
-            console.log(error, 'line110');
             reject(error);
           },
         );
@@ -278,7 +274,7 @@ async function fetchWoListBasedOnTech(techcode) {
             for (let i = 0; i < woresults.rows.length; i++) {
               wolist.push(woresults.rows.item(i));
             }
-            console.log(wolist, 'linecustoffline');
+
             resolve(wolist);
           },
           error => {
@@ -476,7 +472,6 @@ export async function fetchWoList(techcode) {
     const workorders = [];
 
     for (const wo of wolist) {
-      console.log(wo.customer_id, 'custId');
       try {
         const workorder = await fetchDetails(
           techcode,
@@ -497,20 +492,16 @@ export async function fetchWoList(techcode) {
 export async function fetchDetails(techcode, workorder, customer) {
   try {
     const woDetails = await fetchWorkOrders(workorder);
-    console.log(woDetails, 'line466');
 
     const customers = await fetchCustomerDetails(customer);
     const tags = await fetchTagDetails(workorder);
     const equipments = await fetchEquipmentDetails(workorder);
 
     const notesres = await fetchDetailsPageNotes(workorder);
-    console.log(notesres, 'Logger507');
-
-    console.log(equipments, 'lineequipments');
 
     const woWorkflowResponse = await fetchWorkOrderWorkflowDetails(workorder);
     const attachmentsResponse = await getwoAttachmentDetails(workorder);
-    console.log(tags, 'offlineEquipments');
+
     //need to get from select
     // const additionalFields = await getadditionalFields(workorder);
 

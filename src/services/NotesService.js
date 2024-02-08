@@ -51,21 +51,7 @@ export const addWorkFlowNotesAsync = async (
   company,
   inpObj,
 ) => {
-  console.log(
-    id,
-    equipmentId,
-    user,
-    sono,
-    workordworkFlowId,
-    workordStepId,
-    workflowid,
-    custNo,
-    company,
-    inpObj,
-    'notes64line',
-  );
   try {
-    // Check for internet connection
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     if (!isConnected) {
       // Alert.alert('nointernet');
@@ -91,7 +77,7 @@ export const addWorkFlowNotesAsync = async (
                 },
               ];
               const res = await insertnotestoDb(InputNoteitem);
-              console.log(res, 'line82');
+
               const response = {
                 data: {
                   notes: res[0]?.notes,
@@ -112,7 +98,7 @@ export const addWorkFlowNotesAsync = async (
             },
           );
         });
-        console.log(maxNoteId, 'maxNoteIdmaxNoteId');
+
         // Handle offline mode
       });
     } else {
@@ -166,7 +152,7 @@ export const editWONotesAsync = async (user, sono, noteId, inpObj) => {
         },
       ];
       const res = await insertnotestoDb(InputNoteitem);
-      console.log(res, 'line82');
+
       const response = {
         data: {
           notes: res[0]?.notes,

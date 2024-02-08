@@ -40,7 +40,6 @@ import {HandleModeChange} from '../../../utils/OrientationChange';
 import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
 
 const WoList = ({item, params, navigation}) => {
-  console.log(item, 'line43');
   const CustNo = item?.Customer?.id;
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
   const [tagViewExpanded, settagViewExpanded] = React.useState(false);

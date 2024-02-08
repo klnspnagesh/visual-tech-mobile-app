@@ -173,9 +173,7 @@ const EquipmentWorkFlows = ({
           EquipmentWorkFlows_Values.ExpandedLabel,
         );
         setExpandedLabel(LocalExpandedLabel || []);
-      } catch (error) {
-        console.error(EquipmentWorkFlows_Values.LocalStorageError, error);
-      }
+      } catch (error) {}
     }
 
     fetchData();

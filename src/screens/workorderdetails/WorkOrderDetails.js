@@ -62,7 +62,6 @@ import EquipmentCard from '../equipment/components/EquipmentCard';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 
 const WorkOrderDetails = ({route, navigation}) => {
-  console.log(route, 'line64');
   const {sono, custNo, customerName, selectedNoteId, jobStatus} = route.params;
 
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
@@ -171,7 +170,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await getWorkorderDetailsasync(sono, user, custNo);
-    console.log(res, 'line173');
+
     setAdditionalFieldsRes(res?.WorkOrderDetails?.additional_fields);
     setId(user);
     setWorkOrderList(res?.WorkOrderDetails?.equipments);
@@ -205,7 +204,6 @@ const WorkOrderDetails = ({route, navigation}) => {
                 tempNotesArr.push(noteItem);
               }
               dataObj.notes = tempNotesArr;
-              console.log(tempNotesArr, 'notesoffline');
             },
           );
           txn.executeSql(

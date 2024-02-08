@@ -126,15 +126,14 @@ const Notes = ({route, navigation}) => {
       getWorkOrdersDetails();
       setInitialLoad(true);
     }
-    // Refresh data when the screen is focused
+
     if (isFocused) {
       getWorkOrdersDetails();
     }
-    // Clear the flag value after the first load
+
     if (route?.params?.flag) {
       navigation.setParams({flag: false});
     }
-    console.log(selectedNoteId, 'selectedNoteId');
     setHighlightedNoteId(selectedNoteId);
     setSearch('');
   }, [

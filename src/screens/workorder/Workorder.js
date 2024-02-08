@@ -81,7 +81,6 @@ const Workorder = ({navigation, route}) => {
     } else {
       const user = await getUserFromStorageAsync(Strings.EMPID);
       const res = await workorderListAsync(user, end, start);
-      console.log(res, 'resline84');
       setWorkOrderList(res.WorkOrderList);
       setLoading(false);
     }

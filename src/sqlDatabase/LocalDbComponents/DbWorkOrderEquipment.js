@@ -1,7 +1,6 @@
 import db from '../SqliteMainDb';
 
 export const insertwoequipmentlistFn = async (item, wono) => {
-  console.log(item, 'line4eqpt');
   const woEquipmentArray = [];
   await Promise.all(
     item.map(async it => {
@@ -61,7 +60,6 @@ export const insertwoequipmentlistFn = async (item, wono) => {
                 it.unit_reference,
               ],
               (txinsert, results) => {
-                console.log(results, 'line52');
                 if (results && results.insertId) {
                   resolve(it);
                 } else {
@@ -71,18 +69,15 @@ export const insertwoequipmentlistFn = async (item, wono) => {
                 }
               },
               error => {
-                console.log(error, 'errooroadjfhjsdh');
                 reject(error);
               },
             );
           });
         });
-      } catch (error) {
-        console.log(error, 'lineerrorr');
-      }
+      } catch (error) {}
     }),
   );
-  console.log(woEquipmentArray, 'line85');
+
   return woEquipmentArray;
 };
 
