@@ -37,6 +37,7 @@ import TagItems from './tags/TagItems';
 import FileViewer from 'react-native-file-viewer';
 import WoListAttachments from './WoListAttachments';
 import {HandleModeChange} from '../../../utils/OrientationChange';
+import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
 
 const WoList = ({item, params, navigation}) => {
   const CustNo = item?.Customer?.id;
@@ -60,6 +61,7 @@ const WoList = ({item, params, navigation}) => {
   const [custPhone, setcustPhone] = React.useState('');
   const [latitude, setLatitude] = React.useState('');
   const [longitude, setLongitude] = React.useState('');
+  const [internetconnection, setinternetconnection] = React.useState('');
   let orientation = HandleModeChange();
 
   const statusStyles = () => {
@@ -90,6 +92,13 @@ const WoList = ({item, params, navigation}) => {
     setTagsArr(updateTagArr);
   };
 
+  const networkConnection = async () => {
+    const network = await InternetConnectionCheck();
+    setinternetconnection(network);
+  };
+  React.useEffect(() => {
+    networkConnection();
+  }, []);
   const showPdfFun = async data => {
     const res = await getWorkorderAttachments(
       data.id,
@@ -235,9 +244,23 @@ const WoList = ({item, params, navigation}) => {
                       },
                     });
                   }}>
-                  <Text numberOfLines={1} style={Workorderstyles.customerText}>
+                  {/* <Text numberOfLines={1} style={Workorderstyles.customerText}>
                     {item?.Customer?.name}
-                  </Text>
+                  </Text> */}
+
+                  {internetconnection ? (
+                    <Text
+                      numberOfLines={1}
+                      style={Workorderstyles.customerText}>
+                      {item?.Customer?.name}
+                    </Text>
+                  ) : (
+                    <Text
+                      numberOfLines={1}
+                      style={Workorderstyles.customerText}>
+                      {item?.Customer?.name}
+                    </Text>
+                  )}
                 </TouchableOpacity>
               </View>
 

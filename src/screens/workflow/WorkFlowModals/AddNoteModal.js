@@ -29,13 +29,12 @@ const AddNoteModal = ({
 }) => {
   const {sono} = route.params;
   const {custNo} = route.params;
-
   const workordStepId = Item.workorder_step_id;
   const workordworkFlowId = Item.work_order_workflow_id;
   const [discription, setDiscription] = React.useState(
     Item?.notes?.workorder_workflow_step_notes?.length > 0 &&
-      Item?.notes?.workorder_workflow_step_notes[0].notes !== undefined
-      ? Item?.notes?.workorder_workflow_step_notes[0].notes
+      Item?.notes?.workorder_workflow_step_notes[0] !== undefined
+      ? Item?.notes?.workorder_workflow_step_notes[0].content
       : '',
   );
   const [isvalid, setisvalid] = React.useState(false);
@@ -50,8 +49,8 @@ const AddNoteModal = ({
   const handleCancel = () => {
     setDiscription(
       Item?.notes?.workorder_workflow_step_notes?.length > 0 &&
-        Item?.notes?.workorder_workflow_step_notes[0].notes !== undefined
-        ? Item?.notes?.workorder_workflow_step_notes[0].notes
+        Item?.notes?.workorder_workflow_step_notes[0] !== undefined
+        ? Item?.notes?.workorder_workflow_step_notes[0]
         : '',
     );
     handleAddNoteModal();
@@ -92,22 +91,22 @@ const AddNoteModal = ({
               ItemObj.notes.workorder_workflow_step_notes = [];
               ItemObj.notes.workorder_workflow_step_notes.push(res?.data);
             } else {
-              ItemObj.notes.workorder_workflow_step_notes[0].notes =
-                trimmedDescription;
+              ItemObj.notes.workorder_workflow_step_notes[0] = Input;
             }
 
             note_id = res?.data?.id;
             // ItemObj.notes.workorder_workflow_step_notes[0].id = note_id;
             setisvalid(false);
 
-            handleAddedNote(res.data);
-
+            handleAddedNote(res.data, ItemObj);
+            handleAddNoteModal();
             // setDiscription('');
           } else {
             setisvalid(true);
             seterrTxt(res.reason);
           }
         } catch (err) {}
+      } else {
       }
 
       const notesFinalArray = await getnotesDetails(
@@ -115,8 +114,7 @@ const AddNoteModal = ({
         ItemObj.work_order_workflow_id,
         ItemObj.workorder_step_id,
       );
-
-      if (notesFinalArray.length === 0) {
+      if (notesFinalArray.workorder_workflow_step_notes.length === 0) {
         return new Promise((resolve, reject) => {
           try {
             db.transaction(tx => {
@@ -151,10 +149,25 @@ const AddNoteModal = ({
                             ItemObj.workorder_step_id,
                           );
 
+                          if (
+                            ItemObj.notes.workorder_workflow_step_notes
+                              .length === 0
+                          ) {
+                            ItemObj.notes.workorder_workflow_step_notes = [];
+                            ItemObj.notes.workorder_workflow_step_notes.push(
+                              notesFinalArr.workorder_workflow_step_notes[0],
+                            );
+                          } else {
+                            ItemObj.notes.workorder_workflow_step_notes[0] =
+                              Input;
+                          }
                           handleAddNoteModal();
                           // setDiscription('');
                           setisvalid(false);
-                          handleAddedNote(notesFinalArr[0], ItemObj);
+                          handleAddedNote(
+                            notesFinalArr.workorder_workflow_step_notes[0],
+                            ItemObj,
+                          );
                         } else {
                           setisvalid(true);
                           // seterrTxt(res.reason);
@@ -222,11 +235,23 @@ const AddNoteModal = ({
                       ItemObj.work_order_workflow_id,
                       ItemObj.workorder_step_id,
                     );
-
+                    if (
+                      ItemObj.notes.workorder_workflow_step_notes.length === 0
+                    ) {
+                      ItemObj.notes.workorder_workflow_step_notes = [];
+                      ItemObj.notes.workorder_workflow_step_notes.push(
+                        notesFinArray.workorder_workflow_step_notes[0],
+                      );
+                    } else {
+                      ItemObj.notes.workorder_workflow_step_notes[0] = Input;
+                    }
                     handleAddNoteModal();
                     // setDiscription('');
                     setisvalid(false);
-                    handleAddedNote(notesFinArray[0], ItemObj);
+                    handleAddedNote(
+                      notesFinArray.workorder_workflow_step_notes[0],
+                      ItemObj,
+                    );
                   } else {
                     setisvalid(true);
                     // seterrTxt(res.reason);
