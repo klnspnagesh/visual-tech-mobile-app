@@ -123,7 +123,7 @@ const AddEditNote = ({navigation, route}) => {
           );
 
           const {data} = response;
-
+          console.log(data, 'datatatapata');
           res = {
             data: {
               note: {
@@ -150,6 +150,7 @@ const AddEditNote = ({navigation, route}) => {
           // Edit note
 
           res = await editWONotesAsync(user, sono, item.id, requestBody);
+          console.log(res, 'resEdit');
         }
         if (isEquipmentNotes) {
           if (res?.success) {

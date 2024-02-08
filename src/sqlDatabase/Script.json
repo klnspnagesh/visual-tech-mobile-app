@@ -4,7 +4,7 @@
 
         "CREATE TABLE IF NOT EXISTS wo_details(id INTEGER PRIMARY KEY AUTOINCREMENT, wrk_ord_nbr INT,customer_nbr INT,customer_name  VARCHAR(20),email_address VARCHAR(20),description VARCHAR(20),wrk_status VARCHAR(20),local_id int,server_id int);",
 
-        "CREATE TABLE IF NOT EXISTS notes(id,wrk_ord_nbr INT, date_created date,owner VARCHAR(20),technician_id INT,content  VARCHAR(500),title VARCHAR(20),workorder_workflow_id INT,workorder_step_id INT,workflow_id INT,step_id INT);",
+        "CREATE TABLE IF NOT EXISTS notes(id,wrk_ord_nbr INT, date_created date,owner INT,technician_id INT,content  VARCHAR(500),title VARCHAR(20),workorder_workflow_id INT,workorder_step_id INT,workflow_id INT,step_id INT);",
 
         "CREATE TABLE IF NOT EXISTS technician(wrk_ord_nbr INT,owner VARCHAR(20),customer_name VARCHAR(20),email_address VARCHAR(20),phone INT,description VARCHAR(20));",
 

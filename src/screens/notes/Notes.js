@@ -134,6 +134,7 @@ const Notes = ({route, navigation}) => {
     if (route?.params?.flag) {
       navigation.setParams({flag: false});
     }
+    console.log(selectedNoteId, 'selectedNoteId');
     setHighlightedNoteId(selectedNoteId);
     setSearch('');
   }, [

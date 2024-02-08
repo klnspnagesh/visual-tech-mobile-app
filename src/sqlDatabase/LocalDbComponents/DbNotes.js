@@ -7,7 +7,7 @@ export const insertnotestoDb = async item => {
       try {
         db.transaction(tx => {
           tx.executeSql(
-            'INSERT INTO notes(id,wrk_ord_nbr,date_created,technician_id,content,title,workorder_workflow_id,workorder_step_id) VALUES (?,?,?,?,?,?,?,?)',
+            'INSERT INTO notes(id,wrk_ord_nbr,date_created,technician_id,content,title,workorder_workflow_id,workorder_step_id,owner) VALUES (?,?,?,?,?,?,?,?,?)',
             [
               it.id,
               it.workorder_id,
@@ -17,6 +17,7 @@ export const insertnotestoDb = async item => {
               it.title,
               it.workorder_workflow_id,
               it.workorder_step_id,
+              Number(it.technician_id), //owner
             ],
             (txinsert, results) => {
               console.log(it, 'line22');
