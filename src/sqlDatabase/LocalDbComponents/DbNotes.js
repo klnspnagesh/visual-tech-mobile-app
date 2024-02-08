@@ -1,6 +1,7 @@
 import db from '../SqliteMainDb';
 
 export const insertnotestoDb = async item => {
+  console.log(item, 'line04');
   const insertionPromises = item.map(it => {
     return new Promise((resolve, reject) => {
       try {
@@ -18,6 +19,7 @@ export const insertnotestoDb = async item => {
               it.workorder_step_id,
             ],
             (txinsert, results) => {
+              console.log(it, 'line22');
               resolve(it);
             },
             error => {
@@ -44,6 +46,12 @@ export const getnotesDetails = async (
   work_order_workflow_id,
   work_order_step_id,
 ) => {
+  console.log(
+    work_order_id,
+    work_order_workflow_id,
+    work_order_step_id,
+    'line51',
+  );
   return new Promise((resolve, reject) => {
     try {
       db.transaction(tx => {
@@ -55,6 +63,7 @@ export const getnotesDetails = async (
             for (let i = 0; i < results.rows.length; i++) {
               NotesArray.push(results.rows.item(i));
             }
+            console.log(NotesArray, 'line608');
             const NotesObj = {workorder_workflow_step_notes: NotesArray};
             resolve(NotesObj);
           },

@@ -166,7 +166,7 @@ const Notes = ({route, navigation}) => {
           )}
           <View style={NotesStyles.headerMainView}>
             <Text style={NotesStyles.headerText}>
-              Notes ({noteList.length})
+              Notes ({noteList?.length})
             </Text>
           </View>
           <TouchableOpacity

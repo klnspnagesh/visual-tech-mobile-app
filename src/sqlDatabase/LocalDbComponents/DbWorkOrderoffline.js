@@ -1,5 +1,6 @@
 import db from '../SqliteMainDb';
 import {ReadFilesFromLocalStorage} from '../../services/LocalDeviceStorage';
+import {getnotesDetails} from './DbNotes';
 
 function fetchWorkOrders(workorder) {
   return new Promise((resolve, reject) => {
@@ -61,6 +62,34 @@ function fetchCustomerDetails(customerId) {
   });
 }
 
+function fetchDetailsPageNotes(workorder) {
+  console.log(workorder, 'line66');
+  return new Promise((resolve, reject) => {
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          'SELECT * FROM notes WHERE wrk_ord_nbr=?',
+          [workorder],
+          (_, res) => {
+            const DetailsPagenotes = [];
+            for (let i = 0; i < res.rows.length; i++) {
+              DetailsPagenotes.push(res.rows.item(i));
+            }
+            console.log(DetailsPagenotes, 'offlinenotes');
+            resolve(DetailsPagenotes); // Resolve with the array of notes
+          },
+          (_, error) => {
+            reject(error);
+          },
+        );
+      },
+      error => {
+        reject(error);
+      },
+    );
+  });
+}
+
 function fetchTagDetails(workorderId) {
   return new Promise((resolve, reject) => {
     db.transaction(
@@ -91,6 +120,7 @@ function fetchTagDetails(workorderId) {
 }
 
 function fetchEquipmentDetails(workorderId) {
+  console.log(workorderId, 'line94');
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
@@ -99,12 +129,14 @@ function fetchEquipmentDetails(workorderId) {
           [workorderId],
           async (_, res) => {
             const equipments = [];
-            for (let i = 0; res.rows.length; i++) {
+            for (let i = 0; i < res.rows.length; i++) {
               equipments.push(res.rows.item(i));
             }
+            console.log(equipments, 'line106');
             resolve(equipments);
           },
           (_, error) => {
+            console.log(error, 'line110');
             reject(error);
           },
         );
@@ -239,14 +271,14 @@ async function fetchWoListBasedOnTech(techcode) {
     const results = await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT technician_id,work_order_id,status FROM work_order WHERE technician_id = ?',
+          'SELECT technician_id,work_order_id,status,customer_id FROM work_order WHERE technician_id = ?',
           [techcode],
           (techtx, woresults) => {
             const wolist = [];
             for (let i = 0; i < woresults.rows.length; i++) {
               wolist.push(woresults.rows.item(i));
             }
-
+            console.log(wolist, 'linecustoffline');
             resolve(wolist);
           },
           error => {
@@ -444,6 +476,7 @@ export async function fetchWoList(techcode) {
     const workorders = [];
 
     for (const wo of wolist) {
+      console.log(wo.customer_id, 'custId');
       try {
         const workorder = await fetchDetails(
           techcode,
@@ -468,18 +501,20 @@ export async function fetchDetails(techcode, workorder, customer) {
 
     const customers = await fetchCustomerDetails(customer);
     const tags = await fetchTagDetails(workorder);
-    // const equipments = await fetchEquipmentDetails(workorder);
+    const equipments = await fetchEquipmentDetails(workorder);
+
+    const notesres = await fetchDetailsPageNotes(workorder);
+    console.log(notesres, 'Logger507');
+
+    console.log(equipments, 'lineequipments');
+
     const woWorkflowResponse = await fetchWorkOrderWorkflowDetails(workorder);
     const attachmentsResponse = await getwoAttachmentDetails(workorder);
-    console.log(
-      customers,
-
-      'offlinecustomers',
-    );
+    console.log(tags, 'offlineEquipments');
     //need to get from select
     // const additionalFields = await getadditionalFields(workorder);
 
-    let equipments_no = 0;
+    let equipments_no = equipments.length || 0;
     let library_no = attachmentsResponse.length || 0;
     let workoflow_no = woWorkflowResponse.length || 0;
     // let attachmentContent = [];
@@ -536,23 +571,23 @@ export async function fetchDetails(techcode, workorder, customer) {
       request_date: details.work_order_date || '',
       problem_code: details.reason || '',
       status: `${details.status.replace('Open', 'In Progress')}` || '',
-      branch: customers?.city || '',
+      branch: details?.customers?.city || '',
       equipment_count: equipments_no || 0,
       library_count: library_no || 0,
       workflow_count: workoflow_no || 0,
       Customer: {
         id: details.customer_id || '',
-        name: details?.customer_name || '',
-        phone: customers?.telephone || '',
-        email: customers?.email || '',
-        longitude: customers?.longitude || '',
-        latitude: customers?.latitude || '',
+        name: customers?.name || '',
+        phone: details?.customers?.telephone || '',
+        email: details?.customers?.email || '',
+        longitude: details?.customers?.longitude || '',
+        latitude: details?.customers?.latitude || '',
         address: {
-          street_1: customers?.address || '',
-          street_2: customers?.address2 || '',
-          city: customers?.city || '',
-          state: customers?.country || '',
-          zip: customers?.postal_code || '',
+          street_1: details?.customers?.address || '',
+          street_2: details?.customers?.address2 || '',
+          city: details?.customers?.city || '',
+          state: details?.customers?.country || '',
+          zip: details?.customers?.postal_code || '',
         },
       },
       attachments: attachmentsResponse,
@@ -561,7 +596,8 @@ export async function fetchDetails(techcode, workorder, customer) {
         name: tagdetail.tag_data,
         color: tagdetail.color,
       })),
-      equipments: [],
+      equipments: equipments,
+      notes: notesres,
       additional_fields: woDetails.additional_fields?.map(it => ({
         name: it.name,
         value: it.value,

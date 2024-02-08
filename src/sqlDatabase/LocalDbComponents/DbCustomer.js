@@ -8,13 +8,13 @@ const insertcustomerlistFn = async item => {
       [
         item.customer_id,
         item.name,
-        item.email,
+        item.email || '',
         item.telephone,
         item.telephone_2,
-        '',
-        '',
+        item.latitude,
+        item.longitude,
         item.address,
-        item.address,
+        item.address_2,
         item.city,
       ],
       (txinsert, results) => {

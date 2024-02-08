@@ -175,7 +175,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     setWorkOrderList(res?.WorkOrderDetails?.equipments);
     setWorkOrderTechnician(res?.WorkOrderDetails?.Technician);
     setworkodrDetailsTags(res?.WorkOrderDetails?.tags);
-    setServiceOrderNotes(res?.notes);
+    setServiceOrderNotes(res?.WorkOrderDetails?.notes);
     setWoDetails(res?.WorkOrderDetails);
     setPrevStatus(res?.WorkOrderDetails?.status);
     setWoListforFilter(res?.WorkOrderDetails?.equipments);
@@ -200,6 +200,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                 tempNotesArr.push(noteItem);
               }
               dataObj.notes = tempNotesArr;
+              console.log(tempNotesArr, 'notesoffline');
             },
           );
           txn.executeSql(
@@ -305,7 +306,6 @@ const WorkOrderDetails = ({route, navigation}) => {
     internetConnection,
     isFocused,
     selectedNoteId,
-    DetailsScriptsFun,
   ]);
 
   const refreshnewEquipment = equipment => {};

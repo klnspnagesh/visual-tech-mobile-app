@@ -190,6 +190,7 @@ const TopTabsNavigation = ({route, navigation}) => {
           if (count === 0) {
             const user = await getUserFromStorageAsync(Strings.EMPID);
             const resDownload = await getDownloadData(user, paramspath);
+            console.log(resDownload, 'line193');
 
             await Promise.all([
               insertWorkorderlistFn(resDownload?.data),

@@ -186,7 +186,6 @@ export const getCustomerInfoAsync = async (
       Accept: ACCEPT,
       Authorization: `Bearer ${token}`,
     };
-
     const url =
       DEV_NINEPACK_URL +
       `/customer/${custId}/${userId}/${startIndex}/${endIndex}/info`;
