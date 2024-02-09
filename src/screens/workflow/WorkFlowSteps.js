@@ -87,8 +87,13 @@ const WorkFlowSteps = ({
   jobStatus,
   itemEquipmets,
 }) => {
+  const noteStateTriggerEditPush = newState => {
+    console.log('Logger 5', newState?.notes?.workorder_workflow_step_notes);
+    setworkflownotes(newState?.notes?.workorder_workflow_step_notes);
+    setlocaldbnotes(newState?.notes?.workorder_workflow_step_notes);
+  };
   const [workflownotes, setworkflownotes] = React.useState(
-    workorder_workflow_step_notes,
+    item?.notes?.workorder_workflow_step_notes,
   );
   const [localdbnotes, setlocaldbnotes] = React.useState(
     item.notes.workorder_workflow_step_notes,
@@ -571,6 +576,12 @@ const WorkFlowSteps = ({
     getWorkOrdersDetails();
   }, [getWorkOrdersDetails, handleGetData]);
 
+  console.log(
+    'Logger New step item',
+
+    item?.notes?.workorder_workflow_step_notes,
+  );
+  console.log('Logger3 state', workflownotes);
   return (
     <View
       key={item.name}
@@ -2436,6 +2447,7 @@ const WorkFlowSteps = ({
         workorder_workflow_step_notes={workflownotes}
         handleAddedNote={NoteSuccess}
         noteState={noteState}
+        noteStateTriggerEditPush={noteStateTriggerEditPush}
       />
 
       <CameraModal
