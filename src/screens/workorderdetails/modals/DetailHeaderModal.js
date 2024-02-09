@@ -9,15 +9,23 @@ import {
 } from 'react-native';
 import {DetailModalStyles} from './DetailModalStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {AttachmentDimensions, FontsFamily, IconNames, IconSizes, JustifyContentProps, LettersSpacing, ModalPositions, alignProps} from '../../../utils/Values';
+import {
+  AttachmentDimensions,
+  FontsFamily,
+  IconNames,
+  IconSizes,
+  JustifyContentProps,
+  LettersSpacing,
+  ModalPositions,
+  alignProps,
+} from '../../../utils/Values';
 import CustomerModal from '../../workorder/modals/customermodal/CustomerModal';
 import {shareFun} from '../../../services/WorkOrderService';
 import {SubNavigation} from '../../../navigation/SubNavigation';
-import {TAGSEARCH,SUPPORT_CHATS} from '../../../utils/constants';
+import {TAGSEARCH, SUPPORT_CHATS} from '../../../utils/constants';
 
 import CustomIcon from '../../../components/atoms/CustomIcon';
 const GlobalSearchIcon = '../../../assets/Images/GlobalSearch.png';
-
 
 const DetailHeaderModal = ({
   handleWorkFlowHeaderModal,
@@ -53,7 +61,7 @@ const DetailHeaderModal = ({
             <TouchableWithoutFeedback
               style={DetailModalStyles.wfHeadermodalView}>
               <View style={DetailModalStyles.wfHeadermodalView}>
-              <TouchableOpacity
+                <TouchableOpacity
                   onPress={() => {
                     SubNavigation({
                       to: SUPPORT_CHATS,
@@ -117,16 +125,18 @@ const DetailHeaderModal = ({
                   onPress={() => {
                     SubNavigation({
                       to: TAGSEARCH,
-                      params: {route, ...{isSearch : isSearch}},
+                      params: {route, ...{isSearch: isSearch}},
                       navigation: navigation,
-
                     });
                   }}>
                   <View style={DetailModalStyles.headerModal}>
-                  <CustomIcon
-                imageUrl={require(GlobalSearchIcon)}
-                imageStyle={styles.settingsIcon(IconSizes.SMALL, IconSizes.SMALL)}
-              />
+                    <CustomIcon
+                      imageUrl={require(GlobalSearchIcon)}
+                      imageStyle={styles.settingsIcon(
+                        IconSizes.SMALL,
+                        IconSizes.SMALL,
+                      )}
+                    />
                     <Text style={DetailModalStyles.sharetxt}>Search</Text>
                   </View>
                 </TouchableOpacity>
@@ -165,8 +175,8 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.FLEXEND,
   },
   settingsIcon: (IconWidth, IconHeight) => ({
-    marginLeft:7,
-    marginTop:10,
+    marginLeft: 7,
+    // marginTop:10,
     width: IconWidth,
     height: IconHeight,
     resizeMode: AttachmentDimensions.RESIZEMODE,

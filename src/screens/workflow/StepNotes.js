@@ -30,7 +30,7 @@ const StepNotes = ({
     setNotesHistoryModalVisible(false);
     setItem(item);
   }, [item, refresh]);
-  console.log('StepNotes item', sItem);
+
   // const handleOpenModal = (itemId, position) => {
   //   setSelectedItemId(itemId);
   //   setIconPosition(position);

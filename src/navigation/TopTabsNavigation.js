@@ -202,7 +202,6 @@ const TopTabsNavigation = ({route, navigation}) => {
           }
         });
       } catch (error) {
-        console.error('Error fetching data:', error);
       } finally {
         setLoading(false);
         setFocusEffectCompleted(true);

@@ -125,7 +125,6 @@ const EnterPin = ({navigation}) => {
       handleShowResetPin();
     }
     if (e === 2) {
-      console.log('second');
     } else if (e >= 3) {
       handleUsePasswordLoginHide();
       handleClearPassword();
