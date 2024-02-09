@@ -32,6 +32,32 @@ const Reducer = (state,action) =>{
         logoutModalStatus:false,
        }
 
+
+       case"SHOW_RESET_PIN":
+       return{
+        ...state,
+        resetPin:true,
+       }
+
+       case"HIDE_RESET_PIN":
+       return{
+        ...state,
+        resetPin:false,
+       }
+
+       
+       case"USE_PASSWORD_LOGIN":
+       return{
+        ...state,
+        usePasswordLogin:true
+       }
+
+       case"USE_PASSWORD_LOGIN_HIDE":
+       return{
+        ...state,
+        usePasswordLogin:false
+       }
+
         default:
             return state
     }
