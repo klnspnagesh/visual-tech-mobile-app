@@ -89,11 +89,13 @@ console.log(usePasswordLogin,hasPin)
         <TouchableOpacity onPress={() => {
           handleUsePasswordLogin()
           handleClearPassword()
-          SubNavigation({
-            to: 'Login',
-            params: storedUser,
-            navigation: navigation,
-          });
+          setTimeout(() => {
+            SubNavigation({
+              to: 'Login',
+              params: storedUser,
+              navigation: navigation,
+            });
+          }, 1000); 
         
         }}>
           <Text style={styles.LeftComponentText}>Use Password Login</Text>
