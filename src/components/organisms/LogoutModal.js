@@ -78,7 +78,12 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
                   />
                 </View>
 
-                <View>
+                <View
+                  style={{
+                    flex: 1,
+                    marginTop: 18,
+                    alignItems: 'center',
+                  }}>
                   <CustomText
                     txtStyle={styles.SubtitleLogout}
                     text={Strings.SUBTITLELOGOUT}
@@ -98,7 +103,7 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
                       logoutFun();
                     }}
                     style={styles.ConformView}>
-                    <Text style={styles.ConformCancelText}>Conform</Text>
+                    <Text style={styles.ConformCancelText}>Confirm</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -121,19 +126,19 @@ const styles = StyleSheet.create({
   },
 
   headertextLogout: {
-    fontSize: FontsValues.EXTRALARGE,
+    fontSize: FontsValues.MEDIUM,
     letterSpacing: LettersSpacing.EMSMALLWide,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
-    paddingTop: 5,
+    marginTop: 10,
     textAlign: 'center',
   },
 
   SubtitleLogout: {
     fontSize: FontsValues.SMALLMEDIUM,
     letterSpacing: LettersSpacing.EMSMALLWide,
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    color: Colors.black3,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    color: Colors.gray1,
     textAlign: 'center',
   },
 
@@ -199,7 +204,8 @@ const styles = StyleSheet.create({
   },
 
   ConformCancelText: {
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     textAlign: 'center',
-    fontSize: 20,
+    fontSize: 17,
   },
 });

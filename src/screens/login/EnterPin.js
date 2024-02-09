@@ -21,8 +21,14 @@ import CustomText from '../../components/atoms/CustomText';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
-import {JustifyContentProps, alignProps} from '../../utils/Values';
+import {
+  FontsFamily,
+  FontsValues,
+  JustifyContentProps,
+  alignProps,
+} from '../../utils/Values';
 import {useIsFocused} from '@react-navigation/native';
+import {WINDOWWIDTH} from '../../utils/constants';
 
 const EnterPin = ({navigation}) => {
   const {
@@ -86,7 +92,7 @@ const EnterPin = ({navigation}) => {
 
   const LeftComponentCreatePassword = () => {
     return (
-      <View style={styles.LeftComponentMainView}>
+      <View style={{marginTop: 7}}>
         <TouchableOpacity
           onPress={() => {
             handleUsePasswordLogin();
@@ -97,7 +103,18 @@ const EnterPin = ({navigation}) => {
               navigation: navigation,
             });
           }}>
-          <Text style={styles.LeftComponentText}>Use Password Login</Text>
+          <Text
+            style={{
+              marginTop: 3,
+              width: WINDOWWIDTH,
+              fontSize: FontsValues.MEDIUM,
+              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+              color: 'black',
+              paddingHorizontal: '50%',
+              // textAlign: 'center',
+            }}>
+            Use Password Login
+          </Text>
         </TouchableOpacity>
       </View>
     );
@@ -188,11 +205,16 @@ const EnterPin = ({navigation}) => {
         bottomLeftComponent={resetPin && LeftComponentCreatePassword}
         buttonDeleteText="Delete"
         iconButtonDeleteDisabled={true}
-        stylePinCodeColumnDeleteButton={{top: 40, color: 'black'}}
+        stylePinCodeColumnDeleteButton={{
+          top: 25,
+          color: 'black',
+        }}
         stylePinCodeDeleteButtonText={{
           color: 'red',
           fontSize: 16,
           fontWeight: '900',
+          letterSpacing: 0.8,
+          fontFamily: FontsFamily.SOFIAPROMEDIUM,
         }}
         titleEnter="Login passcode required"
         numbersButtonOverlayColor="white"
@@ -211,10 +233,6 @@ const EnterPin = ({navigation}) => {
         stylePinCodeColorTitleError="black"
         maxAttempts={5}
       />
-
-      <View style={{}}>
-        <CustomText txtStyle={LoginStyles.copyright} text={Strings.COPYRIGHT} />
-      </View>
     </View>
   );
 };
@@ -225,16 +243,19 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#F5FCFF',
-    position: 'relative',
+    // position: 'relative',
   },
 
   LeftComponentMainView: {
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    display: 'flex',
-    top: -16,
-    width: 150,
-    right: 80,
+    // justifyContent: JustifyContentProps.CONTENTCENTER,
+    // alignItems: alignProps.ITEMSCENTER,
+    flex: 1,
+
+    // display: 'flex',
+
+    // top: -16,
+    // width: 150,
+    // right: 80,
   },
 
   LeftComponentText: {

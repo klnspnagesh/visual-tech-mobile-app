@@ -507,7 +507,7 @@ const WoList = ({item, params, navigation}) => {
 
                 <View style={Workorderstyles.descriptionView}>
                   <CustomText
-                    txtStyle={Workorderstyles.descTextView}
+                    txtStyle={Workorderstyles.reqDate}
                     text={item.description}
                   />
                 </View>

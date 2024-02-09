@@ -46,8 +46,9 @@ export const ToggleSwitchStyles = StyleSheet.create({
   },
   wfHeadermodalView: {
     backgroundColor: Colors.white,
-    height: 130,
-    width: 140,
+    height: '18%',
+    width: '40%',
+    paddingHorizontal: '2%',
     borderRadius: 10,
     marginTop: '2.5%',
   },

@@ -249,8 +249,8 @@ const Workorderstyles = StyleSheet.create({
   descTextView: {
     fontSize: FontsValues.SMALL,
     color: Colors.black3,
-    letterSpacing: LettersSpacing.NORMAL,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    letterSpacing: LettersSpacing.MEDIUM,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
   },
   WoEquipLibText: {
     textDecorationLine: 'underline',

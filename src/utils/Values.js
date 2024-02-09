@@ -19,7 +19,7 @@ export const FontsValues = {
 // Fonts Add or Update use this command npx react-native-asset
 export const FontsFamily = {
   SOFIAPROBOLD: 'Roboto Bold',
-  SOFIAPRO: 'Sofia Pro',
+  SOFIAPRO: 'Roboto Regular',
   SOFIAPROSEMIBOLD: 'Roboto Semi Bold',
   SOFIAPROREGULAR: 'Roboto Regular',
   SOFIAPROMEDIUM: 'Roboto Medium',
@@ -170,7 +170,7 @@ export const ChangePswdModal = {
   HEIGHT60: '60%',
   HEIGHT35: '35%',
   HEIGHT40: '40%',
-  HEIGHT20: '20%',
+  // HEIGHT20: '20%',
   HEIGHT80: '80%',
   HEIGHTAUTO: 'auto',
   WIDTH: (WINDOWWIDTH * 89) / 100,
