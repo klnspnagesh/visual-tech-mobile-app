@@ -6,11 +6,13 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
   StyleSheet,
+  ScrollViewComponent,
+  ScrollView,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 
 import {LogoutNavigation} from '../../navigation/SubNavigation';
-import {EMP_NAME} from '../../utils/constants';
+import {EMP_NAME, Varaitions} from '../../utils/constants';
 import ChangePasswordModal from './ChangePasswordModal';
 import UpdateModal from './UpdateModal';
 import LogoutModal from './LogoutModal';
@@ -33,6 +35,7 @@ import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import moment from 'moment';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
+import {HandleModeChange} from '../../utils/OrientationChange';
 // import db from '../../utils/SqliteDb';
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
@@ -51,6 +54,8 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     handleOpenLogoutModal,
     handleCloseLogoutModal,
   } = state;
+
+  let orientation = HandleModeChange();
 
   const getUserFromStorage = React.useCallback(async () => {
     const name = await getUserFromStorageAsync(EMP_NAME);
@@ -296,8 +301,8 @@ const styles = StyleSheet.create({
   settingsmodalView: {
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
-    height: '40%',
-    width: '90%',
+    height: '38%',
+    width: '88%',
     padding: '5%',
     borderRadius: 10,
     overflow: 'hidden',

@@ -81,7 +81,7 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
                 <View
                   style={{
                     flex: 1,
-                    marginTop: 18,
+                    marginTop: 13,
                     alignItems: 'center',
                   }}>
                   <CustomText
@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
 
   pswdmodalView: {
     backgroundColor: Colors.white,
-    height: ChangePswdModal.HEIGHT20,
+    height: '17%',
     width: ChangePswdModal.WIDTH,
     borderRadius: 15,
   },
@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
     width: '90%',
     alignSelf: 'center',
     backgroundColor: Colors.blue7,
-    height: 40,
+    height: 20,
     justifyContent: 'center',
     alignItems: 'center',
     borderRadius: 8,

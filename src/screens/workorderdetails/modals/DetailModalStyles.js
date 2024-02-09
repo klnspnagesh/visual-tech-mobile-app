@@ -45,7 +45,7 @@ export const DetailModalStyles = StyleSheet.create({
   },
   wfHeadermodalView: {
     backgroundColor: Colors.white,
-    height: '18%',
+    height: '17%',
     width: '30%',
     paddingHorizontal: '2%',
     borderRadius: 10,
