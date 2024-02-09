@@ -1,6 +1,6 @@
 import React,{createContext,useContext,useEffect,useReducer} from 'react'
 import reducer from './Reducer';
-import  { hasUserSetPinCode,deleteUserPinCode,resetPinCodeInternalStates} from '@haskkor/react-native-pincode';
+import  { hasUserSetPinCode} from '@haskkor/react-native-pincode';
 
 const AppContext = createContext()
 
@@ -8,6 +8,7 @@ const initialState = {
   hasPin:false,
   logoutModalStatus:false,
   resetPin:false,
+  usePasswordLogin:false
 }
 
 const AppProvider = ({children}) =>{
@@ -48,9 +49,19 @@ const handleHideResetPin = () =>{
     dispatch({type:'HIDE_RESET_PIN'})
 }
 
+const handleUsePasswordLogin = () => {
+    dispatch({type:'USE_PASSWORD_LOGIN'})
+}
 
-   return <AppContext.Provider value={{...state,handleClearPassword,handleSetPassword,handleOpenLogoutModal,
-   handleCloseLogoutModal,handleShowResetPin,handleHideResetPin}}>
+const handleUsePasswordLoginHide = () => {
+    dispatch({type:'USE_PASSWORD_LOGIN_HIDE'})
+}
+
+
+   return <AppContext.Provider value={{...state,
+    handleClearPassword,handleSetPassword,handleOpenLogoutModal,
+   handleCloseLogoutModal,handleShowResetPin,handleHideResetPin
+   ,handleUsePasswordLogin,handleUsePasswordLoginHide}}>
     {children}
     </AppContext.Provider>
 }

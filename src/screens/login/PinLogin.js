@@ -1,5 +1,5 @@
 import React, { useState ,useEffect} from "react";
-import { View, Text, StyleSheet, StatusBar,BackHandler} from "react-native";
+import { View, StyleSheet, StatusBar,BackHandler} from "react-native";
 import LoginHeader from '../../components/organisms/LoginHeader'
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
@@ -47,8 +47,8 @@ const PinLogin = ({ navigation }) => {
 
     
     const finishProcess = async () => {
-        const hasPin = await hasUserSetPinCode();
-       if(hasPin){
+        const hasPinApp = await hasUserSetPinCode();
+       if(hasPinApp){
             SubNavigation({
                 to: 'Homepage',
                 params: storedUser,

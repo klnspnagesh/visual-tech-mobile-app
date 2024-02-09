@@ -16,9 +16,10 @@ import { useIsFocused } from '@react-navigation/native';
 
 
 const EnterPin = ({ navigation }) => {
-  const { handleClearPassword, handleShowResetPin, resetPin } = UseAppContext()
+  const { handleClearPassword, handleShowResetPin, resetPin ,handleUsePasswordLogin,handleUsePasswordLoginHide} = UseAppContext()
   const [storedUser, setStoredUser] = React.useState('');
   const [storedPswd, setStoredPswd] = React.useState('');
+  const [attempts, setAttempts] = React.useState(null);
   const [storedCompanyId, setStoredCompanyId] = React.useState('');
   const isFocused = useIsFocused();
 
@@ -78,43 +79,57 @@ const EnterPin = ({ navigation }) => {
     handleClearPassword()
   };
 
-  // const LeftComponent = () => {
-  //   return (
-  //     <View style={{ justifyContent: 'center', alignItems: 'center', display: 'flex', top: -16 }}>
-  //       <TouchableOpacity onPress={() => { clearPin() }}>
-  //         <Text style={{ fontSize: 16, fontWeight: '900', color: 'black' }}>Log Out</Text>
-  //       </TouchableOpacity>
-  //     </View>
-  //   );
-  // };
+
 
   const LeftComponentCreatePassword = () => {
     return (
       <View style={styles.LeftComponentMainView}>
-        <TouchableOpacity onPress={async () => {
-          await clearPin()
+        <TouchableOpacity onPress={() => {
+          handleUsePasswordLogin()
+          handleClearPassword()
           SubNavigation({
-            to: 'PinLogin',
+            to: 'Login',
             params: storedUser,
             navigation: navigation,
           });
+        
         }}>
-          <Text style={{ fontSize: 16, fontWeight: '900', color: 'black' }}>Create Password</Text>
+          <Text style={styles.LeftComponentText}>Use Password Login</Text>
         </TouchableOpacity>
       </View>
     );
   };
 
-  const handlefailed = (e) => {
-    if (e) {
+  const handleErrorAttempts = (e) =>{
+     if(e === 1){
       handleShowResetPin()
+     }if(e===2){
+      console.log('second') 
+     }else if(e>=3){
+      handleUsePasswordLoginHide()
+      handleClearPassword()
+      clearPin()
+      SubNavigation({
+        to: 'Login',
+        params: storedUser,
+        navigation: navigation,
+      });
+     }
+  }
+
+  const handlefailed = (e) => {
+    handleShowResetPin()
+    if (e) {
+      setAttempts(e)
+      handleErrorAttempts(e)
     }
   }
 
   const handleReset = async () => {
     await clearPin()
+   handleClearPassword()
     SubNavigation({
-      to: 'PinLogin',
+      to: 'Login',
       params: storedUser,
       navigation: navigation,
     });
@@ -134,7 +149,8 @@ const EnterPin = ({ navigation }) => {
       />
       <LoginHeader />
 
-      {resetPin &&
+      {/* still in conformation  */}
+      {/* {resetPin &&
         (<View style={{ position: 'absolute', top: 275, zIndex: 100, right: 5 }}>
           <TouchableOpacity onPress={() => { handleReset() }}>
             <Image
@@ -143,7 +159,7 @@ const EnterPin = ({ navigation }) => {
               resizeMode='contain'
             />
           </TouchableOpacity>
-        </View>)}
+        </View>)} */}
 
       <PINCode
         status='enter'
@@ -173,6 +189,7 @@ const EnterPin = ({ navigation }) => {
         colorPasswordError='yellow'
         stylePinCodeColorSubtitleError='black'
         stylePinCodeColorTitleError='black'
+        maxAttempts={5}
       />
 
       <View style={{}}>
@@ -202,5 +219,11 @@ const styles = StyleSheet.create({
     top: -16,
     width: 150,
     right: 80
+  },
+
+  LeftComponentText:{
+     fontSize: 16, 
+     fontWeight: '900', 
+     color: 'black'
   }
 })

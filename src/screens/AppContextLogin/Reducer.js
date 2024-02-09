@@ -44,6 +44,20 @@ const Reducer = (state,action) =>{
         ...state,
         resetPin:false,
        }
+
+       
+       case"USE_PASSWORD_LOGIN":
+       return{
+        ...state,
+        usePasswordLogin:true
+       }
+
+       case"USE_PASSWORD_LOGIN_HIDE":
+       return{
+        ...state,
+        usePasswordLogin:false
+       }
+
         default:
             return state
     }
