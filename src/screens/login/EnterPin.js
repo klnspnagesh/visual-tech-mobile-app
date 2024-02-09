@@ -16,18 +16,20 @@ import { useIsFocused } from '@react-navigation/native';
 
 
 const EnterPin = ({ navigation }) => {
-  const { handleClearPassword, handleShowResetPin, resetPin ,handleUsePasswordLogin,handleUsePasswordLoginHide} = UseAppContext()
+  const { handleClearPassword, handleShowResetPin, resetPin ,handleUsePasswordLogin,handleUsePasswordLoginHide,hasPin,usePasswordLogin} = UseAppContext()
   const [storedUser, setStoredUser] = React.useState('');
   const [storedPswd, setStoredPswd] = React.useState('');
   const [attempts, setAttempts] = React.useState(null);
   const [storedCompanyId, setStoredCompanyId] = React.useState('');
   const isFocused = useIsFocused();
 
-
+console.log(usePasswordLogin,hasPin)
   useEffect(() => {
     const backAction = () => {
       return true; 
     };
+
+    console.log(hasPin,usePasswordLogin,'enterpin')
 
     const backHandler = BackHandler.addEventListener(
       'hardwareBackPress',

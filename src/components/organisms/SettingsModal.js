@@ -45,7 +45,7 @@ const SettingsModal = ({ ModalVisible, handleModal, navigation }) => {
   const [phone, setPhone] = React.useState('');
   const [email, setEmail] = React.useState('');
   const state = UseAppContext()
-  const { hasPin, logoutModalStatus, handleOpenLogoutModal, handleCloseLogoutModal } = state
+  const { hasPin, logoutModalStatus, handleOpenLogoutModal,handleUsePasswordLogin } = state
 
 
 
@@ -64,25 +64,10 @@ const SettingsModal = ({ ModalVisible, handleModal, navigation }) => {
     getUserFromStorage();
   }, [getUserFromStorage]);
 
-  // const logoutFun = () => {
-  //   if (hasPin) {
-  //     SubNavigation({
-  //       to: 'EnterPin',
-  //       params: '',
-  //       navigation: navigation,
-  //     });
-  //   } else {
-  //     db.transaction(tx => {
-  //       dropqueries.forEach(query => {
-  //         tx.executeSql(query, [], (_, resultSet) => { });
-  //       });
-  //     });
-  //     LogoutNavigation({
-  //       to: Strings.AUTHPAGE,
-  //       navigation: navigation,
-  //     });
-  //   }
-  // };
+ const handleLogoutModal = () =>{
+  handleOpenLogoutModal()
+  handleUsePasswordLogin()
+ }
 
   const transactionFun = () => {
     ModalVisible();
@@ -192,7 +177,7 @@ const SettingsModal = ({ ModalVisible, handleModal, navigation }) => {
                   </View>
                 </TouchableOpacity> */}
 
-                <TouchableOpacity onPress={() => { handleOpenLogoutModal() }}>
+                <TouchableOpacity onPress={() => { handleLogoutModal() }}>
                   <View style={styles.firstView}>
                     <CustomText
                       txtStyle={styles.innerTextView}
