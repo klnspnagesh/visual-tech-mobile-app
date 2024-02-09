@@ -8,8 +8,15 @@ import {
 import {WoDetailsStyles} from '../../../screens/workorderdetails/WoDetailsStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../../utils/Strings';
-import {FlexProps, FontsValues, IconSizes} from '../../../utils/Values';
+import {
+  FlexProps,
+  FontsFamily,
+  FontsValues,
+  IconSizes,
+  alignProps,
+} from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
+import moment from 'moment';
 
 const WorkOrderTables = ({context}) => {
   const [expandedId, setExpandedId] = React.useState(null);
@@ -50,8 +57,31 @@ const WorkOrderTables = ({context}) => {
             </TouchableOpacity>
           </CollapseHeader>
           <CollapseBody>
-            <View style={styles.decBody}>
-              <Text style={styles.decText}>{item.note}</Text>
+            <View style={styles.detailsContainer}>
+              <View style={styles.decBody}>
+                <Text style={styles.subHeddingText}>{'Id : '}</Text>
+                <Text style={styles.decText}>{item.id}</Text>
+              </View>
+              <View style={styles.decBody}>
+                <Text style={styles.subHeddingText}>{'Date : '}</Text>
+                <Text style={styles.decText}>
+                  {moment(item.work_order_date).format('DD/MM/YYYY')}
+                </Text>
+              </View>
+              <View style={styles.decBody}>
+                <Text style={styles.subHeddingText}>{'Customer Id : '}</Text>
+                <Text style={styles.decText}>{item.customer_id}</Text>
+              </View>
+              <View style={styles.decBody}>
+                <Text style={styles.subHeddingText}>{'Status : '}</Text>
+                <Text style={styles.decText}>{item.status}</Text>
+              </View>
+              <View style={styles.decBody}>
+                <Text style={styles.subHeddingText}>{'Description : '}</Text>
+                <Text style={styles.decText} numberOfLines={1}>
+                  {item.note}
+                </Text>
+              </View>
             </View>
           </CollapseBody>
         </Collapse>
@@ -65,18 +95,35 @@ export default WorkOrderTables;
 const styles = StyleSheet.create({
   collpaseHedView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    alignItems: 'center',
+    alignItems: alignProps.ITEMSCENTER,
   },
   collapseHeaderView: {
     marginTop: 5,
     marginLeft: 10,
   },
   decBody: {
-    marginTop: 5,
-    marginLeft: 15,
+    flexDirection: FlexProps.DIRECTIONROW,
+    marginTop: 3,
+    marginLeft: 10,
+    width: '90%',
   },
   decText: {
-    fontSize: FontsValues.SEMISMALL,
+    fontSize: FontsValues.SMALL,
     color: Colors.gray1,
+    letterSpacing: 0.5,
+  },
+  subHeddingText: {
+    fontSize: FontsValues.SMALL,
+    color: Colors.black2,
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    marginLeft: 2,
+  },
+  detailsContainer: {
+    marginBottom: 5,
+    borderRadius: 4,
+    borderWidth: 0.3,
+    borderColor: 'gray',
+    paddingHorizontal: 5,
+    paddingVertical: 5,
   },
 });

@@ -8,8 +8,14 @@ import {
 import {WoDetailsStyles} from '../../../screens/workorderdetails/WoDetailsStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../../utils/Strings';
-import {FlexProps, FontsValues, IconSizes} from '../../../utils/Values';
+import {
+  FlexProps,
+  FontsFamily,
+  FontsValues,
+  IconSizes,
+} from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
+import moment from 'moment';
 
 const TagTables = ({context}) => {
   const [expandedId, setExpandedId] = React.useState(null);
@@ -50,8 +56,29 @@ const TagTables = ({context}) => {
             </TouchableOpacity>
           </CollapseHeader>
           <CollapseBody>
-            <View style={styles.decBody}>
-              <Text style={styles.decText}>{item.tag_data}</Text>
+            <View style={styles.detailsContainer}>
+              <View style={styles.decBody}>
+                <Text style={styles.subHeddingText}>{'Id : '}</Text>
+                <Text style={styles.decText}>{item.id}</Text>
+              </View>
+              <View style={styles.decBody}>
+                <Text style={styles.subHeddingText}>{'Created By : '}</Text>
+                <Text style={styles.decText}>{item.created_by}</Text>
+              </View>
+              <View style={styles.decBody}>
+                <Text style={styles.subHeddingText}>{'Date : '}</Text>
+                <Text style={styles.decText}>
+                  {moment(item.created_date).format('DD/MM/YYYY')}
+                </Text>
+              </View>
+              <View style={styles.decBody}>
+                <Text style={styles.subHeddingText}>{'Tag Data : '}</Text>
+                <Text style={styles.decText}>{item.tag_data}</Text>
+              </View>
+              <View style={styles.decBody}>
+                <Text style={styles.subHeddingText}>{'Work Order Id : '}</Text>
+                <Text style={styles.decText}>{item.work_order_id}</Text>
+              </View>
             </View>
           </CollapseBody>
         </Collapse>
@@ -71,12 +98,27 @@ const styles = StyleSheet.create({
     marginTop: 5,
     marginLeft: 10,
   },
+  detailsContainer: {
+    marginBottom: 5,
+    borderRadius: 4,
+    borderWidth: 0.3,
+    borderColor: 'gray',
+    paddingHorizontal: 5,
+    paddingVertical: 5,
+  },
   decBody: {
     marginTop: 5,
     marginLeft: 15,
+    flexDirection: 'row',
+    width: '90%',
   },
   decText: {
     fontSize: FontsValues.SEMISMALL,
     color: Colors.gray1,
+  },
+  subHeddingText: {
+    fontSize: FontsValues.SEMISMALL,
+    color: Colors.gray1,
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
   },
 });

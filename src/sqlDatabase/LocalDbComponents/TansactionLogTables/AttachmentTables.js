@@ -34,7 +34,7 @@ const AttachmentTables = ({context}) => {
                 <View style={WoDetailsStyles.contactView}>
                   <View style={styles.collpaseHedView}>
                     <Text style={WoDetailsStyles.headerTextStyle}>
-                      {item.filename}
+                      {item.workorder_id}
                     </Text>
                     <Icon
                       name={
@@ -59,7 +59,7 @@ const AttachmentTables = ({context}) => {
                 }}
                 style={{width: 100, height: 100}}
               />
-              <Text style={styles.decText}>{item.path_url}</Text>
+              <Text style={styles.decText}>{item.filename}</Text>
             </View>
           </CollapseBody>
         </Collapse>

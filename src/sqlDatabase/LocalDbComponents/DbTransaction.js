@@ -74,6 +74,75 @@ const DbTransaction = ({navigation}) => {
         }
         setAllTablesData(array => ({...array, ...{Attachments: temp}}));
       });
+      tx.executeSql('SELECT * from customer', [], function (_tx, res) {
+        let temp = [];
+        for (let i = 0; i < res.rows.length; ++i) {
+          temp.push(res.rows.item(i));
+        }
+        setAllTablesData(array => ({...array, ...{Customers: temp}}));
+      });
+      tx.executeSql('SELECT * from equipment', [], function (_tx, res) {
+        let temp = [];
+        for (let i = 0; i < res.rows.length; ++i) {
+          temp.push(res.rows.item(i));
+        }
+        setAllTablesData(array => ({...array, ...{Equipments: temp}}));
+      });
+      tx.executeSql('SELECT * from technician', [], function (_tx, res) {
+        let temp = [];
+        for (let i = 0; i < res.rows.length; ++i) {
+          temp.push(res.rows.item(i));
+        }
+        setAllTablesData(array => ({...array, ...{Technicians: temp}}));
+      });
+      tx.executeSql(
+        'SELECT * from work_order_workflow',
+        [],
+        function (_tx, res) {
+          let temp = [];
+          for (let i = 0; i < res.rows.length; ++i) {
+            temp.push(res.rows.item(i));
+          }
+          setAllTablesData(array => ({
+            ...array,
+            ...{Workorder_workflow: temp},
+          }));
+        },
+      );
+      tx.executeSql('SELECT * from work_order_step', [], function (_tx, res) {
+        let temp = [];
+        for (let i = 0; i < res.rows.length; ++i) {
+          temp.push(res.rows.item(i));
+        }
+        setAllTablesData(array => ({
+          ...array,
+          ...{work_order_step: temp},
+        }));
+      });
+      tx.executeSql('SELECT * from work_Flows', [], function (_tx, res) {
+        let temp = [];
+        for (let i = 0; i < res.rows.length; ++i) {
+          temp.push(res.rows.item(i));
+        }
+        setAllTablesData(array => ({
+          ...array,
+          ...{work_Flows: temp},
+        }));
+      });
+      tx.executeSql(
+        'SELECT * from workflow_step_choice',
+        [],
+        function (_tx, res) {
+          let temp = [];
+          for (let i = 0; i < res.rows.length; ++i) {
+            temp.push(res.rows.item(i));
+          }
+          setAllTablesData(array => ({
+            ...array,
+            ...{workflow_step_choice: temp},
+          }));
+        },
+      );
     });
   }, []);
 
@@ -87,7 +156,6 @@ const DbTransaction = ({navigation}) => {
 
   return (
     <View style={styles.container}>
-      {console.log(allTablesData, 'allTablesdata')}
       <THeader
         navigation={navigation}
         handleDropdownChange={handleDropdownChange}
@@ -95,20 +163,11 @@ const DbTransaction = ({navigation}) => {
       />
       {selectedOption.key === dropdownOptions[1].key ? (
         TransactionData.length > 0 ? (
-          <Collapse>
-            <CollapseHeader>
-              <View style={styles.noData}>
-                <Text>Transactions</Text>
-              </View>
-            </CollapseHeader>
-            <CollapseBody>
-              <FlatList
-                data={TransactionData}
-                keyExtractor={(item, index) => index.toString()}
-                renderItem={({item}) => <TransactionList item={item} />}
-              />
-            </CollapseBody>
-          </Collapse>
+          <FlatList
+            data={TransactionData}
+            keyExtractor={(item, index) => index.toString()}
+            renderItem={({item}) => <TransactionList item={item} />}
+          />
         ) : (
           <View style={styles.noData}>
             <Text>No Data</Text>
@@ -188,7 +247,6 @@ const styles = StyleSheet.create({
     color: 'white',
   },
   noData: {
-    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
