@@ -16,12 +16,13 @@ export const FontsValues = {
   FONTSIZE30: 30,
 };
 
+// Fonts Add or Update use this command npx react-native-asset
 export const FontsFamily = {
-  SOFIAPROBOLD: 'Sofia Pro Bold',
+  SOFIAPROBOLD: 'Roboto Bold',
   SOFIAPRO: 'Sofia Pro',
-  SOFIAPROSEMIBOLD: 'Sofia Pro Semi Bold',
-  SOFIAPROREGULAR: 'Sofia Pro Regular',
-  SOFIAPROMEDIUM: 'Sofia Pro Medium',
+  SOFIAPROSEMIBOLD: 'Roboto Semi Bold',
+  SOFIAPROREGULAR: 'Roboto Regular',
+  SOFIAPROMEDIUM: 'Roboto Medium',
   ROBOTO: 'Roboto',
 };
 
@@ -53,6 +54,7 @@ export const LettersSpacing = {
   EMTIGHT: 0.8,
   PXWIDE: 0.8,
   EMLARGE: 1.5,
+  MEDIUM: 0.3,
 };
 
 export const IconSizes = {
@@ -168,7 +170,7 @@ export const ChangePswdModal = {
   HEIGHT60: '60%',
   HEIGHT35: '35%',
   HEIGHT40: '40%',
-  HEIGHT20 : '20%',
+  HEIGHT20: '20%',
   HEIGHT80: '80%',
   HEIGHTAUTO: 'auto',
   WIDTH: (WINDOWWIDTH * 89) / 100,
@@ -193,7 +195,7 @@ export const UpdateAppModal = {
   MARGINTOP35: '35%',
   MARGINTOP45: '45%',
   MARGINTOP10: '10%',
-  MARGINTOP_12 : '-12%',
+  MARGINTOP_12: '-12%',
   MARGINBOTTOM10: '10%',
   MARGINBOTTOM15: '15%',
   MARGINTOP83: '83%',
