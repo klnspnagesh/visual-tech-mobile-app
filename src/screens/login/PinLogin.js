@@ -58,20 +58,6 @@ const PinLogin = ({ navigation }) => {
             }
     };
 
-
-
-
-
-    // const LeftComponent = () => {
-    //     return (
-    //         <View style={{ justifyContent: 'center', alignItems: 'center', display: 'flex',top:-16 }}>
-    //             <Text style={{ fontSize: 16, fontWeight: '900' ,color:'black' }}>Log Out</Text>
-    //         </View>
-    //     );
-    // };
-
-
-
    
 
     return (
