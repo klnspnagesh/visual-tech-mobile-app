@@ -28,11 +28,14 @@ import {
   transactionqueries,
   maintenancequeries,
 } from '../../sqlDatabase/Script.json';
-// import {Checkbox} from 'react-native-paper';
 import {insertWorkFlowlistFn} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import {localdbStepSummary} from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import localdbStepChoice from '../../sqlDatabase/LocalDbComponents/DbWorkFlowStepChoice';
 import {HandleModeChange} from '../../utils/OrientationChange';
+import {
+  resetPinCodeInternalStates,
+  deleteUserPinCode,
+} from '@haskkor/react-native-pincode';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import {Checkbox} from 'react-native-paper';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
@@ -53,7 +56,8 @@ const Login = ({navigation}) => {
   const [internetConnection, setinternetConnection] = React.useState(false);
   const [isChecked, setIsChecked] = React.useState(false); // Initialize isChecked state
   const state = UseAppContext();
-  const {hasPin} = state;
+  const {hasPin, usePasswordLogin, handleHideResetPin, handleClearPassword} =
+    state;
   let orientation = HandleModeChange();
 
   useEffect(() => {
@@ -75,6 +79,12 @@ const Login = ({navigation}) => {
     setPassword('');
     setisvalid(false);
     seterrTxt('');
+  };
+
+  const clearPin = async () => {
+    await deleteUserPinCode();
+    await resetPinCodeInternalStates();
+    handleClearPassword();
   };
 
   NetInfo.fetch().then(state => {
@@ -126,7 +136,15 @@ const Login = ({navigation}) => {
               insertWorkFlowlistFn();
               localdbStepSummary();
               localdbStepChoice();
+
               if (!hasPin) {
+                SubNavigation({
+                  to: 'PinLogin',
+                  params: username,
+                  navigation: navigation,
+                });
+              } else if (usePasswordLogin === true && hasPin === true) {
+                clearPin();
                 SubNavigation({
                   to: 'PinLogin',
                   params: username,
@@ -342,10 +360,25 @@ const Login = ({navigation}) => {
                   }
                 </View>)} */}
 
-                <CustomText
-                  txtStyle={LoginStyles.pin}
-                  text={Strings.PINLOGIN}
-                />
+                {usePasswordLogin && (
+                  <View>
+                    <TouchableOpacity
+                      onPress={() => {
+                        handleHideResetPin();
+                        SubNavigation({
+                          to: 'EnterPin',
+                          params: '',
+                          navigation: navigation,
+                        });
+                      }}>
+                      <CustomText
+                        txtStyle={LoginStyles.pin}
+                        text={Strings.PINLOGIN}
+                      />
+                    </TouchableOpacity>
+                  </View>
+                )}
+
                 <TouchableOpacity
                   onPress={() => {
                     SubNavigation({
@@ -376,19 +409,3 @@ const Login = ({navigation}) => {
 };
 
 export default Login;
-
-// import { StyleSheet, Text, View } from 'react-native'
-// import React from 'react'
-// import Workorder from '../workorder/Workorder'
-
-// const Login = () => {
-//   return (
-//     <View>
-//      <Workorder/>
-//     </View>
-//   )
-// }
-
-// export default Login
-
-// const styles = StyleSheet.create({})

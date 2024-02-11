@@ -90,8 +90,12 @@ const WorkFlowSteps = ({
   jobStatus,
   itemEquipmets,
 }) => {
+  const noteStateTriggerEditPush = newState => {
+    setworkflownotes(newState?.notes?.workorder_workflow_step_notes);
+    setlocaldbnotes(newState?.notes?.workorder_workflow_step_notes);
+  };
   const [workflownotes, setworkflownotes] = React.useState(
-    workorder_workflow_step_notes,
+    item?.notes?.workorder_workflow_step_notes,
   );
   const [localdbnotes, setlocaldbnotes] = React.useState(
     item.notes.workorder_workflow_step_notes,
@@ -2497,6 +2501,7 @@ const WorkFlowSteps = ({
         workorder_workflow_step_notes={workflownotes}
         handleAddedNote={NoteSuccess}
         noteState={noteState}
+        noteStateTriggerEditPush={noteStateTriggerEditPush}
       />
 
       <CameraModal
