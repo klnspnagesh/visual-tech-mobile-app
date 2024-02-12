@@ -32,6 +32,9 @@ import WorkOrderWorkFlowTables from './TansactionLogTables/WorkOrderWorkFlowTabl
 import WorkOrderStepTables from './TansactionLogTables/WorkOrderStepTables';
 import WorkFlowTables from './TansactionLogTables/WorkFlowTables';
 import WorkFlowStepChoiceTables from './TansactionLogTables/WorkFlowStepChoiceTables';
+import SponsorTables from './TansactionLogTables/SponsorTables';
+import WorkflowStepTables from './TansactionLogTables/WorkflowStepTables';
+import ContactTables from './TansactionLogTables/ContactTables';
 
 const DynamicAccordion = ({allTablesData}) => {
   const accordionData = [
@@ -95,6 +98,24 @@ const DynamicAccordion = ({allTablesData}) => {
       title: 'WorkFlow Step Choice',
       component: WorkFlowStepChoiceTables,
       content: allTablesData.workflow_step_choice,
+    },
+    {
+      id: 12,
+      title: 'Workflow Step Tables',
+      component: WorkflowStepTables,
+      content: allTablesData.workflow_step,
+    },
+    {
+      id: 13,
+      title: 'Sponsor',
+      component: SponsorTables,
+      content: allTablesData.sponsor,
+    },
+    {
+      id: 14,
+      title: 'Contact',
+      component: ContactTables,
+      content: allTablesData.Contact,
     },
   ];
 

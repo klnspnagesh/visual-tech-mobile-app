@@ -143,6 +143,36 @@ const DbTransaction = ({navigation}) => {
           }));
         },
       );
+      tx.executeSql('SELECT * from sponsor', [], function (_tx, res) {
+        let temp = [];
+        for (let i = 0; i < res.rows.length; ++i) {
+          temp.push(res.rows.item(i));
+        }
+        setAllTablesData(array => ({
+          ...array,
+          ...{sponsor: temp},
+        }));
+      });
+      tx.executeSql('SELECT * from workflow_step', [], function (_tx, res) {
+        let temp = [];
+        for (let i = 0; i < res.rows.length; ++i) {
+          temp.push(res.rows.item(i));
+        }
+        setAllTablesData(array => ({
+          ...array,
+          ...{workflow_step: temp},
+        }));
+      });
+      tx.executeSql('SELECT * from Contact', [], function (_tx, res) {
+        let temp = [];
+        for (let i = 0; i < res.rows.length; ++i) {
+          temp.push(res.rows.item(i));
+        }
+        setAllTablesData(array => ({
+          ...array,
+          ...{Contact: temp},
+        }));
+      });
     });
   }, []);
 
@@ -156,6 +186,7 @@ const DbTransaction = ({navigation}) => {
 
   return (
     <View style={styles.container}>
+      {console.log(allTablesData, 'alltabledata')}
       <THeader
         navigation={navigation}
         handleDropdownChange={handleDropdownChange}
