@@ -37,6 +37,8 @@ const EnterPin = ({navigation}) => {
     resetPin,
     handleUsePasswordLogin,
     handleUsePasswordLoginHide,
+    hasPin,
+    usePasswordLogin,
   } = UseAppContext();
   const [storedUser, setStoredUser] = React.useState('');
   const [storedPswd, setStoredPswd] = React.useState('');
@@ -44,10 +46,13 @@ const EnterPin = ({navigation}) => {
   const [storedCompanyId, setStoredCompanyId] = React.useState('');
   const isFocused = useIsFocused();
 
+  console.log(usePasswordLogin, hasPin);
   useEffect(() => {
     const backAction = () => {
       return true;
     };
+
+    console.log(hasPin, usePasswordLogin, 'enterpin');
 
     const backHandler = BackHandler.addEventListener(
       'hardwareBackPress',
@@ -92,29 +97,20 @@ const EnterPin = ({navigation}) => {
 
   const LeftComponentCreatePassword = () => {
     return (
-      <View style={{marginTop: 7}}>
+      <View style={styles.LeftComponentMainView}>
         <TouchableOpacity
           onPress={() => {
             handleUsePasswordLogin();
             handleClearPassword();
-            SubNavigation({
-              to: 'Login',
-              params: storedUser,
-              navigation: navigation,
-            });
+            setTimeout(() => {
+              SubNavigation({
+                to: 'Login',
+                params: storedUser,
+                navigation: navigation,
+              });
+            }, 1000);
           }}>
-          <Text
-            style={{
-              marginTop: 3,
-              width: WINDOWWIDTH,
-              fontSize: FontsValues.MEDIUM,
-              fontFamily: FontsFamily.SOFIAPROMEDIUM,
-              color: 'black',
-              paddingHorizontal: '50%',
-              // textAlign: 'center',
-            }}>
-            Use Password Login
-          </Text>
+          <Text style={styles.LeftComponentText}>Use Password Login</Text>
         </TouchableOpacity>
       </View>
     );

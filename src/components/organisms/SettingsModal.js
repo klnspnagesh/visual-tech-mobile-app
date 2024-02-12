@@ -52,7 +52,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     hasPin,
     logoutModalStatus,
     handleOpenLogoutModal,
-    handleCloseLogoutModal,
+    handleUsePasswordLogin,
   } = state;
 
   let orientation = HandleModeChange();
@@ -72,25 +72,10 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     getUserFromStorage();
   }, [getUserFromStorage]);
 
-  // const logoutFun = () => {
-  //   if (hasPin) {
-  //     SubNavigation({
-  //       to: 'EnterPin',
-  //       params: '',
-  //       navigation: navigation,
-  //     });
-  //   } else {
-  //     db.transaction(tx => {
-  //       dropqueries.forEach(query => {
-  //         tx.executeSql(query, [], (_, resultSet) => { });
-  //       });
-  //     });
-  //     LogoutNavigation({
-  //       to: Strings.AUTHPAGE,
-  //       navigation: navigation,
-  //     });
-  //   }
-  // };
+  const handleLogoutModal = () => {
+    handleOpenLogoutModal();
+    handleUsePasswordLogin();
+  };
 
   const transactionFun = () => {
     ModalVisible();
@@ -202,7 +187,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
                 <TouchableOpacity
                   onPress={() => {
-                    handleOpenLogoutModal();
+                    handleLogoutModal();
                   }}>
                   <View style={styles.firstView}>
                     <CustomText

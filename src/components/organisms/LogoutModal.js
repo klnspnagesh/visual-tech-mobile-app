@@ -25,10 +25,13 @@ import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
 
 const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
   const state = UseAppContext();
-  const {handleCloseLogoutModal, hasPin, handleHideResetPin} = state;
+  const {handleCloseLogoutModal, hasPin, handleHideResetPin, usePasswordLogin} =
+    state;
+
+  console.log(usePasswordLogin, '<<<<>>>>>>');
 
   const logoutFun = () => {
-    if (hasPin) {
+    if (hasPin && usePasswordLogin) {
       SubNavigation({
         to: 'EnterPin',
         params: '',
