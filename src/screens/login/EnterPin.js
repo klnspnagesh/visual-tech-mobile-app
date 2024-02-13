@@ -170,8 +170,8 @@ console.log(usePasswordLogin,hasPin)
         touchIDDisabled={true}
         finishProcess={finishProcess}
         stylePinCodeButtonCircle={{ borderColor: 'black', borderWidth: 1, backgroundColor: 'white', color: '#fff !important' }}
-        styleMainContainer={{ backgroundColor: 'white' }}
-        stylePinCodeCircle={{ backgroundColor: 'black', height: 20, width: 20, borderRadius: 40, top: -35 }}
+        styleMainContainer={{ backgroundColor: 'white' ,top:-10}}
+        stylePinCodeCircle={{ backgroundColor: 'black', height: 20, width: 20, borderRadius: 40, top: -25 }}
         stylePinCodeTextButtonCircle={{ fontSize: 30, fontWeight: '900' }}
         stylePinCodeTextSubtitle={{ fontSize: 18, fontWeight: '300' }}
         stylePinCodeTextTitle={{ fontSize: 25, fontWeight: '500', marginBottom: 0 }}
@@ -188,12 +188,13 @@ console.log(usePasswordLogin,hasPin)
         stylePinCodeColorTitle='black'
         stylePinCodeHiddenPasswordCircle='red'
         subtitleChoose=' '
-        stylePinCodeColumnButtons={{ top: -60 }}
+        stylePinCodeColumnButtons={{ top: -55 }}
         onFail={(e) => { handlefailed(e) }}
         colorPasswordError='yellow'
         stylePinCodeColorSubtitleError='black'
         stylePinCodeColorTitleError='black'
         maxAttempts={5}
+        subtitleError='Invalid Pin. Please try again.3 Remaining'
       />
 
       <View style={{}}>
@@ -220,7 +221,7 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     display: 'flex',
-    top: -16,
+    top: -10,
     width: 150,
     right: 80
   },
