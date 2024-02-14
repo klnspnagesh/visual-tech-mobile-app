@@ -267,11 +267,10 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   custName: orientation => ({
-    marginTop: 7,
-    textDecorationLine: 'underline',
-    fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPRO,
-    color: '#0045E8',
+    fontSize: FontsValues.MEDIUM,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.black3,
+    marginTop: 5,
     marginLeft: 5,
     width:
       orientation === Varaitions.LANDSCAPE
