@@ -1,4 +1,4 @@
-import {Image, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import React from 'react';
 import {
   Collapse,
@@ -13,8 +13,10 @@ import {
   FontsFamily,
   FontsValues,
   IconSizes,
+  alignProps,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
+import {TransactionTable_Values} from '../../../utils/constants';
 
 const CustomerTables = ({context}) => {
   const [expandedId, setExpandedId] = React.useState(null);
@@ -25,7 +27,6 @@ const CustomerTables = ({context}) => {
 
   return (
     <View style={styles.container}>
-      {console.log(context, 'updatedContext')}
       {context?.map(item => (
         <Collapse
           key={item.customer_id}
@@ -59,27 +60,39 @@ const CustomerTables = ({context}) => {
           <CollapseBody>
             <View style={styles.detailsContainer}>
               <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel}>{'Customer Id : '}</Text>
+                <Text style={styles.detailsLabel}>
+                  {TransactionTable_Values.Customer_Id}
+                </Text>
                 <Text style={styles.detailsText}>{item.customer_id}</Text>
               </View>
               <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel}>{'City : '}</Text>
+                <Text style={styles.detailsLabel}>
+                  {TransactionTable_Values.City}
+                </Text>
                 <Text style={styles.detailsText}>{item.city}</Text>
               </View>
               <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel}>{'Address : '}</Text>
+                <Text style={styles.detailsLabel}>
+                  {TransactionTable_Values.Address}
+                </Text>
                 <Text style={styles.detailsText}>{item.address}</Text>
               </View>
               <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel}>{'Address 2 : '}</Text>
+                <Text style={styles.detailsLabel}>
+                  {TransactionTable_Values.Address_2}
+                </Text>
                 <Text style={styles.detailsText}>{item.address2}</Text>
               </View>
               <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel}>{'Telephone : '}</Text>
+                <Text style={styles.detailsLabel}>
+                  {TransactionTable_Values.Telephone}
+                </Text>
                 <Text style={styles.detailsText}>{item.telephone}</Text>
               </View>
               <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel}>{'Telephone 2 : '}</Text>
+                <Text style={styles.detailsLabel}>
+                  {TransactionTable_Values.Telephone_2}
+                </Text>
                 <Text style={styles.detailsText}>{item.telephone_2}</Text>
               </View>
             </View>
@@ -95,7 +108,7 @@ export default CustomerTables;
 const styles = StyleSheet.create({
   collpaseHedView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    alignItems: 'center',
+    alignItems: alignProps.ITEMSCENTER,
   },
   collapseHeaderView: {
     marginTop: 5,
@@ -113,11 +126,11 @@ const styles = StyleSheet.create({
     marginBottom: 5,
     borderRadius: 4,
     borderWidth: 0.3,
-    borderColor: 'gray',
+    borderColor: Colors.gray1,
     paddingHorizontal: 5,
   },
   detailsRow: {
-    flexDirection: 'row',
+    flexDirection: FlexProps.DIRECTIONROW,
     marginTop: 3,
     marginLeft: 10,
   },

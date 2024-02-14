@@ -13,13 +13,15 @@ import {
   FontsFamily,
   FontsValues,
   IconSizes,
+  YEARMONTHDATE,
+  alignProps,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import moment from 'moment';
+import {TransactionTable_Values} from '../../../utils/constants';
 
 const WorkOrderWorkFlowTables = ({context}) => {
   const [expandedId, setExpandedId] = React.useState(null);
-  console.log(context, 'context');
   const toggleAccordion = id => {
     setExpandedId(prevId => (prevId === id ? null : id));
   };
@@ -56,36 +58,43 @@ const WorkOrderWorkFlowTables = ({context}) => {
             </TouchableOpacity>
           </CollapseHeader>
           <CollapseBody>
-            <View
-              style={{
-                borderRadius: 4,
-                borderWidth: 0.2,
-                borderColor: 'gray',
-              }}>
+            <View style={styles.collapseBodyView}>
               <View>
                 <View style={styles.decBody}>
-                  <Text style={styles.subHeddingText}>{'Id : '}</Text>
+                  <Text style={styles.subHeddingText}>
+                    {TransactionTable_Values.Id}
+                  </Text>
                   <Text style={styles.decText}>{item.id}</Text>
                 </View>
                 <View style={styles.decBody}>
-                  <Text style={styles.subHeddingText}>{'Date : '}</Text>
+                  <Text style={styles.subHeddingText}>
+                    {TransactionTable_Values.Date}
+                  </Text>
                   <Text style={styles.decText}>
-                    {moment(item.created_date).format('DD/MM/YYYY')}
+                    {moment(item.created_date).format(
+                      YEARMONTHDATE.DisplayDate,
+                    )}
                   </Text>
                 </View>
               </View>
               <View>
                 <View style={styles.decBody}>
-                  <Text style={styles.subHeddingText}>{'Workorder Id : '}</Text>
+                  <Text style={styles.subHeddingText}>
+                    {TransactionTable_Values.Work_Order_Id}
+                  </Text>
                   <Text style={styles.decText}>{item.work_order_id}</Text>
                 </View>
                 <View style={styles.decBody}>
-                  <Text style={styles.subHeddingText}>{'Sponsor Id : '}</Text>
+                  <Text style={styles.subHeddingText}>
+                    {TransactionTable_Values.Sponsor_Id}
+                  </Text>
                   <Text style={styles.decText}>{item.sponsor_id}</Text>
                 </View>
               </View>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>{'Name : '}</Text>
+                <Text style={styles.subHeddingText}>
+                  {TransactionTable_Values.Name}
+                </Text>
                 <Text style={styles.decText}>{item.label}</Text>
               </View>
             </View>
@@ -99,9 +108,14 @@ const WorkOrderWorkFlowTables = ({context}) => {
 export default WorkOrderWorkFlowTables;
 
 const styles = StyleSheet.create({
+  collapseBodyView: {
+    borderRadius: 4,
+    borderWidth: 0.2,
+    borderColor: Colors.gray1,
+  },
   collpaseHedView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    alignItems: 'center',
+    alignItems: alignProps.ITEMSCENTER,
   },
   collapseHeaderView: {
     marginTop: 5,

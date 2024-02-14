@@ -1,4 +1,4 @@
-import {Image, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import React from 'react';
 import {
   Collapse,
@@ -8,7 +8,12 @@ import {
 import {WoDetailsStyles} from '../../../screens/workorderdetails/WoDetailsStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../../utils/Strings';
-import {FlexProps, FontsValues, IconSizes} from '../../../utils/Values';
+import {
+  FlexProps,
+  FontsValues,
+  IconSizes,
+  alignProps,
+} from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 
 const EquipmentTables = ({context}) => {
@@ -20,7 +25,6 @@ const EquipmentTables = ({context}) => {
 
   return (
     <View style={styles.container}>
-      {console.log(context, 'updatedContext')}
       {context?.map(item => (
         <Collapse
           key={item.customer_id}
@@ -67,7 +71,7 @@ export default EquipmentTables;
 const styles = StyleSheet.create({
   collpaseHedView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    alignItems: 'center',
+    alignItems: alignProps.ITEMSCENTER,
   },
   collapseHeaderView: {
     marginTop: 5,

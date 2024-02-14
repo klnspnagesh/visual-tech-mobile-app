@@ -13,13 +13,15 @@ import {
   FontsFamily,
   FontsValues,
   IconSizes,
+  YEARMONTHDATE,
+  alignProps,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import moment from 'moment';
+import {TransactionTable_Values} from '../../../utils/constants';
 
 const NoteTables = ({context}) => {
   const [expandedId, setExpandedId] = React.useState(null);
-  console.log(context, 'context');
   const toggleAccordion = id => {
     setExpandedId(prevId => (prevId === id ? null : id));
   };
@@ -58,27 +60,37 @@ const NoteTables = ({context}) => {
           <CollapseBody>
             <View style={styles.detailsContainer}>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>{'Id : '}</Text>
+                <Text style={styles.subHeddingText}>
+                  {TransactionTable_Values.Id}
+                </Text>
                 <Text style={styles.decText}>{item.id}</Text>
               </View>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>{'Date : '}</Text>
+                <Text style={styles.subHeddingText}>
+                  {TransactionTable_Values.Date}
+                </Text>
                 <Text style={styles.decText}>
-                  {moment(item.date_created).format('DD/MM/YYYY')}
+                  {moment(item.date_created).format(YEARMONTHDATE.DisplayDate)}
                 </Text>
               </View>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>{'Title : '}</Text>
+                <Text style={styles.subHeddingText}>
+                  {TransactionTable_Values.Title}
+                </Text>
                 <Text style={styles.decText}>{item.title}</Text>
               </View>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>{'Content : '}</Text>
+                <Text style={styles.subHeddingText}>
+                  {TransactionTable_Values.Content}
+                </Text>
                 <Text style={styles.decText} numberOfLines={1}>
                   {item.content}
                 </Text>
               </View>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>{'Work Order Id : '}</Text>
+                <Text style={styles.subHeddingText}>
+                  {TransactionTable_Values.Work_Order_Id}
+                </Text>
                 <Text style={styles.decText}>{item.wrk_ord_nbr}</Text>
               </View>
             </View>
@@ -94,13 +106,13 @@ export default NoteTables;
 const styles = StyleSheet.create({
   collpaseHedView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    alignItems: 'center',
+    alignItems: alignProps.ITEMSCENTER,
   },
   detailsContainer: {
     marginBottom: 5,
     borderRadius: 4,
     borderWidth: 0.3,
-    borderColor: 'gray',
+    borderColor: Colors.gray1,
     paddingHorizontal: 5,
     paddingVertical: 5,
   },
@@ -111,7 +123,7 @@ const styles = StyleSheet.create({
   decBody: {
     marginTop: 5,
     marginLeft: 15,
-    flexDirection: 'row',
+    flexDirection: FlexProps.DIRECTIONROW,
     width: '90%',
   },
   decText: {

@@ -8,7 +8,12 @@ import {
 import {WoDetailsStyles} from '../../../screens/workorderdetails/WoDetailsStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../../utils/Strings';
-import {FlexProps, FontsValues, IconSizes} from '../../../utils/Values';
+import {
+  FlexProps,
+  FontsValues,
+  IconSizes,
+  alignProps,
+} from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 
 const AttachmentTables = ({context}) => {
@@ -20,7 +25,6 @@ const AttachmentTables = ({context}) => {
 
   return (
     <View style={styles.container}>
-      {console.log(context, 'updatedContext')}
       {context?.map(item => (
         <Collapse
           key={item.id}
@@ -57,7 +61,7 @@ const AttachmentTables = ({context}) => {
                 source={{
                   uri: `data:${item.file_type};base64,${item.thumbnail}`,
                 }}
-                style={{width: 100, height: 100}}
+                style={styles.attachmentImageView}
               />
               <Text style={styles.decText}>{item.filename}</Text>
             </View>
@@ -71,9 +75,10 @@ const AttachmentTables = ({context}) => {
 export default AttachmentTables;
 
 const styles = StyleSheet.create({
+  attachmentImageView: {width: 100, height: 100},
   collpaseHedView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    alignItems: 'center',
+    alignItems: alignProps.ITEMSCENTER,
   },
   collapseHeaderView: {
     marginTop: 5,

@@ -13,14 +13,15 @@ import {
   FontsFamily,
   FontsValues,
   IconSizes,
+  YEARMONTHDATE,
   alignProps,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import moment from 'moment';
+import {TransactionTable_Values} from '../../../utils/constants';
 
 const WorkflowStepTables = ({context}) => {
   const [expandedId, setExpandedId] = React.useState(null);
-  console.log(context, 'context');
   const toggleAccordion = id => {
     setExpandedId(prevId => (prevId === id ? null : id));
   };
@@ -59,27 +60,39 @@ const WorkflowStepTables = ({context}) => {
           <CollapseBody>
             <View style={styles.detailsContainer}>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>{'Id : '}</Text>
+                <Text style={styles.subHeddingText}>
+                  {TransactionTable_Values.Id}
+                </Text>
                 <Text style={styles.decText}>{item.id}</Text>
               </View>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>{'Date : '}</Text>
+                <Text style={styles.subHeddingText}>
+                  {TransactionTable_Values.Date}
+                </Text>
                 <Text style={styles.decText}>
-                  {moment(item.created_date).format('DD/MM/YYYY')}
+                  {moment(item.created_date).format(YEARMONTHDATE.DisplayDate)}
                 </Text>
               </View>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>{'WorkFlow Id : '}</Text>
+                <Text style={styles.subHeddingText}>
+                  {TransactionTable_Values.WorkFlow_Id}
+                </Text>
                 <Text style={styles.decText}>{item.workflow_id}</Text>
               </View>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>{'Step Id : '}</Text>
+                <Text style={styles.subHeddingText}>
+                  {TransactionTable_Values.Step_Id}
+                </Text>
                 <Text style={styles.decText}>{item.step_id}</Text>
               </View>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>{'Step Required : '}</Text>
+                <Text style={styles.subHeddingText}>
+                  {TransactionTable_Values.Step_Required}
+                </Text>
                 <Text style={styles.decText} numberOfLines={1}>
-                  {item.step_required === 0 ? 'false' : 'true'}
+                  {item.step_required === 0
+                    ? TransactionTable_Values.False
+                    : TransactionTable_Values.True}
                 </Text>
               </View>
             </View>
@@ -122,7 +135,7 @@ const styles = StyleSheet.create({
     marginBottom: 5,
     borderRadius: 4,
     borderWidth: 0.3,
-    borderColor: 'gray',
+    borderColor: Colors.gray1,
     paddingHorizontal: 5,
     paddingVertical: 5,
   },

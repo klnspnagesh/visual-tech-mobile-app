@@ -13,14 +13,15 @@ import {
   FontsFamily,
   FontsValues,
   IconSizes,
+  YEARMONTHDATE,
   alignProps,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import moment from 'moment';
+import {TransactionTable_Values} from '../../../utils/constants';
 
 const WorkOrderTables = ({context}) => {
   const [expandedId, setExpandedId] = React.useState(null);
-  console.log(context, 'context');
   const toggleAccordion = id => {
     setExpandedId(prevId => (prevId === id ? null : id));
   };
@@ -59,25 +60,37 @@ const WorkOrderTables = ({context}) => {
           <CollapseBody>
             <View style={styles.detailsContainer}>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>{'Id : '}</Text>
+                <Text style={styles.subHeddingText}>
+                  {TransactionTable_Values.Id}
+                </Text>
                 <Text style={styles.decText}>{item.id}</Text>
               </View>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>{'Date : '}</Text>
+                <Text style={styles.subHeddingText}>
+                  {TransactionTable_Values.Date}
+                </Text>
                 <Text style={styles.decText}>
-                  {moment(item.work_order_date).format('DD/MM/YYYY')}
+                  {moment(item.work_order_date).format(
+                    YEARMONTHDATE.DisplayDate,
+                  )}
                 </Text>
               </View>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>{'Customer Id : '}</Text>
+                <Text style={styles.subHeddingText}>
+                  {TransactionTable_Values.Customer_Id}
+                </Text>
                 <Text style={styles.decText}>{item.customer_id}</Text>
               </View>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>{'Status : '}</Text>
+                <Text style={styles.subHeddingText}>
+                  {TransactionTable_Values.Status}
+                </Text>
                 <Text style={styles.decText}>{item.status}</Text>
               </View>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>{'Description : '}</Text>
+                <Text style={styles.subHeddingText}>
+                  {TransactionTable_Values.Description}
+                </Text>
                 <Text style={styles.decText} numberOfLines={1}>
                   {item.note}
                 </Text>
@@ -122,7 +135,7 @@ const styles = StyleSheet.create({
     marginBottom: 5,
     borderRadius: 4,
     borderWidth: 0.3,
-    borderColor: 'gray',
+    borderColor: Colors.gray1,
     paddingHorizontal: 5,
     paddingVertical: 5,
   },

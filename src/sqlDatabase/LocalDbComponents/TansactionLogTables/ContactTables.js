@@ -13,14 +13,15 @@ import {
   FontsFamily,
   FontsValues,
   IconSizes,
+  YEARMONTHDATE,
   alignProps,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import moment from 'moment';
+import {TransactionTable_Values} from '../../../utils/constants';
 
 const ContactTables = ({context}) => {
   const [expandedId, setExpandedId] = React.useState(null);
-  console.log(context, 'context');
   const toggleAccordion = id => {
     setExpandedId(prevId => (prevId === id ? null : id));
   };
@@ -59,25 +60,35 @@ const ContactTables = ({context}) => {
           <CollapseBody>
             <View style={styles.detailsContainer}>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>{'Id : '}</Text>
+                <Text style={styles.subHeddingText}>
+                  {TransactionTable_Values.Id}
+                </Text>
                 <Text style={styles.decText}>{item.contact_id}</Text>
               </View>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>{'Date : '}</Text>
+                <Text style={styles.subHeddingText}>
+                  {TransactionTable_Values.Date}
+                </Text>
                 <Text style={styles.decText}>
-                  {moment(item.created_date).format('DD/MM/YYYY')}
+                  {moment(item.created_date).format(YEARMONTHDATE.DisplayDate)}
                 </Text>
               </View>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>{'Sponsor Id : '}</Text>
+                <Text style={styles.subHeddingText}>
+                  {TransactionTable_Values.Sponsor_Id}
+                </Text>
                 <Text style={styles.decText}>{item.sponsor_id}</Text>
               </View>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>{'Address : '}</Text>
+                <Text style={styles.subHeddingText}>
+                  {TransactionTable_Values.Address}
+                </Text>
                 <Text style={styles.decText}>{item.address}</Text>
               </View>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>{'City : '}</Text>
+                <Text style={styles.subHeddingText}>
+                  {TransactionTable_Values.City}
+                </Text>
                 <Text style={styles.decText} numberOfLines={1}>
                   {item.city}
                 </Text>
@@ -122,7 +133,7 @@ const styles = StyleSheet.create({
     marginBottom: 5,
     borderRadius: 4,
     borderWidth: 0.3,
-    borderColor: 'gray',
+    borderColor: Colors.gray1,
     paddingHorizontal: 5,
     paddingVertical: 5,
   },
