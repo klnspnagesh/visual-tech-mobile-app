@@ -77,7 +77,7 @@ export const NoteDeleteStyles = StyleSheet.create({
   ImageGallerytxt: {
     paddingHorizontal: paddingValues.PADDING_5,
     color: Colors.black3,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: FontsFamily.SOFIAPRO,
     fontSize: FontsValues.SEMIMEDIUM,
     marginTop: 10,
     marginLeft: 5,
@@ -300,8 +300,8 @@ export const NoteDeleteStyles = StyleSheet.create({
   },
   buttonContainerView4: {
     flexDirection: FlexProps.DIRECTIONROW,
-    marginTop: 15,
-    marginBottom: 20,
+    // marginTop: 15,
+    // marginBottom: 20,
   },
   buttonContainer4: {
     flexDirection: FlexProps.DIRECTIONROW,

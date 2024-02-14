@@ -136,7 +136,7 @@ export default {
   WORKORDER: 'Work Order #',
   NOTEDESC: ' Description',
   CREATED: 'Created : ',
-  AREYOUSUREDELETE: '      Are you sure you want to delete note?',
+  AREYOUSUREDELETE: '      Are you sure you want to delete',
   NOTECONNOTBESAVEDDESC1: 'This note cannot be saved without entering both a',
   NOTECONNOTBESAVEDDESC2:
     'Description and a Title. Please enter both or discard',

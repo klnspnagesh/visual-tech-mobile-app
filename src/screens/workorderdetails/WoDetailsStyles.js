@@ -429,6 +429,7 @@ export const WoDetailsStyles = StyleSheet.create({
     fontStyle: FontWeight.NORMAL,
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.details,
+    marginLeft: 10,
   },
   IconNoteView: {
     flex: 1,
@@ -461,7 +462,7 @@ export const WoDetailsStyles = StyleSheet.create({
     paddingHorizontal: 5,
   },
   NoteSubjectView: {
-    width: 100,
+    // width: 100,
     fontSize: FontsValues.SMALL,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontStyle: FontWeight.NORMAL,

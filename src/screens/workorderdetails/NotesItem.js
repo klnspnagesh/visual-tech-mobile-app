@@ -1,5 +1,12 @@
 import React, {useState, useEffect} from 'react';
-import {View, Text, TouchableOpacity, Image, StyleSheet} from 'react-native';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  Image,
+  StyleSheet,
+  ScrollView,
+} from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import moment from 'moment';
 import NoteEditDeleteModal from '../notes/modals/NoteEditDeleteModal';
@@ -8,6 +15,7 @@ import {FlexProps, IconSizes, YEARMONTHDATE} from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 import {HandleModeChange} from '../../utils/OrientationChange';
+import NoteDeleteModal from '../notes/modals/NoteDeteleModal';
 
 const NotesItem = ({
   item,
@@ -20,8 +28,12 @@ const NotesItem = ({
   when,
   isDetailsNotes,
   handleDetailsSelectedNoteId,
+  navigation,
 }) => {
   const [notesViewExpanded, setNotesViewExpanded] = useState(true);
+  const [showDeleteIcon, setShowDeleteIcon] = useState(false);
+  const [noteDeleteModal, setNoteDeleteModal] = React.useState(false);
+  // const [notesViewExpanded, setNotesViewExpanded] = useState(false);
   const [notesHistoryModalVisible, setNotesHistoryModalVisible] =
     useState(false);
   const [selectedItemId, setSelectedItemId] = useState('');
@@ -31,6 +43,22 @@ const NotesItem = ({
     setSelectedItemId('');
     setNotesHistoryModalVisible(false);
   }, [refresh]);
+
+  const handleLongPress = item => {
+    console.log(item, 'line41');
+    setShowDeleteIcon(true);
+  };
+
+  const handlePressOut = () => {
+    setShowDeleteIcon(false);
+  };
+
+  const handleDeletenote = noteId => {
+    // Send noteId to delete function
+    // Close delete modal
+    console.log(noteId, 'line52');
+    setNoteDeleteModal(true);
+  };
 
   const handleOpenModal = (itemId, position) => {
     setSelectedItemId(itemId);
@@ -50,6 +78,8 @@ const NotesItem = ({
           selectedNoteId === item?.id && styles.SelectedNote,
         ]}>
         <TouchableOpacity
+          onLongPress={() => handleLongPress(item.id)}
+          // onPressOut={handlePressOut}
           style={WoDetailsStyles.IconNoteView}
           onPress={() => setNotesViewExpanded(!notesViewExpanded)}>
           <View style={WoDetailsStyles.IconNoteView}>
@@ -64,11 +94,21 @@ const NotesItem = ({
                   size={IconSizes.SMALL}
                   color={Colors.shadow}
                 />
-                <Text style={WoDetailsStyles.NoteSubjectView} numberOfLines={1}>
-                  {item?.title}
-                </Text>
 
-                {+item?.owner === +id && <Text>(You)</Text>}
+                <View style={{flexDirection: 'row'}}>
+                  <Text
+                    style={WoDetailsStyles.NoteSubjectView}
+                    numberOfLines={1}>
+                    {item?.title}
+                  </Text>
+                  <Text style={{marginLeft: 10}}>
+                    {+item?.owner === +id && <Text>(You)</Text>}
+                  </Text>
+                </View>
+                {/* <Text style={WoDetailsStyles.NoteSubjectView} numberOfLines={1}>
+                  {item?.title}
+                  <Text>{+item?.owner === +id && <Text>(You)</Text>}</Text>
+                </Text> */}
               </View>
 
               <View style={WoDetailsStyles.oneView}>
@@ -78,51 +118,27 @@ const NotesItem = ({
                     {moment(item?.date_created).format(YEARMONTHDATE.HHMMA)}
                   </Text>
                 </View>
-                <View>
-                  {lock ? (
-                    <View style={WoDetailsStyles.eventStyle} />
-                  ) : (
-                    <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
-                      <TouchableOpacity
-                        style={WoDetailsStyles.threeview}
-                        onPress={event =>
-                          handleOpenModal(item?.id, event.nativeEvent.pageY)
-                        }>
-                        <View>
-                          <Icon
-                            name={Strings.ELLIPSISVERTICAL}
-                            size={IconSizes.SMALL}
-                          />
-                        </View>
-                      </TouchableOpacity>
 
-                      {notesViewExpanded === true ? (
-                        <Icon
-                          name={Strings.CHEVRONDOWNOUTLINE}
-                          size={IconSizes.VERYSMALL}
-                          color={Colors.black2}
-                          style={WoDetailsStyles.itemExpandingView}
-                        />
-                      ) : (
-                        <Icon
-                          name={Strings.ARROWUP}
-                          size={IconSizes.VERYSMALL}
-                          color={Colors.black2}
-                          style={WoDetailsStyles.itemExpandingView}
-                        />
-                      )}
-                    </View>
-                  )}
-                </View>
+                {showDeleteIcon && (
+                  <TouchableOpacity onPress={() => handleDeletenote(item.id)}>
+                    <Icon
+                      name={'trash'}
+                      size={IconSizes.VERYSMALL}
+                      color={Colors.shadow}
+                    />
+                  </TouchableOpacity>
+                )}
               </View>
             </View>
           </View>
         </TouchableOpacity>
         {notesViewExpanded === true && (
-          <View>
+          <View style={{marginTop: 3}}>
             <View style={WoDetailsStyles.NotesDetailMainView}>
               {item?.content ? (
-                <Text style={WoDetailsStyles.NotesDetailTextView}>
+                <Text
+                  style={WoDetailsStyles.NotesDetailTextView}
+                  numberOfLines={3}>
                   {item?.content}
                 </Text>
               ) : (
@@ -135,7 +151,7 @@ const NotesItem = ({
         )}
       </View>
 
-      {lock ? (
+      {/* {lock ? (
         <View style={WoDetailsStyles.lineCenterView2}>
           <View style={WoDetailsStyles.lineViewNotes2} />
         </View>
@@ -143,7 +159,7 @@ const NotesItem = ({
         <View style={WoDetailsStyles.lineCenterView}>
           <View style={WoDetailsStyles.lineViewNotes(orientation)} />
         </View>
-      )}
+      )} */}
 
       {lock ? (
         <View />
@@ -161,6 +177,18 @@ const NotesItem = ({
           handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
         />
       )}
+
+      <NoteDeleteModal
+        props={() => setNoteDeleteModal(false)}
+        props3={noteDeleteModal}
+        when={when}
+        owner={item?.owner}
+        noteId={item?.id}
+        content={item?.content}
+        navigation={navigation}
+        params={params}
+        onClose={handleCloseModal}
+      />
     </View>
   );
 };
