@@ -574,8 +574,8 @@ export async function fetchDetails(techcode, workorder, customer) {
         longitude: details?.customers?.longitude || '',
         latitude: details?.customers?.latitude || '',
         address: {
-          street_1: details?.customers?.address || '',
-          street_2: details?.customers?.address2 || '',
+          street_1: customers?.address || '',
+          street_2: customers?.address2 || '',
           city: details?.customers?.city || '',
           state: details?.customers?.country || '',
           zip: details?.customers?.postal_code || '',
