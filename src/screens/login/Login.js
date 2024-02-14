@@ -34,7 +34,6 @@ import localdbStepChoice from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSte
 import { HandleModeChange } from '../../utils/OrientationChange';
 import  { resetPinCodeInternalStates, deleteUserPinCode } from '@haskkor/react-native-pincode';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const CompanyImg = '../../assets/Images/company.png';
 
@@ -57,32 +56,7 @@ const Login = ({ navigation }) => {
   
 
 
-  useEffect(()=>{
-    importData()
-     },[])
- 
- 
-     const importData = async () => {
-       try {
-         const keys = await AsyncStorage.getAllKeys();
-         const result = await AsyncStorage.multiGet(keys);
-         console.log(result); // Log the retrieved data to inspect its structure
-     
-         // Parse and log each item individually
-         result.forEach(item => {
-           try {
-             const parsedItem = JSON.parse(item[1]);
-             console.log(parsedItem);
-           } catch (error) {
-             console.error("Error parsing JSON:", error);
-           }
-         });
-       } catch (error) {
-         console.error("Error retrieving data from AsyncStorage:", error);
-       }
-     }
-
-
+  
   useEffect(() => {
     const getUserId = async () => {
       const user = await getUserFromStorageAsync(Strings.EMPID);
