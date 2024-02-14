@@ -429,7 +429,7 @@ export const WoDetailsStyles = StyleSheet.create({
     fontStyle: FontWeight.NORMAL,
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.details,
-    marginLeft: 10,
+    marginLeft: 5,
   },
   IconNoteView: {
     flex: 1,

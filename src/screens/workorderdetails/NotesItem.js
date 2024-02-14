@@ -11,11 +11,17 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import moment from 'moment';
 import NoteEditDeleteModal from '../notes/modals/NoteEditDeleteModal';
 import {WoDetailsStyles} from './WoDetailsStyles';
-import {FlexProps, IconSizes, YEARMONTHDATE} from '../../utils/Values';
+import {
+  FlexProps,
+  IconSizes,
+  JustifyContentProps,
+  YEARMONTHDATE,
+} from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import NoteDeleteModal from '../notes/modals/NoteDeteleModal';
+import {WINDOWWIDTH} from '../../utils/constants';
 
 const NotesItem = ({
   item,
@@ -194,8 +200,13 @@ const NotesItem = ({
 };
 const styles = StyleSheet.create({
   SelectedNote: {
-    padding: 20,
+    flex: 1,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignSelf: 'center',
+    padding: 8,
     backgroundColor: Colors.tochableColor,
+    width: (WINDOWWIDTH * 98) / 100,
+    borderRadius: 4,
   },
 });
 
