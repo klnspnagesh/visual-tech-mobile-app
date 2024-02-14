@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignSelf: 'center',
     padding: 10,
-    backgroundColor: Colors.tochableColor,
+    backgroundColor: '#E9EBEC',
     width: '98%',
     borderRadius: 4,
   },
