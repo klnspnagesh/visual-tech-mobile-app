@@ -157,7 +157,7 @@ const Workorderstyles = StyleSheet.create({
   },
   customerText: {
     fontSize: FontsValues.SMALL,
-    color: Colors.LibText,
+    color: Colors.black,
     letterSpacing: LettersSpacing.NORMAL,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     // borderBottomWidth: 1,
