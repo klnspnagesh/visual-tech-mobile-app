@@ -360,9 +360,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                         source={require('../../assets/Images/Union.png')}
                         style={WoDetailsStyles.newVectorIcon}
                       />
-                      <Text style={WoDetailsStyles.headerTextStyle2}>
-                        {Strings.DETAILS}
-                      </Text>
+                      <Text style={WoDetailsStyles.headerTextStyle2}>Info</Text>
                       <Icon
                         name={
                           !DetailsExpanded
