@@ -203,9 +203,9 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignSelf: 'center',
-    padding: 8,
+    padding: 10,
     backgroundColor: Colors.tochableColor,
-    width: (WINDOWWIDTH * 98) / 100,
+    width: '98%',
     borderRadius: 4,
   },
 });
