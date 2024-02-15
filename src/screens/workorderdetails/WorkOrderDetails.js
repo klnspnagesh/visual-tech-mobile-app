@@ -360,7 +360,9 @@ const WorkOrderDetails = ({route, navigation}) => {
                         source={require('../../assets/Images/Union.png')}
                         style={WoDetailsStyles.newVectorIcon}
                       />
-                      <Text style={WoDetailsStyles.headerTextStyle2}>Info</Text>
+                      <Text style={WoDetailsStyles.headerTextStyle2}>
+                        Details
+                      </Text>
                       <Icon
                         name={
                           !DetailsExpanded
@@ -764,15 +766,31 @@ const WorkOrderDetails = ({route, navigation}) => {
                   style={WoDetailsStyles.collapseHeaderView}>
                   <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                     <View style={WoDetailsStyles.Notes}>
-                      <Image
-                        source={require('../../assets/Images/EditIcon.png')}
-                        style={WoDetailsStyles.newPencilIcon}
-                      />
+                      <TouchableOpacity
+                        onPress={() => {
+                          SubNavigation({
+                            to: NOTES,
+                            params: {
+                              sono: sono,
+                              jobStatus: prevStatus,
+                              custNo: custNo,
+                              customerName: customerName,
+                              action: Strings.WORKORDERNOTE,
+                              navFalsey: true,
+                            },
+                            navigation: navigation,
+                          });
+                        }}>
+                        <Image
+                          source={require('../../assets/Images/EditIcon.png')}
+                          style={WoDetailsStyles.newPencilIcon}
+                        />
+                      </TouchableOpacity>
                       <View>
                         <Text style={WoDetailsStyles.collapseNotes}>
                           {Strings.NOTES} ({serviceOrderNotes?.length})
                         </Text>
-                        <TouchableOpacity
+                        {/* <TouchableOpacity
                           onPress={() => {
                             SubNavigation({
                               to: NOTES,
@@ -794,7 +812,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                           ) : (
                             ''
                           )}
-                        </TouchableOpacity>
+                        </TouchableOpacity> */}
                       </View>
                       <Icon
                         name={
