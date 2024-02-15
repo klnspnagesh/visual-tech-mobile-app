@@ -163,7 +163,7 @@ export default {
   WODETAILSADDITIONALFIELDS: 'Additional Fields',
   WODETAILSCOMMUNICATIONS: 'Communications',
   WODETAILSTECHNICIANS: 'Technicians',
-
+  WOEDITNOTE: 'Edit Note',
   WORKORDERNOTE: 'WORKORDER_NOTE',
   COMMUNICATION_TYPE: 'Communication Type',
   ARROWDOWN: 'chevron-down-outline',

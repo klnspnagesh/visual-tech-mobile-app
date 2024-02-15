@@ -1,5 +1,5 @@
 import React, {useEffect, useState, useCallback} from 'react';
-import {View, FlatList, Text, TouchableOpacity} from 'react-native';
+import {View, FlatList, Text, TouchableOpacity, StyleSheet} from 'react-native';
 import Strings from '../../utils/Strings';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
@@ -13,6 +13,10 @@ import {
   SearchDimensions,
   FontsFamily,
   NoteDifferentiation,
+  FontStyle,
+  FontWeight,
+  FontsValues,
+  alignProps,
 } from '../../utils/Values';
 import {useIsFocused} from '@react-navigation/native';
 import NoteSearchHeaderModal from './modals/NoteSearchHeaderModal';
@@ -20,6 +24,8 @@ import {getStatusColor} from '../../utils/StatusColors';
 import Search from '../workorder/search/Search';
 import {searchNotesFilter} from '../../utils/SearchUtils';
 import {getWorkFlowsAsync} from '../../services/WorkFlowService';
+import {ADDEDITNOTE} from '../../utils/constants';
+import {SubNavigation} from '../../navigation/SubNavigation';
 
 const Notes = ({route, navigation}) => {
   const {
@@ -30,6 +36,7 @@ const Notes = ({route, navigation}) => {
     jobStatus,
     selectedNoteId,
     action,
+    EsLintIssue,
   } = route.params;
   const [WoData, setWoData] = useState(null);
   const isFocused = useIsFocused();
@@ -48,8 +55,9 @@ const Notes = ({route, navigation}) => {
 
   const handleOpenModal = position => {
     setIconPosition(position);
-    setNotesSearchModalVisible(true);
+    setNotesSearchModalVisible(false);
   };
+  EsLintIssue && handleOpenModal(null);
 
   const handleCloseModal = () => {
     setNotesSearchModalVisible(false);
@@ -176,13 +184,26 @@ const Notes = ({route, navigation}) => {
               Notes ({noteList.length})
             </Text>
           </View>
+
           <TouchableOpacity
-            onPress={event => handleOpenModal(event.nativeEvent.pageY)}>
+            onPress={() => {
+              SubNavigation({
+                to: ADDEDITNOTE,
+                params: {
+                  ...route?.params,
+                  work_order_workflow_id,
+                  workorder_step_id,
+                  flag: true,
+                  action: action,
+                }, // Add flag: true to params
+                navigation: navigation,
+              });
+            }}>
             <View style={NotesStyles.iconViewTopMargin}>
               <Icon
-                name={Strings.ELLIPSISVERTICAL}
-                size={IconSizes.SMALL}
-                style={{color: Colors.black}}
+                name={Strings.ADDPLUS}
+                size={IconSizes.LARGE}
+                color={Colors.shadow}
               />
             </View>
           </TouchableOpacity>
@@ -190,12 +211,11 @@ const Notes = ({route, navigation}) => {
 
         <View style={NotesStyles.woView}>
           <View style={NotesStyles.direction}>
-            <Text style={NotesStyles.wotxtStyle}>
-              {Strings.WORKORDER3}
-              {sono}
+            <Text numberOfLines={1} style={styles.workOrderText}>
+              {`${Strings.WORKORDER3}${sono}`}
             </Text>
-            <Text numberOfLines={1} style={NotesStyles.custName}>
-              • {customerName}
+            <Text numberOfLines={1} style={styles.custHeaderText}>
+              {`  • ${customerName}`}
             </Text>
           </View>
           <View>
@@ -262,3 +282,32 @@ const Notes = ({route, navigation}) => {
 };
 
 export default Notes;
+
+const styles = StyleSheet.create({
+  custHeaderText: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontStyle: FontStyle.NORMAL,
+    fontWeight: FontWeight.WEIGHT_800,
+    color: Colors.INBLACK,
+    fontSize: FontsValues.SEMIMEDIUM,
+    width: 150,
+    display: 'flex',
+    flex: 0,
+    flexGrow: 0,
+    alignItems: alignProps.ITEMSCENTER,
+    marginTop: 5,
+    marginStart: 10,
+  },
+  workOrderText: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontStyle: FontStyle.NORMAL,
+    fontWeight: FontWeight.WEIGHT_800,
+    color: Colors.INBLACK,
+    fontSize: FontsValues.SEMIMEDIUM,
+    display: 'flex',
+    flex: 0,
+    flexGrow: 0,
+    alignItems: alignProps.ITEMSCENTER,
+    marginTop: 5,
+  },
+});

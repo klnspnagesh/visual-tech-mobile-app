@@ -881,6 +881,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                     when={handleDeletedNotePush}
                     isDetailsNotes={true}
                     handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
+                    numberOfLinesTwo={true}
                   />
                 )}
               />

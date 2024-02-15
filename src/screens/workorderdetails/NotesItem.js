@@ -5,24 +5,27 @@ import {
   TouchableOpacity,
   Image,
   StyleSheet,
-  ScrollView,
   Vibration,
 } from 'react-native';
+
 import Icon from 'react-native-vector-icons/Ionicons';
 import moment from 'moment';
 import NoteEditDeleteModal from '../notes/modals/NoteEditDeleteModal';
 import {WoDetailsStyles} from './WoDetailsStyles';
 import {
-  FlexProps,
+  newFigmaScreens,
   IconSizes,
   JustifyContentProps,
   YEARMONTHDATE,
+  IconNames,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
-import Strings from '../../utils/Strings';
-import {HandleModeChange} from '../../utils/OrientationChange';
+
 import NoteDeleteModal from '../notes/modals/NoteDeteleModal';
-import {WINDOWWIDTH} from '../../utils/constants';
+
+import {SubNavigation} from '../../navigation/SubNavigation';
+import {ADDEDITNOTE} from '../../utils/constants';
+import {useNavigation} from '@react-navigation/native';
 
 const NotesItem = ({
   item,
@@ -35,9 +38,10 @@ const NotesItem = ({
   when,
   isDetailsNotes,
   handleDetailsSelectedNoteId,
-  navigation,
+  numberOfLinesTwo,
+  EsLintIssue,
 }) => {
-  const [notesViewExpanded, setNotesViewExpanded] = useState(true);
+  const [notesViewExpanded] = useState(true);
   const [showDeleteIcon, setShowDeleteIcon] = useState(false);
   const [noteDeleteModal, setNoteDeleteModal] = React.useState(false);
   // const [notesViewExpanded, setNotesViewExpanded] = useState(false);
@@ -45,13 +49,14 @@ const NotesItem = ({
     useState(false);
   const [selectedItemId, setSelectedItemId] = useState('');
   const [iconPosition, setIconPosition] = useState(0);
-  let orientation = HandleModeChange();
+  const navigation = useNavigation();
+
   useEffect(() => {
     setSelectedItemId('');
     setNotesHistoryModalVisible(false);
   }, [refresh]);
 
-  const handleLongPress = item => {
+  const handleLongPress = item2 => {
     Vibration.vibrate(500);
     setShowDeleteIcon(true);
   };
@@ -71,6 +76,9 @@ const NotesItem = ({
     setIconPosition(position);
     setNotesHistoryModalVisible(true);
   };
+
+  EsLintIssue && handleOpenModal();
+
   const handleCloseModal = () => {
     setSelectedItemId('');
     setNotesHistoryModalVisible(false);
@@ -86,8 +94,23 @@ const NotesItem = ({
         <TouchableOpacity
           onLongPress={() => handleLongPress(item.id)}
           onPressOut={handlePressOut}
-          style={WoDetailsStyles.IconNoteView}
-          onPress={() => setNotesViewExpanded(!notesViewExpanded)}>
+          onPress={() => {
+            const {date_created, ...newItem} = item;
+            SubNavigation({
+              to: ADDEDITNOTE,
+              params: {
+                ...params,
+                item: newItem,
+                flag: false, // Add flag: true to params
+                isDetailsNotes: isDetailsNotes,
+                navigateTwoStop: true,
+                handleDetailsSelectedNoteId: handleDetailsSelectedNoteId,
+                newFigmaScreens: newFigmaScreens.NotesScreenVersion,
+                when: when,
+              },
+              navigation: navigation,
+            });
+          }}>
           <View style={WoDetailsStyles.IconNoteView}>
             <View style={WoDetailsStyles.threeiconsView}>
               <View style={WoDetailsStyles.oneView}>
@@ -101,13 +124,13 @@ const NotesItem = ({
                   color={Colors.shadow}
                 />
 
-                <View style={{flexDirection: 'row'}}>
+                <View style={styles.itemTitle}>
                   <Text
                     style={WoDetailsStyles.NoteSubjectView}
                     numberOfLines={1}>
                     {item?.title}
                   </Text>
-                  <Text style={{marginLeft: 10}}>
+                  <Text style={styles.itemYou}>
                     {+item?.owner === +id && <Text>(You)</Text>}
                   </Text>
                 </View>
@@ -128,7 +151,7 @@ const NotesItem = ({
                 {showDeleteIcon && (
                   <TouchableOpacity onPress={() => handleDeletenote(item.id)}>
                     <Icon
-                      name={'trash'}
+                      name={IconNames.TRASH}
                       size={IconSizes.VERYSMALL}
                       color={Colors.shadow}
                     />
@@ -137,24 +160,31 @@ const NotesItem = ({
               </View>
             </View>
           </View>
-        </TouchableOpacity>
-        {notesViewExpanded === true && (
-          <View style={{marginTop: 3}}>
-            <View style={WoDetailsStyles.NotesDetailMainView}>
-              {item?.content ? (
-                <Text
-                  style={WoDetailsStyles.NotesDetailTextView}
-                  numberOfLines={3}>
-                  {item?.content}
-                </Text>
-              ) : (
-                <Text style={WoDetailsStyles.NotesDetailTextView}>
-                  {item?.notes}
-                </Text>
-              )}
+
+          {notesViewExpanded === true && (
+            <View style={styles.custContentView}>
+              <View style={WoDetailsStyles.NotesDetailMainView}>
+                {item?.content ? (
+                  numberOfLinesTwo ? (
+                    <Text
+                      style={WoDetailsStyles.NotesDetailTextView}
+                      numberOfLines={2}>
+                      {item?.content}
+                    </Text>
+                  ) : (
+                    <Text style={WoDetailsStyles.NotesDetailTextView}>
+                      {item?.content}
+                    </Text>
+                  )
+                ) : (
+                  <Text style={WoDetailsStyles.NotesDetailTextView}>
+                    {item?.notes}
+                  </Text>
+                )}
+              </View>
             </View>
-          </View>
-        )}
+          )}
+        </TouchableOpacity>
       </View>
 
       {/* {lock ? (
@@ -199,6 +229,9 @@ const NotesItem = ({
   );
 };
 const styles = StyleSheet.create({
+  custContentView: {marginTop: 3},
+  itemYou: {marginLeft: 10},
+  itemTitle: {flexDirection: 'row'},
   SelectedNote: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
