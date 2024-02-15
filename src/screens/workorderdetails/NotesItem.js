@@ -6,6 +6,7 @@ import {
   Image,
   StyleSheet,
   ScrollView,
+  Vibration,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import moment from 'moment';
@@ -51,18 +52,17 @@ const NotesItem = ({
   }, [refresh]);
 
   const handleLongPress = item => {
-    console.log(item, 'line41');
+    Vibration.vibrate(500);
     setShowDeleteIcon(true);
   };
 
   const handlePressOut = () => {
-    setShowDeleteIcon(false);
+    setTimeout(() => {
+      setShowDeleteIcon(false);
+    }, 7000); // 10 seconds in milliseconds
   };
 
   const handleDeletenote = noteId => {
-    // Send noteId to delete function
-    // Close delete modal
-    console.log(noteId, 'line52');
     setNoteDeleteModal(true);
   };
 
@@ -85,7 +85,7 @@ const NotesItem = ({
         ]}>
         <TouchableOpacity
           onLongPress={() => handleLongPress(item.id)}
-          // onPressOut={handlePressOut}
+          onPressOut={handlePressOut}
           style={WoDetailsStyles.IconNoteView}
           onPress={() => setNotesViewExpanded(!notesViewExpanded)}>
           <View style={WoDetailsStyles.IconNoteView}>
