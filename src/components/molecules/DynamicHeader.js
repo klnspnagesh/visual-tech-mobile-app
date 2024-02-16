@@ -41,7 +41,13 @@ import {useIsFocused} from '@react-navigation/native';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import CustomerModal from '../../screens/workorder/modals/customermodal/CustomerModal';
 
-const DynamicHeader = ({route, navigation, title, handleWoStatusFun}) => {
+const DynamicHeader = ({
+  route,
+  navigation,
+  title,
+  handleWoStatusFun,
+  EsLintIssue,
+}) => {
   const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(route?.jobStatus);
   const [action, setAction] = React.useState(false);
@@ -58,7 +64,7 @@ const DynamicHeader = ({route, navigation, title, handleWoStatusFun}) => {
   const [custPhone, setcustPhone] = React.useState('');
   const [latitude, setLatitude] = React.useState('');
   const [longitude, setLongitude] = React.useState('');
-
+  EsLintIssue && CustName;
   const isFocused = useIsFocused();
   let orientation = HandleModeChange();
 

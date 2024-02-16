@@ -74,6 +74,7 @@ export const IconSizes = {
 };
 
 export const IconNames = {
+  BOOK: 'book',
   SCANOUTLINE: 'scan-outline',
   MICOUTLINE: 'mic-outline',
   CLOSE: 'close',
@@ -110,6 +111,8 @@ export const IconNames = {
 };
 export const FlexProps = {
   DIRECTIONROW: 'row',
+  FLEX: 'flex',
+  NONE: 'none',
 };
 
 export const AttachmentDimensions = {
@@ -278,3 +281,8 @@ export const MimeTypeEnum = {
 };
 
 export const base64Prefix = '/9j/';
+
+export const newFigmaScreens = {
+  //VTM-785 NewFigmaDesign: Individual Note View
+  NotesScreenVersion: '14.02.2023 Individual Note View',
+};
