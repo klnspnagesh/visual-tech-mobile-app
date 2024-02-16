@@ -63,13 +63,14 @@ export const NoteDeleteStyles = StyleSheet.create({
     borderRadius: 3,
   },
   ImageGalleryView: {
-    padding: paddingValues.PADDING_10,
+    // padding: paddingValues.PADDING_10,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.SPACEBETWEEN,
   },
   custdescTxtStyle: {
     letterSpacing: LettersSpacing.NORMAL,
     paddingHorizontal: paddingValues.PADDING_10,
+    marginTop: 10,
     color: Colors.black3,
     fontSize: FontsValues.SMALL,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
@@ -77,8 +78,8 @@ export const NoteDeleteStyles = StyleSheet.create({
   ImageGallerytxt: {
     paddingHorizontal: paddingValues.PADDING_5,
     color: Colors.black3,
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: FontsValues.SEMIMEDIUM,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: FontsValues.MEDIUM,
     marginTop: 10,
     marginLeft: 5,
   },
@@ -300,7 +301,7 @@ export const NoteDeleteStyles = StyleSheet.create({
   },
   buttonContainerView4: {
     flexDirection: FlexProps.DIRECTIONROW,
-    // marginTop: 15,
+    marginTop: 15,
     // marginBottom: 20,
   },
   buttonContainer4: {
