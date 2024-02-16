@@ -16,12 +16,13 @@ import { loginAsync } from '../../services/AuthService';
 /** Required for offline sync */
 import {
   getUserFromStorageAsync,
+  saveLoginTimeStampAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
 import CustomText from '../../components/atoms/CustomText';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
-import { FORGET_PASSWORD, Varaitions } from '../../utils/constants';
+import { FORGET_PASSWORD, TOKEN, TOKEN_EXP_TIME, Varaitions } from '../../utils/constants';
 import db from '../../sqlDatabase/SqliteMainDb';
 import NetInfo from '@react-native-community/netinfo';
 import {
@@ -68,7 +69,6 @@ const Login = ({ navigation }) => {
       setStoredCompanyId(company_Id);
     }
     getUserId()
-
   }, [])
 
  
@@ -174,10 +174,14 @@ const Login = ({ navigation }) => {
         setIsLoading(true);
         if (internetConnection) {
           const res = await loginAsync(username, password, companyId);
+          const timestamp = Date.now()
+          const timestampString = timestamp.toString()
           if (res.success === true) {
             await saveUserInLocalStorageAsync(true, Strings.PREAUTH);
+            await saveUserInLocalStorageAsync(res?.data?.tokenExpTime,TOKEN_EXP_TIME);
             await saveUserInLocalStorageAsync(password, Strings.PASWD);
             await saveUserInLocalStorageAsync(companyId, Strings.COMPANYID2);
+            await saveLoginTimeStampAsync(timestampString,Strings.LOGIN_TIME_STAMP);
             setisvalid(false);
             const jsonValue = res.data.techcode;
             await saveUserInLocalStorageAsync(isChecked, Strings.ISCHECKED);

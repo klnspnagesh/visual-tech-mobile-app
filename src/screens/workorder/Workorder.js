@@ -26,6 +26,7 @@ import NetInfo from '@react-native-community/netinfo';
 import SelectDateModal from './workorder/modals/SelectDateModal';
 import {FilterDate} from '../../utils/constants';
 
+
 const Workorder = ({navigation, route}) => {
   const [selectedStatus, setSelectedStatus] = useState([]);
   const [internetConnection, setinternetConnection] = React.useState(true);
@@ -47,6 +48,7 @@ const Workorder = ({navigation, route}) => {
     filterWorkOrdersByDateRange(startDate, endDate);
     setSelectDateModalVisible(false);
   };
+
 
   
   React.useEffect(() => {

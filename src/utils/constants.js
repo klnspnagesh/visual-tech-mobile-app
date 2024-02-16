@@ -9,6 +9,7 @@ export const CONTENT_TYPE = 'application/json';
 export const ACCEPT = 'application/json';
 export const EMP_NAME = 'EmpName';
 export const TOKEN = 'Token';
+export const TOKEN_EXP_TIME = 'Token_EPX,TIME';
 export const COFIRMATION_COMMUNICATION_TYPE =
   'Would you like to proceed with..';
 export const VC_ICON_SIZE = 25;

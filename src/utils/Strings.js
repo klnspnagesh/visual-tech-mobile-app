@@ -38,6 +38,7 @@ export default {
   PLEASEENTERVALIDCREDENTIALS: 'Please Enter Valid Credentials',
   COMPANYID: 'Company ID',
   COMPANYID2: 'companyId',
+  LOGIN_TIME_STAMP:"LOGIN_TIME_STAMP",
   ISCHECKED: 'isChecked',
   NINEPACK: 'ninepack',
   NONE: 'none',
