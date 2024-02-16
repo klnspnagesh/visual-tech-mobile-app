@@ -12,7 +12,7 @@ import PINCode, {
   resetPinCodeInternalStates,
   deleteUserPinCode,
 } from '@haskkor/react-native-pincode';
-import React, {useEffect} from 'react';
+import React, {useEffect, useState} from 'react';
 import LoginHeader from '../../components/organisms/LoginHeader';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
@@ -20,15 +20,22 @@ import LoginStyles from '../login/LoginStyles';
 import CustomText from '../../components/atoms/CustomText';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {
-  FontsFamily,
-  FontsValues,
-  JustifyContentProps,
-  alignProps,
-} from '../../utils/Values';
+  getUserFromStorageAsync,
+  getLoginTimeStampStorageAsync,
+} from '../../services/LocalStorage';
+import {JustifyContentProps, alignProps} from '../../utils/Values';
 import {useIsFocused} from '@react-navigation/native';
-import {WINDOWWIDTH} from '../../utils/constants';
+import {TOKEN, TOKEN_EXP_TIME} from '../../utils/constants';
+import {getRegenerateTokenLogin, loginAsync} from '../../services/AuthService';
+import {insertWorkFlowlistFn} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
+import {localdbStepSummary} from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
+import localdbStepChoice from '../../sqlDatabase/LocalDbComponents/DbWorkFlowStepChoice';
+import db from '../../sqlDatabase/SqliteMainDb';
+import {
+  maintenancequeries,
+  transactionqueries,
+} from '../../sqlDatabase/Script.json';
 
 const EnterPin = ({navigation}) => {
   const {
@@ -43,16 +50,15 @@ const EnterPin = ({navigation}) => {
   const [storedUser, setStoredUser] = React.useState('');
   const [storedPswd, setStoredPswd] = React.useState('');
   const [attempts, setAttempts] = React.useState(null);
+  const [timeStamp, setTimeStamp] = useState();
+  const [tokenAsync, setTokenAsync] = useState();
   const [storedCompanyId, setStoredCompanyId] = React.useState('');
   const isFocused = useIsFocused();
 
-  console.log(usePasswordLogin, hasPin);
   useEffect(() => {
     const backAction = () => {
       return true;
     };
-
-    console.log(hasPin, usePasswordLogin, 'enterpin');
 
     const backHandler = BackHandler.addEventListener(
       'hardwareBackPress',
@@ -66,17 +72,124 @@ const EnterPin = ({navigation}) => {
       const user = await getUserFromStorageAsync(Strings.EMPID);
       const pswd = await getUserFromStorageAsync('pswd');
       const company_Id = await getUserFromStorageAsync('companyId');
+      const token = await getUserFromStorageAsync(TOKEN);
+      const timeStampAsync = await getLoginTimeStampStorageAsync(
+        Strings.LOGIN_TIME_STAMP,
+      );
       setStoredPswd(pswd);
       setStoredCompanyId(company_Id);
       setStoredUser(user);
+      setTimeStamp(timeStampAsync);
+      setTokenAsync(token);
     };
     getUserId();
   }, []);
+
+  // const storedTimestamp = parseInt(timeStamp, 10)
+  // const currentTimestamp = Date.now();
+  //   const differenceInMilliseconds = currentTimestamp - storedTimestamp;
+  //   // const differenceInMinutes = differenceInMilliseconds / (1000 * 60);
+  //   const differenceInHours = differenceInMilliseconds / (1000 * 60 * 60)
+  // console.log(storedTimestamp,currentTimestamp,differenceInHours,"ani:::::::::::::::::")
+
+  // const getToken = async () => {
+  //   console.log('true')
+  //   const timeStampAsync = await getLoginTimeStampStorageAsync(Strings.LOGIN_TIME_STAMP)
+  //   const storedTimestamp = parseInt(timeStampAsync, 10)
+  //   const currentTimestamp = Date.now();
+
+  //   const differenceInMilliseconds = currentTimestamp - storedTimestamp;
+  //   const differenceInMinutes = differenceInMilliseconds / (1000 * 60);
+  // const differenceInHours = differenceInMilliseconds / (1000 * 60 * 60)
+  // console.log(storedTimestamp,currentTimestamp,differenceInHours,"ani:::::::::::::::::")
+  //   console.log(differenceInMinutes, "ani")
+  //   if (differenceInMinutes > 1) {
+  //     console.log('true chk')
+  //     await getRegenerateTokenLogin(tokenAsync)
+  //   }
+  // }
+
+  // const checkTokenExpiration = async () => {
+  //   try {
+  //     // Retrieve token expiry time from AsyncStorage
+  //     const tokenExpiryTime = getUserFromStorageAsync(TOKEN_EXP_TIME);
+  //     if (tokenExpiryTime) {
+  //        const currentTime = new Date().getTime();
+  //       const expiryTime = parseInt(tokenExpiryTime);
+  //       const threshold = 5 * 60 * 1000; // 5 minutes threshold before expiry
+  //       if (currentTime) {       //expiryTime - currentTime < threshold
+  //           // Token is about to expire, refresh it
+  //           const regeratedToken = getUserFromStorageAsync(TOKEN)
+  //           console.log(regeratedToken,"calledsdf")
+  //            return await getRegenerateTokenLogin(regeratedToken);       }     }
+  //            return true; // Token is not expired
+  //           } catch (error) {     console.error('Error checking token expiration:', error);
+  //           return false; // Unable to determine token expiration
+  //          } };
+
+  const createTable = async () => {
+    try {
+      await new Promise((resolve, reject) => {
+        db.transaction(tx => {
+          const executeQuery = query => {
+            return new Promise((resolveQuery, rejectQuery) => {
+              tx.executeSql(
+                query,
+                [],
+                (_, resultSet) => {
+                  resolveQuery();
+                },
+                (_, error) => {
+                  rejectQuery(error);
+                },
+              );
+            });
+          };
+
+          const queryPromises = [];
+
+          // Execute maintenance queries
+          maintenancequeries.forEach(query => {
+            queryPromises.push(executeQuery(query));
+          });
+
+          // Execute transaction queries
+          for (const query of transactionqueries) {
+            queryPromises.push(executeQuery(query));
+          }
+          // Wait for all queries to complete
+          Promise.all(queryPromises)
+            .then(() => {
+              insertWorkFlowlistFn();
+              localdbStepSummary();
+              localdbStepChoice();
+              resolve(); // Resolve the outer promise to indicate completion
+            })
+            .catch(error => {
+              reject(error); // Reject the outer promise if any query fails
+            });
+        });
+      });
+    } catch (error) {}
+  };
+
+  const refreshTokenFunction = async () => {
+    const user = await getUserFromStorageAsync(Strings.EMPID);
+    const pswd = await getUserFromStorageAsync('pswd');
+    const company_Id = await getUserFromStorageAsync('companyId');
+    if (user && pswd && company_Id) {
+      const res = await loginAsync(user, pswd, company_Id);
+      if (res.success === true) {
+        await createTable();
+      }
+    }
+  };
 
   const finishProcess = async () => {
     const hasPin = await hasUserSetPinCode();
     if (hasPin) {
       if (storedPswd && storedCompanyId) {
+        refreshTokenFunction();
         SubNavigation({
           to: 'Homepage',
           params: storedUser,
@@ -182,13 +295,13 @@ const EnterPin = ({navigation}) => {
           backgroundColor: 'white',
           color: '#fff !important',
         }}
-        styleMainContainer={{backgroundColor: 'white'}}
+        styleMainContainer={{backgroundColor: 'white', top: -10}}
         stylePinCodeCircle={{
           backgroundColor: 'black',
           height: 20,
           width: 20,
           borderRadius: 40,
-          top: -35,
+          top: -25,
         }}
         stylePinCodeTextButtonCircle={{fontSize: 30, fontWeight: '900'}}
         stylePinCodeTextSubtitle={{fontSize: 18, fontWeight: '300'}}
@@ -200,16 +313,11 @@ const EnterPin = ({navigation}) => {
         bottomLeftComponent={resetPin && LeftComponentCreatePassword}
         buttonDeleteText="Delete"
         iconButtonDeleteDisabled={true}
-        stylePinCodeColumnDeleteButton={{
-          top: 25,
-          color: 'black',
-        }}
+        stylePinCodeColumnDeleteButton={{top: 40, color: 'black'}}
         stylePinCodeDeleteButtonText={{
           color: 'red',
           fontSize: 16,
           fontWeight: '900',
-          letterSpacing: 0.8,
-          fontFamily: FontsFamily.SOFIAPROMEDIUM,
         }}
         titleEnter="Login passcode required"
         numbersButtonOverlayColor="white"
@@ -219,7 +327,7 @@ const EnterPin = ({navigation}) => {
         stylePinCodeColorTitle="black"
         stylePinCodeHiddenPasswordCircle="red"
         subtitleChoose=" "
-        stylePinCodeColumnButtons={{top: -60}}
+        stylePinCodeColumnButtons={{top: -55}}
         onFail={e => {
           handlefailed(e);
         }}
@@ -227,7 +335,12 @@ const EnterPin = ({navigation}) => {
         stylePinCodeColorSubtitleError="black"
         stylePinCodeColorTitleError="black"
         maxAttempts={5}
+        subtitleError="Invalid Pin. Please try again.3 Remaining"
       />
+
+      <View style={styles.Service}>
+        <CustomText txtStyle={LoginStyles.copyright} text={Strings.COPYRIGHT} />
+      </View>
     </View>
   );
 };
@@ -238,24 +351,25 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#F5FCFF',
-    // position: 'relative',
+    position: 'relative',
   },
 
   LeftComponentMainView: {
-    // justifyContent: JustifyContentProps.CONTENTCENTER,
-    // alignItems: alignProps.ITEMSCENTER,
-    flex: 1,
-
-    // display: 'flex',
-
-    // top: -16,
-    // width: 150,
-    // right: 80,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    display: 'flex',
+    top: 20,
+    width: 150,
+    right: -40,
   },
 
   LeftComponentText: {
     fontSize: 16,
     fontWeight: '900',
     color: 'black',
+  },
+
+  Service: {
+    marginTop: 15,
   },
 });

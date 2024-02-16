@@ -74,8 +74,8 @@ const PinLogin = ({ navigation }) => {
                 finishProcess={finishProcess}
                 endProcessFunction={(e)=>{handlePin(e)}}
                 stylePinCodeButtonCircle={{ borderColor: 'black', borderWidth: 1, backgroundColor: 'white' ,color:'#fff'}}
-                styleMainContainer={{ backgroundColor: 'white' }}
-                stylePinCodeCircle={{ backgroundColor: 'black', height: 20, width: 20, borderRadius: 40 ,top:-35}}
+                styleMainContainer={{ backgroundColor: 'white',top:-10 }}
+                stylePinCodeCircle={{ backgroundColor: 'black', height: 20, width: 20, borderRadius: 40 ,top:-25}}
                 stylePinCodeTextButtonCircle={{ fontSize: 30, fontWeight: '900' }}
                 stylePinCodeTextSubtitle={{ fontSize: 18, fontWeight: '300' }}
                 stylePinCodeTextTitle={{ fontSize: 25, fontWeight: '500', marginBottom: 0 }}
@@ -93,7 +93,7 @@ const PinLogin = ({ navigation }) => {
                 stylePinCodeColorTitle='black'
                 stylePinCodeHiddenPasswordCircle='red'
                 subtitleChoose=' '
-                stylePinCodeColumnButtons={{top:-60}}   
+                stylePinCodeColumnButtons={{top:-55}}   
                 stylePinCodeColorSubtitleError='black'
                 stylePinCodeColorTitleError='black'       
             />
