@@ -87,6 +87,7 @@ const WorkFlowSteps = ({
   jobStatus,
   itemEquipmets,
 }) => {
+  console.log(item, 'totalsteps');
   const noteStateTriggerEditPush = newState => {
     setworkflownotes(newState?.notes?.workorder_workflow_step_notes);
     setlocaldbnotes(newState?.notes?.workorder_workflow_step_notes);
@@ -506,6 +507,7 @@ const WorkFlowSteps = ({
             choice_result: inputFrom === 'dropdown' ? addInput : '',
           });
         }
+        console.log(inputitem, 'linetest');
         db.transaction(tx => {
           tx.executeSql(
             'UPDATE work_order_step set content_note= ? , choice_result=? WHERE work_order_step_id = ?',
