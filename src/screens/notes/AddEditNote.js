@@ -366,6 +366,7 @@ const AddEditNote = ({navigation, route}) => {
         noteId={item?.id}
         content={item?.content}
         navigation={navigation}
+        navBack={true}
       />
     </SafeAreaView>
   );
