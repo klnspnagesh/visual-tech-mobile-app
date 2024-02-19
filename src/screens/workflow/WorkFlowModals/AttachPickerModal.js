@@ -21,6 +21,7 @@ import Loader from '../../../utils/Loader';
 
 import insertattachmentlistFn from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {Image, Video} from 'react-native-compressor';
+import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
 // import RNFetchBlob from 'rn-fetch-blob';
 // import {compressImagefun} from '../../../components/organisms/CompressFunction';
 // import Loginstyles from '../../login/LoginStyles';
@@ -82,7 +83,7 @@ const AttachPickerModal = ({
   const PostAttachmentMedia = async (item, companyId) => {
     setLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
-
+    const internet = await InternetConnectionCheck();
     let base64Content = '';
     let base64Content_original = '';
     let compressedUri = '';
@@ -144,10 +145,22 @@ const AttachPickerModal = ({
       workorder_step: selectedStep?.workorder_step_id,
       content_original: base64Content_original,
     };
-
-    const res = await PostAttachMediaAsync(inpObj);
-    if (res.success) {
-      mediapicker === 'true' && handleMediaImg(res?.data?.attachment);
+    if (internet) {
+      const res = await PostAttachMediaAsync(inpObj);
+      if (res.success) {
+        mediapicker === 'true' && handleMediaImg(res?.data?.attachment);
+        handleimg({
+          thumbnail: `data:${inpObj.file_type};base64,${inpObj.content}`,
+          thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content_original}`,
+          'thumbnail-name': inpObj.filename,
+          filename: inpObj.filename,
+          file_path: item.fileCopyUri,
+        });
+        setLoading(false);
+        closeModal();
+      }
+    } else {
+      mediapicker === 'true' && handleMediaImg(inpObj);
       handleimg({
         thumbnail: `data:${inpObj.file_type};base64,${inpObj.content}`,
         thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content_original}`,

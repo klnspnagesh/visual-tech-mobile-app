@@ -43,6 +43,8 @@ import {
   deleteUserPinCode,
 } from '@haskkor/react-native-pincode';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
+import {Checkbox} from 'react-native-paper';
+import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 
 const CompanyImg = '../../assets/Images/company.png';
 
@@ -94,6 +96,15 @@ const Login = ({navigation}) => {
   NetInfo.fetch().then(state => {
     setinternetConnection(state.isConnected);
   });
+
+  const connectionCheck = React.useCallback(async () => {
+    const network = await InternetConnectionCheck();
+    setinternetConnection(network);
+  }, []);
+
+  React.useEffect(() => {
+    connectionCheck();
+  }, [connectionCheck]);
 
   const createTable = async () => {
     try {
@@ -324,6 +335,8 @@ const Login = ({navigation}) => {
               )}
 
               {/* <View style={[LoginStyles.rememberView, LoginStyles.checkBoxView]}>
+              <View
+                style={[LoginStyles.rememberView, LoginStyles.checkBoxView]}>
                 <CustomText
                   txtStyle={LoginStyles.remembertxt}
                   text={Strings.REMEMBERME}
