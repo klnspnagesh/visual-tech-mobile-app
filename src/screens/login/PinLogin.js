@@ -75,10 +75,10 @@ const PinLogin = ({ navigation }) => {
                 endProcessFunction={(e)=>{handlePin(e)}}
                 stylePinCodeButtonCircle={{ borderColor: 'black', borderWidth: 1, backgroundColor: 'white' ,color:'#fff'}}
                 styleMainContainer={{ backgroundColor: 'white',top:-10 }}
-                stylePinCodeCircle={{ backgroundColor: 'black', height: 20, width: 20, borderRadius: 40 ,top:-25}}
+                stylePinCodeCircle={{ backgroundColor: 'black', height: 20, width: 20, borderRadius: 40 ,top:-25,marginLeft:5}}
                 stylePinCodeTextButtonCircle={{ fontSize: 30, fontWeight: '900' }}
                 stylePinCodeTextSubtitle={{ fontSize: 18, fontWeight: '300' }}
-                stylePinCodeTextTitle={{ fontSize: 25, fontWeight: '500', marginBottom: 0 }}
+                stylePinCodeTextTitle={{ fontSize: 25, fontWeight: '500' }}
                 // bottomLeftComponent={LeftComponent}
                 buttonDeleteText='Delete'
                 iconButtonDeleteDisabled={true}

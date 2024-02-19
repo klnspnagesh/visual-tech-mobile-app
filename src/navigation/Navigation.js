@@ -70,7 +70,7 @@ const AuthStack = () => {
   const state = UseAppContext()
   const { hasPin, usePasswordLogin } = state
   
-  console.log(hasPin,usePasswordLogin,"nav")
+
 
   return (
     <Stack.Navigator>

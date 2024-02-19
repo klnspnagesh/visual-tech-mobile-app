@@ -32,7 +32,6 @@ const LogoutModal = ({ handlePswdModal, handleModal, navigation, when }) => {
   const { handleCloseLogoutModal, hasPin, handleHideResetPin ,usePasswordLogin} = state
 
 
-console.log(usePasswordLogin,"<<<<>>>>>>")
 
   const logoutFun = () => {
     if (hasPin && usePasswordLogin ) {
