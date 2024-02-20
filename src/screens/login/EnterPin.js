@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, TouchableOpacity, StatusBar, Image, BackHandler, Dimensions } from 'react-native'
+import { StyleSheet, Text, View, TouchableOpacity, StatusBar,  BackHandler, Dimensions } from 'react-native'
 import PINCode, { hasUserSetPinCode, resetPinCodeInternalStates, deleteUserPinCode } from '@haskkor/react-native-pincode';
 import React, { useEffect, useState } from 'react'
 import LoginHeader from '../../components/organisms/LoginHeader'
@@ -9,22 +9,21 @@ import CustomText from '../../components/atoms/CustomText';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { getUserFromStorageAsync, getLoginTimeStampStorageAsync } from '../../services/LocalStorage';
-import { JustifyContentProps, alignProps } from '../../utils/Values';
 import { useIsFocused } from '@react-navigation/native';
-import { TOKEN, TOKEN_EXP_TIME } from '../../utils/constants';
-import { getRegenerateTokenLogin, loginAsync } from '../../services/AuthService';
+import { TOKEN } from '../../utils/constants';
+import { loginAsync } from '../../services/AuthService';
 import { insertWorkFlowlistFn } from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import { localdbStepSummary } from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import localdbStepChoice from '../../sqlDatabase/LocalDbComponents/DbWorkFlowStepChoice';
 import db from '../../sqlDatabase/SqliteMainDb';
-import maintenancequeries from '../../sqlDatabase/Script.json'
+import {transactionqueries,maintenancequeries} from '../../sqlDatabase/Script.json';
 
 
 
 
 
 const EnterPin = ({ navigation }) => {
-  const { handleClearPassword, handleShowResetPin, resetPin, handleUsePasswordLogin, handleUsePasswordLoginHide, hasPin, usePasswordLogin } = UseAppContext()
+  const { handleClearPassword, handleShowResetPin, resetPin, handleUsePasswordLogin, handleUsePasswordLoginHide} = UseAppContext()
   const [storedUser, setStoredUser] = React.useState('');
   const [storedPswd, setStoredPswd] = React.useState('');
   const [attempts, setAttempts] = React.useState(null);
@@ -226,6 +225,7 @@ const EnterPin = ({ navigation }) => {
     if (e === 1) {
       handleShowResetPin()
     } if (e === 2) {
+      console.log('2 attempts')
     } else if (e >= 3) {
       handleUsePasswordLoginHide()
       handleClearPassword()
@@ -246,15 +246,15 @@ const EnterPin = ({ navigation }) => {
     }
   }
 
-  const handleReset = async () => {
-    await clearPin()
-    handleClearPassword()
-    SubNavigation({
-      to: 'Login',
-      params: storedUser,
-      navigation: navigation,
-    });
-  }
+  // const handleReset = async () => {
+  //   await clearPin()
+  //   handleClearPassword()
+  //   SubNavigation({
+  //     to: 'Login',
+  //     params: storedUser,
+  //     navigation: navigation,
+  //   });
+  // }
 
 
 
