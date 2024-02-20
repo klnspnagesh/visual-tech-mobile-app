@@ -6,6 +6,7 @@ import {
   StatusBar,
   Image,
   BackHandler,
+  Dimensions,
 } from 'react-native';
 import PINCode, {
   hasUserSetPinCode,
@@ -293,7 +294,7 @@ const EnterPin = ({navigation}) => {
           borderColor: 'black',
           borderWidth: 1,
           backgroundColor: 'white',
-          color: '#fff !important',
+          color: '#fff',
         }}
         styleMainContainer={{backgroundColor: 'white', top: -10}}
         stylePinCodeCircle={{
@@ -302,14 +303,11 @@ const EnterPin = ({navigation}) => {
           width: 20,
           borderRadius: 40,
           top: -25,
+          marginLeft: 5,
         }}
         stylePinCodeTextButtonCircle={{fontSize: 30, fontWeight: '900'}}
         stylePinCodeTextSubtitle={{fontSize: 18, fontWeight: '300'}}
-        stylePinCodeTextTitle={{
-          fontSize: 25,
-          fontWeight: '500',
-          marginBottom: 0,
-        }}
+        stylePinCodeTextTitle={{fontSize: 25, fontWeight: '500'}}
         bottomLeftComponent={resetPin && LeftComponentCreatePassword}
         buttonDeleteText="Delete"
         iconButtonDeleteDisabled={true}
@@ -335,7 +333,9 @@ const EnterPin = ({navigation}) => {
         stylePinCodeColorSubtitleError="black"
         stylePinCodeColorTitleError="black"
         maxAttempts={5}
-        subtitleError="Invalid Pin. Please try again.3 Remaining"
+        subtitleError={`Invalid Pin. Please try again.${
+          3 - attempts
+        } Remaining`}
       />
 
       <View style={styles.Service}>
@@ -355,12 +355,12 @@ const styles = StyleSheet.create({
   },
 
   LeftComponentMainView: {
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
     display: 'flex',
-    top: 20,
-    width: 150,
-    right: -40,
+    justifyContent: 'center',
+    flexDirection: 'row',
+    top: Dimensions.get('screen').height / 40,
+    width: 200,
+    marginLeft: '12%',
   },
 
   LeftComponentText: {
