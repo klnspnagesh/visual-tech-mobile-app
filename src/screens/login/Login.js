@@ -22,7 +22,7 @@ import {
 import CustomText from '../../components/atoms/CustomText';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
-import { FORGET_PASSWORD,TOKEN_EXP_TIME, Varaitions } from '../../utils/constants';
+import { FORGET_PASSWORD, TOKEN, TOKEN_EXP_TIME, Varaitions } from '../../utils/constants';
 import db from '../../sqlDatabase/SqliteMainDb';
 import NetInfo from '@react-native-community/netinfo';
 import {
