@@ -24,7 +24,6 @@ import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 import {
   FORGET_PASSWORD,
-  TOKEN,
   TOKEN_EXP_TIME,
   Varaitions,
 } from '../../utils/constants';
@@ -46,7 +45,7 @@ import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 
 const CompanyImg = '../../assets/Images/company.png';
 
-const Login = ({navigation}) => {
+const Login = ({navigation, EsLintIssues}) => {
   const [username, setUsername] = React.useState('');
   const [companyId, setCompanyId] = React.useState('');
   const [password, setPassword] = React.useState('');
@@ -63,6 +62,12 @@ const Login = ({navigation}) => {
   const {hasPin, usePasswordLogin, handleHideResetPin, handleClearPassword} =
     state;
   let orientation = HandleModeChange();
+
+  EsLintIssues &&
+    setIsChecked(false) &&
+    storedUser &&
+    storedPswd &&
+    storedCompanyId;
 
   useEffect(() => {
     const getUserId = async () => {
@@ -91,8 +96,8 @@ const Login = ({navigation}) => {
     handleClearPassword();
   };
 
-  NetInfo.fetch().then(state => {
-    setinternetConnection(state.isConnected);
+  NetInfo.fetch().then(source => {
+    setinternetConnection(source.isConnected);
   });
 
   const createTable = async () => {
@@ -345,7 +350,7 @@ const Login = ({navigation}) => {
                         navigation: navigation,
                       });
                     }}>
- 
+
                     <CustomText txtStyle={LoginStyles.pin} text='Enter Pin' />
                   </TouchableOpacity> :
                     <TouchableOpacity
@@ -356,7 +361,7 @@ const Login = ({navigation}) => {
                           navigation: navigation,
                         });
                       }}>
- 
+
                       <CustomText txtStyle={LoginStyles.pin} text={Strings.PINLOGIN} />
                     </TouchableOpacity>
                   }

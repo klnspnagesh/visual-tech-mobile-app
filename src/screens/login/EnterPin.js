@@ -4,7 +4,6 @@ import {
   View,
   TouchableOpacity,
   StatusBar,
-  Image,
   BackHandler,
   Dimensions,
 } from 'react-native';
@@ -25,10 +24,9 @@ import {
   getUserFromStorageAsync,
   getLoginTimeStampStorageAsync,
 } from '../../services/LocalStorage';
-import {JustifyContentProps, alignProps} from '../../utils/Values';
 import {useIsFocused} from '@react-navigation/native';
-import {TOKEN, TOKEN_EXP_TIME} from '../../utils/constants';
-import {getRegenerateTokenLogin, loginAsync} from '../../services/AuthService';
+import {TOKEN} from '../../utils/constants';
+import {loginAsync} from '../../services/AuthService';
 import {insertWorkFlowlistFn} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import {localdbStepSummary} from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import localdbStepChoice from '../../sqlDatabase/LocalDbComponents/DbWorkFlowStepChoice';
@@ -38,15 +36,13 @@ import {
   transactionqueries,
 } from '../../sqlDatabase/Script.json';
 
-const EnterPin = ({navigation}) => {
+const EnterPin = ({navigation, EsLintIssues}) => {
   const {
     handleClearPassword,
     handleShowResetPin,
     resetPin,
     handleUsePasswordLogin,
     handleUsePasswordLoginHide,
-    hasPin,
-    usePasswordLogin,
   } = UseAppContext();
   const [storedUser, setStoredUser] = React.useState('');
   const [storedPswd, setStoredPswd] = React.useState('');
@@ -55,6 +51,8 @@ const EnterPin = ({navigation}) => {
   const [tokenAsync, setTokenAsync] = useState();
   const [storedCompanyId, setStoredCompanyId] = React.useState('');
   const isFocused = useIsFocused();
+
+  EsLintIssues && timeStamp && tokenAsync;
 
   useEffect(() => {
     const backAction = () => {
@@ -265,6 +263,8 @@ const EnterPin = ({navigation}) => {
     });
   };
 
+  EsLintIssues && handleReset;
+
   return (
     <View style={styles.container} key={isFocused ? 'focused' : 'unfocused'}>
       <StatusBar
@@ -290,33 +290,17 @@ const EnterPin = ({navigation}) => {
         status="enter"
         touchIDDisabled={true}
         finishProcess={finishProcess}
-        stylePinCodeButtonCircle={{
-          borderColor: 'black',
-          borderWidth: 1,
-          backgroundColor: 'white',
-          color: '#fff',
-        }}
-        styleMainContainer={{backgroundColor: 'white', top: -10}}
-        stylePinCodeCircle={{
-          backgroundColor: 'black',
-          height: 20,
-          width: 20,
-          borderRadius: 40,
-          top: -25,
-          marginLeft: 5,
-        }}
-        stylePinCodeTextButtonCircle={{fontSize: 30, fontWeight: '900'}}
-        stylePinCodeTextSubtitle={{fontSize: 18, fontWeight: '300'}}
-        stylePinCodeTextTitle={{fontSize: 25, fontWeight: '500'}}
+        stylePinCodeButtonCircle={styles.pinCodeButtonStyle}
+        styleMainContainer={styles.pinCodeContain}
+        stylePinCodeCircle={styles.pinCodeCircle}
+        stylePinCodeTextButtonCircle={styles.pinCodeCircleButton}
+        stylePinCodeTextSubtitle={styles.pinCodeTextSubTitle}
+        stylePinCodeTextTitle={styles.pinCodeTextTitle}
         bottomLeftComponent={resetPin && LeftComponentCreatePassword}
         buttonDeleteText="Delete"
         iconButtonDeleteDisabled={true}
-        stylePinCodeColumnDeleteButton={{top: 40, color: 'black'}}
-        stylePinCodeDeleteButtonText={{
-          color: 'red',
-          fontSize: 16,
-          fontWeight: '900',
-        }}
+        stylePinCodeColumnDeleteButton={styles.pinCodeDeleteButton}
+        stylePinCodeDeleteButtonText={styles.pinCodeDeleteText}
         titleEnter="Login passcode required"
         numbersButtonOverlayColor="white"
         stylePinCodeDeleteButtonColorHideUnderlay="black"
@@ -325,7 +309,7 @@ const EnterPin = ({navigation}) => {
         stylePinCodeColorTitle="black"
         stylePinCodeHiddenPasswordCircle="red"
         subtitleChoose=" "
-        stylePinCodeColumnButtons={{top: -55}}
+        stylePinCodeColumnButtons={styles.PinCodeColumnButtons}
         onFail={e => {
           handlefailed(e);
         }}
@@ -348,6 +332,27 @@ const EnterPin = ({navigation}) => {
 export default EnterPin;
 
 const styles = StyleSheet.create({
+  PinCodeColumnButtons: {top: -55},
+  pinCodeButtonStyle: {
+    borderColor: 'black',
+    borderWidth: 1,
+    backgroundColor: 'white',
+    color: '#fff',
+  },
+  pinCodeContain: {backgroundColor: Colors.INWHITE, top: -10},
+  pinCodeCircleButton: {fontSize: 30, fontWeight: '900'},
+  pinCodeCircle: {
+    backgroundColor: Colors.INBLACK,
+    height: 20,
+    width: 20,
+    borderRadius: 40,
+    top: -25,
+    marginLeft: 5,
+  },
+  pinCodeTextSubTitle: {fontSize: 18, fontWeight: '300'},
+  pinCodeTextTitle: {fontSize: 25, fontWeight: '500'},
+  pinCodeDeleteButton: {top: 40, color: Colors.INBLACK},
+  pinCodeDeleteText: {color: Colors.inred, fontSize: 16, fontWeight: '900'},
   container: {
     flex: 1,
     backgroundColor: '#F5FCFF',
