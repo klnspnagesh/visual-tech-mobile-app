@@ -1,12 +1,8 @@
 import {
   StyleSheet,
-  Text,
   View,
-  TouchableOpacity,
   StatusBar,
-  BackHandler,
-  Dimensions,
-} from 'react-native';
+  BackHandler,Dimensions} from 'react-native';
 import PINCode, {
   hasUserSetPinCode,
   resetPinCodeInternalStates,
@@ -35,6 +31,7 @@ import {
   maintenancequeries,
   transactionqueries,
 } from '../../sqlDatabase/Script.json';
+import EnterPinLeftComponent from './EnterPinLeftComponent';
 
 const EnterPin = ({navigation, EsLintIssues}) => {
   const {
@@ -207,26 +204,7 @@ const EnterPin = ({navigation, EsLintIssues}) => {
     handleClearPassword();
   };
 
-  const LeftComponentCreatePassword = () => {
-    return (
-      <View style={styles.LeftComponentMainView}>
-        <TouchableOpacity
-          onPress={() => {
-            handleUsePasswordLogin();
-            handleClearPassword();
-            setTimeout(() => {
-              SubNavigation({
-                to: 'Login',
-                params: storedUser,
-                navigation: navigation,
-              });
-            }, 1000);
-          }}>
-          <Text style={styles.LeftComponentText}>Use Password Login</Text>
-        </TouchableOpacity>
-      </View>
-    );
-  };
+
 
   const handleErrorAttempts = e => {
     if (e === 1) {
@@ -274,17 +252,6 @@ const EnterPin = ({navigation, EsLintIssues}) => {
       />
       <LoginHeader />
 
-      {/* still in conformation  */}
-      {/* {resetPin &&
-        (<View style={{ position: 'absolute', top: 275, zIndex: 100, right: 5 }}>
-          <TouchableOpacity onPress={() => { handleReset() }}>
-            <Image
-              source={require('../../assets/Images/lock_reset.png')}
-              style={{ height: 30, width: 30 }}
-              resizeMode='contain'
-            />
-          </TouchableOpacity>
-        </View>)} */}
 
       <PINCode
         status="enter"
@@ -296,7 +263,6 @@ const EnterPin = ({navigation, EsLintIssues}) => {
         stylePinCodeTextButtonCircle={styles.pinCodeCircleButton}
         stylePinCodeTextSubtitle={styles.pinCodeTextSubTitle}
         stylePinCodeTextTitle={styles.pinCodeTextTitle}
-        bottomLeftComponent={resetPin && LeftComponentCreatePassword}
         buttonDeleteText="Delete"
         iconButtonDeleteDisabled={true}
         stylePinCodeColumnDeleteButton={styles.pinCodeDeleteButton}
@@ -321,6 +287,17 @@ const EnterPin = ({navigation, EsLintIssues}) => {
           3 - attempts
         } Remaining`}
       />
+
+<View style={styles.LeftComponentMainView}>
+{resetPin && (
+        <EnterPinLeftComponent
+        navigation={navigation}
+        handleClearPassword={handleClearPassword}
+        handleUsePasswordLogin={handleUsePasswordLogin}
+        storedUser={storedUser}
+        />
+        )}
+      </View>
 
       <View style={styles.Service}>
         <CustomText txtStyle={LoginStyles.copyright} text={Strings.COPYRIGHT} />
@@ -360,21 +337,15 @@ const styles = StyleSheet.create({
   },
 
   LeftComponentMainView: {
-    display: 'flex',
-    justifyContent: 'center',
-    flexDirection: 'row',
-    top: Dimensions.get('screen').height / 40,
-    width: 200,
-    marginLeft: '12%',
-  },
-
-  LeftComponentText: {
-    fontSize: 16,
-    fontWeight: '900',
-    color: 'black',
+    display:'flex',
+     justifyContent:'center',
+     alignItems:'center',
+     position:'absolute',
+    bottom:Dimensions.get('screen').width / 4.1,
+    left:Dimensions.get('screen').width / 25,
   },
 
   Service: {
-    marginTop: 15,
+    marginTop: 10,
   },
 });
