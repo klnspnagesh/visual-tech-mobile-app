@@ -250,7 +250,6 @@ export const getDownloadData = async (user, sono) => {
       Authorization: `Bearer ${token}`,
     };
     const url = DEV_NINEPACK_URL + `/workorder/downLoadData/${user}/${sono}`;
-
     const res = await RNFetchBlob.config({
       trusty: true,
     })

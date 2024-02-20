@@ -1,4 +1,5 @@
 export default {
+  inred: 'red',
   blue: 'blue',
   eaeaea: '#eaeaea',
   D2D6D3: '#d2d6d3',

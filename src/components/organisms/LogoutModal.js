@@ -10,9 +10,12 @@ import {
 import Colors from '../../utils/Colors';
 import {
   ChangePswdModal,
+  FlexProps,
   FontsFamily,
   FontsValues,
+  JustifyContentProps,
   LettersSpacing,
+  alignProps,
   paddingValues,
 } from '../../utils/Values';
 import CustomText from '../atoms/CustomText';
@@ -79,12 +82,7 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
                   />
                 </View>
 
-                <View
-                  style={{
-                    flex: 1,
-                    marginTop: 13,
-                    alignItems: 'center',
-                  }}>
+                <View style={styles.logoutView}>
                   <CustomText
                     txtStyle={styles.SubtitleLogout}
                     text={Strings.SUBTITLELOGOUT}
@@ -119,10 +117,11 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
 export default LogoutModal;
 
 const styles = StyleSheet.create({
+  logoutView: {flex: 1, marginTop: 13, alignItems: alignProps.ITEMSCENTER},
   modalfirst: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.modalbgColor,
   },
 
@@ -132,7 +131,7 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
     marginTop: 10,
-    textAlign: 'center',
+    textAlign: alignProps.ITEMSCENTER,
   },
 
   SubtitleLogout: {
@@ -140,7 +139,7 @@ const styles = StyleSheet.create({
     letterSpacing: LettersSpacing.EMSMALLWide,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: Colors.gray1,
-    textAlign: 'center',
+    textAlign: alignProps.ITEMSCENTER,
   },
 
   pswdmodalView: {
@@ -160,16 +159,16 @@ const styles = StyleSheet.create({
   },
   centeredView: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
   },
   customButton: {
     width: '90%',
-    alignSelf: 'center',
+    alignSelf: alignProps.ITEMSCENTER,
     backgroundColor: Colors.blue7,
     height: 20,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
   },
   buttonText: {
@@ -181,10 +180,10 @@ const styles = StyleSheet.create({
   },
 
   ConformCancelMainView: {
-    display: 'flex',
-    justifyContent: 'space-evenly',
-    alignItems: 'center',
-    flexDirection: 'row',
+    display: FlexProps.FLEX,
+    justifyContent: JustifyContentProps.SPACEEVENLY,
+    alignItems: alignProps.ITEMSCENTER,
+    flexDirection: FlexProps.DIRECTIONROW,
     position: 'absolute',
     borderTopColor: 'rgb(194,194,194)',
     borderTopWidth: 1,
@@ -206,7 +205,7 @@ const styles = StyleSheet.create({
 
   ConformCancelText: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    textAlign: 'center',
+    textAlign: alignProps.ITEMSCENTER,
     fontSize: 17,
   },
 });
