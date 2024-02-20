@@ -7,6 +7,7 @@ import {
   SafeAreaView,
   StyleSheet,
   Dimensions,
+  Alert,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -74,8 +75,7 @@ const AddEditNote = ({navigation, route}) => {
   const [noteCannotBeSavedModal, setNoteCannotBeSavedModal] =
     React.useState(false);
   const [noteLoading, setNoteLoading] = React.useState(false);
-  console.log('NewLogger route?.params?.jobStatus', route?.params?.jobStatus);
-  console.log('NewLogger prevStatus', prevStatus);
+
   const getWorkOrdersDetails = React.useCallback(async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await getWorkorderDetailsasync(sono, user, custNo);
@@ -159,14 +159,19 @@ const AddEditNote = ({navigation, route}) => {
             success: true,
           };
         } else {
-          const requestBody = {
-            note: discription,
-            title: title,
-            technician: user,
-          };
-          // Edit note
-
-          res = await editWONotesAsync(user, sono, item.id, requestBody);
+          if (discription !== item.content) {
+            const requestBody = {
+              note: discription,
+              title: title,
+              technician: user,
+            };
+            res = await editWONotesAsync(user, sono, item.id, requestBody);
+          } else {
+            // Show alert
+            Alert.alert('Please edit the note before saving.');
+            setNoteLoading(false);
+            return;
+          }
         }
         if (isEquipmentNotes) {
           if (res?.success) {

@@ -14,7 +14,6 @@ function fetchWorkOrders(workorder) {
             for (let i = 0; i < res.rows.length; i++) {
               woDetails.push(res.rows.item(i));
             }
-
             resolve(woDetails);
           },
           (_, error) => {
@@ -470,6 +469,7 @@ async function fetchWoListBasedOnTech(techcode) {
 export async function fetchWoList(techcode) {
   try {
     const wolist = await fetchWoListBasedOnTech(techcode);
+
     const workorders = [];
 
     for (const wo of wolist) {

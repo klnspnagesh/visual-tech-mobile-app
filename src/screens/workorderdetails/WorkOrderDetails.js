@@ -177,7 +177,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     setAdditionalFieldsRes(res?.WorkOrderDetails?.additional_fields);
     setId(user);
     setWorkOrderList(
-      !isConnected ? res?.WorkOrderDetails?.equipments : res?.equipments,
+      !isConnected ? res?.equipments : res?.WorkOrderDetails?.equipments,
     );
     setWorkOrderTechnician(res?.WorkOrderDetails?.Technician);
     setworkodrDetailsTags(res?.WorkOrderDetails?.tags);

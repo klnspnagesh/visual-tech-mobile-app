@@ -28,7 +28,7 @@ import {getUserFromStorageAsync} from './LocalStorage';
 
 import {fetchWoList} from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import Strings from '../utils/Strings';
-import { get } from 'react-native/Libraries/TurboModule/TurboModuleRegistry';
+import {get} from 'react-native/Libraries/TurboModule/TurboModuleRegistry';
 
 export const loginAsync = async (username, password, companyId) => {
   try {
@@ -69,29 +69,29 @@ export const loginAsync = async (username, password, companyId) => {
 };
 
 //need to conform
-export const getRegenerateTokenLogin = async (token) =>{
+export const getRegenerateTokenLogin = async token => {
   return fetch(`https://dev-api.9packsoftware.com/auth/regenerate/${token}`, {
     method: 'GET',
     headers: {
-      'accept': '/'
-    }
+      accept: '/',
+    },
   })
-  .then(response => {
-    if (!response.ok) {
-      throw new Error('Network response was not ok');
-    }
-    return response.json();
-  })
-  .then(data => {
-    saveUserInLocalStorageAsync(data?.data?.token,TOKEN)
-    return data;
-     // Return the response data
-  })
-  .catch(error => {
-    console.error('There was a problem with your fetch operation:', error);
-    throw error; // Rethrow the error for the caller to handle
-  });
-}
+    .then(response => {
+      if (!response.ok) {
+        throw new Error('Network response was not ok');
+      }
+      return response.json();
+    })
+    .then(data => {
+      saveUserInLocalStorageAsync(data?.data?.token, TOKEN);
+      return data;
+      // Return the response data
+    })
+    .catch(error => {
+      console.error('There was a problem with your fetch operation:', error);
+      throw error; // Rethrow the error for the caller to handle
+    });
+};
 
 export const workorderListAsync = async (userId, toDate, fromDate) => {
   try {
