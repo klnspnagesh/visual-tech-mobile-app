@@ -62,12 +62,15 @@ import RadioForm, {
   RadioButtonInput,
   RadioButtonLabel,
 } from 'react-native-simple-radio-button';
-import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
+import {
+  ReadFilesFromLocalStorage,
+  storeLocalDeviceAttachments,
+} from '../../services/LocalDeviceStorage';
 import NetInfo from '@react-native-community/netinfo';
 import insertattachmentlistFn from '../../sqlDatabase/LocalDbComponents/DbAttachments';
-// import RNFetchBlob from 'rn-fetch-blob';
 import {compressImagefun} from '../../components/organisms/CompressFunction';
 import {RNCamera} from 'react-native-camera';
+import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {HandleModeChange} from '../../utils/OrientationChange';
 const USER_ICON = require('../../assets/Images/image_add_overlay.png');
 const PENCIL = require('../../assets/Images/pencil_filled_add.png');
@@ -128,7 +131,6 @@ const WorkFlowSteps = ({
   const [isListening, setIsListening] = React.useState(false);
   const [recognizedText, setRecognizedText] = React.useState('');
   const [imgSrc, setImgSrc] = React.useState(null);
-  // const [pickimgSrc, setpickImgSrc] = React.useState(null);
   const [text, setText] = React.useState('');
   const [addedEquipment, setaddedEquipment] = React.useState(
     itemEquipmets !== undefined ? itemEquipmets[0] : {},
@@ -176,6 +178,7 @@ const WorkFlowSteps = ({
   };
 
   const PostAttachmentMedia = async (data, type) => {
+    const network = await InternetConnectionCheck();
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const conpanyId = await getUserFromStorageAsync('companyId');
     let localAttachFun = {};
@@ -206,38 +209,49 @@ const WorkFlowSteps = ({
       inpObj.filename,
       data.base64Compressed,
     );
-    //will be used later
-    try {
-      localAttachFun = await insertattachmentlistFn(
-        item,
-        inpObj,
-        localfileattachmentscompressed,
-        localfileattachmentsoriginal,
-        conpanyId,
-      );
-    } catch (error) {}
 
-    const res = await PostAttachMediaAsync(inpObj);
+    if (network) {
+      const res = await PostAttachMediaAsync(inpObj);
+      if (res.success) {
+        let attachmentData = {
+          ...res?.data?.attachment,
+          thumbnail: `data:${res?.data?.attachment.file_type};base64,${res?.data?.attachment.thumbnail_content}`,
+          'thumbnail-name': res?.data?.attachment.filename,
+          thumbnail_original: `data:${res?.data?.attachment.file_type};base64,${res?.data?.attachment.content}`,
+        };
 
-    if (res.success) {
-      //inside attachmentData called base64forpathUrl base64forOriginalpathUrl for offline
-      // const base64forpathUrl = await ReadFilesFromLocalStorage(
-      //   localAttachFun.path_url,
-      // );
-      // const base64forOriginalpathUrl = await ReadFilesFromLocalStorage(
-      //   localAttachFun.original_path_url,
-      // );
-      let attachmentData = {
-        ...res?.data?.attachment,
-        thumbnail: `data:${res?.data?.attachment.file_type};base64,${res?.data?.attachment.thumbnail_content}`,
-        'thumbnail-name': res?.data?.attachment.filename,
-        thumbnail_original: `data:${res?.data?.attachment.file_type};base64,${res?.data?.attachment.content}`,
-      };
-
-      handlenoteImageFun(attachmentData);
-      return true;
+        handlenoteImageFun(attachmentData);
+        return true;
+      } else {
+        return false;
+      }
     } else {
-      return false;
+      try {
+        localAttachFun = await insertattachmentlistFn(
+          item,
+          inpObj,
+          localfileattachmentscompressed,
+          localfileattachmentsoriginal,
+          conpanyId,
+        );
+        const base64forpathUrl = await ReadFilesFromLocalStorage(
+          localAttachFun.path_url,
+        );
+        const base64forOriginalpathUrl = await ReadFilesFromLocalStorage(
+          localAttachFun.original_path_url,
+        );
+
+        let attachmentData = {
+          ...localAttachFun,
+          thumbnail: `data:${localAttachFun.file_type};base64,${base64forpathUrl}`,
+          'thumbnail-name': localAttachFun.filename,
+          thumbnail_original: `data:${localAttachFun.file_type};base64,${base64forOriginalpathUrl}`,
+        };
+        handlenoteImageFun(attachmentData);
+        return true;
+      } catch (error) {
+        return false;
+      }
     }
   };
 
@@ -682,16 +696,6 @@ const WorkFlowSteps = ({
               </View>
             )}
 
-            {/* {contentState ? (
-              <View>
-                <Text style={WorkflowLatestStyles.instructionStyle}>
-                  Content :
-                </Text>
-              </View>
-            ) : (
-              ''
-            )} */}
-
             <ScrollView>
               <View style={WorkFlowStyles.attachmentView}>
                 <View key={workOrderAttachments}>
@@ -990,7 +994,7 @@ const WorkFlowSteps = ({
                                 <TouchableOpacity
                                   onPress={() => NavigateToImage(it)}>
                                   <Image
-                                    source={{ uri: it.thumbnail }}
+                                    source={{uri: it.thumbnail}}
                                     style={Workorderstyles.imageStyle}
                                   />
                                 </TouchableOpacity>
@@ -1276,7 +1280,7 @@ const WorkFlowSteps = ({
                   </TouchableOpacity>
                   {/* )} */}
                   <View>
-                    {localdbnotes.length === 0 ? (
+                    {localdbnotes?.length === 0 ? (
                       <TouchableOpacity
                         onPress={() => {
                           sethandleAddNoteModalVisible(true, item);
@@ -1626,6 +1630,63 @@ const WorkFlowSteps = ({
                 </TouchableOpacity>
               ))}
             </RadioForm>
+
+            {/* {contentState && (
+              <View>
+                <Text style={WorkflowLatestStyles.instructionStyle}>
+                  Content :
+                </Text>
+                <ScrollView>
+                  <View style={WorkFlowStyles.attachmentView}>
+                    <View key={item.attachment_list}>
+                      <WorkFlowAttachments
+                        key={item.attachment_list}
+                        media={item.attachment_list}
+                        route={route}
+                        // data={imageget}
+                        showPdfFun={showPdfFun}
+                      />
+                    </View>
+                  </View>
+                  {imageViewExpanded && item.attachment_list.length > 1 && (
+                    <View style={Workorderstyles.mainexpandimagetagView}>
+                      {chunkArray(item.attachment_list.slice(5), 5).map(
+                        (chunk, rowIndex) => (
+                          <View
+                            key={rowIndex}
+                            style={Workorderstyles.secondimgExpanded}>
+                            {chunk.map(it => (
+                              <View
+                                style={Workorderstyles.specificImg}
+                                key={it.ID}>
+                                <TouchableOpacity
+                                  onPress={() => NavigateToImage(it)}>
+                                  <Image
+                                    source={{uri: it.thumbnail}}
+                                    style={Workorderstyles.imageStyle}
+                                  />
+                                </TouchableOpacity>
+                              </View>
+                            ))}
+                          </View>
+                        ),
+                      )}
+                      {imageViewExpanded === true && (
+                        <TouchableOpacity
+                          onPress={() => setimageViewExpanded(false)}>
+                          <Icon
+                            name={IconNames.CHEVRONUPOUTLINE}
+                            size={IconSizes.MEDIUM}
+                            color={Colors.black2}
+                            style={Workorderstyles.imgLstIcon}
+                          />
+                        </TouchableOpacity>
+                      )}
+                    </View>
+                  )}
+                </ScrollView>
+              </View>
+            )} */}
 
             {localdbnotes?.length > 0 ? (
               <View>

@@ -44,7 +44,6 @@ const FilledLibrary = '../assets/Images/bookshelf.png';
 const UnFilledLibrary = '../assets/Images/Library.png';
 import RNFS from 'react-native-fs';
 import insertWorkorderlistFn from '../sqlDatabase/LocalDbComponents/DbWorkOrder';
-
 const Tab = createMaterialTopTabNavigator();
 
 const renderWoDetails = (route, navigation, _title) =>
