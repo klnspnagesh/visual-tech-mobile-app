@@ -40,7 +40,10 @@ const Workorder = ({navigation, route}) => {
   const isFocused = useIsFocused();
   const [selectDateModalVisible, setSelectDateModalVisible] =
     React.useState(false);
-  const [start, setStart] = React.useState(moment().format(FilterDate));
+
+  const [start, setStart] = React.useState(
+    moment().subtract(7, 'days').format(FilterDate),
+  );
   const [end, setEnd] = React.useState(moment().format(FilterDate));
 
   const handleSelectedDates = (startDate, endDate) => {
@@ -147,6 +150,7 @@ const Workorder = ({navigation, route}) => {
 
   const filterWorkOrdersByDateRange = useCallback(
     async (startDate, endDate) => {
+      console.log('filterWorkOrdersByDateRange', startDate, endDate);
       if (startDate === null && endDate === null) {
         getWorkOrdersList();
       } else {
@@ -176,7 +180,7 @@ const Workorder = ({navigation, route}) => {
     (async () => {
       try {
         let getSelectedStatus = await getUserFromStorageAsync(
-          'SET_SELECTED_STATUS',
+          Strings.SET_SELECTED_STATUS,
         );
         setSelectedStatus(getSelectedStatus);
       } catch (error) {}
