@@ -25,13 +25,18 @@ import {LogoutNavigation} from '../../navigation/SubNavigation';
 import {dropqueries} from '../../sqlDatabase/Script.json';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
+import {removeUserFromStorageAsync} from '../../services/LocalStorage';
 
 const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
   const state = UseAppContext();
   const {handleCloseLogoutModal, hasPin, handleHideResetPin, usePasswordLogin} =
     state;
 
-  const logoutFun = () => {
+  const logoutFun = async () => {
+    await removeUserFromStorageAsync(Strings.EWWWDATE);
+    await removeUserFromStorageAsync(Strings.LASTDATE);
+    await removeUserFromStorageAsync(Strings.SET_SELECTED_STATUS);
+
     if (hasPin && usePasswordLogin) {
       SubNavigation({
         to: 'EnterPin',

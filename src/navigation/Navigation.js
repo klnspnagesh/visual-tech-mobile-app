@@ -261,7 +261,7 @@ const HomepageStack = () => (
       name={DBTRANSACTION}
       component={DbTransaction}
       options={{
-        headerShown: true,
+        headerShown: false,
         headerStyle: {backgroundColor: Colors.blue_6},
         headerTitleStyle: {color: Colors.white},
         headerTintColor: Colors.white,

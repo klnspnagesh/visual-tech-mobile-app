@@ -26,13 +26,7 @@ export default function TransactionList({item}) {
   };
 
   return (
-    <View
-      style={{
-        flex: 1,
-        width: '98%',
-        alignSelf: 'center',
-        marginTop: 5,
-      }}>
+    <View>
       <Collapse
         isExpanded={DetailsExpanded}
         onToggle={isExpanded => setDetailsExpanded(isExpanded)}>

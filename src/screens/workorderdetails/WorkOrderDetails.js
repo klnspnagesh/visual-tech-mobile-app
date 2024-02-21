@@ -390,26 +390,6 @@ const WorkOrderDetails = ({route, navigation}) => {
                         style={WoDetailsStyles.iconsView}
                       />
                     </View>
-                    {woDetails?.latitude && woDetails?.longitude ? (
-                      <TouchableOpacity
-                        onPress={() =>
-                          Linking.openURL(
-                            `google.navigation:q=${woDetails?.latitude}+${woDetails?.longitude}`,
-                          )
-                        }>
-                        <Image
-                          source={require('../../assets/Images/location_main.png')}
-                          style={styles.locationDetailsIconFigma}
-                        />
-                      </TouchableOpacity>
-                    ) : (
-                      <TouchableOpacity>
-                        <Image
-                          source={require('../../assets/Images/Navigation-Button.png')}
-                          style={styles.locationDetailsIconFigma}
-                        />
-                      </TouchableOpacity>
-                    )}
                   </View>
                 </View>
               </TouchableOpacity>

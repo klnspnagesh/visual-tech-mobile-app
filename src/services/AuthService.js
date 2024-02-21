@@ -51,7 +51,6 @@ export const loginAsync = async (username, password, companyId) => {
             resJson.data.technician_name,
             EMP_NAME,
           );
-          console.log(resJson?.data.token,"ani login check")
           await saveUserInLocalStorageAsync(resJson?.data.token, TOKEN);
           await saveUserInLocalStorageAsync(
             resJson?.data?.contact_number,
@@ -103,7 +102,6 @@ export const workorderListAsync = async (userId, toDate, fromDate) => {
       return res;
     } else {
       const token = await getUserFromStorageAsync(TOKEN);
-      console.log(token,"WORKORDERlIST")
       const headers = {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,

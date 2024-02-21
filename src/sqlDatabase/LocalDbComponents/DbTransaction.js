@@ -1,24 +1,229 @@
 import React from 'react';
 import {View, Text, StyleSheet, FlatList} from 'react-native';
-import {WINDOWWIDTH} from '../../utils/constants';
+import {
+  TransactionTable_Values,
+  WINDOWWIDTH,
+  dropdownOptions,
+} from '../../utils/constants';
 import {Platform} from 'react-native';
 import db from '../../sqlDatabase/SqliteMainDb';
 import TransactionList from './TransactionList';
+import THeader from './THeader';
+import DynamicAccordion from './DynamicAccordion';
+import {ReadFilesFromLocalStorage} from '../../services/LocalDeviceStorage';
+import Colors from '../../utils/Colors';
+import {
+  FlexProps,
+  FontsFamily,
+  FontsValues,
+  JustifyContentProps,
+  alignProps,
+} from '../../utils/Values';
 
-const DbTransaction = () => {
+const DbTransaction = ({navigation}) => {
   const [TransactionData, SetTransactionData] = React.useState([]);
-
+  const [selectedOption, setSelectedOption] = React.useState(
+    dropdownOptions[1],
+  );
+  const [allTablesData, setAllTablesData] = React.useState({});
   const getOfflineData = React.useCallback(() => {
     db.transaction(tx => {
-      tx.executeSql('SELECT * from Transactions', [], function (_tx, res) {
-        let temp = [];
-        for (let i = 0; i < res.rows.length; ++i) {
-          temp.push(res.rows.item(i));
-        }
-        SetTransactionData(temp);
-      });
+      tx.executeSql(
+        TransactionTable_Values.SELECT_Transactions,
+        [],
+        function (_tx, res) {
+          let temp = [];
+          for (let i = 0; i < res.rows.length; ++i) {
+            temp.push(res.rows.item(i));
+          }
+          SetTransactionData(temp);
+        },
+      );
+      tx.executeSql(
+        TransactionTable_Values.SELECT_Work_order,
+        [],
+        function (_tx, res) {
+          let temp = [];
+          for (let i = 0; i < res.rows.length; ++i) {
+            temp.push(res.rows.item(i));
+          }
+          setAllTablesData(array => ({...array, ...{Work_orders: temp}}));
+        },
+      );
+      tx.executeSql(
+        TransactionTable_Values.SELECT_Tag,
+        [],
+        function (_tx, res) {
+          let temp = [];
+          for (let i = 0; i < res.rows.length; ++i) {
+            temp.push(res.rows.item(i));
+          }
+          setAllTablesData(array => ({...array, ...{Tags: temp}}));
+        },
+      );
+      tx.executeSql(
+        TransactionTable_Values.SELECT_Notes,
+        [],
+        function (_tx, res) {
+          let temp = [];
+          for (let i = 0; i < res.rows.length; ++i) {
+            temp.push(res.rows.item(i));
+          }
+          setAllTablesData(array => ({...array, ...{Notes: temp}}));
+        },
+      );
+      tx.executeSql(
+        TransactionTable_Values.SELECT_Attachment,
+        [],
+        async function (_tx, res) {
+          let temp = [];
+          for (let i = 0; i < res.rows.length; ++i) {
+            const attachmentUrl = await ReadFilesFromLocalStorage(
+              res.rows.item(i).path_url,
+            );
+            const attachment = {...res.rows.item(i), thumbnail: attachmentUrl};
+            temp.push(attachment);
+          }
+          setAllTablesData(array => ({...array, ...{Attachments: temp}}));
+        },
+      );
+      tx.executeSql(
+        TransactionTable_Values.SELECT_Customer,
+        [],
+        function (_tx, res) {
+          let temp = [];
+          for (let i = 0; i < res.rows.length; ++i) {
+            temp.push(res.rows.item(i));
+          }
+          setAllTablesData(array => ({...array, ...{Customers: temp}}));
+        },
+      );
+      tx.executeSql(
+        TransactionTable_Values.SELECT_Equipment,
+        [],
+        function (_tx, res) {
+          let temp = [];
+          for (let i = 0; i < res.rows.length; ++i) {
+            temp.push(res.rows.item(i));
+          }
+          setAllTablesData(array => ({...array, ...{Equipments: temp}}));
+        },
+      );
+      tx.executeSql(
+        TransactionTable_Values.SELECT_Technician,
+        [],
+        function (_tx, res) {
+          let temp = [];
+          for (let i = 0; i < res.rows.length; ++i) {
+            temp.push(res.rows.item(i));
+          }
+          setAllTablesData(array => ({...array, ...{Technicians: temp}}));
+        },
+      );
+      tx.executeSql(
+        TransactionTable_Values.SELECT_Work_order_workflow,
+        [],
+        function (_tx, res) {
+          let temp = [];
+          for (let i = 0; i < res.rows.length; ++i) {
+            temp.push(res.rows.item(i));
+          }
+          setAllTablesData(array => ({
+            ...array,
+            ...{Workorder_workflow: temp},
+          }));
+        },
+      );
+      tx.executeSql(
+        TransactionTable_Values.SELECT_Work_order_step,
+        [],
+        function (_tx, res) {
+          let temp = [];
+          for (let i = 0; i < res.rows.length; ++i) {
+            temp.push(res.rows.item(i));
+          }
+          setAllTablesData(array => ({
+            ...array,
+            ...{work_order_step: temp},
+          }));
+        },
+      );
+      tx.executeSql(
+        TransactionTable_Values.SELECT_Work_Flows,
+        [],
+        function (_tx, res) {
+          let temp = [];
+          for (let i = 0; i < res.rows.length; ++i) {
+            temp.push(res.rows.item(i));
+          }
+          setAllTablesData(array => ({
+            ...array,
+            ...{work_Flows: temp},
+          }));
+        },
+      );
+      tx.executeSql(
+        TransactionTable_Values.SELECT_Workflow_step_choice,
+        [],
+        function (_tx, res) {
+          let temp = [];
+          for (let i = 0; i < res.rows.length; ++i) {
+            temp.push(res.rows.item(i));
+          }
+          setAllTablesData(array => ({
+            ...array,
+            ...{workflow_step_choice: temp},
+          }));
+        },
+      );
+      tx.executeSql(
+        TransactionTable_Values.SELECT_Sponsor,
+        [],
+        function (_tx, res) {
+          let temp = [];
+          for (let i = 0; i < res.rows.length; ++i) {
+            temp.push(res.rows.item(i));
+          }
+          setAllTablesData(array => ({
+            ...array,
+            ...{sponsor: temp},
+          }));
+        },
+      );
+      tx.executeSql(
+        TransactionTable_Values.SELECT_Workflow_step,
+        [],
+        function (_tx, res) {
+          let temp = [];
+          for (let i = 0; i < res.rows.length; ++i) {
+            temp.push(res.rows.item(i));
+          }
+          setAllTablesData(array => ({
+            ...array,
+            ...{workflow_step: temp},
+          }));
+        },
+      );
+      tx.executeSql(
+        TransactionTable_Values.SELECT_Contact,
+        [],
+        function (_tx, res) {
+          let temp = [];
+          for (let i = 0; i < res.rows.length; ++i) {
+            temp.push(res.rows.item(i));
+          }
+          setAllTablesData(array => ({
+            ...array,
+            ...{Contact: temp},
+          }));
+        },
+      );
     });
   }, [SetTransactionData]);
+
+  const handleDropdownChange = async value => {
+    setSelectedOption(value);
+  };
 
   React.useEffect(() => {
     getOfflineData();
@@ -26,16 +231,25 @@ const DbTransaction = () => {
 
   return (
     <View style={styles.container}>
-      {TransactionData.length > 0 ? (
-        <FlatList
-          data={TransactionData}
-          keyExtractor={(item, index) => index.toString()}
-          renderItem={({item}) => <TransactionList item={item} />}
-        />
+      <THeader
+        navigation={navigation}
+        handleDropdownChange={handleDropdownChange}
+        selectedOption={selectedOption}
+      />
+      {selectedOption.key === dropdownOptions[1].key ? (
+        TransactionData.length > 0 ? (
+          <FlatList
+            data={TransactionData}
+            keyExtractor={(item, index) => index.toString()}
+            renderItem={({item}) => <TransactionList item={item} />}
+          />
+        ) : (
+          <View style={styles.noData}>
+            <Text>No Data</Text>
+          </View>
+        )
       ) : (
-        <View style={styles.noData}>
-          <Text>No Data</Text>
-        </View>
+        <DynamicAccordion allTablesData={allTablesData} />
       )}
     </View>
   );
@@ -43,7 +257,7 @@ const DbTransaction = () => {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: 'white',
+    backgroundColor: Colors.white,
     borderRadius: 10,
     padding: 10,
     margin: 10,
@@ -51,7 +265,7 @@ const styles = StyleSheet.create({
     height: 80,
     ...Platform.select({
       ios: {
-        shadowColor: 'grey',
+        shadowColor: Colors.gray1,
         shadowOffset: {width: 0, height: 2},
         shadowOpacity: 0.3,
         shadowRadius: 4,
@@ -63,54 +277,56 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    backgroundColor: 'white',
+    backgroundColor: Colors.white,
   },
   header: {
-    flexDirection: 'row',
-    backgroundColor: 'lightgray',
+    flexDirection: FlexProps.DIRECTIONROW,
+    backgroundColor: Colors.gray_2,
     padding: 10,
     borderBottomWidth: 1,
-    borderBottomColor: 'gray',
+    borderBottomColor: Colors.gray1,
   },
   headerCell: {
     flex: 1,
     borderRightWidth: 1, // Add vertical border between columns
-    borderColor: 'gray', // Border color
+    borderColor: Colors.gray1, // Border color
   },
   headerText: {
-    fontFamily: 'Sofia Pro Bold',
-    fontSize: 15,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: FontsValues.SMALLSEMI,
   },
   row: {
-    flexDirection: 'row',
+    flexDirection: FlexProps.DIRECTIONROW,
     padding: 10,
     borderBottomWidth: 1,
-    borderBottomColor: 'lightgray',
+    borderBottomColor: Colors.gray_2,
   },
   cell: {
     flex: 1,
   },
   value: {
-    fontFamily: 'Sofia Pro',
-    fontSize: 12,
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: FontsValues.SEMISMALL,
     marginTop: 4,
   },
   syncButton: {
-    alignSelf: 'flex-end',
+    alignSelf: alignProps.FLEXEND,
     height: 20,
     width: 45,
-    backgroundColor: 'grey',
+    backgroundColor: Colors.gray1,
     borderRadius: 5,
-    justifyContent: 'center',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   syncButtonText: {
-    textAlign: 'center',
-    color: 'white',
+    textAlign: JustifyContentProps.CONTENTCENTER,
+    color: Colors.white,
   },
   noData: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: JustifyContentProps.CONTENTCENTER,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+  },
+  collapseHeaderStyle: {
+    justifyContent: JustifyContentProps.CONTENTCENTER,
   },
 });
 
