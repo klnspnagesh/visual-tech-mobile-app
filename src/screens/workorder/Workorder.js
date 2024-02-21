@@ -93,7 +93,7 @@ const Workorder = ({navigation, route}) => {
       const user = await getUserFromStorageAsync(Strings.EMPID);
       const res = await workorderListAsync(user, end, start);
       setWorkOrderList(res.WorkOrderList);
-      console.log(res.WorkOrderList, 'line99');
+
       setLoading(false);
     }
   }, [end, filterWorkOrdersByDateRange, internetConnection, start]);

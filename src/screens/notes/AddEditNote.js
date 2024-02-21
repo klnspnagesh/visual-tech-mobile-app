@@ -74,8 +74,7 @@ const AddEditNote = ({navigation, route}) => {
   const [noteCannotBeSavedModal, setNoteCannotBeSavedModal] =
     React.useState(false);
   const [noteLoading, setNoteLoading] = React.useState(false);
-  console.log('NewLogger route?.params?.jobStatus', route?.params?.jobStatus);
-  console.log('NewLogger prevStatus', prevStatus);
+
   const getWorkOrdersDetails = React.useCallback(async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await getWorkorderDetailsasync(sono, user, custNo);
