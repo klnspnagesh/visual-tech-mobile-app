@@ -18,7 +18,7 @@ import {
   removeUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../../../services/LocalStorage';
-import { HandleModeChange } from '../../../../utils/OrientationChange';
+import {HandleModeChange} from '../../../../utils/OrientationChange';
 import Strings from '../../../../utils/Strings';
 
 const SelectDateModal = ({...props}) => {
@@ -40,7 +40,10 @@ const SelectDateModal = ({...props}) => {
 
   const [LSDate, setLSDate] = React.useState(moment().format(FilterDate));
 
-  const [EWDate, setEWDate] = React.useState(moment().format(FilterDate));
+  const [EWDate, setEWDate] = React.useState(
+    moment().subtract(7, 'days').format(FilterDate),
+  );
+
   let orientation = HandleModeChange();
 
   const showDatePickerEW = () => {
@@ -64,9 +67,10 @@ const SelectDateModal = ({...props}) => {
   const resetDates = async () => {
     props.props(false);
     const currentDate = moment().format(FilterDate);
+    const oneWeekAgo = moment().subtract(7, 'days').format(FilterDate);
     setLSDate(currentDate);
-    setEWDate(currentDate);
-    props.filterWorkOrdersByDateRange(currentDate, currentDate);
+    setEWDate(oneWeekAgo);
+    props.filterWorkOrdersByDateRange(oneWeekAgo, currentDate);
     await removeUserFromStorageAsync(Strings.EWWWDATE);
     await removeUserFromStorageAsync(Strings.LASTDATE);
   };
@@ -78,7 +82,11 @@ const SelectDateModal = ({...props}) => {
   };
 
   const formatDate = inputDate => {
-    const options = {day: Strings.TWODIGIT, month: Strings.SHORT, year: Strings.NUMERIC};
+    const options = {
+      day: Strings.TWODIGIT,
+      month: Strings.SHORT,
+      year: Strings.NUMERIC,
+    };
     const formattedDate = new Date(inputDate).toLocaleDateString(
       Strings.EN_US,
       options,
@@ -86,12 +94,12 @@ const SelectDateModal = ({...props}) => {
     return formattedDate;
   };
 
-  const today = new Date();
-  const maximumDate = new Date(
-    today.getFullYear(),
-    today.getMonth(),
-    today.getDate(),
-  );
+  // const today = new Date();
+  // const maximumDate = new Date(
+  //   today.getFullYear(),
+  //   today.getMonth(),
+  //   today.getDate(),
+  // );
 
   React.useEffect(() => {
     (async () => {
@@ -158,7 +166,9 @@ const SelectDateModal = ({...props}) => {
                             color={Colors.OOO}
                           />
                           <Text style={SelectDateModalStyles.startDateText}>
-                            {EWDate !== '' ? formatDate(EWDate) : Strings.SELECTDATE}
+                            {EWDate !== ''
+                              ? formatDate(EWDate)
+                              : Strings.SELECTDATE}
                           </Text>
                         </View>
                       </TouchableOpacity>

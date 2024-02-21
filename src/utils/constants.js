@@ -9,6 +9,7 @@ export const CONTENT_TYPE = 'application/json';
 export const ACCEPT = 'application/json';
 export const EMP_NAME = 'EmpName';
 export const TOKEN = 'Token';
+export const TOKEN_EXP_TIME = 'Token_EPX,TIME';
 export const COFIRMATION_COMMUNICATION_TYPE =
   'Would you like to proceed with..';
 export const VC_ICON_SIZE = 25;
@@ -20,7 +21,7 @@ export const VC_ROOM_CONNECT = 'connected';
 export const VC_ROOM_CONNECTING = 'connecting';
 export const WINDOWWIDTH = Dimensions.get('window').width;
 export const SCREENHEIGHT = Dimensions.get('screen').width;
-export const WINDOWHEIGHT = Dimensions.get('window').height;
+export const WINDOWHEIGHT = Dimensions.get('screen').height;
 export const CHANNEL_ID = 'VISUAL_TECH';
 export const CHANNEL_NAME = 'NINE_PACK';
 export const CHANNEL_DES = 'A channel to categorise your notifications';
@@ -288,11 +289,6 @@ export const BottomTabValues = {
   Document: 'document',
   Document_NotFocused: 'document-outline',
 };
-
-export const dropdownOptions = [
-  {key: 'all_tables', value: 'All Tables'},
-  {key: 'transactions_only', value: 'Transactions Only'},
-];
 
 export const equipement_type = [
   {value: 'AC Unit', key: 1},

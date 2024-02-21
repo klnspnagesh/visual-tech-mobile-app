@@ -6,13 +6,16 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
   StyleSheet,
+  ScrollViewComponent,
+  ScrollView,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 
 import {LogoutNavigation} from '../../navigation/SubNavigation';
-import {EMP_NAME} from '../../utils/constants';
+import {EMP_NAME, Varaitions} from '../../utils/constants';
 import ChangePasswordModal from './ChangePasswordModal';
 import UpdateModal from './UpdateModal';
+import LogoutModal from './LogoutModal';
 import {
   FontsFamily,
   FontsValues,
@@ -30,6 +33,9 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import MessageDialog from '../../technician/profile/modals/MessageDialog';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import moment from 'moment';
+import {SubNavigation} from '../../navigation/SubNavigation';
+import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
+import {HandleModeChange} from '../../utils/OrientationChange';
 // import db from '../../utils/SqliteDb';
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
@@ -41,6 +47,16 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const [techid, settechid] = React.useState('');
   const [phone, setPhone] = React.useState('');
   const [email, setEmail] = React.useState('');
+  const state = UseAppContext();
+  const {
+    hasPin,
+    logoutModalStatus,
+    handleOpenLogoutModal,
+    handleUsePasswordLogin,
+  } = state;
+
+  let orientation = HandleModeChange();
+
   const getUserFromStorage = React.useCallback(async () => {
     const name = await getUserFromStorageAsync(EMP_NAME);
     settechName(name);
@@ -56,16 +72,9 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     getUserFromStorage();
   }, [getUserFromStorage]);
 
-  const logoutFun = () => {
-    db.transaction(tx => {
-      dropqueries.forEach(query => {
-        tx.executeSql(query, [], (_, resultSet) => {});
-      });
-    });
-    LogoutNavigation({
-      to: Strings.AUTHPAGE,
-      navigation: navigation,
-    });
+  const handleLogoutModal = () => {
+    handleOpenLogoutModal();
+    handleUsePasswordLogin();
   };
 
   const transactionFun = () => {
@@ -161,7 +170,25 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                   </View>
                 </TouchableOpacity> */}
 
-                <TouchableOpacity onPress={() => logoutFun()}>
+                {/* <TouchableOpacity onPress={() => logoutFun()}>
+                  <View style={styles.firstView}>
+                    <CustomText
+                      txtStyle={styles.innerTextView}
+                      text={Strings.LOGOUT}
+                    />
+                    <Icon
+                      name="arrow-forward-outline"
+                      size={IconSizes.SMALL}
+                      style={styles.iconSize}
+                      color={Colors.shadow}
+                    />
+                  </View>
+                </TouchableOpacity> */}
+
+                <TouchableOpacity
+                  onPress={() => {
+                    handleLogoutModal();
+                  }}>
                   <View style={styles.firstView}>
                     <CustomText
                       txtStyle={styles.innerTextView}
@@ -175,8 +202,11 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                     />
                   </View>
                 </TouchableOpacity>
+
                 <View style={styles.versionView}>
-                  <Text style={styles.profileInfo}>App Version 29.01.2024</Text>
+                  <Text style={styles.profileInfo}>
+                    App Version : 16.02.2024
+                  </Text>
                 </View>
 
                 {/* <TouchableOpacity>
@@ -209,6 +239,13 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
         onClose={() => setMessageDialogVisible(false)}
         navigation={navigation}
       />
+
+      {logoutModalStatus && (
+        <LogoutModal
+          navigation={navigation}
+          handlePswdModal={() => setchangePswdModalVisible(false)}
+        />
+      )}
     </View>
   );
 };
@@ -216,7 +253,8 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 export default SettingsModal;
 const styles = StyleSheet.create({
   modalfirst: {
-    flex: 1,
+    height: '100%',
+    width: '100%',
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.modalbgColor,
@@ -226,46 +264,51 @@ const styles = StyleSheet.create({
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    paddingHorizontal: 10,
+    // paddingHorizontal: 10,
   },
   firstView: {
     marginTop: 10,
-    alignSelf: alignProps.ITEMSCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    // alignSelf: alignProps.ITEMSCENTER,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
+    paddingHorizontal: 10,
     height: 48,
-    width: 250,
+    width: '100%',
     borderRadius: 5,
     borderWidth: 1,
     borderColor: '#CCCCCC',
   },
   settingstxtView: {
-    padding: 5,
+    // padding: 5,
   },
-  iconSize: {marginTop: 11, marginRight: 13},
+  iconSize: {},
   settingsmodalView: {
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
-    height: '39%',
-    width: 286,
+    height: '38%',
+    width: '88%',
+    padding: '5%',
     borderRadius: 10,
+    overflow: 'hidden',
   },
   innerTextView: {
     letterSpacing: LettersSpacing.EMSMALLWide,
     fontSize: FontsValues.SMALLSEMI,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    marginTop: 10,
-    marginLeft: 5,
+    // marginTop: 10,
+    // marginLeft: 5,
     color: Colors.black3,
   },
   centeredView: {
-    flex: 1,
+    height: '100%',
+    width: '100%',
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
   profileInfo: {
     fontSize: 12,
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontWeight: '500',
     color: '#585A5B',
   },
@@ -274,5 +317,5 @@ const styles = StyleSheet.create({
     marginTop: 5,
     marginRight: 20,
   },
-  profileView: {paddingHorizontal: 17},
+  profileView: {},
 });

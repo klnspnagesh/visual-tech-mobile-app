@@ -170,6 +170,21 @@ const Workorderstyles = StyleSheet.create({
     letterSpacing: LettersSpacing.NORMAL,
     color: Colors.Icon_black,
   },
+  addresstext: {
+    marginRight: 10,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: FontsValues.SMALL,
+    letterSpacing: LettersSpacing.NORMAL,
+    color: '#0045E8',
+    textDecorationLine: 'underline',
+  },
+  noaddresstext: {
+    marginRight: 10,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: FontsValues.SMALL,
+    letterSpacing: LettersSpacing.NORMAL,
+    color: Colors.Icon_black,
+  },
   reqDateView: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignSelf: alignProps.ITEMSCENTER,
@@ -188,7 +203,11 @@ const Workorderstyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
   },
   tagNameView: {marginTop: 3, marginLeft: 7},
-  tagView: {flexDirection: FlexProps.DIRECTIONROW, marginLeft: 1},
+  tagView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    marginLeft: 3,
+    flexWrap: 'wrap',
+  },
   imagetagView: {
     flexDirection: FlexProps.DIRECTIONROW,
     marginLeft: 6,
@@ -230,8 +249,8 @@ const Workorderstyles = StyleSheet.create({
   descTextView: {
     fontSize: FontsValues.SMALL,
     color: Colors.black3,
-    letterSpacing: LettersSpacing.NORMAL,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    letterSpacing: LettersSpacing.MEDIUM,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
   },
   WoEquipLibText: {
     textDecorationLine: 'underline',
@@ -329,6 +348,7 @@ const Workorderstyles = StyleSheet.create({
     width: 24,
     height: 24,
     marginRight: 8,
+
     // flex: 0,
     // flexGrow: 0,
     // right: '50.88%',
@@ -337,6 +357,7 @@ const Workorderstyles = StyleSheet.create({
     width: 24,
     height: 24,
     marginRight: 8,
+
     // flex: 0,
     // flexGrow: 0,
     // right: '25.88%',
@@ -370,7 +391,8 @@ const Workorderstyles = StyleSheet.create({
     marginTop: 5,
     marginRight: 10,
   },
-  tagFirstView: {marginLeft: 2, marginTop: 1},
+  tagFirstView: {marginLeft: 3, marginTop: 1},
+  tagSecondView: {marginLeft: 5, marginTop: 1},
   ChevronupIcon: {marginTop: 8},
   contact: {
     height: 25,

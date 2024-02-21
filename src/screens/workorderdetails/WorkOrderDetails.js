@@ -7,7 +7,7 @@ import {
   Image,
   FlatList,
   Linking,
-  StyleSheet,
+  // StyleSheet,
 } from 'react-native';
 import {
   Collapse,
@@ -27,7 +27,6 @@ import Colors from '../../utils/Colors';
 import TagNameModal from '../workorder/modals/tagdeletemodal/TagNameModal';
 import {
   IconSizes,
-  YEARMONTHDATE,
   SearchDimensions,
   FontsFamily,
   FlexProps,
@@ -59,6 +58,7 @@ import {Client} from '@twilio/conversations';
 import SelectComTypeModal from './modals/SelectComTypeModal';
 import AdditionalFields from './AdditionalFields/AdditionalFields';
 import EquipmentCard from '../equipment/components/EquipmentCard';
+import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 
 const WorkOrderDetails = ({route, navigation}) => {
   console.log(route, 'line64');
@@ -100,6 +100,9 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [additionalFields, setAdditionalFields] = React.useState(false);
   const [additionalFieldsRes, setAdditionalFieldsRes] = React.useState([]);
 
+  const handleDetailsSelectedNoteId = noteId => {
+    setSelectedNoteId2(noteId);
+  };
   NetInfo.fetch().then(state => {
     setinternetConnection(state.isConnected);
   });
@@ -278,6 +281,15 @@ const WorkOrderDetails = ({route, navigation}) => {
     setLoading(false);
   }, [sono]);
 
+  React.useEffect(() => {
+    (async () => {
+      try {
+        let getSelected = await getUserFromStorageAsync('SelectedNoteId');
+        setSelectedNoteId2(getSelected);
+      } catch (error) {}
+    })();
+  }, [isFocused, setSelectedNoteId2]);
+
   const TwilioClient = Ttoken => {
     return new Client(Ttoken);
   };
@@ -350,7 +362,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                         style={WoDetailsStyles.newVectorIcon}
                       />
                       <Text style={WoDetailsStyles.headerTextStyle2}>
-                        {Strings.DETAILS}
+                        Details
                       </Text>
                       <Icon
                         name={
@@ -363,26 +375,6 @@ const WorkOrderDetails = ({route, navigation}) => {
                         style={WoDetailsStyles.iconsView}
                       />
                     </View>
-                    {woDetails?.latitude && woDetails?.longitude ? (
-                      <TouchableOpacity
-                        onPress={() =>
-                          Linking.openURL(
-                            `google.navigation:q=${woDetails?.latitude}+${woDetails?.longitude}`,
-                          )
-                        }>
-                        <Image
-                          source={require('../../assets/Images/location_main.png')}
-                          style={styles.locationDetailsIconFigma}
-                        />
-                      </TouchableOpacity>
-                    ) : (
-                      <TouchableOpacity>
-                        <Image
-                          source={require('../../assets/Images/Navigation-Button.png')}
-                          style={styles.locationDetailsIconFigma}
-                        />
-                      </TouchableOpacity>
-                    )}
                   </View>
                 </View>
               </TouchableOpacity>
@@ -390,7 +382,9 @@ const WorkOrderDetails = ({route, navigation}) => {
             <CollapseBody>
               <View style={WoDetailsStyles.detailsMainView}>
                 <View style={WoDetailsStyles.servicedateView}>
-                  <Text style={WoDetailsStyles.WOtypeTxt}>Customer Name :</Text>
+                  <Text style={WoDetailsStyles.WOtypeTxt}>
+                    {Strings.CUSTOMERNAMEDETAILS}
+                  </Text>
                   <Text style={WoDetailsStyles.servicetypeText}>
                     {WoData && WoData.WorkOrderDetails
                       ? WoData.WorkOrderDetails.Customer.name
@@ -401,7 +395,9 @@ const WorkOrderDetails = ({route, navigation}) => {
 
               <View style={WoDetailsStyles.detailsMainView}>
                 <View style={WoDetailsStyles.servicedateView}>
-                  <Text style={WoDetailsStyles.WOtypeTxt}>Date and Time :</Text>
+                  <Text style={WoDetailsStyles.WOtypeTxt}>
+                    {Strings.DETAILSDATEANDTIME}
+                  </Text>
                   <Text style={WoDetailsStyles.servicetypeText}>
                     {WoData && WoData.WorkOrderDetails
                       ? moment(WoData.WorkOrderDetails.request_date).format(
@@ -409,6 +405,57 @@ const WorkOrderDetails = ({route, navigation}) => {
                         )
                       : ''}
                   </Text>
+                </View>
+              </View>
+
+              <View style={WoDetailsStyles.detailsMainView}>
+                <View>
+                  {woDetails?.latitude && woDetails?.longitude ? (
+                    <TouchableOpacity
+                      onPress={() =>
+                        Linking.openURL(
+                          `google.navigation:q=${woDetails.latitude}+${woDetails.longitude}`,
+                        )
+                      }>
+                      <View>
+                        <Text style={Workorderstyles.addresstext}>
+                          {WoData?.WorkOrderDetails?.Customer?.address?.street_1
+                            ? `${WoData?.WorkOrderDetails?.Customer?.address?.street_1}, `
+                            : ''}
+                          {WoData?.WorkOrderDetails?.Customer?.address?.city
+                            ? `${WoData?.WorkOrderDetails?.Customer?.address?.city} `
+                            : ''}
+                        </Text>
+                        <Text style={Workorderstyles.addresstext}>
+                          {WoData.WorkOrderDetails.Customer?.address?.state
+                            ? `${WoData.WorkOrderDetails.Customer.address.state}, `
+                            : ''}
+                          {WoData.WorkOrderDetails.Customer?.address?.zip
+                            ? `${WoData.WorkOrderDetails.Customer.address.zip}`
+                            : ''}
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+                  ) : (
+                    <View>
+                      <Text style={Workorderstyles.noaddresstext}>
+                        {WoData?.WorkOrderDetails?.Customer?.address?.street_1
+                          ? `${WoData?.WorkOrderDetails?.Customer?.address?.street_1}, `
+                          : ''}
+                        {WoData?.WorkOrderDetails?.Customer?.address?.city
+                          ? `${WoData?.WorkOrderDetails?.Customer?.address?.city} `
+                          : ''}
+                      </Text>
+                      <Text style={Workorderstyles.noaddresstext}>
+                        {WoData?.WorkOrderDetails?.Customer?.address?.state
+                          ? `${WoData?.WorkOrderDetails?.Customer?.address?.state}, `
+                          : ''}
+                        {WoData?.WorkOrderDetails?.Customer?.address?.zip
+                          ? `${WoData?.WorkOrderDetails?.Customer?.address?.zip}`
+                          : ''}
+                      </Text>
+                    </View>
+                  )}
                 </View>
               </View>
 
@@ -556,9 +603,42 @@ const WorkOrderDetails = ({route, navigation}) => {
                       source={require('../../assets/Images/Vector.png')}
                       style={WoDetailsStyles.newVectorEqptIcon}
                     />
-                    <Text style={WoDetailsStyles.headerTextStyle}>
-                      {Strings.EQUIPMENTS} ({workOrderList?.length})
-                    </Text>
+                    <View>
+                      <Text style={WoDetailsStyles.headerTextStyle}>
+                        {Strings.EQUIPMENTS} ({workOrderList?.length})
+                      </Text>
+                      <TouchableOpacity
+                        onPress={() => {
+                          const newRoute = {...route};
+                          delete newRoute?.params?.attachment;
+                          delete newRoute?.params?.cookies;
+                          SubNavigation({
+                            to: EQUIPMENT,
+                            params: {
+                              woId: sono,
+                              custId: custNo,
+                              sono: route.params.sono,
+                              jobStatus: route.params.jobStatus,
+                              custNo: route.params.custNo,
+                              customerName: route.params.customerName,
+                              equipmentName: 'Ac Unit',
+                              equipmentId: '',
+                              id: id,
+                              isCameraIconNotRequiard: true,
+                              route: newRoute,
+                            },
+                            navigation: navigation,
+                          });
+                        }}>
+                        {workOrderList?.length > 0 ? (
+                          <Text style={WoDetailsStyles.OpenPageStyle}>
+                            {Strings.OPENPAGE}
+                          </Text>
+                        ) : (
+                          ''
+                        )}
+                      </TouchableOpacity>
+                    </View>
                     <Icon
                       name={
                         !EquipmentsExpanded
@@ -595,7 +675,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                         style={WoDetailsStyles.iconStyle}
                       />
                     </TouchableOpacity>
-                    <TouchableOpacity
+                    {/* <TouchableOpacity
                       onPress={() => {
                         const newRoute = {...route};
                         delete newRoute?.params?.attachment;
@@ -622,13 +702,13 @@ const WorkOrderDetails = ({route, navigation}) => {
                         source={require('../../assets/Images/ForwardArrow.png')}
                         style={WoDetailsStyles.forwardArrowView}
                       />
-                    </TouchableOpacity>
+                    </TouchableOpacity> */}
                   </View>
                 </View>
               </TouchableOpacity>
             </CollapseHeader>
             <CollapseBody>
-              <View>
+              <View style={WoDetailsStyles.searchTop}>
                 <Search
                   onChangeText={text => searchFilterFunction(text)}
                   placeholder={Strings.SEARCHEQPT}
@@ -687,13 +767,54 @@ const WorkOrderDetails = ({route, navigation}) => {
                   style={WoDetailsStyles.collapseHeaderView}>
                   <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                     <View style={WoDetailsStyles.Notes}>
-                      <Image
-                        source={require('../../assets/Images/EditIcon.png')}
-                        style={WoDetailsStyles.newPencilIcon}
-                      />
-                      <Text style={WoDetailsStyles.collapseNotes}>
-                        {Strings.NOTES} ({serviceOrderNotes?.length})
-                      </Text>
+                      <TouchableOpacity
+                        onPress={() => {
+                          SubNavigation({
+                            to: NOTES,
+                            params: {
+                              sono: sono,
+                              jobStatus: prevStatus,
+                              custNo: custNo,
+                              customerName: customerName,
+                              action: Strings.WORKORDERNOTE,
+                              navFalsey: true,
+                            },
+                            navigation: navigation,
+                          });
+                        }}>
+                        <Image
+                          source={require('../../assets/Images/EditIcon.png')}
+                          style={WoDetailsStyles.newPencilIcon}
+                        />
+                      </TouchableOpacity>
+                      <View>
+                        <Text style={WoDetailsStyles.collapseNotes}>
+                          {Strings.NOTES} ({serviceOrderNotes?.length})
+                        </Text>
+                        {/* <TouchableOpacity
+                          onPress={() => {
+                            SubNavigation({
+                              to: NOTES,
+                              params: {
+                                sono: sono,
+                                jobStatus: prevStatus,
+                                custNo: custNo,
+                                customerName: customerName,
+                                action: Strings.WORKORDERNOTE,
+                                navFalsey: true,
+                              },
+                              navigation: navigation,
+                            });
+                          }}>
+                          {serviceOrderNotes?.length > 0 ? (
+                            <Text style={WoDetailsStyles.OpenPageStyle}>
+                              {Strings.OPENPAGE}
+                            </Text>
+                          ) : (
+                            ''
+                          )}
+                        </TouchableOpacity> */}
+                      </View>
                       <Icon
                         name={
                           !NotesExpanded
@@ -720,6 +841,9 @@ const WorkOrderDetails = ({route, navigation}) => {
                                 workorder_step_id: 0,
                                 action: Strings.WORKORDERNOTE,
                                 flag: true,
+                                isDetailsNotes: true,
+                                handleDetailsSelectedNoteId:
+                                  handleDetailsSelectedNoteId,
                               },
                               navigation: navigation,
                             });
@@ -731,7 +855,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                             style={WoDetailsStyles.iconStyle}
                           />
                         </TouchableOpacity>
-                        <TouchableOpacity
+                        {/* <TouchableOpacity
                           onPress={() => {
                             SubNavigation({
                               to: NOTES,
@@ -750,7 +874,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                             source={require('../../assets/Images/ForwardArrow.png')}
                             style={WoDetailsStyles.forwardArrowView}
                           />
-                        </TouchableOpacity>
+                        </TouchableOpacity> */}
                       </View>
                     </View>
                   </View>
@@ -774,6 +898,9 @@ const WorkOrderDetails = ({route, navigation}) => {
                     selectedNoteId={selectedNoteId2}
                     id={id}
                     when={handleDeletedNotePush}
+                    isDetailsNotes={true}
+                    handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
+                    numberOfLinesTwo={true}
                   />
                 )}
               />
@@ -793,9 +920,25 @@ const WorkOrderDetails = ({route, navigation}) => {
                       source={require('../../assets/Images/ChatsImg.png')}
                       style={WoDetailsStyles.chatImg}
                     />
-                    <Text style={WoDetailsStyles.headerTextStyle}>
-                      {Strings.COMMUNICATION}
-                    </Text>
+                    <View>
+                      <Text style={WoDetailsStyles.headerTextStyle}>
+                        {Strings.COMMUNICATION}
+                      </Text>
+                      <TouchableOpacity
+                        onPress={() =>
+                          navigation.navigate(BOTTOM_TAB_NAVIGATION, {
+                            screen: Strings.COMMUNICATION,
+                            params: {
+                              ConArr: dataArr,
+                              sono: sono,
+                            },
+                          })
+                        }>
+                        <Text style={WoDetailsStyles.OpenPageStyle}>
+                          {Strings.OPENPAGE}
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
                     <Icon
                       name={
                         !CommunicationsExpanded
@@ -817,7 +960,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                         style={WoDetailsStyles.iconStyle}
                       />
                     </TouchableOpacity>
-                    <TouchableOpacity
+                    {/* <TouchableOpacity
                       onPress={() =>
                         navigation.navigate(BOTTOM_TAB_NAVIGATION, {
                           screen: Strings.COMMUNICATION,
@@ -831,7 +974,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                         source={require('../../assets/Images/ForwardArrow.png')}
                         style={WoDetailsStyles.forwardArrowView}
                       />
-                    </TouchableOpacity>
+                    </TouchableOpacity> */}
                   </View>
                 </View>
               </TouchableOpacity>
@@ -960,12 +1103,12 @@ const WorkOrderDetails = ({route, navigation}) => {
 
 export default WorkOrderDetails;
 
-const styles = StyleSheet.create({
-  locationDetailsIconFigma: {
-    width: 24,
-    height: 24,
-    flex: 0,
-    flexGrow: 0,
-    right: '25.88%',
-  },
-});
+// const styles = StyleSheet.create({
+//   locationDetailsIconFigma: {
+//     width: 24,
+//     height: 24,
+//     flex: 0,
+//     flexGrow: 0,
+//     right: '25.88%',
+//   },
+// });

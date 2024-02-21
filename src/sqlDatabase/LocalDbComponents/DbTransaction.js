@@ -20,12 +20,8 @@ import {
   alignProps,
 } from '../../utils/Values';
 
-const DbTransaction = ({navigation}) => {
+const DbTransaction = () => {
   const [TransactionData, SetTransactionData] = React.useState([]);
-  const [selectedOption, setSelectedOption] = React.useState(
-    dropdownOptions[1],
-  );
-  const [allTablesData, setAllTablesData] = React.useState({});
 
   const getOfflineData = React.useCallback(() => {
     db.transaction(tx => {
@@ -220,15 +216,11 @@ const DbTransaction = ({navigation}) => {
         },
       );
     });
-  }, []);
+  }, [SetTransactionData]);
 
   React.useEffect(() => {
     getOfflineData();
   }, [getOfflineData]);
-
-  const handleDropdownChange = async value => {
-    setSelectedOption(value);
-  };
 
   return (
     <View style={styles.container}>
@@ -250,7 +242,9 @@ const DbTransaction = ({navigation}) => {
           </View>
         )
       ) : (
-        <DynamicAccordion allTablesData={allTablesData} />
+        <View style={styles.noData}>
+          <Text>No Data</Text>
+        </View>
       )}
     </View>
   );

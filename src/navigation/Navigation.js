@@ -61,26 +61,79 @@ import Videoroom from '../screens/communication/Calls/Videoroom';
 import Strings from '../utils/Strings';
 import CustEquipments from '../screens/customer/equipments/CustEquipments';
 import CreateEquipment from '../screens/equipment/CreateEquipment';
+import PinLogin from '../screens/login/PinLogin';
+import EnterPin from '../screens/login/EnterPin';
+import {UseAppContext} from '../screens/AppContextLogin/LoginAppContext';
 const Stack = createNativeStackNavigator();
 
-const AuthStack = () => (
-  <Stack.Navigator>
-    <Stack.Screen
-      name={LOGIN}
-      component={Login}
-      options={{
-        headerShown: false,
-      }}
-    />
-    <Stack.Screen
-      name={FORGET_PASSWORD}
-      component={ForgetPassword}
-      options={{
-        headerShown: false,
-      }}
-    />
-  </Stack.Navigator>
-);
+const AuthStack = () => {
+  const state = UseAppContext();
+  const {hasPin, usePasswordLogin} = state;
+
+  return (
+    <Stack.Navigator>
+      {hasPin === true && usePasswordLogin === true ? (
+        <Stack.Screen
+          name="EnterPin"
+          component={EnterPin}
+          options={{
+            headerShown: false,
+          }}
+        />
+      ) : hasPin === false && usePasswordLogin === true ? (
+        <Stack.Screen
+          name="EnterPin"
+          component={EnterPin}
+          options={{
+            headerShown: false,
+          }}
+        />
+      ) : hasPin === true && usePasswordLogin === false ? (
+        <Stack.Screen
+          name="EnterPin"
+          component={EnterPin}
+          options={{
+            headerShown: false,
+          }}
+        />
+      ) : null}
+
+      {usePasswordLogin === true && hasPin === false ? (
+        <Stack.Screen
+          name={LOGIN}
+          component={Login}
+          options={{
+            headerShown: false,
+          }}
+        />
+      ) : usePasswordLogin === false && hasPin === false ? (
+        <Stack.Screen
+          name={LOGIN}
+          component={Login}
+          options={{
+            headerShown: false,
+          }}
+        />
+      ) : null}
+
+      <Stack.Screen
+        name={FORGET_PASSWORD}
+        component={ForgetPassword}
+        options={{
+          headerShown: false,
+        }}
+      />
+
+      <Stack.Screen
+        name="PinLogin"
+        component={PinLogin}
+        options={{
+          headerShown: false,
+        }}
+      />
+    </Stack.Navigator>
+  );
+};
 
 const HomepageStack = () => (
   <Stack.Navigator initialRouteName={BOTTOM_TAB_NAVIGATION}>
@@ -208,7 +261,7 @@ const HomepageStack = () => (
       name={DBTRANSACTION}
       component={DbTransaction}
       options={{
-        headerShown: false,
+        headerShown: true,
         headerStyle: {backgroundColor: Colors.blue_6},
         headerTitleStyle: {color: Colors.white},
         headerTintColor: Colors.white,

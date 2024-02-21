@@ -48,17 +48,26 @@ export const WoDetailsStyles = StyleSheet.create({
     paddingLeft: paddingValues.PADDING_5,
     marginTop: 1,
   },
+  OpenPageStyle: {
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: FontsValues.SMALL,
+    color: Colors.LINK,
+    paddingLeft: paddingValues.PADDING_5,
+    textDecorationLine: 'underline',
+    letterSpacing: 0.5,
+  },
   headerTextStyle2: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: FontsValues.MEDIUM,
     color: Colors.shadow,
     paddingLeft: 10,
-    marginTop: 1,
+    marginTop: 2,
   },
   lineView: {
     borderBottomColor: Colors.black3,
     borderBottomWidth: 1,
   },
+  searchTop: {marginTop: 4},
   detailsMainView: {
     paddingHorizontal: paddingValues.PADDING_10,
     flexDirection: FlexProps.DIRECTIONROW,
@@ -420,6 +429,7 @@ export const WoDetailsStyles = StyleSheet.create({
     fontStyle: FontWeight.NORMAL,
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.details,
+    marginLeft: 5,
   },
   IconNoteView: {
     flex: 1,
@@ -452,7 +462,7 @@ export const WoDetailsStyles = StyleSheet.create({
     paddingHorizontal: 5,
   },
   NoteSubjectView: {
-    width: 100,
+    // width: 100,
     fontSize: FontsValues.SMALL,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontStyle: FontWeight.NORMAL,
