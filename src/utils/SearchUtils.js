@@ -1,3 +1,4 @@
+import db from '../sqlDatabase/SqliteMainDb';
 import Strings from './Strings';
 
 export const searchEquipmentFilter = (
@@ -40,4 +41,26 @@ export const searchNotesFilter = (
 
   setNoteList(searchResults);
   setSearch(text);
+};
+
+export const updateOfflineStatus = (workOrderId, newStatus) => {
+  console.log(workOrderId, newStatus, 'line47');
+  const sql = 'UPDATE work_order SET status = ? WHERE work_order_id = ?';
+
+  // Start a new database transaction
+  db.transaction(tx => {
+    // Execute the SQL statement with parameters
+    tx.executeSql(
+      sql,
+      [newStatus, workOrderId],
+      // Success callback
+      () => {
+        console.log('Work order status updated successfully.');
+      },
+      // Error callback
+      (tx, error) => {
+        console.error('Error updating work order status: ', error);
+      },
+    );
+  });
 };

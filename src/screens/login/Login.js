@@ -100,6 +100,15 @@ const Login = ({navigation, EsLintIssues}) => {
     setinternetConnection(source.isConnected);
   });
 
+  const connectionCheck = React.useCallback(async () => {
+    const network = await InternetConnectionCheck();
+    setinternetConnection(network);
+  }, []);
+
+  React.useEffect(() => {
+    connectionCheck();
+  }, [connectionCheck]);
+
   const createTable = async () => {
     try {
       await new Promise((resolve, reject) => {

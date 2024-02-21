@@ -61,6 +61,7 @@ import EquipmentCard from '../equipment/components/EquipmentCard';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 
 const WorkOrderDetails = ({route, navigation}) => {
+  console.log(route, 'line64');
   const {sono, custNo, customerName, selectedNoteId, jobStatus} = route.params;
 
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);

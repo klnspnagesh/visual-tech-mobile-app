@@ -463,6 +463,7 @@ export async function fetchWoList(techcode) {
 export async function fetchDetails(techcode, workorder, customer) {
   try {
     const woDetails = await fetchWorkOrders(workorder);
+    console.log(woDetails, 'line466');
 
     const customers = await fetchCustomerDetails(customer);
     const tags = await fetchTagDetails(workorder);
@@ -555,11 +556,10 @@ export async function fetchDetails(techcode, workorder, customer) {
         color: tagdetail.color,
       })),
       equipments: [],
-      additional_fields: [],
-      // additional_fields: woDetails.additional_fields?.map(it => ({
-      //   name: it.name,
-      //   value: it.value,
-      // })),
+      additional_fields: woDetails.additional_fields?.map(it => ({
+        name: it.name,
+        value: it.value,
+      })),
     }));
 
     return serviceOrder[0];
