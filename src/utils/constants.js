@@ -455,3 +455,8 @@ export const TransactionTable_Values = {
   SELECT_Workflow_step: 'SELECT * from workflow_step',
   SELECT_Contact: 'SELECT * from Contact',
 };
+
+export const dropdownOptions = [
+  {key: 'all_tables', value: 'All Tables'},
+  {key: 'transactions_only', value: 'Transactions Only'},
+];

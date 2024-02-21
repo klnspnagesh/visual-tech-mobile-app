@@ -20,9 +20,12 @@ import {
   alignProps,
 } from '../../utils/Values';
 
-const DbTransaction = () => {
+const DbTransaction = ({navigation}) => {
   const [TransactionData, SetTransactionData] = React.useState([]);
-
+  const [selectedOption, setSelectedOption] = React.useState(
+    dropdownOptions[1],
+  );
+  const [allTablesData, setAllTablesData] = React.useState({});
   const getOfflineData = React.useCallback(() => {
     db.transaction(tx => {
       tx.executeSql(
@@ -218,6 +221,10 @@ const DbTransaction = () => {
     });
   }, [SetTransactionData]);
 
+  const handleDropdownChange = async value => {
+    setSelectedOption(value);
+  };
+
   React.useEffect(() => {
     getOfflineData();
   }, [getOfflineData]);
@@ -242,9 +249,7 @@ const DbTransaction = () => {
           </View>
         )
       ) : (
-        <View style={styles.noData}>
-          <Text>No Data</Text>
-        </View>
+        <DynamicAccordion allTablesData={allTablesData} />
       )}
     </View>
   );
