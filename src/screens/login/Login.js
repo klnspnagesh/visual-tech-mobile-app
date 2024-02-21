@@ -12,7 +12,11 @@ import CustomTextInput from '../../components/molecules/CustomTextInput';
 import CustomButton from '../../components/atoms/CustomButton';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import LoginHeader from '../../components/organisms/LoginHeader';
-import {loginAsync} from '../../services/AuthService';
+import {
+  loginAsync,
+  loginUserData,
+  loginUserDataAsync,
+} from '../../services/AuthService';
 /** Required for offline sync */
 import {
   getUserFromStorageAsync,
@@ -42,6 +46,7 @@ import {
   deleteUserPinCode,
 } from '@haskkor/react-native-pincode';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
+import insertUser from '../../sqlDatabase/LocalDbComponents/DbLoginUser';
 
 const CompanyImg = '../../assets/Images/company.png';
 
@@ -100,6 +105,42 @@ const Login = ({navigation, EsLintIssues}) => {
     setinternetConnection(source.isConnected);
   });
 
+  useEffect(() => {
+    UserData();
+  }, []);
+
+  const UserData = async () => {
+    try {
+      const response = await loginUserDataAsync();
+      insertUser(response.data); // Call the insertUser function with the response data
+      console.log(response, 'line106');
+    } catch (error) {
+      console.error('Error in UserData:', error);
+      // Handle errors here if needed
+    }
+  };
+
+  // const userofflineLoginFun = () => {
+  //   db.transaction(tx => {
+  //     tx.executeSql(
+  //       'SELECT * FROM users',
+  //       [],
+  //       (_, {rows}) => {
+  //         if (rows.length > 0) {
+  //           const userData = rows.item(0);
+  //           console.log(userData, 'line133');
+  //           // onSuccess(userData); // Callback with user data on successful retrieval
+  //         } else {
+  //           // onError('User not found'); // Callback if user not found
+  //         }
+  //       },
+  //       error => {
+  //         // onError(error); // Callback on SQL error
+  //       },
+  //     );
+  //   });
+  // };
+
   const createTable = async () => {
     try {
       await new Promise((resolve, reject) => {
@@ -139,6 +180,7 @@ const Login = ({navigation, EsLintIssues}) => {
               insertWorkFlowlistFn();
               localdbStepSummary();
               localdbStepChoice();
+              UserData();
 
               if (!hasPin) {
                 SubNavigation({
@@ -209,6 +251,7 @@ const Login = ({navigation, EsLintIssues}) => {
             seterrTxt(res.reason);
           }
         } else {
+          // userofflineLoginFun();
           /** Required for offline sync */
           // const user = await getUserFromStorageAsync(Strings.EMPID);
           // const pswd = await getUserFromStorageAsync(Strings.PASWD);
