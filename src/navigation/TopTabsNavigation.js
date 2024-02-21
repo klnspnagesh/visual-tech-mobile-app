@@ -194,6 +194,8 @@ const TopTabsNavigation = ({route, navigation}) => {
 
             await Promise.all([
               insertWorkorderlistFn(resDownload?.data),
+              //insertuser
+              //inserttechnician
               insertWorkorderWorkflows(resDownload?.data?.woWorkflow),
               insertWorkorderWorkflowstep(resDownload?.data?.woWorkflowStep),
             ]);

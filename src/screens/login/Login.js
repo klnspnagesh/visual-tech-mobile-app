@@ -110,9 +110,11 @@ const Login = ({navigation, EsLintIssues}) => {
                 query,
                 [],
                 (_, resultSet) => {
+                  console.log(`Query executed successfully: ${query}`);
                   resolveQuery();
                 },
                 (_, error) => {
+                  console.error(`Error executing query: ${query}`, error);
                   rejectQuery(error);
                 },
               );
@@ -130,6 +132,7 @@ const Login = ({navigation, EsLintIssues}) => {
           for (const query of transactionqueries) {
             queryPromises.push(executeQuery(query));
           }
+          console.log(maintenancequeries, 'scripts');
           // Wait for all queries to complete
           Promise.all(queryPromises)
             .then(() => {
@@ -164,7 +167,9 @@ const Login = ({navigation, EsLintIssues}) => {
             });
         });
       });
-    } catch (error) {}
+    } catch (error) {
+      console.error('Error in createTable:', error);
+    }
   };
 
   const handleButton = async () => {
