@@ -16,12 +16,13 @@ export const FontsValues = {
   FONTSIZE30: 30,
 };
 
+// Fonts Add or Update use this command npx react-native-asset
 export const FontsFamily = {
-  SOFIAPROBOLD: 'Sofia Pro Bold',
-  SOFIAPRO: 'Sofia Pro',
-  SOFIAPROSEMIBOLD: 'Sofia Pro Semi Bold',
-  SOFIAPROREGULAR: 'Sofia Pro Regular',
-  SOFIAPROMEDIUM: 'Sofia Pro Medium',
+  SOFIAPROBOLD: 'Roboto Bold',
+  SOFIAPRO: 'Roboto Regular',
+  SOFIAPROSEMIBOLD: 'Roboto Semi Bold',
+  SOFIAPROREGULAR: 'Roboto Regular',
+  SOFIAPROMEDIUM: 'Roboto Medium',
   ROBOTO: 'Roboto',
 };
 
@@ -53,6 +54,7 @@ export const LettersSpacing = {
   EMTIGHT: 0.8,
   PXWIDE: 0.8,
   EMLARGE: 1.5,
+  MEDIUM: 0.3,
 };
 
 export const IconSizes = {
@@ -72,6 +74,7 @@ export const IconSizes = {
 };
 
 export const IconNames = {
+  BOOK: 'book',
   SCANOUTLINE: 'scan-outline',
   MICOUTLINE: 'mic-outline',
   CLOSE: 'close',
@@ -108,6 +111,8 @@ export const IconNames = {
 };
 export const FlexProps = {
   DIRECTIONROW: 'row',
+  FLEX: 'flex',
+  NONE: 'none',
 };
 
 export const AttachmentDimensions = {
@@ -160,6 +165,7 @@ export const YEARMONTHDATE = {
 };
 export const ChangePswdModal = {
   HEIGHT: '25%',
+  HEIGHT20: '20%',
   HEIGHT100: '100%',
   HEIGHT130: '130%',
   HEIGHT120: '120%',
@@ -167,7 +173,7 @@ export const ChangePswdModal = {
   HEIGHT60: '60%',
   HEIGHT35: '35%',
   HEIGHT40: '40%',
-  HEIGHT20 : '20%',
+  // HEIGHT20: '20%',
   HEIGHT80: '80%',
   HEIGHTAUTO: 'auto',
   WIDTH: (WINDOWWIDTH * 89) / 100,
@@ -192,7 +198,7 @@ export const UpdateAppModal = {
   MARGINTOP35: '35%',
   MARGINTOP45: '45%',
   MARGINTOP10: '10%',
-  MARGINTOP_12 : '-12%',
+  MARGINTOP_12: '-12%',
   MARGINBOTTOM10: '10%',
   MARGINBOTTOM15: '15%',
   MARGINTOP83: '83%',
@@ -275,3 +281,8 @@ export const MimeTypeEnum = {
 };
 
 export const base64Prefix = '/9j/';
+
+export const newFigmaScreens = {
+  //VTM-785 NewFigmaDesign: Individual Note View
+  NotesScreenVersion: '14.02.2023 Individual Note View',
+};

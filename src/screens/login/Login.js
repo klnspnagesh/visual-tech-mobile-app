@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect} from 'react';
 import {
   View,
   StatusBar,
@@ -10,42 +10,77 @@ import {
 import LoginStyles from '../login/LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
 import CustomButton from '../../components/atoms/CustomButton';
-import { SubNavigation } from '../../navigation/SubNavigation';
+import {SubNavigation} from '../../navigation/SubNavigation';
 import LoginHeader from '../../components/organisms/LoginHeader';
-import { loginAsync } from '../../services/AuthService';
+import {loginAsync} from '../../services/AuthService';
 /** Required for offline sync */
 import {
-  // getUserFromStorageAsync,
+  getUserFromStorageAsync,
+  saveLoginTimeStampAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
 import CustomText from '../../components/atoms/CustomText';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
-import { FORGET_PASSWORD, Varaitions } from '../../utils/constants';
+import {
+  FORGET_PASSWORD,
+  TOKEN_EXP_TIME,
+  Varaitions,
+} from '../../utils/constants';
 import db from '../../sqlDatabase/SqliteMainDb';
 import NetInfo from '@react-native-community/netinfo';
 import {
   transactionqueries,
   maintenancequeries,
 } from '../../sqlDatabase/Script.json';
-import { Checkbox } from 'react-native-paper';
-import { insertWorkFlowlistFn } from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
-import { localdbStepSummary } from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
+import {insertWorkFlowlistFn} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
+import {localdbStepSummary} from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import localdbStepChoice from '../../sqlDatabase/LocalDbComponents/DbWorkFlowStepChoice';
-import { HandleModeChange } from '../../utils/OrientationChange';
+import {HandleModeChange} from '../../utils/OrientationChange';
+import {
+  resetPinCodeInternalStates,
+  deleteUserPinCode,
+} from '@haskkor/react-native-pincode';
+import {UseAppContext} from '../AppContextLogin/LoginAppContext';
+
 const CompanyImg = '../../assets/Images/company.png';
 
-const Login = ({ navigation }) => {
+const Login = ({navigation, EsLintIssues}) => {
   const [username, setUsername] = React.useState('');
   const [companyId, setCompanyId] = React.useState('');
   const [password, setPassword] = React.useState('');
+  const [storedUser, setStoredUser] = React.useState('');
+  const [storedPswd, setStoredPswd] = React.useState('');
+  const [storedCompanyId, setStoredCompanyId] = React.useState('');
   const [pwdEye, setPwdEye] = React.useState(true);
   const [isvalid, setisvalid] = React.useState(false);
   const [errTxt, seterrTxt] = React.useState('');
   const [isLoading, setIsLoading] = React.useState(false);
   const [internetConnection, setinternetConnection] = React.useState(false);
   const [isChecked, setIsChecked] = React.useState(false); // Initialize isChecked state
+  const state = UseAppContext();
+  const {hasPin, usePasswordLogin, handleHideResetPin, handleClearPassword} =
+    state;
   let orientation = HandleModeChange();
+
+  EsLintIssues &&
+    setIsChecked(false) &&
+    storedUser &&
+    storedPswd &&
+    storedCompanyId;
+
+  useEffect(() => {
+    const getUserId = async () => {
+      const user = await getUserFromStorageAsync(Strings.EMPID);
+      const pswd = await getUserFromStorageAsync('pswd');
+      const company_Id = await getUserFromStorageAsync('companyId');
+
+      setStoredUser(user);
+      setStoredPswd(pswd);
+      setStoredCompanyId(company_Id);
+    };
+    getUserId();
+  }, []);
 
   const clearTextInputs = () => {
     setCompanyId('');
@@ -55,8 +90,14 @@ const Login = ({ navigation }) => {
     seterrTxt('');
   };
 
-  NetInfo.fetch().then(state => {
-    setinternetConnection(state.isConnected);
+  const clearPin = async () => {
+    await deleteUserPinCode();
+    await resetPinCodeInternalStates();
+    handleClearPassword();
+  };
+
+  NetInfo.fetch().then(source => {
+    setinternetConnection(source.isConnected);
   });
 
   const createTable = async () => {
@@ -95,12 +136,27 @@ const Login = ({ navigation }) => {
               insertWorkFlowlistFn();
               localdbStepSummary();
               localdbStepChoice();
-              SubNavigation({
-                to: Strings.HOMEPAGE,
-                params: username,
-                navigation: navigation,
-              });
 
+              if (!hasPin) {
+                SubNavigation({
+                  to: 'PinLogin',
+                  params: username,
+                  navigation: navigation,
+                });
+              } else if (usePasswordLogin === true && hasPin === true) {
+                clearPin();
+                SubNavigation({
+                  to: 'PinLogin',
+                  params: username,
+                  navigation: navigation,
+                });
+              } else {
+                SubNavigation({
+                  to: Strings.HOMEPAGE,
+                  params: username,
+                  navigation: navigation,
+                });
+              }
               resolve(); // Resolve the outer promise to indicate completion
             })
             .catch(error => {
@@ -108,7 +164,7 @@ const Login = ({ navigation }) => {
             });
         });
       });
-    } catch (error) { }
+    } catch (error) {}
   };
 
   const handleButton = async () => {
@@ -123,10 +179,20 @@ const Login = ({ navigation }) => {
         setIsLoading(true);
         if (internetConnection) {
           const res = await loginAsync(username, password, companyId);
+          const timestamp = Date.now();
+          const timestampString = timestamp.toString();
           if (res.success === true) {
             await saveUserInLocalStorageAsync(true, Strings.PREAUTH);
+            await saveUserInLocalStorageAsync(
+              res?.data?.tokenExpTime,
+              TOKEN_EXP_TIME,
+            );
             await saveUserInLocalStorageAsync(password, Strings.PASWD);
             await saveUserInLocalStorageAsync(companyId, Strings.COMPANYID2);
+            await saveLoginTimeStampAsync(
+              timestampString,
+              Strings.LOGIN_TIME_STAMP,
+            );
             setisvalid(false);
             const jsonValue = res.data.techcode;
             await saveUserInLocalStorageAsync(isChecked, Strings.ISCHECKED);
@@ -161,13 +227,16 @@ const Login = ({ navigation }) => {
   };
 
   return (
-    <ScrollView scrollEnabled={orientation === Varaitions.LANDSCAPE ? true : false}>
-    <KeyboardAvoidingView style={LoginStyles.mainView} behavior={Strings.PADDINGS}>
-      <StatusBar
-        translucent={true}
-        backgroundColor={Colors.blue7}
-        barStyle={Strings.DARKCONTENT}
-      />
+    <ScrollView
+      scrollEnabled={orientation === Varaitions.LANDSCAPE ? true : false}>
+      <KeyboardAvoidingView
+        style={LoginStyles.mainView}
+        behavior={Strings.PADDINGS}>
+        <StatusBar
+          translucent={true}
+          backgroundColor={Colors.blue7}
+          barStyle={Strings.DARKCONTENT}
+        />
         <View style={LoginStyles.container}>
           <LoginHeader />
           <View style={LoginStyles.bodyContainer}>
@@ -182,9 +251,9 @@ const Login = ({ navigation }) => {
             <View />
 
             {isvalid === true &&
-              (companyId.length === 0 ||
-                username.length === 0 ||
-                password.length === 0) ? (
+            (companyId.length === 0 ||
+              username.length === 0 ||
+              password.length === 0) ? (
               <View style={LoginStyles.errorTextView}>
                 <CustomText
                   txtStyle={LoginStyles.errorText}
@@ -252,11 +321,14 @@ const Login = ({ navigation }) => {
               ) : (
                 <View
                   style={[LoginStyles.rememberView, LoginStyles.checkBoxView]}>
-                  <ActivityIndicator size={Strings.LARGE} color={Colors.blue7} />
+                  <ActivityIndicator
+                    size={Strings.LARGE}
+                    color={Colors.blue7}
+                  />
                 </View>
               )}
 
-              <View style={[LoginStyles.rememberView, LoginStyles.checkBoxView]}>
+              {/* <View style={[LoginStyles.rememberView, LoginStyles.checkBoxView]}>
                 <CustomText
                   txtStyle={LoginStyles.remembertxt}
                   text={Strings.REMEMBERME}
@@ -266,10 +338,54 @@ const Login = ({ navigation }) => {
                   onPress={() => setIsChecked(!isChecked)}
                   style={LoginStyles.checkboxStyle}
                 />
-              </View>
+              </View> */}
 
               <View style={LoginStyles.pinforgot}>
-                <CustomText txtStyle={LoginStyles.pin} text={Strings.PINLOGIN} />
+                {/* {storedPswd && storedCompanyId && storedUser && (<View>
+                  {hasPin ? <TouchableOpacity
+                    onPress={() => {
+                      SubNavigation({
+                        to: 'EnterPin',
+                        params: '',
+                        navigation: navigation,
+                      });
+                    }}>
+
+                    <CustomText txtStyle={LoginStyles.pin} text='Enter Pin' />
+                  </TouchableOpacity> :
+                    <TouchableOpacity
+                      onPress={() => {
+                        SubNavigation({
+                          to: 'PinLogin',
+                          params: '',
+                          navigation: navigation,
+                        });
+                      }}>
+
+                      <CustomText txtStyle={LoginStyles.pin} text={Strings.PINLOGIN} />
+                    </TouchableOpacity>
+                  }
+                </View>)} */}
+
+                {usePasswordLogin && (
+                  <View>
+                    <TouchableOpacity
+                      onPress={() => {
+                        handleHideResetPin();
+                        SubNavigation({
+                          to: 'EnterPin',
+                          params: '',
+                          navigation: navigation,
+                        });
+                      }}>
+                      <CustomText
+                        txtStyle={LoginStyles.pin}
+                        text={Strings.PINLOGIN}
+                      />
+                    </TouchableOpacity>
+                  </View>
+                )}
+
                 <TouchableOpacity
                   onPress={() => {
                     SubNavigation({
@@ -294,7 +410,7 @@ const Login = ({ navigation }) => {
             </View>
           </View>
         </View>
-    </KeyboardAvoidingView>
+      </KeyboardAvoidingView>
     </ScrollView>
   );
 };

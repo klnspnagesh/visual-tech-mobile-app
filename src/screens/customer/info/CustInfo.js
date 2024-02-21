@@ -90,7 +90,7 @@ const CustInfo = ({route, navigation, data}) => {
     setInfo(data);
     setContact(data?.contact);
     setPreviousWorkordersCust(data?.previous_workorders_cust);
-    setFieldValues(data?.additional_fields);
+    setFieldValues(data?.customer_additional_fields);
     setCustomerEquipments(data?.Equipments);
     setWoListforFilter(data?.Equipments);
     // setLoading(false);

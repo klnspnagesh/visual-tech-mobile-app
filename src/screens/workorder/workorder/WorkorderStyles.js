@@ -151,7 +151,7 @@ const Workorderstyles = StyleSheet.create({
   woNameText: {
     fontSize: FontsValues.MEDIUM,
     color: Colors.black2,
-    letterSpacing: LettersSpacing.MEDIUM,
+    letterSpacing: LettersSpacing.NORMAL,
     marginLeft: 3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
   },
@@ -164,6 +164,21 @@ const Workorderstyles = StyleSheet.create({
     // borderBottomColor: Colors.blue7,
   },
   reqDate: {
+    marginRight: 10,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: FontsValues.SMALL,
+    letterSpacing: LettersSpacing.NORMAL,
+    color: Colors.Icon_black,
+  },
+  addresstext: {
+    marginRight: 10,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: FontsValues.SMALL,
+    letterSpacing: LettersSpacing.NORMAL,
+    color: '#0045E8',
+    textDecorationLine: 'underline',
+  },
+  noaddresstext: {
     marginRight: 10,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: FontsValues.SMALL,
@@ -188,7 +203,11 @@ const Workorderstyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
   },
   tagNameView: {marginTop: 3, marginLeft: 7},
-  tagView: {flexDirection: FlexProps.DIRECTIONROW, marginLeft: 1},
+  tagView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    marginLeft: 3,
+    flexWrap: 'wrap',
+  },
   imagetagView: {
     flexDirection: FlexProps.DIRECTIONROW,
     marginLeft: 6,
@@ -228,10 +247,10 @@ const Workorderstyles = StyleSheet.create({
   },
   descriptionView: {paddingHorizontal: 8, marginTop: 3},
   descTextView: {
-    fontSize: FontsValues.SEMISMALL,
+    fontSize: FontsValues.SMALL,
     color: Colors.black3,
-    letterSpacing: LettersSpacing.NORMAL,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    letterSpacing: LettersSpacing.MEDIUM,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
   },
   WoEquipLibText: {
     textDecorationLine: 'underline',
@@ -328,6 +347,7 @@ const Workorderstyles = StyleSheet.create({
   personIconFigma: {
     width: 24,
     height: 24,
+    marginRight: 8,
 
     // flex: 0,
     // flexGrow: 0,
@@ -336,6 +356,7 @@ const Workorderstyles = StyleSheet.create({
   locationIconFigma: {
     width: 24,
     height: 24,
+    marginRight: 8,
 
     // flex: 0,
     // flexGrow: 0,
@@ -370,7 +391,8 @@ const Workorderstyles = StyleSheet.create({
     marginTop: 5,
     marginRight: 10,
   },
-  tagFirstView: {marginLeft: 2, marginTop: 1},
+  tagFirstView: {marginLeft: 3, marginTop: 1},
+  tagSecondView: {marginLeft: 5, marginTop: 1},
   ChevronupIcon: {marginTop: 8},
   contact: {
     height: 25,

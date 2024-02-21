@@ -87,8 +87,12 @@ const WorkFlowSteps = ({
   jobStatus,
   itemEquipmets,
 }) => {
+  const noteStateTriggerEditPush = newState => {
+    setworkflownotes(newState?.notes?.workorder_workflow_step_notes);
+    setlocaldbnotes(newState?.notes?.workorder_workflow_step_notes);
+  };
   const [workflownotes, setworkflownotes] = React.useState(
-    workorder_workflow_step_notes,
+    item?.notes?.workorder_workflow_step_notes,
   );
   const [localdbnotes, setlocaldbnotes] = React.useState(
     item.notes.workorder_workflow_step_notes,
@@ -502,6 +506,7 @@ const WorkFlowSteps = ({
             choice_result: inputFrom === 'dropdown' ? addInput : '',
           });
         }
+
         db.transaction(tx => {
           tx.executeSql(
             'UPDATE work_order_step set content_note= ? , choice_result=? WHERE work_order_step_id = ?',
@@ -2436,6 +2441,7 @@ const WorkFlowSteps = ({
         workorder_workflow_step_notes={workflownotes}
         handleAddedNote={NoteSuccess}
         noteState={noteState}
+        noteStateTriggerEditPush={noteStateTriggerEditPush}
       />
 
       <CameraModal

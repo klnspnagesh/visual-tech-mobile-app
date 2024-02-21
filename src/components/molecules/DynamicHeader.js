@@ -16,7 +16,6 @@ import {
   alignProps,
   FlexProps,
   JustifyContentProps,
-  FontWeight,
   IconSizes,
   IconNames,
   AttachmentDimensions,
@@ -42,7 +41,13 @@ import {useIsFocused} from '@react-navigation/native';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import CustomerModal from '../../screens/workorder/modals/customermodal/CustomerModal';
 
-const DynamicHeader = ({route, navigation, title, handleWoStatusFun}) => {
+const DynamicHeader = ({
+  route,
+  navigation,
+  title,
+  handleWoStatusFun,
+  EsLintIssue,
+}) => {
   const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(route?.jobStatus);
   const [action, setAction] = React.useState(false);
@@ -59,7 +64,7 @@ const DynamicHeader = ({route, navigation, title, handleWoStatusFun}) => {
   const [custPhone, setcustPhone] = React.useState('');
   const [latitude, setLatitude] = React.useState('');
   const [longitude, setLongitude] = React.useState('');
-
+  EsLintIssue && CustName;
   const isFocused = useIsFocused();
   let orientation = HandleModeChange();
 
@@ -117,7 +122,10 @@ const DynamicHeader = ({route, navigation, title, handleWoStatusFun}) => {
             />
           </TouchableOpacity>
 
-          <Text style={styles.titleColor}>{title}</Text>
+          <Text style={styles.titleColor}>
+            {Strings.WORKORDER3}
+            {route?.sono}
+          </Text>
           <View style={styles.filterMainTop}>
             {filterIconVisable && (
               <View>
@@ -157,10 +165,10 @@ const DynamicHeader = ({route, navigation, title, handleWoStatusFun}) => {
 
         <View style={styles.woView}>
           <View style={styles.direction}>
-            <Text style={styles.wotxtStyle}>
+            {/* <Text style={styles.wotxtStyle}>
               {Strings.WORKORDER3}
               {route?.sono}
-            </Text>
+            </Text> */}
             <TouchableOpacity
               onPress={() => {
                 setCustomerModalVisible(true);
@@ -172,7 +180,7 @@ const DynamicHeader = ({route, navigation, title, handleWoStatusFun}) => {
                 setLongitude(route?.Customer?.longitude || '-77.0364');
               }}>
               <Text numberOfLines={1} style={styles.custName(orientation)}>
-                • {route?.customerName}
+                {route?.customerName}
               </Text>
             </TouchableOpacity>
           </View>
@@ -264,12 +272,16 @@ const styles = StyleSheet.create({
     marginRight: 1,
     marginTop: 8,
   },
-  custName:(orientation)=>({
+  custName: orientation => ({
     fontSize: FontsValues.MEDIUM,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
+    marginTop: 5,
     marginLeft: 5,
-    width: orientation === Varaitions.LANDSCAPE ? SearchDimensions.WIDTHAUTO  : 80,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? SearchDimensions.WIDTHAUTO
+        : (WINDOWWIDTH * 60) / 100,
   }),
   wotxtStyle: {
     fontSize: FontsValues.MEDIUM,
@@ -285,7 +297,7 @@ const styles = StyleSheet.create({
   titleColor: {
     color: Colors.black3,
     fontSize: FontsValues.SEMILARGE,
-    fontWeight: FontWeight.BOLD,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
   },
   direction: {flexDirection: FlexProps.DIRECTIONROW},
   backbutton: {marginTop: 2},

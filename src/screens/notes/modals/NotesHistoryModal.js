@@ -12,21 +12,18 @@ const NotesHistoryModal = ({
   handleModal,
   params,
   dateCreated,
-  onOpen,
-  onClose,
 }) => {
-  const closeModals = () => {
-    handleNotesHistoryModal(false);
-
-    onClose(false);
-  };
   return (
     <Modal
       animationType={ModalPositions.FADE}
       transparent={true}
       propagateSwipe={true}
       visible={handleModal}>
-      <View onPress={closeModals} style={styles.modalfirst}>
+      <View
+        onPress={() => {
+          handleNotesHistoryModal(!handleModal);
+        }}
+        style={styles.modalfirst}>
         <View style={styles.centeredView}>
           <View style={styles.pswdmodalView}>
             <ScrollView contentContainerStyle={styles.scrollViewContent}>
@@ -36,7 +33,10 @@ const NotesHistoryModal = ({
                     txtStyle={styles.headertext}
                     text={Strings.NOTEHISTORY}
                   />
-                  <TouchableOpacity onPress={closeModals}>
+                  <TouchableOpacity
+                    onPress={() => {
+                      handleNotesHistoryModal(!handleModal);
+                    }}>
                     <Image source={require(CloseImg)} style={styles.img} />
                   </TouchableOpacity>
                 </View>

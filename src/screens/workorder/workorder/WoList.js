@@ -180,8 +180,10 @@ const WoList = ({item, params, navigation}) => {
         }>
         <View key={item.id}>
           <View style={Workorderstyles.woView(orientation)}>
-            <TouchableOpacity style={Workorderstyles.woCustNameMainView} onPress={() => setwoViewExpanded(!woViewExpanded)}>
-              <View style={Workorderstyles.iconandWoNameView} >
+            <TouchableOpacity
+              style={Workorderstyles.woCustNameMainView}
+              onPress={() => setwoViewExpanded(!woViewExpanded)}>
+              <View style={Workorderstyles.iconandWoNameView}>
                 <View>
                   <CustomText
                     txtStyle={Workorderstyles.woNameText}
@@ -350,7 +352,7 @@ const WoList = ({item, params, navigation}) => {
             {woViewExpanded === true && (
               <View>
                 <View style={Workorderstyles.tagView}>
-                  {tagsArr?.slice(0, 4).map((it, index) => (
+                  {tagsArr?.slice(0, 5).map((it, index) => (
                     <TagItems
                       key={it.id}
                       it={it}
@@ -359,7 +361,7 @@ const WoList = ({item, params, navigation}) => {
                       handlerLongClick={handlerLongClick}
                     />
                   ))}
-                  {tagsArr?.length > 4 && !tagViewExpanded && (
+                  {tagsArr?.length > 5 && !tagViewExpanded && (
                     <TouchableOpacity onPress={() => settagViewExpanded(true)}>
                       <Image
                         source={require('../../../assets/Images/elipsehorizontal.png')}
@@ -371,7 +373,7 @@ const WoList = ({item, params, navigation}) => {
 
                 {tagViewExpanded && tagsArr?.length > 1 && (
                   <View style={Workorderstyles.tagFirstView}>
-                    {chunkArray(tagsArr?.slice(4), 4).map((chunk, rowIndex) => (
+                    {chunkArray(tagsArr?.slice(5), 5).map((chunk, rowIndex) => (
                       <View
                         key={rowIndex}
                         style={Workorderstyles.threeIconsRow}>
@@ -505,7 +507,7 @@ const WoList = ({item, params, navigation}) => {
 
                 <View style={Workorderstyles.descriptionView}>
                   <CustomText
-                    txtStyle={Workorderstyles.descTextView}
+                    txtStyle={Workorderstyles.reqDate}
                     text={item.description}
                   />
                 </View>

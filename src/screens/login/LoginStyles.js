@@ -13,14 +13,14 @@ import {
   ChangePswdModal,
   FontStyle,
 } from '../../utils/Values';
-import { Varaitions,WINDOWHEIGHT } from '../../utils/constants';
+import {Varaitions, WINDOWHEIGHT} from '../../utils/constants';
 import Strings from '../../utils/Strings';
 
 const Loginstyles = StyleSheet.create({
-  mainView:{
+  mainView: {
     flex: 1,
     backgroundColor: Colors.white,
-     height: WINDOWHEIGHT,
+    height: WINDOWHEIGHT,
   },
   checkboxStyle: {
     height: 100,
@@ -50,14 +50,14 @@ const Loginstyles = StyleSheet.create({
     marginTop: 5,
     borderBottomColor: Colors.thickwhite,
   },
-  customTIPswdstyle:(orientation)=>({
+  customTIPswdstyle: orientation => ({
     height: 35,
     backgroundColor: Colors.customTxInpt,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
     fontSize: FontsValues.SEMILARGE,
     paddingHorizontal: 0,
-    marginRight:0,
+    marginRight: 0,
     marginLeft: orientation === Varaitions.LANDSCAPE ? -6 : 0,
     marginTop: 5,
     borderBottomColor: Colors.inptContainerColor,
@@ -127,17 +127,26 @@ const Loginstyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
-  logoImg:(orientation) =>({
+  logoImg: orientation => ({
     resizeMode: AttachmentDimensions.AttachmentDimensions,
-    height: orientation === Varaitions.LANDSCAPE ? ChangePswdModal.HEIGHT40  : ChangePswdModal.HEIGHT40,
+    height:
+      orientation === Varaitions.LANDSCAPE
+        ? ChangePswdModal.HEIGHT40
+        : ChangePswdModal.HEIGHT40,
     width: SearchDimensions.WIDTH100,
-    marginTop: orientation === Varaitions.LANDSCAPE ? UpdateAppModal.MARGINTOP8 : UpdateAppModal.MARGINTOP30,
+    marginTop:
+      orientation === Varaitions.LANDSCAPE
+        ? UpdateAppModal.MARGINTOP8
+        : UpdateAppModal.MARGINTOP30,
   }),
-  logoContainer:(orientation)=>({
+  logoContainer: orientation => ({
     backgroundColor: Colors.blue7,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    height: orientation === Varaitions.LANDSCAPE ? ChangePswdModal.HEIGHT20 : ChangePswdModal.HEIGHT35,
+    height:
+      orientation === Varaitions.LANDSCAPE
+        ? ChangePswdModal.HEIGHT20
+        : ChangePswdModal.HEIGHT35,
   }),
   logoTextView: {
     fontSize: FontsValues.FONT30,
@@ -189,6 +198,7 @@ const Loginstyles = StyleSheet.create({
   },
   copyrightView: {
     marginTop: UpdateAppModal.MARGINTOP35,
+    marginBottom: -30,
   },
   pinforgot: {
     marginTop: UpdateAppModal.MARGINTOP10,
@@ -238,13 +248,16 @@ const Loginstyles = StyleSheet.create({
     flex: 0,
     flexGrow: 0,
   },
-  text:(orientation)=>({
+  text: orientation => ({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontStyle: FontStyle.NORMAL,
     fontSize: FontsValues.SEMISMALL,
     textAlign: alignProps.ITEMSCENTER,
     color: Colors.white,
-    marginTop:orientation === Varaitions.LANDSCAPE ? UpdateAppModal.MARGNTOP2 : UpdateAppModal.MARGNTOP3,
+    marginTop:
+      orientation === Varaitions.LANDSCAPE
+        ? UpdateAppModal.MARGNTOP2
+        : UpdateAppModal.MARGNTOP3,
   }),
   logo: {
     width: 70,
@@ -252,10 +265,13 @@ const Loginstyles = StyleSheet.create({
     marginBottom: 50,
     marginTop: UpdateAppModal.MARGNTOP19,
   },
-  copyRight:(orientation) => ({
+  copyRight: orientation => ({
     alignSelf: alignProps.ITEMSCENTER,
     color: Colors.grey12,
-    marginTop: orientation === Varaitions.LANDSCAPE ? UpdateAppModal.MARGNTOP25  : UpdateAppModal.MARGINTOP45,
+    marginTop:
+      orientation === Varaitions.LANDSCAPE
+        ? UpdateAppModal.MARGNTOP25
+        : UpdateAppModal.MARGINTOP45,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontStyle: FontStyle.NORMAL,
   }),

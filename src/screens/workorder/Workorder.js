@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useState} from 'react';
-import {SafeAreaView} from 'react-native';
+import {SafeAreaView, BackHandler} from 'react-native';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Header from '../../components/molecules/Header';
 import Filters from '../workorder/filters/Filters';
@@ -48,6 +48,17 @@ const Workorder = ({navigation, route}) => {
     setSelectDateModalVisible(false);
   };
 
+  React.useEffect(() => {
+    const backAction = () => {
+      return true;
+    };
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      backAction,
+    );
+    return () => backHandler.remove();
+  }, []);
+
   NetInfo.fetch().then(state => {
     setinternetConnection(state.isConnected);
   });
@@ -82,6 +93,7 @@ const Workorder = ({navigation, route}) => {
       const user = await getUserFromStorageAsync(Strings.EMPID);
       const res = await workorderListAsync(user, end, start);
       setWorkOrderList(res.WorkOrderList);
+
       setLoading(false);
     }
   }, [end, filterWorkOrdersByDateRange, internetConnection, start]);

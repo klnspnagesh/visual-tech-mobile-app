@@ -195,8 +195,7 @@ export const EquipmentStyles = StyleSheet.create({
   serNoText: {
     fontSize: FontsValues.SMALL,
     fontFamily: FontsFamily.SOFIAPRO,
-    letterSpacing: 1,
-    color: 'black',
+    color: Colors.INBLACK,
   },
   serNoValText: {
     fontSize: FontsValues.SMALL,
@@ -204,12 +203,11 @@ export const EquipmentStyles = StyleSheet.create({
     marginLeft: 5,
     letterSpacing: 1,
   },
-  modelView: {flexDirection: 'row', marginRight: 45},
+  modelView: {flexDirection: FlexProps.DIRECTIONROW, marginRight: 45},
   modelText: {
     fontSize: FontsValues.SMALL,
     fontFamily: FontsFamily.SOFIAPRO,
-    letterSpacing: 1,
-    color: 'black',
+    color: Colors.INBLACK,
   },
   modelTextVal: {
     fontSize: FontsValues.SMALL,

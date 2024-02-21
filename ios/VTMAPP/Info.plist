@@ -57,6 +57,10 @@
 		<string>Sofia Pro Medium.ttf</string>
 		<string>Sofia Pro Regular.ttf</string>
 		<string>Sofia Pro Semi Bold.ttf</string>
+		<string>Roboto Bold.ttf</string>
+		<string>Roboto Medium.ttf</string>
+		<string>Roboto Regular.ttf</string>
+		<string>Roboto Semi Bold.ttf</string>
 	</array>
 </dict>
 </plist>

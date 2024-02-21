@@ -26,6 +26,7 @@ const AddNoteModal = ({
   Item,
   handleAddedNote,
   noteState,
+  noteStateTriggerEditPush,
 }) => {
   const {sono} = route.params;
   const {custNo} = route.params;
@@ -87,11 +88,13 @@ const AddNoteModal = ({
             companyId, //company
             Input,
           );
+
           if (res?.success) {
             if (ItemObj.notes.workorder_workflow_step_notes.length === 0) {
               ItemObj.notes.workorder_workflow_step_notes = [];
               ItemObj.notes.workorder_workflow_step_notes.push(res?.data);
             } else {
+              noteStateTriggerEditPush();
               ItemObj.notes.workorder_workflow_step_notes[0].notes =
                 trimmedDescription;
             }

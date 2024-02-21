@@ -1,4 +1,5 @@
 export default {
+  inred: 'red',
   blue: 'blue',
   eaeaea: '#eaeaea',
   D2D6D3: '#d2d6d3',
@@ -92,4 +93,5 @@ export default {
   SOMECOLOR: '#B2BEB5',
   QBGCOLOR: '#d3d3d3',
   COLORSTEPS: '#2ecc71',
+  LINK: '#0045E8',
 };

@@ -25,7 +25,7 @@ import Strings from '../../utils/Strings';
 import CustomText from '../../components/atoms/CustomText';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
 import CustomButton from '../../components/atoms/CustomButton';
-import {WINDOWWIDTH} from '../../utils/constants';
+import {WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
 import ColorPickerModal from './ColorPickerModal';
 import {addNewTag} from '../../services/WorkOrderService';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
@@ -266,10 +266,15 @@ const styles = StyleSheet.create({
     textAlign: alignProps.ITEMSCENTER,
   },
   pswdmodalView: {
-    margin: 20,
+    // flex: 2,
+    marginTop: (WINDOWHEIGHT * 10.3) / 100,
+    height: 270,
+    // margin: 20,
     backgroundColor: Colors.white,
-    height: 275,
+    // height: 275,
     width: (WINDOWWIDTH * 90) / 100,
+    alignItems: 'center',
+    justifyContent: 'center',
     borderRadius: 10,
   },
   textdesc: {
@@ -282,7 +287,7 @@ const styles = StyleSheet.create({
     padding: paddingValues.PADDING_10,
   },
   centeredView: {
-    alignSelf:alignProps.ITEMSCENTER,
+    alignSelf: alignProps.ITEMSCENTER,
   },
   customButton: {
     marginTop: 10,

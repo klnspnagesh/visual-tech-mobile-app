@@ -9,7 +9,6 @@ import {
   alignProps,
 } from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
-import {WINDOWWIDTH} from '../../../../utils/constants';
 
 const TagItems = ({it, item, handlerClick, handlerLongClick}) => {
   const [isClicked, setIsClicked] = useState(false);
@@ -61,11 +60,7 @@ const styles = StyleSheet.create({
     height: 25,
     borderRadius: 4,
   },
-  itemText: [
-    {marginLeft: 2},
-    {color: Colors.INWHITE},
-    {width: (WINDOWWIDTH * 10) / 100},
-  ],
+  itemText: [{marginLeft: 2}, {color: Colors.INWHITE}],
   iconView: {marginLeft: 2},
 });
 
