@@ -68,6 +68,33 @@ export const loginAsync = async (username, password, companyId) => {
   } catch (error) {}
 };
 
+export const loginUserDataAsync = async () => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    console.log(token, 'line74');
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(
+        APIMETHODS.GET,
+        DEV_NINEPACK_URL + `/workorder/getUserData`,
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${token}`,
+        },
+        // JSON.stringify(inpObj),
+      )
+      .then(resp => resp.json())
+      .then(resJson => {
+        console.log(resJson, 'line91');
+        return resJson;
+      })
+      .catch(_err => {});
+    return res;
+  } catch (error) {}
+};
+
 //need to conform
 export const getRegenerateTokenLogin = async token => {
   return fetch(`https://dev-api.9packsoftware.com/auth/regenerate/${token}`, {
