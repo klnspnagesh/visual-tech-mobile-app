@@ -2,12 +2,11 @@ import db from '../SqliteMainDb';
 import {Alert} from 'react-native';
 
 const insertUser = (userData, onSuccess, onError) => {
-  console.log(userData, 'sudheer');
-
   db.transaction(tx => {
     tx.executeSql(
-      'INSERT INTO users (first_name, last_name, email_id, active, telephone, time_zone, created_by, modified_by, password, sponsor_id, user_name, role, create_work_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      'INSERT INTO users (user_id,first_name, last_name, email_id, active, telephone, time_zone, created_by, modified_by, password, sponsor_id, user_name, role, create_work_order) VALUES (?,?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
       [
+        userData.user_id,
         userData.first_name,
         userData.last_name,
         userData.email_id,
