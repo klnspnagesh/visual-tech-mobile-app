@@ -8,7 +8,7 @@ export default function LoginHeader() {
   return (
     <View style={LoginStyles.logoContainer(orientation)}>
       <Image
-        source={require('../../assets/Images/nlogo.png')}
+        source={require('../../assets/Images/nlogo1.png')}
         style={LoginStyles.logoImg(orientation)}
       />
     </View>

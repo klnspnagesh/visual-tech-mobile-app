@@ -101,9 +101,9 @@ const Login = ({navigation, EsLintIssues}) => {
   });
 
   const connectionCheck = React.useCallback(async () => {
-    const network = await InternetConnectionCheck();
+    const network = await internetConnection();
     setinternetConnection(network);
-  }, []);
+  }, [internetConnection]);
 
   React.useEffect(() => {
     connectionCheck();
@@ -276,7 +276,7 @@ const Login = ({navigation, EsLintIssues}) => {
             )}
             <View>
               <View style={LoginStyles.inputContainer}>
-                <View>
+                <View style={LoginStyles.inputContainerShadow}>
                   <CustomTextInput
                     style={LoginStyles.customTIstyle}
                     placeholder={Strings.COMPANYID}
@@ -292,6 +292,7 @@ const Login = ({navigation, EsLintIssues}) => {
                     style={LoginStyles.customTIstyle}
                     placeholder={Strings.USERNAMEEMAIL}
                     value={username}
+                    isUserIcon={true}
                     inputStyle={LoginStyles.inputStyle}
                     onChangeText={text => {
                       setUsername(text);

@@ -326,7 +326,7 @@ const styles = StyleSheet.create({
     top: -25,
     marginLeft: 5,
   },
-  pinCodeTextSubTitle: {fontSize: 18, fontWeight: '300'},
+  pinCodeTextSubTitle: {fontSize: 18, fontWeight: '400'},
   pinCodeTextTitle: {fontSize: 25, fontWeight: '500'},
   pinCodeDeleteButton: {top: 40, color: Colors.INBLACK},
   pinCodeDeleteText: {color: Colors.inred, fontSize: 16, fontWeight: '900'},

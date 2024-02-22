@@ -1,4 +1,4 @@
-import {Dimensions, StyleSheet} from 'react-native';
+import { StyleSheet} from 'react-native';
 import Colors from '../../utils/Colors';
 import {
   FontsValues,
@@ -14,7 +14,7 @@ import {
   FontStyle,
 } from '../../utils/Values';
 import {Varaitions, WINDOWHEIGHT} from '../../utils/constants';
-import Strings from '../../utils/Strings';
+
 
 const Loginstyles = StyleSheet.create({
   mainView: {
@@ -48,7 +48,7 @@ const Loginstyles = StyleSheet.create({
     borderBottomWidth: 1,
     paddingHorizontal: 5,
     marginTop: 5,
-    borderBottomColor: Colors.thickwhite,
+    borderBottomColor: Colors.shadowColor,
   },
   customTIPswdstyle: orientation => ({
     height: 35,
@@ -70,6 +70,10 @@ const Loginstyles = StyleSheet.create({
   },
   signinbutton: {
     marginTop: 20,
+    borderBottomColor:Colors.shadowColor,
+    borderBottomWidth:4,
+    borderBottomRightRadius:8,
+    borderBottomLeftRadius:8,
   },
   errorText: {
     fontSize: FontsValues.SMALLSEMI,
@@ -175,16 +179,15 @@ const Loginstyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROREGULAR,
   },
   pin: {
-    textDecorationLine: Strings.UNDERLINE,
-    fontSize: FontsValues.SMALL,
+    fontSize: FontsValues.SMALLSEMI,
     color: Colors.gray_7,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontWeight:'100',
   },
   fogotpasTxt: {
-    fontSize: FontsValues.SMALL,
+    fontSize: FontsValues.SMALLSEMI,
     color: Colors.gray_7,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    textDecorationLine: Strings.UNDERLINE,
   },
   errorTextView: {
     marginTop: 6,
@@ -197,11 +200,10 @@ const Loginstyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   copyrightView: {
-    marginTop: UpdateAppModal.MARGINTOP35,
-    marginBottom: -30,
+    marginTop: UpdateAppModal.MARGINTOP45,
   },
   pinforgot: {
-    marginTop: UpdateAppModal.MARGINTOP10,
+    marginTop:10,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEAROUND,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
@@ -238,6 +240,14 @@ const Loginstyles = StyleSheet.create({
     flex: 0,
     flexGrow: 0,
   },
+
+  inputContainerShadow:{
+    borderBottomColor:Colors.shadowColor,
+    borderBottomWidth:4,
+    borderBottomRightRadius:8,
+    borderBottomLeftRadius:8,
+  },
+
   cancelButton: {
     marginTop: UpdateAppModal.MARGNTOP3,
     fontFamily: FontsFamily.ROBOTO,

@@ -23,13 +23,14 @@ const CustomTextInput = ({
   editable,
   multiline,
   placeholderTextColor,
+  isUserIcon,
 }) => {
   return (
     <View style={style}>
       {imageurl && (
         <Image
           source={imageurl}
-          style={styles.imagestyle}
+          style={isUserIcon ? styles.imagestyleUserIcon : styles.imagestyle}
           resizeMode={AttachmentDimensions.RESIZEMODE}
         />
       )}
@@ -78,4 +79,12 @@ const styles = StyleSheet.create({
   iconStyle: {
     marginTop: CustomTextInput_Values.iconStyle_marginTop,
   },
+
+  imagestyleUserIcon:{
+    height:25,
+    width: CustomTextInput_Values.imagestyle_width,
+    marginTop:8,
+    marginRight:4,
+  },
+
 });
