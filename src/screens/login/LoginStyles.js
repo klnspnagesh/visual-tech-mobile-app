@@ -69,10 +69,10 @@ const Loginstyles = StyleSheet.create({
   },
   signinbutton: {
     marginTop: 20,
-    // borderBottomColor: Colors.shadowColor,
-    // borderBottomWidth: 4,
-    // borderBottomRightRadius: 8,
-    // borderBottomLeftRadius: 8,
+    borderBottomColor: '#E9EBEC',
+    borderBottomWidth: 4,
+    borderBottomRightRadius: 8,
+    borderBottomLeftRadius: 8,
   },
   errorText: {
     fontSize: FontsValues.SMALLSEMI,
