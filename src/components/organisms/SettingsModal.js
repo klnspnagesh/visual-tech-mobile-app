@@ -30,11 +30,13 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import MessageDialog from '../../technician/profile/modals/MessageDialog';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import moment from 'moment';
+import TextManagerModal from './TextManagerModal';
 // import db from '../../utils/SqliteDb';
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const [changePswdModalVisible, setchangePswdModalVisible] =
     React.useState(false);
+  const [textManagerModal, setTextManagerModal] = React.useState(false);
   const [updateModalVisible, setupdateModalVisible] = React.useState(false);
   const [messageDialogVisible, setMessageDialogVisible] = React.useState(false);
   const [techname, settechName] = React.useState('');
@@ -130,7 +132,6 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                     />
                   </View>
                 </TouchableOpacity>
-
                 <TouchableOpacity onPress={transactionFun}>
                   <View style={styles.firstView}>
                     <CustomText
@@ -139,6 +140,20 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                     />
                     <Icon
                       name="arrow-forward-outline"
+                      size={IconSizes.SMALL}
+                      style={styles.iconSize}
+                      color={Colors.shadow}
+                    />
+                  </View>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => setTextManagerModal(true)}>
+                  <View style={styles.firstView}>
+                    <CustomText
+                      txtStyle={styles.innerTextView}
+                      text={Strings.TEXT_ICON_SETTING}
+                    />
+                    <Icon
+                      name={Strings.ICONAFO}
                       size={IconSizes.SMALL}
                       style={styles.iconSize}
                       color={Colors.shadow}
@@ -201,6 +216,11 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
         navigation={navigation}
       />
 
+      <TextManagerModal
+        handlePswdModal={() => setTextManagerModal(false)}
+        handleModal={textManagerModal}
+        navigation={navigation}
+      />
       <UpdateModal
         handleUpdateModal={() => setupdateModalVisible(false)}
         handleModal={updateModalVisible}

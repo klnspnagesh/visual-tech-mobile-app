@@ -1,5 +1,6 @@
 import {WINDOWWIDTH, WINDOWHEIGHT} from './constants';
-export const FontsValues = {
+
+export let FontsValues = {
   VERYSMALL: 10,
   SEMISMALL: 12,
   SMALL: 14,
@@ -14,6 +15,29 @@ export const FontsValues = {
   EXTRALARGE: 23,
   FONTSIZE24: 24,
   FONTSIZE30: 30,
+};
+
+export const updateFontsValues = updatedValues => {
+  console.log(FontsValues, 'FontsValues', updatedValues);
+  FontsValues = {...updatedValues};
+};
+
+export const increaseFontSize = (currentSize, increaseSize) => {
+  console.log(increaseSize, 'increasedFontSize');
+  // Find the current font size
+  const currentFontSize = Object.values(FontsValues).find(
+    size => size === currentSize,
+  );
+
+  if (currentFontSize !== undefined) {
+    // Increase the font size by 2 points
+    const increasedFontSize = currentFontSize + increaseSize;
+
+    return increasedFontSize;
+  } else {
+    // Font size not found, return undefined or handle error accordingly
+    return undefined;
+  }
 };
 
 export const FontsFamily = {
@@ -69,6 +93,23 @@ export const IconSizes = {
   SIZE40: 40,
   SIZE30: 30,
   ICONFIGMA: 24,
+};
+
+export const increaseIconSize = (currentSize, increaseSize) => {
+  // Find the current icon size
+  const currentIconSize = Object.values(IconSizes).find(
+    size => size === currentSize,
+  );
+
+  if (currentIconSize !== undefined) {
+    // Increase the icon size by the specified value
+    const increasedIconSize = currentIconSize + increaseSize;
+    console.log(increasedIconSize, 'increasedIconSize');
+    return increasedIconSize;
+  } else {
+    // Icon size not found, return undefined or handle error accordingly
+    return undefined;
+  }
 };
 
 export const IconNames = {
@@ -167,7 +208,7 @@ export const ChangePswdModal = {
   HEIGHT60: '60%',
   HEIGHT35: '35%',
   HEIGHT40: '40%',
-  HEIGHT20 : '20%',
+  HEIGHT20: '20%',
   HEIGHT80: '80%',
   HEIGHTAUTO: 'auto',
   WIDTH: (WINDOWWIDTH * 89) / 100,
@@ -192,7 +233,7 @@ export const UpdateAppModal = {
   MARGINTOP35: '35%',
   MARGINTOP45: '45%',
   MARGINTOP10: '10%',
-  MARGINTOP_12 : '-12%',
+  MARGINTOP_12: '-12%',
   MARGINBOTTOM10: '10%',
   MARGINBOTTOM15: '15%',
   MARGINTOP83: '83%',

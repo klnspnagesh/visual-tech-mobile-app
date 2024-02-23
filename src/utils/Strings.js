@@ -84,6 +84,7 @@ export default {
   // settings......
   SETTINGS: 'Settings',
   CHANGEPSWD: 'Change Password',
+  TEXT_ICON_SETTING: 'Text and Icon Manager',
   LOGOUT: 'Log Out',
   UPDATEAPP: 'Update App',
   APPVERSION: 'App Version 1.2',

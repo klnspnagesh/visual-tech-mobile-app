@@ -9,6 +9,9 @@ import {
   FontWeight,
   JustifyContentProps,
   SearchDimensions,
+  increaseFontSize,
+  IconSizes,
+  increaseIconSize,
 } from '../../../utils/Values';
 import {WINDOWWIDTH} from '../../../utils/constants';
 import Strings from '../../../utils/Strings';
@@ -326,28 +329,28 @@ const Workorderstyles = StyleSheet.create({
     marginTop: 6,
   },
   personIconFigma: {
-    width: 24,
-    height: 24,
+    width: IconSizes.ICONFIGMA,
+    height: IconSizes.ICONFIGMA,
 
     // flex: 0,
     // flexGrow: 0,
     // right: '50.88%',
   },
   locationIconFigma: {
-    width: 24,
-    height: 24,
+    width: IconSizes.ICONFIGMA,
+    height: IconSizes.ICONFIGMA,
 
     // flex: 0,
     // flexGrow: 0,
-    // right: '25.88%',
+    // right: '50.88%',
   },
   shareIconFigma: {
-    // top: 1,
-    width: 24,
-    height: 24,
+    width: IconSizes.ICONFIGMA,
+    height: IconSizes.ICONFIGMA,
 
     // flex: 0,
     // flexGrow: 0,
+    // right: '50.88%',
   },
   unCollapseIconFigma: {
     width: 16,
@@ -479,4 +482,5 @@ const Workorderstyles = StyleSheet.create({
   },
   mBordView: {flexDirection: FlexProps.DIRECTIONROW},
 });
+
 export default Workorderstyles;

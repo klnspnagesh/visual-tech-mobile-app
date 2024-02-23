@@ -3,17 +3,18 @@ import {Text, TouchableOpacity, StyleSheet, View} from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
   FlexProps,
+  FontsValues,
   IconNames,
   IconSizes,
   JustifyContentProps,
   alignProps,
+  increaseFontSize,
 } from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
 import {WINDOWWIDTH} from '../../../../utils/constants';
 
 const TagItems = ({it, item, handlerClick, handlerLongClick}) => {
   const [isClicked, setIsClicked] = useState(false);
-
   const handleTextClick = () => {
     setIsClicked(!isClicked);
   };
@@ -61,11 +62,12 @@ const styles = StyleSheet.create({
     height: 25,
     borderRadius: 4,
   },
-  itemText: [
-    {marginLeft: 2},
-    {color: Colors.INWHITE},
-    {width: (WINDOWWIDTH * 10) / 100},
-  ],
+  itemText: {
+    marginLeft: 2,
+    color: Colors.INWHITE,
+    width: (WINDOWWIDTH * 10) / 100,
+    fontSize: FontsValues.SMALL,
+  },
   iconView: {marginLeft: 2},
 });
 
