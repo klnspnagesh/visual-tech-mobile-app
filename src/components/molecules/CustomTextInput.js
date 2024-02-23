@@ -24,13 +24,14 @@ const CustomTextInput = ({
   multiline,
   placeholderTextColor,
   isUserIcon,
+  isCompanyIcon,
 }) => {
   return (
     <View style={style}>
       {imageurl && (
         <Image
           source={imageurl}
-          style={isUserIcon ? styles.imagestyleUserIcon : styles.imagestyle}
+          style={isUserIcon ? styles.imagestyleUserIcon : isCompanyIcon ? styles.imagestyleCompanyIcon : styles.imagestyle}
           resizeMode={AttachmentDimensions.RESIZEMODE}
         />
       )}
@@ -82,6 +83,13 @@ const styles = StyleSheet.create({
   },
 
   imagestyleUserIcon:{
+    height:25,
+    width: CustomTextInput_Values.imagestyle_width,
+    marginTop:7,
+    marginRight:4,
+  },
+
+  imagestyleCompanyIcon:{
     height:25,
     width: CustomTextInput_Values.imagestyle_width,
     marginTop:5,

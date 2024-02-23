@@ -13,8 +13,6 @@ import React, {useEffect, useState} from 'react';
 import LoginHeader from '../../components/organisms/LoginHeader';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
-import LoginStyles from '../login/LoginStyles';
-import CustomText from '../../components/atoms/CustomText';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import {
@@ -33,7 +31,7 @@ import {
   transactionqueries,
 } from '../../sqlDatabase/Script.json';
 import EnterPinLeftComponent from './EnterPinLeftComponent';
-import { FontStyle, FontsFamily, UpdateAppModal, alignProps } from '../../utils/Values';
+import { FontStyle, FontsFamily, alignProps } from '../../utils/Values';
 
 const EnterPin = ({navigation, EsLintIssues}) => {
   const {
@@ -209,7 +207,6 @@ const EnterPin = ({navigation, EsLintIssues}) => {
 
 
   const handleErrorAttempts = e => {
-    console.log(e,'<<<<<<<<<<>>>>>>>>>>>>>')
     if (e === 1) {
       handleShowResetPin();
     }
@@ -365,5 +362,5 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontStyle: FontStyle.NORMAL,
     color: Colors.grey12,
-  }
+  },
 });
