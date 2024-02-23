@@ -237,9 +237,9 @@ export const SMALL = 'small';
 export const CustomTextInput_Values = {
   width80: '80%',
   width90: '90%',
-  imagestyle_heigth: 23,
+  imagestyle_heigth: 20,
   imagestyle_width: 20,
-  imagestyle_marginTop: 5,
+  imagestyle_marginTop: 7,
   iconStyle_marginTop: 10,
 };
 

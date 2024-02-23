@@ -12,12 +12,8 @@ import CustomTextInput from '../../components/molecules/CustomTextInput';
 import CustomButton from '../../components/atoms/CustomButton';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import LoginHeader from '../../components/organisms/LoginHeader';
-import {
-  loginAsync,
-  loginUserData,
-  loginUserDataAsync,
-} from '../../services/AuthService';
-/** Required for offline sync */
+import {loginUserDataAsync} from '../../services/AuthService';
+
 import {
   getUserFromStorageAsync,
   saveLoginTimeStampAsync,
@@ -47,8 +43,9 @@ import {
 } from '@haskkor/react-native-pincode';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import insertUser from '../../sqlDatabase/LocalDbComponents/DbLoginUser';
+import {LoginValidation} from './ValidateLogin';
 
-const CompanyImg = '../../assets/Images/company.png';
+const CompanyImg = '../../assets/Images/company1.png';
 
 const Login = ({navigation, EsLintIssues}) => {
   const [username, setUsername] = React.useState('');
@@ -112,34 +109,9 @@ const Login = ({navigation, EsLintIssues}) => {
   const UserData = async () => {
     try {
       const response = await loginUserDataAsync();
-      insertUser(response.data); // Call the insertUser function with the response data
-      console.log(response, 'line106');
-    } catch (error) {
-      console.error('Error in UserData:', error);
-      // Handle errors here if needed
-    }
+      insertUser(response.data);
+    } catch (error) {}
   };
-
-  // const userofflineLoginFun = () => {
-  //   db.transaction(tx => {
-  //     tx.executeSql(
-  //       'SELECT * FROM users',
-  //       [],
-  //       (_, {rows}) => {
-  //         if (rows.length > 0) {
-  //           const userData = rows.item(0);
-  //           console.log(userData, 'line133');
-  //           // onSuccess(userData); // Callback with user data on successful retrieval
-  //         } else {
-  //           // onError('User not found'); // Callback if user not found
-  //         }
-  //       },
-  //       error => {
-  //         // onError(error); // Callback on SQL error
-  //       },
-  //     );
-  //   });
-  // };
 
   const createTable = async () => {
     try {
@@ -173,7 +145,7 @@ const Login = ({navigation, EsLintIssues}) => {
           for (const query of transactionqueries) {
             queryPromises.push(executeQuery(query));
           }
-          console.log(maintenancequeries, 'scripts');
+
           // Wait for all queries to complete
           Promise.all(queryPromises)
             .then(() => {
@@ -209,9 +181,7 @@ const Login = ({navigation, EsLintIssues}) => {
             });
         });
       });
-    } catch (error) {
-      console.error('Error in createTable:', error);
-    }
+    } catch (error) {}
   };
 
   const handleButton = async () => {
@@ -224,8 +194,13 @@ const Login = ({navigation, EsLintIssues}) => {
     } else {
       try {
         setIsLoading(true);
+        const res = await LoginValidation(
+          internetConnection ? username : storedUser,
+          internetConnection ? password : storedPswd,
+          internetConnection ? companyId : storedCompanyId,
+        );
+
         if (internetConnection) {
-          const res = await loginAsync(username, password, companyId);
           const timestamp = Date.now();
           const timestampString = timestamp.toString();
           if (res.success === true) {
@@ -251,17 +226,14 @@ const Login = ({navigation, EsLintIssues}) => {
             seterrTxt(res.reason);
           }
         } else {
-          // userofflineLoginFun();
-          /** Required for offline sync */
-          // const user = await getUserFromStorageAsync(Strings.EMPID);
-          // const pswd = await getUserFromStorageAsync(Strings.PASWD);
-          // const company_Id = await getUserFromStorageAsync(Strings.COMPANYID2);
-          // console.log(user, pswd, company_Id, Strings.OFFLINEDATA);
-          SubNavigation({
-            to: Strings.HOMEPAGE,
-            params: username,
-            navigation: navigation,
-          });
+          if (res.user_name === storedUser && password === storedPswd) {
+            SubNavigation({
+              to: 'PinLogin',
+              params: username,
+              navigation: navigation,
+            });
+          } else {
+          }
         }
       } catch (error) {
       } finally {
@@ -269,7 +241,6 @@ const Login = ({navigation, EsLintIssues}) => {
       }
     }
   };
-
   const handlePwdEyeIcon = () => {
     setPwdEye(!pwdEye);
   };
@@ -315,10 +286,11 @@ const Login = ({navigation, EsLintIssues}) => {
             )}
             <View>
               <View style={LoginStyles.inputContainer}>
-                <View>
+                <View style={LoginStyles.inputContainerShadow}>
                   <CustomTextInput
                     style={LoginStyles.customTIstyle}
                     placeholder={Strings.COMPANYID}
+                    isCompanyIcon={true}
                     value={companyId}
                     inputStyle={LoginStyles.inputStyle}
                     onChangeText={text => {
@@ -331,12 +303,13 @@ const Login = ({navigation, EsLintIssues}) => {
                     style={LoginStyles.customTIstyle}
                     placeholder={Strings.USERNAMEEMAIL}
                     value={username}
+                    isUserIcon={true}
                     inputStyle={LoginStyles.inputStyle}
                     onChangeText={text => {
                       setUsername(text);
                       setisvalid(false);
                     }}
-                    imageurl={require('../../assets/Images/user.png')}
+                    imageurl={require('../../assets/Images/User_main_fill.png')}
                   />
 
                   <CustomTextInput
@@ -348,7 +321,7 @@ const Login = ({navigation, EsLintIssues}) => {
                       setPassword(text);
                       setisvalid(false);
                     }}
-                    imageurl={require('../../assets/Images/lock.png')}
+                    imageurl={require('../../assets/Images/lock1.png')}
                     secureText={pwdEye}
                     pwdIcon={pwdEye === false ? Strings.EYE : Strings.EYE_OFF}
                     pwdSize={20}

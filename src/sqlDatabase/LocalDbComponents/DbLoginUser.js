@@ -6,8 +6,9 @@ const insertUser = (userData, onSuccess, onError) => {
 
   db.transaction(tx => {
     tx.executeSql(
-      'INSERT INTO users (first_name, last_name, email_id, active, telephone, time_zone, created_by, modified_by, password, sponsor_id, user_name, role, create_work_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      'INSERT INTO users (user_id,first_name, last_name, email_id, active, telephone, time_zone, created_by, modified_by, password, sponsor_id, user_name, role, create_work_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)',
       [
+        userData.user_id,
         userData.first_name,
         userData.last_name,
         userData.email_id,
@@ -24,10 +25,10 @@ const insertUser = (userData, onSuccess, onError) => {
       ],
       (_, {rowsAffected}) => {
         if (rowsAffected > 0) {
-          Alert.alert('success');
+          // Alert.alert('success');
           onSuccess(); // Callback on successful insertion
         } else {
-          Alert.alert('Failed');
+          // Alert.alert('Failed');
           // onError('Failed to insert user'); // Callback on insertion failure
         }
       },

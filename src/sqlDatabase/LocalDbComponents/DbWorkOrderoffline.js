@@ -262,19 +262,48 @@ export const getwoAttachmentDetails = async work_order_id => {
 //     );
 //   });
 // }
-async function fetchWoListBasedOnTech(techcode) {
+
+// async function findByUserName(userName) {
+//   try {
+//     const res = await new Promise((resolve, reject) => {
+//       db.transaction(tx => {
+//         tx.executeSql(
+//           'SELECT user_id FROM users WHERE user_name = ?',
+//           [userName],
+//           (txn, results) => {
+//             if (results.rows.length > 0) {
+//               const userId = results.rows.item(0).user_id;
+//               resolve(userId);
+//             } else {
+//               resolve(null); // Resolve with null if no results found
+//             }
+//           },
+//           error => {
+//             reject(error);
+//           },
+//         );
+//       });
+//     });
+//     return res;
+//   } catch (error) {
+//     throw error;
+//   }
+// }
+
+async function fetchWoListBasedOnTech(techcode, userId) {
+  console.log(techcode, 'line266');
   try {
     const results = await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT technician_id,work_order_id,status,customer_id FROM work_order WHERE technician_id = ?',
-          [techcode],
+          'SELECT * FROM work_order WHERE technician_id =?',
+          [userId],
           (techtx, woresults) => {
             const wolist = [];
             for (let i = 0; i < woresults.rows.length; i++) {
               wolist.push(woresults.rows.item(i));
             }
-
+            console.log(wolist, 'line278');
             resolve(wolist);
           },
           error => {
@@ -283,7 +312,7 @@ async function fetchWoListBasedOnTech(techcode) {
         );
       });
     });
-
+    console.log(results, 'line286');
     return results;
   } catch (error) {
     throw error;
@@ -466,10 +495,9 @@ async function fetchWoListBasedOnTech(techcode) {
 //     console.log(err);
 //   }
 // }
-export async function fetchWoList(techcode) {
+export async function fetchWoList(techcode, userId) {
   try {
-    const wolist = await fetchWoListBasedOnTech(techcode);
-
+    const wolist = await fetchWoListBasedOnTech(techcode, userId);
     const workorders = [];
 
     for (const wo of wolist) {

@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View ,TouchableOpacity ,Dimensions} from 'react-native';
+import { StyleSheet, Text,TouchableOpacity } from 'react-native';
 import React from 'react';
 import { SubNavigation } from '../../navigation/SubNavigation';
 
@@ -24,12 +24,9 @@ const EnterPinLeftComponent = ({handleClearPassword,handleUsePasswordLogin,navig
 export default EnterPinLeftComponent;
 
 const styles = StyleSheet.create({
-
-    
-
       LeftComponentText: {
         fontSize: 16,
-        fontWeight: '900',
+        fontWeight: '400',
         color: 'black',
       },
 
