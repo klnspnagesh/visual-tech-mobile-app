@@ -2,35 +2,6 @@ import db from '../SqliteMainDb';
 import {ReadFilesFromLocalStorage} from '../../services/LocalDeviceStorage';
 import {getnotesDetails} from './DbNotes';
 
-function findByUserId(id) {
-  return new Promise((resolve, reject) => {
-    db.transaction(
-      tx => {
-        tx.executeSql(
-          'SELECT * FROM users',
-          [],
-          async (_, res) => {
-            const rec = [];
-            for (let i = 0; i < res.rows.length; i++) {
-              rec.push(res.rows.item(i));
-            }
-            resolve(rec);
-          },
-          (_, error) => {
-            reject(error);
-          },
-        );
-      },
-      error => {
-        reject(error);
-      },
-      () => {
-        // Transaction completed successfully if needed
-      },
-    );
-  });
-}
-
 function fetchWorkOrders(workorder) {
   return new Promise((resolve, reject) => {
     db.transaction(
