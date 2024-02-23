@@ -24,12 +24,9 @@ const EnterPinLeftComponent = ({handleClearPassword,handleUsePasswordLogin,navig
 export default EnterPinLeftComponent;
 
 const styles = StyleSheet.create({
-
-    
-
       LeftComponentText: {
         fontSize: 16,
-        fontWeight: '900',
+        fontWeight: '400',
         color: 'black',
       },
 

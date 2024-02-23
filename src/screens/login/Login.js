@@ -46,7 +46,7 @@ import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import insertUser from '../../sqlDatabase/LocalDbComponents/DbLoginUser';
 import {LoginValidation} from './ValidateLogin';
 
-const CompanyImg = '../../assets/Images/company.png';
+const CompanyImg = '../../assets/Images/company1.png';
 
 const Login = ({navigation, EsLintIssues}) => {
   const [username, setUsername] = React.useState('');
@@ -293,7 +293,7 @@ const Login = ({navigation, EsLintIssues}) => {
             )}
             <View>
               <View style={LoginStyles.inputContainer}>
-                <View>
+                <View style={LoginStyles.inputContainerShadow}>
                   <CustomTextInput
                     style={LoginStyles.customTIstyle}
                     placeholder={Strings.COMPANYID}
@@ -309,12 +309,13 @@ const Login = ({navigation, EsLintIssues}) => {
                     style={LoginStyles.customTIstyle}
                     placeholder={Strings.USERNAMEEMAIL}
                     value={username}
+                    isUserIcon={true}
                     inputStyle={LoginStyles.inputStyle}
                     onChangeText={text => {
                       setUsername(text);
                       setisvalid(false);
                     }}
-                    imageurl={require('../../assets/Images/user.png')}
+                    imageurl={require('../../assets/Images/User_main_fill.png')}
                   />
 
                   <CustomTextInput
@@ -326,7 +327,7 @@ const Login = ({navigation, EsLintIssues}) => {
                       setPassword(text);
                       setisvalid(false);
                     }}
-                    imageurl={require('../../assets/Images/lock.png')}
+                    imageurl={require('../../assets/Images/lock1.png')}
                     secureText={pwdEye}
                     pwdIcon={pwdEye === false ? Strings.EYE : Strings.EYE_OFF}
                     pwdSize={20}
