@@ -230,7 +230,9 @@ const Login = ({navigation, EsLintIssues}) => {
             seterrTxt(res.reason);
           }
         } else {
-          if (res === true) {
+          console.log(res, storedUser, 'line234');
+
+          if (res.user_name === storedUser) {
             SubNavigation({
               to: Strings.HOMEPAGE,
               params: username,
