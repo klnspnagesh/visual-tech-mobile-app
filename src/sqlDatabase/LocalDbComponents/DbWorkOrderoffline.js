@@ -262,53 +262,21 @@ export const getwoAttachmentDetails = async work_order_id => {
 //     );
 //   });
 // }
-async function readByUserIdByUserName(userName, ...args) {
+async function fetchWoListBasedOnTech(techcode) {
   try {
     const results = await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT user_id FROM users WHERE user_name = ?',
-          [userName],
-          (tx, results) => {
-            if (results.rows.length > 0) {
-              const userId = results.rows.item(0).user_id;
-              console.log('Logger userId ', userId);
-              resolve(userId);
-            } else {
-              resolve(null); // Resolve with null if no results found
-            }
-          },
-          error => {
-            reject(error);
-          },
-        );
-      });
-    });
-    console.log('Logger readByUserIdByUserName ', results);
-    return results;
-  } catch (error) {
-    throw error;
-  }
-}
-
-async function fetchWoListBasedOnTech(techcode, ...args) {
-  const userId = await readByUserIdByUserName(techcode);
-  console.log('Logger Await uerId', userId);
-  try {
-    const results = await new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          'SELECT * FROM work_order WHERE technician_id = ?',
-          [userId],
+          'SELECT technician_id,work_order_id,status,customer_id FROM work_order WHERE technician_id = ?',
+          [techcode],
           (techtx, woresults) => {
             const wolist = [];
             for (let i = 0; i < woresults.rows.length; i++) {
               wolist.push(woresults.rows.item(i));
             }
-            console.log('Logger WoList', wolist);
+
             resolve(wolist);
           },
-
           error => {
             reject(error);
           },
@@ -498,9 +466,9 @@ async function fetchWoListBasedOnTech(techcode, ...args) {
 //     console.log(err);
 //   }
 // }
-export async function fetchWoList(techcode, ...args) {
+export async function fetchWoList(techcode) {
   try {
-    const wolist = await fetchWoListBasedOnTech(techcode, ...args);
+    const wolist = await fetchWoListBasedOnTech(techcode);
 
     const workorders = [];
 
