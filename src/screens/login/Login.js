@@ -228,7 +228,7 @@ const Login = ({navigation, EsLintIssues}) => {
         } else {
           if (res.user_name === storedUser && password === storedPswd) {
             SubNavigation({
-              to: Strings.HOMEPAGE,
+              to: 'EnterPin',
               params: username,
               navigation: navigation,
             });
