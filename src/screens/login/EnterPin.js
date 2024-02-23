@@ -3,7 +3,9 @@ import {
   View,
   StatusBar,
   Text,
-  BackHandler,Dimensions} from 'react-native';
+  BackHandler,
+  Dimensions,
+} from 'react-native';
 import PINCode, {
   hasUserSetPinCode,
   resetPinCodeInternalStates,
@@ -13,8 +15,6 @@ import React, {useEffect, useState} from 'react';
 import LoginHeader from '../../components/organisms/LoginHeader';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
-import LoginStyles from '../login/LoginStyles';
-import CustomText from '../../components/atoms/CustomText';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import {
@@ -33,7 +33,8 @@ import {
   transactionqueries,
 } from '../../sqlDatabase/Script.json';
 import EnterPinLeftComponent from './EnterPinLeftComponent';
-import { FontStyle, FontsFamily, UpdateAppModal, alignProps } from '../../utils/Values';
+import {FontStyle, FontsFamily, alignProps} from '../../utils/Values';
+import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 
 const EnterPin = ({navigation, EsLintIssues}) => {
   const {
@@ -83,48 +84,6 @@ const EnterPin = ({navigation, EsLintIssues}) => {
     getUserId();
   }, []);
 
-  // const storedTimestamp = parseInt(timeStamp, 10)
-  // const currentTimestamp = Date.now();
-  //   const differenceInMilliseconds = currentTimestamp - storedTimestamp;
-  //   // const differenceInMinutes = differenceInMilliseconds / (1000 * 60);
-  //   const differenceInHours = differenceInMilliseconds / (1000 * 60 * 60)
-  // console.log(storedTimestamp,currentTimestamp,differenceInHours,"ani:::::::::::::::::")
-
-  // const getToken = async () => {
-  //   console.log('true')
-  //   const timeStampAsync = await getLoginTimeStampStorageAsync(Strings.LOGIN_TIME_STAMP)
-  //   const storedTimestamp = parseInt(timeStampAsync, 10)
-  //   const currentTimestamp = Date.now();
-
-  //   const differenceInMilliseconds = currentTimestamp - storedTimestamp;
-  //   const differenceInMinutes = differenceInMilliseconds / (1000 * 60);
-  // const differenceInHours = differenceInMilliseconds / (1000 * 60 * 60)
-  // console.log(storedTimestamp,currentTimestamp,differenceInHours,"ani:::::::::::::::::")
-  //   console.log(differenceInMinutes, "ani")
-  //   if (differenceInMinutes > 1) {
-  //     console.log('true chk')
-  //     await getRegenerateTokenLogin(tokenAsync)
-  //   }
-  // }
-
-  // const checkTokenExpiration = async () => {
-  //   try {
-  //     // Retrieve token expiry time from AsyncStorage
-  //     const tokenExpiryTime = getUserFromStorageAsync(TOKEN_EXP_TIME);
-  //     if (tokenExpiryTime) {
-  //        const currentTime = new Date().getTime();
-  //       const expiryTime = parseInt(tokenExpiryTime);
-  //       const threshold = 5 * 60 * 1000; // 5 minutes threshold before expiry
-  //       if (currentTime) {       //expiryTime - currentTime < threshold
-  //           // Token is about to expire, refresh it
-  //           const regeratedToken = getUserFromStorageAsync(TOKEN)
-  //           console.log(regeratedToken,"calledsdf")
-  //            return await getRegenerateTokenLogin(regeratedToken);       }     }
-  //            return true; // Token is not expired
-  //           } catch (error) {     console.error('Error checking token expiration:', error);
-  //           return false; // Unable to determine token expiration
-  //          } };
-
   const createTable = async () => {
     try {
       await new Promise((resolve, reject) => {
@@ -172,13 +131,24 @@ const EnterPin = ({navigation, EsLintIssues}) => {
   };
 
   const refreshTokenFunction = async () => {
+    const network = await InternetConnectionCheck();
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const pswd = await getUserFromStorageAsync('pswd');
     const company_Id = await getUserFromStorageAsync('companyId');
     if (user && pswd && company_Id) {
       const res = await loginAsync(user, pswd, company_Id);
-      if (res.success === true) {
-        await createTable();
+      if (network) {
+        if (res.success === true) {
+          await createTable();
+        }
+      } else {
+        if (res.user_name === user && res.password === pswd) {
+          SubNavigation({
+            to: Strings.HOMEPAGE,
+            params: user,
+            navigation: navigation,
+          });
+        }
       }
     }
   };
@@ -206,10 +176,7 @@ const EnterPin = ({navigation, EsLintIssues}) => {
     handleClearPassword();
   };
 
-
-
   const handleErrorAttempts = e => {
-    console.log(e,'<<<<<<<<<<>>>>>>>>>>>>>')
     if (e === 1) {
       handleShowResetPin();
     }
@@ -255,7 +222,6 @@ const EnterPin = ({navigation, EsLintIssues}) => {
       />
       <LoginHeader />
 
-
       <PINCode
         status="enter"
         touchIDDisabled={true}
@@ -291,21 +257,19 @@ const EnterPin = ({navigation, EsLintIssues}) => {
         } Remaining`}
       />
 
-<View style={styles.LeftComponentMainView}>
-{resetPin && (
-        <EnterPinLeftComponent
-        navigation={navigation}
-        handleClearPassword={handleClearPassword}
-        handleUsePasswordLogin={handleUsePasswordLogin}
-        storedUser={storedUser}
-        />
+      <View style={styles.LeftComponentMainView}>
+        {resetPin && (
+          <EnterPinLeftComponent
+            navigation={navigation}
+            handleClearPassword={handleClearPassword}
+            handleUsePasswordLogin={handleUsePasswordLogin}
+            storedUser={storedUser}
+          />
         )}
       </View>
 
       <View style={styles.Service}>
-        <Text style={styles.COPYRIGHT_TEXT}>
-          {Strings.COPYRIGHT}
-          </Text>
+        <Text style={styles.COPYRIGHT_TEXT}>{Strings.COPYRIGHT}</Text>
       </View>
     </View>
   );
@@ -342,28 +306,26 @@ const styles = StyleSheet.create({
   },
 
   LeftComponentMainView: {
-    display:'flex',
-     justifyContent:'center',
-     alignItems:'center',
-     position:'absolute',
-    bottom:Dimensions.get('screen').width / 4.5,
-    left:Dimensions.get('screen').width / 25,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    position: 'absolute',
+    bottom: Dimensions.get('screen').width / 4.5,
+    left: Dimensions.get('screen').width / 25,
   },
 
   Service: {
-    display:'flex',
-    justifyContent:'center',
-    alignItems:'center',
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
     marginBottom: 15,
   },
 
-
-
-  COPYRIGHT_TEXT:{
+  COPYRIGHT_TEXT: {
     textAlign: alignProps.ITEMSCENTER,
     alignItems: alignProps.ITEMSCENTER,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontStyle: FontStyle.NORMAL,
     color: Colors.grey12,
-  }
+  },
 });

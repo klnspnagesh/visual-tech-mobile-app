@@ -1,6 +1,4 @@
 import RNFetchBlob from 'rn-fetch-blob';
-import React, {useEffect} from 'react';
-import {Alert} from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
 import {
   DEV_NINEPACK_URL,
@@ -30,16 +28,12 @@ import {getUserFromStorageAsync} from './LocalStorage';
 
 import {fetchWoList} from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import Strings from '../utils/Strings';
-import {get} from 'react-native/Libraries/TurboModule/TurboModuleRegistry';
+
 import db from '../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 
-// eslint-disable-next-line react-hooks/rules-of-hooks
-// const network = await InternetConnectionCheck();
-
 export const loginAsync = async (username, password, companyId) => {
   const network = await InternetConnectionCheck();
-  console.log(username, password, companyId, 'line35');
   try {
     if (network) {
       const res = await RNFetchBlob.config({
@@ -68,18 +62,16 @@ export const loginAsync = async (username, password, companyId) => {
             );
             await saveUserInLocalStorageAsync(resJson?.data?.email, 'EMAIL');
           }
-          console.log(resJson, 'line65');
+
           return resJson;
         })
         .catch(err => {
           return err;
         });
-      console.log(res, 'line71');
+
       return res;
     } else {
-      Alert.alert('No internet');
       const success = await findByUserName(username, password);
-      console.log(success, 'line73');
       return success;
     }
   } catch (error) {}
@@ -88,7 +80,7 @@ export const loginAsync = async (username, password, companyId) => {
 export const loginUserDataAsync = async () => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
-    console.log(token, 'line74');
+
     const res = await RNFetchBlob.config({
       trusty: true,
     })
@@ -104,7 +96,6 @@ export const loginUserDataAsync = async () => {
       )
       .then(resp => resp.json())
       .then(resJson => {
-        console.log(resJson, 'line91');
         return resJson;
       })
       .catch(_err => {});
@@ -132,14 +123,12 @@ export const getRegenerateTokenLogin = async token => {
       // Return the response data
     })
     .catch(error => {
-      console.error('There was a problem with your fetch operation:', error);
       throw error; // Rethrow the error for the caller to handle
     });
 };
 
 async function findByUserName(userName, password) {
   try {
-    console.log(userName, password, 'line136');
     const res = await new Promise((resolve, reject) => {
       db.transaction(tx => {
         try {
@@ -147,22 +136,17 @@ async function findByUserName(userName, password) {
             'SELECT * FROM users WHERE user_name = ? AND password = ?',
             [userName, password],
             (txn, results) => {
-              console.log(results, 'line144');
               if (results.rows.length > 0) {
-                console.log('User found');
                 resolve(results.rows.item(0)); // Resolve with the user object
               } else {
-                console.log('User not found');
                 resolve(null); // Resolve with null if no user found
               }
             },
             error => {
-              console.error('Error executing SQL query:', error);
               reject(error); // Reject with the error
             },
           );
         } catch (error) {
-          console.error('Error in transaction:', error);
           reject(error); // Reject with the error
         } finally {
           // Optional: You can add cleanup or logging here
@@ -171,7 +155,6 @@ async function findByUserName(userName, password) {
     });
     return res;
   } catch (error) {
-    console.error('Error in findByUserName:', error);
     throw error; // Throw the error for handling at a higher level
   }
 }
@@ -181,8 +164,6 @@ export const workorderListAsync = async (userId, toDate, fromDate) => {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     if (!isConnected) {
       const user = await getUserFromStorageAsync(Strings.EMPID);
-      // const userId = await findByUserName(user);
-      console.log(userId, 'line157');
       const res = await fetchWoList(user, userId);
       return res;
     } else {

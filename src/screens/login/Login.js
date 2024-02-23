@@ -6,14 +6,13 @@ import {
   KeyboardAvoidingView,
   ActivityIndicator,
   ScrollView,
-  Alert,
 } from 'react-native';
 import LoginStyles from '../login/LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
 import CustomButton from '../../components/atoms/CustomButton';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import LoginHeader from '../../components/organisms/LoginHeader';
-import {loginAsync, loginUserDataAsync} from '../../services/AuthService';
+import {loginUserDataAsync} from '../../services/AuthService';
 
 import {
   getUserFromStorageAsync,
@@ -111,7 +110,6 @@ const Login = ({navigation, EsLintIssues}) => {
     try {
       const response = await loginUserDataAsync();
       insertUser(response.data);
-      console.log(response, 'line106');
     } catch (error) {}
   };
 
@@ -147,7 +145,7 @@ const Login = ({navigation, EsLintIssues}) => {
           for (const query of transactionqueries) {
             queryPromises.push(executeQuery(query));
           }
-          console.log(maintenancequeries, 'scripts');
+
           // Wait for all queries to complete
           Promise.all(queryPromises)
             .then(() => {
@@ -183,9 +181,7 @@ const Login = ({navigation, EsLintIssues}) => {
             });
         });
       });
-    } catch (error) {
-      console.error('Error in createTable:', error);
-    }
+    } catch (error) {}
   };
 
   const handleButton = async () => {
@@ -203,7 +199,7 @@ const Login = ({navigation, EsLintIssues}) => {
           internetConnection ? password : storedPswd,
           internetConnection ? companyId : storedCompanyId,
         );
-        console.log(res, 'line201');
+
         if (internetConnection) {
           const timestamp = Date.now();
           const timestampString = timestamp.toString();
@@ -230,16 +226,13 @@ const Login = ({navigation, EsLintIssues}) => {
             seterrTxt(res.reason);
           }
         } else {
-          console.log(res, storedUser, 'line234');
-
-          if (res.user_name === storedUser) {
+          if (res.user_name === storedUser && password === storedPswd) {
             SubNavigation({
               to: Strings.HOMEPAGE,
               params: username,
               navigation: navigation,
             });
           } else {
-            Alert.alert('Please Enter Valid Credentials');
           }
         }
       } catch (error) {
