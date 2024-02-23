@@ -297,7 +297,7 @@ async function fetchWoListBasedOnTech(techcode, userId) {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM work_order WHERE technician_id =?',
-          [userId],
+          [1],
           (techtx, woresults) => {
             const wolist = [];
             for (let i = 0; i < woresults.rows.length; i++) {
