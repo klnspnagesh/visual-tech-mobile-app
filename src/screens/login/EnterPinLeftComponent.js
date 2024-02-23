@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View ,TouchableOpacity ,Dimensions} from 'react-native';
+import { StyleSheet, Text,TouchableOpacity } from 'react-native';
 import React from 'react';
 import { SubNavigation } from '../../navigation/SubNavigation';
 

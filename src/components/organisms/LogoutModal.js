@@ -108,7 +108,7 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
                       handleHideResetPin();
                     }}
                     style={styles.ConformView}>
-                    <Text style={styles.ConformCancelText}>Conform</Text>
+                    <Text style={styles.ConformCancelText}>Confirm</Text>
                   </TouchableOpacity>
                 </View>
               </View>

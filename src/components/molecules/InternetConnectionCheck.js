@@ -2,10 +2,12 @@ import NetInfo from '@react-native-community/netinfo';
 
 const InternetConnectionCheck = async () => {
   try {
-    const result = await NetInfo.fetch();
-    return result.isConnected;
+    const state = await NetInfo.fetch();
+    console.log(state, 'netconnection');
+    return state.isConnected; // Return true if connected, false otherwise
   } catch (error) {
-    return false;
+    console.error('Error checking internet connection:', error);
+    return false; // Return false if an error occurs
   }
 };
 

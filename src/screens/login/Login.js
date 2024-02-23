@@ -12,8 +12,8 @@ import CustomTextInput from '../../components/molecules/CustomTextInput';
 import CustomButton from '../../components/atoms/CustomButton';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import LoginHeader from '../../components/organisms/LoginHeader';
-import {loginAsync} from '../../services/AuthService';
-/** Required for offline sync */
+import {loginUserDataAsync} from '../../services/AuthService';
+
 import {
   getUserFromStorageAsync,
   saveLoginTimeStampAsync,
@@ -42,6 +42,8 @@ import {
   deleteUserPinCode,
 } from '@haskkor/react-native-pincode';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
+import insertUser from '../../sqlDatabase/LocalDbComponents/DbLoginUser';
+import {LoginValidation} from './ValidateLogin';
 
 const CompanyImg = '../../assets/Images/company1.png';
 
@@ -100,14 +102,16 @@ const Login = ({navigation, EsLintIssues}) => {
     setinternetConnection(source.isConnected);
   });
 
-  const connectionCheck = React.useCallback(async () => {
-    const network = await internetConnection();
-    setinternetConnection(network);
-  }, [internetConnection]);
+  useEffect(() => {
+    UserData();
+  }, []);
 
-  React.useEffect(() => {
-    connectionCheck();
-  }, [connectionCheck]);
+  const UserData = async () => {
+    try {
+      const response = await loginUserDataAsync();
+      insertUser(response.data);
+    } catch (error) {}
+  };
 
   const createTable = async () => {
     try {
@@ -119,9 +123,11 @@ const Login = ({navigation, EsLintIssues}) => {
                 query,
                 [],
                 (_, resultSet) => {
+                  console.log(`Query executed successfully: ${query}`);
                   resolveQuery();
                 },
                 (_, error) => {
+                  console.error(`Error executing query: ${query}`, error);
                   rejectQuery(error);
                 },
               );
@@ -139,12 +145,14 @@ const Login = ({navigation, EsLintIssues}) => {
           for (const query of transactionqueries) {
             queryPromises.push(executeQuery(query));
           }
+
           // Wait for all queries to complete
           Promise.all(queryPromises)
             .then(() => {
               insertWorkFlowlistFn();
               localdbStepSummary();
               localdbStepChoice();
+              UserData();
 
               if (!hasPin) {
                 SubNavigation({
@@ -186,8 +194,13 @@ const Login = ({navigation, EsLintIssues}) => {
     } else {
       try {
         setIsLoading(true);
+        const res = await LoginValidation(
+          internetConnection ? username : storedUser,
+          internetConnection ? password : storedPswd,
+          internetConnection ? companyId : storedCompanyId,
+        );
+
         if (internetConnection) {
-          const res = await loginAsync(username, password, companyId);
           const timestamp = Date.now();
           const timestampString = timestamp.toString();
           if (res.success === true) {
@@ -213,16 +226,14 @@ const Login = ({navigation, EsLintIssues}) => {
             seterrTxt(res.reason);
           }
         } else {
-          /** Required for offline sync */
-          // const user = await getUserFromStorageAsync(Strings.EMPID);
-          // const pswd = await getUserFromStorageAsync(Strings.PASWD);
-          // const company_Id = await getUserFromStorageAsync(Strings.COMPANYID2);
-          // console.log(user, pswd, company_Id, Strings.OFFLINEDATA);
-          SubNavigation({
-            to: Strings.HOMEPAGE,
-            params: username,
-            navigation: navigation,
-          });
+          if (res.user_name === storedUser && password === storedPswd) {
+            SubNavigation({
+              to: 'PinLogin',
+              params: username,
+              navigation: navigation,
+            });
+          } else {
+          }
         }
       } catch (error) {
       } finally {
@@ -230,7 +241,6 @@ const Login = ({navigation, EsLintIssues}) => {
       }
     }
   };
-
   const handlePwdEyeIcon = () => {
     setPwdEye(!pwdEye);
   };
@@ -280,6 +290,7 @@ const Login = ({navigation, EsLintIssues}) => {
                   <CustomTextInput
                     style={LoginStyles.customTIstyle}
                     placeholder={Strings.COMPANYID}
+                    isCompanyIcon={true}
                     value={companyId}
                     inputStyle={LoginStyles.inputStyle}
                     onChangeText={text => {

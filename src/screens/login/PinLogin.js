@@ -1,18 +1,18 @@
-import React, { useState ,useEffect} from "react";
-import { View, StyleSheet, StatusBar,BackHandler} from "react-native";
+import React, { useState ,useEffect} from 'react';
+import { View, StyleSheet, StatusBar,BackHandler} from 'react-native';
 import LoginHeader from '../../components/organisms/LoginHeader'
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 import LoginStyles from '../login/LoginStyles';
 import CustomText from '../../components/atoms/CustomText';
 import PINCode, { hasUserSetPinCode } from '@haskkor/react-native-pincode';
-import { UseAppContext } from "../AppContextLogin/LoginAppContext";
+import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { useIsFocused } from '@react-navigation/native';
 
 const PinLogin = ({ navigation }) => {
-    const [PINCodeStatus, setPINCodeStatus] = useState("choose");
+    const [PINCodeStatus, setPINCodeStatus] = useState('choose');
     const { handleSetPassword } = UseAppContext()
     const [storedUser, setStoredUser] = React.useState('');
     const [storedPswd, setStoredPswd] = React.useState('');
@@ -26,18 +26,18 @@ const PinLogin = ({ navigation }) => {
           const company_Id = await getUserFromStorageAsync('companyId');
           setStoredPswd(pswd);
           setStoredCompanyId(company_Id);
-          setStoredUser(user)
+          setStoredUser(user);
         }
-        getUserId()
-      
-      }, [])
+        getUserId();
+
+      }, []);
 
 
       useEffect(() => {
         const backAction = () => {
-          return true; 
+          return true;
         };
-    
+
         const backHandler = BackHandler.addEventListener(
           'hardwareBackPress',
           backAction
@@ -45,20 +45,20 @@ const PinLogin = ({ navigation }) => {
         return () => backHandler.remove();
       }, []);
 
-    
+
     const finishProcess = async () => {
         const hasPinApp = await hasUserSetPinCode();
-       if(hasPinApp){
+       if (hasPinApp){
             SubNavigation({
                 to: 'Homepage',
                 params: storedUser,
                 navigation: navigation,
               });
-            handleSetPassword()
+            handleSetPassword();
             }
     };
 
-   
+
 
     return (
         <View style={styles.container} key={isFocused ? 'focused' : 'unfocused'}>
