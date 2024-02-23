@@ -72,30 +72,30 @@ const PinLogin = ({ navigation }) => {
                 status={PINCodeStatus}
                 touchIDDisabled={true}
                 finishProcess={finishProcess}
-                endProcessFunction={(e)=>{handlePin(e)}}
+                // endProcessFunction={(e)=>{handlePin(e)}}
                 stylePinCodeButtonCircle={{ borderColor: 'black', borderWidth: 1, backgroundColor: 'white' ,color:'#fff'}}
                 styleMainContainer={{ backgroundColor: 'white',top:-10 }}
-                stylePinCodeCircle={{ backgroundColor: 'black', height: 20, width: 20, borderRadius: 40 ,top:-25,marginLeft:5}}
-                stylePinCodeTextButtonCircle={{ fontSize: 30, fontWeight: '900' }}
+                stylePinCodeCircle={{ backgroundColor: 'black', height: 20, width: 20, borderRadius: 40 ,top:-30,marginLeft:5}}
+                stylePinCodeTextButtonCircle={{ fontSize: 30, fontWeight: '300' }}
                 stylePinCodeTextSubtitle={{ fontSize: 18, fontWeight: '300' }}
                 stylePinCodeTextTitle={{ fontSize: 25, fontWeight: '500' }}
                 // bottomLeftComponent={LeftComponent}
-                buttonDeleteText='Delete'
+                buttonDeleteText="Delete"
                 iconButtonDeleteDisabled={true}
                 stylePinCodeColumnDeleteButton={{ top:40 ,color:'black'}}
                 stylePinCodeDeleteButtonText={{ color: 'red', fontSize: 16, fontWeight: '900' }}
-                titleChoose='Enter new passcode'
-                titleConfirm='Verify your new passcode'
-                numbersButtonOverlayColor='white'
-                stylePinCodeDeleteButtonColorHideUnderlay='black'
-                stylePinCodeDeleteButtonColorShowUnderlay='black'
-                stylePinCodeButtonNumber='black'
-                stylePinCodeColorTitle='black'
-                stylePinCodeHiddenPasswordCircle='red'
-                subtitleChoose=' '
-                stylePinCodeColumnButtons={{top:-55}}   
-                stylePinCodeColorSubtitleError='black'
-                stylePinCodeColorTitleError='black'       
+                titleChoose="Enter new passcode"
+                titleConfirm="Verify your new passcode"
+                numbersButtonOverlayColor="white"
+                stylePinCodeDeleteButtonColorHideUnderlay="black"
+                stylePinCodeDeleteButtonColorShowUnderlay="black"
+                stylePinCodeButtonNumber="black"
+                stylePinCodeColorTitle="black"
+                stylePinCodeHiddenPasswordCircle="red"
+                subtitleChoose=" "
+                stylePinCodeColumnButtons={{top:-55}}
+                stylePinCodeColorSubtitleError="black"
+                stylePinCodeColorTitleError="black"
             />
 
 <View >
@@ -112,11 +112,11 @@ const PinLogin = ({ navigation }) => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: "#F5FCFF",
+        backgroundColor: 'white',
     },
     title: {
         fontSize: 20,
-        textAlign: "center",
+        textAlign: 'center',
         margin: 10,
         marginTop: 20,
     },
@@ -125,12 +125,12 @@ const styles = StyleSheet.create({
         padding: 10,
     },
     bold: {
-        fontWeight: "bold",
+        fontWeight: 'bold',
     },
     seperator: {
         margin: 10,
         marginVertical: 8,
-        borderBottomColor: "#737373",
+        borderBottomColor: '#737373',
         borderBottomWidth: StyleSheet.hairlineWidth,
     },
 });

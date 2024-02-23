@@ -43,7 +43,7 @@ import {
 } from '@haskkor/react-native-pincode';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 
-const CompanyImg = '../../assets/Images/company.png';
+const CompanyImg = '../../assets/Images/company1.png';
 
 const Login = ({navigation, EsLintIssues}) => {
   const [username, setUsername] = React.useState('');
@@ -298,7 +298,7 @@ const Login = ({navigation, EsLintIssues}) => {
                       setUsername(text);
                       setisvalid(false);
                     }}
-                    imageurl={require('../../assets/Images/user.png')}
+                    imageurl={require('../../assets/Images/User_main_fill.png')}
                   />
 
                   <CustomTextInput
@@ -310,7 +310,7 @@ const Login = ({navigation, EsLintIssues}) => {
                       setPassword(text);
                       setisvalid(false);
                     }}
-                    imageurl={require('../../assets/Images/lock.png')}
+                    imageurl={require('../../assets/Images/lock1.png')}
                     secureText={pwdEye}
                     pwdIcon={pwdEye === false ? Strings.EYE : Strings.EYE_OFF}
                     pwdSize={20}

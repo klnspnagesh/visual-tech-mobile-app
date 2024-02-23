@@ -2,6 +2,7 @@ import {
   StyleSheet,
   View,
   StatusBar,
+  Text,
   BackHandler,Dimensions} from 'react-native';
 import PINCode, {
   hasUserSetPinCode,
@@ -32,6 +33,7 @@ import {
   transactionqueries,
 } from '../../sqlDatabase/Script.json';
 import EnterPinLeftComponent from './EnterPinLeftComponent';
+import { FontStyle, FontsFamily, UpdateAppModal, alignProps } from '../../utils/Values';
 
 const EnterPin = ({navigation, EsLintIssues}) => {
   const {
@@ -43,7 +45,7 @@ const EnterPin = ({navigation, EsLintIssues}) => {
   } = UseAppContext();
   const [storedUser, setStoredUser] = React.useState('');
   const [storedPswd, setStoredPswd] = React.useState('');
-  const [attempts, setAttempts] = React.useState(null);
+  const [attempts, setAttempts] = React.useState(0);
   const [timeStamp, setTimeStamp] = useState();
   const [tokenAsync, setTokenAsync] = useState();
   const [storedCompanyId, setStoredCompanyId] = React.useState('');
@@ -207,6 +209,7 @@ const EnterPin = ({navigation, EsLintIssues}) => {
 
 
   const handleErrorAttempts = e => {
+    console.log(e,'<<<<<<<<<<>>>>>>>>>>>>>')
     if (e === 1) {
       handleShowResetPin();
     }
@@ -226,7 +229,7 @@ const EnterPin = ({navigation, EsLintIssues}) => {
   const handlefailed = e => {
     handleShowResetPin();
     if (e) {
-      setAttempts(e);
+      setAttempts(attempts + 1);
       handleErrorAttempts(e);
     }
   };
@@ -300,7 +303,9 @@ const EnterPin = ({navigation, EsLintIssues}) => {
       </View>
 
       <View style={styles.Service}>
-        <CustomText txtStyle={LoginStyles.copyright} text={Strings.COPYRIGHT} />
+        <Text style={styles.COPYRIGHT_TEXT}>
+          {Strings.COPYRIGHT}
+          </Text>
       </View>
     </View>
   );
@@ -317,13 +322,13 @@ const styles = StyleSheet.create({
     color: '#fff',
   },
   pinCodeContain: {backgroundColor: Colors.INWHITE, top: -10},
-  pinCodeCircleButton: {fontSize: 30, fontWeight: '900'},
+  pinCodeCircleButton: {fontSize: 30, fontWeight: '300'},
   pinCodeCircle: {
     backgroundColor: Colors.INBLACK,
     height: 20,
     width: 20,
     borderRadius: 40,
-    top: -25,
+    top: -30,
     marginLeft: 5,
   },
   pinCodeTextSubTitle: {fontSize: 18, fontWeight: '400'},
@@ -332,7 +337,7 @@ const styles = StyleSheet.create({
   pinCodeDeleteText: {color: Colors.inred, fontSize: 16, fontWeight: '900'},
   container: {
     flex: 1,
-    backgroundColor: '#F5FCFF',
+    backgroundColor: 'white',
     position: 'relative',
   },
 
@@ -341,11 +346,24 @@ const styles = StyleSheet.create({
      justifyContent:'center',
      alignItems:'center',
      position:'absolute',
-    bottom:Dimensions.get('screen').width / 5.2,
+    bottom:Dimensions.get('screen').width / 4.5,
     left:Dimensions.get('screen').width / 25,
   },
 
   Service: {
-    marginTop: 10,
+    display:'flex',
+    justifyContent:'center',
+    alignItems:'center',
+    marginBottom: 15,
   },
+
+
+
+  COPYRIGHT_TEXT:{
+    textAlign: alignProps.ITEMSCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontStyle: FontStyle.NORMAL,
+    color: Colors.grey12,
+  }
 });

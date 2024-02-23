@@ -134,13 +134,13 @@ const Loginstyles = StyleSheet.create({
     resizeMode: AttachmentDimensions.AttachmentDimensions,
     height:
       orientation === Varaitions.LANDSCAPE
-        ? ChangePswdModal.HEIGHT40
-        : ChangePswdModal.HEIGHT40,
+        ? ChangePswdModal.HEIGHT50
+        : '75%',
     width: SearchDimensions.WIDTH100,
     marginTop:
       orientation === Varaitions.LANDSCAPE
         ? UpdateAppModal.MARGINTOP8
-        : UpdateAppModal.MARGINTOP30,
+        : '5%',
   }),
   logoContainer: orientation => ({
     backgroundColor: Colors.blue7,

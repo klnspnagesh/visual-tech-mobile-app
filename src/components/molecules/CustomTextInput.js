@@ -39,7 +39,7 @@ const CustomTextInput = ({
         <TextInput
           placeholder={placeholder}
           placeholderTextColor={
-            placeholderTextColor ? placeholderTextColor : Colors.plcTxtColor
+            placeholderTextColor ? placeholderTextColor : Colors.black2
           }
           style={inputStyle}
           onChangeText={onChangeText}
@@ -78,12 +78,13 @@ const styles = StyleSheet.create({
   },
   iconStyle: {
     marginTop: CustomTextInput_Values.iconStyle_marginTop,
+    color:Colors.black2,
   },
 
   imagestyleUserIcon:{
     height:25,
     width: CustomTextInput_Values.imagestyle_width,
-    marginTop:8,
+    marginTop:5,
     marginRight:4,
   },
 
