@@ -290,6 +290,7 @@ const Login = ({navigation, EsLintIssues}) => {
                   <CustomTextInput
                     style={LoginStyles.customTIstyle}
                     placeholder={Strings.COMPANYID}
+                    isCompanyIcon={true}
                     value={companyId}
                     inputStyle={LoginStyles.inputStyle}
                     onChangeText={text => {
