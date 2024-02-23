@@ -2,6 +2,35 @@ import db from '../SqliteMainDb';
 import {ReadFilesFromLocalStorage} from '../../services/LocalDeviceStorage';
 import {getnotesDetails} from './DbNotes';
 
+function findByUserId(id) {
+  return new Promise((resolve, reject) => {
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          'SELECT * FROM users',
+          [],
+          async (_, res) => {
+            const rec = [];
+            for (let i = 0; i < res.rows.length; i++) {
+              rec.push(res.rows.item(i));
+            }
+            resolve(rec);
+          },
+          (_, error) => {
+            reject(error);
+          },
+        );
+      },
+      error => {
+        reject(error);
+      },
+      () => {
+        // Transaction completed successfully if needed
+      },
+    );
+  });
+}
+
 function fetchWorkOrders(workorder) {
   return new Promise((resolve, reject) => {
     db.transaction(
@@ -262,14 +291,44 @@ export const getwoAttachmentDetails = async work_order_id => {
 //     );
 //   });
 // }
-
-async function fetchWoListBasedOnTech(techcode, ...args) {
+async function readByUserIdByUserName(userName, ...args) {
   try {
     const results = await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM work_order WHERE technician_id = (SELECT user_id FROM users WHERE user_name = ?)',
-          [techcode],
+          'SELECT user_id FROM users WHERE user_name = ?',
+          [userName],
+          (tx, results) => {
+            if (results.rows.length > 0) {
+              const userId = results.rows.item(0).user_id;
+              console.log('Logger userId ', userId);
+              resolve(userId);
+            } else {
+              resolve(null); // Resolve with null if no results found
+            }
+          },
+          error => {
+            reject(error);
+          },
+        );
+      });
+    });
+    console.log('Logger readByUserIdByUserName ', results);
+    return results;
+  } catch (error) {
+    throw error;
+  }
+}
+
+async function fetchWoListBasedOnTech(techcode, ...args) {
+  const userId = await readByUserIdByUserName(techcode);
+  console.log('Logger Await uerId', userId);
+  try {
+    const results = await new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT * FROM work_order WHERE technician_id = ?',
+          [userId],
           (techtx, woresults) => {
             const wolist = [];
             for (let i = 0; i < woresults.rows.length; i++) {
