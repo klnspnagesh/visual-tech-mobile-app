@@ -105,9 +105,10 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
                   <TouchableOpacity
                     onPress={() => {
                       logoutFun();
+                      handleHideResetPin();
                     }}
                     style={styles.ConformView}>
-                    <Text style={styles.ConformCancelText}>Confirm</Text>
+                    <Text style={styles.ConformCancelText}>Conform</Text>
                   </TouchableOpacity>
                 </View>
               </View>

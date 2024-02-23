@@ -328,7 +328,7 @@ const styles = StyleSheet.create({
   },
   pinCodeTextSubTitle: {fontSize: 18, fontWeight: '400'},
   pinCodeTextTitle: {fontSize: 25, fontWeight: '500'},
-  pinCodeDeleteButton: {top: 40, color: Colors.INBLACK},
+  pinCodeDeleteButton: {top: 60, color: Colors.INBLACK},
   pinCodeDeleteText: {color: Colors.inred, fontSize: 16, fontWeight: '900'},
   container: {
     flex: 1,
@@ -341,7 +341,7 @@ const styles = StyleSheet.create({
      justifyContent:'center',
      alignItems:'center',
      position:'absolute',
-    bottom:Dimensions.get('screen').width / 4.1,
+    bottom:Dimensions.get('screen').width / 5.2,
     left:Dimensions.get('screen').width / 25,
   },
 
