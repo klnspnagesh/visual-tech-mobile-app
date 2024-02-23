@@ -1,4 +1,4 @@
-import { StyleSheet} from 'react-native';
+import {StyleSheet} from 'react-native';
 import Colors from '../../utils/Colors';
 import {
   FontsValues,
@@ -14,7 +14,6 @@ import {
   FontStyle,
 } from '../../utils/Values';
 import {Varaitions, WINDOWHEIGHT} from '../../utils/constants';
-
 
 const Loginstyles = StyleSheet.create({
   mainView: {
@@ -70,10 +69,10 @@ const Loginstyles = StyleSheet.create({
   },
   signinbutton: {
     marginTop: 20,
-    borderBottomColor:Colors.shadowColor,
-    borderBottomWidth:4,
-    borderBottomRightRadius:8,
-    borderBottomLeftRadius:8,
+    borderBottomColor: '#E9EBEC',
+    borderBottomWidth: 4,
+    borderBottomRightRadius: 8,
+    borderBottomLeftRadius: 8,
   },
   errorText: {
     fontSize: FontsValues.SMALLSEMI,
@@ -182,7 +181,7 @@ const Loginstyles = StyleSheet.create({
     fontSize: FontsValues.SMALLSEMI,
     color: Colors.gray_7,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontWeight:'100',
+    fontWeight: '100',
   },
   fogotpasTxt: {
     fontSize: FontsValues.SMALLSEMI,
@@ -203,7 +202,7 @@ const Loginstyles = StyleSheet.create({
     marginTop: UpdateAppModal.MARGINTOP45,
   },
   pinforgot: {
-    marginTop:10,
+    marginTop: 10,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEAROUND,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
@@ -241,11 +240,11 @@ const Loginstyles = StyleSheet.create({
     flexGrow: 0,
   },
 
-  inputContainerShadow:{
-    borderBottomColor:Colors.shadowColor,
-    borderBottomWidth:4,
-    borderBottomRightRadius:8,
-    borderBottomLeftRadius:8,
+  inputContainerShadow: {
+    borderBottomColor: '#D6D6D6',
+    borderBottomWidth: 4,
+    borderBottomRightRadius: 8,
+    borderBottomLeftRadius: 8,
   },
 
   cancelButton: {
