@@ -47,6 +47,7 @@ const EnterPin = ({navigation, EsLintIssues}) => {
   const [timeStamp, setTimeStamp] = useState();
   const [tokenAsync, setTokenAsync] = useState();
   const [storedCompanyId, setStoredCompanyId] = React.useState('');
+  const [chk,setChk] = useState(null)
   const isFocused = useIsFocused();
 
   EsLintIssues && timeStamp && tokenAsync;
@@ -80,6 +81,12 @@ const EnterPin = ({navigation, EsLintIssues}) => {
     };
     getUserId();
   }, []);
+
+  useEffect(()=>{
+    resetPinCodeInternalStates()
+    setAttempts(0)
+    console.log(chk,"chk<<<<<<<<>>>>>>>>")
+  },[isFocused])
 
   // const storedTimestamp = parseInt(timeStamp, 10)
   // const currentTimestamp = Date.now();
@@ -208,6 +215,7 @@ const EnterPin = ({navigation, EsLintIssues}) => {
 
   const handleErrorAttempts = e => {
     if (e === 1) {
+      setChk(e)
       handleShowResetPin();
     }
     if (e === 2) {
