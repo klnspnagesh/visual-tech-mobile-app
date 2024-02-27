@@ -1,11 +1,20 @@
-import {Text, View,StyleSheet} from 'react-native';
+import {Text, View, StyleSheet} from 'react-native';
 import React from 'react';
-import { FontsFamily } from '../../utils/Values';
+import {FontsFamily} from '../../utils/Values';
 
-const CustomText = ({txtStyle, ...props}) => {
+const CustomText = ({txtStyle, text, fontSize, numberOfLines}) => {
+  console.log(fontSize, 'stylesforCustom');
   return (
     <View>
-      <Text style={txtStyle ? txtStyle : styles.maintxtStyle}>{props.text}</Text>
+      <Text
+        numberOfLines={numberOfLines}
+        style={
+          txtStyle
+            ? [txtStyle, fontSize !== undefined && {fontSize: fontSize}]
+            : styles.maintxtStyle
+        }>
+        {text}
+      </Text>
     </View>
   );
 };
@@ -13,7 +22,7 @@ const CustomText = ({txtStyle, ...props}) => {
 export default CustomText;
 
 const styles = StyleSheet.create({
- maintxtStyle:{
-  fontFamily:FontsFamily.SOFIAPROREGULAR,
- },
+  maintxtStyle: {
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+  },
 });

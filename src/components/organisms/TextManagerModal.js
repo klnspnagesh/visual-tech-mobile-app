@@ -21,21 +21,27 @@ import {
   FontsValues,
 } from '../../utils/Values';
 import Icon from 'react-native-vector-icons/Ionicons';
+import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
 
 const TextManagerModal = ({handlePswdModal, handleModal, navigation, when}) => {
-  const handleIncrease = () => {
+  const handleIncrease = async () => {
     const updatedValues = {};
     for (const key in FontsValues) {
       updatedValues[key] = FontsValues[key] + 2;
     }
+    await saveUserInLocalStorageAsync(updatedValues, 'FontValues');
     updateFontsValues(updatedValues); // Call the function to update FontsValues
   };
 
-  // const handleDecrease = () => {
-  //   // Update font size here
-  //   updateFontSize(fontSize - 2);
-  //   updateIconSize(iconSize - 2);
-  // };
+  const handleDecrease = async () => {
+    // Update font size here
+    const updatedValues = {};
+    for (const key in FontsValues) {
+      updatedValues[key] = FontsValues[key] - 2;
+    }
+    await saveUserInLocalStorageAsync(updatedValues, 'FontValues');
+    updateFontsValues(updatedValues);
+  };
 
   return (
     <View>
@@ -78,14 +84,14 @@ const TextManagerModal = ({handlePswdModal, handleModal, navigation, when}) => {
                     onClick={handleIncrease}
                   />
                 </View>
-                {/* <View>
+                <View>
                   <CustomButton
                     btnStyle={styles.customButton}
                     text={'Decrease'}
                     textStyle={styles.buttonText}
                     onClick={handleDecrease}
                   />
-                </View> */}
+                </View>
               </View>
             </TouchableWithoutFeedback>
           </View>

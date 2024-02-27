@@ -15,7 +15,7 @@ import {
 } from '../../../utils/Values';
 import {WINDOWWIDTH} from '../../../utils/constants';
 import Strings from '../../../utils/Strings';
-
+console.log(FontsValues, 'FontsValuesssssss');
 const Workorderstyles = StyleSheet.create({
   mainView: {
     flex: 1,
@@ -413,7 +413,11 @@ const Workorderstyles = StyleSheet.create({
     width: 22,
     marginTop: 2,
   },
-  apiImage: {flex: 1, flexDirection: FlexProps.DIRECTIONROW, flexWrap: 'wrap'},
+  apiImage: {
+    flex: 1,
+    flexDirection: FlexProps.DIRECTIONROW,
+    flexWrap: 'wrap',
+  },
   libraryIcon: {
     height: 22,
     width: 11,

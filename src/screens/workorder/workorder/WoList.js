@@ -30,13 +30,14 @@ import Colors from '../../../utils/Colors';
 import {WoListImageModal} from '../../workorder/modals/wolistimagemodal/WoListImageModal';
 import CustomerModal from '../../workorder/modals/customermodal/CustomerModal';
 import Strings from '../../../utils/Strings';
-import {IconSizes, YEARMONTHDATE} from '../../../utils/Values';
+import {FontsValues, IconSizes, YEARMONTHDATE} from '../../../utils/Values';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import TagNameModal from '../modals/tagdeletemodal/TagNameModal';
 import TagItems from './tags/TagItems';
 import FileViewer from 'react-native-file-viewer';
 import WoListAttachments from './WoListAttachments';
 import {HandleModeChange} from '../../../utils/OrientationChange';
+import {useFonts} from '../../../components/FontSizeContext';
 
 const WoList = ({item, params, navigation}) => {
   const CustNo = item?.Customer?.id;
@@ -187,6 +188,7 @@ const WoList = ({item, params, navigation}) => {
                 <View>
                   <CustomText
                     txtStyle={Workorderstyles.woNameText}
+                    fontSize={FontsValues.MEDIUM}
                     text={Strings.WORKORDERNAME + item?.id}
                   />
                 </View>
@@ -235,21 +237,52 @@ const WoList = ({item, params, navigation}) => {
                       },
                     });
                   }}>
-                  <Text numberOfLines={1} style={Workorderstyles.customerText}>
+                  <CustomText
+                    txtStyle={Workorderstyles.customerText}
+                    text={item?.Customer?.name}
+                    fontSize={FontsValues.SMALL}
+                    numberOfLines={1}
+                  />
+                  {/* <Text numberOfLines={1} style={Workorderstyles.customerText}>
                     {item?.Customer?.name}
-                  </Text>
+                  </Text> */}
                 </TouchableOpacity>
               </View>
 
               <View>
                 <View style={statusStyles()}>
-                  <CustomText txtStyle={statusTxtStyle()} text={item?.status} />
+                  <CustomText
+                    txtStyle={statusTxtStyle()}
+                    text={item?.status}
+                    fontSize={FontsValues.VERYSMALL}
+                  />
                 </View>
               </View>
             </View>
 
             <View style={Workorderstyles.addressView}>
-              <Text style={Workorderstyles.reqDate}>
+              <CustomText
+                txtStyle={Workorderstyles.reqDate}
+                text={`${
+                  item?.Customer?.address?.street_1
+                    ? `${item.Customer.address.street_1}, `
+                    : ''
+                }${
+                  item?.Customer?.address?.city
+                    ? `${item.Customer.address.city}, `
+                    : ''
+                }${
+                  item?.Customer?.address?.state
+                    ? `${item.Customer.address.state}, `
+                    : ''
+                }${
+                  item?.Customer?.address?.zip
+                    ? `${item.Customer.address.zip}`
+                    : ''
+                }`}
+                fontSize={FontsValues.SMALL}
+              />
+              {/* <Text style={Workorderstyles.reqDate}>
                 {' '}
                 {item?.Customer?.address?.street_1
                   ? `${item.Customer.address.street_1}, `
@@ -263,13 +296,14 @@ const WoList = ({item, params, navigation}) => {
                 {item?.Customer?.address?.zip
                   ? `${item.Customer.address.zip}`
                   : ''}
-              </Text>
+              </Text> */}
             </View>
 
             <View style={Workorderstyles.statusMainView}>
               <View style={Workorderstyles.reqDate}>
                 <CustomText
                   txtStyle={Workorderstyles.reqDate}
+                  fontSize={FontsValues.SMALL}
                   text={moment(item.request_date).format(
                     'h:mm A [on] MM/DD/YY',
                   )}
@@ -428,6 +462,7 @@ const WoList = ({item, params, navigation}) => {
                       />
                       <CustomText
                         txtStyle={Workorderstyles.WoEquipLibText}
+                        fontSize={FontsValues.SMALL}
                         text={`${Strings.WORKFLOW}${
                           item?.workflow_count > 1 || item?.workflow_count < 1
                             ? ''

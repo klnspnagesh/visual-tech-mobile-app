@@ -1,5 +1,4 @@
 import {WINDOWWIDTH, WINDOWHEIGHT} from './constants';
-
 export let FontsValues = {
   VERYSMALL: 10,
   SEMISMALL: 12,
