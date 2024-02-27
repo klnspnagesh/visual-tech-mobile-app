@@ -75,6 +75,7 @@ export default {
 
   WORKFLOW: 'Workflows',
   LIBRARY: 'Library',
+  MEDIACENTER2 : 'Media',
   OPENLIBRARY: 'Open Library',
   CLOSE: 'Close',
   CALL: 'Call',
@@ -281,7 +282,7 @@ export default {
   HOMEPAGE: 'Homepage',
   PREAUTH: 'preAuthTracker',
   PASWD: 'pswd',
-  TITLECUSTSETTINGS: 'Work Order',
+  TITLECUSTSETTINGS: 'WorkOrder',
   TITLECUSTEQUIPMENTS: 'Equipments',
 
   //CAMERA PERMISSIONS

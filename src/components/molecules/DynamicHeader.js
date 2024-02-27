@@ -274,8 +274,8 @@ const styles = StyleSheet.create({
   },
   custName: orientation => ({
     fontSize: FontsValues.MEDIUM,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    color: Colors.black3,
+    fontFamily: FontsFamily.SOFIAPRO,
+    color: Colors.LibText ,
     marginTop: 5,
     marginLeft: 5,
     width:

@@ -22,6 +22,7 @@ import {
   INFO_CUSTOMER,
   EQUIPMENT,
   LIBRARY,
+  MEDIA,
   WORK_FLOW,
   PDFVIEW,
 } from '../../../utils/constants';
@@ -508,7 +509,7 @@ const WoList = ({item, params, navigation}) => {
                           customerName: item.Customer.name,
                           customerDesc: item.Customer.description,
                           jobStatus: item.status,
-                          screen: LIBRARY,
+                          screen: MEDIA,
                           attachment: item?.attachments,
                         },
                         navigation: navigation,

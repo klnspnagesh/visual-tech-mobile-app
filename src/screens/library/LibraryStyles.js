@@ -26,13 +26,13 @@ const LibraryStyles = StyleSheet.create({
     borderBottomColor: '#eaeaea',
     borderBottomWidth: 2,
   },
-  forwardIcon: {marginTop: 2, marginLeft: 4},
+  forwardIcon: {marginTop: 2, marginLeft: 4,height:18,width:18},
   iconTxt: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: 'space-between',
   },
-  mainIconTxt: {flexDirection: FlexProps.DIRECTIONROW},
+  mainIconTxt: {flexDirection: FlexProps.DIRECTIONROW,marginTop:6},
   bottomLine: {height: 10},
   bottomLineTop: {marginBottom: 80},
   text: {

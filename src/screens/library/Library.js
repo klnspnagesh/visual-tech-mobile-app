@@ -15,12 +15,10 @@ import {
 import Icon from 'react-native-vector-icons/Ionicons';
 import LibraryStyles from './LibraryStyles';
 import {useIsFocused} from '@react-navigation/native';
-import Search from '../workorder/search/Search';
+// import Search from '../workorder/search/Search';
 import Strings from '../../utils/Strings';
 import FileViewer from 'react-native-file-viewer';
 import {
-  SearchDimensions,
-  FontsFamily,
   IconSizes,
   IconNames,
   FlexProps,
@@ -28,6 +26,7 @@ import {
 import Colors from '../../utils/Colors';
 import Loader from '../../utils/Loader';
 import {getWorkorderAttachments} from '../../services/WorkOrderService';
+import { getWorkOrderAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {LibraryCategories} from '../../utils/Values';
 import {workorderListAsync} from '../../services/AuthService';
@@ -39,7 +38,6 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 
 const Library = ({route, navigation}) => {
   const isFocused = useIsFocused();
-
   const [pExpanded, setpExpanded] = React.useState(false);
   const [GalleryExpanded, setGalleryExpanded] = React.useState(false);
   const [dExpanded, setdExpanded] = React.useState(false);
@@ -140,7 +138,7 @@ const Library = ({route, navigation}) => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const EWDateL = await getUserFromStorageAsync('EWDate');
     const LSDateL = await getUserFromStorageAsync('LSDate');
-
+    let attachmentList = await getWorkOrderAttachments(route.params.sono); 
     const response = await workorderListAsync(
       user,
       LSDateL ? LSDateL : moment().format(FilterDate),
@@ -149,13 +147,14 @@ const Library = ({route, navigation}) => {
     let attachments = response?.WorkOrderList?.find(
       order => order?.id === route?.params?.sono,
     )?.attachments;
-    let galleryAttach = attachments?.filter(
+    /* above attachments variable is required when api is enabled */
+    let galleryAttach = attachmentList?.filter(
       attachment =>
         attachment.file_type?.includes('image') ||
         attachment.file_type?.includes('video'),
     );
 
-    let docAttach = attachments?.filter(
+    let docAttach = attachmentList?.filter(
       attachment =>
         attachment.file_type?.includes('application/') ||
         attachment.file_type === 'text/plain',
@@ -165,10 +164,11 @@ const Library = ({route, navigation}) => {
     setLoading(false);
   }, [route?.params?.sono]);
 
+
   React.useEffect(() => {
     setSearch('');
     getPreviousWorkorders();
-  }, [getPreviousWorkorders, isFocused]);
+  }, [ getPreviousWorkorders, isFocused]);
 
   function chunkArray(arr, size) {
     const chunkedArr = [];
@@ -201,7 +201,7 @@ const Library = ({route, navigation}) => {
   return (
     <View style={LibraryStyles.mainView}>
       <View style={LibraryStyles.subView} />
-      <Search
+      {/* <Search
         onChangeText={text => searchFilterFunction(text)}
         placeholder={Strings.SEARCH}
         value={search}
@@ -212,10 +212,10 @@ const Library = ({route, navigation}) => {
         borderBottomWidth={2}
         borderBottomColor={Colors.shadowColor}
         isIconVisible={true}
-      />
+      /> */}
       {!loading ? (
         <ScrollView>
-          <Collapse
+          {/* <Collapse
             isExpanded={!pExpanded}
             onToggle={isExpanded => setpExpanded(isExpanded)}>
             <CollapseHeader>
@@ -251,7 +251,7 @@ const Library = ({route, navigation}) => {
               </TouchableOpacity>
             </CollapseHeader>
             <CollapseBody />
-          </Collapse>
+          </Collapse> */}
 
           <Collapse
             isExpanded={GalleryExpanded}
@@ -263,14 +263,14 @@ const Library = ({route, navigation}) => {
                   <View style={LibraryStyles.iconTxt}>
                     <View style={styles.funLnline}>
                       <Image
-                        source={require('../../assets/Images/GalleryLib.png')}
+                        source={require('../../assets/Images/image_filled.png')}
                         style={LibraryStyles.forwardIcon}
                       />
                       <Text style={LibraryStyles.typeText}>
                         {Strings.GALLERY} ({galleryAttachments?.length})
                       </Text>
                     </View>
-                    <View>
+                    {/* <View>
                       <Icon
                         name={
                           GalleryExpanded === true
@@ -281,10 +281,10 @@ const Library = ({route, navigation}) => {
                         color={Colors.shadow}
                         style={LibraryStyles.forwardIcon}
                       />
-                    </View>
+                    </View> */}
                   </View>
                 </View>
-                <View style={LibraryStyles.borderLine} />
+                {/* <View style={LibraryStyles.borderLine} /> */}
               </TouchableOpacity>
             </CollapseHeader>
             <CollapseBody>
@@ -375,14 +375,14 @@ const Library = ({route, navigation}) => {
                   <View style={LibraryStyles.iconTxt}>
                     <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
                       <Image
-                        source={require('../../assets/Images/DocumentLib.png')}
+                        source={require('../../assets/Images/docfilled.png')}
                         style={LibraryStyles.forwardIcon}
                       />
                       <Text style={LibraryStyles.typeText}>
                         {Strings.DOCUMENTS} ({docAttachments?.length})
                       </Text>
                     </View>
-                    <View>
+                    {/* <View>
                       <Icon
                         name={
                           dExpanded === true
@@ -393,11 +393,11 @@ const Library = ({route, navigation}) => {
                         color={Colors.shadow}
                         style={LibraryStyles.forwardIcon}
                       />
-                    </View>
+                    </View> */}
                   </View>
                 </View>
               </TouchableOpacity>
-              <View style={LibraryStyles.borderLine} />
+              {/* <View style={LibraryStyles.borderLine} /> */}
             </CollapseHeader>
             <CollapseBody>
               <View style={Workorderstyles.newViewTop}>

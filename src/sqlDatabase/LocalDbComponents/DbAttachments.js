@@ -114,4 +114,54 @@ export const getAttachmentDetails = async (
     }
   });
 };
+
+
+export const getWorkOrderAttachments = async (
+  work_order_id,
+) => {
+  return new Promise((resolve, reject) => {
+    try {
+      db.transaction(tx => {
+        let attachmentArray = [];
+
+        tx.executeSql(
+          'SELECT * FROM attachment WHERE workorder_id = ?',
+          [work_order_id],
+          async (txsel, results) => {
+            if (results.rows.length > 0) {
+              for (let i = 0; i < results.rows.length; i++) {
+                const content_type_compressed = await ReadFilesFromLocalStorage(
+                  results.rows.item(i).path_url,
+                );
+                const content_type_original = await ReadFilesFromLocalStorage(
+                  results.rows.item(i).original_path_url,
+                );
+                if (results.rows.item(i).path_url !== null) {
+                  attachmentArray.push({
+                    file_path: results.rows.item(i).path_url,
+                    attachment_name: results.rows.item(i).filename,
+                    file_type: results.rows.item(i).file_type,
+                    thumbnail: `data:${
+                      results.rows.item(i).file_type
+                    };base64,${content_type_compressed}`,
+                    thumbnail_original: `data:${
+                      results.rows.item(i).file_type
+                    };base64,${content_type_original}`,
+                  });
+                }
+              }
+            }
+
+            resolve(attachmentArray);
+          },
+          error => {
+            reject(error);
+          },
+        );
+      });
+    } catch (error) {
+      reject(error);
+    }
+  });
+};
 export default insertattachmentlistFn;
