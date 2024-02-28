@@ -150,7 +150,6 @@ const Workorder = ({navigation, route}) => {
 
   const filterWorkOrdersByDateRange = useCallback(
     async (startDate, endDate) => {
-      console.log('filterWorkOrdersByDateRange', startDate, endDate);
       if (startDate === null && endDate === null) {
         getWorkOrdersList();
       } else {

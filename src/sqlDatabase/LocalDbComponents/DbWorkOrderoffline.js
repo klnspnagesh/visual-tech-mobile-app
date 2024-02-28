@@ -291,7 +291,6 @@ export const getwoAttachmentDetails = async work_order_id => {
 // }
 
 async function fetchWoListBasedOnTech(techcode, userId) {
-  console.log(techcode, 'line266');
   try {
     const results = await new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -303,7 +302,7 @@ async function fetchWoListBasedOnTech(techcode, userId) {
             for (let i = 0; i < woresults.rows.length; i++) {
               wolist.push(woresults.rows.item(i));
             }
-            console.log(wolist, 'line278');
+
             resolve(wolist);
           },
           error => {
@@ -312,7 +311,7 @@ async function fetchWoListBasedOnTech(techcode, userId) {
         );
       });
     });
-    console.log(results, 'line286');
+
     return results;
   } catch (error) {
     throw error;
