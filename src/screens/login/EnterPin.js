@@ -43,13 +43,14 @@ const EnterPin = ({navigation, EsLintIssues}) => {
   } = UseAppContext();
   const [storedUser, setStoredUser] = React.useState('');
   const [storedPswd, setStoredPswd] = React.useState('');
-  const [attempts, setAttempts] = React.useState(0);
+  const [attempts, setAttempts] = React.useState(1);
   const [timeStamp, setTimeStamp] = useState();
   const [tokenAsync, setTokenAsync] = useState();
+  const [usePswLogin, setUsePswLogin] = useState(false);
   const [storedCompanyId, setStoredCompanyId] = React.useState('');
   const isFocused = useIsFocused();
 
-  EsLintIssues && timeStamp && tokenAsync;
+
 
   useEffect(() => {
     const backAction = () => {
@@ -66,6 +67,7 @@ const EnterPin = ({navigation, EsLintIssues}) => {
   useEffect(() => {
     const getUserId = async () => {
       const user = await getUserFromStorageAsync(Strings.EMPID);
+      const use_passcode = await getUserFromStorageAsync('use_passcode_login')
       const pswd = await getUserFromStorageAsync('pswd');
       const company_Id = await getUserFromStorageAsync('companyId');
       const token = await getUserFromStorageAsync(TOKEN);
@@ -77,6 +79,7 @@ const EnterPin = ({navigation, EsLintIssues}) => {
       setStoredUser(user);
       setTimeStamp(timeStampAsync);
       setTokenAsync(token);
+      setUsePswLogin(use_passcode)
     };
     getUserId();
   }, []);
@@ -231,22 +234,22 @@ const EnterPin = ({navigation, EsLintIssues}) => {
   const handlefailed = e => {
     handleShowResetPin();
     if (e) {
-      setAttempts(attempts + 1);
+      setAttempts(e);
       handleErrorAttempts(e);
     }
   };
 
-  const handleReset = async () => {
-    await clearPin();
-    handleClearPassword();
-    SubNavigation({
-      to: 'Login',
-      params: storedUser,
-      navigation: navigation,
-    });
-  };
+  // const handleReset = async () => {
+  //   await clearPin();
+  //   handleClearPassword();
+  //   SubNavigation({
+  //     to: 'Login',
+  //     params: storedUser,
+  //     navigation: navigation,
+  //   });
+  // };
 
-  EsLintIssues && handleReset;
+
 
   return (
     <View style={styles.container} key={isFocused ? 'focused' : 'unfocused'}>
@@ -268,25 +271,24 @@ const EnterPin = ({navigation, EsLintIssues}) => {
         stylePinCodeTextButtonCircle={styles.pinCodeCircleButton}
         stylePinCodeTextSubtitle={styles.pinCodeTextSubTitle}
         stylePinCodeTextTitle={styles.pinCodeTextTitle}
-        buttonDeleteText="Delete"
+        buttonDeleteText={Strings.DELETE}
         iconButtonDeleteDisabled={true}
         stylePinCodeColumnDeleteButton={styles.pinCodeDeleteButton}
         stylePinCodeDeleteButtonText={styles.pinCodeDeleteText}
-        titleEnter="Login passcode required"
-        numbersButtonOverlayColor="white"
-        stylePinCodeDeleteButtonColorHideUnderlay="black"
-        stylePinCodeDeleteButtonColorShowUnderlay="black"
-        stylePinCodeButtonNumber="black"
-        stylePinCodeColorTitle="black"
+        titleEnter={Strings.TITLE_ENTER}
+        numbersButtonOverlayColor={Strings.WHITE}
+        stylePinCodeDeleteButtonColorHideUnderlay={Strings.BLACK}
+        stylePinCodeDeleteButtonColorShowUnderlay={Strings.BLACK}
+        stylePinCodeButtonNumber={Strings.BLACK}
+        stylePinCodeColorTitle={Strings.BLACK}
         stylePinCodeHiddenPasswordCircle="red"
         subtitleChoose=" "
         stylePinCodeColumnButtons={styles.PinCodeColumnButtons}
         onFail={e => {
           handlefailed(e);
         }}
-        colorPasswordError="yellow"
-        stylePinCodeColorSubtitleError="black"
-        stylePinCodeColorTitleError="black"
+        stylePinCodeColorSubtitleError={Strings.BLACK}
+        stylePinCodeColorTitleError={Strings.BLACK}
         maxAttempts={5}
         subtitleError={`Invalid Pin. Please try again.${
           3 - attempts
@@ -294,14 +296,14 @@ const EnterPin = ({navigation, EsLintIssues}) => {
       />
 
 <View style={styles.LeftComponentMainView}>
-{resetPin && (
+{resetPin === true || usePswLogin === true ? (
         <EnterPinLeftComponent
         navigation={navigation}
         handleClearPassword={handleClearPassword}
         handleUsePasswordLogin={handleUsePasswordLogin}
         storedUser={storedUser}
         />
-        )}
+        ):null}
       </View>
 
       <View style={styles.Service}>

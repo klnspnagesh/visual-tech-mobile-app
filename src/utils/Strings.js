@@ -33,7 +33,6 @@ export default {
   SIGININTOCONTINUE: 'Sign in to continue!',
   REMEMBERME: 'Remember Me',
   FORGOTPASSWORD: 'Forgot Password?',
-  PINLOGIN: 'Pin Login',
   COPYRIGHT: '© 2024 9PackSoftware - All Rights Reserved.',
   PLEASEENTERVALIDCREDENTIALS: 'Please Enter Valid Credentials',
   COMPANYID: 'Company ID',
@@ -399,4 +398,14 @@ export default {
   AUDIOSLASH: 'audio/',
   IMAGESLASH: 'image/',
   VIDEOSLASH: 'video/',
+
+  //PIN LOGIN
+  PINLOGIN: 'Pin Login',
+  DELETE:'Delete',
+  TITLE_CHOOSE:'Enter new passcode',
+  TITLE_CONFIRM:'Verify your new passcode',
+  TITLE_CONFIRM_FAILED:'Passcode did not match',
+  WHITE:'white',
+  BLACK:'black',
+  TITLE_ENTER:'Login passcode required',
 };

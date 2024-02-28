@@ -25,11 +25,11 @@ import {LogoutNavigation} from '../../navigation/SubNavigation';
 import {dropqueries} from '../../sqlDatabase/Script.json';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
-import {removeUserFromStorageAsync} from '../../services/LocalStorage';
+import {removeUserFromStorageAsync , saveUserInLocalStorageAsync} from '../../services/LocalStorage';
 
 const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
   const state = UseAppContext();
-  const {handleCloseLogoutModal, hasPin, handleHideResetPin, usePasswordLogin} =
+  const {handleCloseLogoutModal, hasPin, handleHideResetPin , usePasswordLogin ,handleShowResetPin} =
     state;
 
   const logoutFun = async () => {
@@ -105,10 +105,11 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
                   <TouchableOpacity
                     onPress={() => {
                       logoutFun();
-                      handleHideResetPin();
+                      handleShowResetPin();
+                      saveUserInLocalStorageAsync(true,'use_passcode_login')
                     }}
                     style={styles.ConformView}>
-                    <Text style={styles.ConformCancelText}>Conform</Text>
+                    <Text style={styles.ConformCancelText}>Confirm</Text>
                   </TouchableOpacity>
                 </View>
               </View>

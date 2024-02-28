@@ -1,15 +1,16 @@
 import React, { useState ,useEffect} from 'react';
-import { View, StyleSheet, StatusBar,BackHandler} from 'react-native';
+import { View, StyleSheet, StatusBar,BackHandler,Dimensions,Text, TouchableOpacity} from 'react-native';
 import LoginHeader from '../../components/organisms/LoginHeader'
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 import LoginStyles from '../login/LoginStyles';
 import CustomText from '../../components/atoms/CustomText';
-import PINCode, { hasUserSetPinCode } from '@haskkor/react-native-pincode';
+import PINCode, { hasUserSetPinCode ,resetPinCodeInternalStates} from '@haskkor/react-native-pincode';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { useIsFocused } from '@react-navigation/native';
+
 
 const PinLogin = ({ navigation }) => {
     const [PINCodeStatus, setPINCodeStatus] = useState('choose');
@@ -17,7 +18,10 @@ const PinLogin = ({ navigation }) => {
     const [storedUser, setStoredUser] = React.useState('');
     const [storedPswd, setStoredPswd] = React.useState('');
     const [storedCompanyId, setStoredCompanyId] = React.useState('');
+    const [pswLength,setPswLength] = useState(false)
+    const [rerenderFlag, setRerenderFlag] = useState(false);
     const isFocused = useIsFocused();
+    const [count, setCount] = useState(0);
 
     useEffect(() => {
         const getUserId = async () => {
@@ -46,7 +50,7 @@ const PinLogin = ({ navigation }) => {
       }, []);
 
 
-    const finishProcess = async () => {
+    const finishProcess = async (pin) => {
         const hasPinApp = await hasUserSetPinCode();
        if (hasPinApp){
             SubNavigation({
@@ -57,6 +61,40 @@ const PinLogin = ({ navigation }) => {
             handleSetPassword();
             }
     };
+
+    const handleNewPasscode = () =>{
+      resetPinCodeInternalStates()
+      setPINCodeStatus('choose')
+      setRerenderFlag(!rerenderFlag);
+      setPswLength(false);
+      setCount(0); 
+    }
+
+
+
+
+   
+
+    // const handlePinLength = (e) =>{
+    //   console.log(e,"hieeeeeeeeeeee")
+    //    if(e > 0){
+    //     setPswLength(true)
+    //   }else if(e === 0 || e === undefined){
+    //     setPswLength(false)
+    //   }
+    // } 
+
+    const handlePinLength = (e) => {   
+      if (e === 4 && count === 0) {
+        setPswLength(true);
+        setCount(count + 1);
+      } else if (e === 4 && count === 1) {
+        setPswLength(false);
+        setCount(0); 
+      }
+    };
+
+   
 
 
 
@@ -72,31 +110,38 @@ const PinLogin = ({ navigation }) => {
                 status={PINCodeStatus}
                 touchIDDisabled={true}
                 finishProcess={finishProcess}
-                // endProcessFunction={(e)=>{handlePin(e)}}
-                stylePinCodeButtonCircle={{ borderColor: 'black', borderWidth: 1, backgroundColor: 'white' ,color:'#fff'}}
-                styleMainContainer={{ backgroundColor: 'white',top:-10 }}
-                stylePinCodeCircle={{ backgroundColor: 'black', height: 20, width: 20, borderRadius: 40 ,top:-30,marginLeft:5}}
-                stylePinCodeTextButtonCircle={{ fontSize: 30, fontWeight: '300' }}
-                stylePinCodeTextSubtitle={{ fontSize: 18, fontWeight: '300' }}
-                stylePinCodeTextTitle={{ fontSize: 25, fontWeight: '500' }}
-                // bottomLeftComponent={LeftComponent}
-                buttonDeleteText="Delete"
+                stylePinCodeButtonCircle={styles.CodeButtonCircle}
+                styleMainContainer={styles.MainContainer}
+                stylePinCodeCircle={styles.PinCodeCircle}
+                stylePinCodeTextButtonCircle={styles.PinCodeTextButtonCircle}
+                stylePinCodeTextSubtitle={styles.PinCodeTextSubtitle}
+                stylePinCodeTextTitle={styles.PinCodeTextTitle}
+                 buttonDeleteText={Strings.DELETE}
                 iconButtonDeleteDisabled={true}
-                stylePinCodeColumnDeleteButton={{ top:40 ,color:'black'}}
-                stylePinCodeDeleteButtonText={{ color: 'red', fontSize: 16, fontWeight: '900' }}
-                titleChoose="Enter new passcode"
-                titleConfirm="Verify your new passcode"
-                numbersButtonOverlayColor="white"
-                stylePinCodeDeleteButtonColorHideUnderlay="black"
-                stylePinCodeDeleteButtonColorShowUnderlay="black"
-                stylePinCodeButtonNumber="black"
-                stylePinCodeColorTitle="black"
-                stylePinCodeHiddenPasswordCircle="red"
+                stylePinCodeColumnDeleteButton={styles.PinCodeColumnDeleteButton}
+                stylePinCodeDeleteButtonText={styles.PinCodeDeleteButtonText}
+                titleChoose={Strings.TITLE_CHOOSE}
+                titleConfirm={Strings.TITLE_CONFIRM}
+                titleConfirmFailed={Strings.TITLE_CONFIRM_FAILED}
+                numbersButtonOverlayColor={Strings.WHITE}
+                stylePinCodeDeleteButtonColorHideUnderlay={Strings.BLACK}
+                stylePinCodeDeleteButtonColorShowUnderlay={Strings.BLACK}
+                stylePinCodeButtonNumber={Strings.BLACK}
+                stylePinCodeColorTitle={Strings.BLACK}
                 subtitleChoose=" "
-                stylePinCodeColumnButtons={{top:-55}}
-                stylePinCodeColorSubtitleError="black"
-                stylePinCodeColorTitleError="black"
+                stylePinCodeColumnButtons={styles.PinCodeColumnButtons}
+                stylePinCodeColorSubtitleError={Strings.BLACK}
+                stylePinCodeColorTitleError={Strings.BLACK}
+                getCurrentPinLength={(e)=>{handlePinLength(e)}}
+                key={rerenderFlag ? 'rerender1' : 'rerender2'}
             />
+
+<TouchableOpacity 
+style={styles.LeftComponentMainView}
+onPress={()=>{handleNewPasscode()}}
+>
+{pswLength ?<Text style={styles.LeftComponentText}>Input new passcode</Text>:null}
+      </TouchableOpacity>
 
 <View >
                 <CustomText
@@ -133,6 +178,73 @@ const styles = StyleSheet.create({
         borderBottomColor: '#737373',
         borderBottomWidth: StyleSheet.hairlineWidth,
     },
+
+    CodeButtonCircle:{
+       borderColor: 'black', 
+      borderWidth: 1, 
+      backgroundColor: 'white' ,
+      color:'#fff'
+    },
+
+    MainContainer:{
+       backgroundColor: 'white',
+       top:-10 
+    },
+
+    PinCodeCircle:{
+      backgroundColor: 'black',
+       height: 20, 
+       width: 20, 
+       borderRadius: 40 ,
+       top:-30,
+       marginLeft:5,
+    },
+  
+    PinCodeTextButtonCircle:{
+      fontSize: 30, 
+      fontWeight: '300'
+    },
+
+    PinCodeTextSubtitle:{
+      fontSize: 18, 
+      fontWeight: '300' 
+    },
+
+    PinCodeTextTitle:{
+      fontSize: 25, 
+      fontWeight: '500'
+    },
+
+    PinCodeColumnDeleteButton:{
+      top:55 ,
+      color:'black'
+    },
+
+    PinCodeDeleteButtonText:{
+      color: 'red', 
+      fontSize: 16, 
+      fontWeight: '900'
+    },
+
+    PinCodeColumnButtons:{
+      top:-55
+    },
+
+    LeftComponentMainView: {
+      display:'flex',
+       justifyContent:'center',
+       alignItems:'center',
+       position:'absolute',
+      bottom:Dimensions.get('screen').width / 5.5,
+      left:Dimensions.get('screen').width / 25,
+    },
+
+    LeftComponentText: {
+      fontSize: 16,
+      fontWeight: '400',
+      color: 'black',
+    },
+
 });
 
 export default PinLogin;
