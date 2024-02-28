@@ -106,31 +106,46 @@ const Library = ({route, navigation}) => {
   };
 
   const showPdfFun = async data => {
-    const res = await getWorkorderAttachments(
-      data.id,
-      data.workorder_step_id,
-      data.workorder_workflow_id,
-      data.customer_id,
-      data.workorder_id,
-      data.equipment_id,
-      data.created_by,
-    );
-    if (res.success) {
-      if (res.data.file_type.includes('pdf')) {
+    /** the below code is required for document viewer API its necessary*/
+    // const res = await getWorkorderAttachments(
+    //   data.id,
+    //   data.workorder_step_id,
+    //   data.workorder_workflow_id,
+    //   data.customer_id,
+    //   data.workorder_id,
+    //   data.equipment_id,
+    //   data.created_by,
+    // );
+    // if (res.success) {
+    //   if (data.file_type.includes('pdf')) {
+    //     SubNavigation({
+    //       to: PDFVIEW,
+    //       params: {
+    //         uri: res.data?.attachment,
+    //         file_type: res.data?.file_type,
+    //       },
+    //       navigation: navigation,
+    //     });
+    //   } else {
+    //     FileViewer.open(res.data.attachment)
+    //       .then(() => {})
+    //       .catch(error => {});
+    //   }
+    // }
+      if (data.file_type.includes('pdf')) {
         SubNavigation({
           to: PDFVIEW,
           params: {
-            uri: res.data?.attachment,
-            file_type: res.data?.file_type,
+            uri: data?.thumbnail,
+            file_type: data?.file_type,
           },
           navigation: navigation,
         });
       } else {
-        FileViewer.open(res.data.attachment)
+        FileViewer.open(data.thumbnail)
           .then(() => {})
           .catch(error => {});
       }
-    }
   };
 
   const getPreviousWorkorders = React.useCallback(async () => {
