@@ -91,7 +91,7 @@ const Workorder = ({navigation, route}) => {
         EWDateL ? EWDateL : start,
         LSDateL ? LSDateL : end,
       );
-      await removeUserFromStorageAsync('preAuthTracker');
+      // await removeUserFromStorageAsync('preAuthTracker');
     } else {
       const user = await getUserFromStorageAsync(Strings.EMPID);
       const res = await workorderListAsync(user, end, start);
@@ -150,7 +150,6 @@ const Workorder = ({navigation, route}) => {
 
   const filterWorkOrdersByDateRange = useCallback(
     async (startDate, endDate) => {
-      console.log('filterWorkOrdersByDateRange', startDate, endDate);
       if (startDate === null && endDate === null) {
         getWorkOrdersList();
       } else {

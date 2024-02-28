@@ -258,7 +258,7 @@ const WoList = ({item, params, navigation}) => {
                     <Text
                       numberOfLines={1}
                       style={Workorderstyles.customerText}>
-                      {item?.customers?.name}
+                      {item?.Customer?.name}
                     </Text>
                   )}
                 </TouchableOpacity>
