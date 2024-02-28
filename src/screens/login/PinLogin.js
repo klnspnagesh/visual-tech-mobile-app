@@ -75,14 +75,6 @@ const PinLogin = ({ navigation }) => {
 
    
 
-    // const handlePinLength = (e) =>{
-    //   console.log(e,"hieeeeeeeeeeee")
-    //    if(e > 0){
-    //     setPswLength(true)
-    //   }else if(e === 0 || e === undefined){
-    //     setPswLength(false)
-    //   }
-    // } 
 
     const handlePinLength = (e) => {   
       if (e === 4 && count === 0) {

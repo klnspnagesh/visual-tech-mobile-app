@@ -92,48 +92,6 @@ const EnterPin = ({navigation, EsLintIssues}) => {
     setAttempts(0)
   },[isFocused])
 
-  // const storedTimestamp = parseInt(timeStamp, 10)
-  // const currentTimestamp = Date.now();
-  //   const differenceInMilliseconds = currentTimestamp - storedTimestamp;
-  //   // const differenceInMinutes = differenceInMilliseconds / (1000 * 60);
-  //   const differenceInHours = differenceInMilliseconds / (1000 * 60 * 60)
-  // console.log(storedTimestamp,currentTimestamp,differenceInHours,"ani:::::::::::::::::")
-
-  // const getToken = async () => {
-  //   console.log('true')
-  //   const timeStampAsync = await getLoginTimeStampStorageAsync(Strings.LOGIN_TIME_STAMP)
-  //   const storedTimestamp = parseInt(timeStampAsync, 10)
-  //   const currentTimestamp = Date.now();
-
-  //   const differenceInMilliseconds = currentTimestamp - storedTimestamp;
-  //   const differenceInMinutes = differenceInMilliseconds / (1000 * 60);
-  // const differenceInHours = differenceInMilliseconds / (1000 * 60 * 60)
-  // console.log(storedTimestamp,currentTimestamp,differenceInHours,"ani:::::::::::::::::")
-  //   console.log(differenceInMinutes, "ani")
-  //   if (differenceInMinutes > 1) {
-  //     console.log('true chk')
-  //     await getRegenerateTokenLogin(tokenAsync)
-  //   }
-  // }
-
-  // const checkTokenExpiration = async () => {
-  //   try {
-  //     // Retrieve token expiry time from AsyncStorage
-  //     const tokenExpiryTime = getUserFromStorageAsync(TOKEN_EXP_TIME);
-  //     if (tokenExpiryTime) {
-  //        const currentTime = new Date().getTime();
-  //       const expiryTime = parseInt(tokenExpiryTime);
-  //       const threshold = 5 * 60 * 1000; // 5 minutes threshold before expiry
-  //       if (currentTime) {       //expiryTime - currentTime < threshold
-  //           // Token is about to expire, refresh it
-  //           const regeratedToken = getUserFromStorageAsync(TOKEN)
-  //           console.log(regeratedToken,"calledsdf")
-  //            return await getRegenerateTokenLogin(regeratedToken);       }     }
-  //            return true; // Token is not expired
-  //           } catch (error) {     console.error('Error checking token expiration:', error);
-  //           return false; // Unable to determine token expiration
-  //          } };
-
   const createTable = async () => {
     try {
       await new Promise((resolve, reject) => {
@@ -251,16 +209,7 @@ const EnterPin = ({navigation, EsLintIssues}) => {
     }
   };
 
-  // const handleReset = async () => {
-  //   await clearPin();
-  //   handleClearPassword();
-  //   SubNavigation({
-  //     to: 'Login',
-  //     params: storedUser,
-  //     navigation: navigation,
-  //   });
-  // };
-
+ 
 
 
   return (
