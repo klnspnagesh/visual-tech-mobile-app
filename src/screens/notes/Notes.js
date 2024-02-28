@@ -1,5 +1,5 @@
 import React, {useEffect, useState, useCallback} from 'react';
-import {View, FlatList, Text, TouchableOpacity} from 'react-native';
+import {View, FlatList, Text, TouchableOpacity, StyleSheet} from 'react-native';
 import Strings from '../../utils/Strings';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
@@ -13,6 +13,10 @@ import {
   SearchDimensions,
   FontsFamily,
   NoteDifferentiation,
+  FontStyle,
+  FontWeight,
+  FontsValues,
+  alignProps,
 } from '../../utils/Values';
 import {useIsFocused} from '@react-navigation/native';
 import NoteSearchHeaderModal from './modals/NoteSearchHeaderModal';
@@ -20,10 +24,21 @@ import {getStatusColor} from '../../utils/StatusColors';
 import Search from '../workorder/search/Search';
 import {searchNotesFilter} from '../../utils/SearchUtils';
 import {getWorkFlowsAsync} from '../../services/WorkFlowService';
+import {ADDEDITNOTE} from '../../utils/constants';
+import {SubNavigation} from '../../navigation/SubNavigation';
+import NetInfo from '@react-native-community/netinfo';
 
 const Notes = ({route, navigation}) => {
-  const {sono, custNo, customerName, jobStatus, selectedNoteId, action} =
-    route.params;
+  const {
+    sono,
+    navigateTwoStop,
+    custNo,
+    customerName,
+    jobStatus,
+    selectedNoteId,
+    action,
+    EsLintIssue,
+  } = route.params;
   const [WoData, setWoData] = useState(null);
   const isFocused = useIsFocused();
 
@@ -41,8 +56,9 @@ const Notes = ({route, navigation}) => {
 
   const handleOpenModal = position => {
     setIconPosition(position);
-    setNotesSearchModalVisible(true);
+    setNotesSearchModalVisible(false);
   };
+  EsLintIssue && handleOpenModal(null);
 
   const handleCloseModal = () => {
     setNotesSearchModalVisible(false);
@@ -53,13 +69,16 @@ const Notes = ({route, navigation}) => {
     );
   };
   const getWorkOrdersDetails = useCallback(async () => {
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await getWorkorderDetailsasync(sono, user, custNo);
     const responseWorkFlows = await getWorkFlowsAsync(sono);
     if (action === NoteDifferentiation.WONOTE) {
-      setWoData(res?.notes);
-      setNoteListforFilter(res?.notes);
-      setNoteList(res?.notes);
+      setWoData(!isConnected ? res?.WorkOrderDetails?.notes : res?.notes);
+      setNoteListforFilter(
+        !isConnected ? res?.WorkOrderDetails?.notes : res?.notes,
+      );
+      setNoteList(!isConnected ? res?.WorkOrderDetails?.notes : res?.notes);
     }
     if (action === NoteDifferentiation.WOSTEPNOTE) {
       setWorkOrderWorkFlowId(route?.params?.work_order_workflow_id);
@@ -122,11 +141,11 @@ const Notes = ({route, navigation}) => {
       getWorkOrdersDetails();
       setInitialLoad(true);
     }
-    // Refresh data when the screen is focused
+
     if (isFocused) {
       getWorkOrdersDetails();
     }
-    // Clear the flag value after the first load
+
     if (route?.params?.flag) {
       navigation.setParams({flag: false});
     }
@@ -145,7 +164,7 @@ const Notes = ({route, navigation}) => {
     <View style={NotesStyles.mainView}>
       <View style={NotesStyles.marginViewTop}>
         <View style={NotesStyles.iconMainView}>
-          {route?.params?.navFalsey ? (
+          {navigateTwoStop ? (
             <TouchableOpacity onPress={() => navigation.goBack()}>
               <Icon
                 name={Strings.ARROWBACK}
@@ -155,7 +174,7 @@ const Notes = ({route, navigation}) => {
               />
             </TouchableOpacity>
           ) : (
-            <TouchableOpacity onPress={() => navigation.pop(2)}>
+            <TouchableOpacity onPress={() => navigation.pop(1)}>
               <Icon
                 name={Strings.ARROWBACK}
                 size={IconSizes.MEDIUM}
@@ -166,16 +185,29 @@ const Notes = ({route, navigation}) => {
           )}
           <View style={NotesStyles.headerMainView}>
             <Text style={NotesStyles.headerText}>
-              Notes ({noteList.length})
+              Notes ({noteList?.length})
             </Text>
           </View>
+
           <TouchableOpacity
-            onPress={event => handleOpenModal(event.nativeEvent.pageY)}>
+            onPress={() => {
+              SubNavigation({
+                to: ADDEDITNOTE,
+                params: {
+                  ...route?.params,
+                  work_order_workflow_id,
+                  workorder_step_id,
+                  flag: true,
+                  action: action,
+                }, // Add flag: true to params
+                navigation: navigation,
+              });
+            }}>
             <View style={NotesStyles.iconViewTopMargin}>
               <Icon
-                name={Strings.ELLIPSISVERTICAL}
-                size={IconSizes.SMALL}
-                style={{color: Colors.black}}
+                name={Strings.ADDPLUS}
+                size={IconSizes.LARGE}
+                color={Colors.shadow}
               />
             </View>
           </TouchableOpacity>
@@ -183,12 +215,11 @@ const Notes = ({route, navigation}) => {
 
         <View style={NotesStyles.woView}>
           <View style={NotesStyles.direction}>
-            <Text style={NotesStyles.wotxtStyle}>
-              {Strings.WORKORDER3}
-              {sono}
+            <Text numberOfLines={1} style={styles.workOrderText}>
+              {`${Strings.WORKORDER3}${sono}`}
             </Text>
-            <Text numberOfLines={1} style={NotesStyles.custName}>
-              • {customerName}
+            <Text numberOfLines={1} style={styles.custHeaderText}>
+              {`  • ${customerName}`}
             </Text>
           </View>
           <View>
@@ -255,3 +286,32 @@ const Notes = ({route, navigation}) => {
 };
 
 export default Notes;
+
+const styles = StyleSheet.create({
+  custHeaderText: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontStyle: FontStyle.NORMAL,
+    fontWeight: FontWeight.WEIGHT_800,
+    color: Colors.INBLACK,
+    fontSize: FontsValues.SEMIMEDIUM,
+    width: 150,
+    display: 'flex',
+    flex: 0,
+    flexGrow: 0,
+    alignItems: alignProps.ITEMSCENTER,
+    marginTop: 5,
+    marginStart: 10,
+  },
+  workOrderText: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontStyle: FontStyle.NORMAL,
+    fontWeight: FontWeight.WEIGHT_800,
+    color: Colors.INBLACK,
+    fontSize: FontsValues.SEMIMEDIUM,
+    display: 'flex',
+    flex: 0,
+    flexGrow: 0,
+    alignItems: alignProps.ITEMSCENTER,
+    marginTop: 5,
+  },
+});

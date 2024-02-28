@@ -19,6 +19,7 @@ const StepNotes = ({
   id,
   when,
 }) => {
+  const [sItem, setItem] = useState(item);
   const [notesViewExpanded, setNotesViewExpanded] = useState(true);
   const [notesHistoryModalVisible, setNotesHistoryModalVisible] =
     useState(false);
@@ -27,7 +28,8 @@ const StepNotes = ({
   useEffect(() => {
     setSelectedItemId('');
     setNotesHistoryModalVisible(false);
-  }, [refresh]);
+    setItem(item);
+  }, [item, refresh]);
 
   // const handleOpenModal = (itemId, position) => {
   //   setSelectedItemId(itemId);

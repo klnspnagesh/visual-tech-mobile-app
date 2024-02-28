@@ -1,4 +1,4 @@
-import {Dimensions, StyleSheet} from 'react-native';
+import {StyleSheet} from 'react-native';
 import Colors from '../../utils/Colors';
 import {
   FontsValues,
@@ -13,14 +13,13 @@ import {
   ChangePswdModal,
   FontStyle,
 } from '../../utils/Values';
-import { Varaitions,WINDOWHEIGHT } from '../../utils/constants';
-import Strings from '../../utils/Strings';
+import {Varaitions, WINDOWHEIGHT} from '../../utils/constants';
 
 const Loginstyles = StyleSheet.create({
-  mainView:{
+  mainView: {
     flex: 1,
     backgroundColor: Colors.white,
-     height: WINDOWHEIGHT,
+    height: WINDOWHEIGHT,
   },
   checkboxStyle: {
     height: 100,
@@ -48,16 +47,16 @@ const Loginstyles = StyleSheet.create({
     borderBottomWidth: 1,
     paddingHorizontal: 5,
     marginTop: 5,
-    borderBottomColor: Colors.thickwhite,
+    borderBottomColor: Colors.shadowColor,
   },
-  customTIPswdstyle:(orientation)=>({
+  customTIPswdstyle: orientation => ({
     height: 35,
     backgroundColor: Colors.customTxInpt,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
     fontSize: FontsValues.SEMILARGE,
     paddingHorizontal: 0,
-    marginRight:0,
+    marginRight: 0,
     marginLeft: orientation === Varaitions.LANDSCAPE ? -6 : 0,
     marginTop: 5,
     borderBottomColor: Colors.inptContainerColor,
@@ -70,6 +69,10 @@ const Loginstyles = StyleSheet.create({
   },
   signinbutton: {
     marginTop: 20,
+    borderBottomColor: '#E9EBEC',
+    borderBottomWidth: 4,
+    borderBottomRightRadius: 8,
+    borderBottomLeftRadius: 8,
   },
   errorText: {
     fontSize: FontsValues.SMALLSEMI,
@@ -127,17 +130,26 @@ const Loginstyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
-  logoImg:(orientation) =>({
+  logoImg: orientation => ({
     resizeMode: AttachmentDimensions.AttachmentDimensions,
-    height: orientation === Varaitions.LANDSCAPE ? ChangePswdModal.HEIGHT40  : ChangePswdModal.HEIGHT40,
+    height:
+      orientation === Varaitions.LANDSCAPE
+        ? ChangePswdModal.HEIGHT50
+        : '75%',
     width: SearchDimensions.WIDTH100,
-    marginTop: orientation === Varaitions.LANDSCAPE ? UpdateAppModal.MARGINTOP8 : UpdateAppModal.MARGINTOP30,
+    marginTop:
+      orientation === Varaitions.LANDSCAPE
+        ? UpdateAppModal.MARGINTOP8
+        : '5%',
   }),
-  logoContainer:(orientation)=>({
+  logoContainer: orientation => ({
     backgroundColor: Colors.blue7,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    height: orientation === Varaitions.LANDSCAPE ? ChangePswdModal.HEIGHT20 : ChangePswdModal.HEIGHT35,
+    height:
+      orientation === Varaitions.LANDSCAPE
+        ? ChangePswdModal.HEIGHT20
+        : ChangePswdModal.HEIGHT35,
   }),
   logoTextView: {
     fontSize: FontsValues.FONT30,
@@ -166,16 +178,15 @@ const Loginstyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROREGULAR,
   },
   pin: {
-    textDecorationLine: Strings.UNDERLINE,
-    fontSize: FontsValues.SMALL,
+    fontSize: FontsValues.SMALLSEMI,
     color: Colors.gray_7,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontWeight: '100',
   },
   fogotpasTxt: {
-    fontSize: FontsValues.SMALL,
+    fontSize: FontsValues.SMALLSEMI,
     color: Colors.gray_7,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    textDecorationLine: Strings.UNDERLINE,
   },
   errorTextView: {
     marginTop: 6,
@@ -188,10 +199,10 @@ const Loginstyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   copyrightView: {
-    marginTop: UpdateAppModal.MARGINTOP35,
+    marginTop: UpdateAppModal.MARGINTOP45,
   },
   pinforgot: {
-    marginTop: UpdateAppModal.MARGINTOP10,
+    marginTop: 10,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEAROUND,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
@@ -228,6 +239,14 @@ const Loginstyles = StyleSheet.create({
     flex: 0,
     flexGrow: 0,
   },
+
+  inputContainerShadow: {
+    borderBottomColor: '#D6D6D6',
+    borderBottomWidth: 4,
+    borderBottomRightRadius: 8,
+    borderBottomLeftRadius: 8,
+  },
+
   cancelButton: {
     marginTop: UpdateAppModal.MARGNTOP3,
     fontFamily: FontsFamily.ROBOTO,
@@ -238,13 +257,16 @@ const Loginstyles = StyleSheet.create({
     flex: 0,
     flexGrow: 0,
   },
-  text:(orientation)=>({
+  text: orientation => ({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontStyle: FontStyle.NORMAL,
     fontSize: FontsValues.SEMISMALL,
     textAlign: alignProps.ITEMSCENTER,
     color: Colors.white,
-    marginTop:orientation === Varaitions.LANDSCAPE ? UpdateAppModal.MARGNTOP2 : UpdateAppModal.MARGNTOP3,
+    marginTop:
+      orientation === Varaitions.LANDSCAPE
+        ? UpdateAppModal.MARGNTOP2
+        : UpdateAppModal.MARGNTOP3,
   }),
   logo: {
     width: 70,
@@ -252,10 +274,13 @@ const Loginstyles = StyleSheet.create({
     marginBottom: 50,
     marginTop: UpdateAppModal.MARGNTOP19,
   },
-  copyRight:(orientation) => ({
+  copyRight: orientation => ({
     alignSelf: alignProps.ITEMSCENTER,
     color: Colors.grey12,
-    marginTop: orientation === Varaitions.LANDSCAPE ? UpdateAppModal.MARGNTOP25  : UpdateAppModal.MARGINTOP45,
+    marginTop:
+      orientation === Varaitions.LANDSCAPE
+        ? UpdateAppModal.MARGNTOP25
+        : UpdateAppModal.MARGINTOP45,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontStyle: FontStyle.NORMAL,
   }),

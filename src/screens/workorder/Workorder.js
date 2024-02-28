@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useState} from 'react';
-import {SafeAreaView} from 'react-native';
+import {SafeAreaView, BackHandler} from 'react-native';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Header from '../../components/molecules/Header';
 import Filters from '../workorder/filters/Filters';
@@ -40,13 +40,27 @@ const Workorder = ({navigation, route}) => {
   const isFocused = useIsFocused();
   const [selectDateModalVisible, setSelectDateModalVisible] =
     React.useState(false);
-  const [start, setStart] = React.useState(moment().format(FilterDate));
+
+  const [start, setStart] = React.useState(
+    moment().subtract(7, 'days').format(FilterDate),
+  );
   const [end, setEnd] = React.useState(moment().format(FilterDate));
 
   const handleSelectedDates = (startDate, endDate) => {
     filterWorkOrdersByDateRange(startDate, endDate);
     setSelectDateModalVisible(false);
   };
+
+  React.useEffect(() => {
+    const backAction = () => {
+      return true;
+    };
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      backAction,
+    );
+    return () => backHandler.remove();
+  }, []);
 
   NetInfo.fetch().then(state => {
     setinternetConnection(state.isConnected);
@@ -77,11 +91,12 @@ const Workorder = ({navigation, route}) => {
         EWDateL ? EWDateL : start,
         LSDateL ? LSDateL : end,
       );
-      await removeUserFromStorageAsync('preAuthTracker');
+      // await removeUserFromStorageAsync('preAuthTracker');
     } else {
       const user = await getUserFromStorageAsync(Strings.EMPID);
       const res = await workorderListAsync(user, end, start);
       setWorkOrderList(res.WorkOrderList);
+
       setLoading(false);
     }
   }, [end, filterWorkOrdersByDateRange, internetConnection, start]);
@@ -164,7 +179,7 @@ const Workorder = ({navigation, route}) => {
     (async () => {
       try {
         let getSelectedStatus = await getUserFromStorageAsync(
-          'SET_SELECTED_STATUS',
+          Strings.SET_SELECTED_STATUS,
         );
         setSelectedStatus(getSelectedStatus);
       } catch (error) {}

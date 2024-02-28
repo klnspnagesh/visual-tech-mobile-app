@@ -44,7 +44,6 @@ const FilledLibrary = '../assets/Images/bookshelf.png';
 const UnFilledLibrary = '../assets/Images/Library.png';
 import RNFS from 'react-native-fs';
 import insertWorkorderlistFn from '../sqlDatabase/LocalDbComponents/DbWorkOrder';
-
 const Tab = createMaterialTopTabNavigator();
 
 const renderWoDetails = (route, navigation, _title) =>
@@ -194,6 +193,8 @@ const TopTabsNavigation = ({route, navigation}) => {
 
             await Promise.all([
               insertWorkorderlistFn(resDownload?.data),
+              //insertuser
+              //inserttechnician
               insertWorkorderWorkflows(resDownload?.data?.woWorkflow),
               insertWorkorderWorkflowstep(resDownload?.data?.woWorkflowStep),
             ]);
@@ -202,7 +203,6 @@ const TopTabsNavigation = ({route, navigation}) => {
           }
         });
       } catch (error) {
-        console.error('Error fetching data:', error);
       } finally {
         setLoading(false);
         setFocusEffectCompleted(true);

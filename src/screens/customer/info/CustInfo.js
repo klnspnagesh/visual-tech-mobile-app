@@ -88,9 +88,9 @@ const CustInfo = ({route, navigation, data}) => {
   const getCustomerWoList = React.useCallback(async () => {
     // setLoading(true);
     setInfo(data);
-    setContact(data?.contact);
+    setContact(data?.contact ? data?.contact : data);
     setPreviousWorkordersCust(data?.previous_workorders_cust);
-    setFieldValues(data?.additional_fields);
+    setFieldValues(data?.customer_additional_fields);
     setCustomerEquipments(data?.Equipments);
     setWoListforFilter(data?.Equipments);
     // setLoading(false);

@@ -4,6 +4,7 @@
 
 import {AppRegistry, PermissionsAndroid} from 'react-native';
 import App from './App';
+import { AppProvider } from './src/screens/AppContextLogin/LoginAppContext';
 import {name as appName} from './app.json';
 import PushNotification, {Importance} from 'react-native-push-notification';
 import {
@@ -26,4 +27,10 @@ PushNotification.createChannel(
   created => {},
 );
 
-AppRegistry.registerComponent(appName, () => App);
+const AppWithProvider = () => (
+  <AppProvider>
+    <App />
+  </AppProvider>
+);
+
+AppRegistry.registerComponent(appName, () => AppWithProvider);

@@ -21,30 +21,12 @@ export const updateFontsValues = updatedValues => {
   FontsValues = {...updatedValues};
 };
 
-export const increaseFontSize = (currentSize, increaseSize) => {
-  console.log(increaseSize, 'increasedFontSize');
-  // Find the current font size
-  const currentFontSize = Object.values(FontsValues).find(
-    size => size === currentSize,
-  );
-
-  if (currentFontSize !== undefined) {
-    // Increase the font size by 2 points
-    const increasedFontSize = currentFontSize + increaseSize;
-
-    return increasedFontSize;
-  } else {
-    // Font size not found, return undefined or handle error accordingly
-    return undefined;
-  }
-};
-
 export const FontsFamily = {
-  SOFIAPROBOLD: 'Sofia Pro Bold',
-  SOFIAPRO: 'Sofia Pro',
-  SOFIAPROSEMIBOLD: 'Sofia Pro Semi Bold',
-  SOFIAPROREGULAR: 'Sofia Pro Regular',
-  SOFIAPROMEDIUM: 'Sofia Pro Medium',
+  SOFIAPROBOLD: 'Roboto Bold',
+  SOFIAPRO: 'Roboto Regular',
+  SOFIAPROSEMIBOLD: 'Roboto Semi Bold',
+  SOFIAPROREGULAR: 'Roboto Regular',
+  SOFIAPROMEDIUM: 'Roboto Medium',
   ROBOTO: 'Roboto',
 };
 
@@ -76,6 +58,7 @@ export const LettersSpacing = {
   EMTIGHT: 0.8,
   PXWIDE: 0.8,
   EMLARGE: 1.5,
+  MEDIUM: 0.3,
 };
 
 export const IconSizes = {
@@ -112,6 +95,7 @@ export const increaseIconSize = (currentSize, increaseSize) => {
 };
 
 export const IconNames = {
+  BOOK: 'book',
   SCANOUTLINE: 'scan-outline',
   MICOUTLINE: 'mic-outline',
   CLOSE: 'close',
@@ -148,6 +132,8 @@ export const IconNames = {
 };
 export const FlexProps = {
   DIRECTIONROW: 'row',
+  FLEX: 'flex',
+  NONE: 'none',
 };
 
 export const AttachmentDimensions = {
@@ -197,9 +183,11 @@ export const YEARMONTHDATE = {
   YYYYMMDDHHMMSS: 'YYYY-MM-DD[T]hh:mm:ss',
   MMDYYYYATHMM: 'MMM D, YYYY [at] h:mm',
   WODateFilter: 'YYYY-MM-DD',
+  DisplayDate: 'DD/MM/YYYY',
 };
 export const ChangePswdModal = {
   HEIGHT: '25%',
+  HEIGHT20: '20%',
   HEIGHT100: '100%',
   HEIGHT130: '130%',
   HEIGHT120: '120%',
@@ -207,7 +195,7 @@ export const ChangePswdModal = {
   HEIGHT60: '60%',
   HEIGHT35: '35%',
   HEIGHT40: '40%',
-  HEIGHT20: '20%',
+  // HEIGHT20: '20%',
   HEIGHT80: '80%',
   HEIGHTAUTO: 'auto',
   WIDTH: (WINDOWWIDTH * 89) / 100,
@@ -315,3 +303,8 @@ export const MimeTypeEnum = {
 };
 
 export const base64Prefix = '/9j/';
+
+export const newFigmaScreens = {
+  //VTM-785 NewFigmaDesign: Individual Note View
+  NotesScreenVersion: '14.02.2023 Individual Note View',
+};

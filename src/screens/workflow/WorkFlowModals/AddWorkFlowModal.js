@@ -181,7 +181,6 @@ const AddWorkFlowModal = ({
   function insertData(selOptions, wono, user, Today) {
     return new Promise((resolve, reject) => {
       // const promises = [];
-
       selOptions.forEach(async (it, index) => {
         let workorder_workflow_id = 0;
         if (internetConnection) {
@@ -195,120 +194,172 @@ const AddWorkFlowModal = ({
 
           if (res.success) {
             workorder_workflow_id = res.data.woworkflowId;
+          }
+        } else {
+          // get max workorder_workflow_id from the work_order_workflow table
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT MAX(work_order_workflow_id) AS maxId FROM work_order_workflow',
+              [],
+              (_tx, result) => {
+                try {
+                  if (result.rows.length > 0) {
+                    workorder_workflow_id = result.rows.item(0).maxId || 0;
+                    workorder_workflow_id = workorder_workflow_id + 1;
+                  } else {
+                    workorder_workflow_id = 1;
+                  }
 
-            try {
-              db.transaction(tx => {
+                  // continue with the rest of the insertion logic
+                } catch (error) {
+                  reject(error);
+                }
+              },
+              error => {
+                reject(error);
+              },
+            );
+          });
+        }
+        try {
+          db.transaction(tx => {
+            tx.executeSql(
+              'INSERT INTO work_order_workflow(workflow_id,work_order_workflow_id, work_order_id, sponsor_id, label, notes, created_by, created_date) VALUES (?,?,?,?,?,?,?,?)',
+              [
+                it.workflow_id,
+                workorder_workflow_id,
+                sono,
+                1,
+                it.workflow_name,
+                it.workflow_name,
+                user,
+                Today,
+              ],
+              (_tx, woworkflow) => {
+                if (woworkflow.rowsAffected > 0) {
+                  if (internetConnection) {
+                    insertTransactionFun(
+                      'work_order_workflow',
+                      'add',
+                      workorder_workflow_id,
+                      true,
+                      workorder_workflow_id,
+                    );
+                  }
+                  //offline task
+                  // else
+                  // {
+                  //   insertTransactionFun('work_order_workflow', it.workflow_id)
+                  // }
+                }
                 tx.executeSql(
-                  'INSERT INTO work_order_workflow(workflow_id,work_order_workflow_id, work_order_id, sponsor_id, label, notes, created_by, created_date) VALUES (?,?,?,?,?,?,?,?)',
-                  [
-                    it.workflow_id,
-                    workorder_workflow_id,
-                    sono,
-                    1,
-                    it.workflow_name,
-                    it.workflow_name,
-                    user,
-                    Today,
-                  ],
-                  (_tx, woworkflow) => {
-                    if (woworkflow.rowsAffected > 0) {
-                      if (internetConnection) {
-                        insertTransactionFun(
-                          'work_order_workflow',
-                          'add',
-                          workorder_workflow_id,
-                          true,
-                          workorder_workflow_id,
-                        );
-                      }
-                      //offline task
-                      // else
-                      // {
-                      //   insertTransactionFun('work_order_workflow', it.workflow_id)
-                      // }
+                  'SELECT * FROM workflow_step WHERE workflow_id=?',
+                  [it.workflow_id],
+                  (_txres, workflowstepresults) => {
+                    const workflowsteparray = [];
+                    for (let i = 0; i < workflowstepresults.rows.length; i++) {
+                      workflowsteparray.push(workflowstepresults.rows.item(i));
                     }
-                    tx.executeSql(
-                      'SELECT * FROM workflow_step WHERE workflow_id=?',
-                      [it.workflow_id],
-                      (_txres, workflowstepresults) => {
-                        const workflowsteparray = [];
-                        for (
-                          let i = 0;
-                          i < workflowstepresults.rows.length;
-                          i++
-                        ) {
-                          workflowsteparray.push(
-                            workflowstepresults.rows.item(i),
+
+                    const promises = workflowsteparray.map(
+                      async (workflowstepitem, index) => {
+                        let workorder_step_id = 0;
+
+                        // let responseforwflowstep = [];
+                        if (internetConnection) {
+                          try {
+                            const response = await InsertWorkorderstep({
+                              work_order_id: sono,
+                              workflow_id: workflowstepitem.workflow_id,
+                              step_id: workflowstepitem.step_id,
+                              attachment_list: 0,
+                              content_note: '',
+                              workorder_workflow_id: workorder_workflow_id,
+                            });
+
+                            if (response.success) {
+                              workorder_step_id =
+                                response.data.woworkflowstepId;
+
+                              const resultwostep = await insertworkorderstep(
+                                workorder_step_id,
+                                workflowstepitem,
+                                workorder_workflow_id,
+                                user,
+                                Today,
+                              );
+
+                              return resultwostep;
+                            }
+                          } catch (error) {
+                            // Handle any errors that occurred during the asynchronous operations.
+                            throw error; // Propagate the error to be caught later.
+                          }
+                        } else {
+                          // get max workorder_step_id from work_order_step table
+                          tx.executeSql(
+                            'SELECT MAX(work_order_step_id) AS maxId FROM work_order_step',
+                            [],
+                            async (_tx, result) => {
+                              try {
+                                if (result.rows.length > 0) {
+                                  workorder_step_id =
+                                    result.rows.item(0).maxId || 0;
+                                  workorder_step_id =
+                                    workorder_step_id + index + 1;
+                                } else {
+                                  workorder_step_id = 1;
+                                }
+
+                                // call insertworkorderstep function
+                                const resultwostep = await insertworkorderstep(
+                                  workorder_step_id,
+                                  workflowstepitem,
+                                  workorder_workflow_id,
+                                  user,
+                                  Today,
+                                );
+
+                                return resultwostep;
+                              } catch (error) {
+                                reject(error);
+                              }
+                            },
+                            error => {
+                              reject(error);
+                            },
                           );
                         }
-
-                        const promises = workflowsteparray.map(
-                          async workflowstepitem => {
-                            let workorder_step_id = 0;
-
-                            // let responseforwflowstep = [];
-                            if (internetConnection) {
-                              try {
-                                const response = await InsertWorkorderstep({
-                                  work_order_id: sono,
-                                  workflow_id: workflowstepitem.workflow_id,
-                                  step_id: workflowstepitem.step_id,
-                                  attachment_list: 0,
-                                  content_note: '',
-                                  workorder_workflow_id: workorder_workflow_id,
-                                });
-
-                                if (response.success) {
-                                  workorder_step_id =
-                                    response.data.woworkflowstepId;
-
-                                  const resultwostep =
-                                    await insertworkorderstep(
-                                      workorder_step_id,
-                                      workflowstepitem,
-                                      workorder_workflow_id,
-                                      user,
-                                      Today,
-                                    );
-
-                                  return resultwostep;
-                                }
-                              } catch (error) {
-                                // Handle any errors that occurred during the asynchronous operations.
-                                throw error; // Propagate the error to be caught later.
-                              }
-                            }
-                            // Return undefined for cases where internetConnection is not available.
-                            // return undefined;
-                          },
-                        );
-
-                        Promise.all(promises)
-                          .then(results => {
-                            navigation.navigate(TOP_TABS_NAVIGATION, {
-                              sono: route.sono,
-                              custNo: route.custNo,
-                              customerName: route.customerName,
-                              jobStatus: route.jobStatus,
-                              screenName: Strings.WORKFLOW,
-                            });
-                          })
-                          .catch(error => {});
-
-                        resolve();
+                        // Return undefined for cases where internetConnection is not available.
+                        // return undefined;
                       },
                     );
-                  },
-                  error => {
-                    reject(error);
+
+                    Promise.all(promises)
+                      .then(results => {
+                        navigation.navigate(TOP_TABS_NAVIGATION, {
+                          sono: route.sono,
+                          custNo: route.custNo,
+                          customerName: route.customerName,
+                          jobStatus: route.jobStatus,
+                          screenName: Strings.WORKFLOW,
+                        });
+                      })
+                      .catch(error => {});
+
+                    resolve();
                   },
                 );
-              });
-            } catch (error) {
-              reject(error);
-            }
-          }
+              },
+              error => {
+                reject(error);
+              },
+            );
+          });
+        } catch (error) {
+          reject(error);
         }
+
         //offline task
 
         // else {

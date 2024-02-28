@@ -180,29 +180,40 @@ export const getCustomerInfoAsync = async (
   endIndex,
 ) => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
-    const headers = {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `Bearer ${token}`,
-    };
+    // Check if there is an internet connection
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+    if (!isConnected) {
+      // If there's no internet connection, fetch customer info locally
+      const res = {WorkOrderDetails: await fetchDetails(userId, 1871, custId)};
 
-    const url =
-      DEV_NINEPACK_URL +
-      `/customer/${custId}/${userId}/${startIndex}/${endIndex}/info`;
+      return res?.WorkOrderDetails?.Customer;
+    } else {
+      // If there's an internet connection, fetch customer info from the API
+      const token = await getUserFromStorageAsync(TOKEN);
+      const headers = {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `Bearer ${token}`,
+      };
+      const url =
+        DEV_NINEPACK_URL +
+        `/customer/${custId}/${userId}/${startIndex}/${endIndex}/info`;
 
-    const res = await RNFetchBlob.config({
-      trusty: true,
-    })
-      .fetch(APIMETHODS.GET, url, headers)
-      .then(resp => resp.json())
-      .then(resJson => {
-        return resJson;
+      const res = await RNFetchBlob.config({
+        trusty: true,
       })
-      .catch(_err => {});
+        .fetch(APIMETHODS.GET, url, headers)
+        .then(resp => resp.json())
+        .then(resJson => {
+          return resJson;
+        })
+        .catch(_err => {});
 
-    return res;
-  } catch (error) {}
+      return res;
+    }
+  } catch (error) {
+    throw error;
+  }
 };
 
 export const getPreviousWoList = async user => {
@@ -239,7 +250,6 @@ export const getDownloadData = async (user, sono) => {
       Authorization: `Bearer ${token}`,
     };
     const url = DEV_NINEPACK_URL + `/workorder/downLoadData/${user}/${sono}`;
-
     const res = await RNFetchBlob.config({
       trusty: true,
     })

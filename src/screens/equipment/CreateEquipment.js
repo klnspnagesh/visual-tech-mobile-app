@@ -1,23 +1,24 @@
 import React from 'react';
-import {Alert, BackHandler, View} from 'react-native';
+import {BackHandler, View} from 'react-native';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
 import CreateEQHeader from './CreateEQHeader';
 import EquipementUI from './EquipementUI';
 import {addEquipmentFun} from '../../services/EquipmentServices';
 import {
-  CHANNEL_SOUND,
   CREATE_EQUIPMENT,
   CreateEquipPage_values,
   equipRequiredFields,
   fieldDisplayNames,
 } from '../../utils/constants';
 import EquipmentAlert from './EquipmentAlert';
+import EquipmentCannotBeSavedModal from './modals/EquipmentCannotBeSavedModal';
 
 const CreateEquipment = ({route, navigation}) => {
   const [equipObj, setEquipObj] = React.useState({});
   const [isModalVisible, setModalVisible] = React.useState(false);
   const [modalMessage, setModalMessage] = React.useState('');
   const [highlightedFields, setHighlightedFields] = React.useState([]);
+  const [isVisible, setVisible] = React.useState(false);
 
   React.useEffect(() => {
     const backHandler = BackHandler.addEventListener(
@@ -84,41 +85,24 @@ const CreateEquipment = ({route, navigation}) => {
     },
     [setEquipObj],
   );
+
+  const backBtnFun = selected => {
+    const {user, sono, work_order_workflow_id} = route?.params;
+
+    console.log(
+      selected,
+      'selected',
+      equipObj,
+      user,
+      sono,
+      work_order_workflow_id,
+    );
+  };
+
   const hardwareBackPressHandler = React.useCallback(() => {
-    setEquipObj(currentEquipObj => {
-      Alert.alert(
-        CreateEquipPage_values.Alert_Title,
-        CreateEquipPage_values.Alert_Msg,
-        [
-          {
-            text: CreateEquipPage_values.Alert_Save,
-            onPress: () => {
-              const {user, sono, work_order_workflow_id} = route?.params;
-              createEquipFun(
-                currentEquipObj,
-                user,
-                sono,
-                work_order_workflow_id,
-              );
-            },
-          },
-          {text: '', style: CHANNEL_SOUND},
-          {
-            text: CreateEquipPage_values.Alert_Back,
-            onPress: () => {
-              setEquipObj(equipObj);
-              navigation.goBack();
-            },
-          },
-        ],
-        {cancelable: false},
-      );
-
-      return currentEquipObj;
-    });
-
+    setVisible(true);
     return true;
-  }, [createEquipFun, equipObj, navigation, route?.params]);
+  }, []);
 
   React.useEffect(() => {
     equipmentTypeFun();
@@ -146,6 +130,17 @@ const CreateEquipment = ({route, navigation}) => {
         isVisible={isModalVisible}
         message={modalMessage}
         onClose={() => setModalVisible(false)}
+      />
+      <EquipmentCannotBeSavedModal
+        isVisible={isVisible}
+        backButtonFun={backBtnFun}
+        onClose={() => setVisible(false)}
+        onCloseAlert={() => setModalVisible(false)}
+        equipObj={equipObj}
+        setEquipObj={setEquipObj}
+        createEquipFun={createEquipFun}
+        route={route}
+        navigation={navigation}
       />
     </View>
   );

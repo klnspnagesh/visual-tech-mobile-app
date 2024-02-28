@@ -34,10 +34,11 @@ export default {
   REMEMBERME: 'Remember Me',
   FORGOTPASSWORD: 'Forgot Password?',
   PINLOGIN: 'Pin Login',
-  COPYRIGHT: '© 2023 9PackSoftware - All Rights Reserved.',
+  COPYRIGHT: '© 2024 9PackSoftware - All Rights Reserved.',
   PLEASEENTERVALIDCREDENTIALS: 'Please Enter Valid Credentials',
   COMPANYID: 'Company ID',
   COMPANYID2: 'companyId',
+  LOGIN_TIME_STAMP: 'LOGIN_TIME_STAMP',
   ISCHECKED: 'isChecked',
   NINEPACK: 'ninepack',
   NONE: 'none',
@@ -80,6 +81,9 @@ export default {
   MESSAGE: 'Message',
   DIRECTION: 'Direction',
   WORKORDERSDETAILS: 'Details',
+  CUSTOMERNAMEDETAILS: 'Customer Name :',
+  DETAILSDATEANDTIME: 'Date and Time :',
+  OPENPAGE: 'Open Page',
 
   // settings......
   SETTINGS: 'Settings',
@@ -89,6 +93,9 @@ export default {
   UPDATEAPP: 'Update App',
   APPVERSION: 'App Version 1.2',
   PASSWORDRESET: 'Password Reset',
+  LOGOUTDESIGN: 'Logout !',
+  SUBTITLELOGOUT: 'Are you sure? you want to logout?',
+
   PSWDTXT:
     'An email has been sent to cscott@9packsoftware.com. If this is a valid email you should recieve instructions on how to reset your password. Check your Spam or Junk folder if you do not find it in your inbox.',
   DETAILSDESC:
@@ -119,7 +126,7 @@ export default {
   TAGCOLOR: 'Tag Color:',
   SAVE: 'Save',
   CANCEL: 'Cancel',
-  WORKORDER3: 'Work Order # ',
+  WORKORDER3: 'Work Order #',
   SEARCHEQPT: 'Search Equipment  ',
 
   // Add note......
@@ -131,11 +138,15 @@ export default {
   WORKORDER: 'Work Order #',
   NOTEDESC: ' Description',
   CREATED: 'Created : ',
-  AREYOUSUREDELETE: '      Are you sure you want to delete note?',
+  AREYOUSUREDELETE: '      Are you sure you want to delete',
   NOTECONNOTBESAVEDDESC1: 'This note cannot be saved without entering both a',
   NOTECONNOTBESAVEDDESC2:
     'Description and a Title. Please enter both or discard',
   NOTECONNOTBESAVEDDESC3: 'the note to continue.',
+
+  ECONNOTBESAVEDDESC1: 'This euipment cannot be saved without entering all',
+  ECONNOTBESAVEDDESC2: 'required fields. Please enter all or discard',
+  ECONNOTBESAVEDDESC3: 'the equipment to continue.',
 
   // IconS......
   ARROWBACK: 'arrow-back',
@@ -154,7 +165,7 @@ export default {
   WODETAILSADDITIONALFIELDS: 'Additional Fields',
   WODETAILSCOMMUNICATIONS: 'Communications',
   WODETAILSTECHNICIANS: 'Technicians',
-
+  WOEDITNOTE: 'Edit Note',
   WORKORDERNOTE: 'WORKORDER_NOTE',
   COMMUNICATION_TYPE: 'Communication Type',
   ARROWDOWN: 'chevron-down-outline',
@@ -325,6 +336,7 @@ export default {
   SECONDARYCONTACT: 'Secondary Contact',
 
   NOTECANNOTBESAVED: 'Note Cannot be saved.',
+  ECANNOTBESAVED: 'Equipment Cannot be saved.',
   RETURNTONOTE: 'Return to Note',
   DISCARD: 'Discard',
 
@@ -381,6 +393,7 @@ export default {
   EN_US: 'en-US',
   CALENDERS: 'calendar',
   SELECTDATE: 'Select Date',
+  SET_SELECTED_STATUS: 'SET_SELECTED_STATUS',
   DATEE: 'date',
   TEXTTAG: 'Tag Creation - WorkOrder',
   CREATEMODIFYDATE: '29-12-2023',

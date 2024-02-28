@@ -9,6 +9,7 @@ export const CONTENT_TYPE = 'application/json';
 export const ACCEPT = 'application/json';
 export const EMP_NAME = 'EmpName';
 export const TOKEN = 'Token';
+export const TOKEN_EXP_TIME = 'Token_EPX,TIME';
 export const COFIRMATION_COMMUNICATION_TYPE =
   'Would you like to proceed with..';
 export const VC_ICON_SIZE = 25;
@@ -20,7 +21,7 @@ export const VC_ROOM_CONNECT = 'connected';
 export const VC_ROOM_CONNECTING = 'connecting';
 export const WINDOWWIDTH = Dimensions.get('window').width;
 export const SCREENHEIGHT = Dimensions.get('screen').width;
-export const WINDOWHEIGHT = Dimensions.get('window').height;
+export const WINDOWHEIGHT = Dimensions.get('screen').height;
 export const CHANNEL_ID = 'VISUAL_TECH';
 export const CHANNEL_NAME = 'NINE_PACK';
 export const CHANNEL_DES = 'A channel to categorise your notifications';
@@ -236,9 +237,9 @@ export const SMALL = 'small';
 export const CustomTextInput_Values = {
   width80: '80%',
   width90: '90%',
-  imagestyle_heigth: 23,
+  imagestyle_heigth: 20,
   imagestyle_width: 20,
-  imagestyle_marginTop: 5,
+  imagestyle_marginTop: 7,
   iconStyle_marginTop: 10,
 };
 
@@ -414,3 +415,48 @@ export const EquipmentAlert_Values = {
   Required_Feilds: 'Required Feilds :',
   OK: 'OK',
 };
+
+export const TransactionTable_Values = {
+  Customer_Id: 'Customer Id : ',
+  City: 'City : ',
+  Address: 'Address : ',
+  Address_2: 'Address 2 : ',
+  Telephone: 'Telephone : ',
+  Telephone_2: 'Telephone 2 : ',
+  Id: 'Id : ',
+  Date: 'Date : ',
+  Title: 'Title : ',
+  Content: 'Content : ',
+  Work_Order_Id: 'Work Order Id : ',
+  Created_By: 'Created By : ',
+  Name: 'Name : ',
+  Tag_Data: 'Tag Data : ',
+  WorkFlow_Id: 'WorkFlow Id : ',
+  Step_Id: 'Step Id : ',
+  Step_Required: 'Step Required : ',
+  False: 'false',
+  True: 'true',
+  Status: 'Status : ',
+  Description: 'Description : ',
+  Sponsor_Id: 'Sponsor Id : ',
+  SELECT_Transactions: 'SELECT * from Transactions',
+  SELECT_Work_order: 'SELECT * from work_order',
+  SELECT_Tag: 'SELECT * from tag',
+  SELECT_Notes: 'SELECT * from notes',
+  SELECT_Attachment: 'SELECT * from attachment',
+  SELECT_Customer: 'SELECT * from customer',
+  SELECT_Equipment: 'SELECT * from equipment',
+  SELECT_Technician: 'SELECT * from technician',
+  SELECT_Work_order_workflow: 'SELECT * from work_order_workflow',
+  SELECT_Work_order_step: 'SELECT * from work_order_step',
+  SELECT_Work_Flows: 'SELECT * from work_Flows',
+  SELECT_Workflow_step_choice: 'SELECT * from workflow_step_choice',
+  SELECT_Sponsor: 'SELECT * from sponsor',
+  SELECT_Workflow_step: 'SELECT * from workflow_step',
+  SELECT_Contact: 'SELECT * from Contact',
+};
+
+export const dropdownOptions = [
+  {key: 'all_tables', value: 'All Tables'},
+  {key: 'transactions_only', value: 'Transactions Only'},
+];

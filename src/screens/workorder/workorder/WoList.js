@@ -38,6 +38,7 @@ import FileViewer from 'react-native-file-viewer';
 import WoListAttachments from './WoListAttachments';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import {useFonts} from '../../../components/FontSizeContext';
+import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
 
 const WoList = ({item, params, navigation}) => {
   const CustNo = item?.Customer?.id;
@@ -61,6 +62,7 @@ const WoList = ({item, params, navigation}) => {
   const [custPhone, setcustPhone] = React.useState('');
   const [latitude, setLatitude] = React.useState('');
   const [longitude, setLongitude] = React.useState('');
+  const [internetconnection, setinternetconnection] = React.useState('');
   let orientation = HandleModeChange();
 
   const statusStyles = () => {
@@ -91,6 +93,13 @@ const WoList = ({item, params, navigation}) => {
     setTagsArr(updateTagArr);
   };
 
+  const networkConnection = async () => {
+    const network = await InternetConnectionCheck();
+    setinternetconnection(network);
+  };
+  React.useEffect(() => {
+    networkConnection();
+  }, []);
   const showPdfFun = async data => {
     const res = await getWorkorderAttachments(
       data.id,
@@ -386,7 +395,7 @@ const WoList = ({item, params, navigation}) => {
             {woViewExpanded === true && (
               <View>
                 <View style={Workorderstyles.tagView}>
-                  {tagsArr?.slice(0, 4).map((it, index) => (
+                  {tagsArr?.slice(0, 5).map((it, index) => (
                     <TagItems
                       key={it.id}
                       it={it}
@@ -395,7 +404,7 @@ const WoList = ({item, params, navigation}) => {
                       handlerLongClick={handlerLongClick}
                     />
                   ))}
-                  {tagsArr?.length > 4 && !tagViewExpanded && (
+                  {tagsArr?.length > 5 && !tagViewExpanded && (
                     <TouchableOpacity onPress={() => settagViewExpanded(true)}>
                       <Image
                         source={require('../../../assets/Images/elipsehorizontal.png')}
@@ -407,7 +416,7 @@ const WoList = ({item, params, navigation}) => {
 
                 {tagViewExpanded && tagsArr?.length > 1 && (
                   <View style={Workorderstyles.tagFirstView}>
-                    {chunkArray(tagsArr?.slice(4), 4).map((chunk, rowIndex) => (
+                    {chunkArray(tagsArr?.slice(5), 5).map((chunk, rowIndex) => (
                       <View
                         key={rowIndex}
                         style={Workorderstyles.threeIconsRow}>
@@ -542,7 +551,7 @@ const WoList = ({item, params, navigation}) => {
 
                 <View style={Workorderstyles.descriptionView}>
                   <CustomText
-                    txtStyle={Workorderstyles.descTextView}
+                    txtStyle={Workorderstyles.reqDate}
                     text={item.description}
                   />
                 </View>

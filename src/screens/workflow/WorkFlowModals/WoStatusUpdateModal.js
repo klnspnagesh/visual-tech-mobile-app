@@ -26,7 +26,9 @@ import {ToggleSwitchStyles} from '../ToggleSwitchStyles';
 import {wostatusasync} from '../../../services/WorkOrderService';
 const FilterMain = '../../../assets/Images/FilterAltFill.png';
 import {EventRegister} from 'react-native-event-listeners';
-import {EquipmentWorkFlows_Values} from '../../../utils/constants';
+import {EquipmentWorkFlows_Values, Status} from '../../../utils/constants';
+import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
+import {updateOfflineStatus} from '../../../utils/SearchUtils';
 
 const WoStatusUpdateModal = ({
   modalVisible,
@@ -44,6 +46,7 @@ const WoStatusUpdateModal = ({
   const [prvStatus, setPrvStatus] = useState(status);
 
   const handleStatusChange = async (newstatus, action) => {
+    const network = await InternetConnectionCheck();
     let res = null;
     let open = false;
     let inProgress = false;
@@ -83,12 +86,25 @@ const WoStatusUpdateModal = ({
       }
 
       if (newstatus !== 'Completed') {
-        res = await wostatusasync(sono, newstatus);
-        if (res?.success) {
-          handleNewStatusPush(res);
-          handleModal(!modalVisible);
-          handleWorkFlowHeaderModal();
+        if (network) {
+          res = await wostatusasync(sono, newstatus);
+          if (res?.success) {
+            handleNewStatusPush(res);
+            handleModal(!modalVisible);
+            handleWorkFlowHeaderModal();
+          }
         }
+      } else {
+        const response = {
+          data: {
+            status: Status.COMPLETED,
+          },
+        };
+
+        updateOfflineStatus(sono, Status.COMPLETED);
+        handleNewStatusPush(response);
+        handleModal(!modalVisible);
+        handleWorkFlowHeaderModal();
       }
     }
   };

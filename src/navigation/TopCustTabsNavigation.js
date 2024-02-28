@@ -37,6 +37,7 @@ const renderCustInfo = (route, navigation, info) => (
     data={info}
   />
 );
+
 const renderCustLibrary = (route, navigation, info) => (
   <CustLibrary
     route={route.params.params !== undefined ? route.params : route}
@@ -83,7 +84,7 @@ const TopCustTabsNavigation = ({route, navigation}) => {
       startIndex,
       endIndex,
     );
-    setInfo(res?.data);
+    setInfo(res?.data ? res?.data : res);
   }, [endIndex, route?.params?.params?.custNo, startIndex]);
 
   React.useEffect(() => {
