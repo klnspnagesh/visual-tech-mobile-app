@@ -7,6 +7,7 @@ import {
   SafeAreaView,
   StyleSheet,
   Dimensions,
+  Alert,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -158,14 +159,19 @@ const AddEditNote = ({navigation, route}) => {
             success: true,
           };
         } else {
-          const requestBody = {
-            note: discription,
-            title: title,
-            technician: user,
-          };
-          // Edit note
-
-          res = await editWONotesAsync(user, sono, item.id, requestBody);
+          if (discription !== item.content) {
+            const requestBody = {
+              note: discription,
+              title: title,
+              technician: user,
+            };
+            res = await editWONotesAsync(user, sono, item.id, requestBody);
+          } else {
+            // Show alert
+            Alert.alert('Please edit the note before saving.');
+            setNoteLoading(false);
+            return;
+          }
         }
         if (isEquipmentNotes) {
           if (res?.success) {

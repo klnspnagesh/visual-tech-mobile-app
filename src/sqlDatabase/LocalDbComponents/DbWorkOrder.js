@@ -62,11 +62,11 @@ const insertWorkorderlistFn = async route => {
         ],
 
         async (innertx, results) => {
-          console.log(route?.equipments, 'line65');
+          let wono = route.workorders.interface_number;
           await insertcustomerlistFn(route?.customers);
           await insertnotestoDb(route?.notes);
           await inserttaglistFn(route?.tags);
-          await insertwoequipmentlistFn(route?.equipments);
+          await insertwoequipmentlistFn(route?.equipments, wono);
         },
 
         error => {},

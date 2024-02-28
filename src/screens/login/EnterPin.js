@@ -3,7 +3,9 @@ import {
   View,
   StatusBar,
   Text,
-  BackHandler,Dimensions} from 'react-native';
+  BackHandler,
+  Dimensions,
+} from 'react-native';
 import PINCode, {
   hasUserSetPinCode,
   resetPinCodeInternalStates,
@@ -31,7 +33,8 @@ import {
   transactionqueries,
 } from '../../sqlDatabase/Script.json';
 import EnterPinLeftComponent from './EnterPinLeftComponent';
-import { FontStyle, FontsFamily, alignProps } from '../../utils/Values';
+import {FontStyle, FontsFamily, alignProps} from '../../utils/Values';
+import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 
 const EnterPin = ({navigation, EsLintIssues}) => {
   const {
@@ -178,13 +181,24 @@ const EnterPin = ({navigation, EsLintIssues}) => {
   };
 
   const refreshTokenFunction = async () => {
+    const network = await InternetConnectionCheck();
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const pswd = await getUserFromStorageAsync('pswd');
     const company_Id = await getUserFromStorageAsync('companyId');
     if (user && pswd && company_Id) {
       const res = await loginAsync(user, pswd, company_Id);
-      if (res.success === true) {
-        await createTable();
+      if (network) {
+        if (res.success === true) {
+          await createTable();
+        }
+      } else {
+        if (res.user_name === user && res.password === pswd) {
+          SubNavigation({
+            to: Strings.HOMEPAGE,
+            params: user,
+            navigation: navigation,
+          });
+        }
       }
     }
   };
@@ -211,8 +225,6 @@ const EnterPin = ({navigation, EsLintIssues}) => {
     navigation.navigate('Login');
     handleClearPassword();
   };
-
-
 
   const handleErrorAttempts = e => {
     if (e === 1) {
@@ -260,7 +272,6 @@ const EnterPin = ({navigation, EsLintIssues}) => {
       />
       <LoginHeader />
 
-
       <PINCode
         status="enter"
         touchIDDisabled={true}
@@ -307,9 +318,7 @@ const EnterPin = ({navigation, EsLintIssues}) => {
       </View>
 
       <View style={styles.Service}>
-        <Text style={styles.COPYRIGHT_TEXT}>
-          {Strings.COPYRIGHT}
-          </Text>
+        <Text style={styles.COPYRIGHT_TEXT}>{Strings.COPYRIGHT}</Text>
       </View>
     </View>
   );
@@ -346,24 +355,22 @@ const styles = StyleSheet.create({
   },
 
   LeftComponentMainView: {
-    display:'flex',
-     justifyContent:'center',
-     alignItems:'center',
-     position:'absolute',
-    bottom:Dimensions.get('screen').width / 4.5,
-    left:Dimensions.get('screen').width / 25,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    position: 'absolute',
+    bottom: Dimensions.get('screen').width / 4.5,
+    left: Dimensions.get('screen').width / 25,
   },
 
   Service: {
-    display:'flex',
-    justifyContent:'center',
-    alignItems:'center',
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
     marginBottom: 15,
   },
 
-
-
-  COPYRIGHT_TEXT:{
+  COPYRIGHT_TEXT: {
     textAlign: alignProps.ITEMSCENTER,
     alignItems: alignProps.ITEMSCENTER,
     fontFamily: FontsFamily.SOFIAPROREGULAR,

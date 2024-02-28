@@ -28,42 +28,77 @@ import {getUserFromStorageAsync} from './LocalStorage';
 
 import {fetchWoList} from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import Strings from '../utils/Strings';
-import {get} from 'react-native/Libraries/TurboModule/TurboModuleRegistry';
+
+import db from '../sqlDatabase/SqliteMainDb';
+import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 
 export const loginAsync = async (username, password, companyId) => {
+  const network = await InternetConnectionCheck();
   try {
+    if (network) {
+      const res = await RNFetchBlob.config({
+        trusty: true,
+      })
+        .fetch(
+          APIMETHODS.GET,
+          DEV_NINEPACK_URL +
+            `/auth/${username}/${password}/company/${companyId}?sponsor_id=12&ip_address=12&os=12&device=12&app_type=virtual tech mobile`,
+          {
+            'Content-Type': CONTENT_TYPE,
+            Accept: ACCEPT,
+          },
+        )
+        .then(resp => resp.json())
+        .then(async resJson => {
+          if (resJson.success) {
+            await saveUserInLocalStorageAsync(
+              resJson.data.technician_name,
+              EMP_NAME,
+            );
+            await saveUserInLocalStorageAsync(resJson?.data.token, TOKEN);
+            await saveUserInLocalStorageAsync(
+              resJson?.data?.contact_number,
+              'PHONENBR',
+            );
+            await saveUserInLocalStorageAsync(resJson?.data?.email, 'EMAIL');
+          }
+
+          return resJson;
+        })
+        .catch(err => {
+          return err;
+        });
+
+      return res;
+    } else {
+      const success = await findByUserName(username, password);
+      return success;
+    }
+  } catch (error) {}
+};
+
+export const loginUserDataAsync = async () => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+
     const res = await RNFetchBlob.config({
       trusty: true,
     })
       .fetch(
         APIMETHODS.GET,
-        DEV_NINEPACK_URL +
-          `/auth/${username}/${password}/company/${companyId}?sponsor_id=12&ip_address=12&os=12&device=12&app_type=virtual tech mobile`,
+        DEV_NINEPACK_URL + `/workorder/getUserData`,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
+          Authorization: `Bearer ${token}`,
         },
+        // JSON.stringify(inpObj),
       )
       .then(resp => resp.json())
-      .then(async resJson => {
-        if (resJson.success) {
-          await saveUserInLocalStorageAsync(
-            resJson.data.technician_name,
-            EMP_NAME,
-          );
-          await saveUserInLocalStorageAsync(resJson?.data.token, TOKEN);
-          await saveUserInLocalStorageAsync(
-            resJson?.data?.contact_number,
-            'PHONENBR',
-          );
-          await saveUserInLocalStorageAsync(resJson?.data?.email, 'EMAIL');
-        }
+      .then(resJson => {
         return resJson;
       })
-      .catch(err => {
-        return err;
-      });
-
+      .catch(_err => {});
     return res;
   } catch (error) {}
 };
@@ -88,17 +123,48 @@ export const getRegenerateTokenLogin = async token => {
       // Return the response data
     })
     .catch(error => {
-      console.error('There was a problem with your fetch operation:', error);
       throw error; // Rethrow the error for the caller to handle
     });
 };
+
+async function findByUserName(userName, password) {
+  try {
+    const res = await new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        try {
+          tx.executeSql(
+            'SELECT * FROM users WHERE user_name = ? AND password = ?',
+            [userName, password],
+            (txn, results) => {
+              if (results.rows.length > 0) {
+                resolve(results.rows.item(0)); // Resolve with the user object
+              } else {
+                resolve(null); // Resolve with null if no user found
+              }
+            },
+            error => {
+              reject(error); // Reject with the error
+            },
+          );
+        } catch (error) {
+          reject(error); // Reject with the error
+        } finally {
+          // Optional: You can add cleanup or logging here
+        }
+      });
+    });
+    return res;
+  } catch (error) {
+    throw error; // Throw the error for handling at a higher level
+  }
+}
 
 export const workorderListAsync = async (userId, toDate, fromDate) => {
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     if (!isConnected) {
       const user = await getUserFromStorageAsync(Strings.EMPID);
-      const res = await fetchWoList(user);
+      const res = await fetchWoList(user, userId);
       return res;
     } else {
       const token = await getUserFromStorageAsync(TOKEN);

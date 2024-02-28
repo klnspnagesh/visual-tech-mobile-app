@@ -87,7 +87,6 @@ const WoStatusUpdateModal = ({
 
       if (newstatus !== 'Completed') {
         if (network) {
-          console.log(network, 'line90');
           res = await wostatusasync(sono, newstatus);
           if (res?.success) {
             handleNewStatusPush(res);
@@ -101,7 +100,7 @@ const WoStatusUpdateModal = ({
             status: Status.COMPLETED,
           },
         };
-        console.log(response, 'line104');
+
         updateOfflineStatus(sono, Status.COMPLETED);
         handleNewStatusPush(response);
         handleModal(!modalVisible);

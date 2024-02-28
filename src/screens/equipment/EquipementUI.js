@@ -94,8 +94,7 @@ const EquipementUI = ({
   React.useEffect(() => {
     if (paramsObj !== undefined) {
       const {custNo} = paramsObj;
-
-      const additionalFieldsObj = addtionalFields.reduce((acc, field) => {
+      const additionalFieldsObj = addtionalFields?.reduce((acc, field) => {
         acc[`extra_field_${field.field_id}`] = field.value;
         return acc;
       }, {});
@@ -227,7 +226,7 @@ const EquipementUI = ({
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const {custNo, sono, work_order_workflow_id} = paramsObj;
 
-    const additionalFieldsObj = addtionalFields.reduce((acc, field) => {
+    const additionalFieldsObj = addtionalFields?.reduce((acc, field) => {
       acc[`extra_field_${field.field_id}`] = field.value;
       return acc;
     }, {});

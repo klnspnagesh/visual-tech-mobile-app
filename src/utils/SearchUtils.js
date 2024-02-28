@@ -44,7 +44,6 @@ export const searchNotesFilter = (
 };
 
 export const updateOfflineStatus = (workOrderId, newStatus) => {
-  console.log(workOrderId, newStatus, 'line47');
   const sql = 'UPDATE work_order SET status = ? WHERE work_order_id = ?';
 
   // Start a new database transaction
@@ -54,13 +53,9 @@ export const updateOfflineStatus = (workOrderId, newStatus) => {
       sql,
       [newStatus, workOrderId],
       // Success callback
-      () => {
-        console.log('Work order status updated successfully.');
-      },
+      () => {},
       // Error callback
-      (tx, error) => {
-        console.error('Error updating work order status: ', error);
-      },
+      (tx, error) => {},
     );
   });
 };
