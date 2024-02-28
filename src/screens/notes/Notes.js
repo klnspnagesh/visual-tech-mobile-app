@@ -26,6 +26,7 @@ import {searchNotesFilter} from '../../utils/SearchUtils';
 import {getWorkFlowsAsync} from '../../services/WorkFlowService';
 import {ADDEDITNOTE} from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
+import NetInfo from '@react-native-community/netinfo';
 
 const Notes = ({route, navigation}) => {
   const {
@@ -68,13 +69,16 @@ const Notes = ({route, navigation}) => {
     );
   };
   const getWorkOrdersDetails = useCallback(async () => {
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await getWorkorderDetailsasync(sono, user, custNo);
     const responseWorkFlows = await getWorkFlowsAsync(sono);
     if (action === NoteDifferentiation.WONOTE) {
-      setWoData(res?.notes);
-      setNoteListforFilter(res?.notes);
-      setNoteList(res?.notes);
+      setWoData(!isConnected ? res?.WorkOrderDetails?.notes : res?.notes);
+      setNoteListforFilter(
+        !isConnected ? res?.WorkOrderDetails?.notes : res?.notes,
+      );
+      setNoteList(!isConnected ? res?.WorkOrderDetails?.notes : res?.notes);
     }
     if (action === NoteDifferentiation.WOSTEPNOTE) {
       setWorkOrderWorkFlowId(route?.params?.work_order_workflow_id);
@@ -137,11 +141,11 @@ const Notes = ({route, navigation}) => {
       getWorkOrdersDetails();
       setInitialLoad(true);
     }
-    // Refresh data when the screen is focused
+
     if (isFocused) {
       getWorkOrdersDetails();
     }
-    // Clear the flag value after the first load
+
     if (route?.params?.flag) {
       navigation.setParams({flag: false});
     }
@@ -181,7 +185,7 @@ const Notes = ({route, navigation}) => {
           )}
           <View style={NotesStyles.headerMainView}>
             <Text style={NotesStyles.headerText}>
-              Notes ({noteList.length})
+              Notes ({noteList?.length})
             </Text>
           </View>
 

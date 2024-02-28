@@ -7,7 +7,7 @@ import {
   Image,
   FlatList,
   Linking,
-  // StyleSheet,
+  StyleSheet,
 } from 'react-native';
 import {
   Collapse,
@@ -59,9 +59,9 @@ import SelectComTypeModal from './modals/SelectComTypeModal';
 import AdditionalFields from './AdditionalFields/AdditionalFields';
 import EquipmentCard from '../equipment/components/EquipmentCard';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
+import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 
 const WorkOrderDetails = ({route, navigation}) => {
-  console.log(route, 'line64');
   const {sono, custNo, customerName, selectedNoteId, jobStatus} = route.params;
 
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
@@ -99,6 +99,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [internetConnection, setinternetConnection] = React.useState(false);
   const [additionalFields, setAdditionalFields] = React.useState(false);
   const [additionalFieldsRes, setAdditionalFieldsRes] = React.useState([]);
+  const [internetconnection, setinternetconnection] = React.useState('');
 
   const handleDetailsSelectedNoteId = noteId => {
     setSelectedNoteId2(noteId);
@@ -159,16 +160,31 @@ const WorkOrderDetails = ({route, navigation}) => {
     setworkodrDetailsTags(updateTagArr);
   };
 
+  const networkConnection = async () => {
+    const network = await InternetConnectionCheck();
+    setinternetconnection(network);
+  };
+  React.useEffect(() => {
+    networkConnection();
+  }, []);
+
   const getWorkOrdersDetails = React.useCallback(async () => {
     setLoading(true);
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await getWorkorderDetailsasync(sono, user, custNo);
+
     setAdditionalFieldsRes(res?.WorkOrderDetails?.additional_fields);
     setId(user);
-    setWorkOrderList(res?.WorkOrderDetails?.equipments);
+    setWorkOrderList(
+      !isConnected ? res?.equipments : res?.WorkOrderDetails?.equipments,
+    );
     setWorkOrderTechnician(res?.WorkOrderDetails?.Technician);
     setworkodrDetailsTags(res?.WorkOrderDetails?.tags);
-    setServiceOrderNotes(res?.notes);
+    setServiceOrderNotes(
+      !isConnected ? res?.WorkOrderDetails?.notes : res?.notes,
+    );
+    // setServiceOrderNotes(res?.WorkOrderDetails?.notes);
     setWoDetails(res?.WorkOrderDetails);
     setPrevStatus(res?.WorkOrderDetails?.status);
     setWoListforFilter(res?.WorkOrderDetails?.equipments);
@@ -307,7 +323,6 @@ const WorkOrderDetails = ({route, navigation}) => {
     internetConnection,
     isFocused,
     selectedNoteId,
-    DetailsScriptsFun,
   ]);
 
   const refreshnewEquipment = equipment => {};
@@ -382,14 +397,20 @@ const WorkOrderDetails = ({route, navigation}) => {
             <CollapseBody>
               <View style={WoDetailsStyles.detailsMainView}>
                 <View style={WoDetailsStyles.servicedateView}>
-                  <Text style={WoDetailsStyles.WOtypeTxt}>
-                    {Strings.CUSTOMERNAMEDETAILS}
-                  </Text>
-                  <Text style={WoDetailsStyles.servicetypeText}>
-                    {WoData && WoData.WorkOrderDetails
-                      ? WoData.WorkOrderDetails.Customer.name
-                      : ''}
-                  </Text>
+                  <Text style={WoDetailsStyles.WOtypeTxt}>Customer Name :</Text>
+                  {internetconnection ? (
+                    <Text style={WoDetailsStyles.servicetypeText}>
+                      {WoData && WoData.WorkOrderDetails
+                        ? WoData.WorkOrderDetails.Customer.name
+                        : ''}
+                    </Text>
+                  ) : (
+                    <Text style={WoDetailsStyles.servicetypeText}>
+                      {WoData && WoData.WorkOrderDetails
+                        ? WoData.WorkOrderDetails.Customer.name
+                        : ''}
+                    </Text>
+                  )}
                 </View>
               </View>
 
@@ -1103,12 +1124,12 @@ const WorkOrderDetails = ({route, navigation}) => {
 
 export default WorkOrderDetails;
 
-// const styles = StyleSheet.create({
-//   locationDetailsIconFigma: {
-//     width: 24,
-//     height: 24,
-//     flex: 0,
-//     flexGrow: 0,
-//     right: '25.88%',
-//   },
-// });
+const styles = StyleSheet.create({
+  locationDetailsIconFigma: {
+    width: 24,
+    height: 24,
+    flex: 0,
+    flexGrow: 0,
+    right: '25.88%',
+  },
+});

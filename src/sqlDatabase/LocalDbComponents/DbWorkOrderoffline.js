@@ -1,5 +1,6 @@
 import db from '../SqliteMainDb';
 import {ReadFilesFromLocalStorage} from '../../services/LocalDeviceStorage';
+import {getnotesDetails} from './DbNotes';
 
 function fetchWorkOrders(workorder) {
   return new Promise((resolve, reject) => {
@@ -60,6 +61,33 @@ function fetchCustomerDetails(customerId) {
   });
 }
 
+function fetchDetailsPageNotes(workorder) {
+  return new Promise((resolve, reject) => {
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          'SELECT * FROM notes WHERE wrk_ord_nbr=?',
+          [workorder],
+          (_, res) => {
+            const DetailsPagenotes = [];
+            for (let i = 0; i < res.rows.length; i++) {
+              DetailsPagenotes.push(res.rows.item(i));
+            }
+
+            resolve(DetailsPagenotes); // Resolve with the array of notes
+          },
+          (_, error) => {
+            reject(error);
+          },
+        );
+      },
+      error => {
+        reject(error);
+      },
+    );
+  });
+}
+
 function fetchTagDetails(workorderId) {
   return new Promise((resolve, reject) => {
     db.transaction(
@@ -98,9 +126,10 @@ function fetchEquipmentDetails(workorderId) {
           [workorderId],
           async (_, res) => {
             const equipments = [];
-            for (let i = 0; res.rows.length; i++) {
+            for (let i = 0; i < res.rows.length; i++) {
               equipments.push(res.rows.item(i));
             }
+
             resolve(equipments);
           },
           (_, error) => {
@@ -262,19 +291,18 @@ export const getwoAttachmentDetails = async work_order_id => {
 // }
 
 async function fetchWoListBasedOnTech(techcode, userId) {
-  console.log(techcode, 'line266');
   try {
     const results = await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM work_order WHERE technician_id =?',
-          [userId],
+          [1],
           (techtx, woresults) => {
             const wolist = [];
             for (let i = 0; i < woresults.rows.length; i++) {
               wolist.push(woresults.rows.item(i));
             }
-            console.log(wolist, 'line278');
+
             resolve(wolist);
           },
           error => {
@@ -283,7 +311,7 @@ async function fetchWoListBasedOnTech(techcode, userId) {
         );
       });
     });
-    console.log(results, 'line286');
+
     return results;
   } catch (error) {
     throw error;
@@ -492,13 +520,16 @@ export async function fetchWoList(techcode, userId) {
 export async function fetchDetails(techcode, workorder, customer) {
   try {
     const woDetails = await fetchWorkOrders(workorder);
-    console.log(woDetails, 'line466');
 
     const customers = await fetchCustomerDetails(customer);
     const tags = await fetchTagDetails(workorder);
     const equipments = await fetchEquipmentDetails(workorder);
+
+    const notesres = await fetchDetailsPageNotes(workorder);
+
     const woWorkflowResponse = await fetchWorkOrderWorkflowDetails(workorder);
     const attachmentsResponse = await getwoAttachmentDetails(workorder);
+
     //need to get from select
     // const additionalFields = await getadditionalFields(workorder);
 
@@ -559,7 +590,7 @@ export async function fetchDetails(techcode, workorder, customer) {
       request_date: details.work_order_date || '',
       problem_code: details.reason || '',
       status: `${details.status.replace('Open', 'In Progress')}` || '',
-      branch: customers?.city || '',
+      branch: details?.customers?.city || '',
       equipment_count: equipments_no || 0,
       library_count: library_no || 0,
       workflow_count: workoflow_no || 0,
@@ -568,8 +599,8 @@ export async function fetchDetails(techcode, workorder, customer) {
         name: customers?.name || '',
         phone: details?.customers?.telephone || '',
         email: details?.customers?.email || '',
-        longitude: customers?.longitude || '',
-        latitude: customers?.latitude || '',
+        longitude: details?.customers?.longitude || '',
+        latitude: details?.customers?.latitude || '',
         address: {
           street_1: customers?.address || '',
           street_2: customers?.address2 || '',
@@ -584,7 +615,8 @@ export async function fetchDetails(techcode, workorder, customer) {
         name: tagdetail.tag_data,
         color: tagdetail.color,
       })),
-      equipments: [],
+      equipments: equipments,
+      notes: notesres,
       additional_fields: woDetails.additional_fields?.map(it => ({
         name: it.name,
         value: it.value,

@@ -350,6 +350,8 @@ const Login = ({navigation, EsLintIssues}) => {
               )}
 
               {/* <View style={[LoginStyles.rememberView, LoginStyles.checkBoxView]}>
+              <View
+                style={[LoginStyles.rememberView, LoginStyles.checkBoxView]}>
                 <CustomText
                   txtStyle={LoginStyles.remembertxt}
                   text={Strings.REMEMBERME}
