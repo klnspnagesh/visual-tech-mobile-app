@@ -273,8 +273,9 @@ const TopTabsNavigation = ({route, navigation}) => {
             textTransform: Strings.NONE,
             fontFamily: FontsFamily.SOFIAPROBOLD,
             letterSpacing: LettersSpacing.NORMAL,
-            fontSize: FontsValues.MEDIUM,
+            fontSize: FontsValues.SMALL,
             height: 40,
+            paddingTop:4,
           },
           tabBarScrollEnabled: true,
           tabBarItemStyle: {

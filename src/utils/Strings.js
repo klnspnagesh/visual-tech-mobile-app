@@ -75,7 +75,7 @@ export default {
 
   WORKFLOW: 'Workflows',
   LIBRARY: 'Library',
-  MEDIACENTER2 : 'Media',
+  MEDIACENTER2 : 'Media Center',
   OPENLIBRARY: 'Open Library',
   CLOSE: 'Close',
   CALL: 'Call',
