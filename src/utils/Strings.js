@@ -408,4 +408,6 @@ export default {
   WHITE:'white',
   BLACK:'black',
   TITLE_ENTER:'Login passcode required',
+  PIN_MANAGER:'Pin Manager',
+  PIN_MANAGER_TEXT:'Enter your current passcode'
 };

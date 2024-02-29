@@ -36,7 +36,7 @@ import EnterPinLeftComponent from './EnterPinLeftComponent';
 import {FontStyle, FontsFamily, alignProps} from '../../utils/Values';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 
-const EnterPin = ({navigation, EsLintIssues}) => {
+const EnterPin = ({navigation ,route}) => {
   const {
     handleClearPassword,
     handleShowResetPin,
@@ -59,6 +59,8 @@ const EnterPin = ({navigation, EsLintIssues}) => {
     const backAction = () => {
       return true;
     };
+
+    console.log(route?.params)
 
     const backHandler = BackHandler.addEventListener(
       'hardwareBackPress',
@@ -161,21 +163,47 @@ const EnterPin = ({navigation, EsLintIssues}) => {
     }
   };
 
+  // const finishProcess = async () => {
+  //   const hasPin = await hasUserSetPinCode();
+  //   if (hasPin) {
+  //     if (storedPswd && storedCompanyId) {
+  //       refreshTokenFunction();
+  //       SubNavigation({
+  //         to: 'Homepage',
+  //         params: storedUser,
+  //         navigation: navigation,
+  //       });
+  //     } else {
+  //       navigation.navigate('Login');
+  //     }
+  //   }
+  // };
+
   const finishProcess = async () => {
     const hasPin = await hasUserSetPinCode();
     if (hasPin) {
-      if (storedPswd && storedCompanyId) {
+      if (storedPswd && storedCompanyId && route?.params === "PinManager") {
+        await deleteUserPinCode();
+        refreshTokenFunction();
+        SubNavigation({
+          to: 'PinLogin',
+          params: storedUser,
+          navigation: navigation,
+        });
+      } else if (storedPswd && storedCompanyId) {
         refreshTokenFunction();
         SubNavigation({
           to: 'Homepage',
           params: storedUser,
           navigation: navigation,
         });
-      } else {
-        navigation.navigate('Login');
+        } else {
+          navigation.navigate('Login');
+        }
       }
     }
-  };
+
+  
 
   const clearPin = async () => {
     await deleteUserPinCode();
@@ -209,6 +237,8 @@ const EnterPin = ({navigation, EsLintIssues}) => {
     }
   };
 
+
+
  
 
 
@@ -235,7 +265,7 @@ const EnterPin = ({navigation, EsLintIssues}) => {
         iconButtonDeleteDisabled={true}
         stylePinCodeColumnDeleteButton={styles.pinCodeDeleteButton}
         stylePinCodeDeleteButtonText={styles.pinCodeDeleteText}
-        titleEnter={Strings.TITLE_ENTER}
+        titleEnter={route?.params === "PinManager" ?Strings.PIN_MANAGER_TEXT:Strings.TITLE_ENTER}
         numbersButtonOverlayColor={Strings.WHITE}
         stylePinCodeDeleteButtonColorHideUnderlay={Strings.BLACK}
         stylePinCodeDeleteButtonColorShowUnderlay={Strings.BLACK}
@@ -262,6 +292,7 @@ const EnterPin = ({navigation, EsLintIssues}) => {
         handleClearPassword={handleClearPassword}
         handleUsePasswordLogin={handleUsePasswordLogin}
         storedUser={storedUser}
+        pinManager={route?.params}
         />
         ):null}
       </View>
