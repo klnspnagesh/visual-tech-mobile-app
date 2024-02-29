@@ -100,7 +100,7 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
                       handleCloseLogoutModal();
                     }}
                     style={styles.CancelView}>
-                    <Text style={styles.ConformCancelText}>Cancel</Text>
+                    <Text style={styles.ConformCancelText}>{Strings.CANCEL}</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     onPress={() => {
@@ -109,7 +109,7 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
                       saveUserInLocalStorageAsync(true,'use_passcode_login')
                     }}
                     style={styles.ConformView}>
-                    <Text style={styles.ConformCancelText}>Confirm</Text>
+                    <Text style={styles.ConformCancelText}>{Strings.CONFIRM}</Text>
                   </TouchableOpacity>
                 </View>
               </View>

@@ -60,7 +60,7 @@ const EnterPin = ({navigation ,route}) => {
       return true;
     };
 
-    console.log(route?.params)
+
 
     const backHandler = BackHandler.addEventListener(
       'hardwareBackPress',
@@ -163,21 +163,7 @@ const EnterPin = ({navigation ,route}) => {
     }
   };
 
-  // const finishProcess = async () => {
-  //   const hasPin = await hasUserSetPinCode();
-  //   if (hasPin) {
-  //     if (storedPswd && storedCompanyId) {
-  //       refreshTokenFunction();
-  //       SubNavigation({
-  //         to: 'Homepage',
-  //         params: storedUser,
-  //         navigation: navigation,
-  //       });
-  //     } else {
-  //       navigation.navigate('Login');
-  //     }
-  //   }
-  // };
+ 
 
   const finishProcess = async () => {
     const hasPin = await hasUserSetPinCode();
@@ -296,10 +282,11 @@ const EnterPin = ({navigation ,route}) => {
         />
         ):null}
       </View>
-
-      <View style={styles.Service}>
+     
+     <View style={styles.Service}>
         <Text style={styles.COPYRIGHT_TEXT}>{Strings.COPYRIGHT}</Text>
       </View>
+     
     </View>
   );
 };
@@ -307,24 +294,24 @@ const EnterPin = ({navigation ,route}) => {
 export default EnterPin;
 
 const styles = StyleSheet.create({
-  PinCodeColumnButtons: {top: -55},
+  PinCodeColumnButtons: {top: -65},
   pinCodeButtonStyle: {
     borderColor: 'black',
     borderWidth: 1,
-    backgroundColor: 'white',
+    backgroundColor:Colors.INWHITE,
     color: '#fff',
   },
-  pinCodeContain: {backgroundColor: Colors.INWHITE, top: -10},
+  pinCodeContain: {backgroundColor: Colors.INWHITE},
   pinCodeCircleButton: {fontSize: 30, fontWeight: '300'},
   pinCodeCircle: {
     backgroundColor: Colors.INBLACK,
     height: 20,
     width: 20,
     borderRadius: 40,
-    top: -30,
+    top: -35,
     marginLeft: 5,
   },
-  pinCodeTextSubTitle: {fontSize: 18, fontWeight: '400'},
+  pinCodeTextSubTitle: {fontSize: 18, fontWeight: '300'},
   pinCodeTextTitle: {fontSize: 25, fontWeight: '500'},
   pinCodeDeleteButton: {top: 60, color: Colors.INBLACK},
   pinCodeDeleteText: {color: Colors.inred, fontSize: 16, fontWeight: '900'},
@@ -339,15 +326,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     position: 'absolute',
-    bottom: Dimensions.get('screen').width / 4.5,
+    bottom: Dimensions.get('screen').width / 7.5,
     left: Dimensions.get('screen').width / 25,
   },
 
   Service: {
     display: 'flex',
     justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 15,
+    alignSelf:'center',
+    position:'absolute',
+    bottom:20
   },
 
   COPYRIGHT_TEXT: {

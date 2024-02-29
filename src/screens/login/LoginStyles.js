@@ -64,8 +64,9 @@ const Loginstyles = StyleSheet.create({
   welcomeText: {
     fontSize: FontsValues.FONTSIZE24,
     color: Colors.black2,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: FontsFamily.ROBOTO,
     lineHeight: 34,
+    fontWeight:'400'
   },
   signinbutton: {
     marginTop: 20,

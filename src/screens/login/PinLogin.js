@@ -3,13 +3,12 @@ import { View, StyleSheet, StatusBar,BackHandler,Dimensions,Text, TouchableOpaci
 import LoginHeader from '../../components/organisms/LoginHeader'
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
-import LoginStyles from '../login/LoginStyles';
-import CustomText from '../../components/atoms/CustomText';
 import PINCode, { hasUserSetPinCode ,resetPinCodeInternalStates} from '@haskkor/react-native-pincode';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { useIsFocused } from '@react-navigation/native';
+import { FontStyle, FontsFamily, alignProps } from '../../utils/Values';
 
 
 const PinLogin = ({ navigation }) => {
@@ -132,15 +131,12 @@ const PinLogin = ({ navigation }) => {
 style={styles.LeftComponentMainView}
 onPress={()=>{handleNewPasscode()}}
 >
-{pswLength ?<Text style={styles.LeftComponentText}>Input new passcode</Text>:null}
+{pswLength ?<Text style={styles.LeftComponentText}>{Strings.NEW_PASSCODE}</Text>:null}
       </TouchableOpacity>
 
-<View >
-                <CustomText
-                  txtStyle={LoginStyles.copyright}
-                  text={Strings.COPYRIGHT}
-                />
-              </View>
+      <View style={styles.Service}>
+        <Text style={styles.COPYRIGHT_TEXT}>{Strings.COPYRIGHT}</Text>
+      </View>
 
         </View>
     );
@@ -174,21 +170,21 @@ const styles = StyleSheet.create({
     CodeButtonCircle:{
        borderColor: 'black', 
       borderWidth: 1, 
-      backgroundColor: 'white' ,
+      backgroundColor: Colors.INWHITE ,
       color:'#fff'
     },
 
     MainContainer:{
-       backgroundColor: 'white',
-       top:-10 
+       backgroundColor: Colors.INWHITE,
+     
     },
 
     PinCodeCircle:{
-      backgroundColor: 'black',
+      backgroundColor: Colors.INBLACK,
        height: 20, 
        width: 20, 
        borderRadius: 40 ,
-       top:-30,
+       top:-35,
        marginLeft:5,
     },
   
@@ -219,7 +215,7 @@ const styles = StyleSheet.create({
     },
 
     PinCodeColumnButtons:{
-      top:-55
+      top:-65
     },
 
     LeftComponentMainView: {
@@ -227,7 +223,7 @@ const styles = StyleSheet.create({
        justifyContent:'center',
        alignItems:'center',
        position:'absolute',
-      bottom:Dimensions.get('screen').width / 5.5,
+      bottom:Dimensions.get('screen').width / 6.5,
       left:Dimensions.get('screen').width / 25,
     },
 
@@ -235,6 +231,22 @@ const styles = StyleSheet.create({
       fontSize: 16,
       fontWeight: '400',
       color: 'black',
+    },
+
+    Service: {
+      display: 'flex',
+      justifyContent: 'center',
+      alignSelf:'center',
+      position:'absolute',
+      bottom:20
+    },
+  
+    COPYRIGHT_TEXT: {
+      textAlign: alignProps.ITEMSCENTER,
+      alignItems: alignProps.ITEMSCENTER,
+      fontFamily: FontsFamily.SOFIAPROREGULAR,
+      fontStyle: FontStyle.NORMAL,
+      color: Colors.grey12,
     },
 
 });
