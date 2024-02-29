@@ -1,6 +1,17 @@
 import {ReadFilesFromLocalStorage} from '../../services/LocalDeviceStorage';
 import db from '../../sqlDatabase/SqliteMainDb';
 
+
+const selectAttachmentByWoWfId = 'SELECT count(*) FROM attachment WHERE workorder_workflow_id = ? AND workorder_step_id = ? AND filename = ?';
+
+const insertAttachments =  'INSERT INTO attachment(filename, file_type, workorder_id, customer_id, company_id, technician_id, equipment_id, path_url, original_path_url, workorder_step_id, workorder_workflow_id, sponsor_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)';
+
+const selectAttachmentByWoId = 'SELECT * FROM attachment WHERE workorder_id = ? AND workorder_workflow_id = ? AND  workorder_step_id = ?';
+
+const getAttachmentByWoId = 'SELECT * FROM attachment WHERE workorder_id = ?';
+
+const countstar = 'count(*)';
+
 const insertattachmentlistFn = async (
   item,
   inpObj,
@@ -11,18 +22,16 @@ const insertattachmentlistFn = async (
   try {
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {
-        tx.executeSql(
-          'SELECT count(*) FROM attachment WHERE workorder_workflow_id = ? AND workorder_step_id = ? AND filename = ?',
+        tx.executeSql(selectAttachmentByWoWfId,
           [
             inpObj?.workorder_workflow,
             inpObj?.workorder_step,
             inpObj?.filename,
           ],
           (txselect, results) => {
-            const count = results.rows.item(0)['count(*)'];
+            const count = results.rows.item(0)[countstar];
             if (count === 0) {
-              txselect.executeSql(
-                'INSERT INTO attachment(filename, file_type, workorder_id, customer_id, company_id, technician_id, equipment_id, path_url, original_path_url, workorder_step_id, workorder_workflow_id, sponsor_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
+              txselect.executeSql(insertAttachments,
                 [
                   inpObj.filename,
                   inpObj.file_type,
@@ -74,8 +83,7 @@ export const getAttachmentDetails = async (
       db.transaction(tx => {
         let attachmentArray = [];
 
-        tx.executeSql(
-          'SELECT * FROM attachment WHERE workorder_id = ? AND workorder_workflow_id = ? AND  workorder_step_id = ?',
+        tx.executeSql(selectAttachmentByWoId,
           [work_order_id, work_order_workflow_id, work_order_step_id],
           async (txsel, results) => {
             if (results.rows.length > 0) {
@@ -124,8 +132,7 @@ export const getWorkOrderAttachments = async (
       db.transaction(tx => {
         let attachmentArray = [];
 
-        tx.executeSql(
-          'SELECT * FROM attachment WHERE workorder_id = ?',
+        tx.executeSql(getAttachmentByWoId,
           [work_order_id],
           async (txsel, results) => {
             if (results.rows.length > 0) {
