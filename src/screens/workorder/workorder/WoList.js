@@ -22,6 +22,7 @@ import {
   INFO_CUSTOMER,
   EQUIPMENT,
   LIBRARY,
+  MEDIA,
   WORK_FLOW,
   PDFVIEW,
 } from '../../../utils/constants';
@@ -30,7 +31,7 @@ import Colors from '../../../utils/Colors';
 import {WoListImageModal} from '../../workorder/modals/wolistimagemodal/WoListImageModal';
 import CustomerModal from '../../workorder/modals/customermodal/CustomerModal';
 import Strings from '../../../utils/Strings';
-import {IconSizes, YEARMONTHDATE} from '../../../utils/Values';
+import {IconSizes} from '../../../utils/Values';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import TagNameModal from '../modals/tagdeletemodal/TagNameModal';
 import TagItems from './tags/TagItems';
@@ -38,6 +39,16 @@ import FileViewer from 'react-native-file-viewer';
 import WoListAttachments from './WoListAttachments';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
+import EllipseHorizontal from '../../../assets/Images/elipsehorizontal.png';
+import Librry from  '../../../assets/Images/Library.png';
+import Vektor from '../../../assets/Images/Vector.png';
+import Wrench from '../../../assets/Images/wrench.png';
+import ShareImage from '../../../assets/Images/share.png';
+import NavButton from  '../../../assets/Images/Navigation-Button.png';
+import LocationImage from '../../../assets/Images/location_main.png';
+import UserMainFill from '../../../assets/Images/User_main_fill.png';
+import ChevronMain2 from  '../../../assets/Images/chevron_rounded_main2.png';
+import ChevronMain from '../../../assets/Images/chevron_rounded_main.png';
 
 const WoList = ({item, params, navigation}) => {
   const CustNo = item?.Customer?.id;
@@ -110,13 +121,11 @@ const WoList = ({item, params, navigation}) => {
       data.created_by,
     );
     if (res.success) {
-      if (res.data.file_type.includes('pdf')) {
+      if (res.data.file_type.includes(Strings.PDF)) {
         SubNavigation({
           to: PDFVIEW,
           params: {
             uri: res.data?.attachment,
-            // file_path: res.data?.file_path,
-            // attachment_name: res.data?.attachment_name,
             file_type: res.data?.file_type,
           },
           navigation: navigation,
@@ -130,7 +139,7 @@ const WoList = ({item, params, navigation}) => {
   };
 
   const NavigateToImage = (it, index) => {
-    if (it.file_type?.startsWith('application/')) {
+    if (it.file_type?.startsWith(Strings.APPLICATIONSLASH)) {
       showPdfFun(it);
     } else {
       setImageModalVisible(true);
@@ -201,28 +210,14 @@ const WoList = ({item, params, navigation}) => {
                 </View>
               </View>
               <View style={Workorderstyles.mBordView}>
-                {/* <Image
-                  source={require('../../../assets/Images/Memory-Board_outlined_Main.png')}
-                  style={Workorderstyles.mBordImg}
-                /> */}
                 <TouchableOpacity
                   style={Workorderstyles.statusTouchableOpacity}
                   onPress={() => setwoViewExpanded(!woViewExpanded)}>
-                  {/* <Icon
-                    name={
-                      woViewExpanded === true
-                        ? Strings.ARROWUP
-                        : Strings.CHEVRONDOWNOUTLINE
-                    }
-                    size={IconSizes.MEDIUM}
-                    color={Colors.black2}
-                    style={Workorderstyles.unCollapseIconFigma}
-                  /> */}
                   <Image
                     source={
                       woViewExpanded === true
-                        ? require('../../../assets/Images/chevron_rounded_main.png')
-                        : require('../../../assets/Images/chevron_rounded_main2.png')
+                        ? ChevronMain
+                        : ChevronMain2
                     }
                     style={Workorderstyles.unCollapseIconFigma}
                   />
@@ -244,10 +239,6 @@ const WoList = ({item, params, navigation}) => {
                       },
                     });
                   }}>
-                  {/* <Text numberOfLines={1} style={Workorderstyles.customerText}>
-                    {item?.Customer?.name}
-                  </Text> */}
-
                   {internetconnection ? (
                     <Text
                       numberOfLines={1}
@@ -303,7 +294,7 @@ const WoList = ({item, params, navigation}) => {
                 item?.Customer?.id === 0 ? (
                   <TouchableOpacity>
                     <Image
-                      source={require('../../../assets/Images/User_main_fill.png')}
+                      source={UserMainFill}
                       style={Workorderstyles.personIconFigma}
                     />
                   </TouchableOpacity>
@@ -318,14 +309,8 @@ const WoList = ({item, params, navigation}) => {
                       setLatitude(item?.Customer?.latitude || '38.8951');
                       setLongitude(item?.Customer?.longitude || '-77.0364');
                     }}>
-                    {/* <Icon
-                      name="person"
-                      size={IconSizes.SMALL}
-                      color={Colors.black2}
-                      style={Workorderstyles.iconsStyle}
-                    /> */}
                     <Image
-                      source={require('../../../assets/Images/User_main_fill.png')}
+                      source={UserMainFill}
                       style={Workorderstyles.personIconFigma}
                     />
                   </TouchableOpacity>
@@ -338,34 +323,21 @@ const WoList = ({item, params, navigation}) => {
                       )
                     }>
                     <Image
-                      source={require('../../../assets/Images/location_main.png')}
+                      source={LocationImage}
                       style={Workorderstyles.locationIconFigma}
                     />
                   </TouchableOpacity>
                 ) : (
                   <TouchableOpacity>
-                    {/* <Icon
-                      name="location"
-                      size={IconSizes.SMALL}
-                      color={Colors.black4}
-                      style={Workorderstyles.iconsStyle}
-                    /> */}
-
                     <Image
-                      source={require('../../../assets/Images/Navigation-Button.png')}
+                      source={NavButton}
                       style={Workorderstyles.locationIconFigma}
                     />
                   </TouchableOpacity>
                 )}
                 <TouchableOpacity onPress={() => shareFun(item)}>
-                  {/* <Icon
-                    name="share-social"
-                    size={IconSizes.SMALL}
-                    color={Colors.black2}
-                    style={Workorderstyles.iconsStyle}
-                  /> */}
                   <Image
-                    source={require('../../../assets/Images/share.png')}
+                    source={ShareImage}
                     style={Workorderstyles.shareIconFigma}
                   />
                 </TouchableOpacity>
@@ -387,7 +359,7 @@ const WoList = ({item, params, navigation}) => {
                   {tagsArr?.length > 5 && !tagViewExpanded && (
                     <TouchableOpacity onPress={() => settagViewExpanded(true)}>
                       <Image
-                        source={require('../../../assets/Images/elipsehorizontal.png')}
+                        source={EllipseHorizontal}
                         style={Workorderstyles.threedots}
                       />
                     </TouchableOpacity>
@@ -414,7 +386,7 @@ const WoList = ({item, params, navigation}) => {
                           <TouchableOpacity
                             onPress={() => settagViewExpanded(false)}>
                             <Icon
-                              name="chevron-up-outline"
+                              name={Strings.UPARROW}
                               size={IconSizes.MEDIUM}
                               color={Colors.black2}
                               style={Workorderstyles.ChevronupIcon}
@@ -431,7 +403,6 @@ const WoList = ({item, params, navigation}) => {
                     onPress={async () => {
                       SubNavigation({
                         to: TOP_TABS_NAVIGATION,
-                        // screen: WORK_FLOW,
                         params: {
                           sono: item?.id,
                           custNo: item?.Customer?.id,
@@ -439,14 +410,13 @@ const WoList = ({item, params, navigation}) => {
                           customerDesc: item?.Customer?.description,
                           jobStatus: item?.status,
                           screen: WORK_FLOW,
-                          // attachments: item?.attachments,
                         },
                         navigation: navigation,
                       });
                     }}>
                     <View style={Workorderstyles.woEqipLibInsideView}>
                       <Image
-                        source={require('../../../assets/Images/wrench.png')}
+                        source={Wrench}
                         style={Workorderstyles.wrenchIconstyle}
                       />
                       <CustomText
@@ -473,7 +443,7 @@ const WoList = ({item, params, navigation}) => {
                           customerDesc: item?.Customer?.description,
                           jobStatus: item?.status,
                           params: {
-                            equipmentName: 'Ac Unit',
+                            equipmentName: Strings.ACUNIT,
                             route: {
                               sono: item?.id,
                               customerName: item?.Customer?.name,
@@ -485,7 +455,7 @@ const WoList = ({item, params, navigation}) => {
                     }}>
                     <View style={Workorderstyles.woEqipLibInsideView}>
                       <Image
-                        source={require('../../../assets/Images/Vector.png')}
+                        source={Vektor}
                         style={Workorderstyles.eqptIconStyle}
                       />
                       <View>
@@ -501,14 +471,13 @@ const WoList = ({item, params, navigation}) => {
                     onPress={() => {
                       SubNavigation({
                         to: TOP_TABS_NAVIGATION,
-                        // screen: LIBRARY,
                         params: {
                           sono: item.id,
                           custNo: item.Customer.id,
                           customerName: item.Customer.name,
                           customerDesc: item.Customer.description,
                           jobStatus: item.status,
-                          screen: LIBRARY,
+                          screen: MEDIA,
                           attachment: item?.attachments,
                         },
                         navigation: navigation,
@@ -516,7 +485,7 @@ const WoList = ({item, params, navigation}) => {
                     }}>
                     <View style={Workorderstyles.woEqipLibInsideView}>
                       <Image
-                        source={require('../../../assets/Images/Library.png')}
+                        source={Librry}
                         style={Workorderstyles.libraryIcon}
                       />
 
@@ -554,7 +523,7 @@ const WoList = ({item, params, navigation}) => {
                         <TouchableOpacity
                           onPress={() => setimageViewExpanded(true)}>
                           <Image
-                            source={require('../../../assets/Images/elipsehorizontal.png')}
+                            source={EllipseHorizontal}
                             style={Workorderstyles.imgthreedots}
                           />
                         </TouchableOpacity>
@@ -578,7 +547,7 @@ const WoList = ({item, params, navigation}) => {
                                 onPress={() => NavigateToImage(it, index)}>
                                 <Image
                                   source={
-                                    it?.thumbnail.includes('base64')
+                                    it?.thumbnail.includes(Strings.UPARROW)
                                       ? {uri: it?.thumbnail}
                                       : {
                                           uri: `data:${it.file_type};base64,${it.thumbnail}`,
@@ -596,7 +565,7 @@ const WoList = ({item, params, navigation}) => {
                       <TouchableOpacity
                         onPress={() => setimageViewExpanded(false)}>
                         <Icon
-                          name="chevron-up-outline"
+                          name={Strings.UPARROW}
                           size={IconSizes.MEDIUM}
                           color={Colors.black2}
                           style={Workorderstyles.imgLstIcon}

@@ -18,8 +18,8 @@ import {Image} from 'react-native';
 import {
   WORK_ORDER_DETAILS,
   WORK_FLOW,
-  LIBRARYs,
   WORKFLOWS,
+  MEDIA_CENTER,
 } from '../utils/constants';
 import DynamicHeader from '../components/molecules/DynamicHeader';
 import Colors from '../utils/Colors';
@@ -40,8 +40,9 @@ const FilledDoc = '../assets/Images/docfilled.png';
 const UnFilledDoc = '../assets/Images/docunfilled.png';
 const FilledWrench = '../assets/Images/focusWrench.png';
 const UnFilledWrench = '../assets/Images/WrenchImg.png';
-const FilledLibrary = '../assets/Images/bookshelf.png';
-const UnFilledLibrary = '../assets/Images/Library.png';
+const FilledLibrary = '../assets/Images/bookmark.png';
+const UnFilledLibrary = '../assets/Images/bookmarklight.png';
+
 import RNFS from 'react-native-fs';
 import insertWorkorderlistFn from '../sqlDatabase/LocalDbComponents/DbWorkOrder';
 const Tab = createMaterialTopTabNavigator();
@@ -65,7 +66,7 @@ const renderWorkFlows = (route, navigation, _title, jobStatus, WoStatusFun) =>
   );
 
 const renderLibrary = (route, navigation, _title) =>
-  _title === LIBRARYs && (
+  _title === MEDIA_CENTER && (
     <Library
       route={route.params.params !== undefined ? route.params : route}
       navigation={navigation}
@@ -108,11 +109,12 @@ const TopTabsNavigation = ({route, navigation}) => {
         />
       );
     }
-    if (tabName === LIBRARYs) {
+    if (tabName === MEDIA_CENTER) {
       return (
         <Image
           source={focused ? require(FilledLibrary) : require(UnFilledLibrary)}
           size={IconSizes.SMALL}
+          style={styles.iconTop}
         />
       );
     }
@@ -270,8 +272,9 @@ const TopTabsNavigation = ({route, navigation}) => {
             textTransform: Strings.NONE,
             fontFamily: FontsFamily.SOFIAPROBOLD,
             letterSpacing: LettersSpacing.NORMAL,
-            fontSize: FontsValues.MEDIUM,
+            fontSize: FontsValues.SMALL,
             height: 40,
+            paddingTop:4,
           },
           tabBarScrollEnabled: true,
           tabBarItemStyle: {
@@ -284,8 +287,8 @@ const TopTabsNavigation = ({route, navigation}) => {
           },
           tabBarIndicatorStyle: {
             backgroundColor: Colors.LibText,
-            width: orientation === Varaitions.LANDSCAPE ? 200 : 100,
-            marginLeft: 18,
+            width: orientation === Varaitions.LANDSCAPE ? 200 : 120,
+            marginLeft: 8,
             justifyContent: JustifyContentProps.CONTENTCENTER,
           },
           tabBarStyle: {
@@ -322,15 +325,15 @@ const TopTabsNavigation = ({route, navigation}) => {
         />
 
         <Tab.Screen
-          name={Strings.LIBRARY}
+          name={Strings.MEDIACENTER2}
           component={LibraryComponent}
           options={{
             lazy: true,
             unmountOnBlur: true,
             headerShown: false,
-            tabBarIcon: ({focused}) => handleBIcon(focused, LIBRARYs),
+            tabBarIcon: ({focused}) => handleBIcon(focused, MEDIA_CENTER),
           }}
-          listeners={() => setTitle(LIBRARYs)}
+          listeners={() => setTitle(MEDIA_CENTER)}
         />
       </Tab.Navigator>
     </SafeAreaView>
@@ -342,5 +345,8 @@ const styles = StyleSheet.create({
   MainView: {
     flex: 1,
     backgroundColor: Colors.white,
+  },
+  iconTop:{
+    marginTop:4,
   },
 });

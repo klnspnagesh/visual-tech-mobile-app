@@ -165,6 +165,7 @@ const DynamicHeader = ({
 
         <View style={styles.woView}>
           <View style={styles.direction}>
+            {/* //Commented Code is required for future */}
             {/* <Text style={styles.wotxtStyle}>
               {Strings.WORKORDER3}
               {route?.sono}
@@ -274,8 +275,8 @@ const styles = StyleSheet.create({
   },
   custName: orientation => ({
     fontSize: FontsValues.MEDIUM,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    color: Colors.black3,
+    fontFamily: FontsFamily.SOFIAPRO,
+    color: Colors.LibText ,
     marginTop: 5,
     marginLeft: 5,
     width:
