@@ -75,6 +75,7 @@ export default {
 
   WORKFLOW: 'Workflows',
   LIBRARY: 'Library',
+  MEDIACENTER2 : 'Media Center',
   OPENLIBRARY: 'Open Library',
   CLOSE: 'Close',
   CALL: 'Call',
@@ -281,7 +282,7 @@ export default {
   HOMEPAGE: 'Homepage',
   PREAUTH: 'preAuthTracker',
   PASWD: 'pswd',
-  TITLECUSTSETTINGS: 'Work Order',
+  TITLECUSTSETTINGS: 'WorkOrder',
   TITLECUSTEQUIPMENTS: 'Equipments',
 
   //CAMERA PERMISSIONS
@@ -399,4 +400,6 @@ export default {
   AUDIOSLASH: 'audio/',
   IMAGESLASH: 'image/',
   VIDEOSLASH: 'video/',
+  UPARROW:'chevron-up-outline',
+  ACUNIT:'Ac Unit',
 };

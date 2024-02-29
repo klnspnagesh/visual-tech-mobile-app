@@ -152,6 +152,7 @@ export const WORKFLOW = 'WorkFlow';
 export const EQUIPMENT = 'Equipment';
 export const PHOTOCAMERASCREEN = 'PhotoCamreScreen';
 export const LIBRARY = 'Library';
+export const MEDIA = 'Media Center';
 export const DYNAMIC_HEADER = 'DynamicHeader';
 export const NOTES = 'Notes';
 export const SUPPORT_CHATS = 'SUPPORT_CHATS';
@@ -175,6 +176,7 @@ export const CREATEEQUIPMENT = 'CreateEquipment';
 export const WORK_ORDER_DETAILS = 'Details';
 export const WORK_FLOW = 'Workflows';
 export const LIBRARYs = 'Library';
+export const MEDIA_CENTER = 'Media Center';
 export const TABWORKFLOW = 'WorkFlows';
 export const CAMERASCREEN = 'CameraScreen';
 export const DBTRANSACTION = 'DbTransaction';
@@ -233,6 +235,11 @@ export const SET = 'set';
 export const DAYS = 'days';
 export const DIPRESSED = 'dismissed';
 export const SMALL = 'small';
+export const PDF = 'pdf';
+export const APPLICATIONSLASH = 'application/';
+export const TEXTPLAIN = 'text/plain';
+export const SMALLIMAGE = 'image';
+export const SMALLVIDEO = 'video';
 
 export const CustomTextInput_Values = {
   width80: '80%',
