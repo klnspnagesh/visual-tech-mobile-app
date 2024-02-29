@@ -18,7 +18,6 @@ import {Image} from 'react-native';
 import {
   WORK_ORDER_DETAILS,
   WORK_FLOW,
-  LIBRARYs,
   WORKFLOWS,
   MEDIA_CENTER,
 } from '../utils/constants';
@@ -288,8 +287,8 @@ const TopTabsNavigation = ({route, navigation}) => {
           },
           tabBarIndicatorStyle: {
             backgroundColor: Colors.LibText,
-            width: orientation === Varaitions.LANDSCAPE ? 200 : 100,
-            marginLeft: 18,
+            width: orientation === Varaitions.LANDSCAPE ? 200 : 120,
+            marginLeft: 8,
             justifyContent: JustifyContentProps.CONTENTCENTER,
           },
           tabBarStyle: {

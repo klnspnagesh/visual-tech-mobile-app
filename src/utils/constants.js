@@ -235,6 +235,11 @@ export const SET = 'set';
 export const DAYS = 'days';
 export const DIPRESSED = 'dismissed';
 export const SMALL = 'small';
+export const PDF = 'pdf';
+export const APPLICATIONSLASH = 'application/';
+export const TEXTPLAIN = 'text/plain';
+export const SMALLIMAGE = 'image';
+export const SMALLVIDEO = 'video';
 
 export const CustomTextInput_Values = {
   width80: '80%',

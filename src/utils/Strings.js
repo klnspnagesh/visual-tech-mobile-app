@@ -400,4 +400,6 @@ export default {
   AUDIOSLASH: 'audio/',
   IMAGESLASH: 'image/',
   VIDEOSLASH: 'video/',
+  UPARROW:'chevron-up-outline',
+  ACUNIT:'Ac Unit',
 };

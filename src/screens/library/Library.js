@@ -15,7 +15,6 @@ import {
 import Icon from 'react-native-vector-icons/Ionicons';
 import LibraryStyles from './LibraryStyles';
 import {useIsFocused} from '@react-navigation/native';
-// import Search from '../workorder/search/Search';
 import Strings from '../../utils/Strings';
 import FileViewer from 'react-native-file-viewer';
 import {
@@ -24,8 +23,10 @@ import {
   FlexProps,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
-import Loader from '../../utils/Loader';
-import {getWorkorderAttachments} from '../../services/WorkOrderService';
+import Loader from '../../utils/Loader'; 
+import { PDF,APPLICATIONSLASH,TEXTPLAIN,SMALLIMAGE,SMALLVIDEO } from '../../utils/constants';
+//the code is required for api call
+// import {getWorkorderAttachments} from '../../services/WorkOrderService';
 import { getWorkOrderAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {LibraryCategories} from '../../utils/Values';
@@ -35,6 +36,9 @@ import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import moment from 'moment';
 import {FilterDate, PDFVIEW} from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
+import ImageFilled from  '../../assets/Images/image_filled.png';
+import DocFilled from '../../assets/Images/docfilled.png';
+import PdfIcon from '../../assets/Images/pdfIcon.png';
 
 const Library = ({route, navigation}) => {
   const isFocused = useIsFocused();
@@ -51,7 +55,6 @@ const Library = ({route, navigation}) => {
   const [yExpanded, setyExpanded] = React.useState(false);
   const [NotesExpanded, setNotesExpanded] = React.useState(false);
   const [loading, setLoading] = React.useState(true);
-  const [search, setSearch] = React.useState('');
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
   const [imageindex, setImageindex] = React.useState(0);
@@ -101,9 +104,7 @@ const Library = ({route, navigation}) => {
         break;
     }
   };
-  const searchFilterFunction = text => {
-    setSearch(text);
-  };
+
 
   const showPdfFun = async data => {
     /** the below code is required for document viewer API its necessary*/
@@ -132,7 +133,7 @@ const Library = ({route, navigation}) => {
     //       .catch(error => {});
     //   }
     // }
-      if (data.file_type.includes('pdf')) {
+      if (data.file_type.includes(PDF)) {
         SubNavigation({
           to: PDFVIEW,
           params: {
@@ -151,8 +152,8 @@ const Library = ({route, navigation}) => {
   const getPreviousWorkorders = React.useCallback(async () => {
     setLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
-    const EWDateL = await getUserFromStorageAsync('EWDate');
-    const LSDateL = await getUserFromStorageAsync('LSDate');
+    const EWDateL = await getUserFromStorageAsync(Strings.EWWWDATE);
+    const LSDateL = await getUserFromStorageAsync(Strings.LASTDATE);
     let attachmentList = await getWorkOrderAttachments(route.params.sono); 
     const response = await workorderListAsync(
       user,
@@ -165,14 +166,14 @@ const Library = ({route, navigation}) => {
     /* above attachments variable is required when api is enabled */
     let galleryAttach = attachmentList?.filter(
       attachment =>
-        attachment.file_type?.includes('image') ||
-        attachment.file_type?.includes('video'),
+        attachment.file_type?.includes(SMALLIMAGE) ||
+        attachment.file_type?.includes(SMALLVIDEO),
     );
 
     let docAttach = attachmentList?.filter(
       attachment =>
-        attachment.file_type?.includes('application/') ||
-        attachment.file_type === 'text/plain',
+        attachment.file_type?.includes(APPLICATIONSLASH) ||
+        attachment.file_type === TEXTPLAIN,
     );
     setGalleryAttachments(galleryAttach);
     setDocAttachments(docAttach);
@@ -181,7 +182,6 @@ const Library = ({route, navigation}) => {
 
 
   React.useEffect(() => {
-    setSearch('');
     getPreviousWorkorders();
   }, [ getPreviousWorkorders, isFocused]);
 
@@ -197,7 +197,7 @@ const Library = ({route, navigation}) => {
   }
 
   const NavigateToImage = (it, index) => {
-    if (it.file_type?.startsWith('application/')) {
+    if (it.file_type?.startsWith(APPLICATIONSLASH)) {
       showPdfFun(it);
     } else {
       setImageModalVisible(true);
@@ -216,58 +216,8 @@ const Library = ({route, navigation}) => {
   return (
     <View style={LibraryStyles.mainView}>
       <View style={LibraryStyles.subView} />
-      {/* <Search
-        onChangeText={text => searchFilterFunction(text)}
-        placeholder={Strings.SEARCH}
-        value={search}
-        width={SearchDimensions.WIDTH}
-        height={SearchDimensions.HEIGHT39}
-        backgroundColor={Colors.searchbgColor}
-        inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
-        borderBottomWidth={2}
-        borderBottomColor={Colors.shadowColor}
-        isIconVisible={true}
-      /> */}
       {!loading ? (
         <ScrollView>
-          {/* <Collapse
-            isExpanded={!pExpanded}
-            onToggle={isExpanded => setpExpanded(isExpanded)}>
-            <CollapseHeader>
-              <TouchableOpacity
-                onPress={() => funExpand(LibraryCategories.PHOTOS)}
-                style={LibraryStyles.innerView}>
-                <View style={[LibraryStyles.mainIconTxt]}>
-                  <View style={[LibraryStyles.iconTxt]}>
-                    <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
-                      <Image
-                        source={require('../../assets/Images/recent.png')}
-                        style={LibraryStyles.forwardIcon}
-                      />
-                      <Text style={LibraryStyles.typeText}>
-                        {Strings.RECENTLYVIEWD}
-                      </Text>
-                    </View>
-                    <View>
-                      <Icon
-                        name={
-                          pExpanded === true
-                            ? IconNames.CHEVRONUPOUTLINE
-                            : IconNames.CHEVRONDOWN
-                        }
-                        size={IconSizes.SMALL}
-                        color={Colors.shadow}
-                        style={LibraryStyles.forwardIcon}
-                      />
-                    </View>
-                  </View>
-                </View>
-                <View style={LibraryStyles.borderLine} />
-              </TouchableOpacity>
-            </CollapseHeader>
-            <CollapseBody />
-          </Collapse> */}
-
           <Collapse
             isExpanded={GalleryExpanded}
             onToggle={isExpanded => setGalleryExpanded(isExpanded)}>
@@ -278,28 +228,15 @@ const Library = ({route, navigation}) => {
                   <View style={LibraryStyles.iconTxt}>
                     <View style={styles.funLnline}>
                       <Image
-                        source={require('../../assets/Images/image_filled.png')}
+                        source={ImageFilled}
                         style={LibraryStyles.forwardIcon}
                       />
                       <Text style={LibraryStyles.typeText}>
                         {Strings.GALLERY} ({galleryAttachments?.length})
                       </Text>
                     </View>
-                    {/* <View>
-                      <Icon
-                        name={
-                          GalleryExpanded === true
-                            ? IconNames.CHEVRONUPOUTLINE
-                            : IconNames.CHEVRONDOWN
-                        }
-                        size={IconSizes.SMALL}
-                        color={Colors.shadow}
-                        style={LibraryStyles.forwardIcon}
-                      />
-                    </View> */}
                   </View>
                 </View>
-                {/* <View style={LibraryStyles.borderLine} /> */}
               </TouchableOpacity>
             </CollapseHeader>
             <CollapseBody>
@@ -317,13 +254,12 @@ const Library = ({route, navigation}) => {
                               <Image
                                 key={data.id}
                                 source={
-                                  data?.thumbnail.includes('base64')
+                                  data?.thumbnail.includes(Strings.BASE64)
                                     ? {uri: data?.thumbnail}
                                     : {
                                         uri: `data:${data.file_type};base64,${data.thumbnail}`,
                                       }
                                 }
-                                // source={{uri: data.thumbnail}}
                                 style={Workorderstyles.mediaImageStyle}
                               />
                             </TouchableOpacity>
@@ -348,7 +284,7 @@ const Library = ({route, navigation}) => {
                                 onPress={() => NavigateToImage(it, index)}>
                                 <Image
                                   source={
-                                    it?.thumbnail.includes('base64')
+                                    it?.thumbnail.includes(Strings.BASE64)
                                       ? {uri: it?.thumbnail}
                                       : {
                                           uri: `data:${it.file_type};base64,${it.thumbnail}`,
@@ -390,29 +326,16 @@ const Library = ({route, navigation}) => {
                   <View style={LibraryStyles.iconTxt}>
                     <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
                       <Image
-                        source={require('../../assets/Images/docfilled.png')}
+                        source={DocFilled}
                         style={LibraryStyles.forwardIcon}
                       />
                       <Text style={LibraryStyles.typeText}>
                         {Strings.DOCUMENTS} ({docAttachments?.length})
                       </Text>
                     </View>
-                    {/* <View>
-                      <Icon
-                        name={
-                          dExpanded === true
-                            ? IconNames.CHEVRONUPOUTLINE
-                            : IconNames.CHEVRONDOWN
-                        }
-                        size={IconSizes.SMALL}
-                        color={Colors.shadow}
-                        style={LibraryStyles.forwardIcon}
-                      />
-                    </View> */}
                   </View>
                 </View>
               </TouchableOpacity>
-              {/* <View style={LibraryStyles.borderLine} /> */}
             </CollapseHeader>
             <CollapseBody>
               <View style={Workorderstyles.newViewTop}>
@@ -427,7 +350,7 @@ const Library = ({route, navigation}) => {
                             <TouchableOpacity
                               onPress={() => NavigateToImage(data, index)}>
                               <Image
-                                source={require('../../assets/Images/pdfIcon.png')}
+                                source={PdfIcon}
                                 style={Workorderstyles.mediaImageStyle}
                               />
                             </TouchableOpacity>
@@ -465,7 +388,7 @@ const Library = ({route, navigation}) => {
                         onPress={() => setimageViewExpanded(false)}
                         style={Workorderstyles.newView}>
                         <Icon
-                          name="chevron-up-outline"
+                          name={Strings.UPARROW}
                           size={IconSizes.MEDIUM}
                           color={Colors.black2}
                           style={Workorderstyles.imgLstIcon}
@@ -499,5 +422,5 @@ const Library = ({route, navigation}) => {
 export default Library;
 
 const styles = StyleSheet.create({
-  funLnline: {flexDirection: 'row'},
+  funLnline: {flexDirection: FlexProps.DIRECTIONROW},
 });
