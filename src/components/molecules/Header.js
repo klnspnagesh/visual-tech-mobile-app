@@ -95,7 +95,7 @@ const Header = ({
         }}>
         <CustomIcon
           imageUrl={GlobalSearchIcon}
-          imageStyle={{height: 23, width: 23}}
+          imageStyle={{height: IconHeight, width: IconWidth}}
         />
       </TouchableOpacity>
     );
@@ -117,7 +117,7 @@ const Header = ({
               <View style={{}}>
                 <CustomIcon
                   imageUrl={SettingsIcon}
-                  imageStyle={{height: 26, width: 26}}
+                  imageStyle={{height: IconHeight, width: IconWidth}}
                 />
               </View>
             </TouchableOpacity>

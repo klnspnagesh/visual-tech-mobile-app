@@ -6,6 +6,10 @@ import {
   FlexProps,
   JustifyContentProps,
   SearchDimensions,
+  increaseFontSize,
+  FontsValues,
+  increaseIconSize,
+  IconSizes,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {Varaitions} from '../../../utils/constants';
@@ -27,30 +31,30 @@ export const FilterStyles = StyleSheet.create({
     paddingRight: 8,
     fontFamily: FontsFamily.SOFIAPROBOLD,
   },
-  txtStyle: {
+  txtStyle: fontSize => ({
     color: Colors.black3,
-    fontSize: 12,
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     paddingLeft: 3,
     paddingRight: 8,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-  },
-  IconStyle: {
-    width: 22,
-    height: 20,
+  }),
+  IconStyle: iconSize => ({
+    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
     marginTop: 2,
     resizeMode: AttachmentDimensions.RESIZEMODE,
-  },
-  calenderIconStyle: {
-    width: 18,
-    height: 18,
+  }),
+  calenderIconStyle: iconSize => ({
+    width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+    height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
     resizeMode: AttachmentDimensions.RESIZEMODE,
-  },
-  filterIconStyle: {
-    width: 15,
-    height: 15,
+  }),
+  filterIconStyle: iconSize => ({
+    width: increaseIconSize(IconSizes.LITTLESMALL, iconSize),
+    height: increaseIconSize(IconSizes.LITTLESMALL, iconSize),
     marginTop: 2,
     resizeMode: AttachmentDimensions.RESIZEMODE,
-  },
+  }),
   filterViewStatus: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,

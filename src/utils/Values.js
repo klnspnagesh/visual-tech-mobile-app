@@ -13,12 +13,29 @@ export let FontsValues = {
   lARGE: 22,
   EXTRALARGE: 23,
   FONTSIZE24: 24,
-  FONTSIZE30: 30,
 };
 
 export const updateFontsValues = updatedValues => {
   console.log(FontsValues, 'FontsValues', updatedValues);
   FontsValues = {...updatedValues};
+};
+
+export const increaseFontSize = (currentSize, increaseSize) => {
+  console.log(increaseSize, 'increasedFontSize');
+  // Find the current font size
+  const currentFontSize = Object.values(FontsValues).find(
+    size => size === currentSize,
+  );
+
+  if (currentFontSize !== undefined) {
+    // Increase the font size by 2 points
+    const increasedFontSize = currentFontSize + increaseSize;
+
+    return increasedFontSize;
+  } else {
+    // Font size not found, return undefined or handle error accordingly
+    return undefined;
+  }
 };
 
 export const FontsFamily = {
@@ -62,12 +79,16 @@ export const LettersSpacing = {
 };
 
 export const IconSizes = {
+  TINY: 11,
+  LITTLESMALL: 15,
   VERYSMALL: 16,
   SEMISMALL: 18,
   SMALL: 20,
   SMALL2: 14,
   MEDIUM: 22,
+  SEMILARGE: 23,
   LARGE: 25,
+  LITTLELARGE: 26,
   EXTRAL: 28,
   MEDIUMLARGE: 30,
   MEDIUMSMALLLARGE: 33,

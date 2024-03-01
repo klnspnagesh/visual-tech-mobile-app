@@ -1,31 +1,45 @@
-// FontSizeContext.js
 import React, {createContext, useContext, useState} from 'react';
-import {FontsValues, updateFontsValues} from '../utils/Values';
+import {
+  getUserFromStorageAsync,
+  saveUserInLocalStorageAsync,
+} from '../services/LocalStorage';
 
 const FontSizeContext = createContext();
 
 export const useFontSize = () => useContext(FontSizeContext);
 
 export const FontSizeProvider = ({children}) => {
-  const [fontSize, setFontSize] = useState(FontsValues); // Initial font size
+  const [fontSize, setFontSize] = useState(0); // Initial font size
   const [iconSize, setIconSize] = useState(0); // Initial font size
-  const updateFontSize = () => {
-    const updatedValues = {};
-    for (const key in FontsValues) {
-      updatedValues[key] = FontsValues[key] + 2;
+
+  const getPreviousSizes = async () => {
+    const fontSizeAsync = await getUserFromStorageAsync('FontSize');
+    const iconSizeAsync = await getUserFromStorageAsync('IconSize');
+    if (fontSizeAsync !== undefined) {
+      setFontSize(fontSizeAsync);
     }
-    updateFontsValues(updatedValues);
-    setFontSize(prevValues => {
-      return {...prevValues, ...updatedValues};
-    });
+    if (iconSizeAsync !== undefined) {
+      setIconSize(iconSizeAsync);
+    }
   };
 
-  const updateIconSize = newSize => {
+  React.useEffect(() => {
+    getPreviousSizes();
+  }, []);
+
+  const updateFontSize = async newSize => {
+    await saveUserInLocalStorageAsync(newSize, 'FontSize');
+    setFontSize(newSize);
+  };
+
+  const updateIconSize = async newSize => {
+    await saveUserInLocalStorageAsync(newSize, 'IconSize');
     setIconSize(newSize);
   };
 
   return (
-    <FontSizeContext.Provider value={{fontSize, updateFontSize}}>
+    <FontSizeContext.Provider
+      value={{fontSize, updateFontSize, iconSize, updateIconSize}}>
       {children}
     </FontSizeContext.Provider>
   );

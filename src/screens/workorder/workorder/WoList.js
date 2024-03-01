@@ -30,17 +30,23 @@ import Colors from '../../../utils/Colors';
 import {WoListImageModal} from '../../workorder/modals/wolistimagemodal/WoListImageModal';
 import CustomerModal from '../../workorder/modals/customermodal/CustomerModal';
 import Strings from '../../../utils/Strings';
-import {FontsValues, IconSizes, YEARMONTHDATE} from '../../../utils/Values';
+import {
+  FontsValues,
+  IconSizes,
+  YEARMONTHDATE,
+  increaseIconSize,
+} from '../../../utils/Values';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import TagNameModal from '../modals/tagdeletemodal/TagNameModal';
 import TagItems from './tags/TagItems';
 import FileViewer from 'react-native-file-viewer';
 import WoListAttachments from './WoListAttachments';
 import {HandleModeChange} from '../../../utils/OrientationChange';
-import {useFonts} from '../../../components/FontSizeContext';
+import {useFontSize, useFonts} from '../../../components/FontSizeContext';
 import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
 
 const WoList = ({item, params, navigation}) => {
+  const {fontSize, iconSize} = useFontSize();
   const CustNo = item?.Customer?.id;
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
   const [tagViewExpanded, settagViewExpanded] = React.useState(false);
@@ -78,13 +84,13 @@ const WoList = ({item, params, navigation}) => {
   };
   const statusTxtStyle = () => {
     if (item.status === Status.COMPLETED) {
-      return Workorderstyles.statusCompletedtxt;
+      return Workorderstyles.statusCompletedtxt(fontSize);
     } else if (item.status === Status.IN_PROGRESS) {
-      return Workorderstyles.statusInProgresstxt;
+      return Workorderstyles.statusInProgresstxt(fontSize);
     } else if (item.status === Status.TO_DO) {
-      return Workorderstyles.statusToDotxt;
+      return Workorderstyles.statusToDotxt(fontSize);
     } else {
-      return Workorderstyles.statusHoldtxt;
+      return Workorderstyles.statusHoldtxt(fontSize);
     }
   };
 
@@ -189,15 +195,14 @@ const WoList = ({item, params, navigation}) => {
           })
         }>
         <View key={item.id}>
-          <View style={Workorderstyles.woView(orientation)}>
+          <View style={Workorderstyles.woView}>
             <TouchableOpacity
               style={Workorderstyles.woCustNameMainView}
               onPress={() => setwoViewExpanded(!woViewExpanded)}>
               <View style={Workorderstyles.iconandWoNameView}>
                 <View>
                   <CustomText
-                    txtStyle={Workorderstyles.woNameText}
-                    fontSize={FontsValues.MEDIUM}
+                    txtStyle={Workorderstyles.woNameText(fontSize)}
                     text={Strings.WORKORDERNAME + item?.id}
                   />
                 </View>
@@ -226,7 +231,7 @@ const WoList = ({item, params, navigation}) => {
                         ? require('../../../assets/Images/chevron_rounded_main.png')
                         : require('../../../assets/Images/chevron_rounded_main2.png')
                     }
-                    style={Workorderstyles.unCollapseIconFigma}
+                    style={Workorderstyles.unCollapseIconFigma(iconSize)}
                   />
                 </TouchableOpacity>
               </View>
@@ -247,9 +252,8 @@ const WoList = ({item, params, navigation}) => {
                     });
                   }}>
                   <CustomText
-                    txtStyle={Workorderstyles.customerText}
+                    txtStyle={Workorderstyles.customerText(fontSize)}
                     text={item?.Customer?.name}
-                    fontSize={FontsValues.SMALL}
                     numberOfLines={1}
                   />
                   {/* <Text numberOfLines={1} style={Workorderstyles.customerText}>
@@ -260,18 +264,14 @@ const WoList = ({item, params, navigation}) => {
 
               <View>
                 <View style={statusStyles()}>
-                  <CustomText
-                    txtStyle={statusTxtStyle()}
-                    text={item?.status}
-                    fontSize={FontsValues.VERYSMALL}
-                  />
+                  <CustomText txtStyle={statusTxtStyle()} text={item?.status} />
                 </View>
               </View>
             </View>
 
             <View style={Workorderstyles.addressView}>
               <CustomText
-                txtStyle={Workorderstyles.reqDate}
+                txtStyle={Workorderstyles.reqDate(fontSize)}
                 text={`${
                   item?.Customer?.address?.street_1
                     ? `${item.Customer.address.street_1}, `
@@ -289,7 +289,6 @@ const WoList = ({item, params, navigation}) => {
                     ? `${item.Customer.address.zip}`
                     : ''
                 }`}
-                fontSize={FontsValues.SMALL}
               />
               {/* <Text style={Workorderstyles.reqDate}>
                 {' '}
@@ -311,8 +310,7 @@ const WoList = ({item, params, navigation}) => {
             <View style={Workorderstyles.statusMainView}>
               <View style={Workorderstyles.reqDate}>
                 <CustomText
-                  txtStyle={Workorderstyles.reqDate}
-                  fontSize={FontsValues.SMALL}
+                  txtStyle={Workorderstyles.reqDate(fontSize)}
                   text={moment(item.request_date).format(
                     'h:mm A [on] MM/DD/YY',
                   )}
@@ -324,7 +322,7 @@ const WoList = ({item, params, navigation}) => {
                   <TouchableOpacity>
                     <Image
                       source={require('../../../assets/Images/User_main_fill.png')}
-                      style={Workorderstyles.personIconFigma}
+                      style={Workorderstyles.personIconFigma(iconSize)}
                     />
                   </TouchableOpacity>
                 ) : (
@@ -346,7 +344,7 @@ const WoList = ({item, params, navigation}) => {
                     /> */}
                     <Image
                       source={require('../../../assets/Images/User_main_fill.png')}
-                      style={Workorderstyles.personIconFigma}
+                      style={Workorderstyles.personIconFigma(iconSize)}
                     />
                   </TouchableOpacity>
                 )}
@@ -359,7 +357,7 @@ const WoList = ({item, params, navigation}) => {
                     }>
                     <Image
                       source={require('../../../assets/Images/location_main.png')}
-                      style={Workorderstyles.locationIconFigma}
+                      style={Workorderstyles.locationIconFigma(iconSize)}
                     />
                   </TouchableOpacity>
                 ) : (
@@ -373,7 +371,7 @@ const WoList = ({item, params, navigation}) => {
 
                     <Image
                       source={require('../../../assets/Images/Navigation-Button.png')}
-                      style={Workorderstyles.locationIconFigma}
+                      style={Workorderstyles.locationIconFigma(iconSize)}
                     />
                   </TouchableOpacity>
                 )}
@@ -386,7 +384,7 @@ const WoList = ({item, params, navigation}) => {
                   /> */}
                   <Image
                     source={require('../../../assets/Images/share.png')}
-                    style={Workorderstyles.shareIconFigma}
+                    style={Workorderstyles.shareIconFigma(iconSize)}
                   />
                 </TouchableOpacity>
               </View>
@@ -408,7 +406,7 @@ const WoList = ({item, params, navigation}) => {
                     <TouchableOpacity onPress={() => settagViewExpanded(true)}>
                       <Image
                         source={require('../../../assets/Images/elipsehorizontal.png')}
-                        style={Workorderstyles.threedots}
+                        style={Workorderstyles.threedots(iconSize)}
                       />
                     </TouchableOpacity>
                   )}
@@ -435,7 +433,10 @@ const WoList = ({item, params, navigation}) => {
                             onPress={() => settagViewExpanded(false)}>
                             <Icon
                               name="chevron-up-outline"
-                              size={IconSizes.MEDIUM}
+                              size={increaseIconSize(
+                                IconSizes.MEDIUM,
+                                iconSize,
+                              )}
                               color={Colors.black2}
                               style={Workorderstyles.ChevronupIcon}
                             />
@@ -467,11 +468,10 @@ const WoList = ({item, params, navigation}) => {
                     <View style={Workorderstyles.woEqipLibInsideView}>
                       <Image
                         source={require('../../../assets/Images/wrench.png')}
-                        style={Workorderstyles.wrenchIconstyle}
+                        style={Workorderstyles.wrenchIconstyle(iconSize)}
                       />
                       <CustomText
-                        txtStyle={Workorderstyles.WoEquipLibText}
-                        fontSize={FontsValues.SMALL}
+                        txtStyle={Workorderstyles.WoEquipLibText(fontSize)}
                         text={`${Strings.WORKFLOW}${
                           item?.workflow_count > 1 || item?.workflow_count < 1
                             ? ''
@@ -507,11 +507,11 @@ const WoList = ({item, params, navigation}) => {
                     <View style={Workorderstyles.woEqipLibInsideView}>
                       <Image
                         source={require('../../../assets/Images/Vector.png')}
-                        style={Workorderstyles.eqptIconStyle}
+                        style={Workorderstyles.eqptIconStyle(iconSize)}
                       />
                       <View>
                         <CustomText
-                          txtStyle={Workorderstyles.WoEquipLibText}
+                          txtStyle={Workorderstyles.WoEquipLibText(fontSize)}
                           text={`Equipment (${item?.equipment_count})`}
                         />
                       </View>
@@ -538,11 +538,11 @@ const WoList = ({item, params, navigation}) => {
                     <View style={Workorderstyles.woEqipLibInsideView}>
                       <Image
                         source={require('../../../assets/Images/Library.png')}
-                        style={Workorderstyles.libraryIcon}
+                        style={Workorderstyles.libraryIcon(iconSize)}
                       />
 
                       <CustomText
-                        txtStyle={Workorderstyles.WoEquipLibText}
+                        txtStyle={Workorderstyles.WoEquipLibText(fontSize)}
                         text={`${Strings.LIBRARY} (${item.library_count})`}
                       />
                     </View>
@@ -551,7 +551,7 @@ const WoList = ({item, params, navigation}) => {
 
                 <View style={Workorderstyles.descriptionView}>
                   <CustomText
-                    txtStyle={Workorderstyles.reqDate}
+                    txtStyle={Workorderstyles.reqDate(fontSize)}
                     text={item.description}
                   />
                 </View>
@@ -576,7 +576,7 @@ const WoList = ({item, params, navigation}) => {
                           onPress={() => setimageViewExpanded(true)}>
                           <Image
                             source={require('../../../assets/Images/elipsehorizontal.png')}
-                            style={Workorderstyles.imgthreedots}
+                            style={Workorderstyles.imgthreedots(iconSize)}
                           />
                         </TouchableOpacity>
                       )}
@@ -605,7 +605,7 @@ const WoList = ({item, params, navigation}) => {
                                           uri: `data:${it.file_type};base64,${it.thumbnail}`,
                                         }
                                   }
-                                  style={Workorderstyles.imageStyle}
+                                  style={Workorderstyles.imageStyle(iconSize)}
                                 />
                               </TouchableOpacity>
                             </View>

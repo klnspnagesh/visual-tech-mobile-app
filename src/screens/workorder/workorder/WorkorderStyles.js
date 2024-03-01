@@ -16,6 +16,7 @@ import {
 import {WINDOWWIDTH} from '../../../utils/constants';
 import Strings from '../../../utils/Strings';
 console.log(FontsValues, 'FontsValuesssssss');
+
 const Workorderstyles = StyleSheet.create({
   mainView: {
     flex: 1,
@@ -151,43 +152,43 @@ const Workorderstyles = StyleSheet.create({
     borderRadius: 10,
     paddingRight: 5,
   }),
-  woNameText: {
-    fontSize: FontsValues.MEDIUM,
+  woNameText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.black2,
     letterSpacing: LettersSpacing.NORMAL,
     marginLeft: 3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-  },
-  customerText: {
-    fontSize: FontsValues.SMALL,
+  }),
+  customerText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.LibText,
     letterSpacing: LettersSpacing.NORMAL,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     // borderBottomWidth: 1,
     // borderBottomColor: Colors.blue7,
-  },
-  reqDate: {
+  }),
+  reqDate: fontSize => ({
     marginRight: 10,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.SMALL,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: LettersSpacing.NORMAL,
     color: Colors.Icon_black,
-  },
-  addresstext: {
+  }),
+  addresstext: fontSize => ({
     marginRight: 10,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.SMALL,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: LettersSpacing.NORMAL,
     color: '#0045E8',
     textDecorationLine: 'underline',
-  },
-  noaddresstext: {
+  }),
+  noaddresstext: fontSize => ({
     marginRight: 10,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.SMALL,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: LettersSpacing.NORMAL,
     color: Colors.Icon_black,
-  },
+  }),
   reqDateView: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignSelf: alignProps.ITEMSCENTER,
@@ -255,13 +256,13 @@ const Workorderstyles = StyleSheet.create({
     letterSpacing: LettersSpacing.MEDIUM,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
   },
-  WoEquipLibText: {
+  WoEquipLibText: fontSize => ({
     textDecorationLine: 'underline',
     marginTop: 2,
-    fontSize: FontsValues.SMALL,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.LibText,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-  },
+  }),
   imgLstIcon: {marginTop: 28, marginLeft: 5},
   iconStyle: {marginRight: 2},
   woEqipLibInsideView: {
@@ -313,72 +314,71 @@ const Workorderstyles = StyleSheet.create({
     borderRadius: 5,
     width: 80,
   },
-  statusCompletedtxt: {
+  statusCompletedtxt: fontSize => ({
     color: Colors.cmptdStatustxt,
-    fontSize: FontsValues.VERYSMALL,
+    fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     letterSpacing: LettersSpacing.EMTIGHT,
     fontWeight: FontWeight.BOLD,
-  },
-  statusInProgresstxt: {
+  }),
+  statusInProgresstxt: fontSize => ({
     color: Colors.inprgsStatustxt,
-    fontSize: FontsValues.VERYSMALL,
+    fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     letterSpacing: LettersSpacing.EMTIGHT,
     fontWeight: FontWeight.BOLD,
-  },
-  statusToDotxt: {
+  }),
+  statusToDotxt: fontSize => ({
     color: Colors.blue7,
-    fontSize: FontsValues.VERYSMALL,
+    fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     letterSpacing: LettersSpacing.EMTIGHT,
     fontWeight: FontWeight.BOLD,
-  },
-  statusHoldtxt: {
+  }),
+  statusHoldtxt: fontSize => ({
     color: Colors.red,
-    fontSize: FontsValues.VERYSMALL,
+    fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     letterSpacing: LettersSpacing.EMTIGHT,
     fontWeight: FontWeight.BOLD,
-  },
+  }),
   threedots: {
     marginLeft: 5,
     height: 23,
     width: 23,
     marginTop: 6,
   },
-  personIconFigma: {
-    width: IconSizes.ICONFIGMA,
-    height: IconSizes.ICONFIGMA,
+  personIconFigma: iconSize => ({
+    width: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
+    height: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
 
     // flex: 0,
     // flexGrow: 0,
     // right: '50.88%',
-  },
-  locationIconFigma: {
-    width: IconSizes.ICONFIGMA,
-    height: IconSizes.ICONFIGMA,
+  }),
+  locationIconFigma: iconSize => ({
+    width: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
+    height: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
 
     // flex: 0,
     // flexGrow: 0,
     // right: '50.88%',
-  },
-  shareIconFigma: {
-    width: IconSizes.ICONFIGMA,
-    height: IconSizes.ICONFIGMA,
+  }),
+  shareIconFigma: iconSize => ({
+    width: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
+    height: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
 
     // flex: 0,
     // flexGrow: 0,
     // right: '50.88%',
-  },
-  unCollapseIconFigma: {
-    width: 16,
-    height: 16,
-
+  }),
+  unCollapseIconFigma: iconSize => ({
+    width: increaseIconSize(16, iconSize),
+    height: increaseIconSize(16, iconSize),
     flex: 0,
     flexGrow: 0,
     right: '3.88%',
-  },
+  }),
   location: {
     height: 22,
     width: 18,
@@ -406,21 +406,21 @@ const Workorderstyles = StyleSheet.create({
     width: 23,
     marginTop: 26,
   },
-  imgthreedots: {
+  imgthreedots: iconSize => ({
     marginLeft: 2,
-    height: 20,
-    width: 20,
+    height: increaseIconSize(20, iconSize),
+    width: increaseIconSize(20, iconSize),
     marginTop: 26,
-  },
+  }),
   mediaimgthreedots: {
     height: 20,
     width: 20,
   },
-  wrenchIconstyle: {
-    height: 23,
-    width: 23,
+  wrenchIconstyle: iconSize => ({
+    height: increaseIconSize(IconSizes.SEMILARGE, iconSize),
+    width: increaseIconSize(IconSizes.SEMILARGE, iconSize),
     marginRight: 2,
-  },
+  }),
   headerStyle: {
     width: '95%',
     height: 50,
@@ -428,21 +428,21 @@ const Workorderstyles = StyleSheet.create({
     alignSelf: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  eqptIconStyle: {
-    height: 18,
-    width: 22,
+  eqptIconStyle: iconSize => ({
+    height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
     marginTop: 2,
-  },
+  }),
   apiImage: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     flexWrap: 'wrap',
   },
-  libraryIcon: {
-    height: 22,
-    width: 11,
+  libraryIcon: iconSize => ({
+    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    width: increaseIconSize(IconSizes.TINY, iconSize),
     marginRight: 3,
-  },
+  }),
   imageLeft: {padding: 2},
   mediaimageLeft: {paddingHorizontal: 4, paddingVertical: 2},
   imagesView: {
@@ -451,11 +451,11 @@ const Workorderstyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     // height:60
   },
-  imageStyle: {
-    height: 46.5,
-    width: 46.5,
+  imageStyle: iconSize => ({
+    height: increaseIconSize(46.5, iconSize),
+    width: increaseIconSize(46.5, iconSize),
     resizeMode: 'cover',
-  },
+  }),
   imageStyle2: {
     height: 64,
     width: 64,

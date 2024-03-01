@@ -20,13 +20,17 @@ import {
   FontsValues,
   IconSizes,
   SearchDimensions,
+  increaseFontSize,
+  increaseIconSize,
 } from '../../utils/Values';
 import {useIsFocused} from '@react-navigation/native';
 import NetInfo from '@react-native-community/netinfo';
 import SelectDateModal from './workorder/modals/SelectDateModal';
 import {FilterDate} from '../../utils/constants';
+import {useFontSize} from '../../components/FontSizeContext';
 
 const Workorder = ({navigation, route}) => {
+  const {fontSize, iconSize} = useFontSize();
   const [selectedStatus, setSelectedStatus] = useState([]);
   const [internetConnection, setinternetConnection] = React.useState(true);
   const [workOrderList, setWorkOrderList] = useState([]);
@@ -189,12 +193,12 @@ const Workorder = ({navigation, route}) => {
   return (
     <SafeAreaView style={Workorderstyles.mainView}>
       <Header
-        IconWidth={IconSizes.SMALL}
-        IconHeight={IconSizes.SMALL}
+        IconWidth={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
+        IconHeight={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
         headerText={Strings.WORKORDERS}
         headerStyle={Workorderstyles.headerStyle}
         textColor={Colors.shadow}
-        textSize={FontsValues.SEMILARGE}
+        textSize={increaseFontSize(FontsValues.SEMILARGE, fontSize)}
         navigation={navigation}
         loading={loading}
       />

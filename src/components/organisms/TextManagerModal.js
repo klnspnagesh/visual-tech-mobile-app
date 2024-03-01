@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
   View,
+  Image,
 } from 'react-native';
 import CustomText from '../atoms/CustomText';
 import CustomButton from '../atoms/CustomButton';
@@ -17,30 +18,31 @@ import {
   LettersSpacing,
   increaseFontSize,
   paddingValues,
-  updateFontsValues,
   FontsValues,
+  IconSizes,
+  increaseIconSize,
 } from '../../utils/Values';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
+import {useFontSize} from '../FontSizeContext';
+import {WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
 
 const TextManagerModal = ({handlePswdModal, handleModal, navigation, when}) => {
-  const handleIncrease = async () => {
-    const updatedValues = {};
-    for (const key in FontsValues) {
-      updatedValues[key] = FontsValues[key] + 2;
-    }
-    await saveUserInLocalStorageAsync(updatedValues, 'FontValues');
-    updateFontsValues(updatedValues); // Call the function to update FontsValues
+  const {fontSize, iconSize, updateFontSize, updateIconSize} = useFontSize();
+
+  const handleIncreaseFont = () => {
+    updateFontSize(fontSize + 2);
   };
 
-  const handleDecrease = async () => {
-    // Update font size here
-    const updatedValues = {};
-    for (const key in FontsValues) {
-      updatedValues[key] = FontsValues[key] - 2;
-    }
-    await saveUserInLocalStorageAsync(updatedValues, 'FontValues');
-    updateFontsValues(updatedValues);
+  const handleIncreaseIcon = () => {
+    updateIconSize(iconSize + 2);
+  };
+
+  const handleDecreaseFont = () => {
+    updateFontSize(fontSize - 2);
+  };
+
+  const handleDecreaseIcon = () => {
+    updateIconSize(iconSize - 2);
   };
 
   return (
@@ -69,28 +71,104 @@ const TextManagerModal = ({handlePswdModal, handleModal, navigation, when}) => {
                     />
                   </View>
                 </View>
-                <View style={styles.viewTxt}>
-                  <CustomText
-                    txtStyle={styles.textdesc}
-                    text={'Change Text Size'}
-                  />
+                <View style={styles.middleView}>
+                  <View style={styles.viewTxt}>
+                    <CustomText
+                      txtStyle={styles.textdesc}
+                      text={'How large do you want the text to be?'}
+                    />
+                  </View>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      width: '70%',
+                      alignSelf: 'center',
+                      alignItems: 'center',
+                      justifyContent: 'space-around',
+                    }}>
+                    <View>
+                      <CustomButton
+                        btnStyle={styles.customButton}
+                        IconUrl={require('../../assets/Images/Arrow_drop_up.png')}
+                        text={'Larger'}
+                        textStyle={styles.buttonText}
+                        onClick={handleIncreaseFont}
+                      />
+                    </View>
+                    <View>
+                      <Text style={styles.letterView(fontSize)}>A</Text>
+                    </View>
+                    <View>
+                      <CustomButton
+                        btnStyle={styles.customButton}
+                        IconUrl={require('../../assets/Images/Arrow_drop_down.png')}
+                        text={'Smaller'}
+                        textStyle={styles.buttonText}
+                        onClick={handleDecreaseFont}
+                      />
+                    </View>
+                  </View>
+                  <View style={styles.viewTxt}>
+                    <CustomText
+                      txtStyle={styles.textdesc}
+                      text={'How large do you want the icons to be?'}
+                    />
+                  </View>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      width: '70%',
+                      alignSelf: 'center',
+                      alignItems: 'center',
+                      justifyContent: 'space-around',
+                    }}>
+                    <View>
+                      <CustomButton
+                        btnStyle={styles.customButton}
+                        IconUrl={require('../../assets/Images/Arrow_drop_up.png')}
+                        text={'Larger'}
+                        textStyle={styles.buttonText}
+                        onClick={handleIncreaseIcon}
+                      />
+                    </View>
+                    <View>
+                      <Image
+                        source={require('../../assets/Images/SpacingFrame.png')}
+                        style={styles.iconSizeStyle(iconSize)}
+                      />
+                    </View>
+                    <View>
+                      <CustomButton
+                        btnStyle={styles.customButton}
+                        IconUrl={require('../../assets/Images/Arrow_drop_down.png')}
+                        text={'Smaller'}
+                        textStyle={styles.buttonText}
+                        onClick={handleDecreaseIcon}
+                      />
+                    </View>
+                  </View>
                 </View>
-
-                <View>
-                  <CustomButton
-                    btnStyle={styles.customButton}
-                    text={'Increasse'}
-                    textStyle={styles.buttonText}
-                    onClick={handleIncrease}
-                  />
-                </View>
-                <View>
-                  <CustomButton
-                    btnStyle={styles.customButton}
-                    text={'Decrease'}
-                    textStyle={styles.buttonText}
-                    onClick={handleDecrease}
-                  />
+                <View style={styles.footerView}>
+                  <View>
+                    <CustomButton
+                      btnStyle={styles.customBtn}
+                      IconUrl={require('../../assets/Images/AddMain.png')}
+                      text={'Cancel'}
+                      iconStyle={styles.iconStyle}
+                      textStyle={styles.buttonText}
+                      onClick={handlePswdModal}
+                    />
+                  </View>
+                  <View>
+                    <CustomButton
+                      btnStyle={styles.customBtn}
+                      IconUrl={require('../../assets/Images/save.png')}
+                      text={'Save'}
+                      iconStyle={styles.iconSaveStyle}
+                      textStyle={styles.buttonText}
+                      onClick={handlePswdModal}
+                    />
+                  </View>
                 </View>
               </View>
             </TouchableWithoutFeedback>
@@ -110,20 +188,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: Colors.modalbgColor,
   },
-  headertext: fontSize => ({
+  headertext: {
     letterSpacing: LettersSpacing.EMSMALLWide,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
-    paddingTop: 5,
     textAlign: 'center',
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-  }),
+    fontSize: FontsValues.MEDIUM,
+  },
   pswdmodalView: {
-    margin: 20,
     backgroundColor: Colors.white,
-    height: ChangePswdModal.HEIGHT,
+    height: (WINDOWHEIGHT * 30) / 100,
     width: ChangePswdModal.WIDTH,
     borderRadius: 10,
+    justifyContent: 'space-around',
   },
   textdesc: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -131,12 +208,21 @@ const styles = StyleSheet.create({
     color: Colors.black3,
   },
   viewTxt: {
-    padding: paddingValues.PADDING_10,
+    alignSelf: 'center',
   },
   headerView: {
     flexDirection: 'row',
-    flex: 1,
+    height: '10%',
+    width: '100%',
     justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 15,
+  },
+  footerView: {
+    flexDirection: 'row',
+    height: '20%',
+    width: '100%',
+    justifyContent: 'space-around',
     alignItems: 'center',
     paddingHorizontal: 10,
   },
@@ -146,19 +232,36 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   customButton: {
-    width: '90%',
+    flexDirection: 'row',
+    width: 90,
     alignSelf: 'center',
-    backgroundColor: Colors.blue7,
+    backgroundColor: Colors.inptContainerColor,
     height: 40,
     justifyContent: 'center',
     alignItems: 'center',
     borderRadius: 8,
+    borderWidth: 1,
+    borderColor: Colors.black,
+    paddingRight: 5,
+  },
+  customBtn: {
+    flexDirection: 'row',
+    width: (WINDOWWIDTH * 40) / 100,
+    alignSelf: 'center',
+    backgroundColor: Colors.inptContainerColor,
+    height: 40,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: Colors.black,
   },
   buttonText: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    color: Colors.white,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    color: Colors.black,
     letterSpacing: LettersSpacing.EMWIDER,
-    textTransform: 'uppercase',
+    fontSize: FontsValues.SMALL,
+    paddingLeft: 10,
   },
   iconViewupdate: {
     backgroundColor: '#d2d6d3',
@@ -167,5 +270,28 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  letterView: fontSize => ({
+    color: Colors.black,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+  }),
+  iconSizeStyle: iconSize => ({
+    width: increaseIconSize(IconSizes.SIZE30, iconSize),
+    height: increaseIconSize(IconSizes.SIZE30, iconSize),
+  }),
+  middleView: {
+    height: '60%',
+    width: '100%',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+  },
+  iconStyle: {
+    tintColor: Colors.black,
+    transform: [{rotate: '45deg'}],
+  },
+  iconSaveStyle: {
+    tintColor: Colors.black,
+    width: 20,
+    height: 20,
   },
 });
