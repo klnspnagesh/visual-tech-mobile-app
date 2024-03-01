@@ -65,8 +65,9 @@ const Loginstyles = StyleSheet.create({
     fontSize: FontsValues.FONTSIZE24,
     color: Colors.black2,
     fontFamily: FontsFamily.ROBOTO,
-    lineHeight: 34,
-    fontWeight:'400'
+    lineHeight: 28,
+    fontWeight:'400',
+    letterSpacing:1
   },
   signinbutton: {
     marginTop: 20,
@@ -81,12 +82,16 @@ const Loginstyles = StyleSheet.create({
     letterSpacing: LettersSpacing.NORMAL,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
   },
+
   signintocontinue: {
-    fontSize: FontsValues.MEDIUM,
+    fontSize: FontsValues.SMALL,
     color: Colors.gray_7,
     letterSpacing: LettersSpacing.NORMAL,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: FontsFamily.ROBOTO,
+    lineHeight: 16,
+    fontWeight:'400'
   },
+
   inputStyle: {
     paddingVertical: 0,
     paddingHorizontal: 0,
@@ -141,7 +146,7 @@ const Loginstyles = StyleSheet.create({
     marginTop:
       orientation === Varaitions.LANDSCAPE
         ? UpdateAppModal.MARGINTOP8
-        : '5%',
+        : '16%',
   }),
   logoContainer: orientation => ({
     backgroundColor: Colors.blue7,
@@ -200,7 +205,7 @@ const Loginstyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   copyrightView: {
-    marginTop: UpdateAppModal.MARGINTOP45,
+    marginTop: '49%',
   },
   pinforgot: {
     marginTop: 10,
@@ -285,5 +290,25 @@ const Loginstyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontStyle: FontStyle.NORMAL,
   }),
+
+  Welcome_view:{
+    alignSelf:'center'
+  },
+  Service:{
+    display: 'flex',
+    justifyContent: 'center',
+    alignSelf:'center',
+    position:'absolute',
+    bottom:45
+  },
+
+  COPYRIGHT_TEXT: {
+    textAlign: alignProps.ITEMSCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontStyle: FontStyle.NORMAL,
+    color: Colors.grey12,
+  },
+
 });
 export default Loginstyles;

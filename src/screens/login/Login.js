@@ -259,6 +259,8 @@ const Login = ({navigation, EsLintIssues}) => {
         <View style={LoginStyles.container}>
           <LoginHeader />
           <View style={LoginStyles.bodyContainer}>
+
+            <View style={LoginStyles.Welcome_view}>
             <CustomText
               txtStyle={LoginStyles.welcomeText}
               text={Strings.WELCOME}
@@ -267,6 +269,8 @@ const Login = ({navigation, EsLintIssues}) => {
               txtStyle={LoginStyles.signintocontinue}
               text={Strings.SIGININTOCONTINUE}
             />
+            </View>
+           
             <View />
 
             {isvalid === true &&

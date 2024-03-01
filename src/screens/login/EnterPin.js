@@ -335,7 +335,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignSelf:'center',
     position:'absolute',
-    bottom:20
+    bottom:'2.8%'
   },
 
   COPYRIGHT_TEXT: {
