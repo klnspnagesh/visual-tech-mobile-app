@@ -414,6 +414,12 @@ export default {
   PIN_MANAGER:'Pin Manager',
   PIN_MANAGER_TEXT:'Enter your current passcode',
   NEW_PASSCODE:'Input new passcode',
+  PSWD:'pswd',
+  COMPANY_ID:'companyId',
+  USE_PASSCODE_LOGIN:'use_passcode_login',
+  INVALID_TEXT:'Invalid Pin. Please try again.',
+  REMAINING:'Remaining',
+  PIN_MANAGER:'PinManager',
 
   //LOGOUT MODAL
   CANCEL:'Cancel',

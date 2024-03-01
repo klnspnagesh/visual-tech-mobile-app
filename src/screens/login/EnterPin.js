@@ -33,8 +33,9 @@ import {
   transactionqueries,
 } from '../../sqlDatabase/Script.json';
 import EnterPinLeftComponent from './EnterPinLeftComponent';
-import {FontStyle, FontsFamily, alignProps} from '../../utils/Values';
+import {FontStyle, FontsFamily, JustifyContentProps, alignProps} from '../../utils/Values';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
+
 
 const EnterPin = ({navigation ,route}) => {
   const {
@@ -52,7 +53,7 @@ const EnterPin = ({navigation ,route}) => {
   const [usePswLogin, setUsePswLogin] = useState(false);
   const [storedCompanyId, setStoredCompanyId] = React.useState('');
   const isFocused = useIsFocused();
-
+ 
 
 
   useEffect(() => {
@@ -72,9 +73,9 @@ const EnterPin = ({navigation ,route}) => {
   useEffect(() => {
     const getUserId = async () => {
       const user = await getUserFromStorageAsync(Strings.EMPID);
-      const use_passcode = await getUserFromStorageAsync('use_passcode_login')
-      const pswd = await getUserFromStorageAsync('pswd');
-      const company_Id = await getUserFromStorageAsync('companyId');
+      const use_passcode = await getUserFromStorageAsync(Strings.USE_PASSCODE_LOGIN)
+      const pswd = await getUserFromStorageAsync(Strings.PSWD);
+      const company_Id = await getUserFromStorageAsync(Strings.COMPANY_ID);
       const token = await getUserFromStorageAsync(TOKEN);
       const timeStampAsync = await getLoginTimeStampStorageAsync(
         Strings.LOGIN_TIME_STAMP,
@@ -143,8 +144,8 @@ const EnterPin = ({navigation ,route}) => {
   const refreshTokenFunction = async () => {
     const network = await InternetConnectionCheck();
     const user = await getUserFromStorageAsync(Strings.EMPID);
-    const pswd = await getUserFromStorageAsync('pswd');
-    const company_Id = await getUserFromStorageAsync('companyId');
+    const pswd = await getUserFromStorageAsync(Strings.PSWD);
+    const company_Id = await getUserFromStorageAsync(Strings.COMPANY_ID);
     if (user && pswd && company_Id) {
       const res = await loginAsync(user, pswd, company_Id);
       if (network) {
@@ -168,7 +169,7 @@ const EnterPin = ({navigation ,route}) => {
   const finishProcess = async () => {
     const hasPin = await hasUserSetPinCode();
     if (hasPin) {
-      if (storedPswd && storedCompanyId && route?.params === "PinManager") {
+      if (storedPswd && storedCompanyId && route?.params === `${Strings.PIN_MANAGER}`) {
         await deleteUserPinCode();
         refreshTokenFunction();
         SubNavigation({
@@ -229,7 +230,7 @@ const EnterPin = ({navigation ,route}) => {
 
 
   return (
-    <View style={styles.container} key={isFocused ? 'focused' : 'unfocused'}>
+      <View style={styles.container} key={isFocused ? 'focused' : 'unfocused'}>
       <StatusBar
         translucent={true}
         backgroundColor={Colors.blue7}
@@ -251,13 +252,12 @@ const EnterPin = ({navigation ,route}) => {
         iconButtonDeleteDisabled={true}
         stylePinCodeColumnDeleteButton={styles.pinCodeDeleteButton}
         stylePinCodeDeleteButtonText={styles.pinCodeDeleteText}
-        titleEnter={route?.params === "PinManager" ?Strings.PIN_MANAGER_TEXT:Strings.TITLE_ENTER}
+        titleEnter={route?.params === `${Strings.PIN_MANAGER}` ?Strings.PIN_MANAGER_TEXT:Strings.TITLE_ENTER}
         numbersButtonOverlayColor={Strings.WHITE}
         stylePinCodeDeleteButtonColorHideUnderlay={Strings.BLACK}
         stylePinCodeDeleteButtonColorShowUnderlay={Strings.BLACK}
         stylePinCodeButtonNumber={Strings.BLACK}
         stylePinCodeColorTitle={Strings.BLACK}
-        stylePinCodeHiddenPasswordCircle="red"
         subtitleChoose=" "
         stylePinCodeColumnButtons={styles.PinCodeColumnButtons}
         onFail={e => {
@@ -266,9 +266,9 @@ const EnterPin = ({navigation ,route}) => {
         stylePinCodeColorSubtitleError={Strings.BLACK}
         stylePinCodeColorTitleError={Strings.BLACK}
         maxAttempts={5}
-        subtitleError={`Invalid Pin. Please try again.${
+        subtitleError={`${Strings.INVALID_TEXT}${
           3 - attempts
-        } Remaining`}
+        } ${Strings.REMAINING}`}
       />
 
 <View style={styles.LeftComponentMainView}>
@@ -296,7 +296,7 @@ export default EnterPin;
 const styles = StyleSheet.create({
   PinCodeColumnButtons: {top: -65},
   pinCodeButtonStyle: {
-    borderColor: 'black',
+    borderColor: Colors.INBLACK,
     borderWidth: 1,
     backgroundColor:Colors.INWHITE,
     color: '#fff',
@@ -317,14 +317,14 @@ const styles = StyleSheet.create({
   pinCodeDeleteText: {color: Colors.inred, fontSize: 16, fontWeight: '900'},
   container: {
     flex: 1,
-    backgroundColor: 'white',
+    backgroundColor: Strings.WHITE,
     position: 'relative',
   },
 
   LeftComponentMainView: {
     display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
     position: 'absolute',
     bottom: Dimensions.get('screen').width / 7.5,
     left: Dimensions.get('screen').width / 25,
@@ -332,8 +332,8 @@ const styles = StyleSheet.create({
 
   Service: {
     display: 'flex',
-    justifyContent: 'center',
-    alignSelf:'center',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignSelf:alignProps.ITEMSCENTER,
     position:'absolute',
     bottom:'2.8%'
   },

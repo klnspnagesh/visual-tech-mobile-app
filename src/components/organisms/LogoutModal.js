@@ -106,7 +106,7 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
                     onPress={() => {
                       logoutFun();
                       handleShowResetPin();
-                      saveUserInLocalStorageAsync(true,'use_passcode_login')
+                      saveUserInLocalStorageAsync(true,Strings.USE_PASSCODE_LOGIN)
                     }}
                     style={styles.ConformView}>
                     <Text style={styles.ConformCancelText}>{Strings.CONFIRM}</Text>

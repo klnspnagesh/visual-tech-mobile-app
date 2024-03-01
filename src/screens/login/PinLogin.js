@@ -8,7 +8,7 @@ import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { useIsFocused } from '@react-navigation/native';
-import { FontStyle, FontsFamily, alignProps } from '../../utils/Values';
+import { FontStyle, FontsFamily, JustifyContentProps, alignProps } from '../../utils/Values';
 
 
 const PinLogin = ({ navigation }) => {
@@ -25,8 +25,8 @@ const PinLogin = ({ navigation }) => {
     useEffect(() => {
         const getUserId = async () => {
           const user = await getUserFromStorageAsync(Strings.EMPID);
-          const pswd = await getUserFromStorageAsync('pswd');
-          const company_Id = await getUserFromStorageAsync('companyId');
+          const pswd = await getUserFromStorageAsync(Strings.PSWD);
+          const company_Id = await getUserFromStorageAsync(Strings.COMPANY_ID);
           setStoredPswd(pswd);
           setStoredCompanyId(company_Id);
           setStoredUser(user);
@@ -145,11 +145,11 @@ onPress={()=>{handleNewPasscode()}}
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: 'white',
+        backgroundColor: Colors.INWHITE,
     },
     title: {
         fontSize: 20,
-        textAlign: 'center',
+        textAlign: alignProps.ITEMSCENTER,
         margin: 10,
         marginTop: 20,
     },
@@ -205,11 +205,10 @@ const styles = StyleSheet.create({
 
     PinCodeColumnDeleteButton:{
       top:55 ,
-      color:'black'
+      color:Strings.BLACK
     },
 
     PinCodeDeleteButtonText:{
-      color: 'red', 
       fontSize: 16, 
       fontWeight: '900'
     },
@@ -220,8 +219,8 @@ const styles = StyleSheet.create({
 
     LeftComponentMainView: {
       display:'flex',
-       justifyContent:'center',
-       alignItems:'center',
+       justifyContent:JustifyContentProps.CONTENTCENTER,
+       alignItems:alignProps.ITEMSCENTER,
        position:'absolute',
       bottom:Dimensions.get('screen').width / 6.5,
       left:Dimensions.get('screen').width / 25,
@@ -235,8 +234,8 @@ const styles = StyleSheet.create({
 
     Service: {
       display: 'flex',
-      justifyContent: 'center',
-      alignSelf:'center',
+      justifyContent: JustifyContentProps.CONTENTCENTER,
+      alignSelf:alignProps.ITEMSCENTER,
       position:'absolute',
       bottom:'2.8%'
     },
