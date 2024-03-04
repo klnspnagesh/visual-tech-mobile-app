@@ -188,6 +188,7 @@ const styles = StyleSheet.create({
 
     MainContainer: {
         backgroundColor: Colors.INWHITE,
+        marginBottom:'15%'
     },
 
     MainContainerLandScape: {
@@ -222,7 +223,7 @@ const styles = StyleSheet.create({
     },
 
     PinCodeColumnDeleteButton: {
-        top: 69,
+        top: '315%',
         color: Strings.BLACK,
     },
 
@@ -236,7 +237,7 @@ const styles = StyleSheet.create({
     },
 
     PinCodeColumnButtons: {
-        top: -25,
+      top: '-6%',
     },
 
     PinCodeColumnButtonsLandScape: {
@@ -248,7 +249,7 @@ const styles = StyleSheet.create({
         justifyContent: JustifyContentProps.CONTENTCENTER,
         alignItems: alignProps.ITEMSCENTER,
         position: 'absolute',
-        bottom:'13%',
+        bottom:'12.5%',
         left: '5%',
     },
 

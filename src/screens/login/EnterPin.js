@@ -309,7 +309,7 @@ export default EnterPin;
 const styles = StyleSheet.create({
 
   PinCodeColumnButtons: {
-    top: -25,
+    top: '-6%',
 },
 
 PinCodeColumnButtonsLandScape: {
@@ -329,6 +329,7 @@ scrollViewContainerLandscape: {
 
 MainContainer: {
   backgroundColor: Colors.INWHITE,
+  marginBottom:'15%'
 },
 
 MainContainerLandScape: {
@@ -358,7 +359,7 @@ MainContainerLandScape: {
   },
 
   PinCodeColumnDeleteButton: {
-    top: 69,
+    top: '315%',
     color: Strings.BLACK,
 },
 
@@ -383,7 +384,7 @@ PinCodeColumnDeleteButtonLandscape: {
         justifyContent: JustifyContentProps.CONTENTCENTER,
         alignItems: alignProps.ITEMSCENTER,
         position: 'absolute',
-        bottom:'13%',
+        bottom:'12.5%',
         left: '5%',
   },
 
