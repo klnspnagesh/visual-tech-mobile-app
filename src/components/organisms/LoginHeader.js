@@ -3,13 +3,14 @@ import {View, Image} from 'react-native';
 import LoginStyles from '../../screens/login/LoginStyles';
 import { HandleModeChange } from '../../utils/OrientationChange';
 
-export default function LoginHeader() {
+export default function LoginHeader(isLandscape) {
   let orientation = HandleModeChange();
+  console.log(orientation,"ani")
   return (
-    <View style={LoginStyles.logoContainer(orientation)}>
+    <View style={isLandscape?LoginStyles.logoContainerPin:LoginStyles.logoContainer(orientation)}>
       <Image
         source={require('../../assets/Images/nlogo1.png')}
-        style={LoginStyles.logoImg(orientation)}
+        style={isLandscape?LoginStyles.logoImgPin:LoginStyles.logoImg(orientation)}
       />
     </View>
   );

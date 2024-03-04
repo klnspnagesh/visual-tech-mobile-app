@@ -27,7 +27,7 @@ const Loginstyles = StyleSheet.create({
   },
   indicator: {marginTop: 10},
   container: {
-    marginBottom: UpdateAppModal.MARGINBOTTOM10,
+    // marginBottom: UpdateAppModal.MARGINBOTTOM10,
   },
   inputContainer: {
     height: 135,
@@ -148,6 +148,7 @@ const Loginstyles = StyleSheet.create({
         ? UpdateAppModal.MARGINTOP8
         : '16%',
   }),
+  
   logoContainer: orientation => ({
     backgroundColor: Colors.blue7,
     alignItems: alignProps.ITEMSCENTER,
@@ -157,6 +158,21 @@ const Loginstyles = StyleSheet.create({
         ? ChangePswdModal.HEIGHT20
         : ChangePswdModal.HEIGHT35,
   }),
+
+  logoImgPin: {
+    resizeMode: AttachmentDimensions.AttachmentDimensions,
+    height:140,
+    width: SearchDimensions.WIDTH100,
+    marginTop:'5%'
+  },
+
+  logoContainerPin:{
+    backgroundColor: Colors.blue7,
+    alignItems: alignProps.ITEMSCENTER,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    height:'30%'
+  },
+  
   logoTextView: {
     fontSize: FontsValues.FONT30,
     color: Colors.white,
@@ -205,7 +221,11 @@ const Loginstyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   copyrightView: {
-    marginTop: '49%',
+    display: 'flex',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignSelf:alignProps.ITEMSCENTER,
+    position:'absolute',
+    bottom:'2.5%'
   },
   pinforgot: {
     marginTop: 10,
@@ -294,6 +314,7 @@ const Loginstyles = StyleSheet.create({
   Welcome_view:{
     alignSelf:'center'
   },
+  
   Service:{
     display: 'flex',
     justifyContent: 'center',

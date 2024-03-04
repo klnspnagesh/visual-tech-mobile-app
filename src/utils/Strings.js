@@ -411,7 +411,7 @@ export default {
   WHITE:'white',
   BLACK:'black',
   TITLE_ENTER:'Login passcode required',
-  PIN_MANAGER:'Pin Manager',
+  PIN_MANAGER_MODAL:'Pin Manager',
   PIN_MANAGER_TEXT:'Enter your current passcode',
   NEW_PASSCODE:'Input new passcode',
   PSWD:'pswd',

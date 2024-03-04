@@ -206,7 +206,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                   <View style={styles.firstView}>
                     <CustomText
                       txtStyle={styles.innerTextView}
-                      text={Strings.PIN_MANAGER}
+                      text={Strings.PIN_MANAGER_MODAL}
                     />
                     <Icon
                       name="arrow-forward-outline"
