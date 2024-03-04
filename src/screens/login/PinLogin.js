@@ -9,6 +9,7 @@ import { SubNavigation } from '../../navigation/SubNavigation';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { useIsFocused } from '@react-navigation/native';
 import { FontStyle, FontsFamily, JustifyContentProps, alignProps } from '../../utils/Values';
+import { WINDOWHEIGHT } from '../../utils/constants';
 
 
 const PinLogin = ({ navigation }) => {
@@ -36,7 +37,7 @@ const PinLogin = ({ navigation }) => {
 
     }, []);
 
-    console.log(isLandscape,"chk")
+  
 
     useEffect(() => {
         const backAction = () => {
@@ -90,14 +91,14 @@ const PinLogin = ({ navigation }) => {
     };
 
     return (
-      <ScrollView contentContainerStyle={[styles.scrollViewContainer, isLandscape && styles.scrollViewContainerLandscape]} bounces={false}>
+      <ScrollView scrollEnabled={isLandscape?true:false} contentContainerStyle={[styles.scrollViewContainer, isLandscape && styles.scrollViewContainerLandscape]} bounces={false}>
             <View style={styles.container} key={isFocused ? 'focused' : 'unfocused'}>
                 <StatusBar
                     translucent={true}
                     backgroundColor={Colors.blue7}
                     barStyle={Strings.DARKCONTENT}
                 />
-                <LoginHeader isLandscape={isLandscape}/>
+                <LoginHeader/>
                 <PINCode
                     status={PINCodeStatus}
                     touchIDDisabled={true}
@@ -129,7 +130,7 @@ const PinLogin = ({ navigation }) => {
                 />
 
                 <TouchableOpacity
-                    style={[styles.LeftComponentMainView, isLandscape && styles.LeftComponentMainViewLandscape]}
+                    style={isLandscape ?styles.LeftComponentMainViewLandscape:styles.LeftComponentMainView}
                     onPress={() => { handleNewPasscode() }}
                 >
                     {pswLength ? <Text style={styles.LeftComponentText}>{Strings.NEW_PASSCODE}</Text> : null}
@@ -144,10 +145,13 @@ const PinLogin = ({ navigation }) => {
     );
 };
 
+const windowWidth = Dimensions.get('window').width;
+const windowHeight = Dimensions.get('window').height;
 const styles = StyleSheet.create({
  
     scrollViewContainer: {
       flexGrow: 1,
+      position:'relative'
   },
   scrollViewContainerLandscape: {
       flexDirection: 'row',
@@ -223,7 +227,7 @@ const styles = StyleSheet.create({
     },
 
     PinCodeColumnDeleteButton: {
-        top: '315%',
+        top:55, 
         color: Strings.BLACK,
     },
 
@@ -245,23 +249,22 @@ const styles = StyleSheet.create({
   },
 
     LeftComponentMainView: {
-        display: 'flex',
-        justifyContent: JustifyContentProps.CONTENTCENTER,
-        alignItems: alignProps.ITEMSCENTER,
-        position: 'absolute',
-        bottom:'12.5%',
-        left: '5%',
+        // bottom:windowHeight*0.1,
+        // left:windowHeight*0.03,
+        // position:'absolute'  
+               bottom:WINDOWHEIGHT*0.12,
+               left:WINDOWHEIGHT*0.02,
+               position:'absolute',
+               zIndex:100
     },
 
     LeftComponentMainViewLandscape: {
-      display: 'flex',
-      justifyContent: JustifyContentProps.CONTENTCENTER,
-      alignItems: alignProps.ITEMSCENTER,
-      position: 'absolute',
-      bottom: '4.5%', 
-      left:"28%"
-      // right: Dimensions.get('screen').height / 1.2,
-   
+    display: 'flex',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    position: 'absolute',
+    bottom:30,
+    left:180
   },
 
     LeftComponentText: {
@@ -275,7 +278,7 @@ const styles = StyleSheet.create({
         justifyContent: JustifyContentProps.CONTENTCENTER,
         alignSelf: alignProps.ITEMSCENTER,
         position: 'absolute',
-        bottom: '2.8%'
+        bottom: 20
     },
 
     ServiceLandScape: {

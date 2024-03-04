@@ -225,7 +225,7 @@ const Loginstyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignSelf:alignProps.ITEMSCENTER,
     position:'absolute',
-    bottom:'2.5%'
+    bottom:20
   },
   pinforgot: {
     marginTop: 10,

@@ -23,7 +23,7 @@ import {
   getLoginTimeStampStorageAsync,
 } from '../../services/LocalStorage';
 import {useIsFocused} from '@react-navigation/native';
-import {TOKEN, Varaitions} from '../../utils/constants';
+import {TOKEN, WINDOWHEIGHT} from '../../utils/constants';
 import {loginAsync} from '../../services/AuthService';
 import {insertWorkFlowlistFn} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import {localdbStepSummary} from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
@@ -241,14 +241,14 @@ const EnterPin = ({navigation ,route}) => {
 
 
   return (
-    <ScrollView contentContainerStyle={[styles.scrollViewContainer, isLandscape && styles.scrollViewContainerLandscape]} bounces={false}>
+    <ScrollView scrollEnabled={isLandscape?true:false} contentContainerStyle={[styles.scrollViewContainer, isLandscape && styles.scrollViewContainerLandscape]} bounces={false}>
       <View style={styles.container} key={isFocused ? 'focused' : 'unfocused'}>
       <StatusBar
         translucent={true}
         backgroundColor={Colors.blue7}
         barStyle={Strings.DARKCONTENT}
       />
-      <LoginHeader />
+      <LoginHeader  isLandscape={isLandscape}/>
 
       <PINCode
         status="enter"
@@ -306,6 +306,10 @@ const EnterPin = ({navigation ,route}) => {
 
 export default EnterPin;
 
+
+
+const windowWidth = Dimensions.get('window').width;
+const windowHeight = Dimensions.get('window').height;
 const styles = StyleSheet.create({
 
   PinCodeColumnButtons: {
@@ -319,6 +323,7 @@ PinCodeColumnButtonsLandScape: {
 
   scrollViewContainer: {
     flexGrow: 1,
+    position:'relative'
 },
 
 scrollViewContainerLandscape: {
@@ -359,7 +364,7 @@ MainContainerLandScape: {
   },
 
   PinCodeColumnDeleteButton: {
-    top: '315%',
+    top: 55,
     color: Strings.BLACK,
 },
 
@@ -380,12 +385,10 @@ PinCodeColumnDeleteButtonLandscape: {
   },
 
   LeftComponentMainView: {
-    display: 'flex',
-        justifyContent: JustifyContentProps.CONTENTCENTER,
-        alignItems: alignProps.ITEMSCENTER,
-        position: 'absolute',
-        bottom:'12.5%',
-        left: '5%',
+    bottom:WINDOWHEIGHT*0.12,
+    left:WINDOWHEIGHT*0.02,
+    position:'absolute',
+    zIndex:100
   },
 
   LeftComponentMainViewLandscape: {
@@ -393,8 +396,8 @@ PinCodeColumnDeleteButtonLandscape: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     position: 'absolute',
-    bottom: '4.5%', 
-    left:"28%",
+    bottom:30,
+    left:180
 },
 
   Service: {
@@ -402,7 +405,7 @@ PinCodeColumnDeleteButtonLandscape: {
         justifyContent: JustifyContentProps.CONTENTCENTER,
         alignSelf: alignProps.ITEMSCENTER,
         position: 'absolute',
-        bottom: '2.8%'
+        bottom: 20
   },
 
   

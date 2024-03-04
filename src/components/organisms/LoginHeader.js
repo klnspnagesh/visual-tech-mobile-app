@@ -5,7 +5,6 @@ import { HandleModeChange } from '../../utils/OrientationChange';
 
 export default function LoginHeader(isLandscape) {
   let orientation = HandleModeChange();
-  console.log(orientation,"ani")
   return (
     <View style={isLandscape?LoginStyles.logoContainerPin:LoginStyles.logoContainer(orientation)}>
       <Image
