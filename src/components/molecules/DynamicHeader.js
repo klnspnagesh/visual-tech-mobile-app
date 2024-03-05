@@ -20,11 +20,14 @@ import {
   IconNames,
   AttachmentDimensions,
   SearchDimensions,
+  increaseFontSize,
+  increaseIconSize,
 } from '../../utils/Values';
 
 import {Image} from 'react-native';
 import {
   BOTTOM_TAB_NAVIGATION,
+  DYNAMICHEADER,
   Status,
   WINDOWWIDTH,
 } from '../../utils/constants';
@@ -40,6 +43,7 @@ import LibraryFilterModal from '../../screens/library/modals/LibraryFilterModal'
 import {useIsFocused} from '@react-navigation/native';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import CustomerModal from '../../screens/workorder/modals/customermodal/CustomerModal';
+import {useFontSize} from '../FontSizeContext';
 
 const DynamicHeader = ({
   route,
@@ -48,6 +52,7 @@ const DynamicHeader = ({
   handleWoStatusFun,
   EsLintIssue,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
   const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(route?.jobStatus);
   const [action, setAction] = React.useState(false);
@@ -67,6 +72,7 @@ const DynamicHeader = ({
   EsLintIssue && CustName;
   const isFocused = useIsFocused();
   let orientation = HandleModeChange();
+  const BACK_ICON = require('../../assets/Images/BackArrow.png');
 
   const handleNewStatusPush = newStatus => {
     setPrevStatus(newStatus.data.status);
@@ -116,13 +122,10 @@ const DynamicHeader = ({
                 navigation: navigation,
               });
             }}>
-            <Image
-              source={require('../../assets/Images/BackArrow.png')}
-              style={styles.backbutton}
-            />
+            <Image source={BACK_ICON} style={styles.backbutton(iconSize)} />
           </TouchableOpacity>
 
-          <Text style={styles.titleColor}>
+          <Text style={styles.titleColor(fontSize)}>
             {Strings.WORKORDER3}
             {route?.sono}
           </Text>
@@ -131,7 +134,7 @@ const DynamicHeader = ({
               <View>
                 <TouchableOpacity>
                   <Image
-                    style={styles.filterMain}
+                    style={styles.filterMain(iconSize)}
                     source={filterIconVisable && require(FilterMain)}
                     color={Colors.shadow}
                   />
@@ -144,7 +147,7 @@ const DynamicHeader = ({
                   <Icon
                     name={IconNames.ELLIPSISVERTICAL}
                     size={IconSizes.SMALL}
-                    style={{color: Colors.black}}
+                    style={styles.ellipsStyle(iconSize)}
                   />
                 </TouchableOpacity>
               </View>
@@ -180,20 +183,24 @@ const DynamicHeader = ({
                 setLatitude(route?.Customer?.latitude || '38.8951');
                 setLongitude(route?.Customer?.longitude || '-77.0364');
               }}>
-              <Text numberOfLines={1} style={styles.custName(orientation)}>
+              <Text
+                numberOfLines={1}
+                style={styles.custName(orientation, fontSize)}>
                 {route?.customerName}
               </Text>
             </TouchableOpacity>
           </View>
           {action ? (
             <TouchableOpacity onPress={() => setIsInSelection(true)}>
-              <Text style={[styles.jobStatusStyle, {color: getColor()}]}>
+              <Text
+                style={[styles.jobStatusStyle(fontSize), {color: getColor()}]}>
                 {route?.jobStatus}
               </Text>
             </TouchableOpacity>
           ) : (
             <TouchableOpacity>
-              <Text style={[styles.jobStatusStyle, {color: getColor()}]}>
+              <Text
+                style={[styles.jobStatusStyle(fontSize), {color: getColor()}]}>
                 {route?.jobStatus}
               </Text>
             </TouchableOpacity>
@@ -253,7 +260,7 @@ const DynamicHeader = ({
         Phone={custPhone}
         latitude={latitude}
         longitude={longitude}
-        params={'dynamicheader'}
+        params={DYNAMICHEADER}
       />
     </SafeAreaView>
   );
@@ -261,6 +268,11 @@ const DynamicHeader = ({
 export default DynamicHeader;
 
 const styles = StyleSheet.create({
+  ellipsStyle: iconSize => ({
+    color: Colors.black,
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+  }),
   bottomLine: orientation => ({
     borderBottomWidth: 2,
     width:
@@ -268,15 +280,16 @@ const styles = StyleSheet.create({
         ? Dimensions.get(Varaitions.WINDOW).width
         : WINDOWWIDTH,
   }),
-  jobStatusStyle: {
+  jobStatusStyle: fontSize => ({
     alignSelf: alignProps.FLEXEND,
     marginRight: 1,
     marginTop: 8,
-  },
-  custName: orientation => ({
-    fontSize: FontsValues.MEDIUM,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+  }),
+  custName: (orientation, fontSize) => ({
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
-    color: Colors.LibText ,
+    color: Colors.LibText,
     marginTop: 5,
     marginLeft: 5,
     width:
@@ -295,13 +308,17 @@ const styles = StyleSheet.create({
     marginTop: 2,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  titleColor: {
+  titleColor: fontSize => ({
     color: Colors.black3,
-    fontSize: FontsValues.SEMILARGE,
+    fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
-  },
+  }),
   direction: {flexDirection: FlexProps.DIRECTIONROW},
-  backbutton: {marginTop: 2},
+  backbutton: iconSize => ({
+    marginTop: 2,
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+  }),
   headerDetails: {marginTop: 45},
   threeViews: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -309,12 +326,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: paddingValues.PADDING_10,
     marginTop: 2,
   },
-  filterMain: {
+  filterMain: iconSize => ({
     marginTop: 2,
     marginRight: 3,
     resizeMode: AttachmentDimensions.AttachmentDimensions,
-    width: 20,
-    height: 20,
-  },
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+  }),
   filterMainTop: {flexDirection: FlexProps.DIRECTIONROW},
 });

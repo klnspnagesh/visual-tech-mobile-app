@@ -2,8 +2,14 @@ import {View, Text, TextInput, StyleSheet, Image} from 'react-native';
 import React from 'react';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../utils/Colors';
-import {AttachmentDimensions, JustifyContentProps} from '../../utils/Values';
+import {
+  AttachmentDimensions,
+  IconSizes,
+  JustifyContentProps,
+  increaseIconSize,
+} from '../../utils/Values';
 import {CustomTextInput_Values} from '../../utils/constants';
+import {useFontSize} from '../FontSizeContext';
 
 const CustomTextInput = ({
   placeholder,
@@ -26,12 +32,19 @@ const CustomTextInput = ({
   isUserIcon,
   isCompanyIcon,
 }) => {
+  const {iconSize} = useFontSize();
   return (
     <View style={style}>
       {imageurl && (
         <Image
           source={imageurl}
-          style={isUserIcon ? styles.imagestyleUserIcon : isCompanyIcon ? styles.imagestyleCompanyIcon : styles.imagestyle}
+          style={
+            isUserIcon
+              ? styles.imagestyleUserIcon(iconSize)
+              : isCompanyIcon
+              ? styles.imagestyleCompanyIcon(iconSize)
+              : styles.imagestyle(iconSize)
+          }
           resizeMode={AttachmentDimensions.RESIZEMODE}
         />
       )}
@@ -72,28 +85,27 @@ const styles = StyleSheet.create({
       : CustomTextInput_Values.width90,
     justifyContent: JustifyContentProps.SPACEAROUND,
   }),
-  imagestyle: {
-    height: CustomTextInput_Values.imagestyle_heigth,
-    width: CustomTextInput_Values.imagestyle_width,
+  imagestyle: iconSize => ({
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
     marginTop: CustomTextInput_Values.imagestyle_marginTop,
-  },
+  }),
   iconStyle: {
     marginTop: CustomTextInput_Values.iconStyle_marginTop,
-    color:Colors.black2,
+    color: Colors.black2,
   },
 
-  imagestyleUserIcon:{
-    height:25,
-    width: CustomTextInput_Values.imagestyle_width,
-    marginTop:7,
-    marginRight:4,
-  },
+  imagestyleUserIcon: iconSize => ({
+    height: increaseIconSize(IconSizes.LARGE, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    marginTop: 7,
+    marginRight: 4,
+  }),
 
-  imagestyleCompanyIcon:{
-    height:25,
-    width: CustomTextInput_Values.imagestyle_width,
-    marginTop:5,
-    marginRight:4,
-  },
-
+  imagestyleCompanyIcon: iconSize => ({
+    height: increaseIconSize(IconSizes.LARGE, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    marginTop: 5,
+    marginRight: 4,
+  }),
 });

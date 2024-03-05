@@ -15,25 +15,16 @@ export let FontsValues = {
   FONTSIZE24: 24,
 };
 
-export const updateFontsValues = updatedValues => {
-  console.log(FontsValues, 'FontsValues', updatedValues);
-  FontsValues = {...updatedValues};
-};
-
 export const increaseFontSize = (currentSize, increaseSize) => {
-  console.log(increaseSize, 'increasedFontSize');
-  // Find the current font size
   const currentFontSize = Object.values(FontsValues).find(
     size => size === currentSize,
   );
 
   if (currentFontSize !== undefined) {
-    // Increase the font size by 2 points
     const increasedFontSize = currentFontSize + increaseSize;
 
     return increasedFontSize;
   } else {
-    // Font size not found, return undefined or handle error accordingly
     return undefined;
   }
 };
@@ -99,18 +90,14 @@ export const IconSizes = {
 };
 
 export const increaseIconSize = (currentSize, increaseSize) => {
-  // Find the current icon size
   const currentIconSize = Object.values(IconSizes).find(
     size => size === currentSize,
   );
-
   if (currentIconSize !== undefined) {
-    // Increase the icon size by the specified value
     const increasedIconSize = currentIconSize + increaseSize;
     console.log(increasedIconSize, 'increasedIconSize');
     return increasedIconSize;
   } else {
-    // Icon size not found, return undefined or handle error accordingly
     return undefined;
   }
 };

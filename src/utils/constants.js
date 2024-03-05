@@ -240,7 +240,9 @@ export const APPLICATIONSLASH = 'application/';
 export const TEXTPLAIN = 'text/plain';
 export const SMALLIMAGE = 'image';
 export const SMALLVIDEO = 'video';
-
+export const DYNAMICHEADER = 'dynamicheader';
+export const FONTINCREASERANGE = 14;
+export const FONTDECREASERANGE = -14;
 export const CustomTextInput_Values = {
   width80: '80%',
   width90: '90%',
@@ -467,3 +469,8 @@ export const dropdownOptions = [
   {key: 'all_tables', value: 'All Tables'},
   {key: 'transactions_only', value: 'Transactions Only'},
 ];
+
+export const fontContext_values = {
+  FontSize: 'FontSize',
+  IconSize: 'IconSize',
+};

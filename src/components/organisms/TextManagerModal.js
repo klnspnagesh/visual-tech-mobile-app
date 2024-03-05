@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React from 'react';
 import {
   Modal,
   StyleSheet,
@@ -10,39 +10,53 @@ import {
 } from 'react-native';
 import CustomText from '../atoms/CustomText';
 import CustomButton from '../atoms/CustomButton';
-import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
 import {
   ChangePswdModal,
   FontsFamily,
   LettersSpacing,
   increaseFontSize,
-  paddingValues,
   FontsValues,
   IconSizes,
   increaseIconSize,
+  FlexProps,
+  alignProps,
+  JustifyContentProps,
 } from '../../utils/Values';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {useFontSize} from '../FontSizeContext';
-import {WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
+import {
+  FONTDECREASERANGE,
+  FONTINCREASERANGE,
+  WINDOWHEIGHT,
+  WINDOWWIDTH,
+} from '../../utils/constants';
 
 const TextManagerModal = ({handlePswdModal, handleModal, navigation, when}) => {
   const {fontSize, iconSize, updateFontSize, updateIconSize} = useFontSize();
 
   const handleIncreaseFont = () => {
-    updateFontSize(fontSize + 2);
+    if (fontSize < FONTINCREASERANGE) {
+      updateFontSize(fontSize + 1);
+    }
   };
 
   const handleIncreaseIcon = () => {
-    updateIconSize(iconSize + 2);
+    if (iconSize < FONTINCREASERANGE) {
+      updateIconSize(iconSize + 1);
+    }
   };
 
   const handleDecreaseFont = () => {
-    updateFontSize(fontSize - 2);
+    if (fontSize > FONTDECREASERANGE) {
+      updateFontSize(fontSize - 1);
+    }
   };
 
   const handleDecreaseIcon = () => {
-    updateIconSize(iconSize - 2);
+    if (iconSize > FONTDECREASERANGE) {
+      updateIconSize(iconSize - 1);
+    }
   };
 
   return (
@@ -78,14 +92,7 @@ const TextManagerModal = ({handlePswdModal, handleModal, navigation, when}) => {
                       text={'How large do you want the text to be?'}
                     />
                   </View>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      width: '70%',
-                      alignSelf: 'center',
-                      alignItems: 'center',
-                      justifyContent: 'space-around',
-                    }}>
+                  <View style={styles.fontChangeView}>
                     <View>
                       <CustomButton
                         btnStyle={styles.customButton}
@@ -114,14 +121,7 @@ const TextManagerModal = ({handlePswdModal, handleModal, navigation, when}) => {
                       text={'How large do you want the icons to be?'}
                     />
                   </View>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      width: '70%',
-                      alignSelf: 'center',
-                      alignItems: 'center',
-                      justifyContent: 'space-around',
-                    }}>
+                  <View style={styles.iconChangeView}>
                     <View>
                       <CustomButton
                         btnStyle={styles.customButton}
@@ -182,17 +182,31 @@ const TextManagerModal = ({handlePswdModal, handleModal, navigation, when}) => {
 export default TextManagerModal;
 
 const styles = StyleSheet.create({
+  iconChangeView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    width: '70%',
+    alignSelf: alignProps.ITEMSCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    justifyContent: JustifyContentProps.SPACEAROUND,
+  },
+  fontChangeView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    width: '70%',
+    alignSelf: alignProps.ITEMSCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    justifyContent: JustifyContentProps.SPACEAROUND,
+  },
   modalfirst: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.modalbgColor,
   },
   headertext: {
     letterSpacing: LettersSpacing.EMSMALLWide,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
-    textAlign: 'center',
+    textAlign: alignProps.ITEMSCENTER,
     fontSize: FontsValues.MEDIUM,
   },
   pswdmodalView: {
@@ -200,7 +214,7 @@ const styles = StyleSheet.create({
     height: (WINDOWHEIGHT * 30) / 100,
     width: ChangePswdModal.WIDTH,
     borderRadius: 10,
-    justifyContent: 'space-around',
+    justifyContent: JustifyContentProps.SPACEAROUND,
   },
   textdesc: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -208,50 +222,50 @@ const styles = StyleSheet.create({
     color: Colors.black3,
   },
   viewTxt: {
-    alignSelf: 'center',
+    alignSelf: alignProps.ITEMSCENTER,
   },
   headerView: {
-    flexDirection: 'row',
+    flexDirection: FlexProps.DIRECTIONROW,
     height: '10%',
     width: '100%',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    alignItems: alignProps.ITEMSCENTER,
     paddingHorizontal: 15,
   },
   footerView: {
-    flexDirection: 'row',
+    flexDirection: FlexProps.DIRECTIONROW,
     height: '20%',
     width: '100%',
-    justifyContent: 'space-around',
-    alignItems: 'center',
+    justifyContent: JustifyContentProps.SPACEAROUND,
+    alignItems: alignProps.ITEMSCENTER,
     paddingHorizontal: 10,
   },
   centeredView: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: alignProps.ITEMSCENTER,
+    alignItems: alignProps.ITEMSCENTER,
   },
   customButton: {
-    flexDirection: 'row',
+    flexDirection: FlexProps.DIRECTIONROW,
     width: 90,
-    alignSelf: 'center',
+    alignSelf: alignProps.ITEMSCENTER,
     backgroundColor: Colors.inptContainerColor,
     height: 40,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: alignProps.ITEMSCENTER,
+    alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
     borderWidth: 1,
     borderColor: Colors.black,
     paddingRight: 5,
   },
   customBtn: {
-    flexDirection: 'row',
+    flexDirection: FlexProps.DIRECTIONROW,
     width: (WINDOWWIDTH * 40) / 100,
-    alignSelf: 'center',
+    alignSelf: alignProps.ITEMSCENTER,
     backgroundColor: Colors.inptContainerColor,
     height: 40,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: alignProps.ITEMSCENTER,
+    alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
     borderWidth: 1,
     borderColor: Colors.black,
@@ -268,8 +282,8 @@ const styles = StyleSheet.create({
     height: 20,
     width: 20,
     borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: alignProps.ITEMSCENTER,
+    justifyContent: alignProps.ITEMSCENTER,
   },
   letterView: fontSize => ({
     color: Colors.black,
@@ -282,8 +296,8 @@ const styles = StyleSheet.create({
   middleView: {
     height: '60%',
     width: '100%',
-    justifyContent: 'space-around',
-    alignItems: 'center',
+    justifyContent: JustifyContentProps.SPACEAROUND,
+    alignItems: alignProps.ITEMSCENTER,
   },
   iconStyle: {
     tintColor: Colors.black,

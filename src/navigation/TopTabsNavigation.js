@@ -211,11 +211,11 @@ const TopTabsNavigation = ({route, navigation}) => {
       }
     };
 
-    const executeSqlAsync = (tx, sql, params) => {
+    const executeSqlAsync = (tx, sql, parameters) => {
       return new Promise((resolve, reject) => {
         tx.executeSql(
           sql,
-          params,
+          parameters,
           (txn, results) => {
             resolve(results);
           },
@@ -274,7 +274,7 @@ const TopTabsNavigation = ({route, navigation}) => {
             letterSpacing: LettersSpacing.NORMAL,
             fontSize: FontsValues.SMALL,
             height: 40,
-            paddingTop:4,
+            paddingTop: 4,
           },
           tabBarScrollEnabled: true,
           tabBarItemStyle: {
@@ -346,7 +346,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
-  iconTop:{
-    marginTop:4,
+  iconTop: {
+    marginTop: 4,
   },
 });
