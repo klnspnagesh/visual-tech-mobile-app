@@ -5,6 +5,7 @@ import {
   Text,
   BackHandler,
   Dimensions,
+  ScrollView
 } from 'react-native';
 import PINCode, {
   hasUserSetPinCode,
@@ -22,7 +23,7 @@ import {
   getLoginTimeStampStorageAsync,
 } from '../../services/LocalStorage';
 import {useIsFocused} from '@react-navigation/native';
-import {TOKEN} from '../../utils/constants';
+import {TOKEN, WINDOWHEIGHT} from '../../utils/constants';
 import {loginAsync} from '../../services/AuthService';
 import {insertWorkFlowlistFn} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import {localdbStepSummary} from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
@@ -33,10 +34,11 @@ import {
   transactionqueries,
 } from '../../sqlDatabase/Script.json';
 import EnterPinLeftComponent from './EnterPinLeftComponent';
-import {FontStyle, FontsFamily, alignProps} from '../../utils/Values';
+import {FontStyle, FontsFamily, JustifyContentProps, alignProps} from '../../utils/Values';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
+import { HandleModeChange } from '../../utils/OrientationChange';
 
-const EnterPin = ({navigation, EsLintIssues}) => {
+const EnterPin = ({navigation ,route}) => {
   const {
     handleClearPassword,
     handleShowResetPin,
@@ -46,18 +48,22 @@ const EnterPin = ({navigation, EsLintIssues}) => {
   } = UseAppContext();
   const [storedUser, setStoredUser] = React.useState('');
   const [storedPswd, setStoredPswd] = React.useState('');
-  const [attempts, setAttempts] = React.useState(0);
+  const [attempts, setAttempts] = React.useState(1);
   const [timeStamp, setTimeStamp] = useState();
   const [tokenAsync, setTokenAsync] = useState();
+  const [usePswLogin, setUsePswLogin] = useState(false);
   const [storedCompanyId, setStoredCompanyId] = React.useState('');
+  const [isLandscape, setIsLandscape] = useState(null);
   const isFocused = useIsFocused();
+  let orientation = HandleModeChange();
 
-  EsLintIssues && timeStamp && tokenAsync;
 
   useEffect(() => {
     const backAction = () => {
       return true;
     };
+
+
 
     const backHandler = BackHandler.addEventListener(
       'hardwareBackPress',
@@ -69,8 +75,9 @@ const EnterPin = ({navigation, EsLintIssues}) => {
   useEffect(() => {
     const getUserId = async () => {
       const user = await getUserFromStorageAsync(Strings.EMPID);
-      const pswd = await getUserFromStorageAsync('pswd');
-      const company_Id = await getUserFromStorageAsync('companyId');
+      const use_passcode = await getUserFromStorageAsync(Strings.USE_PASSCODE_LOGIN)
+      const pswd = await getUserFromStorageAsync(Strings.PSWD);
+      const company_Id = await getUserFromStorageAsync(Strings.COMPANY_ID);
       const token = await getUserFromStorageAsync(TOKEN);
       const timeStampAsync = await getLoginTimeStampStorageAsync(
         Strings.LOGIN_TIME_STAMP,
@@ -80,9 +87,24 @@ const EnterPin = ({navigation, EsLintIssues}) => {
       setStoredUser(user);
       setTimeStamp(timeStampAsync);
       setTokenAsync(token);
+      setUsePswLogin(use_passcode)
     };
     getUserId();
   }, []);
+
+  useEffect(()=>{
+    resetPinCodeInternalStates()
+    setAttempts(0)
+  },[isFocused])
+
+  useEffect(() => {
+    const handleOrientationChange = () => {
+        setIsLandscape(Dimensions.get('window').width > Dimensions.get('window').height);
+    };
+
+    Dimensions.addEventListener('change', handleOrientationChange);
+}, [isLandscape]);
+
 
   const createTable = async () => {
     try {
@@ -133,8 +155,8 @@ const EnterPin = ({navigation, EsLintIssues}) => {
   const refreshTokenFunction = async () => {
     const network = await InternetConnectionCheck();
     const user = await getUserFromStorageAsync(Strings.EMPID);
-    const pswd = await getUserFromStorageAsync('pswd');
-    const company_Id = await getUserFromStorageAsync('companyId');
+    const pswd = await getUserFromStorageAsync(Strings.PSWD);
+    const company_Id = await getUserFromStorageAsync(Strings.COMPANY_ID);
     if (user && pswd && company_Id) {
       const res = await loginAsync(user, pswd, company_Id);
       if (network) {
@@ -153,21 +175,33 @@ const EnterPin = ({navigation, EsLintIssues}) => {
     }
   };
 
+ 
+
   const finishProcess = async () => {
     const hasPin = await hasUserSetPinCode();
     if (hasPin) {
-      if (storedPswd && storedCompanyId) {
+      if (storedPswd && storedCompanyId && route?.params === `${Strings.PIN_MANAGER}`) {
+        await deleteUserPinCode();
+        refreshTokenFunction();
+        SubNavigation({
+          to: 'PinLogin',
+          params: storedUser,
+          navigation: navigation,
+        });
+      } else if (storedPswd && storedCompanyId) {
         refreshTokenFunction();
         SubNavigation({
           to: 'Homepage',
           params: storedUser,
           navigation: navigation,
         });
-      } else {
-        navigation.navigate('Login');
+        } else {
+          navigation.navigate('Login');
+        }
       }
     }
-  };
+
+  
 
   const clearPin = async () => {
     await deleteUserPinCode();
@@ -196,130 +230,193 @@ const EnterPin = ({navigation, EsLintIssues}) => {
   const handlefailed = e => {
     handleShowResetPin();
     if (e) {
-      setAttempts(attempts + 1);
+      setAttempts(e);
       handleErrorAttempts(e);
     }
   };
 
-  const handleReset = async () => {
-    await clearPin();
-    handleClearPassword();
-    SubNavigation({
-      to: 'Login',
-      params: storedUser,
-      navigation: navigation,
-    });
-  };
 
-  EsLintIssues && handleReset;
+
+ 
+
 
   return (
-    <View style={styles.container} key={isFocused ? 'focused' : 'unfocused'}>
+    <ScrollView scrollEnabled={isLandscape?true:false} contentContainerStyle={[styles.scrollViewContainer, isLandscape && styles.scrollViewContainerLandscape]} bounces={false}>
+      <View style={styles.container} key={isFocused ? 'focused' : 'unfocused'}>
       <StatusBar
         translucent={true}
         backgroundColor={Colors.blue7}
         barStyle={Strings.DARKCONTENT}
       />
-      <LoginHeader />
+      <LoginHeader  isLandscape={isLandscape}/>
 
       <PINCode
         status="enter"
         touchIDDisabled={true}
         finishProcess={finishProcess}
         stylePinCodeButtonCircle={styles.pinCodeButtonStyle}
-        styleMainContainer={styles.pinCodeContain}
+        styleMainContainer={isLandscape?styles.MainContainerLandScape:styles.MainContainer}
         stylePinCodeCircle={styles.pinCodeCircle}
         stylePinCodeTextButtonCircle={styles.pinCodeCircleButton}
         stylePinCodeTextSubtitle={styles.pinCodeTextSubTitle}
         stylePinCodeTextTitle={styles.pinCodeTextTitle}
-        buttonDeleteText="Delete"
+        buttonDeleteText={Strings.DELETE}
         iconButtonDeleteDisabled={true}
-        stylePinCodeColumnDeleteButton={styles.pinCodeDeleteButton}
+        stylePinCodeColumnDeleteButton={[styles.PinCodeColumnDeleteButton, isLandscape && styles.PinCodeColumnDeleteButtonLandscape]}
         stylePinCodeDeleteButtonText={styles.pinCodeDeleteText}
-        titleEnter="Login passcode required"
-        numbersButtonOverlayColor="white"
-        stylePinCodeDeleteButtonColorHideUnderlay="black"
-        stylePinCodeDeleteButtonColorShowUnderlay="black"
-        stylePinCodeButtonNumber="black"
-        stylePinCodeColorTitle="black"
-        stylePinCodeHiddenPasswordCircle="red"
+        titleEnter={route?.params === `${Strings.PIN_MANAGER}` ?Strings.PIN_MANAGER_TEXT:Strings.TITLE_ENTER}
+        numbersButtonOverlayColor={Strings.WHITE}
+        stylePinCodeDeleteButtonColorHideUnderlay={Strings.BLACK}
+        stylePinCodeDeleteButtonColorShowUnderlay={Strings.BLACK}
+        stylePinCodeButtonNumber={Strings.BLACK}
+        stylePinCodeColorTitle={Strings.BLACK}
         subtitleChoose=" "
-        stylePinCodeColumnButtons={styles.PinCodeColumnButtons}
+        stylePinCodeColumnButtons={isLandscape?styles.PinCodeColumnButtonsLandScape:styles.PinCodeColumnButtons}
         onFail={e => {
           handlefailed(e);
         }}
-        colorPasswordError="yellow"
-        stylePinCodeColorSubtitleError="black"
-        stylePinCodeColorTitleError="black"
+        stylePinCodeColorSubtitleError={Strings.BLACK}
+        stylePinCodeColorTitleError={Strings.BLACK}
         maxAttempts={5}
-        subtitleError={`Invalid Pin. Please try again.${
+        subtitleError={`${Strings.INVALID_TEXT}${
           3 - attempts
-        } Remaining`}
+        } ${Strings.REMAINING}`}
       />
 
-      <View style={styles.LeftComponentMainView}>
-        {resetPin && (
-          <EnterPinLeftComponent
-            navigation={navigation}
-            handleClearPassword={handleClearPassword}
-            handleUsePasswordLogin={handleUsePasswordLogin}
-            storedUser={storedUser}
-          />
-        )}
+<View style={[styles.LeftComponentMainView, isLandscape && styles.LeftComponentMainViewLandscape]}>
+{resetPin === true || usePswLogin === true ? (
+        <EnterPinLeftComponent
+        navigation={navigation}
+        handleClearPassword={handleClearPassword}
+        handleUsePasswordLogin={handleUsePasswordLogin}
+        storedUser={storedUser}
+        pinManager={route?.params}
+        />
+        ):null}
       </View>
-
-      <View style={styles.Service}>
+     
+     <View style={isLandscape?styles.ServiceLandScape:styles.Service}>
         <Text style={styles.COPYRIGHT_TEXT}>{Strings.COPYRIGHT}</Text>
       </View>
+     
     </View>
+</ScrollView>
   );
 };
 
 export default EnterPin;
 
+
+
+const windowWidth = Dimensions.get('window').width;
+const windowHeight = Dimensions.get('window').height;
 const styles = StyleSheet.create({
-  PinCodeColumnButtons: {top: -55},
+
+  PinCodeColumnButtons: {
+    top: '-6%',
+},
+
+PinCodeColumnButtonsLandScape: {
+  top: -8,
+},
+
+
+  scrollViewContainer: {
+    flexGrow: 1,
+    position:'relative'
+},
+
+scrollViewContainerLandscape: {
+  flexDirection: 'row',
+  justifyContent: 'center',
+  alignItems: 'center',
+},
+
+MainContainer: {
+  backgroundColor: Colors.INWHITE,
+  marginBottom:'15%'
+},
+
+MainContainerLandScape: {
+  backgroundColor: Colors.INWHITE,
+  marginTop:'3%'
+},
+
+
   pinCodeButtonStyle: {
-    borderColor: 'black',
+    borderColor: Colors.INBLACK,
     borderWidth: 1,
-    backgroundColor: 'white',
+    backgroundColor:Colors.INWHITE,
     color: '#fff',
   },
-  pinCodeContain: {backgroundColor: Colors.INWHITE, top: -10},
+  
+
+
   pinCodeCircleButton: {fontSize: 30, fontWeight: '300'},
+
   pinCodeCircle: {
     backgroundColor: Colors.INBLACK,
     height: 20,
     width: 20,
     borderRadius: 40,
-    top: -30,
     marginLeft: 5,
+    marginBottom:'15%'
   },
-  pinCodeTextSubTitle: {fontSize: 18, fontWeight: '400'},
+
+  PinCodeColumnDeleteButton: {
+    top: 55,
+    color: Strings.BLACK,
+},
+
+PinCodeColumnDeleteButtonLandscape: {
+  top: 28, 
+},
+
+
+
+  pinCodeTextSubTitle: {fontSize: 18, fontWeight: '300'},
   pinCodeTextTitle: {fontSize: 25, fontWeight: '500'},
-  pinCodeDeleteButton: {top: 60, color: Colors.INBLACK},
+
   pinCodeDeleteText: {color: Colors.inred, fontSize: 16, fontWeight: '900'},
+  
   container: {
     flex: 1,
-    backgroundColor: 'white',
-    position: 'relative',
+    backgroundColor: Strings.WHITE,
   },
 
   LeftComponentMainView: {
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    position: 'absolute',
-    bottom: Dimensions.get('screen').width / 4.5,
-    left: Dimensions.get('screen').width / 25,
+    bottom:WINDOWHEIGHT*0.12,
+    left:WINDOWHEIGHT*0.02,
+    position:'absolute',
+    zIndex:100
   },
 
-  Service: {
+  LeftComponentMainViewLandscape: {
     display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 15,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    position: 'absolute',
+    bottom:30,
+    left:180
+},
+
+  Service: {
+        display: 'flex',
+        justifyContent: JustifyContentProps.CONTENTCENTER,
+        alignSelf: alignProps.ITEMSCENTER,
+        position: 'absolute',
+        bottom: 20
   },
+
+  
+  ServiceLandScape: {
+    display: 'flex',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignSelf: alignProps.ITEMSCENTER,
+    position: 'absolute',
+    bottom: '1%',
+},
+  
 
   COPYRIGHT_TEXT: {
     textAlign: alignProps.ITEMSCENTER,
@@ -329,3 +426,6 @@ const styles = StyleSheet.create({
     color: Colors.grey12,
   },
 });
+
+
+

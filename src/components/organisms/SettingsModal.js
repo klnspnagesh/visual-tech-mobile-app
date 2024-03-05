@@ -36,6 +36,7 @@ import moment from 'moment';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
+import { hasUserSetPinCode } from '@haskkor/react-native-pincode';
 // import db from '../../utils/SqliteDb';
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
@@ -85,6 +86,19 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   // const handleProfile = () => {
   //   setMessageDialogVisible(true);
   // };
+
+  const handlePinManager = async () =>{
+    const hasPinApp = await hasUserSetPinCode();
+    if(hasPinApp){
+    SubNavigation({
+      to: 'EnterPin',
+      params: 'PinManager',
+      navigation: navigation,
+    });
+  }
+  }
+
+
 
   return (
     <View>
@@ -184,6 +198,24 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                     />
                   </View>
                 </TouchableOpacity> */}
+
+<TouchableOpacity
+                  onPress={() => {
+                    handlePinManager()
+                  }}>
+                  <View style={styles.firstView}>
+                    <CustomText
+                      txtStyle={styles.innerTextView}
+                      text={Strings.PIN_MANAGER_MODAL}
+                    />
+                    <Icon
+                      name="arrow-forward-outline"
+                      size={IconSizes.SMALL}
+                      style={styles.iconSize}
+                      color={Colors.shadow}
+                    />
+                  </View>
+                </TouchableOpacity>
 
                 <TouchableOpacity
                   onPress={() => {
@@ -286,7 +318,7 @@ const styles = StyleSheet.create({
   settingsmodalView: {
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
-    height: '38%',
+    height: '46%',
     width: '88%',
     padding: '5%',
     borderRadius: 10,
@@ -301,6 +333,7 @@ const styles = StyleSheet.create({
     color: Colors.black3,
   },
   centeredView: {
+    display:'flex',
     height: '100%',
     width: '100%',
     justifyContent: JustifyContentProps.CONTENTCENTER,

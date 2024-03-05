@@ -27,7 +27,7 @@ const Loginstyles = StyleSheet.create({
   },
   indicator: {marginTop: 10},
   container: {
-    marginBottom: UpdateAppModal.MARGINBOTTOM10,
+    // marginBottom: UpdateAppModal.MARGINBOTTOM10,
   },
   inputContainer: {
     height: 135,
@@ -64,8 +64,10 @@ const Loginstyles = StyleSheet.create({
   welcomeText: {
     fontSize: FontsValues.FONTSIZE24,
     color: Colors.black2,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    lineHeight: 34,
+    fontFamily: FontsFamily.ROBOTO,
+    lineHeight: 28,
+    fontWeight:'400',
+    letterSpacing:1
   },
   signinbutton: {
     marginTop: 20,
@@ -80,12 +82,16 @@ const Loginstyles = StyleSheet.create({
     letterSpacing: LettersSpacing.NORMAL,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
   },
+
   signintocontinue: {
-    fontSize: FontsValues.MEDIUM,
+    fontSize: FontsValues.SMALL,
     color: Colors.gray_7,
     letterSpacing: LettersSpacing.NORMAL,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: FontsFamily.ROBOTO,
+    lineHeight: 16,
+    fontWeight:'400'
   },
+
   inputStyle: {
     paddingVertical: 0,
     paddingHorizontal: 0,
@@ -140,8 +146,9 @@ const Loginstyles = StyleSheet.create({
     marginTop:
       orientation === Varaitions.LANDSCAPE
         ? UpdateAppModal.MARGINTOP8
-        : '5%',
+        : '16%',
   }),
+  
   logoContainer: orientation => ({
     backgroundColor: Colors.blue7,
     alignItems: alignProps.ITEMSCENTER,
@@ -151,6 +158,21 @@ const Loginstyles = StyleSheet.create({
         ? ChangePswdModal.HEIGHT20
         : ChangePswdModal.HEIGHT35,
   }),
+
+  logoImgPin: {
+    resizeMode: AttachmentDimensions.AttachmentDimensions,
+    height:140,
+    width: SearchDimensions.WIDTH100,
+    marginTop:'5%'
+  },
+
+  logoContainerPin:{
+    backgroundColor: Colors.blue7,
+    alignItems: alignProps.ITEMSCENTER,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    height:'30%'
+  },
+  
   logoTextView: {
     fontSize: FontsValues.FONT30,
     color: Colors.white,
@@ -199,7 +221,11 @@ const Loginstyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   copyrightView: {
-    marginTop: UpdateAppModal.MARGINTOP45,
+    display: 'flex',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignSelf:alignProps.ITEMSCENTER,
+    position:'absolute',
+    bottom:20
   },
   pinforgot: {
     marginTop: 10,
@@ -284,5 +310,26 @@ const Loginstyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontStyle: FontStyle.NORMAL,
   }),
+
+  Welcome_view:{
+    alignSelf:'center'
+  },
+  
+  Service:{
+    display: 'flex',
+    justifyContent: 'center',
+    alignSelf:'center',
+    position:'absolute',
+    bottom:45
+  },
+
+  COPYRIGHT_TEXT: {
+    textAlign: alignProps.ITEMSCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontStyle: FontStyle.NORMAL,
+    color: Colors.grey12,
+  },
+
 });
 export default Loginstyles;
