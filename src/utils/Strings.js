@@ -33,7 +33,6 @@ export default {
   SIGININTOCONTINUE: 'Sign in to continue!',
   REMEMBERME: 'Remember Me',
   FORGOTPASSWORD: 'Forgot Password?',
-  PINLOGIN: 'Pin Login',
   COPYRIGHT: '© 2024 9PackSoftware - All Rights Reserved.',
   PLEASEENTERVALIDCREDENTIALS: 'Please Enter Valid Credentials',
   COMPANYID: 'Company ID',
@@ -403,4 +402,27 @@ export default {
   VIDEOSLASH: 'video/',
   UPARROW:'chevron-up-outline',
   ACUNIT:'Ac Unit',
+
+  //PIN LOGIN
+  PINLOGIN: 'Pin Login',
+  DELETE:'Delete',
+  TITLE_CHOOSE:'Enter new passcode',
+  TITLE_CONFIRM:'Verify your new passcode',
+  TITLE_CONFIRM_FAILED:'Passcode did not match',
+  WHITE:'white',
+  BLACK:'black',
+  TITLE_ENTER:'Login passcode required',
+  PIN_MANAGER_MODAL:'Pin Manager',
+  PIN_MANAGER_TEXT:'Enter your current passcode',
+  NEW_PASSCODE:'Input new passcode',
+  PSWD:'pswd',
+  COMPANY_ID:'companyId',
+  USE_PASSCODE_LOGIN:'use_passcode_login',
+  INVALID_TEXT:'Invalid Pin. Please try again.',
+  REMAINING:'Remaining',
+  PIN_MANAGER:'PinManager',
+
+  //LOGOUT MODAL
+  CANCEL:'Cancel',
+  CONFIRM:'Confirm'
 };

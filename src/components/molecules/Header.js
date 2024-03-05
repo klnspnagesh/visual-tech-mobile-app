@@ -114,7 +114,7 @@ const Header = ({
             </TouchableOpacity>
           ) : (
             <TouchableOpacity onPress={() => setSettingsModalVisible(true)}>
-              <View style={{}}>
+              <View>
                 <CustomIcon
                   imageUrl={SettingsIcon}
                   imageStyle={{height: IconHeight, width: IconWidth}}

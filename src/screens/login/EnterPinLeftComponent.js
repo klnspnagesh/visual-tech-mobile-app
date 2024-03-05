@@ -2,9 +2,25 @@ import { StyleSheet, Text,TouchableOpacity } from 'react-native';
 import React from 'react';
 import { SubNavigation } from '../../navigation/SubNavigation';
 
-const EnterPinLeftComponent = ({handleClearPassword,handleUsePasswordLogin,navigation,storedUser}) => {
+const EnterPinLeftComponent = ({handleClearPassword,handleUsePasswordLogin,navigation,storedUser,pinManager}) => {
   return (
-        <TouchableOpacity
+        pinManager === "PinManager" ? 
+        (<TouchableOpacity
+          onPress={() => {
+            handleUsePasswordLogin();
+            handleClearPassword();
+            setTimeout(() => {
+              SubNavigation({
+                to: 'Homepage',
+                params: storedUser,
+                navigation: navigation,
+              });
+            }, 1000);
+          }}>
+          <Text style={styles.LeftComponentCancel}>Cancel</Text>
+        </TouchableOpacity>)
+        :
+        (<TouchableOpacity
           onPress={() => {
             handleUsePasswordLogin();
             handleClearPassword();
@@ -17,7 +33,7 @@ const EnterPinLeftComponent = ({handleClearPassword,handleUsePasswordLogin,navig
             }, 1000);
           }}>
           <Text style={styles.LeftComponentText}>Use Password Login</Text>
-        </TouchableOpacity>
+        </TouchableOpacity>)
   );
 };
 
@@ -28,6 +44,13 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: '400',
         color: 'black',
+      },
+
+      LeftComponentCancel: {
+        fontSize: 16,
+        fontWeight: '400',
+        color: 'black',
+        marginLeft:'25%'
       },
 
 });
