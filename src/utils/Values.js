@@ -1,5 +1,5 @@
 import {WINDOWWIDTH, WINDOWHEIGHT} from './constants';
-export const FontsValues = {
+export let FontsValues = {
   VERYSMALL: 10,
   SEMISMALL: 12,
   SMALL: 14,
@@ -13,10 +13,22 @@ export const FontsValues = {
   lARGE: 22,
   EXTRALARGE: 23,
   FONTSIZE24: 24,
-  FONTSIZE30: 30,
 };
 
-// Fonts Add or Update use this command npx react-native-asset
+export const increaseFontSize = (currentSize, increaseSize) => {
+  const currentFontSize = Object.values(FontsValues).find(
+    size => size === currentSize,
+  );
+
+  if (currentFontSize !== undefined) {
+    const increasedFontSize = currentFontSize + increaseSize;
+
+    return increasedFontSize;
+  } else {
+    return undefined;
+  }
+};
+
 export const FontsFamily = {
   SOFIAPROBOLD: 'Roboto Bold',
   SOFIAPRO: 'Roboto Regular',
@@ -58,12 +70,16 @@ export const LettersSpacing = {
 };
 
 export const IconSizes = {
+  TINY: 11,
+  LITTLESMALL: 15,
   VERYSMALL: 16,
   SEMISMALL: 18,
   SMALL: 20,
   SMALL2: 14,
   MEDIUM: 22,
+  SEMILARGE: 23,
   LARGE: 25,
+  LITTLELARGE: 26,
   EXTRAL: 28,
   MEDIUMLARGE: 30,
   MEDIUMSMALLLARGE: 33,
@@ -71,6 +87,19 @@ export const IconSizes = {
   SIZE40: 40,
   SIZE30: 30,
   ICONFIGMA: 24,
+};
+
+export const increaseIconSize = (currentSize, increaseSize) => {
+  const currentIconSize = Object.values(IconSizes).find(
+    size => size === currentSize,
+  );
+  if (currentIconSize !== undefined) {
+    const increasedIconSize = currentIconSize + increaseSize;
+    console.log(increasedIconSize, 'increasedIconSize');
+    return increasedIconSize;
+  } else {
+    return undefined;
+  }
 };
 
 export const IconNames = {

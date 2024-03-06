@@ -270,7 +270,7 @@
 //               text={Strings.SIGININTOCONTINUE}
 //             />
 //             </View>
-           
+
 //             <View />
 
 //             {isvalid === true &&
@@ -444,7 +444,6 @@
 
 // export default Login;
 
-
 import React, {useEffect} from 'react';
 import {
   View,
@@ -470,6 +469,7 @@ import CustomText from '../../components/atoms/CustomText';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 import {
+  ENTERPIN,
   FORGET_PASSWORD,
   TOKEN_EXP_TIME,
   Varaitions,
@@ -705,20 +705,18 @@ const Login = ({navigation, EsLintIssues}) => {
         />
         <LoginHeader />
         <View style={LoginStyles.container}>
-          
           <View style={LoginStyles.bodyContainer}>
-
             <View style={LoginStyles.Welcome_view}>
-            <CustomText
-              txtStyle={LoginStyles.welcomeText}
-              text={Strings.WELCOME}
-            />
-            <CustomText
-              txtStyle={LoginStyles.signintocontinue}
-              text={Strings.SIGININTOCONTINUE}
-            />
+              <CustomText
+                txtStyle={LoginStyles.welcomeText}
+                text={Strings.WELCOME}
+              />
+              <CustomText
+                txtStyle={LoginStyles.signintocontinue}
+                text={Strings.SIGININTOCONTINUE}
+              />
             </View>
-           
+
             <View />
 
             {isvalid === true &&
@@ -848,7 +846,7 @@ const Login = ({navigation, EsLintIssues}) => {
                       onPress={() => {
                         handleHideResetPin();
                         SubNavigation({
-                          to: 'EnterPin',
+                          to: ENTERPIN,
                           params: '',
                           navigation: navigation,
                         });
@@ -875,17 +873,15 @@ const Login = ({navigation, EsLintIssues}) => {
                   />
                 </TouchableOpacity>
               </View>
-
-
             </View>
           </View>
         </View>
         <View style={LoginStyles.copyrightView}>
-                <CustomText
-                  txtStyle={LoginStyles.copyright}
-                  text={Strings.COPYRIGHT}
-                />
-              </View>
+          <CustomText
+            txtStyle={LoginStyles.copyright}
+            text={Strings.COPYRIGHT}
+          />
+        </View>
       </KeyboardAvoidingView>
     </ScrollView>
   );

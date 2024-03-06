@@ -17,17 +17,19 @@ import LibraryStyles from './LibraryStyles';
 import {useIsFocused} from '@react-navigation/native';
 import Strings from '../../utils/Strings';
 import FileViewer from 'react-native-file-viewer';
-import {
-  IconSizes,
-  IconNames,
-  FlexProps,
-} from '../../utils/Values';
+import {IconSizes, IconNames, FlexProps} from '../../utils/Values';
 import Colors from '../../utils/Colors';
-import Loader from '../../utils/Loader'; 
-import { PDF,APPLICATIONSLASH,TEXTPLAIN,SMALLIMAGE,SMALLVIDEO } from '../../utils/constants';
+import Loader from '../../utils/Loader';
+import {
+  PDF,
+  APPLICATIONSLASH,
+  TEXTPLAIN,
+  SMALLIMAGE,
+  SMALLVIDEO,
+} from '../../utils/constants';
 //the code is required for api call
 // import {getWorkorderAttachments} from '../../services/WorkOrderService';
-import { getWorkOrderAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+import {getWorkOrderAttachments} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {LibraryCategories} from '../../utils/Values';
 import {workorderListAsync} from '../../services/AuthService';
@@ -36,11 +38,13 @@ import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import moment from 'moment';
 import {FilterDate, PDFVIEW} from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
-import ImageFilled from  '../../assets/Images/image_filled.png';
+import ImageFilled from '../../assets/Images/image_filled.png';
 import DocFilled from '../../assets/Images/docfilled.png';
 import PdfIcon from '../../assets/Images/pdfIcon.png';
+import {useFontSize} from '../../components/FontSizeContext';
 
 const Library = ({route, navigation}) => {
+  const {fontSize, iconSize} = useFontSize();
   const isFocused = useIsFocused();
   const [pExpanded, setpExpanded] = React.useState(false);
   const [GalleryExpanded, setGalleryExpanded] = React.useState(false);
@@ -105,7 +109,6 @@ const Library = ({route, navigation}) => {
     }
   };
 
-
   const showPdfFun = async data => {
     /** the below code is required for document viewer API its necessary*/
     // const res = await getWorkorderAttachments(
@@ -133,20 +136,20 @@ const Library = ({route, navigation}) => {
     //       .catch(error => {});
     //   }
     // }
-      if (data.file_type.includes(PDF)) {
-        SubNavigation({
-          to: PDFVIEW,
-          params: {
-            uri: data?.thumbnail,
-            file_type: data?.file_type,
-          },
-          navigation: navigation,
-        });
-      } else {
-        FileViewer.open(data.thumbnail)
-          .then(() => {})
-          .catch(error => {});
-      }
+    if (data.file_type.includes(PDF)) {
+      SubNavigation({
+        to: PDFVIEW,
+        params: {
+          uri: data?.thumbnail,
+          file_type: data?.file_type,
+        },
+        navigation: navigation,
+      });
+    } else {
+      FileViewer.open(data.thumbnail)
+        .then(() => {})
+        .catch(error => {});
+    }
   };
 
   const getPreviousWorkorders = React.useCallback(async () => {
@@ -154,7 +157,7 @@ const Library = ({route, navigation}) => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const EWDateL = await getUserFromStorageAsync(Strings.EWWWDATE);
     const LSDateL = await getUserFromStorageAsync(Strings.LASTDATE);
-    let attachmentList = await getWorkOrderAttachments(route.params.sono); 
+    let attachmentList = await getWorkOrderAttachments(route.params.sono);
     const response = await workorderListAsync(
       user,
       LSDateL ? LSDateL : moment().format(FilterDate),
@@ -180,10 +183,9 @@ const Library = ({route, navigation}) => {
     setLoading(false);
   }, [route?.params?.sono]);
 
-
   React.useEffect(() => {
     getPreviousWorkorders();
-  }, [ getPreviousWorkorders, isFocused]);
+  }, [getPreviousWorkorders, isFocused]);
 
   function chunkArray(arr, size) {
     const chunkedArr = [];
@@ -229,9 +231,9 @@ const Library = ({route, navigation}) => {
                     <View style={styles.funLnline}>
                       <Image
                         source={ImageFilled}
-                        style={LibraryStyles.forwardIcon}
+                        style={LibraryStyles.forwardIcon(iconSize)}
                       />
-                      <Text style={LibraryStyles.typeText}>
+                      <Text style={LibraryStyles.typeText(fontSize)}>
                         {Strings.GALLERY} ({galleryAttachments?.length})
                       </Text>
                     </View>
@@ -327,9 +329,9 @@ const Library = ({route, navigation}) => {
                     <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
                       <Image
                         source={DocFilled}
-                        style={LibraryStyles.forwardIcon}
+                        style={LibraryStyles.forwardIcon(iconSize)}
                       />
-                      <Text style={LibraryStyles.typeText}>
+                      <Text style={LibraryStyles.typeText(fontSize)}>
                         {Strings.DOCUMENTS} ({docAttachments?.length})
                       </Text>
                     </View>

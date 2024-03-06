@@ -35,6 +35,7 @@ import {
   PDFVIEW,
   DBTRANSACTION,
   CREATEEQUIPMENT,
+  ENTERPIN,
 } from '../utils/constants';
 import TopTabsNavigation from '../navigation/TopTabsNavigation';
 import TopCustTabsNavigation from './TopCustTabsNavigation';
@@ -74,7 +75,7 @@ const AuthStack = () => {
     <Stack.Navigator>
       {hasPin === true && usePasswordLogin === true ? (
         <Stack.Screen
-          name="EnterPin"
+          name={ENTERPIN}
           component={EnterPin}
           options={{
             headerShown: false,
@@ -82,7 +83,7 @@ const AuthStack = () => {
         />
       ) : hasPin === false && usePasswordLogin === true ? (
         <Stack.Screen
-          name="EnterPin"
+          name={ENTERPIN}
           component={EnterPin}
           options={{
             headerShown: false,
@@ -90,7 +91,7 @@ const AuthStack = () => {
         />
       ) : hasPin === true && usePasswordLogin === false ? (
         <Stack.Screen
-          name="EnterPin"
+          name={ENTERPIN}
           component={EnterPin}
           options={{
             headerShown: false,

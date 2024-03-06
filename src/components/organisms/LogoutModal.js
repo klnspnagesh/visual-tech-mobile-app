@@ -25,12 +25,21 @@ import {LogoutNavigation} from '../../navigation/SubNavigation';
 import {dropqueries} from '../../sqlDatabase/Script.json';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
-import {removeUserFromStorageAsync , saveUserInLocalStorageAsync} from '../../services/LocalStorage';
+import {
+  removeUserFromStorageAsync,
+  saveUserInLocalStorageAsync,
+} from '../../services/LocalStorage';
+import {ENTERPIN} from '../../utils/constants';
 
 const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
   const state = UseAppContext();
-  const {handleCloseLogoutModal, hasPin, handleHideResetPin , usePasswordLogin ,handleShowResetPin} =
-    state;
+  const {
+    handleCloseLogoutModal,
+    hasPin,
+    handleHideResetPin,
+    usePasswordLogin,
+    handleShowResetPin,
+  } = state;
 
   const logoutFun = async () => {
     await removeUserFromStorageAsync(Strings.EWWWDATE);
@@ -39,7 +48,7 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
 
     if (hasPin && usePasswordLogin) {
       SubNavigation({
-        to: 'EnterPin',
+        to: ENTERPIN,
         params: '',
         navigation: navigation,
       });
@@ -100,16 +109,23 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
                       handleCloseLogoutModal();
                     }}
                     style={styles.CancelView}>
-                    <Text style={styles.ConformCancelText}>{Strings.CANCEL}</Text>
+                    <Text style={styles.ConformCancelText}>
+                      {Strings.CANCEL}
+                    </Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     onPress={() => {
                       logoutFun();
                       handleShowResetPin();
-                      saveUserInLocalStorageAsync(true,Strings.USE_PASSCODE_LOGIN)
+                      saveUserInLocalStorageAsync(
+                        true,
+                        Strings.USE_PASSCODE_LOGIN,
+                      );
                     }}
                     style={styles.ConformView}>
-                    <Text style={styles.ConformCancelText}>{Strings.CONFIRM}</Text>
+                    <Text style={styles.ConformCancelText}>
+                      {Strings.CONFIRM}
+                    </Text>
                   </TouchableOpacity>
                 </View>
               </View>
