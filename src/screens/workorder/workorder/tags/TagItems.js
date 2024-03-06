@@ -8,10 +8,9 @@ import {
   IconSizes,
   JustifyContentProps,
   alignProps,
-  increaseFontSize,
 } from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
-import {WINDOWWIDTH} from '../../../../utils/constants';
+import {EMPTY, WINDOWWIDTH} from '../../../../utils/constants';
 
 const TagItems = ({it, item, handlerClick, handlerLongClick}) => {
   const [isClicked, setIsClicked] = useState(false);
@@ -31,7 +30,7 @@ const TagItems = ({it, item, handlerClick, handlerLongClick}) => {
           <Text style={styles.itemText}>
             {it.name && it.name.length > 8
               ? it.name.substring(0, 15)
-              : it.name || 'Empty'}
+              : it.name || EMPTY}
           </Text>
         </TouchableOpacity>
 
