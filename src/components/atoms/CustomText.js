@@ -3,7 +3,6 @@ import React from 'react';
 import {FontsFamily} from '../../utils/Values';
 
 const CustomText = ({txtStyle, text, fontSize, numberOfLines}) => {
-  console.log(fontSize, 'stylesforCustom');
   return (
     <View>
       <Text

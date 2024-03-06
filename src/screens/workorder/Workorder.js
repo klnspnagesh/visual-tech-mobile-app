@@ -8,10 +8,7 @@ import Search from './search/Search';
 import {workorderListAsync} from '../../services/AuthService';
 import StatusOptionModal from '../workorder/modals/statusoptionmodal/StatusOptionModal';
 import Loader from '../../utils/Loader';
-import {
-  getUserFromStorageAsync,
-  removeUserFromStorageAsync,
-} from '../../services/LocalStorage';
+import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
 import moment from 'moment';
@@ -26,7 +23,7 @@ import {
 import {useIsFocused} from '@react-navigation/native';
 import NetInfo from '@react-native-community/netinfo';
 import SelectDateModal from './workorder/modals/SelectDateModal';
-import {FilterDate} from '../../utils/constants';
+import {CreateEquipPage_values, DAYS, FilterDate} from '../../utils/constants';
 import {useFontSize} from '../../components/FontSizeContext';
 
 const Workorder = ({navigation, route}) => {
@@ -36,7 +33,6 @@ const Workorder = ({navigation, route}) => {
   const [workOrderList, setWorkOrderList] = useState([]);
   const [woListforFilter, setWoListforFilter] = useState([]);
   const [wOStatusList, setWOStatusList] = useState([]);
-
   const [woNumFilter, setWoNumFilter] = useState(false);
   const [statusModal, setStausModal] = useState(false);
   const [loading, setLoading] = React.useState(true);
@@ -46,7 +42,7 @@ const Workorder = ({navigation, route}) => {
     React.useState(false);
 
   const [start, setStart] = React.useState(
-    moment().subtract(7, 'days').format(FilterDate),
+    moment().subtract(7, DAYS).format(FilterDate),
   );
   const [end, setEnd] = React.useState(moment().format(FilterDate));
 
@@ -60,7 +56,7 @@ const Workorder = ({navigation, route}) => {
       return true;
     };
     const backHandler = BackHandler.addEventListener(
-      'hardwareBackPress',
+      CreateEquipPage_values.hardwareBackPress,
       backAction,
     );
     return () => backHandler.remove();
@@ -89,8 +85,8 @@ const Workorder = ({navigation, route}) => {
   const getWorkOrdersList = useCallback(async () => {
     setLoading(true);
     if (internetConnection) {
-      const EWDateL = await getUserFromStorageAsync('EWDate');
-      const LSDateL = await getUserFromStorageAsync('LSDate');
+      const EWDateL = await getUserFromStorageAsync(Strings.EWWWDATE);
+      const LSDateL = await getUserFromStorageAsync(Strings.LASTDATE);
       filterWorkOrdersByDateRange(
         EWDateL ? EWDateL : start,
         LSDateL ? LSDateL : end,
@@ -113,12 +109,12 @@ const Workorder = ({navigation, route}) => {
   const sortList = typeofSort => {
     const sortedWList = [...workOrderList].sort(function (a, b) {
       setWoNumFilter(!woNumFilter);
-      return typeofSort === 'asc' ? a.id - b.id : b.id - a.id;
+      return typeofSort === Strings.ASC ? a.id - b.id : b.id - a.id;
     });
     setWorkOrderList(sortedWList);
   };
   const handleWOFilter = () => {
-    woNumFilter === false ? sortList('asc') : sortList('desc');
+    woNumFilter === false ? sortList(Strings.ASC) : sortList(Strings.DESC);
   };
 
   const hideDatePicker = () => {

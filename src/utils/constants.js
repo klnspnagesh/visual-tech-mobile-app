@@ -172,6 +172,7 @@ export const PHOTOVIDEOSCREEN = 'PhotoVideoScreen';
 export const TAGSEARCH = 'TagSearch';
 export const PDFVIEW = 'Pdfview';
 export const CREATEEQUIPMENT = 'CreateEquipment';
+export const ENTERPIN = 'EnterPin';
 //Workorder filter values
 export const WORK_ORDER_DETAILS = 'Details';
 export const WORK_FLOW = 'Workflows';
@@ -473,4 +474,18 @@ export const dropdownOptions = [
 export const fontContext_values = {
   FontSize: 'FontSize',
   IconSize: 'IconSize',
+};
+
+export const settingsTechName = techname => {
+  return `Hello (${techname})!`;
+};
+
+export const textManagerModalValues = {
+  Fade: 'fade',
+  HeaderText: 'Adjust Icon/Text',
+  Close: 'close',
+  SubTextHeader: "'How large do you want the text to be?'",
+  SubIconHeader: 'How large do you want the icons to be?',
+  Increase: 'Larger',
+  Decrease: 'Smaller',
 };

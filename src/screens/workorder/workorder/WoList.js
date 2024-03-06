@@ -1,5 +1,4 @@
 import {
-  Text,
   TouchableOpacity,
   Linking,
   View,
@@ -37,7 +36,6 @@ import TagNameModal from '../modals/tagdeletemodal/TagNameModal';
 import TagItems from './tags/TagItems';
 import FileViewer from 'react-native-file-viewer';
 import WoListAttachments from './WoListAttachments';
-import {HandleModeChange} from '../../../utils/OrientationChange';
 import {useFontSize} from '../../../components/FontSizeContext';
 import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
 import EllipseHorizontal from '../../../assets/Images/elipsehorizontal.png';
@@ -74,8 +72,7 @@ const WoList = ({item, params, navigation}) => {
   const [custPhone, setcustPhone] = React.useState('');
   const [latitude, setLatitude] = React.useState('');
   const [longitude, setLongitude] = React.useState('');
-  const [internetconnection, setinternetconnection] = React.useState('');
-  let orientation = HandleModeChange();
+  const [setinternetconnection] = React.useState('');
 
   const statusStyles = () => {
     if (item.status === Status.COMPLETED) {
@@ -105,13 +102,13 @@ const WoList = ({item, params, navigation}) => {
     setTagsArr(updateTagArr);
   };
 
-  const networkConnection = async () => {
+  const networkConnection = React.useCallback(async () => {
     const network = await InternetConnectionCheck();
     setinternetconnection(network);
-  };
+  }, [setinternetconnection]);
   React.useEffect(() => {
     networkConnection();
-  }, []);
+  }, [networkConnection]);
   const showPdfFun = async data => {
     const res = await getWorkorderAttachments(
       data.id,

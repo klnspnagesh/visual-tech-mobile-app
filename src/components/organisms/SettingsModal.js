@@ -6,13 +6,10 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
   StyleSheet,
-  ScrollViewComponent,
-  ScrollView,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 
-import {LogoutNavigation} from '../../navigation/SubNavigation';
-import {EMP_NAME, Varaitions} from '../../utils/constants';
+import {EMP_NAME, ENTERPIN, settingsTechName} from '../../utils/constants';
 import ChangePasswordModal from './ChangePasswordModal';
 import UpdateModal from './UpdateModal';
 import LogoutModal from './LogoutModal';
@@ -24,19 +21,16 @@ import {
   JustifyContentProps,
   alignProps,
   FlexProps,
+  IconNames,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import CustomText from '../atoms/CustomText';
 import Strings from '../../utils/Strings';
-import {dropqueries} from '../../sqlDatabase/Script.json';
-import db from '../../sqlDatabase/SqliteMainDb';
 import MessageDialog from '../../technician/profile/modals/MessageDialog';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
-import moment from 'moment';
 import TextManagerModal from './TextManagerModal';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
-import {HandleModeChange} from '../../utils/OrientationChange';
 import {hasUserSetPinCode} from '@haskkor/react-native-pincode';
 // import db from '../../utils/SqliteDb';
 
@@ -51,23 +45,17 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const [phone, setPhone] = React.useState('');
   const [email, setEmail] = React.useState('');
   const state = UseAppContext();
-  const {
-    hasPin,
-    logoutModalStatus,
-    handleOpenLogoutModal,
-    handleUsePasswordLogin,
-  } = state;
-
-  let orientation = HandleModeChange();
+  const {logoutModalStatus, handleOpenLogoutModal, handleUsePasswordLogin} =
+    state;
 
   const getUserFromStorage = React.useCallback(async () => {
     const name = await getUserFromStorageAsync(EMP_NAME);
     settechName(name);
-    const id = await getUserFromStorageAsync('EmpID');
+    const id = await getUserFromStorageAsync(Strings.EMPID);
     settechid(id);
-    const phonenbr = await getUserFromStorageAsync('PHONENBR');
+    const phonenbr = await getUserFromStorageAsync(Strings.PHONENBR);
     setPhone(phonenbr);
-    const mail = await getUserFromStorageAsync('EMAIL');
+    const mail = await getUserFromStorageAsync(Strings.EMAILSTRING);
     setEmail(mail);
   }, []);
 
@@ -93,8 +81,8 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     const hasPinApp = await hasUserSetPinCode();
     if (hasPinApp) {
       SubNavigation({
-        to: 'EnterPin',
-        params: 'PinManager',
+        to: ENTERPIN,
+        params: Strings.PINMANAGER,
         navigation: navigation,
       });
     }
@@ -114,7 +102,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                 <View style={styles.settingstxtView}>
                   <CustomText
                     txtStyle={styles.headertext}
-                    text={`Hello (${techname})!`}
+                    text={settingsTechName(techname)}
                   />
                 </View>
                 <View style={styles.profileView}>
@@ -130,7 +118,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                       text={'Profile'}
                     />
                     <Icon
-                      name="arrow-forward-outline"
+                      name={IconNames.ARROWFORWARD}
                       size={IconSizes.SMALL}
                       style={styles.iconSize}
                       color={Colors.shadow}
@@ -160,7 +148,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                       text={Strings.TRANSACTIONLOG}
                     />
                     <Icon
-                      name="arrow-forward-outline"
+                      name={IconNames.ARROWFORWARD}
                       size={IconSizes.SMALL}
                       style={styles.iconSize}
                       color={Colors.shadow}
@@ -189,7 +177,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                       text={Strings.UPDATEAPP}
                     />
                     <Icon
-                      name="arrow-forward-outline"
+                      name={IconNames.ARROWFORWARD}
                       size={IconSizes.SMALL}
                       style={styles.iconSize}
                       color={Colors.shadow}
@@ -204,7 +192,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                       text={Strings.LOGOUT}
                     />
                     <Icon
-                      name="arrow-forward-outline"
+                      name={IconNames.ARROWFORWARD}
                       size={IconSizes.SMALL}
                       style={styles.iconSize}
                       color={Colors.shadow}
@@ -222,7 +210,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                       text={Strings.PIN_MANAGER_MODAL}
                     />
                     <Icon
-                      name="arrow-forward-outline"
+                      name={IconNames.ARROWFORWARD}
                       size={IconSizes.SMALL}
                       style={styles.iconSize}
                       color={Colors.shadow}
@@ -240,7 +228,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                       text={Strings.LOGOUT}
                     />
                     <Icon
-                      name="arrow-forward-outline"
+                      name={IconNames.ARROWFORWARD}
                       size={IconSizes.SMALL}
                       style={styles.iconSize}
                       color={Colors.shadow}

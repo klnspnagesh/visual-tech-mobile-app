@@ -30,9 +30,17 @@ import {
   FONTINCREASERANGE,
   WINDOWHEIGHT,
   WINDOWWIDTH,
+  textManagerModalValues,
 } from '../../utils/constants';
+import Strings from '../../utils/Strings';
 
-const TextManagerModal = ({handlePswdModal, handleModal, navigation, when}) => {
+const SaveIcon = require('../../assets/Images/save.png');
+const CancelIcon = require('../../assets/Images/AddMain.png');
+const DecreaseIcon = require('../../assets/Images/Arrow_drop_down.png');
+const LogoIcon = require('../../assets/Images/SpacingFrame.png');
+const IncreaseIcon = require('../../assets/Images/Arrow_drop_up.png');
+
+const TextManagerModal = ({handlePswdModal, handleModal}) => {
   const {fontSize, iconSize, updateFontSize, updateIconSize} = useFontSize();
 
   const handleIncreaseFont = () => {
@@ -62,7 +70,7 @@ const TextManagerModal = ({handlePswdModal, handleModal, navigation, when}) => {
   return (
     <View>
       <Modal
-        animationType="fade"
+        animationType={textManagerModalValues.Fade}
         transparent={true}
         propagateSwipe={true}
         visible={handleModal}>
@@ -73,13 +81,13 @@ const TextManagerModal = ({handlePswdModal, handleModal, navigation, when}) => {
                 <View style={styles.headerView}>
                   <CustomText
                     txtStyle={styles.headertext}
-                    text={'Adjust Icon/Text'}
+                    text={textManagerModalValues.HeaderText}
                   />
                   <View style={styles.iconViewupdate}>
                     <Icon
-                      name="close"
+                      name={textManagerModalValues.Close}
                       size={14}
-                      color={'black'}
+                      color={Colors.black}
                       onPress={handlePswdModal}
                       style={styles.iconNewView}
                     />
@@ -89,15 +97,15 @@ const TextManagerModal = ({handlePswdModal, handleModal, navigation, when}) => {
                   <View style={styles.viewTxt}>
                     <CustomText
                       txtStyle={styles.textdesc}
-                      text={'How large do you want the text to be?'}
+                      text={textManagerModalValues.SubTextHeader}
                     />
                   </View>
                   <View style={styles.fontChangeView}>
                     <View>
                       <CustomButton
                         btnStyle={styles.customButton}
-                        IconUrl={require('../../assets/Images/Arrow_drop_up.png')}
-                        text={'Larger'}
+                        IconUrl={IncreaseIcon}
+                        text={textManagerModalValues.Increase}
                         textStyle={styles.buttonText}
                         onClick={handleIncreaseFont}
                       />
@@ -108,8 +116,8 @@ const TextManagerModal = ({handlePswdModal, handleModal, navigation, when}) => {
                     <View>
                       <CustomButton
                         btnStyle={styles.customButton}
-                        IconUrl={require('../../assets/Images/Arrow_drop_down.png')}
-                        text={'Smaller'}
+                        IconUrl={DecreaseIcon}
+                        text={textManagerModalValues.Decrease}
                         textStyle={styles.buttonText}
                         onClick={handleDecreaseFont}
                       />
@@ -118,30 +126,30 @@ const TextManagerModal = ({handlePswdModal, handleModal, navigation, when}) => {
                   <View style={styles.viewTxt}>
                     <CustomText
                       txtStyle={styles.textdesc}
-                      text={'How large do you want the icons to be?'}
+                      text={textManagerModalValues.SubIconHeader}
                     />
                   </View>
                   <View style={styles.iconChangeView}>
                     <View>
                       <CustomButton
                         btnStyle={styles.customButton}
-                        IconUrl={require('../../assets/Images/Arrow_drop_up.png')}
-                        text={'Larger'}
+                        IconUrl={IncreaseIcon}
+                        text={textManagerModalValues.Increase}
                         textStyle={styles.buttonText}
                         onClick={handleIncreaseIcon}
                       />
                     </View>
                     <View>
                       <Image
-                        source={require('../../assets/Images/SpacingFrame.png')}
+                        source={LogoIcon}
                         style={styles.iconSizeStyle(iconSize)}
                       />
                     </View>
                     <View>
                       <CustomButton
                         btnStyle={styles.customButton}
-                        IconUrl={require('../../assets/Images/Arrow_drop_down.png')}
-                        text={'Smaller'}
+                        IconUrl={DecreaseIcon}
+                        text={textManagerModalValues.Decrease}
                         textStyle={styles.buttonText}
                         onClick={handleDecreaseIcon}
                       />
@@ -152,8 +160,8 @@ const TextManagerModal = ({handlePswdModal, handleModal, navigation, when}) => {
                   <View>
                     <CustomButton
                       btnStyle={styles.customBtn}
-                      IconUrl={require('../../assets/Images/AddMain.png')}
-                      text={'Cancel'}
+                      IconUrl={CancelIcon}
+                      text={Strings.CANCEL}
                       iconStyle={styles.iconStyle}
                       textStyle={styles.buttonText}
                       onClick={handlePswdModal}
@@ -162,8 +170,8 @@ const TextManagerModal = ({handlePswdModal, handleModal, navigation, when}) => {
                   <View>
                     <CustomButton
                       btnStyle={styles.customBtn}
-                      IconUrl={require('../../assets/Images/save.png')}
-                      text={'Save'}
+                      IconUrl={SaveIcon}
+                      text={Strings.SAVE}
                       iconStyle={styles.iconSaveStyle}
                       textStyle={styles.buttonText}
                       onClick={handlePswdModal}
