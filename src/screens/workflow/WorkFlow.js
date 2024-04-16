@@ -67,6 +67,7 @@ import {updateOfflineStatus} from '../../sqlDatabase/LocalDbComponents/WorkOrder
 import NetInfo from '@react-native-community/netinfo';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import AddMemoryBoardNote from '../memoryBoard/AddMemoryBoardNote';
+import TagModal from '../workorderdetails/TagModal';
 // const USER_ICON = require('../../assets/Images/filledEqpt.png');
 const MBOARD_ICON = require('../../assets/Images/MBoard.png');
 
@@ -1076,7 +1077,13 @@ const WorkFlow = ({
               </View>
             </View>
           )}
-          <ColorModal
+
+          <TagModal
+            handlecolorModal={() => setColorModalVisible(!ColorModalVisible)}
+            ColorModalVisible={ColorModalVisible}
+          />
+          
+          {/* <ColorModal
             handlecolorModal={() => setColorModalVisible(false)}
             handleCloseModal={ColorModalVisible}
             navigation={navigation}
@@ -1087,7 +1094,7 @@ const WorkFlow = ({
             workorderworkflowId={workorderworkflowId}
             onNewTagPushWorkFlow={handleNewTagPush}
             handleClearAction={handleClearAction}
-          />
+          /> */}
           <CompleteWoModal
             handleCompleteWoModal={() => setCompleteWoModalVisible(false)}
             handleWoCloseModal={CompleteWoModalVisible}

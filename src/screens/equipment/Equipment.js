@@ -18,6 +18,7 @@ import EquipmentCard from './components/EquipmentCard';
 
 import EquipmentFilters from './components/filters/EquipmentFilters';
 import {useFocusEffect} from '@react-navigation/native';
+import TagModal from '../workorderdetails/TagModal';
 const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
   const woId = route?.params?.custId
     ? route?.params.woId
@@ -260,7 +261,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
         )}
         <View style={EquipmentStyles.gapView} />
 
-        <ColorModal
+        {/* <ColorModal
           handlecolorModal={() => setColorModalVisible(false)}
           handleCloseModal={ColorModalVisible}
           navigation={navigation}
@@ -269,7 +270,13 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
           workflowId={workflowId}
           onNewTagPush={''}
           handleClearAction={handleClearAction}
-        />
+        /> */}
+
+          <TagModal
+           handlecolorModal={() => setColorModalVisible(!ColorModalVisible)}
+           ColorModalVisible={ColorModalVisible}
+          />
+
         <DeleteTagModal
           handleDeleteTagModal={() => setDeleteTagModalVisible(false)}
           handleDeleteTagCloseModal={DeleteTagModalVisible}
