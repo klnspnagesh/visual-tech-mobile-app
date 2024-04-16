@@ -396,7 +396,7 @@ export const WorkFlowModalStyles = StyleSheet.create({
   checkboxContainer: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
-    marginVertical: 5,
+    marginVertical: 2,
   },
   checkbox: {
     width: 20,
@@ -434,7 +434,17 @@ export const WorkFlowModalStyles = StyleSheet.create({
     borderRadius: 5,
     borderWidth: 1,
     borderColor: Colors.searchbgColor,
-    width: (WINDOWWIDTH * 80) / 100,
+    width: (WINDOWWIDTH * 90) / 100,
+  },
+  searchworkflownameView2: {
+    paddingHorizontal: 10,
+    flexDirection: FlexProps.DIRECTIONROW,
+    marginTop: 10,
+    height: 34,
+    borderRadius: 5,
+    borderWidth: 1,
+    borderColor: Colors.searchbgColor,
+    width: (WINDOWWIDTH * 95) / 100,
   },
   searchIcon: {marginTop: 3, color: Colors.grey35},
   searchTxt: {marginLeft: 10, marginTop: 5},

@@ -6,6 +6,7 @@ import {
   Text,
   TouchableOpacity,
   StyleSheet,
+  Alert,
 } from 'react-native';
 import {
   FontsValues,
@@ -14,38 +15,93 @@ import {
   FlexProps,
   JustifyContentProps,
   FontWeight,
+  IconSizes,
 } from '../../utils/Values';
-
+import {HandleModeChange} from '../../utils/OrientationChange';
+import Icon from 'react-native-vector-icons/Ionicons';
 import {Image} from 'react-native';
-import {WINDOWWIDTH} from '../../utils/constants';
+import {
+  BOTTOM_TAB_NAVIGATION,
+  Varaitions,
+  WINDOWWIDTH,
+} from '../../utils/constants';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
+import {Dimensions} from 'react-native';
+import {WoDetailsStyles} from '../../screens/workorderdetails/WoDetailsStyles';
+import {SubNavigation} from '../../navigation/SubNavigation';
 
 const FilterMain = '../../assets/Images/FilterIcon.png';
 const BackArrow = '../../assets/Images/BackArrow.png';
 
 const CustDynamicHeader = ({route, navigation, title}) => {
+  let orientation = HandleModeChange();
+
+  const handleIconPress = () => {
+    SubNavigation({
+      to: 'CustomerEditScreen',
+      params: {custNo: route?.custItem.Customer.id},
+      navigation: navigation,
+    });
+  };
   return (
     <SafeAreaView>
       <View style={styles.mainView}>
         <View style={styles.subView}>
-          <TouchableOpacity onPress={() => navigation.goBack()}>
+          <TouchableOpacity
+            onPress={() => {
+              // navigation.goBack();
+              SubNavigation({
+                to: BOTTOM_TAB_NAVIGATION,
+                params: '',
+                navigation: navigation,
+                custItem: route?.custItem,
+              });
+            }}>
             <Image source={require(BackArrow)} style={styles.backbutton} />
           </TouchableOpacity>
 
-          <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
-            <Text numberOfLines={1} style={styles.title1}>
-              {route?.params?.customerName}
-            </Text>
-            {title === Strings.TITLECUSTINFO && (
-              <Text numberOfLines={1} style={styles.title2}>
-                {' '}
-                ({route?.params?.custNo})
-              </Text>
-            )}
+          <View
+            style={{
+              flex: 1,
+              flexDirection: FlexProps.DIRECTIONROW,
+              justifyContent: 'space-between',
+            }}>
+            <View
+              style={{
+                flex: 1,
+                flexDirection: 'row',
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}>
+              <View style={{flexDirection: 'row'}}>
+                <Text numberOfLines={1} style={styles.title1}>
+                  {route?.custItem?.Customer?.name}
+                </Text>
+                <Text numberOfLines={1} style={styles.title2}>
+                  {' '}
+                  ({route?.custItem?.Customer?.id})
+                </Text>
+              </View>
+            </View>
+            {/* required code */}
+            <View>
+              {title === Strings.TITLECUSTINFO ? (
+                <TouchableOpacity onPress={handleIconPress}>
+                  <Icon
+                    name={'pencil'}
+                    size={IconSizes.VERYSMALL}
+                    color={Colors.shadow}
+                    style={WoDetailsStyles.pencilIconView}
+                  />
+                </TouchableOpacity>
+              ) : (
+                ''
+              )}
+            </View>
           </View>
 
-          <View style={styles.flexDir}>
+          {/* <View style={styles.flexDir}>
             {title === Strings.TITLELIBRARY && (
               <View>
                 <TouchableOpacity>
@@ -57,18 +113,20 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                 </TouchableOpacity>
               </View>
             )}
-          </View>
+          </View> */}
         </View>
-        <View style={styles.bottomView}>
+        {/* <View style={styles.bottomView}>
           <View style={styles.flexDir}>
             <Text style={styles.subText}>
               Work Order # {route?.params?.sono}
             </Text>
           </View>
-        </View>
-        <View
+        </View> */}
+
+        <View style={styles.borderLine(orientation)} />
+        {/* <View
           style={[styles.line, {borderBottomColor: Colors.searchbgColor}]}
-        />
+        /> */}
       </View>
     </SafeAreaView>
   );
@@ -101,14 +159,17 @@ const styles = StyleSheet.create({
     height: 20,
   },
   title2: {
-    fontWeight: FontWeight.WEIGHT_600,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: 12,
+    // letterSpacing: 0.5,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    marginTop: 3,
+    marginTop: 1,
   },
   title1: {
     color: Colors.black3,
-    fontSize: FontsValues.SEMILARGE,
-    fontWeight: FontWeight.BOLD,
+    fontSize: FontsValues.MEDIUM,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    letterSpacing: 0.4,
   },
   subView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -116,5 +177,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: paddingValues.PADDING_10,
     marginTop: 2,
   },
+  borderLine: orientation => ({
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? Dimensions.get(Varaitions.WINDOW).width
+        : WINDOWWIDTH,
+    height: 2,
+    backgroundColor: Colors.blue7,
+    marginVertical: 5,
+  }),
   mainView: {marginTop: 45},
 });

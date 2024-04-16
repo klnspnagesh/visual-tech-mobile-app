@@ -48,9 +48,9 @@ const StepNotes = ({
           WoDetailsStyles.NotesDisplayMainView,
           selectedNoteId === item?.id && styles.SelectedNote,
         ]}>
-        <View style={styles.noteView}>
+        <View>
           <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
-            <Text style={WorkFlowStyles.StepNOTESTEXT}>Note</Text>
+            <Text style={WorkFlowStyles.StepNOTESTEXT}>Notes :</Text>
             {/* {notesViewExpanded === true ? (
               <TouchableOpacity
                 onPress={() => setNotesViewExpanded(!notesViewExpanded)}>
@@ -82,12 +82,12 @@ const StepNotes = ({
                 style={{marginRight: 5}}
               />
             </View> */}
-            <Text style={WoDetailsStyles.reqDatesTxt}>
+            {/* <Text style={WoDetailsStyles.reqDatesTxt}>
               {moment(new Date()).format(YEARMONTHDATE.MMDDYYYY)}-
               {moment(new Date()).format(YEARMONTHDATE.HHMMA)}
-            </Text>
+            </Text> */}
 
-            <View>
+            {/* <View>
               {notesViewExpanded === true ? (
                 <TouchableOpacity
                   onPress={() => setNotesViewExpanded(!notesViewExpanded)}>
@@ -109,7 +109,7 @@ const StepNotes = ({
                   />
                 </TouchableOpacity>
               )}
-            </View>
+            </View> */}
           </View>
         </View>
         <View style={WoDetailsStyles.IconNoteView}>

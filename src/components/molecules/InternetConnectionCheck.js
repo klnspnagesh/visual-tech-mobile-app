@@ -5,7 +5,6 @@ const InternetConnectionCheck = async () => {
     const state = await NetInfo.fetch();
     return state.isConnected; // Return true if connected, false otherwise
   } catch (error) {
-    console.error('Error checking internet connection:', error);
     return false; // Return false if an error occurs
   }
 };

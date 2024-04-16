@@ -25,19 +25,14 @@ const AddNoteModal = ({
   route,
   Item,
   handleAddedNote,
+  handleAddedNote2,
   noteState,
-  noteStateTriggerEditPush,
 }) => {
   const {sono} = route.params;
   const {custNo} = route.params;
   const workordStepId = Item.workorder_step_id;
   const workordworkFlowId = Item.work_order_workflow_id;
-  const [discription, setDiscription] = React.useState(
-    Item?.notes?.workorder_workflow_step_notes?.length > 0 &&
-      Item?.notes?.workorder_workflow_step_notes[0] !== undefined
-      ? Item?.notes?.workorder_workflow_step_notes[0].content
-      : '',
-  );
+  const [discription, setDiscription] = React.useState('');
   const [isvalid, setisvalid] = React.useState(false);
   const [errTxt, seterrTxt] = React.useState('');
   const [internetConnection, setinternetConnection] = React.useState(false);
@@ -47,16 +42,44 @@ const AddNoteModal = ({
     setinternetConnection(state.isConnected);
   });
 
+  React.useEffect(() => {
+    setDiscription(
+      Item?.notes?.workorder_workflow_step_notes[0] !== undefined
+        ? Item?.notes?.workorder_workflow_step_notes[0]?.content
+          ? Item?.notes?.workorder_workflow_step_notes[0]?.content
+          : Item?.notes?.workorder_workflow_step_notes[0]?.notes
+        : '',
+    );
+  }, [Item?.notes?.workorder_workflow_step_notes]);
   const handleCancel = () => {
     setDiscription(
-      Item?.notes?.workorder_workflow_step_notes?.length > 0 &&
-        Item?.notes?.workorder_workflow_step_notes[0] !== undefined
-        ? Item?.notes?.workorder_workflow_step_notes[0]
+      Item?.notes?.workorder_workflow_step_notes[0] !== undefined
+        ? Item?.notes?.workorder_workflow_step_notes[0]?.content
+          ? Item?.notes?.workorder_workflow_step_notes[0]?.content
+          : Item?.notes?.workorder_workflow_step_notes[0]?.notes
         : '',
     );
     handleAddNoteModal();
   };
+
+  function mapNotesOnlineToOffline(res) {
+    return {
+      content: res.notes || '', // Map 'notes' to 'content'
+      date_created: res.created_date || null, // Add 'date_created'
+      id: res.id || null, // Add 'id'
+      owner: res.technician_id || null, // Map 'technician_id' to 'owner'
+      step_id: res.step_id || null,
+      technician_id: res.technician_id || null,
+      title: res.title || '', // Map 'title' directly
+      workflow_id: res.workflow_id || null,
+      workorder_step_id: res.workorder_step_id || null,
+      workorder_workflow_id: res.workorder_workflow_id || null,
+      wrk_ord_nbr: res.workorder_id || null, // Assuming 'workorder_id' maps to 'wrk_ord_nbr'
+    };
+  }
   const WorkFlowaddNoteFun = async ItemObj => {
+    let Input2 = null;
+    let server_note_response200 = null;
     let note_id = 0;
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const companyId = await getUserFromStorageAsync(Strings.COMPANYID2);
@@ -88,23 +111,50 @@ const AddNoteModal = ({
             Input,
           );
 
+          Input2 = {
+            id:
+              ItemObj.notes.workorder_workflow_step_notes.length > 0
+                ? ItemObj.notes.workorder_workflow_step_notes[0].id
+                : 0,
+            content: trimmedDescription,
+            workorder_workflow_id: workordworkFlowId,
+            workorder_step_id: workordStepId,
+            technician_id: user,
+            title: user,
+            date_created: new Date(),
+            owner: user,
+            step_id: null,
+            wrk_ord_nbr: sono,
+          };
           if (res?.success) {
+            if (ItemObj.notes.workorder_workflow_step_notes.length > 0) {
+              handleAddedNote2(
+                ItemObj.notes.workorder_workflow_step_notes[0]?.id,
+                workordworkFlowId,
+                workordStepId,
+                trimmedDescription,
+              );
+            }
+
+            let target = mapNotesOnlineToOffline(res?.data);
+            server_note_response200 = target;
+            note_id = res?.data?.id;
+
             if (ItemObj.notes.workorder_workflow_step_notes.length === 0) {
               ItemObj.notes.workorder_workflow_step_notes = [];
-              ItemObj.notes.workorder_workflow_step_notes.push(res?.data);
+              ItemObj.notes.workorder_workflow_step_notes.push(target);
             } else {
-              noteStateTriggerEditPush();
               ItemObj.notes.workorder_workflow_step_notes[0].notes =
                 trimmedDescription;
             }
 
             note_id = res?.data?.id;
+
             // ItemObj.notes.workorder_workflow_step_notes[0].id = note_id;
             setisvalid(false);
-
             handleAddedNote(res.data, ItemObj);
+            setDiscription('');
             handleAddNoteModal();
-            // setDiscription('');
           } else {
             setisvalid(true);
             seterrTxt(res.reason);
@@ -128,16 +178,20 @@ const AddNoteModal = ({
                 (txnotes, results) => {
                   if (results.rows.length === 0) {
                     txnotes.executeSql(
-                      'INSERT INTO notes(wrk_ord_nbr, owner, content, title,workorder_workflow_id,workorder_step_id,workflow_id,step_id) VALUES (?, ?, ?, ?, ?,?,?,?)',
+                      'INSERT INTO notes(local_id,id,wrk_ord_nbr, owner,technician_id, content, title,workorder_workflow_id,workorder_step_id,workflow_id,step_id,date_created) VALUES (?,?,?,?,?, ?, ?, ?, ?,?,?,?)',
                       [
-                        sono,
-                        user,
-                        trimmedDescription,
-                        '',
-                        ItemObj.work_order_workflow_id,
-                        ItemObj.workorder_step_id,
+                        server_note_response200?.id,
+                        server_note_response200?.id,
+                        server_note_response200?.wrk_ord_nbr,
+                        server_note_response200?.owner,
+                        server_note_response200?.technician_id,
+                        server_note_response200?.content,
+                        server_note_response200?.title,
+                        server_note_response200?.workorder_workflow_id,
+                        server_note_response200?.workorder_step_id,
                         ItemObj.workflow_id,
                         ItemObj.workflow_step_id,
+                        server_note_response200?.date_created,
                       ],
                       async (txinsert, notesresults) => {
                         if (notesresults.rowsAffected > 0) {
@@ -163,7 +217,7 @@ const AddNoteModal = ({
                             );
                           } else {
                             ItemObj.notes.workorder_workflow_step_notes[0] =
-                              Input;
+                              server_note_response200;
                           }
                           handleAddNoteModal();
                           // setDiscription('');
@@ -247,7 +301,7 @@ const AddNoteModal = ({
                         notesFinArray.workorder_workflow_step_notes[0],
                       );
                     } else {
-                      ItemObj.notes.workorder_workflow_step_notes[0] = Input;
+                      ItemObj.notes.workorder_workflow_step_notes[0] = Input2;
                     }
                     handleAddNoteModal();
                     // setDiscription('');

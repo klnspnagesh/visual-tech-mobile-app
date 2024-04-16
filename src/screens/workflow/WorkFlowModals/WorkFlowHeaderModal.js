@@ -6,9 +6,16 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
   Image,
+  StyleSheet,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {ModalPositions, IconSizes} from '../../../utils/Values';
+import {
+  ModalPositions,
+  IconSizes,
+  AttachmentDimensions,
+  FontsFamily,
+  FontWeight,
+} from '../../../utils/Values';
 import {ToggleSwitchStyles} from '../ToggleSwitchStyles';
 import AddWorkFlowModal from './AddWorkFlowModal';
 import {shareFun} from '../../../services/WorkOrderService';
@@ -16,6 +23,10 @@ import {Status, TAGSEARCH} from '../../../utils/constants';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import CustomIcon from '../../../components/atoms/CustomIcon';
 import WoStatusUpdateModal from './WoStatusUpdateModal';
+import {EventRegister} from 'react-native-event-listeners';
+import {saveUserInLocalStorageAsync} from '../../../services/LocalStorage';
+import Strings from '../../../utils/Strings';
+import Colors from '../../../utils/Colors';
 const GlobalSearchIcon = '../../../assets/Images/GlobalSearch.png';
 
 const WorkFlowHeaderModal = ({
@@ -26,27 +37,47 @@ const WorkFlowHeaderModal = ({
   status,
   sono,
   handleNewStatusPush,
+  EsLintIssues,
+  title,
 }) => {
-  const JobStatusValue = route.jobStatus;
-
+  const JobStatusValue = status;
   const item = {
     id: route?.sono,
     Customer: {id: route?.custNo},
   };
-  const [AddWorkFlowModalVisible, SetAddWorkFlowModalVisible] =
-    React.useState(false);
+  // const [AddWorkFlowModalVisible, SetAddWorkFlowModalVisible] =
+  //   React.useState(false);
   const [workFlowStatusModalVisible, setWorkFlowStatusModalVisible] =
     React.useState(false);
-
+  const [showOpenSteps, setShowOpenSteps] = React.useState(false);
+  EsLintIssues && handleClick;
   const handleClick = () => {
-    SetAddWorkFlowModalVisible(true);
+    // SetAddWorkFlowModalVisible(true);
     handleWorkFlowHeaderModal();
   };
 
   const handleUpdateStatus = () => {
     setWorkFlowStatusModalVisible();
-    // handleWorkFlowHeaderModal();
+    handleWorkFlowHeaderModal();
   };
+  const handleShowInst = async () => {
+    EventRegister.emit('SHOW_INSTUCTIONS', true);
+  };
+
+  const handleShowOpenSteps = async () => {
+    setShowOpenSteps(!showOpenSteps);
+    EventRegister.emit('SHOW_OPEN_STEPS', showOpenSteps);
+    handleWorkFlowHeaderModal();
+  };
+
+  React.useEffect(() => {
+    if (title === Strings.MEDIACENTER2) {
+      setShowOpenSteps(false);
+    }
+    if (title === Strings.WODETAIL) {
+      setShowOpenSteps(false);
+    }
+  }, [title]);
 
   return (
     <View>
@@ -70,14 +101,58 @@ const WorkFlowHeaderModal = ({
                     <View style={ToggleSwitchStyles.headerModal}>
                       <Image
                         source={require('../../../assets/Images/update.png')}
-                        style={ToggleSwitchStyles.woheaderupdateicon}
+                        style={styles.updateStatusImg(
+                          JobStatusValue === Status.COMPLETED,
+                        )}
                       />
-                      <Text style={ToggleSwitchStyles.sharetxt}>
+                      <Text
+                        style={
+                          JobStatusValue === Status.COMPLETED
+                            ? ToggleSwitchStyles.sharetxtNext
+                            : ToggleSwitchStyles.sharetxt
+                        }>
                         Update Status
                       </Text>
                     </View>
                   </TouchableOpacity>
                 </View>
+
+                <View
+                  style={ToggleSwitchStyles.headerModal}
+                  pointerEvents={
+                    JobStatusValue === Status.COMPLETED ? 'none' : 'auto'
+                  }>
+                  <TouchableOpacity
+                    style={ToggleSwitchStyles.headerModal}
+                    onPress={() => handleShowInst()}>
+                    <CustomIcon
+                      imageUrl={require('../../../assets/Images/toggle-inst.png')}
+                      imageStyle={styles.toggleInstImg}
+                    />
+                    <Text style={styles.toggleInstTxt}>
+                      Toggle Instructions
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+
+                <View
+                  style={ToggleSwitchStyles.headerModal}
+                  pointerEvents={
+                    JobStatusValue === Status.COMPLETED ? 'none' : 'auto'
+                  }>
+                  <TouchableOpacity
+                    style={ToggleSwitchStyles.headerModal}
+                    onPress={() => handleShowOpenSteps()}>
+                    <CustomIcon
+                      imageUrl={require('../../../assets/Images/show-steps.png')}
+                      imageStyle={styles.showOpenStepsImg}
+                    />
+                    <Text style={styles.showOpenStepsTxt}>
+                      {!showOpenSteps ? 'Show Open Steps' : 'Show All Steps'}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+
                 <TouchableOpacity onPress={() => shareFun(item)}>
                   <View style={ToggleSwitchStyles.headerModal}>
                     <Icon
@@ -86,27 +161,9 @@ const WorkFlowHeaderModal = ({
                       style={ToggleSwitchStyles.woheadericon}
                     />
 
-                    <Text style={ToggleSwitchStyles.sharetxt}>Share</Text>
+                    <Text style={styles.shareText}>Share</Text>
                   </View>
                 </TouchableOpacity>
-                <View
-                  style={ToggleSwitchStyles.headerModal}
-                  pointerEvents={
-                    JobStatusValue === Status.COMPLETED ? 'none' : 'auto'
-                  }>
-                  <TouchableOpacity
-                    style={ToggleSwitchStyles.headerModal}
-                    onPress={handleClick}>
-                    <Icon
-                      name={'add'}
-                      size={IconSizes.SMALL}
-                      style={ToggleSwitchStyles.addIcon}
-                    />
-                    <Text style={ToggleSwitchStyles.sharetxt}>
-                      Add WorkFlow
-                    </Text>
-                  </TouchableOpacity>
-                </View>
 
                 <TouchableOpacity
                   onPress={() => {
@@ -120,7 +177,7 @@ const WorkFlowHeaderModal = ({
                   <View style={ToggleSwitchStyles.headerModal}>
                     <CustomIcon
                       imageUrl={require(GlobalSearchIcon)}
-                      imageStyle={ToggleSwitchStyles.headermodalsearchicon}
+                      imageStyle={styles.globalSearchIcon}
                     />
                     <Text style={ToggleSwitchStyles.sharetxt}>Search</Text>
                   </View>
@@ -139,14 +196,68 @@ const WorkFlowHeaderModal = ({
         handleNewStatusPush={handleNewStatusPush}
         handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
       />
-      <AddWorkFlowModal
+      {/* <AddWorkFlowModal
         handleAddWorkFlowModal={() => SetAddWorkFlowModalVisible(false)}
         handleAddWorkFlowCloseModal={AddWorkFlowModalVisible}
         handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
         navigation={navigation}
         route={route}
-      />
+      /> */}
     </View>
   );
 };
 export default WorkFlowHeaderModal;
+
+const styles = StyleSheet.create({
+  globalSearchIcon: {
+    marginTop: 2,
+    marginLeft: 5,
+    width: 18,
+    height: 18,
+    resizeMode: AttachmentDimensions.RESIZEMODE,
+  },
+  shareText: {
+    // marginTop: 10,
+    fontSize: 14,
+    marginLeft: 7,
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontWeight: FontWeight.BOLD,
+    letterSpacing: 0.5,
+  },
+  showOpenStepsTxt: {
+    // marginTop: 10,
+    fontSize: 14,
+    marginLeft: 7,
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontWeight: FontWeight.BOLD,
+    letterSpacing: 0.5,
+  },
+  showOpenStepsImg: {
+    // marginTop: 10,
+    marginLeft: 4,
+    width: 18,
+    height: 18,
+    resizeMode: AttachmentDimensions.RESIZEMODE,
+  },
+  toggleInstTxt: {
+    // marginTop: 10,
+    fontSize: 14,
+    marginLeft: 7,
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontWeight: FontWeight.BOLD,
+    letterSpacing: 0.5,
+  },
+  toggleInstImg: {
+    // marginTop: 10,
+    marginLeft: 5,
+    resizeMode: AttachmentDimensions.RESIZEMODE,
+  },
+  updateStatusImg: val => ({
+    // marginTop: 10,
+    marginLeft: 3,
+    width: 20,
+    height: 20,
+    resizeMode: AttachmentDimensions.RESIZEMODE,
+    tintColor: val && Colors.G979797,
+  }),
+});

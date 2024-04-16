@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Image,
   StyleSheet,
+  Alert,
 } from 'react-native';
 import {
   Collapse,
@@ -47,8 +48,8 @@ const Library = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
   const isFocused = useIsFocused();
   const [pExpanded, setpExpanded] = React.useState(false);
-  const [GalleryExpanded, setGalleryExpanded] = React.useState(false);
-  const [dExpanded, setdExpanded] = React.useState(false);
+  const [GalleryExpanded, setGalleryExpanded] = React.useState(true);
+  const [dExpanded, setdExpanded] = React.useState(true);
   const [partsExpanded, setpartsExpanded] = React.useState(false);
   const [mExpanded, setmExpanded] = React.useState(false);
   const [uExpanded, setuExpanded] = React.useState(false);
@@ -167,6 +168,7 @@ const Library = ({route, navigation}) => {
       order => order?.id === route?.params?.sono,
     )?.attachments;
     /* above attachments variable is required when api is enabled */
+
     let galleryAttach = attachmentList?.filter(
       attachment =>
         attachment.file_type?.includes(SMALLIMAGE) ||
@@ -178,6 +180,7 @@ const Library = ({route, navigation}) => {
         attachment.file_type?.includes(APPLICATIONSLASH) ||
         attachment.file_type === TEXTPLAIN,
     );
+
     setGalleryAttachments(galleryAttach);
     setDocAttachments(docAttach);
     setLoading(false);

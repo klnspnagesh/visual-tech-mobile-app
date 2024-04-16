@@ -42,6 +42,7 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
   } = state;
 
   const logoutFun = async () => {
+    await removeUserFromStorageAsync('DownloadCount');
     await removeUserFromStorageAsync(Strings.EWWWDATE);
     await removeUserFromStorageAsync(Strings.LASTDATE);
     await removeUserFromStorageAsync(Strings.SET_SELECTED_STATUS);
@@ -57,7 +58,9 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
     } else {
       db.transaction(tx => {
         dropqueries.forEach(query => {
-          tx.executeSql(query, [], (_, resultSet) => {});
+          tx.executeSql(query, [], (_, resultSet) => {
+           
+          });
         });
       });
       LogoutNavigation({

@@ -1,5 +1,11 @@
 import React, {useState} from 'react';
-import {StyleSheet, TouchableOpacity, View, Dimensions} from 'react-native';
+import {
+  StyleSheet,
+  TouchableOpacity,
+  View,
+  Dimensions,
+  Vibration,
+} from 'react-native';
 import CustomText from '../atoms/CustomText';
 import CustomIcon from '../atoms/CustomIcon';
 import {
@@ -10,7 +16,7 @@ import {
   alignProps,
   JustifyContentProps,
   UpdateAppModal,
-  SearchDimensions,
+  FlexProps,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import SettingsModal from '../organisms/SettingsModal';
@@ -18,15 +24,17 @@ import {WINDOWWIDTH, TAGSEARCH} from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Strings from '../../utils/Strings';
 import {Varaitions} from '../../utils/constants';
-// This code is required for offline sync
-// import {
-//   getUserFromStorageAsync,
-//   removeUserFromStorageAsync,
-// } from '../../services/LocalStorage';
 import {HandleModeChange} from '../../utils/OrientationChange';
+import DataSyncModal from '../organisms/DataSyncModal';
+import {EventRegister} from 'react-native-event-listeners';
+import InternetConnectionCheck from './InternetConnectionCheck';
+import {Image} from 'react-native';
+import {WoDetailsStyles} from '../../screens/workorderdetails/WoDetailsStyles';
 const SettingsIcon = require('../../assets/Images/settings.png');
-const GlobalSearchIcon = require('../../assets/Images/GlobalSearch.png');
+const SyncImg = require('../../assets/Images/syncImg.png');
+const GlobalSearchIcon = require('../../assets/Images/Gsearchimg.png');
 const BackArrowIcon = require('../../assets/Images/BackArrow.png');
+const AddWo = require('../../assets/Images/Addimg.png');
 //This code is required for offline sync
 // const FilterMain = require('../../assets/Images/FilterIcon.png');
 // const LightDownload = require('../../assets/Images/LightDownload.png');
@@ -47,6 +55,19 @@ const Header = ({
   loading,
 }) => {
   const [SettingsModalVisible, setSettingsModalVisible] = useState(false);
+  const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
+  const [collapsableValue, setcollapsableValue] = useState(false);
+  const [isConnected, setIsConnected] = useState(true);
+
+  React.useEffect(() => {
+    const checkInternetConnection = async () => {
+      const internet = await InternetConnectionCheck();
+
+      setIsConnected(internet);
+    };
+
+    checkInternetConnection();
+  }, []);
   //This code is required for offline sync
   // const [iconSource, setIconSource] = useState(LightDownload);
   // const [shouldChangeIcons, setShouldChangeIcons] = useState(loading);
@@ -75,29 +96,72 @@ const Header = ({
   //   return () => clearInterval(intervalId); // Cleanup interval on component unmount
   // }, [loading, preAuthTracker, shouldChangeIcons]); // Re-run effect when shouldChangeIcons changes
 
+  const expandAllWorkOrdersHandle = async () => {
+    setcollapsableValue(!collapsableValue);
+    EventRegister.emit('SHOW_OPEN_WORKORDERS', collapsableValue);
+  };
+
   const renderSearchIcon = () => {
     if (headerText === Strings.COMMUNICATION) {
       return null;
     }
 
-    if (headerText === Strings.MEDIACENTER) {
-      return <View style={styles.imageReSize} />;
+    if (headerText === Strings.FILEROOM) {
+      return (
+        <TouchableOpacity
+          onPress={() => {
+            SubNavigation({
+              to: TAGSEARCH,
+              params: {action: true, isSearch: isSearch},
+              navigation: navigation,
+            });
+          }}>
+          <CustomIcon
+            imageUrl={GlobalSearchIcon}
+            imageStyle={{height: IconHeight, width: IconWidth}}
+          />
+        </TouchableOpacity>
+      );
     }
 
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+
+    const handlePress = () => {
+      // Vibrate for 50 milliseconds when pressed
+      // Vibration.vibrate(50);
+
+      // Call your navigation logic here
+      SubNavigation({
+        to: 'CreateWorkOrderScreen',
+        navigation: navigation,
+      });
+    };
+
     return (
-      <TouchableOpacity
-        onPress={() => {
-          SubNavigation({
-            to: TAGSEARCH,
-            params: {action: true, isSearch: isSearch},
-            navigation: navigation,
-          });
-        }}>
-        <CustomIcon
-          imageUrl={GlobalSearchIcon}
-          imageStyle={{height: IconHeight, width: IconWidth}}
-        />
-      </TouchableOpacity>
+      <View style={styles.mainView}>
+        <TouchableOpacity onPress={handlePress}>
+          <View style={styles.addWoImg}>
+            <Image
+              source={require('../../assets/Images/Addimg.png')}
+              style={{height: 17, width: 17, marginRight: 4, marginTop: 3}}
+            />
+          </View>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={() => {
+            SubNavigation({
+              to: TAGSEARCH,
+              params: {action: true, isSearch: isSearch},
+              navigation: navigation,
+            });
+          }}>
+          <CustomIcon
+            imageUrl={GlobalSearchIcon}
+            imageStyle={{height: IconHeight, width: IconWidth}}
+          />
+        </TouchableOpacity>
+      </View>
     );
   };
 
@@ -113,21 +177,37 @@ const Header = ({
               />
             </TouchableOpacity>
           ) : (
-            <TouchableOpacity onPress={() => setSettingsModalVisible(true)}>
-              <View>
+            <View style={styles.mainView}>
+              <TouchableOpacity onPress={() => setSettingsModalVisible(true)}>
                 <CustomIcon
                   imageUrl={SettingsIcon}
                   imageStyle={{height: IconHeight, width: IconWidth}}
                 />
-              </View>
-            </TouchableOpacity>
+              </TouchableOpacity>
+              {isConnected ? (
+                <View></View>
+              ) : (
+                <TouchableOpacity onPress={() => setDataSyncModalVisible(true)}>
+                  <CustomIcon
+                    imageUrl={SyncImg}
+                    imageStyle={{
+                      height: IconHeight,
+                      width: IconWidth,
+                      marginLeft: 7,
+                    }}
+                  />
+                </TouchableOpacity>
+              )}
+            </View>
           )}
         </View>
         <View style={styles.headerVTStyle}>
-          <CustomText
-            txtStyle={styles.headerTextStyle(textColor, textSize, textWeight)}
-            text={headerText}
-          />
+          <TouchableOpacity onPress={() => expandAllWorkOrdersHandle()}>
+            <CustomText
+              txtStyle={styles.headerTextStyle(textColor, textSize, textWeight)}
+              text={headerText}
+            />
+          </TouchableOpacity>
         </View>
         <View style={styles.iconStyle(orientation)}>{renderSearchIcon()}</View>
       </View>
@@ -138,11 +218,17 @@ const Header = ({
         handleModal={SettingsModalVisible}
         navigation={navigation}
       />
+      <DataSyncModal
+        ModalVisible={() => setDataSyncModalVisible(false)}
+        handleModal={DataSyncModalVisible}
+        navigation={navigation}
+      />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
+  mainView: {flexDirection: FlexProps.DIRECTIONROW},
   container: orientation => ({
     width:
       orientation === Varaitions.PORTRAIT
@@ -173,7 +259,6 @@ const styles = StyleSheet.create({
     letterSpacing: LettersSpacing.NORMAL,
   }),
   headerVTStyle: {
-    width: SearchDimensions.WIDTH85,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.FLEXEND,
   },
@@ -182,7 +267,17 @@ const styles = StyleSheet.create({
     height: IconHeight,
     resizeMode: AttachmentDimensions.RESIZEMODE,
   }),
+  syncIcon: (IconWidth, IconHeight) => ({
+    width: IconWidth,
+    height: IconHeight,
+    resizeMode: AttachmentDimensions.RESIZEMODE,
+    marginLeft: 4,
+  }),
   imageReSize: {height: 20, width: 20},
+  addWoImg: {marginRight: 10},
+  imgStyle: {height: 23, width: 23},
+  settingsImg: {height: 26, width: 26},
+  syncImg: {height: 28, width: 28, marginLeft: 5},
 });
 
 export default Header;

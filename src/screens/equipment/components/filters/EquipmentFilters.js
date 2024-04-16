@@ -30,7 +30,7 @@ const EquipmentFilters = ({
         btnStyle={EquipmentFilterStyles.filterViewWono}
         text={EquipmentFilters_values.Equipment_Id}
         textStyle={EquipmentFilterStyles.txtStyle}
-        onClick={() => handleWONfilter(serNobool)}
+        // onClick={() => handleWONfilter(serNobool)}
         imageUrl={require(FilterImg)}
         imageStyle={EquipmentFilterStyles.IconStyle}
       />
@@ -38,7 +38,7 @@ const EquipmentFilters = ({
         btnStyle={EquipmentFilterStyles.filterViewWono}
         text={EquipmentFilters_values.Equipment_Type}
         textStyle={EquipmentFilterStyles.txtStyle}
-        onClick={() => handleEqTypeFilter(serNobool)}
+        // onClick={() => handleEqTypeFilter(serNobool)}
         imageUrl={require(FilterImg)}
         imageStyle={EquipmentFilterStyles.IconStyle}
       />
@@ -46,7 +46,7 @@ const EquipmentFilters = ({
         btnStyle={EquipmentFilterStyles.filterViewWono}
         text={EquipmentFilters_values.Modal}
         textStyle={EquipmentFilterStyles.txtStyle}
-        onClick={() => handleModelfilter(serNobool)}
+        // onClick={() => handleModelfilter(serNobool)}
         imageUrl={require(FilterImg)}
         imageStyle={EquipmentFilterStyles.IconStyle}
       />

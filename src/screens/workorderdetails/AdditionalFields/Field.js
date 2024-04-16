@@ -21,20 +21,35 @@ const Field = ({field}) => {
   }
   return (
     <View style={styles.autoLayout}>
-      <View style={styles.extraField(orientation)}>
-        {field.required && <Text style={EquipmentInfoStyles.required}>* </Text>}
-        <Text style={styles.subTitle} numberOfLines={3}>
-          {field?.name}
-        </Text>
-      </View>
-      <View style={styles.selfTextField}>
-        <TextInput
+      {field?.value?.length > 0 && (
+        <View style={{flexDirection: 'row', paddingHorizontal: 4}}>
+          <View style={styles.extraField(orientation)}>
+            <View>
+              {field.required === true ? (
+                <Text style={{color: 'red', marginRight: 2}}>*</Text>
+              ) : (
+                <Text>{'  '}</Text>
+              )}
+            </View>
+            {/* { <Text style={EquipmentInfoStyles.required}>* </Text>} */}
+            <Text style={styles.subTitle} numberOfLines={3}>
+              {field?.name}
+            </Text>
+          </View>
+          <View style={styles.selfTextField}>
+            <Text>: </Text>
+            <Text style={styles.keyFieldInput(orientation)} numberOfLines={2}>
+              {field?.value}
+            </Text>
+            {/* <TextInput
           style={styles.keyFieldInput(orientation)}
           placeholder={Strings.PLACEHOLDER}
           placeholderTextColor={Colors.TXTINPT}
           value={field?.value}
-        />
-      </View>
+        /> */}
+          </View>
+        </View>
+      )}
     </View>
   );
 };
@@ -42,20 +57,23 @@ const Field = ({field}) => {
 const styles = StyleSheet.create({
   autoLayout: {
     flexDirection: FlexProps.DIRECTIONROW,
+    paddingHorizontal: 20,
     alignItems: alignProps.ITEMSCENTER,
+    // marginLeft: 20,
+
     justifyContent: JustifyContentProps.CONTENTCENTER,
     width: SearchDimensions.WIDTH100,
-    height: 40,
+    // height: 40,
   },
   extraField: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
-    alignItems: alignProps.ITEMSCENTER,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
+    // alignItems: alignProps.ITEMSCENTER,
+    // justifyContent: JustifyContentProps.CONTENTCENTER,
     width:
       orientation === Varaitions.LANDSCAPE
         ? SearchDimensions.WIDTH25
         : SearchDimensions.WIDTHORIENTATION,
-    height: 64,
+    // height: 64,
     fontFamily: FontsFamily.SOFIAPRO,
     fontWeight: FontWeight.WEIGHT_400,
     fontSize: 14,
@@ -64,24 +82,25 @@ const styles = StyleSheet.create({
   }),
   selfTextField: {
     flexDirection: FlexProps.DIRECTIONROW,
-    gap: 10,
-    height: 33,
-    backgroundColor: Colors.AddFields,
+    // gap: 10,
+    // height: 33,
+    // backgroundColor: Colors.AddFields,
     borderRadius: 5,
+    // justifyContent: 'center',
   },
   keyFieldInput: orientation => ({
     fontFamily: FontsFamily.SOFIAPRO,
     fontWeight: FontWeight.WEIGHT_500,
-    fontSize: 12,
+    fontSize: 14,
+    color: Colors.Icon_black,
     borderRadius: 5,
+    // marginTop: 2,
     letterSpacing: 0.01,
-    paddingLeft: 12,
+    // paddingLeft: 12,
     width:
-      orientation === Varaitions.LANDSCAPE
-        ? SearchDimensions.WIDTH75
-        : SearchDimensions.WIDTH50,
-    height: 33,
-    textAlign: UpdateAppModal.LEFT,
+      orientation === Varaitions.LANDSCAPE ? SearchDimensions.WIDTH75 : '75%',
+    // height: 33,
+    // textAlign: UpdateAppModal.LEFT,
   }),
   subTitle: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,

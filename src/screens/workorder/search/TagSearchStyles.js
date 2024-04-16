@@ -1,4 +1,4 @@
-import {StyleSheet} from 'react-native';
+import {Dimensions, StyleSheet} from 'react-native';
 import Colors from '../../../utils/Colors';
 import {
   FlexProps,
@@ -10,12 +10,22 @@ import {
   alignProps,
   SearchDimensions,
 } from '../../../utils/Values';
+import {Varaitions, WINDOWWIDTH} from '../../../utils/constants';
 
 export const TagSearchStyles = StyleSheet.create({
   mainView: {
     flex: 1,
     backgroundColor: Colors.white,
   },
+  borderLine: orientation => ({
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? Dimensions.get(Varaitions.WINDOW).width
+        : WINDOWWIDTH,
+    height: 2,
+    backgroundColor: Colors.blue7,
+    marginVertical: 5,
+  }),
   subView: {marginTop: 45},
   imgView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -37,9 +47,14 @@ export const TagSearchStyles = StyleSheet.create({
     width: 20,
     height: 20,
   },
-  line:{borderBottomWidth: 2, width: SearchDimensions.WIDTH100, marginTop: 5,marginBottom:7},
+  line: {
+    borderBottomWidth: 2,
+    width: SearchDimensions.WIDTH100,
+    marginTop: 5,
+    marginBottom: 7,
+  },
   searchView: {marginTop: 10, marginBottom: 10},
-  tagSearchMsg:{
+  tagSearchMsg: {
     textAlign: alignProps.ITEMSCENTER,
     fontSize: FontsValues.SMALL,
     color: Colors.gray_7,
@@ -47,11 +62,11 @@ export const TagSearchStyles = StyleSheet.create({
   },
   searchHeaderView: {
     backgroundColor: Colors.white,
-    marginTop:40,
+    marginTop: 40,
   },
-  searchIsEmptyView:{
+  searchIsEmptyView: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    marginTop:10,
+    marginTop: 10,
   },
 });

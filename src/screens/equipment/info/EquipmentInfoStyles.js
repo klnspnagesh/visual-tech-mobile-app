@@ -10,6 +10,7 @@ import {
   FontWeight,
   ModalPositions,
   FontsValues,
+  increaseFontSize,
 } from '../../../utils/Values';
 import {Status, WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 
@@ -169,17 +170,14 @@ const EquipmentInfoStyles = StyleSheet.create({
     elevation: 5,
     borderRadius: 5,
   },
-  dropdown: (highlightedFields, field) => ({
+  dropdown: dropdownError => ({
     height: 40,
-    marginHorizontal: 10,
     justifyContent: JustifyContentProps.FLEXSTART,
     borderRadius: 7,
     alignItems: alignProps.ITEMSCENTER,
     marginTop: 5,
     borderWidth: 1,
-    borderColor: highlightedFields?.includes(field)
-      ? Colors.requiredRed
-      : Colors.TXTINPT,
+    borderColor: dropdownError ? Colors.requiredRed : Colors.TXTINPT,
   }),
   placeholderStyle: {
     fontSize: FontsValues.SMALLSEMI,
@@ -945,19 +943,20 @@ const EquipmentInfoStyles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: Colors.TXTINPT,
   },
-  selectedItemText: {
+  selectedItemText: fontSize => ({
     color: Colors.blue,
-    fontWeight: FontWeight.BOLD,
-  },
-  itemText: {
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+  }),
+  itemText: fontSize => ({
     color: Colors.black,
-  },
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+  }),
   selectedTextStyle: {
     fontSize: FontsValues.SMALLSEMI,
     alignSelf: alignProps.SELFCENTER,
     color: Colors.black,
     letterSpacing: 0.5,
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     marginHorizontal: FontsValues.SMALLSEMI,
   },
 });

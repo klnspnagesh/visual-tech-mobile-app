@@ -8,9 +8,8 @@ export const inserttaglistFn = async item => {
         await new Promise((resolve, reject) => {
           db.transaction(tx => {
             tx.executeSql(
-              'INSERT INTO tag(id,work_order_id,workflow_id,tag_data,color,equipment_id,tag_id,workorder_workflow_id,workorder_step_id,created_by,modified_by,created_date,modified_date,sponsor_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+              'INSERT INTO tag(work_order_id,workflow_id,tag_data,color,equipment_id,tag_id,workorder_workflow_id,workorder_step_id,created_by,modified_by,created_date,modified_date,sponsor_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
               [
-                it.tag_id,
                 it.work_order_id,
                 it.workflow_id,
                 it.tag_data,
@@ -67,4 +66,45 @@ export const gettagDetails = async (work_order_id, work_order_workflow_id) => {
   });
 };
 
+export const getEquiptagDetails = async (work_order_id, equipment_id) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM tag WHERE work_order_id = ? AND equipment_id = ?',
+        [work_order_id, equipment_id],
+        (_, results) => {
+          let tagsArray = [];
+          for (let i = 0; i < results.rows.length; i++) {
+            tagsArray.push(results.rows.item(i));
+          }
+          resolve(tagsArray);
+        },
+        (_, error) => {
+          reject(error);
+        },
+      );
+    });
+  });
+};
+
+export const getCusttagDetails = async customer_id => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT tag.* FROM tag INNER JOIN work_order ON tag.work_order_id = work_order.work_order_id WHERE work_order.customer_id = ?',
+        [customer_id],
+        (_, results) => {
+          let tagsArray = [];
+          for (let i = 0; i < results.rows.length; i++) {
+            tagsArray.push(results.rows.item(i));
+          }
+          resolve(tagsArray);
+        },
+        (_, error) => {
+          reject(error);
+        },
+      );
+    });
+  });
+};
 export default inserttaglistFn;

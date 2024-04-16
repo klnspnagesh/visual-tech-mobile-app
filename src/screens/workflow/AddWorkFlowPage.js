@@ -1,0 +1,1127 @@
+import React from 'react';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  Image,
+  Alert,
+  TextInput,
+  StyleSheet,
+  ScrollView,
+  FlatList,
+} from 'react-native';
+import {SafeAreaView} from 'react-native-safe-area-context';
+import Icon from 'react-native-vector-icons/Ionicons';
+import {
+  FontsFamily,
+  FontsValues,
+  IconSizes,
+  increaseFontSize,
+} from '../../utils/Values';
+const EMAIL_ICON = require('../../assets/Images/BackArrow.png');
+import NetInfo from '@react-native-community/netinfo';
+import db from '../../sqlDatabase/SqliteMainDb';
+import {
+  InsertWorkorderWorkFlow,
+  InsertWorkorderstep,
+  deleteWorkFlowAsync,
+} from '../../services/WorkFlowService';
+import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import Strings from '../../utils/Strings';
+import {insertTransactionFun} from '../../sqlDatabase/LocalDbComponents/CommonTransaction';
+import {WINDOWHEIGHT} from '../../utils/constants';
+import {WorkFlowModalStyles} from './WorkFlowModals/WorkFlowModalStyles';
+import Colors from '../../utils/Colors';
+import DeleteWorkFlowModal from './WorkFlowModals/DeleteWorkFlowModal';
+import {deleteWorkorderWorkflows} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
+import {
+  editNotesByWorkOrderWorkflowIdAtWorkflowLevel,
+  fetchBasicWorkflowsInfoByServiceOrderId,
+  getAttachmentsCountBasedOnWorkOrderWorkflowId,
+  getNotesCountBasedOnWorkOrderWorkflowId,
+  insertAndStepForWorkflow,
+} from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import WorningCancelDeleteModal from './WorkFlowModals/WorningCancelDeleteModal';
+import WorningNotSelectedModal from './WorkFlowModals/WorningNotSelectedModal';
+import WorkflowSaveLoader from './WorkFlowModals/WorkflowSaveLoader';
+import {useFontSize} from '../../components/FontSizeContext';
+import WorkflowIsOnWorkOrderModal from './WorkFlowModals/WorkflowIsOnWorkOrderModal';
+import AddWorkFlowPageSkeleton from './Skeletons/AddWorkFlowPageSkeleton';
+
+const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
+  const {fontSize, iconSize} = useFontSize();
+  EslintIssues && iconSize;
+  const {sono} = route?.params;
+  const [selectedOptions, setSelectedOptions] = React.useState([]);
+  const [specificWorkFlow, setspecificWorkFlow] = React.useState([]);
+  const [searchQuery, setSearchQuery] = React.useState('');
+  const [filteredWorkflows, setFilteredWorkflows] = React.useState([]);
+  const [internetConnection, setinternetConnection] = React.useState(false);
+  const [selectedWorkflows, setselectedWorkFlow] = React.useState([]);
+  const [delworkflowId, setdelWorkflowId] = React.useState('');
+  const [delworkordWrkflowId, setworkordWrkflowId] = React.useState('');
+  const [deleteobj, setdeleteobj] = React.useState('');
+  const [DeleteWorkFlowModalVisible, SetDeleteWorkFlowModalVisible] =
+    React.useState(false);
+  const [previousSelecetedWorkflows, setPreviousSelecetedWorkflows] =
+    React.useState([]);
+  const [previousSelecetedWorkflows2, setPreviousSelecetedWorkflows2] =
+    React.useState([]);
+  const [willBeRemovedWorkflows, setWillBeRemovedWorkflows] = React.useState(
+    [],
+  );
+  const [allSelectedWorkflows, setAllSelectedWorkflows] = React.useState([]);
+  const [isModalVisible, setModalVisible] = React.useState(false);
+  const [isModalVisible2, setModalVisible2] = React.useState(false);
+  const [
+    workflowIsOnWorkOrderModalVisible,
+    setWorkflowIsOnWorkOrderModalVisible,
+  ] = React.useState(false);
+  const [optinalSelected, setOptinalSelected] = React.useState(null);
+
+  const [isAddedExist, setisAddedExist] = React.useState(false);
+
+  const [optDelete, setOptDelete] = React.useState(null);
+  const [spinnerSave, setSpinnerSave] = React.useState(false);
+  const [indicatorLoad, setIndicatorLoad] = React.useState(false);
+  const [inputHeights, setInputHeights] = React.useState({}); // State to store heights of each TextInput
+
+  const handleContentSizeChange = (key, contentWidth, contentHeight) => {
+    setInputHeights(prevState => ({
+      ...prevState,
+      [key]: contentHeight,
+    }));
+  };
+
+  NetInfo.fetch().then(state => {
+    setinternetConnection(state.isConnected);
+  });
+  EslintIssues && filteredWorkflows;
+
+  React.useEffect(() => {
+    setIndicatorLoad(true);
+    const fetchData = async () => {
+      let basicInfo = await fetchBasicWorkflowsInfoByServiceOrderId(sono);
+      const prev = await getNotesAndAttachmentsInfo(basicInfo);
+      setPreviousSelecetedWorkflows(prev);
+      setPreviousSelecetedWorkflows2(prev);
+    };
+
+    fetchData();
+    setIndicatorLoad(false);
+  }, [sono]);
+
+  async function getNotesAndAttachmentsInfo(previousSeleceted) {
+    return await Promise.all(
+      previousSeleceted.map(async item => {
+        const {label, work_order_workflow_id, notes, workflow_id} = item;
+
+        const [notesCount, attachmentsCount] = await Promise.all([
+          getNotesCountBasedOnWorkOrderWorkflowId(work_order_workflow_id),
+          getAttachmentsCountBasedOnWorkOrderWorkflowId(work_order_workflow_id),
+        ]);
+
+        const isAttachContent = notesCount > 0 || attachmentsCount > 0;
+
+        return {
+          label,
+          work_order_workflow_id,
+          notes,
+          workflow_id,
+          isAttachContent,
+        };
+      }),
+    );
+  }
+
+  React.useEffect(() => {
+    const fetchData = async () => {
+      setisAddedExist(
+        previousSelecetedWorkflows.length === 0 &&
+          selectedWorkflows.length === 0,
+      );
+
+      if (
+        !(
+          previousSelecetedWorkflows.length === 0 &&
+          selectedWorkflows.length === 0
+        )
+      ) {
+        setAllSelectedWorkflows(
+          previousSelecetedWorkflows.concat(selectedWorkflows),
+        );
+      }
+      isAddedExist && setAllSelectedWorkflows([]);
+    };
+
+    fetchData();
+  }, [isAddedExist, previousSelecetedWorkflows, selectedWorkflows]);
+
+  const localdbaddWorkFlows = () => {
+    setIndicatorLoad(true);
+    db.transaction(function (tx) {
+      tx.executeSql('SELECT * FROM work_Flows', [], (_, results) => {
+        const rows = results.rows;
+        const data = [];
+        for (let i = 0; i < rows.length; i++) {
+          data.push(rows.item(i));
+
+          setspecificWorkFlow(data);
+          setFilteredWorkflows(data);
+        }
+      });
+    });
+    setIndicatorLoad(false);
+  };
+
+  const DeleteWorkFlows = React.useCallback(async () => {
+    const response = await deleteWorkFlowAsync(
+      delworkflowId,
+      delworkordWrkflowId,
+      sono,
+    );
+
+    if (response.success) {
+      const res = await deleteWorkorderWorkflows(delworkordWrkflowId);
+      if (res) {
+        Alert.alert(Strings.DELETESUCCESS);
+        // const deletedWFArr = workflows.filter(
+        //   item => item.work_order_workflow_id !== delworkordWrkflowId,
+        // );
+        // setworkflows(deletedWFArr);
+        SetDeleteWorkFlowModalVisible(false);
+      }
+    }
+  }, [delworkflowId, delworkordWrkflowId, sono]);
+
+  const getSpecificWorkFlows = React.useCallback(async () => {
+    setIndicatorLoad(true);
+    const res = await localdbaddWorkFlows();
+    const filteredSet = new Set(res.data.workflow);
+    setspecificWorkFlow(Array.from(filteredSet));
+    setFilteredWorkflows(Array.from(filteredSet));
+    setIndicatorLoad(false);
+  }, []);
+
+  React.useEffect(() => {
+    getSpecificWorkFlows();
+  }, [getSpecificWorkFlows]);
+
+  const PostWorkFlows = async () => {
+    const user = await getUserFromStorageAsync(Strings.EMPID);
+    let workFlowArr = [];
+    willBeRemovedWorkflows.map(workflow => {
+      // Optionally, you can transform the filtered workflows here
+      forEachRemoveWorkflows(workflow);
+      return workflow; // You can modify the return value as needed
+    });
+    await selectedWorkflows.forEach(async option => {
+      const workflowObj = {
+        workflow: option.workflow_id,
+        note: option.workflow_name,
+        label: option.workflow_name,
+      };
+      workFlowArr = [...workFlowArr, workflowObj];
+    });
+
+    const Today = new Date();
+
+    insertData(selectedWorkflows, sono, user, Today).then(() => {
+      setSelectedOptions([]);
+    }, [
+      navigation,
+      route.custNo,
+      route.customerName,
+      route.jobStatus,
+      route.sono,
+      selectedOptions,
+      sono,
+    ]);
+  };
+
+  const insertworkorderstep = async (
+    workorder_step_id,
+    workflowstepitem,
+    workorder_workflow_id,
+    user,
+    Today,
+  ) => {
+    insertAndStepForWorkflow(workflowstepitem, workorder_workflow_id, user);
+    try {
+      db.transaction(tx => {
+        tx.executeSql(
+          'INSERT INTO work_order_step (work_order_step_id, work_order_id, step_id, content_note, attachment_list, created_by, modified_by, created_date, modified_date, sponsor_id, workorder_workflow_id, choice_result, step_complete) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+          [
+            workorder_step_id,
+            sono,
+            workflowstepitem.step_id,
+            '',
+            [],
+            user,
+            user,
+            Today,
+            Today,
+            1,
+            workorder_workflow_id,
+            '',
+            0,
+          ],
+          (_tx, wostep) => {
+            tx.executeSql(
+              'SELECT * FROM work_order_step',
+              [],
+              (_txwos, wostepsselection) => {
+                const woflowsteparray = [];
+
+                for (let i = 0; i < wostepsselection.rows.length; i++) {
+                  woflowsteparray.push(wostepsselection.rows.item(i));
+                }
+              },
+            );
+
+            if (wostep.rowsAffected > 0) {
+              if (internetConnection) {
+                insertTransactionFun(
+                  'work_order_step',
+                  'add',
+                  workorder_step_id,
+                  true,
+                  workorder_step_id,
+                );
+              }
+            }
+          },
+          error => {},
+        );
+      });
+    } catch (error) {}
+  };
+
+  const getMaxWoworkflowId = async () => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT MAX(work_order_workflow_id) AS maxId FROM work_order_workflow',
+          [],
+          (_tx, result) => {
+            if (result.rows.length > 0) {
+              const maxWoId = result.rows.item(0).maxId + 1;
+              resolve(maxWoId);
+            } else {
+              resolve(1); // If the table is empty, start with ID 1
+            }
+          },
+          error => {
+            reject(error); // Reject if there's an error in the SQL execution
+          },
+        );
+      });
+    });
+  };
+
+  const getMaxWoworkstepId = async () => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT MAX(work_order_step_id) AS maxId FROM work_order_step',
+          [],
+          (_tx, result) => {
+            if (result.rows.length > 0) {
+              const maxWoId = result.rows.item(0).maxId + 1;
+              resolve(maxWoId);
+            } else {
+              resolve(1); // If the table is empty, start with ID 1
+            }
+          },
+          error => {
+            reject(error); // Reject if there's an error in the SQL execution
+          },
+        );
+      });
+    });
+  };
+
+  function insertData(selOptions, wono, user, Today) {
+    return new Promise(async (resolve, reject) => {
+      try {
+        const promises = [];
+        for (const it of selOptions) {
+          let workorder_workflow_id = 0;
+          let woworkflowres;
+          if (internetConnection) {
+            try {
+              woworkflowres = await InsertWorkorderWorkFlow({
+                work_order_id: JSON.parse(wono),
+                label: it?.workflow_name,
+                notes: it?.note || '',
+                workflow_id: it?.workflow_id,
+              });
+              if (woworkflowres.success) {
+                workorder_workflow_id = woworkflowres.data.woworkflowId;
+              }
+            } catch (error) {}
+          } else {
+            workorder_workflow_id = getMaxWoworkflowId();
+          }
+
+          promises.push(
+            new Promise((resolve, reject) => {
+              db.transaction(
+                tx => {
+                  tx.executeSql(
+                    'INSERT INTO work_order_workflow(workflow_id,work_order_workflow_id, work_order_id, sponsor_id, label, notes, created_by, created_date) VALUES (?,?,?,?,?,?,?,?)',
+                    [
+                      it.workflow_id,
+                      workorder_workflow_id,
+                      sono,
+                      1,
+                      it.workflow_name,
+                      it?.note || null,
+                      user,
+                      Today,
+                    ],
+                    (_tx, woworkflow) => {
+                      if (woworkflow.rowsAffected > 0) {
+                        if (internetConnection) {
+                          insertTransactionFun(
+                            'work_order_workflow',
+                            'add',
+                            workorder_workflow_id,
+                            true,
+                            workorder_workflow_id,
+                          );
+                        }
+                      }
+                      tx.executeSql(
+                        'SELECT * FROM workflow_step WHERE workflow_id=?',
+                        [it.workflow_id],
+                        (_txres, workflowstepresults) => {
+                          const workflowsteparray = [];
+                          for (
+                            let i = 0;
+                            i < workflowstepresults.rows.length;
+                            i++
+                          ) {
+                            workflowsteparray.push(
+                              workflowstepresults.rows.item(i),
+                            );
+                          }
+
+                          const promises = workflowsteparray.map(
+                            async workflowstepitem => {
+                              let workorder_step_id = 0;
+
+                              if (internetConnection) {
+                                try {
+                                  const response = await InsertWorkorderstep({
+                                    work_order_id: sono,
+                                    workflow_id: workflowstepitem.workflow_id,
+                                    step_id: workflowstepitem.step_id,
+                                    attachment_list: 0,
+                                    content_note: '',
+                                    workorder_workflow_id:
+                                      workorder_workflow_id,
+                                  });
+
+                                  if (response.success) {
+                                    workorder_step_id =
+                                      response.data.woworkflowstepId;
+                                  }
+                                } catch (ex) {}
+                              } else {
+                                workorder_step_id = await getMaxWoworkstepId();
+                              }
+
+                              const resultwostep = await insertworkorderstep(
+                                workorder_step_id,
+                                workflowstepitem,
+                                workorder_workflow_id,
+                                user,
+                                Today,
+                              );
+
+                              return resultwostep;
+                            },
+                          );
+
+                          Promise.all(promises)
+                            .then(results => {
+                              resolve();
+                            })
+                            .catch(error => {
+                              reject(error);
+                            });
+                        },
+                      );
+                    },
+                  );
+                },
+                error => {
+                  reject(error);
+                },
+              );
+            }),
+          );
+        }
+
+        Promise.all(promises)
+          .then(() => {
+            setSpinnerSave(false);
+            // All tasks completed successfully, navigate here
+            navigation.goBack();
+            // SubNavigation({
+            //   to: TOP_TABS_NAVIGATION,
+            //   params: { ...route?.params, isRefresh: true },
+            //   navigation: navigation,
+            // });
+            resolve();
+          })
+          .catch(error => {
+            reject(error);
+          });
+      } catch (error) {
+        reject(error);
+      }
+    });
+  }
+  const forEachRemoveWorkflows = React.useCallback(
+    async rec => {
+      try {
+        const {workflow_id, work_order_workflow_id} = rec || {};
+        if (!workflow_id || !work_order_workflow_id) {
+          return;
+        }
+
+        const response = await deleteWorkFlowAsync(
+          workflow_id,
+          work_order_workflow_id,
+          sono,
+        );
+
+        if (response?.success) {
+          await deleteWorkorderWorkflows(work_order_workflow_id);
+        }
+      } catch (error) {}
+    },
+    [sono],
+  );
+
+  const handleButtonClick = async () => {
+    setSpinnerSave(true);
+    const foundRecords = previousSelecetedWorkflows?.filter(workflow =>
+      preNotesEdit.hasOwnProperty(workflow.work_order_workflow_id.toString()),
+    );
+
+    setModalVisible2(
+      selectedWorkflows.length === 0 &&
+        willBeRemovedWorkflows.length === 0 &&
+        foundRecords?.length === 0,
+    );
+
+    if (
+      selectedWorkflows.length !== 0 ||
+      willBeRemovedWorkflows.length !== 0 ||
+      foundRecords?.length !== 0
+    ) {
+      if (foundRecords?.length !== 0) {
+        performActionIfRecordsFound();
+      }
+      if (willBeRemovedWorkflows !== 0) {
+        await Promise.all(
+          willBeRemovedWorkflows.map(async workflow => {
+            await forEachRemoveWorkflows(workflow);
+            return workflow;
+          }),
+        );
+      }
+      await PostWorkFlows();
+    }
+    return;
+  };
+
+  const performActionIfRecordsFound = () => {
+    const foundRecords = previousSelecetedWorkflows?.filter(workflow =>
+      preNotesEdit.hasOwnProperty(workflow.work_order_workflow_id.toString()),
+    );
+
+    if (foundRecords?.length > 0) {
+      foundRecords.forEach(workflow => {
+        const noteValue = getNotes(workflow?.work_order_workflow_id);
+        if (noteValue !== null && noteValue !== undefined && noteValue !== '') {
+          try {
+            editNotesByWorkOrderWorkflowIdAtWorkflowLevel(
+              workflow.work_order_workflow_id,
+              noteValue,
+            );
+          } catch (error) {}
+        } else {
+        }
+      });
+    }
+  };
+
+  const handleDeleteWorkflow = async it => {
+    setdeleteobj(it);
+    setdelWorkflowId(it.workflow_id);
+    setworkordWrkflowId(it.work_order_workflow_id);
+    SetDeleteWorkFlowModalVisible(true, deleteobj);
+  };
+
+  EslintIssues && handleDeleteWorkflow;
+
+  const handleOptionSelect = option => {
+    const isSelected = selectedOptions.some(
+      selectedOption => selectedOption.workflow_id === option.workflow_id,
+    );
+
+    if (isSelected) {
+      setSelectedOptions(prevOptions =>
+        prevOptions.filter(
+          selectedOption => selectedOption.workflow_id !== option.workflow_id,
+        ),
+      );
+    } else {
+      setSelectedOptions(prevOptions => [...prevOptions, option]);
+      setselectedWorkFlow(prevSelectedWorkflows => [
+        ...prevSelectedWorkflows,
+        option,
+      ]); // Push selected workflow to array
+
+      // Remove the selected option from filteredWorkflows
+      setFilteredWorkflows(prevFilteredWorkflows =>
+        prevFilteredWorkflows.filter(
+          filteredOption => filteredOption.workflow_id !== option.workflow_id,
+        ),
+      );
+    }
+  };
+
+  const handleSearchQueryChange = query => {
+    setSearchQuery(query);
+    const trimmedQuery = query.trim().toLowerCase();
+    const filteredOptions = trimmedQuery
+      ? specificWorkFlow.filter(option =>
+          option.workflow_name.toLowerCase().includes(trimmedQuery),
+        )
+      : specificWorkFlow;
+    setFilteredWorkflows(filteredOptions);
+  };
+
+  function filterWorkflowById(workflowList, targetId) {
+    const filterLock = workflowList.filter(
+      workflow => workflow.workflow_id !== targetId,
+    );
+    const target = workflowList.filter(workflow => {
+      if (workflow.workflow_id === targetId) {
+        workflow.note = '';
+        return workflow;
+      }
+    });
+    setselectedWorkFlow(filterLock);
+
+    setFilteredWorkflows(prev => [...prev, ...target]);
+    return filterLock;
+  }
+  const takeAction = React.useCallback(
+    action => {
+      if (action === 'DELETE') {
+        removeWorkflows(optDelete);
+      }
+      setModalVisible(false);
+    },
+    [optDelete, removeWorkflows],
+  );
+
+  const worningBeforeDeleteWorkflow = React.useCallback(opt => {
+    setOptDelete(opt);
+    setModalVisible(true);
+  }, []);
+
+  const removeWorkflows = React.useCallback(
+    rec => {
+      const deletedWFArr = previousSelecetedWorkflows.filter(
+        item => item?.work_order_workflow_id !== rec?.work_order_workflow_id,
+      );
+      const removedWorkflowsArr = previousSelecetedWorkflows.filter(
+        item => item?.work_order_workflow_id === rec?.work_order_workflow_id,
+      );
+      setPreviousSelecetedWorkflows(deletedWFArr);
+      setPreviousSelecetedWorkflows2(deletedWFArr);
+      setWillBeRemovedWorkflows(prev => [...prev, ...removedWorkflowsArr]);
+    },
+    [previousSelecetedWorkflows],
+  );
+  const addNoteToWorkflow = (workflowId, note, flag) => {
+    const updater = flag ? setPreviousSelecetedWorkflows : setselectedWorkFlow;
+    updater(prevWorkflows => {
+      return prevWorkflows.map(workflow => {
+        if (workflow.workflow_id === workflowId) {
+          return {...workflow, [flag ? 'notes' : 'note']: note};
+        }
+        return workflow;
+      });
+    });
+  };
+  const sortedWorkflows = filteredWorkflows.slice().sort((a, b) => {
+    return a.workflow_name.localeCompare(b.workflow_name);
+  });
+
+  const [preNotesEdit, setPreNotesEdit] = React.useState({});
+
+  async function updateNotes(workOrderWorkflowId, newNotes) {
+    setPreNotesEdit(prev => ({
+      ...prev,
+      [workOrderWorkflowId]: newNotes,
+    }));
+  }
+  function getNotes(workOrderWorkflowId) {
+    return preNotesEdit[workOrderWorkflowId];
+  }
+
+  function updateNotesByWorkflowId(workOrderWorkflowId, newNotes) {
+    updateNotes(workOrderWorkflowId, newNotes);
+    setPreviousSelecetedWorkflows(prevWorkflows =>
+      prevWorkflows.map(workflow =>
+        workflow.work_order_workflow_id === workOrderWorkflowId
+          ? {...workflow, notes: newNotes}
+          : workflow,
+      ),
+    );
+  }
+
+  const workflowItems = sortedWorkflows.map(option => (
+    <TouchableOpacity
+      key={option.workflow_name}
+      style={WorkFlowModalStyles.checkboxContainer}
+      onPress={() => {
+        if (existById(option?.workflow_id)) {
+          setOptinalSelected(option);
+          setWorkflowIsOnWorkOrderModalVisible(
+            !workflowIsOnWorkOrderModalVisible,
+          );
+        } else {
+          handleOptionSelect(option);
+        }
+      }}>
+      <View style={styles.addIconView}>
+        <Icon
+          name={'add'}
+          size={IconSizes.SMALL}
+          color={Colors.black}
+          style={WorkFlowModalStyles.tickmark}
+        />
+      </View>
+      <View style={WorkFlowModalStyles.nameandcheckBoxView}>
+        <Text numberOfLines={3} style={styles.optionworkflowName(fontSize)}>
+          {option?.workflow_name}
+        </Text>
+      </View>
+    </TouchableOpacity>
+  ));
+
+  const renderWoAddItem = ({item}) => (
+    <TouchableOpacity
+      onPress={() => {
+        if (existById(item?.workflow_id)) {
+          setOptinalSelected(item);
+          setWorkflowIsOnWorkOrderModalVisible(
+            !workflowIsOnWorkOrderModalVisible,
+          );
+        } else {
+          handleOptionSelect(item);
+        }
+      }}
+      key={item.workflow_name}
+      style={WorkFlowModalStyles.checkboxContainer}>
+      <View style={styles.addIconView}>
+        <Icon
+          name={'add'}
+          size={IconSizes.SMALL}
+          color={Colors.black}
+          style={WorkFlowModalStyles.tickmark}
+        />
+      </View>
+      <View style={WorkFlowModalStyles.nameandcheckBoxView}>
+        <Text numberOfLines={3} style={styles.optionworkflowName(fontSize)}>
+          {item?.workflow_name}
+        </Text>
+      </View>
+    </TouchableOpacity>
+  );
+
+  const selected = ({item: selectedOption}) => {
+    return (
+      <View style={styles.mapSelectedworkflows}>
+        <View style={styles.findByIdView}>
+          <TouchableOpacity
+            onPress={() =>
+              filterWorkflowById(selectedWorkflows, selectedOption?.workflow_id)
+            }>
+            <Icon
+              name={'trash'}
+              size={20}
+              color={'black'}
+              style={styles.trashnoblur}
+            />
+          </TouchableOpacity>
+          <Text
+            key={selectedOption.workflow_name}
+            style={styles.selectedopts(fontSize)}>
+            {selectedOption?.workflow_name}
+          </Text>
+        </View>
+        <View style={styles.inputNoteNoblur}>
+          <TextInput
+            style={{
+              marginLeft: 16,
+              marginRight: 10,
+              borderRadius: 7,
+              borderWidth: 0.5,
+
+              // height: Math.max(
+              //   40,
+              //   inputHeights[selectedOption.workflow_id] || 40,
+              // ),
+              // Adjust height based on content
+              marginBottom: 5,
+              paddingHorizontal: 10,
+              justifyContent: 'center',
+            }}
+            maxHeight={50}
+            multiline={true} // Enable multiline
+            placeholder={'Input Note'}
+            placeholderTextColor={Colors.TXTINPT}
+            value={selectedOption?.note}
+            onChangeText={e =>
+              addNoteToWorkflow(selectedOption?.workflow_id, e, false)
+            }
+            onContentSizeChange={e =>
+              handleContentSizeChange(
+                selectedOption.workflow_id,
+                e.nativeEvent.contentSize.width,
+                e.nativeEvent.contentSize.height,
+              )
+            }
+          />
+        </View>
+      </View>
+    );
+  };
+
+  const previousSeleceted = ({item}) => {
+    return (
+      <View style={styles.mapSelectedworkflows}>
+        <View style={styles.findByIdView}>
+          <TouchableOpacity
+            onPress={() =>
+              !item?.isAttachContent
+                ? removeWorkflows(item)
+                : worningBeforeDeleteWorkflow(item)
+            }>
+            <Icon
+              name={'trash'}
+              size={20}
+              color={item?.isAttachContent ? '#C5C5C5' : 'black'}
+              style={styles.trashblur}
+            />
+          </TouchableOpacity>
+          <Text
+            key={item?.label}
+            style={[styles.labeltxt(item?.isAttachContent)]}>
+            {item?.label}
+          </Text>
+        </View>
+        <View style={styles.previousSelecetedInputBlur}>
+          <TextInput
+            style={{
+              marginLeft: 16,
+              marginRight: 10,
+              borderRadius: 7,
+              borderWidth: 0.5,
+
+              // height: Math.max(
+              //   40,
+              //   inputHeights[selectedOption.workflow_id] || 40,
+              // ),
+              // Adjust height based on content
+              marginBottom: 5,
+              paddingHorizontal: 10,
+              justifyContent: 'center',
+            }}
+            maxHeight={50}
+            multiline={true} // Enable multiline
+            placeholder={'Input Note'}
+            placeholderTextColor={Colors.TXTINPT}
+            value={item?.notes}
+            // onChangeText={e => addNoteToWorkflow(item?.workflow_id, e, true)}
+            onChangeText={newNotes =>
+              updateNotesByWorkflowId(item.work_order_workflow_id, newNotes)
+            }
+            onContentSizeChange={e =>
+              handleContentSizeChange(
+                item.work_order_workflow_id,
+                e.nativeEvent.contentSize.width,
+                e.nativeEvent.contentSize.height,
+              )
+            }
+          />
+        </View>
+      </View>
+    );
+  };
+
+  const existById = workflowId => {
+    return allSelectedWorkflows.some(
+      workflow => workflow.workflow_id === workflowId,
+    );
+  };
+
+  return (
+    <SafeAreaView style={styles.mainView}>
+      {!indicatorLoad ? (
+        <View>
+          <View style={styles.subView}>
+            <TouchableOpacity
+              onPress={() => {
+                navigation.goBack();
+              }}>
+              <View>
+                <Image source={EMAIL_ICON} />
+              </View>
+            </TouchableOpacity>
+            <View style={styles.addworkflowView}>
+              <Text style={styles.addworkflowtext(fontSize)}>Add Workflow</Text>
+            </View>
+            {!spinnerSave ? (
+              <View>
+                <TouchableOpacity onPress={handleButtonClick}>
+                  <Icon name={'save'} size={23} color={'black'} />
+                </TouchableOpacity>
+              </View>
+            ) : (
+              <WorkflowSaveLoader />
+            )}
+          </View>
+
+          <View style={styles.contentTopSelf} />
+          <View style={styles.contentView}>
+            <Text style={styles.contentText1(fontSize)}>
+              Please select which work you would like to see. The workflow will
+              display below.
+            </Text>
+          </View>
+          <View style={styles.searchView}>
+            <View style={WorkFlowModalStyles.searchworkflownameView2}>
+              <Icon
+                name={'search'}
+                size={IconSizes.SMALL}
+                style={WorkFlowModalStyles.searchIcon}
+              />
+              <TextInput
+                style={WorkFlowModalStyles.searchInput}
+                value={searchQuery}
+                onChangeText={handleSearchQueryChange}
+                placeholder={Strings.ENTERSEARCH}
+                placeholderTextColor={Colors.black}
+              />
+            </View>
+          </View>
+          <View style={styles.addedDisplywf}>
+            <View
+              style={[
+                styles.addedDisplaySub,
+                {height: isAddedExist ? '100%' : '75%', marginTop: 10},
+              ]}>
+              {}
+              {/* <View style={{flex: 1}}>
+                {/* {specificWorkFlow.map((it, index) => (
+                  <View
+                    key={index} // Add a key prop to avoid warning
+                  >
+                    <Text
+                      style={{
+                        fontSize: 16,
+                        fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                        marginTop: 3,
+                        color: 'black',
+                      }}>
+                      {it?.workflow_name}
+                    </Text>
+                  </View>
+                ))} 
+              </View> */}
+              <FlatList
+                data={filteredWorkflows} // Pass the array of mapped items
+                renderItem={renderWoAddItem} // Render each item
+                keyExtractor={item => item?.workflow_id?.toString()} // Key extractor
+              />
+            </View>
+            {/* Display added workflows */}
+            <View
+              style={[
+                styles.displyAddedWf,
+                {display: isAddedExist ? 'none' : 'flex'},
+              ]}>
+              {/*  added workflows */}
+
+              <View style={styles.workflowName}>
+                <View style={styles.workflowNameSub}>
+                  <Text style={styles.workflownametxt(fontSize)}>
+                    Workflow Name:
+                  </Text>
+                </View>
+                <View style={styles.noteTitle}>
+                  <Text style={styles.workflownametxt(fontSize)}>Note:</Text>
+                </View>
+              </View>
+              <View style={{height: (WINDOWHEIGHT * 45) / 100}}>
+                <ScrollView style={styles.selectedworkflowsScroll}>
+                  <FlatList
+                    data={selectedWorkflows}
+                    renderItem={selected}
+                    keyExtractor={item => item.workflow_id.toString()} // Assuming workflow_id is unique
+                  />
+
+                  <FlatList
+                    data={previousSelecetedWorkflows}
+                    renderItem={previousSeleceted}
+                    keyExtractor={item =>
+                      item.work_order_workflow_id.toString()
+                    } // or use a unique identifier if available
+                  />
+                </ScrollView>
+              </View>
+            </View>
+          </View>
+        </View>
+      ) : (
+        <View style={styles.displayMoreWf}>
+          <AddWorkFlowPageSkeleton />
+        </View>
+      )}
+
+      <DeleteWorkFlowModal
+        handleDeleteWorkFlowModal={() => SetDeleteWorkFlowModalVisible(false)}
+        handleDeleteWorkflowCloseModal={DeleteWorkFlowModalVisible}
+        DeleteWorkFlowsFun={DeleteWorkFlows}
+        navigation={navigation}
+        workflow={delworkflowId}
+        delobject={deleteobj}
+        route={route}
+      />
+      <WorningCancelDeleteModal
+        isVisible={isModalVisible}
+        onClose={() => setModalVisible(!isModalVisible)}
+        navigation={navigation}
+        takeAction={takeAction}
+      />
+      <WorningNotSelectedModal
+        isVisible={isModalVisible2}
+        onClose={() => setModalVisible2(!isModalVisible2)}
+        navigation={navigation}
+      />
+      <WorkflowIsOnWorkOrderModal
+        isVisible={workflowIsOnWorkOrderModalVisible}
+        onClose={() => setWorkflowIsOnWorkOrderModalVisible(false)}
+        navigation={navigation}
+        optinalSelected={optinalSelected}
+        handleOptionSelect={handleOptionSelect}
+      />
+    </SafeAreaView>
+  );
+};
+
+export default AddWorkFlowPage;
+
+const styles = StyleSheet.create({
+  displayMoreWf: {
+    backgroundColor: Colors.searchbgColor,
+    borderRadius: 4,
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  noteTitle: {width: '50%'},
+  workflowNameSub: {width: '50%'},
+  workflowName: {flexDirection: 'row', width: '100%', alignSelf: 'center'},
+  previousSelecetedInputBlur: {width: '50%'},
+  previousSelecetedSub: {
+    flexDirection: 'row',
+    width: '50%',
+    justifyContent: 'flex-start',
+  },
+  previousSelecetedView: {
+    flexDirection: 'row',
+    width: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  inputNoteNoblur: {width: '50%'},
+  findByIdView: {flexDirection: 'row', paddingHorizontal: 5, width: '50%'},
+  mapSelectedworkflows: {flexDirection: 'row', width: '100%'},
+  selectedworkflowsScroll: {height: '100%', flexGrow: 1},
+  // addedDisplaySub: {height: '50%', backgroundColor: 'white'},
+  addedDisplaySub: {backgroundColor: 'white'},
+  addedDisplywf: {height: '65%', backgroundColor: 'white'},
+  labeltxt: isAttachContent => ({
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: 15,
+    letterSpacing: 0.5,
+    color: isAttachContent ? '#C5C5C5' : Colors.Icon_black,
+    // marginLeft: 5,
+    marginTop: 8,
+    marginLeft: 5,
+  }),
+  trashblur: {marginTop: 8},
+  trashBlurView: {flexDirection: 'row', paddingHorizontal: 5},
+  selectedopts: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    letterSpacing: 0.5,
+    color: Colors.Icon_black,
+    // marginLeft: 5,
+    marginTop: 8,
+    marginLeft: 5,
+  }),
+  trashnoblur: {marginTop: 8},
+  selectedwf: {flexDirection: 'row', paddingHorizontal: 5},
+  workflownametxt: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    letterSpacing: 0.5,
+    color: Colors.black3,
+    marginLeft: 18,
+    marginTop: 1,
+  }),
+  displyAddedWf: {
+    paddingHorizontal: 10,
+    height: '45%',
+  },
+  optionworkflowName: fontSize => ({
+    width: (WINDOWHEIGHT * 41.5) / 100,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    letterSpacing: 0.5,
+    color: Colors.black3,
+    // marginLeft: 5,
+    marginTop: 1,
+  }),
+  addIconView: {paddingLeft: 15, paddingRight: 3},
+  searchView: {justifyContent: 'center', alignItems: 'center'},
+  contentText1: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    letterSpacing: 0.2,
+  }),
+  contentView: {padding: 5},
+  contentTopSelf: {height: 1, borderWidth: 1, borderColor: 'black'},
+  addworkflowtext: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    letterSpacing: 0.5,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    color: 'black',
+  }),
+  addworkflowView: {marginTop: 1},
+  subView: {flexDirection: 'row', justifyContent: 'space-between', padding: 10},
+  mainView: {flex: 1, backgroundColor: Colors.white},
+});

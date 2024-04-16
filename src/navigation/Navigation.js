@@ -35,7 +35,10 @@ import {
   PDFVIEW,
   DBTRANSACTION,
   CREATEEQUIPMENT,
+  ADD_WORKFLOW_PAGE,
   ENTERPIN,
+  ADDEQUIPMENT,
+  CUSTOMERCONTACTS,
 } from '../utils/constants';
 import TopTabsNavigation from '../navigation/TopTabsNavigation';
 import TopCustTabsNavigation from './TopCustTabsNavigation';
@@ -65,6 +68,16 @@ import CreateEquipment from '../screens/equipment/CreateEquipment';
 import PinLogin from '../screens/login/PinLogin';
 import EnterPin from '../screens/login/EnterPin';
 import {UseAppContext} from '../screens/AppContextLogin/LoginAppContext';
+import AddEquipment from '../screens/equipment/components/AddEquipment';
+import CreateWorkOrderScreen from '../screens/workorder/workorder/createWo/CreateWorkOrderScreen';
+import CreateWorkOrderUi from '../screens/workorder/workorder/createWo/CreateWorkOrderUi';
+import AllCustomers from '../screens/customer/settings/AllCustomers';
+import AllTechnicians from '../screens/technicians/AllTechnicians';
+import CustomerContact from '../screens/customer/CustomerContact';
+import AddWorkFlowPage from '../screens/workflow/AddWorkFlowPage';
+import CurrentMembers from '../screens/workorder/workorder/createWo/CurrentMembers';
+import CustomerContacts from '../screens/workorder/workorder/createWo/CustomerContacts';
+import CustomerEditScreen from '../screens/customer/editCustomer.js/CustomerEditScreen';
 const Stack = createNativeStackNavigator();
 
 const AuthStack = () => {
@@ -173,6 +186,7 @@ const HomepageStack = () => (
         headerShown: false,
       }}
     />
+
     <Stack.Screen
       name={SUPPORT_CHATS}
       component={SupportChats}
@@ -192,6 +206,13 @@ const HomepageStack = () => (
       component={Customer}
       options={{
         headerShown: true,
+      }}
+    />
+    <Stack.Screen
+      name={ADD_WORKFLOW_PAGE}
+      component={AddWorkFlowPage}
+      options={{
+        headerShown: false,
       }}
     />
     <Stack.Screen
@@ -238,6 +259,13 @@ const HomepageStack = () => (
       }}
     />
     <Stack.Screen
+      name={CUSTOMERCONTACTS}
+      component={CustomerContacts}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
       name={'CUST_EQUIPMENTS'}
       component={CustEquipments}
       options={{
@@ -256,6 +284,20 @@ const HomepageStack = () => (
       component={Videoroom}
       options={{
         headerShown: true,
+      }}
+    />
+    <Stack.Screen
+      name={'CustomerEditScreen'}
+      component={CustomerEditScreen}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={ADDEQUIPMENT}
+      component={AddEquipment}
+      options={{
+        headerShown: false,
       }}
     />
     <Stack.Screen
@@ -297,6 +339,62 @@ const HomepageStack = () => (
         headerShown: false,
       }}
     />
+    <Stack.Screen
+      name={Strings.CREATE_WORKORDER}
+      component={CreateWorkOrderScreen}
+      options={{
+        headerShown: false,
+      }}
+    />
+
+    <Stack.Screen
+      name={Strings.CURRENT_MEMBER}
+      component={CurrentMembers}
+      options={{
+        headerShown: false,
+      }}
+    />
+
+    <Stack.Screen
+      name={Strings.CUSTOMER_EDIT}
+      component={CustomerEditScreen}
+      options={{
+        headerShown: false,
+      }}
+    />
+
+    <Stack.Screen
+      name={Strings.CREATE_WORKORDER_UI}
+      component={CreateWorkOrderUi}
+      options={{
+        headerShown: false,
+      }}
+    />
+
+    <Stack.Screen
+      name={Strings.CUSTOMER_CONTACT}
+      component={CustomerContact}
+      options={{
+        headerShown: false,
+      }}
+    />
+
+    <Stack.Screen
+      name={Strings.ALL_CUSTOMERS}
+      component={AllCustomers}
+      options={{
+        headerShown: false,
+      }}
+    />
+
+    <Stack.Screen
+      name={Strings.ALL_Techs}
+      component={AllTechnicians}
+      options={{
+        headerShown: false,
+      }}
+    />
+
     <Stack.Screen
       name={Strings.EQUIPMENT_WORKFLOWS}
       component={EquipmentWorkFlows}

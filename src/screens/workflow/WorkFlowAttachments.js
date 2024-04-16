@@ -133,19 +133,14 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                     <TouchableOpacity
                       key={it.ID}
                       onPress={() => NavigateToImage(it)}>
-                      {/* source={
-                                  data?.thumbnail.includes('base64')
-                                    ? {uri: data?.thumbnail}
-                                    : {
-                                        uri: `data:${data.file_type};base64,${data.thumbnail}`,
-                                      }
-                                } */}
                       <Image
                         source={
-                          it?.thumbnail.includes('base64')
-                            ? {uri: it?.thumbnail}
+                          it?.file_path?.includes('storage')
+                            ? {
+                                uri: `file://${it?.file_path}`,
+                              }
                             : {
-                                uri: `data:${it.file_type};base64,${it.thumbnail}`,
+                                uri: it?.file_path,
                               }
                         }
                         style={WorkFlowStyles.stepattachment}

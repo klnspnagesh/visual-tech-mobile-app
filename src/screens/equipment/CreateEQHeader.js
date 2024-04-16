@@ -1,11 +1,12 @@
 import React from 'react';
 
 import {
-  SafeAreaView,
   View,
   Text,
   TouchableOpacity,
   StyleSheet,
+  SafeAreaView,
+  StatusBar,
 } from 'react-native';
 import {
   FontsValues,
@@ -15,12 +16,24 @@ import {
   FontWeight,
   JustifyContentProps,
   AttachmentDimensions,
+  increaseIconSize,
+  IconSizes,
+  increaseFontSize,
 } from '../../utils/Values';
 import {Image} from 'react-native';
 import {Status, WINDOWWIDTH} from '../../utils/constants';
 import Colors from '../../utils/Colors';
+import {useFontSize} from '../../components/FontSizeContext';
+import WorkflowSaveLoader from '../workflow/WorkFlowModals/WorkflowSaveLoader';
 
-const CreateEQHeader = ({route, title, handleBackFun}) => {
+const CreateEQHeader = ({
+  route,
+  title,
+  handleBackFun,
+  handleSaveFun,
+  spinnerSave,
+}) => {
+  const {fontSize, iconSize} = useFontSize();
   return (
     <SafeAreaView>
       <View style={styles.headerDetails}>
@@ -28,19 +41,35 @@ const CreateEQHeader = ({route, title, handleBackFun}) => {
           <TouchableOpacity onPress={handleBackFun}>
             <Image
               source={require('../../assets/Images/BackArrow.png')}
-              style={styles.backbutton}
+              style={styles.backbutton(iconSize)}
             />
           </TouchableOpacity>
           <View style={styles.titleView}>
-            <Text style={styles.titleColor}>{title}</Text>
+            <Text style={styles.titleColor(fontSize)}>{title}</Text>
+          </View>
+          <View style={styles.rightSideView}>
+            <TouchableOpacity onPress={handleBackFun} style={{marginRight: 10}}>
+              <Image
+                source={require('../../assets/Images/Cameraimg.png')}
+                style={styles.backbutton(iconSize)}
+              />
+            </TouchableOpacity>
+            {!spinnerSave ? (
+              <TouchableOpacity onPress={handleSaveFun}>
+                <Image
+                  source={require('../../assets/Images/saveLarge.png')}
+                  style={styles.backbuttonsave(iconSize)}
+                />
+              </TouchableOpacity>
+            ) : (
+              <WorkflowSaveLoader />
+            )}
           </View>
         </View>
         <View style={styles.eqinfoDetails}>
-          <Text style={styles.eqinfoDetailsText}>AC Unit</Text>
-          <Text style={styles.eqinfoDetailsText}>
-            Work Order #{route?.sono}
+          <Text style={styles.eqinfoDetailsText(fontSize)}>
+            {route?.customerName}
           </Text>
-          <Text style={styles.eqinfoDetailsText}>{route?.customerName}</Text>
         </View>
         <View style={[styles.bottomLine, {borderBottomColor: Colors.blue7}]} />
       </View>
@@ -75,36 +104,52 @@ const styles = StyleSheet.create({
   },
   eqinfoDetails: {
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEAROUND,
     alignItems: alignProps.FLEXEND,
     marginTop: 5,
+    marginLeft: 5,
   },
   titleView: {
     marginLeft: 15,
     width: '75%',
+    alignItems: 'center',
     alignSelf: Status.AUTO,
+    justifyContent: 'center',
   },
   cameraIcon: {
     marginLeft: 20,
     flexDirection: FlexProps.DIRECTIONROW,
   },
-  eqinfoDetailsText: {
-    fontWeight: FontWeight.BOLD,
+  eqinfoDetailsText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: Colors.INBLACK,
-  },
-  titleColor: {
+  }),
+  titleColor: fontSize => ({
     color: Colors.black3,
-    fontSize: FontsValues.SEMILARGE,
+    fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
     fontWeight: FontWeight.BOLD,
-  },
+  }),
   direction: {flexDirection: FlexProps.DIRECTIONROW},
-  backbutton: {marginTop: 2},
+  backbutton: iconSize => ({
+    marginTop: 2,
+    resizeMode: 'contain',
+    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
+  }),
+  backbuttonsave: iconSize => ({
+    marginTop: 2,
+    resizeMode: 'contain',
+    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    marginRight: 20,
+  }),
   headerDetails: {marginTop: 40},
   threeViews: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    paddingHorizontal: 10,
     marginTop: 1,
+    width: '95%',
+    alignSelf: 'center',
   },
   filterMain: {
     marginTop: 2,
@@ -114,4 +159,7 @@ const styles = StyleSheet.create({
     height: 20,
   },
   filterMainTop: {flexDirection: FlexProps.DIRECTIONROW},
+  rightSideView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+  },
 });

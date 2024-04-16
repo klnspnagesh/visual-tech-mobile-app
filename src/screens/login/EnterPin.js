@@ -5,7 +5,7 @@ import {
   Text,
   BackHandler,
   Dimensions,
-  ScrollView
+  ScrollView,
 } from 'react-native';
 import PINCode, {
   hasUserSetPinCode,
@@ -23,7 +23,7 @@ import {
   getLoginTimeStampStorageAsync,
 } from '../../services/LocalStorage';
 import {useIsFocused} from '@react-navigation/native';
-import {TOKEN, WINDOWHEIGHT} from '../../utils/constants';
+import {TOKEN} from '../../utils/constants';
 import {loginAsync} from '../../services/AuthService';
 import {insertWorkFlowlistFn} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import {localdbStepSummary} from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
@@ -34,11 +34,16 @@ import {
   transactionqueries,
 } from '../../sqlDatabase/Script.json';
 import EnterPinLeftComponent from './EnterPinLeftComponent';
-import {FontStyle, FontsFamily, JustifyContentProps, alignProps} from '../../utils/Values';
+import {
+  FontStyle,
+  FontsFamily,
+  JustifyContentProps,
+  alignProps,
+} from '../../utils/Values';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
-import { HandleModeChange } from '../../utils/OrientationChange';
+import {localdbAllCustomers} from '../../sqlDatabase/LocalDbComponents/DbAllCustomers';
 
-const EnterPin = ({navigation ,route}) => {
+const EnterPin = ({navigation, route}) => {
   const {
     handleClearPassword,
     handleShowResetPin,
@@ -53,17 +58,15 @@ const EnterPin = ({navigation ,route}) => {
   const [tokenAsync, setTokenAsync] = useState();
   const [usePswLogin, setUsePswLogin] = useState(false);
   const [storedCompanyId, setStoredCompanyId] = React.useState('');
-  const [isLandscape, setIsLandscape] = useState(null);
+  const [isLandscape, setIsLandscape] = useState(
+    Dimensions.get('window').width > Dimensions.get('window').height,
+  );
   const isFocused = useIsFocused();
-  let orientation = HandleModeChange();
-
 
   useEffect(() => {
     const backAction = () => {
       return true;
     };
-
-
 
     const backHandler = BackHandler.addEventListener(
       'hardwareBackPress',
@@ -75,7 +78,9 @@ const EnterPin = ({navigation ,route}) => {
   useEffect(() => {
     const getUserId = async () => {
       const user = await getUserFromStorageAsync(Strings.EMPID);
-      const use_passcode = await getUserFromStorageAsync(Strings.USE_PASSCODE_LOGIN)
+      const use_passcode = await getUserFromStorageAsync(
+        Strings.USE_PASSCODE_LOGIN,
+      );
       const pswd = await getUserFromStorageAsync(Strings.PSWD);
       const company_Id = await getUserFromStorageAsync(Strings.COMPANY_ID);
       const token = await getUserFromStorageAsync(TOKEN);
@@ -87,70 +92,83 @@ const EnterPin = ({navigation ,route}) => {
       setStoredUser(user);
       setTimeStamp(timeStampAsync);
       setTokenAsync(token);
-      setUsePswLogin(use_passcode)
+      setUsePswLogin(use_passcode);
     };
     getUserId();
   }, []);
 
-  useEffect(()=>{
-    resetPinCodeInternalStates()
-    setAttempts(0)
-  },[isFocused])
+  useEffect(() => {
+    resetPinCodeInternalStates();
+    setAttempts(0);
+  }, [isFocused]);
+
+  //   useEffect(() => {
+  //     const handleOrientationChange = () => {
+  //         setIsLandscape(Dimensions.get('window').width > Dimensions.get('window').height);
+  //     };
+
+  //     Dimensions.addEventListener('change', handleOrientationChange);
+  // }, [isLandscape]);
 
   useEffect(() => {
     const handleOrientationChange = () => {
-        setIsLandscape(Dimensions.get('window').width > Dimensions.get('window').height);
+      setIsLandscape(
+        Dimensions.get('window').width > Dimensions.get('window').height,
+      );
     };
 
     Dimensions.addEventListener('change', handleOrientationChange);
-}, [isLandscape]);
+    return () => {
+      Dimensions.removeEventListener('change', handleOrientationChange);
+    };
+  }, []);
 
+  // const createTable = async () => {
+  //   try {
+  //     await new Promise((resolve, reject) => {
+  //       db.transaction(tx => {
+  //         const executeQuery = query => {
+  //           return new Promise((resolveQuery, rejectQuery) => {
+  //             tx.executeSql(
+  //               query,
+  //               [],
+  //               (_, resultSet) => {
+  //                 resolveQuery();
+  //               },
+  //               (_, error) => {
+  //                 rejectQuery(error);
+  //               },
+  //             );
+  //           });
+  //         };
 
-  const createTable = async () => {
-    try {
-      await new Promise((resolve, reject) => {
-        db.transaction(tx => {
-          const executeQuery = query => {
-            return new Promise((resolveQuery, rejectQuery) => {
-              tx.executeSql(
-                query,
-                [],
-                (_, resultSet) => {
-                  resolveQuery();
-                },
-                (_, error) => {
-                  rejectQuery(error);
-                },
-              );
-            });
-          };
+  //         const queryPromises = [];
 
-          const queryPromises = [];
+  //         // Execute maintenance queries
+  //         maintenancequeries.forEach(query => {
+  //           queryPromises.push(executeQuery(query));
+  //         });
 
-          // Execute maintenance queries
-          maintenancequeries.forEach(query => {
-            queryPromises.push(executeQuery(query));
-          });
+  //         // Execute transaction queries
+  //         for (const query of transactionqueries) {
+  //           queryPromises.push(executeQuery(query));
+  //         }
+  //         // Wait for all queries to complete
+  //         Promise.all(queryPromises)
+  //           .then(() => {
+  //             insertWorkFlowlistFn();
+  //             localdbStepSummary();
+  //             localdbStepChoice();
 
-          // Execute transaction queries
-          for (const query of transactionqueries) {
-            queryPromises.push(executeQuery(query));
-          }
-          // Wait for all queries to complete
-          Promise.all(queryPromises)
-            .then(() => {
-              insertWorkFlowlistFn();
-              localdbStepSummary();
-              localdbStepChoice();
-              resolve(); // Resolve the outer promise to indicate completion
-            })
-            .catch(error => {
-              reject(error); // Reject the outer promise if any query fails
-            });
-        });
-      });
-    } catch (error) {}
-  };
+  //             resolve(); // Resolve the outer promise to indicate completion
+  //           })
+  //           .catch(error => {
+  //             reject(error); // Reject the outer promise if any query fails
+  //           });
+  //       });
+  //     });
+  //   } catch (error) {}
+  // };
 
   const refreshTokenFunction = async () => {
     const network = await InternetConnectionCheck();
@@ -161,26 +179,33 @@ const EnterPin = ({navigation ,route}) => {
       const res = await loginAsync(user, pswd, company_Id);
       if (network) {
         if (res.success === true) {
-          await createTable();
-        }
-      } else {
-        if (res.user_name === user && res.password === pswd) {
-          SubNavigation({
-            to: Strings.HOMEPAGE,
-            params: user,
-            navigation: navigation,
-          });
+          await insertWorkFlowlistFn();
+          await localdbStepSummary();
+          await localdbStepChoice();
+          // Continue with the rest of your code here
         }
       }
-    }
-  };
 
- 
+      // } else {
+      if (res.user_name === user && res.password === pswd) {
+        SubNavigation({
+          to: Strings.HOMEPAGE,
+          params: user,
+          navigation: navigation,
+        });
+      }
+    }
+    // }
+  };
 
   const finishProcess = async () => {
     const hasPin = await hasUserSetPinCode();
     if (hasPin) {
-      if (storedPswd && storedCompanyId && route?.params === `${Strings.PIN_MANAGER}`) {
+      if (
+        storedPswd &&
+        storedCompanyId &&
+        route?.params === `${Strings.PIN_MANAGER}`
+      ) {
         await deleteUserPinCode();
         refreshTokenFunction();
         SubNavigation({
@@ -195,13 +220,11 @@ const EnterPin = ({navigation ,route}) => {
           params: storedUser,
           navigation: navigation,
         });
-        } else {
-          navigation.navigate('Login');
-        }
+      } else {
+        navigation.navigate('Login');
       }
     }
-
-  
+  };
 
   const clearPin = async () => {
     await deleteUserPinCode();
@@ -235,122 +258,144 @@ const EnterPin = ({navigation ,route}) => {
     }
   };
 
-
-
- 
-
+  const handleLeftComponent = () => {
+    return (
+      <View
+        style={[
+          styles.LeftComponentMainView,
+          isLandscape && styles.LeftComponentMainViewLandscape,
+        ]}>
+        {route.params === 'PinManager' ? (
+          <EnterPinLeftComponent
+            navigation={navigation}
+            handleClearPassword={handleClearPassword}
+            handleUsePasswordLogin={handleUsePasswordLogin}
+            storedUser={storedUser}
+            pinManager={route?.params}
+            isLandscape={isLandscape}
+          />
+        ) : resetPin === true || usePswLogin === true ? (
+          <EnterPinLeftComponent
+            navigation={navigation}
+            handleClearPassword={handleClearPassword}
+            handleUsePasswordLogin={handleUsePasswordLogin}
+            storedUser={storedUser}
+            isLandscape={isLandscape}
+          />
+        ) : null}
+      </View>
+    );
+  };
 
   return (
-    <ScrollView scrollEnabled={isLandscape?true:false} contentContainerStyle={[styles.scrollViewContainer, isLandscape && styles.scrollViewContainerLandscape]} bounces={false}>
+    <ScrollView
+      scrollEnabled={isLandscape ? true : false}
+      contentContainerStyle={[
+        styles.scrollViewContainer,
+        isLandscape && styles.scrollViewContainerLandscape,
+      ]}
+      bounces={false}>
       <View style={styles.container} key={isFocused ? 'focused' : 'unfocused'}>
-      <StatusBar
-        translucent={true}
-        backgroundColor={Colors.blue7}
-        barStyle={Strings.DARKCONTENT}
-      />
-      <LoginHeader  isLandscape={isLandscape}/>
-
-      <PINCode
-        status="enter"
-        touchIDDisabled={true}
-        finishProcess={finishProcess}
-        stylePinCodeButtonCircle={styles.pinCodeButtonStyle}
-        styleMainContainer={isLandscape?styles.MainContainerLandScape:styles.MainContainer}
-        stylePinCodeCircle={styles.pinCodeCircle}
-        stylePinCodeTextButtonCircle={styles.pinCodeCircleButton}
-        stylePinCodeTextSubtitle={styles.pinCodeTextSubTitle}
-        stylePinCodeTextTitle={styles.pinCodeTextTitle}
-        buttonDeleteText={Strings.DELETE}
-        iconButtonDeleteDisabled={true}
-        stylePinCodeColumnDeleteButton={[styles.PinCodeColumnDeleteButton, isLandscape && styles.PinCodeColumnDeleteButtonLandscape]}
-        stylePinCodeDeleteButtonText={styles.pinCodeDeleteText}
-        titleEnter={route?.params === `${Strings.PIN_MANAGER}` ?Strings.PIN_MANAGER_TEXT:Strings.TITLE_ENTER}
-        numbersButtonOverlayColor={Strings.WHITE}
-        stylePinCodeDeleteButtonColorHideUnderlay={Strings.BLACK}
-        stylePinCodeDeleteButtonColorShowUnderlay={Strings.BLACK}
-        stylePinCodeButtonNumber={Strings.BLACK}
-        stylePinCodeColorTitle={Strings.BLACK}
-        subtitleChoose=" "
-        stylePinCodeColumnButtons={isLandscape?styles.PinCodeColumnButtonsLandScape:styles.PinCodeColumnButtons}
-        onFail={e => {
-          handlefailed(e);
-        }}
-        stylePinCodeColorSubtitleError={Strings.BLACK}
-        stylePinCodeColorTitleError={Strings.BLACK}
-        maxAttempts={5}
-        subtitleError={`${Strings.INVALID_TEXT}${
-          3 - attempts
-        } ${Strings.REMAINING}`}
-      />
-
-<View style={[styles.LeftComponentMainView, isLandscape && styles.LeftComponentMainViewLandscape]}>
-{resetPin === true || usePswLogin === true ? (
-        <EnterPinLeftComponent
-        navigation={navigation}
-        handleClearPassword={handleClearPassword}
-        handleUsePasswordLogin={handleUsePasswordLogin}
-        storedUser={storedUser}
-        pinManager={route?.params}
+        <StatusBar
+          translucent={true}
+          backgroundColor={Colors.blue7}
+          barStyle={Strings.DARKCONTENT}
         />
-        ):null}
+        <LoginHeader isLandscape={isLandscape} />
+
+        <PINCode
+          status="enter"
+          touchIDDisabled={true}
+          finishProcess={finishProcess}
+          stylePinCodeButtonCircle={styles.pinCodeButtonStyle}
+          styleMainContainer={
+            isLandscape ? styles.MainContainerLandScape : styles.MainContainer
+          }
+          stylePinCodeCircle={styles.pinCodeCircle}
+          stylePinCodeTextButtonCircle={styles.pinCodeCircleButton}
+          stylePinCodeTextSubtitle={styles.pinCodeTextSubTitle}
+          stylePinCodeTextTitle={styles.pinCodeTextTitle}
+          buttonDeleteText={Strings.DELETE}
+          iconButtonDeleteDisabled={true}
+          stylePinCodeColumnDeleteButton={[
+            styles.PinCodeColumnDeleteButton,
+            isLandscape && styles.PinCodeColumnDeleteButtonLandscape,
+          ]}
+          stylePinCodeDeleteButtonText={styles.pinCodeDeleteText}
+          titleEnter={
+            route?.params === `${Strings.PIN_MANAGER}`
+              ? Strings.PIN_MANAGER_TEXT
+              : Strings.TITLE_ENTER
+          }
+          numbersButtonOverlayColor={Strings.WHITE}
+          stylePinCodeDeleteButtonColorHideUnderlay={Strings.BLACK}
+          stylePinCodeDeleteButtonColorShowUnderlay={Strings.BLACK}
+          stylePinCodeButtonNumber={Strings.BLACK}
+          stylePinCodeColorTitle={Strings.BLACK}
+          subtitleChoose=" "
+          stylePinCodeColumnButtons={
+            isLandscape
+              ? styles.PinCodeColumnButtonsLandScape
+              : styles.PinCodeColumnButtons
+          }
+          bottomLeftComponent={handleLeftComponent}
+          onFail={e => {
+            handlefailed(e);
+          }}
+          stylePinCodeColorSubtitleError={Strings.BLACK}
+          stylePinCodeColorTitleError={Strings.BLACK}
+          maxAttempts={5}
+          subtitleError={`${Strings.INVALID_TEXT}${3 - attempts} ${
+            Strings.REMAINING
+          }`}
+        />
+
+        <View style={isLandscape ? styles.ServiceLandScape : styles.Service}>
+          <Text style={styles.COPYRIGHT_TEXT}>{Strings.COPYRIGHT}</Text>
+        </View>
       </View>
-     
-     <View style={isLandscape?styles.ServiceLandScape:styles.Service}>
-        <Text style={styles.COPYRIGHT_TEXT}>{Strings.COPYRIGHT}</Text>
-      </View>
-     
-    </View>
-</ScrollView>
+    </ScrollView>
   );
 };
 
 export default EnterPin;
 
-
-
-const windowWidth = Dimensions.get('window').width;
-const windowHeight = Dimensions.get('window').height;
 const styles = StyleSheet.create({
-
   PinCodeColumnButtons: {
     top: '-6%',
-},
+  },
 
-PinCodeColumnButtonsLandScape: {
-  top: -8,
-},
-
+  PinCodeColumnButtonsLandScape: {
+    top: -8,
+  },
 
   scrollViewContainer: {
     flexGrow: 1,
-    position:'relative'
-},
+    position: 'relative',
+  },
 
-scrollViewContainerLandscape: {
-  flexDirection: 'row',
-  justifyContent: 'center',
-  alignItems: 'center',
-},
+  scrollViewContainerLandscape: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
 
-MainContainer: {
-  backgroundColor: Colors.INWHITE,
-  marginBottom:'15%'
-},
+  MainContainer: {
+    backgroundColor: Colors.INWHITE,
+    marginBottom: '15%',
+  },
 
-MainContainerLandScape: {
-  backgroundColor: Colors.INWHITE,
-  marginTop:'3%'
-},
-
+  MainContainerLandScape: {
+    backgroundColor: Colors.INWHITE,
+    marginTop: '3%',
+  },
 
   pinCodeButtonStyle: {
     borderColor: Colors.INBLACK,
     borderWidth: 1,
-    backgroundColor:Colors.INWHITE,
+    backgroundColor: Colors.INWHITE,
     color: '#fff',
   },
-  
-
 
   pinCodeCircleButton: {fontSize: 30, fontWeight: '300'},
 
@@ -360,35 +405,36 @@ MainContainerLandScape: {
     width: 20,
     borderRadius: 40,
     marginLeft: 5,
-    marginBottom:'15%'
+    marginBottom: '15%',
   },
 
   PinCodeColumnDeleteButton: {
     top: 55,
     color: Strings.BLACK,
-},
+  },
 
-PinCodeColumnDeleteButtonLandscape: {
-  top: 28, 
-},
-
-
+  PinCodeColumnDeleteButtonLandscape: {
+    top: 28,
+  },
 
   pinCodeTextSubTitle: {fontSize: 18, fontWeight: '300'},
   pinCodeTextTitle: {fontSize: 25, fontWeight: '500'},
 
-  pinCodeDeleteText: {color: Colors.inred, fontSize: 16, fontWeight: '900'},
-  
+  pinCodeDeleteText: {
+    color: Colors.inred,
+    fontSize: 16,
+    fontWeight: '400',
+  },
+
   container: {
     flex: 1,
     backgroundColor: Strings.WHITE,
   },
 
   LeftComponentMainView: {
-    bottom:WINDOWHEIGHT*0.12,
-    left:WINDOWHEIGHT*0.02,
-    position:'absolute',
-    zIndex:100
+    top: '70%',
+    width: 245,
+    right: '120%',
   },
 
   LeftComponentMainViewLandscape: {
@@ -396,27 +442,25 @@ PinCodeColumnDeleteButtonLandscape: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     position: 'absolute',
-    bottom:30,
-    left:180
-},
-
-  Service: {
-        display: 'flex',
-        justifyContent: JustifyContentProps.CONTENTCENTER,
-        alignSelf: alignProps.ITEMSCENTER,
-        position: 'absolute',
-        bottom: 20
+    top: '40%',
+    right: '0%',
   },
 
-  
+  Service: {
+    display: 'flex',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignSelf: alignProps.ITEMSCENTER,
+    position: 'absolute',
+    bottom: 20,
+  },
+
   ServiceLandScape: {
     display: 'flex',
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignSelf: alignProps.ITEMSCENTER,
     position: 'absolute',
     bottom: '1%',
-},
-  
+  },
 
   COPYRIGHT_TEXT: {
     textAlign: alignProps.ITEMSCENTER,
@@ -426,6 +470,3 @@ PinCodeColumnDeleteButtonLandscape: {
     color: Colors.grey12,
   },
 });
-
-
-

@@ -26,9 +26,8 @@ import {ToggleSwitchStyles} from '../ToggleSwitchStyles';
 import {wostatusasync} from '../../../services/WorkOrderService';
 const FilterMain = '../../../assets/Images/FilterAltFill.png';
 import {EventRegister} from 'react-native-event-listeners';
-import {EquipmentWorkFlows_Values, Status} from '../../../utils/constants';
-import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
-import {updateOfflineStatus} from '../../../utils/SearchUtils';
+import {updateOfflineStatus} from '../../../sqlDatabase/LocalDbComponents/WorkOrderRepository';
+import NetInfo from '@react-native-community/netinfo';
 
 const WoStatusUpdateModal = ({
   modalVisible,
@@ -45,8 +44,14 @@ const WoStatusUpdateModal = ({
   const [completedStatus, setCompletedStatus] = useState(false);
   const [prvStatus, setPrvStatus] = useState(status);
 
+  const [internetConnection, setinternetConnection] = React.useState(true);
+
+  NetInfo.fetch().then(state => {
+    // setConnectionStatus(state.type);
+    setinternetConnection(!state.isConnected);
+  });
+
   const handleStatusChange = async (newstatus, action) => {
-    const network = await InternetConnectionCheck();
     let res = null;
     let open = false;
     let inProgress = false;
@@ -82,29 +87,30 @@ const WoStatusUpdateModal = ({
       if (newstatus === 'Completed') {
         handleWorkFlowHeaderModal();
         handleModal(!modalVisible);
-        EventRegister.emit(EquipmentWorkFlows_Values.eventListener, newstatus);
+        EventRegister.emit(
+          'EventListener for work order status change',
+          newstatus,
+        );
       }
 
       if (newstatus !== 'Completed') {
-        if (network) {
+        if (internetConnection) {
+          await updateOfflineStatus(sono, newstatus);
+          res = {
+            success: true,
+            data: {wrk_ord_nbr: sono, status: newstatus},
+            reason: '',
+          };
+        } else {
           res = await wostatusasync(sono, newstatus);
-          if (res?.success) {
-            handleNewStatusPush(res);
-            handleModal(!modalVisible);
-            handleWorkFlowHeaderModal();
-          }
-        }
-      } else {
-        const response = {
-          data: {
-            status: Status.COMPLETED,
-          },
-        };
 
-        updateOfflineStatus(sono, Status.COMPLETED);
-        handleNewStatusPush(response);
-        handleModal(!modalVisible);
-        handleWorkFlowHeaderModal();
+          updateOfflineStatus(sono, newstatus);
+        }
+        if (res?.success) {
+          handleNewStatusPush(res);
+          handleModal(!modalVisible);
+          handleWorkFlowHeaderModal();
+        }
       }
     }
   };

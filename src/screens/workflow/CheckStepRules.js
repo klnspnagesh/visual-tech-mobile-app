@@ -1,6 +1,14 @@
 import {ContentTypes} from '../../utils/constants';
 
-export const checkStepRules = item => {
+export const checkStepRules = (
+  item,
+  flag,
+  replaceWorkflowStep,
+  it,
+  forciblyCompletesFalse,
+  wWfId,
+  softRelaodCheck,
+) => {
   if (
     item.step_required &&
     (item.note_required
@@ -20,6 +28,11 @@ export const checkStepRules = item => {
       (item.type === ContentTypes.MULTIPLECHOICE && item.choice_result) ||
       (item.type === ContentTypes.YESNO && item.choice_result))
   ) {
+    if (flag) {
+      replaceWorkflowStep(it, item);
+    }
+    return true;
+  } else if (!item?.step_required && item?.step_complete === 1) {
     return true;
   } else if (
     !item.step_required &&
@@ -37,8 +50,8 @@ export const checkStepRules = item => {
       (item.type === ContentTypes.TABLE &&
         item?.attachment_list?.length > 0 &&
         item?.notes?.workorder_workflow_step_notes.length > 0) ||
-      (item.type === ContentTypes.MULTIPLECHOICE && !item.choice_result) ||
-      (item.type === ContentTypes.YESNO && !item.choice_result))
+      (item.type === ContentTypes.MULTIPLECHOICE && item.choice_result) ||
+      (item.type === ContentTypes.YESNO && item.choice_result))
   ) {
     return true;
   }

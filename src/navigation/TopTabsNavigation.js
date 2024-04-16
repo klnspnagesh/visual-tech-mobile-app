@@ -12,9 +12,10 @@ import {
   FlexProps,
   JustifyContentProps,
   alignProps,
+  increaseFontSize,
 } from '../utils/Values';
 import {Dimensions, SafeAreaView, StyleSheet} from 'react-native';
-import {Image} from 'react-native';
+import {Image, View, Text, Alert} from 'react-native';
 import {
   WORK_ORDER_DETAILS,
   WORK_FLOW,
@@ -45,12 +46,14 @@ const UnFilledLibrary = '../assets/Images/bookmarklight.png';
 
 import RNFS from 'react-native-fs';
 import insertWorkorderlistFn from '../sqlDatabase/LocalDbComponents/DbWorkOrder';
+import {useFontSize} from '../components/FontSizeContext';
+
 const Tab = createMaterialTopTabNavigator();
 
 const renderWoDetails = (route, navigation, _title) =>
   _title === WORK_ORDER_DETAILS && (
     <WorkOrderDetails
-      route={route.params.params !== undefined ? route.params : route}
+      route={route?.params?.params !== undefined ? route?.params : route}
       navigation={navigation}
     />
   );
@@ -74,12 +77,11 @@ const renderLibrary = (route, navigation, _title) =>
   );
 
 const TopTabsNavigation = ({route, navigation}) => {
+  const {fontSize, iconSize} = useFontSize();
   const [focusEffectCompleted, setFocusEffectCompleted] = React.useState(false);
   const [loading, setLoading] = React.useState(true);
   const [_title, setTitle] = React.useState(WORK_ORDER_DETAILS);
-  const [params, setParams] = React.useState(
-    route?.params?.params ? route?.params?.params : route?.params,
-  );
+  const [params, setParams] = React.useState({});
   const [jobStatus, setJobStatus] = React.useState(route?.params?.jobStatus);
 
   const LibraryComponent = () => renderLibrary(route, navigation, _title);
@@ -90,6 +92,34 @@ const TopTabsNavigation = ({route, navigation}) => {
     renderWorkFlows(route, navigation, _title, jobStatus, WoStatusFun);
 
   const [orientation, setOrientation] = React.useState(null);
+
+  const handleLabel = (focused, tabLabel) => {
+    if (tabLabel === WORK_ORDER_DETAILS) {
+      return (
+        <View style={styles.detailsView}>
+          <Text style={styles.detailsText(focused)}>{Strings.DETAILS}</Text>
+        </View>
+      );
+    }
+    if (tabLabel === WORK_FLOW) {
+      return (
+        <View style={styles.workflowView}>
+          <Text style={styles.workflowText(focused)}>{Strings.WORKFLOW}</Text>
+        </View>
+      );
+    }
+    if (tabLabel === MEDIA_CENTER) {
+      return (
+        <View style={styles.mediacenter}>
+          <Text style={styles.mediatext(focused)}>{Strings.MEDIACENTER2}</Text>
+        </View>
+      );
+    }
+  };
+
+  React.useEffect(() => {
+    setParams(route?.params?.params ? route?.params?.params : route?.params);
+  }, [route?.params]);
 
   const handleBIcon = (focused, tabName) => {
     if (tabName === WORK_ORDER_DETAILS) {
@@ -127,135 +157,6 @@ const TopTabsNavigation = ({route, navigation}) => {
     }
   };
 
-  const addAttachmentsfromServer = async attachments => {
-    try {
-      const companyId = await getUserFromStorageAsync(Strings.COMPANYID2);
-
-      for (const element of attachments) {
-        const folderName = Strings.NINEPACK;
-        const externalDir = RNFS.ExternalDirectoryPath;
-        const folderPath = `${externalDir}/${folderName}`;
-        const filePath = `${folderPath}/${element.attachment_name}`;
-        // Check if the file already exists
-        const fileExists = await RNFS.exists(filePath);
-
-        const inpObj = {
-          file_type: element.file_type,
-          filename: element.attachment_name,
-          content: element.thumbnail,
-          technician: element.technician_id,
-          customer: element.customer_id,
-          workorder: element.workorder_id,
-          equipment: element.equipment_id,
-          workorder_workflow: element.workorder_workflow_id,
-          workorder_step: element.workorder_step_id,
-        };
-        if (fileExists) {
-          try {
-            await RNFS.unlink(filePath);
-          } catch (error) {}
-        }
-
-        const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
-          inpObj.filename,
-          inpObj.content,
-        );
-        try {
-          await insertattachmentlistFn(
-            element,
-            inpObj,
-            localfileattachmentsoriginal,
-            localfileattachmentsoriginal,
-            companyId,
-          );
-        } catch (error) {}
-      }
-    } catch (error) {}
-  };
-
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const paramspath = route?.params?.params
-          ? route.params.params.sono
-          : route.params.sono;
-
-        await db.transaction(async tx => {
-          const results = await executeSqlAsync(
-            tx,
-            'SELECT work_order_id FROM work_order WHERE work_order_id = ?',
-            [paramspath],
-          );
-
-          const count = results.rows.length;
-
-          if (count === 0) {
-            const user = await getUserFromStorageAsync(Strings.EMPID);
-            const resDownload = await getDownloadData(user, paramspath);
-
-            await Promise.all([
-              insertWorkorderlistFn(resDownload?.data),
-              //insertuser
-              //inserttechnician
-              insertWorkorderWorkflows(resDownload?.data?.woWorkflow),
-              insertWorkorderWorkflowstep(resDownload?.data?.woWorkflowStep),
-            ]);
-
-            addAttachmentsfromServer(resDownload?.data?.attachmentResponse);
-          }
-        });
-      } catch (error) {
-      } finally {
-        setLoading(false);
-        setFocusEffectCompleted(true);
-      }
-    };
-
-    const executeSqlAsync = (tx, sql, parameters) => {
-      return new Promise((resolve, reject) => {
-        tx.executeSql(
-          sql,
-          parameters,
-          (txn, results) => {
-            resolve(results);
-          },
-          error => {
-            reject(error);
-          },
-        );
-      });
-    };
-
-    fetchData();
-  }, [route.params.params, route.params.sono]);
-
-  const getOrientation = () => {
-    const {width, height} = Dimensions.get(Varaitions.WINDOW);
-    if (width > height) {
-      setOrientation(Varaitions.LANDSCAPE);
-    } else {
-      setOrientation(Varaitions.PORTRAIT);
-    }
-  };
-
-  useEffect(() => {
-    const onOrientationChange = () => {
-      getOrientation();
-    };
-    // Add event listener
-    Dimensions.addEventListener(Varaitions.CHANGE, onOrientationChange);
-    // Initial orientation check
-    getOrientation();
-  }, [orientation]);
-
-  if (loading) {
-    return <Loader />;
-  }
-
-  if (!focusEffectCompleted) {
-    return null;
-  }
-
   return (
     <SafeAreaView style={styles.MainView}>
       <DynamicHeader
@@ -267,12 +168,15 @@ const TopTabsNavigation = ({route, navigation}) => {
         handleWoStatusFun={WoStatusFun}
       />
       <Tab.Navigator
+        lazy={true}
+        unmountOnBlur={true}
         screenOptions={{
+          useNativeDriver: true,
           tabBarLabelStyle: {
             textTransform: Strings.NONE,
             fontFamily: FontsFamily.SOFIAPROBOLD,
             letterSpacing: LettersSpacing.NORMAL,
-            fontSize: FontsValues.SMALL,
+            fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
             height: 40,
             paddingTop: 4,
           },
@@ -283,11 +187,11 @@ const TopTabsNavigation = ({route, navigation}) => {
                 ? Dimensions.get(Varaitions.WINDOW).width / 3
                 : (screenWidth * 33) / 100,
             flexDirection: FlexProps.DIRECTIONROW,
-            height: 34,
+            height: 32,
           },
           tabBarIndicatorStyle: {
             backgroundColor: Colors.LibText,
-            width: orientation === Varaitions.LANDSCAPE ? 200 : 120,
+            width: orientation === Varaitions.LANDSCAPE ? 200 : 105,
             marginLeft: 8,
             justifyContent: JustifyContentProps.CONTENTCENTER,
           },
@@ -304,9 +208,11 @@ const TopTabsNavigation = ({route, navigation}) => {
           name={Strings.DETAILS}
           component={WorkdetailsComponent}
           options={{
-            lazy: true,
-            unmountOnBlur: true,
+            // lazy: true,
+            // unmountOnBlur: true,
             headerShown: false,
+            tabBarLabel: ({focused}) =>
+              handleLabel(focused, WORK_ORDER_DETAILS),
             tabBarIcon: ({focused}) => handleBIcon(focused, WORK_ORDER_DETAILS),
           }}
           listeners={() => setTitle(WORK_ORDER_DETAILS)}
@@ -316,9 +222,10 @@ const TopTabsNavigation = ({route, navigation}) => {
           name={Strings.WORKFLOW}
           component={WorkFlowCompoenent}
           options={{
-            lazy: true,
-            unmountOnBlur: true,
+            // lazy: true,
+            // unmountOnBlur: true,
             headerShown: false,
+            tabBarLabel: ({focused}) => handleLabel(focused, WORK_FLOW),
             tabBarIcon: ({focused}) => handleBIcon(focused, WORK_FLOW),
           }}
           listeners={() => setTitle(WORKFLOWS)}
@@ -328,9 +235,10 @@ const TopTabsNavigation = ({route, navigation}) => {
           name={Strings.MEDIACENTER2}
           component={LibraryComponent}
           options={{
-            lazy: true,
-            unmountOnBlur: true,
+            // lazy: true,
+            // unmountOnBlur: true,
             headerShown: false,
+            tabBarLabel: ({focused}) => handleLabel(focused, MEDIA_CENTER),
             tabBarIcon: ({focused}) => handleBIcon(focused, MEDIA_CENTER),
           }}
           listeners={() => setTitle(MEDIA_CENTER)}
@@ -349,4 +257,37 @@ const styles = StyleSheet.create({
   iconTop: {
     marginTop: 4,
   },
+  detailsView: {
+    width: 48,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  detailsText: focused => ({
+    fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
+    marginBottom: 10,
+    fontSize: 14,
+    letterSpacing: 0.3,
+    color: focused ? 'black' : 'gray',
+  }),
+  workflowView: {
+    width: 80,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 20,
+  },
+  workflowText: focused => ({
+    fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
+    marginBottom: 10,
+    color: focused ? 'black' : 'gray',
+    fontSize: 14,
+    letterSpacing: 0.3,
+  }),
+  mediacenter: {width: 95, justifyContent: 'center', alignItems: 'center'},
+  mediatext: focused => ({
+    fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
+    marginBottom: 10,
+    fontSize: 14,
+    letterSpacing: 0.3,
+    color: focused ? 'black' : 'gray',
+  }),
 });

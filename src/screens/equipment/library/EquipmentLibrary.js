@@ -8,15 +8,9 @@ import {
 import Icon from 'react-native-vector-icons/Ionicons';
 import EquipmentLibraryStyles from './EquipmentLibraryStyles';
 import {useIsFocused} from '@react-navigation/native';
-import Search from '../../workorder/search/Search';
 import Strings from '../../../utils/Strings';
 import FileViewer from 'react-native-file-viewer';
-import {
-  SearchDimensions,
-  FontsFamily,
-  IconSizes,
-  IconNames,
-} from '../../../utils/Values';
+import {IconSizes, IconNames} from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import Loader from '../../../utils/Loader';
 import {getWorkorderAttachments} from '../../../services/WorkOrderService';
@@ -26,6 +20,8 @@ import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import {PDFVIEW} from '../../../utils/constants';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {getEquipmentLibrary} from '../../../services/WorkFlowService';
+import db from '../../../sqlDatabase/SqliteMainDb';
+import RNFetchBlob from 'rn-fetch-blob';
 
 const EquipmentLibrary = ({route, navigation}) => {
   const isFocused = useIsFocused();
@@ -50,6 +46,8 @@ const EquipmentLibrary = ({route, navigation}) => {
   const [galleryAttachments, setGalleryAttachments] = React.useState('');
   const [docAttachments, setDocAttachments] = React.useState('');
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
+  const [eqptWoAttachments, seteqptWoAttachments] = React.useState(false);
+  const [base64Images, setBase64Images] = React.useState([]);
 
   const funExpand = item => {
     switch (item) {
@@ -93,52 +91,99 @@ const EquipmentLibrary = ({route, navigation}) => {
         break;
     }
   };
-  const searchFilterFunction = text => {
-    setSearch(text);
-  };
 
   const showPdfFun = async data => {
-    const res = await getWorkorderAttachments(
-      data.id,
-      data.workorder_step_id,
-      data.workorder_workflow_id,
-      data.customer_id,
-      data.workorder_id,
-      data.equipment_id,
-      data.created_by,
-    );
-    if (res.success) {
-      if (res.data.file_type.includes('pdf')) {
-        SubNavigation({
-          to: PDFVIEW,
-          params: {
-            uri: res.data?.attachment,
-            file_type: res.data?.file_type,
-          },
-          navigation: navigation,
-        });
-      } else {
-        FileViewer.open(res.data.attachment)
-          .then(() => {})
-          .catch(error => {});
-      }
-    }
+    // const res = await getWorkorderAttachments(
+    //   data.id,
+    //   data.workorder_step_id,
+    //   data.workorder_workflow_id,
+    //   data.customer_id,
+    //   data.workorder_id,
+    //   data.equipment_id,
+    //   data.created_by,
+    // );
+    // if (res.success) {
+    //   if (res.data.file_type.includes('pdf')) {
+    //     SubNavigation({
+    //       to: PDFVIEW,
+    //       params: {
+    //         uri: res.data?.attachment,
+    //         file_type: res.data?.file_type,
+    //       },
+    //       navigation: navigation,
+    //     });
+    //   } else {
+    FileViewer.open(data?.path_url)
+      .then(() => {})
+      .catch(error => {});
+    //   }
+    // }
   };
 
-  const getPreviousWorkorders = React.useCallback(async () => {
+  React.useEffect(() => {
+    const getImageBase64 = async () => {
+      const images = [];
+      for (const attachment of eqptWoAttachments) {
+        const imagePath = attachment.original_path_url;
+        try {
+          const response = await RNFetchBlob.fs.readFile(imagePath, 'base64');
+          attachment.thumbnail = response;
+          images.push(response);
+        } catch (error) {
+          images.push(null);
+        }
+      }
+      setBase64Images(images);
+      setLoading(false);
+    };
+
+    getImageBase64();
+  }, [eqptWoAttachments]);
+
+  const getWoEquipmentAttachments = React.useCallback(async () => {
     setLoading(true);
-    const response = await getEquipmentLibrary(route?.params?.equipmentId);
-    let galleryAttach = response?.data?.gallery;
-    let docAttach = response?.data?.documents;
-    setGalleryAttachments(galleryAttach);
-    setDocAttachments(docAttach);
-    setLoading(false);
-  }, [route?.params?.equipmentId]);
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM attachment attach inner join work_order_equipment woeq on attach.workorder_id=woeq.work_order_id  WHERE woeq.equipment_id=?',
+        [route.params.equipmentId],
+        (_, results) => {
+          if (results.rows.length > 0) {
+            let woEqptAttachments = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              woEqptAttachments.push(results.rows.item(i));
+            }
+
+            seteqptWoAttachments(woEqptAttachments);
+            setLoading(false);
+          } else {
+            setLoading(false);
+          }
+        },
+        (_, error) => {
+          setLoading(false);
+        },
+      );
+    });
+  }, [route.params.equipmentId]);
 
   React.useEffect(() => {
-    setSearch('');
-    getPreviousWorkorders();
-  }, [getPreviousWorkorders, isFocused]);
+    getWoEquipmentAttachments();
+  }, [getWoEquipmentAttachments]);
+
+  // const getPreviousWorkorders = React.useCallback(async () => {
+  //   setLoading(true);
+  //   const response = await getEquipmentLibrary(route?.params?.equipmentId);
+  //   let galleryAttach = response?.data?.gallery;
+  //   let docAttach = response?.data?.documents;
+  //   setGalleryAttachments(galleryAttach);
+  //   setDocAttachments(docAttach);
+  //   setLoading(false);
+  // }, [route?.params?.equipmentId]);
+
+  // React.useEffect(() => {
+  //   setSearch('');
+  //   getPreviousWorkorders();
+  // }, [getPreviousWorkorders, isFocused]);
 
   function chunkArray(arr, size) {
     const chunkedArr = [];
@@ -164,14 +209,14 @@ const EquipmentLibrary = ({route, navigation}) => {
 
   const handleImageIndex = activeIndex => {
     setImageindex(activeIndex);
-    SetWoImage(galleryAttachments[activeIndex]);
+    SetWoImage(eqptWoAttachments[activeIndex]);
     setGalleryAttachments(galleryAttachments);
   };
 
   return (
     <View style={EquipmentLibraryStyles.mainView}>
       <View style={EquipmentLibraryStyles.subView} />
-      <Search
+      {/* <Search
         onChangeText={text => searchFilterFunction(text)}
         placeholder={Strings.SEARCH}
         value={search}
@@ -182,10 +227,10 @@ const EquipmentLibrary = ({route, navigation}) => {
         borderBottomWidth={2}
         borderBottomColor={Colors.shadowColor}
         isIconVisible={true}
-      />
+      /> */}
       {!loading ? (
         <ScrollView>
-          <Collapse
+          {/* <Collapse
             isExpanded={!pExpanded}
             onToggle={isExpanded => setpExpanded(isExpanded)}>
             <CollapseHeader>
@@ -194,16 +239,6 @@ const EquipmentLibrary = ({route, navigation}) => {
                 style={EquipmentLibraryStyles.innerView}>
                 <View style={[EquipmentLibraryStyles.mainIconTxt]}>
                   <View style={[EquipmentLibraryStyles.iconTxt]}>
-                    <Icon
-                      name={
-                        pExpanded === true
-                          ? IconNames.CHEVRONDOWN
-                          : IconNames.CHEVRONFORWARD
-                      }
-                      size={IconSizes.SMALL}
-                      color={Colors.shadow}
-                      style={EquipmentLibraryStyles.forwardIcon}
-                    />
                     <Image
                       source={require('../../../assets/Images/recent.png')}
                       style={EquipmentLibraryStyles.forwardIcon}
@@ -217,7 +252,7 @@ const EquipmentLibrary = ({route, navigation}) => {
               </TouchableOpacity>
             </CollapseHeader>
             <CollapseBody />
-          </Collapse>
+          </Collapse> */}
 
           <Collapse
             isExpanded={GalleryExpanded}
@@ -227,56 +262,46 @@ const EquipmentLibrary = ({route, navigation}) => {
                 onPress={() => funExpand(LibraryCategories.GALLERY)}>
                 <View style={EquipmentLibraryStyles.mainIconTxt}>
                   <View style={EquipmentLibraryStyles.iconTxt}>
-                    <Icon
-                      name={
-                        GalleryExpanded === true
-                          ? IconNames.CHEVRONDOWN
-                          : IconNames.CHEVRONFORWARD
-                      }
-                      size={IconSizes.SMALL}
-                      color={Colors.shadow}
-                      style={EquipmentLibraryStyles.forwardIcon}
-                    />
                     <Image
                       source={require('../../../assets/Images/GalleryLib.png')}
                       style={EquipmentLibraryStyles.forwardIcon}
                     />
                     <Text style={EquipmentLibraryStyles.typeText}>
-                      {Strings.GALLERY} ({galleryAttachments?.length})
+                      {Strings.GALLERY}
                     </Text>
                   </View>
                 </View>
-                <View style={EquipmentLibraryStyles.borderLine} />
               </TouchableOpacity>
             </CollapseHeader>
             <CollapseBody>
-              <View style={Workorderstyles.newViewTop}>
+              <View>
                 {GalleryExpanded && (
                   <View style={Workorderstyles.imagesView}>
-                    {galleryAttachments?.length > 0 && (
+                    {eqptWoAttachments?.length > 0 && (
                       <View style={Workorderstyles.apiImage}>
-                        {galleryAttachments?.slice(0, 5).map((data, index) => (
-                          <View
-                            style={Workorderstyles.mediaimageLeft}
-                            key={index}>
-                            <TouchableOpacity
-                              onPress={() => NavigateToImage(data, index)}>
-                              <Image
-                                key={data.id}
-                                source={
-                                  data?.thumbnail.includes('base64')
-                                    ? {uri: data?.thumbnail}
-                                    : {
-                                        uri: `data:${data.file_type};base64,${data.thumbnail}`,
-                                      }
-                                }
-                                // source={{uri: data.thumbnail}}
-                                style={Workorderstyles.mediaImageStyle}
-                              />
-                            </TouchableOpacity>
+                        {eqptWoAttachments.map((attachment, index) => (
+                          <View>
+                            {!attachment?.file_type.startsWith(
+                              'application/',
+                            ) && (
+                              <TouchableOpacity
+                                key={index}
+                                onPress={() =>
+                                  NavigateToImage(attachment, index)
+                                }>
+                                <View style={{flex: 1, paddingHorizontal: 3}}>
+                                  <Image
+                                    source={{
+                                      uri: `data:${attachment?.file_type};base64,${attachment?.thumbnail}`,
+                                    }}
+                                    style={Workorderstyles.mediaImageStyle}
+                                  />
+                                </View>
+                              </TouchableOpacity>
+                            )}
                           </View>
                         ))}
-                        <View>
+                        {/* <View>
                           {galleryAttachments?.length > 5 &&
                             !imageViewExpanded && (
                               <TouchableOpacity
@@ -288,12 +313,12 @@ const EquipmentLibrary = ({route, navigation}) => {
                                 />
                               </TouchableOpacity>
                             )}
-                        </View>
+                        </View> */}
                       </View>
                     )}
                   </View>
                 )}
-                {imageViewExpanded && galleryAttachments?.length > 5 && (
+                {/* {imageViewExpanded && galleryAttachments?.length > 5 && (
                   <View style={Workorderstyles.expandimagetagView}>
                     {chunkArray(galleryAttachments?.slice(5), 5).map(
                       (chunk, rowIndex) => (
@@ -335,7 +360,7 @@ const EquipmentLibrary = ({route, navigation}) => {
                       </TouchableOpacity>
                     )}
                   </View>
-                )}
+                )} */}
               </View>
             </CollapseBody>
           </Collapse>
@@ -348,59 +373,51 @@ const EquipmentLibrary = ({route, navigation}) => {
                 onPress={() => funExpand(LibraryCategories.DOCS)}>
                 <View style={EquipmentLibraryStyles.mainIconTxt}>
                   <View style={EquipmentLibraryStyles.iconTxt}>
-                    <Icon
-                      name={
-                        dExpanded === true
-                          ? IconNames.CHEVRONDOWN
-                          : IconNames.CHEVRONFORWARD
-                      }
-                      size={IconSizes.SMALL}
-                      color={Colors.shadow}
-                      style={EquipmentLibraryStyles.forwardIcon}
-                    />
                     <Image
                       source={require('../../../assets/Images/DocumentLib.png')}
                       style={EquipmentLibraryStyles.forwardIcon}
                     />
                     <Text style={EquipmentLibraryStyles.typeText}>
-                      {Strings.DOCUMENTS} ({docAttachments?.length})
+                      {Strings.DOCUMENTS}
                     </Text>
                   </View>
                 </View>
               </TouchableOpacity>
-              <View style={EquipmentLibraryStyles.borderLine} />
             </CollapseHeader>
             <CollapseBody>
               <View style={Workorderstyles.newViewTop}>
                 {dExpanded && (
                   <View style={Workorderstyles.imagesView}>
-                    {docAttachments?.length > 0 && (
+                    {eqptWoAttachments?.length > 0 && (
                       <View style={Workorderstyles.apiImage}>
-                        {docAttachments.slice(0, 5).map((data, index) => (
+                        {eqptWoAttachments.slice(0, 5).map((data, index) => (
                           <View
                             style={Workorderstyles.mediaimageLeft}
                             key={index}>
-                            <TouchableOpacity
-                              onPress={() => NavigateToImage(data, index)}>
-                              <Image
-                                key={data.id}
-                                source={{uri: data.thumbnail}}
-                                style={Workorderstyles.mediaImageStyle}
-                              />
-                            </TouchableOpacity>
+                            {data?.file_type.startsWith('application/') && (
+                              <TouchableOpacity
+                                onPress={() => NavigateToImage(data, index)}>
+                                <Image
+                                  key={data.id}
+                                  source={require('../../../assets/Images/pdfIcon.png')}
+                                  style={Workorderstyles.mediaImageStyle}
+                                />
+                              </TouchableOpacity>
+                            )}
                           </View>
                         ))}
                         <View>
-                          {docAttachments?.length > 5 && !imageViewExpanded && (
-                            <TouchableOpacity
-                              onPress={() => setimageViewExpanded(true)}
-                              style={Workorderstyles.newView}>
-                              <Image
-                                source={require('../../../assets/Images/elipsehorizontal.png')}
-                                style={Workorderstyles.mediaimgthreedots}
-                              />
-                            </TouchableOpacity>
-                          )}
+                          {eqptWoAttachments?.length > 5 &&
+                            !imageViewExpanded && (
+                              <TouchableOpacity
+                                onPress={() => setimageViewExpanded(true)}
+                                style={Workorderstyles.newView}>
+                                <Image
+                                  source={require('../../../assets/Images/elipsehorizontal.png')}
+                                  style={Workorderstyles.mediaimgthreedots}
+                                />
+                              </TouchableOpacity>
+                            )}
                         </View>
                       </View>
                     )}

@@ -25,9 +25,14 @@ const WorkOrderTables = ({context}) => {
   const toggleAccordion = id => {
     setExpandedId(prevId => (prevId === id ? null : id));
   };
+
+  // const extraFields = Object.keys(data).filter(key =>
+  //   key.startsWith('extra_field_'),
+  // );
+
   return (
     <View style={styles.container}>
-      {context?.map(item => (
+      {context?.map((item, index) => (
         <Collapse
           key={item.id}
           isExpanded={expandedId === item.id}
@@ -95,6 +100,33 @@ const WorkOrderTables = ({context}) => {
                   {item.note}
                 </Text>
               </View>
+
+              <View style={styles.decBody}>
+                <Text style={styles.subHeddingText}>
+                  {TransactionTable_Values.WorkOrder_Name}
+                </Text>
+                <Text style={styles.decText}>{item.name}</Text>
+              </View>
+
+              <View style={styles.decBody}>
+                <Text style={styles.subHeddingText}>
+                  {TransactionTable_Values.ReasonForWo}
+                </Text>
+                <Text style={styles.decText} numberOfLines={1}>
+                  {item.reason}
+                </Text>
+              </View>
+
+              <View key={index} style={{paddingHorizontal: 10}}>
+                {Object.entries(item).map(
+                  ([key, value]) =>
+                    key.startsWith('extra_field_') && (
+                      <Text key={key} style={styles.subHeddingText}>
+                        {key} : <Text>{value}</Text>
+                      </Text>
+                    ),
+                )}
+              </View>
             </View>
           </CollapseBody>
         </Collapse>
@@ -124,6 +156,7 @@ const styles = StyleSheet.create({
     fontSize: FontsValues.SMALL,
     color: Colors.gray1,
     letterSpacing: 0.5,
+    width: 200,
   },
   subHeddingText: {
     fontSize: FontsValues.SMALL,

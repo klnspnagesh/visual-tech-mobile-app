@@ -67,6 +67,11 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
     }
   };
 
+  const handleResetFontIcon = () => {
+    updateFontSize(0);
+    updateIconSize(0);
+  };
+
   return (
     <View>
       <Modal
@@ -95,10 +100,15 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
                 </View>
                 <View style={styles.middleView}>
                   <View style={styles.viewTxt}>
-                    <CustomText
-                      txtStyle={styles.textdesc}
-                      text={textManagerModalValues.SubTextHeader}
-                    />
+                    <View style={styles.fontTextView}>
+                      <CustomText
+                        txtStyle={styles.textdesc}
+                        text={textManagerModalValues.SubTextHeader}
+                      />
+                    </View>
+                    <View style={styles.piontsView}>
+                      <Text style={styles.pointsText}>{fontSize} pt</Text>
+                    </View>
                   </View>
                   <View style={styles.fontChangeView}>
                     <View>
@@ -124,10 +134,15 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
                     </View>
                   </View>
                   <View style={styles.viewTxt}>
-                    <CustomText
-                      txtStyle={styles.textdesc}
-                      text={textManagerModalValues.SubIconHeader}
-                    />
+                    <View style={styles.fontTextView}>
+                      <CustomText
+                        txtStyle={styles.textdesc}
+                        text={textManagerModalValues.SubIconHeader}
+                      />
+                    </View>
+                    <View style={styles.piontsView}>
+                      <Text style={styles.pointsText}>{iconSize} pt</Text>
+                    </View>
                   </View>
                   <View style={styles.iconChangeView}>
                     <View>
@@ -156,6 +171,11 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
                     </View>
                   </View>
                 </View>
+                <TouchableOpacity
+                  style={styles.resetView}
+                  onPress={handleResetFontIcon}>
+                  <Text style={styles.resetText}>Reset</Text>
+                </TouchableOpacity>
                 <View style={styles.footerView}>
                   <View>
                     <CustomButton
@@ -219,7 +239,7 @@ const styles = StyleSheet.create({
   },
   pswdmodalView: {
     backgroundColor: Colors.white,
-    height: (WINDOWHEIGHT * 30) / 100,
+    height: (WINDOWHEIGHT * 35) / 100,
     width: ChangePswdModal.WIDTH,
     borderRadius: 10,
     justifyContent: JustifyContentProps.SPACEAROUND,
@@ -227,14 +247,24 @@ const styles = StyleSheet.create({
   textdesc: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: LettersSpacing.EMSMALLWide,
-    color: Colors.black3,
+    color: Colors.gray9,
+    textAlign: 'center',
+    width: '100%',
+    alignSelf: 'center',
   },
   viewTxt: {
-    alignSelf: alignProps.ITEMSCENTER,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '100%',
+    alignItems: 'center',
+  },
+  fontTextView: {
+    width: '80%',
+    alignItems: 'flex-end',
   },
   headerView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    height: '10%',
+    height: '15%',
     width: '100%',
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignItems: alignProps.ITEMSCENTER,
@@ -315,5 +345,26 @@ const styles = StyleSheet.create({
     tintColor: Colors.black,
     width: 20,
     height: 20,
+  },
+  resetView: {
+    alignItems: 'center',
+    alignSelf: 'flex-end',
+    width: '20%',
+  },
+  piontsView: {
+    alignItems: 'center',
+    alignSelf: 'center',
+    width: '16%',
+  },
+  resetText: {
+    color: Colors?.black,
+    textDecorationLine: 'underline',
+    fontSize: FontsValues.MEDIUM,
+    textAlign: 'left',
+  },
+  pointsText: {
+    color: Colors?.black,
+    fontSize: FontsValues.MEDIUM,
+    textAlign: 'left',
   },
 });

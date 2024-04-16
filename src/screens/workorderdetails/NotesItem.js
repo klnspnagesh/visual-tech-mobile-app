@@ -24,8 +24,10 @@ import Colors from '../../utils/Colors';
 import NoteDeleteModal from '../notes/modals/NoteDeteleModal';
 
 import {SubNavigation} from '../../navigation/SubNavigation';
-import {ADDEDITNOTE} from '../../utils/constants';
+import {ADDEDITNOTE, EMP_NAME} from '../../utils/constants';
 import {useNavigation} from '@react-navigation/native';
+import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import Strings from '../../utils/Strings';
 
 const NotesItem = ({
   item,
@@ -48,6 +50,7 @@ const NotesItem = ({
   const [notesHistoryModalVisible, setNotesHistoryModalVisible] =
     useState(false);
   const [selectedItemId, setSelectedItemId] = useState('');
+  const [name, setname] = useState('');
   const [iconPosition, setIconPosition] = useState(0);
   const navigation = useNavigation();
 
@@ -64,8 +67,19 @@ const NotesItem = ({
   const handlePressOut = () => {
     setTimeout(() => {
       setShowDeleteIcon(false);
-    }, 7000); // 10 seconds in milliseconds
+    }, 5000); // 10 seconds in milliseconds
   };
+
+  // useEffect(() => {
+  //   // Define an asynchronous function to fetch user from storage
+  //   const getUserFromStorage = async () => {
+  //     const employeeName = await getUserFromStorageAsync(Strings.EMP_NAME);
+
+  //   };
+
+  //   // Call the asynchronous function
+  //   getUserFromStorage();
+  // }, []);
 
   const handleDeletenote = noteId => {
     setNoteDeleteModal(true);
@@ -76,6 +90,15 @@ const NotesItem = ({
     setIconPosition(position);
     setNotesHistoryModalVisible(true);
   };
+
+  const getUserFromStorage = React.useCallback(async () => {
+    const name = await getUserFromStorageAsync(EMP_NAME);
+    setname(name);
+  }, []);
+
+  React.useEffect(() => {
+    getUserFromStorage();
+  }, [getUserFromStorage]);
 
   EsLintIssue && handleOpenModal();
 
@@ -117,10 +140,11 @@ const NotesItem = ({
                 <Image
                   source={
                     notesViewExpanded
-                      ? require('../../assets/Images/profile.png')
-                      : require('../../assets/Images/profile.png')
+                      ? require('../../assets/Images/ChatUser.png')
+                      : require('../../assets/Images/ChatUser.png')
                   }
-                  size={IconSizes.SMALL}
+                  // size={10}
+                  style={{height: 25, width: 25}}
                   color={Colors.shadow}
                 />
 
@@ -128,10 +152,10 @@ const NotesItem = ({
                   <Text
                     style={WoDetailsStyles.NoteSubjectView}
                     numberOfLines={1}>
-                    {item?.title}
+                    {name}
                   </Text>
                   <Text style={styles.itemYou}>
-                    {+item?.owner === +id && <Text>(You)</Text>}
+                    {/* {+item?.owner === +id && <Text>(You)</Text>} */}
                   </Text>
                 </View>
                 {/* <Text style={WoDetailsStyles.NoteSubjectView} numberOfLines={1}>
@@ -220,7 +244,7 @@ const NotesItem = ({
         when={when}
         owner={item?.owner}
         noteId={item?.id}
-        content={item?.content}
+        content={item?.notes}
         navigation={navigation}
         params={params}
         onClose={handleCloseModal}

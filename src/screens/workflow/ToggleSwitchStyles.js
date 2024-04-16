@@ -51,7 +51,7 @@ export const ToggleSwitchStyles = StyleSheet.create({
     backgroundColor: Colors.white,
     // height: '17%',
     paddingVertical: '2%',
-    width: '40%',
+    width: '60%',
     paddingHorizontal: '2%',
     borderRadius: 10,
     // marginTop: '2.5%',
@@ -411,6 +411,16 @@ export const ToggleSwitchStyles = StyleSheet.create({
     fontWeight: FontWeight.BOLD,
     letterSpacing: 0.5,
   },
+  sharetxtNext: {
+    color: Colors.G979797,
+    marginBottom: 1,
+    fontSize: 14,
+    marginLeft: 6,
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontWeight: FontWeight.BOLD,
+    letterSpacing: 0.5,
+  },
+
   addIcon: {marginLeft: 4, color: Colors.details},
   headermodalsearchicon: {
     // marginTop: 10,

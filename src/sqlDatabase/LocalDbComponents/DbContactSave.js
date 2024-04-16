@@ -1,0 +1,81 @@
+import {Alert} from 'react-native';
+import db from '../SqliteMainDb';
+import NetInfo from '@react-native-community/netinfo';
+import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
+
+export const DbContactSave = async (custContact, onlineContact_id, Type) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(
+      tx => {
+        if (Type !== 'Add') {
+          tx.executeSql(
+            'UPDATE contact SET sponsor_id=?, name=?, address=?, address_2=?, city=?, state=?, zip_code=?, modified_date=?, modified_by=?, telephone=?, email=?, note=?, email_unsubscribe=?, telephone_2=?, active=?, picture=?, customer_id=?, country=? WHERE contact_id=?',
+            [
+              custContact?.sponsor_id || 0,
+              custContact?.name || '',
+              custContact?.address || '',
+              custContact?.address_2 || '',
+              custContact?.city || '',
+              custContact?.state || '',
+              custContact?.zip_code || '',
+              custContact?.modified_date || '',
+              custContact?.modified_by || 0,
+              custContact?.telephone || '',
+              custContact?.email || '',
+              custContact?.note || '',
+              custContact?.email_unsubscribe || true,
+              custContact?.telephone_2,
+              custContact?.active || '',
+              custContact?.picture || '',
+              custContact?.customer_id || 0,
+              custContact?.country || '',
+              custContact?.contact_id || 0,
+            ],
+            (_, results) => {
+              resolve(results);
+            },
+            (_, error) => {
+              reject(error);
+            },
+          );
+        } else {
+          tx.executeSql(
+            'INSERT INTO contact(sponsor_id, contact_id, name, address, address_2, city, state, zip_code, created_date, modified_date, created_by, modified_by, telephone, email, note, email_unsubscribe, telephone_2, active, picture, customer_id, country) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+            [
+              custContact?.sponsor_id || 0,
+              onlineContact_id,
+              custContact?.name || '',
+              custContact?.address || '',
+              custContact?.address_2 || '',
+              custContact?.city || '',
+              custContact?.state || '',
+              custContact?.zip_code || '',
+              custContact?.created_date || '',
+              custContact?.modified_date || '',
+              custContact?.created_by || 0,
+              custContact?.modified_by || 0,
+              custContact?.telephone || '',
+              custContact?.email || '',
+              custContact?.note || '',
+              custContact?.email_unsubscribe || true,
+              custContact?.telephone_2,
+              custContact?.active || '',
+              custContact?.picture || '',
+              custContact?.customer_id || 0,
+              custContact?.country || 0,
+            ],
+            (_, results) => {
+              resolve(results);
+            },
+            (_, error) => {
+              reject(error);
+            },
+          );
+        }
+      },
+      error => {
+        reject(error);
+      },
+    );
+  });
+};

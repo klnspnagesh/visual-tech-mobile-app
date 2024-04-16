@@ -24,6 +24,7 @@ import {
   Mediacenter_values,
   Varaitions,
   WINDOWWIDTH,
+  EMP_NAME,
 } from '../../utils/constants';
 import {
   FlexProps,
@@ -45,11 +46,23 @@ import NoteDeleteModal from './modals/NoteDeteleModal';
 import NotesHistoryModal from './modals/NotesHistoryModal';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {getStatusColor} from '../../utils/StatusColors';
+import {
+  addNoteByIdsInLocal,
+  updateNoteByIdsInLocal,
+} from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import NetInfo from '@react-native-community/netinfo';
+import {
+  addWorkFlowNotesAsyncV2,
+  addWorkflowStepNoteByIdsInLocal,
+  editWorkflowStepNoteByIdsInLocal,
+  findLocalMaxNoteIdPlusOne,
+} from '../../sqlDatabase/LocalDbComponents/NotesRepository';
 
 const AddEditNote = ({navigation, route}) => {
   const {
     sono,
     item,
+    interfacenumber,
     custNo,
     work_order_workflow_id,
     workorder_step_id,
@@ -59,13 +72,17 @@ const AddEditNote = ({navigation, route}) => {
     equipmentId,
     isEquipmentNotes,
     isDetailsNotes,
+    isCustomerNotes,
     newNotePush,
     newHighlightedNoteIdPush,
     navigateTwoStop,
     handleDetailsSelectedNoteId,
+    handleCustomerSelectedNoteId,
     newFigmaScreens,
+    isWorkflowsAdd,
     when,
   } = route.params;
+
   const [NoteshistoryModal, setNoteshistoryModal] = React.useState(false);
   const [noteDeleteModal, setNoteDeleteModal] = React.useState(false);
   const [discription, setDiscription] = useState('');
@@ -75,6 +92,13 @@ const AddEditNote = ({navigation, route}) => {
   const [noteCannotBeSavedModal, setNoteCannotBeSavedModal] =
     React.useState(false);
   const [noteLoading, setNoteLoading] = React.useState(false);
+
+  const [internetConnection, setinternetConnection] = React.useState(true);
+
+  NetInfo.fetch().then(state => {
+    // setConnectionStatus(state.type);
+    setinternetConnection(!state.isConnected);
+  });
 
   const getWorkOrdersDetails = React.useCallback(async () => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
@@ -89,14 +113,16 @@ const AddEditNote = ({navigation, route}) => {
   };
   useEffect(() => {
     getWorkOrdersDetails();
-    setDiscription(flag ? '' : route.params?.item?.content);
+    setDiscription(
+      flag ? '' : route.params?.item?.content || route.params?.item?.notes,
+    );
     setTitle(route.params?.item?.title);
     setNoteCannotBeSavedModal(false);
   }, [
     flag,
     route.params?.item?.content,
-    route.params?.item?.title,
     getWorkOrdersDetails,
+    route.params?.item,
   ]);
 
   const addEditNoteFun = async () => {
@@ -105,9 +131,9 @@ const AddEditNote = ({navigation, route}) => {
     const companyId = await getUserFromStorageAsync(Strings.COMPANYID2);
     let error = '';
 
-    if (flag && !title) {
-      error = Strings.TITLEERROR;
-    }
+    // if (flag && !title) {
+    //   error = Strings.TITLEERROR;
+    // }
 
     if (!discription) {
       error = Strings.DESCRIPTIONERROR;
@@ -155,6 +181,7 @@ const AddEditNote = ({navigation, route}) => {
                 equipment_id: data?.equipment_id,
               },
             },
+
             reason: Mediacenter_values.Req_success,
             success: true,
           };
@@ -165,6 +192,7 @@ const AddEditNote = ({navigation, route}) => {
               title: title,
               technician: user,
             };
+
             res = await editWONotesAsync(user, sono, item.id, requestBody);
           } else {
             // Show alert
@@ -213,6 +241,19 @@ const AddEditNote = ({navigation, route}) => {
               navigation: navigation.goBack(),
             });
           }
+        } else if (isCustomerNotes) {
+          if (res?.success) {
+            handleCustomerSelectedNoteId(+res?.data?.note?.id);
+            await saveUserInLocalStorageAsync(
+              +res?.data?.note?.id,
+              'SelectedNoteId',
+            );
+            setDiscription('');
+            setTitle('');
+            SubNavigation({
+              navigation: navigation.goBack(),
+            });
+          }
         } else {
           if (res?.success) {
             setDiscription('');
@@ -247,6 +288,170 @@ const AddEditNote = ({navigation, route}) => {
     setNoteLoading(false);
   };
 
+  const forWorkflowEditNote = async () => {
+    const user = await getUserFromStorageAsync(Strings.EMPID);
+    const name = await getUserFromStorageAsync(EMP_NAME);
+
+    const companyId = await getUserFromStorageAsync(Strings.COMPANYID2);
+    let error = '';
+
+    if (flag && !title) {
+      error = Strings.TITLEERROR;
+    }
+
+    if (!discription) {
+      error = Strings.DESCRIPTIONERROR;
+    }
+
+    if (!title && !discription) {
+      error = Strings.TILEDESCRIPTIONERROR;
+    }
+
+    if (!error) {
+      const requestBody = {
+        content: discription,
+        title: name,
+        technician: user,
+      };
+
+      if (internetConnection) {
+        await editWorkflowStepNoteByIdsInLocal(
+          item?.id,
+          item.workorder_workflow_id,
+          item.workorder_step_id,
+          discription,
+        );
+        route.params.editNoteForStepSoftReload(
+          item?.id,
+          item.workorder_workflow_id,
+          item.workorder_step_id,
+          discription,
+        );
+        navigation.goBack();
+      } else {
+        const res = await addWorkFlowNotesAsyncV2(
+          item?.id,
+          0, //equipmentid
+          user, //technician
+          sono,
+          item?.workorder_workflow_id,
+          item?.workorder_step_id,
+          0, //workflowid
+          custNo,
+          companyId, //company
+          requestBody,
+        );
+        if (res.success) {
+          // await updateNoteByIdsInLocal(
+          //   item.id,
+          //   item.workorder_workflow_id,
+          //   item.workorder_step_id,
+          //   discription,
+          // );
+          route.params.editNoteForStepSoftReload(
+            item.id,
+            item.workorder_workflow_id,
+            item.workorder_step_id,
+            discription,
+          );
+          navigation.goBack();
+        }
+      }
+    } else {
+      setNoteCannotBeSavedModal(true);
+    }
+  };
+
+  const forWorkflowAddNote = async () => {
+    const user = await getUserFromStorageAsync(Strings.EMPID);
+    const name = await getUserFromStorageAsync(EMP_NAME);
+    const companyId = await getUserFromStorageAsync(Strings.COMPANYID2);
+    let error = '';
+
+    if (flag && !title) {
+      error = Strings.TITLEERROR;
+    }
+
+    if (!discription) {
+      error = Strings.DESCRIPTIONERROR;
+    }
+
+    if (!error) {
+      const requestBody = {
+        content: discription,
+        title: name,
+        technician: user,
+      };
+
+      const moment = require('moment');
+      setNoteLoading(true);
+      if (internetConnection) {
+        let maxId_here;
+        await findLocalMaxNoteIdPlusOne()
+          .then(maxId => {
+            maxId_here = maxId;
+          })
+          .catch();
+        const responseBody = {
+          content: discription || '',
+          date_created: moment().toDate(),
+          id: maxId_here,
+          owner: user || null,
+          step_id: null,
+          technician_id: user || null,
+          title: name || '',
+          workflow_id: route?.params?.i?.workflow_id || null,
+          workorder_step_id: route?.params?.i?.workorder_step_id || null,
+          workorder_workflow_id:
+            route?.params?.i?.work_order_workflow_id || null,
+          wrk_ord_nbr: sono || null,
+        };
+        addWorkflowStepNoteByIdsInLocal(responseBody, internetConnection);
+        route.params.addNoteForStepSoftReload(responseBody);
+        navigation.goBack();
+      } else {
+        const res = await addWorkFlowNotesAsyncV2(
+          0,
+          0, //equipmentid
+          user, //technician
+          sono,
+          route?.params?.i?.work_order_workflow_id,
+          route?.params?.i?.workorder_step_id,
+          0, //workflowid
+          custNo,
+          companyId, //company
+          requestBody,
+        );
+
+        if (res?.success) {
+          let target = mapNotesOnlineToOffline(res?.data);
+          // await addNoteByIdsInLocal(target);
+          route.params.addNoteForStepSoftReload(target);
+          navigation.goBack();
+        }
+      }
+      setNoteLoading(false);
+    } else {
+      setNoteCannotBeSavedModal(true);
+    }
+  };
+
+  function mapNotesOnlineToOffline(res) {
+    return {
+      content: res.notes || '', // Map 'notes' to 'content'
+      date_created: res.created_date || null, // Add 'date_created'
+      id: res.id || null, // Add 'id'
+      owner: res.technician_id || null, // Map 'technician_id' to 'owner'
+      step_id: res.step_id || null,
+      technician_id: res.technician_id || null,
+      title: res.title || '', // Map 'title' directly
+      workflow_id: res.workflow_id || null,
+      workorder_step_id: res.workorder_step_id || null,
+      workorder_workflow_id: res.workorder_workflow_id || null,
+      wrk_ord_nbr: res.workorder_id || null, // Assuming 'workorder_id' maps to 'wrk_ord_nbr'
+    };
+  }
+
   return (
     <SafeAreaView style={NotesStyles.mainView}>
       <View style={NotesStyles.headerView}>
@@ -262,7 +467,24 @@ const AddEditNote = ({navigation, route}) => {
 
         {newFigmaScreens && <View style={styles.noViewDisplay(orientation)} />}
 
-        {newFigmaScreens ? (
+        {route.params.isWorkflowsAdd ? (
+          newFigmaScreens ? (
+            <View style={{}}>
+              <Text style={styles.noteEditText}>{'Add New Note'}</Text>
+            </View>
+          ) : (
+            <View style={NotesStyles.titleMargin}>
+              <TextInput
+                placeholder={Strings.NOTETITLE}
+                value={title}
+                onChangeText={setTitle}
+                ref={panelRef}
+                autoFocus={true}
+                style={NotesStyles.noteTitleView}
+              />
+            </View>
+          )
+        ) : newFigmaScreens ? (
           <View style={{}}>
             <Text style={styles.noteEditText}>{Strings.WOEDITNOTE}</Text>
           </View>
@@ -279,44 +501,203 @@ const AddEditNote = ({navigation, route}) => {
           </View>
         )}
 
-        <View style={styles.trashMainView}>
-          {newFigmaScreens && (
-            <TouchableOpacity onPress={() => setNoteDeleteModal(true)}>
-              <View style={NotesStyles.saveMargin2}>
-                <Icon
-                  name={IconNames.TRASH}
-                  size={IconSizes.MEDIUM}
-                  color={flag ? Colors.shadow : Colors.gray1}
-                />
-              </View>
-            </TouchableOpacity>
-          )}
-          {newFigmaScreens && (
-            <TouchableOpacity onPress={() => setNoteshistoryModal(true)}>
-              <View style={styles.bookIcon}>
-                <Icon
-                  name={IconNames.BOOK}
-                  size={IconSizes.MEDIUM}
-                  color={flag ? Colors.shadow : Colors.gray1}
-                />
-              </View>
-            </TouchableOpacity>
-          )}
+        {route?.params?.isdetailsDel ? (
+          <View
+            style={{
+              flexDirection: FlexProps.DIRECTIONROW,
+              visibility: 'hidden',
+            }}>
+            {route.params.isWorkflows ? (
+              <View style={NotesStyles.saveMargin2} />
+            ) : (
+              newFigmaScreens && null
+            )}
+            {route.params.isWorkflowsAdd ? (
+              <View style={styles.inlineissue} />
+            ) : route.params.isWorkflows ? (
+              newFigmaScreens && (
+                <TouchableOpacity onPress={() => setNoteshistoryModal(true)}>
+                  <View style={styles.bookIcon}>
+                    <Icon
+                      name={IconNames.BOOK}
+                      size={IconSizes.MEDIUM}
+                      color={flag ? Colors.shadow : Colors.gray1}
+                    />
+                  </View>
+                </TouchableOpacity>
+              )
+            ) : (
+              newFigmaScreens && (
+                <TouchableOpacity onPress={() => setNoteshistoryModal(true)}>
+                  <View style={styles.bookIcon}>
+                    <Icon
+                      name={IconNames.BOOK}
+                      size={IconSizes.MEDIUM}
+                      color={flag ? Colors.shadow : Colors.gray1}
+                    />
+                  </View>
+                </TouchableOpacity>
+              )
+            )}
 
-          {!noteLoading ? (
-            <TouchableOpacity onPress={addEditNoteFun}>
-              <View style={styles.addIconNew}>
-                <Icon
-                  name={Strings.ADD}
-                  size={IconSizes.MEDIUM}
-                  color={flag ? Colors.shadow : Colors.gray1}
-                />
-              </View>
-            </TouchableOpacity>
-          ) : (
-            <NoteSaveLoader />
-          )}
-        </View>
+            {route.params.isWorkflowsAdd ? (
+              route.params.isWorkflows ? (
+                !noteLoading ? (
+                  <TouchableOpacity onPress={forWorkflowAddNote}>
+                    <View style={styles.addIconNew}>
+                      <Icon
+                        name={Strings.ADD}
+                        size={IconSizes.MEDIUM}
+                        color={flag ? Colors.shadow : Colors.gray1}
+                      />
+                    </View>
+                  </TouchableOpacity>
+                ) : (
+                  <NoteSaveLoader />
+                )
+              ) : !noteLoading ? (
+                <TouchableOpacity onPress={addEditNoteFun}>
+                  <View style={styles.addIconNew}>
+                    <Icon
+                      name={Strings.ADD}
+                      size={IconSizes.MEDIUM}
+                      color={flag ? Colors.shadow : Colors.gray1}
+                    />
+                  </View>
+                </TouchableOpacity>
+              ) : (
+                <NoteSaveLoader />
+              )
+            ) : route.params.isWorkflows ? (
+              !noteLoading ? (
+                <TouchableOpacity onPress={forWorkflowEditNote}>
+                  <View style={styles.addIconNew}>
+                    <Icon
+                      name={Strings.ADD}
+                      size={IconSizes.MEDIUM}
+                      color={flag ? Colors.shadow : Colors.gray1}
+                    />
+                  </View>
+                </TouchableOpacity>
+              ) : (
+                <NoteSaveLoader />
+              )
+            ) : !noteLoading ? (
+              <TouchableOpacity onPress={addEditNoteFun}>
+                <View style={styles.addIconNew}>
+                  <Icon
+                    name={Strings.ADD}
+                    size={IconSizes.MEDIUM}
+                    color={flag ? Colors.shadow : Colors.gray1}
+                  />
+                </View>
+              </TouchableOpacity>
+            ) : (
+              <NoteSaveLoader />
+            )}
+          </View>
+        ) : (
+          <View style={styles.trashMainView}>
+            {/* {route.params.isWorkflows ? (
+              <View style={NotesStyles.saveMargin2} />
+            ) : (
+              newFigmaScreens && (
+                <TouchableOpacity onPress={() => setNoteDeleteModal(true)}>
+                  <View style={NotesStyles.saveMargin2}>
+                    <Icon
+                      name={IconNames.TRASH}
+                      size={IconSizes.MEDIUM}
+                      color={flag ? Colors.shadow : Colors.gray1}
+                    />
+                  </View>
+                </TouchableOpacity>
+              )
+            )} */}
+            {route.params.isWorkflowsAdd ? (
+              <View style={styles.inlineissue} />
+            ) : route.params.isWorkflows ? (
+              newFigmaScreens && (
+                <TouchableOpacity onPress={() => setNoteshistoryModal(true)}>
+                  <View style={styles.bookIcon}>
+                    <Icon
+                      name={IconNames.BOOK}
+                      size={IconSizes.MEDIUM}
+                      color={flag ? Colors.shadow : Colors.gray1}
+                    />
+                  </View>
+                </TouchableOpacity>
+              )
+            ) : (
+              newFigmaScreens && (
+                <TouchableOpacity onPress={() => setNoteshistoryModal(true)}>
+                  <View style={styles.bookIcon}>
+                    <Icon
+                      name={IconNames.BOOK}
+                      size={IconSizes.MEDIUM}
+                      color={flag ? Colors.shadow : Colors.gray1}
+                    />
+                  </View>
+                </TouchableOpacity>
+              )
+            )}
+
+            {route.params.isWorkflowsAdd ? (
+              route.params.isWorkflows ? (
+                !noteLoading ? (
+                  <TouchableOpacity onPress={forWorkflowAddNote}>
+                    <View style={styles.addIconNew}>
+                      <Icon
+                        name={Strings.ADD}
+                        size={IconSizes.MEDIUM}
+                        color={flag ? Colors.shadow : Colors.gray1}
+                      />
+                    </View>
+                  </TouchableOpacity>
+                ) : (
+                  <NoteSaveLoader />
+                )
+              ) : !noteLoading ? (
+                <TouchableOpacity onPress={addEditNoteFun}>
+                  <View style={styles.addIconNew}>
+                    <Icon
+                      name={Strings.ADD}
+                      size={IconSizes.MEDIUM}
+                      color={flag ? Colors.shadow : Colors.gray1}
+                    />
+                  </View>
+                </TouchableOpacity>
+              ) : (
+                <NoteSaveLoader />
+              )
+            ) : route.params.isWorkflows ? (
+              !noteLoading ? (
+                <TouchableOpacity onPress={forWorkflowEditNote}>
+                  <View style={styles.addIconNew}>
+                    <Icon
+                      name={Strings.ADD}
+                      size={IconSizes.MEDIUM}
+                      color={flag ? Colors.shadow : Colors.gray1}
+                    />
+                  </View>
+                </TouchableOpacity>
+              ) : (
+                <NoteSaveLoader />
+              )
+            ) : !noteLoading ? (
+              <TouchableOpacity onPress={addEditNoteFun}>
+                <View style={styles.addIconNew}>
+                  <Icon
+                    name={Strings.ADD}
+                    size={IconSizes.MEDIUM}
+                    color={flag ? Colors.shadow : Colors.gray1}
+                  />
+                </View>
+              </TouchableOpacity>
+            ) : (
+              <NoteSaveLoader />
+            )}
+          </View>
+        )}
       </View>
 
       <View style={NotesStyles.headerPadding}>
@@ -324,9 +705,9 @@ const AddEditNote = ({navigation, route}) => {
           <Text numberOfLines={1} style={styles.headerWoText}>
             {`${Strings.WORKORDER3}${sono}`}
           </Text>
-          <Text numberOfLines={1} style={styles.headerCustText}>
+          {/* <Text numberOfLines={1} style={styles.headerCustText}>
             {`• ${customerName}`}
-          </Text>
+          </Text> */}
         </View>
         <View>
           <Text style={[styles.jobStatusStyle, {color: getColor()}]}>
@@ -344,7 +725,8 @@ const AddEditNote = ({navigation, route}) => {
       <View style={NotesStyles.descriptionView2}>
         <TextInput
           multiline={true}
-          placeholder={Strings.NOTEDESC}
+          // placeholder={Strings.NOTEDESC}
+          placeholder={Strings.NOTEDESCDETAIL}
           value={discription}
           onChangeText={setDiscription}
           style={NotesStyles.descTxt2}
@@ -380,6 +762,7 @@ const AddEditNote = ({navigation, route}) => {
 export default AddEditNote;
 
 const styles = StyleSheet.create({
+  inlineissue: {marginTop: 11, marginRight: 30, visibility: 'hidden'},
   jobStatusStyle: {
     alignSelf: alignProps.FLEXEND,
     marginRight: 1,

@@ -2,7 +2,6 @@ import React from 'react';
 import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs';
 import EquipmentInfo from '../screens/equipment/info/EquipmentInfo';
 import EquipmentLibrary from '../screens/equipment/library/EquipmentLibrary';
-import EquipmentNotes from '../screens/equipment/notes/EquipmentNotes';
 import EquipmentWorkFlows from '../screens/equipment/workflows/EquipmentWorkFlows';
 import {
   FontsValues,
@@ -16,12 +15,13 @@ import {Image} from 'react-native';
 import EquipDynamicHeader from '../components/molecules/EquipDynamicHeader';
 import Colors from '../utils/Colors';
 import Strings from '../utils/Strings';
-import { Varaitions } from '../utils/constants';
+import {CREATEEQUIPMENT, Varaitions, WINDOWWIDTH} from '../utils/constants';
+import {SubNavigation} from './SubNavigation';
 
 const FilledDoc = '../assets/Images/docfilled.png';
 const UnFilledDoc = '../assets/Images/docunfilled.png';
-const FilledWrench = '../assets/Images/focusWrench.png';
-const UnFilledWrench = '../assets/Images/WrenchImg.png';
+const FilledWrench = '../assets/Images/FilledDocument.png';
+const UnFilledWrench = '../assets/Images/UnFilledDoc.png';
 const FilledLibrary = '../assets/Images/bookshelf.png';
 const UnFilledLibrary = '../assets/Images/Library.png';
 const FilledNotes = '../assets/Images/Notes.png';
@@ -40,12 +40,6 @@ const renderEquipmentLibrary = (route, navigation) => (
     navigation={navigation}
   />
 );
-const renderEquipmentNotes = (route, navigation) => (
-  <EquipmentNotes
-    route={route.params.params !== undefined ? route.params : route}
-    navigation={navigation}
-  />
-);
 const renderEquipmentWorkFlows = (route, navigation) => (
   <EquipmentWorkFlows
     route={route.params.params !== undefined ? route.params : route}
@@ -53,10 +47,12 @@ const renderEquipmentWorkFlows = (route, navigation) => (
   />
 );
 const TopEquipTabsNavigation = ({route, navigation}) => {
-  const [_title, setTitle] = React.useState(
-    route?.params?.params?.customerName,
-  );
-  const [orientation,setOrientation] = React.useState(null);
+  const _title =
+    typeof route?.params?.params?.equipmentName === 'number'
+      ? route?.params?.params?.equipObj?.name
+      : route?.params?.params?.equipmentName;
+  const [scrName, setScrName] = React.useState(false);
+  const [orientation, setOrientation] = React.useState(null);
 
   const handleBIcon = (focused, tabName) => {
     switch (tabName) {
@@ -94,7 +90,7 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
   };
 
   const getOrientation = () => {
-    const { width, height } = Dimensions.get(Varaitions.WINDOW);
+    const {width, height} = Dimensions.get(Varaitions.WINDOW);
     if (width > height) {
       setOrientation(Varaitions.LANDSCAPE);
     } else {
@@ -102,7 +98,7 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
     }
   };
 
-  React.useEffect(()=>{
+  React.useEffect(() => {
     const onOrientationChange = () => {
       getOrientation();
     };
@@ -110,8 +106,7 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
     Dimensions.addEventListener(Varaitions.CHANGE, onOrientationChange);
     // Initial orientation check
     getOrientation();
-  },
-  [orientation]);
+  }, [orientation]);
 
   return (
     <SafeAreaView style={styles.MainView}>
@@ -120,10 +115,10 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
         route={route.params}
         navigation={navigation}
         reload={''}
+        scrName={scrName}
       />
 
       <Tab.Navigator
-        style={{}}
         initialRouteName={
           route.params?.screenName
             ? Strings.EQUIPMENT_WORKFLOWS
@@ -139,25 +134,27 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
           },
           tabBarScrollEnabled: false,
           tabBarItemStyle: {
-            width:  Dimensions.get(Varaitions.WINDOW).width / 4,
+            width: Dimensions.get(Varaitions.WINDOW).width / 3.5,
             flexDirection: FlexProps.DIRECTIONROW,
             height: 34,
           },
           tabBarIndicatorStyle: {
             backgroundColor: Colors.LibText,
-            width: orientation === Varaitions.LANDSCAPE ? 180 : 100,
+            width: Dimensions.get(Varaitions.WINDOW).width / 3.5,
             justifyContent: JustifyContentProps.CONTENTCENTER,
           },
           tabBarStyle: {
             elevation: 0,
             shadowOpacity: 0,
+            marginHorizontal: (WINDOWWIDTH * 8) / 100,
           },
           tabBarIconStyle: {
             height: 40,
+            alignItems: 'center',
           },
         }}>
         <Tab.Screen
-          name={'Info'}
+          name={'Details'}
           component={() => renderEquipmentInfo(route, navigation)}
           options={{
             unmountOnBlur: true,
@@ -165,11 +162,11 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
             tabBarIcon: ({focused}) =>
               handleBIcon(focused, Strings.EQUIPMENT_INFO),
           }}
-          listeners={() => setTitle('Equipment Info')}
+          listeners={() => setScrName(true)}
         />
 
         <Tab.Screen
-          name={'Workflows'}
+          name={'Work Orders'}
           component={() => renderEquipmentWorkFlows(route, navigation)}
           options={{
             unmountOnBlur: true,
@@ -177,19 +174,7 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
             tabBarIcon: ({focused}) =>
               handleBIcon(focused, Strings.EQUIPMENT_WORKFLOWS),
           }}
-          listeners={() => setTitle('Equipment Workflows')}
-        />
-
-        <Tab.Screen
-          name={'Notes'}
-          component={() => renderEquipmentNotes(route, navigation)}
-          options={{
-            unmountOnBlur: true,
-            headerShown: false,
-            tabBarIcon: ({focused}) =>
-              handleBIcon(focused, Strings.EQUIPMENT_NOTES),
-          }}
-          listeners={() => setTitle('Equipment Notes')}
+          listeners={() => setScrName(false)}
         />
 
         <Tab.Screen
@@ -201,7 +186,7 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
             tabBarIcon: ({focused}) =>
               handleBIcon(focused, Strings.EQUIPMENT_LIBRARY),
           }}
-          listeners={() => setTitle('Equipment Library')}
+          listeners={() => setScrName(false)}
         />
       </Tab.Navigator>
     </SafeAreaView>
@@ -216,5 +201,5 @@ const styles = StyleSheet.create({
   resizeImg1: {resizeMode: 'contain', width: 22, height: 22},
   resizeImg2: {resizeMode: 'contain', width: 22, height: 22},
   resizeImg3: {resizeMode: 'contain', width: 20, height: 20},
-  resizeImg4: {resizeMode: 'contain', width: 22, height: 22},
+  resizeImg4: {resizeMode: 'contain', width: 20, height: 20},
 });

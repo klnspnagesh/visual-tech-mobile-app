@@ -1,0 +1,82 @@
+import db from '../SqliteMainDb';
+import {getTechnicianAync} from '../../services/TechnicianService';
+import {Alert} from 'react-native';
+
+export const localdbAllMemoryBoardData = async result => {
+  let item = result.data.message;
+
+  try {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM recent_view WHERE id = ?',
+        [item.id],
+        (_tx, selectResults) => {
+          if (selectResults.rows.length > 0) {
+            // If record exists, perform update
+            tx.executeSql(
+              `UPDATE recent_view SET
+                created_date = ?,
+                modified_date = ?,
+                created_by = ?,
+                modified_by = ?,
+                sponsor_id = ?,
+                user_id = ?,
+                view_type = ?,
+                reference_type = ?,
+                reference_id = ?,
+                resolve = ?,
+                note = ?
+              WHERE id = ?`,
+              [
+                item.created_date,
+                item.modified_date,
+                item.created_by,
+                item.modified_by,
+                item.sponsor_id,
+                item.user_id,
+                item.view_type,
+                item.reference_type,
+                item.reference_id,
+                item.resolve,
+                item.note,
+                item.id,
+              ],
+              (_tx, updateResults) => {
+                if (updateResults.rowsAffected > 0) {
+                  // Alert.alert('updated success fully');
+                }
+              },
+              (_tx, error) => {},
+            );
+          } else {
+            // If record doesn't exist, perform insert
+            tx.executeSql(
+              'INSERT INTO recent_view (id, created_date, modified_date, created_by, modified_by, sponsor_id, user_id, view_type, reference_type, reference_id, resolve, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+              [
+                item.id,
+                item.created_date,
+                item.modified_date,
+                item.created_by,
+                item.modified_by,
+                item.sponsor_id,
+                item.user_id,
+                item.view_type,
+                item.reference_type,
+                item.reference_id,
+                item.resolve,
+                item.note,
+              ],
+              (_tx, insertResults) => {
+                if (insertResults.rowsAffected > 0) {
+                  // Alert.alert('inserted success fully');
+                }
+              },
+              (_tx, error) => {},
+            );
+          }
+        },
+        (_tx, error) => {},
+      );
+    });
+  } catch (error) {}
+};

@@ -1,37 +1,587 @@
-import React from 'react';
-import {View} from 'react-native';
+import React, {useState} from 'react';
+import {
+  FlatList,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import EquipmentInfoStyles from './EquipmentInfoStyles';
-import EquipementUI from '../EquipementUI';
+import {Image} from 'react-native';
+import {Varaitions, manufacture_type} from '../../../utils/constants';
+import {useFontSize} from '../../../components/FontSizeContext';
+import {
+  FlexProps,
+  FontWeight,
+  FontsFamily,
+  FontsValues,
+  IconSizes,
+  JustifyContentProps,
+  SearchDimensions,
+  alignProps,
+  increaseFontSize,
+  increaseIconSize,
+} from '../../../utils/Values';
+import Colors from '../../../utils/Colors';
+import {WoDetailsStyles} from '../../workorderdetails/WoDetailsStyles';
+import ColorModal from '../../workorderdetails/ColorModal';
+import CommonEquipObj from '../CommonEquipObj';
+import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
+import TagItems from '../../workorder/workorder/tags/TagItems';
+import {equipAdditionalFieldFun} from '../../../services/EquipmentServices';
+import {getEquiptagDetails} from '../../../sqlDatabase/LocalDbComponents/DbTags';
+import AddMemoryBoardNote from '../../memoryBoard/AddMemoryBoardNote';
+import {findByRecordeRcentViewExists} from '../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
+import AdditionalFields from '../../workorderdetails/AdditionalFields/AdditionalFields';
+import {HandleModeChange} from '../../../utils/OrientationChange';
+import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 
-const EquipmentInfo = ({route}) => {
-  const data = route?.params?.params ? route?.params?.params : route?.params;
-  const equipmentTypeFun = async () => {
-    try {
-    } catch (err) {}
+const EquipmentInfo = ({route, navigation}) => {
+  let orientation = HandleModeChange();
+  const [ColorModalVisible, setColorModalVisible] = React.useState(false);
+  const [additionalFields, setAdditionalFields] = React.useState([]);
+  const [eqptAdditionalFields, seteqptAdditionalFields] = React.useState(true);
+  const [infoExpanded, setinfoExpanded] = React.useState(true);
+  const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] =
+    useState(false);
+  const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
+  const [DeleteTagModalVisible, setDeleteTagModalVisible] =
+    React.useState(false);
+  const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
+  const [TagFullName, SetTagFullName] = React.useState({});
+  const [DeleteTag, SetDeleteTag] = React.useState({});
+
+  const [serviceId, setServiceId] = React.useState('');
+  const {sono} = route?.params;
+  const [data, setData] = React.useState(
+    route?.params?.params
+      ? route?.params?.params?.equipObj
+      : route?.params?.equipObj,
+  );
+  const equiObject = CommonEquipObj(data);
+
+  const funExpand = item => {
+    switch (item) {
+      case 'Info':
+        setinfoExpanded(!infoExpanded);
+        break;
+      // case Strings.WODETAILSNOTES:
+      //   setNotesExpanded(!NotesExpanded);
+      // break;
+
+      default:
+        break;
+    }
+  };
+  const [equipTags, setEquipTags] = React.useState(data?.tags || []);
+  const {fontSize, iconSize} = useFontSize();
+
+  // const data = route?.params?.params ? route?.params?.params : route?.params;
+
+  const getManufType = key => {
+    return manufacture_type.find(item => item.key === key).value;
   };
 
-  const getPartsNoFun = async () => {
-    try {
-    } catch (err) {}
+  const getEquipmentTags = React.useCallback(async () => {
+    const TagsList = await getEquiptagDetails(
+      data?.work_order_id,
+      data?.equipment_id,
+    );
+
+    const renameTagArr = TagsList?.map(item => ({
+      color: item?.color,
+      equipment_id: item?.equipment_id,
+      id: item?.tag_id,
+      name: item?.tag_data,
+      work_order_id: item?.work_order_id,
+      workflow_id: item?.workflow_id,
+      workorder_workflow: item?.workorder_workflow_id || 0,
+    }));
+    setEquipTags(renameTagArr);
+  }, [data]);
+
+  const getAdditionalFieldsFun = React.useCallback(async () => {
+    const res = await equipAdditionalFieldFun();
+    if (Object.keys(data).length > 0) {
+      res.forEach(field => {
+        const fieldNumber = field.field_id;
+        const key = `extra_field_${fieldNumber}`;
+        if (key in data) {
+          field.value = data[key];
+        }
+      });
+      const filteredRes = res.filter(item => item.name.length > 0);
+      setAdditionalFields(filteredRes);
+    } else {
+      try {
+        const filteredRes = res.filter(item => item.name.length > 0);
+        setAdditionalFields(filteredRes);
+      } catch (error) {}
+    }
+  }, [data]);
+
+  React.useEffect(() => {
+    getAdditionalFieldsFun();
+    getEquipmentTags();
+  }, [getAdditionalFieldsFun, getEquipmentTags]);
+
+  const renderItemFun = ({item, index}) => {
+    return (
+      <View style={styles.EquipView}>
+        {item.required === true && (
+          <View>
+            {eqptAdditionalFields === true && (
+              // <Text style={styles.headingText(fontSize)}>
+              //   * {item?.name}:{' '}
+              //   <Text style={styles.requiredStyles(fontSize)}>
+              //     {item?.value}
+              //   </Text>
+              // </Text>
+
+              <View style={{flexDirection: 'row'}}>
+                <View style={{flexDirection: 'row'}}>
+                  <View>
+                    {item.required === true ? (
+                      <Text style={{color: 'red', marginRight: 2}}>*</Text>
+                    ) : (
+                      <Text>{'  '}</Text>
+                    )}
+                  </View>
+                  {/* { <Text style={EquipmentInfoStyles.required}>* </Text>} */}
+                  <Text
+                    numberOfLines={2}
+                    style={{
+                      width: 100,
+                      fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                    }}>
+                    {item?.name}
+                  </Text>
+                </View>
+                <View style={{flexDirection: 'row'}}>
+                  <Text>:</Text>
+                  <Text
+                    numberOfLines={2}
+                    style={{
+                      width: '75%',
+                      fontFamily: FontsFamily.SOFIAPRO,
+                    }}>
+                    {item?.value}
+                  </Text>
+                  {/* <TextInput
+                  style={styles.keyFieldInput(orientation)}
+                  placeholder={Strings.PLACEHOLDER}
+                  placeholderTextColor={Colors.TXTINPT}
+                  value={field?.value}
+                /> */}
+                </View>
+              </View>
+            )}
+          </View>
+        )}
+      </View>
+    );
   };
 
-  const getManufacturDataFun = async () => {
-    try {
-    } catch (err) {}
+  const handleNewTagPush = tag => {
+    setEquipTags(prevTags => [...prevTags, tag]);
+    setServiceId('');
+  };
+
+  const handleClearAction = () => {
+    setServiceId('');
+    // setEquipmentId('');
+    // setWorkflowId('');
   };
 
   React.useEffect(() => {
-    equipmentTypeFun();
-    getManufacturDataFun();
-    getPartsNoFun();
-  }, []);
+    const checkMemoryBoard = async () => {
+      const flag = await findByRecordeRcentViewExists(
+        10,
+        route?.params?.equipmentId,
+        30,
+      );
+
+      setIsInMemoryBoard(flag);
+    };
+
+    checkMemoryBoard();
+  }, [route?.params?.equipmentId]);
+
+  const handlerLongClick = tag => {
+    setDeleteTagModalVisible(true);
+    SetDeleteTag(tag);
+  };
+
+  const handlerClick = tag => {
+    setTagNameModalVisible(true);
+    SetTagFullName(tag);
+  };
+
+  const tagUpdated = value => {
+    const updateTagArr = equipTags?.filter(it => it.id !== value.id);
+    setEquipTags(updateTagArr);
+  };
 
   return (
     <View style={EquipmentInfoStyles.topMainView}>
-      <EquipementUI data={data} />
+      <View style={EquipmentInfoStyles.container}>
+        <ScrollView>
+          <View>
+            <TouchableOpacity
+              onPress={() => {
+                setinfoExpanded(!infoExpanded);
+              }}>
+              <View
+                style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+                <View style={styles.addViewStyle}>
+                  <Image
+                    source={require('../../../assets/Images/Desk_alt_fill.png')}
+                    style={styles.addImageStyle(iconSize)}
+                  />
+                  <Text style={styles.addTextStyles(fontSize)}>Info</Text>
+                </View>
+                {/*  */}
+                {isInMemoryBoard ? (
+                  <TouchableOpacity
+                    onPress={() => {
+                      setAddMemoryBoardModalVisible(true);
+                    }}
+                    style={{marginRight: 10, marginTop: 10}}>
+                    <Image
+                      source={require('../../../assets/Images/MBoardBlue.png')}
+                      style={styles.addImageStyle(iconSize)}
+                    />
+                  </TouchableOpacity>
+                ) : (
+                  <TouchableOpacity
+                    onPress={() => {
+                      setAddMemoryBoardModalVisible(true);
+                    }}
+                    style={{marginRight: 10, marginTop: 10}}>
+                    <Image
+                      source={require('../../../assets/Images/MBoard.png')}
+                      style={styles.addImageStyle(iconSize)}
+                    />
+                  </TouchableOpacity>
+                )}
+              </View>
+            </TouchableOpacity>
+            {infoExpanded === true && (
+              <View>
+                <View>
+                  <View style={styles.EquipView}>
+                    <View>
+                      <Text style={styles.headingText(fontSize)}>
+                        {'ID: '}
+                        <Text style={styles.requiredStyles(fontSize)}>
+                          {equiObject?.equipment_id}
+                        </Text>
+                      </Text>
+                    </View>
+
+                    <View>
+                      <Text style={styles.custnameInputView(fontSize)}>
+                        {equiObject?.name}
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+                <View>
+                  <View style={styles.EquipView}>
+                    <View>
+                      <Text style={styles.headingText(fontSize)}>
+                        {'Model: '}
+                        <Text style={styles.requiredStyles(fontSize)}>
+                          {equiObject?.model_number}
+                        </Text>
+                      </Text>
+                    </View>
+                    <View>
+                      <Text style={styles.custnameInputView(fontSize)}>
+                        {getManufType(equiObject?.manufacturer_id)}
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+                <View>
+                  <View style={styles.EquipView}>
+                    <View>
+                      <Text style={styles.headingText(fontSize)}>
+                        {'Serial: '}
+                        <Text style={styles.requiredStyles(fontSize)}>
+                          {equiObject?.serial_number}
+                        </Text>
+                      </Text>
+                    </View>
+                    <View>
+                      <Text style={styles.custnameInputView(fontSize)}>
+                        {equiObject?.location}
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+                <View style={{alignItems: 'flex-end', paddingRight: 8}}>
+                  <TouchableOpacity
+                    onPress={() => {
+                      setColorModalVisible(true);
+                      setServiceId(sono);
+                    }}>
+                    <View style={WoDetailsStyles.DetailsRighttagView}>
+                      <Text style={WoDetailsStyles.DetailsRightTagTxt}>
+                        Tag
+                      </Text>
+                      <Image
+                        source={require('../../../assets/Images/addround.png')}
+                        style={WoDetailsStyles.DetailsAddImage}
+                      />
+                    </View>
+                  </TouchableOpacity>
+                </View>
+                <View style={Workorderstyles.tagView}>
+                  {equipTags?.slice(0, 4).map((it, index2) => (
+                    <TagItems
+                      key={it.id}
+                      it={it}
+                      item={data}
+                      handlerClick={handlerClick}
+                      handlerLongClick={handlerLongClick}
+                      isEquipmentTag={true}
+                    />
+                  ))}
+                  {/* {equipTags?.length > 4 && !tagViewExpanded && (
+              <TouchableOpacity onPress={() => settagViewExpanded(true)}>
+                <Image
+                  source={require('../../../assets/Images/elipsehorizontal.png')}
+                  style={Workorderstyles.threedots}
+                />
+              </TouchableOpacity>
+            )} */}
+                </View>
+                <View style={styles.EquipView}>
+                  <View>
+                    <Text style={styles.noteTextStyle(fontSize)}>
+                      {'Note: '}
+                      <Text style={styles.requiredStyles(fontSize)}>
+                        {equiObject?.note}
+                      </Text>
+                    </Text>
+                  </View>
+                </View>
+              </View>
+            )}
+            <TouchableOpacity
+              onPress={() => {
+                seteqptAdditionalFields(!eqptAdditionalFields);
+              }}>
+              <View style={styles.addViewStyle}>
+                <Image
+                  source={require('../../../assets/Images/Left_Icon.png')}
+                  style={styles.addImageStyle(iconSize)}
+                />
+                <Text style={styles.addTextStyles(fontSize)}>
+                  Additional Fields
+                </Text>
+              </View>
+            </TouchableOpacity>
+            <FlatList
+              data={additionalFields}
+              keyExtractor={item => item?.field_id}
+              renderItem={renderItemFun}
+            />
+
+            {/* <AdditionalFields
+              additionalFields={additionalFields}
+              setAdditionalFields={() => setAdditionalFields(!additionalFields)}
+              navigation={navigation}
+              funExpand={funExpand}
+              additionalFieldsRes={additionalFields}
+            /> */}
+
+            <View style={EquipmentInfoStyles.buttonSubView} />
+          </View>
+        </ScrollView>
+      </View>
+      <ColorModal
+        handlecolorModal={() => setColorModalVisible(false)}
+        handleCloseModal={ColorModalVisible}
+        navigation={navigation}
+        serviceId={serviceId}
+        equipmentId={route?.params?.equipmentId}
+        workflowId={0}
+        onNewTagPush={handleNewTagPush}
+        handleClearAction={handleClearAction}
+      />
+
+      <AddMemoryBoardNote
+        ModalVisible={() => setAddMemoryBoardModalVisible(false)}
+        handleModal={AddMemoryBoardModalVisible}
+        navigation={navigation}
+        mBoardProps={{sono: route?.params?.equipmentId}}
+        equipment={true}
+        EQUIPMENTINFO={true}
+        EQUIPMENTID={route?.params?.equipmentId}
+        setIsInMemoryBoardState={() => setIsInMemoryBoard(true)}
+      />
+      <DeleteTagModal
+        handleDeleteTagModal={() => setDeleteTagModalVisible(false)}
+        handleDeleteTagCloseModal={DeleteTagModalVisible}
+        navigation={navigation}
+        tagname={DeleteTag}
+        tagupdate={value => tagUpdated(value)}
+      />
+
       <View style={EquipmentInfoStyles.buttonSubView2} />
     </View>
   );
 };
 
 export default EquipmentInfo;
+
+const styles = StyleSheet.create({
+  placeholderStyle: {
+    fontSize: FontsValues.SMALL,
+    alignSelf: alignProps.SELFCENTER,
+    color: Colors.black,
+    letterSpacing: 0.5,
+    fontFamily: FontsFamily.SOFIAPRO,
+    paddingLeft: 10,
+  },
+  selectedTextStyle: {
+    fontSize: FontsValues.SMALL,
+    alignSelf: alignProps.SELFCENTER,
+    color: Colors.black,
+    letterSpacing: 0.5,
+    fontFamily: FontsFamily.SOFIAPRO,
+    paddingLeft: 10,
+  },
+  inputSearchStyle: {
+    height: 40,
+    fontSize: FontsValues.SEMIMEDIUM,
+  },
+  iconStyle: {
+    width: 30,
+    height: 30,
+    marginRight: 1,
+  },
+  addViewStyle: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    marginTop: 8,
+    width: '42%',
+    alignItems: 'center',
+    justifyContent: JustifyContentProps.FLEXSTART,
+    marginLeft: 2,
+  },
+  addTextStyles: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    letterSpacing: 0.18,
+    color: Colors.black,
+    marginLeft: 4,
+  }),
+  addImageStyle: iconSize => ({
+    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    resizeMode: 'contain',
+  }),
+  addItemViewStyle: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    width: '100%',
+    alignItems: alignProps.ITEMSCENTER,
+    marginTop: 6,
+  },
+  addItemTextStyle: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    letterSpacing: 0.14,
+    color: Colors.details,
+    marginLeft: 4,
+    width: '35%',
+    textAlign: 'center',
+  }),
+  keyFieldInput: orientation => ({
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontWeight: FontWeight.WEIGHT_500,
+    fontSize: 14,
+    color: Colors.Icon_black,
+    borderRadius: 5,
+    // marginTop: 2,
+    letterSpacing: 0.01,
+    // paddingLeft: 12,
+    width:
+      orientation === Varaitions.LANDSCAPE ? SearchDimensions.WIDTH75 : '70%',
+    // height: 33,
+    // textAlign: UpdateAppModal.LEFT,
+  }),
+  addInputStyle: (highlightedFields, field, fontSize) => ({
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    letterSpacing: 0.14,
+    color: Colors.details,
+    width: '60%',
+    height: 36,
+    borderRadius: 8,
+    paddingLeft: 10,
+    paddingVertical: 0,
+    borderWidth: 1,
+    borderColor: highlightedFields?.includes(field)
+      ? Colors.requiredRed
+      : Colors.TXTINPT,
+  }),
+  dropdown: (highlightedFields, field) => ({
+    width: '100%',
+    height: 40,
+    justifyContent: JustifyContentProps.FLEXSTART,
+    borderRadius: 7,
+    alignItems: alignProps.ITEMSCENTER,
+    marginTop: 5,
+    borderWidth: 1,
+    borderColor: highlightedFields?.includes(field)
+      ? Colors.requiredRed
+      : Colors.TXTINPT,
+  }),
+  headingText: fontSize => ({
+    color: Colors.black2,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    letterSpacing: 0.14,
+  }),
+  requiredStyles: fontSize => ({
+    color: Colors.black3,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    letterSpacing: 0.14,
+  }),
+  custnameInputView: fontSize => ({
+    color: Colors.black3,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    letterSpacing: 0.14,
+  }),
+  noteTextStyle: fontSize => ({
+    color: Colors.black2,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    letterSpacing: 0.14,
+  }),
+  EquipView: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginHorizontal: 10,
+  },
+  extraField: orientation => ({
+    flexDirection: FlexProps.DIRECTIONROW,
+    // alignItems: alignProps.ITEMSCENTER,
+    // justifyContent: JustifyContentProps.CONTENTCENTER,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? SearchDimensions.WIDTH25
+        : SearchDimensions.WIDTHORIENTATION,
+    // height: 64,
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontWeight: FontWeight.WEIGHT_400,
+    fontSize: 14,
+    letterSpacing: 0.01,
+    color: Colors.details,
+  }),
+});

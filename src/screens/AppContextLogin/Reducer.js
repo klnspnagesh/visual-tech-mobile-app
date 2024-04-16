@@ -1,66 +1,65 @@
-import React from 'react'
 
 const Reducer = (state,action) =>{
-    switch(action.type){
-       case"HASPIN":
-       return{
+    switch (action.type){
+       case 'HASPIN':
+       return {
         ...state,
-        hasPin:action.payload
-       }
+        hasPin:action.payload,
+       };
 
-       case"CLEAR_PIN":
-       return{
+       case 'CLEAR_PIN':
+       return {
         ...state,
-        hasPin:false
-       }
-       
-       case"SET_PIN":
-       return{
-        ...state,
-        hasPin:true
-       }
+        hasPin:false,
+       };
 
-       case"OPEN_LOGOUT_MODAL":
-       return{
+       case 'SET_PIN':
+       return {
+        ...state,
+        hasPin:true,
+       };
+
+       case 'OPEN_LOGOUT_MODAL':
+       return {
         ...state,
         logoutModalStatus:true,
-       }
+       };
 
-       case"CLOSE_LOGOUT_MODAL":
-       return{
+       case 'CLOSE_LOGOUT_MODAL':
+       return {
         ...state,
         logoutModalStatus:false,
-       }
+       };
 
 
-       case"SHOW_RESET_PIN":
-       return{
+       case 'SHOW_RESET_PIN':
+       return {
         ...state,
         resetPin:true,
-       }
+       };
 
-       case"HIDE_RESET_PIN":
-       return{
+       case 'HIDE_RESET_PIN':
+       return {
         ...state,
         resetPin:false,
-       }
+       };
 
-       
-       case"USE_PASSWORD_LOGIN":
-       return{
-        ...state,
-        usePasswordLogin:true
-       }
 
-       case"USE_PASSWORD_LOGIN_HIDE":
-       return{
+       case 'USE_PASSWORD_LOGIN':
+       return {
         ...state,
-        usePasswordLogin:false
-       }
+        usePasswordLogin:true,
+       };
+
+       case 'USE_PASSWORD_LOGIN_HIDE':
+       return {
+        ...state,
+        usePasswordLogin:false,
+       };
 
         default:
-            return state
+            return state;
     }
-}
+};
 
-export default Reducer
+export default Reducer;

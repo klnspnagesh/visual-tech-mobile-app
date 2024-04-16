@@ -1,10 +1,11 @@
 import { StyleSheet, Text,TouchableOpacity } from 'react-native';
 import React from 'react';
 import { SubNavigation } from '../../navigation/SubNavigation';
+import {  FontsFamily, JustifyContentProps, alignProps } from '../../utils/Values';
 
-const EnterPinLeftComponent = ({handleClearPassword,handleUsePasswordLogin,navigation,storedUser,pinManager}) => {
+const EnterPinLeftComponent = ({handleClearPassword,handleUsePasswordLogin,navigation,storedUser,pinManager,isLandscape}) => {
   return (
-        pinManager === "PinManager" ? 
+        pinManager === 'PinManager' ?
         (<TouchableOpacity
           onPress={() => {
             handleUsePasswordLogin();
@@ -17,7 +18,7 @@ const EnterPinLeftComponent = ({handleClearPassword,handleUsePasswordLogin,navig
               });
             }, 1000);
           }}>
-          <Text style={styles.LeftComponentCancel}>Cancel</Text>
+          <Text style={isLandscape ? styles.LeftComponentCancelLandscape : styles.LeftComponentCancel}>Cancel</Text>
         </TouchableOpacity>)
         :
         (<TouchableOpacity
@@ -50,8 +51,23 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: '400',
         color: 'black',
-        marginLeft:'25%'
+        marginLeft:'25%',
+        lineHeight:16,
+        fontFamily:FontsFamily.ROBOTO,
+        marginTop:'3%',
       },
+
+      LeftComponentCancelLandscape: {
+        display: 'flex',
+        justifyContent: JustifyContentProps.CONTENTCENTER,
+        alignItems: alignProps.ITEMSCENTER,
+        position: 'absolute',
+        marginTop:'2%',
+        right:'-40%',
+        lineHeight:16,
+        letterSpacing:1,
+        fontFamily:FontsFamily.ROBOTO,
+    },
 
 });
 

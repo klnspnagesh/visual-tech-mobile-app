@@ -11,7 +11,7 @@ import {
   JustifyContentProps,
   LettersSpacing,
 } from '../utils/Values';
-import {Dimensions, SafeAreaView, StyleSheet} from 'react-native';
+import {Dimensions, SafeAreaView, StyleSheet, View} from 'react-native';
 import {Image, Text} from 'react-native';
 import CustDynamicHeader from '../components/molecules/CustDynamicHeader';
 import Colors from '../utils/Colors';
@@ -62,34 +62,32 @@ const renderCustEquipments = (route, navigation, info) => (
 );
 
 const CustomTabLabel = (label, focused) => (
-  <Text numberOfLines={1} style={styles.customLabelStyle(focused)}>
-    {label}
-  </Text>
+  <Text style={styles.customLabelStyle(focused)}>{label}</Text>
 );
 
 const TopCustTabsNavigation = ({route, navigation}) => {
   const [_title, setTitle] = React.useState(
-    route?.params?.params?.customerName,
+    route?.params?.custItem?.Customer?.name,
   );
   //this are for future implimentation setStartIndex setEndIndex
   const [startIndex] = React.useState(0);
   const [endIndex] = React.useState(3);
   const [info, setInfo] = React.useState('');
 
-  const getCustomerWorkOrdersList = React.useCallback(async () => {
-    const user = await getUserFromStorageAsync(Strings.EMPID);
-    const res = await getCustomerInfoAsync(
-      route?.params?.params?.custNo,
-      user,
-      startIndex,
-      endIndex,
-    );
-    setInfo(res?.data ? res?.data : res);
-  }, [endIndex, route?.params?.params?.custNo, startIndex]);
+  // const getCustomerWorkOrdersList = React.useCallback(async () => {
+  //   const user = await getUserFromStorageAsync(Strings.EMPID);
+  //   const res = await getCustomerInfoAsync(
+  //     route?.params?.params?.custNo,
+  //     user,
+  //     startIndex,
+  //     endIndex,
+  //   );
+  //   setInfo(res?.data ? res?.data : res);
+  // }, [endIndex, route?.params?.params?.custNo, startIndex]);
 
-  React.useEffect(() => {
-    getCustomerWorkOrdersList();
-  }, [getCustomerWorkOrdersList]);
+  // React.useEffect(() => {
+  //   getCustomerWorkOrdersList();
+  // }, [getCustomerWorkOrdersList]);
 
   const handleBIcon = (focused, tabName) => {
     switch (tabName) {
@@ -145,23 +143,27 @@ const TopCustTabsNavigation = ({route, navigation}) => {
           route.params?.screenName ? Strings.WORKFLOW : Strings.DETAILS
         }
         screenOptions={{
-          tabBarLabelStyle: {
-            textTransform: 'none',
-            fontFamily: FontsFamily.SOFIAPROBOLD,
-            letterSpacing: LettersSpacing.NORMAL,
-            fontSize: FontsValues.SMALL,
-            height: 40,
-          },
+          // tabBarLabelStyle: {
+          //   // textTransform: 'none',
+          //   // fontFamily: FontsFamily.SOFIAPROBOLD,
+          //   // letterSpacing: LettersSpacing.NORMAL,
+          //   // fontSize: FontsValues.SMALL,
+          //   height: 40,
+          //   width: Dimensions.get(Varaitions.WINDOW).width / 4,
+          // },
           tabBarScrollEnabled: false,
           tabBarItemStyle: {
-            width: Dimensions.get(Varaitions.WINDOW).width / 4,
+            // width: Dimensions.get(Varaitions.WINDOW).width / 3.9,
+            // paddingHorizontal: 5,
             flexDirection: FlexProps.DIRECTIONROW,
             height: 34,
+            // marginLeft: 10,
+            alignItems: 'center',
           },
           tabBarIndicatorStyle: {
             backgroundColor: Colors.LibText,
-            width: 80,
-            justifyContent: JustifyContentProps.CONTENTCENTER,
+            width: Dimensions.get(Varaitions.WINDOW).width / 4,
+            // justifyContent: JustifyContentProps.CONTENTCENTER,
           },
           tabBarStyle: {
             elevation: 0,
@@ -175,11 +177,9 @@ const TopCustTabsNavigation = ({route, navigation}) => {
           name={Strings.TITLECUSTINFO}
           component={() => renderCustInfo(route, navigation, info)}
           options={{
-            headerShown: false,
             tabBarIcon: ({focused}) =>
               handleBIcon(focused, Strings.TITLECUSTINFO),
-            tabBarLabel: ({focused}) =>
-              CustomTabLabel(Strings.TITLECUSTINFO, focused),
+            tabBarLabel: ({focused}) => CustomTabLabel('Details', focused),
           }}
           listeners={() => setTitle(Strings.TITLECUSTINFO)}
         />
@@ -187,7 +187,8 @@ const TopCustTabsNavigation = ({route, navigation}) => {
           name={Strings.TITLECUSTSETTINGS}
           component={() => renderSettings(route, navigation, info)}
           options={{
-            headerShown: false,
+            lazy: true,
+            unmountOnBlur: true,
             tabBarIcon: ({focused}) =>
               handleBIcon(focused, Strings.TITLECUSTSETTINGS),
             tabBarLabel: ({focused}) =>
@@ -199,7 +200,8 @@ const TopCustTabsNavigation = ({route, navigation}) => {
           name={Strings.TITLECUSTEQUIPMENTS}
           component={() => renderCustEquipments(route, navigation, info)}
           options={{
-            headerShown: false,
+            lazy: true,
+            unmountOnBlur: true,
             tabBarIcon: ({focused}) =>
               handleBIcon(focused, Strings.TITLECUSTEQUIPMENTS),
             tabBarLabel: ({focused}) =>
@@ -211,6 +213,8 @@ const TopCustTabsNavigation = ({route, navigation}) => {
           name={Strings.TITLELIBRARY}
           component={() => renderCustLibrary(route, navigation, info)}
           options={{
+            lazy: true,
+            unmountOnBlur: true,
             headerShown: false,
             tabBarIcon: ({focused}) =>
               handleBIcon(focused, Strings.TITLELIBRARY),
@@ -230,11 +234,19 @@ const styles = StyleSheet.create({
   tabIconStyle: {height: 20, width: 20},
   customLabelStyle: focused => ({
     textTransform: Status.NONE,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SMALL,
+    fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
+    fontSize: focused ? 11 : 12,
     height: 40,
-    maxWidth: '100%',
-    color: focused ? Colors.blue : Colors.black,
+    // width: Dimensions.get(Varaitions.WINDOW).width / 6,
+    // marginLeft: 20/,
+    // width: 85,
+    marginTop: 6,
+    // alignItems: 'center',
+    // backgroundColor: 'red',
+    // paddingLeft: 5,
+    // paddingRight: '10%',
+    // maxWidth: '100%',
+    color: focused ? Colors.black : Colors.black,
   }),
   MainView: {
     flex: 1,

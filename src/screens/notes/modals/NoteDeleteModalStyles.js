@@ -179,6 +179,14 @@ export const NoteDeleteStyles = StyleSheet.create({
     paddingTop: paddingValues.PADDING_10,
     paddingHorizontal: 20,
   },
+  headertextnotes: {
+    fontSize: FontsValues.SEMIMEDIUM,
+    letterSpacing: LettersSpacing.EMSMALLWide,
+    fontFamily: FontsFamily.SOFIAPRO,
+    color: Colors.black3,
+    paddingTop: paddingValues.PADDING_10,
+    paddingHorizontal: 20,
+  },
   headertext2: {
     fontSize: FontsValues.SMALL,
     fontFamily: FontsFamily.SOFIAPROBOLD,

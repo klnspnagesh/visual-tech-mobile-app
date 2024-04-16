@@ -6,7 +6,7 @@ import Strings from '../../../utils/Strings';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import {useFontSize} from '../../../components/FontSizeContext';
 
-const FilterImg = '../../../assets/Images/FilterStatus.jpg';
+const FilterImg = '../../../assets/Images/sortimg.png';
 const CalendarImg = '../../../assets/Images/Calender.png';
 const FilterMain = '../../../assets/Images/FilterIcon.png';
 
@@ -21,7 +21,7 @@ const Filters = ({
     <View style={FilterStyles.container}>
       <CustomButton
         btnStyle={FilterStyles.filterViewWono(orientation)}
-        text={Strings.WONUMBER}
+        text={Strings.DATE}
         textStyle={FilterStyles.txtStyle(fontSize)}
         onClick={handleWOnumberfilter}
         imageUrl={require(FilterImg)}
@@ -29,7 +29,7 @@ const Filters = ({
       />
       <CustomButton
         btnStyle={FilterStyles.filterViewDate}
-        text={Strings.DATE}
+        text={Strings.DATERANGE}
         textStyle={FilterStyles.txtStyle(fontSize)}
         onClick={handleWODatefilter}
         imageUrl={require(CalendarImg)}

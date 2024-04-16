@@ -13,6 +13,7 @@ export let FontsValues = {
   lARGE: 22,
   EXTRALARGE: 23,
   FONTSIZE24: 24,
+  SEMISMALL13: 13,
 };
 
 export const increaseFontSize = (currentSize, increaseSize) => {
@@ -95,7 +96,6 @@ export const increaseIconSize = (currentSize, increaseSize) => {
   );
   if (currentIconSize !== undefined) {
     const increasedIconSize = currentIconSize + increaseSize;
-    console.log(increasedIconSize, 'increasedIconSize');
     return increasedIconSize;
   } else {
     return undefined;

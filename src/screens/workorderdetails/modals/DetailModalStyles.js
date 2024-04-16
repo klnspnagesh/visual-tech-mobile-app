@@ -47,7 +47,7 @@ export const DetailModalStyles = StyleSheet.create({
     backgroundColor: Colors.white,
     paddingVertical: '2%',
     // height: '1%',
-    width: '30%',
+    width: '50%',
     paddingHorizontal: '3%',
     borderRadius: 10,
   },

@@ -9,6 +9,7 @@ import {
   JustifyContentProps,
   FontWeight,
   SearchDimensions,
+  increaseFontSize,
 } from '../../utils/Values';
 import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
 
@@ -95,11 +96,12 @@ export const WorkFlowStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
-  descTagTxt: {
+  descTagTxt: fontSize => ({
     color: Colors.white,
-    fontSize: FontsValues.VERYSMALL,
+    fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
     marginTop: 4,
-  },
+    marginLeft: 3,
+  }),
   tagImg: {height: 13, width: 13, marginTop: 4, marginLeft: 4},
   titlemainView: {
     marginTop: 10,
@@ -126,6 +128,7 @@ export const WorkFlowStyles = StyleSheet.create({
     height: 20,
     width: 20,
     marginTop: 6,
+    marginLeft: 5,
   },
   txtIptSideTxt: {
     marginTop: 12,
@@ -199,14 +202,15 @@ export const WorkFlowStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     flexDirection: FlexProps.DIRECTIONROW,
   },
-  required: {
-    fontSize: 20,
+  required: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.red,
-    lineHeight: 20,
-    alignSelf: alignProps.ITEMSCENTER,
-    marginTop: 3,
-  },
+    // lineHeight: 20,
+    marginTop: 10,
+    paddingHorizontal: 2,
+    // marginLeft: -6,
+  }),
   mainItemView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
@@ -226,21 +230,31 @@ export const WorkFlowStyles = StyleSheet.create({
     paddingHorizontal: 5,
   },
   workflownameView: {
-    fontSize: 18,
+    fontSize: 16,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    marginTop: 3,
     letterSpacing: 0.3,
+    paddingHorizontal: 10,
+    marginTop: 6,
+  },
+  workflowDateView: {
+    fontSize: 14,
+    color: Colors.black3,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    letterSpacing: 0.3,
+    paddingHorizontal: 10,
   },
   workorderLabelView: {
     paddingHorizontal: 15,
+    marginTop: 4,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  labelText: {
+  labelText: fontSize => ({
     color: Colors.grey35,
     width: (WINDOWWIDTH * 71) / 100,
-  },
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+  }),
   noWorkFlowsView: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
@@ -250,13 +264,38 @@ export const WorkFlowStyles = StyleSheet.create({
   customtxtinptView: {marginLeft: 2},
   customTextInput: {
     height: 30,
-    width: (WINDOWWIDTH * 20) / 100,
+    width: (WINDOWWIDTH * 21) / 100,
     borderWidth: 1,
     borderColor: Colors.bgColor,
-    borderRadius: 10,
+    borderRadius: 8,
+    marginLeft: 1,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+  },
+  customTextInputsec: {
+    height: 30,
+    width: (WINDOWWIDTH * 23) / 100,
+    borderWidth: 1,
+    borderColor: Colors.bgColor,
+    borderRadius: 8,
+    marginLeft: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   customText: {
+    textAlign: alignProps.ITEMSCENTER,
+    color: Colors.detailsSearch,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+  },
+  customText2: {
+    marginTop: 6,
+    width: 100,
+    textAlign: alignProps.ITEMSCENTER,
+    color: Colors.detailsSearch,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+  },
+  customText3: {
+    marginLeft: 7,
+    marginTop: 6,
+    width: 100,
     textAlign: alignProps.ITEMSCENTER,
     color: Colors.detailsSearch,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -267,6 +306,7 @@ export const WorkFlowStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: 12,
     marginTop: 8,
+    paddingHorizontal: 2,
   },
   checkmarkView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -285,6 +325,12 @@ export const WorkFlowStyles = StyleSheet.create({
   checkMark: {
     height: 20,
     width: 20,
+  },
+  usericonadd: {
+    height: 20,
+    width: 20,
+    marginTop: 4,
+    resizeMode: 'contain',
   },
   stepcheckMark: {
     height: 20,
@@ -475,7 +521,7 @@ export const WorkFlowStyles = StyleSheet.create({
     height: 28,
     borderColor: Colors.bgColor,
     borderWidth: 1,
-    width: (WINDOWWIDTH * 45) / 100,
+    width: (WINDOWWIDTH * 40) / 100,
     borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 0,
@@ -495,18 +541,18 @@ export const WorkFlowStyles = StyleSheet.create({
     marginLeft: 5,
     marginTop: 4,
   },
-  pencilView: {padding: 2, marginRight: 4, marginTop: 5},
+  pencilView: {padding: 2, marginRight: 10, marginTop: 5},
   pencilImgstyle: {
     height: 24,
     width: 24,
     marginLeft: 5,
   },
   usericon: {
-    height: 23,
-    width: 23,
+    height: 24,
+    width: 24,
     marginTop: 4,
   },
-  userIconView: {marginLeft: 4, marginTop: 3},
+  userIconView: {marginRight: 6, marginTop: 4},
   eyeImg: {
     height: 15,
     width: 15,

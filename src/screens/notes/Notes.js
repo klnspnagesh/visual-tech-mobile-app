@@ -44,7 +44,7 @@ const Notes = ({route, navigation}) => {
 
   const [notesSearchModalVisible, setNotesSearchModalVisible] = useState(false);
   const [iconPosition, setIconPosition] = useState(0);
-  const [initialLoad, setInitialLoad] = useState(false);
+  // const [initialLoad, setInitialLoad] = useState(false);
   const [HighlightedNoteId, setHighlightedNoteId] = useState(null);
   const [prevStatus, setPrevStatus] = React.useState(jobStatus);
   const [search, setSearch] = React.useState('');
@@ -72,19 +72,24 @@ const Notes = ({route, navigation}) => {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await getWorkorderDetailsasync(sono, user, custNo);
+
     const responseWorkFlows = await getWorkFlowsAsync(sono);
     if (action === NoteDifferentiation.WONOTE) {
-      setWoData(!isConnected ? res?.WorkOrderDetails?.notes : res?.notes);
+      // setWoData(!isConnected ? res?.WorkOrderDetails?.notes : res?.notes);
+      setWoData(res?.WorkOrderDetails?.notes);
       setNoteListforFilter(
-        !isConnected ? res?.WorkOrderDetails?.notes : res?.notes,
+        // !isConnected ? res?.WorkOrderDetails?.notes : res?.notes,
+        res?.WorkOrderDetails?.notes,
       );
-      setNoteList(!isConnected ? res?.WorkOrderDetails?.notes : res?.notes);
+      setNoteList(res?.WorkOrderDetails?.notes);
+      // setNoteList(!isConnected ? res?.WorkOrderDetails?.notes : res?.notes);
     }
     if (action === NoteDifferentiation.WOSTEPNOTE) {
       setWorkOrderWorkFlowId(route?.params?.work_order_workflow_id);
       setWorkOrderStepId(route?.params?.workorder_step_id);
       setNoteListforFilter(target);
       setNoteList(target);
+      // setInitialLoad(false);
     }
     setId(user);
     setPrevStatus(res?.WorkOrderDetails?.status);
@@ -137,10 +142,10 @@ const Notes = ({route, navigation}) => {
 
   useEffect(() => {
     setNotesSearchModalVisible(false);
-    if (!initialLoad || route?.params?.flag) {
-      getWorkOrdersDetails();
-      setInitialLoad(true);
-    }
+    // if (!initialLoad || route?.params?.flag) {
+    getWorkOrdersDetails();
+    // setInitialLoad(true);
+    // }
 
     if (isFocused) {
       getWorkOrdersDetails();
@@ -155,7 +160,7 @@ const Notes = ({route, navigation}) => {
     getWorkOrdersDetails,
     isFocused,
     route?.params?.flag,
-    initialLoad,
+    // initialLoad,
     navigation,
     selectedNoteId,
     route.params.isFocused,
@@ -190,6 +195,28 @@ const Notes = ({route, navigation}) => {
           </View>
 
           <TouchableOpacity
+            // onPress={() => {
+            //   SubNavigation({
+            //     to: ADDEDITNOTE,
+            //     params: {
+            //       sono: sono,
+            //       jobStatus: prevStatus,
+            //       interfacenumber: interfacenumber,
+            //       custNo: custNo,
+            //       customerName: customerName,
+            //       work_order_workflow_id: 0,
+            //       workorder_step_id: 0,
+            //       action: Strings.WORKORDERNOTE,
+            //       flag: true,
+            //       isDetailsNotes: true,
+            //       isWorkflowsAdd: true,
+            //       newFigmaScreens: true,
+            //       isdetailsDel: true,
+            //       handleDetailsSelectedNoteId: handleDetailsSelectedNoteId,
+            //     },
+            //     navigation: navigation,
+            //   });
+            // }}
             onPress={() => {
               SubNavigation({
                 to: ADDEDITNOTE,
@@ -199,6 +226,8 @@ const Notes = ({route, navigation}) => {
                   workorder_step_id,
                   flag: true,
                   action: action,
+                  isWorkflowsAdd: true,
+                  newFigmaScreens: true,
                 }, // Add flag: true to params
                 navigation: navigation,
               });
@@ -218,9 +247,9 @@ const Notes = ({route, navigation}) => {
             <Text numberOfLines={1} style={styles.workOrderText}>
               {`${Strings.WORKORDER3}${sono}`}
             </Text>
-            <Text numberOfLines={1} style={styles.custHeaderText}>
+            {/* <Text numberOfLines={1} style={styles.custHeaderText}>
               {`  • ${customerName}`}
-            </Text>
+            </Text> */}
           </View>
           <View>
             <Text style={[NotesStyles.jobStatusStyle, {color: getColor()}]}>

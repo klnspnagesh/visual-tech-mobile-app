@@ -38,6 +38,7 @@ export default {
   COMPANYID: 'Company ID',
   COMPANYID2: 'companyId',
   LOGIN_TIME_STAMP: 'LOGIN_TIME_STAMP',
+  TECH_ID: 'techid',
   ISCHECKED: 'isChecked',
   NINEPACK: 'ninepack',
   NONE: 'none',
@@ -53,11 +54,13 @@ export default {
   PLEASEFILLYOUREMAILBELOW: 'Please fill in your email below.',
   RESETPASSWORD: 'Reset Password',
   HI: 'hi',
+  CONTACTS: 'Contacts',
   JUSTAMOMENTWEARELOADINGYOURCONTENT:
     'Just a moment, we are loading your content',
   //............wolist.............//
   WORKORDERS: 'Work Orders',
   DATE: 'Date',
+  DATERANGE: 'Date Range',
   WORKORDERNAME: 'Work Order #',
   WORKFLOWS: 'Workflow (0)',
   LIBRARY2: 'Library (0)',
@@ -68,12 +71,13 @@ export default {
   THEREARENOWOTODISPLAY: 'There are no Work orders to display',
   DESCRIPTION:
     'This Work Order will be completed on an Ac uni located towards the back of the house',
-  WONUMBER: 'WO Number',
+  WONUMBER: 'Date',
   STATUS: 'Status',
   // ..............Details......//
 
   WORKFLOW: 'Workflows',
   LIBRARY: 'Library',
+  MEDIA: 'Media',
   MEDIACENTER2: 'Media Center',
   OPENLIBRARY: 'Open Library',
   CLOSE: 'Close',
@@ -125,9 +129,10 @@ export default {
   TAGNAME: 'Tag Name:',
   TAGCOLOR: 'Tag Color:',
   SAVE: 'Save',
-  CANCEL: 'Cancel',
+  SAVE_AND_UPLOAD: 'Save and Upload',
   WORKORDER3: 'Work Order #',
   SEARCHEQPT: 'Search Equipment  ',
+  SEARCHCUSTOMER: 'Type a name  or address.',
 
   // Add note......
   TITLEERROR: 'Title Should not be empty',
@@ -137,16 +142,20 @@ export default {
   NOTETITLE: 'Note Title ?',
   WORKORDER: 'Work Order #',
   NOTEDESC: ' Description',
+  NOTEDESCDETAIL: ' Please input Note',
   CREATED: 'Created : ',
   AREYOUSUREDELETE: '      Are you sure you want to delete',
-  NOTECONNOTBESAVEDDESC1: 'This note cannot be saved without entering both a',
-  NOTECONNOTBESAVEDDESC2:
-    'Description and a Title. Please enter both or discard',
+  NOTECONNOTBESAVEDDESC1: 'This note cannot be saved without entering',
+  NOTECONNOTBESAVEDDESC2: 'description. Please enter description or discard',
   NOTECONNOTBESAVEDDESC3: 'the note to continue.',
 
   ECONNOTBESAVEDDESC1: 'This euipment cannot be saved without entering all',
   ECONNOTBESAVEDDESC2: 'required fields. Please enter all or discard',
   ECONNOTBESAVEDDESC3: 'the equipment to continue.',
+
+  CHANGESHAVENOTSAVED:
+    'Changes have not been saved. Would you like to Continue? ',
+  CONTINUE: 'continue?',
 
   // IconS......
   ARROWBACK: 'arrow-back',
@@ -172,7 +181,7 @@ export default {
   FORWARDARROW: 'chevron-forward-outline',
   CIRCLEOUTLINE: 'checkmark-circle-outline',
   ARROWUP: 'chevron-up-outline',
-  WOTYPE: 'Work Order Type:',
+  WOTYPE: 'Work Order Type :',
   SERIAL: 'Serial #:',
   MODAL: 'Model #:',
   NAME: 'Name',
@@ -335,10 +344,12 @@ export default {
   EMAILADDRESS: 'Email Address  :',
   SECONDARYCONTACT: 'Secondary Contact',
 
-  NOTECANNOTBESAVED: 'Note Cannot be saved.',
+  NOTECANNOTBESAVED: 'Note cannot be saved.',
   ECANNOTBESAVED: 'Equipment Cannot be saved.',
   RETURNTONOTE: 'Return to Note',
   DISCARD: 'Discard',
+
+  DISCARDCHANGES: 'Discard Changes',
 
   SUCCESS: 'success',
   FAILTOGETDOC: 'Failed to get document details',
@@ -367,6 +378,13 @@ export default {
   EQUIPMENT_INFO: 'EQUIPMENT_INFO',
   EQUIPMENT_LIBRARY: 'EQUIPMENT_LIBRARY',
   EQUIPMENT_NOTES: 'EQUIPMENT_NOTES',
+  CREATE_WORKORDER: 'CreateWorkOrderScreen',
+  CURRENT_MEMBER: 'Current_Member',
+  CUSTOMER_EDIT: 'Customer_Edit',
+  CREATE_WORKORDER_UI: 'CreateWorkOrderUi',
+  ALL_CUSTOMERS: 'AllCustomers',
+  CUSTOMER_CONTACT: 'CustomerContact',
+  ALL_Techs: 'AllTechnicians',
   EQUIPMENT_WORKFLOWS: 'EQUIPMENT_WORKFLOWS',
   TOP_EQUIP_TABS_NAVIGATION: 'TOP_EQUIP_TABS_NAVIGATION',
   EmailFunctionality: 'Email Functionality need to be done',
@@ -400,10 +418,17 @@ export default {
   AUDIOSLASH: 'audio/',
   IMAGESLASH: 'image/',
   VIDEOSLASH: 'video/',
+
+  DATASYNCERROR:
+    'You are offline. The data has been modified but not synced to the database. Please refresh the data. Make sure you have a secure network connection otherwise it will upload once you reach a connection.',
+  CREATENEWWO: 'Create New Work Order',
+  WODESC: 'Select a workflow from below to duplicate a current work order.',
+  CREATE_WO: 'Create Work Order',
   UPARROW: 'chevron-up-outline',
   ACUNIT: 'Ac Unit',
   ASC: 'asc',
   DESC: 'desc',
+
   //PIN LOGIN
   PINLOGIN: 'Pin Login',
   DELETE: 'Delete',
@@ -428,4 +453,12 @@ export default {
   PHONENBR: 'PHONENBR',
   EMAILSTRING: 'EMAIL',
   PINMANAGER: 'PinManager',
+  CANCEL: 'Cancel',
+
+  //WorkOrder Media
+  MEDIA_FIRST_NAME: 'Please enter first name',
+  MEDIA_LAST_NAME: 'Please enter last name',
+  MEDIA_PHONE_NUMBER: 'Please enter phone number',
+  MEDIA_EMAIL: 'Please enter email',
+  SPONSOR: 'Sponsor',
 };

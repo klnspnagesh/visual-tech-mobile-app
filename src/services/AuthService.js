@@ -31,6 +31,7 @@ import Strings from '../utils/Strings';
 
 import db from '../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
+import moment from 'moment';
 
 export const loginAsync = async (username, password, companyId) => {
   const network = await InternetConnectionCheck();
@@ -159,41 +160,77 @@ async function findByUserName(userName, password) {
   }
 }
 
-export const workorderListAsync = async (userId, toDate, fromDate) => {
+export const workorderListAsync = async () => {
+  const date = new Date();
+
+  //const formattedToDate = moment(date, 'MM-DD-YYYY').format('MM-DD-YYYY');
+
+  const formattedToDate = moment(date, 'MM-DD-YYYY').format('MM-DD-YYYY');
+
+  const formattedFromDate = moment(date, 'MM-DD-YYYY').format('MM-DD-YYYY');
+
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-    if (!isConnected) {
-      const user = await getUserFromStorageAsync(Strings.EMPID);
-      const res = await fetchWoList(user, userId);
-      return res;
-    } else {
-      const token = await getUserFromStorageAsync(TOKEN);
-      const headers = {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `Bearer ${token}`,
-      };
-      let url = DEV_NINEPACK_URL + `/workorder/list/${userId}`;
+    const token = await getUserFromStorageAsync(TOKEN);
+    const headers = {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `Bearer ${token}`,
+    };
+    // let url = DEV_NINEPACK_URL + `/workorder/list/${userId}`;
+    let url = DEV_NINEPACK_URL + `/workorder/downLoadData`;
+    url += `?toDate=${formattedToDate}&fromDate=${formattedFromDate}`;
+    const response = await fetch(url, {
+      method: APIMETHODS.GET,
+      headers: headers,
+    });
 
-      if (toDate && fromDate) {
-        url += `?toDate=${toDate}&fromDate=${fromDate}`;
-      }
-
-      const response = await fetch(url, {
-        method: APIMETHODS.GET,
-        headers: headers,
-      });
-
-      if (!response.ok) {
-        throw new Error(Req_Failed_Status + response.status);
-      }
-      const responseJson = await response.json();
-      return responseJson;
+    if (!response.ok) {
+      throw new Error(Req_Failed_Status + response.status);
     }
+    const responseJson = await response.json();
+
+    return responseJson;
   } catch (error) {
     throw error;
   }
 };
+
+// export const workorderListAsync = async (userId, toDate, fromDate) => {
+//   try {
+//     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+//     if (!isConnected) {
+//       const user = await getUserFromStorageAsync(Strings.EMPID);
+//       const res = await fetchWoList(user, userId);
+//       return res;
+//     } else {
+//       const token = await getUserFromStorageAsync(TOKEN);
+//       const headers = {
+//         'Content-Type': CONTENT_TYPE,
+//         Accept: ACCEPT,
+//         Authorization: `Bearer ${token}`,
+//       };
+//       let url = DEV_NINEPACK_URL + `/workorder/list/${userId}`;
+
+//       if (toDate && fromDate) {
+//         url += `?toDate=${toDate}&fromDate=${fromDate}`;
+//       }
+
+//       const response = await fetch(url, {
+//         method: APIMETHODS.GET,
+//         headers: headers,
+//       });
+
+//       if (!response.ok) {
+//         throw new Error(Req_Failed_Status + response.status);
+//       }
+//       const responseJson = await response.json();
+//       return responseJson;
+//     }
+//   } catch (error) {
+//     throw error;
+//   }
+// };
 
 export const generateTokenAsync = async user => {
   const res = await RNFetchBlob.config({
@@ -479,4 +516,41 @@ export const deleteCoversation = async token => {
     })
     .catch(_err => {});
   return res;
+};
+
+export const downloadAttachmentsAsync = async requestData => {
+  const date = new Date();
+  try {
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+    const userId = requestData.techId;
+    const fromDate = requestData.fromDate;
+    const toDate = requestData.toDate;
+
+    const token = await getUserFromStorageAsync(TOKEN);
+    const headers = {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `Bearer ${token}`,
+    };
+
+    let url = DEV_NINEPACK_URL + `/attachment/technician/${userId}`; // TODO : WO should consider
+    url += `?toDate=${toDate}&fromDate=${fromDate}`;
+
+    const response = await fetch(url, {
+      method: APIMETHODS.GET,
+      headers: headers,
+    });
+
+    if (!response.ok) {
+      throw new Error(Req_Failed_Status + response.status);
+    }
+    const responseJson = await response.json();
+
+    // Store downloaded attachments in AsyncStorage
+
+    // configureBackgroundFetch(requestData);
+    return responseJson?.data;
+  } catch (error) {
+    throw error;
+  }
 };

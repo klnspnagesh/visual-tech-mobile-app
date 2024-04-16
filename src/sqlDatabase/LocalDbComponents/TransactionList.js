@@ -15,6 +15,7 @@ import {
   paddingValues,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
+import {TEXTPLAIN, WINDOWWIDTH} from '../../utils/constants';
 
 export default function TransactionList({item}) {
   const [DetailsExpanded, setDetailsExpanded] = React.useState(false);
@@ -56,6 +57,7 @@ export default function TransactionList({item}) {
                   <View
                     style={{
                       flexDirection: 'row',
+                      flexWrap: 'wrap',
                     }}>
                     <Text
                       style={{
@@ -77,6 +79,27 @@ export default function TransactionList({item}) {
                       }}>
                       {item.transaction_id}
                     </Text>
+
+                    {/* <Text
+                      style={{
+                        fontFamily: FontsFamily.SOFIAPROBOLD,
+                        fontSize: FontsValues.MEDIUM,
+                        color: Colors.grey12,
+                        paddingLeft: paddingValues.PADDING_5,
+                        marginTop: 1,
+                      }}>
+                      Transaction Data :
+                    </Text>
+                    <Text
+                      style={{
+                        fontFamily: FontsFamily.SOFIAPROBOLD,
+                        fontSize: FontsValues.MEDIUM,
+                        color: Colors.blue7,
+                        paddingLeft: paddingValues.PADDING_5,
+                        marginTop: 1,
+                      }}>
+                      {item.transaction_data}
+                    </Text> */}
                   </View>
                 </View>
                 <View
@@ -216,6 +239,35 @@ export default function TransactionList({item}) {
                   marginTop: 1,
                 }}>
                 {item.server_id}
+              </Text>
+            </View>
+            <View
+              style={{
+                flexDirection: 'row',
+              }}>
+              <Text
+                style={{
+                  fontFamily: FontsFamily.SOFIAPROBOLD,
+                  fontSize: FontsValues.MEDIUM,
+                  color: Colors.grey12,
+                  paddingLeft: paddingValues.PADDING_5,
+                  marginTop: 1,
+                }}>
+                Transaction Data :
+              </Text>
+            </View>
+            <View style={{justifyContent: 'center', alignItems: 'center'}}>
+              <Text
+                style={{
+                  width: 250,
+                  fontFamily: FontsFamily.SOFIAPROBOLD,
+                  fontSize: FontsValues.MEDIUM,
+                  color: Colors.blue7,
+                  // letterSpacing: 1,
+                  // paddingLeft: paddingValues.PADDING_5,
+                  marginTop: 1,
+                }}>
+                {item.transaction_data}
               </Text>
             </View>
           </View>

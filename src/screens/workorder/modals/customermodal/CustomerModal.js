@@ -10,28 +10,44 @@ import {
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {CustomerModalStyles} from './CustomerModalStyles';
-import {AttachmentDimensions, ModalPositions} from '../../../../utils/Values';
+import {
+  AttachmentDimensions,
+  FontsFamily,
+  ModalPositions,
+} from '../../../../utils/Values';
 import CustomText from '../../../../components/atoms/CustomText';
 import Strings from '../../../../utils/Strings';
 import {BOTTOM_TAB_NAVIGATION} from '../../../../utils/constants';
 const CustomerImg = '../../../../assets/Images/customerImg.png';
-const ForwardImg = '../../../../assets/Images/ForwardArrow.png';
-const CallImg = '../../../../assets/Images/Calling.png';
-const ChatImg = '../../../../assets/Images/chatImg.png';
-const LocationImg = '../../../../assets/Images/locationImg.png';
+const Close = '../../../../assets/Images/CloseOverlay.png';
+const CallImg = '../../../../assets/Images/Callimg.png';
+const ChatImg = '../../../../assets/Images/Chatbubbleimg.png';
+const logout = '../../../../assets/Images/logout.png';
 
-const CustomerModal = ({...props}) => {
+const CustomerModal = ({
+  closeCustomerModal,
+  custModalVisible,
+  // customerName,
+  // customerdesc,
+  // custNo,
+  // Phone,
+  // latitude,
+  // longitude,
+  // params,
+  custItem,
+}) => {
   const navigation = useNavigation();
+
   return (
     <View>
       <Modal
         animationType={ModalPositions.FADE}
         transparent={true}
         propagateSwipe={true}
-        visible={props.props3}>
+        visible={custModalVisible}>
         <TouchableOpacity
           style={CustomerModalStyles.mainView}
-          onPress={props.props}>
+          onPress={closeCustomerModal}>
           <View>
             <TouchableWithoutFeedback>
               <View style={CustomerModalStyles.viewAlign1}>
@@ -45,22 +61,14 @@ const CustomerModal = ({...props}) => {
                       />
                       <CustomText
                         txtStyle={CustomerModalStyles.ImageGallerytxt}
-                        text={props.customerName}
+                        text={custItem?.Customer?.name}
                       />
                     </View>
 
                     <View>
-                      <TouchableOpacity
-                        onPress={() => {
-                          navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
-                            screen: 'INFO_CUSTOMER',
-                            params: {
-                              ...props,
-                            },
-                          });
-                        }}>
+                      <TouchableOpacity onPress={closeCustomerModal}>
                         <Image
-                          source={require(ForwardImg)}
+                          source={require(Close)}
                           resizeMode={AttachmentDimensions.RESIZEMODE}
                           style={CustomerModalStyles.closeIcon}
                         />
@@ -68,23 +76,153 @@ const CustomerModal = ({...props}) => {
                     </View>
                   </View>
 
-                  {props.customerdesc && (
+                  {/* {customerdesc && (
                     <View>
                       <Text
                         numberOfLines={2}
                         style={CustomerModalStyles.custdescTxtStyle}>
-                        {props.customerdesc}
+                        {customerdesc}
                       </Text>
                     </View>
-                  )}
-                  <View></View>
+                  )} */}
 
                   <View>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        justifyContent: 'center',
+                      }}>
+                      <TouchableOpacity
+                        onPress={() => {
+                          Linking.openURL(`tel:${custItem.Customer.phone}`);
+                        }}>
+                        <View
+                          style={{
+                            height: 30,
+                            width: 70,
+                            borderWidth: 1,
+                            borderRadius: 6,
+                            borderColor: 'black',
+                            marginBottom: 8,
+                            flexDirection: 'row',
+                            marginRight: 10,
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            backgroundColor: '#E9EBEC',
+                          }}>
+                          <Text
+                            style={{
+                              textAlign: 'center',
+                              fontSize: 16,
+                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                            }}>
+                            call
+                          </Text>
+                          <Image
+                            source={require(CallImg)}
+                            style={{
+                              marginLeft: 7,
+                              height: 12,
+                              width: 12,
+                              marginTop: 3,
+                            }}
+                          />
+                        </View>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() =>
+                          navigation.navigate(BOTTOM_TAB_NAVIGATION, {
+                            screen: Strings.COMMUNICATION,
+                          })
+                        }>
+                        <View
+                          style={{
+                            height: 30,
+                            width: 100,
+                            borderWidth: 1,
+                            borderColor: 'black',
+                            marginBottom: 8,
+                            borderRadius: 6,
+                            flexDirection: 'row',
+                            marginRight: 10,
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            backgroundColor: '#E9EBEC',
+                          }}>
+                          <Text
+                            style={{
+                              textAlign: 'center',
+                              fontSize: 14,
+                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                            }}>
+                            Message
+                          </Text>
+                          <Image
+                            source={require(ChatImg)}
+                            style={{
+                              marginLeft: 7,
+                              height: 14,
+                              width: 14,
+                              marginTop: 2,
+                            }}
+                          />
+                        </View>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() => {
+                          closeCustomerModal;
+                          navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
+                            screen: 'INFO_CUSTOMER',
+                            closeCustomerModal,
+                            custModalVisible,
+                            custItem,
+                            // customerName,
+                            // customerdesc,
+                            // custNo,
+                            // Phone,
+                            // latitude,
+                            // longitude,
+                            // params: {
+                            //   params,
+                            // },
+                          });
+                        }}>
+                        <View
+                          style={{
+                            height: 30,
+                            width: 120,
+                            borderWidth: 1,
+                            borderRadius: 6,
+                            borderColor: 'black',
+                            marginBottom: 8,
+                            flexDirection: 'row',
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            backgroundColor: '#E9EBEC',
+                          }}>
+                          <Text
+                            style={{
+                              textAlign: 'center',
+                              fontSize: 14,
+                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                            }}>
+                            See customer
+                          </Text>
+                          <Image
+                            source={require(logout)}
+                            style={{marginLeft: 8}}
+                          />
+                        </View>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+
+                  {/* <View>
                     <View style={CustomerModalStyles.footerView}>
                       <TouchableOpacity
                         style={CustomerModalStyles.callView}
                         onPress={() => {
-                          Linking.openURL(`tel:${props.Phone}`);
+                          Linking.openURL(`tel:${Phone}`);
                         }}>
                         <Image
                           source={require(CallImg)}
@@ -117,7 +255,7 @@ const CustomerModal = ({...props}) => {
                       <TouchableOpacity
                         onPress={() =>
                           Linking.openURL(
-                            `google.navigation:q=${props.latitude}+${props.longitude}`,
+                            `google.navigation:q=${latitude}+${longitude}`,
                           )
                         }
                         style={CustomerModalStyles.locationViewStyle}>
@@ -132,7 +270,7 @@ const CustomerModal = ({...props}) => {
                         />
                       </TouchableOpacity>
                     </View>
-                  </View>
+                  </View> */}
                 </View>
               </View>
             </TouchableWithoutFeedback>

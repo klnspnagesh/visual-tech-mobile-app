@@ -11,6 +11,8 @@ const WorkorderList = ({
   navigation,
   loadMoreData,
   selectedStatus,
+  isRefreshing,
+  onRefresh,
 }) => {
   const filteredWorkOrders =
     selectedStatus && selectedStatus?.length
@@ -26,6 +28,8 @@ const WorkorderList = ({
           initialNumToRender={5}
           onEndReached={loadMoreData}
           onEndReachedThreshold={0.1}
+          refreshing={isRefreshing}
+          onRefresh={onRefresh}
           renderItem={({item}) => {
             if (!item) {
               return null;

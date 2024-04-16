@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect, useState} from 'react';
 import {View, Text, TouchableOpacity, Image} from 'react-native';
 import EquipmentStyles from '../EquipmentStyles';
 import Strings from '../../../utils/Strings';
@@ -12,13 +12,19 @@ import Colors from '../../../utils/Colors';
 import ColorModal from '../../workorderdetails/ColorModal';
 import WoListAttachments from '../../workorder/workorder/WoListAttachments';
 import {useNavigation} from '@react-navigation/native';
-const EquipmentCard = ({item, index, woId, uId, route}) => {
+import CommonEquipObj from '../CommonEquipObj';
+import {equipement_type} from '../../../utils/constants';
+import {getEquiptagDetails} from '../../../sqlDatabase/LocalDbComponents/DbTags';
+import AddMemoryBoardNote from '../../memoryBoard/AddMemoryBoardNote';
+import {findByRecordeRcentViewExists} from '../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
+const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
   const newBuildRoute = route?.params?.params?.route
     ? route?.params?.params?.route
     : route?.params;
+  const eqItem = CommonEquipObj(item);
   const navigation = useNavigation();
   const [tagViewExpanded, settagViewExpanded] = React.useState(false);
-  const [tagsArr, setTagsArr] = React.useState(item?.tags);
+  const [tagsArr, setTagsArr] = React.useState([]);
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
     React.useState(false);
   const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
@@ -29,11 +35,38 @@ const EquipmentCard = ({item, index, woId, uId, route}) => {
   const [equipmentId, setEquipmentId] = React.useState('');
   const [serviceId, setServiceId] = React.useState('');
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
+  const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] =
+    useState(false);
 
+  const [cardViewExpanded, setcardViewExpanded] = React.useState(true);
+  const [eqID, setEqID] = useState(null);
+  const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
   const handlerLongClick = tag => {
     setDeleteTagModalVisible(true);
     SetDeleteTag(tag);
   };
+
+  const getEquipmentTags = React.useCallback(async () => {
+    const TagsList = await getEquiptagDetails(
+      item?.work_order_id,
+      item?.equipment_id,
+    );
+
+    const renameTagArr = TagsList?.map(item => ({
+      color: item?.color,
+      equipment_id: item?.equipment_id,
+      id: item?.tag_id,
+      name: item?.tag_data,
+      work_order_id: item?.work_order_id,
+      workflow_id: item?.workflow_id,
+      workorder_workflow: item?.workorder_workflow_id || 0,
+    }));
+    setTagsArr(renameTagArr);
+  }, [item]);
+
+  React.useEffect(() => {
+    getEquipmentTags();
+  }, [getEquipmentTags]);
 
   function chunkArray(arr, size) {
     const chunkedArr = [];
@@ -49,6 +82,7 @@ const EquipmentCard = ({item, index, woId, uId, route}) => {
   const tagUpdated = value => {
     const updateTagArr = tagsArr.filter(it => it.id !== value.id);
     setTagsArr(updateTagArr);
+    setcardViewExpanded(true);
   };
   const handlerClick = tag => {
     setTagNameModalVisible(true);
@@ -64,6 +98,18 @@ const EquipmentCard = ({item, index, woId, uId, route}) => {
     setServiceId('');
     setEquipmentId('');
   };
+
+  React.useEffect(() => {
+    const checkMemoryBoard = async () => {
+      const flag = await findByRecordeRcentViewExists(
+        10,
+        item?.equipment_id,
+        30,
+      );
+      setIsInMemoryBoard(flag);
+    };
+    checkMemoryBoard();
+  }, [item?.equipment_id]);
   return (
     <View style={EquipmentStyles.equipView}>
       <TouchableOpacity
@@ -77,18 +123,45 @@ const EquipmentCard = ({item, index, woId, uId, route}) => {
               id: uId,
               route: newBuildRoute,
               equipObj: item,
+              editable: false,
               sono: woId,
+              mBoardProps,
             },
           });
         }}>
         <View key={index} style={EquipmentStyles.eqCardStyles}>
           <View style={EquipmentStyles.eqptMainView}>
-            <View>
-              <Text numberofLines={1} style={EquipmentStyles.EqHeaderText}>
-                {item?.equipment_type}
-              </Text>
-            </View>
+            <TouchableOpacity
+              onPress={() => setcardViewExpanded(!cardViewExpanded)}>
+              <View>
+                <Text numberofLines={1} style={EquipmentStyles.EqHeaderText}>
+                  {eqItem?.name}
+                </Text>
+              </View>
+            </TouchableOpacity>
             <View style={EquipmentStyles.srNoView}>
+              {isInMemoryBoard ? (
+                <View style={EquipmentStyles.memoView}>
+                  <Image
+                    source={require('../../../assets/Images/MBoardBlue.png')}
+                    style={EquipmentStyles.memoImg}
+                  />
+                </View>
+              ) : (
+                <TouchableOpacity
+                  onPress={() => {
+                    setAddMemoryBoardModalVisible(true);
+                    setEqID(item?.equipment_id);
+                  }}>
+                  <View style={EquipmentStyles.memoView}>
+                    <Image
+                      source={require('../../../assets/Images/MBoardimg.png')}
+                      style={EquipmentStyles.memoImg}
+                    />
+                  </View>
+                </TouchableOpacity>
+              )}
+
               <TouchableOpacity
                 onPress={() => {
                   setColorModalVisible(true);
@@ -96,7 +169,7 @@ const EquipmentCard = ({item, index, woId, uId, route}) => {
                   setEquipmentId(item?.equipment_id);
                 }}>
                 <View style={EquipmentStyles.tagImgView}>
-                  <Text style={EquipmentStyles.tagImgTxt}>{Strings.TAGS}</Text>
+                  <Text style={EquipmentStyles.tagImgTxt}>Tag</Text>
                   <Image
                     source={require('../../../assets/Images/addround.png')}
                     style={EquipmentStyles.addImgWhite}
@@ -105,71 +178,75 @@ const EquipmentCard = ({item, index, woId, uId, route}) => {
               </TouchableOpacity>
             </View>
           </View>
-
-          <View>
+          <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+            <View style={EquipmentStyles.modelView}>
+              <Text style={EquipmentStyles.modelText}>Model No # :</Text>
+              <Text numberOfLines={1} style={EquipmentStyles.modelTextVal}>
+                {eqItem?.model_number}
+              </Text>
+            </View>
             <View style={EquipmentStyles.eqSnoView}>
               <Text style={EquipmentStyles.serNoText}>Serial No # :</Text>
-              <Text style={EquipmentStyles.serNoValText}>
-                {item?.serial_number}
-              </Text>
-            </View>
-            <View style={EquipmentStyles.modelView}>
-              <Text style={EquipmentStyles.modelText}>Modal No # :</Text>
-              <Text style={EquipmentStyles.modelTextVal}>
-                {item?.model_number}
+              <Text numberOfLines={1} style={EquipmentStyles.serNoValText}>
+                {eqItem?.serial_number}
               </Text>
             </View>
           </View>
 
-          <View style={Workorderstyles.tagView}>
-            {tagsArr?.slice(0, 4).map((it, index2) => (
-              <TagItems
-                key={it.id}
-                it={it}
-                item={item}
-                handlerClick={handlerClick}
-                handlerLongClick={handlerLongClick}
-                isEquipmentTag={true}
-              />
-            ))}
-            {tagsArr?.length > 4 && !tagViewExpanded && (
-              <TouchableOpacity onPress={() => settagViewExpanded(true)}>
-                <Image
-                  source={require('../../../assets/Images/elipsehorizontal.png')}
-                  style={Workorderstyles.threedots}
-                />
-              </TouchableOpacity>
-            )}
-          </View>
-
-          {tagViewExpanded && tagsArr?.length > 1 && (
-            <View style={Workorderstyles.tagSecondView}>
-              {chunkArray(tagsArr?.slice(4), 4).map((chunk, rowIndex) => (
-                <View key={rowIndex} style={Workorderstyles.threeIconsRow}>
-                  {chunk.map(it => (
-                    <TagItems
-                      key={it.id}
-                      it={it}
-                      item={item}
-                      handlerClick={handlerClick}
-                      handlerLongClick={handlerLongClick}
+          {cardViewExpanded === true && (
+            <View>
+              <View style={Workorderstyles.tagView}>
+                {tagsArr?.slice(0, 4).map((it, index2) => (
+                  <TagItems
+                    key={it.id}
+                    it={it}
+                    item={item}
+                    handlerClick={handlerClick}
+                    handlerLongClick={handlerLongClick}
+                    isEquipmentTag={true}
+                  />
+                ))}
+                {tagsArr?.length > 4 && !tagViewExpanded && (
+                  <TouchableOpacity onPress={() => settagViewExpanded(true)}>
+                    <Image
+                      source={require('../../../assets/Images/elipsehorizontal.png')}
+                      style={Workorderstyles.threedots}
                     />
+                  </TouchableOpacity>
+                )}
+              </View>
+
+              {tagViewExpanded && tagsArr?.length > 1 && (
+                <View style={Workorderstyles.tagSecondView}>
+                  {chunkArray(tagsArr?.slice(4), 4).map((chunk, rowIndex) => (
+                    <View key={rowIndex} style={Workorderstyles.threeIconsRow}>
+                      {chunk.map(it => (
+                        <TagItems
+                          key={it.id}
+                          it={it}
+                          item={item}
+                          handlerClick={handlerClick}
+                          handlerLongClick={handlerLongClick}
+                        />
+                      ))}
+                      {rowIndex ===
+                        chunkArray(tagsArr?.slice(4), 4).length - 1 && (
+                        <TouchableOpacity
+                          onPress={() => settagViewExpanded(false)}>
+                          <Icon
+                            name="chevron-up-outline"
+                            size={IconSizes.MEDIUM}
+                            color={Colors.black2}
+                            style={Workorderstyles.ChevronupIcon}
+                          />
+                        </TouchableOpacity>
+                      )}
+                    </View>
                   ))}
-                  {rowIndex === chunkArray(tagsArr?.slice(4), 4).length - 1 && (
-                    <TouchableOpacity onPress={() => settagViewExpanded(false)}>
-                      <Icon
-                        name="chevron-up-outline"
-                        size={IconSizes.MEDIUM}
-                        color={Colors.black2}
-                        style={Workorderstyles.ChevronupIcon}
-                      />
-                    </TouchableOpacity>
-                  )}
                 </View>
-              ))}
+              )}
             </View>
           )}
-
           <View style={Workorderstyles.imagesView}>
             <View style={Workorderstyles.apiImage}>
               {item?.attachment?.slice(0, 6).map((it, index2) => (
@@ -258,6 +335,17 @@ const EquipmentCard = ({item, index, woId, uId, route}) => {
             navigation={navigation}
             tagfullname={TagFullName}
             workordernum={Wonum}
+          />
+
+          <AddMemoryBoardNote
+            ModalVisible={() => setAddMemoryBoardModalVisible(false)}
+            handleModal={AddMemoryBoardModalVisible}
+            navigation={navigation}
+            mBoardProps={{
+              sono: eqID,
+            }}
+            equipment={true}
+            setIsInMemoryBoardState={() => setIsInMemoryBoard(true)}
           />
         </View>
       </TouchableOpacity>

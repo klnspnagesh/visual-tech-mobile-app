@@ -11,35 +11,32 @@ import {
   alignProps,
   ToggleSwitchPositions,
 } from '../../../utils/Values';
-import { WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
-
+import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 
 export const NoteCannotBeSavedModalStyles = StyleSheet.create({
   mainView: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    backgroundColor:Colors.modalbgColor,
+    backgroundColor: Colors.modalbgColor,
   },
-  fisrtView: {flexDirection: FlexProps.DIRECTIONROW},
+  fisrtView: {
+    flex: 1,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: 'space-between',
+  },
   modalView: {
     margin: 20,
     backgroundColor: Colors.white,
     marginTop: 10,
     shadowColor: Colors.shadow,
-    height: (WINDOWHEIGHT * 23) / 100,
-    width: (WINDOWWIDTH * 95) / 100,
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
+    height: (WINDOWHEIGHT * 20) / 100,
+    width: (WINDOWWIDTH * 90) / 100,
     elevation: 5,
-    borderRadius: 3,
+    borderRadius: 8,
   },
   ImageGalleryView: {
-    padding:paddingValues.PADDING_5,
+    padding: paddingValues.PADDING_5,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
@@ -48,32 +45,30 @@ export const NoteCannotBeSavedModalStyles = StyleSheet.create({
     paddingHorizontal: 10,
     color: Colors.black3,
     fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    textAlign:alignProps.ITEMSCENTER,
+
+    textAlign: alignProps.ITEMSCENTER,
   },
   custdescTxtStyle2: {
     letterSpacing: LettersSpacing.NORMAL,
     paddingHorizontal: 10,
     color: Colors.black3,
     fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    textAlign:alignProps.ITEMSCENTER,
+    textAlign: alignProps.ITEMSCENTER,
   },
   custdescTxtStyle3: {
     letterSpacing: LettersSpacing.NORMAL,
     paddingHorizontal: 10,
     color: Colors.black3,
     fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    textAlign:alignProps.ITEMSCENTER,
+    textAlign: alignProps.ITEMSCENTER,
   },
   ImageGallerytxt: {
     paddingHorizontal: 3,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize:FontsValues.MEDIUM,
+    fontSize: FontsValues.MEDIUM,
     marginLeft: 5,
-    marginBottom:3,
+    marginBottom: 3,
   },
   closeIcon: {
     height: 20,
@@ -89,16 +84,16 @@ export const NoteCannotBeSavedModalStyles = StyleSheet.create({
     width: 40,
     marginTop: 2,
   },
-  footerView:{
+  footerView: {
     width: '100%',
     height: 35,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignItems: alignProps.ITEMSCENTER,
     position: ToggleSwitchPositions.ABSOLUTE,
-    top:15,
+    top: 15,
   },
-  callView:{
+  callView: {
     flexDirection: FlexProps.DIRECTIONROW,
     borderColor: Colors.iconColor,
     borderTopWidth: 1,
@@ -108,15 +103,15 @@ export const NoteCannotBeSavedModalStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
-  calltxtStyle:{
+  calltxtStyle: {
     fontSize: FontsValues.SEMISMALL,
     color: Colors.black3,
     marginLeft: 5,
     lineHeight: 18,
-    fontFamily:FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: LettersSpacing.NORMAL,
   },
-  chatViewStyle:{
+  chatViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
     borderColor: Colors.iconColor,
     borderTopWidth: 1,
@@ -125,15 +120,15 @@ export const NoteCannotBeSavedModalStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
-  chatTxtStyle:{
+  chatTxtStyle: {
     fontSize: FontsValues.SEMISMALL,
     color: Colors.black3,
     marginLeft: 5,
     lineHeight: 18,
-    fontFamily:FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: LettersSpacing.NORMAL,
   },
-  locationViewStyle:{
+  locationViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
     borderColor: Colors.iconColor,
     borderTopWidth: 1,
@@ -143,12 +138,12 @@ export const NoteCannotBeSavedModalStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
-  locationTxtStyle:{
+  locationTxtStyle: {
     fontSize: FontsValues.SEMISMALL,
     color: Colors.black3,
     marginLeft: 5,
     lineHeight: 18,
-    fontFamily:FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: LettersSpacing.NORMAL,
   },
   iconTop: {marginTop: 15},
@@ -156,7 +151,7 @@ export const NoteCannotBeSavedModalStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
   },
-  buttonReturn:{
+  buttonReturn: {
     flexDirection: FlexProps.DIRECTIONROW,
     height: 40,
     width: 155,
@@ -167,15 +162,15 @@ export const NoteCannotBeSavedModalStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.INBLACK,
   },
-  buttonReturnText:{
-    marginBottom: 4,
+  buttonReturnText: {
+    marginBottom: 3,
     marginRight: 5,
     marginLeft: 10,
     letterSpacing: LettersSpacing.EMSMALLWide,
     fontSize: FontsValues.SMALLSEMI,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
-    textAlign:alignProps.ITEMSCENTER,
+    textAlign: alignProps.ITEMSCENTER,
   },
   icon1: {marginRight: 10, color: Colors.black3},
   buttonDiscard: {
@@ -189,8 +184,8 @@ export const NoteCannotBeSavedModalStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.INBLACK,
   },
-  buttonDiscardText:{
-    marginBottom: 2,
+  buttonDiscardText: {
+    marginBottom: 1,
     marginRight: 5,
     letterSpacing: LettersSpacing.EMSMALLWide,
     fontSize: FontsValues.SMALLSEMI,
@@ -198,5 +193,5 @@ export const NoteCannotBeSavedModalStyles = StyleSheet.create({
     color: Colors.black3,
     textAlign: alignProps.ITEMSCENTER,
   },
-  icon2: {marginRight: 5, color: Colors.black3},
+  icon2: {marginRight: 5, color: Colors.black3, marginBottom: 2},
 });

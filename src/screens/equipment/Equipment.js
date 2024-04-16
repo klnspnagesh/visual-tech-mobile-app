@@ -17,8 +17,14 @@ import TagNameModal from '../workorder/modals/tagdeletemodal/TagNameModal';
 import EquipmentCard from './components/EquipmentCard';
 
 import EquipmentFilters from './components/filters/EquipmentFilters';
+import {useFocusEffect} from '@react-navigation/native';
 const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
-  const {woId, custId} = route.params;
+  const woId = route?.params?.custId
+    ? route?.params.woId
+    : route?.params?.custItem?.id;
+  const custId = route?.params?.custId
+    ? route?.params.custId
+    : route?.params?.custNo;
 
   const [WoData, setWoData] = useState(null);
   const [workOrderList, setWorkOrderList] = React.useState([]);
@@ -91,13 +97,19 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
     setEquipmentId('');
     setWorkflowId('');
   };
-  useEffect(() => {
-    setServiceId('');
-    setEquipmentId('');
-    setWorkflowId('');
-    setSearch('');
-    getWorkOrdersDetails();
-  }, [getWorkOrdersDetails]);
+  useFocusEffect(
+    React.useCallback(() => {
+      setServiceId('');
+      setEquipmentId('');
+      setWorkflowId('');
+      setSearch('');
+      getWorkOrdersDetails();
+
+      return () => {
+        // Cleanup code here (if necessary)
+      };
+    }, [getWorkOrdersDetails]),
+  );
 
   const handlerLongClick = tag => {
     setDeleteTagModalVisible(true);
@@ -180,6 +192,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
             isIconVisible={true}
           />
         </View>
+
         {loading ? (
           <Loader />
         ) : (

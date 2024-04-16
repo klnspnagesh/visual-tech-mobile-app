@@ -1,14 +1,21 @@
 import React, {useCallback, useEffect, useState} from 'react';
-import {SafeAreaView, BackHandler} from 'react-native';
+import {SafeAreaView, BackHandler, Alert} from 'react-native';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Header from '../../components/molecules/Header';
 import Filters from '../workorder/filters/Filters';
 import WorkorderList from '../workorder/workorder/WorkorderList';
 import Search from './search/Search';
-import {workorderListAsync} from '../../services/AuthService';
+import {
+  downloadAttachmentsAsync,
+  workorderListAsync,
+} from '../../services/AuthService';
 import StatusOptionModal from '../workorder/modals/statusoptionmodal/StatusOptionModal';
-import Loader from '../../utils/Loader';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import {useFocusEffect, useIsFocused} from '@react-navigation/native';
+// import Loader from '../../utils/Loader';
+import {
+  getUserFromStorageAsync,
+  saveUserInLocalStorageAsync,
+} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
 import moment from 'moment';
@@ -20,11 +27,17 @@ import {
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
-import {useIsFocused} from '@react-navigation/native';
+// import {useIsFocused} from '@react-navigation/native';
 import NetInfo from '@react-native-community/netinfo';
 import SelectDateModal from './workorder/modals/SelectDateModal';
 import {CreateEquipPage_values, DAYS, FilterDate} from '../../utils/constants';
+import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../components/FontSizeContext';
+import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
+import {fetchWoList} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
+import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
+import {insertAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 
 const Workorder = ({navigation, route}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -40,6 +53,7 @@ const Workorder = ({navigation, route}) => {
   const isFocused = useIsFocused();
   const [selectDateModalVisible, setSelectDateModalVisible] =
     React.useState(false);
+  const [isRefreshing, setisRefreshing] = React.useState(false);
 
   const [start, setStart] = React.useState(
     moment().subtract(7, DAYS).format(FilterDate),
@@ -51,16 +65,16 @@ const Workorder = ({navigation, route}) => {
     setSelectDateModalVisible(false);
   };
 
-  React.useEffect(() => {
-    const backAction = () => {
-      return true;
-    };
-    const backHandler = BackHandler.addEventListener(
-      CreateEquipPage_values.hardwareBackPress,
-      backAction,
-    );
-    return () => backHandler.remove();
-  }, []);
+  // React.useEffect(() => {
+  //   const backAction = () => {
+  //     return true;
+  //   };
+  //   const backHandler = BackHandler.addEventListener(
+  //     CreateEquipPage_values.hardwareBackPress,
+  //     backAction,
+  //   );
+  //   return () => backHandler.remove();
+  // }, []);
 
   NetInfo.fetch().then(state => {
     setinternetConnection(state.isConnected);
@@ -69,7 +83,7 @@ const Workorder = ({navigation, route}) => {
   const searchFilterFunction = text => {
     const lowercaseText = text.toLowerCase();
     const searchResults = text
-      ? [...woListforFilter].filter(
+      ? [...woListforFilter.WorkOrderList].filter(
           item =>
             item?.id?.toString().toLowerCase().includes(lowercaseText) ||
             item?.description?.toLowerCase().includes(lowercaseText) ||
@@ -77,34 +91,22 @@ const Workorder = ({navigation, route}) => {
               tag.name?.toLowerCase().includes(lowercaseText),
             ),
         )
-      : woListforFilter;
+      : woListforFilter.WorkOrderList;
     setWorkOrderList(searchResults);
     setSearch(text);
   };
 
   const getWorkOrdersList = useCallback(async () => {
     setLoading(true);
-    if (internetConnection) {
-      const EWDateL = await getUserFromStorageAsync(Strings.EWWWDATE);
-      const LSDateL = await getUserFromStorageAsync(Strings.LASTDATE);
-      filterWorkOrdersByDateRange(
-        EWDateL ? EWDateL : start,
-        LSDateL ? LSDateL : end,
-      );
-      // await removeUserFromStorageAsync('preAuthTracker');
-    } else {
-      const user = await getUserFromStorageAsync(Strings.EMPID);
-      const res = await workorderListAsync(user, end, start);
-      setWorkOrderList(res.WorkOrderList);
+    filterWorkOrdersByDateRange();
+  }, [filterWorkOrdersByDateRange]);
 
-      setLoading(false);
-    }
-  }, [end, filterWorkOrdersByDateRange, internetConnection, start]);
-
-  useEffect(() => {
-    setSearch('');
-    getWorkOrdersList();
-  }, [getWorkOrdersList, isFocused]);
+  useFocusEffect(
+    React.useCallback(() => {
+      setSearch('');
+      getWorkOrdersList();
+    }, [getWorkOrdersList]),
+  );
 
   const sortList = typeofSort => {
     const sortedWList = [...workOrderList].sort(function (a, b) {
@@ -121,71 +123,109 @@ const Workorder = ({navigation, route}) => {
     setSelectDateModalVisible(!selectDateModalVisible);
   };
 
-  const hadleStatus = () => {
-    setStausModal(true);
-  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const filterWorkOrdersByDateRange = useCallback(async () => {
+    setLoading(true);
+    try {
+      const user = await getUserFromStorageAsync(Strings.EMPID);
 
-  const handleWOListByStatus = async status => {
-    setSelectedStatus(status);
-    setWOStatusList(status, () => {
-      filterWorkOrdersByDateRange(start, end);
-    });
-    let workOrderArr = [];
-    const user = await getUserFromStorageAsync(Strings.EMPID);
-    if (status.length > 0) {
-      if (start && end) {
-        const res = await workorderListAsync(user, end, start);
-        workOrderArr = res.WorkOrderList;
-      } else {
-        workOrderArr = [...workOrderList];
+      const downloadcount = await getUserFromStorageAsync('DownloadCount');
+      const network = await InternetConnectionCheck();
+
+      if (network && (downloadcount < 1 || downloadcount === undefined)) {
+        const res = await workorderListAsync();
+
+        await insertOrReplaceBulkObjects(res.data);
+        const date = new Date();
+        const formattedToDate = moment(date, 'MM-DD-YYYY').format('MM-DD-YYYY');
+        const formattedFromDate = moment(date, 'MM-DD-YYYY').format(
+          'MM-DD-YYYY',
+        );
+        const attachmentsInfo = [
+          // { techId: user,wono: 0, fromDate: formattedToDate, toDate: formattedFromDate },
+          {
+            techId: user,
+            wono: 0,
+            fromDate: formattedToDate,
+            toDate: formattedFromDate,
+          },
+          // Add more attachment info as needed
+        ];
+        await processDownLoadAttachments(attachmentsInfo);
       }
-      const WoListByStatus = workOrderArr.filter(item =>
-        status.includes(item.status),
-      );
-      setWorkOrderList(WoListByStatus);
-    } else {
-      setWorkOrderList(woListforFilter);
+      const techId = await getUserFromStorageAsync(Strings.TECH_ID);
+      const Wores = await fetchWoList(techId);
+      setWorkOrderList(Wores.WorkOrderList);
+      if (Wores.WorkOrderList.length > 0) {
+        await saveUserInLocalStorageAsync(1, 'DownloadCount');
+      }
+      setWoListforFilter(Wores);
+    } catch (error) {
+    } finally {
+      setLoading(false);
+    }
+  });
+
+  const processDownLoadAttachments = async inputList => {
+    // Example usage: Add tasks to the global queue
+    for (const input of inputList) {
+      try {
+        // Download attachment
+        const attachments = await downloadAttachmentsAsync(input);
+        const conpanyId = await getUserFromStorageAsync('companyId');
+
+        for (const attachment of attachments) {
+          for (const operation of attachment) {
+            // Perform operations on each attachment
+            // For example:
+            // const result = await performOperation(operation, attachment);
+            const localfileattachmentsthumbnail =
+              await storeLocalDeviceAttachments(
+                operation.filename,
+                operation.thumbnail_content,
+              );
+            const localfileattachmentsoriginal =
+              await storeLocalDeviceAttachments(
+                'original_' + operation.filename,
+                operation.content,
+              );
+
+            const attachmentsUpload = await insertAttachment(
+              operation,
+              localfileattachmentsthumbnail,
+              localfileattachmentsoriginal,
+            );
+          }
+          // Write the file to external storage, if not already exists
+        }
+      } catch (error) {
+        console.error(
+          'downloadAttachmentsAsync::res',
+          'Error downloading attachment:',
+          error,
+        );
+      }
     }
   };
+  // React.useEffect(() => {
+  //   (async () => {
+  //     try {
+  //       let getSelectedStatus = await getUserFromStorageAsync(
+  //         Strings.SET_SELECTED_STATUS,
+  //       );
+  //       setSelectedStatus(getSelectedStatus);
+  //     } catch (error) {}
+  //   })();
+  // }, [isFocused]);
 
-  const filterWorkOrdersByDateRange = useCallback(
-    async (startDate, endDate) => {
-      if (startDate === null && endDate === null) {
-        getWorkOrdersList();
-      } else {
-        setStart(startDate);
-        setEnd(endDate);
-        setLoading(true);
-        const user = await getUserFromStorageAsync(Strings.EMPID);
-        const res = await workorderListAsync(user, endDate, startDate);
-        const sorted = res.WorkOrderList?.sort((a, b) => b?.id - a?.id);
-        if (wOStatusList.length > 0) {
-          const WoListByStatus = res.WorkOrderList.filter(item =>
-            wOStatusList.includes(item.status),
-          );
-          setWorkOrderList(WoListByStatus);
-        } else {
-          setWorkOrderList(sorted);
-        }
-        setWoListforFilter(sorted);
-        setLoading(false);
-      }
-    },
+  const onRefresh = async (startDate, endDate) => {
+    setisRefreshing(true);
+    filterWorkOrdersByDateRange(startDate, endDate);
+    // const techId = await getUserFromStorageAsync(Strings.TECH_ID);
+    // // const Wores = await fetchWoList(techId);
 
-    [getWorkOrdersList, wOStatusList],
-  );
-
-  React.useEffect(() => {
-    (async () => {
-      try {
-        let getSelectedStatus = await getUserFromStorageAsync(
-          Strings.SET_SELECTED_STATUS,
-        );
-        setSelectedStatus(getSelectedStatus);
-      } catch (error) {}
-    })();
-  }, [isFocused]);
-
+    setisRefreshing(false);
+  };
   return (
     <SafeAreaView style={Workorderstyles.mainView}>
       <Header
@@ -198,11 +238,11 @@ const Workorder = ({navigation, route}) => {
         navigation={navigation}
         loading={loading}
       />
-      <Filters
+      {/* <Filters
         handleWOnumberfilter={handleWOFilter}
         handleWODatefilter={hideDatePicker}
         handleStatusFilter={hadleStatus}
-      />
+      /> */}
       <Search
         onChangeText={text => searchFilterFunction(text)}
         placeholder={Strings.SEARCH}
@@ -221,11 +261,14 @@ const Workorder = ({navigation, route}) => {
           params={route.params}
           navigation={navigation}
           selectedStatus={selectedStatus}
+          isRefreshing={isRefreshing}
+          onRefresh={onRefresh}
         />
       ) : (
-        <Loader />
+        // <Loader/>
+        <WorkOrderSkeleton />
       )}
-      <SelectDateModal
+      {/* <SelectDateModal
         props={() => setSelectDateModalVisible(false)}
         props3={selectDateModalVisible}
         handleSelectedDates={handleSelectedDates}
@@ -236,7 +279,7 @@ const Workorder = ({navigation, route}) => {
         closeModal={() => setStausModal(false)}
         handleWOListByStatus={handleWOListByStatus}
         isFocused={isFocused}
-      />
+      /> */}
     </SafeAreaView>
   );
 };

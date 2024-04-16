@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
   StyleSheet,
+  Image,
 } from 'react-native';
 import {DetailModalStyles} from './DetailModalStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -25,6 +26,7 @@ import {SubNavigation} from '../../../navigation/SubNavigation';
 import {TAGSEARCH, SUPPORT_CHATS} from '../../../utils/constants';
 
 import CustomIcon from '../../../components/atoms/CustomIcon';
+import WoStatusUpdateModal from '../../workflow/WorkFlowModals/WoStatusUpdateModal';
 const GlobalSearchIcon = '../../../assets/Images/GlobalSearch.png';
 
 const DetailHeaderModal = ({
@@ -34,19 +36,27 @@ const DetailHeaderModal = ({
   route,
   isFocused,
   isSearch,
+  handleNewStatusPush,
 }) => {
   const [CustomerModalVisible, setCustomerModalVisible] = React.useState(false);
   const [custName, setCustName] = React.useState('');
   const [custId, setCustId] = React.useState('');
   const [custDesc, setCustDesc] = React.useState('');
+  const [workFlowStatusModalVisible, setWorkFlowStatusModalVisible] =
+    React.useState(false);
   // Convert route into item
   const item = {
     id: route?.sono,
     Customer: {id: route?.custNo},
   };
-  React.useEffect(() => {
-    setCustomerModalVisible(false);
-  }, [isFocused]);
+
+  const handleUpdateStatus = () => {
+    setWorkFlowStatusModalVisible();
+    handleWorkFlowHeaderModal();
+  };
+  // React.useEffect(() => {
+  //   setCustomerModalVisible(false);
+  // }, [isFocused]);
   return (
     <View>
       <Modal
@@ -61,25 +71,37 @@ const DetailHeaderModal = ({
             <TouchableWithoutFeedback
               style={DetailModalStyles.wfHeadermodalView}>
               <View style={DetailModalStyles.wfHeadermodalView}>
-                <TouchableOpacity
-                  onPress={() => {
+                <TouchableOpacity onPress={handleUpdateStatus}>
+                  {/* onPress={() => {
                     SubNavigation({
                       to: SUPPORT_CHATS,
                       params: '',
                       navigation: navigation,
                     });
-                  }}>
+                  }}> */}
                   <View style={DetailModalStyles.headerModal}>
-                    <Icon
+                    <Image
+                      source={require('../../../assets/Images/update.png')}
+                      style={{
+                        // marginTop: 10,
+                        marginLeft: 3,
+                        width: 20,
+                        height: 20,
+                        resizeMode: AttachmentDimensions.RESIZEMODE,
+                      }}
+                    />
+                    {/* <Icon
                       name={IconNames.MDCHATBUBBLEELLIPSES}
                       size={IconSizes.SEMISMALL}
                       style={DetailModalStyles.woheadericon}
-                    />
-                    <Text style={DetailModalStyles.sharetxt}>Chats</Text>
+                    /> */}
+                    <Text style={DetailModalStyles.sharetxt}>
+                      Update Status
+                    </Text>
                   </View>
                 </TouchableOpacity>
 
-                {route?.custNo === undefined || route?.custNo === 0 ? (
+                {/* {route?.custNo === undefined || route?.custNo === 0 ? (
                   <TouchableOpacity>
                     <View style={DetailModalStyles.headerModal}>
                       <Icon
@@ -107,7 +129,7 @@ const DetailHeaderModal = ({
                       <Text style={DetailModalStyles.sharetxt}>Contact</Text>
                     </View>
                   </TouchableOpacity>
-                )}
+                )} */}
 
                 <View style={DetailModalStyles.headerModal}>
                   <TouchableOpacity
@@ -145,13 +167,22 @@ const DetailHeaderModal = ({
           </View>
         </TouchableOpacity>
       </Modal>
-      <CustomerModal
+      {/* <CustomerModal
         props={() => setCustomerModalVisible(false)}
         props3={CustomerModalVisible}
         customerName={custName}
         customerdesc={custDesc}
         custNo={custId}
         navigation={navigation}
+      /> */}
+      <WoStatusUpdateModal
+        modalVisible={workFlowStatusModalVisible}
+        handleModal={() => setWorkFlowStatusModalVisible(false)}
+        navigation={navigation}
+        status={route?.jobStatus}
+        sono={route?.sono}
+        handleNewStatusPush={handleNewStatusPush}
+        handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
       />
     </View>
   );

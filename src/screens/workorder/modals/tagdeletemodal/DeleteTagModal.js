@@ -5,7 +5,6 @@ import {
   Modal,
   TouchableOpacity,
   TouchableWithoutFeedback,
-  Alert,
 } from 'react-native';
 import CustomButton from '../../../../components/atoms/CustomButton';
 import Strings from '../../../../utils/Strings';
@@ -13,6 +12,7 @@ import {WorkFlowModalStyles} from '../../../workflow/WorkFlowModals/WorkFlowModa
 import {deleteTagAsync} from '../../../../services/WorkOrderService';
 import Colors from '../../../../utils/Colors';
 import {ModalPositions} from '../../../../utils/Values';
+import {deleteTagByIdLocal} from '../../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 
 const DeleteTagModal = ({
   handleDeleteTagModal,
@@ -27,14 +27,14 @@ const DeleteTagModal = ({
     const res = await deleteTagAsync(tagId);
 
     if (res.success && action === 'workflow') {
-      Alert.alert(Strings.DELETESUCCESS);
       handleDeleteTagModal();
       onHandleTagDeletePush(tagId);
       tagupdate(tagname);
+      deleteTagByIdLocal(tagname?.id);
     } else {
-      Alert.alert(Strings.DELETESUCCESS);
       handleDeleteTagModal();
       tagupdate(tagname);
+      deleteTagByIdLocal(tagname?.id);
     }
   };
 

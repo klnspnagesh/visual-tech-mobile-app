@@ -39,6 +39,7 @@ export const WoDetailsStyles = StyleSheet.create({
     color: Colors.shadow,
     paddingLeft: paddingValues.PADDING_5,
     marginTop: 1,
+    marginLeft: 4,
   },
   lineView: {
     borderBottomColor: Colors.black3,
@@ -549,7 +550,17 @@ export const WoDetailsStyles = StyleSheet.create({
     marginTop: 4,
     marginRight: 5,
   },
-  flexAdd: {flexDirection: FlexProps.DIRECTIONROW, paddingHorizontal: 5},
+  flexAdd: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    paddingHorizontal: 10,
+    // justifyContent: 'center',
+    // alignItems: 'center',
+  },
+  flexAdddetails: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   text9: {width: (WINDOWWIDTH * 60) / 100, marginRight: 5},
   textView9: {width: (WINDOWWIDTH * 60) / 100, marginRight: 5},
   topView: {marginTop: 6},
@@ -585,6 +596,13 @@ export const WoDetailsStyles = StyleSheet.create({
   custImgView: {
     height: 23,
     width: 23,
+    marginTop: 3,
+    paddingHorizontal: 5,
+  },
+  contactImgView: {
+    height: 25,
+    width: 25,
+    resizeMode: 'contain',
     marginTop: 3,
     paddingHorizontal: 5,
   },

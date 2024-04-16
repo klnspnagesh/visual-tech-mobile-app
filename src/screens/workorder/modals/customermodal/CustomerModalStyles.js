@@ -10,27 +10,32 @@ import {
   FlexProps,
 } from '../../../../utils/Values';
 
-
-
-
 export const CustomerModalStyles = StyleSheet.create({
   mainView: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor:Colors.modalbgColor,
+    backgroundColor: Colors.modalbgColor,
   },
 
-  viewAlign1:{
-    display: 'flex', justifyContent: 'center', maxWidth: '95%'
+  viewAlign1: {
+    display: 'flex',
+    justifyContent: 'center',
+    maxWidth: '95%',
   },
 
-  viewAlign2:{
-    backgroundColor: '#fff', borderRadius: 5 
+  viewAlign2: {
+    backgroundColor: '#fff',
+    borderRadius: 5,
+    padding: 5,
   },
 
-  viewAlign3:{
-    display: 'flex', justifyContent: 'space-between', flexDirection: 'row', width: '90%', padding: 10 
+  viewAlign3: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    flexDirection: 'row',
+    width: '90%',
+    // padding: 6,
   },
 
   fisrtView: {flexDirection: 'row'},
@@ -51,7 +56,7 @@ export const CustomerModalStyles = StyleSheet.create({
     borderRadius: 2,
   },
   ImageGalleryView: {
-    padding:paddingValues.PADDING_10,
+    padding: paddingValues.PADDING_10,
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
@@ -61,40 +66,44 @@ export const CustomerModalStyles = StyleSheet.create({
     color: Colors.black3,
     fontSize: FontsValues.SMALL,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
-    bottom:10,
-    marginBottom:10
+    bottom: 10,
+    marginBottom: 10,
   },
   ImageGallerytxt: {
-    paddingHorizontal: 5,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: FontsValues.SEMIMEDIUM,
-    marginTop: 10,
     marginLeft: 5,
+    marginTop: 5,
   },
   closeIcon: {
-    height: 20,
-    width: 20,
-    marginTop: 10,
-    position:'absolute',
-    right:-40
+    height: 24,
+    width: 24,
+    position: 'absolute',
+    right: -35,
+  },
+  closestepsIcon: {
+    height: 24,
+    width: 24,
+    // marginTop: 8,
+    position: 'absolute',
+    right: -40,
   },
   locationIcon: {
     height: 15,
     width: 15,
   },
   custImage: {
-    height: 40,
-    width: 40,
+    height: 30,
+    width: 30,
     marginTop: 2,
   },
-  footerView:{
+  footerView: {
     width: '100%',
-    height:50,
+    height: 50,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-   
   },
   callView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -150,4 +159,3 @@ export const CustomerModalStyles = StyleSheet.create({
     letterSpacing: LettersSpacing.NORMAL,
   },
 });
-

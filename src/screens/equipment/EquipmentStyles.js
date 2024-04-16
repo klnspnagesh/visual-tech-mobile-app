@@ -202,6 +202,7 @@ export const EquipmentStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPRO,
     marginLeft: 5,
     letterSpacing: 1,
+    width: 60,
   },
   modelView: {flexDirection: FlexProps.DIRECTIONROW, marginRight: 45},
   modelText: {
@@ -215,6 +216,7 @@ export const EquipmentStyles = StyleSheet.create({
     marginLeft: 5,
     letterSpacing: 1,
     color: 'gray',
+    width: 60,
   },
   tagsBottomMargin: {marginTop: 7},
   imageIconView: {flexDirection: FlexProps.DIRECTIONROW},
@@ -228,7 +230,7 @@ export const EquipmentStyles = StyleSheet.create({
     letterSpacing: LettersSpacing.NORMAL,
     fontWeight: FontWeight.BOLD,
   },
-  srNoView: {flexDirection: FlexProps.DIRECTIONROW, marginTop: 3},
+  srNoView: {flexDirection: FlexProps.DIRECTIONROW, marginTop: 5},
   srNoTxt: {
     marginRight: 5,
     fontSize: 14,
@@ -253,6 +255,7 @@ export const EquipmentStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
   },
   apiImage: {flex: 1, flexDirection: FlexProps.DIRECTIONROW},
+
   tagImgView: {
     height: 20,
     width: 55,
@@ -262,12 +265,20 @@ export const EquipmentStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: RadiusValues.RADIUS_10,
   },
+
+  memoView: {
+    justifyContent: alignProps.ITEMSCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    right: 6,
+    top: -3,
+  },
   tagImgTxt: {
     color: Colors.white,
     textAlign: alignProps.ITEMSCENTER,
     fontSize: FontsValues.VERYSMALL,
   },
   addImgWhite: {height: 13, width: 13, marginLeft: 4},
+  memoImg: {height: 24, width: 24, marginRight: 5},
   imgStyle: {
     height: ImageDimensions.HEIGHT,
     width: ImageDimensions.WIDTH,

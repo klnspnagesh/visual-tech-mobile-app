@@ -13,25 +13,33 @@ import {
   AttachmentDimensions,
   ChangePswdModal,
 } from '../../../../utils/Values';
-import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../../../utils/constants';
+import {
+  Varaitions,
+  WINDOWHEIGHT,
+  WINDOWWIDTH,
+} from '../../../../utils/constants';
 
 export const WoListImgModalStyles = StyleSheet.create({
   mainView: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.modalbgColor,
-    height:SearchDimensions.WIDTH100,
+    height: SearchDimensions.WIDTH100,
   },
-  compressedImageView:(orientation)=>({
-    height: orientation === Varaitions.LANDSCAPE ? ChangePswdModal.HEIGHT80 : AttachmentDimensions.HEIGHT,
+  compressedImageView: orientation => ({
+    height:
+      orientation === Varaitions.LANDSCAPE
+        ? ChangePswdModal.HEIGHT80
+        : AttachmentDimensions.HEIGHT,
     width: AttachmentDimensions.WIDTH,
   }),
-  modalView:(orientation)=>({
+  modalView: orientation => ({
     margin: 20,
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
-    height: orientation === Varaitions.LANDSCAPE ? 300 : (WINDOWHEIGHT * 70) / 100,
-    width: (WINDOWWIDTH * 95) / 100,
+    height:
+      orientation === Varaitions.LANDSCAPE ? 300 : (WINDOWHEIGHT * 45) / 100,
+    width: (WINDOWWIDTH * 90) / 100,
     shadowOffset: {
       width: 0,
       height: 2,
@@ -41,12 +49,15 @@ export const WoListImgModalStyles = StyleSheet.create({
     elevation: 5,
     borderRadius: 16,
   }),
-  CompressedmodalView:(orientation)=>({
+  CompressedmodalView: orientation => ({
     margin: 20,
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
-    height: orientation === Varaitions.LANDSCAPE ? ChangePswdModal.HEIGHT80 : ChangePswdModal.HEIGHT60,
-    width: (WINDOWWIDTH * 95) / 100,
+    height:
+      orientation === Varaitions.LANDSCAPE
+        ? ChangePswdModal.HEIGHT80
+        : ChangePswdModal.HEIGHT60,
+    width: (WINDOWWIDTH * 99) / 100,
     shadowOffset: {
       width: 0,
       height: 2,
@@ -68,8 +79,8 @@ export const WoListImgModalStyles = StyleSheet.create({
     fontSize: FontsValues.MEDIUM,
   },
   closeIcon: {
-    height: 20,
-    width: 20,
+    height: 25,
+    width: 25,
     marginTop: 7,
   },
   mainImgView: {

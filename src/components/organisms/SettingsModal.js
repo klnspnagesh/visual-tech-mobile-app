@@ -6,10 +6,17 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
   StyleSheet,
+  ScrollView,
+  Image,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 
-import {EMP_NAME, ENTERPIN, settingsTechName} from '../../utils/constants';
+import {
+  EMP_NAME,
+  ENTERPIN,
+  settingsTechName,
+  Varaitions,
+} from '../../utils/constants';
 import ChangePasswordModal from './ChangePasswordModal';
 import UpdateModal from './UpdateModal';
 import LogoutModal from './LogoutModal';
@@ -22,6 +29,7 @@ import {
   alignProps,
   FlexProps,
   IconNames,
+  increaseFontSize,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import CustomText from '../atoms/CustomText';
@@ -31,10 +39,14 @@ import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import TextManagerModal from './TextManagerModal';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
+import {HandleModeChange} from '../../utils/OrientationChange';
 import {hasUserSetPinCode} from '@haskkor/react-native-pincode';
+import Settingstyles from './Orientation';
+import {useFontSize} from '../FontSizeContext';
 // import db from '../../utils/SqliteDb';
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
+  const {fontSize, iconSize} = useFontSize();
   const [changePswdModalVisible, setchangePswdModalVisible] =
     React.useState(false);
   const [textManagerModal, setTextManagerModal] = React.useState(false);
@@ -47,6 +59,8 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const state = UseAppContext();
   const {logoutModalStatus, handleOpenLogoutModal, handleUsePasswordLogin} =
     state;
+
+  let orientation = HandleModeChange();
 
   const getUserFromStorage = React.useCallback(async () => {
     const name = await getUserFromStorageAsync(EMP_NAME);
@@ -89,7 +103,8 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   };
 
   return (
-    <View>
+    <ScrollView
+      scrollEnabled={orientation === Varaitions.LANDSCAPE ? true : false}>
       <Modal
         animationType={Strings.FADE}
         transparent={true}
@@ -98,158 +113,128 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
         <TouchableOpacity onPress={ModalVisible} style={styles.modalfirst}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback style={styles.settingsmodalView}>
-              <View style={styles.settingsmodalView}>
+              <View
+                style={
+                  orientation === Varaitions.LANDSCAPE
+                    ? Settingstyles.settingsmodalViewLandscape
+                    : Settingstyles.settingsmodalView
+                }>
                 <View style={styles.settingstxtView}>
                   <CustomText
-                    txtStyle={styles.headertext}
+                    txtStyle={styles.headertext(fontSize)}
                     text={settingsTechName(techname)}
                   />
+                  <View>
+                    <TouchableOpacity onPress={ModalVisible}>
+                      <Image
+                        source={require('../../assets/Images/CloseOverlay.png')}
+                        style={{height: 20, width: 20}}
+                      />
+                    </TouchableOpacity>
+                  </View>
                 </View>
                 <View style={styles.profileView}>
-                  <Text style={styles.profileInfo}>User ID: {techid}</Text>
-                  <Text style={styles.profileInfo}>Phone Number: {phone}</Text>
-                  <Text style={styles.profileInfo}>Email: {email}</Text>
-                </View>
-                {/* //commented Code Required */}
-                {/* <TouchableOpacity onPress={handleProfile}>
-                  <View style={styles.firstView}>
-                    <CustomText
-                      txtStyle={styles.innerTextView}
-                      text={'Profile'}
-                    />
-                    <Icon
-                      name={IconNames.ARROWFORWARD}
-                      size={IconSizes.SMALL}
-                      style={styles.iconSize}
-                      color={Colors.shadow}
-                    />
-                  </View>
-                </TouchableOpacity> */}
-
-                <TouchableOpacity
-                  onPress={() => setchangePswdModalVisible(true)}>
-                  <View style={styles.firstView}>
-                    <CustomText
-                      txtStyle={styles.innerTextView}
-                      text={Strings.CHANGEPSWD}
-                    />
-                    <Icon
-                      name={Strings.ICONAFO}
-                      size={IconSizes.SMALL}
-                      style={styles.iconSize}
-                      color={Colors.shadow}
-                    />
-                  </View>
-                </TouchableOpacity>
-                <TouchableOpacity onPress={transactionFun}>
-                  <View style={styles.firstView}>
-                    <CustomText
-                      txtStyle={styles.innerTextView}
-                      text={Strings.TRANSACTIONLOG}
-                    />
-                    <Icon
-                      name={IconNames.ARROWFORWARD}
-                      size={IconSizes.SMALL}
-                      style={styles.iconSize}
-                      color={Colors.shadow}
-                    />
-                  </View>
-                </TouchableOpacity>
-                <TouchableOpacity onPress={() => setTextManagerModal(true)}>
-                  <View style={styles.firstView}>
-                    <CustomText
-                      txtStyle={styles.innerTextView}
-                      text={Strings.TEXT_ICON_SETTING}
-                    />
-                    <Icon
-                      name={Strings.ICONAFO}
-                      size={IconSizes.SMALL}
-                      style={styles.iconSize}
-                      color={Colors.shadow}
-                    />
-                  </View>
-                </TouchableOpacity>
-                {/* commented Code Required */}
-                {/* <TouchableOpacity onPress={() => setupdateModalVisible(true)}>
-                  <View style={styles.firstView}>
-                    <CustomText
-                      txtStyle={styles.innerTextView}
-                      text={Strings.UPDATEAPP}
-                    />
-                    <Icon
-                      name={IconNames.ARROWFORWARD}
-                      size={IconSizes.SMALL}
-                      style={styles.iconSize}
-                      color={Colors.shadow}
-                    />
-                  </View>
-                </TouchableOpacity> */}
-
-                {/* <TouchableOpacity onPress={() => logoutFun()}>
-                  <View style={styles.firstView}>
-                    <CustomText
-                      txtStyle={styles.innerTextView}
-                      text={Strings.LOGOUT}
-                    />
-                    <Icon
-                      name={IconNames.ARROWFORWARD}
-                      size={IconSizes.SMALL}
-                      style={styles.iconSize}
-                      color={Colors.shadow}
-                    />
-                  </View>
-                </TouchableOpacity> */}
-
-                <TouchableOpacity
-                  onPress={() => {
-                    handlePinManager();
-                  }}>
-                  <View style={styles.firstView}>
-                    <CustomText
-                      txtStyle={styles.innerTextView}
-                      text={Strings.PIN_MANAGER_MODAL}
-                    />
-                    <Icon
-                      name={IconNames.ARROWFORWARD}
-                      size={IconSizes.SMALL}
-                      style={styles.iconSize}
-                      color={Colors.shadow}
-                    />
-                  </View>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  onPress={() => {
-                    handleLogoutModal();
-                  }}>
-                  <View style={styles.firstView}>
-                    <CustomText
-                      txtStyle={styles.innerTextView}
-                      text={Strings.LOGOUT}
-                    />
-                    <Icon
-                      name={IconNames.ARROWFORWARD}
-                      size={IconSizes.SMALL}
-                      style={styles.iconSize}
-                      color={Colors.shadow}
-                    />
-                  </View>
-                </TouchableOpacity>
-
-                <View style={styles.versionView}>
-                  <Text style={styles.profileInfo}>
-                    App Version : 23.02.2024
+                  <Text style={styles.profileInfo(fontSize)}>
+                    User ID: {techid}
+                  </Text>
+                  <Text style={styles.profileInfo(fontSize)}>
+                    Phone Number: {phone}
+                  </Text>
+                  <Text style={styles.profileInfo(fontSize)}>
+                    Email: {email}
                   </Text>
                 </View>
 
-                {/* <TouchableOpacity>
-                  <View style={styles.firstView}>
-                    <CustomText
-                      txtStyle={styles.innerTextView}
-                      text={Strings.APPVERSION}
-                    />
-                  </View>
-                </TouchableOpacity> */}
+                <ScrollView
+                  scrollEnabled={
+                    orientation === Varaitions.LANDSCAPE ? true : false
+                  }>
+                  <TouchableOpacity
+                    onPress={() => setchangePswdModalVisible(true)}>
+                    <View style={styles.firstView}>
+                      <CustomText
+                        txtStyle={styles.innerTextView(fontSize)}
+                        text={Strings.CHANGEPSWD}
+                      />
+                      {/* <Icon
+                        name={Strings.ICONAFO}
+                        size={IconSizes.SMALL}
+                        style={styles.iconSize}
+                        color={Colors.shadow}
+                      /> */}
+                    </View>
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={transactionFun}>
+                    <View style={styles.firstView}>
+                      <CustomText
+                        txtStyle={styles.innerTextView(fontSize)}
+                        text={Strings.TRANSACTIONLOG}
+                      />
+                      {/* <Icon
+                        name={IconNames.ARROWFORWARD}
+                        size={IconSizes.SMALL}
+                        style={styles.iconSize}
+                        color={Colors.shadow}
+                      /> */}
+                    </View>
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={() => setTextManagerModal(true)}>
+                    <View style={styles.firstView}>
+                      <CustomText
+                        txtStyle={styles.innerTextView(fontSize)}
+                        text={Strings.TEXT_ICON_SETTING}
+                      />
+                      {/* <Icon
+                        name={Strings.ICONAFO}
+                        size={IconSizes.SMALL}
+                        style={styles.iconSize}
+                        color={Colors.shadow}
+                      /> */}
+                    </View>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    onPress={() => {
+                      handlePinManager();
+                    }}>
+                    <View style={styles.firstView}>
+                      <CustomText
+                        txtStyle={styles.innerTextView(fontSize)}
+                        text={Strings.PIN_MANAGER_MODAL}
+                      />
+                      {/* <Icon
+                        name={IconNames.ARROWFORWARD}
+                        size={IconSizes.SMALL}
+                        style={styles.iconSize}
+                        color={Colors.shadow}
+                      /> */}
+                    </View>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    onPress={() => {
+                      handleLogoutModal();
+                    }}>
+                    <View style={styles.firstView}>
+                      <CustomText
+                        txtStyle={styles.innerTextView(fontSize)}
+                        text={Strings.LOGOUT}
+                      />
+                      {/* <Icon
+                        name={IconNames.ARROWFORWARD}
+                        size={IconSizes.SMALL}
+                        style={styles.iconSize}
+                        color={Colors.shadow}
+                      /> */}
+                    </View>
+                  </TouchableOpacity>
+                </ScrollView>
+
+                <View style={styles.versionView}>
+                  <Text style={styles.profileInfo(fontSize)}>
+                    App Version : 12.04.2024 Final
+                  </Text>
+                </View>
               </View>
             </TouchableWithoutFeedback>
           </View>
@@ -284,7 +269,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
           handlePswdModal={() => setchangePswdModalVisible(false)}
         />
       )}
-    </View>
+    </ScrollView>
   );
 };
 
@@ -297,60 +282,63 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.modalbgColor,
   },
-  headertext: {
-    fontSize: 17,
+  headertext: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     // paddingHorizontal: 10,
-  },
+  }),
   firstView: {
-    marginTop: 10,
+    marginTop: 8,
     alignItems: alignProps.ITEMSCENTER,
     // alignSelf: alignProps.ITEMSCENTER,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     paddingHorizontal: 10,
-    height: 48,
+    height: 40,
     width: '100%',
     borderRadius: 5,
     borderWidth: 1,
     borderColor: '#CCCCCC',
   },
   settingstxtView: {
+    flexDirection: 'row',
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
     // padding: 5,
   },
   iconSize: {},
   settingsmodalView: {
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
-    height: '46%',
+    height: '47%',
     width: '88%',
     padding: '5%',
     borderRadius: 10,
     overflow: 'hidden',
   },
-  innerTextView: {
+
+  innerTextView: fontSize => ({
     letterSpacing: LettersSpacing.EMSMALLWide,
-    fontSize: FontsValues.SMALLSEMI,
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     // marginTop: 10,
     // marginLeft: 5,
     color: Colors.black3,
-  },
+  }),
   centeredView: {
     display: 'flex',
-    height: '100%',
-    width: '100%',
+    height: '53%',
+    width: '95%',
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
-  profileInfo: {
-    fontSize: 12,
+  profileInfo: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontWeight: '500',
     color: '#585A5B',
-  },
+  }),
   versionView: {
     alignItems: 'flex-end',
     marginTop: 5,

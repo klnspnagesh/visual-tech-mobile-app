@@ -39,12 +39,12 @@ const AdditionalFields = ({
                   flexDirection: FlexProps.DIRECTIONROW,
                 }}>
                 <Image
-                  source={require('../../../assets/Images/Info.png')}
+                  source={require('../../../assets/Images/Left_Icon.png')}
                   style={WoDetailsStyles.newVectorIcon}
                 />
                 <View style={styles.addFieldsView}>
                   <Text style={styles.addFieldsText}>Additional Fields</Text>
-                  <Icon
+                  {/* <Icon
                     name={
                       !additionalFields
                         ? Strings.ARROWUP
@@ -53,7 +53,7 @@ const AdditionalFields = ({
                     size={IconSizes.VERYSMALL}
                     color={Colors.shadow}
                     style={styles.iconStyle}
-                  />
+                  /> */}
                 </View>
               </View>
             </View>
@@ -73,10 +73,11 @@ const AdditionalFields = ({
 
 const styles = StyleSheet.create({
   addFieldsText: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     fontSize: FontsValues.MEDIUM,
     color: Colors.shadow,
-    paddingLeft: 6,
+    paddingLeft: 7,
+    marginTop: 2,
   },
   addFieldsView: {marginTop: 2, flexDirection: FlexProps.DIRECTIONROW},
   iconStyle: {marginTop: 4, marginRight: 7},

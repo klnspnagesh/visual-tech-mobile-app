@@ -1,4 +1,4 @@
-import {Share} from 'react-native';
+import { Share } from 'react-native';
 import RNFetchBlob from 'rn-fetch-blob';
 import {
   DEV_NINEPACK_URL,
@@ -8,43 +8,44 @@ import {
   APIMETHODS,
   TOKEN,
 } from '../utils/constants';
-import {getUserFromStorageAsync} from '../services/LocalStorage';
+import { getUserFromStorageAsync } from '../services/LocalStorage';
 import CryptoJS from 'crypto-js';
 
 import NetInfo from '@react-native-community/netinfo';
 
-import {fetchDetails} from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { fetchDetails } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 
 export const getWorkorderDetailsasync = async (sono, user, custNo) => {
   try {
     // Check if there is an internet connection
-    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-    if (!isConnected) {
-      const res = {WorkOrderDetails: await fetchDetails(user, sono, custNo)};
-      return res;
-    } else {
-      const token = await getUserFromStorageAsync(TOKEN);
-      const headers = {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `Bearer ${token}`,
-      };
-      const url =
-        DEV_NINEPACK_URL + `/workorder/details/${sono}/${user}/${custNo}`;
-
-      const res = await RNFetchBlob.config({
-        trusty: true,
-      })
-        .fetch(APIMETHODS.GET, url, headers)
-        .then(resp => resp.json())
-        .then(resJson => {
-          return resJson;
-        })
-        .catch(_err => {});
-
-      return res;
-    }
+    // const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+    // if (!isConnected) {
+    const res = { WorkOrderDetails: await fetchDetails(user, sono, custNo) };
+    return res;
   } catch (error) {
+    // else {
+    //   const token = await getUserFromStorageAsync(TOKEN);
+    //   const headers = {
+    //     'Content-Type': CONTENT_TYPE,
+    //     Accept: ACCEPT,
+    //     Authorization: `Bearer ${token}`,
+    //   };
+    //   const url =
+    //     DEV_NINEPACK_URL + `/workorder/details/${sono}/${user}/${custNo}`;
+
+    //   const res = await RNFetchBlob.config({
+    //     trusty: true,
+    //   })
+    //     .fetch(APIMETHODS.GET, url, headers)
+    //     .then(resp => resp.json())
+    //     .then(resJson => {
+    //       return resJson;
+    //     })
+    //     .catch(_err => {});
+
+    //   return res;
+    // }
+    // }
     throw error;
   }
 };
@@ -77,10 +78,10 @@ export const getWorkorderAttachments = async (
       .then(resJson => {
         return resJson;
       })
-      .catch(_err => {});
+      .catch(_err => { });
 
     return res;
-  } catch (error) {}
+  } catch (error) { }
 };
 
 export const shareFun = async item => {
@@ -123,9 +124,9 @@ export const addNewTag = async inpObj => {
       .then(resJson => {
         return resJson;
       })
-      .catch(_err => {});
+      .catch(_err => { });
     return res;
-  } catch (error) {}
+  } catch (error) { }
 };
 
 export const wostatusasync = async (sono, status) => {
@@ -144,10 +145,10 @@ export const wostatusasync = async (sono, status) => {
       .then(resJson => {
         return resJson;
       })
-      .catch(_err => {});
+      .catch(_err => { });
 
     return res;
-  } catch (error) {}
+  } catch (error) { }
 };
 
 export const deleteTagAsync = async tagId => {
@@ -167,10 +168,10 @@ export const deleteTagAsync = async tagId => {
       .then(resJson => {
         return resJson;
       })
-      .catch(_err => {});
+      .catch(_err => { });
 
     return res;
-  } catch (error) {}
+  } catch (error) { }
 };
 
 export const getCustomerInfoAsync = async (
@@ -184,7 +185,7 @@ export const getCustomerInfoAsync = async (
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     if (!isConnected) {
       // If there's no internet connection, fetch customer info locally
-      const res = {WorkOrderDetails: await fetchDetails(userId, 1871, custId)};
+      const res = { WorkOrderDetails: await fetchDetails(userId, 1871, custId) };
 
       return res?.WorkOrderDetails?.Customer;
     } else {
@@ -207,7 +208,7 @@ export const getCustomerInfoAsync = async (
         .then(resJson => {
           return resJson;
         })
-        .catch(_err => {});
+        .catch(_err => { });
 
       return res;
     }
@@ -235,10 +236,10 @@ export const getPreviousWoList = async user => {
       .then(resJson => {
         return resJson;
       })
-      .catch(_err => {});
+      .catch(_err => { });
 
     return res;
-  } catch (error) {}
+  } catch (error) { }
 };
 
 export const getDownloadData = async (user, sono) => {
@@ -258,8 +259,8 @@ export const getDownloadData = async (user, sono) => {
       .then(resJson => {
         return resJson;
       })
-      .catch(_err => {});
+      .catch(_err => { });
 
     return res;
-  } catch (error) {}
+  } catch (error) { }
 };

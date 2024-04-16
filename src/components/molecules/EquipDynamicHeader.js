@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   StyleSheet,
 } from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
 import {getStatusColor} from '../../utils/StatusColors';
 import {
   FontsValues,
@@ -15,26 +14,29 @@ import {
   alignProps,
   FlexProps,
   FontWeight,
-  IconSizes,
-  IconNames,
   SearchDimensions,
   JustifyContentProps,
   AttachmentDimensions,
+  IconSizes,
 } from '../../utils/Values';
 
 import {Image} from 'react-native';
-import {Status, equipmentHeader_values} from '../../utils/constants';
+import {
+  CREATEEQUIPMENT,
+  Status,
+  equipement_type,
+  equipmentHeader_values,
+} from '../../utils/constants';
 import Colors from '../../utils/Colors';
-import Strings from '../../utils/Strings';
 import SoStatusModal from './SoStatusModal';
 import WorkFlowHeaderModal from '../../screens/workflow/WorkFlowModals/WorkFlowHeaderModal';
 import DetailHeaderModal from '../../screens/workorderdetails/modals/DetailHeaderModal';
-const FilterMain = '../../assets/Images/FilterIcon.png';
 import WorkFlowFilterModal from '../../screens/workflow/WorkFlowModals/WoStatusUpdateModal';
 import LibraryFilterModal from '../../screens/library/modals/LibraryFilterModal';
 import {useIsFocused} from '@react-navigation/native';
+import {SubNavigation} from '../../navigation/SubNavigation';
 
-const EquipDynamicHeader = ({route, navigation, title}) => {
+const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
   const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(route?.jobStatus);
   const [action, setAction] = React.useState(false ? action : true);
@@ -44,7 +46,6 @@ const EquipDynamicHeader = ({route, navigation, title}) => {
     React.useState(false);
   const [libraryHeaderModalVisable, setLibraryHeaderModalVisable] =
     React.useState(false);
-  const [filterIconVisable, setFilterIconVisable] = React.useState(false);
   const [filterHeaderModalVisable, setFilterHeaderModalVisable] =
     React.useState(false);
   const isFocused = useIsFocused();
@@ -52,30 +53,38 @@ const EquipDynamicHeader = ({route, navigation, title}) => {
     setPrevStatus(newStatus);
   };
 
+  const getEquipType = value => {
+    return equipement_type?.find(item => item.key === value).value;
+  };
+
   const getColor = () => {
     return getStatusColor(prevStatus);
-  };
-  const getActionOnHeader = () => {
-    title === Strings.WODETAIL
-      ? setDetailsHeaderModalVisable(true)
-      : title === Strings.WOWORKFLOW
-      ? setWorkFlowsHeaderModalVisable(true)
-      : title === Strings.WOLIBRARY && setLibraryHeaderModalVisable(true);
   };
 
   React.useEffect(() => {
     prevStatus === Status.TO_DO ? setAction(true) : setAction(false);
-    setFilterIconVisable(
-      title === Strings.WOWORKFLOW
-        ? true
-        : title === Strings.WOLIBRARY
-        ? false
-        : title === Strings.WODETAIL
-        ? (setDetailsHeaderModalVisable(false), false)
-        : false,
-    );
     setPrevStatus(route?.jobStatus);
   }, [prevStatus, isFocused, title, route?.jobStatus]);
+
+  const refreshnewEquipment = equipement => {
+    navigation.goBack();
+  };
+  const handleCreateButton = () => {
+    SubNavigation({
+      to: CREATEEQUIPMENT,
+      navigation: navigation,
+      params: {
+        sono: route?.params?.sono,
+        jobStatus: route?.params?.jobStatus,
+        custNo: route?.params?.custNo,
+        customerName: route?.params?.customerName,
+        work_order_workflow_id: 0,
+        workorder_step_id: 0,
+        equipObj: route?.params?.equipObj,
+        refreshnewEquipment: refreshnewEquipment,
+      },
+    });
+  };
 
   return (
     <SafeAreaView>
@@ -91,61 +100,34 @@ const EquipDynamicHeader = ({route, navigation, title}) => {
             />
           </TouchableOpacity>
           <View style={styles.titleView}>
-            <Text style={styles.titleColor}>{title}</Text>
+            <Text style={styles.titleColor}>
+              {route?.params?.equipmentName
+                ? getEquipType(route?.params?.equipmentName)
+                : 'Equipment'}
+              {/* {route?.params?.equipObj?.equipment_id} */}
+              {/* {route?.params?.equipObj?.equipment_type} */}
+            </Text>
           </View>
           <View style={styles.cameraIcon}>
-            {!route?.params?.isCameraIconNotRequiard && (
-              <Image
-                source={require('../../assets/Images/camera.png')}
-                color={Colors.shadow}
-              />
+            {scrName && (
+              <TouchableOpacity onPress={handleCreateButton}>
+                <Image
+                  source={require('../../assets/Images/EditIcon.png')}
+                  color={Colors.shadow}
+                  style={styles.editIconStyle}
+                />
+              </TouchableOpacity>
             )}
-
-            <View style={styles.filterMainTop}>
-              {filterIconVisable && (
-                <View>
-                  <TouchableOpacity
-                    onPress={() => setFilterHeaderModalVisable(true)}>
-                    <Image
-                      style={styles.filterMain}
-                      source={filterIconVisable && require(FilterMain)}
-                      color={Colors.shadow}
-                    />
-                  </TouchableOpacity>
-                </View>
-              )}
-              {title !== Strings.WOLIBRARY ? (
-                <View>
-                  <TouchableOpacity onPress={() => getActionOnHeader()}>
-                    <Icon
-                      name={IconNames.ELLIPSISVERTICAL}
-                      size={IconSizes.SMALL}
-                      style={{color: Colors.black}}
-                    />
-                  </TouchableOpacity>
-                </View>
-              ) : (
-                <View>
-                  <TouchableOpacity onPress={() => getActionOnHeader()}>
-                    <Image
-                      style={styles.filterMain}
-                      source={require(FilterMain)}
-                      color={Colors.shadow}
-                    />
-                  </TouchableOpacity>
-                </View>
-              )}
-            </View>
           </View>
         </View>
         <View style={styles.eqinfoDetails}>
-          <Text numberOfLines={1} style={styles.eqinfoDetailsText}>
-            {route?.params?.equipmentName}
+          {/* <Text numberOfLines={1} style={styles.eqinfoDetailsText}>
+            {route?.params?.equipObj?.name}
           </Text>
           <Text numberOfLines={1} style={styles.eqinfoDetailsText2}>
             {equipmentHeader_values.WONAME}
             {route?.sono ? route?.sono : route?.params?.route?.sono}
-          </Text>
+          </Text> */}
           <Text numberOfLines={1} style={styles.eqinfoDetailsText}>
             {route?.customerName
               ? route?.customerName
@@ -217,7 +199,8 @@ const styles = StyleSheet.create({
   },
   eqinfoDetails: {
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEAROUND,
+    marginLeft: 5,
+    // justifyContent: JustifyContentProps.SPACEAROUND,
   },
   titleView: {
     marginLeft: 15,
@@ -227,9 +210,10 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
   },
   eqinfoDetailsText: {
-    fontWeight: FontWeight.BOLD,
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontSize: FontsValues.SMALL,
     color: Colors.INBLACK,
-    width: 100,
+    letterSpacing: 0.14,
   },
   eqinfoDetailsText2: {
     fontWeight: FontWeight.BOLD,
@@ -257,4 +241,8 @@ const styles = StyleSheet.create({
     height: 20,
   },
   filterMainTop: {flexDirection: FlexProps.DIRECTIONROW},
+  editIconStyle: {
+    width: IconSizes.MEDIUM,
+    height: IconSizes.MEDIUM,
+  },
 });

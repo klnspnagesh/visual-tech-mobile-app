@@ -10,11 +10,13 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../../utils/Strings';
 import {
   FlexProps,
+  FontsFamily,
   FontsValues,
   IconSizes,
   alignProps,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
+import {TransactionTable_Values} from '../../../utils/constants';
 
 const EquipmentTables = ({context}) => {
   const [expandedId, setExpandedId] = React.useState(null);
@@ -56,8 +58,43 @@ const EquipmentTables = ({context}) => {
             </TouchableOpacity>
           </CollapseHeader>
           <CollapseBody>
-            <View style={styles.decBody}>
-              <Text style={styles.decText}>{item.address}</Text>
+            <View style={styles.detailsContainer}>
+              <View style={styles.decBody}>
+                <Text style={styles.subHeddingText}>
+                  {TransactionTable_Values.Id}
+                </Text>
+                <Text style={styles.decText}>{item.id}</Text>
+              </View>
+              <View style={styles.decBody}>
+                <Text style={styles.subHeddingText}>
+                  {TransactionTable_Values.Customer_Id}
+                </Text>
+                <Text style={styles.decText}>{item.customer_id}</Text>
+              </View>
+              <View style={styles.decBody}>
+                <Text style={styles.subHeddingText}>
+                  {TransactionTable_Values.model_number}
+                </Text>
+                <Text style={styles.decText}>{item.equipment_model}</Text>
+              </View>
+              <View style={styles.decBody}>
+                <Text style={styles.subHeddingText}>
+                  {TransactionTable_Values.serial}
+                </Text>
+                <Text style={styles.decText}>{item.serial}</Text>
+              </View>
+              <View style={styles.decBody}>
+                <Text style={styles.subHeddingText}>
+                  {TransactionTable_Values.manufacturer}
+                </Text>
+                <Text style={styles.decText}>{item.manufacturer}</Text>
+              </View>
+              <View style={styles.decBody}>
+                <Text style={styles.subHeddingText}>
+                  {TransactionTable_Values.instructions}
+                </Text>
+                <Text style={styles.decText}>{item.instructions}</Text>
+              </View>
             </View>
           </CollapseBody>
         </Collapse>
@@ -80,9 +117,24 @@ const styles = StyleSheet.create({
   decBody: {
     marginTop: 5,
     marginLeft: 15,
+    flexDirection: FlexProps.DIRECTIONROW,
+    width: '90%',
   },
   decText: {
     fontSize: FontsValues.SEMISMALL,
     color: Colors.gray1,
+  },
+  detailsContainer: {
+    marginBottom: 5,
+    borderRadius: 4,
+    borderWidth: 0.3,
+    borderColor: Colors.gray1,
+    paddingHorizontal: 5,
+    paddingVertical: 5,
+  },
+  subHeddingText: {
+    fontSize: FontsValues.SEMISMALL,
+    color: Colors.gray1,
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
   },
 });

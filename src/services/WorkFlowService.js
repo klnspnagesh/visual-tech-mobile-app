@@ -402,3 +402,27 @@ export const getEquipmentLibrary = async equipmentId => {
     throw error;
   }
 };
+
+export const workflowUpDateStep = async (woWorkflowid, wostepId) => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const res = await RNFetchBlob.config({
+      trusty: true,
+    })
+      .fetch(
+        APIMETHODS.GET,
+        DEV_NINEPACK_URL +
+          `/workorder_workflow/upDateStep/${woWorkflowid}/${wostepId}`,
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${token}`,
+        },
+      )
+      .then(resp => resp.json())
+      .then(resJson => {
+        return resJson;
+      });
+    return res;
+  } catch (error) {}
+};

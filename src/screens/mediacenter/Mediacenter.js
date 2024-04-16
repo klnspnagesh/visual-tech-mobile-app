@@ -17,7 +17,12 @@ import MediacenterStyles from './MediacenterStyles';
 import {useIsFocused} from '@react-navigation/native';
 import Strings from '../../utils/Strings';
 import FileViewer from 'react-native-file-viewer';
-import {IconSizes, IconNames, FontsValues} from '../../utils/Values';
+import {
+  IconSizes,
+  IconNames,
+  FontsValues,
+  FontsFamily,
+} from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import Loader from '../../utils/Loader';
 import {
@@ -36,28 +41,25 @@ import {
   Mediacenter_values,
   PDFVIEW,
   PICK_MEDIA,
+  ViewType,
+  WINDOWHEIGHT,
+  WINDOWWIDTH,
 } from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Header from '../../components/molecules/Header';
 import {CommunicationsStyles} from '../communication/CommunicationStyles';
 import WoListAttachments from '../workorder/workorder/WoListAttachments';
 import WorkorderList from '../workorder/workorder/WorkorderList';
+import db from '../../sqlDatabase/SqliteMainDb';
+import MemoryBoardNoteItem from '../memoryBoard/MemoryBoardNoteItem';
+import {fetchSingeResultSet} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 
 const Mediacenter = ({route, navigation}) => {
   const isFocused = useIsFocused();
   const [pExpanded, setpExpanded] = React.useState(false);
-  const [GalleryExpanded, setGalleryExpanded] = React.useState(false);
+  const [GalleryExpanded, setGalleryExpanded] = React.useState(true);
   const [wExpanded, setwExpanded] = React.useState(false);
   const [dExpanded, setdExpanded] = React.useState(false);
-  const [partsExpanded, setpartsExpanded] = React.useState(true);
-  const [mExpanded, setmExpanded] = React.useState(true);
-  const [uExpanded, setuExpanded] = React.useState(true);
-  const [IExpanded, setIExpanded] = React.useState(true);
-  const [SExpanded, setSExpanded] = React.useState(true);
-  const [interExpanded, setinterExpanded] = React.useState(true);
-  const [vExpanded, setvExpanded] = React.useState(true);
-  const [yExpanded, setyExpanded] = React.useState(true);
-  const [NotesExpanded, setNotesExpanded] = React.useState(false);
   const [loading, setLoading] = React.useState(true);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
@@ -66,7 +68,8 @@ const Mediacenter = ({route, navigation}) => {
   const [docAttachments, setDocAttachments] = React.useState('');
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
   const [docViewExpanded, setdocViewExpanded] = React.useState(false);
-  const [historyOfWos, setHistoryOfWos] = React.useState([]);
+  const [singeEntity, setSingeEntity] = React.useState([]);
+  const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
 
   const funExpand = item => {
     switch (item) {
@@ -78,36 +81,6 @@ const Mediacenter = ({route, navigation}) => {
         break;
       case Mediacenter_values.WORKORDERHIST:
         setwExpanded(!wExpanded);
-        break;
-      case LibraryCategories.DOCS:
-        setdExpanded(!dExpanded);
-        break;
-      case LibraryCategories.PARTS:
-        setpartsExpanded(!partsExpanded);
-        break;
-      case LibraryCategories.MAINTENANCE:
-        setmExpanded(!mExpanded);
-        break;
-      case LibraryCategories.USER:
-        setuExpanded(!uExpanded);
-        break;
-      case LibraryCategories.INSTALLATION:
-        setIExpanded(!IExpanded);
-        break;
-      case LibraryCategories.SERVICE:
-        setSExpanded(!SExpanded);
-        break;
-      case LibraryCategories.INTERACTIVE:
-        setinterExpanded(!interExpanded);
-        break;
-      case LibraryCategories.VIDEO:
-        setvExpanded(!vExpanded);
-        break;
-      case LibraryCategories.YOUTUBE:
-        setyExpanded(!yExpanded);
-        break;
-      case Strings.WODETAILSNOTES:
-        setNotesExpanded(!NotesExpanded);
         break;
       default:
         break;
@@ -142,43 +115,31 @@ const Mediacenter = ({route, navigation}) => {
     }
   };
 
-  const getPreviousWorkorders = React.useCallback(async () => {
-    setLoading(true);
-    const user = await getUserFromStorageAsync(Strings.EMPID);
-    const EWDateL = await getUserFromStorageAsync(Mediacenter_values.EWDate);
-    const LSDateL = await getUserFromStorageAsync(Mediacenter_values.LSDate);
-
-    const res = await getPreviousWoList(user);
-    setHistoryOfWos(res?.PreviousWorkorders);
-
-    const response = await workorderListAsync(
-      user,
-      LSDateL ? LSDateL : moment().format(FilterDate),
-      EWDateL ? EWDateL : moment().format(FilterDate),
-    );
-    let attachments = response?.WorkOrderList.reduce(
-      (acc, wo) => [...acc, ...wo?.attachments],
-      [],
-    );
-    let galleryAttach = attachments?.filter(
-      attachment =>
-        attachment.file_type?.includes(DocumentPickerTabs.IMAGE) ||
-        attachment.file_type?.includes(DocumentPickerTabs.VIDEO),
-    );
-
-    let docAttach = attachments?.filter(
-      attachment =>
-        attachment.file_type?.includes(PICK_MEDIA.APPLICATION) ||
-        attachment.file_type === DocumentPickerTabs.textplain,
-    );
-    setGalleryAttachments(galleryAttach);
-    setDocAttachments(docAttach);
-    setLoading(false);
+  const getMemoryInfo = React.useCallback(async () => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM recent_view',
+        [],
+        async (_, results) => {
+          if (results.rows.length > 0) {
+            let memoryNoteData = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              memoryNoteData.push(results.rows.item(i));
+            }
+            let res = await fetchSingeResultSet(memoryNoteData);
+            // setSingeEntity(res);
+            setmemoryBoardNote(res);
+          } else {
+          }
+        },
+        (_, error) => {},
+      );
+    });
   }, []);
 
   React.useEffect(() => {
-    getPreviousWorkorders();
-  }, [getPreviousWorkorders, isFocused]);
+    getMemoryInfo();
+  }, [getMemoryInfo]);
 
   function chunkArray(arr, size) {
     const chunkedArr = [];
@@ -208,6 +169,17 @@ const Mediacenter = ({route, navigation}) => {
     setGalleryAttachments(galleryAttachments);
   };
 
+  const removeItem = (viewType, referenceId, referenceType) => {
+    setmemoryBoardNote(prevNotes => {
+      return prevNotes.filter(
+        note =>
+          note.view_type !== viewType ||
+          note.reference_id !== referenceId ||
+          note.reference_type !== referenceType,
+      );
+    });
+  };
+
   return (
     <View style={MediacenterStyles.mainView}>
       <Header
@@ -220,142 +192,38 @@ const Mediacenter = ({route, navigation}) => {
         navigation={navigation}
       />
       <View style={MediacenterStyles.subView} />
-      {!loading ? (
-        <ScrollView>
-          <Collapse
-            isExpanded={!pExpanded}
-            onToggle={isExpanded => setpExpanded(isExpanded)}>
-            <CollapseHeader>
-              <TouchableOpacity
-                onPress={() => funExpand(LibraryCategories.PHOTOS)}
-                style={MediacenterStyles.innerView}>
-                <View style={MediacenterStyles.MainIconsContainer}>
-                  <View style={MediacenterStyles.iconTxt}>
-                    <Image
-                      source={require('../../assets/Images/recent.png')}
-                      style={MediacenterStyles.forwardIcon}
-                    />
-                    <Text style={MediacenterStyles.typeText}>
-                      {Strings.RECENTLYVIEWD}
-                    </Text>
-                  </View>
-
-                  <View>
-                    <Icon
-                      name={
-                        pExpanded === true
-                          ? IconNames.CHEVRONUPOUTLINE
-                          : IconNames.CHEVRONDOWN
-                      }
-                      size={IconSizes.SMALL}
-                      color={Colors.shadow}
-                      style={MediacenterStyles.forwardIcon}
-                    />
-                  </View>
+      {/* {!loading ? ( */}
+      <ScrollView>
+        <Collapse
+          isExpanded={GalleryExpanded}
+          onToggle={isExpanded => setGalleryExpanded(isExpanded)}>
+          <CollapseHeader>
+            <TouchableOpacity
+              onPress={() => funExpand(LibraryCategories.GALLERY)}>
+              <View style={MediacenterStyles.MainIconsContainer}>
+                <View style={MediacenterStyles.iconTxt}>
+                  <Image
+                    source={require('../../assets/Images/MBoardBlue.png')}
+                    style={MediacenterStyles.forwardIcon}
+                  />
+                  <Text style={MediacenterStyles.typeText}>Memory Board</Text>
                 </View>
-
-                <View style={MediacenterStyles.borderLine} />
-              </TouchableOpacity>
-            </CollapseHeader>
-            <CollapseBody />
-          </Collapse>
-
-          <Collapse
-            isExpanded={GalleryExpanded}
-            onToggle={isExpanded => setGalleryExpanded(isExpanded)}>
-            <CollapseHeader>
-              <TouchableOpacity
-                onPress={() => funExpand(LibraryCategories.GALLERY)}>
-                <View style={MediacenterStyles.MainIconsContainer}>
-                  <View style={MediacenterStyles.iconTxt}>
-                    <Image
-                      source={require('../../assets/Images/GalleryLib.png')}
-                      style={MediacenterStyles.forwardIcon}
-                    />
-                    <Text style={MediacenterStyles.typeText}>
-                      {Strings.GALLERY} ({galleryAttachments?.length})
-                    </Text>
-                  </View>
-
-                  <View>
-                    <Icon
-                      name={
-                        GalleryExpanded === true
-                          ? IconNames.CHEVRONUPOUTLINE
-                          : IconNames.CHEVRONDOWN
-                      }
-                      size={IconSizes.SMALL}
-                      color={Colors.shadow}
-                      style={MediacenterStyles.forwardIcon}
-                    />
-                  </View>
-                </View>
-
-                <View style={MediacenterStyles.borderLine} />
-              </TouchableOpacity>
-            </CollapseHeader>
-            <CollapseBody>
-              <View style={Workorderstyles.newViewTop}>
-                {GalleryExpanded && (
-                  <View style={Workorderstyles.imagesView}>
-                    {galleryAttachments?.length > 0 && (
-                      <View style={Workorderstyles.apiImage}>
-                        {galleryAttachments?.map((items, index) => (
-                          <View style={styles.galleryView} key={index}>
-                            <TouchableOpacity
-                              onPress={() => NavigateToImage(items, index)}>
-                              <WoListAttachments
-                                key={items}
-                                data={items}
-                                navigation={navigation}
-                              />
-                            </TouchableOpacity>
-                          </View>
-                        ))}
-                      </View>
-                    )}
-                  </View>
-                )}
-                {imageViewExpanded && galleryAttachments?.length > 6 && (
-                  <View style={Workorderstyles.expandimagetagView}>
-                    {chunkArray(galleryAttachments?.slice(6), 6).map(
-                      (chunk, rowIndex) => (
-                        <View
-                          key={rowIndex}
-                          style={Workorderstyles.secondimgExpanded}>
-                          {chunk.map((items, index) => (
-                            <View style={styles.gallerySubView} key={index}>
-                              <TouchableOpacity
-                                onPress={() => NavigateToImage(items, index)}>
-                                <WoListAttachments
-                                  key={items}
-                                  data={items}
-                                  navigation={navigation}
-                                />
-                              </TouchableOpacity>
-                            </View>
-                          ))}
-                        </View>
-                      ),
-                    )}
-                    {imageViewExpanded === true && (
-                      <TouchableOpacity
-                        onPress={() => setimageViewExpanded(false)}
-                        style={Workorderstyles.newView}>
-                        <Icon
-                          name={IconNames.CHEVRONUPOUTLINE}
-                          size={IconSizes.MEDIUM}
-                          color={Colors.black2}
-                          style={Workorderstyles.imgLstIcon}
-                        />
-                      </TouchableOpacity>
-                    )}
-                  </View>
-                )}
               </View>
-            </CollapseBody>
-          </Collapse>
-
+            </TouchableOpacity>
+          </CollapseHeader>
+          <CollapseBody>
+            <View style={{flex: 1, alignItems: 'center'}}>
+              {memoryBoardNote?.map((item, index) => (
+                <MemoryBoardNoteItem
+                  key={index}
+                  item={item}
+                  removeItem={removeItem}
+                />
+              ))}
+            </View>
+          </CollapseBody>
+        </Collapse>
+        {/*
           <Collapse
             isExpanded={dExpanded}
             onToggle={isExpanded => setdExpanded(isExpanded)}>
@@ -372,22 +240,8 @@ const Mediacenter = ({route, navigation}) => {
                       {Strings.DOCUMENTS} ({docAttachments?.length})
                     </Text>
                   </View>
-
-                  <View>
-                    <Icon
-                      name={
-                        dExpanded === true
-                          ? IconNames.CHEVRONUPOUTLINE
-                          : IconNames.CHEVRONDOWN
-                      }
-                      size={IconSizes.SMALL}
-                      color={Colors.shadow}
-                      style={MediacenterStyles.forwardIcon}
-                    />
-                  </View>
                 </View>
               </TouchableOpacity>
-              <View style={MediacenterStyles.borderLine} />
             </CollapseHeader>
             <CollapseBody>
               <View style={Workorderstyles.newViewTop}>
@@ -450,7 +304,7 @@ const Mediacenter = ({route, navigation}) => {
               </View>
             </CollapseBody>
           </Collapse>
-
+ 
           <Collapse
             isExpanded={wExpanded}
             onToggle={isExpanded => setwExpanded(isExpanded)}>
@@ -468,23 +322,8 @@ const Mediacenter = ({route, navigation}) => {
                       {historyOfWos?.length})
                     </Text>
                   </View>
-
-                  <View>
-                    <Icon
-                      name={
-                        wExpanded === true
-                          ? IconNames.CHEVRONUPOUTLINE
-                          : IconNames.CHEVRONDOWN
-                      }
-                      size={IconSizes.SMALL}
-                      color={Colors.shadow}
-                      style={MediacenterStyles.forwardIcon}
-                    />
-                  </View>
                 </View>
               </TouchableOpacity>
-
-              <View style={MediacenterStyles.borderLine} />
             </CollapseHeader>
             <CollapseBody>
               <View style={Workorderstyles.newViewTop2}>
@@ -500,12 +339,35 @@ const Mediacenter = ({route, navigation}) => {
               </View>
             </CollapseBody>
           </Collapse>
+ 
+          <Collapse
+            isExpanded={!pExpanded}
+            onToggle={isExpanded => setpExpanded(isExpanded)}>
+            <CollapseHeader>
+              <TouchableOpacity
+                onPress={() => funExpand(LibraryCategories.PHOTOS)}
+                style={MediacenterStyles.innerView}>
+                <View style={MediacenterStyles.MainIconsContainer}>
+                  <View style={MediacenterStyles.iconTxt}>
+                    <Image
+                      source={require('../../assets/Images/recent.png')}
+                      style={MediacenterStyles.forwardIcon}
+                    />
+                    <Text style={MediacenterStyles.typeText}>
+                      {Strings.RECENTLYVIEWD}
+                    </Text>
+                  </View>
+                </View>
+              </TouchableOpacity>
+            </CollapseHeader>
+            <CollapseBody />
+          </Collapse> */}
 
-          <View style={MediacenterStyles.bottomLineTop} />
-        </ScrollView>
-      ) : (
+        <View style={MediacenterStyles.bottomLineTop} />
+      </ScrollView>
+      {/* ) : (
         <Loader />
-      )}
+      )} */}
       <WoListImageModal
         ImageModal={() => setImageModalVisible(false)}
         handleImage={ImageModalVisible}

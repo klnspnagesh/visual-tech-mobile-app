@@ -1,0 +1,187 @@
+import React from 'react';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  Image,
+  ScrollView,
+  StyleSheet,
+} from 'react-native';
+import {SafeAreaView} from 'react-native-safe-area-context';
+import {
+  FlexProps,
+  FontsFamily,
+  JustifyContentProps,
+  SearchDimensions,
+  alignProps,
+} from '../../utils/Values';
+import Strings from '../../utils/Strings';
+import Loader from '../../utils/Loader';
+
+import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
+import Colors from '../../utils/Colors';
+import Search from '../workorder/search/Search';
+import {getTechnicianAync} from '../../services/TechnicianService';
+import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
+
+const EMAIL_ICON = require('../../assets/Images/BackArrow.png');
+const CHAT_USER = require('../../assets/Images/ChatUser.png');
+
+const AllTechnicians = ({route, navigation}) => {
+  const [loading, setLoading] = React.useState(false);
+  const [technicianList, setTechnicianList] = React.useState([]);
+  const [searchText, setSearchText] = React.useState('');
+  const [filteredTechnicianList, setFilteredTechnicianList] = React.useState(
+    [],
+  );
+
+  const getTechniciansList = React.useCallback(async () => {
+    setLoading(true);
+    try {
+      const network = await InternetConnectionCheck();
+      const res = await getTechnicianAync();
+      network ? setTechnicianList(res.data) : setTechnicianList(res);
+    } catch (error) {}
+    setLoading(false);
+  }, []);
+
+  React.useEffect(() => {
+    getTechniciansList();
+  }, [getTechniciansList]);
+
+  const handleCustomerPress = item => {
+    route.params.getTechFromStorage(item);
+    navigation.goBack();
+  };
+
+  const filterTechnicians = text => {
+    setSearchText(text);
+    const filteredList = technicianList.filter(item =>
+      item.name.toLowerCase().includes(text.toLowerCase()),
+    );
+    setFilteredTechnicianList(filteredList);
+  };
+
+  return (
+    <SafeAreaView style={styles.safeView}>
+      <View>
+        <View style={styles.secondView}>
+          <TouchableOpacity
+            onPress={() => {
+              navigation.goBack();
+            }}>
+            <View style={styles.iconView}>
+              <Image source={EMAIL_ICON} />
+            </View>
+          </TouchableOpacity>
+          <View style={styles.addcust}>
+            <Text style={styles.addcustText}>Add Technician</Text>
+          </View>
+        </View>
+
+        <View style={styles.borderLine} />
+        <View style={WoDetailsStyles.searchTop}>
+          <Search
+            onChangeText={filterTechnicians}
+            placeholder={Strings.SEARCHCUSTOMER}
+            placeholderTextColor={Colors.detailsSearch}
+            width={'95%'}
+            height={SearchDimensions.HEIGHT}
+            backgroundColor={Colors.searchbgColor}
+            inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
+            borderBottomWidth={2}
+            borderBottomColor={Colors.shadowColor}
+            isIconVisible={true}
+            iconColor={Colors.iconColor}
+          />
+        </View>
+        <ScrollView>
+          {loading ? (
+            <View style={styles.loaderView}>
+              <Loader />
+            </View>
+          ) : searchText.length > 0 && filteredTechnicianList.length === 0 ? (
+            <View style={styles.noResultsContainer}>
+              <Text style={styles.noResultsText}>No Results Found</Text>
+            </View>
+          ) : (
+            (searchText.length > 0
+              ? filteredTechnicianList
+              : technicianList
+            ).map(
+              item =>
+                item.name && (
+                  <View key={item.field_id} style={styles.main}>
+                    <TouchableOpacity onPress={() => handleCustomerPress(item)}>
+                      <View style={styles.second}>
+                        <View style={styles.imageText}>
+                          <View>
+                            <Image
+                              source={CHAT_USER}
+                              style={styles.imageline}
+                            />
+                          </View>
+                          <Text style={styles.nameText}>{item?.name}</Text>
+                        </View>
+                      </View>
+                    </TouchableOpacity>
+                  </View>
+                ),
+            )
+          )}
+        </ScrollView>
+      </View>
+    </SafeAreaView>
+  );
+};
+
+export default AllTechnicians;
+
+const styles = StyleSheet.create({
+  safeView: {flex: 1},
+  secondView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    paddingVertical: 4,
+  },
+  iconView: {padding: 5},
+  addcust: {
+    flex: 1,
+    marginTop: 1,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  addcustText: {
+    fontSize: 18,
+    letterSpacing: 0.5,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.black,
+  },
+  borderLine: {borderWidth: 0.7, borderColor: Colors.black},
+  main: {
+    paddingHorizontal: 13,
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
+    marginTop: 10,
+  },
+  second: {
+    flexDirection: FlexProps.DIRECTIONROW,
+  },
+  imageText: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  nameText: {
+    fontSize: 15,
+    paddingHorizontal: 10,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.black,
+  },
+  imageline: {width: 40, height: 40},
+  loaderView: {
+    flex: 1,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  noResultsText: {flex: 1, justifyContent: 'center', alignItems: 'center'},
+  noResultsContainer: {flex: 1, justifyContent: 'center', alignItems: 'center'},
+});

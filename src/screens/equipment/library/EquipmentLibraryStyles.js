@@ -21,6 +21,7 @@ const EquipmentLibraryStyles = StyleSheet.create({
     fontSize: FontsValues.SEMIMEDIUM,
     color: Colors.black,
     paddingLeft: 5,
+    marginTop: 3,
   },
   borderLine: {
     borderBottomColor: Colors.eaeaea,

@@ -1,0 +1,293 @@
+import React, {useEffect, useState} from 'react';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  Image,
+  ScrollView,
+  StyleSheet,
+} from 'react-native';
+import {SafeAreaView} from 'react-native-safe-area-context';
+import Icon from 'react-native-vector-icons/Ionicons';
+import {
+  FlexProps,
+  FontsFamily,
+  FontsValues,
+  JustifyContentProps,
+  LettersSpacing,
+  alignProps,
+  increaseFontSize,
+} from '../../../../utils/Values';
+const EMAIL_ICON = require('../../../../assets/Images/BackArrow.png');
+import {SubNavigation} from '../../../../navigation/SubNavigation';
+import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
+import {workorderListAsync} from '../../../../services/AuthService';
+import Strings from '../../../../utils/Strings';
+import CustomText from '../../../../components/atoms/CustomText';
+import {HandleModeChange} from '../../../../utils/OrientationChange';
+import {
+  Varaitions,
+  WINDOWHEIGHT,
+  WINDOWWIDTH,
+} from '../../../../utils/constants';
+import DuplicateWoCreationModal from './DuplicateWoCreationModal';
+import Colors from '../../../../utils/Colors';
+import {useFontSize} from '../../../../components/FontSizeContext';
+import WorkOrderSkeleton from '../../../../components/organisms/WorkOrderSkeleton';
+import {getWODuplicateList} from '../../../../services/CreateWoService';
+import {WorkOrderUseContext} from './CreateWorkOrderContext/WorkOrderContext';
+const CreateWorkOrderScreen = ({route, navigation}) => {
+  const {fontSize, iconSize} = useFontSize();
+  const [loading, setLoading] = React.useState(false);
+  const [workOrderList, setWorkOrderList] = React.useState([]);
+  const [data, setData] = useState([]);
+  const [cID, setCID] = useState(data?.work_order_id);
+  let orientation = HandleModeChange();
+
+  const {handleDuplicateModal, duplicateModalStatus} = WorkOrderUseContext();
+
+  const getWorkOrdersList = React.useCallback(async () => {
+    setLoading(true);
+    try {
+      const user = await getUserFromStorageAsync(Strings.EMPID);
+      const res = await workorderListAsync(user);
+
+      setWorkOrderList(res?.WorkOrderList);
+    } catch (error) {}
+    setLoading(false);
+  }, []);
+
+  React.useEffect(() => {
+    getWorkOrdersList();
+  }, [getWorkOrdersList]);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const res = await getWODuplicateList();
+        // Handle the response here
+        setData(res);
+        if (res) {
+          setCID(res?.work_order_id);
+        }
+      } catch (error) {}
+    };
+
+    fetchData(); // Call the async function
+  }, []);
+
+  return (
+    <SafeAreaView>
+      <View>
+        <View style={styles.mainView}>
+          <TouchableOpacity
+            onPress={() => {
+              navigation.goBack();
+            }}>
+            <View
+              style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
+              <Image source={EMAIL_ICON} style={{height: 20, width: 20}} />
+            </View>
+          </TouchableOpacity>
+          <View style={styles.headerView}>
+            <Text style={styles.headerTextView(fontSize)}>
+              {Strings.CREATE_WO}
+            </Text>
+          </View>
+        </View>
+        <View
+          style={{
+            width: WINDOWWIDTH,
+            height: 2,
+            backgroundColor: Colors.blue7,
+            marginVertical: 5,
+          }}
+        />
+        <TouchableOpacity
+          onPress={() => {
+            SubNavigation({
+              to: 'CreateWorkOrderUi',
+              navigation: navigation,
+            });
+          }}>
+          <View style={styles.createView(orientation)}>
+            <View style={styles.innerView}>
+              <Icon name={'add'} size={20} />
+              <Text style={styles.wobtn(fontSize)}>{Strings.CREATENEWWO}</Text>
+            </View>
+          </View>
+        </TouchableOpacity>
+        <View style={styles.descView}>
+          <Text style={styles.descTextView(fontSize)}>{Strings.WODESC}</Text>
+        </View>
+
+        <ScrollView style={{height: '86%'}}>
+          {loading ? (
+            <View>
+              {/* <Loader /> */}
+              <WorkOrderSkeleton />
+            </View>
+          ) : (
+            <View>
+              {data?.map((item, index) => (
+                <TouchableOpacity
+                  key={item.id}
+                  style={[styles.centeredView]}
+                  onPress={() => {
+                    handleDuplicateModal();
+                    setCID(item?.work_order_id);
+                  }}>
+                  <View style={styles.woViewcreate(orientation)}>
+                    <View>
+                      <View>
+                        <CustomText
+                          txtStyle={styles.woNameText(fontSize)}
+                          text={Strings.WORKORDERNAME + item?.work_order_id}
+                        />
+                      </View>
+                    </View>
+
+                    <View style={styles.woCustNameandstatusView}>
+                      <View style={styles.wocustNameView}>
+                        <Text
+                          numberOfLines={1}
+                          style={styles.customerTextHeading(fontSize)}>
+                          Customer Name :
+                        </Text>
+                        <Text
+                          numberOfLines={1}
+                          style={styles.customerText(fontSize)}>
+                          {''}
+                          {item?.name}
+                        </Text>
+                      </View>
+                    </View>
+                    <View style={styles.woCustNameandstatusView}>
+                      <View style={styles.wocustNameView}>
+                        <Text style={styles.customerTextHeading(fontSize)}>
+                          Note :
+                          <Text
+                            style={styles.customerText(fontSize)}
+                            numberOfLines={2}>
+                            {item?.description}
+                          </Text>
+                        </Text>
+                      </View>
+                    </View>
+                  </View>
+                </TouchableOpacity>
+              ))}
+            </View>
+          )}
+        </ScrollView>
+
+        {duplicateModalStatus && (
+          <DuplicateWoCreationModal
+            handleDuplicateModal={handleDuplicateModal}
+            duplicateModalStatus={duplicateModalStatus}
+            cID={cID}
+            navigation={navigation}
+            route={route}
+          />
+        )}
+      </View>
+    </SafeAreaView>
+  );
+};
+
+export default CreateWorkOrderScreen;
+
+const styles = StyleSheet.create({
+  mainView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    paddingVertical: 4,
+  },
+  headerView: {
+    flex: 1,
+    marginTop: 1,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  backbtn: {paddingHorizontal: 10},
+  headerTextView: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.LARGEMEDIUM, fontSize),
+    letterSpacing: 0.5,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.black,
+  }),
+  borderView: {borderWidth: 0.7, borderColor: Colors.blue7, height: 2},
+  createView: orientation => ({
+    marginTop: 10,
+    marginLeft: 10,
+    height: 'auto',
+    width: orientation === Varaitions.LANDSCAPE ? '25%' : '50%',
+    borderWidth: 1,
+    borderColor: Colors.black,
+    borderRadius: 10,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+  }),
+  innerView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+  },
+  wobtn: fontSize => ({
+    marginLeft: 4,
+    marginTop: 1,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+  }),
+  descView: {paddingHorizontal: 10, marginTop: 4},
+  descTextView: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    letterSpacing: 0.2,
+  }),
+  woViewcreate: orientation => ({
+    width: orientation === Strings.LANDSCAPE ? '95%' : '95%',
+    paddingVertical: 5,
+    marginTop: 3,
+    borderWidth: 1,
+    borderColor: Colors.gray4,
+    borderRadius: 10,
+    paddingRight: 5,
+  }),
+  woNameText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
+    color: Colors.black2,
+    letterSpacing: LettersSpacing.NORMAL,
+    marginLeft: 5,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+  }),
+  woCustNameandstatusView: {
+    paddingHorizontal: 5,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+  },
+  wocustNameView: {flexDirection: FlexProps.DIRECTIONROW, marginLeft: 3},
+  customerTextHeading: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    color: Colors.black,
+    letterSpacing: LettersSpacing.NORMAL,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+  }),
+  customerText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    color: Colors.black,
+    width: 170,
+    // marginLeft: 5,
+    letterSpacing: LettersSpacing.NORMAL,
+    fontFamily: FontsFamily.SOFIAPRO,
+  }),
+  centeredView: {
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  loaderView: {
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    marginTop: (WINDOWHEIGHT * 30) / 100,
+  },
+  lastItemMargin: {
+    marginBottom: 100, // Adjust the margin bottom for the last item
+  },
+});

@@ -1,7 +1,7 @@
 import moment from 'moment';
 import {Dimensions} from 'react-native';
 export const DEV_NINEPACK_URL = 'https://dev-api.9packsoftware.com';
-export const DEV_NINEPACK_URL_SHARE = 'https://dev-app.9packsoftware.com';
+export const DEV_NINEPACK_URL_SHARE = 'https://qa-app.9packsoftware.com';
 export const FIREBASE_PUSH_NOTIFICATION = 'https://fcm.googleapis.com/fcm/send';
 export const DEVICE_DETAILS_LIST = '/maintenance/device/details/fetch';
 export const DEVICE_DETAIL_ADD = '/maintenance/device/details/add';
@@ -9,6 +9,7 @@ export const CONTENT_TYPE = 'application/json';
 export const ACCEPT = 'application/json';
 export const EMP_NAME = 'EmpName';
 export const TOKEN = 'Token';
+export const ADD_WORKFLOW_PAGE = 'AddWorkFlowPage';
 export const TOKEN_EXP_TIME = 'Token_EPX,TIME';
 export const COFIRMATION_COMMUNICATION_TYPE =
   'Would you like to proceed with..';
@@ -148,6 +149,7 @@ export const INFO_CUSTOMER = 'INFO_CUSTOMER';
 export const LIBRARY_CUSTOMER = 'LIBRARY_CUSTOMER';
 export const SETTINGS_CUSTOMER = 'SETTINGS_CUSTOMER';
 export const CUSTOMER = 'Customer';
+export const CUSTOMERCONTACTS = 'CustomerContacts';
 export const WORKFLOW = 'WorkFlow';
 export const EQUIPMENT = 'Equipment';
 export const PHOTOCAMERASCREEN = 'PhotoCamreScreen';
@@ -173,6 +175,7 @@ export const TAGSEARCH = 'TagSearch';
 export const PDFVIEW = 'Pdfview';
 export const CREATEEQUIPMENT = 'CreateEquipment';
 export const ENTERPIN = 'EnterPin';
+export const ADDEQUIPMENT = 'Add Equipment';
 //Workorder filter values
 export const WORK_ORDER_DETAILS = 'Details';
 export const WORK_FLOW = 'Workflows';
@@ -181,7 +184,9 @@ export const MEDIA_CENTER = 'Media Center';
 export const TABWORKFLOW = 'WorkFlows';
 export const CAMERASCREEN = 'CameraScreen';
 export const DBTRANSACTION = 'DbTransaction';
-export const CREATE_EQUIPMENT = 'Create Equipement';
+export const CREATE_EQUIPMENT = 'Equipment ID';
+export const ADD_EQUIPMENT = 'Add Equipment';
+export const EDIT_EQUIPMENT = 'Edit Equipment';
 export const FilterDate = 'YYYY-MM-DD';
 export const FilterDate2 = 'YYYY MM DD';
 export const COVFILTERDATE = 'MMMM DD, YYYY';
@@ -321,34 +326,62 @@ export const WO = 'WO #';
 export const SUPPORT_CHAT_WITH = name => `Support Chat with ${name}`;
 
 export const equipementUI_keys = {
-  Equipment_ID: 'Equipment ID',
+  Equipment_ID: 'Equipment ID:',
+  EquipID_Placeholder: 'Please enter ID.',
   EquipName_Placeholder: 'Input Equipment Name',
-  Equipment_Type: 'Equipment Type',
-  EquipType_Placeholder: 'Select Equipment Type',
+  Equipment_Type: 'Type',
+  EquipType_Placeholder: 'Select type.',
   EquipDropdownlabel: 'value',
   EquipDropdownvalue: 'key',
   Equipment_Loacation: 'Location',
-  EquipLocation_Placeholder: 'Enter Location',
+  EquipLocation_Placeholder: 'Please enter Location.',
   Equipment_Manufacturer: 'Manufacturer',
-  Manufacturer_Placeholder: 'Select Manufacturer',
+  Manufacturer_Placeholder: 'Please enter Manufacturer.',
   Model_Number: 'Model Number',
-  ModelNumber_Placeholder: 'Input Equipment Model',
+  ModelNumber_Placeholder: 'Please enter Model number.',
   Serial_Number: 'Serial Number',
-  SerialNumber_Placeholder: 'Write in Serial Number',
+  SerialNumber_Placeholder: 'Please enter serial number.',
   Install_Date: 'Install Date',
   Calendar_Icon: 'calendar',
   InstallDate_Placeholder: 'Select Date',
   Calendar_Mode: 'date',
   Warranty_Date: 'Warranty Date',
+  WarrantyDate_Placeholder: 'Please select date range.',
   Active: 'Active?',
   Checkbox: 'checked',
   UnCheckbox: 'unchecked',
   Note: 'Note',
-  Note_Placehokder: 'Input any additional notes.',
+  Note_Placeholder: 'Please enter any notes.',
   Additional_Field: 'Additional Field',
   AdditionalField_Placeholder: 'Input Additional Field',
   Created_Date: 'Created Date',
   Created_By: 'Created By',
+};
+
+export const createworkorderUI_keys = {
+  Customer_Name: 'Customer Name:',
+  Address: 'Address:',
+  Date: 'Date:',
+  Time: 'Time:',
+  WorkOrder_Type: 'Work Order Type:',
+  Work_Order_Contact: 'Work Order Contact:',
+  Description: 'Description:',
+  Name: 'Work Order Name:',
+  Reason: 'Reason:',
+  Technicians: 'Technicians:',
+  Info: 'Info',
+  Additional_Fields: 'Additional Fields',
+  Contacts: 'Contacts',
+  Address_Placeholder: 'Please enter address.',
+  customer_Placeholder: 'Please select date.',
+  Select_Placeholder: 'Please select customer.',
+  Select_Contact: 'Please select contact.',
+  Select_WoType: 'Please select workorder type.',
+  Description_Placeholder: 'Please enter a description.',
+  Name_Placeholder: 'Please enter Work Order name.',
+  Reason_Placeholder: 'Please enter a reason.',
+  Technician_Placeholder: 'Please select technician.',
+  Time_Placeholder: 'Please select time.',
 };
 
 export const equipmentHeader_values = {
@@ -361,24 +394,23 @@ export const equipRequiredFields = [
   'manufacturer_id',
   'model_number',
   'serial_number',
-  'installed_date',
-  'warranty_date',
+  'note',
 ];
 
 export const fieldDisplayNames = {
-  equipment_type: 'Equipment Type',
+  equipment_type: 'Type',
   location: 'Location',
   manufacturer_id: 'Manufacturer',
   model_number: 'Model Number',
   serial_number: 'Serial Number',
   installed_date: 'Install Date',
-  warranty_date: 'Warranty Date',
+  note: 'Note',
 };
 
 export const EquipmentFilters_values = {
   Equipment_Id: 'Equipment Id',
   Equipment_Type: 'Equipment Type',
-  Modal: 'Modal',
+  Modal: 'Model',
 };
 
 export const EquipmentWorkFlows_Values = {
@@ -422,17 +454,22 @@ export const CreateEquipPage_values = {
 
 export const EquipmentAlert_Values = {
   Validation_Error: 'Validation Error',
-  Required_Feilds: 'Required Feilds :',
+  Required_Feilds: 'Required Fields :',
   OK: 'OK',
 };
 
 export const TransactionTable_Values = {
+  instructions: 'Note : ',
+  manufacturer: 'Manufacturer : ',
+  serial: 'Serial No : ',
+  model_number: 'Model NO : ',
   Customer_Id: 'Customer Id : ',
   City: 'City : ',
   Address: 'Address : ',
   Address_2: 'Address 2 : ',
   Telephone: 'Telephone : ',
   Telephone_2: 'Telephone 2 : ',
+  WorkOrder_Name: 'Work Order Name : ',
   Id: 'Id : ',
   Date: 'Date : ',
   Title: 'Title : ',
@@ -449,6 +486,7 @@ export const TransactionTable_Values = {
   Status: 'Status : ',
   Description: 'Description : ',
   Sponsor_Id: 'Sponsor Id : ',
+  ReasonForWo: 'Reason : ',
   SELECT_Transactions: 'SELECT * from Transactions',
   SELECT_Work_order: 'SELECT * from work_order',
   SELECT_Tag: 'SELECT * from tag',
@@ -484,8 +522,22 @@ export const textManagerModalValues = {
   Fade: 'fade',
   HeaderText: 'Adjust Icon/Text',
   Close: 'close',
-  SubTextHeader: "'How large do you want the text to be?'",
+  SubTextHeader: 'How large do you want the text to be?',
   SubIconHeader: 'How large do you want the icons to be?',
   Increase: 'Larger',
   Decrease: 'Smaller',
+};
+
+export const ViewType = {
+  MEMORY_BOARD: 10,
+  WORK_ORDER: 20,
+  DOCUMENT: 30,
+  GALLERY: 40,
+};
+
+export const referenceType = {
+  CUSTOMER: 10,
+  WORK_ORDER: 20,
+  EQUIPMENT: 30,
+  WORK_FLOW: 40,
 };

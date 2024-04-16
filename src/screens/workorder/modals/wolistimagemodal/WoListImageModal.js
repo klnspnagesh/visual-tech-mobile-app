@@ -18,14 +18,14 @@ import {
   SearchDimensions,
   FontWeight,
 } from '../../../../utils/Values';
-import { getWorkorderAttachments } from '../../../../services/WorkOrderService';
-import { WoListImgModalStyles } from './WoListImgModalStyles';
+import {getWorkorderAttachments} from '../../../../services/WorkOrderService';
+import {WoListImgModalStyles} from './WoListImgModalStyles';
 import Strings from '../../../../utils/Strings';
 import Loader from '../../../../utils/Loader';
 import ImageZoom from 'react-native-image-pan-zoom';
 import Icon from 'react-native-vector-icons/Ionicons';
-import { IconSizes } from '../../../../utils/Values';
-import { WebView } from 'react-native-webview';
+import {IconSizes} from '../../../../utils/Values';
+import {WebView} from 'react-native-webview';
 import Colors from '../../../../utils/Colors';
 import {
   PICK_MEDIA,
@@ -33,11 +33,13 @@ import {
   WINDOWHEIGHT,
   WINDOWWIDTH,
 } from '../../../../utils/constants';
-import { SubNavigation } from '../../../../navigation/SubNavigation';
-import { TOP_TABS_NAVIGATION, LIBRARY } from '../../../../utils/constants';
+import {SubNavigation} from '../../../../navigation/SubNavigation';
+import {TOP_TABS_NAVIGATION, LIBRARY} from '../../../../utils/constants';
 import FastImage from 'react-native-fast-image';
 import NetInfo from '@react-native-community/netinfo';
-import { HandleModeChange } from '../../../../utils/OrientationChange';
+import {HandleModeChange} from '../../../../utils/OrientationChange';
+import Video from 'react-native-video';
+import {WorkFlowStyles} from '../../../workflow/WorkFlowStyles';
 
 const closeImg = '../../../../assets/Images/close.png';
 
@@ -55,69 +57,75 @@ export const WoListImageModal = ({
   const [workOrderAttachImage, setWorkOrderAttachImage] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
   const [attachmentsLoaded, setAttachmentsLoaded] = React.useState(false);
+  const [isVideoPlay, setIsVideoPlay] = React.useState(false);
+  const [showControls, setShowControls] = React.useState(true);
+  const controlsTimeout = React.useRef(null);
   const lastIndex = workOrderAttachments?.length - 1;
   const imageId = activeObject?.id;
   const custNum = activeObject?.customer_id;
   const woId = activeObject?.workorder_id;
   const eqptId =
-    activeObject?.equipment_id !== null ? activeObject.equipment_id : 0;
+    activeObject?.equipment_id !== null ? activeObject?.equipment_id : 0;
   const user = activeObject?.technician_id;
   const wowf_id =
-    activeObject?.workorder_workflow_id || activeObject.woworkflowid;
-  const wos_id = activeObject?.workorder_step_id || activeObject.wostepid;
+    activeObject?.workorder_workflow_id || activeObject?.woworkflowid;
+  const wos_id = activeObject?.workorder_step_id || activeObject?.wostepid;
   let orientation = HandleModeChange();
-  const getWoAttachments = React.useCallback(async () => {
-    setLoading(true);
 
-    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-    let res = [];
-    if (!isConnected) {
-      res = {
-        data: {
-          attachment: activeObject.Original,
-          attachment_name: activeObject.attachment_name,
-          attachment_type: activeObject.file_type,
-          file_type: activeObject.file_type,
-          id: activeObject.id,
-        },
-      };
-      setLoading(false);
-    } else {
-      res = await getWorkorderAttachments(
-        imageId,
-        wos_id,
-        wowf_id,
-        custNum,
-        woId,
-        eqptId,
-        user,
-      );
-    }
-    setWorkOrderAttachImage(res.data);
-    setLoading(false);
-  }, [
-    activeObject.Original,
-    activeObject.attachment_name,
-    activeObject.file_type,
-    activeObject.id,
-    imageId,
-    wos_id,
-    wowf_id,
-    custNum,
-    woId,
-    eqptId,
-    user,
-  ]);
+  // const getWoAttachments = React.useCallback(async () => {
+  //   setLoading(true);
+
+  //   const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+  //   let res = [];
+  //   if (!isConnected) {
+  //     res = {
+  //       data: {
+  //         attachment: activeObject?.Original,
+  //         attachment_name: activeObject?.attachment_name,
+  //         attachment_type: activeObject?.file_type,
+  //         file_type: activeObject?.file_type,
+  //         id: activeObject?.id,
+  //       },
+  //     };
+  //     setLoading(false);
+  //   } else {
+  //     res = await getWorkorderAttachments(
+  //       imageId,
+  //       wos_id,
+  //       wowf_id,
+  //       custNum,
+  //       woId,
+  //       eqptId,
+  //       user,
+  //     );
+  //   }
+  //   setWorkOrderAttachImage(res.data);
+
+  //   setLoading(false);
+  // }, [
+  //   activeObject?.Original,
+  //   activeObject?.attachment_name,
+  //   activeObject?.file_type,
+  //   activeObject?.id,
+  //   imageId,
+  //   wos_id,
+  //   wowf_id,
+  //   custNum,
+  //   woId,
+  //   eqptId,
+  //   user,
+  // ]);
 
   React.useEffect(() => {
     if (handleImage) {
-      getWoAttachments();
+      setAttachmentsLoaded(false);
+      setLoading(false);
     }
-  }, [getWoAttachments, handleImage]);
-
-  React.useEffect(() => {
-    setAttachmentsLoaded(false);
   }, [handleImage]);
+
+  // React.useEffect(() => {
+
+  // }, [handleImage]);
 
   React.useEffect(() => {
     if (!loading) {
@@ -186,10 +194,11 @@ export const WoListImageModal = ({
   </head>
   <body>
   <video id="myVideo" controls style="object-fit: contain;">
-  <source src="${workOrderAttachImage?.attachment
-      ? `data:${workOrderAttachImage?.file_type};base64,${workOrderAttachImage?.attachment}`
-      : activeObject.thumbnail
-    }" type="video/mp4">
+  <source src="${
+    activeObject?.original_file_path?.includes('storage')
+      ? `file://${activeObject?.original_file_path}`
+      : activeObject?.original_file_path
+  }" type="video/mp4">
         Your browser does not support the video tag.
   </video>
    
@@ -212,171 +221,301 @@ export const WoListImageModal = ({
   </html>
 `;
 
+  const videoPlayFun = () => {
+    setIsVideoPlay(!isVideoPlay);
+    setShowControls(true);
+    clearTimeout(controlsTimeout.current);
+    if (isVideoPlay) {
+      // If video is played, hide controls after 5 seconds
+      controlsTimeout.current = setTimeout(() => {
+        setShowControls(false);
+      }, 1000);
+    }
+  };
+  const onVideoTouch = () => {
+    setShowControls(true);
+    clearTimeout(controlsTimeout.current);
+    // Reset timeout to hide controls after 5 seconds
+    controlsTimeout.current = setTimeout(() => {
+      setShowControls(false);
+    }, 5000);
+  };
   return (
-      <Modal
-        animationType={ModalPositions.FADE}
-        transparent={true}
-        propagateSwipe={true}
-        visible={handleImage}>
-        <TouchableOpacity
-          onPress={ImageModal}
-          style={WoListImgModalStyles.mainView}>
-          <TouchableWithoutFeedback>
-            <View style={WoListImgModalStyles.modalView(orientation)}>
-              <View style={WoListImgModalStyles.ImageGalleryView}>
-                <Text style={WoListImgModalStyles.ImageGallerytxt}>
-                  {Strings.IMAGEGALLERY}
-                </Text>
-                <TouchableOpacity onPress={ImageModal}>
-                  <Image
-                    source={require(closeImg)}
-                    resizeMode={AttachmentDimensions.RESIZEMODE}
-                    style={WoListImgModalStyles.closeIcon}
-                  />
-                </TouchableOpacity>
-              </View>
-              <View style={WoListImgModalStyles.mainImgView}>
-                {loading ? (
-                  <Loader />
-                ) : (
-                  <>
-                        {workOrderAttachImage?.file_type?.startsWith(
-                          PICK_MEDIA.VIDEO,
-                        ) ||
-                          activeObject?.thumbnail.includes(PICK_MEDIA.VIDEO) ? (
-                          <View style={styles.videoView}>
-                            <View style={styles.webViewStyle}>
-                              <WebView
-                                source={{ html: htmlContent }}
-                                style={styles.webview}
-                                javaScriptEnabled={true}
-                                domStorageEnabled={true}
-                                allowsFullscreenVideo={true}
-                              />
-                            </View>
-                          </View>
-                        ) : workOrderAttachImage?.file_type?.startsWith(
-                          PICK_MEDIA.IMAGE,
-                        ) ||
-                          activeObject?.thumbnail.includes(PICK_MEDIA.IMAGE) ? (
-                          <View style={styles.imageView}>
-                            <ImageZoom
-                              cropWidth={AttachmentDimensions.WIDTH}
-                              cropHeight={AttachmentDimensions.HEIGHT}
-                              imageWidth={AttachmentDimensions.WIDTH}
-                              imageHeight={AttachmentDimensions.HEIGHT}>
-                              <FastImage
-                                source={{
-                                  priority: FastImage.priority.normal,
-                                  uri: workOrderAttachImage?.attachment
-                                    ? workOrderAttachImage?.attachment.includes(
-                                      Strings.BASE64,
-                                      )
-                                      ? workOrderAttachImage?.attachment
-                                      : `data:${workOrderAttachImage.file_type};base64,${workOrderAttachImage?.attachment}`
-                                    : activeObject.thumbnail.includes(Strings.BASE64)
-                                      ? activeObject.thumbnail
-                                      : `data:image/jpeg;base64,${activeObject.thumbnail}`,
-                                }}
-                                resizeMode={AttachmentDimensions.AttachmentDimensions}
-                                style={{
-                                  height: orientation === Varaitions.LANDSCAPE ? SearchDimensions.WIDTH50 : AttachmentDimensions.HEIGHT,
-                                  width: AttachmentDimensions.WIDTH,
-                                }}
-                              />
-                            </ImageZoom>
-                          </View>
-                        ) : workOrderAttachImage?.file_type?.startsWith(
-                          PICK_MEDIA.AUDIOMP3,
-                        ) ? (
-                          <TouchableOpacity>
-                            <View style={styles.webViewaudioStyle}>
-                              <WebView
-                                ref={webviewRef}
-                                source={{ uri: workOrderAttachImage?.attachment }}
-                                injectedJavaScript={`
-                                document.getElementsByTagName("audio")[0].removeAttribute("autoplay"); // this one was the key for me!
-                            `}
-                              />
-                            </View>
-                          </TouchableOpacity>
-                        ) : (
-                          <View>
-                            <Text>{Strings.UNKNOWNFILE}</Text>
+    <Modal
+      animationType={ModalPositions.FADE}
+      transparent={true}
+      propagateSwipe={true}
+      visible={handleImage}>
+      <TouchableOpacity
+        onPress={ImageModal}
+        style={WoListImgModalStyles.mainView}>
+        <TouchableWithoutFeedback>
+          <View style={WoListImgModalStyles.modalView(orientation)}>
+            <View style={WoListImgModalStyles.ImageGalleryView}>
+              <Text style={WoListImgModalStyles.ImageGallerytxt}>
+                {Strings.IMAGEGALLERY}
+              </Text>
+              <TouchableOpacity onPress={ImageModal}>
+                <Image
+                  source={require(closeImg)}
+                  resizeMode={AttachmentDimensions.RESIZEMODE}
+                  style={WoListImgModalStyles.closeIcon}
+                />
+              </TouchableOpacity>
+            </View>
+            <View style={WoListImgModalStyles.mainImgView}>
+              {loading ? (
+                <Loader />
+              ) : (
+                <>
+                  {workOrderAttachImage?.file_type?.startsWith(
+                    PICK_MEDIA.VIDEO,
+                  ) || activeObject?.file_type?.includes(PICK_MEDIA.VIDEO) ? (
+                    <View style={styles.videoView}>
+                      <View style={styles.webViewStyle}>
+                        <Video
+                          source={{
+                            uri: activeObject?.original_file_path,
+                          }}
+                          style={styles.video}
+                          resizeMode={'contain'}
+                          controls={false}
+                          paused={isVideoPlay}
+                          onTouchStart={onVideoTouch}
+                        />
+
+                        {showControls && (
+                          <View style={styles.controlsContainer}>
+                            {/* Your custom video controls */}
+                            <TouchableOpacity onPress={videoPlayFun}>
+                              {!isVideoPlay ? (
+                                <Image
+                                  source={require('../../../../assets/Images/Pause.png')}
+                                  style={styles.videoPlay}
+                                />
+                              ) : (
+                                <Image
+                                  source={require('../../../../assets/Images/Play.png')}
+                                  style={styles.videoPlay}
+                                />
+                              )}
+                            </TouchableOpacity>
+                            {/* Add other controls as needed */}
                           </View>
                         )}
-                  </>
-                )}
-              </View>
-              <View style={WoListImgModalStyles.bottomView}>
-                {!loading && Index > 0 && attachmentsLoaded && (
-                  <View>
-                    <TouchableOpacity
-                      onPress={handlePrevious}
-                      disabled={Index > 0 ? false : true}>
-                      {Index > 0 && (
-                        <View style={WoListImgModalStyles.opnLibView}>
+                        {/* <WebView
+                          source={{html: htmlContent}}
+                          style={styles.webview}
+                          javaScriptEnabled={true}
+                          domStorageEnabled={true}
+                          allowsFullscreenVideo={true}
+                        /> */}
+                      </View>
+                    </View>
+                  ) : workOrderAttachImage?.file_type?.startsWith(
+                      PICK_MEDIA.IMAGE,
+                    ) || activeObject?.file_type?.includes(PICK_MEDIA.IMAGE) ? (
+                    <View
+                      style={{
+                        flex: 1,
+                      }}>
+                      <View
+                        style={{
+                          flex: 1,
+                          flexDirection: 'row',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                        }}>
+                        <View style={{alignItems: 'center', width: '10%'}}>
+                          {Index > 0 && (
+                            <TouchableOpacity
+                              onPress={handlePrevious}
+                              style={{
+                                color: 'white',
+                                height: 30,
+                                width: 30,
+                                marginLeft: 20,
+                                borderRadius: 15,
+                                backgroundColor: Colors.gray9,
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                              }}>
+                              <Icon
+                                name={IconNames.CHEVRONBACKOUTLINE}
+                                size={IconSizes.MEDIUM}
+                                style={WoListImgModalStyles.iconStyle}
+                                color={Colors.white}
+                              />
+                            </TouchableOpacity>
+                          )}
+                        </View>
+                        {/* <View>
+                          <Image
+                            source={require('../../../../assets/Images/AttachImg.png')}
+                            style={WorkFlowStyles.titleAttachImgView}
+                          />
+                        </View> */}
+                        <View
+                          style={{
+                            height:
+                              orientation === Varaitions.LANDSCAPE
+                                ? SearchDimensions.WIDTH50
+                                : AttachmentDimensions.HEIGHT,
+                            width: '80%',
+                            alignSelf: 'center',
+                            justifyContent: 'center',
+                            // backgroundColor: 'orange',
+                          }}>
+                          {/* <ImageZoom
+                            cropWidth={AttachmentDimensions.WIDTH}
+                            cropHeight={AttachmentDimensions.HEIGHT}
+                            imageWidth={AttachmentDimensions.WIDTH}
+                            imageHeight={AttachmentDimensions.HEIGHT}
+                            centerOn={{x: -20, y: 0, scale: 1, duration: 0}}> */}
+                          <FastImage
+                            source={{
+                              priority: FastImage.priority.normal,
+                              uri: activeObject?.original_file_path?.includes(
+                                'storage',
+                              )
+                                ? `file://${activeObject?.original_file_path}`
+                                : activeObject?.original_file_path,
+
+                              //   activeObject?.thumbnail?.includes(
+                              //     Strings.BASE64,
+                              //   )
+                              // ? activeObject?.file_path
+                              // : `data:${activeObject?.file_type};base64,${activeObject?.thumbnail}`,
+                            }}
+                            resizeMode={
+                              AttachmentDimensions.AttachmentDimensions
+                            }
+                            style={{
+                              height:
+                                orientation === Varaitions.LANDSCAPE
+                                  ? SearchDimensions.WIDTH50
+                                  : AttachmentDimensions.HEIGHT,
+                              width: '80%',
+                              alignSelf: 'center',
+                              justifyContent: 'center',
+                            }}
+                          />
+                          {/* </ImageZoom> */}
+                        </View>
+                        <View style={{alignItems: 'center', width: '10%'}}>
+                          {Index < lastIndex && (
+                            <TouchableOpacity
+                              onPress={handleNext}
+                              style={{
+                                color: 'white',
+                                height: 30,
+                                width: 30,
+                                borderRadius: 15,
+                                backgroundColor: Colors.gray9,
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                              }}>
+                              <Icon
+                                name={IconNames.CHEVRONFORWARD}
+                                size={IconSizes.LARGE}
+                                style={WoListImgModalStyles.iconStyle}
+                                color={Colors.white}
+                              />
+                            </TouchableOpacity>
+                          )}
+                        </View>
+                      </View>
+                    </View>
+                  ) : workOrderAttachImage?.file_type?.startsWith(
+                      PICK_MEDIA.AUDIOMP3,
+                    ) ? (
+                    <TouchableOpacity>
+                      <View style={styles.webViewaudioStyle}>
+                        <WebView
+                          ref={webviewRef}
+                          source={{uri: workOrderAttachImage?.attachment}}
+                          injectedJavaScript={`
+                                document.getElementsByTagName("audio")[0].removeAttribute("autoplay"); // this one was the key for me!
+                            `}
+                        />
+                      </View>
+                    </TouchableOpacity>
+                  ) : (
+                    <View>
+                      <Text>{Strings.UNKNOWNFILE}</Text>
+                    </View>
+                  )}
+                </>
+              )}
+            </View>
+            {/* <View style={WoListImgModalStyles.bottomView}>
+              {!loading && Index > 0 && attachmentsLoaded && (
+                <View>
+                  <TouchableOpacity
+                    onPress={handlePrevious}
+                    disabled={Index > 0 ? false : true}>
+                    {Index > 0 && (
+                      <View style={WoListImgModalStyles.opnLibView}>
+                        <Icon
+                          name={IconNames.CHEVRONBACKOUTLINE}
+                          size={IconSizes.MEDIUM}
+                          style={WoListImgModalStyles.iconStyle}
+                        />
+                        <Text style={styles.previousTxt}>
+                          {Strings.PREVIOUS}
+                        </Text>
+                      </View>
+                    )}
+                  </TouchableOpacity>
+                </View>
+              )}
+
+              {!loading && Index < lastIndex && attachmentsLoaded && (
+                <View style={styles.next}>
+                  <TouchableOpacity onPress={handleNext}>
+                    {Index < lastIndex && (
+                      <View style={WoListImgModalStyles.opnLibView}>
+                        <Text style={styles.previousTxt}>{Strings.NEXT}</Text>
+                        <View style={styles.forwardIcon}>
                           <Icon
-                            name={IconNames.CHEVRONBACKOUTLINE}
+                            name={IconNames.CHEVRONFORWARD}
                             size={IconSizes.MEDIUM}
                             style={WoListImgModalStyles.iconStyle}
                           />
-                          <Text style={styles.previousTxt}>
-                            {Strings.PREVIOUS}
-                          </Text>
                         </View>
-                      )}
-                    </TouchableOpacity>
-                  </View>
-                )}
-
-                {!loading && Index < lastIndex && attachmentsLoaded && (
-                  <View style={styles.next}>
-                    <TouchableOpacity onPress={handleNext}>
-                      {Index < lastIndex && (
-                        <View style={WoListImgModalStyles.opnLibView}>
-                          <Text style={styles.previousTxt}>{Strings.NEXT}</Text>
-                          <View style={styles.forwardIcon}>
-                            <Icon
-                              name={IconNames.CHEVRONFORWARD}
-                              size={IconSizes.MEDIUM}
-                              style={WoListImgModalStyles.iconStyle}
-                            />
-                          </View>
-                        </View>
-                      )}
-                    </TouchableOpacity>
-                  </View>
-                )}
-              </View>
-              <View style={styles.libMainView}>
-                {libProps ? (
-                  <TouchableOpacity
-                    onPress={onPressOpenLibrary}
-                    pressDuration={1000}>
-                    <View style={styles.librarysubView}>
-                      <Image
-                        source={require('../../../../assets/Images/Library.png')}
-                        style={styles.libImage}
-                      />
-                      <Text style={styles.openlibTxt}>
-                        {Strings.OPENLIBRARY}
-                      </Text>
-                    </View>
+                      </View>
+                    )}
                   </TouchableOpacity>
-                ) : (
-                  ''
-                )}
-              </View>
+                </View>
+              )}
             </View>
-          </TouchableWithoutFeedback>
-        </TouchableOpacity>
-      </Modal>
+            <View style={styles.libMainView}>
+              {libProps ? (
+                <TouchableOpacity
+                  onPress={onPressOpenLibrary}
+                  pressDuration={1000}>
+                  <View style={styles.librarysubView}>
+                    <Image
+                      source={require('../../../../assets/Images/Library.png')}
+                      style={styles.libImage}
+                    />
+                    <Text style={styles.openlibTxt}>{Strings.OPENLIBRARY}</Text>
+                  </View>
+                </TouchableOpacity>
+              ) : (
+                ''
+              )}
+            </View> */}
+          </View>
+        </TouchableWithoutFeedback>
+      </TouchableOpacity>
+    </Modal>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
+    flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
   },
   videoView: {
@@ -386,8 +525,10 @@ const styles = StyleSheet.create({
   webViewStyle: {
     height: (WINDOWHEIGHT * 40) / 100,
     width: (WINDOWWIDTH * 95) / 100,
-    paddingHorizontal: 15,
-    marginTop: 30,
+    justifyContent: 'center',
+    alignItems: 'center',
+    // paddingHorizontal: 15,
+    // marginTop: 30,
   },
   webViewaudioStyle: {
     height: (WINDOWHEIGHT * 40) / 100,
@@ -405,7 +546,7 @@ const styles = StyleSheet.create({
     fontWeight: FontWeight.BOLD,
     letterSpacing: 0.5,
   },
-  forwardIcon: { marginTop: 2 },
+  forwardIcon: {marginTop: 2},
   libMainView: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
@@ -422,13 +563,35 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     marginBottom: 10,
   },
-  libImage: { height: 15 },
+  libImage: {height: 15},
   openlibTxt: {
     fontSize: 16,
     color: Colors.black3,
     fontWeight: FontWeight.BOLD,
     letterSpacing: 0.5,
   },
-  webview: { flex: 1 },
-  next: { flex: 1, alignItems: alignProps.FLEXEND },
+  webview: {flex: 1},
+  next: {flex: 1, alignItems: alignProps.FLEXEND},
+  video: {
+    width: '100%', // Make the video fill the container horizontally
+    aspectRatio: 16 / 9,
+    height: '80%',
+    // zIndex: 1, // Adjust aspect ratio as per your video aspect ratio
+    // Add any other styles you need for the video container
+  },
+  controlsContainer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'transparent', // Make controls container transparent so it doesn't block video
+  },
+  videoPlay: {
+    resizeMode: 'contain',
+    width: 25,
+    height: 25,
+  },
 });

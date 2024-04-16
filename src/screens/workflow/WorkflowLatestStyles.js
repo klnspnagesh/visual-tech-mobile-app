@@ -6,7 +6,10 @@ import {
   alignProps,
   JustifyContentProps,
   FontWeight,
+  increaseFontSize,
+  FontsValues,
 } from '../../utils/Values';
+import {WINDOWWIDTH} from '../../utils/constants';
 
 export const WorkflowLatestStyles = StyleSheet.create({
   mainBorderView: {
@@ -22,20 +25,20 @@ export const WorkflowLatestStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     flex: 1,
   },
-  StepName: {
-    fontSize: 16,
-    paddingHorizontal: 7,
+  StepName: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    // paddingHorizontal: ,
     fontWeight: FontWeight.BOLD,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     marginTop: 8,
-  },
-  instructionStyle: {
-    fontSize: 14,
+  }),
+  instructionStyle: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontWeight: FontWeight.BOLD,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-  },
+  }),
   Required: {
     fontSize: 12,
     paddingHorizontal: 7,
@@ -55,12 +58,12 @@ export const WorkflowLatestStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPRO,
   },
   descView: {marginTop: 4},
-  descTxt: {
+  descTxt: fontSize => ({
     letterSpacing: 0.5,
-    fontSize: 14,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     color: Colors.details,
-  },
+  }),
   noNotes: {
     textAlign: 'center',
   },

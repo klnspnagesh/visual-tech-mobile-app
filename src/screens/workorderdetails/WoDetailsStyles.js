@@ -22,6 +22,26 @@ export const WoDetailsStyles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
+  contactsMainView: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 7,
+  },
+  contactsSubView: {
+    flex: 1,
+    paddingHorizontal: 3,
+    flexDirection: 'row',
+    borderWidth: 1,
+    borderColor: Colors.TXTINPT,
+    width: (WINDOWWIDTH * 93) / 100,
+    borderRadius: 3,
+  },
+  iconView: {marginTop: 2},
+  mainSub: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    marginLeft: 8,
+  },
   collapseHeaderView: {marginTop: 5},
   collapseHeaderIconTxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -34,6 +54,19 @@ export const WoDetailsStyles = StyleSheet.create({
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
   },
+  calluserImg: {
+    marginTop: 3,
+    height: 18,
+    width: 18,
+    marginRight: 10,
+  },
+  callUser: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  custText: {paddingHorizontal: 2, padding: 5},
+  contactUserImg: {marginTop: 3, height: 25, width: 25},
   DetailsiconTxtView: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
@@ -42,11 +75,11 @@ export const WoDetailsStyles = StyleSheet.create({
   iconStyle: {marginTop: 2, marginLeft: 4},
   DetailIconStyle: {marginTop: 4, height: 20, width: 20},
   headerTextStyle: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     fontSize: FontsValues.MEDIUM,
     color: Colors.shadow,
     paddingLeft: paddingValues.PADDING_5,
-    marginTop: 1,
+    marginTop: 3,
   },
   OpenPageStyle: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -57,10 +90,10 @@ export const WoDetailsStyles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   headerTextStyle2: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     fontSize: FontsValues.MEDIUM,
     color: Colors.shadow,
-    paddingLeft: 10,
+    paddingLeft: 8,
     marginTop: 2,
   },
   lineView: {
@@ -72,10 +105,22 @@ export const WoDetailsStyles = StyleSheet.create({
     paddingHorizontal: paddingValues.PADDING_10,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    marginTop: 4,
+    marginTop: 2,
+  },
+  detailsMaintimeView: {
+    paddingHorizontal: paddingValues.PADDING_10,
+    alignItems: 'flex-end',
+    // flexDirection: FlexProps.DIRECTIONROW,
+    // justifyContent: ,
+    marginTop: 2,
   },
   servicedateView: {
     flexDirection: FlexProps.DIRECTIONROW,
+  },
+  servicetagView: {
+    flex: 1,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: 'space-between',
   },
   servicetypeText: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -105,6 +150,13 @@ export const WoDetailsStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: 15,
     color: Colors.details,
+    paddingHorizontal: 4,
+  },
+  descView: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: 15,
+    color: Colors.Icon_black,
+    paddingHorizontal: 4,
   },
   WOtypeTxttech: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -226,11 +278,11 @@ export const WoDetailsStyles = StyleSheet.create({
   },
   descTxt: {
     marginRight: 10,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: FontsFamily.SOFIAPRO,
     fontSize: 14,
-    marginTop: 1,
-    letterSpacing: LettersSpacing.NORMAL,
-    color: Colors.black3,
+    marginTop: 2,
+    letterSpacing: 0.7,
+    color: Colors.details,
   },
   bottomView: {marginTop: 10},
   searchView: {
@@ -462,13 +514,13 @@ export const WoDetailsStyles = StyleSheet.create({
     paddingHorizontal: 5,
   },
   NoteSubjectView: {
-    // width: 100,
+    width: 120,
     fontSize: FontsValues.SMALL,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontStyle: FontWeight.NORMAL,
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.black3,
-    marginLeft: 10,
+    marginLeft: 7,
   },
   StepNoteSubjectView: {
     width: 100,
@@ -677,6 +729,7 @@ export const WoDetailsStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   iconsView: {marginTop: 4, marginRight: 4},
+
   iconsViewchat: {marginTop: 8, marginRight: 4},
   locationIcon: {marginTop: 2, marginRight: 7},
   techsView: {

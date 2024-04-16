@@ -6,11 +6,23 @@ import {
   TouchableOpacity,
   Image,
   Alert,
+  StyleSheet,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {WorkFlowStyles} from '../../workflow/WorkFlowStyles';
 import Colors from '../../../utils/Colors';
-import {IconNames, IconSizes} from '../../../utils/Values';
+import {
+  FlexProps,
+  FontsFamily,
+  FontsValues,
+  IconNames,
+  IconSizes,
+  JustifyContentProps,
+  LettersSpacing,
+  SearchDimensions,
+  alignProps,
+  increaseFontSize,
+} from '../../../utils/Values';
 import Strings from '../../../utils/Strings';
 import ColorModal from '../../workorderdetails/ColorModal';
 import CompleteWoModal from '../../workflow/WorkFlowModals/CompleteWoModal';
@@ -23,7 +35,9 @@ import {
 import {
   EquipmentWorkFlows_Values,
   Status,
+  TOP_TABS_NAVIGATION,
   WINDOWHEIGHT,
+  WINDOWWIDTH,
 } from '../../../utils/constants';
 import WorkFlowSteps from '../../workflow/WorkFlowSteps';
 import Loader from '../../../utils/Loader';
@@ -41,6 +55,12 @@ import {
   getUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../../services/LocalStorage';
+import db from '../../../sqlDatabase/SqliteMainDb';
+import moment from 'moment';
+import Search from '../../workorder/search/Search';
+import {SubNavigation} from '../../../navigation/SubNavigation';
+import CustomText from '../../../components/atoms/CustomText';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 const EquipmentWorkFlows = ({
   route,
@@ -48,6 +68,7 @@ const EquipmentWorkFlows = ({
   handleWoStatusFun,
   jobStatus,
 }) => {
+  const {fontSize} = useFontSize();
   const sono = EquipmentWorkFlows_Values.Static_SONO;
   const customerNum = EquipmentWorkFlows_Values.Static_custNo;
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
@@ -56,7 +77,7 @@ const EquipmentWorkFlows = ({
     React.useState(false);
   const [workflows, setworkflows] = React.useState([]);
   const [expandedLabel, setExpandedLabel] = React.useState([]);
-
+  const [workflowsFilter, setworkflowsFilter] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
   const [equipmentId, setEquipmentId] = React.useState('');
   const [serviceId, setServiceId] = React.useState('');
@@ -66,6 +87,7 @@ const EquipmentWorkFlows = ({
   const [deleteobj, setdeleteobj] = React.useState('');
   const [DeleteWorkFlowModalVisible, SetDeleteWorkFlowModalVisible] =
     React.useState(false);
+  const [search, setSearch] = React.useState('');
   const [workorderwfId] = React.useState('');
   const [workorderworkflowId, setWorkorderworkflowId] = React.useState('');
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
@@ -213,11 +235,43 @@ const EquipmentWorkFlows = ({
     }));
   };
 
+  function fetchEquipmentDetails(equipId) {
+    return new Promise((resolve, reject) => {
+      db.transaction(
+        tx => {
+          tx.executeSql(
+            'SELECT * FROM work_order_equipment woEquip inner join work_order wo on woEquip.work_order_id =wo.work_order_id Where woEquip.equipment_id=?',
+            [equipId],
+            async (_, res) => {
+              const equipments = [];
+              for (let i = 0; i < res.rows.length; i++) {
+                equipments.push(res.rows.item(i));
+              }
+
+              resolve(equipments);
+            },
+            (_, error) => {
+              reject(error);
+            },
+          );
+        },
+        error => {
+          reject(error);
+        },
+        () => {
+          // Transaction completed successfully if needed
+        },
+      );
+    });
+  }
+
   const getWorkFlows = React.useCallback(async () => {
     setLoading(true);
     const equipId = route?.params?.equipmentId;
-    const res = await getEquipmentWorkFlows(equipId);
-    setworkflows(res?.data?.workorder_workflow);
+    const res = await fetchEquipmentDetails(equipId);
+
+    setworkflows(res);
+    setworkflowsFilter(res);
     setLoading(false);
   }, [route?.params?.equipmentId]);
 
@@ -328,6 +382,30 @@ const EquipmentWorkFlows = ({
       EventRegister.removeEventListener(zoneWoStatusListener);
     };
   }, [setCompleteWoFun]);
+
+  const searchFilterFunction = text => {
+    const lowercaseText = text.toLowerCase();
+    const searchResults = text
+      ? [...workflowsFilter].filter(
+          item =>
+            item?.equipment_type
+              ?.toString()
+              .toLowerCase()
+              .includes(lowercaseText) ||
+            item?.work_order_id
+              ?.toString()
+              ?.toLowerCase()
+              .includes(lowercaseText),
+          // item?.model_number?.toLowerCase().includes(lowercaseText),
+          // item?.model_number?.some(tag =>
+          //   tag.name?.toLowerCase().includes(lowercaseText),
+          //     ),
+        )
+      : workflowsFilter;
+    setworkflows(searchResults);
+    setSearch(text);
+  };
+
   return (
     <ScrollView style={WorkFlowStyles.mainView}>
       {loading ? (
@@ -336,205 +414,69 @@ const EquipmentWorkFlows = ({
         </View>
       ) : (
         <View>
+          <Search
+            onChangeText={text => searchFilterFunction(text)}
+            placeholder={Strings.SEARCH}
+            value={search}
+            width={SearchDimensions.WIDTH}
+            height={SearchDimensions.HEIGHT}
+            backgroundColor={Colors.searchbgColor}
+            inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
+            borderBottomWidth={2}
+            borderBottomColor={Colors.shadowColor}
+            isIconVisible={true}
+          />
           {workflows?.length > 0 ? (
-            <View>
+            <View style={{marginTop: 5}}>
               {workflows.map((it, index) => (
-                <View
-                  key={it.workflow_id}
-                  style={
-                    workflows.length - 1 === index ? Colors.INWHITE : null
-                  }>
-                  <TouchableOpacity onPress={() => toggleIconExpand(it)}>
-                    <View>
-                      <View style={WorkFlowStyles.iconView}>
-                        <View style={WorkFlowStyles.nameStyle}>
-                          <Icon
-                            name={
-                              !expandedLabel.includes(
-                                it.work_order_workflow_id,
-                              ) === false
-                                ? Strings.ARROWDOWN
-                                : Strings.FORWARDARROW
-                            }
-                            size={IconSizes.LARGE}
-                            color={Colors.shadow}
-                            style={WorkFlowStyles.iconStyle}
-                          />
-                          <View>
-                            <Text style={WorkFlowStyles.workflownameView}>
-                              {it.workflow_name}
-                            </Text>
-                          </View>
+                <TouchableOpacity
+                  onPress={() => {
+                    SubNavigation({
+                      to: TOP_TABS_NAVIGATION,
+                      screen: Strings.DETAILS,
+                      params: {
+                        sono: route?.params?.sono,
+                        interfacenumber: route?.params?.sono,
+                        custNo: route?.params?.equipObj?.customer_id,
+                        customerName: route?.params?.route?.customerName,
+                        // customerDesc: item?.note,
+                        jobStatus: jobStatus,
+                        // cookies: params?.cookies,
+                        // attachment: item?.attachments,
+                        // woObject: item,
+                      },
+                      navigation: navigation,
+                    });
+                  }}>
+                  <View style={styles.bordertextView}>
+                    <View style={styles.nameanddate}>
+                      <View>
+                        <CustomText
+                          txtStyle={styles.woNameText(fontSize)}
+                          text={Strings.WORKORDERNAME + it?.interface_number}
+                        />
+                      </View>
 
-                          <View>
-                            <Text style={WorkFlowStyles.stepsCount}>
-                              ({it.work_order_steps?.length})
-                            </Text>
-                          </View>
-                        </View>
-                        <View
-                          pointerEvents={
-                            jobStatus === Status.COMPLETED
-                              ? Status.NONE
-                              : Status.AUTO
-                          }>
-                          <View style={WorkFlowStyles.addTagView}>
-                            <View style={WorkFlowStyles.addTagsecondView}>
-                              <TouchableOpacity
-                                onPress={() => {
-                                  setColorModalVisible(true);
-                                  setWorkflowId(it?.workflow_id);
-                                  setServiceId(sono);
-                                  setWorkorderworkflowId(
-                                    it?.work_order_workflow_id,
-                                  );
-                                }}>
-                                <View style={WorkFlowStyles.descTag}>
-                                  <Text style={WorkFlowStyles.descTagTxt}>
-                                    {Strings.TAGS}
-                                  </Text>
-                                  <Image
-                                    source={require('../../../assets/Images/addround.png')}
-                                    style={WorkFlowStyles.tagImg}
-                                  />
-                                </View>
-                              </TouchableOpacity>
-                            </View>
-
-                            <View>
-                              <TouchableOpacity
-                                onPress={() => handleDeleteWorkflow(it)}>
-                                <Icon
-                                  name={IconNames.TRASH}
-                                  size={IconSizes.SEMISMALL}
-                                  color={Colors.red}
-                                  style={WorkFlowStyles.delIconView}
-                                />
-                              </TouchableOpacity>
-                            </View>
-                          </View>
-                        </View>
+                      <View>
+                        <Text style={styles.dateView}>
+                          {moment(it.created_date).format(
+                            'h:mm A [on] MM/DD/YY',
+                          )}
+                        </Text>
                       </View>
                     </View>
-                  </TouchableOpacity>
-                  <View style={WorkFlowStyles.workorderLabelView}>
-                    <View>
-                      <Text style={WorkFlowStyles.labelText}>
-                        {it.work_order_label}
-                      </Text>
-                    </View>
-                  </View>
-                  <View
-                    pointerEvents={
-                      jobStatus === Status.COMPLETED ? Status.NONE : Status.AUTO
-                    }>
-                    <View style={WorkFlowStyles.tagsView}>
-                      {it?.tags?.slice(0, 4).map(tagnames => (
-                        <TouchableOpacity
-                          onLongPress={() => {
-                            handlerLongClick(tagnames);
-                            setWorkorderworkflowId(it?.work_order_workflow_id);
-                          }}
-                          onPress={() => handlerClick(tagnames)}>
-                          <View
-                            style={WoDetailsStyles.tagNameView}
-                            key={tagnames.id}>
-                            <Text
-                              style={[
-                                WoDetailsStyles.tagnameColorStyle,
-                                {backgroundColor: tagnames.color},
-                              ]}>
-                              {tagnames.name && tagnames.name.length > 8
-                                ? tagnames.name.substring(0, 8)
-                                : tagnames.name || Strings.TAGEMPTY}
-                            </Text>
-                          </View>
-                        </TouchableOpacity>
-                      ))}
-                      {it.tags.length > 4 &&
-                        !tagViewExpanded[it.workflow_id] && (
-                          <TouchableOpacity onPress={() => toggleExpands(it)}>
-                            <Image
-                              source={require('../../../assets/Images/elipsehorizontal.png')}
-                              style={WoDetailsStyles.threedots}
-                            />
-                          </TouchableOpacity>
-                        )}
-                    </View>
-                    {tagViewExpanded[it.workflow_id] && it.tags.length > 4 && (
-                      <View style={WorkFlowStyles.tagsexpand}>
-                        {chunkArray(it.tags.slice(4), 4).map(
-                          (chunk, rowIndex) => (
-                            <View
-                              key={rowIndex}
-                              style={WoDetailsStyles.detailsTags}>
-                              {chunk.map(tg => (
-                                <TouchableOpacity
-                                  onLongPress={() => {
-                                    handlerLongClick(tg);
-                                    setWorkorderworkflowId(
-                                      it?.work_order_workflow_id,
-                                    );
-                                  }}
-                                  onPress={() => handlerClick(tg)}>
-                                  <View
-                                    style={WoDetailsStyles.tagNameView}
-                                    key={tg.id}>
-                                    <Text
-                                      style={[
-                                        WoDetailsStyles.tagnameColorStyle,
-                                        {backgroundColor: tg.color},
-                                      ]}>
-                                      {tg.name && tg.name.length > 8
-                                        ? tg.name.substring(0, 8)
-                                        : tg.name || Strings.TAGEMPTY}
-                                    </Text>
-                                  </View>
-                                </TouchableOpacity>
-                              ))}
-                              {rowIndex ===
-                                chunkArray(it.tags.slice(4), 4).length - 1 && (
-                                <TouchableOpacity
-                                  onPress={() => toggleExpands(it)}>
-                                  <Icon
-                                    name={Strings.CHEVRONUPOUTLINE}
-                                    size={IconSizes.MEDIUM}
-                                    color={Colors.black2}
-                                    style={WoDetailsStyles.chevronUpIcon}
-                                  />
-                                </TouchableOpacity>
-                              )}
-                            </View>
-                          ),
-                        )}
-                      </View>
-                    )}
-                  </View>
-                  {expandedLabel.includes(it?.work_order_workflow_id) && (
-                    <View style={WorkFlowStyles.labelStyle}>
-                      {it.Workflows_steps.map(item => (
-                        <View key={item?.name}>
-                          <WorkFlowSteps
-                            key={item}
-                            item={item}
-                            route={route}
-                            customerNum={customerNum}
-                            onChange={handleWorkflowData}
-                            handleCheckbox={handleCheckbox}
-                            navigation={navigation}
-                            workorder_workflow_step_notes={
-                              item.notes.workorder_workflow_step_notes
-                            }
-                            sono={sono}
-                            jobStatus={jobStatus}
-                          />
 
-                          <View style={WorkFlowStyles.labelGap} />
-                        </View>
-                      ))}
+                    <View style={styles.woCustNameandstatusView}>
+                      <View style={styles.wocustNameView}>
+                        <Text style={styles.customerTextHeading(fontSize)}>
+                          <Text style={styles.customerText(fontSize)}>
+                            {it?.note}
+                          </Text>
+                        </Text>
+                      </View>
                     </View>
-                  )}
-                </View>
+                  </View>
+                </TouchableOpacity>
               ))}
               <View
                 pointerEvents={
@@ -546,7 +488,7 @@ const EquipmentWorkFlows = ({
           ) : (
             <View style={WorkFlowStyles.noWorkFlowsView}>
               <View style={{marginTop: (WINDOWHEIGHT * 40) / 100}}>
-                <Text>{Strings.NOWORKFLOWS}</Text>
+                <Text>No Work Orders</Text>
               </View>
             </View>
           )}
@@ -611,3 +553,59 @@ const EquipmentWorkFlows = ({
 };
 
 export default EquipmentWorkFlows;
+
+const styles = StyleSheet.create({
+  mainView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    paddingVertical: 4,
+  },
+
+  woNameText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
+    color: Colors.black2,
+    letterSpacing: LettersSpacing.NORMAL,
+    marginLeft: 5,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+  }),
+  woCustNameandstatusView: {
+    paddingHorizontal: 5,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+  },
+  wocustNameView: {flexDirection: FlexProps.DIRECTIONROW, marginLeft: 3},
+  customerTextHeading: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    color: Colors.black,
+    letterSpacing: LettersSpacing.NORMAL,
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+  }),
+  customerText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    color: Colors.black,
+    width: 170,
+    // marginLeft: 5,
+    letterSpacing: LettersSpacing.NORMAL,
+    fontFamily: FontsFamily.SOFIAPRO,
+  }),
+
+  bordertextView: {
+    height: 'auto',
+    width: (WINDOWWIDTH * 96) / 100,
+    borderWidth: 0.5,
+    borderColor: 'gray',
+    marginTop: 10,
+    borderRadius: 2,
+    padding: 8,
+    alignSelf: 'center',
+  },
+  nameanddate: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    marginRight: 5,
+  },
+  dateView: {
+    fontSize: 12,
+    fontFamily: FontsFamily.SOFIAPRO,
+    marginTop: 2,
+  },
+});

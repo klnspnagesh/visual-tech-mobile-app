@@ -1,6 +1,17 @@
 import React from 'react';
-import {View, Modal, TouchableOpacity, Image, ScrollView} from 'react-native';
-import {ModalPositions, YEARMONTHDATE} from '../../../utils/Values';
+import {
+  View,
+  Modal,
+  TouchableOpacity,
+  Image,
+  ScrollView,
+  Text,
+} from 'react-native';
+import {
+  FontsFamily,
+  ModalPositions,
+  YEARMONTHDATE,
+} from '../../../utils/Values';
 import Strings from '../../../utils/Strings';
 import CustomText from '../../../components/atoms/CustomText';
 import moment from 'moment';
@@ -40,13 +51,20 @@ const NotesHistoryModal = ({
                     <Image source={require(CloseImg)} style={styles.img} />
                   </TouchableOpacity>
                 </View>
-                <View style={styles.bothViews}>
-                  <View>
+                <View style={{alignItems: 'flex-end'}}>
+                  <View style={styles.dateandtext}>
                     <CustomText
-                      txtStyle={styles.headertext}
-                      text={params?.title}
+                      txtStyle={{
+                        fontsize: 12,
+                        fontfamily: FontsFamily.SOFIAPRO,
+                      }}
+                      text={moment(params?.created_date).format(
+                        YEARMONTHDATE.MMDDYYYY,
+                      )}
                     />
                   </View>
+                </View>
+                {/* <View style={styles.bothViews}>
                   <View style={styles.dateandtext}>
                     <CustomText
                       txtStyle={styles.headertext3}
@@ -54,11 +72,17 @@ const NotesHistoryModal = ({
                     />
                     <CustomText
                       txtStyle={styles.headertext2}
-                      text={moment(dateCreated).format(
+                      text={moment(params?.created_date).format(
                         YEARMONTHDATE.MMDYYYYATHMM,
                       )}
                     />
                   </View>
+                </View> */}
+                <View>
+                  <CustomText
+                    txtStyle={styles.headertextnotes}
+                    text={params?.notes}
+                  />
                 </View>
                 <ScrollView style={styles.contentScrollView}>
                   <CustomText

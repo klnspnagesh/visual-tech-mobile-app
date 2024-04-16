@@ -17,6 +17,7 @@ const GlobalSearchIcon = '../../../assets/Images/GlobalSearch.png';
 
 const Search = ({
   onChangeText,
+  onBlur,
   value,
   width,
   height,
@@ -65,6 +66,7 @@ const Search = ({
         placeholder={placeholder}
         placeholderTextColor={placeholderTextColor || Colors.searchColor}
         style={[SearchStyles.searchInput, inputStyle, inputContainerStyle]}
+        onBlur={onBlur}
       />
     </View>
   );

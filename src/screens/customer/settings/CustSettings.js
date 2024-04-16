@@ -1,47 +1,47 @@
 //customer workorders
-import React, {useCallback, useState} from 'react';
+import React, {useState} from 'react';
 import {
-  TouchableOpacity,
-  Image,
   View,
   SafeAreaView,
   StyleSheet,
+  Text,
+  ScrollView,
+  TouchableOpacity,
 } from 'react-native';
 import Colors from '../../../utils/Colors';
-import Strings from '../../../utils/Strings';
-import {FontsFamily, SearchDimensions} from '../../../utils/Values';
+import {
+  FlexProps,
+  FontsFamily,
+  FontsValues,
+  JustifyContentProps,
+  LettersSpacing,
+  SearchDimensions,
+  alignProps,
+  increaseFontSize,
+} from '../../../utils/Values';
 import Search from '../../workorder/search/Search';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
-import Filters from '../../workorder/filters/Filters';
-import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import moment from 'moment';
-import {FilterDate} from '../../../utils/constants';
-import WorkorderList from '../../workorder/workorder/WorkorderList';
+import {
+  TOP_TABS_NAVIGATION,
+  Varaitions,
+  WINDOWHEIGHT,
+  WINDOWWIDTH,
+} from '../../../utils/constants';
+import db from '../../../sqlDatabase/SqliteMainDb';
+import Strings from '../../../utils/Strings';
+import {useFontSize} from '../../../components/FontSizeContext';
+import WorkOrderSkeleton from '../../../components/organisms/WorkOrderSkeleton';
+import CustomText from '../../../components/atoms/CustomText';
+import {SubNavigation} from '../../../navigation/SubNavigation';
 import Loader from '../../../utils/Loader';
-import SelectDateModal from '../../workorder/workorder/modals/SelectDateModal';
-import StatusOptionModal from '../../workorder/modals/statusoptionmodal/StatusOptionModal';
-import {getCustomerInfoAsync} from '../../../services/WorkOrderService';
 
 const CustSettings = ({route, navigation, data}) => {
-  const [setinternetConnection] = React.useState(true);
+  const {fontSize} = useFontSize();
   const [woListforFilter, setWoListforFilter] = useState([]);
-  const [wOStatusList, setWOStatusList] = useState([]);
-  const [woNumFilter, setWoNumFilter] = useState(false);
-  const [statusModal, setStausModal] = useState(false);
-  const [loading, setLoading] = React.useState(true);
+  const [loading, setLoading] = React.useState(false);
   const [search, setSearch] = useState('');
-  const [selectDateModalVisible, setSelectDateModalVisible] =
-    React.useState(false);
-  const [start, setStart] = React.useState(moment().format(FilterDate));
-  const [end, setEnd] = React.useState(moment().format(FilterDate));
-  const [customerWorkOrders, setcustomerWorkOrders] = React.useState('');
-  const [startIndex, setStartIndex] = useState(0);
-  const [endIndex, setEndIndex] = useState(3);
-
-  const handleSelectedDates = (startDate, endDate) => {
-    filterWorkOrdersByDateRange(startDate, endDate);
-    setSelectDateModalVisible(false);
-  };
+  const [customerWorkOrders, setcustomerWorkOrders] = React.useState([]);
 
   const searchFilterFunction = text => {
     const lowercaseText = text.toLowerCase();
@@ -59,114 +59,37 @@ const CustSettings = ({route, navigation, data}) => {
     setSearch(text);
   };
 
-  const getCustomerWorkOrdersList = React.useCallback(async () => {
+  const getCustomerWoInfo = React.useCallback(() => {
     setLoading(true);
-    setcustomerWorkOrders(data?.previous_workorders_cust);
-    setWoListforFilter(data?.previous_workorders_cust);
-    setLoading(false);
-  }, [data]);
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM work_order WHERE customer_id=?',
+        [route.params.custItem.Customer.id],
+        (_, results) => {
+          if (results.rows.length > 0) {
+            let custWoData = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              custWoData.push(results.rows.item(i));
+            }
+
+            setcustomerWorkOrders(custWoData);
+            setLoading(false);
+          } else {
+          }
+        },
+        (_, error) => {
+          setLoading(false);
+        },
+      );
+    });
+  }, [route?.params?.custItem?.Customer?.id]);
 
   React.useEffect(() => {
-    setSearch('');
-    getCustomerWorkOrdersList();
-  }, [getCustomerWorkOrdersList]);
-
-  const sortList = typeofSort => {
-    const sortedWList = [...customerWorkOrders].sort(function (a, b) {
-      setWoNumFilter(!woNumFilter);
-      return typeofSort === 'asc' ? a.id - b.id : b.id - a.id;
-    });
-    setcustomerWorkOrders(sortedWList);
-  };
-  const handleWOFilter = () => {
-    woNumFilter === false ? sortList('asc') : sortList('desc');
-  };
-
-  const hideDatePicker = () => {
-    setSelectDateModalVisible(!selectDateModalVisible);
-  };
-
-  const hadleStatus = () => {
-    setStausModal(true);
-  };
-
-  const handleWOListByStatus = async status => {
-    setWOStatusList(status, () => {
-      filterWorkOrdersByDateRange(start, end);
-    });
-    let custworkOrderArr = [];
-    const user = await getUserFromStorageAsync(Strings.EMPID);
-    if (status.length > 0) {
-      if (start && end) {
-        const res = await getCustomerInfoAsync(
-          route?.params?.custNo,
-          user,
-          startIndex,
-          endIndex,
-        );
-        custworkOrderArr = res.customerWorkOrders;
-      } else {
-        custworkOrderArr = [...customerWorkOrders];
-      }
-      const WoListByStatus = custworkOrderArr.filter(item =>
-        status.includes(item.status),
-      );
-      setcustomerWorkOrders(WoListByStatus);
-    } else {
-      setcustomerWorkOrders(woListforFilter);
-    }
-  };
-
-  const filterWorkOrdersByDateRange = useCallback(
-    async (startDate, endDate) => {
-      if (startDate === null && endDate === null) {
-        getCustomerWorkOrdersList();
-      } else {
-        setStart(startDate);
-        setEnd(endDate);
-        setLoading(true);
-        const user = await getUserFromStorageAsync(Strings.EMPID);
-        const res = await getCustomerInfoAsync(
-          route?.params?.custNo,
-          user,
-          startIndex,
-          endIndex,
-        );
-        const sorted = res.customerWorkOrders?.sort((a, b) => b?.id - a?.id);
-        if (wOStatusList.length > 0) {
-          const WoListByStatus = res.customerWorkOrders.filter(item =>
-            wOStatusList.includes(item.status),
-          );
-          setcustomerWorkOrders(WoListByStatus);
-        } else {
-          setcustomerWorkOrders(sorted);
-        }
-        setWoListforFilter(sorted);
-        setLoading(false);
-      }
-    },
-
-    [
-      endIndex,
-      getCustomerWorkOrdersList,
-      route?.params?.custNo,
-      startIndex,
-      wOStatusList,
-    ],
-  );
-
-  const paginationListFun = () => {
-    setStartIndex(startIndex + 3);
-    setEndIndex(endIndex + 3);
-  };
+    getCustomerWoInfo();
+  }, [getCustomerWoInfo]);
 
   return (
     <SafeAreaView style={Workorderstyles.mainView}>
-      <Filters
-        handleWOnumberfilter={handleWOFilter}
-        handleWODatefilter={hideDatePicker}
-        handleStatusFilter={hadleStatus}
-      />
       <Search
         onChangeText={text => searchFilterFunction(text)}
         placeholder={'Search'}
@@ -179,40 +102,95 @@ const CustSettings = ({route, navigation, data}) => {
         borderBottomColor={Colors.shadowColor}
         isIconVisible={true}
       />
-      {loading === false ? (
-        <View style={styles.container}>
-          <WorkorderList
-            workorderList={customerWorkOrders}
-            params={route.params}
-            navigation={navigation}
-            loadMoreData={paginationListFun}
-          />
-          {/* //code is required in future */}
-          {/* <TouchableOpacity
-            style={styles.chatButtonStyle}
-            onPress={() => {
-              // Scroll to the top or implement your logic
-            }}>
-            <Image
-              source={require('../../../assets/Images/ChatBackIcon.png')}
-              style={styles.chatIconStyle}
-            />
-          </TouchableOpacity> */}
+      <ScrollView style={{height: '86%'}}>
+        <View>
+          {!loading ? (
+            <View>
+              {/* <Text>testing</Text> */}
+              {customerWorkOrders?.map((item, index) => (
+                <TouchableOpacity
+                  key={item.id}
+                  style={[styles.centeredView]}
+                  onPress={() => {
+                    SubNavigation({
+                      to: TOP_TABS_NAVIGATION,
+                      screen: Strings.DETAILS,
+                      params: {
+                        sono: route?.params?.custItem?.id,
+                        interfacenumber:
+                          route?.params?.custItem?.interfacenumber,
+                        custNo: route?.params?.custItem?.Customer?.id,
+                        customerName: route?.params?.custItem?.Customer?.name,
+                        customerDesc: route?.params?.custItem?.description,
+
+                        jobStatus: route?.params?.custItem?.status,
+                        // cookies: params?.cookies,
+                        attachment: route?.params?.custItem?.attachments,
+                        woObject: route?.params?.custItem,
+                      },
+                      navigation: navigation,
+                    });
+                  }}
+                  // onPress={() => {
+                  //   SubNavigation({
+                  //     to: TOP_TABS_NAVIGATION,
+                  //     screen: Strings.DETAILS,
+                  //     params: {
+                  //       sono: route?.params?.custItem?.id,
+                  //       interfacenumber:
+                  //         route?.params?.custItem?.interfacenumber,
+                  //       custNo: route?.params?.custItem?.Customer?.id,
+                  //       customerName:
+                  //         route?.params?.custItem?.Customer?.name,
+                  //       customerDesc: route?.params?.custItem?.description,
+                  //       jobStatus: route?.params?.custItem?.status,
+                  //       cookies: route?.params?.cookies,
+                  //       attachment: route?.params?.custItem?.attachments,
+                  //       woObject: item,
+                  //     },
+                  //     navigation: navigation,
+                  //   });
+                  // }}
+                >
+                  <View style={styles.bordertextView}>
+                    <View style={styles.nameanddate}>
+                      <View>
+                        <CustomText
+                          txtStyle={styles.woNameText(fontSize)}
+                          text={Strings.WORKORDERNAME + item?.interface_number}
+                        />
+                      </View>
+
+                      <View>
+                        <Text style={styles.dateView}>
+                          {moment(item.created_date).format(
+                            'h:mm A [on] MM/DD/YY',
+                          )}
+                        </Text>
+                      </View>
+                    </View>
+
+                    <View style={styles.woCustNameandstatusView}>
+                      <View style={styles.wocustNameView}>
+                        <Text style={styles.customerTextHeading(fontSize)}>
+                          Note :
+                          <Text style={styles.customerText(fontSize)}>
+                            {item?.description}
+                          </Text>
+                        </Text>
+                      </View>
+                    </View>
+                  </View>
+                </TouchableOpacity>
+              ))}
+            </View>
+          ) : (
+            <View>
+              <Loader />
+            </View>
+          )}
         </View>
-      ) : (
-        <Loader />
-      )}
-      <SelectDateModal
-        props={() => setSelectDateModalVisible(false)}
-        props3={selectDateModalVisible}
-        handleSelectedDates={handleSelectedDates}
-        filterWorkOrdersByDateRange={filterWorkOrdersByDateRange}
-      />
-      <StatusOptionModal
-        Visible={statusModal}
-        closeModal={() => setStausModal(false)}
-        handleWOListByStatus={handleWOListByStatus}
-      />
+      </ScrollView>
     </SafeAreaView>
   );
 };
@@ -220,19 +198,60 @@ const CustSettings = ({route, navigation, data}) => {
 export default CustSettings;
 
 const styles = StyleSheet.create({
-  chatIconStyle: {
-    width: 20,
-    height: 20,
-    transform: [{rotate: '270deg'}],
-    tintColor: 'white',
+  mainView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    paddingVertical: 4,
   },
-  chatButtonStyle: {
-    position: 'absolute',
-    bottom: 20,
-    right: 20,
-    backgroundColor: 'blue',
-    padding: 10,
-    borderRadius: 25,
+
+  woNameText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
+    color: Colors.black2,
+    letterSpacing: LettersSpacing.NORMAL,
+    marginLeft: 5,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+  }),
+  woCustNameandstatusView: {
+    paddingHorizontal: 5,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  container: {flex: 1},
+  wocustNameView: {flexDirection: FlexProps.DIRECTIONROW, marginLeft: 3},
+  customerTextHeading: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    color: Colors.black,
+    letterSpacing: LettersSpacing.NORMAL,
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+  }),
+  customerText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    color: Colors.black,
+    width: 170,
+    // marginLeft: 5,
+    letterSpacing: LettersSpacing.NORMAL,
+    fontFamily: FontsFamily.SOFIAPRO,
+  }),
+  centeredView: {
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+
+  bordertextView: {
+    height: 'auto',
+    width: (WINDOWWIDTH * 96) / 100,
+    borderWidth: 0.5,
+    borderColor: 'gray',
+    marginTop: 10,
+    borderRadius: 2,
+    padding: 8,
+  },
+  nameanddate: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    marginRight: 5,
+  },
+  dateView: {
+    fontSize: 12,
+    fontFamily: FontsFamily.SOFIAPRO,
+    marginTop: 2,
+  },
 });

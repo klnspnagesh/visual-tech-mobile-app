@@ -6,27 +6,14 @@ export const insertTransactionFun = (
   indexId,
   serversync,
   severId,
+  transaction_data,
 ) => {
   db.transaction(tx => {
     tx.executeSql(
-      'INSERT INTO transactions(table_name, transaction_type, index_id, server_sync, server_id) VALUES (?,?, ?, ?, ?)',
-      [tablename, type, indexId, serversync, severId],
-      (tx, results) => {
-        // tx.executeSql(
-        //   'SELECT wrk_ord_nbr, owner, customer_name, email_address, phone, description from technician',
-        //   [],
-        //   function (_tx, res) {
-        //     if (res.rows.length > 0) {
-        //       const techData = res.rows.item(0); // Get the first row as an object
-        //       resolve(techData); // Resolve with the inserted technician data object
-        //     } else {
-        //       resolve({}); // Resolve with an empty object if no data was found
-        //     }
-        //   },
-        // );
-      },
-      error => {
-      },
+      'INSERT INTO Transactions(table_name, transaction_type, index_id, server_sync, server_id, transaction_data) VALUES (?, ?, ?, ?, ?, ?)',
+      [tablename, type, indexId, serversync, severId, transaction_data],
+      (tx, results) => {},
+      error => {},
     );
   });
 };

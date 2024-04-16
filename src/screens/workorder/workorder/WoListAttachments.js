@@ -4,35 +4,56 @@ import FastImage from 'react-native-fast-image';
 import {FlexProps} from '../../../utils/Values';
 import Workorderstyles from './WorkorderStyles';
 import {PICK_MEDIA} from '../../../utils/constants';
+import FileViewer from 'react-native-file-viewer';
 
 const WoListAttachments = ({data}) => {
+  const showPdfFun = async data => {
+    //Commented Code Required
+    // if (data.file_path.includes('.pdf')) {
+    //   // SubNavigation({
+    //   //   to: PDFVIEW,
+    //   //   params: {
+    //   //     uri: data?.thumbnail,
+    //   //     file_path: data?.file_path,
+    //   //     attachment_name: data?.attachment_name,
+    //   //   },
+    //   //   navigation: navigation,
+    //   // });
+    // } else {
+    FileViewer.open(data.file_path)
+      .then(() => {})
+      .catch(error => {});
+    // }
+  };
   return (
     <View>
       <View style={styles.mainView}>
         {data?.file_type?.includes(PICK_MEDIA.APPLICATION) ? (
           <View>
             {data?.file_type?.includes(PICK_MEDIA.PDF) && (
-              <Image
-                source={require('../../../assets/Images/pdfIcon.png')}
-                style={styles.pdfwordIcon}
-              />
+              <TouchableOpacity key={data.ID} onPress={() => showPdfFun(data)}>
+                <Image
+                  source={require('../../../assets/Images/pdfIcon.png')}
+                  style={styles.pdfwordIcon}
+                />
+              </TouchableOpacity>
             )}
             {data?.file_type?.includes(PICK_MEDIA.MSWORD) && (
-              // <TouchableOpacity key={data.ID}>
-              <Image
-                source={require('../../../assets/Images/word.png')}
-                style={styles.pdfwordIcon}
-              />
-              // </TouchableOpacity>
+              <TouchableOpacity key={data.ID} onPress={() => showPdfFun(data)}>
+                <Image
+                  source={require('../../../assets/Images/word.png')}
+                  style={styles.pdfwordIcon}
+                />
+              </TouchableOpacity>
             )}
 
             {data?.file_type?.includes(PICK_MEDIA.EXCEL) && (
-              // <TouchableOpacity key={data.ID}>
-              <Image
-                source={require('../../../assets/Images/excel.png')}
-                style={styles.excelandText}
-              />
-              // </TouchableOpacity>
+              <TouchableOpacity key={data.ID} onPress={() => showPdfFun(data)}>
+                <Image
+                  source={require('../../../assets/Images/excel.png')}
+                  style={styles.excelandText}
+                />
+              </TouchableOpacity>
             )}
           </View>
         ) : (
@@ -62,12 +83,16 @@ const WoListAttachments = ({data}) => {
                   <FastImage
                     key={data?.ID}
                     source={
-                      data?.thumbnail?.includes('base64')
-                        ? {uri: data?.thumbnail}
-                        : {
-                            uri: `data:${data.file_type};base64,${data.thumbnail}`,
-                            priority: FastImage.priority.normal,
-                          }
+                      {
+                        uri: data?.file_path.includes('storage')
+                          ? `file://${data?.file_path}`
+                          : data?.file_path,
+                        priority: FastImage.priority.normal,
+                      }
+                      // : {
+                      //     uri: `data:${data.file_type};base64,${data.thumbnail}`,
+                      //     priority: FastImage.priority.normal,
+                      //   }
                     }
                     style={Workorderstyles.imageStyle}
                   />

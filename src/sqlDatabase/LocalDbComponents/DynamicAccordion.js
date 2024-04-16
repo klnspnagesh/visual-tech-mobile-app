@@ -47,7 +47,7 @@ const DynamicAccordion = ({allTablesData}) => {
     {id: 2, title: 'Tags', component: TagTables, content: allTablesData.Tags},
     {
       id: 3,
-      title: 'Equipements',
+      title: 'Equipments',
       component: EquipmentTables,
       content: allTablesData.Equipments,
     },

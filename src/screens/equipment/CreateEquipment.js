@@ -5,13 +5,18 @@ import CreateEQHeader from './CreateEQHeader';
 import EquipementUI from './EquipementUI';
 import {addEquipmentFun} from '../../services/EquipmentServices';
 import {
+  ADD_EQUIPMENT,
   CREATE_EQUIPMENT,
   CreateEquipPage_values,
+  EDIT_EQUIPMENT,
   equipRequiredFields,
+  equipement_type,
   fieldDisplayNames,
 } from '../../utils/constants';
 import EquipmentAlert from './EquipmentAlert';
 import EquipmentCannotBeSavedModal from './modals/EquipmentCannotBeSavedModal';
+import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import Strings from '../../utils/Strings';
 
 const CreateEquipment = ({route, navigation}) => {
   const [equipObj, setEquipObj] = React.useState({});
@@ -19,6 +24,8 @@ const CreateEquipment = ({route, navigation}) => {
   const [modalMessage, setModalMessage] = React.useState('');
   const [highlightedFields, setHighlightedFields] = React.useState([]);
   const [isVisible, setVisible] = React.useState(false);
+  const [emptyRequiredFields, setEmptyRequiredFields] = React.useState([]);
+  const [spinnerSave, setSpinnerSave] = React.useState(false);
 
   React.useEffect(() => {
     const backHandler = BackHandler.addEventListener(
@@ -46,19 +53,41 @@ const CreateEquipment = ({route, navigation}) => {
 
   const validateNotNull = React.useCallback((obj, requiredFields) => {
     const missingFields = requiredFields.filter(field => !obj[field]);
-    if (missingFields.length > 0) {
+    const emptyFields = obj?.equipmentAdditionalField?.filter(
+      field => field.required && !field.value,
+    );
+
+    if (missingFields.length > 0 || emptyFields.length > 0) {
       const missingFieldNames = missingFields.map(
         field => fieldDisplayNames[field] || field,
       );
       setHighlightedFields(missingFieldNames);
-      const errorMessage = `${missingFieldNames.join(',' + '\n')}`;
-      setModalMessage(errorMessage);
-      setModalVisible(true);
+      setEmptyRequiredFields(emptyFields.map(field => field.name));
+      if (missingFields.length > 0) {
+        const errorMessage = `${missingFieldNames.join(',' + '\n')}`;
+        setModalMessage(errorMessage);
+        setModalVisible(true);
+      }
       return false;
     }
 
+    // if (emptyFields.length > 0) return false;
+
     return true;
   }, []);
+
+  const handleSaveFun = async () => {
+    setSpinnerSave(true);
+    const user = await getUserFromStorageAsync(Strings.EMPID);
+    const {sono, work_order_workflow_id} = route?.params;
+    let inpObj = {...equipObj};
+    if (route?.params?.type === 'Add') {
+      inpObj = {...equipObj, equipment_id: 0};
+    } else {
+      inpObj = {...equipObj, equipment_id: equipObj?.equipment_id};
+    }
+    createEquipFun(inpObj, user, sono, work_order_workflow_id);
+  };
 
   const createEquipFun = React.useCallback(
     async (inpObj, user, sono, work_order_workflow_id) => {
@@ -71,33 +100,23 @@ const CreateEquipment = ({route, navigation}) => {
           inpObj,
         );
         if (resOfAddEquip.success) {
-          route?.params?.refreshnewEquipment(resOfAddEquip);
+          route?.params?.screenName !== 'workflows' &&
+            route?.params?.refreshnewEquipment(resOfAddEquip);
           navigation.goBack({resOfAddEquip});
+          setSpinnerSave(false);
         }
+      } else {
+        setSpinnerSave(false);
       }
     },
-    [navigation, route?.params, validateNotNull],
+    [navigation, route, validateNotNull],
   );
 
-  const parametersFun = React.useCallback(
-    inpObj => {
-      setEquipObj(inpObj);
-    },
-    [setEquipObj],
-  );
+  const parametersFun = React.useCallback(inpObj => {
+    setEquipObj(inpObj);
+  }, []);
 
-  const backBtnFun = selected => {
-    const {user, sono, work_order_workflow_id} = route?.params;
-
-    console.log(
-      selected,
-      'selected',
-      equipObj,
-      user,
-      sono,
-      work_order_workflow_id,
-    );
-  };
+  const backBtnFun = selected => {};
 
   const hardwareBackPressHandler = React.useCallback(() => {
     setVisible(true);
@@ -110,21 +129,37 @@ const CreateEquipment = ({route, navigation}) => {
     getPartsNoFun();
   }, []);
 
+  const getEquipType = key => {
+    return equipement_type.find(item => item.key === key);
+  };
   return (
     <View style={EquipmentInfoStyles.topMainView}>
       <CreateEQHeader
-        title={CREATE_EQUIPMENT}
+        title={
+          route?.params?.type === 'Add'
+            ? ADD_EQUIPMENT
+            : getEquipType(route?.params?.equipObj?.equipment_type).value
+        }
         route={route?.params}
         reload={''}
         handleBackFun={hardwareBackPressHandler}
+        handleSaveFun={handleSaveFun}
+        type={route?.params?.type}
+        spinnerSave={spinnerSave}
       />
       <EquipementUI
         showSaveBtn={true}
+        data={
+          route?.params?.equipObj ? {equipObj: route?.params?.equipObj} : {}
+        }
         params={route?.params}
         navigation={navigation}
         createEquipFun={createEquipFun}
         parametersFun={parametersFun}
-        highlightField={highlightedFields}
+        highlightedFields={highlightedFields}
+        setHighlightedFields={setHighlightedFields}
+        emptyRequiredFields={emptyRequiredFields}
+        setEmptyRequiredFields={setEmptyRequiredFields}
       />
       <EquipmentAlert
         isVisible={isModalVisible}

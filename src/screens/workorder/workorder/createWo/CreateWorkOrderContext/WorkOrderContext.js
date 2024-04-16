@@ -1,0 +1,104 @@
+import React, {createContext, useContext, useEffect, useReducer} from 'react';
+import reducer from './Reducer';
+import {getUserFromStorageAsync} from '../../../../../services/LocalStorage';
+
+const WorkOrderContext = createContext();
+
+const initialState = {
+  data: {},
+  contactListModalStatus: false,
+  timePickerStatus: false,
+  datePickerStatus: false,
+  mediaStatus: false,
+  duplicateModalStatus: false,
+};
+
+const WorkOrderProvider = ({children}) => {
+  const [state, dispatch] = useReducer(reducer, initialState);
+
+  useEffect(() => {
+    const getContactList = async () => {
+      try {
+        const token = await getUserFromStorageAsync('Token');
+        const cusID = await getUserFromStorageAsync('CUST_ID');
+        const headers = {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`,
+        };
+        const url =
+          `https://dev-api.9packsoftware.com/customer/contact/${cusID}/fetch`;
+        const response = await fetch(url, {
+          method: 'GET',
+          headers: headers,
+        });
+
+        if (!response.ok) {
+          throw new Error('error create contact');
+        }
+        const responseData = await response.json();
+        let res = responseData?.data.reverse();
+
+        dispatch({type: 'API_DATA', payload: res});
+      } catch (error) {
+        throw error;
+      }
+    };
+    getContactList();
+  }, [state.contactListModalStatus]);
+
+  const handleContactModal = () => {
+    dispatch({
+      type: 'CONTACT_STATUS_CHANGE',
+      payload: !state.contactListModalStatus,
+    });
+  };
+
+  const handleTimePickerModal = () => {
+    dispatch({
+      type: 'TIMEPICKER_STATUS_CHANGE',
+      payload: !state.timePickerStatus,
+    });
+  };
+
+  const handleDatePickerModal = () => {
+    dispatch({
+      type: 'DATEPICKER_STATUS_CHANGE',
+      payload: !state.datePickerStatus,
+    });
+  };
+
+  const handleMediaModal = () => {
+    dispatch({
+      type: 'MEDIAMODAL_STATUS_CHANGE',
+      payload: !state.mediaStatus,
+    });
+  };
+
+  const handleDuplicateModal = () => {
+    dispatch({
+      type: 'DUPMODAL_STATUS_CHANGE',
+      payload:!state.duplicateModalStatus,
+    });
+  };
+
+  return (
+    <WorkOrderContext.Provider
+      value={{
+        ...state,
+        handleContactModal,
+        handleTimePickerModal,
+        handleDatePickerModal,
+        handleMediaModal,
+        handleDuplicateModal,
+      }}>
+      {children}
+    </WorkOrderContext.Provider>
+  );
+};
+
+const WorkOrderUseContext = () => {
+  return useContext(WorkOrderContext);
+};
+
+export {WorkOrderProvider, WorkOrderUseContext};

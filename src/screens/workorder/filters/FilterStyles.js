@@ -19,7 +19,7 @@ export const FilterStyles = StyleSheet.create({
     width: SearchDimensions.WIDTH95,
     height: 50,
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEEVENLY,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignSelf: alignProps.SELFCENTER,
     alignItems: alignProps.ITEMSCENTER,
     marginTop: 8,
@@ -34,8 +34,9 @@ export const FilterStyles = StyleSheet.create({
   txtStyle: fontSize => ({
     color: Colors.black3,
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
-    paddingLeft: 3,
-    paddingRight: 8,
+    // paddingLeft: 3,
+    // paddingRight: 8,
+    letterSpacing: 0.2,
     fontFamily: FontsFamily.SOFIAPROBOLD,
   }),
   IconStyle: iconSize => ({
@@ -62,7 +63,7 @@ export const FilterStyles = StyleSheet.create({
     width:
       orientation === Varaitions.LANDSCAPE
         ? SearchDimensions.WIDTHORIENTATION
-        : SearchDimensions.WIDTH34,
+        : '32%',
     alignSelf: alignProps.SELFCENTER,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     borderWidth: 1,
@@ -74,7 +75,7 @@ export const FilterStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     height: 36,
-    width: SearchDimensions.WIDTH25,
+    width: '32%',
     alignSelf: alignProps.SELFCENTER,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     borderWidth: 1,
@@ -89,7 +90,7 @@ export const FilterStyles = StyleSheet.create({
     width:
       orientation === Varaitions.LANDSCAPE
         ? SearchDimensions.WIDTHORIENTATION
-        : '33%',
+        : '32%',
     alignSelf: alignProps.SELFCENTER,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     borderWidth: 1,

@@ -1,6 +1,6 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../utils/Colors';
-import { FlexProps, FontsFamily, alignProps } from '../../../utils/Values';
+import {FlexProps, FontsFamily, alignProps} from '../../../utils/Values';
 export const SearchStyles = StyleSheet.create({
   container: (width, height) => ({
     width: width,
@@ -11,14 +11,15 @@ export const SearchStyles = StyleSheet.create({
     borderRadius: 10,
     paddingHorizontal: 10,
     alignSelf: alignProps.SELFCENTER,
-    borderBottomWidth:2,
-    borderBottomColor:Colors.shadowColor,
+    borderBottomWidth: 2,
+    borderBottomColor: Colors.shadowColor,
+    marginTop: 10,
   }),
   searchInput: {
     paddingLeft: 10,
-    paddingEnd:35,
-    color:Colors.searchColor,
+    paddingEnd: 35,
+    color: Colors.searchColor,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    width:'97%',
+    width: '97%',
   },
 });
