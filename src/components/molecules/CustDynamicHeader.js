@@ -22,6 +22,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import {Image} from 'react-native';
 import {
   BOTTOM_TAB_NAVIGATION,
+  Status,
   Varaitions,
   WINDOWWIDTH,
 } from '../../utils/constants';
@@ -85,20 +86,24 @@ const CustDynamicHeader = ({route, navigation, title}) => {
               </View>
             </View>
             {/* required code */}
-            <View>
-              {title === Strings.TITLECUSTINFO ? (
-                <TouchableOpacity onPress={handleIconPress}>
-                  <Icon
-                    name={'pencil'}
-                    size={IconSizes.VERYSMALL}
-                    color={Colors.shadow}
-                    style={WoDetailsStyles.pencilIconView}
-                  />
-                </TouchableOpacity>
-              ) : (
-                ''
-              )}
-            </View>
+            {route?.custItem?.status === Status.COMPLETED ? (
+              ''
+            ) : (
+              <View>
+                {title === Strings.TITLECUSTINFO ? (
+                  <TouchableOpacity onPress={handleIconPress}>
+                    <Icon
+                      name={'pencil'}
+                      size={IconSizes.VERYSMALL}
+                      color={Colors.shadow}
+                      style={WoDetailsStyles.pencilIconView}
+                    />
+                  </TouchableOpacity>
+                ) : (
+                  ''
+                )}
+              </View>
+            )}
           </View>
 
           {/* <View style={styles.flexDir}>

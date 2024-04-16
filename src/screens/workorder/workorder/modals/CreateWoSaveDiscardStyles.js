@@ -52,7 +52,7 @@ export const CreateWoSaveDiscardStyles = StyleSheet.create({
     letterSpacing: LettersSpacing.NORMAL,
     paddingHorizontal: 10,
     color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     textAlign: alignProps.ITEMSCENTER,
   }),

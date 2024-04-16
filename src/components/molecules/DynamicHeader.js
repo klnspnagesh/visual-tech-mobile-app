@@ -23,13 +23,13 @@ import {
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
+import {Status} from '../../utils/constants';
 
 import {Image} from 'react-native';
 import {
   ADD_WORKFLOW_PAGE,
   BOTTOM_TAB_NAVIGATION,
   DYNAMICHEADER,
-  Status,
   WINDOWWIDTH,
 } from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
@@ -189,20 +189,24 @@ const DynamicHeader = ({
             )}
             {title === Strings.WODETAIL ? (
               <View style={{flexDirection: 'row', marginRight: 10}}>
-                <TouchableOpacity
-                  onPress={() => {
-                    SubNavigation({
-                      to: 'CreateWorkOrderUi',
-                      params: {...route, editable: true},
-                      navigation: navigation,
-                    });
-                  }}>
-                  <Icon
-                    name={IconNames.PENCIL}
-                    size={IconSizes.SMALL}
-                    style={styles.ellipsStyle(iconSize)}
-                  />
-                </TouchableOpacity>
+                {route?.jobStatus === Status.COMPLETED ? (
+                  ''
+                ) : (
+                  <TouchableOpacity
+                    onPress={() => {
+                      SubNavigation({
+                        to: 'CreateWorkOrderUi',
+                        params: {...route, editable: true},
+                        navigation: navigation,
+                      });
+                    }}>
+                    <Icon
+                      name={IconNames.PENCIL}
+                      size={IconSizes.SMALL}
+                      style={styles.ellipsStyle(iconSize)}
+                    />
+                  </TouchableOpacity>
+                )}
               </View>
             ) : (
               <View>

@@ -117,6 +117,25 @@ const CustInfo = ({route, navigation, data}) => {
         (_, error) => {},
       );
     });
+    // db.transaction(tx => {
+    //   tx.executeSql(
+    //     'SELECT * FROM notes WHERE customer_id=?',
+    //     [route?.params?.custItem?.Customer?.id],
+    //     (_, results) => {
+    //       if (results.rows.length > 0) {
+    //         let notesData = [];
+    //         for (let i = 0; i < results.rows.length; i++) {
+    //           notesData.push(results.rows.item(i));
+    //         }
+    //         console.log(notesData, 'notesData');
+
+    //         // setCustomerData(customerData);
+    //       } else {
+    //       }
+    //     },
+    //     (_, error) => {},
+    //   );
+    // });
     const flag = await findByRecordeRcentViewExists(
       10,
       route?.params?.custItem?.Customer?.id,
@@ -160,13 +179,6 @@ const CustInfo = ({route, navigation, data}) => {
             try {
               if (results.rows.length > 0) {
                 const CustomerDetails = results.rows.item(0);
-
-                // const custDetails = await getCustDeatils(
-                //   workOrderDetails.customer_id,
-                // );
-                // setcustomerName(custDetails.name);
-                // setCustomerId(custDetails.customer_id);
-
                 const updatedFields = res?.map((field, i) => {
                   const fieldName = 'extra_field_' + (i + 1);
                   const updatedValue =

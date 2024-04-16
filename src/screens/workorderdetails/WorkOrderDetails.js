@@ -898,31 +898,34 @@ const WorkOrderDetails = ({route, navigation}) => {
                       </Text>
                     </View>
                   </View>
-
-                  <View style={WoDetailsStyles.eqptViewlatest}>
-                    <TouchableOpacity
-                      onPress={() =>
-                        SubNavigation({
-                          to: ADDEQUIPMENT,
-                          navigation: navigation,
-                          params: {
-                            sono: route.params.sono,
-                            jobStatus: route.params.jobStatus,
-                            custNo: route.params.custNo,
-                            customerName: route.params.customerName,
-                            work_order_workflow_id: 0,
-                            workorder_step_id: 0,
-                          },
-                        })
-                      }>
-                      <Icon
-                        name={Strings.ADDPLUS}
-                        size={IconSizes.LARGE}
-                        color={Colors.shadow}
-                        style={WoDetailsStyles.iconStyle}
-                      />
-                    </TouchableOpacity>
-                  </View>
+                  {jobStatus === Status.COMPLETED ? (
+                    ''
+                  ) : (
+                    <View style={WoDetailsStyles.eqptViewlatest}>
+                      <TouchableOpacity
+                        onPress={() =>
+                          SubNavigation({
+                            to: ADDEQUIPMENT,
+                            navigation: navigation,
+                            params: {
+                              sono: route.params.sono,
+                              jobStatus: route.params.jobStatus,
+                              custNo: route.params.custNo,
+                              customerName: route.params.customerName,
+                              work_order_workflow_id: 0,
+                              workorder_step_id: 0,
+                            },
+                          })
+                        }>
+                        <Icon
+                          name={Strings.ADDPLUS}
+                          size={IconSizes.LARGE}
+                          color={Colors.shadow}
+                          style={WoDetailsStyles.iconStyle}
+                        />
+                      </TouchableOpacity>
+                    </View>
+                  )}
                 </View>
               </TouchableOpacity>
             </CollapseHeader>
@@ -1015,41 +1018,45 @@ const WorkOrderDetails = ({route, navigation}) => {
                         </Text>
                       </View>
                     </View>
-                    <View>
-                      <View style={WoDetailsStyles.communicationadd}>
-                        <TouchableOpacity
-                          onPress={() => {
-                            SubNavigation({
-                              to: ADDEDITNOTE,
-                              params: {
-                                sono: sono,
-                                jobStatus: prevStatus,
-                                interfacenumber: interfacenumber,
-                                custNo: custNo,
-                                customerName: customerName,
-                                work_order_workflow_id: 0,
-                                workorder_step_id: 0,
-                                action: Strings.WORKORDERNOTE,
-                                flag: true,
-                                isDetailsNotes: true,
-                                isWorkflowsAdd: true,
-                                newFigmaScreens: true,
-                                isdetailsDel: true,
-                                handleDetailsSelectedNoteId:
-                                  handleDetailsSelectedNoteId,
-                              },
-                              navigation: navigation,
-                            });
-                          }}>
-                          <Icon
-                            name={Strings.ADDPLUS}
-                            size={IconSizes.LARGE}
-                            color={Colors.shadow}
-                            style={WoDetailsStyles.iconStyle}
-                          />
-                        </TouchableOpacity>
+                    {jobStatus === Status.COMPLETED ? (
+                      ''
+                    ) : (
+                      <View>
+                        <View style={WoDetailsStyles.communicationadd}>
+                          <TouchableOpacity
+                            onPress={() => {
+                              SubNavigation({
+                                to: ADDEDITNOTE,
+                                params: {
+                                  sono: sono,
+                                  jobStatus: prevStatus,
+                                  interfacenumber: interfacenumber,
+                                  custNo: custNo,
+                                  customerName: customerName,
+                                  work_order_workflow_id: 0,
+                                  workorder_step_id: 0,
+                                  action: Strings.WORKORDERNOTE,
+                                  flag: true,
+                                  isDetailsNotes: true,
+                                  isWorkflowsAdd: true,
+                                  newFigmaScreens: true,
+                                  isdetailsDel: true,
+                                  handleDetailsSelectedNoteId:
+                                    handleDetailsSelectedNoteId,
+                                },
+                                navigation: navigation,
+                              });
+                            }}>
+                            <Icon
+                              name={Strings.ADDPLUS}
+                              size={IconSizes.LARGE}
+                              color={Colors.shadow}
+                              style={WoDetailsStyles.iconStyle}
+                            />
+                          </TouchableOpacity>
+                        </View>
                       </View>
-                    </View>
+                    )}
                   </View>
                 </TouchableOpacity>
               </View>
@@ -1134,17 +1141,20 @@ const WorkOrderDetails = ({route, navigation}) => {
                       style={WoDetailsStyles.iconsViewchat}
                     /> */}
                   </View>
-                  <View style={WoDetailsStyles.communicationadd}>
-                    <TouchableOpacity
-                      onPress={() => setSelComTypeModal(!selComTypeModal)}>
-                      <Icon
-                        name={Strings.ADDPLUS}
-                        size={IconSizes.LARGE}
-                        color={Colors.shadow}
-                        style={WoDetailsStyles.iconStyle}
-                      />
-                    </TouchableOpacity>
-                    {/* <TouchableOpacity
+                  {jobStatus === Status.COMPLETED ? (
+                    ''
+                  ) : (
+                    <View style={WoDetailsStyles.communicationadd}>
+                      <TouchableOpacity
+                        onPress={() => setSelComTypeModal(!selComTypeModal)}>
+                        <Icon
+                          name={Strings.ADDPLUS}
+                          size={IconSizes.LARGE}
+                          color={Colors.shadow}
+                          style={WoDetailsStyles.iconStyle}
+                        />
+                      </TouchableOpacity>
+                      {/* <TouchableOpacity
                       onPress={() =>
                         navigation.navigate(BOTTOM_TAB_NAVIGATION, {
                           screen: Strings.COMMUNICATION,
@@ -1159,7 +1169,8 @@ const WorkOrderDetails = ({route, navigation}) => {
                         style={WoDetailsStyles.forwardArrowView}
                       />
                     </TouchableOpacity> */}
-                  </View>
+                    </View>
+                  )}
                 </View>
               </TouchableOpacity>
             </CollapseHeader>

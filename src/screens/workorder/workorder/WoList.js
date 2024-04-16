@@ -4,6 +4,7 @@ import {
   View,
   Image,
   TouchableHighlight,
+  Text,
 } from 'react-native';
 import React from 'react';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -58,8 +59,8 @@ const WoList = ({item, params, navigation}) => {
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
     React.useState(false);
   const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
-  const [custName, setCustName] = React.useState('');
-  const [CustDesc, setCustDesc] = React.useState('');
+  // const [custName, setCustName] = React.useState('');
+  // const [CustDesc, setCustDesc] = React.useState('');
   const [WoImage, SetWoImage] = React.useState('');
   const [workOrderAttachments, setWorkOrderAttachments] = React.useState('');
   const [DeleteTag, SetDeleteTag] = React.useState({});
@@ -67,9 +68,9 @@ const WoList = ({item, params, navigation}) => {
   const [tagsArr, setTagsArr] = React.useState(item.tags);
   const [imageindex, setImageindex] = React.useState(0);
   const [Wonum, SetWonum] = React.useState('');
-  const [custPhone, setcustPhone] = React.useState('');
-  const [latitude, setLatitude] = React.useState('');
-  const [longitude, setLongitude] = React.useState('');
+  // const [custPhone, setcustPhone] = React.useState('');
+  // const [latitude, setLatitude] = React.useState('');
+  // const [longitude, setLongitude] = React.useState('');
   const [setinternetconnection] = React.useState('');
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
 
@@ -235,14 +236,17 @@ const WoList = ({item, params, navigation}) => {
             <TouchableOpacity
               style={Workorderstyles.woCustNameMainView}
               onPress={() => setwoViewExpanded(!woViewExpanded)}>
-              <View style={Workorderstyles.iconandWoNameView}>
-                <View>
-                  <CustomText
-                    txtStyle={Workorderstyles.woNameText(fontSize)}
-                    text={Strings.WORKORDERNAME + item?.interfacenumber}
-                  />
-                </View>
+              <View style={Workorderstyles.namenumView}>
+                <Text
+                  numberOfLines={1}
+                  style={Workorderstyles.woNameText2(fontSize)}>
+                  {item?.name}
+                </Text>
+                <Text style={Workorderstyles.woNameTextname(fontSize)}>
+                  #{item?.interfacenumber}
+                </Text>
               </View>
+
               <View style={Workorderstyles.mBordView}>
                 {isInMemoryBoard ? (
                   <Image
@@ -323,11 +327,11 @@ const WoList = ({item, params, navigation}) => {
                   <TouchableOpacity
                     onPress={() => {
                       setCustomerModalVisible(true, item);
-                      setCustName(item?.Customer?.name);
-                      setCustDesc(item?.Customer?.description);
-                      setcustPhone(item?.Customer?.phone);
-                      setLatitude(item?.Customer?.latitude || '38.8951');
-                      setLongitude(item?.Customer?.longitude || '-77.0364');
+                      // setCustName(item?.Customer?.name);
+                      // setCustDesc(item?.Customer?.description);
+                      // setcustPhone(item?.Customer?.phone);
+                      // setLatitude(item?.Customer?.latitude || '38.8951');
+                      // setLongitude(item?.Customer?.longitude || '-77.0364');
                     }}>
                     <Image
                       source={UserMainFill}

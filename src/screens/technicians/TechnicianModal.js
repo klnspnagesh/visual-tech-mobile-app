@@ -147,14 +147,15 @@ const TechnicianModal = ({...props}) => {
                         </View>
                       </TouchableOpacity>
                       <TouchableOpacity
-                        onPress={() => {
-                          navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
-                            screen: 'INFO_CUSTOMER',
-                            params: {
-                              ...props,
-                            },
-                          });
-                        }}>
+                      // onPress={() => {
+                      //   navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
+                      //     screen: 'INFO_CUSTOMER',
+                      //     params: {
+                      //       ...props,
+                      //     },
+                      //   });
+                      // }}
+                      >
                         <View
                           style={{
                             height: 30,

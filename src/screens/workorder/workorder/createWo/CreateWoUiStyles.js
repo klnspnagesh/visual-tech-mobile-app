@@ -571,11 +571,11 @@ const CreateWoUiStyles = StyleSheet.create({
 
   // custtimeInputView
 
-  custdiscInputView: discriptionErr => ({
+  custdiscInputView: (discriptionErr, inputHeights) => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
-    height: 36,
+    height: Math.max(40, inputHeights['0000'] || 36),
     width: (windowWidth * 93) / 100,
     borderWidth: 1,
     borderColor: discriptionErr ? Colors.requiredRed : Colors.TXTINPT,
@@ -645,6 +645,15 @@ const CreateWoUiStyles = StyleSheet.create({
     alignItems: 'center',
   },
   custEquipNbrInput: {
+    flex: 1,
+    fontSize: 14,
+    fontFamily: FontsFamily.SOFIAPRO,
+    letterSpacing: 0.5,
+    height: 36,
+    color: Colors.black,
+    paddingVertical: 0,
+  },
+  descText: {
     flex: 1,
     fontSize: 14,
     fontFamily: FontsFamily.SOFIAPRO,
