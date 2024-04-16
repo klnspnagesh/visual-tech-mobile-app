@@ -47,6 +47,7 @@ import WorkflowSaveLoader from './WorkFlowModals/WorkflowSaveLoader';
 import {useFontSize} from '../../components/FontSizeContext';
 import WorkflowIsOnWorkOrderModal from './WorkFlowModals/WorkflowIsOnWorkOrderModal';
 import AddWorkFlowPageSkeleton from './Skeletons/AddWorkFlowPageSkeleton';
+import uuid from 'react-native-uuid'; // Import uuid from the react-native-uuid package
 
 const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -569,17 +570,20 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
 
   EslintIssues && handleDeleteWorkflow;
 
-  const handleOptionSelect = option => {
+  const handleOptionSelect = opt => {
+    const option = {
+      ...opt,
+      workflow_id2: uuid.v4(),
+    };
     const isSelected = selectedOptions.some(
       selectedOption => selectedOption.workflow_id === option.workflow_id,
     );
-
     if (isSelected) {
-      setSelectedOptions(prevOptions =>
-        prevOptions.filter(
-          selectedOption => selectedOption.workflow_id !== option.workflow_id,
-        ),
-      );
+      setSelectedOptions(prevOptions => [...prevOptions, option]);
+      setselectedWorkFlow(prevSelectedWorkflows => [
+        ...prevSelectedWorkflows,
+        option,
+      ]);
     } else {
       setSelectedOptions(prevOptions => [...prevOptions, option]);
       setselectedWorkFlow(prevSelectedWorkflows => [
@@ -588,12 +592,13 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       ]); // Push selected workflow to array
 
       // Remove the selected option from filteredWorkflows
-      setFilteredWorkflows(prevFilteredWorkflows =>
-        prevFilteredWorkflows.filter(
-          filteredOption => filteredOption.workflow_id !== option.workflow_id,
-        ),
-      );
+      // setFilteredWorkflows(prevFilteredWorkflows =>
+      //   prevFilteredWorkflows.filter(
+      //     filteredOption => filteredOption.workflow_id !== option.workflow_id,
+      //   ),
+      // );
     }
+    setWorkflowIsOnWorkOrderModalVisible(false);
   };
 
   const handleSearchQueryChange = query => {
@@ -609,17 +614,17 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
 
   function filterWorkflowById(workflowList, targetId) {
     const filterLock = workflowList.filter(
-      workflow => workflow.workflow_id !== targetId,
+      workflow => workflow.workflow_id2 !== targetId,
     );
-    const target = workflowList.filter(workflow => {
-      if (workflow.workflow_id === targetId) {
-        workflow.note = '';
-        return workflow;
-      }
-    });
+    // const target = workflowList.filter(workflow => {
+    //   if (workflow.workflow_id === targetId) {
+    //     workflow.note = '';
+    //     return workflow;
+    //   }
+    // });
     setselectedWorkFlow(filterLock);
 
-    setFilteredWorkflows(prev => [...prev, ...target]);
+    // setFilteredWorkflows(prev => [...prev, ...target]);
     return filterLock;
   }
   const takeAction = React.useCallback(
@@ -651,20 +656,31 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     },
     [previousSelecetedWorkflows],
   );
-  const addNoteToWorkflow = (workflowId, note, flag) => {
+  // const addNoteToWorkflow = (workflowId, note, flag) => {
+  //   const updater = flag ? setPreviousSelecetedWorkflows : setselectedWorkFlow;
+  //   updater(prevWorkflows => {
+  //     return prevWorkflows.map(workflow => {
+  //       if (workflow.workflow_id === workflowId) {
+  //         return {...workflow, [flag ? 'notes' : 'note']: note};
+  //       }
+  //       return workflow;
+  //     });
+  //   });
+  // };
+  const addNoteToWorkflow2 = (workflowId, note, flag) => {
     const updater = flag ? setPreviousSelecetedWorkflows : setselectedWorkFlow;
     updater(prevWorkflows => {
       return prevWorkflows.map(workflow => {
-        if (workflow.workflow_id === workflowId) {
+        if (workflow.workflow_id2 === workflowId) {
           return {...workflow, [flag ? 'notes' : 'note']: note};
         }
         return workflow;
       });
     });
   };
-  const sortedWorkflows = filteredWorkflows.slice().sort((a, b) => {
-    return a.workflow_name.localeCompare(b.workflow_name);
-  });
+  // const sortedWorkflows = filteredWorkflows.slice().sort((a, b) => {
+  //   return a.workflow_name.localeCompare(b.workflow_name);
+  // });
 
   const [preNotesEdit, setPreNotesEdit] = React.useState({});
 
@@ -689,35 +705,35 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     );
   }
 
-  const workflowItems = sortedWorkflows.map(option => (
-    <TouchableOpacity
-      key={option.workflow_name}
-      style={WorkFlowModalStyles.checkboxContainer}
-      onPress={() => {
-        if (existById(option?.workflow_id)) {
-          setOptinalSelected(option);
-          setWorkflowIsOnWorkOrderModalVisible(
-            !workflowIsOnWorkOrderModalVisible,
-          );
-        } else {
-          handleOptionSelect(option);
-        }
-      }}>
-      <View style={styles.addIconView}>
-        <Icon
-          name={'add'}
-          size={IconSizes.SMALL}
-          color={Colors.black}
-          style={WorkFlowModalStyles.tickmark}
-        />
-      </View>
-      <View style={WorkFlowModalStyles.nameandcheckBoxView}>
-        <Text numberOfLines={3} style={styles.optionworkflowName(fontSize)}>
-          {option?.workflow_name}
-        </Text>
-      </View>
-    </TouchableOpacity>
-  ));
+  // const workflowItems = sortedWorkflows.map(option => (
+  //   <TouchableOpacity
+  //     key={option.workflow_name}
+  //     style={WorkFlowModalStyles.checkboxContainer}
+  //     onPress={() => {
+  //       if (existById(option?.workflow_id)) {
+  //         setOptinalSelected(option);
+  //         setWorkflowIsOnWorkOrderModalVisible(
+  //           !workflowIsOnWorkOrderModalVisible,
+  //         );
+  //       } else {
+  //         handleOptionSelect(option);
+  //       }
+  //     }}>
+  //     <View style={styles.addIconView}>
+  //       <Icon
+  //         name={'add'}
+  //         size={IconSizes.SMALL}
+  //         color={Colors.black}
+  //         style={WorkFlowModalStyles.tickmark}
+  //       />
+  //     </View>
+  //     <View style={WorkFlowModalStyles.nameandcheckBoxView}>
+  //       <Text numberOfLines={3} style={styles.optionworkflowName(fontSize)}>
+  //         {option?.workflow_name}
+  //       </Text>
+  //     </View>
+  //   </TouchableOpacity>
+  // ));
 
   const renderWoAddItem = ({item}) => (
     <TouchableOpacity
@@ -755,7 +771,10 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         <View style={styles.findByIdView}>
           <TouchableOpacity
             onPress={() =>
-              filterWorkflowById(selectedWorkflows, selectedOption?.workflow_id)
+              filterWorkflowById(
+                selectedWorkflows,
+                selectedOption?.workflow_id2,
+              )
             }>
             <Icon
               name={'trash'}
@@ -780,7 +799,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
 
               // height: Math.max(
               //   40,
-              //   inputHeights[selectedOption.workflow_id] || 40,
+              //   inputHeights[selectedOption.workflow_id2] || 40,
               // ),
               // Adjust height based on content
               marginBottom: 5,
@@ -793,11 +812,11 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             placeholderTextColor={Colors.TXTINPT}
             value={selectedOption?.note}
             onChangeText={e =>
-              addNoteToWorkflow(selectedOption?.workflow_id, e, false)
+              addNoteToWorkflow2(selectedOption?.workflow_id2, e, false)
             }
             onContentSizeChange={e =>
               handleContentSizeChange(
-                selectedOption.workflow_id,
+                selectedOption.workflow_id2,
                 e.nativeEvent.contentSize.width,
                 e.nativeEvent.contentSize.height,
               )
@@ -948,7 +967,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                       {it?.workflow_name}
                     </Text>
                   </View>
-                ))} 
+                ))}
               </View> */}
               <FlatList
                 data={filteredWorkflows} // Pass the array of mapped items

@@ -79,7 +79,6 @@ const WorkflowIsOnWorkOrderModal = ({
                       <TouchableOpacity
                         onPress={() => {
                           handleOptionSelect(optinalSelected);
-                          onClose(!isVisible);
                         }}>
                         <View
                           style={WorkflowIsOnWorkOrderModalStyles.buttonReturn}>

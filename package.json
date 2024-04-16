@@ -78,6 +78,7 @@
     "react-native-table-component": "^1.2.2",
     "react-native-twilio-video-webrtc": "^3.2.0",
     "react-native-user-avatar": "^1.0.8",
+    "react-native-uuid": "^2.0.2",
     "react-native-vector-icons": "^9.2.0",
     "react-native-video": "^5.2.1",
     "react-native-webview": "^13.2.2",
