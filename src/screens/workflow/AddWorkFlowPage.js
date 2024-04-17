@@ -797,16 +797,15 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               borderRadius: 7,
               borderWidth: 0.5,
 
-              // height: Math.max(
-              //   40,
-              //   inputHeights[selectedOption.workflow_id2] || 40,
-              // ),
+              height: Math.max(
+                40,
+                inputHeights[selectedOption.workflow_id2] || 40,
+              ),
               // Adjust height based on content
               marginBottom: 5,
               paddingHorizontal: 10,
               justifyContent: 'center',
             }}
-            maxHeight={50}
             multiline={true} // Enable multiline
             placeholder={'Input Note'}
             placeholderTextColor={Colors.TXTINPT}
@@ -828,6 +827,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   };
 
   const previousSeleceted = ({item}) => {
+    console.log('previousSeleceted inputHeights', inputHeights);
+    console.log('previousSeleceted item', item);
     return (
       <View style={styles.mapSelectedworkflows}>
         <View style={styles.findByIdView}>
@@ -858,16 +859,16 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               borderRadius: 7,
               borderWidth: 0.5,
 
-              // height: Math.max(
-              //   40,
-              //   inputHeights[selectedOption.workflow_id] || 40,
-              // ),
+              height: Math.max(
+                40,
+                inputHeights[item.work_order_workflow_id] || 40,
+              ),
               // Adjust height based on content
               marginBottom: 5,
               paddingHorizontal: 10,
               justifyContent: 'center',
             }}
-            maxHeight={50}
+            // maxHeight={50}
             multiline={true} // Enable multiline
             placeholder={'Input Note'}
             placeholderTextColor={Colors.TXTINPT}
@@ -898,7 +899,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   return (
     <SafeAreaView style={styles.mainView}>
       {!indicatorLoad ? (
-        <View>
+        <View style={{flex: 1}}>
           <View style={styles.subView}>
             <TouchableOpacity
               onPress={() => {
@@ -929,52 +930,38 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               display below.
             </Text>
           </View>
-          <View style={styles.searchView}>
-            <View style={WorkFlowModalStyles.searchworkflownameView2}>
-              <Icon
-                name={'search'}
-                size={IconSizes.SMALL}
-                style={WorkFlowModalStyles.searchIcon}
-              />
-              <TextInput
-                style={WorkFlowModalStyles.searchInput}
-                value={searchQuery}
-                onChangeText={handleSearchQueryChange}
-                placeholder={Strings.ENTERSEARCH}
-                placeholderTextColor={Colors.black}
-              />
+
+          <ScrollView style={{flex: 1}}>
+            <View style={styles.searchView}>
+              <View style={WorkFlowModalStyles.searchworkflownameView2}>
+                <Icon
+                  name={'search'}
+                  size={IconSizes.SMALL}
+                  style={WorkFlowModalStyles.searchIcon}
+                />
+                <TextInput
+                  style={WorkFlowModalStyles.searchInput}
+                  value={searchQuery}
+                  onChangeText={handleSearchQueryChange}
+                  placeholder={Strings.ENTERSEARCH}
+                  placeholderTextColor={Colors.black}
+                />
+              </View>
             </View>
-          </View>
-          <View style={styles.addedDisplywf}>
-            <View
-              style={[
-                styles.addedDisplaySub,
-                {height: isAddedExist ? '100%' : '75%', marginTop: 10},
-              ]}>
-              {}
-              {/* <View style={{flex: 1}}>
-                {/* {specificWorkFlow.map((it, index) => (
-                  <View
-                    key={index} // Add a key prop to avoid warning
-                  >
-                    <Text
-                      style={{
-                        fontSize: 16,
-                        fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                        marginTop: 3,
-                        color: 'black',
-                      }}>
-                      {it?.workflow_name}
-                    </Text>
-                  </View>
-                ))}
-              </View> */}
-              <FlatList
-                data={filteredWorkflows} // Pass the array of mapped items
-                renderItem={renderWoAddItem} // Render each item
-                keyExtractor={item => item?.workflow_id?.toString()} // Key extractor
-              />
-            </View>
+
+            <ScrollView nestedScrollEnabled={true}>
+              <View
+                style={{
+                  height: (WINDOWHEIGHT * 38) / 100,
+                }}>
+                <FlatList
+                  data={filteredWorkflows} // Pass the array of mapped items
+                  renderItem={renderWoAddItem} // Render each item
+                  keyExtractor={item => item?.workflow_id?.toString()} // Key extractor
+                />
+              </View>
+            </ScrollView>
+
             {/* Display added workflows */}
             <View
               style={[
@@ -993,25 +980,30 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                   <Text style={styles.workflownametxt(fontSize)}>Note:</Text>
                 </View>
               </View>
-              <View style={{height: (WINDOWHEIGHT * 45) / 100}}>
-                <ScrollView style={styles.selectedworkflowsScroll}>
-                  <FlatList
-                    data={selectedWorkflows}
-                    renderItem={selected}
-                    keyExtractor={item => item.workflow_id.toString()} // Assuming workflow_id is unique
-                  />
+              <View>
+                <View
+                  style={{
+                    height: (WINDOWHEIGHT * 38) / 100,
+                  }}>
+                  <ScrollView nestedScrollEnabled={true}>
+                    <FlatList
+                      data={selectedWorkflows}
+                      renderItem={selected}
+                      keyExtractor={item => item.workflow_id.toString()} // Assuming workflow_id is unique
+                    />
 
-                  <FlatList
-                    data={previousSelecetedWorkflows}
-                    renderItem={previousSeleceted}
-                    keyExtractor={item =>
-                      item.work_order_workflow_id.toString()
-                    } // or use a unique identifier if available
-                  />
-                </ScrollView>
+                    <FlatList
+                      data={previousSelecetedWorkflows}
+                      renderItem={previousSeleceted}
+                      keyExtractor={item =>
+                        item.work_order_workflow_id.toString()
+                      } // or use a unique identifier if available
+                    />
+                  </ScrollView>
+                </View>
               </View>
             </View>
-          </View>
+          </ScrollView>
         </View>
       ) : (
         <View style={styles.displayMoreWf}>
