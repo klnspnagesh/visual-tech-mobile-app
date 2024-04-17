@@ -541,3 +541,111 @@ export const referenceType = {
   EQUIPMENT: 30,
   WORK_FLOW: 40,
 };
+
+export const mappingsMeasurement = {
+  Distance: {
+    Inches: 'in',
+    Feet: 'ft',
+    Miles: 'mi',
+    Millimeters: 'mm',
+    Meters: 'm',
+    Kilometers: 'km',
+  },
+  Area: {
+    'Square Inches': 'in²',
+    'Square Feet': 'ft²',
+    'Square Miles': 'mi²',
+    'Square Millimeters': 'mm²',
+    'Square Meters': 'm²',
+    'Square Kilometers': 'km²',
+  },
+  Volume: {
+    'Cubic Inches': 'in³',
+    'Cubic Feet': 'ft³',
+    'Cubic Meters': 'm³',
+    'Cubic Millimeters': 'mm³',
+    Milliliters: 'mm',
+    Liters: 'l',
+  },
+  Power: {
+    Volts: 'V',
+    Watts: 'W',
+    Ohms: 'Ω',
+    Amps: 'A',
+    Phase: 'Φ',
+    Microfarads: 'μF',
+  },
+  Sound: {
+    Decibels: 'dB',
+    Frequency: 'Hz',
+  },
+  Speed: {
+    'Revolutions per Minute': 'rpm',
+    'Revolutions per Second': 'rps',
+    'Feet per Second': 'fps',
+    'Feet per Minute': 'fpm',
+    'Miles per Hour': 'mph',
+  },
+  'Flow Rate': {
+    'Cubic Feet per Minute': 'cfm',
+    'Gallons per Minute': 'gpm',
+  },
+  Particulate: {
+    'Parts per Million': 'ppm',
+    'Parts per Thousand': 'ppt',
+  },
+  Pressure: {
+    'Pounds per Square Inch': 'lbf/in²',
+    'Inches of Water Column': 'inch WC',
+    Microns: 'µ',
+    Atmospheres: 'Atm',
+    Newtons: 'N',
+  },
+  Capacity: {
+    Tonnage: 'T',
+    'British Thermal Unit Per Hour': 'BTU/h',
+  },
+  Humidity: {
+    Percent: '%',
+  },
+  Temperature: {
+    'Degrees Fahrenheit': '°F',
+    'Degrees Celsius': '°C',
+    'Wet Bulb': 'WBT',
+    'Dry Bulb': 'DBT',
+    'British Thermal Unit': 'BTU',
+  },
+  Time: {
+    Milliseconds: 'ms',
+    Seconds: 'sec',
+    Minutes: 'min',
+    Hours: 'h',
+    'Hours: Minutes: Seconds AM/PM': 'hh:mm:ss a',
+    'Hours: Minutes AM/PM': 'hh:mm a',
+    Timeframe: 'Select time one then select time two',
+  },
+  Quantity: {
+    Items: 'item',
+    Units: 'unit',
+  },
+  Currency: {
+    Dollars: '$',
+    Euros: '€',
+    Pesos: '$',
+    Rupees: '₹',
+  },
+  Date: {
+    'Month/Day/Year': 'MM/DD/YYYY',
+    'Day/Month/Year': 'DD/MM/YYYY',
+    'Month/Year': 'MM/YYYY',
+    Day: 'DD',
+    Month: 'MM',
+    Year: 'YYYY',
+  },
+  'Text Field': {
+    'Text Input': 'text',
+    'Numeric Input': 'number',
+    'Email input': 'email',
+    'Phone number input': 'tel',
+  },
+};

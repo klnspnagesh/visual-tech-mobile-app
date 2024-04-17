@@ -35,6 +35,7 @@ import {
   Varaitions,
   ADDEDITNOTE,
   WINDOWWIDTH,
+  mappingsMeasurement,
 } from '../../utils/constants';
 import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
@@ -771,6 +772,23 @@ const WorkFlowSteps = ({
     fetchData();
   }, []);
 
+  function getShorterForm(inputField, unit) {
+    if (
+      mappingsMeasurement.hasOwnProperty(inputField) &&
+      mappingsMeasurement[inputField].hasOwnProperty(unit)
+    ) {
+      return mappingsMeasurement[inputField][unit];
+    } else {
+      return 'N/A';
+    }
+  }
+
+  // Example usage:
+  console.log(getShorterForm('Distance', 'Inches')); // Output: 'in'
+  console.log(getShorterForm('Area', 'Square Feet')); // Output: 'ft²'
+  console.log(getShorterForm('Speed', 'Miles per Hour')); // Output: 'Not found'
+  console.log(getShorterForm('Temperature', 'Degrees Celsius')); // Output: '°C'
+
   return (
     <View
       key={item.name}
@@ -1332,7 +1350,8 @@ const WorkFlowSteps = ({
                 <TouchableOpacity>
                   <View style={WorkFlowStyles.customTextInputsec}>
                     <Text style={{textAlign: 'center', fontSize: 12}}>
-                      {item?.numeric_unit}
+                      {getShorterForm(item?.numeric_type, item?.numeric_unit)}
+
                       {/* British Thermal Unit Per Hour */}
                     </Text>
                   </View>
