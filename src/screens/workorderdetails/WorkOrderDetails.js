@@ -59,6 +59,8 @@ import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import CreateContactModal from '../workorder/workorder/createWo/CreateContactModal';
 import AddMemoryBoardNote from '../memoryBoard/AddMemoryBoardNote';
 import {findByRecordeRcentViewExists} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
+import TagModal from './TagModal';
+import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 
 const CONTACT_USER = require('../../assets/Images/ChatUser.png');
 const CALL_USER = require('../../assets/Images/Callimg.png');
@@ -131,6 +133,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   });
   const [dataArr, setDataArr] = React.useState([]);
   const [selComTypeModal, setSelComTypeModal] = React.useState(false);
+  const {handleIconStatusShow} = UseAppContext();
 
   const funExpand = item => {
     switch (item) {
@@ -361,6 +364,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     setcontactDisplayObj(item);
     // setcontactDisplayObj();
   };
+
 
   return (
     <ScrollView style={WoDetailsStyles.mainView}>
@@ -1097,14 +1101,17 @@ const WorkOrderDetails = ({route, navigation}) => {
                 <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                   <View style={WoDetailsStyles.iconTxtView}>
                     <TouchableOpacity
-                      onPress={() =>
+                      onPress={() => {
                         navigation.navigate(BOTTOM_TAB_NAVIGATION, {
                           screen: Strings.COMMUNICATION,
                           params: {
                             ConArr: dataArr,
                             sono: sono,
+                            data:WoData,
                           },
-                        })
+                        });
+                        handleIconStatusShow();
+                      }
                       }>
                       <Image
                         source={require('../../assets/Images/Chatbubbleimg.png')}
@@ -1191,7 +1198,12 @@ const WorkOrderDetails = ({route, navigation}) => {
             setNewContact={temporaryContactPush}
           />
 
-          <ColorModal
+          <TagModal
+           handlecolorModal={() => setColorModalVisible(!ColorModalVisible)}
+           ColorModalVisible={ColorModalVisible}
+          />
+
+          {/* <ColorModal
             handlecolorModal={() => setColorModalVisible(false)}
             handleCloseModal={ColorModalVisible}
             navigation={navigation}
@@ -1200,7 +1212,7 @@ const WorkOrderDetails = ({route, navigation}) => {
             workflowId={workflowId}
             onNewTagPush={handleNewTagPush}
             handleClearAction={handleClearAction}
-          />
+          /> */}
           <WoListImageModal
             ImageModal={() => setImageModalVisible(false)}
             handleImage={ImageModalVisible}

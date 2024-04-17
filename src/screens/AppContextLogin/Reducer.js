@@ -57,6 +57,18 @@ const Reducer = (state,action) =>{
         usePasswordLogin:false,
        };
 
+       case 'SHOW_ICON':
+       return {
+        ...state,
+        iconStatus:true,
+       };
+
+       case 'HIDE_ICON':
+        return {
+         ...state,
+         iconStatus:false,
+        };
+
         default:
             return state;
     }

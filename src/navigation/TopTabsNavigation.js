@@ -35,6 +35,7 @@ import {
 import Loader from '../utils/Loader';
 import db from '../sqlDatabase/SqliteMainDb';
 import {Varaitions} from '../utils/constants';
+import {useIsFocused} from '@react-navigation/native';
 
 const screenWidth = Dimensions.get(Varaitions.WINDOW).width;
 const FilledDoc = '../assets/Images/docfilled.png';
@@ -83,6 +84,7 @@ const TopTabsNavigation = ({route, navigation}) => {
   const [_title, setTitle] = React.useState(WORK_ORDER_DETAILS);
   const [params, setParams] = React.useState({});
   const [jobStatus, setJobStatus] = React.useState(route?.params?.jobStatus);
+  const isFocused = useIsFocused();
 
   const LibraryComponent = () => renderLibrary(route, navigation, _title);
 
@@ -166,6 +168,7 @@ const TopTabsNavigation = ({route, navigation}) => {
         reload={''}
         jobStatus={jobStatus}
         handleWoStatusFun={WoStatusFun}
+        isFocused={isFocused}
       />
       <Tab.Navigator
         lazy={true}

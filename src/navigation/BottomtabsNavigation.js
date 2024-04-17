@@ -35,9 +35,11 @@ import CheckPermissions from '../components/organisms/CheckPermissions';
 import {SubNavigation} from './SubNavigation';
 import DeviceInfo from 'react-native-device-info';
 import {HandleModeChange} from '../utils/OrientationChange';
+import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
+import { TouchableOpacity } from 'react-native';
 
 const Tab = createBottomTabNavigator();
-const handleBIcon = (focused, tabName) => {
+const handleBIcon = (focused, tabName , handleIconStatusHide) => {
   let orientation = HandleModeChange();
   if (tabName === WORK_ORDER) {
     return (
@@ -87,6 +89,8 @@ const BottomtabsNavigation = ({navigation, route}) => {
     const res = await generateTokenAsync(user);
     await saveUserInLocalStorageAsync(res.token, TWILIO_TOKEN);
   }, []);
+
+  const {handleIconStatusHide} = UseAppContext();
 
   useEffect(() => {
     getToken();
@@ -196,7 +200,19 @@ const BottomtabsNavigation = ({navigation, route}) => {
           options={{
             unmountOnBlur: true,
             headerShown: false,
-            tabBarIcon: ({focused}) => handleBIcon(focused, WORK_ORDER),
+            tabBarIcon: ({focused}) => handleBIcon(focused, WORK_ORDER,handleIconStatusHide),
+            tabBarButton: (props) => (
+              <TouchableOpacity {...props}
+              onPress={()=>{
+                SubNavigation({
+                  to: Strings.WORKORDERS,
+                  params: {},
+                  navigation: navigation,
+                });
+                handleIconStatusHide();
+              }}
+               />
+            ),
           }}
         />
         <Tab.Screen
@@ -206,6 +222,18 @@ const BottomtabsNavigation = ({navigation, route}) => {
             unmountOnBlur: true,
             headerShown: false,
             tabBarIcon: ({focused}) => handleBIcon(focused, COMMUNICATION),
+            tabBarButton: (props) => (
+              <TouchableOpacity {...props}
+              onPress={()=>{
+                SubNavigation({
+                  to: COMMUNICATION,
+                  params: {},
+                  navigation: navigation,
+                });
+                handleIconStatusHide();
+              }}
+               />
+            ),
           }}
         />
         <Tab.Screen

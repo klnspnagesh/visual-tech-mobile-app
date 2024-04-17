@@ -40,6 +40,7 @@ import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal
 import AddMemoryBoardNote from '../../memoryBoard/AddMemoryBoardNote';
 import {findByRecordeRcentViewExists} from '../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import {useFocusEffect} from '@react-navigation/native';
+import TagModal from '../../workorderdetails/TagModal';
 
 const CustInfo = ({route, navigation, data}) => {
   const sono = route?.params?.custItem?.Customer?.id;
@@ -733,7 +734,13 @@ const CustInfo = ({route, navigation, data}) => {
             cidNo={route?.params?.custItem?.Customer?.id}
             setNewContact={setNewContact}
           />
-          <ColorModal
+
+          <TagModal
+           handlecolorModal={() => setColorModalVisible(!ColorModalVisible)}
+           ColorModalVisible={ColorModalVisible}
+          />
+
+          {/* <ColorModal
             handlecolorModal={() => setColorModalVisible(false)}
             handleCloseModal={ColorModalVisible}
             navigation={navigation}
@@ -742,7 +749,7 @@ const CustInfo = ({route, navigation, data}) => {
             workflowId={0}
             onNewTagPush={handleNewTagPush}
             handleClearAction={handleClearAction}
-          />
+          /> */}
 
           <AddMemoryBoardNote
             ModalVisible={() => setAddMemoryBoardModalVisible(false)}

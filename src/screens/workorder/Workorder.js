@@ -237,6 +237,7 @@ const Workorder = ({navigation, route}) => {
         textSize={increaseFontSize(FontsValues.SEMILARGE, fontSize)}
         navigation={navigation}
         loading={loading}
+        workOder={true}
       />
       {/* <Filters
         handleWOnumberfilter={handleWOFilter}
