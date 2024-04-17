@@ -1,10 +1,9 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   StyleSheet,
   TouchableOpacity,
   View,
   Dimensions,
-  Vibration,
 } from 'react-native';
 import CustomText from '../atoms/CustomText';
 import CustomIcon from '../atoms/CustomIcon';
@@ -20,7 +19,7 @@ import {
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import SettingsModal from '../organisms/SettingsModal';
-import {WINDOWWIDTH, TAGSEARCH} from '../../utils/constants';
+import {WINDOWWIDTH, TAGSEARCH,TOP_TABS_NAVIGATION} from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Strings from '../../utils/Strings';
 import {Varaitions} from '../../utils/constants';
@@ -29,6 +28,7 @@ import DataSyncModal from '../organisms/DataSyncModal';
 import {EventRegister} from 'react-native-event-listeners';
 import InternetConnectionCheck from './InternetConnectionCheck';
 import {Image} from 'react-native';
+import { UseAppContext } from '../../screens/AppContextLogin/LoginAppContext';
 import {WoDetailsStyles} from '../../screens/workorderdetails/WoDetailsStyles';
 const SettingsIcon = require('../../assets/Images/settings.png');
 const SyncImg = require('../../assets/Images/syncImg.png');
@@ -52,12 +52,21 @@ const Header = ({
   hideSettings,
   isSearch,
   tracker,
-  loading,
+  workOder,
+  data,
+  isFocused,
 }) => {
   const [SettingsModalVisible, setSettingsModalVisible] = useState(false);
   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const [collapsableValue, setcollapsableValue] = useState(false);
   const [isConnected, setIsConnected] = useState(true);
+  const {iconStatus,handleIconStatusHide} = UseAppContext();
+  const [details,setDetails] = useState(null);
+
+
+  useEffect(()=>{
+    setDetails(data);
+   },[isFocused, data]);
 
   React.useEffect(() => {
     const checkInternetConnection = async () => {
@@ -165,12 +174,29 @@ const Header = ({
     );
   };
 
+
+
   return (
     <View style={styles.container(orientation)}>
       <View style={headerStyle}>
         <View style={styles.iconStyle(orientation)}>
-          {hideSettings || tracker ? (
-            <TouchableOpacity onPress={() => navigation.goBack()}>
+          {hideSettings || tracker || iconStatus ? (
+            <TouchableOpacity onPress={() => {
+              SubNavigation({
+                to: TOP_TABS_NAVIGATION,
+                screen: Strings.DETAILS,
+                params: {
+                  sono: details?.WorkOrderDetails?.id,
+                  interfacenumber:details?.WorkOrderDetails?.interfacenumber,
+                  custNo:details?.WorkOrderDetails?.Customer?.id,
+                  customerName:details?.WorkOrderDetails?.name,
+                  customerDesc:details?.WorkOrderDetails?.notes,
+                  jobStatus: details?.WorkOrderDetails?.status,
+                },
+                navigation: navigation,
+              });
+              handleIconStatusHide();
+            }}>
               <CustomIcon
                 imageUrl={BackArrowIcon}
                 imageStyle={styles.settingsIcon(22, 22)}
@@ -201,7 +227,7 @@ const Header = ({
             </View>
           )}
         </View>
-        <View style={styles.headerVTStyle}>
+        <View style={[styles.headerVTStyle, workOder ? {marginLeft: '10%'} : {marginLeft: 0}]}>
           <TouchableOpacity onPress={() => expandAllWorkOrdersHandle()}>
             <CustomText
               txtStyle={styles.headerTextStyle(textColor, textSize, textWeight)}

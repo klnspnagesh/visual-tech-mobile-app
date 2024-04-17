@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   SafeAreaView,
   View,
@@ -73,6 +73,11 @@ const DynamicHeader = ({
   const [longitude, setLongitude] = React.useState('');
   const [isWorkflowTitleOpacity, setIsWorkflowTitleOpacity] =
     React.useState(false);
+    const [nam,setNam] = useState('');
+
+    useEffect(()=>{
+      setNam(title);
+      },[isFocused, title]);
 
   EsLintIssue && CustName;
   const isFocused = useIsFocused();
@@ -136,25 +141,26 @@ const DynamicHeader = ({
         <View style={styles.threeViews}>
           <TouchableOpacity
             onPress={() => {
-              navigation.goBack();
-              // SubNavigation({
-              //   to: BOTTOM_TAB_NAVIGATION,
-              //   params: '',
-              //   navigation: navigation,
-              // });
+              // navigation.goBack();
+              SubNavigation({
+                to:Strings.WORKORDERS ,
+                screen: Strings.WORKORDERS,
+                params: {},
+                navigation: navigation,
+              });
             }}>
             <Image source={BACK_ICON} style={styles.backbutton(iconSize)} />
           </TouchableOpacity>
           {isWorkflowTitleOpacity ? (
             <TouchableOpacity onPress={() => expandAllWorkflowsHandle()}>
-              <Text style={styles.titleColor(fontSize)}>
+              <Text style={[styles.titleColor(fontSize),nam === 'Media Center' ? {marginLeft:0} : {marginLeft:'22%'}, nam === 'Workflow'?{marginLeft:'25%'} : {marginLeft:0}]}>
                 {Strings.WORKORDER3}
                 {route?.interfacenumber}
               </Text>
             </TouchableOpacity>
           ) : (
             <TouchableOpacity onPress={() => expandAllWorkOrderDetailsHandle()}>
-              <Text style={styles.titleColor(fontSize)}>
+              <Text style={[styles.titleColor(fontSize),nam === Strings.DETAILS ? { marginLeft:'24%' } : { marginLeft:0 },]}>
                 {Strings.WORKORDER3}
                 {route?.interfacenumber}
               </Text>
