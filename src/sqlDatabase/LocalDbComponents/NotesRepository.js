@@ -307,7 +307,7 @@ export const findByCustomerId = async customerId => {
             for (let i = 0; i < results.rows.length; ++i) {
               notes.push(results.rows.item(i));
             }
-            console.log(notes, 'line310');
+
             resolve(notes);
           },
           error => {

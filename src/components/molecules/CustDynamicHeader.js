@@ -33,7 +33,7 @@ import {WoDetailsStyles} from '../../screens/workorderdetails/WoDetailsStyles';
 import {SubNavigation} from '../../navigation/SubNavigation';
 
 const FilterMain = '../../assets/Images/FilterIcon.png';
-const BackArrow = '../../assets/Images/BackArrow.png';
+const BackArrow = '../../assets/Images/backArroweimg.png';
 
 const CustDynamicHeader = ({route, navigation, title}) => {
   let orientation = HandleModeChange();
@@ -59,7 +59,10 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                 custItem: route?.custItem,
               });
             }}>
-            <Image source={require(BackArrow)} style={styles.backbutton} />
+            <Image
+              source={require(BackArrow)}
+              style={{height: 24, width: 24}}
+            />
           </TouchableOpacity>
 
           <View
@@ -75,15 +78,17 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                 justifyContent: 'center',
                 alignItems: 'center',
               }}>
-              <View style={{flexDirection: 'row'}}>
-                <Text numberOfLines={1} style={styles.title1}>
-                  {route?.custItem?.Customer?.name}
-                </Text>
-                <Text numberOfLines={1} style={styles.title2}>
-                  {' '}
-                  ({route?.custItem?.Customer?.id})
-                </Text>
-              </View>
+              <TouchableOpacity>
+                <View style={{flexDirection: 'row'}}>
+                  <Text numberOfLines={1} style={styles.title1}>
+                    {route?.custItem?.Customer?.name}
+                  </Text>
+                  <Text numberOfLines={1} style={styles.title2}>
+                    {' '}
+                    ({route?.custItem?.Customer?.id})
+                  </Text>
+                </View>
+              </TouchableOpacity>
             </View>
             {/* required code */}
             {route?.custItem?.status === Status.COMPLETED ? (
@@ -96,7 +101,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                       name={'pencil'}
                       size={IconSizes.VERYSMALL}
                       color={Colors.shadow}
-                      style={WoDetailsStyles.pencilIconView}
+                      style={{height: 24, width: 24}}
                     />
                   </TouchableOpacity>
                 ) : (

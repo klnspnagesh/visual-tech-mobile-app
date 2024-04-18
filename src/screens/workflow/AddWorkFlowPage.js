@@ -827,8 +827,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   };
 
   const previousSeleceted = ({item}) => {
-    console.log('previousSeleceted inputHeights', inputHeights);
-    console.log('previousSeleceted item', item);
     return (
       <View style={styles.mapSelectedworkflows}>
         <View style={styles.findByIdView}>

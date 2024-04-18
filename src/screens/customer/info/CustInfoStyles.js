@@ -38,7 +38,7 @@ export const WoDetailsStyles = StyleSheet.create({
     fontSize: FontsValues.MEDIUM,
     color: Colors.shadow,
     paddingLeft: paddingValues.PADDING_5,
-    marginTop: 1,
+    marginTop: 2,
     marginLeft: 4,
   },
   lineView: {

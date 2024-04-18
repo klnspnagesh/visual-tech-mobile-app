@@ -59,7 +59,6 @@ import {
 } from '../../sqlDatabase/LocalDbComponents/NotesRepository';
 
 const AddEditNote = ({navigation, route}) => {
-  console.log(route, 'line62addeditnotes');
   const {
     sono,
     item,
@@ -83,8 +82,6 @@ const AddEditNote = ({navigation, route}) => {
     isWorkflowsAdd,
     when,
   } = route.params;
-
-  console.log(route.params?.postEditGoBack);
 
   const [NoteshistoryModal, setNoteshistoryModal] = React.useState(false);
   const [noteDeleteModal, setNoteDeleteModal] = React.useState(false);
@@ -168,8 +165,6 @@ const AddEditNote = ({navigation, route}) => {
             requestBody,
           );
 
-          console.log(response, 'notesresponse');
-
           const {data} = response;
 
           res = {
@@ -199,7 +194,6 @@ const AddEditNote = ({navigation, route}) => {
             };
 
             res = await editWONotesAsync(user, sono, item.id, requestBody);
-            console.log(res, 'line200editnote');
             if (route.params?.postEditGoBack) {
               navigation.goBack();
             }

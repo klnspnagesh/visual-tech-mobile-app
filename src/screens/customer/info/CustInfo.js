@@ -41,7 +41,6 @@ import {findByCustomerId} from '../../../sqlDatabase/LocalDbComponents/NotesRepo
 import NotesItem from '../../workorderdetails/NotesItem';
 
 const CustInfo = ({route, navigation, data}) => {
-  console.log(route, 'line499');
   const sono = route?.params?.custItem?.Customer?.id;
   const {fontSize} = useFontSize();
   const [DetailsExpanded, setDetailsExpanded] = React.useState(true);
@@ -119,7 +118,6 @@ const CustInfo = ({route, navigation, data}) => {
             let customerNotesRes = await findByCustomerId(
               route?.params?.custItem?.Customer?.id,
             );
-            console.log('findByCustIdRes', customerNotesRes);
             setCustomerNotesData(customerNotesRes);
           } else {
           }
@@ -128,25 +126,6 @@ const CustInfo = ({route, navigation, data}) => {
       );
     });
 
-    // db.transaction(tx => {
-    //   tx.executeSql(
-    //     'SELECT * FROM notes WHERE customer_id=?',
-    //     [route?.params?.custItem?.Customer?.id],
-    //     (_, results) => {
-    //       if (results.rows.length > 0) {
-    //         let notesData = [];
-    //         for (let i = 0; i < results.rows.length; i++) {
-    //           notesData.push(results.rows.item(i));
-    //         }
-    //         console.log(notesData, 'notesData');
-
-    //         // setCustomerData(customerData);
-    //       } else {
-    //       }
-    //     },
-    //     (_, error) => {},
-    //   );
-    // });
     const flag = await findByRecordeRcentViewExists(
       10,
       route?.params?.custItem?.Customer?.id,
@@ -436,13 +415,21 @@ const CustInfo = ({route, navigation, data}) => {
                             {item?.zip_code}
                           </Text>
                         )}
-                        {item?.email && (
+                        {/* {item?.email && ( */}
+
+                        <View
+                          style={{
+                            flex: 1,
+                            flexDirection: 'row',
+                            justifyContent: 'space-between',
+                          }}>
                           <View>
                             <Text style={styles.addressView}>
                               {item?.email}
                             </Text>
                           </View>
-                        )}
+                        </View>
+                        {/* )} */}
                       </View>
                     ))}
                   </View>
@@ -505,7 +492,7 @@ const CustInfo = ({route, navigation, data}) => {
                         });
                       }}>
                       <Image
-                        source={require('../../../assets/Images/contacts.png')}
+                        source={require('../../../assets/Images/contactsimg.png')}
                         style={WoDetailsStyles.contactImgView}
                       />
                     </TouchableOpacity>
@@ -686,7 +673,7 @@ const CustInfo = ({route, navigation, data}) => {
                       <Image
                         resizeMode="contain"
                         source={require('../../../assets/Images/EditIcon.png')}
-                        style={{height: 18, width: 18}}
+                        style={{height: 18, width: 18, marginTop: 5}}
                       />
                     </TouchableOpacity>
                     <Text style={WoDetailsStyles.headerTextStyle}>Notes</Text>
@@ -736,10 +723,9 @@ const CustInfo = ({route, navigation, data}) => {
             {NotesExpanded === true && (
               <View>
                 <FlatList
-                  data={
-                    customerNotesData?.sort((a, b) => b.id - a.id)
-                    // .slice(0, 3)
-                  }
+                  data={customerNotesData
+                    ?.sort((a, b) => b.id - a.id)
+                    .slice(0, 3)}
                   extraData={customerNotesData}
                   keyExtractor={item => item.id}
                   initialNumToRender={customerNotesData?.length}
