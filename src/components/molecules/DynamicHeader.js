@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   SafeAreaView,
   View,
@@ -73,11 +73,11 @@ const DynamicHeader = ({
   const [longitude, setLongitude] = React.useState('');
   const [isWorkflowTitleOpacity, setIsWorkflowTitleOpacity] =
     React.useState(false);
-    const [nam,setNam] = useState('');
+  const [nam, setNam] = useState('');
 
-    useEffect(()=>{
-      setNam(title);
-      },[isFocused, title]);
+  useEffect(() => {
+    setNam(title);
+  }, [isFocused, title]);
 
   EsLintIssue && CustName;
   const isFocused = useIsFocused();
@@ -143,7 +143,7 @@ const DynamicHeader = ({
             onPress={() => {
               // navigation.goBack();
               SubNavigation({
-                to:Strings.WORKORDERS ,
+                to: Strings.WORKORDERS,
                 screen: Strings.WORKORDERS,
                 params: {},
                 navigation: navigation,
@@ -153,14 +153,27 @@ const DynamicHeader = ({
           </TouchableOpacity>
           {isWorkflowTitleOpacity ? (
             <TouchableOpacity onPress={() => expandAllWorkflowsHandle()}>
-              <Text style={[styles.titleColor(fontSize),nam === 'Media Center' ? {marginLeft:0} : {marginLeft:'22%'}, nam === 'Workflow'?{marginLeft:'25%'} : {marginLeft:0}]}>
+              <Text
+                style={[
+                  styles.titleColor(fontSize),
+                  nam === 'Media Center'
+                    ? {marginLeft: 0}
+                    : {marginLeft: '22%'},
+                  nam === 'Workflow' ? {marginLeft: '25%'} : {marginLeft: 0},
+                ]}>
                 {Strings.WORKORDER3}
                 {route?.interfacenumber}
               </Text>
             </TouchableOpacity>
           ) : (
             <TouchableOpacity onPress={() => expandAllWorkOrderDetailsHandle()}>
-              <Text style={[styles.titleColor(fontSize),nam === Strings.DETAILS ? { marginLeft:'24%' } : { marginLeft:0 },]}>
+              <Text
+                style={[
+                  styles.titleColor(fontSize),
+                  nam === Strings.DETAILS
+                    ? {marginLeft: '24%'}
+                    : {marginLeft: 0},
+                ]}>
                 {Strings.WORKORDER3}
                 {route?.interfacenumber}
               </Text>
@@ -181,7 +194,7 @@ const DynamicHeader = ({
                       navigation: navigation,
                     });
                   }}
-                  style={{paddingLeft: 10}}>
+                  style={{paddingLeft: 10, marginRight: 5}}>
                   <Image
                     style={styles.filterMain(
                       iconSize,
