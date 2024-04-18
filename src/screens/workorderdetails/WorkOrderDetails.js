@@ -60,7 +60,7 @@ import CreateContactModal from '../workorder/workorder/createWo/CreateContactMod
 import AddMemoryBoardNote from '../memoryBoard/AddMemoryBoardNote';
 import {findByRecordeRcentViewExists} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import TagModal from './TagModal';
-import { UseAppContext } from '../AppContextLogin/LoginAppContext';
+import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 
 const CONTACT_USER = require('../../assets/Images/ChatUser.png');
 const CALL_USER = require('../../assets/Images/Callimg.png');
@@ -364,7 +364,6 @@ const WorkOrderDetails = ({route, navigation}) => {
     setcontactDisplayObj(item);
     // setcontactDisplayObj();
   };
-
 
   return (
     <ScrollView style={WoDetailsStyles.mainView}>
@@ -1107,12 +1106,11 @@ const WorkOrderDetails = ({route, navigation}) => {
                           params: {
                             ConArr: dataArr,
                             sono: sono,
-                            data:WoData,
+                            data: WoData,
                           },
                         });
                         handleIconStatusShow();
-                      }
-                      }>
+                      }}>
                       <Image
                         source={require('../../assets/Images/Chatbubbleimg.png')}
                         style={WoDetailsStyles.chatImg}
@@ -1199,8 +1197,8 @@ const WorkOrderDetails = ({route, navigation}) => {
           />
 
           <TagModal
-           handlecolorModal={() => setColorModalVisible(!ColorModalVisible)}
-           ColorModalVisible={ColorModalVisible}
+            handlecolorModal={() => setColorModalVisible(!ColorModalVisible)}
+            ColorModalVisible={ColorModalVisible}
           />
 
           {/* <ColorModal

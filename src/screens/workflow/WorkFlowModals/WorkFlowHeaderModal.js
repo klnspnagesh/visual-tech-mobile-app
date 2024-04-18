@@ -49,6 +49,7 @@ const WorkFlowHeaderModal = ({
   //   React.useState(false);
   const [workFlowStatusModalVisible, setWorkFlowStatusModalVisible] =
     React.useState(false);
+  const [enableInstructions, setenableInstructions] = React.useState(false);
   const [showOpenSteps, setShowOpenSteps] = React.useState(false);
   EsLintIssues && handleClick;
   const handleClick = () => {
@@ -62,6 +63,7 @@ const WorkFlowHeaderModal = ({
   };
   const handleShowInst = async () => {
     EventRegister.emit('SHOW_INSTUCTIONS', true);
+    setenableInstructions(!enableInstructions);
   };
 
   const handleShowOpenSteps = async () => {
@@ -73,9 +75,11 @@ const WorkFlowHeaderModal = ({
   React.useEffect(() => {
     if (title === Strings.MEDIACENTER2) {
       setShowOpenSteps(false);
+      setenableInstructions(false);
     }
     if (title === Strings.WODETAIL) {
       setShowOpenSteps(false);
+      setenableInstructions(false);
     }
   }, [title]);
 
@@ -129,8 +133,11 @@ const WorkFlowHeaderModal = ({
                       imageUrl={require('../../../assets/Images/toggle-inst.png')}
                       imageStyle={styles.toggleInstImg}
                     />
+
                     <Text style={styles.toggleInstTxt}>
-                      Toggle Instructions
+                      {enableInstructions
+                        ? 'Enable Instructions'
+                        : 'Disable Instructions'}
                     </Text>
                   </TouchableOpacity>
                 </View>

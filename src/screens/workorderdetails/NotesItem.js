@@ -42,6 +42,7 @@ const NotesItem = ({
   handleDetailsSelectedNoteId,
   numberOfLinesTwo,
   EsLintIssue,
+  postEditGoBack,
 }) => {
   const [notesViewExpanded] = useState(true);
   const [showDeleteIcon, setShowDeleteIcon] = useState(false);
@@ -130,6 +131,7 @@ const NotesItem = ({
                 handleDetailsSelectedNoteId: handleDetailsSelectedNoteId,
                 newFigmaScreens: newFigmaScreens.NotesScreenVersion,
                 when: when,
+                postEditGoBack: postEditGoBack,
               },
               navigation: navigation,
             });
@@ -196,12 +198,16 @@ const NotesItem = ({
                       {item?.content}
                     </Text>
                   ) : (
-                    <Text style={WoDetailsStyles.NotesDetailTextView}>
+                    <Text
+                      style={WoDetailsStyles.NotesDetailTextView}
+                      numberOfLines={2}>
                       {item?.content}
                     </Text>
                   )
                 ) : (
-                  <Text style={WoDetailsStyles.NotesDetailTextView}>
+                  <Text
+                    style={WoDetailsStyles.NotesDetailTextView}
+                    numberOfLines={2}>
                     {item?.notes}
                   </Text>
                 )}

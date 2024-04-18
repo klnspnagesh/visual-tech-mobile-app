@@ -476,12 +476,13 @@ export const WoDetailsStyles = StyleSheet.create({
   },
 
   NotesDetailTextView: {
-    fontSize: FontsValues.SEMISMALL,
+    fontSize: FontsValues.SMALL,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontStyle: FontWeight.NORMAL,
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.details,
     marginLeft: 5,
+    width: (WINDOWWIDTH * 90) / 100,
   },
   IconNoteView: {
     flex: 1,
@@ -502,7 +503,7 @@ export const WoDetailsStyles = StyleSheet.create({
     color: Colors.black,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: FontsValues.SEMISMALL,
-    marginTop: 1,
+    marginTop: 3,
   },
   imagesView: {
     paddingHorizontal: 8,
@@ -521,6 +522,7 @@ export const WoDetailsStyles = StyleSheet.create({
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.black3,
     marginLeft: 7,
+    marginTop: 3,
   },
   StepNoteSubjectView: {
     width: 100,

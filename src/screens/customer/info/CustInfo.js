@@ -8,17 +8,14 @@ import {
   Linking,
   Alert,
   StyleSheet,
+  FlatList,
 } from 'react-native';
 
 import Icon from 'react-native-vector-icons/Ionicons';
 import {WoDetailsStyles} from './CustInfoStyles';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
-import {
-  ADDEDITNOTE,
-  BOTTOM_TAB_NAVIGATION,
-  STATIC_EMIAL,
-} from '../../../utils/constants';
+import {ADDEDITNOTE, NOTES, STATIC_EMIAL} from '../../../utils/constants';
 import {IconSizes, FontsFamily, FlexProps} from '../../../utils/Values';
 import {WINDOWWIDTH} from '../../../utils/constants';
 import AdditionalFields from '../../workorderdetails/AdditionalFields/AdditionalFields';
@@ -32,7 +29,6 @@ import {
 } from '../../../services/CreateWoService';
 import WorkOrderSkeleton from '../../../components/organisms/WorkOrderSkeleton';
 import {SubNavigation} from '../../../navigation/SubNavigation';
-import ColorModal from '../../workorderdetails/ColorModal';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import TagItems from '../../workorder/workorder/tags/TagItems';
 import {getCusttagDetails} from '../../../sqlDatabase/LocalDbComponents/DbTags';
@@ -41,8 +37,11 @@ import AddMemoryBoardNote from '../../memoryBoard/AddMemoryBoardNote';
 import {findByRecordeRcentViewExists} from '../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import {useFocusEffect} from '@react-navigation/native';
 import TagModal from '../../workorderdetails/TagModal';
+import {findByCustomerId} from '../../../sqlDatabase/LocalDbComponents/NotesRepository';
+import NotesItem from '../../workorderdetails/NotesItem';
 
 const CustInfo = ({route, navigation, data}) => {
+  console.log(route, 'line499');
   const sono = route?.params?.custItem?.Customer?.id;
   const {fontSize} = useFontSize();
   const [DetailsExpanded, setDetailsExpanded] = React.useState(true);
@@ -56,6 +55,7 @@ const CustInfo = ({route, navigation, data}) => {
   const [loading, setLoading] = React.useState(false);
   const [additionalFields, setAdditionalFields] = React.useState(false);
   const [customerData, setCustomerData] = React.useState([]);
+  const [customerNotesData, setCustomerNotesData] = React.useState([]);
   const [customerAdditionalFields, setcustomerAdditionalFields] =
     React.useState([]);
   const [createContactModal, setCreateContactModal] = React.useState(false);
@@ -71,6 +71,11 @@ const CustInfo = ({route, navigation, data}) => {
   const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] =
     useState(false);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
+  const [selectedNoteId2, setSelectedNoteId2] = useState(null);
+
+  const handleCustomerSelectedNoteId = noteId => {
+    setSelectedNoteId2(noteId);
+  };
 
   const funExpand = item => {
     switch (item) {
@@ -104,20 +109,25 @@ const CustInfo = ({route, navigation, data}) => {
       tx.executeSql(
         'SELECT * FROM customer WHERE customer_id=?',
         [route?.params?.custItem?.Customer?.id],
-        (_, results) => {
+        async (_, results) => {
           if (results.rows.length > 0) {
             let customerData = [];
             for (let i = 0; i < results.rows.length; i++) {
               customerData.push(results.rows.item(i));
             }
-
             setCustomerData(customerData);
+            let customerNotesRes = await findByCustomerId(
+              route?.params?.custItem?.Customer?.id,
+            );
+            console.log('findByCustIdRes', customerNotesRes);
+            setCustomerNotesData(customerNotesRes);
           } else {
           }
         },
         (_, error) => {},
       );
     });
+
     // db.transaction(tx => {
     //   tx.executeSql(
     //     'SELECT * FROM notes WHERE customer_id=?',
@@ -200,7 +210,7 @@ const CustInfo = ({route, navigation, data}) => {
   }, [route?.params?.custItem?.Customer?.id]);
 
   useFocusEffect(
-    React.useCallback(() => {
+    React.useCallback(async () => {
       const loadData = async () => {
         try {
           await Promise.all([getCustomerInfo()]);
@@ -258,6 +268,12 @@ const CustInfo = ({route, navigation, data}) => {
   //   };
   //   checkMemoryBoard();
   // }, [route.params.custNo]);
+
+  const handleDeletedCustomerNotePush = deletedNoteId => {
+    setCustomerNotesData(prevNotes =>
+      prevNotes.filter(note => note.id !== deletedNoteId),
+    );
+  };
 
   return (
     <ScrollView style={WoDetailsStyles.mainView}>
@@ -652,18 +668,21 @@ const CustInfo = ({route, navigation, data}) => {
                 <View style={WoDetailsStyles.contactView}>
                   <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
                     <TouchableOpacity
-                    // onPress={() => {
-                    //   SubNavigation({
-                    //     to: 'CustomerContacts',
-                    //     navigation: navigation,
-                    //     customerIdforContact: route?.params?.custNo,
-                    //     params: {
-                    //       getContactFromStorage,
-                    //       customerIdforContact: route?.params?.custNo,
-                    //     },
-                    //   });
-                    // }}
-                    >
+                      onPress={() => {
+                        SubNavigation({
+                          to: NOTES,
+                          params: {
+                            sono: route?.params?.custItem?.id,
+                            jobStatus: route?.params?.custItem?.status,
+                            custNo: route?.params?.custItem?.Customer?.id,
+                            customerName:
+                              route?.params?.custItem?.Customer?.name,
+                            action: Strings.WORKORDERNOTE,
+                            navFalsey: true,
+                          },
+                          navigation: navigation,
+                        });
+                      }}>
                       <Image
                         resizeMode="contain"
                         source={require('../../../assets/Images/EditIcon.png')}
@@ -672,7 +691,31 @@ const CustInfo = ({route, navigation, data}) => {
                     </TouchableOpacity>
                     <Text style={WoDetailsStyles.headerTextStyle}>Notes</Text>
                   </View>
-                  <TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => {
+                      SubNavigation({
+                        to: ADDEDITNOTE,
+                        params: {
+                          sono: route?.params?.custItem?.id,
+                          jobStatus: route?.params?.custItem?.status,
+                          interfacenumber:
+                            route?.params?.custItem?.interfacenumber,
+                          custNo: route?.params?.custItem?.Customer?.id,
+                          customerName: route?.params?.custItem?.Customer?.name,
+                          work_order_workflow_id: 0,
+                          workorder_step_id: 0,
+                          action: Strings.WORKORDERNOTE,
+                          flag: true,
+                          isCustomerNotes: true,
+                          isWorkflowsAdd: true,
+                          newFigmaScreens: true,
+                          isdetailsDel: true,
+                          handleCustomerSelectedNoteId:
+                            handleCustomerSelectedNoteId,
+                        },
+                        navigation: navigation,
+                      });
+                    }}>
                     <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
                       <View style={WoDetailsStyles.servicedateView}>
                         <View style={{marginRight: 5, marginTop: 2}}>
@@ -692,30 +735,32 @@ const CustInfo = ({route, navigation, data}) => {
             {/* //expanded true for contacts.... */}
             {NotesExpanded === true && (
               <View>
-                {/* <FlatList
-                  data={serviceOrderNotes
-                    ?.sort((a, b) => b.id - a.id)
-                    .slice(0, 3)}
-                  extraData={serviceOrderNotes}
+                <FlatList
+                  data={
+                    customerNotesData?.sort((a, b) => b.id - a.id)
+                    // .slice(0, 3)
+                  }
+                  extraData={customerNotesData}
                   keyExtractor={item => item.id}
-                  initialNumToRender={serviceOrderNotes?.length}
+                  initialNumToRender={customerNotesData?.length}
                   renderItem={({item}) => (
                     <NotesItem
                       item={item}
                       params={route.params}
                       action={false}
                       // refresh={isFocused}
-                      selectedNoteId={selectedNoteId2}
-                      id={id}
-                      // when={handleDeletedNotePush}
+                      // selectedNoteId={selectedNoteId2}
+                      // id={id}
+                      when={handleDeletedCustomerNotePush}
                       isDetailsNotes={true}
-                      handleCustomerSelectedNoteId={
-                        handleCustomerSelectedNoteId
-                      }
+                      // handleCustomerSelectedNoteId={
+                      //   handleCustomerSelectedNoteId
+                      // }
+                      postEditGoBack={true}
                       numberOfLinesTwo={true}
                     />
                   )}
-                /> */}
+                />
               </View>
             )}
           </View>
@@ -736,8 +781,8 @@ const CustInfo = ({route, navigation, data}) => {
           />
 
           <TagModal
-           handlecolorModal={() => setColorModalVisible(!ColorModalVisible)}
-           ColorModalVisible={ColorModalVisible}
+            handlecolorModal={() => setColorModalVisible(!ColorModalVisible)}
+            ColorModalVisible={ColorModalVisible}
           />
 
           {/* <ColorModal

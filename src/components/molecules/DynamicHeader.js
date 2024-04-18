@@ -194,7 +194,7 @@ const DynamicHeader = ({
                       navigation: navigation,
                     });
                   }}
-                  style={{paddingLeft: 10, marginRight: 5}}>
+                  style={{paddingRight: 7}}>
                   <Image
                     style={styles.filterMain(
                       iconSize,

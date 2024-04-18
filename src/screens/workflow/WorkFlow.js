@@ -69,7 +69,7 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import AddMemoryBoardNote from '../memoryBoard/AddMemoryBoardNote';
 import TagModal from '../workorderdetails/TagModal';
 // const USER_ICON = require('../../assets/Images/filledEqpt.png');
-const MBOARD_ICON = require('../../assets/Images/MBoard.png');
+const MBOARD_ICON = require('../../assets/Images/MBoardimg.png');
 
 const WorkFlow = ({
   route,
@@ -1082,7 +1082,7 @@ const WorkFlow = ({
             handlecolorModal={() => setColorModalVisible(!ColorModalVisible)}
             ColorModalVisible={ColorModalVisible}
           />
-          
+
           {/* <ColorModal
             handlecolorModal={() => setColorModalVisible(false)}
             handleCloseModal={ColorModalVisible}

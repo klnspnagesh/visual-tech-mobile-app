@@ -3,6 +3,7 @@ import db from '../SqliteMainDb';
 import {insertTransactionFun} from './CommonTransaction';
 
 export const insertnotestoDb = async item => {
+  console.log(item, 'line06dbnotes');
   const network = await InternetConnectionCheck();
 
   const insertionPromises = item.map(it => {
@@ -10,10 +11,11 @@ export const insertnotestoDb = async item => {
       try {
         db.transaction(tx => {
           tx.executeSql(
-            'INSERT INTO notes(id,workorder_id,created_date,technician_id,notes,title,workorder_workflow_id,workorder_step_id) VALUES (?,?,?,?,?,?,?,?)',
+            'INSERT INTO notes(id,workorder_id,customer_id,created_date,technician_id,notes,title,workorder_workflow_id,workorder_step_id) VALUES (?,?,?,?,?,?,?,?,?)',
             [
               it.id,
               it.workorder_id,
+              it.customer_id,
               it.created_date,
               it.technician_id,
               it.notes,
@@ -23,6 +25,7 @@ export const insertnotestoDb = async item => {
               // Number(it.technician_id), //owner
             ],
             async (txinsert, results) => {
+              console.log(results, 'line28');
               if (results.rowsAffected > 0) {
                 await insertTransactionFun(
                   'notes',
@@ -33,6 +36,7 @@ export const insertnotestoDb = async item => {
                   JSON.stringify(it),
                 );
               }
+              console.log(it, 'line39');
               resolve(it);
             },
             error => {

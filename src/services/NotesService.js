@@ -55,6 +55,7 @@ export const addWorkFlowNotesAsync = async (
   company,
   inpObj,
 ) => {
+  console.log(custNo, 'line9898');
   try {
     // Check internet connection
     const network = await InternetConnectionCheck();
@@ -88,8 +89,11 @@ export const addWorkFlowNotesAsync = async (
             title: inpObj.title,
             workorder_workflow_id: workordworkFlowId,
             workorder_step_id: workordStepId,
+            customer_id: custNo,
           },
         ];
+
+        console.log(InputNoteitem, 'lineinputitem');
         await insertnotestoDb(InputNoteitem);
       }
 
