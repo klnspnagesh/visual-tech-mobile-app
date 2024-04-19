@@ -783,11 +783,11 @@ const WorkFlowSteps = ({
     }
   }
 
-  // Example usage:
-  console.log(getShorterForm('Distance', 'Inches')); // Output: 'in'
-  console.log(getShorterForm('Area', 'Square Feet')); // Output: 'ft²'
-  console.log(getShorterForm('Speed', 'Miles per Hour')); // Output: 'Not found'
-  console.log(getShorterForm('Temperature', 'Degrees Celsius')); // Output: '°C'
+  // // Example usage:
+  // console.log(getShorterForm('Distance', 'Inches')); // Output: 'in'
+  // console.log(getShorterForm('Area', 'Square Feet')); // Output: 'ft²'
+  // console.log(getShorterForm('Speed', 'Miles per Hour')); // Output: 'Not found'
+  // console.log(getShorterForm('Temperature', 'Degrees Celsius')); // Output: '°C'
 
   return (
     <View
@@ -1014,12 +1014,13 @@ const WorkFlowSteps = ({
                 </View>
               </View>
             </TouchableOpacity>
-
-            <View>
-              <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
-                Notes :
-              </Text>
-            </View>
+            {localdbnotes?.length > 0 && (
+              <View>
+                <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
+                  Notes :
+                </Text>
+              </View>
+            )}
             {localdbnotes?.length > 0 ? (
               <View>
                 <View>
@@ -1415,11 +1416,13 @@ const WorkFlowSteps = ({
                 </ScrollView>
               </View>
             )} */}
-            <View>
-              <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
-                Notes :
-              </Text>
-            </View>
+            {localdbnotes?.length > 0 && (
+              <View>
+                <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
+                  Notes :
+                </Text>
+              </View>
+            )}
             {localdbnotes?.length > 0 && (
               <View>
                 <View>
@@ -1773,11 +1776,13 @@ const WorkFlowSteps = ({
                 </View>
               )}
             </ScrollView>
-            <View>
-              <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
-                Notes :
-              </Text>
-            </View>
+            {localdbnotes?.length > 0 && (
+              <View>
+                <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
+                  Notes :
+                </Text>
+              </View>
+            )}
             {localdbnotes?.length > 0 ? (
               <View>
                 <View>
@@ -2078,11 +2083,13 @@ const WorkFlowSteps = ({
                 </View>
               )}
             </ScrollView>
-            <View>
-              <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
-                Notes :
-              </Text>
-            </View>
+            {localdbnotes?.length > 0 && (
+              <View>
+                <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
+                  Notes :
+                </Text>
+              </View>
+            )}
             {localdbnotes?.length > 0 ? (
               <View>
                 <View>
@@ -2349,8 +2356,8 @@ const WorkFlowSteps = ({
                           ? Colors.black3
                           : Colors.black3
                       }
-                      buttonSize={10}
-                      buttonOuterSize={15}
+                      buttonSize={20}
+                      buttonOuterSize={25}
                       buttonStyle={WorkFlowStyles.btnstyle2}
                       buttonWrapStyle={WorkFlowStyles.btnWrap}
                     />
@@ -2365,11 +2372,13 @@ const WorkFlowSteps = ({
                 </TouchableOpacity>
               ))}
             </RadioForm>
-            <View>
-              <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
-                Notes :
-              </Text>
-            </View>
+            {localdbnotes?.length > 0 && (
+              <View>
+                <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
+                  Notes :
+                </Text>
+              </View>
+            )}
             {localdbnotes?.length > 0 ? (
               <View>
                 <View>
@@ -2747,11 +2756,13 @@ const WorkFlowSteps = ({
                 </TouchableOpacity>
               ))}
             </RadioForm>
-            <View>
-              <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
-                Notes :
-              </Text>
-            </View>
+            {localdbnotes?.length > 0 && (
+              <View>
+                <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
+                  Notes :
+                </Text>
+              </View>
+            )}
 
             {localdbnotes?.length > 0 ? (
               <View>
@@ -3068,11 +3079,13 @@ const WorkFlowSteps = ({
                     // value={item.content_note} */}
               </View>
             </View>
-            <View>
-              <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
-                Notes :
-              </Text>
-            </View>
+            {localdbnotes?.length > 0 && (
+              <View>
+                <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
+                  Notes :
+                </Text>
+              </View>
+            )}
             {localdbnotes?.length > 0 ? (
               <View>
                 <View>

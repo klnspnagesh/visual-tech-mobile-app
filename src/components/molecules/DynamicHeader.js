@@ -1,6 +1,5 @@
 import React, {useEffect, useState} from 'react';
 import {
-  SafeAreaView,
   View,
   Text,
   TouchableOpacity,
@@ -46,6 +45,7 @@ import {HandleModeChange} from '../../utils/OrientationChange';
 import CustomerModal from '../../screens/workorder/modals/customermodal/CustomerModal';
 import {EventRegister} from 'react-native-event-listeners';
 import {useFontSize} from '../FontSizeContext';
+import {SafeAreaView} from 'react-native-safe-area-context';
 
 const DynamicHeader = ({
   route,
@@ -137,7 +137,7 @@ const DynamicHeader = ({
 
   return (
     <SafeAreaView>
-      <View style={styles.headerDetails}>
+      <View>
         <View style={styles.threeViews}>
           <TouchableOpacity
             onPress={() => {
@@ -378,14 +378,14 @@ const styles = StyleSheet.create({
   jobStatusStyle: fontSize => ({
     alignSelf: alignProps.FLEXEND,
     marginRight: 1,
-    marginTop: 8,
+    marginTop: 3,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
   }),
   custName: (orientation, fontSize) => ({
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     color: Colors.LibText,
-    marginTop: 5,
+    // marginTop: 5,
     marginLeft: 5,
     width:
       orientation === Varaitions.LANDSCAPE

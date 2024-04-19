@@ -415,21 +415,20 @@ const CustInfo = ({route, navigation, data}) => {
                             {item?.zip_code}
                           </Text>
                         )}
-                        {/* {item?.email && ( */}
-
-                        <View
-                          style={{
-                            flex: 1,
-                            flexDirection: 'row',
-                            justifyContent: 'space-between',
-                          }}>
-                          <View>
-                            <Text style={styles.addressView}>
-                              {item?.email}
-                            </Text>
+                        {item?.email && (
+                          <View
+                            style={{
+                              flex: 1,
+                              flexDirection: 'row',
+                              justifyContent: 'space-between',
+                            }}>
+                            <View>
+                              <Text style={styles.addressView}>
+                                {item?.email}
+                              </Text>
+                            </View>
                           </View>
-                        </View>
-                        {/* )} */}
+                        )}
                       </View>
                     ))}
                   </View>
@@ -676,7 +675,9 @@ const CustInfo = ({route, navigation, data}) => {
                         style={{height: 18, width: 18, marginTop: 5}}
                       />
                     </TouchableOpacity>
-                    <Text style={WoDetailsStyles.headerTextStyle}>Notes</Text>
+                    <Text style={WoDetailsStyles.headerTextStyle}>
+                      Notes ({customerNotesData?.length})
+                    </Text>
                   </View>
                   <TouchableOpacity
                     onPress={() => {
