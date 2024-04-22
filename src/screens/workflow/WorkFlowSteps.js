@@ -89,6 +89,7 @@ import {
   updateStepComplete,
 } from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {NonRequiredStepRules} from './NonRequiredStepRules';
+import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
 const USER_ICON = require('../../assets/Images/image_add_overlay.png');
 const GALLERY = require('../../assets/Images/gallery.png');
 const REQ_IMG = require('../../assets/Images/Req_Img.png');
@@ -146,6 +147,8 @@ const WorkFlowSteps = ({
     OriginalAndCompressedModalVisible,
     setOriginalAndCompressedModalVisible,
   ] = React.useState(false);
+  const [isLocalDateTimeVisible, setIsLocalDateTimeVisible] =
+    React.useState(false);
 
   const [handleAddNoteModalVisible, sethandleAddNoteModalVisible] =
     React.useState(false);
@@ -809,6 +812,18 @@ const WorkFlowSteps = ({
     }
   }
 
+  const handleDateConfirm = date => {
+    item.content_note = date.toLocaleDateString();
+    setText(date.toLocaleDateString());
+    addinputFunction(item, date.toLocaleDateString(), '');
+    setIsLocalDateTimeVisible(false); // Close the date picker modal
+  };
+
+  const createworkorderUI_keys = {
+    Date: 'Select Date', // Example text for the Date label
+    customer_Placeholder: 'Select Date', // Example placeholder text for the TextInput
+  };
+
   // // Example usage:
   // console.log(getShorterForm('Distance', 'Inches')); // Output: 'in'
   // console.log(getShorterForm('Area', 'Square Feet')); // Output: 'ft²'
@@ -1346,68 +1361,99 @@ const WorkFlowSteps = ({
                 Content :
               </Text>
             </View>
+            {item?.numeric_type === 'Date' && (
+              <TouchableOpacity onPress={() => setIsLocalDateTimeVisible(true)}>
+                <View style={CreateWoUiStyles.custdateInputView2()}>
+                  <View style={CreateWoUiStyles.textinputIcon}>
+                    <View style={CreateWoUiStyles.edgeiconStyle}>
+                      <Icon name={'calendar'} size={15} color={'gray'} />
+                    </View>
+                    <TextInput
+                      style={CreateWoUiStyles.custEquipNbrInput2}
+                      editable={false}
+                      placeholder={createworkorderUI_keys.customer_Placeholder}
+                      value={item.content_note}
+                      // onEndEditing={() => addinputFunction(item, text, '')}
+                      onBlur={() => addinputFunction(item, text, '')}
+                    />
+                  </View>
+                </View>
+              </TouchableOpacity>
+            )}
+
+            {item?.numeric_type === 'Date' && (
+              <DateTimePickerModal
+                isVisible={isLocalDateTimeVisible}
+                mode="date"
+                onConfirm={handleDateConfirm}
+                onCancel={() => {
+                  setIsLocalDateTimeVisible(!isLocalDateTimeVisible);
+                }}
+              />
+            )}
 
             {error ? <Text style={{color: 'red'}}>{error}</Text> : null}
-
-            <View style={WorkFlowStyles.textInptStyle}>
-              <View style={WorkFlowStyles.searchandtextView}>
-                <TextInput
-                  keyboardType={
-                    getShorterForm(item?.numeric_type, item?.numeric_unit) ===
-                    'number'
-                      ? 'numeric'
-                      : 'default'
-                  }
-                  style={WorkFlowStyles.txtInptStyle3(
-                    item?.numeric_type === 'Text Field',
+            {item?.numeric_type !== 'Date' && (
+              <View style={WorkFlowStyles.textInptStyle}>
+                <View style={WorkFlowStyles.searchandtextView}>
+                  <TextInput
+                    keyboardType={
+                      getShorterForm(item?.numeric_type, item?.numeric_unit) ===
+                      'number'
+                        ? 'numeric'
+                        : 'default'
+                    }
+                    style={WorkFlowStyles.txtInptStyle3(
+                      item?.numeric_type === 'Text Field',
+                    )}
+                    editable={true}
+                    onChangeText={Inpttext =>
+                      handleTextChange(
+                        Inpttext,
+                        item,
+                        getShorterForm(item?.numeric_type, item?.numeric_unit),
+                      )
+                    }
+                    value={item.content_note}
+                    // onEndEditing={() => addinputFunction(item, text, '')}
+                    onBlur={() => addinputFunction(item, text, '')}
+                    placeholder="Enter value"
+                    placeholderTextColor="#CCCCCC"
+                  />
+                  {/* <View style={WorkFlowStyles.customtxtinptView}> */}
+                  {item?.numeric_type !== 'Text Field' && (
+                    <TouchableOpacity>
+                      <View style={WorkFlowStyles.customTextInput}>
+                        <Text style={{fontSize: 12, textAlign: 'center'}}>
+                          {item?.numeric_type}
+                          {/* Pressures */}
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
                   )}
-                  editable={true}
-                  onChangeText={Inpttext =>
-                    handleTextChange(
-                      Inpttext,
-                      item,
-                      getShorterForm(item?.numeric_type, item?.numeric_unit),
-                    )
-                  }
-                  value={item.content_note}
-                  // onEndEditing={() => addinputFunction(item, text, '')}
-                  onBlur={() => addinputFunction(item, text, '')}
-                  placeholder="Enter value"
-                  placeholderTextColor="#CCCCCC"
-                />
-                {/* <View style={WorkFlowStyles.customtxtinptView}> */}
-                {item?.numeric_type !== 'Text Field' && (
-                  <TouchableOpacity>
-                    <View style={WorkFlowStyles.customTextInput}>
-                      <Text style={{fontSize: 12, textAlign: 'center'}}>
-                        {item?.numeric_type}
-                        {/* Pressures */}
+
+                  {item?.numeric_type !== 'Text Field' && (
+                    <View>
+                      <Text style={WorkFlowStyles.customTextPer}>Per</Text>
+                    </View>
+                  )}
+                  {/* <View style={WorkFlowStyles.customtxtinptView}> */}
+                  <TouchableOpacity
+                    style={{
+                      marginLeft: item?.numeric_type === 'Text Field' ? 5 : 0,
+                    }}>
+                    <View style={WorkFlowStyles.customTextInputsec}>
+                      <Text style={{textAlign: 'center', fontSize: 12}}>
+                        {getShorterForm(item?.numeric_type, item?.numeric_unit)}
+
+                        {/* British Thermal Unit Per Hour */}
                       </Text>
                     </View>
                   </TouchableOpacity>
-                )}
-
-                {item?.numeric_type !== 'Text Field' && (
-                  <View>
-                    <Text style={WorkFlowStyles.customTextPer}>Per</Text>
-                  </View>
-                )}
-                {/* <View style={WorkFlowStyles.customtxtinptView}> */}
-                <TouchableOpacity
-                  style={{
-                    marginLeft: item?.numeric_type === 'Text Field' ? 5 : 0,
-                  }}>
-                  <View style={WorkFlowStyles.customTextInputsec}>
-                    <Text style={{textAlign: 'center', fontSize: 12}}>
-                      {getShorterForm(item?.numeric_type, item?.numeric_unit)}
-
-                      {/* British Thermal Unit Per Hour */}
-                    </Text>
-                  </View>
-                </TouchableOpacity>
-                {/* </View> */}
+                  {/* </View> */}
+                </View>
               </View>
-            </View>
+            )}
 
             {/* {contentState && (
               <View>

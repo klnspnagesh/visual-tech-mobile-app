@@ -413,7 +413,7 @@ export const ToggleSwitchStyles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   sharetxtNext: {
-    color: Colors.G979797,
+    color: '#ebe9e6',
     marginBottom: 1,
     fontSize: 14,
     marginLeft: 6,
