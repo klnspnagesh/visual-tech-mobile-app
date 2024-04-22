@@ -17,8 +17,11 @@ import {
   FlexProps,
   FontWeight,
   FontsFamily,
+  FontsValues,
   IconNames,
   IconSizes,
+  increaseFontSize,
+  increaseIconSize,
   newFigmaScreens,
 } from '../../utils/Values';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -827,7 +830,7 @@ const WorkFlowSteps = ({
                 <View style={WorkFlowStyles.titleSubView}>
                   <Image
                     source={require('../../assets/Images/AttachImg.png')}
-                    style={WorkFlowStyles.titleAttachImgView}
+                    style={WorkFlowStyles.titleAttachImgView(iconSize)}
                   />
                   <View>
                     <View>
@@ -856,7 +859,7 @@ const WorkFlowSteps = ({
                         <View style={WorkFlowStyles.userIconView}>
                           <Image
                             source={REQ_IMG}
-                            style={WorkFlowStyles.usericon}
+                            style={WorkFlowStyles.usericon(iconSize)}
                           />
                         </View>
                       ) : (
@@ -865,8 +868,8 @@ const WorkFlowSteps = ({
                             source={REQ_IMAGE}
                             style={
                               item.attachment_list.length > 0
-                                ? WorkFlowStyles.usericonadd
-                                : WorkFlowStyles.usericon
+                                ? WorkFlowStyles.usericonadd(iconSize)
+                                : WorkFlowStyles.usericon(iconSize)
                             }
                           />
                         </View>
@@ -878,7 +881,7 @@ const WorkFlowSteps = ({
                         <View style={WorkFlowStyles.userIconView}>
                           <Image
                             source={USER_ICON}
-                            style={WorkFlowStyles.usericon}
+                            style={WorkFlowStyles.usericon(iconSize)}
                           />
                         </View>
                       ) : (
@@ -886,7 +889,7 @@ const WorkFlowSteps = ({
                           <View style={WorkFlowStyles.userIconView}>
                             <Image
                               source={GALLERY}
-                              style={WorkFlowStyles.usericonadd}
+                              style={WorkFlowStyles.usericonadd(iconSize)}
                             />
                           </View>
                         </View>
@@ -927,7 +930,7 @@ const WorkFlowSteps = ({
                         <View style={WorkFlowStyles.pencilView}>
                           <Image
                             source={item?.note_required ? REDADDPENCIL : PENCIL}
-                            style={WorkFlowStyles.pencilImgstyle}
+                            style={WorkFlowStyles.pencilImgstyle(iconSize)}
                           />
                         </View>
                       </TouchableOpacity>
@@ -964,7 +967,7 @@ const WorkFlowSteps = ({
                             source={
                               item?.note_required ? REDEDITPENCIL : EDIT_ICON
                             }
-                            style={WorkFlowStyles.editimgstyle}
+                            style={WorkFlowStyles.editimgstyle(iconSize)}
                           />
                         </View>
                       </TouchableOpacity>
@@ -987,13 +990,13 @@ const WorkFlowSteps = ({
                       ) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
-                          size={IconSizes.SMALL}
+                          size={increaseIconSize(IconSizes.SMALL, iconSize)}
                           style={WorkFlowStyles.checkMark}
                         />
                       ) : (
                         <Icon
                           name={IconNames.STOP}
-                          size={IconSizes.SMALL}
+                          size={increaseIconSize(IconSizes.SMALL, iconSize)}
                           color={Colors.white}
                           style={WorkFlowStyles.checkMark}
                         />
@@ -1034,7 +1037,7 @@ const WorkFlowSteps = ({
 
                     <Image
                       source={require('../../assets/Images/new-plus.png')}
-                      style={styles.newplusImg}
+                      style={styles.newplusImg(iconSize)}
                     />
                   </View>
                 </View>
@@ -1101,7 +1104,7 @@ const WorkFlowSteps = ({
                   source={{
                     uri: `file:///storage/emulated/0/Android/data/com.vtmapp/files/ninepack/12790_kasjhdaksj.PNG}`,
                   }}
-                  style={Workorderstyles.imageStyle}
+                  style={Workorderstyles.imageStyle(iconSize)}
                 />
               </TouchableOpacity> */}
 
@@ -1118,7 +1121,7 @@ const WorkFlowSteps = ({
                               onPress={() => NavigateToImage(it)}>
                               <Image
                                 source={{uri: it.thumbnail}}
-                                style={Workorderstyles.imageStyle}
+                                style={Workorderstyles.imageStyle(iconSize)}
                               />
                             </TouchableOpacity>
                           </View>
@@ -1131,7 +1134,7 @@ const WorkFlowSteps = ({
                       onPress={() => setimageViewExpanded(false)}>
                       <Icon
                         name={IconNames.CHEVRONUPOUTLINE}
-                        size={IconSizes.MEDIUM}
+                        size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                         color={Colors.black2}
                         style={Workorderstyles.imgLstIcon}
                       />
@@ -1148,7 +1151,7 @@ const WorkFlowSteps = ({
                 <View style={WorkFlowStyles.titleSubView}>
                   <Image
                     source={require('../../assets/Images/Chield_alt_fill_Step.png')}
-                    style={WorkFlowStyles.titleAttachImgView}
+                    style={WorkFlowStyles.titleAttachImgView(iconSize)}
                   />
                   <View>
                     <View>
@@ -1178,7 +1181,7 @@ const WorkFlowSteps = ({
                         <View style={WorkFlowStyles.userIconView}>
                           <Image
                             source={REQ_IMG}
-                            style={WorkFlowStyles.usericon}
+                            style={WorkFlowStyles.usericon(iconSize)}
                           />
                         </View>
                       ) : (
@@ -1187,8 +1190,8 @@ const WorkFlowSteps = ({
                             source={REQ_IMAGE}
                             style={
                               item.attachment_list.length > 0
-                                ? WorkFlowStyles.usericonadd
-                                : WorkFlowStyles.usericon
+                                ? WorkFlowStyles.usericonadd(iconSize)
+                                : WorkFlowStyles.usericon(iconSize)
                             }
                           />
                         </View>
@@ -1201,7 +1204,7 @@ const WorkFlowSteps = ({
                         <View style={WorkFlowStyles.userIconView}>
                           <Image
                             source={USER_ICON}
-                            style={WorkFlowStyles.usericon}
+                            style={WorkFlowStyles.usericon(iconSize)}
                           />
                         </View>
                       ) : (
@@ -1209,7 +1212,7 @@ const WorkFlowSteps = ({
                           <View style={WorkFlowStyles.userIconView}>
                             <Image
                               source={GALLERY}
-                              style={WorkFlowStyles.usericonadd}
+                              style={WorkFlowStyles.usericonadd(iconSize)}
                             />
                           </View>
                         </View>
@@ -1251,7 +1254,7 @@ const WorkFlowSteps = ({
                         <View style={WorkFlowStyles.pencilView}>
                           <Image
                             source={item?.note_required ? REDADDPENCIL : PENCIL}
-                            style={WorkFlowStyles.pencilImgstyle}
+                            style={WorkFlowStyles.pencilImgstyle(iconSize)}
                           />
                         </View>
                       </TouchableOpacity>
@@ -1288,7 +1291,7 @@ const WorkFlowSteps = ({
                             source={
                               item?.note_required ? REDEDITPENCIL : EDIT_ICON
                             }
-                            style={WorkFlowStyles.editimgstyle}
+                            style={WorkFlowStyles.editimgstyle(iconSize)}
                           />
                         </View>
                       </TouchableOpacity>
@@ -1313,13 +1316,13 @@ const WorkFlowSteps = ({
                       ) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
-                          size={IconSizes.SMALL}
+                          size={increaseIconSize(IconSizes.SMALL, iconSize)}
                           style={WorkFlowStyles.checkMark}
                         />
                       ) : (
                         <Icon
                           name={IconNames.STOP}
-                          size={IconSizes.SMALL}
+                          size={increaseIconSize(IconSizes.SMALL, iconSize)}
                           color={Colors.white}
                           style={WorkFlowStyles.checkMark}
                         />
@@ -1379,7 +1382,14 @@ const WorkFlowSteps = ({
                 {item?.numeric_type !== 'Text Field' && (
                   <TouchableOpacity>
                     <View style={WorkFlowStyles.customTextInput}>
-                      <Text style={{fontSize: 12, textAlign: 'center'}}>
+                      <Text
+                        style={{
+                          fontSize: increaseFontSize(
+                            FontsValues.SEMISMALL,
+                            fontSize,
+                          ),
+                          textAlign: 'center',
+                        }}>
                         {item?.numeric_type}
                         {/* Pressures */}
                       </Text>
@@ -1389,7 +1399,9 @@ const WorkFlowSteps = ({
 
                 {item?.numeric_type !== 'Text Field' && (
                   <View>
-                    <Text style={WorkFlowStyles.customTextPer}>Per</Text>
+                    <Text style={WorkFlowStyles.customTextPer(fontSize)}>
+                      Per
+                    </Text>
                   </View>
                 )}
                 {/* <View style={WorkFlowStyles.customtxtinptView}> */}
@@ -1398,7 +1410,14 @@ const WorkFlowSteps = ({
                     marginLeft: item?.numeric_type === 'Text Field' ? 5 : 0,
                   }}>
                   <View style={WorkFlowStyles.customTextInputsec}>
-                    <Text style={{textAlign: 'center', fontSize: 12}}>
+                    <Text
+                      style={{
+                        textAlign: 'center',
+                        fontSize: increaseFontSize(
+                          FontsValues.SEMISMALL,
+                          fontSize,
+                        ),
+                      }}>
                       {getShorterForm(item?.numeric_type, item?.numeric_unit)}
 
                       {/* British Thermal Unit Per Hour */}
@@ -1441,7 +1460,7 @@ const WorkFlowSteps = ({
                                   onPress={() => NavigateToImage(it)}>
                                   <Image
                                     source={{ uri: it.thumbnail }}
-                                    style={Workorderstyles.imageStyle}
+                                    style={Workorderstyles.imageStyle(iconSize)}
                                   />
                                 </TouchableOpacity>
                               </View>
@@ -1454,7 +1473,7 @@ const WorkFlowSteps = ({
                           onPress={() => setimageViewExpanded(false)}>
                           <Icon
                             name={IconNames.CHEVRONUPOUTLINE}
-                            size={IconSizes.MEDIUM}
+                            size={increaseIconSize(IconSizes.MEDIUM,iconSize)}
                             color={Colors.black2}
                             style={Workorderstyles.imgLstIcon}
                           />
@@ -1536,7 +1555,7 @@ const WorkFlowSteps = ({
                                 onPress={() => NavigateToImage(it)}>
                                 <Image
                                   source={{uri: it.thumbnail}}
-                                  style={Workorderstyles.imageStyle}
+                                  style={Workorderstyles.imageStyle(iconSize)}
                                 />
                               </TouchableOpacity>
                             </View>
@@ -1549,7 +1568,7 @@ const WorkFlowSteps = ({
                         onPress={() => setimageViewExpanded(false)}>
                         <Icon
                           name={IconNames.CHEVRONUPOUTLINE}
-                          size={IconSizes.MEDIUM}
+                          size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                           color={Colors.black2}
                           style={Workorderstyles.imgLstIcon}
                         />
@@ -1568,7 +1587,7 @@ const WorkFlowSteps = ({
                   <TouchableOpacity>
                     <Image
                       source={require('../../assets/Images/FormMaster.png')}
-                      style={WorkFlowStyles.titleAttachImgView}
+                      style={WorkFlowStyles.titleAttachImgView(iconSize)}
                     />
                   </TouchableOpacity>
                   <View>
@@ -1591,7 +1610,7 @@ const WorkFlowSteps = ({
                         <TouchableOpacity>
                           <Image
                             source={require('../../assets/Images/eye_main.png')}
-                            style={WorkFlowStyles.eyeImg}
+                            style={WorkFlowStyles.eyeImg(iconSize)}
                           />
                         </TouchableOpacity>
                       </View>
@@ -1606,7 +1625,7 @@ const WorkFlowSteps = ({
                         <View style={WorkFlowStyles.userIconView}>
                           <Image
                             source={REQ_IMG}
-                            style={WorkFlowStyles.usericon}
+                            style={WorkFlowStyles.usericon(iconSize)}
                           />
                         </View>
                       ) : (
@@ -1615,8 +1634,8 @@ const WorkFlowSteps = ({
                             source={REQ_IMAGE}
                             style={
                               item.attachment_list.length > 0
-                                ? WorkFlowStyles.usericonadd
-                                : WorkFlowStyles.usericon
+                                ? WorkFlowStyles.usericonadd(iconSize)
+                                : WorkFlowStyles.usericon(iconSize)
                             }
                           />
                         </View>
@@ -1628,7 +1647,7 @@ const WorkFlowSteps = ({
                         <View style={WorkFlowStyles.userIconView}>
                           <Image
                             source={USER_ICON}
-                            style={WorkFlowStyles.usericon}
+                            style={WorkFlowStyles.usericon(iconSize)}
                           />
                         </View>
                       ) : (
@@ -1636,7 +1655,7 @@ const WorkFlowSteps = ({
                           <View style={WorkFlowStyles.userIconView}>
                             <Image
                               source={GALLERY}
-                              style={WorkFlowStyles.usericonadd}
+                              style={WorkFlowStyles.usericonadd(iconSize)}
                             />
                           </View>
                         </View>
@@ -1678,7 +1697,7 @@ const WorkFlowSteps = ({
                         <View style={WorkFlowStyles.pencilView}>
                           <Image
                             source={item?.note_required ? REDADDPENCIL : PENCIL}
-                            style={WorkFlowStyles.pencilImgstyle}
+                            style={WorkFlowStyles.pencilImgstyle(iconSize)}
                           />
                         </View>
                       </TouchableOpacity>
@@ -1715,7 +1734,7 @@ const WorkFlowSteps = ({
                             source={
                               item?.note_required ? REDEDITPENCIL : EDIT_ICON
                             }
-                            style={WorkFlowStyles.editimgstyle}
+                            style={WorkFlowStyles.editimgstyle(iconSize)}
                           />
                         </View>
                       </TouchableOpacity>
@@ -1741,13 +1760,13 @@ const WorkFlowSteps = ({
                       ) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
-                          size={IconSizes.SMALL}
+                          size={increaseIconSize(IconSizes.SMALL, iconSize)}
                           style={WorkFlowStyles.checkMark}
                         />
                       ) : (
                         <Icon
                           name={IconNames.STOP}
-                          size={IconSizes.SMALL}
+                          size={increaseIconSize(IconSizes.SMALL, iconSize)}
                           color={Colors.white}
                           style={WorkFlowStyles.checkMark}
                         />
@@ -1803,7 +1822,7 @@ const WorkFlowSteps = ({
                               onPress={() => NavigateToImage(it)}>
                               <Image
                                 source={{uri: it.thumbnail}}
-                                style={Workorderstyles.imageStyle}
+                                style={Workorderstyles.imageStyle(iconSize)}
                               />
                             </TouchableOpacity>
                           </View>
@@ -1816,7 +1835,7 @@ const WorkFlowSteps = ({
                       onPress={() => setimageViewExpanded(false)}>
                       <Icon
                         name={IconNames.CHEVRONUPOUTLINE}
-                        size={IconSizes.MEDIUM}
+                        size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                         color={Colors.black2}
                         style={Workorderstyles.imgLstIcon}
                       />
@@ -1877,7 +1896,7 @@ const WorkFlowSteps = ({
                 <View style={WorkFlowStyles.titleSubView}>
                   <Image
                     source={require('../../assets/Images/Table_light.png')}
-                    style={WorkFlowStyles.titleAttachImgView}
+                    style={WorkFlowStyles.titleAttachImgView(iconSize)}
                   />
                   <View>
                     <View>
@@ -1898,11 +1917,11 @@ const WorkFlowSteps = ({
                         <TouchableOpacity>
                           <Image
                             source={require('../../assets/Images/eye_main.png')}
-                            style={WorkFlowStyles.eyeImg}
+                            style={WorkFlowStyles.eyeImg(iconSize)}
                           />
                         </TouchableOpacity>
                       </View>
-                      <Text style={WorkflowLatestStyles.NotifHeading}>
+                      <Text style={WorkflowLatestStyles.NotifHeading(fontSize)}>
                         {item.name}
                       </Text>
                     </View>
@@ -1916,7 +1935,7 @@ const WorkFlowSteps = ({
                         <View style={WorkFlowStyles.userIconView}>
                           <Image
                             source={REQ_IMG}
-                            style={WorkFlowStyles.usericon}
+                            style={WorkFlowStyles.usericon(iconSize)}
                           />
                         </View>
                       ) : (
@@ -1925,8 +1944,8 @@ const WorkFlowSteps = ({
                             source={REQ_IMAGE}
                             style={
                               item.attachment_list.length > 0
-                                ? WorkFlowStyles.usericonadd
-                                : WorkFlowStyles.usericon
+                                ? WorkFlowStyles.usericonadd(iconSize)
+                                : WorkFlowStyles.usericon(iconSize)
                             }
                           />
                         </View>
@@ -1938,7 +1957,7 @@ const WorkFlowSteps = ({
                         <View style={WorkFlowStyles.userIconView}>
                           <Image
                             source={USER_ICON}
-                            style={WorkFlowStyles.usericon}
+                            style={WorkFlowStyles.usericon(iconSize)}
                           />
                         </View>
                       ) : (
@@ -1946,7 +1965,7 @@ const WorkFlowSteps = ({
                           <View style={WorkFlowStyles.userIconView}>
                             <Image
                               source={GALLERY}
-                              style={WorkFlowStyles.usericonadd}
+                              style={WorkFlowStyles.usericonadd(iconSize)}
                             />
                           </View>
                         </View>
@@ -1986,7 +2005,7 @@ const WorkFlowSteps = ({
                         <View style={WorkFlowStyles.pencilView}>
                           <Image
                             source={item?.note_required ? REDADDPENCIL : PENCIL}
-                            style={WorkFlowStyles.pencilImgstyle}
+                            style={WorkFlowStyles.pencilImgstyle(iconSize)}
                           />
                         </View>
                       </TouchableOpacity>
@@ -2023,7 +2042,7 @@ const WorkFlowSteps = ({
                             source={
                               item?.note_required ? REDEDITPENCIL : EDIT_ICON
                             }
-                            style={WorkFlowStyles.editimgstyle}
+                            style={WorkFlowStyles.editimgstyle(iconSize)}
                           />
                         </View>
                       </TouchableOpacity>
@@ -2048,13 +2067,13 @@ const WorkFlowSteps = ({
                       ) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
-                          size={IconSizes.SMALL}
+                          size={increaseIconSize(IconSizes.SMALL, iconSize)}
                           style={WorkFlowStyles.checkMark}
                         />
                       ) : (
                         <Icon
                           name={IconNames.STOP}
-                          size={IconSizes.SMALL}
+                          size={increaseIconSize(IconSizes.SMALL, iconSize)}
                           color={Colors.white}
                           style={WorkFlowStyles.checkMark}
                         />
@@ -2110,7 +2129,7 @@ const WorkFlowSteps = ({
                               onPress={() => NavigateToImage(it)}>
                               <Image
                                 source={{uri: it.thumbnail}}
-                                style={Workorderstyles.imageStyle}
+                                style={Workorderstyles.imageStyle(iconSize)}
                               />
                             </TouchableOpacity>
                           </View>
@@ -2123,7 +2142,7 @@ const WorkFlowSteps = ({
                       onPress={() => setimageViewExpanded(false)}>
                       <Icon
                         name={IconNames.CHEVRONUPOUTLINE}
-                        size={IconSizes.MEDIUM}
+                        size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                         color={Colors.black2}
                         style={Workorderstyles.imgLstIcon}
                       />
@@ -2184,7 +2203,7 @@ const WorkFlowSteps = ({
                 <View style={WorkFlowStyles.titleSubView}>
                   <Image
                     source={require('../../assets/Images/statusList.png')}
-                    style={WorkFlowStyles.titleAttachImgView}
+                    style={WorkFlowStyles.titleAttachImgView(iconSize)}
                   />
                   <View>
                     <View>
@@ -2213,7 +2232,7 @@ const WorkFlowSteps = ({
                         <View style={WorkFlowStyles.userIconView}>
                           <Image
                             source={REQ_IMG}
-                            style={WorkFlowStyles.usericon}
+                            style={WorkFlowStyles.usericon(iconSize)}
                           />
                         </View>
                       ) : (
@@ -2222,8 +2241,8 @@ const WorkFlowSteps = ({
                             source={REQ_IMAGE}
                             style={
                               item.attachment_list.length > 0
-                                ? WorkFlowStyles.usericonadd
-                                : WorkFlowStyles.usericon
+                                ? WorkFlowStyles.usericonadd(iconSize)
+                                : WorkFlowStyles.usericon(iconSize)
                             }
                           />
                         </View>
@@ -2235,7 +2254,7 @@ const WorkFlowSteps = ({
                         <View style={WorkFlowStyles.userIconView}>
                           <Image
                             source={USER_ICON}
-                            style={WorkFlowStyles.usericon}
+                            style={WorkFlowStyles.usericon(iconSize)}
                           />
                         </View>
                       ) : (
@@ -2243,7 +2262,7 @@ const WorkFlowSteps = ({
                           <View style={WorkFlowStyles.userIconView}>
                             <Image
                               source={GALLERY}
-                              style={WorkFlowStyles.usericonadd}
+                              style={WorkFlowStyles.usericonadd(iconSize)}
                             />
                           </View>
                         </View>
@@ -2284,7 +2303,7 @@ const WorkFlowSteps = ({
                         <View style={WorkFlowStyles.pencilView}>
                           <Image
                             source={item?.note_required ? REDADDPENCIL : PENCIL}
-                            style={WorkFlowStyles.pencilImgstyle}
+                            style={WorkFlowStyles.pencilImgstyle(iconSize)}
                           />
                         </View>
                       </TouchableOpacity>
@@ -2321,7 +2340,7 @@ const WorkFlowSteps = ({
                             source={
                               item?.note_required ? REDEDITPENCIL : EDIT_ICON
                             }
-                            style={WorkFlowStyles.editimgstyle}
+                            style={WorkFlowStyles.editimgstyle(iconSize)}
                           />
                         </View>
                       </TouchableOpacity>
@@ -2347,13 +2366,13 @@ const WorkFlowSteps = ({
                       ) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
-                          size={IconSizes.SMALL}
+                          size={increaseIconSize(IconSizes.SMALL, iconSize)}
                           style={WorkFlowStyles.checkMark}
                         />
                       ) : (
                         <Icon
                           name={IconNames.STOP}
-                          size={IconSizes.SMALL}
+                          size={increaseIconSize(IconSizes.SMALL, iconSize)}
                           color={Colors.white}
                           style={WorkFlowStyles.checkMark}
                         />
@@ -2416,7 +2435,9 @@ const WorkFlowSteps = ({
                       labelStyle={WorkFlowStyles.labelview}
                       labelWrapStyle={{}}
                     />
-                    <Text style={WorkFlowStyles.res}>{obj.response}</Text>
+                    <Text style={WorkFlowStyles.res(fontSize)}>
+                      {obj.response}
+                    </Text>
                   </RadioButton>
                 </TouchableOpacity>
               ))}
@@ -2493,7 +2514,7 @@ const WorkFlowSteps = ({
                                 onPress={() => NavigateToImage(it)}>
                                 <Image
                                   source={{uri: it.thumbnail}}
-                                  style={Workorderstyles.imageStyle}
+                                  style={Workorderstyles.imageStyle(iconSize)}
                                 />
                               </TouchableOpacity>
                             </View>
@@ -2506,7 +2527,7 @@ const WorkFlowSteps = ({
                         onPress={() => setimageViewExpanded(false)}>
                         <Icon
                           name={IconNames.CHEVRONUPOUTLINE}
-                          size={IconSizes.MEDIUM}
+                          size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                           color={Colors.black2}
                           style={Workorderstyles.imgLstIcon}
                         />
@@ -2524,7 +2545,7 @@ const WorkFlowSteps = ({
                 <View style={WorkFlowStyles.titleSubView}>
                   <Image
                     source={require('../../assets/Images/No_Step.png')}
-                    style={WorkFlowStyles.titleAttachImgView}
+                    style={WorkFlowStyles.titleAttachImgView(iconSize)}
                   />
                   <View>
                     <View>
@@ -2545,7 +2566,7 @@ const WorkFlowSteps = ({
                       {/* <Text style={WorkflowLatestStyles.CustHeading}>
                       Customer View Allowed
                     </Text> */}
-                      {/* <Text style={WorkflowLatestStyles.NotifHeading}>
+                      {/* <Text style={WorkflowLatestStyles.NotifHeading(fontSize)}>
                         {item.name}
                       </Text> */}
                     </View>
@@ -2559,7 +2580,7 @@ const WorkFlowSteps = ({
                         <View style={WorkFlowStyles.userIconView}>
                           <Image
                             source={REQ_IMG}
-                            style={WorkFlowStyles.usericon}
+                            style={WorkFlowStyles.usericon(iconSize)}
                           />
                         </View>
                       ) : (
@@ -2568,8 +2589,8 @@ const WorkFlowSteps = ({
                             source={REQ_IMAGE}
                             style={
                               item.attachment_list.length > 0
-                                ? WorkFlowStyles.usericonadd
-                                : WorkFlowStyles.usericon
+                                ? WorkFlowStyles.usericonadd(iconSize)
+                                : WorkFlowStyles.usericon(iconSize)
                             }
                           />
                         </View>
@@ -2581,7 +2602,7 @@ const WorkFlowSteps = ({
                         <View style={WorkFlowStyles.userIconView}>
                           <Image
                             source={USER_ICON}
-                            style={WorkFlowStyles.usericon}
+                            style={WorkFlowStyles.usericon(iconSize)}
                           />
                         </View>
                       ) : (
@@ -2589,7 +2610,7 @@ const WorkFlowSteps = ({
                           <View style={WorkFlowStyles.userIconView}>
                             <Image
                               source={GALLERY}
-                              style={WorkFlowStyles.usericonadd}
+                              style={WorkFlowStyles.usericonadd(iconSize)}
                             />
                           </View>
                         </View>
@@ -2630,7 +2651,7 @@ const WorkFlowSteps = ({
                         <View style={WorkFlowStyles.pencilView}>
                           <Image
                             source={item?.note_required ? REDADDPENCIL : PENCIL}
-                            style={WorkFlowStyles.pencilImgstyle}
+                            style={WorkFlowStyles.pencilImgstyle(iconSize)}
                           />
                         </View>
                       </TouchableOpacity>
@@ -2667,7 +2688,7 @@ const WorkFlowSteps = ({
                             source={
                               item?.note_required ? REDEDITPENCIL : EDIT_ICON
                             }
-                            style={WorkFlowStyles.editimgstyle}
+                            style={WorkFlowStyles.editimgstyle(iconSize)}
                           />
                         </View>
                       </TouchableOpacity>
@@ -2693,13 +2714,13 @@ const WorkFlowSteps = ({
                       ) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
-                          size={IconSizes.SMALL}
+                          size={increaseIconSize(IconSizes.SMALL, iconSize)}
                           style={WorkFlowStyles.checkMark}
                         />
                       ) : (
                         <Icon
                           name={IconNames.STOP}
-                          size={IconSizes.SMALL}
+                          size={increaseIconSize(IconSizes.SMALL, iconSize)}
                           color={Colors.white}
                           style={WorkFlowStyles.checkMark}
                         />
@@ -2773,31 +2794,33 @@ const WorkFlowSteps = ({
 
                       {i === 0 ? (
                         orientation === Varaitions.LANDSCAPE ? (
-                          <Text style={WorkFlowStyles.onelineText}>
+                          <Text style={WorkFlowStyles.onelineText(fontSize)}>
                             {' '}
                             Yes the step is selected
                           </Text>
                         ) : (
                           <View style={WorkFlowStyles.selectedView}>
-                            <Text style={WorkFlowStyles.yesSelected}>
+                            <Text style={WorkFlowStyles.yesSelected(fontSize)}>
                               Yes the step is{' '}
                             </Text>
-                            <Text style={WorkFlowStyles.selected}>
+                            <Text style={WorkFlowStyles.selected(fontSize)}>
                               selected
                             </Text>
                           </View>
                         )
                       ) : orientation === Varaitions.LANDSCAPE ? (
-                        <Text style={WorkFlowStyles.onelineText}>
+                        <Text style={WorkFlowStyles.onelineText(fontSize)}>
                           {' '}
                           No the step is not selected
                         </Text>
                       ) : (
                         <View style={WorkFlowStyles.selectedView}>
-                          <Text style={WorkFlowStyles.yesSelected}>
+                          <Text style={WorkFlowStyles.yesSelected(fontSize)}>
                             No the step is not
                           </Text>
-                          <Text style={WorkFlowStyles.selected}>selected</Text>
+                          <Text style={WorkFlowStyles.selected(fontSize)}>
+                            selected
+                          </Text>
                         </View>
                       )}
                     </RadioButton>
@@ -2874,7 +2897,7 @@ const WorkFlowSteps = ({
                               onPress={() => NavigateToImage(it)}>
                               <Image
                                 source={{uri: it.thumbnail}}
-                                style={Workorderstyles.imageStyle}
+                                style={Workorderstyles.imageStyle(iconSize)}
                               />
                             </TouchableOpacity>
                           </View>
@@ -2887,7 +2910,7 @@ const WorkFlowSteps = ({
                       onPress={() => setimageViewExpanded(false)}>
                       <Icon
                         name={IconNames.CHEVRONUPOUTLINE}
-                        size={IconSizes.MEDIUM}
+                        size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                         color={Colors.black2}
                         style={Workorderstyles.imgLstIcon}
                       />
@@ -2921,7 +2944,7 @@ const WorkFlowSteps = ({
                     }>
                     <Image
                       source={require('../../assets/Images/Vector.png')}
-                      style={WorkFlowStyles.titleAttachEqptView}
+                      style={WorkFlowStyles.titleAttachEqptView(iconSize)}
                     />
                   </TouchableOpacity>
                   <View>
@@ -2943,7 +2966,7 @@ const WorkFlowSteps = ({
                       {/* <Text style={WorkflowLatestStyles.CustHeading}>
                       Customer View Allowed
                     </Text> */}
-                      {/* <Text style={WorkflowLatestStyles.NotifHeading}>
+                      {/* <Text style={WorkflowLatestStyles.NotifHeading(fontSize)}>
                         {item.name}
                       </Text> */}
                     </View>
@@ -2957,7 +2980,7 @@ const WorkFlowSteps = ({
                         <View style={WorkFlowStyles.userIconView}>
                           <Image
                             source={REQ_IMG}
-                            style={WorkFlowStyles.usericon}
+                            style={WorkFlowStyles.usericon(iconSize)}
                           />
                         </View>
                       ) : (
@@ -2966,8 +2989,8 @@ const WorkFlowSteps = ({
                             source={REQ_IMAGE}
                             style={
                               item.attachment_list.length > 0
-                                ? WorkFlowStyles.usericonadd
-                                : WorkFlowStyles.usericon
+                                ? WorkFlowStyles.usericonadd(iconSize)
+                                : WorkFlowStyles.usericon(iconSize)
                             }
                           />
                         </View>
@@ -2979,7 +3002,7 @@ const WorkFlowSteps = ({
                         <View style={WorkFlowStyles.userIconView}>
                           <Image
                             source={USER_ICON}
-                            style={WorkFlowStyles.usericon}
+                            style={WorkFlowStyles.usericon(iconSize)}
                           />
                         </View>
                       ) : (
@@ -2987,7 +3010,7 @@ const WorkFlowSteps = ({
                           <View style={WorkFlowStyles.userIconView}>
                             <Image
                               source={GALLERY}
-                              style={WorkFlowStyles.usericonadd}
+                              style={WorkFlowStyles.usericonadd(iconSize)}
                             />
                           </View>
                         </View>
@@ -3028,7 +3051,7 @@ const WorkFlowSteps = ({
                         <View style={WorkFlowStyles.pencilView}>
                           <Image
                             source={item?.note_required ? REDADDPENCIL : PENCIL}
-                            style={WorkFlowStyles.pencilImgstyle}
+                            style={WorkFlowStyles.pencilImgstyle(iconSize)}
                           />
                         </View>
                       </TouchableOpacity>
@@ -3065,7 +3088,7 @@ const WorkFlowSteps = ({
                             source={
                               item?.note_required ? REDEDITPENCIL : EDIT_ICON
                             }
-                            style={WorkFlowStyles.editimgstyle}
+                            style={WorkFlowStyles.editimgstyle(iconSize)}
                           />
                         </View>
                       </TouchableOpacity>
@@ -3091,13 +3114,13 @@ const WorkFlowSteps = ({
                       ) ? (
                         <Icon
                           name={IconNames.CHECKMARK}
-                          size={IconSizes.SMALL}
+                          size={increaseIconSize(IconSizes.SMALL, iconSize)}
                           style={WorkFlowStyles.checkMark}
                         />
                       ) : (
                         <Icon
                           name={IconNames.STOP}
-                          size={IconSizes.SMALL}
+                          size={increaseIconSize(IconSizes.SMALL, iconSize)}
                           color={Colors.white}
                           style={WorkFlowStyles.checkMark}
                         />
@@ -3110,7 +3133,7 @@ const WorkFlowSteps = ({
 
             {item?.step_instructions && (
               <View>
-                <Text style={WorkflowLatestStyles.instructionStyle}>
+                <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
                   Instructions:
                 </Text>
                 <Text style={WorkflowLatestStyles.descTxt(fontSize)}>
@@ -3197,7 +3220,7 @@ const WorkFlowSteps = ({
                               onPress={() => NavigateToImage(it)}>
                               <Image
                                 source={{uri: it.thumbnail}}
-                                style={Workorderstyles.imageStyle}
+                                style={Workorderstyles.imageStyle(iconSize)}
                               />
                             </TouchableOpacity>
                           </View>
@@ -3210,7 +3233,7 @@ const WorkFlowSteps = ({
                       onPress={() => setimageViewExpanded(false)}>
                       <Icon
                         name={IconNames.CHEVRONUPOUTLINE}
-                        size={IconSizes.MEDIUM}
+                        size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                         color={Colors.black2}
                         style={Workorderstyles.imgLstIcon}
                       />
@@ -3253,10 +3276,10 @@ const WorkFlowSteps = ({
                       <View style={WorkFlowStyles.galleryView}>
                         <Icon
                           name={'add'}
-                          size={IconSizes.VERYSMALL}
+                          size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
                           style={WorkFlowStyles.manual}
                         />
-                        <Text style={WorkFlowStyles.galleryText}>
+                        <Text style={WorkFlowStyles.galleryText(fontSize)}>
                           Manually Create
                         </Text>
                       </View>
@@ -3268,10 +3291,10 @@ const WorkFlowSteps = ({
                       <View style={WorkFlowStyles.galleryView}>
                         <Icon
                           name={'camera'}
-                          size={IconSizes.VERYSMALL}
+                          size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
                           style={WorkFlowStyles.manual}
                         />
-                        <Text style={WorkFlowStyles.galleryText}>
+                        <Text style={WorkFlowStyles.galleryText(fontSize)}>
                           Scan Data Plate
                         </Text>
                       </View>
@@ -3281,10 +3304,10 @@ const WorkFlowSteps = ({
               )}
               {item.content_note ? (
                 <View>
-                  <Text style={WorkFlowStyles.recognizedData}>
+                  <Text style={WorkFlowStyles.recognizedData(fontSize)}>
                     {Strings.RECOGNIZDATA}
                   </Text>
-                  <Text style={WorkFlowStyles.emptyText}>
+                  <Text style={WorkFlowStyles.emptyText(fontSize)}>
                     {item.content_note}
                   </Text>
                 </View>
@@ -3305,10 +3328,11 @@ const WorkFlowSteps = ({
                     <Icon
                       name={IconNames.PENCIL}
                       style={WorkFlowStyles.editIconView}
-                      size={IconSizes.SMALL}
+                      size={increaseIconSize(IconSizes.SMALL, iconSize)}
                     />
                     <View>
-                      <Text style={WorkFlowStyles.titleofStepDropdown}>
+                      <Text
+                        style={WorkFlowStyles.titleofStepDropdown(fontSize)}>
                         {item.name}
                       </Text>
                     </View>
@@ -3324,13 +3348,13 @@ const WorkFlowSteps = ({
                     {checked ? (
                       <Icon
                         name={IconNames.CHECKMARK}
-                        size={IconSizes.LARGE}
+                        size={increaseIconSize(IconSizes.LARGE, iconSize)}
                         style={WorkFlowStyles.stepcheckMark}
                       />
                     ) : (
                       <Icon
                         name={IconNames.STOP}
-                        size={IconSizes.LARGE}
+                        size={increaseIconSize(IconSizes.LARGE, iconSize)}
                         color={Colors.white}
                         style={WorkFlowStyles.stepcheckMark}
                       />
@@ -3349,19 +3373,19 @@ const WorkFlowSteps = ({
                     {StepnotesViewExpanded === true ? (
                       <Icon
                         name={Strings.CHEVRONDOWNOUTLINE}
-                        size={IconSizes.SMALL}
+                        size={increaseIconSize(IconSizes.SMALL, iconSize)}
                         color={Colors.black2}
                         style={WoDetailsStyles.itemExpandingView}
                       />
                     ) : (
                       <Icon
                         name={Strings.CHEVRONFORWARDOUTLINE}
-                        size={IconSizes.SMALL}
+                        size={increaseIconSize(IconSizes.SMALL, iconSize)}
                         color={Colors.black2}
                         style={WoDetailsStyles.itemExpandingView}
                       />
                     )}
-                    <Text style={WorkFlowStyles.NOTESTEXT}>
+                    <Text style={WorkFlowStyles.NOTESTEXT(fontSize)}>
                       Notes ({workflownotes?.length})
                     </Text>
                   </View>
@@ -3385,7 +3409,7 @@ const WorkFlowSteps = ({
                   }}>
                   <Image
                     source={require('../../assets/Images/ForwardArrow.png')}
-                    style={WorkFlowStyles.NotesForwardArrow}
+                    style={WorkFlowStyles.NotesForwardArrow(iconSize)}
                   />
                 </TouchableOpacity>
               </View>
@@ -3445,10 +3469,11 @@ const WorkFlowSteps = ({
                       <Icon
                         name={IconNames.MICOUTLINE}
                         style={WorkFlowStyles.editIconView}
-                        size={IconSizes.EXTRAL}
+                        size={increaseIconSize(IconSizes.EXTRAL, iconSize)}
                       />
                       <View style={WorkFlowStyles.speechView}>
-                        <Text style={WorkFlowStyles.titleofStepDropdown}>
+                        <Text
+                          style={WorkFlowStyles.titleofStepDropdown(fontSize)}>
                           {Strings.SPEECHTOTEXT}
                         </Text>
                       </View>
@@ -3463,13 +3488,19 @@ const WorkFlowSteps = ({
                             {checked ? (
                               <Icon
                                 name={IconNames.CHECKMARK}
-                                size={IconSizes.LARGE}
+                                size={increaseIconSize(
+                                  IconSizes.LARGE,
+                                  iconSize,
+                                )}
                                 style={WorkFlowStyles.stepcheckMark}
                               />
                             ) : (
                               <Icon
                                 name={IconNames.STOP}
-                                size={IconSizes.LARGE}
+                                size={increaseIconSize(
+                                  IconSizes.LARGE,
+                                  iconSize,
+                                )}
                                 color={Colors.white}
                                 style={WorkFlowStyles.stepcheckMark}
                               />
@@ -3485,7 +3516,7 @@ const WorkFlowSteps = ({
                   onPress={startListening}
                   style={WorkFlowStyles.speechSelf}>
                   <View style={WorkFlowStyles.listionView}>
-                    <Text style={WorkFlowStyles.listionText}>
+                    <Text style={WorkFlowStyles.listionText(fontSize)}>
                       {isListening ? Strings.STOPDOTDOTDOT : Strings.STARTSPEAK}
                     </Text>
                   </View>
@@ -3493,10 +3524,10 @@ const WorkFlowSteps = ({
 
                 {recognizedText ? (
                   <View>
-                    <Text style={WorkFlowStyles.reconiseText}>
+                    <Text style={WorkFlowStyles.reconiseText(fontSize)}>
                       {Strings.RECOGNIZEDOFTEXT}
                     </Text>
-                    <Text style={WorkFlowStyles.reconiseText2}>
+                    <Text style={WorkFlowStyles.reconiseText2(fontSize)}>
                       {recognizedText}
                     </Text>
                   </View>
@@ -3512,10 +3543,10 @@ const WorkFlowSteps = ({
                   <Icon
                     name={IconNames.SCANOUTLINE}
                     style={WorkFlowStyles.editIconView}
-                    size={IconSizes.EXTRAL}
+                    size={increaseIconSize(IconSizes.EXTRAL, iconSize)}
                   />
                   <View style={WorkFlowStyles.scanSubView}>
-                    <Text style={WorkFlowStyles.titleofStepDropdown}>
+                    <Text style={WorkFlowStyles.titleofStepDropdown(fontSize)}>
                       {Strings.SCANDATAFROMIMG}
                     </Text>
                   </View>
@@ -3597,13 +3628,13 @@ const WorkFlowSteps = ({
 export default WorkFlowSteps;
 
 const styles = StyleSheet.create({
-  newplusImg: {
-    height: 15,
-    width: 15,
+  newplusImg: iconSize => ({
+    height: increaseIconSize(15, iconSize),
+    width: increaseIconSize(15, iconSize),
     marginTop: 2,
     marginLeft: 12,
     resizeMode: 'contain',
-  },
+  }),
   attachContentFlex: {flexDirection: 'row'},
   attachContentSub: {
     height: 36,

@@ -12,6 +12,9 @@ import {
   ModalPositions,
   SearchDimensions,
   CustModal,
+  increaseFontSize,
+  IconSizes,
+  increaseIconSize,
 } from '../../utils/Values';
 import {WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
 import {Varaitions} from '../../utils/constants';
@@ -242,23 +245,23 @@ export const WoDetailsStyles = StyleSheet.create({
     color: Colors.white,
     marginLeft: 5,
   },
-  tagnameColorStyle: {
+  tagnameColorStyle: fontSize => ({
     borderRadius: 5,
     padding: 4,
-    fontSize: FontsValues.SEMISMALL,
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     letterSpacing: 1,
     color: Colors.white,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     textTransform: Strings.CAPS,
     textAlign: JustifyContentProps.CONTENTCENTER,
-  },
+  }),
   tagNameView: {marginTop: 6, marginLeft: 7},
-  threedots: {
+  threedots: iconSize => ({
     marginLeft: 3,
-    height: 20,
-    width: 20,
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
     marginTop: 10,
-  },
+  }),
   tagExpandedMainView: {
     paddingHorizontal: 5,
     flexDirection: FlexProps.DIRECTIONROW,
@@ -454,21 +457,21 @@ export const WoDetailsStyles = StyleSheet.create({
     fontSize: FontsValues.SEMIMEDIUM,
     letterSpacing: LettersSpacing.EMSMALLWide,
   },
-  editText: {
+  editText: fontSize => ({
     paddingHorizontal: 4,
-    fontSize: FontsValues.SEMIMEDIUM,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.details,
     fontWeight: FontWeight.WEIGHT_600,
     marginTop: 3,
-  },
-  deleteText: {
-    fontSize: FontsValues.SEMIMEDIUM,
+  }),
+  deleteText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.details,
     fontWeight: FontWeight.WEIGHT_600,
     paddingHorizontal: 4,
-  },
+  }),
   addText: {
     marginLeft: 1,
     fontSize: FontsValues.SEMIMEDIUM,
@@ -477,13 +480,13 @@ export const WoDetailsStyles = StyleSheet.create({
     fontWeight: FontWeight.WEIGHT_600,
     marginTop: 3,
   },
-  addText2: {
+  addText2: fontSize => ({
     marginRight: 5,
-    fontSize: FontsValues.SMALL,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.details,
     fontWeight: FontWeight.WEIGHT_600,
-  },
+  }),
   avatarStyle: {
     width: 20,
     height: 20,
@@ -493,15 +496,15 @@ export const WoDetailsStyles = StyleSheet.create({
     marginLet: 5,
   },
 
-  NotesDetailTextView: {
-    fontSize: FontsValues.SMALL,
+  NotesDetailTextView: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontStyle: FontWeight.NORMAL,
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.details,
     marginLeft: 5,
     width: (WINDOWWIDTH * 90) / 100,
-  },
+  }),
   IconNoteView: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
@@ -517,12 +520,12 @@ export const WoDetailsStyles = StyleSheet.create({
   NotesDetailMainView: {},
   imageLeft: {marginLeft: 4},
   apiImage: {flex: 1, flexDirection: FlexProps.DIRECTIONROW},
-  reqDatesTxt: {
+  reqDatesTxt: fontSize => ({
     color: Colors.black,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.SEMISMALL,
-    marginTop: 3,
-  },
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    marginTop: 1,
+  }),
   imagesView: {
     paddingHorizontal: 8,
     marginTop: 5,
@@ -532,16 +535,16 @@ export const WoDetailsStyles = StyleSheet.create({
     marginTop: 5,
     paddingHorizontal: 5,
   },
-  NoteSubjectView: {
+  NoteSubjectView: fontSize => ({
     width: 120,
-    fontSize: FontsValues.SMALL,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontStyle: FontWeight.NORMAL,
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.black3,
     marginLeft: 7,
     marginTop: 3,
-  },
+  }),
   StepNoteSubjectView: {
     width: 100,
     fontSize: FontsValues.SMALL,
@@ -554,13 +557,13 @@ export const WoDetailsStyles = StyleSheet.create({
   pencilIcon: {color: Colors.black3, marginTop: 2},
   histImage: {marginTop: 2, height: 15, weight: 20},
   addImage: {marginTop: 6, height: 15, weight: 20},
-  addImage2: {
+  addImage2: IconSize => ({
     marginTop: 3,
-    height: 14,
-    weight: 19,
+    height: increaseIconSize(14, IconSize),
+    weight: increaseIconSize(19, IconSize),
     marginLeft: 1,
     marginRight: 1,
-  },
+  }),
   searchImage: {marginTop: 8, marginStart: 2, height: 15, width: 15},
   technicianView: {
     paddingHorizontal: 10,
@@ -742,7 +745,12 @@ export const WoDetailsStyles = StyleSheet.create({
   },
   newVectorIcon: {marginTop: 5, marginLeft: 5},
   newVectorEqptIcon: {marginTop: 5, marginLeft: 8},
-  newPencilIcon: {height: 20, width: 20, marginTop: 5, marginLeft: 8},
+  newPencilIcon: IconSize => ({
+    height: increaseIconSize(20, IconSize),
+    width: increaseIconSize(20, IconSize),
+    marginTop: 5,
+    marginLeft: 8,
+  }),
   DetailsStyles: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
@@ -799,12 +807,12 @@ export const WoDetailsStyles = StyleSheet.create({
     marginRight: 7,
     flexDirection: FlexProps.DIRECTIONROW,
   },
-  collapseNotes: {
+  collapseNotes: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.MEDIUM,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
     paddingLeft: 8,
     marginTop: 1,
-  },
+  }),
   forwardArrowView: {marginTop: 5, height: 20, marginLeft: 5},
 });

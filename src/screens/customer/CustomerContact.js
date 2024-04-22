@@ -14,12 +14,15 @@ import {
   JustifyContentProps,
   SearchDimensions,
   alignProps,
+  increaseFontSize,
+  increaseIconSize,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import Navigation from '../../navigation/Navigation';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {getCustomersAync} from '../../services/CustomerService';
+import {useFontSize} from '../../components/FontSizeContext';
 // import {Image} from 'react-native-compressor';
 
 const EMAIL_ICON = require('../../assets/Images/BackArrow.png');
@@ -27,6 +30,7 @@ const CHAT_USER = require('../../assets/Images/ChatUser.png');
 const ADD_USER = require('../../assets/Images/AddContact.png');
 
 const CustomerContact = ({route, navigation}) => {
+  const {fontSize, iconSize} = useFontSize();
   const [loading, setLoading] = React.useState(false);
   const [customerList, setCustomerList] = React.useState([]);
   const [filteredCustomerList, setFilteredCustomerList] = React.useState([]);
@@ -65,7 +69,9 @@ const CustomerContact = ({route, navigation}) => {
             </View>
           </TouchableOpacity>
           <View style={styles.addcust}>
-            <Text style={styles.addcustText}>Please select from below</Text>
+            <Text style={styles.addcustText(fontSize)}>
+              Please select from below
+            </Text>
           </View>
           <TouchableOpacity>
             <View style={styles.iconView}>
@@ -93,7 +99,9 @@ const CustomerContact = ({route, navigation}) => {
         <ScrollView>
           {!loading && filteredCustomerList?.length === 0 && (
             <View style={styles.noResultsContainer}>
-              <Text style={styles.noResultsText}>No results found</Text>
+              <Text style={styles.noResultsText(fontSize)}>
+                No results found
+              </Text>
             </View>
           )}
 
@@ -109,10 +117,12 @@ const CustomerContact = ({route, navigation}) => {
                           <View>
                             <Image
                               source={CHAT_USER}
-                              style={styles.imageline}
+                              style={styles.imageline(iconSize)}
                             />
                           </View>
-                          <Text style={styles.nameText}>{item?.telephone}</Text>
+                          <Text style={styles.nameText(fontSize)}>
+                            {item?.telephone}
+                          </Text>
                         </View>
                       </View>
                     </TouchableOpacity>
@@ -139,12 +149,12 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
-  addcustText: {
-    fontSize: 18,
+  addcustText: fontSize => ({
+    fontSize: increaseFontSize(18, fontSize),
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black,
-  },
+  }),
   borderLine: {borderWidth: 0.7, borderColor: Colors.black},
   main: {
     paddingHorizontal: 13,
@@ -159,13 +169,16 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
   },
-  nameText: {
-    fontSize: 15,
+  nameText: fontSize => ({
+    fontSize: increaseFontSize(15, fontSize),
     paddingHorizontal: 10,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black,
-  },
-  imageline: {width: 40, height: 40},
+  }),
+  imageline: iconSize => ({
+    width: increaseIconSize(40, iconSize),
+    height: increaseIconSize(40, iconSize),
+  }),
   loaderView: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,

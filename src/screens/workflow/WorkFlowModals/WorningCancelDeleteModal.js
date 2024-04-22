@@ -8,10 +8,16 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 
-import {IconNames, ModalPositions, IconSizes} from '../../../utils/Values';
+import {
+  IconNames,
+  ModalPositions,
+  IconSizes,
+  increaseIconSize,
+} from '../../../utils/Values';
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
 import {WorningCancelDeleteModalStyles} from './WorningCancelDeleteModalStyles.js';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 const WorningCancelDeleteModal = ({
   isVisible,
@@ -19,6 +25,7 @@ const WorningCancelDeleteModal = ({
   navigation,
   takeAction,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
   return (
     <View>
       <Modal
@@ -35,7 +42,9 @@ const WorningCancelDeleteModal = ({
                 <View style={WorningCancelDeleteModalStyles.ImageGalleryView}>
                   <View style={WorningCancelDeleteModalStyles.fisrtView}>
                     <CustomText
-                      txtStyle={WorningCancelDeleteModalStyles.ImageGallerytxt}
+                      txtStyle={WorningCancelDeleteModalStyles.ImageGallerytxt(
+                        fontSize,
+                      )}
                       text={'Warning!!!'}
                     />
                   </View>
@@ -44,12 +53,16 @@ const WorningCancelDeleteModal = ({
                 <View>
                   <Text
                     numberOfLines={1}
-                    style={WorningCancelDeleteModalStyles.custdescTxtStyle}>
+                    style={WorningCancelDeleteModalStyles.custdescTxtStyle(
+                      fontSize,
+                    )}>
                     {'This workflow has information attached to it, Would'}
                   </Text>
                   <Text
                     numberOfLines={1}
-                    style={WorningCancelDeleteModalStyles.custdescTxtStyle2}>
+                    style={WorningCancelDeleteModalStyles.custdescTxtStyle2(
+                      fontSize,
+                    )}>
                     {'You still like to delete the workflow?'}
                   </Text>
                 </View>
@@ -60,14 +73,17 @@ const WorningCancelDeleteModal = ({
                         <View
                           style={WorningCancelDeleteModalStyles.buttonDiscard}>
                           <Text
-                            style={
-                              WorningCancelDeleteModalStyles.buttonDiscardText
-                            }>
+                            style={WorningCancelDeleteModalStyles.buttonDiscardText(
+                              fontSize,
+                            )}>
                             {'Cancel'}
                           </Text>
                           <Icon
                             name={'close'}
-                            size={IconSizes.VERYSMALL}
+                            size={increaseIconSize(
+                              IconSizes.VERYSMALL,
+                              iconSize,
+                            )}
                             style={WorningCancelDeleteModalStyles.icon1}
                           />
                         </View>
@@ -76,14 +92,17 @@ const WorningCancelDeleteModal = ({
                         <View
                           style={WorningCancelDeleteModalStyles.buttonReturn}>
                           <Text
-                            style={
-                              WorningCancelDeleteModalStyles.buttonReturnText
-                            }>
+                            style={WorningCancelDeleteModalStyles.buttonReturnText(
+                              fontSize,
+                            )}>
                             {'Delete'}
                           </Text>
                           <Icon
                             name={IconNames.TRASH}
-                            size={IconSizes.VERYSMALL}
+                            size={increaseIconSize(
+                              IconSizes.VERYSMALL,
+                              iconSize,
+                            )}
                             style={WorningCancelDeleteModalStyles.icon2}
                           />
                         </View>

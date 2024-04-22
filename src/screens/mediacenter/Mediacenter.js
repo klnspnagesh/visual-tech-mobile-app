@@ -53,8 +53,10 @@ import WorkorderList from '../workorder/workorder/WorkorderList';
 import db from '../../sqlDatabase/SqliteMainDb';
 import MemoryBoardNoteItem from '../memoryBoard/MemoryBoardNoteItem';
 import {fetchSingeResultSet} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
+import {useFontSize} from '../../components/FontSizeContext';
 
 const Mediacenter = ({route, navigation}) => {
+  const {fontSize, iconSize} = useFontSize();
   const isFocused = useIsFocused();
   const [pExpanded, setpExpanded] = React.useState(false);
   const [GalleryExpanded, setGalleryExpanded] = React.useState(true);
@@ -204,9 +206,11 @@ const Mediacenter = ({route, navigation}) => {
                 <View style={MediacenterStyles.iconTxt}>
                   <Image
                     source={require('../../assets/Images/MBoardBlue.png')}
-                    style={MediacenterStyles.forwardIcon}
+                    style={MediacenterStyles.forwardIcon(iconSize)}
                   />
-                  <Text style={MediacenterStyles.typeText}>Memory Board</Text>
+                  <Text style={MediacenterStyles.typeText(fontSize)}>
+                    Memory Board
+                  </Text>
                 </View>
               </View>
             </TouchableOpacity>

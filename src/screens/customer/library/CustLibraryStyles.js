@@ -6,6 +6,8 @@ import {
   paddingValues,
   FlexProps,
   alignProps,
+  increaseIconSize,
+  increaseFontSize,
 } from '../../../utils/Values';
 
 const CustLibraryStyles = StyleSheet.create({
@@ -16,18 +18,23 @@ const CustLibraryStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     textAlign: alignProps.ITEMSCENTER,
   },
-  typeText: {
+  typeText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    fontSize: FontsValues.SEMIMEDIUM,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     color: Colors.OOO,
     paddingLeft: 5,
     marginTop: 2,
-  },
+  }),
   borderLine: {
     borderBottomColor: Colors.eaeaea,
     borderBottomWidth: 2,
   },
-  forwardIcon: {marginTop: 2, marginLeft: 4, height: 20, width: 20},
+  forwardIcon: iconSize => ({
+    marginTop: 2,
+    marginLeft: 4,
+    height: increaseIconSize(20, iconSize),
+    width: increaseIconSize(20, iconSize),
+  }),
   iconTxt: {flexDirection: FlexProps.DIRECTIONROW, marginLeft: 3},
   mainIconTxt: {flexDirection: FlexProps.DIRECTIONROW},
   bottomLine: {height: 10},

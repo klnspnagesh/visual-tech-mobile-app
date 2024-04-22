@@ -10,6 +10,8 @@ import {
   paddingValues,
   JustifyContentProps,
   ModalPositions,
+  increaseFontSize,
+  increaseIconSize,
 } from '../../../utils/Values';
 import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 
@@ -33,14 +35,14 @@ export const WoDetailsStyles = StyleSheet.create({
   },
   iconStyle: {marginTop: 2, marginLeft: 4},
   eqptIcon: {marginTop: 5},
-  headerTextStyle: {
+  headerTextStyle: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.MEDIUM,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
     paddingLeft: paddingValues.PADDING_5,
     marginTop: 2,
     marginLeft: 4,
-  },
+  }),
   lineView: {
     borderBottomColor: Colors.black3,
     borderBottomWidth: 1,
@@ -82,12 +84,16 @@ export const WoDetailsStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 10,
   },
-  DetailsRightTagTxt: {
+  DetailsRightTagTxt: fontSize => ({
     color: Colors.white,
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: FontsValues.VERYSMALL,
-  },
-  DetailsAddImage: {height: 13, width: 13, marginLeft: 4},
+    fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
+  }),
+  DetailsAddImage: iconSize => ({
+    height: increaseIconSize(13, iconSize),
+    width: increaseIconSize(13, iconSize),
+    marginLeft: 4,
+  }),
   DetailsTagsView: {
     paddingHorizontal: 3,
     flexDirection: FlexProps.DIRECTIONROW,
@@ -438,11 +444,12 @@ export const WoDetailsStyles = StyleSheet.create({
     width: 200,
   },
   techDescView: {paddingHorizontal: 13},
-  techdescTxt: {
+  techdescTxt: fontSize => ({
     marginLeft: 7,
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
-  },
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+  }),
   callchatView: {
     justifyContent: JustifyContentProps.SPACEEVENLY,
     alignItems: alignProps.ITEMSCENTER,
@@ -593,19 +600,19 @@ export const WoDetailsStyles = StyleSheet.create({
     marginTop: 3,
     paddingHorizontal: 6,
   },
-  custImgView: {
-    height: 23,
-    width: 23,
+  custImgView: iconSize => ({
+    height: increaseIconSize(23, iconSize),
+    width: increaseIconSize(23, iconSize),
     marginTop: 3,
     paddingHorizontal: 5,
-  },
-  contactImgView: {
-    height: 25,
-    width: 25,
+  }),
+  contactImgView: iconSize => ({
+    height: increaseIconSize(25, iconSize),
+    width: increaseIconSize(25, iconSize),
     resizeMode: 'contain',
     marginTop: 3,
     paddingHorizontal: 5,
-  },
+  }),
   callimg: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,

@@ -376,8 +376,8 @@ const Workorderstyles = StyleSheet.create({
   }),
   threedots: iconSize => ({
     marginLeft: 5,
-    height: 23,
-    width: 23,
+    height: increaseIconSize(23, iconSize),
+    width: increaseIconSize(23, iconSize),
     marginTop: 6,
   }),
   personIconFigma: iconSize => ({
@@ -446,10 +446,10 @@ const Workorderstyles = StyleSheet.create({
     width: increaseIconSize(20, iconSize),
     marginTop: 26,
   }),
-  mediaimgthreedots: {
-    height: 20,
-    width: 20,
-  },
+  mediaimgthreedots: iconSize => ({
+    height: increaseIconSize(20, iconSize),
+    width: increaseIconSize(20, iconSize),
+  }),
   wrenchIconstyle: iconSize => ({
     height: increaseIconSize(IconSizes.SEMILARGE, iconSize),
     width: increaseIconSize(IconSizes.SEMILARGE, iconSize),
@@ -487,11 +487,11 @@ const Workorderstyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     // height:60
   },
-  imageStyle: {
-    height: 46.5,
-    width: 46.5,
+  imageStyle: iconSize => ({
+    height: increaseIconSize(46.5, iconSize),
+    width: increaseIconSize(46.5, iconSize),
     resizeMode: 'cover',
-  },
+  }),
   imageStyle2: {
     height: 64,
     width: 64,
@@ -519,12 +519,12 @@ const Workorderstyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
   },
   lastIconView: {marginTop: 0},
-  mediaImageStyle: {
-    height: 50,
-    width: 50,
+  mediaImageStyle: iconSize => ({
+    height: increaseIconSize(50, iconSize),
+    width: increaseIconSize(50, iconSize),
     resizeMode: 'cover',
     borderRadius: 5,
-  },
+  }),
   namenumView: {flexDirection: FlexProps.DIRECTIONROW, width: '70%'},
   newView: {
     height: 50,

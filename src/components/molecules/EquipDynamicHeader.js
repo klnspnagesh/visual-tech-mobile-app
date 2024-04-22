@@ -18,6 +18,8 @@ import {
   JustifyContentProps,
   AttachmentDimensions,
   IconSizes,
+  increaseFontSize,
+  increaseIconSize,
 } from '../../utils/Values';
 
 import {Image} from 'react-native';
@@ -35,8 +37,10 @@ import WorkFlowFilterModal from '../../screens/workflow/WorkFlowModals/WoStatusU
 import LibraryFilterModal from '../../screens/library/modals/LibraryFilterModal';
 import {useIsFocused} from '@react-navigation/native';
 import {SubNavigation} from '../../navigation/SubNavigation';
+import {useFontSize} from '../FontSizeContext';
 
 const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
+  const {fontSize, iconSize} = useFontSize();
   const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(route?.jobStatus);
   const [action, setAction] = React.useState(false ? action : true);
@@ -96,11 +100,11 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
             }}>
             <Image
               source={require('../../assets/Images/BackArrow.png')}
-              style={styles.backbutton}
+              style={styles.backbutton(iconSize)}
             />
           </TouchableOpacity>
           <View style={styles.titleView}>
-            <Text style={styles.titleColor}>
+            <Text style={styles.titleColor(fontSize)}>
               {route?.params?.equipmentName
                 ? getEquipType(route?.params?.equipmentName)
                 : 'Equipment'}
@@ -114,7 +118,7 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
                 <Image
                   source={require('../../assets/Images/EditIcon.png')}
                   color={Colors.shadow}
-                  style={styles.editIconStyle}
+                  style={styles.editIconStyle(iconSize)}
                 />
               </TouchableOpacity>
             )}
@@ -128,7 +132,7 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
             {equipmentHeader_values.WONAME}
             {route?.sono ? route?.sono : route?.params?.route?.sono}
           </Text> */}
-          <Text numberOfLines={1} style={styles.eqinfoDetailsText}>
+          <Text numberOfLines={1} style={styles.eqinfoDetailsText(fontSize)}>
             {route?.customerName
               ? route?.customerName
               : route?.params?.route?.customerName}
@@ -209,23 +213,27 @@ const styles = StyleSheet.create({
     marginLeft: 20,
     flexDirection: FlexProps.DIRECTIONROW,
   },
-  eqinfoDetailsText: {
+  eqinfoDetailsText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    fontSize: FontsValues.SMALL,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.INBLACK,
     letterSpacing: 0.14,
-  },
+  }),
   eqinfoDetailsText2: {
     fontWeight: FontWeight.BOLD,
     color: Colors.INBLACK,
   },
-  titleColor: {
+  titleColor: fontSize => ({
     color: Colors.black3,
-    fontSize: FontsValues.SEMILARGE,
+    fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
     fontWeight: FontWeight.BOLD,
-  },
+  }),
   direction: {flexDirection: FlexProps.DIRECTIONROW},
-  backbutton: {marginTop: 2},
+  backbutton: iconSize => ({
+    marginTop: 2,
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+  }),
   headerDetails: {marginTop: 40},
   threeViews: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -241,8 +249,8 @@ const styles = StyleSheet.create({
     height: 20,
   },
   filterMainTop: {flexDirection: FlexProps.DIRECTIONROW},
-  editIconStyle: {
-    width: IconSizes.MEDIUM,
-    height: IconSizes.MEDIUM,
-  },
+  editIconStyle: iconSize => ({
+    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
+  }),
 });

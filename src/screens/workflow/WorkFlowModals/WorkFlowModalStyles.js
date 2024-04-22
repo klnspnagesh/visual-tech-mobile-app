@@ -8,6 +8,8 @@ import {
   alignProps,
   JustifyContentProps,
   FontWeight,
+  increaseFontSize,
+  increaseIconSize,
 } from '../../../utils/Values';
 import {WINDOWWIDTH} from '../../../utils/constants';
 
@@ -18,12 +20,12 @@ export const WorkFlowModalStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.modalbgColor,
   },
-  addwoflowheader: {
-    fontSize: 16,
+  addwoflowheader: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     marginTop: 4,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: 'black',
-  },
+  }),
   wfHeadermodalfirst: {
     flex: 1,
     justifyContent: JustifyContentProps.FLEXEND,
@@ -62,15 +64,15 @@ export const WorkFlowModalStyles = StyleSheet.create({
     borderRadius: 5,
     marginTop: 4,
   },
-  headertext: {
-    fontSize: FontsValues.lARGE,
+  headertext: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.lARGE, fontSize),
     letterSpacing: LettersSpacing.EMSMALLWide,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
     paddingTop: 10,
     paddingHorizontal: 10,
     textAlign: 'center',
-  },
+  }),
   pswdmodalView: {
     backgroundColor: Colors.white,
     height: 165,
@@ -128,60 +130,60 @@ export const WorkFlowModalStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'black',
   },
-  buttonText: {
-    fontSize: FontsValues.SEMISMALL,
+  buttonText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
     letterSpacing: LettersSpacing.EMWIDER,
-  },
-  buttonText2: {
-    fontSize: FontsValues.SEMISMALL,
+  }),
+  buttonText2: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
     letterSpacing: LettersSpacing.EMWIDER,
-  },
+  }),
   buttons: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
   },
   completeWoView: {paddingHorizontal: 15, marginTop: 6, borderColor: 'red'},
-  completeWoTxt: {
+  completeWoTxt: fontSize => ({
     textAlign: 'center',
-    fontSize: FontsValues.SEMILARGE,
+    fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
-  },
-  deleteWoTxt: {
+  }),
+  deleteWoTxt: fontSize => ({
     textAlign: 'center',
-    fontSize: FontsValues.MEDIUM,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
-  },
-  deletetagTxt: {
+  }),
+  deletetagTxt: fontSize => ({
     textAlign: 'center',
-    fontSize: FontsValues.MEDIUM,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: Colors.black3,
-  },
-  deleteWoTxtname: {
+  }),
+  deleteWoTxtname: fontSize => ({
     textAlign: 'center',
-    fontSize: FontsValues.MEDIUM,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.red,
     marginTop: 10,
-  },
-  deletetagname: {
+  }),
+  deletetagname: fontSize => ({
     textAlign: 'center',
-    fontSize: FontsValues.MEDIUM,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.red,
-  },
-  closeImg: {
-    height: 20,
-    width: 20,
+  }),
+  closeImg: iconSize => ({
+    height: increaseIconSize(20, iconSize),
+    width: increaseIconSize(20, iconSize),
     marginTop: 15,
     marginRight: 10,
-  },
+  }),
   txtView: {
     width: '95%',
     alignSelf: 'center',
@@ -192,15 +194,15 @@ export const WorkFlowModalStyles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.modalbgColor,
   },
-  headertextaddnote: {
-    fontSize: FontsValues.SEMIMEDIUM,
+  headertextaddnote: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     letterSpacing: LettersSpacing.EMSMALLWide,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
     // paddingTop: 10,
     paddingHorizontal: 10,
     textAlign: 'center',
-  },
+  }),
   addnotemodalView: isValid => ({
     backgroundColor: Colors.white,
     height: isValid ? 240 : 220,
@@ -250,12 +252,12 @@ export const WorkFlowModalStyles = StyleSheet.create({
     color: Colors.black3,
     letterSpacing: LettersSpacing.EMWIDER,
   },
-  addnotebuttonText2: {
-    fontSize: FontsValues.SEMISMALL,
+  addnotebuttonText2: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
     letterSpacing: LettersSpacing.EMWIDER,
-  },
+  }),
   addnotebuttons: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
@@ -293,12 +295,12 @@ export const WorkFlowModalStyles = StyleSheet.create({
     paddingHorizontal: 10,
     borderRadius: 5,
   },
-  closeImgaddnote: {
-    height: 20,
-    width: 20,
+  closeImgaddnote: iconSize => ({
+    height: increaseIconSize(20, iconSize),
+    width: increaseIconSize(20, iconSize),
     // marginTop: 10,
     marginRight: 15,
-  },
+  }),
   attachmediaIcons: {
     height: 30,
     width: 30,
@@ -320,17 +322,17 @@ export const WorkFlowModalStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
-  photovideoattachTxt: {
-    fontSize: FontsValues.SMALL,
+  photovideoattachTxt: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: Colors.black3,
-  },
-  recrdTxt: {
-    fontSize: FontsValues.SMALL,
+  }),
+  recrdTxt: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: Colors.black3,
     marginRight: 8,
-  },
+  }),
   smallModalView: {
     flexDirection: FlexProps.DIRECTIONROW,
     backgroundColor: Colors.white,
@@ -382,11 +384,11 @@ export const WorkFlowModalStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
   },
-  buttonTxt: {
+  buttonTxt: fontSize => ({
     color: Colors.white,
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-  },
+  }),
   AddCancelBtnView: {
     marginTop: 10,
     paddingHorizontal: 20,
@@ -414,11 +416,11 @@ export const WorkFlowModalStyles = StyleSheet.create({
     alignSelf: alignProps.SELFCENTER,
   },
   checkboxTop: {marginTop: 2},
-  flowname: {
-    fontSize: 16,
+  flowname: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     color: Colors.black3,
-  },
+  }),
   nameandcheckBoxView: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
@@ -448,12 +450,12 @@ export const WorkFlowModalStyles = StyleSheet.create({
   },
   searchIcon: {marginTop: 3, color: Colors.grey35},
   searchTxt: {marginLeft: 10, marginTop: 5},
-  noMatchesFoundText: {
+  noMatchesFoundText: fontSize => ({
     alignSelf: alignProps.ITEMSCENTER,
     marginTop: 20,
-    fontSize: 16,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     color: Colors.gray1,
-  },
+  }),
   headerModal: {
     flexDirection: FlexProps.DIRECTIONROW,
   },
@@ -497,11 +499,11 @@ export const WorkFlowModalStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEAROUND,
   },
-  imgStyle: {
-    width: 60,
-    height: 90,
+  imgStyle: iconSize => ({
+    width: increaseIconSize(60, iconSize),
+    height: increaseIconSize(90, iconSize),
     marginRight: 5,
-  },
+  }),
   firstView: {flex: 2},
   secondView: {flex: 1, marginTop: 8},
   imgMainView: {

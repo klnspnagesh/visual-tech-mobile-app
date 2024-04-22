@@ -10,7 +10,7 @@ import EquipmentLibraryStyles from './EquipmentLibraryStyles';
 import {useIsFocused} from '@react-navigation/native';
 import Strings from '../../../utils/Strings';
 import FileViewer from 'react-native-file-viewer';
-import {IconSizes, IconNames} from '../../../utils/Values';
+import {IconSizes, IconNames, increaseIconSize} from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import Loader from '../../../utils/Loader';
 import {getWorkorderAttachments} from '../../../services/WorkOrderService';
@@ -22,8 +22,11 @@ import {SubNavigation} from '../../../navigation/SubNavigation';
 import {getEquipmentLibrary} from '../../../services/WorkFlowService';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import RNFetchBlob from 'rn-fetch-blob';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 const EquipmentLibrary = ({route, navigation}) => {
+  const {fontSize, iconSize} = useFontSize();
+
   const isFocused = useIsFocused();
 
   const [pExpanded, setpExpanded] = React.useState(true);
@@ -264,9 +267,9 @@ const EquipmentLibrary = ({route, navigation}) => {
                   <View style={EquipmentLibraryStyles.iconTxt}>
                     <Image
                       source={require('../../../assets/Images/GalleryLib.png')}
-                      style={EquipmentLibraryStyles.forwardIcon}
+                      style={EquipmentLibraryStyles.forwardIcon(iconSize)}
                     />
-                    <Text style={EquipmentLibraryStyles.typeText}>
+                    <Text style={EquipmentLibraryStyles.typeText(fontSize)}>
                       {Strings.GALLERY}
                     </Text>
                   </View>
@@ -294,7 +297,9 @@ const EquipmentLibrary = ({route, navigation}) => {
                                     source={{
                                       uri: `data:${attachment?.file_type};base64,${attachment?.thumbnail}`,
                                     }}
-                                    style={Workorderstyles.mediaImageStyle}
+                                    style={Workorderstyles.mediaImageStyle(
+                                      iconSize,
+                                    )}
                                   />
                                 </View>
                               </TouchableOpacity>
@@ -375,9 +380,9 @@ const EquipmentLibrary = ({route, navigation}) => {
                   <View style={EquipmentLibraryStyles.iconTxt}>
                     <Image
                       source={require('../../../assets/Images/DocumentLib.png')}
-                      style={EquipmentLibraryStyles.forwardIcon}
+                      style={EquipmentLibraryStyles.forwardIcon(iconSize)}
                     />
-                    <Text style={EquipmentLibraryStyles.typeText}>
+                    <Text style={EquipmentLibraryStyles.typeText(fontSize)}>
                       {Strings.DOCUMENTS}
                     </Text>
                   </View>
@@ -400,7 +405,9 @@ const EquipmentLibrary = ({route, navigation}) => {
                                 <Image
                                   key={data.id}
                                   source={require('../../../assets/Images/pdfIcon.png')}
-                                  style={Workorderstyles.mediaImageStyle}
+                                  style={Workorderstyles.mediaImageStyle(
+                                    iconSize,
+                                  )}
                                 />
                               </TouchableOpacity>
                             )}
@@ -414,7 +421,9 @@ const EquipmentLibrary = ({route, navigation}) => {
                                 style={Workorderstyles.newView}>
                                 <Image
                                   source={require('../../../assets/Images/elipsehorizontal.png')}
-                                  style={Workorderstyles.mediaimgthreedots}
+                                  style={Workorderstyles.mediaimgthreedots(
+                                    iconSize,
+                                  )}
                                 />
                               </TouchableOpacity>
                             )}
@@ -438,7 +447,9 @@ const EquipmentLibrary = ({route, navigation}) => {
                                 onPress={() => NavigateToImage(it, index)}>
                                 <Image
                                   source={{uri: it.thumbnail}}
-                                  style={Workorderstyles.mediaImageStyle}
+                                  style={Workorderstyles.mediaImageStyle(
+                                    iconSize,
+                                  )}
                                 />
                               </TouchableOpacity>
                             </View>
@@ -452,7 +463,7 @@ const EquipmentLibrary = ({route, navigation}) => {
                         style={Workorderstyles.newView}>
                         <Icon
                           name="chevron-up-outline"
-                          size={IconSizes.MEDIUM}
+                          size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                           color={Colors.black2}
                           style={Workorderstyles.imgLstIcon}
                         />

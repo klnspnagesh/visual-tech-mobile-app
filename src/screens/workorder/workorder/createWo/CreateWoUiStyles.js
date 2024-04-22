@@ -11,6 +11,8 @@ import {
   ModalPositions,
   FontsValues,
   increaseFontSize,
+  increaseIconSize,
+  IconSizes,
 } from '../../../../utils/Values';
 import {Status, WINDOWHEIGHT, WINDOWWIDTH} from '../../../../utils/constants';
 
@@ -648,15 +650,15 @@ const CreateWoUiStyles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  custEquipNbrInput: {
+  custEquipNbrInput: fontSize => ({
     flex: 1,
-    fontSize: 14,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     letterSpacing: 0.5,
     height: 36,
     color: Colors.black,
     paddingVertical: 0,
-  },
+  }),
   descText: {
     flex: 1,
     fontSize: 14,
@@ -1252,7 +1254,10 @@ const CreateWoUiStyles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
-  infoImg: {height: 25, width: 25},
+  infoImg: iconSize => ({
+    height: increaseIconSize(IconSizes.LARGE, iconSize),
+    width: increaseIconSize(IconSizes.LARGE, iconSize),
+  }),
   iconImg: {
     marginTop: 3,
     // justifyContent: 'center',
@@ -1273,16 +1278,16 @@ const CreateWoUiStyles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  callImg: {
-    height: 20,
-    width: 20,
+  callImg: iconSize => ({
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
     marginRight: 9,
-  },
-  chatIcon: {
-    height: 24,
-    width: 24,
+  }),
+  chatIcon: iconSize => ({
+    height: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
+    width: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
     marginRight: 4,
-  },
+  }),
   quantityTextinput: {
     textAlign: alignProps.SELFCENTER,
     marginTop: 5,

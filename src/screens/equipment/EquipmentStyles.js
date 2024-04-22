@@ -11,6 +11,8 @@ import {
   FontWeight,
   ImageDimensions,
   RadiusValues,
+  increaseFontSize,
+  increaseIconSize,
 } from '../../utils/Values';
 
 export const EquipmentStyles = StyleSheet.create({
@@ -160,11 +162,11 @@ export const EquipmentStyles = StyleSheet.create({
     width: '100%',
   },
   collapseHeaderbgColor: {backgroundColor: Colors.bgColor},
-  noeqptTxt: {
+  noeqptTxt: fontSize => ({
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: FontsValues.SMALL,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-  },
+  }),
   eqptMainView: {
     marginTop: 5,
     flexDirection: FlexProps.DIRECTIONROW,
@@ -180,44 +182,44 @@ export const EquipmentStyles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 5,
   },
-  EqHeaderText: {
-    fontSize: 17,
+  EqHeaderText: fontSize => ({
+    fontSize: increaseFontSize(17, fontSize),
     color: 'black',
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-  },
+  }),
   eqCardRowView: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginTop: 4,
   },
   eqSnoView: {flexDirection: 'row'},
-  serNoText: {
-    fontSize: FontsValues.SMALL,
+  serNoText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     color: Colors.INBLACK,
-  },
-  serNoValText: {
-    fontSize: FontsValues.SMALL,
+  }),
+  serNoValText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     marginLeft: 5,
     letterSpacing: 1,
     width: 60,
-  },
+  }),
   modelView: {flexDirection: FlexProps.DIRECTIONROW, marginRight: 45},
-  modelText: {
-    fontSize: FontsValues.SMALL,
+  modelText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     color: Colors.INBLACK,
-  },
-  modelTextVal: {
-    fontSize: FontsValues.SMALL,
+  }),
+  modelTextVal: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     marginLeft: 5,
     letterSpacing: 1,
     color: 'gray',
     width: 60,
-  },
+  }),
   tagsBottomMargin: {marginTop: 7},
   imageIconView: {flexDirection: FlexProps.DIRECTIONROW},
   notes: {justifyContent: alignProps.ITEMSCENTER},
@@ -272,13 +274,21 @@ export const EquipmentStyles = StyleSheet.create({
     right: 6,
     top: -3,
   },
-  tagImgTxt: {
+  tagImgTxt: fontSize => ({
     color: Colors.white,
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: FontsValues.VERYSMALL,
-  },
-  addImgWhite: {height: 13, width: 13, marginLeft: 4},
-  memoImg: {height: 24, width: 24, marginRight: 5},
+    fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
+  }),
+  addImgWhite: iconSize => ({
+    height: increaseIconSize(13, iconSize),
+    width: increaseIconSize(13, iconSize),
+    marginLeft: 4,
+  }),
+  memoImg: iconSize => ({
+    height: increaseIconSize(24, iconSize),
+    width: increaseIconSize(24, iconSize),
+    marginRight: 5,
+  }),
   imgStyle: {
     height: ImageDimensions.HEIGHT,
     width: ImageDimensions.WIDTH,

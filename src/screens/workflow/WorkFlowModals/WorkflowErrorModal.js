@@ -14,9 +14,14 @@ import Colors from '../../../utils/Colors';
 import {
   AttachmentDimensions,
   FontsFamily,
+  FontsValues,
+  IconSizes,
   ModalPositions,
+  increaseFontSize,
+  increaseIconSize,
 } from '../../../utils/Values';
 import {WINDOWWIDTH} from '../../../utils/constants';
+import {useFontSize} from '../../../components/FontSizeContext';
 const ForwardImg = '../../../assets/Images/close.png';
 
 const WorkflowErrorModal = ({
@@ -24,6 +29,7 @@ const WorkflowErrorModal = ({
   handleAddWorkFlowCloseModal,
   requiredSteps,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
   return (
     <View>
       <Modal
@@ -41,14 +47,14 @@ const WorkflowErrorModal = ({
                 <View>
                   <View>
                     <View style={styles.mainHeaderView}>
-                      <Text style={styles.mainHeaderText}>
+                      <Text style={styles.mainHeaderText(fontSize)}>
                         Please complete below workflows steps.
                       </Text>
                       <TouchableOpacity onPress={handleAddWorkFlowModal}>
                         <Image
                           source={require(ForwardImg)}
                           resizeMode={AttachmentDimensions.RESIZEMODE}
-                          style={styles.ForwardIconStyle}
+                          style={styles.ForwardIconStyle(iconSize)}
                         />
                       </TouchableOpacity>
                     </View>
@@ -63,17 +69,21 @@ const WorkflowErrorModal = ({
                                   <View
                                     key={workflow.work_order_workflow_id}
                                     style={styles.workFlowTitle}>
-                                    <Text style={styles.workFlowText}>
+                                    <Text style={styles.workFlowText(fontSize)}>
                                       {workflow?.workflow_name} :
                                     </Text>
 
                                     <View style={styles.stepView}>
                                       {workflow?.stepsMissing.map(item => (
                                         <View style={styles.stepSubView}>
-                                          <Text style={styles.stepText}>
+                                          <Text
+                                            style={styles.stepText(fontSize)}>
                                             Step :
                                           </Text>
-                                          <Text style={styles.itemTextStyle}>
+                                          <Text
+                                            style={styles.itemTextStyle(
+                                              fontSize,
+                                            )}>
                                             {item}
                                           </Text>
                                           <View style={styles.stepBottomView} />
@@ -105,20 +115,20 @@ export default WorkflowErrorModal;
 const styles = StyleSheet.create({
   workFlowBottomView: {marginBottom: 20},
   stepBottomView: {marginTop: 4},
-  stepText: {
+  stepText: fontSize => ({
     color: 'black',
-    fontSize: 15,
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-  },
+  }),
   stepSubView: {flexDirection: 'row'},
   stepView: {flexDirection: 'column'},
-  workFlowText: {
+  workFlowText: fontSize => ({
     color: 'black',
-    fontSize: 15,
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     marginTop: 10,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     textDecorationLine: 'underline',
-  },
+  }),
   workFlowTitle: {
     flex: 1,
     borderWidth: 1,
@@ -139,11 +149,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  mainHeaderText: {
+  mainHeaderText: fontSize => ({
     color: 'black',
-    fontSize: 16,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-  },
+  }),
   mainHeaderView: {
     paddingHorizontal: 10,
     marginTop: 7,
@@ -151,5 +161,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   itemTextStyle: {paddingHorizontal: 6, color: 'black', marginTop: 2},
-  ForwardIconStyle: {height: 18, width: 18, marginTop: 3},
+  ForwardIconStyle: iconSize => ({
+    height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+    width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+    marginTop: 3,
+  }),
 });

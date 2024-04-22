@@ -16,9 +16,11 @@ import Colors from '../../../utils/Colors';
 import {deleteWorkflowNoteByIdsInLocal} from '../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import NetInfo from '@react-native-community/netinfo';
 import {deleteWorkflowNoteInLocal} from '../../../sqlDatabase/LocalDbComponents/NotesRepository';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
   const [internetConnection, setinternetConnection] = React.useState(true);
+  const {fontSize, iconSize} = useFontSize();
 
   NetInfo.fetch().then(state => {
     // setConnectionStatus(state.type);
@@ -94,14 +96,14 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
           <TouchableWithoutFeedback style={WorkFlowModalStyles.pswdmodalView}>
             <View style={WorkFlowModalStyles.DelTAGmodalView}>
               <View style={WorkFlowModalStyles.completeWoView}>
-                <Text style={WorkFlowModalStyles.deletetagTxt}>
+                <Text style={WorkFlowModalStyles.deletetagTxt(fontSize)}>
                   {Strings.DELETEDESC}
                 </Text>
                 <View>
                   <Text style={WorkFlowModalStyles.deletetagname}>
                     <Text
                       numberOfLines={2}
-                      style={NoteDelete2Styles.custdescTxtStyle}>
+                      style={NoteDelete2Styles.custdescTxtStyle(fontSize)}>
                       {'    ' + props.content}
                     </Text>
                     <Text style={{color: Colors.red}}> ?</Text>
@@ -113,7 +115,7 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
                   <CustomButton
                     btnStyle={WorkFlowModalStyles.customButton2}
                     text={Strings.DELETION}
-                    textStyle={WorkFlowModalStyles.buttonText2}
+                    textStyle={WorkFlowModalStyles.buttonText2(fontSize)}
                     onClick={() =>
                       decisionMaking(
                         props?.noteId,
@@ -126,7 +128,7 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
                   <CustomButton
                     btnStyle={WorkFlowModalStyles.customButton}
                     text={Strings.CANCEL}
-                    textStyle={WorkFlowModalStyles.buttonText}
+                    textStyle={WorkFlowModalStyles.buttonText(fontSize)}
                     onClick={props.props}
                     // onClick={handleDeleteTagModal}
                   />

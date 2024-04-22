@@ -8,6 +8,7 @@ import {FlexProps, IconSizes, YEARMONTHDATE} from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 import {WorkFlowStyles} from './WorkFlowStyles';
+import {useFontSize} from '../../components/FontSizeContext';
 
 const StepNotes = ({
   item,
@@ -19,6 +20,7 @@ const StepNotes = ({
   id,
   when,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
   const [sItem, setItem] = useState(item);
   const [notesViewExpanded, setNotesViewExpanded] = useState(true);
   const [notesHistoryModalVisible, setNotesHistoryModalVisible] =
@@ -50,7 +52,7 @@ const StepNotes = ({
         ]}>
         <View>
           <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
-            <Text style={WorkFlowStyles.StepNOTESTEXT}>Notes :</Text>
+            <Text style={WorkFlowStyles.StepNOTESTEXT(fontSize)}>Notes :</Text>
             {/* {notesViewExpanded === true ? (
               <TouchableOpacity
                 onPress={() => setNotesViewExpanded(!notesViewExpanded)}>
@@ -186,11 +188,11 @@ const StepNotes = ({
           <View>
             <View>
               {item?.content ? (
-                <Text style={WoDetailsStyles.NotesDetailTextView}>
+                <Text style={WoDetailsStyles.NotesDetailTextView(fontSize)}>
                   {item?.content}
                 </Text>
               ) : (
-                <Text style={WoDetailsStyles.NotesDetailTextView}>
+                <Text style={WoDetailsStyles.NotesDetailTextView(fontSize)}>
                   {item?.notes}
                 </Text>
               )}

@@ -39,9 +39,11 @@ import {
   FontsFamily,
   JustifyContentProps,
   alignProps,
+  increaseFontSize,
 } from '../../utils/Values';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {localdbAllCustomers} from '../../sqlDatabase/LocalDbComponents/DbAllCustomers';
+import {useFontSize} from '../../components/FontSizeContext';
 
 const EnterPin = ({navigation, route}) => {
   const {
@@ -51,6 +53,7 @@ const EnterPin = ({navigation, route}) => {
     handleUsePasswordLogin,
     handleUsePasswordLoginHide,
   } = UseAppContext();
+  const {fontSize} = useFontSize();
   const [storedUser, setStoredUser] = React.useState('');
   const [storedPswd, setStoredPswd] = React.useState('');
   const [attempts, setAttempts] = React.useState(1);
@@ -351,7 +354,9 @@ const EnterPin = ({navigation, route}) => {
         />
 
         <View style={isLandscape ? styles.ServiceLandScape : styles.Service}>
-          <Text style={styles.COPYRIGHT_TEXT}>{Strings.COPYRIGHT}</Text>
+          <Text style={styles.COPYRIGHT_TEXT(fontSize)}>
+            {Strings.COPYRIGHT}
+          </Text>
         </View>
       </View>
     </ScrollView>
@@ -462,11 +467,11 @@ const styles = StyleSheet.create({
     bottom: '1%',
   },
 
-  COPYRIGHT_TEXT: {
+  COPYRIGHT_TEXT: fontSize => ({
     textAlign: alignProps.ITEMSCENTER,
     alignItems: alignProps.ITEMSCENTER,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontStyle: FontStyle.NORMAL,
+    fontStyle: increaseFontSize(FontStyle.NORMAL, fontSize),
     color: Colors.grey12,
-  },
+  }),
 });

@@ -9,6 +9,7 @@ import {
   ModalPositions,
   IconSizes,
   IconNames,
+  increaseIconSize,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {WINDOWWIDTH} from '../../../utils/constants';
@@ -30,6 +31,7 @@ import {
   originalVideoCompressFun,
 } from '../../../components/organisms/CompressFunction';
 import moment from 'moment';
+import {useFontSize} from '../../../components/FontSizeContext';
 // import RNFetchBlob from 'rn-fetch-blob';
 // import {compressImagefun} from '../../../components/organisms/CompressFunction';
 // import Loginstyles from '../../login/LoginStyles';
@@ -46,7 +48,7 @@ const AttachPickerModal = ({
   handleVideoPageNavigation,
 }) => {
   const {sono, custNo} = route.params;
-
+  const {fontSize, iconSize} = useFontSize();
   const [selectedDocument] = React.useState({});
   const [loading, setLoading] = React.useState(false);
 
@@ -209,11 +211,13 @@ const AttachPickerModal = ({
                       <View style={styles.viewStyles}>
                         <Icon
                           name={IconNames.CAMERA}
-                          size={IconSizes.LARGE}
+                          size={increaseIconSize(IconSizes.LARGE, iconSize)}
                           style={{color: Colors.white}}
                         />
                       </View>
-                      <Text style={styles.txtStyles}>{Strings.CAMERA}</Text>
+                      <Text style={styles.txtStyles(fontSize)}>
+                        {Strings.CAMERA}
+                      </Text>
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity
@@ -223,10 +227,12 @@ const AttachPickerModal = ({
                         <Icon
                           name={IconNames.YOUTUBE}
                           color={Colors.PICKERVIDEO}
-                          size={IconSizes.MEDIUM}
+                          size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                         />
                       </View>
-                      <Text style={styles.txtStyles}>{Strings.VIDEO}</Text>
+                      <Text style={styles.txtStyles(fontSize)}>
+                        {Strings.VIDEO}
+                      </Text>
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity
@@ -235,11 +241,13 @@ const AttachPickerModal = ({
                       <View style={styles.viewStyles}>
                         <Icon
                           name={IconNames.DOCUMENT}
-                          size={IconSizes.LARGE}
+                          size={increaseIconSize(IconSizes.LARGE, iconSize)}
                           style={{color: Colors.white}}
                         />
                       </View>
-                      <Text style={styles.txtStyles}>{Strings.GALLERY}</Text>
+                      <Text style={styles.txtStyles(fontSize)}>
+                        {Strings.GALLERY}
+                      </Text>
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity
@@ -248,11 +256,13 @@ const AttachPickerModal = ({
                       <View style={styles.viewStyles}>
                         <Icon
                           name={IconNames.MUSICALNOTE}
-                          size={IconSizes.LARGE}
+                          size={increaseIconSize(IconSizes.LARGE, iconSize)}
                           style={{color: Colors.white}}
                         />
                       </View>
-                      <Text style={styles.txtStyles}>{Strings.AUDIO}</Text>
+                      <Text style={styles.txtStyles(fontSize)}>
+                        {Strings.AUDIO}
+                      </Text>
                     </View>
                   </TouchableOpacity>
                 </View>
@@ -320,7 +330,10 @@ const styles = StyleSheet.create({
     borderRadius: 25,
     marginLeft: 20,
   },
-  txtStyles: {color: Colors.white, textAlign: alignProps.ITEMSCENTER},
+  txtStyles: fontSize => ({
+    color: Colors.white,
+    textAlign: alignProps.ITEMSCENTER,
+  }),
   lstTxtStyle: {
     color: Colors.white,
     textAlign: alignProps.ITEMSCENTER,

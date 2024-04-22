@@ -8,6 +8,9 @@ import {
   paddingValues,
   JustifyContentProps,
   FlexProps,
+  IconSizes,
+  increaseIconSize,
+  increaseFontSize,
 } from '../../../../utils/Values';
 
 export const CustomerModalStyles = StyleSheet.create({
@@ -69,35 +72,35 @@ export const CustomerModalStyles = StyleSheet.create({
     bottom: 10,
     marginBottom: 10,
   },
-  ImageGallerytxt: {
+  ImageGallerytxt: fontSize => ({
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SEMIMEDIUM,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     marginLeft: 5,
     marginTop: 5,
-  },
-  closeIcon: {
-    height: 24,
-    width: 24,
+  }),
+  closeIcon: iconSize => ({
+    height: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
+    width: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
     position: 'absolute',
     right: -35,
-  },
-  closestepsIcon: {
-    height: 24,
-    width: 24,
+  }),
+  closestepsIcon: iconSize => ({
+    height: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
+    width: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
     // marginTop: 8,
     position: 'absolute',
     right: -40,
-  },
+  }),
   locationIcon: {
     height: 15,
     width: 15,
   },
-  custImage: {
-    height: 30,
-    width: 30,
+  custImage: iconSize => ({
+    height: increaseIconSize(IconSizes.SIZE30, iconSize),
+    width: increaseIconSize(IconSizes.SIZE30, iconSize),
     marginTop: 2,
-  },
+  }),
   footerView: {
     width: '100%',
     height: 50,

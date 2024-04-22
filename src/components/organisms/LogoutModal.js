@@ -16,6 +16,7 @@ import {
   JustifyContentProps,
   LettersSpacing,
   alignProps,
+  increaseFontSize,
   paddingValues,
 } from '../../utils/Values';
 import CustomText from '../atoms/CustomText';
@@ -30,8 +31,10 @@ import {
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
 import {ENTERPIN} from '../../utils/constants';
+import {useFontSize} from '../FontSizeContext';
 
 const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
+  const {fontSize, iconSize} = useFontSize();
   const state = UseAppContext();
   const {
     handleCloseLogoutModal,
@@ -58,9 +61,7 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
     } else {
       db.transaction(tx => {
         dropqueries.forEach(query => {
-          tx.executeSql(query, [], (_, resultSet) => {
-           
-          });
+          tx.executeSql(query, [], (_, resultSet) => {});
         });
       });
       LogoutNavigation({
@@ -94,14 +95,14 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
               <View style={styles.pswdmodalView}>
                 <View>
                   <CustomText
-                    txtStyle={styles.headertextLogout}
+                    txtStyle={styles.headertextLogout(fontSize)}
                     text={Strings.LOGOUT}
                   />
                 </View>
 
                 <View style={styles.logoutView}>
                   <CustomText
-                    txtStyle={styles.SubtitleLogout}
+                    txtStyle={styles.SubtitleLogout(fontSize)}
                     text={Strings.SUBTITLELOGOUT}
                   />
                 </View>
@@ -112,7 +113,7 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
                       handleCloseLogoutModal();
                     }}
                     style={styles.CancelView}>
-                    <Text style={styles.ConformCancelText}>
+                    <Text style={styles.ConformCancelText(fontSize)}>
                       {Strings.CANCEL}
                     </Text>
                   </TouchableOpacity>
@@ -126,7 +127,7 @@ const LogoutModal = ({handlePswdModal, handleModal, navigation, when}) => {
                       );
                     }}
                     style={styles.ConformView}>
-                    <Text style={styles.ConformCancelText}>
+                    <Text style={styles.ConformCancelText(fontSize)}>
                       {Strings.CONFIRM}
                     </Text>
                   </TouchableOpacity>
@@ -151,34 +152,28 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.modalbgColor,
   },
 
-  headertextLogout: {
-    fontSize: FontsValues.MEDIUM,
+  headertextLogout: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     letterSpacing: LettersSpacing.EMSMALLWide,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
     marginTop: 10,
     textAlign: alignProps.ITEMSCENTER,
-  },
+  }),
 
-  SubtitleLogout: {
-    fontSize: FontsValues.SMALLMEDIUM,
+  SubtitleLogout: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
     letterSpacing: LettersSpacing.EMSMALLWide,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: Colors.gray1,
     textAlign: alignProps.ITEMSCENTER,
-  },
+  }),
 
   pswdmodalView: {
     backgroundColor: Colors.white,
     height: '17%',
     width: ChangePswdModal.WIDTH,
     borderRadius: 15,
-  },
-  textdesc: {
-    fontSize: FontsValues.SEMISMALL,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    color: Colors.black3,
   },
   viewTxt: {
     padding: paddingValues.PADDING_10,
@@ -229,9 +224,9 @@ const styles = StyleSheet.create({
     padding: 10,
   },
 
-  ConformCancelText: {
+  ConformCancelText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: 17,
-  },
+    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
+  }),
 });

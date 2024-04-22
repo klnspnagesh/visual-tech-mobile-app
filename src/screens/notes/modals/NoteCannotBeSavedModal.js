@@ -14,12 +14,15 @@ import {
   ModalPositions,
   IconSizes,
   AttachmentDimensions,
+  increaseIconSize,
 } from '../../../utils/Values';
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
 import {StatusChangeAlertStyles} from '../../workorder/modals/customermodal/StatusChangeAlertStyles';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 const NoteCannotBeSavedModal = ({...props}) => {
+  const {fontSize, iconSize} = useFontSize();
   return (
     <View>
       <Modal
@@ -36,14 +39,19 @@ const NoteCannotBeSavedModal = ({...props}) => {
                 <View style={NoteCannotBeSavedModalStyles.ImageGalleryView}>
                   <View style={NoteCannotBeSavedModalStyles.fisrtView}>
                     <CustomText
-                      txtStyle={NoteCannotBeSavedModalStyles.ImageGallerytxt}
+                      txtStyle={NoteCannotBeSavedModalStyles.ImageGallerytxt(
+                        fontSize,
+                      )}
                       text={Strings.NOTECANNOTBESAVED}
                     />
                     <TouchableOpacity onPress={props.props}>
                       <View>
                         <Image
                           source={require('../../../assets/Images/CloseOverlay.png')}
-                          style={{height: 20, width: 20}}
+                          style={{
+                            height: increaseIconSize(20, iconSize),
+                            width: increaseIconSize(20, iconSize),
+                          }}
                         />
                       </View>
                     </TouchableOpacity>
@@ -53,17 +61,23 @@ const NoteCannotBeSavedModal = ({...props}) => {
                 <View>
                   <Text
                     numberOfLines={1}
-                    style={NoteCannotBeSavedModalStyles.custdescTxtStyle}>
+                    style={NoteCannotBeSavedModalStyles.custdescTxtStyle(
+                      fontSize,
+                    )}>
                     {Strings.NOTECONNOTBESAVEDDESC1}
                   </Text>
                   <Text
                     numberOfLines={1}
-                    style={NoteCannotBeSavedModalStyles.custdescTxtStyle2}>
+                    style={NoteCannotBeSavedModalStyles.custdescTxtStyle2(
+                      fontSize,
+                    )}>
                     {Strings.NOTECONNOTBESAVEDDESC2}
                   </Text>
                   <Text
                     numberOfLines={1}
-                    style={NoteCannotBeSavedModalStyles.custdescTxtStyle3}>
+                    style={NoteCannotBeSavedModalStyles.custdescTxtStyle3(
+                      fontSize,
+                    )}>
                     {Strings.NOTECONNOTBESAVEDDESC3}
                   </Text>
                 </View>
@@ -75,14 +89,14 @@ const NoteCannotBeSavedModal = ({...props}) => {
                         <View
                           style={NoteCannotBeSavedModalStyles.buttonDiscard}>
                           <Text
-                            style={
-                              NoteCannotBeSavedModalStyles.buttonDiscardText
-                            }>
+                            style={NoteCannotBeSavedModalStyles.buttonDiscardText(
+                              fontSize,
+                            )}>
                             {Strings.DISCARD}
                           </Text>
                           <Icon
                             name={IconNames.TRASH}
-                            size={IconSizes.SMALL}
+                            size={increaseIconSize(IconSizes.SMALL, iconSize)}
                             style={NoteCannotBeSavedModalStyles.icon2}
                           />
                         </View>
@@ -90,14 +104,14 @@ const NoteCannotBeSavedModal = ({...props}) => {
                       <TouchableOpacity onPress={props.props}>
                         <View style={NoteCannotBeSavedModalStyles.buttonReturn}>
                           <Text
-                            style={
-                              NoteCannotBeSavedModalStyles.buttonReturnText
-                            }>
+                            style={NoteCannotBeSavedModalStyles.buttonReturnText(
+                              fontSize,
+                            )}>
                             {Strings.RETURNTONOTE}
                           </Text>
                           <Icon
                             name={IconNames.PENCIL}
-                            size={IconSizes.SMALL2}
+                            size={increaseIconSize(IconSizes.SMALL2, iconSize)}
                             style={NoteCannotBeSavedModalStyles.icon1}
                           />
                         </View>

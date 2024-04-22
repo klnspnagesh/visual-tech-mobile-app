@@ -1,5 +1,15 @@
 import {StyleSheet} from 'react-native';
-import {FontsFamily, FontsValues, CustModal, FlexProps, alignProps, SearchDimensions,JustifyContentProps} from '../../../utils/Values';
+import {
+  FontsFamily,
+  FontsValues,
+  CustModal,
+  FlexProps,
+  alignProps,
+  SearchDimensions,
+  JustifyContentProps,
+  increaseFontSize,
+  increaseIconSize,
+} from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {COM_TAB} from '../../../utils/constants';
 
@@ -19,27 +29,30 @@ export const CommunicationRenderItemStyle = StyleSheet.create({
     justifyContent: alignProps.SPACEBETWEEN,
     alignItems: alignProps.ITEMSCENTER,
   },
-  authorText: {
+  authorText: fontSize => ({
     marginLeft: 5,
-    fontSize: FontsValues.SEMISMALL,
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     color: Colors.details,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-  },
-  authorTextWidth:{
+  }),
+  authorTextWidth: {
     width: SearchDimensions.WIDTH60,
   },
   margView: {marginTop: 2},
-  secRowAlign: {flexDirection: FlexProps.DIRECTIONROW, alignItems: alignProps.ITEMSCENTER},
-  convDateText: {
-    fontSize: FontsValues.SMALL,
+  secRowAlign: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  convDateText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.details,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-  },
-  conversationName: {
-    fontSize: FontsValues.SMALL,
+  }),
+  conversationName: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-  },
+  }),
   rowAlign: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.FLEXSTART,
@@ -52,7 +65,7 @@ export const CommunicationRenderItemStyle = StyleSheet.create({
     width: SearchDimensions.WIDTH98,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.SPACEBETWEEN,
-    marginLeft:10,
+    marginLeft: 10,
   },
   converstaionAlignVIew: {
     alignSelf: alignProps.ITEMSCENTER,
@@ -70,7 +83,7 @@ export const CommunicationRenderItemStyle = StyleSheet.create({
     width: CustModal.CALLCHATLOCHEIGHT,
     borderBottomWidth: 1,
     borderColor: Colors.gray4,
-    paddingBottom:8,
+    paddingBottom: 8,
   },
   coversationCardView: page => ({
     marginBottom: 10,
@@ -82,16 +95,19 @@ export const CommunicationRenderItemStyle = StyleSheet.create({
     /** below line is useful for another functionality dont remove it */
     // page === COM_TAB ? (windowWidth * 95) / 100 : windowWidth,
   }),
-  userIconStyle: {width: 35, height: 35},
-  smallIconStyle: {width: 8, height: 10},
+  userIconStyle: iconSize => ({
+    width: increaseIconSize(35, iconSize),
+    height: increaseIconSize(35, iconSize),
+  }),
+  smallIconStyle: iconSize => ({
+    width: increaseIconSize(8, iconSize),
+    height: increaseIconSize(10, iconSize),
+  }),
 
-  lastMessageStyle:{
-    display:'flex',
-    justifyContent:JustifyContentProps.CONTENTCENTER,
-    flexDirection:FlexProps.DIRECTIONROW,
-    alignItems:alignProps.ITEMSCENTER
-  }
-
- 
-
+  lastMessageStyle: {
+    display: 'flex',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
+  },
 });

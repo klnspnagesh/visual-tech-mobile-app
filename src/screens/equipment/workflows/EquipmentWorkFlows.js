@@ -458,7 +458,7 @@ const EquipmentWorkFlows = ({
                       </View>
 
                       <View>
-                        <Text style={styles.dateView}>
+                        <Text style={styles.dateView(fontSize)}>
                           {moment(it.created_date).format(
                             'h:mm A [on] MM/DD/YY',
                           )}
@@ -603,9 +603,9 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     marginRight: 5,
   },
-  dateView: {
-    fontSize: 12,
+  dateView: fontSize => ({
+    fontSize: increaseFontSize(12, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     marginTop: 2,
-  },
+  }),
 });

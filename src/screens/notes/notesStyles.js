@@ -11,6 +11,7 @@ import {
   FlexProps,
   FontWeight,
   WINDOWWIDTH,
+  increaseFontSize,
 } from '../../utils/Values';
 
 const NotesStyles = StyleSheet.create({
@@ -312,7 +313,7 @@ const NotesStyles = StyleSheet.create({
     // justifyContent: 'space-',
     alignItems: alignProps.ITEMSCENTER,
   },
-  noteTitleView: {
+  noteTitleView: fontSize => ({
     textAlign: alignProps.ITEMSCENTER,
     height: 35,
     width: 200,
@@ -322,7 +323,7 @@ const NotesStyles = StyleSheet.create({
     marginEnd: 50,
     marginStart: 50,
     borderColor: Colors.grey35,
-  },
+  }),
   descriptionView2: {
     flex: 1,
     backgroundColor: Colors.searchbgColor,
@@ -410,11 +411,11 @@ const NotesStyles = StyleSheet.create({
     borderBottomWidth: 2,
     width: WINDOWWIDTH,
   },
-  jobStatusStyle: {
+  jobStatusStyle: fontSize => ({
     alignSelf: alignProps.FLEXEND,
     marginRight: 1,
     // marginTop: 8,
-  },
+  }),
   custName: {
     fontSize: FontsValues.MEDIUM,
     fontFamily: FontsFamily.SOFIAPROBOLD,
@@ -457,11 +458,11 @@ const NotesStyles = StyleSheet.create({
   iconViewTopMargin: {marginRight: 10, marginTop: 4},
 
   searchTop2: {marginTop: 15},
-  headerText: {
+  headerText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.MEDIUM,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.black,
-  },
+  }),
   viewNoteBouttom: {
     borderBottomColor: Colors.grey45,
     borderBottomWidth: 1,

@@ -12,6 +12,8 @@ import {
   ModalPositions,
   JustifyContentProps,
   FontWeight,
+  increaseFontSize,
+  increaseIconSize,
 } from '../../../utils/Values';
 import {WINDOWWIDTH} from '../../../utils/constants';
 
@@ -67,14 +69,14 @@ export const NoteDeleteStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.SPACEBETWEEN,
   },
-  custdescTxtStyle: {
+  custdescTxtStyle: fontSize => ({
     letterSpacing: LettersSpacing.NORMAL,
     paddingHorizontal: paddingValues.PADDING_10,
     marginTop: 10,
     color: Colors.black3,
-    fontSize: FontsValues.SMALL,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROREGULAR,
-  },
+  }),
   ImageGallerytxt: {
     paddingHorizontal: paddingValues.PADDING_5,
     color: Colors.black3,
@@ -83,12 +85,12 @@ export const NoteDeleteStyles = StyleSheet.create({
     marginTop: 10,
     marginLeft: 5,
   },
-  ImageGallerytxt3: {
+  ImageGallerytxt3: fontSize => ({
     color: Colors.black3,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: increaseFontSize(FontsFamily.SOFIAPROBOLD, fontSize),
     fontSize: FontsValues.MEDIUM,
     textAlign: alignProps.ITEMSCENTER,
-  },
+  }),
   closeIcon: {
     height: 20,
     width: 20,
@@ -171,14 +173,14 @@ export const NoteDeleteStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.modalbgColor,
   },
-  headertext: {
-    fontSize: FontsValues.SEMIMEDIUM,
+  headertext: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     letterSpacing: LettersSpacing.EMSMALLWide,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
     paddingTop: paddingValues.PADDING_10,
     paddingHorizontal: 20,
-  },
+  }),
   headertextnotes: {
     fontSize: FontsValues.SEMIMEDIUM,
     letterSpacing: LettersSpacing.EMSMALLWide,
@@ -229,12 +231,12 @@ export const NoteDeleteStyles = StyleSheet.create({
     marginTop: 12,
     marginRight: 10,
   },
-  img2: {
-    height: ImageDimensions.HEIGHTSALL,
-    width: ImageDimensions.WIDTHSMALL,
+  img2: iconSize => ({
+    height: increaseIconSize(ImageDimensions.HEIGHTSALL, iconSize),
+    width: increaseIconSize(ImageDimensions.WIDTHSMALL, iconSize),
     marginTop: 12,
     marginRight: 20,
-  },
+  }),
   close: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.SPACEBETWEEN,
@@ -374,14 +376,14 @@ export const NoteDeleteStyles = StyleSheet.create({
     backgroundColor: Colors.inptContainerColor,
     borderRadius: 5,
   },
-  button1Text: {
+  button1Text: fontSize => ({
     color: Colors.INBLACK,
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: 18,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     fontWeight: FontWeight.BOLD,
     marginTop: 8,
     borderRadius: 5,
-  },
+  }),
   button2View: {
     height: 40,
     width: (windowWidth * 40) / 100,
@@ -395,13 +397,13 @@ export const NoteDeleteStyles = StyleSheet.create({
     borderRadius: 5,
     marginBottom: 5,
   },
-  button2Text: {
+  button2Text: fontSize => ({
     color: Colors.INWHITE,
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: 18,
+    fontSize: increaseFontSize(18, fontSize),
     fontWeight: FontWeight.BOLD,
     marginTop: 8,
-  },
+  }),
   button4Text: {marginTop: 30},
   textViewAlert: {
     justifyContent: JustifyContentProps.CONTENTCENTER,

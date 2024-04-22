@@ -13,11 +13,14 @@ import {CustomerModalStyles} from '../workorder/modals/customermodal/CustomerMod
 import {
   AttachmentDimensions,
   FontsFamily,
+  FontsValues,
   ModalPositions,
+  increaseFontSize,
 } from '../../utils/Values';
 import CustomText from '../../components/atoms/CustomText';
 import Strings from '../../utils/Strings';
 import {BOTTOM_TAB_NAVIGATION} from '../../utils/constants';
+import {useFontSize} from '../../components/FontSizeContext';
 const CustomerImg = '../../assets/Images/customerImg.png';
 const Close = '../../assets/Images/CloseOverlay.png';
 const CallImg = '../../assets/Images/FocussedCall.png';
@@ -25,6 +28,7 @@ const ChatImg = '../../assets/Images/FocussedChat.png';
 const logout = '../../assets/Images/logout.png';
 
 const TechnicianModal = ({...props}) => {
+  const {fontSize, iconSize} = useFontSize();
   const navigation = useNavigation();
   return (
     <View>
@@ -45,10 +49,10 @@ const TechnicianModal = ({...props}) => {
                       <Image
                         source={require(CustomerImg)}
                         resizeMode={AttachmentDimensions.RESIZEMODE}
-                        style={CustomerModalStyles.custImage}
+                        style={CustomerModalStyles.custImage(iconSize)}
                       />
                       <CustomText
-                        txtStyle={CustomerModalStyles.ImageGallerytxt}
+                        txtStyle={CustomerModalStyles.ImageGallerytxt(fontSize)}
                         text={props.technicianName}
                       />
                     </View>
@@ -58,7 +62,7 @@ const TechnicianModal = ({...props}) => {
                         <Image
                           source={require(Close)}
                           resizeMode={AttachmentDimensions.RESIZEMODE}
-                          style={CustomerModalStyles.closeIcon}
+                          style={CustomerModalStyles.closeIcon(iconSize)}
                         />
                       </TouchableOpacity>
                     </View>
@@ -101,7 +105,10 @@ const TechnicianModal = ({...props}) => {
                           <Text
                             style={{
                               textAlign: 'center',
-                              fontSize: 14,
+                              fontSize: increaseFontSize(
+                                FontsValues.SMALL,
+                                fontSize,
+                              ),
                               fontFamily: FontsFamily.SOFIAPROMEDIUM,
                             }}>
                             call
@@ -135,7 +142,10 @@ const TechnicianModal = ({...props}) => {
                           <Text
                             style={{
                               textAlign: 'center',
-                              fontSize: 14,
+                              fontSize: increaseFontSize(
+                                FontsValues.SMALL,
+                                fontSize,
+                              ),
                               fontFamily: FontsFamily.SOFIAPROMEDIUM,
                             }}>
                             Message
@@ -172,7 +182,10 @@ const TechnicianModal = ({...props}) => {
                           <Text
                             style={{
                               textAlign: 'center',
-                              fontSize: 14,
+                              fontSize: increaseFontSize(
+                                FontsValues.SMALL,
+                                fontSize,
+                              ),
                               fontFamily: FontsFamily.SOFIAPROMEDIUM,
                             }}>
                             Remove From Wo

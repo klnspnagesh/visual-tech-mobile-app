@@ -11,7 +11,11 @@ import Strings from '../../../utils/Strings';
 import CustomText from '../../../components/atoms/CustomText';
 // import CustomTextInput from '../../../components/molecules/CustomTextInput';
 import {WorkFlowModalStyles} from './WorkFlowModalStyles';
-import {IconSizes, ModalPositions} from '../../../utils/Values';
+import {
+  IconSizes,
+  ModalPositions,
+  increaseIconSize,
+} from '../../../utils/Values';
 import RNFS from 'react-native-fs';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {addWorkFlowNotesAsync} from '../../../services/NotesService';
@@ -22,6 +26,7 @@ import Loader from '../../../utils/Loader';
 import Icon from 'react-native-vector-icons/Ionicons';
 import AttachPickerModal from './AttachPickerModal';
 import {WoListImageModal} from '../../workorder/modals/wolistimagemodal/WoListImageModal';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 const AttachMediaModal = ({
   handleAttachMediaModal,
@@ -39,6 +44,7 @@ const AttachMediaModal = ({
   handlenoteimg,
   action,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
   const {sono, custNo} = route.params;
   const workordStepId = Item.workorder_step_id;
   const workordworkFlowId = Item.work_order_workflow_id;
@@ -216,13 +222,13 @@ const AttachMediaModal = ({
               <View style={WorkFlowModalStyles.attachmediamodalView}>
                 <View style={WorkFlowModalStyles.txtView}>
                   <CustomText
-                    txtStyle={WorkFlowModalStyles.headertextaddnote}
+                    txtStyle={WorkFlowModalStyles.headertextaddnote(fontSize)}
                     text={Strings.ATTACHMEDIAANDNOTE}
                   />
                   <TouchableOpacity onPress={handleAttachMediaModal}>
                     <Image
                       source={require('../../../assets/Images/close.png')}
-                      style={WorkFlowModalStyles.closeImgaddnote}
+                      style={WorkFlowModalStyles.closeImgaddnote(iconSize)}
                     />
                   </TouchableOpacity>
                 </View>
@@ -233,11 +239,14 @@ const AttachMediaModal = ({
                       <View style={WorkFlowModalStyles.photoVideoAttachView}>
                         <Icon
                           name={IconNames.CAMERA}
-                          size={IconSizes.LARGE}
+                          size={increaseIconSize(IconSizes.LARGE, iconSize)}
                           style={{color: Colors.black3}}
                         />
 
-                        <Text style={WorkFlowModalStyles.photovideoattachTxt}>
+                        <Text
+                          style={WorkFlowModalStyles.photovideoattachTxt(
+                            fontSize,
+                          )}>
                           {Strings.TAKEPHOTO}
                         </Text>
                       </View>
@@ -250,11 +259,14 @@ const AttachMediaModal = ({
                       <View style={WorkFlowModalStyles.photoVideoAttachView}>
                         <Icon
                           name={IconNames.DOCUMENT}
-                          size={IconSizes.LARGE}
+                          size={increaseIconSize(IconSizes.LARGE, iconSize)}
                           style={{color: Colors.black3}}
                         />
 
-                        <Text style={WorkFlowModalStyles.photovideoattachTxt}>
+                        <Text
+                          style={WorkFlowModalStyles.photovideoattachTxt(
+                            fontSize,
+                          )}>
                           {Strings.ATTACHDOCUMENT}
                         </Text>
                       </View>
@@ -264,10 +276,10 @@ const AttachMediaModal = ({
                         {/* handleVideoPageNavigation */}
                         <Icon
                           name={IconNames.VIDEOCAM}
-                          size={25}
+                          size={increaseIconSize(IconSizes.LARGE, iconSize)}
                           style={{color: Colors.black3}}
                         />
-                        <Text style={WorkFlowModalStyles.recrdTxt}>
+                        <Text style={WorkFlowModalStyles.recrdTxt(fontSize)}>
                           {Strings.RECORD}
                         </Text>
                       </TouchableOpacity>
@@ -346,7 +358,9 @@ const AttachMediaModal = ({
                                                 ? item.uri
                                                 : 'https://picsum.photos/id/237/200/300',
                                           }}
-                                          style={WorkFlowModalStyles.imgStyle}
+                                          style={WorkFlowModalStyles.imgStyle(
+                                            iconSize,
+                                          )}
                                         />
                                       </TouchableOpacity>
                                     ),
@@ -365,10 +379,11 @@ const AttachMediaModal = ({
                     onPress={handleSaveNoteAndAttachment}>
                     <Icon
                       name={IconNames.SAVE}
-                      size={IconSizes.VERYSMALL}
+                      size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
                       style={WorkFlowModalStyles.saveIcon}
                     />
-                    <Text style={WorkFlowModalStyles.addnotebuttonText2}>
+                    <Text
+                      style={WorkFlowModalStyles.addnotebuttonText2(fontSize)}>
                       {Strings.SAVE}
                     </Text>
                   </TouchableOpacity>
@@ -377,10 +392,11 @@ const AttachMediaModal = ({
                     onPress={handleAttachMediaModal}>
                     <Icon
                       name={IconNames.CLOSE}
-                      size={IconSizes.VERYSMALL}
+                      size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
                       style={WorkFlowModalStyles.closeIcon}
                     />
-                    <Text style={WorkFlowModalStyles.addnotebuttonText2}>
+                    <Text
+                      style={WorkFlowModalStyles.addnotebuttonText2(fontSize)}>
                       {Strings.CANCEL}
                     </Text>
                   </TouchableOpacity>

@@ -14,6 +14,8 @@ import {
   JustifyContentProps,
   SearchDimensions,
   alignProps,
+  increaseFontSize,
+  increaseIconSize,
 } from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import Loader from '../../utils/Loader';
@@ -25,11 +27,13 @@ import {getTechnicianAync} from '../../services/TechnicianService';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {WINDOWWIDTH} from '../../utils/constants';
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
+import {useFontSize} from '../../components/FontSizeContext';
 
 const EMAIL_ICON = require('../../assets/Images/Backimg.png');
 const CHAT_USER = require('../../assets/Images/ChatUser.png');
 
 const AllTechnicians = ({route, navigation}) => {
+  const {fontSize, iconSize} = useFontSize();
   const [loading, setLoading] = React.useState(false);
   const [technicianList, setTechnicianList] = React.useState([]);
   const [searchText, setSearchText] = React.useState('');
@@ -80,7 +84,7 @@ const AllTechnicians = ({route, navigation}) => {
             </View>
           </TouchableOpacity>
           <View style={styles.addcust}>
-            <Text style={styles.addcustText}>Add Technician</Text>
+            <Text style={styles.addcustText(fontSize)}>Add Technician</Text>
           </View>
         </View>
         <View
@@ -114,7 +118,9 @@ const AllTechnicians = ({route, navigation}) => {
             </View>
           ) : searchText.length > 0 && filteredTechnicianList.length === 0 ? (
             <View style={styles.noResultsContainer}>
-              <Text style={styles.noResultsText}>No Results Found</Text>
+              <Text style={styles.noResultsText(fontSize)}>
+                No Results Found
+              </Text>
             </View>
           ) : (
             (searchText.length > 0
@@ -130,10 +136,12 @@ const AllTechnicians = ({route, navigation}) => {
                           <View>
                             <Image
                               source={CHAT_USER}
-                              style={styles.imageline}
+                              style={styles.imageline(iconSize)}
                             />
                           </View>
-                          <Text style={styles.nameText}>{item?.name}</Text>
+                          <Text style={styles.nameText(fontSize)}>
+                            {item?.name}
+                          </Text>
                         </View>
                       </View>
                     </TouchableOpacity>
@@ -162,12 +170,12 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
-  addcustText: {
-    fontSize: 18,
+  addcustText: fontSize => ({
+    fontSize: increaseFontSize(18, fontSize),
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black,
-  },
+  }),
   borderLine: {borderWidth: 0.7, borderColor: Colors.black},
   main: {
     paddingHorizontal: 13,
@@ -182,18 +190,25 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
   },
-  nameText: {
-    fontSize: 15,
+  nameText: fontSize => ({
+    fontSize: increaseFontSize(15, fontSize),
     paddingHorizontal: 10,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black,
-  },
-  imageline: {width: 40, height: 40},
+  }),
+  imageline: iconSize => ({
+    width: increaseIconSize(40, iconSize),
+    height: increaseIconSize(40, iconSize),
+  }),
   loaderView: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
-  noResultsText: {flex: 1, justifyContent: 'center', alignItems: 'center'},
+  noResultsText: fontSize => ({
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  }),
   noResultsContainer: {flex: 1, justifyContent: 'center', alignItems: 'center'},
 });

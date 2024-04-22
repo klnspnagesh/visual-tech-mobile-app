@@ -18,6 +18,7 @@ import {
   JustifyContentProps,
   YEARMONTHDATE,
   IconNames,
+  increaseIconSize,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 
@@ -27,6 +28,7 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import {ADDEDITNOTE} from '../../utils/constants';
 import {useNavigation} from '@react-navigation/native';
 import WorkflowNoteDeleteModal from '../notes/modals/WorkflowNoteDeteleModal';
+import {useFontSize} from '../../components/FontSizeContext';
 
 const WorkflowNoteItem = ({
   item,
@@ -45,6 +47,7 @@ const WorkflowNoteItem = ({
   EsLintIssue,
   editNoteForStepSoftReload,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
   const [notesViewExpanded] = useState(true);
   const [showDeleteIcon, setShowDeleteIcon] = useState(false);
   const [noteDeleteModal, setNoteDeleteModal] = React.useState(false);
@@ -131,17 +134,17 @@ const WorkflowNoteItem = ({
                       ? require('../../assets/Images/profile.png')
                       : require('../../assets/Images/profile.png')
                   }
-                  size={IconSizes.SMALL}
+                  size={increaseIconSize(IconSizes.SMALL, iconSize)}
                   color={Colors.shadow}
                 />
 
                 <View style={styles.itemTitle}>
                   <Text
-                    style={WoDetailsStyles.NoteSubjectView}
+                    style={WoDetailsStyles.NoteSubjectView(fontSize)}
                     numberOfLines={1}>
                     {item?.title}
                   </Text>
-                  <Text style={styles.itemYou}>
+                  <Text style={styles.itemYou(fontSize)}>
                     {+item?.owner === +id && <Text>(You)</Text>}
                   </Text>
                 </View>
@@ -153,7 +156,7 @@ const WorkflowNoteItem = ({
 
               <View style={WoDetailsStyles.oneView}>
                 <View style={WoDetailsStyles.itemDateView}>
-                  <Text style={WoDetailsStyles.reqDatesTxt}>
+                  <Text style={WoDetailsStyles.reqDatesTxt(fontSize)}>
                     {moment(item?.date_created).format(YEARMONTHDATE.MMDDYYYY)}-
                     {moment(item?.date_created).format(YEARMONTHDATE.HHMMA)}
                   </Text>
@@ -163,7 +166,7 @@ const WorkflowNoteItem = ({
                   <TouchableOpacity onPress={() => handleDeletenote(item.id)}>
                     <Icon
                       name={IconNames.TRASH}
-                      size={IconSizes.VERYSMALL}
+                      size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
                       color={Colors.shadow}
                     />
                   </TouchableOpacity>
@@ -178,17 +181,17 @@ const WorkflowNoteItem = ({
                 {item?.content ? (
                   numberOfLinesTwo ? (
                     <Text
-                      style={WoDetailsStyles.NotesDetailTextView}
+                      style={WoDetailsStyles.NotesDetailTextView(fontSize)}
                       numberOfLines={2}>
                       {item?.content}
                     </Text>
                   ) : (
-                    <Text style={WoDetailsStyles.NotesDetailTextView}>
+                    <Text style={WoDetailsStyles.NotesDetailTextView(fontSize)}>
                       {item?.content}
                     </Text>
                   )
                 ) : (
-                  <Text style={WoDetailsStyles.NotesDetailTextView}>
+                  <Text style={WoDetailsStyles.NotesDetailTextView(fontSize)}>
                     {item?.notes}
                   </Text>
                 )}
@@ -241,7 +244,7 @@ const WorkflowNoteItem = ({
 };
 const styles = StyleSheet.create({
   custContentView: {marginTop: 3},
-  itemYou: {marginLeft: 7},
+  itemYou: fontSize => ({marginLeft: 7}),
   itemTitle: {flexDirection: 'row'},
   SelectedNote: {
     flex: 1,

@@ -17,6 +17,9 @@ import {
   alignProps,
   JustifyContentProps,
   SearchDimensions,
+  alignProps,
+  increaseFontSize,
+  increaseIconSize,
 } from '../../../utils/Values';
 import {getCustomersAsync} from '../../../services/CustomerService';
 import Strings from '../../../utils/Strings';
@@ -121,7 +124,9 @@ const AllCustomers = ({route, navigation}) => {
         <ScrollView>
           {!loading && filteredCustomerList?.length === 0 && (
             <View style={styles.noResultsContainer}>
-              <Text style={styles.noResultsText}>No results found</Text>
+              <Text style={styles.noResultsText(fontSize)}>
+                No results found
+              </Text>
             </View>
           )}
           {!loading &&
@@ -131,7 +136,10 @@ const AllCustomers = ({route, navigation}) => {
                   <View style={styles.second}>
                     <View style={styles.imageText}>
                       <View>
-                        <Image source={CHAT_USER} style={styles.imageline} />
+                        <Image
+                          source={CHAT_USER}
+                          style={styles.imageline(iconSize)}
+                        />
                       </View>
                       <Text style={styles.nameText(fontSize)}>
                         {item?.name}
@@ -191,7 +199,10 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black,
   }),
-  imageline: {width: 40, height: 40},
+  imageline: iconSize => ({
+    width: increaseIconSize(40, iconSize),
+    height: increaseIconSize(40, iconSize),
+  }),
   loaderView: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,

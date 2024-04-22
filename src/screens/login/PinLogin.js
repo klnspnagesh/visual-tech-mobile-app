@@ -25,9 +25,12 @@ import {
   FontsFamily,
   JustifyContentProps,
   alignProps,
+  increaseFontSize,
 } from '../../utils/Values';
+import {useFontSize} from '../../components/FontSizeContext';
 
 const PinLogin = ({navigation}) => {
+  const {fontSize, iconSize} = useFontSize();
   const [PINCodeStatus, setPINCodeStatus] = useState('choose');
   const {handleSetPassword} = UseAppContext();
   const [storedUser, setStoredUser] = React.useState('');
@@ -128,7 +131,9 @@ const PinLogin = ({navigation}) => {
           handleNewPasscode();
         }}>
         {pswLength ? (
-          <Text style={styles.LeftComponentText}>{Strings.NEW_PASSCODE}</Text>
+          <Text style={styles.LeftComponentText(fontSize)}>
+            {Strings.NEW_PASSCODE}
+          </Text>
         ) : null}
       </TouchableOpacity>
     );
@@ -193,7 +198,9 @@ const PinLogin = ({navigation}) => {
         />
 
         <View style={isLandscape ? styles.ServiceLandScape : styles.Service}>
-          <Text style={styles.COPYRIGHT_TEXT}>{Strings.COPYRIGHT}</Text>
+          <Text style={styles.COPYRIGHT_TEXT(fontSize)}>
+            {Strings.COPYRIGHT}
+          </Text>
         </View>
       </View>
     </ScrollView>
@@ -314,11 +321,11 @@ const styles = StyleSheet.create({
     right: '0%',
   },
 
-  LeftComponentText: {
-    fontSize: 16,
+  LeftComponentText: fontSize => ({
+    fontSize: increaseFontSize(16, fontSize),
     fontWeight: '400',
     color: 'black',
-  },
+  }),
 
   Service: {
     display: 'flex',
@@ -336,13 +343,13 @@ const styles = StyleSheet.create({
     bottom: '1%',
   },
 
-  COPYRIGHT_TEXT: {
+  COPYRIGHT_TEXT: fontSize => ({
     textAlign: alignProps.ITEMSCENTER,
     alignItems: alignProps.ITEMSCENTER,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontStyle: FontStyle.NORMAL,
     color: Colors.grey12,
-  },
+  }),
 });
 
 export default PinLogin;

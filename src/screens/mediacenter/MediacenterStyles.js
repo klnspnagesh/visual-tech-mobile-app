@@ -7,6 +7,8 @@ import {
   FlexProps,
   alignProps,
   JustifyContentProps,
+  IconSizes,
+  increaseFontSize,
 } from '../../utils/Values';
 
 const MediacenterStyles = StyleSheet.create({
@@ -17,18 +19,18 @@ const MediacenterStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     textAlign: alignProps.ITEMSCENTER,
   },
-  typeText: {
+  typeText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: 16,
+    fontSize: increaseFontSize(16, fontSize),
     color: '#000',
     paddingLeft: 5,
     marginTop: 3,
-  },
+  }),
   borderLine: {
     borderBottomColor: '#eaeaea',
     borderBottomWidth: 2,
   },
-  forwardIcon: {marginTop: 2, marginLeft: 4},
+  forwardIcon: IconSize => ({marginTop: 2, marginLeft: 4}),
 
   iconTxt: {
     display: 'flex',

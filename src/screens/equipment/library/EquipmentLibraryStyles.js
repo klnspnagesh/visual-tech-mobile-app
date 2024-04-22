@@ -6,6 +6,7 @@ import {
   paddingValues,
   FlexProps,
   alignProps,
+  increaseFontSize,
 } from '../../../utils/Values';
 
 const EquipmentLibraryStyles = StyleSheet.create({
@@ -16,18 +17,18 @@ const EquipmentLibraryStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     textAlign: alignProps.ITEMSCENTER,
   },
-  typeText: {
+  typeText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SEMIMEDIUM,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     color: Colors.black,
     paddingLeft: 5,
     marginTop: 3,
-  },
+  }),
   borderLine: {
     borderBottomColor: Colors.eaeaea,
     borderBottomWidth: 2,
   },
-  forwardIcon: {marginTop: 2, marginLeft: 4},
+  forwardIcon: iconSize => ({marginTop: 2, marginLeft: 4}),
   iconTxt: {flexDirection: FlexProps.DIRECTIONROW},
   mainIconTxt: {flexDirection: FlexProps.DIRECTIONROW},
   bottomLine: {height: 10},

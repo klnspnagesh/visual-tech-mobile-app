@@ -50,7 +50,6 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
                   fontFamily: FontsFamily.SOFIAPROBOLD,
                   color: 'black',
                   paddingHorizontal: 5,
-                  // marginTop: 2,
                 }}>
                 Work Order #{item.reference_id}
               </Text>
