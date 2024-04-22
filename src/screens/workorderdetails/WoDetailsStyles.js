@@ -22,6 +22,24 @@ export const WoDetailsStyles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
+  mboardblue: {
+    height: 20,
+    width: 20,
+    marginRight: 10,
+  },
+  grayImg: {
+    height: 20,
+    width: 20,
+    tintColor: 'gray', // Change color to gray for the blurred icon
+    marginRight: 10,
+  },
+  infoImg: {height: 28, width: 28},
+  locImg: {
+    height: 20,
+    width: 20,
+    tintColor: 'black',
+    marginRight: 10,
+  },
   contactsMainView: {
     flex: 1,
     justifyContent: 'center',

@@ -19,6 +19,7 @@ import EquipmentCard from './components/EquipmentCard';
 import EquipmentFilters from './components/filters/EquipmentFilters';
 import {useFocusEffect} from '@react-navigation/native';
 import TagModal from '../workorderdetails/TagModal';
+import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
   const woId = route?.params?.custId
     ? route?.params.woId
@@ -195,7 +196,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
         </View>
 
         {loading ? (
-          <Loader />
+          <WorkOrderSkeleton />
         ) : (
           <View style={EquipmentStyles.mainElseView}>
             {dynamicHeader ? (
@@ -272,10 +273,10 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
           handleClearAction={handleClearAction}
         /> */}
 
-          <TagModal
-           handlecolorModal={() => setColorModalVisible(!ColorModalVisible)}
-           ColorModalVisible={ColorModalVisible}
-          />
+        <TagModal
+          handlecolorModal={() => setColorModalVisible(!ColorModalVisible)}
+          ColorModalVisible={ColorModalVisible}
+        />
 
         <DeleteTagModal
           handleDeleteTagModal={() => setDeleteTagModalVisible(false)}

@@ -20,7 +20,6 @@ import moment from 'moment';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
 // import Loader from '../../utils/Loader';
-import ColorModal from './ColorModal';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
 import TagNameModal from '../workorder/modals/tagdeletemodal/TagNameModal';
@@ -38,7 +37,7 @@ import {
   EMPTY,
   ADDEQUIPMENT,
 } from '../../utils/constants';
-import {searchEquipmentFilter} from '../../utils/SearchUtils';
+// import {searchEquipmentFilter} from '../../utils/SearchUtils';
 import {useFocusEffect} from '@react-navigation/native';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
@@ -96,11 +95,11 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [workodrDetailsTags, setworkodrDetailsTags] = React.useState([]);
   const [workOrderAttachments] = React.useState('');
   const [woListforFilter, setWoListforFilter] = React.useState([]);
-  const [search, setSearch] = React.useState('');
+  // const [search, setSearch] = React.useState('');
   const [loading, setLoading] = React.useState(true);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
-  const [equipmentId, setEquipmentId] = React.useState('');
+  // const [equipmentId, setEquipmentId] = React.useState('');
   const [serviceId, setServiceId] = React.useState('');
   const [workflowId, setWorkflowId] = React.useState('');
   const [prevStatus, setPrevStatus] = React.useState(route?.params?.jobStatus);
@@ -164,9 +163,9 @@ const WorkOrderDetails = ({route, navigation}) => {
     }
   };
 
-  const searchFilterFunction = text => {
-    searchEquipmentFilter(text, woListforFilter, setWorkOrderList, setSearch);
-  };
+  // const searchFilterFunction = text => {
+  //   searchEquipmentFilter(text, woListforFilter, setWorkOrderList, setSearch);
+  // };
   const handleNewTagPush = tag => {
     setworkodrDetailsTags(prevTags => [...prevTags, tag]);
     setServiceId('');
@@ -178,11 +177,11 @@ const WorkOrderDetails = ({route, navigation}) => {
     );
   };
 
-  const handleClearAction = () => {
-    setServiceId('');
-    setEquipmentId('');
-    setWorkflowId('');
-  };
+  // const handleClearAction = () => {
+  //   setServiceId('');
+  //   setEquipmentId('');
+  //   setWorkflowId('');
+  // };
 
   const tagUpdated = value => {
     const updateTagArr = workodrDetailsTags?.filter(it => it.id !== value.id);
@@ -316,9 +315,9 @@ const WorkOrderDetails = ({route, navigation}) => {
   useFocusEffect(
     React.useCallback(() => {
       setServiceId('');
-      setEquipmentId('');
+      // setEquipmentId('');
       setWorkflowId('');
-      setSearch('');
+      // setSearch('');
       getConverstaionList();
       getWorkOrdersDetails();
       setSelectedNoteId2(selectedNoteId);
@@ -387,7 +386,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                   <View style={WoDetailsStyles.DetailsStyles}>
                     <View style={WoDetailsStyles.mainSub}>
                       <Image
-                        style={{height: 28, width: 28}}
+                        style={WoDetailsStyles.infoImg}
                         source={require('../../assets/Images/detailsImg.png')}
                       />
                       <Text style={WoDetailsStyles.headerTextStyle2}>Info</Text>
@@ -398,23 +397,13 @@ const WorkOrderDetails = ({route, navigation}) => {
                         <TouchableOpacity>
                           <Image
                             source={require('../../assets/Images/Locimg.png')}
-                            style={{
-                              height: 20,
-                              width: 20,
-                              tintColor: 'black',
-                              marginRight: 10,
-                            }}
+                            style={WoDetailsStyles.locImg}
                           />
                         </TouchableOpacity>
                       ) : (
                         <Image
                           source={require('../../assets/Images/Locimg.png')}
-                          style={{
-                            height: 20,
-                            width: 20,
-                            tintColor: 'gray', // Change color to gray for the blurred icon
-                            marginRight: 10,
-                          }}
+                          style={WoDetailsStyles.grayImg}
                         />
                       )}
 
@@ -461,11 +450,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                       {isInMemoryBoard ? (
                         <Image
                           source={require('../../assets/Images/MBoardBlue.png')}
-                          style={{
-                            height: 20,
-                            width: 20,
-                            marginRight: 10,
-                          }}
+                          style={WoDetailsStyles.mboardblue}
                         />
                       ) : (
                         <TouchableOpacity

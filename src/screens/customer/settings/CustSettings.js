@@ -186,7 +186,8 @@ const CustSettings = ({route, navigation, data}) => {
             </View>
           ) : (
             <View>
-              <Loader />
+              {/* <Loader /> */}
+              <WorkOrderSkeleton />
             </View>
           )}
         </View>

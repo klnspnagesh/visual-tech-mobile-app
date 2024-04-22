@@ -28,11 +28,12 @@ export const CreateWoSaveDiscardStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   modalView: {
-    margin: 20,
+    padding: 7,
+    // margin: 20,
     backgroundColor: Colors.white,
-    marginTop: 10,
+    // marginTop: 10,
     shadowColor: Colors.shadow,
-    height: (WINDOWHEIGHT * 17) / 100,
+    height: 'auto',
     width: (WINDOWWIDTH * 95) / 100,
     shadowOffset: {
       width: 0,
@@ -44,7 +45,7 @@ export const CreateWoSaveDiscardStyles = StyleSheet.create({
     borderRadius: 8,
   },
   ImageGalleryView: {
-    padding: paddingValues.PADDING_5,
+    // padding: paddingValues.PADDING_5,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
@@ -52,9 +53,10 @@ export const CreateWoSaveDiscardStyles = StyleSheet.create({
     letterSpacing: LettersSpacing.NORMAL,
     paddingHorizontal: 10,
     color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     textAlign: alignProps.ITEMSCENTER,
+    marginTop: 5,
   }),
   custdescTxtStyle2: fontSize => ({
     letterSpacing: LettersSpacing.NORMAL,
@@ -78,7 +80,7 @@ export const CreateWoSaveDiscardStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     marginLeft: 5,
-    marginBottom: 3,
+    // marginBottom: 3,
   }),
   closeIcon: {
     height: 20,
@@ -156,7 +158,7 @@ export const CreateWoSaveDiscardStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: LettersSpacing.NORMAL,
   },
-  iconTop: {marginTop: 15},
+  iconTop: {marginTop: 8},
   button1: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
