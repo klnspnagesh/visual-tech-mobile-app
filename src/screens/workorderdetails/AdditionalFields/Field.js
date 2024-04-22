@@ -15,7 +15,6 @@ import {HandleModeChange} from '../../../utils/OrientationChange';
 import {Varaitions} from '../../../utils/constants';
 
 const Field = ({field}) => {
-  console.log(field, 'line188');
   let orientation = HandleModeChange();
   if (!field.name) {
     return null;

@@ -253,11 +253,11 @@ const WoList = ({item, params, navigation}) => {
               <View style={Workorderstyles.mBordView}>
                 {isInMemoryBoard ? (
                   <TouchableOpacity
-                    onPress={() => {
-                      console.log(item, 'lneitem');
-                      setMemoryBoardPreview(!MemoryBoardPreview);
-                      setSelectedItem(item);
-                    }}>
+                  // onPress={() => {
+                  //   setMemoryBoardPreview(!MemoryBoardPreview);
+                  //   setSelectedItem(item);
+                  // }}
+                  >
                     <Image
                       source={require('../../../assets/Images/MBoardBlue.png')}
                       style={Workorderstyles.unCollapseIconFigma(iconSize)}

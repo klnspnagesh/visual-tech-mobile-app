@@ -181,7 +181,6 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
       return (
         <TouchableOpacity
           onPress={() => {
-            console.log(item, 'line184');
             setMemoryBoardPreview(!MemoryBoardPreview);
             setSelectedItem(item);
           }}>

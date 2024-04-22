@@ -45,7 +45,6 @@ const NotesItem = ({
   EsLintIssue,
   postEditGoBack,
 }) => {
-  console.log(item, params, 'line8888');
   const [notesViewExpanded] = useState(true);
   const [showDeleteIcon, setShowDeleteIcon] = useState(false);
   const [noteDeleteModal, setNoteDeleteModal] = React.useState(false);

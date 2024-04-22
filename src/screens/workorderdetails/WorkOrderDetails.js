@@ -205,7 +205,6 @@ const WorkOrderDetails = ({route, navigation}) => {
     const res =
       // woObject === undefined
       await getWorkorderDetailsasync(sono, user, custNo);
-    console.log(res, 'linedetails');
     // : {WorkOrderDetails: woObject};
     // const res = {WorkOrderDetails: woObject};
 
@@ -611,10 +610,11 @@ const WorkOrderDetails = ({route, navigation}) => {
                   </View>
                 </View>
               </View>
+
               {WoData?.WorkOrderDetails?.Customer?.address?.city && (
-                <View>
+                <View style={{paddingHorizontal: 10}}>
                   <Text style={WoDetailsStyles.servicetypeText}>
-                    {WoData?.WorkOrderDetails?.Customer?.address?.city},
+                    {WoData?.WorkOrderDetails?.Customer?.address?.city}
                   </Text>
                 </View>
               )}

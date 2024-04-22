@@ -114,12 +114,10 @@ const CustInfo = ({route, navigation, data}) => {
             for (let i = 0; i < results.rows.length; i++) {
               customerData.push(results.rows.item(i));
             }
-            console.log(customerData, 'line117');
             setCustomerData(customerData);
             let customerNotesRes = await findByCustomerId(
               route?.params?.custItem?.Customer?.id,
             );
-            console.log(customerNotesRes, 'notescust');
             setCustomerNotesData(customerNotesRes);
           } else {
           }

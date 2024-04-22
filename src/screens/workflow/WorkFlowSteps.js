@@ -181,6 +181,7 @@ const WorkFlowSteps = ({
     Number(item.choice_result),
   );
   const [internetConnection, setinternetConnection] = React.useState(false);
+  const [error, setError] = React.useState('');
 
   NetInfo.fetch().then(state => {
     setinternetConnection(state.isConnected);
@@ -503,10 +504,35 @@ const WorkFlowSteps = ({
     return chunkedArr;
   }
 
-  const handleTextChange = (inpttext, newitem) => {
-    newitem.content_note = inpttext;
+  // const handleTextChange = (inpttext, newitem) => {
+  //   newitem.content_note = inpttext;
 
+  //   setText(inpttext);
+  // };
+
+  const handleTextChange = (inpttext, newitem, inputType) => {
+    newitem.content_note = inpttext;
     setText(inpttext);
+
+    if (inputType === 'email') {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      if (inpttext.trim() !== '' && !emailRegex.test(inpttext)) {
+        setError('Please enter a valid email address');
+      } else {
+        setError('');
+      }
+    }
+    if (inputType === 'tel') {
+      const phoneRegex =
+        /^(?:\+\d{1,2}\s?)?(?:\d{1,3}[-\s]?)?(?:\(\d{3}\)|\d{3})[-\s]?\d{3}[-\s]?\d{4}$/;
+
+      if (inpttext.trim() !== '' && !phoneRegex.test(inpttext)) {
+        setError('Please enter a valid phone number');
+      } else {
+        setError('');
+      }
+    }
   };
 
   React.useEffect(() => {
@@ -1321,34 +1347,56 @@ const WorkFlowSteps = ({
               </Text>
             </View>
 
+            {error ? <Text style={{color: 'red'}}>{error}</Text> : null}
+
             <View style={WorkFlowStyles.textInptStyle}>
               <View style={WorkFlowStyles.searchandtextView}>
                 <TextInput
-                  keyboardType="numeric"
-                  style={WorkFlowStyles.txtInptStyle}
+                  keyboardType={
+                    getShorterForm(item?.numeric_type, item?.numeric_unit) ===
+                    'number'
+                      ? 'numeric'
+                      : 'default'
+                  }
+                  style={WorkFlowStyles.txtInptStyle3(
+                    item?.numeric_type === 'Text Field',
+                  )}
                   editable={true}
-                  onChangeText={Inpttext => handleTextChange(Inpttext, item)}
+                  onChangeText={Inpttext =>
+                    handleTextChange(
+                      Inpttext,
+                      item,
+                      getShorterForm(item?.numeric_type, item?.numeric_unit),
+                    )
+                  }
                   value={item.content_note}
                   // onEndEditing={() => addinputFunction(item, text, '')}
                   onBlur={() => addinputFunction(item, text, '')}
-                  placeholder="Input Amount"
+                  placeholder="Enter value"
                   placeholderTextColor="#CCCCCC"
                 />
                 {/* <View style={WorkFlowStyles.customtxtinptView}> */}
-                <TouchableOpacity>
-                  <View style={WorkFlowStyles.customTextInput}>
-                    <Text style={{fontSize: 12, textAlign: 'center'}}>
-                      {item?.numeric_type}
-                      {/* Pressures */}
-                    </Text>
+                {item?.numeric_type !== 'Text Field' && (
+                  <TouchableOpacity>
+                    <View style={WorkFlowStyles.customTextInput}>
+                      <Text style={{fontSize: 12, textAlign: 'center'}}>
+                        {item?.numeric_type}
+                        {/* Pressures */}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                )}
+
+                {item?.numeric_type !== 'Text Field' && (
+                  <View>
+                    <Text style={WorkFlowStyles.customTextPer}>Per</Text>
                   </View>
-                </TouchableOpacity>
-                {/* </View> */}
-                <View>
-                  <Text style={WorkFlowStyles.customTextPer}>Per</Text>
-                </View>
+                )}
                 {/* <View style={WorkFlowStyles.customtxtinptView}> */}
-                <TouchableOpacity>
+                <TouchableOpacity
+                  style={{
+                    marginLeft: item?.numeric_type === 'Text Field' ? 5 : 0,
+                  }}>
                   <View style={WorkFlowStyles.customTextInputsec}>
                     <Text style={{textAlign: 'center', fontSize: 12}}>
                       {getShorterForm(item?.numeric_type, item?.numeric_unit)}
@@ -1360,6 +1408,7 @@ const WorkFlowSteps = ({
                 {/* </View> */}
               </View>
             </View>
+
             {/* {contentState && (
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle}>

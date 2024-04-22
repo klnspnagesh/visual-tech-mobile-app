@@ -125,7 +125,6 @@ const CustomerEditScreen = ({route, navigation}) => {
       });
     }
     const filteredRes = res.filter(item => item.name.length > 0);
-    console.log(filteredRes, 'line115');
     setcustAdditionalFields(filteredRes);
   }, []);
 

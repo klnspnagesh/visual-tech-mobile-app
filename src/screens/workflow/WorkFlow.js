@@ -738,7 +738,6 @@ const WorkFlow = ({
   };
 
   const handleCreateButton = item => {
-    console.log(item, 'line746');
     SubNavigation({
       to: CREATEEQUIPMENT,
       navigation: navigation,
