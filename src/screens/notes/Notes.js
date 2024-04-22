@@ -328,5 +328,5 @@ const styles = StyleSheet.create({
     flexGrow: 0,
     alignItems: alignProps.ITEMSCENTER,
     // marginTop: 2,
-  },
+  }),
 });
