@@ -17,8 +17,6 @@ import {
   alignProps,
   JustifyContentProps,
   SearchDimensions,
-  alignProps,
-  increaseFontSize,
   increaseIconSize,
 } from '../../../utils/Values';
 import {getCustomersAsync} from '../../../services/CustomerService';
