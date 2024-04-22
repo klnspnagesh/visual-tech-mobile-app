@@ -18,7 +18,7 @@ import {
   IconSizes,
   increaseFontSize,
 } from '../../utils/Values';
-const EMAIL_ICON = require('../../assets/Images/BackArrow.png');
+const EMAIL_ICON = require('../../assets/Images/Backimg.png');
 import NetInfo from '@react-native-community/netinfo';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {
@@ -48,6 +48,7 @@ import {useFontSize} from '../../components/FontSizeContext';
 import WorkflowIsOnWorkOrderModal from './WorkFlowModals/WorkflowIsOnWorkOrderModal';
 import AddWorkFlowPageSkeleton from './Skeletons/AddWorkFlowPageSkeleton';
 import uuid from 'react-native-uuid'; // Import uuid from the react-native-uuid package
+import NotesStyles from '../notes/notesStyles';
 
 const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -904,7 +905,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                 navigation.goBack();
               }}>
               <View>
-                <Image source={EMAIL_ICON} />
+                <Image source={EMAIL_ICON} style={{height: 25, width: 25}} />
               </View>
             </TouchableOpacity>
             <View style={styles.addworkflowView}>
@@ -913,7 +914,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             {!spinnerSave ? (
               <View>
                 <TouchableOpacity onPress={handleButtonClick}>
-                  <Icon name={'save'} size={23} color={'black'} />
+                  <Icon name={'save'} size={20} color={'black'} />
                 </TouchableOpacity>
               </View>
             ) : (
@@ -921,7 +922,9 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             )}
           </View>
 
-          <View style={styles.contentTopSelf} />
+          <View
+            style={[NotesStyles.bottomLine, {borderBottomColor: Colors.blue7}]}
+          />
           <View style={styles.contentView}>
             <Text style={styles.contentText1(fontSize)}>
               Please select which work you would like to see. The workflow will
@@ -1131,6 +1134,6 @@ const styles = StyleSheet.create({
     color: 'black',
   }),
   addworkflowView: {marginTop: 1},
-  subView: {flexDirection: 'row', justifyContent: 'space-between', padding: 10},
+  subView: {flexDirection: 'row', justifyContent: 'space-between', padding: 5},
   mainView: {flex: 1, backgroundColor: Colors.white},
 });

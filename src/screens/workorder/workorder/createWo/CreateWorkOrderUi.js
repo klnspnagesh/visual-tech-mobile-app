@@ -588,7 +588,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         <View style={CreateWoUiStyles.mainView}>
           <TouchableOpacity onPress={() => setVisible(true)}>
             <View style={CreateWoUiStyles.emailIcon}>
-              <Image source={EMAIL_ICON} style={{height: 25, width: 25}} />
+              <Image
+                source={EMAIL_ICON}
+                style={{height: 25, width: 25, marginTop: 2}}
+              />
             </View>
           </TouchableOpacity>
 
@@ -608,7 +611,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                 onPress={() => {
                   ValidationsFun();
                 }}>
-                <Icon name={'save'} size={23} color={'black'} />
+                <Icon name={'save'} size={20} color={'black'} />
               </TouchableOpacity>
             ) : (
               <WorkflowSaveLoader />

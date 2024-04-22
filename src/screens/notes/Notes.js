@@ -341,6 +341,6 @@ const styles = StyleSheet.create({
     flex: 0,
     flexGrow: 0,
     alignItems: alignProps.ITEMSCENTER,
-    marginTop: 5,
+    // marginTop: 2,
   },
 });

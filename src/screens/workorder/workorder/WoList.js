@@ -45,11 +45,13 @@ import LocationImage from '../../../assets/Images/location_main.png';
 import UserMainFill from '../../../assets/Images/Userimg.png';
 import {EventRegister} from 'react-native-event-listeners';
 import {findByRecordeRcentViewExists} from '../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
+import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 
 const WoList = ({item, params, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
   const CustNo = item?.Customer?.id;
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
+  const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [tagViewExpanded, settagViewExpanded] = React.useState(false);
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
@@ -73,6 +75,7 @@ const WoList = ({item, params, navigation}) => {
   // const [longitude, setLongitude] = React.useState('');
   const [setinternetconnection] = React.useState('');
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
+  const [selectedItem, setSelectedItem] = React.useState(null);
 
   // const isInMemoryBoardExist = async wId => {
   //   let flag = await findByRecordeRcentViewExists(10, wId, 20);
@@ -249,10 +252,17 @@ const WoList = ({item, params, navigation}) => {
 
               <View style={Workorderstyles.mBordView}>
                 {isInMemoryBoard ? (
-                  <Image
-                    source={require('../../../assets/Images/MBoardBlue.png')}
-                    style={Workorderstyles.unCollapseIconFigma(iconSize)}
-                  />
+                  <TouchableOpacity
+                    onPress={() => {
+                      console.log(item, 'lneitem');
+                      setMemoryBoardPreview(!MemoryBoardPreview);
+                      setSelectedItem(item);
+                    }}>
+                    <Image
+                      source={require('../../../assets/Images/MBoardBlue.png')}
+                      style={Workorderstyles.unCollapseIconFigma(iconSize)}
+                    />
+                  </TouchableOpacity>
                 ) : (
                   <TouchableOpacity
                     style={Workorderstyles.statusTouchableOpacity}
@@ -672,6 +682,20 @@ const WoList = ({item, params, navigation}) => {
         tagfullname={TagFullName}
         workordernum={Wonum}
       />
+      {MemoryBoardPreview && (
+        <MemoryBoardModalPreview
+          ModalVisible={() => setMemoryBoardPreview(false)}
+          handleModal={MemoryBoardPreview}
+          navigation={navigation}
+          preview={selectedItem}
+          // removeItem={removeItem}
+          // mBoardProps={{
+          //   sono: item.id,
+          //   custNo: item?.Customer?.id,
+          //   customerName: item?.Customer?.name,
+          // }}
+        />
+      )}
       <AddMemoryBoardNote
         ModalVisible={() => setAddMemoryBoardModalVisible(false)}
         handleModal={AddMemoryBoardModalVisible}

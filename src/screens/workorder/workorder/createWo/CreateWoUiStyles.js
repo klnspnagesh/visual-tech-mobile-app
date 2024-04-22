@@ -39,8 +39,12 @@ const CreateWoUiStyles = StyleSheet.create({
   },
   mainView: {
     flexDirection: 'row',
+    paddingHorizontal: 6,
+  },
+  custEditmainView: {
+    flexDirection: 'row',
 
-    paddingVertical: 4,
+    // paddingVertical: 4,
     paddingHorizontal: 6,
   },
   required: {
@@ -65,7 +69,7 @@ const CreateWoUiStyles = StyleSheet.create({
     color: Colors.black,
   },
   lineView: {borderWidth: 1, borderColor: Colors.blue7},
-  savebtn: {marginTop: 3},
+  savebtn: {alignItems: 'center', justifyContent: 'center'},
   emailIcon: {padding: 3},
   eqmodalno: {
     fontSize: FontsValues.SEMIMEDIUM,
@@ -483,7 +487,7 @@ const CreateWoUiStyles = StyleSheet.create({
   },
   InfoView: {
     flexDirection: 'row',
-    marginTop: 10,
+    marginTop: 4,
     marginHorizontal: FontsValues.SMALLSEMI,
   },
 
@@ -1289,7 +1293,7 @@ const CreateWoUiStyles = StyleSheet.create({
     width: WINDOWWIDTH,
     height: 2,
     backgroundColor: Colors.blue7,
-    marginVertical: 5,
+    marginVertical: 3,
   },
   costViewBackground: {
     backgroundColor: Colors.QBGCOLOR,

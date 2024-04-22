@@ -296,6 +296,7 @@ const EquipmentUiStyles = StyleSheet.create({
     color: Colors.red,
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     paddingLeft: 5,
+    // marginLeft: 10,
     textAlign: 'center',
   }),
 

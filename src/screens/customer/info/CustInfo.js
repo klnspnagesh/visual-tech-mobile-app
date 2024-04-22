@@ -114,10 +114,12 @@ const CustInfo = ({route, navigation, data}) => {
             for (let i = 0; i < results.rows.length; i++) {
               customerData.push(results.rows.item(i));
             }
+            console.log(customerData, 'line117');
             setCustomerData(customerData);
             let customerNotesRes = await findByCustomerId(
               route?.params?.custItem?.Customer?.id,
             );
+            console.log(customerNotesRes, 'notescust');
             setCustomerNotesData(customerNotesRes);
           } else {
           }
@@ -384,72 +386,82 @@ const CustInfo = ({route, navigation, data}) => {
                   <View>
                     {customerData.map((item, index) => (
                       <View>
-                        {item?.name && (
-                          <View>
-                            <Text style={styles.addressView}>{item?.name}</Text>
-                          </View>
-                        )}
-
-                        {item?.address && (
-                          <View>
-                            <Text style={styles.addressView}>
-                              {item?.address}, {item?.city}
-                            </Text>
-                          </View>
-                        )}
-
-                        {item?.country && (
-                          <View>
-                            <Text style={styles.addressView}>
-                              {item?.country}
-                            </Text>
-                          </View>
-                        )}
-
-                        {item?.zip_code && (
-                          <Text
-                            style={[
-                              WoDetailsStyles.techdescTxt,
-                              {fontFamily: FontsFamily.SOFIAPROBOLD},
-                            ]}>
-                            {item?.zip_code}
-                          </Text>
-                        )}
-                        {item?.email && (
-                          <View
-                            style={{
-                              flex: 1,
-                              flexDirection: 'row',
-                              justifyContent: 'space-between',
-                            }}>
+                        <View>
+                          {item?.name && (
                             <View>
                               <Text style={styles.addressView}>
-                                {item?.email}
+                                {item?.name}
                               </Text>
                             </View>
+                          )}
+                        </View>
+
+                        <View>
+                          {item?.address && (
+                            <View>
+                              <Text style={styles.addressView}>
+                                {item?.address}, {item?.city}
+                              </Text>
+                            </View>
+                          )}
+                        </View>
+
+                        <View>
+                          {item?.country && (
+                            <View>
+                              <Text style={styles.addressView}>
+                                {item?.country}
+                              </Text>
+                            </View>
+                          )}
+                        </View>
+
+                        <View>
+                          {item?.zip_code && (
+                            <Text
+                              style={[
+                                WoDetailsStyles.techdescTxt,
+                                {fontFamily: FontsFamily.SOFIAPROBOLD},
+                              ]}>
+                              {item?.zip_code}
+                            </Text>
+                          )}
+                        </View>
+
+                        <View style={{flexDirection: 'row'}}>
+                          <View style={{width: (WINDOWWIDTH * 80) / 100}}>
+                            {item?.email && (
+                              <View>
+                                <Text style={styles.addressView}>
+                                  {item?.email}
+                                </Text>
+                              </View>
+                            )}
                           </View>
-                        )}
+                          <View>
+                            <TouchableOpacity
+                              onPress={() => {
+                                setColorModalVisible(true);
+                                setServiceId(sono);
+                              }}>
+                              <View style={WoDetailsStyles.DetailsRighttagView}>
+                                <Text
+                                  style={WoDetailsStyles.DetailsRightTagTxt}>
+                                  Tag
+                                </Text>
+                                <Image
+                                  source={require('../../../assets/Images/addround.png')}
+                                  style={WoDetailsStyles.DetailsAddImage}
+                                />
+                              </View>
+                            </TouchableOpacity>
+                          </View>
+                        </View>
                       </View>
                     ))}
                   </View>
                 </View>
-                <View style={{alignItems: 'flex-end', paddingRight: 8}}>
-                  <TouchableOpacity
-                    onPress={() => {
-                      setColorModalVisible(true);
-                      setServiceId(sono);
-                    }}>
-                    <View style={WoDetailsStyles.DetailsRighttagView}>
-                      <Text style={WoDetailsStyles.DetailsRightTagTxt}>
-                        Tag
-                      </Text>
-                      <Image
-                        source={require('../../../assets/Images/addround.png')}
-                        style={WoDetailsStyles.DetailsAddImage}
-                      />
-                    </View>
-                  </TouchableOpacity>
-                </View>
+                <View style={{alignItems: 'flex-end', paddingRight: 8}}></View>
                 <View style={Workorderstyles.tagView}>
                   {equipTags?.slice(0, 4).map((it, index2) => (
                     <TagItems
@@ -573,16 +585,18 @@ const CustInfo = ({route, navigation, data}) => {
                                     </View>
 
                                     <View>
-                                      {it?.name && (
-                                        <View>
-                                          <Text
-                                            style={CreateWoUiStyles.headingTextNAME(
-                                              fontSize,
-                                            )}>
-                                            {it?.name}
-                                          </Text>
-                                        </View>
-                                      )}
+                                      <View>
+                                        {it?.name && (
+                                          <View>
+                                            <Text
+                                              style={CreateWoUiStyles.headingTextNAME(
+                                                fontSize,
+                                              )}>
+                                              {it?.name}
+                                            </Text>
+                                          </View>
+                                        )}
+                                      </View>
                                       <View>
                                         <Text
                                           style={CreateWoUiStyles.headingPhoneText(
@@ -740,6 +754,7 @@ const CustInfo = ({route, navigation, data}) => {
                       // id={id}
                       when={handleDeletedCustomerNotePush}
                       isDetailsNotes={true}
+                      isCustomerName={true}
                       // handleCustomerSelectedNoteId={
                       //   handleCustomerSelectedNoteId
                       // }

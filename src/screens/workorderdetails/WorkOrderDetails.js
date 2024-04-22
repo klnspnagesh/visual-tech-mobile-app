@@ -205,7 +205,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     const res =
       // woObject === undefined
       await getWorkorderDetailsasync(sono, user, custNo);
-
+    console.log(res, 'linedetails');
     // : {WorkOrderDetails: woObject};
     // const res = {WorkOrderDetails: woObject};
 
@@ -394,15 +394,31 @@ const WorkOrderDetails = ({route, navigation}) => {
                       <Text style={WoDetailsStyles.headerTextStyle2}>Info</Text>
                     </View>
                     <View style={WoDetailsStyles.servicedateView}>
-                      <Image
-                        source={require('../../assets/Images/Locimg.png')}
-                        style={{
-                          height: 20,
-                          width: 20,
-                          tintColor: 'black',
-                          marginRight: 10,
-                        }}
-                      />
+                      {woDetails?.Customer?.latitude &&
+                      woDetails?.Customer?.longitude ? (
+                        <TouchableOpacity>
+                          <Image
+                            source={require('../../assets/Images/Locimg.png')}
+                            style={{
+                              height: 20,
+                              width: 20,
+                              tintColor: 'black',
+                              marginRight: 10,
+                            }}
+                          />
+                        </TouchableOpacity>
+                      ) : (
+                        <Image
+                          source={require('../../assets/Images/Locimg.png')}
+                          style={{
+                            height: 20,
+                            width: 20,
+                            tintColor: 'gray', // Change color to gray for the blurred icon
+                            marginRight: 10,
+                          }}
+                        />
+                      )}
+
                       <TouchableOpacity
                         onPress={() => {
                           Linking.openURL(
@@ -595,24 +611,52 @@ const WorkOrderDetails = ({route, navigation}) => {
                   </View>
                 </View>
               </View>
+              {WoData?.WorkOrderDetails?.Customer?.address?.city && (
+                <View>
+                  <Text style={WoDetailsStyles.servicetypeText}>
+                    {WoData?.WorkOrderDetails?.Customer?.address?.city},
+                  </Text>
+                </View>
+              )}
+              {WoData?.WorkOrderDetails?.Customer?.address?.state && (
+                <View>
+                  <Text style={WoDetailsStyles.servicetypeText}>
+                    {WoData?.WorkOrderDetails?.Customer?.address?.state}
+                  </Text>
+                </View>
+              )}
+
+              {/* {WoData?.WorkOrderDetails?.Customer?.address && (
+                <View style={WoDetailsStyles.detailsMainView}>
+                  {WoData?.WorkOrderDetails?.Customer?.address ? (
+                    <View>
+                      <Text style={WoDetailsStyles.servicetypeText}>
+                        {WoData?.WorkOrderDetails?.Customer?.address?.city
+                          ? `${WoData?.WorkOrderDetails?.Customer?.address?.city} `
+                          : ''}
+                      </Text>
+                      {WoData?.WorkOrderDetails?.Customer?.address?.state &&
+                        WoData?.WorkOrderDetails?.Customer?.address?.zip && (
+                          <Text style={WoDetailsStyles.servicetypeText}>
+                            {WoData.WorkOrderDetails.Customer.address.state}
+                            {WoData.WorkOrderDetails.Customer.address.zip}
+                          </Text>
+                        )}
+                    </View>
+                  ) : null}
+                </View>
+              )} */}
 
               <View style={WoDetailsStyles.detailsMainView}>
-                {WoData?.WorkOrderDetails?.Customer?.address ? (
-                  <View>
+                {WoData?.WorkOrderDetails?.Customer?.email && (
+                  <View style={WoDetailsStyles.servicedateView}>
                     <Text style={WoDetailsStyles.servicetypeText}>
-                      {WoData?.WorkOrderDetails?.Customer?.address?.city
-                        ? `${WoData?.WorkOrderDetails?.Customer?.address?.city} `
+                      {WoData && WoData.WorkOrderDetails
+                        ? WoData?.WorkOrderDetails?.Customer?.email
                         : ''}
                     </Text>
-                    {WoData?.WorkOrderDetails?.Customer?.address?.state &&
-                      WoData?.WorkOrderDetails?.Customer?.address?.zip && (
-                        <Text style={WoDetailsStyles.servicetypeText}>
-                          {WoData.WorkOrderDetails.Customer.address.state}
-                          {WoData.WorkOrderDetails.Customer.address.zip}
-                        </Text>
-                      )}
                   </View>
-                ) : null}
+                )}
               </View>
 
               <View style={WoDetailsStyles.DetailsTagsView}>
