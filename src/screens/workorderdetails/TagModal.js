@@ -1,306 +1,293 @@
 import {
-    StyleSheet,
-    Text,
-    View,
-    Modal,
-    TouchableOpacity,
-    TouchableWithoutFeedback,
-    Image,
-    TextInput,
-  } from 'react-native';
-  import React, {useEffect, useState} from 'react';
-  import {
-    FlexProps,
-    FontsFamily,
-    FontsValues,
-    JustifyContentProps,
-    LettersSpacing,
-    alignProps,
-  } from '../../utils/Values';
-  import Colors from '../../utils/Colors';
-  import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
-  import CustomButton from '../../components/atoms/CustomButton';
-  import Strings from '../../utils/Strings';
+  StyleSheet,
+  Text,
+  View,
+  Modal,
+  TouchableOpacity,
+  TouchableWithoutFeedback,
+  Image,
+  TextInput,
+} from 'react-native';
+import React, {useEffect, useState} from 'react';
+import {
+  FlexProps,
+  FontsFamily,
+  FontsValues,
+  JustifyContentProps,
+  LettersSpacing,
+  alignProps,
+} from '../../utils/Values';
+import Colors from '../../utils/Colors';
+import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
+import CustomButton from '../../components/atoms/CustomButton';
+import Strings from '../../utils/Strings';
 
-  const CancelIcon = require('../../assets/Images/AddMain.png');
-  const SaveIcon = require('../../assets/Images/save.png');
+const CancelIcon = require('../../assets/Images/AddMain.png');
+const SaveIcon = require('../../assets/Images/save.png');
 
-  const TagModal = ({ColorModalVisible,handlecolorModal}) => {
-    const [firstName, setFirstName] = useState('');
+const TagModal = ({ColorModalVisible, handlecolorModal}) => {
+  const [firstName, setFirstName] = useState('');
 
-    const closeModalAndNavigateBack = () => {
-        handlecolorModal();
-    };
+  const closeModalAndNavigateBack = () => {
+    handlecolorModal();
+  };
 
-    const handleFirstName = text => {
-      setFirstName(text);
-    };
+  const handleFirstName = text => {
+    setFirstName(text);
+  };
 
+  const handleSaveData = async () => {
+    closeModalAndNavigateBack();
+  };
 
-
-  
-
-
-
-  
-    const handleSaveData = async () => {
-        closeModalAndNavigateBack();
-    };
-
-  
-
-  
-
-  
-    return (
-      <View>
-        <Modal
-          animationType="fade"
-          transparent={true}
-          propagateSwipe={true}
-          visible={ColorModalVisible}>
-          <TouchableOpacity
-            onPress={closeModalAndNavigateBack}
-            style={styles.modalfirst}>
-            <View style={styles.centeredView}>
-              <TouchableWithoutFeedback style={styles.pswdmodalView}>
-                <View style={styles.pswdmodalView}>
-                  <View style={styles.headerView}>
-                    <View>
-                      <Text style={styles.headerText}>Add Tag</Text>
-                    </View>
-  
-                    <TouchableOpacity onPress={closeModalAndNavigateBack}>
-                      <Image
-                        // source={require('../../../../assets/Images/Overlay_Close.png')}
-                        source={require('../../assets/Images/Overlay_Close.png')}
-                        style={styles.imageline}
-                      />
-                    </TouchableOpacity>
-                  </View>
-
-                  {/* Create Contact first name view */}
+  return (
+    <View>
+      <Modal
+        animationType="fade"
+        transparent={true}
+        propagateSwipe={true}
+        visible={ColorModalVisible}>
+        <TouchableOpacity
+          onPress={closeModalAndNavigateBack}
+          style={styles.modalfirst}>
+          <View style={styles.centeredView}>
+            <TouchableWithoutFeedback style={styles.pswdmodalView}>
+              <View style={styles.pswdmodalView}>
+                <View style={styles.headerView}>
                   <View>
-                    <View style={styles.InputView}>
-                      <View style={CreateWoUiStyles.textinputIcon}>
-                        <TextInput
-                          style={[CreateWoUiStyles.custEquipNbrInput]}
-                          multiline={true}
-                          placeholder={'Input Tag Name'}
-                          onChangeText={handleFirstName}
-                          value={firstName}
-                        />
-                      </View>
-                    </View>
+                    <Text style={styles.headerText}>Add Tag</Text>
                   </View>
 
-                  <View style={styles.footerView}>
-                    <View>
-                      <CustomButton
-                        btnStyle={styles.customBtn}
-                        IconUrl={CancelIcon}
-                        text={Strings.CANCEL}
-                        iconStyle={styles.iconStyle}
-                        textStyle={styles.buttonText}
-                        onClick={closeModalAndNavigateBack}
-                      />
-                    </View>
-                    <View>
-                      <CustomButton
-                        btnStyle={styles.customBtn}
-                        IconUrl={SaveIcon}
-                        text={Strings.SAVE}
-                        iconStyle={styles.iconSaveStyle}
-                        textStyle={styles.buttonText}
-                        onClick={() => handleSaveData()}
+                  <TouchableOpacity onPress={closeModalAndNavigateBack}>
+                    <Image
+                      // source={require('../../../../assets/Images/Overlay_Close.png')}
+                      source={require('../../assets/Images/Overlay_Close.png')}
+                      style={styles.imageline}
+                    />
+                  </TouchableOpacity>
+                </View>
+
+                {/* Create Contact first name view */}
+                <View>
+                  <View style={styles.InputView}>
+                    <View style={CreateWoUiStyles.textinputIcon}>
+                      <TextInput
+                        style={[CreateWoUiStyles.custEquipNbrInput]}
+                        multiline={true}
+                        placeholder={'Input Tag Name'}
+                        onChangeText={handleFirstName}
+                        value={firstName}
                       />
                     </View>
                   </View>
                 </View>
-              </TouchableWithoutFeedback>
-            </View>
-          </TouchableOpacity>
-        </Modal>
-      </View>
-    );
-  };
-  
-  export default TagModal ;
-  
-  const styles = StyleSheet.create({
-    modalfirst: {
-      flex: 1,
-      justifyContent: JustifyContentProps.CONTENTCENTER,
-      alignItems: alignProps.ITEMSCENTER,
-      backgroundColor: Colors.modalbgColor,
-    },
-  
-    SubtitleLogout: {
-      fontSize: FontsValues.SMALLMEDIUM,
-      letterSpacing: LettersSpacing.EMSMALLWide,
-      fontFamily: FontsFamily.SOFIAPROMEDIUM,
-      color: Colors.gray1,
-      textAlign: alignProps.ITEMSCENTER,
-    },
-  
-    pswdmodalView: {
-      backgroundColor: Colors.white,
-      display: 'flex',
-      width: 345,
-      borderRadius: 8,
-      paddingVertical: '2%',
-      paddingHorizontal: '2%',
-    },
-  
-    mediamodalView: {
-      backgroundColor: Colors.white,
-      display: 'flex',
-      width: 345,
-      borderRadius: 8,
-      paddingVertical: '2%',
-      paddingHorizontal: '2%',
-    },
-  
-    centeredView: {
-      display: 'flex',
-      justifyContent: JustifyContentProps.CONTENTCENTER,
-      alignItems: alignProps.ITEMSCENTER,
-    },
-  
-    headerView: {
-      display: 'flex',
-      justifyContent: JustifyContentProps.SPACEBETWEEN,
-      alignItems: 'center',
-      flexDirection: 'row',
-    },
-  
-    headerText: {
-      fontFamily: FontsFamily.ROBOTO,
-      fontWeight: '700',
-      fontSize: 18,
-      lineHeight: 21,
-      color: '#050709',
-    },
-  
-    imageline: {
-      width: 23,
-      height: 23,
-    },
-  
-    UserImageView: {
-      display: 'flex',
-      justifyContent: JustifyContentProps.CONTENTCENTER,
-      alignItems: alignProps.ITEMSCENTER,
-    },
-  
-    UserImage: {
-      height: 128,
-      width: 128,
-    },
-  
-    footerView: {
-      flexDirection: FlexProps.DIRECTIONROW,
-      height: 36,
-      width: '100%',
-      justifyContent: JustifyContentProps.SPACEBETWEEN,
-      alignItems: alignProps.ITEMSCENTER,
-      marginTop: 18,
-    },
-  
-    footerViewMedia: {
-      flexDirection: FlexProps.DIRECTIONROW,
-      width: '100%',
-      justifyContent: JustifyContentProps.SPACEBETWEEN,
-      alignItems: alignProps.ITEMSCENTER,
-      backgroundColor: Colors.white,
-      marginTop: 5,
-    },
-  
-    customBtn: {
-      flexDirection: FlexProps.DIRECTIONROW,
-      width: 158,
-      alignSelf: alignProps.ITEMSCENTER,
-      backgroundColor: Colors.inptContainerColor,
-      height: 36,
-      justifyContent: alignProps.ITEMSCENTER,
-      alignItems: alignProps.ITEMSCENTER,
-      borderRadius: 8,
-      borderWidth: 1,
-      borderColor: Colors.black,
-    },
-  
-    iconStyle: {
-      tintColor: Colors.black,
-      transform: [{rotate: '45deg'}],
-    },
-  
-    buttonText: {
-      fontFamily: FontsFamily.SOFIAPROMEDIUM,
-      color: Colors.black,
-      letterSpacing: LettersSpacing.EMWIDER,
-      fontSize: FontsValues.SMALL,
-      paddingLeft: 10,
-    },
-  
-    iconSaveStyle: {
-      tintColor: Colors.black,
-      width: 20,
-      height: 20,
-    },
-  
-    MediaView: {
-      height: 105,
-      width: 105,
-      backgroundColor: 'red',
-    },
-  
-    container: {
-      display: 'flex',
-      justifyContent: JustifyContentProps.CONTENTCENTER,
-      alignItems: alignProps.ITEMSCENTER,
-    },
-    item: {
-      width: 105,
-      height: 105,
-      backgroundColor: 'yellow',
-      justifyContent: JustifyContentProps.CONTENTCENTER,
-      alignItems: alignProps.ITEMSCENTER,
-      margin: 4,
-    },
-  
-    mediaMainView: {
-      display: 'flex',
-      justifyContent: JustifyContentProps.CONTENTCENTER,
-      alignItems: alignProps.ITEMSCENTER,
-      marginTop: 5,
-    },
-  
-    mediaListView: {
-      display: 'flex',
-      justifyContent: JustifyContentProps.SPACEAROUND,
-      alignItems: alignProps.ITEMSCENTER,
-      flexDirection: FlexProps.DIRECTIONROW,
-      width: '100%',
-      flexWrap: 'wrap',
-      gap: 6,
-    },
 
-    mediaImageView: {
-      height: 105,
-      width: 105,
-      backgroundColor: 'lightgray',
-      justifyContent: JustifyContentProps.CONTENTCENTER,
-      alignItems: alignProps.ITEMSCENTER,
-    },
-    InputView:{
-        marginTop: 4,
-        paddingHorizontal: FontsValues.SMALLSEMI,
-        paddingLeft: 5,
-        height: 36,
-        width: 326,
-        borderWidth: 1,
-        borderColor:Colors.TXTINPT,
-        alignSelf: alignProps.SELFCENTER,
-        borderRadius: 7,
-      },
-  });
+                <View style={styles.footerView}>
+                  <View>
+                    <CustomButton
+                      btnStyle={styles.customBtn}
+                      IconUrl={CancelIcon}
+                      text={Strings.CANCEL}
+                      iconStyle={styles.iconStyle}
+                      textStyle={styles.buttonText}
+                      onClick={closeModalAndNavigateBack}
+                    />
+                  </View>
+                  <View>
+                    <CustomButton
+                      btnStyle={styles.customBtn}
+                      IconUrl={SaveIcon}
+                      text={Strings.SAVE}
+                      iconStyle={styles.iconSaveStyle}
+                      textStyle={styles.buttonText}
+                      onClick={() => handleSaveData()}
+                    />
+                  </View>
+                </View>
+              </View>
+            </TouchableWithoutFeedback>
+          </View>
+        </TouchableOpacity>
+      </Modal>
+    </View>
+  );
+};
+
+export default TagModal;
+
+const styles = StyleSheet.create({
+  modalfirst: {
+    flex: 1,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    backgroundColor: Colors.modalbgColor,
+  },
+
+  SubtitleLogout: {
+    fontSize: FontsValues.SMALLMEDIUM,
+    letterSpacing: LettersSpacing.EMSMALLWide,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    color: Colors.gray1,
+    textAlign: alignProps.ITEMSCENTER,
+  },
+
+  pswdmodalView: {
+    backgroundColor: Colors.white,
+    display: 'flex',
+    width: 345,
+    borderRadius: 8,
+    paddingVertical: '2%',
+    paddingHorizontal: '2%',
+  },
+
+  mediamodalView: {
+    backgroundColor: Colors.white,
+    display: 'flex',
+    width: 345,
+    borderRadius: 8,
+    paddingVertical: '2%',
+    paddingHorizontal: '2%',
+  },
+
+  centeredView: {
+    display: 'flex',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+
+  headerView: {
+    display: 'flex',
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    alignItems: 'center',
+    flexDirection: 'row',
+  },
+
+  headerText: {
+    fontFamily: FontsFamily.ROBOTO,
+    fontWeight: '700',
+    fontSize: 18,
+    lineHeight: 21,
+    color: '#050709',
+  },
+
+  imageline: {
+    width: 23,
+    height: 23,
+  },
+
+  UserImageView: {
+    display: 'flex',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+
+  UserImage: {
+    height: 128,
+    width: 128,
+  },
+
+  footerView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    height: 36,
+    width: '100%',
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    alignItems: alignProps.ITEMSCENTER,
+    marginTop: 18,
+  },
+
+  footerViewMedia: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    width: '100%',
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    alignItems: alignProps.ITEMSCENTER,
+    backgroundColor: Colors.white,
+    marginTop: 5,
+  },
+
+  customBtn: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    width: 158,
+    alignSelf: alignProps.ITEMSCENTER,
+    backgroundColor: Colors.inptContainerColor,
+    height: 36,
+    justifyContent: alignProps.ITEMSCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: Colors.black,
+  },
+
+  iconStyle: {
+    tintColor: Colors.black,
+    transform: [{rotate: '45deg'}],
+  },
+
+  buttonText: {
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    color: Colors.black,
+    letterSpacing: LettersSpacing.EMWIDER,
+    fontSize: FontsValues.SMALL,
+    paddingLeft: 10,
+  },
+
+  iconSaveStyle: {
+    tintColor: Colors.black,
+    width: 20,
+    height: 20,
+  },
+
+  MediaView: {
+    height: 105,
+    width: 105,
+    backgroundColor: 'red',
+  },
+  container: {
+    display: 'flex',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  item: {
+    width: 105,
+    height: 105,
+    backgroundColor: 'yellow',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    margin: 4,
+  },
+
+  mediaMainView: {
+    display: 'flex',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    marginTop: 5,
+  },
+
+  mediaListView: {
+    display: 'flex',
+    justifyContent: JustifyContentProps.SPACEAROUND,
+    alignItems: alignProps.ITEMSCENTER,
+    flexDirection: FlexProps.DIRECTIONROW,
+    width: '100%',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+
+  mediaImageView: {
+    height: 105,
+    width: 105,
+    backgroundColor: 'lightgray',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  InputView: {
+    marginTop: 4,
+    paddingHorizontal: FontsValues.SMALLSEMI,
+    paddingLeft: 5,
+    height: 36,
+    width: 326,
+    borderWidth: 1,
+    borderColor: Colors.TXTINPT,
+    alignSelf: alignProps.SELFCENTER,
+    borderRadius: 7,
+  },
+});

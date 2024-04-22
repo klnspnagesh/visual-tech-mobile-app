@@ -58,8 +58,9 @@ import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import CreateContactModal from '../workorder/workorder/createWo/CreateContactModal';
 import AddMemoryBoardNote from '../memoryBoard/AddMemoryBoardNote';
 import {findByRecordeRcentViewExists} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
-import TagModal from './TagModal';
+// import TagModal from './TagModal';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
+import ColorModal from './ColorModal';
 
 const CONTACT_USER = require('../../assets/Images/ChatUser.png');
 const CALL_USER = require('../../assets/Images/Callimg.png');
@@ -99,7 +100,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [loading, setLoading] = React.useState(true);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
-  // const [equipmentId, setEquipmentId] = React.useState('');
+  const [equipmentId, setEquipmentId] = React.useState('');
   const [serviceId, setServiceId] = React.useState('');
   const [workflowId, setWorkflowId] = React.useState('');
   const [prevStatus, setPrevStatus] = React.useState(route?.params?.jobStatus);
@@ -177,11 +178,11 @@ const WorkOrderDetails = ({route, navigation}) => {
     );
   };
 
-  // const handleClearAction = () => {
-  //   setServiceId('');
-  //   setEquipmentId('');
-  //   setWorkflowId('');
-  // };
+  const handleClearAction = () => {
+    setServiceId('');
+    setEquipmentId('');
+    setWorkflowId('');
+  };
 
   const tagUpdated = value => {
     const updateTagArr = workodrDetailsTags?.filter(it => it.id !== value.id);
@@ -315,7 +316,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   useFocusEffect(
     React.useCallback(() => {
       setServiceId('');
-      // setEquipmentId('');
+      setEquipmentId('');
       setWorkflowId('');
       // setSearch('');
       getConverstaionList();
@@ -1225,12 +1226,12 @@ const WorkOrderDetails = ({route, navigation}) => {
             setNewContact={temporaryContactPush}
           />
 
-          <TagModal
+          {/* <TagModal
             handlecolorModal={() => setColorModalVisible(!ColorModalVisible)}
             ColorModalVisible={ColorModalVisible}
-          />
+          /> */}
 
-          {/* <ColorModal
+          <ColorModal
             handlecolorModal={() => setColorModalVisible(false)}
             handleCloseModal={ColorModalVisible}
             navigation={navigation}
@@ -1239,7 +1240,7 @@ const WorkOrderDetails = ({route, navigation}) => {
             workflowId={workflowId}
             onNewTagPush={handleNewTagPush}
             handleClearAction={handleClearAction}
-          /> */}
+          />
           <WoListImageModal
             ImageModal={() => setImageModalVisible(false)}
             handleImage={ImageModalVisible}

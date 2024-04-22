@@ -39,6 +39,7 @@ import {useFocusEffect} from '@react-navigation/native';
 import TagModal from '../../workorderdetails/TagModal';
 import {findByCustomerId} from '../../../sqlDatabase/LocalDbComponents/NotesRepository';
 import NotesItem from '../../workorderdetails/NotesItem';
+import ColorModal from '../../workorderdetails/ColorModal';
 
 const CustInfo = ({route, navigation, data}) => {
   const sono = route?.params?.custItem?.Customer?.id;
@@ -780,12 +781,12 @@ const CustInfo = ({route, navigation, data}) => {
             setNewContact={setNewContact}
           />
 
-          <TagModal
+          {/* <TagModal
             handlecolorModal={() => setColorModalVisible(!ColorModalVisible)}
             ColorModalVisible={ColorModalVisible}
-          />
+          /> */}
 
-          {/* <ColorModal
+          <ColorModal
             handlecolorModal={() => setColorModalVisible(false)}
             handleCloseModal={ColorModalVisible}
             navigation={navigation}
@@ -794,7 +795,7 @@ const CustInfo = ({route, navigation, data}) => {
             workflowId={0}
             onNewTagPush={handleNewTagPush}
             handleClearAction={handleClearAction}
-          /> */}
+          />
 
           <AddMemoryBoardNote
             ModalVisible={() => setAddMemoryBoardModalVisible(false)}
