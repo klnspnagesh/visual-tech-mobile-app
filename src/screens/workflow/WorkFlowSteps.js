@@ -1399,9 +1399,9 @@ const WorkFlowSteps = ({
                   <TextInput
                     keyboardType={
                       getShorterForm(item?.numeric_type, item?.numeric_unit) ===
-                      'number'
-                        ? 'numeric'
-                        : 'default'
+                      'email'
+                        ? 'default'
+                        : 'numeric'
                     }
                     style={WorkFlowStyles.txtInptStyle3(
                       item?.numeric_type === 'Text Field',
