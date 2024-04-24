@@ -2,7 +2,7 @@ import {StyleSheet} from 'react-native';
 import Colors from '../../../utils/Colors';
 
 export const SupportChatsStyles = StyleSheet.create({
-  mrgTop: {marginTop:17},
+  mrgTop: {marginTop: 17},
   mainView: {
     flex: 1,
     backgroundColor: Colors.white,
@@ -14,11 +14,11 @@ export const SupportChatsStyles = StyleSheet.create({
     alignSelf: 'center',
     justifyContent: 'space-between',
   },
-  noCovStyle: {
+  noCovStyle: fontSize => ({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-  },
+  }),
   listStyle: {
     flex: 1,
   },

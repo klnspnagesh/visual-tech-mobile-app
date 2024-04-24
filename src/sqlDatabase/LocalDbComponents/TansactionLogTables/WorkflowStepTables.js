@@ -15,12 +15,16 @@ import {
   IconSizes,
   YEARMONTHDATE,
   alignProps,
+  increaseFontSize,
+  increaseIconSize,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import moment from 'moment';
 import {TransactionTable_Values} from '../../../utils/constants';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 const WorkflowStepTables = ({context}) => {
+  const {fontSize, iconSize} = useFontSize();
   const [expandedId, setExpandedId] = React.useState(null);
   const toggleAccordion = id => {
     setExpandedId(prevId => (prevId === id ? null : id));
@@ -39,7 +43,7 @@ const WorkflowStepTables = ({context}) => {
               <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                 <View style={WoDetailsStyles.contactView}>
                   <View style={styles.collpaseHedView}>
-                    <Text style={WoDetailsStyles.headerTextStyle}>
+                    <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                       {item.step_name}
                     </Text>
                     <Icon
@@ -48,7 +52,7 @@ const WorkflowStepTables = ({context}) => {
                           ? Strings.CHEVRONDOWNOUTLINE
                           : Strings.CHEVRONUPOUTLINE
                       }
-                      size={IconSizes.SMALL}
+                      size={increaseIconSize(IconSizes.SMALL, iconSize)}
                       color={Colors.shadow}
                       style={WoDetailsStyles.topView}
                     />
@@ -60,36 +64,36 @@ const WorkflowStepTables = ({context}) => {
           <CollapseBody>
             <View style={styles.detailsContainer}>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>
+                <Text style={styles.subHeddingText(fontSize)}>
                   {TransactionTable_Values.Id}
                 </Text>
-                <Text style={styles.decText}>{item.id}</Text>
+                <Text style={styles.decText(fontSize)}>{item.id}</Text>
               </View>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>
+                <Text style={styles.subHeddingText(fontSize)}>
                   {TransactionTable_Values.Date}
                 </Text>
-                <Text style={styles.decText}>
+                <Text style={styles.decText(fontSize)}>
                   {moment(item.created_date).format(YEARMONTHDATE.DisplayDate)}
                 </Text>
               </View>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>
+                <Text style={styles.subHeddingText(fontSize)}>
                   {TransactionTable_Values.WorkFlow_Id}
                 </Text>
-                <Text style={styles.decText}>{item.workflow_id}</Text>
+                <Text style={styles.decText(fontSize)}>{item.workflow_id}</Text>
               </View>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>
+                <Text style={styles.subHeddingText(fontSize)}>
                   {TransactionTable_Values.Step_Id}
                 </Text>
-                <Text style={styles.decText}>{item.step_id}</Text>
+                <Text style={styles.decText(fontSize)}>{item.step_id}</Text>
               </View>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>
+                <Text style={styles.subHeddingText(fontSize)}>
                   {TransactionTable_Values.Step_Required}
                 </Text>
-                <Text style={styles.decText} numberOfLines={1}>
+                <Text style={styles.decText(fontSize)} numberOfLines={1}>
                   {item.step_required === 0
                     ? TransactionTable_Values.False
                     : TransactionTable_Values.True}
@@ -120,17 +124,15 @@ const styles = StyleSheet.create({
     marginLeft: 10,
     width: '90%',
   },
-  decText: {
-    fontSize: FontsValues.SMALL,
+  decText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     color: Colors.gray1,
-    letterSpacing: 0.5,
-  },
-  subHeddingText: {
-    fontSize: FontsValues.SMALL,
-    color: Colors.black2,
+  }),
+  subHeddingText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    color: Colors.gray1,
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    marginLeft: 2,
-  },
+  }),
   detailsContainer: {
     marginBottom: 5,
     borderRadius: 4,

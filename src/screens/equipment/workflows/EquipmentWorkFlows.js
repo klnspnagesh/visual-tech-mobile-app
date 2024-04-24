@@ -604,7 +604,7 @@ const styles = StyleSheet.create({
     marginRight: 5,
   },
   dateView: fontSize => ({
-    fontSize: increaseFontSize(12, fontSize),
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     marginTop: 2,
   }),

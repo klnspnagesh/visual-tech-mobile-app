@@ -49,10 +49,12 @@ import {localdbAllCustomers} from '../../sqlDatabase/LocalDbComponents/DbAllCust
 import {localdbAllTechnicians} from '../../sqlDatabase/LocalDbComponents/DbAllTechnicians';
 import {localdbSponsor} from '../../sqlDatabase/LocalDbComponents/DbSponsor';
 import {localdbSponsorMaintanance} from '../../sqlDatabase/LocalDbComponents/DbSponsorMaintenance';
+import {useFontSize} from '../../components/FontSizeContext';
 
 const CompanyImg = '../../assets/Images/company1.png';
 
 const Login = ({navigation, EsLintIssues}) => {
+  const {fontSize, iconSize} = useFontSize();
   const [username, setUsername] = React.useState('');
   const [companyId, setCompanyId] = React.useState('');
   const [password, setPassword] = React.useState('');
@@ -128,11 +130,9 @@ const Login = ({navigation, EsLintIssues}) => {
                 query,
                 [],
                 (_, resultSet) => {
-                 
                   resolveQuery();
                 },
                 (_, error) => {
-                 
                   rejectQuery(error);
                 },
               );
@@ -278,11 +278,11 @@ const Login = ({navigation, EsLintIssues}) => {
           <View style={LoginStyles.bodyContainer}>
             <View style={LoginStyles.Welcome_view}>
               <CustomText
-                txtStyle={LoginStyles.welcomeText}
+                txtStyle={LoginStyles.welcomeText(fontSize)}
                 text={Strings.WELCOME}
               />
               <CustomText
-                txtStyle={LoginStyles.signintocontinue}
+                txtStyle={LoginStyles.signintocontinue(fontSize)}
                 text={Strings.SIGININTOCONTINUE}
               />
             </View>
@@ -295,24 +295,27 @@ const Login = ({navigation, EsLintIssues}) => {
               password.length === 0) ? (
               <View style={LoginStyles.errorTextView}>
                 <CustomText
-                  txtStyle={LoginStyles.errorText}
+                  txtStyle={LoginStyles.errorText(fontSize)}
                   text={Strings.PLEASEENTERVALIDCREDENTIALS}
                 />
               </View>
             ) : (
               <View style={LoginStyles.errorTextView}>
-                <CustomText txtStyle={LoginStyles.errorText} text={errTxt} />
+                <CustomText
+                  txtStyle={LoginStyles.errorText(fontSize)}
+                  text={errTxt}
+                />
               </View>
             )}
             <View>
               <View style={LoginStyles.inputContainer}>
                 <View style={LoginStyles.inputContainerShadow}>
                   <CustomTextInput
-                    style={LoginStyles.customTIstyle}
+                    style={LoginStyles.customTIstyle(fontSize)}
                     placeholder={Strings.COMPANYID}
                     isCompanyIcon={true}
                     value={companyId}
-                    inputStyle={LoginStyles.inputStyle}
+                    inputStyle={LoginStyles.inputStyle(fontSize)}
                     onChangeText={text => {
                       setCompanyId(text);
                       setisvalid(false);
@@ -320,11 +323,11 @@ const Login = ({navigation, EsLintIssues}) => {
                     imageurl={require(CompanyImg)}
                   />
                   <CustomTextInput
-                    style={LoginStyles.customTIstyle}
+                    style={LoginStyles.customTIstyle(fontSize)}
                     placeholder={Strings.USERNAMEEMAIL}
                     value={username}
                     isUserIcon={true}
-                    inputStyle={LoginStyles.inputStyle}
+                    inputStyle={LoginStyles.inputStyle(fontSize)}
                     onChangeText={text => {
                       setUsername(text);
                       setisvalid(false);
@@ -333,7 +336,7 @@ const Login = ({navigation, EsLintIssues}) => {
                   />
 
                   <CustomTextInput
-                    style={LoginStyles.customTIPswdstyle(orientation)}
+                    style={LoginStyles.customTIPswdstyle(orientation, fontSize)}
                     placeholder={Strings.PASSWORD}
                     value={password}
                     inputStyle={LoginStyles.inputStyle}
@@ -355,7 +358,7 @@ const Login = ({navigation, EsLintIssues}) => {
                   <CustomButton
                     btnStyle={LoginStyles.customButton}
                     text={Strings.SIGNIN}
-                    textStyle={LoginStyles.buttonText}
+                    textStyle={LoginStyles.buttonText(fontSize)}
                     onClick={handleButton}
                   />
                 </View>
@@ -422,7 +425,7 @@ const Login = ({navigation, EsLintIssues}) => {
                         });
                       }}>
                       <CustomText
-                        txtStyle={LoginStyles.pin}
+                        txtStyle={LoginStyles.pin(fontSize)}
                         text={Strings.PINLOGIN}
                       />
                     </TouchableOpacity>
@@ -438,7 +441,7 @@ const Login = ({navigation, EsLintIssues}) => {
                     });
                   }}>
                   <CustomText
-                    txtStyle={LoginStyles.fogotpasTxt}
+                    txtStyle={LoginStyles.fogotpasTxt(fontSize)}
                     text={Strings.FORGOTPASSWORD}
                   />
                 </TouchableOpacity>
@@ -446,7 +449,7 @@ const Login = ({navigation, EsLintIssues}) => {
             </View>
             <View style={LoginStyles.copyrightView}>
               <CustomText
-                txtStyle={LoginStyles.copyright}
+                txtStyle={LoginStyles.copyright(fontSize)}
                 text={Strings.COPYRIGHT}
               />
             </View>

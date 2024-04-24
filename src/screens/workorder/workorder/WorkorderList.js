@@ -4,6 +4,7 @@ import Workorderstyles from './WorkorderStyles';
 import WoList from './WoList';
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 const WorkorderList = ({
   workorderList,
@@ -14,6 +15,7 @@ const WorkorderList = ({
   isRefreshing,
   onRefresh,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
   const filteredWorkOrders =
     selectedStatus && selectedStatus?.length
       ? workorderList.filter(order => selectedStatus.includes(order.status))
@@ -42,7 +44,7 @@ const WorkorderList = ({
       ) : (
         <View style={Workorderstyles.noWoView}>
           <CustomText
-            txtStyle={Workorderstyles.noWoTxt}
+            txtStyle={Workorderstyles.noWoTxt(fontSize)}
             text={Strings.THEREARENOWOTODISPLAY}
           />
         </View>

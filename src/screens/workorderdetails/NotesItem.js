@@ -18,6 +18,7 @@ import {
   JustifyContentProps,
   YEARMONTHDATE,
   IconNames,
+  increaseIconSize,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 
@@ -28,6 +29,7 @@ import {ADDEDITNOTE, EMP_NAME} from '../../utils/constants';
 import {useNavigation} from '@react-navigation/native';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
+import {useFontSize} from '../../components/FontSizeContext';
 
 const NotesItem = ({
   item,
@@ -45,6 +47,7 @@ const NotesItem = ({
   EsLintIssue,
   postEditGoBack,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
   const [notesViewExpanded] = useState(true);
   const [showDeleteIcon, setShowDeleteIcon] = useState(false);
   const [noteDeleteModal, setNoteDeleteModal] = React.useState(false);
@@ -147,17 +150,17 @@ const NotesItem = ({
                       : require('../../assets/Images/ChatUser.png')
                   }
                   // size={10}
-                  style={{height: 25, width: 25}}
+                  style={styles.chatUserImage(iconSize)}
                   color={Colors.shadow}
                 />
 
                 <View style={styles.itemTitle}>
                   <Text
-                    style={WoDetailsStyles.NoteSubjectView}
+                    style={WoDetailsStyles.NoteSubjectView(fontSize)}
                     numberOfLines={1}>
                     {name}
                   </Text>
-                  <Text style={styles.itemYou}>
+                  <Text style={styles.itemYou(fontSize)}>
                     {/* {+item?.owner === +id && <Text>(You)</Text>} */}
                   </Text>
                 </View>
@@ -169,7 +172,7 @@ const NotesItem = ({
 
               <View style={WoDetailsStyles.oneView}>
                 <View style={WoDetailsStyles.itemDateView}>
-                  <Text style={WoDetailsStyles.reqDatesTxt}>
+                  <Text style={WoDetailsStyles.reqDatesTxt(fontSize)}>
                     {moment(item?.date_created).format(YEARMONTHDATE.MMDDYYYY)}-
                     {moment(item?.date_created).format(YEARMONTHDATE.HHMMA)}
                   </Text>
@@ -179,7 +182,7 @@ const NotesItem = ({
                   <TouchableOpacity onPress={() => handleDeletenote(item.id)}>
                     <Icon
                       name={IconNames.TRASH}
-                      size={IconSizes.VERYSMALL}
+                      size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
                       color={Colors.shadow}
                     />
                   </TouchableOpacity>
@@ -194,20 +197,20 @@ const NotesItem = ({
                 {item?.content ? (
                   numberOfLinesTwo ? (
                     <Text
-                      style={WoDetailsStyles.NotesDetailTextView}
+                      style={WoDetailsStyles.NotesDetailTextView(fontSize)}
                       numberOfLines={2}>
                       {item?.content}
                     </Text>
                   ) : (
                     <Text
-                      style={WoDetailsStyles.NotesDetailTextView}
+                      style={WoDetailsStyles.NotesDetailTextView(fontSize)}
                       numberOfLines={2}>
                       {item?.content}
                     </Text>
                   )
                 ) : (
                   <Text
-                    style={WoDetailsStyles.NotesDetailTextView}
+                    style={WoDetailsStyles.NotesDetailTextView(fontSize)}
                     numberOfLines={2}>
                     {item?.notes}
                   </Text>
@@ -260,8 +263,12 @@ const NotesItem = ({
   );
 };
 const styles = StyleSheet.create({
+  chatUserImage: iconSize => ({
+    height: increaseIconSize(IconSizes.LARGE, iconSize),
+    width: increaseIconSize(IconSizes.LARGE, iconSize),
+  }),
   custContentView: {marginTop: 3},
-  itemYou: {marginLeft: 10},
+  itemYou: fontSize => ({marginLeft: 10}),
   itemTitle: {flexDirection: 'row'},
   SelectedNote: {
     flex: 1,

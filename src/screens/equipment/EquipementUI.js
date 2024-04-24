@@ -306,8 +306,8 @@ const EquipementUI = ({
                     highlightedFields,
                     equipementUI_keys.Equipment_Type,
                   )}
-                  placeholderStyle={styles.placeholderStyle}
-                  selectedTextStyle={styles.selectedTextStyle}
+                  placeholderStyle={styles.placeholderStyle(fontSize)}
+                  selectedTextStyle={styles.selectedTextStyle(fontSize)}
                   labelField={equipementUI_keys.EquipDropdownlabel}
                   valueField={equipementUI_keys.EquipDropdownvalue}
                   iconStyle={styles.iconStyle}
@@ -376,8 +376,8 @@ const EquipementUI = ({
                     highlightedFields,
                     equipementUI_keys.Equipment_Manufacturer,
                   )}
-                  placeholderStyle={styles.placeholderStyle}
-                  selectedTextStyle={styles.selectedTextStyle}
+                  placeholderStyle={styles.placeholderStyle(fontSize)}
+                  selectedTextStyle={styles.selectedTextStyle(fontSize)}
                   iconStyle={styles.iconStyle}
                   data={manufacture_type}
                   maxHeight={180}
@@ -579,26 +579,22 @@ const EquipementUI = ({
 export default EquipementUI;
 
 const styles = StyleSheet.create({
-  placeholderStyle: {
-    fontSize: FontsValues.SMALL,
+  placeholderStyle: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     alignSelf: alignProps.SELFCENTER,
     color: Colors.black,
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPRO,
     paddingLeft: 10,
-  },
-  selectedTextStyle: {
-    fontSize: FontsValues.SMALL,
+  }),
+  selectedTextStyle: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     alignSelf: alignProps.SELFCENTER,
     color: Colors.black,
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPRO,
     paddingLeft: 10,
-  },
-  inputSearchStyle: {
-    height: 40,
-    fontSize: FontsValues.SEMIMEDIUM,
-  },
+  }),
   iconStyle: {
     width: 30,
     height: 30,

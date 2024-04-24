@@ -109,15 +109,6 @@ const AddEquipment = ({route, navigation}) => {
   return (
     <SafeAreaView style={styles.container}>
       <AddEquipHeader uiBackHandler={uiBackHandler} route={route} />
-      {/* <CustomButton
-        text={'Create New Equipment'}
-        IconUrl={require('../../../assets/Images/AddMain.png')}
-        iconStyle={styles.iconStyles(iconSize)}
-        btnStyle={styles.createEquipStyle}
-        textStyle={styles.createTextStyle(fontSize)}
-        onClick={handleCreateButton}
-      /> */}
-
       <TouchableOpacity
         onPress={handleCreateButton}
         style={{flexDirection: 'row'}}>
@@ -164,12 +155,6 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
   container: {flex: 1},
-  createTextStyle: fontSize => ({
-    fontSize: 14,
-    letterSpacing: 0.1,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    color: Colors.black,
-  }),
   bodyTextStyle: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROREGULAR,

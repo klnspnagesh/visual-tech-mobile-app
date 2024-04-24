@@ -188,19 +188,6 @@ const styles = StyleSheet.create({
     marginRight: 1,
     marginTop: 8,
   },
-  custName: {
-    fontSize: FontsValues.MEDIUM,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    color: Colors.black3,
-    marginLeft: 5,
-    width: 80,
-  },
-  wotxtStyle: {
-    fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    color: Colors.black3,
-    marginTop: 5,
-  },
   eqinfoDetails: {
     flexDirection: FlexProps.DIRECTIONROW,
     marginLeft: 5,

@@ -13,6 +13,7 @@ import {
   UpdateAppModal,
   SearchDimensions,
   ModalPositions,
+  increaseFontSize,
 } from '../../../../utils/Values';
 import {Varaitions, WINDOWHEIGHT} from '../../../../utils/constants';
 const windowWidth = Dimensions.get(Varaitions.WINDOW).width;
@@ -45,9 +46,10 @@ export const SelectDateModalStyles = StyleSheet.create({
     elevation: 5,
     borderRadius: 2,
   },
-  dateModalView:(orientation)=>({
+  dateModalView: orientation => ({
     backgroundColor: Colors.white,
-    marginTop: orientation === Varaitions.LANDSCAPE ? 100 : (WINDOWHEIGHT * 32) / 100,
+    marginTop:
+      orientation === Varaitions.LANDSCAPE ? 100 : (WINDOWHEIGHT * 32) / 100,
     shadowColor: Colors.shadow,
     height: CustModal.HEIGHT2,
     width: CustModal.WIDTH,
@@ -157,12 +159,12 @@ export const SelectDateModalStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  dateModalSelectionText: {
-    fontSize: 19,
+  dateModalSelectionText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     fontWeight: FontWeight.BOLD,
     letterSpacing: 0.5,
     color: Colors.INBLACK,
-  },
+  }),
   dateModalCloseIcon: {
     marginTop: 3,
     marginRight: 10,
@@ -178,11 +180,11 @@ export const SelectDateModalStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     marginTop: 10,
   },
-  startText: {
-    fontSize: 18,
+  startText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     fontWeight: FontWeight.BOLD,
     color: Colors.INBLACK,
-  },
+  }),
   startTuchView: {marginLeft: 5},
   startTuch: {
     paddingHorizontal: 15,
@@ -195,14 +197,14 @@ export const SelectDateModalStyles = StyleSheet.create({
   },
   startIconView: {flexDirection: FlexProps.DIRECTIONROW},
   startIcon: {alignSelf: JustifyContentProps.CONTENTCENTER},
-  startDateText: {
+  startDateText: fontSize => ({
     alignSelf: JustifyContentProps.CONTENTCENTER,
-    fontSize: 14,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.INBLACK,
     fontWeight: FontWeight.BOLD,
     marginLeft: 8,
     letterSpacing: 0.5,
-  },
+  }),
   endMainView: {
     flex: 1,
     marginTop: 5,
@@ -212,11 +214,11 @@ export const SelectDateModalStyles = StyleSheet.create({
   endView: {flex: 1},
   endSubView: {flexDirection: FlexProps.DIRECTIONROW},
   endTextView: {marginTop: 10},
-  endText: {
-    fontSize: 18,
+  endText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     fontWeight: FontWeight.BOLD,
     color: Colors.INBLACK,
-  },
+  }),
   endTuchView: {marginLeft: UpdateAppModal.MARGNLEFT7},
   endTuch: {
     marginTop: 9,
@@ -230,14 +232,14 @@ export const SelectDateModalStyles = StyleSheet.create({
   },
   endIconView: {flexDirection: FlexProps.DIRECTIONROW},
   endIcon: {alignSelf: JustifyContentProps.CONTENTCENTER},
-  endDateText: {
+  endDateText: fontSize => ({
     alignSelf: JustifyContentProps.CONTENTCENTER,
-    fontSize: 14,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.INBLACK,
     marginLeft: 8,
     fontWeight: FontWeight.BOLD,
     letterSpacing: 0.5,
-  },
+  }),
   resetButtonView: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
@@ -255,12 +257,12 @@ export const SelectDateModalStyles = StyleSheet.create({
     borderRadius: 5,
     backgroundColor: Colors.searchbgColor,
   },
-  resetText: {
+  resetText: fontSize => ({
     letterSpacing: 0.5,
-    fontSize: 18,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     fontWeight: FontWeight.BOLD,
     color: Colors.INBLACK,
-  },
+  }),
   saveSubView: {
     height: 35,
     width: (windowWidth * 40) / 100,
@@ -271,10 +273,10 @@ export const SelectDateModalStyles = StyleSheet.create({
     borderRadius: 5,
     backgroundColor: Colors.INBLACK,
   },
-  saveText: {
+  saveText: fontSize => ({
     letterSpacing: 0.5,
-    fontSize: 18,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     fontWeight: FontWeight.BOLD,
     color: Colors.INWHITE,
-  },
+  }),
 });

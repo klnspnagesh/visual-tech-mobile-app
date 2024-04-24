@@ -246,12 +246,12 @@ export const WorkFlowModalStyles = StyleSheet.create({
     borderRadius: 8,
     borderWidth: 1,
   },
-  addnotebuttonText: {
-    fontSize: FontsValues.SEMISMALL,
+  addnotebuttonText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
     letterSpacing: LettersSpacing.EMWIDER,
-  },
+  }),
   addnotebuttonText2: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,

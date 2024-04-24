@@ -19,8 +19,10 @@ import {
   FontsValues,
   JustifyContentProps,
   ModalPositions,
+  increaseFontSize,
 } from '../../../../utils/Values';
 import {ErrorMsgModalStyles} from '../../../workflow/WorkFlowModals/ErrorMsgModalStyles';
+import {useFontSize} from '../../../../components/FontSizeContext';
 const ForwardImg = '../../../../assets/Images/close.png';
 
 const TagNameModal = ({
@@ -28,6 +30,8 @@ const TagNameModal = ({
   handleTagNameCloseModal,
   tagfullname,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
+
   return (
     <View>
       <Modal
@@ -44,7 +48,9 @@ const TagNameModal = ({
               <View style={WorkFlowModalStyles.DelTAGmodalView}>
                 <View>
                   <View style={styles.container}>
-                    <Text style={styles.taginfoTxt}>{Strings.TAGINFO}</Text>
+                    <Text style={styles.taginfoTxt(fontSize)}>
+                      {Strings.TAGINFO}
+                    </Text>
                     <TouchableOpacity onPress={handleTagNameModal}>
                       <View style={styles.closeimgView}>
                         <Image
@@ -55,7 +61,7 @@ const TagNameModal = ({
                       </View>
                     </TouchableOpacity>
                   </View>
-                  <Text style={styles.tagFullName}>
+                  <Text style={styles.tagFullName(fontSize)}>
                     Name : {tagfullname.name}
                   </Text>
                 </View>
@@ -64,7 +70,7 @@ const TagNameModal = ({
                     <CustomButton
                       btnStyle={WorkFlowModalStyles.customButton}
                       text={Strings.CANCEL}
-                      textStyle={WorkFlowModalStyles.buttonText}
+                      textStyle={WorkFlowModalStyles.buttonText(fontSize)}
                       onClick={handleTagNameModal}
                     />
                   </View>
@@ -84,19 +90,19 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  taginfoTxt: {
-    fontSize: FontsValues.MEDIUM,
+  taginfoTxt: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
     paddingHorizontal: 19,
-  },
-  tagFullName: {
-    fontSize: FontsValues.SEMIMEDIUM,
+  }),
+  tagFullName: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: Colors.black3,
     paddingHorizontal: 19,
     marginTop: 10,
-  },
+  }),
   closeimgView: {marginRight: 14, marginTop: 5},
   closeimgStyle: {height: 17, width: 16},
 });

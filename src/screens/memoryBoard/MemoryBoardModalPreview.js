@@ -102,10 +102,6 @@ const MemoryBoardModalPreview = ({
                       txtStyle={styles.headertext(fontSize)}
                       text={preview?.label}
                     />
-                    {/* <CustomText
-                      txtStyle={styles.headertextno}
-                      text={preview?.reference_id}
-                    /> */}
                   </View>
 
                   <TouchableOpacity onPress={ModalVisible}>
@@ -261,28 +257,12 @@ const styles = StyleSheet.create({
   errorBorder: {
     borderColor: 'red',
   },
-  inputStyle: {
-    flex: 1,
-    height: '100%',
-    padding: 8,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.SMALL,
-    letterSpacing: LettersSpacing.NORMAL,
-    color: Colors.Icon_black,
-  },
   headertext: fontSize => ({
-    fontSize: increaseFontSize(17, fontSize),
+    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
   }),
-  headertextno: {
-    fontSize: 17,
-    paddingHorizontal: 10,
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    color: Colors.black3,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-  },
   settingstxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,

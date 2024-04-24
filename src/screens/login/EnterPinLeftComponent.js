@@ -3,6 +3,7 @@ import React from 'react';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {
   FontsFamily,
+  FontsValues,
   JustifyContentProps,
   alignProps,
   increaseFontSize,
@@ -63,13 +64,13 @@ export default EnterPinLeftComponent;
 
 const styles = StyleSheet.create({
   LeftComponentText: fontSize => ({
-    fontSize: increaseFontSize(16, fontSize),
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     fontWeight: '400',
     color: 'black',
   }),
 
   LeftComponentCancel: fontSize => ({
-    fontSize: increaseFontSize(16, fontSize),
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     fontWeight: '400',
     color: 'black',
     marginLeft: '25%',

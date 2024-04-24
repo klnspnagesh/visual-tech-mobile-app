@@ -55,26 +55,6 @@ export const WoDetailsStyles = StyleSheet.create({
   servicedateView: {
     flexDirection: FlexProps.DIRECTIONROW,
   },
-  servicetypeText: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.SEMIMEDIUM,
-    letterSpacing: 0.5,
-    color: Colors.black3,
-    marginLeft: 5,
-  },
-  reqDateTxt: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.SMALL,
-    letterSpacing: 0.8,
-    color: Colors.black3,
-    marginLeft: 5,
-    marginTop: 2,
-  },
-  WOtypeTxt: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.SEMIMEDIUM,
-    color: Colors.details,
-  },
   DetailsRighttagView: {
     height: 20,
     width: 55,
@@ -139,16 +119,6 @@ export const WoDetailsStyles = StyleSheet.create({
     color: Colors.white,
     marginLeft: 5,
   },
-  tagnameColorStyle: {
-    borderRadius: 5,
-    padding: 4,
-    fontSize: FontsValues.SEMISMALL,
-    letterSpacing: 1,
-    color: Colors.white,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    textTransform: 'capitalize',
-    textAlign: JustifyContentProps.CONTENTCENTER,
-  },
   tagNameView: {marginTop: 6, marginLeft: 7},
   threedots: {
     marginLeft: 3,
@@ -181,12 +151,6 @@ export const WoDetailsStyles = StyleSheet.create({
     marginLeft: 4,
   },
   descriptionView: {paddingHorizontal: 11},
-  descTxt: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.SMALL,
-    letterSpacing: LettersSpacing.NORMAL,
-    color: Colors.black3,
-  },
   bottomView: {marginTop: 10},
   searchView: {
     width: '95%',
@@ -210,11 +174,6 @@ export const WoDetailsStyles = StyleSheet.create({
     width: '100%',
   },
   collapseHeaderbgColor: {backgroundColor: Colors.bgColor},
-  noeqptTxt: {
-    textAlign: alignProps.ITEMSCENTER,
-    fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-  },
   eqptMainView: {
     marginTop: 5,
     paddingHorizontal: 10,
@@ -229,33 +188,7 @@ export const WoDetailsStyles = StyleSheet.create({
   imageIconView: {flexDirection: FlexProps.DIRECTIONROW},
   notes: {justifyContent: JustifyContentProps.CONTENTCENTER},
   notesMain: {alignSelf: alignProps.ITEMSCENTER, marginRight: 10},
-  eqptTxtView: {
-    color: Colors.black3,
-    fontSize: FontsValues.SMALLSEMI,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    textTransform: 'capitalize',
-  },
-  srTxtView: {
-    color: Colors.black3,
-    fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    letterSpacing: LettersSpacing.EMSMALLWide,
-  },
-  eqptmodalTxtView: {
-    color: Colors.black3,
-    fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-  },
   srNoView: {flexDirection: FlexProps.DIRECTIONROW, marginTop: 3},
-  srNoTxt: {
-    marginRight: 5,
-
-    color: Colors.black3,
-    fontSize: FontsValues.VERYSMALL,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    letterSpacing: LettersSpacing.EMSMALLWide,
-  },
   tagImgView: {
     height: 20,
     width: 55,
@@ -264,11 +197,6 @@ export const WoDetailsStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 10,
-  },
-  tagImgTxt: {
-    color: Colors.white,
-    textAlign: alignProps.ITEMSCENTER,
-    fontSize: FontsValues.VERYSMALL,
   },
   addImgWhite: {height: 13, width: 13, marginLeft: 4},
   imgStyle: {
@@ -329,44 +257,6 @@ export const WoDetailsStyles = StyleSheet.create({
   iconandText3: {flexDirection: FlexProps.DIRECTIONROW, paddingHorizontal: 4},
   iconandText2: {flexDirection: FlexProps.DIRECTIONROW},
   iconandText: {flexDirection: FlexProps.DIRECTIONROW, paddingHorizontal: 4},
-  editView: {
-    height: 30,
-    width: 90,
-    borderWidth: 0.5,
-    borderRadius: 5,
-    fontSize: FontsValues.SEMIMEDIUM,
-    letterSpacing: LettersSpacing.EMSMALLWide,
-  },
-  editText: {
-    paddingHorizontal: 4,
-    fontSize: FontsValues.SEMIMEDIUM,
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    color: Colors.details,
-    fontWeight: FontWeight.WEIGHT_600,
-    marginTop: 3,
-  },
-  deleteText: {
-    fontSize: FontsValues.SEMIMEDIUM,
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    color: Colors.details,
-    fontWeight: FontWeight.WEIGHT_600,
-    paddingHorizontal: 4,
-  },
-  addText: {
-    marginLeft: 1,
-    fontSize: FontsValues.SEMIMEDIUM,
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    color: Colors.details,
-    fontWeight: FontWeight.WEIGHT_600,
-    marginTop: 3,
-  },
-  addText2: {
-    marginRight: 5,
-    fontSize: FontsValues.SMALL,
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    color: Colors.details,
-    fontWeight: FontWeight.WEIGHT_600,
-  },
   avatarStyle: {
     width: 20,
     height: 20,
@@ -374,14 +264,6 @@ export const WoDetailsStyles = StyleSheet.create({
     marginRight: 5,
     elevation: 5,
     marginLet: 5,
-  },
-
-  NotesDetailTextView: {
-    fontSize: FontsValues.SEMISMALL,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontStyle: FontWeight.NORMAL,
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    color: Colors.details,
   },
   IconNoteView: {
     flex: 1,
@@ -394,12 +276,6 @@ export const WoDetailsStyles = StyleSheet.create({
   },
   imageLeft: {marginLeft: 4},
   apiImage: {flex: 1, flexDirection: FlexProps.DIRECTIONROW},
-  reqDatesTxt: {
-    color: Colors.black,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.SEMISMALL,
-    marginTop: 1,
-  },
   imagesView: {
     paddingHorizontal: 8,
     marginTop: 5,
@@ -408,15 +284,6 @@ export const WoDetailsStyles = StyleSheet.create({
   NotesDisplayMainView: {
     marginTop: 5,
     paddingHorizontal: 5,
-  },
-  NoteSubjectView: {
-    width: 120,
-    fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontStyle: FontWeight.NORMAL,
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    color: Colors.black3,
-    marginLeft: 10,
   },
   threeview: {flexDirection: FlexProps.DIRECTIONROW},
   pencilIcon: {color: Colors.black3, marginTop: 2},
@@ -435,14 +302,6 @@ export const WoDetailsStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
   },
   avatarView: {height: 20, width: 20},
-  techNameTxt: {
-    marginTop: 2,
-    marginLeft: 7,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SMALLSEMI,
-    color: Colors.black3,
-    width: 200,
-  },
   techDescView: {paddingHorizontal: 13},
   techdescTxt: fontSize => ({
     marginLeft: 7,
@@ -457,11 +316,6 @@ export const WoDetailsStyles = StyleSheet.create({
   },
   callChat: {flexDirection: FlexProps.DIRECTIONROW, marginTop: 5},
   callChatImg: {height: 16, width: 16, marginTop: 4, marginRight: 5},
-  callchatTxt: {
-    fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    color: Colors.black3,
-  },
   alltagsView: {
     marginTop: 6,
     marginLeft: 8,
@@ -504,27 +358,6 @@ export const WoDetailsStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignSelf: alignProps.ITEMSCENTER,
-  },
-  text5: {
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: 14,
-    letterSpacing: 0.9,
-    color: Colors.shadow,
-    paddingLeft: 35,
-  },
-  text6: {
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: 14,
-    letterSpacing: 0.9,
-    color: Colors.shadow,
-    paddingLeft: 35,
-  },
-  text7: {
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: 14,
-    letterSpacing: 0.9,
-    color: Colors.shadow,
-    paddingLeft: 35,
   },
   flexDirRow: {
     flexDirection: FlexProps.DIRECTIONROW,

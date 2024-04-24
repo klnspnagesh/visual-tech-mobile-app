@@ -210,8 +210,8 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
-  noResultsText: {
-    fontSize: 16,
+  noResultsText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     color: Colors.black,
-  },
+  }),
 });

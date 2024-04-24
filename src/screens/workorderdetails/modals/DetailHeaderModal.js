@@ -19,6 +19,7 @@ import {
   LettersSpacing,
   ModalPositions,
   alignProps,
+  increaseIconSize,
 } from '../../../utils/Values';
 import CustomerModal from '../../workorder/modals/customermodal/CustomerModal';
 import {shareFun} from '../../../services/WorkOrderService';
@@ -27,6 +28,7 @@ import {TAGSEARCH, SUPPORT_CHATS} from '../../../utils/constants';
 
 import CustomIcon from '../../../components/atoms/CustomIcon';
 import WoStatusUpdateModal from '../../workflow/WorkFlowModals/WoStatusUpdateModal';
+import {useFontSize} from '../../../components/FontSizeContext';
 const GlobalSearchIcon = '../../../assets/Images/GlobalSearch.png';
 
 const DetailHeaderModal = ({
@@ -38,6 +40,7 @@ const DetailHeaderModal = ({
   isSearch,
   handleNewStatusPush,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
   const [CustomerModalVisible, setCustomerModalVisible] = React.useState(false);
   const [custName, setCustName] = React.useState('');
   const [custId, setCustId] = React.useState('');
@@ -82,20 +85,14 @@ const DetailHeaderModal = ({
                   <View style={DetailModalStyles.headerModal}>
                     <Image
                       source={require('../../../assets/Images/update.png')}
-                      style={{
-                        // marginTop: 10,
-                        marginLeft: 3,
-                        width: 20,
-                        height: 20,
-                        resizeMode: AttachmentDimensions.RESIZEMODE,
-                      }}
+                      style={styles.updateImage(iconSize)}
                     />
                     {/* <Icon
                       name={IconNames.MDCHATBUBBLEELLIPSES}
                       size={IconSizes.SEMISMALL}
                       style={DetailModalStyles.woheadericon}
                     /> */}
-                    <Text style={DetailModalStyles.sharetxt}>
+                    <Text style={DetailModalStyles.sharetxt(fontSize)}>
                       Update Status
                     </Text>
                   </View>
@@ -137,10 +134,12 @@ const DetailHeaderModal = ({
                     style={DetailModalStyles.headerModal}>
                     <Icon
                       name={IconNames.SHARESOCIAL}
-                      size={IconSizes.SMALL}
+                      size={increaseIconSize(IconSizes.SMALL, iconSize)}
                       style={DetailModalStyles.addIcon}
                     />
-                    <Text style={DetailModalStyles.sharetxt}>Share</Text>
+                    <Text style={DetailModalStyles.sharetxt(fontSize)}>
+                      Share
+                    </Text>
                   </TouchableOpacity>
                 </View>
                 <TouchableOpacity
@@ -154,12 +153,11 @@ const DetailHeaderModal = ({
                   <View style={DetailModalStyles.headerModal}>
                     <CustomIcon
                       imageUrl={require(GlobalSearchIcon)}
-                      imageStyle={styles.settingsIcon(
-                        IconSizes.SMALL,
-                        IconSizes.SMALL,
-                      )}
+                      imageStyle={styles.settingsIcon(iconSize)}
                     />
-                    <Text style={DetailModalStyles.sharetxt}>Search</Text>
+                    <Text style={DetailModalStyles.sharetxt(fontSize)}>
+                      Search
+                    </Text>
                   </View>
                 </TouchableOpacity>
               </View>
@@ -190,6 +188,13 @@ const DetailHeaderModal = ({
 export default DetailHeaderModal;
 
 const styles = StyleSheet.create({
+  updateImage: iconSize => ({
+    // marginTop: 10,
+    marginLeft: 3,
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    resizeMode: AttachmentDimensions.RESIZEMODE,
+  }),
   iconStyle: {
     width: '10%',
     justifyContent: JustifyContentProps.FLEXEND,
@@ -205,11 +210,11 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.FLEXEND,
   },
-  settingsIcon: (IconWidth, IconHeight) => ({
+  settingsIcon: iconSize => ({
     marginLeft: 7,
     // marginTop:10,
-    width: IconWidth,
-    height: IconHeight,
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
     resizeMode: AttachmentDimensions.RESIZEMODE,
   }),
 });

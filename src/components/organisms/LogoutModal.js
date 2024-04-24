@@ -192,14 +192,6 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
   },
-  buttonText: {
-    fontSize: FontsValues.SEMISMALL,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    color: Colors.white,
-    letterSpacing: LettersSpacing.EMWIDER,
-    textTransform: 'uppercase',
-  },
-
   ConformCancelMainView: {
     display: FlexProps.FLEX,
     justifyContent: JustifyContentProps.SPACEEVENLY,

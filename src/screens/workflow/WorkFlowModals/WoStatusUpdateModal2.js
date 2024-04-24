@@ -36,6 +36,7 @@ import {
   saveUserInLocalStorageAsync,
 } from '../../../services/LocalStorage';
 import {Status} from '../../../utils/constants';
+import {useFontSize} from '../../../components/FontSizeContext';
 const FilterMain = '../../../assets/Images/Overlay_Close.png';
 
 const WoStatusUpdateModal2 = ({
@@ -45,6 +46,7 @@ const WoStatusUpdateModal2 = ({
   params,
   handleWoStatusFun,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
   const [openStatus, setOpenStatus] = useState(false);
   const [inProgressStatus, setInProgressStatus] = useState(false);
   const [holdStatus, setHoldStatus] = useState(false);
@@ -149,14 +151,17 @@ const WoStatusUpdateModal2 = ({
                   <View style={styles.filterIconView}>
                     <View>
                       <CustomText
-                        txtStyle={styles.headertext}
+                        txtStyle={styles.headertext(fontSize)}
                         text={Strings.WORKORDERSTATUS}
                       />
                     </View>
                     <View>
                       <TouchableOpacity style={{}} onPress={handleModal}>
                         <Image
-                          style={{height: 20, width: 20}}
+                          style={{
+                            height: increaseIconSize(IconSizes.SMALL, iconSize),
+                            width: increaseIconSize(IconSizes.SMALL, iconSize),
+                          }}
                           source={require(FilterMain)}
                           color={Colors.shadow}
                         />
@@ -176,7 +181,7 @@ const WoStatusUpdateModal2 = ({
                     <View style={styles.rowStyle}>
                       <Icon
                         name={!openStatus ? 'ellipse-outline' : 'ellipse'}
-                        size={IconSizes.SMALL}
+                        size={increaseIconSize(IconSizes.SMALL, iconSize)}
                         color={Colors.black}
                         style={styles.iconStyle}
                       />
@@ -189,7 +194,7 @@ const WoStatusUpdateModal2 = ({
                     <View style={styles.rowStyle}>
                       <Icon
                         name={!inProgressStatus ? 'ellipse-outline' : 'ellipse'}
-                        size={IconSizes.SMALL}
+                        size={increaseIconSize(IconSizes.SMALL, iconSize)}
                         color={Colors.black}
                         style={styles.iconStyle}
                       />
@@ -203,7 +208,7 @@ const WoStatusUpdateModal2 = ({
                     <View style={styles.rowStyle}>
                       <Icon
                         name={!holdStatus ? 'ellipse-outline' : 'ellipse'}
-                        size={IconSizes.SMALL}
+                        size={increaseIconSize(IconSizes.SMALL, iconSize)}
                         color={Colors.black}
                         style={styles.iconStyle}
                       />
@@ -216,7 +221,7 @@ const WoStatusUpdateModal2 = ({
                     <View style={styles.rowStyle}>
                       <Icon
                         name={!completedStatus ? 'ellipse-outline' : 'ellipse'}
-                        size={IconSizes.SMALL}
+                        size={increaseIconSize(IconSizes.SMALL, iconSize)}
                         color={Colors.black}
                         style={styles.iconStyle}
                       />
@@ -234,7 +239,10 @@ const WoStatusUpdateModal2 = ({
                             <Text style={styles.cancelTxt}>Cancel</Text>
                             <Icon
                               name={IconNames.CLOSE}
-                              size={15}
+                              size={increaseIconSize(
+                                IconSizes.LITTLESMALL,
+                                iconSize,
+                              )}
                               style={styles.closebtn}
                               // color={Colors.gray4}
                             />
@@ -251,7 +259,7 @@ const WoStatusUpdateModal2 = ({
                           </Text>
                           <Image
                             source={require('../../../assets/Images/update.png')}
-                            style={ToggleSwitchStyles.statusChange}
+                            style={ToggleSwitchStyles.statusChange(iconSize)}
                           />
                         </View>
                       </View>

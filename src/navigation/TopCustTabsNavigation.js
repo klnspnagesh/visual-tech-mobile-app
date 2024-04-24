@@ -148,14 +148,6 @@ const TopCustTabsNavigation = ({route, navigation}) => {
           route.params?.screenName ? Strings.WORKFLOW : Strings.DETAILS
         }
         screenOptions={{
-          // tabBarLabelStyle: {
-          //   // textTransform: 'none',
-          //   // fontFamily: FontsFamily.SOFIAPROBOLD,
-          //   // letterSpacing: LettersSpacing.NORMAL,
-          //   // fontSize: FontsValues.SMALL,
-          //   height: 40,
-          //   width: Dimensions.get(Varaitions.WINDOW).width / 4,
-          // },
           tabBarScrollEnabled: false,
           tabBarItemStyle: {
             // width: Dimensions.get(Varaitions.WINDOW).width / 3.9,

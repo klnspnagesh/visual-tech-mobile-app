@@ -18,6 +18,7 @@ import Colors from '../../../utils/Colors';
 import {
   ADDEDITNOTE,
   BOTTOM_TAB_NAVIGATION,
+  NOTES,
   STATIC_EMIAL,
 } from '../../../utils/constants';
 import {
@@ -26,6 +27,7 @@ import {
   FlexProps,
   increaseIconSize,
   increaseFontSize,
+  FontsValues,
 } from '../../../utils/Values';
 import {WINDOWWIDTH} from '../../../utils/constants';
 import AdditionalFields from '../../workorderdetails/AdditionalFields/AdditionalFields';
@@ -832,7 +834,7 @@ const styles = StyleSheet.create({
   }),
   addressView: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(14, fontSize),
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: 0.5,
     color: Colors.black3,
     marginLeft: 5,

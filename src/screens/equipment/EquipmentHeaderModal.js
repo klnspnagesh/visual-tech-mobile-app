@@ -12,6 +12,7 @@ import {
   FlexProps,
   FontWeight,
   FontsFamily,
+  FontsValues,
   IconSizes,
   JustifyContentProps,
   ModalPositions,
@@ -101,7 +102,7 @@ const styles = StyleSheet.create({
   },
   sharetxt: fontSize => ({
     // marginTop: 10,
-    fontSize: increaseFontSize(14, fontSize),
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     marginLeft: 6,
     fontFamily: FontsFamily.SOFIAPRO,
     fontWeight: FontWeight.BOLD,

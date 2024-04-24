@@ -29,13 +29,6 @@ export const EquipmentStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
   },
   iconStyle: {marginTop: 2, marginLeft: 4},
-  headerTextStyle: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.MEDIUM,
-    color: Colors.shadow,
-    paddingLeft: 5,
-    marginTop: 1,
-  },
   lineView: {
     borderBottomColor: Colors.black3,
     borderBottomWidth: 1,
@@ -48,20 +41,6 @@ export const EquipmentStyles = StyleSheet.create({
   servicedateView: {
     flexDirection: FlexProps.DIRECTIONROW,
   },
-  servicetypeText: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SEMIMEDIUM,
-    letterSpacing: LettersSpacing.EMLARGE,
-    color: Colors.black3,
-  },
-  reqDateTxt: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SMALL,
-    letterSpacing: LettersSpacing.EMLARGE,
-    color: Colors.black3,
-    marginLeft: 15,
-    marginTop: 3,
-  },
   DetailsRighttagView: {
     height: 20,
     width: 55,
@@ -70,11 +49,6 @@ export const EquipmentStyles = StyleSheet.create({
     justifyContent: alignProps.ITEMSCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: RadiusValues.RADIUS_10,
-  },
-  DetailsRightTagTxt: {
-    color: Colors.white,
-    textAlign: alignProps.ITEMSCENTER,
-    fontSize: FontsValues.VERYSMALL,
   },
   DetailsAddImage: {height: 13, width: 13, marginLeft: 4},
   DetailsTagsView: {
@@ -133,12 +107,6 @@ export const EquipmentStyles = StyleSheet.create({
     marginLeft: 4,
   },
   descriptionView: {paddingHorizontal: paddingValues.PADDING_13},
-  descTxt: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.SMALL,
-    letterSpacing: LettersSpacing.NORMAL,
-    color: Colors.black3,
-  },
   bottomView: {marginTop: 10},
   searchView: {
     width: '95%',
@@ -183,7 +151,7 @@ export const EquipmentStyles = StyleSheet.create({
     paddingHorizontal: 5,
   },
   EqHeaderText: fontSize => ({
-    fontSize: increaseFontSize(17, fontSize),
+    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
     color: 'black',
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPROBOLD,
@@ -224,23 +192,8 @@ export const EquipmentStyles = StyleSheet.create({
   imageIconView: {flexDirection: FlexProps.DIRECTIONROW},
   notes: {justifyContent: alignProps.ITEMSCENTER},
   notesMain: {alignSelf: alignProps.ITEMSCENTER, marginRight: 10},
-  eqptTxtView: {
-    color: Colors.black3,
-    fontSize: 16,
-    textTransform: 'capitalize',
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    letterSpacing: LettersSpacing.NORMAL,
-    fontWeight: FontWeight.BOLD,
-  },
   srNoView: {flexDirection: FlexProps.DIRECTIONROW, marginTop: 5},
-  srNoTxt: {
-    marginRight: 5,
-    fontSize: 14,
-    fontFamily: FontsFamily.SOFIAPRO,
-    letterSpacing: 1,
-    color: 'black',
-    marginTop: 2,
-  },
+
   imageStyle: {
     height: 48,
     width: 48,
@@ -315,22 +268,7 @@ export const EquipmentStyles = StyleSheet.create({
     borderRadius: 8,
   },
   iconandText: {flexDirection: FlexProps.DIRECTIONROW},
-  editView: {
-    height: 30,
-    width: 90,
-    borderWidth: 0.5,
-    borderRadius: RadiusValues.RADIUS_5,
-    fontSize: FontsValues.SEMIMEDIUM,
-    letterSpacing: LettersSpacing.EMSMALLWide,
-  },
-  editText: {
-    marginLeft: 8,
-    fontSize: FontsValues.SEMIMEDIUM,
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    color: Colors.details,
-    fontWeight: FontWeight.WEIGHT_600,
-    marginTop: 3,
-  },
+
   avatarStyle: {
     width: 20,
     height: 20,
@@ -338,16 +276,6 @@ export const EquipmentStyles = StyleSheet.create({
     marginRight: 5,
     elevation: 5,
     marginLet: 5,
-  },
-
-  NotesDetailTextView: {
-    fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontStyle: FontStyle.NORMAL,
-
-    lineHeight: 22,
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    color: Colors.details,
   },
   IconNoteView: {
     flex: 1,
@@ -358,25 +286,9 @@ export const EquipmentStyles = StyleSheet.create({
   NotesDetailMainView: {
     paddingHorizontal: paddingValues.PADDING_18,
   },
-  reqDatesTxt: {
-    color: Colors.shadow,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SEMISMALL,
-    marginTop: 3,
-    marginRight: 4,
-  },
   NotesDisplayMainView: {
     marginTop: 5,
     paddingHorizontal: paddingValues.PADDING_5,
-  },
-  NoteSubjectView: {
-    width: 120,
-    fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontStyle: FontStyle.NORMAL,
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    color: Colors.black3,
-    marginLeft: 5,
   },
   threeview: {flexDirection: FlexProps.DIRECTIONROW},
   pencilIcon: {color: Colors.black3, marginTop: 2},
@@ -387,11 +299,6 @@ export const EquipmentStyles = StyleSheet.create({
     marginTop: 2,
     paddingHorizontal: paddingValues.PADDING_10,
     flexDirection: FlexProps.DIRECTIONROW,
-  },
-  headerText: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.MEDIUM,
-    color: Colors.black,
   },
   equipImg: {
     flexDirection: FlexProps.DIRECTIONROW,

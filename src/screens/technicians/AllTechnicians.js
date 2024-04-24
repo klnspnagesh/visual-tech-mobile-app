@@ -11,6 +11,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import {
   FlexProps,
   FontsFamily,
+  FontsValues,
   JustifyContentProps,
   SearchDimensions,
   alignProps,
@@ -171,7 +172,7 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
   },
   addcustText: fontSize => ({
-    fontSize: increaseFontSize(18, fontSize),
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black,
@@ -191,7 +192,7 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
   },
   nameText: fontSize => ({
-    fontSize: increaseFontSize(15, fontSize),
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     paddingHorizontal: 10,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black,

@@ -229,9 +229,6 @@ const Notes = ({route, navigation}) => {
             <Text numberOfLines={1} style={styles.workOrderText(fontSize)}>
               {`${Strings.WORKORDER3}${sono}`}
             </Text>
-            {/* <Text numberOfLines={1} style={styles.custHeaderText}>
-              {`  • ${customerName}`}
-            </Text> */}
           </View>
           <View>
             <Text
@@ -303,20 +300,6 @@ const Notes = ({route, navigation}) => {
 export default Notes;
 
 const styles = StyleSheet.create({
-  custHeaderText: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontStyle: FontStyle.NORMAL,
-    fontWeight: FontWeight.WEIGHT_800,
-    color: Colors.INBLACK,
-    fontSize: FontsValues.SEMIMEDIUM,
-    width: 150,
-    display: 'flex',
-    flex: 0,
-    flexGrow: 0,
-    alignItems: alignProps.ITEMSCENTER,
-    marginTop: 5,
-    marginStart: 10,
-  },
   workOrderText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontStyle: FontStyle.NORMAL,

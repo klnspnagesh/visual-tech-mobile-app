@@ -103,12 +103,12 @@ const Workorderstyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
-  noWoTxt: {
+  noWoTxt: fontSize => ({
     textAlign: 'center',
-    fontSize: FontsValues.SMALL,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.gray_7,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
-  },
+  }),
   calenderFiltericonStyle: {marginTop: 2, marginLeft: 3},
   // ....................Listui..................
 

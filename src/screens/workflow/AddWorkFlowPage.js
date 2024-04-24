@@ -1082,7 +1082,7 @@ const styles = StyleSheet.create({
   addedDisplywf: {height: '65%', backgroundColor: 'white'},
   labeltxt: (isAttachContent, fontSize) => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(15, fontSize),
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     letterSpacing: 0.5,
     color: isAttachContent ? '#C5C5C5' : Colors.Icon_black,
     // marginLeft: 5,

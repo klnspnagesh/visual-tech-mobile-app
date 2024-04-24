@@ -104,14 +104,7 @@ export const NoteCannotBeSavedModalStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
-  calltxtStyle: {
-    fontSize: FontsValues.SEMISMALL,
-    color: Colors.black3,
-    marginLeft: 5,
-    lineHeight: 18,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    letterSpacing: LettersSpacing.NORMAL,
-  },
+
   chatViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
     borderColor: Colors.iconColor,
@@ -121,14 +114,7 @@ export const NoteCannotBeSavedModalStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
-  chatTxtStyle: {
-    fontSize: FontsValues.SEMISMALL,
-    color: Colors.black3,
-    marginLeft: 5,
-    lineHeight: 18,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    letterSpacing: LettersSpacing.NORMAL,
-  },
+
   locationViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
     borderColor: Colors.iconColor,
@@ -139,14 +125,7 @@ export const NoteCannotBeSavedModalStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
-  locationTxtStyle: {
-    fontSize: FontsValues.SEMISMALL,
-    color: Colors.black3,
-    marginLeft: 5,
-    lineHeight: 18,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    letterSpacing: LettersSpacing.NORMAL,
-  },
+
   iconTop: {marginTop: 15},
   button1: {
     flexDirection: FlexProps.DIRECTIONROW,

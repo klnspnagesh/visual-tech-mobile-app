@@ -19,11 +19,6 @@ import {COM_TAB} from '../../../utils/constants';
 // const windowHeight = Dimensions.get(Varaitions.WINDOW).height;
 
 export const CommunicationRenderItemStyle = StyleSheet.create({
-  openchatText: {
-    fontSize: FontsValues.SEMIMEDIUM,
-    color: Colors.black,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-  },
   openChatButton: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.SPACEBETWEEN,

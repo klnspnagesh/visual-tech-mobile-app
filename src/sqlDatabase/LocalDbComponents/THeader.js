@@ -9,13 +9,17 @@ import {
   IconSizes,
   JustifyContentProps,
   alignProps,
+  increaseFontSize,
+  increaseIconSize,
 } from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import {Dropdown} from 'react-native-element-dropdown';
 import {dropdownOptions, equipementUI_keys} from '../../utils/constants';
 import EquipmentInfoStyles from '../../screens/equipment/info/EquipmentInfoStyles';
+import {useFontSize} from '../../components/FontSizeContext';
 
 const THeader = ({navigation, handleDropdownChange, selectedOption}) => {
+  const {fontSize, iconSize} = useFontSize();
   const handleBackPress = () => {
     navigation.goBack();
   };
@@ -28,8 +32,8 @@ const THeader = ({navigation, handleDropdownChange, selectedOption}) => {
         <Text
           style={
             isSelected
-              ? EquipmentInfoStyles.selectedItemText
-              : EquipmentInfoStyles.itemText
+              ? EquipmentInfoStyles.selectedItemText(fontSize)
+              : EquipmentInfoStyles.itemText(fontSize)
           }>
           {item.value}
         </Text>
@@ -43,18 +47,18 @@ const THeader = ({navigation, handleDropdownChange, selectedOption}) => {
           <TouchableOpacity onPress={handleBackPress} style={styles.backButton}>
             <Icon
               name={Strings.ARROWBACK}
-              size={IconSizes.SMALL}
+              size={increaseIconSize(IconSizes.SMALL, iconSize)}
               style={styles.iconSize}
               color={Colors.shadow}
             />
           </TouchableOpacity>
-          <Text style={styles.title}>Transactions</Text>
+          <Text style={styles.title(fontSize)}>Transactions</Text>
         </View>
         <Dropdown
           style={styles.dropdown}
-          placeholderStyle={styles.placeholderStyle}
-          selectedTextStyle={styles.selectedTextStyle}
-          inputSearchStyle={styles.inputSearchStyle}
+          placeholderStyle={styles.placeholderStyle(fontSize)}
+          selectedTextStyle={styles.selectedTextStyle(fontSize)}
+          inputSearchStyle={styles.inputSearchStyle(fontSize)}
           labelField={equipementUI_keys.EquipDropdownlabel}
           valueField={equipementUI_keys.EquipDropdownvalue}
           iconStyle={styles.iconStyle}
@@ -111,26 +115,26 @@ const styles = StyleSheet.create({
     borderColor: Colors.TXTINPT,
     width: '50%',
   },
-  placeholderStyle: {
-    fontSize: FontsValues.SMALL,
+  placeholderStyle: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     alignSelf: alignProps.SELFCENTER,
     color: Colors.black,
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     marginHorizontal: FontsValues.SMALLSEMI,
-  },
-  selectedTextStyle: {
-    fontSize: FontsValues.SMALL,
+  }),
+  selectedTextStyle: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     alignSelf: alignProps.SELFCENTER,
     color: Colors.black,
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     marginHorizontal: FontsValues.SMALLSEMI,
-  },
-  inputSearchStyle: {
+  }),
+  inputSearchStyle: fontSize => ({
     height: 40,
-    fontSize: FontsValues.SEMIMEDIUM,
-  },
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+  }),
   iconStyle: {
     width: 30,
     height: 30,

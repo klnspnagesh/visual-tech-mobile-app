@@ -783,20 +783,6 @@ const styles = StyleSheet.create({
         ? Dimensions.get(Varaitions.WINDOW).width
         : WINDOWWIDTH,
   }),
-  headerCustText: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontStyle: FontStyle.NORMAL,
-    fontWeight: FontWeight.WEIGHT_800,
-    color: Colors.INBLACK,
-    fontSize: FontsValues.SEMIMEDIUM,
-    width: 150,
-    display: FlexProps.FLEX,
-    flex: 0,
-    flexGrow: 0,
-    alignItems: alignProps.ITEMSCENTER,
-    marginTop: 5,
-    marginStart: 10,
-  },
   headerWoText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontStyle: FontStyle.NORMAL,

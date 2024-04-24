@@ -108,14 +108,14 @@ export const EquipmentCannotBeSavedModalStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
-  calltxtStyle: {
-    fontSize: FontsValues.SEMISMALL,
+  calltxtStyle: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     color: Colors.black3,
     marginLeft: 5,
     lineHeight: 18,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: LettersSpacing.NORMAL,
-  },
+  }),
   chatViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
     borderColor: Colors.iconColor,
@@ -125,14 +125,14 @@ export const EquipmentCannotBeSavedModalStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
-  chatTxtStyle: {
-    fontSize: FontsValues.SEMISMALL,
+  chatTxtStyle: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     color: Colors.black3,
     marginLeft: 5,
     lineHeight: 18,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: LettersSpacing.NORMAL,
-  },
+  }),
   locationViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
     borderColor: Colors.iconColor,
@@ -143,14 +143,14 @@ export const EquipmentCannotBeSavedModalStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
-  locationTxtStyle: {
-    fontSize: FontsValues.SEMISMALL,
+  locationTxtStyle: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     color: Colors.black3,
     marginLeft: 5,
     lineHeight: 18,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: LettersSpacing.NORMAL,
-  },
+  }),
   iconTop: {marginTop: 15},
   button1: {
     flexDirection: FlexProps.DIRECTIONROW,

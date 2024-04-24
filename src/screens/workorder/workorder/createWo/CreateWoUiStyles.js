@@ -405,21 +405,21 @@ const CreateWoUiStyles = StyleSheet.create({
     width: 367,
     borderRadius: 4,
   },
-  contactUserView: {
-    height: 26,
-    width: 26,
-  },
-  chatViewsecond: {
+  contactUserView: iconSize => ({
+    height: increaseIconSize(26, iconSize),
+    width: increaseIconSize(26, iconSize),
+  }),
+  chatViewsecond: iconSize => ({
     marginTop: 1,
-    height: 25,
-    width: 25,
-  },
-  usrImg: {
+    height: increaseIconSize(IconSizes.LARGE, iconSize),
+    width: increaseIconSize(IconSizes.LARGE, iconSize),
+  }),
+  usrImg: iconSize => ({
     marginTop: 3,
-    height: 25,
-    width: 25,
+    height: increaseIconSize(IconSizes.LARGE, iconSize),
+    width: increaseIconSize(IconSizes.LARGE, iconSize),
     marginRight: 8,
-  },
+  }),
 
   plus: {
     height: 25,
@@ -1396,18 +1396,18 @@ const CreateWoUiStyles = StyleSheet.create({
     alignItems: 'center',
   },
 
-  contactMainText: {
+  contactMainText: fontSize => ({
     fontFamily: FontsFamily.ROBOTO,
     fontWeight: '700',
-    fontSize: 14,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     lineHeight: 16,
-  },
+  }),
 
-  contactSubText: {
+  contactSubText: fontSize => ({
     fontFamily: FontsFamily.ROBOTO,
     fontWeight: '400',
-    fontSize: 10,
+    fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
     lineHeight: 11,
-  },
+  }),
 });
 export default CreateWoUiStyles;

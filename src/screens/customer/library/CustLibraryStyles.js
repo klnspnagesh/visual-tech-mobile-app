@@ -11,13 +11,6 @@ import {
 } from '../../../utils/Values';
 
 const CustLibraryStyles = StyleSheet.create({
-  header1: {
-    marginTop: 50,
-    fontSize: FontsValues.SEMILARGE,
-    marginLeft: 3,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    textAlign: alignProps.ITEMSCENTER,
-  },
   typeText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
@@ -39,23 +32,9 @@ const CustLibraryStyles = StyleSheet.create({
   mainIconTxt: {flexDirection: FlexProps.DIRECTIONROW},
   bottomLine: {height: 10},
   bottomLineTop: {marginBottom: 80},
-  text: {
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: 14,
-    letterSpacing: 0.9,
-    color: Colors.shadow,
-    paddingLeft: 35,
-  },
   onLine: {
     alignSelf: alignProps.ITEMSCENTER,
     marginRight: 10,
-  },
-  subText: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.MEDIUM,
-    color: Colors.shadow,
-    paddingLeft: paddingValues.PADDING_5,
-    marginTop: 1,
   },
   icon: {marginTop: 2, marginLeft: 4},
   collapseView: {marginTop: 5},

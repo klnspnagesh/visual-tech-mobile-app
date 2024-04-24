@@ -7,6 +7,7 @@ import {
   Image,
   FlatList,
   Linking,
+  StyleSheet,
 } from 'react-native';
 import {
   Collapse,
@@ -23,7 +24,7 @@ import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
 import TagNameModal from '../workorder/modals/tagdeletemodal/TagNameModal';
-import {IconSizes} from '../../utils/Values';
+import {IconSizes, increaseIconSize} from '../../utils/Values';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {
   EQUIPMENT,
@@ -76,7 +77,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     interfacenumber,
   } = route?.params;
 
-  const {fontSize} = useFontSize();
+  const {fontSize, iconSize} = useFontSize();
 
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
   // const isFocused = useIsFocused();
@@ -386,10 +387,12 @@ const WorkOrderDetails = ({route, navigation}) => {
                   <View style={WoDetailsStyles.DetailsStyles}>
                     <View style={WoDetailsStyles.mainSub}>
                       <Image
-                        style={WoDetailsStyles.infoImg}
+                        style={WoDetailsStyles.infoImg(iconSize)}
                         source={require('../../assets/Images/detailsImg.png')}
                       />
-                      <Text style={WoDetailsStyles.headerTextStyle2}>Info</Text>
+                      <Text style={WoDetailsStyles.headerTextStyle2(fontSize)}>
+                        Info
+                      </Text>
                     </View>
                     <View style={WoDetailsStyles.servicedateView}>
                       {woDetails?.Customer?.latitude &&
@@ -397,13 +400,13 @@ const WorkOrderDetails = ({route, navigation}) => {
                         <TouchableOpacity>
                           <Image
                             source={require('../../assets/Images/Locimg.png')}
-                            style={WoDetailsStyles.locImg}
+                            style={WoDetailsStyles.locImg(iconSize)}
                           />
                         </TouchableOpacity>
                       ) : (
                         <Image
                           source={require('../../assets/Images/Locimg.png')}
-                          style={WoDetailsStyles.grayImg}
+                          style={WoDetailsStyles.grayImg(iconSize)}
                         />
                       )}
 
@@ -415,13 +418,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                         }}>
                         <Image
                           source={require('../../assets/Images/Callimg.png')}
-                          style={{
-                            height: 16,
-                            width: 16,
-                            tintColor: 'black',
-                            marginRight: 10,
-                            marginTop: 1,
-                          }}
+                          style={styles.callImage(iconSize)}
                         />
                       </TouchableOpacity>
 
@@ -437,20 +434,14 @@ const WorkOrderDetails = ({route, navigation}) => {
                         }>
                         <Image
                           source={require('../../assets/Images/Chatbubbleimg.png')}
-                          style={{
-                            height: 18,
-                            width: 18,
-                            tintColor: 'black',
-                            marginRight: 10,
-                            // marginTop: 2,
-                          }}
+                          style={styles.chatBubble(iconSize)}
                         />
                       </TouchableOpacity>
 
                       {isInMemoryBoard ? (
                         <Image
                           source={require('../../assets/Images/MBoardBlue.png')}
-                          style={WoDetailsStyles.mboardblue}
+                          style={WoDetailsStyles.mboardblue(iconSize)}
                         />
                       ) : (
                         <TouchableOpacity
@@ -459,11 +450,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                           }}>
                           <Image
                             source={require('../../assets/Images/MBoardimg.png')}
-                            style={{
-                              height: 20,
-                              width: 20,
-                              marginRight: 10,
-                            }}
+                            style={styles.mboardImg(iconSize)}
                           />
                         </TouchableOpacity>
                       )}
@@ -483,7 +470,7 @@ const WorkOrderDetails = ({route, navigation}) => {
               <View style={WoDetailsStyles.detailsMainView}>
                 {WoData?.WorkOrderDetails?.Customer?.name && (
                   <View style={WoDetailsStyles.servicedateView}>
-                    <Text style={WoDetailsStyles.servicetypeText}>
+                    <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
                       {WoData && WoData.WorkOrderDetails
                         ? WoData?.WorkOrderDetails?.Customer?.name
                         : ''}
@@ -491,7 +478,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                   </View>
                 )}
                 <View style={WoDetailsStyles.servicedateView}>
-                  <Text style={WoDetailsStyles.servicetypeText}>
+                  <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
                     {WoData && WoData.WorkOrderDetails
                       ? moment(WoData.WorkOrderDetails.request_date).format(
                           'MM/DD/YY',
@@ -504,7 +491,7 @@ const WorkOrderDetails = ({route, navigation}) => {
               <View style={WoDetailsStyles.detailsMainView}>
                 {WoData?.WorkOrderDetails?.Customer?.phone && (
                   <View style={WoDetailsStyles.servicedateView}>
-                    <Text style={WoDetailsStyles.servicetypeText}>
+                    <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
                       {WoData && WoData.WorkOrderDetails
                         ? WoData?.WorkOrderDetails?.Customer?.phone
                         : ''}
@@ -513,7 +500,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                 )}
 
                 <View style={WoDetailsStyles.servicedateView}>
-                  <Text style={WoDetailsStyles.servicetypeText}>
+                  <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
                     {WoData && WoData.WorkOrderDetails
                       ? moment(WoData.WorkOrderDetails.request_date).format(
                           'h:mm A',
@@ -568,7 +555,7 @@ const WorkOrderDetails = ({route, navigation}) => {
               <View style={WoDetailsStyles.detailsMainView}>
                 <View style={WoDetailsStyles.servicetagView}>
                   <View>
-                    <Text style={WoDetailsStyles.servicetypeText}>
+                    <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
                       {WoData?.WorkOrderDetails?.Customer?.address?.street_1
                         ? `${WoData?.WorkOrderDetails?.Customer?.address?.street_1}, `
                         : ''}
@@ -582,12 +569,15 @@ const WorkOrderDetails = ({route, navigation}) => {
                           setServiceId(sono);
                         }}>
                         <View style={WoDetailsStyles.DetailsRighttagView}>
-                          <Text style={WoDetailsStyles.DetailsRightTagTxt}>
+                          <Text
+                            style={WoDetailsStyles.DetailsRightTagTxt(
+                              fontSize,
+                            )}>
                             Tag
                           </Text>
                           <Image
                             source={require('../../assets/Images/addround.png')}
-                            style={WoDetailsStyles.DetailsAddImage}
+                            style={WoDetailsStyles.DetailsAddImage(iconSize)}
                           />
                         </View>
                       </TouchableOpacity>
@@ -598,14 +588,14 @@ const WorkOrderDetails = ({route, navigation}) => {
 
               {WoData?.WorkOrderDetails?.Customer?.address?.city && (
                 <View style={{paddingHorizontal: 10}}>
-                  <Text style={WoDetailsStyles.servicetypeText}>
+                  <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
                     {WoData?.WorkOrderDetails?.Customer?.address?.city}
                   </Text>
                 </View>
               )}
               {WoData?.WorkOrderDetails?.Customer?.address?.state && (
                 <View>
-                  <Text style={WoDetailsStyles.servicetypeText}>
+                  <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
                     {WoData?.WorkOrderDetails?.Customer?.address?.state}
                   </Text>
                 </View>
@@ -635,7 +625,7 @@ const WorkOrderDetails = ({route, navigation}) => {
               <View style={WoDetailsStyles.detailsMainView}>
                 {WoData?.WorkOrderDetails?.Customer?.email && (
                   <View style={WoDetailsStyles.servicedateView}>
-                    <Text style={WoDetailsStyles.servicetypeText}>
+                    <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
                       {WoData && WoData.WorkOrderDetails
                         ? WoData?.WorkOrderDetails?.Customer?.email
                         : ''}
@@ -652,7 +642,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                     <View style={WoDetailsStyles.tagNameView} key={it.id}>
                       <Text
                         style={[
-                          WoDetailsStyles.tagnameColorStyle,
+                          WoDetailsStyles.tagnameColorStyle(fontSize),
                           {backgroundColor: it.color},
                         ]}>
                         {it.name && it.name.length > 8
@@ -666,7 +656,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                   <TouchableOpacity onPress={() => settagViewExpanded(true)}>
                     <Image
                       source={require('../../assets/Images/elipsehorizontal.png')}
-                      style={WoDetailsStyles.threedots}
+                      style={WoDetailsStyles.threedots(iconSize)}
                     />
                   </TouchableOpacity>
                 )}
@@ -685,7 +675,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                               key={it.id}>
                               <Text
                                 style={[
-                                  WoDetailsStyles.tagnameColorStyle,
+                                  WoDetailsStyles.tagnameColorStyle(fontSize),
                                   {backgroundColor: it.color},
                                 ]}>
                                 {it.name && it.name.length > 8
@@ -702,7 +692,10 @@ const WorkOrderDetails = ({route, navigation}) => {
                             onPress={() => settagViewExpanded(false)}>
                             <Icon
                               name={Strings.CHEVRONUPOUTLINE}
-                              size={IconSizes.MEDIUM}
+                              size={increaseIconSize(
+                                IconSizes.MEDIUM,
+                                iconSize,
+                              )}
                               color={Colors.black2}
                               style={WoDetailsStyles.chevronUpIcon}
                             />
@@ -715,9 +708,9 @@ const WorkOrderDetails = ({route, navigation}) => {
               )}
 
               <View style={WoDetailsStyles.descriptionView}>
-                <Text style={WoDetailsStyles.descView}>
+                <Text style={WoDetailsStyles.descView(fontSize)}>
                   Reason :
-                  <Text style={WoDetailsStyles.descTxt}>
+                  <Text style={WoDetailsStyles.descTxt(fontSize)}>
                     {' '}
                     {WoData?.WorkOrderDetails?.reason}
                   </Text>
@@ -725,9 +718,9 @@ const WorkOrderDetails = ({route, navigation}) => {
               </View>
 
               <View style={WoDetailsStyles.descriptionView}>
-                <Text style={WoDetailsStyles.descView}>
+                <Text style={WoDetailsStyles.descView(fontSize)}>
                   Description :
-                  <Text style={WoDetailsStyles.descTxt}>
+                  <Text style={WoDetailsStyles.descTxt(fontSize)}>
                     {' '}
                     {WoData?.WorkOrderDetails?.description}
                   </Text>
@@ -735,7 +728,7 @@ const WorkOrderDetails = ({route, navigation}) => {
               </View>
 
               <View style={WoDetailsStyles.descriptionView}>
-                <Text style={WoDetailsStyles.descView}>Techs :</Text>
+                <Text style={WoDetailsStyles.descView(fontSize)}>Techs :</Text>
               </View>
               {woDetails !== undefined &&
                 woDetails?.Technician?.map((item, index) => (
@@ -748,11 +741,11 @@ const WorkOrderDetails = ({route, navigation}) => {
                       <View style={WoDetailsStyles.techsborderView}>
                         <Image
                           source={require('../../assets/Images/customerImg.png')}
-                          style={WoDetailsStyles.techImageView}
+                          style={WoDetailsStyles.techImageView(iconSize)}
                         />
                         <Text
                           numberOfLines={1}
-                          style={WoDetailsStyles.WOtypeTxttech}>
+                          style={WoDetailsStyles.WOtypeTxttech(fontSize)}>
                           {item?.first_name} {item?.last_name}
                         </Text>
                       </View>
@@ -773,16 +766,11 @@ const WorkOrderDetails = ({route, navigation}) => {
                     {/* <TouchableOpacity> */}
                     <Image
                       source={CUSTOMER_DETAILS}
-                      style={{
-                        height: 25,
-                        width: 25,
-                        marginLeft: 8,
-                        marginTop: 2,
-                      }}
+                      style={styles.customerDetails(iconSize)}
                     />
                     {/* </TouchableOpacity> */}
                     <View>
-                      <Text style={WoDetailsStyles.headerTextStyle}>
+                      <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                         {Strings.CONTACTS}
                       </Text>
                     </View>
@@ -805,7 +793,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                       <View style={WoDetailsStyles.eqptViewlatest}>
                         <Icon
                           name={Strings.ADDPLUS}
-                          size={IconSizes.LARGE}
+                          size={increaseIconSize(IconSizes.LARGE, iconSize)}
                           color={Colors.shadow}
                           style={WoDetailsStyles.iconView}
                         />
@@ -826,7 +814,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                           <View>
                             <Image
                               source={CONTACT_USER}
-                              style={WoDetailsStyles.contactUserImg}
+                              style={WoDetailsStyles.contactUserImg(iconSize)}
                             />
                           </View>
                         </TouchableOpacity>
@@ -838,13 +826,13 @@ const WorkOrderDetails = ({route, navigation}) => {
                               : ''}
                           </Text>
 
-                          <Text style={CreateWoUiStyles.PhoneText}>
+                          <Text style={CreateWoUiStyles.PhoneText(fontSize)}>
                             {' '}
                             {WoData?.WorkOrderDetails
                               ? contactDisplayObj?.telephone
                               : ''}
                           </Text>
-                          <Text style={CreateWoUiStyles.EmailText}>
+                          <Text style={CreateWoUiStyles.EmailText(fontSize)}>
                             {' '}
                             {WoData?.WorkOrderDetails
                               ? contactDisplayObj?.email
@@ -861,14 +849,14 @@ const WorkOrderDetails = ({route, navigation}) => {
                           }}>
                           <Image
                             source={CALL_USER}
-                            style={WoDetailsStyles.calluserImg}
+                            style={WoDetailsStyles.calluserImg(iconSize)}
                           />
                         </TouchableOpacity>
 
                         <TouchableOpacity>
                           <Image
                             source={CHAT_DETAILS}
-                            style={{marginTop: 1, height: 20, width: 20}}
+                            style={styles.chatDetails(iconSize)}
                           />
                         </TouchableOpacity>
                       </View>
@@ -918,11 +906,11 @@ const WorkOrderDetails = ({route, navigation}) => {
                       }}>
                       <Image
                         source={require('../../assets/Images/inkedEqpt.png')}
-                        style={WoDetailsStyles.newVectorEqptIcon}
+                        style={WoDetailsStyles.newVectorEqptIcon(iconSize)}
                       />
                     </TouchableOpacity>
                     <View>
-                      <Text style={WoDetailsStyles.headerTextStyle}>
+                      <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                         {Strings.EQUIPMENTS}{' '}
                         {workOrderList &&
                           workOrderList.length > 0 &&
@@ -951,7 +939,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                         }>
                         <Icon
                           name={Strings.ADDPLUS}
-                          size={IconSizes.LARGE}
+                          size={increaseIconSize(IconSizes.LARGE, iconSize)}
                           color={Colors.shadow}
                           style={WoDetailsStyles.iconStyle}
                         />
@@ -1004,7 +992,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                   ))}
                 </View>
               ) : (
-                <Text style={WoDetailsStyles.noeqptTxt}>
+                <Text style={WoDetailsStyles.noeqptTxt(fontSize)}>
                   {Strings.NOEQUIPMENTS}
                 </Text>
               )}
@@ -1038,11 +1026,11 @@ const WorkOrderDetails = ({route, navigation}) => {
                         }}>
                         <Image
                           source={require('../../assets/Images/EditIcon.png')}
-                          style={WoDetailsStyles.newPencilIcon}
+                          style={WoDetailsStyles.newPencilIcon(iconSize)}
                         />
                       </TouchableOpacity>
                       <View>
-                        <Text style={WoDetailsStyles.collapseNotes}>
+                        <Text style={WoDetailsStyles.collapseNotes(fontSize)}>
                           {Strings.NOTES}{' '}
                           {serviceOrderNotes &&
                             serviceOrderNotes.length > 0 &&
@@ -1081,7 +1069,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                             }}>
                             <Icon
                               name={Strings.ADDPLUS}
-                              size={IconSizes.LARGE}
+                              size={increaseIconSize(IconSizes.LARGE, iconSize)}
                               color={Colors.shadow}
                               style={WoDetailsStyles.iconStyle}
                             />
@@ -1142,11 +1130,11 @@ const WorkOrderDetails = ({route, navigation}) => {
                       }}>
                       <Image
                         source={require('../../assets/Images/Chatbubbleimg.png')}
-                        style={WoDetailsStyles.chatImg}
+                        style={WoDetailsStyles.chatImg(iconSize)}
                       />
                     </TouchableOpacity>
                     <View>
-                      <Text style={WoDetailsStyles.headerTextStyle}>
+                      <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                         {Strings.COMMUNICATION}
                       </Text>
                       {/* <TouchableOpacity
@@ -1183,7 +1171,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                         onPress={() => setSelComTypeModal(!selComTypeModal)}>
                         <Icon
                           name={Strings.ADDPLUS}
-                          size={IconSizes.LARGE}
+                          size={increaseIconSize(IconSizes.LARGE, iconSize)}
                           color={Colors.shadow}
                           style={WoDetailsStyles.iconStyle}
                         />
@@ -1297,3 +1285,36 @@ const WorkOrderDetails = ({route, navigation}) => {
 };
 
 export default WorkOrderDetails;
+
+const styles = StyleSheet.create({
+  chatDetails: iconSize => ({
+    marginTop: 1,
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+  }),
+  customerDetails: iconSize => ({
+    height: increaseIconSize(IconSizes.LARGE, iconSize),
+    width: increaseIconSize(IconSizes.LARGE, iconSize),
+    marginLeft: 8,
+    marginTop: 2,
+  }),
+  mboardImg: iconSize => ({
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    marginRight: 10,
+  }),
+  chatBubble: iconSize => ({
+    height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+    width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+    tintColor: 'black',
+    marginRight: 10,
+    // marginTop: 2,
+  }),
+  callImage: iconSize => ({
+    height: increaseIconSize(IconSizes.VERYSMALL, iconSize),
+    width: increaseIconSize(IconSizes.VERYSMALL, iconSize),
+    tintColor: 'black',
+    marginRight: 10,
+    marginTop: 1,
+  }),
+});

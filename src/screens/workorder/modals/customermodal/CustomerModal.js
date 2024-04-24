@@ -13,11 +13,16 @@ import {CustomerModalStyles} from './CustomerModalStyles';
 import {
   AttachmentDimensions,
   FontsFamily,
+  FontsValues,
+  IconSizes,
   ModalPositions,
+  increaseFontSize,
+  increaseIconSize,
 } from '../../../../utils/Values';
 import CustomText from '../../../../components/atoms/CustomText';
 import Strings from '../../../../utils/Strings';
 import {BOTTOM_TAB_NAVIGATION} from '../../../../utils/constants';
+import {useFontSize} from '../../../../components/FontSizeContext';
 const CustomerImg = '../../../../assets/Images/customerImg.png';
 const Close = '../../../../assets/Images/CloseOverlay.png';
 const CallImg = '../../../../assets/Images/Callimg.png';
@@ -36,6 +41,7 @@ const CustomerModal = ({
   // params,
   custItem,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
   const navigation = useNavigation();
 
   return (
@@ -57,10 +63,10 @@ const CustomerModal = ({
                       <Image
                         source={require(CustomerImg)}
                         resizeMode={AttachmentDimensions.RESIZEMODE}
-                        style={CustomerModalStyles.custImage}
+                        style={CustomerModalStyles.custImage(iconSize)}
                       />
                       <CustomText
-                        txtStyle={CustomerModalStyles.ImageGallerytxt}
+                        txtStyle={CustomerModalStyles.ImageGallerytxt(fontSize)}
                         text={custItem?.Customer?.name}
                       />
                     </View>
@@ -70,7 +76,7 @@ const CustomerModal = ({
                         <Image
                           source={require(Close)}
                           resizeMode={AttachmentDimensions.RESIZEMODE}
-                          style={CustomerModalStyles.closeIcon}
+                          style={CustomerModalStyles.closeIcon(iconSize)}
                         />
                       </TouchableOpacity>
                     </View>
@@ -113,7 +119,10 @@ const CustomerModal = ({
                           <Text
                             style={{
                               textAlign: 'center',
-                              fontSize: 16,
+                              fontSize: increaseFontSize(
+                                FontsValues.SEMIMEDIUM,
+                                fontSize,
+                              ),
                               fontFamily: FontsFamily.SOFIAPROMEDIUM,
                             }}>
                             call
@@ -122,8 +131,14 @@ const CustomerModal = ({
                             source={require(CallImg)}
                             style={{
                               marginLeft: 7,
-                              height: 12,
-                              width: 12,
+                              height: increaseIconSize(
+                                IconSizes.ICONSIZE13,
+                                iconSize,
+                              ),
+                              width: increaseIconSize(
+                                IconSizes.ICONSIZE13,
+                                iconSize,
+                              ),
                               marginTop: 3,
                             }}
                           />
@@ -152,7 +167,10 @@ const CustomerModal = ({
                           <Text
                             style={{
                               textAlign: 'center',
-                              fontSize: 14,
+                              fontSize: increaseFontSize(
+                                FontsValues.SMALL,
+                                fontSize,
+                              ),
                               fontFamily: FontsFamily.SOFIAPROMEDIUM,
                             }}>
                             Message
@@ -161,8 +179,14 @@ const CustomerModal = ({
                             source={require(ChatImg)}
                             style={{
                               marginLeft: 7,
-                              height: 14,
-                              width: 14,
+                              height: increaseIconSize(
+                                IconSizes.ICONSIZE13,
+                                iconSize,
+                              ),
+                              width: increaseIconSize(
+                                IconSizes.ICONSIZE13,
+                                iconSize,
+                              ),
                               marginTop: 2,
                             }}
                           />
@@ -203,7 +227,10 @@ const CustomerModal = ({
                           <Text
                             style={{
                               textAlign: 'center',
-                              fontSize: 14,
+                              fontSize: increaseFontSize(
+                                FontsValues.SMALL,
+                                fontSize,
+                              ),
                               fontFamily: FontsFamily.SOFIAPROMEDIUM,
                             }}>
                             See customer

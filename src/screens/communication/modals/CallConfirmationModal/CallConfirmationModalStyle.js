@@ -1,6 +1,10 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../../utils/Colors';
-import {FontsFamily, FontsValues} from '../../../../utils/Values';
+import {
+  FontsFamily,
+  FontsValues,
+  increaseFontSize,
+} from '../../../../utils/Values';
 
 export const CallConfirmationModalStyle = StyleSheet.create({
   container: {
@@ -22,11 +26,11 @@ export const CallConfirmationModalStyle = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  confirmText: {
+  confirmText: fontSize => ({
     color: Colors.black,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SEMILARGE,
-  },
+    fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
+  }),
   callButtonsView: {
     height: '40%',
     width: '90%',
@@ -45,9 +49,9 @@ export const CallConfirmationModalStyle = StyleSheet.create({
     borderRadius: 8,
     paddingHorizontal: 20,
   },
-  callButtonText: {
+  callButtonText: fontSize => ({
     color: Colors.white,
-  },
+  }),
   callIcon: {
     tintColor: Colors.white,
     width: 15,

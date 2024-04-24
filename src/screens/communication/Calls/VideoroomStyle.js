@@ -15,11 +15,6 @@ export const VideoroomStyle = StyleSheet.create({
     position: 'relative',
     overflow: 'visible',
   },
-  welcome: {
-    fontSize: 30,
-    textAlign: 'center',
-    paddingTop: 40,
-  },
   input: {
     height: 50,
     borderWidth: 1,
@@ -81,12 +76,6 @@ export const VideoroomStyle = StyleSheet.create({
     backgroundColor: Colors.red,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  buttonText: {
-    fontSize: FontsValues.SEMISMALL,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    color: Colors.white,
-    letterSpacing: 1.2,
   },
   callIconStyle: {transform: [{rotate: '135deg'}]},
 });

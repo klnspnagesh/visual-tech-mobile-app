@@ -37,6 +37,7 @@ import EnterPinLeftComponent from './EnterPinLeftComponent';
 import {
   FontStyle,
   FontsFamily,
+  FontsValues,
   JustifyContentProps,
   alignProps,
   increaseFontSize,
@@ -53,7 +54,7 @@ const EnterPin = ({navigation, route}) => {
     handleUsePasswordLogin,
     handleUsePasswordLoginHide,
   } = UseAppContext();
-  const {fontSize} = useFontSize();
+  const {fontSize, iconSize} = useFontSize();
   const [storedUser, setStoredUser] = React.useState('');
   const [storedPswd, setStoredPswd] = React.useState('');
   const [attempts, setAttempts] = React.useState(1);
@@ -315,16 +316,16 @@ const EnterPin = ({navigation, route}) => {
             isLandscape ? styles.MainContainerLandScape : styles.MainContainer
           }
           stylePinCodeCircle={styles.pinCodeCircle}
-          stylePinCodeTextButtonCircle={styles.pinCodeCircleButton}
-          stylePinCodeTextSubtitle={styles.pinCodeTextSubTitle}
-          stylePinCodeTextTitle={styles.pinCodeTextTitle}
+          stylePinCodeTextButtonCircle={styles.pinCodeCircleButton(fontSize)}
+          stylePinCodeTextSubtitle={styles.pinCodeTextSubTitle(fontSize)}
+          stylePinCodeTextTitle={styles.pinCodeTextTitle(fontSize)}
           buttonDeleteText={Strings.DELETE}
           iconButtonDeleteDisabled={true}
           stylePinCodeColumnDeleteButton={[
             styles.PinCodeColumnDeleteButton,
             isLandscape && styles.PinCodeColumnDeleteButtonLandscape,
           ]}
-          stylePinCodeDeleteButtonText={styles.pinCodeDeleteText}
+          stylePinCodeDeleteButtonText={styles.pinCodeDeleteText(fontSize)}
           titleEnter={
             route?.params === `${Strings.PIN_MANAGER}`
               ? Strings.PIN_MANAGER_TEXT
@@ -402,7 +403,10 @@ const styles = StyleSheet.create({
     color: '#fff',
   },
 
-  pinCodeCircleButton: {fontSize: 30, fontWeight: '300'},
+  pinCodeCircleButton: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SIZE30, fontSize),
+    fontWeight: '300',
+  }),
 
   pinCodeCircle: {
     backgroundColor: Colors.INBLACK,
@@ -422,14 +426,20 @@ const styles = StyleSheet.create({
     top: 28,
   },
 
-  pinCodeTextSubTitle: {fontSize: 18, fontWeight: '300'},
-  pinCodeTextTitle: {fontSize: 25, fontWeight: '500'},
+  pinCodeTextSubTitle: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontWeight: '300',
+  }),
+  pinCodeTextTitle: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SIZE25, fontSize),
+    fontWeight: '500',
+  }),
 
-  pinCodeDeleteText: {
+  pinCodeDeleteText: fontSize => ({
     color: Colors.inred,
-    fontSize: 16,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     fontWeight: '400',
-  },
+  }),
 
   container: {
     flex: 1,

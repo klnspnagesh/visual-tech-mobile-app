@@ -392,11 +392,6 @@ const styles = StyleSheet.create({
         ? SearchDimensions.WIDTHAUTO
         : (WINDOWWIDTH * 60) / 100,
   }),
-  wotxtStyle: {
-    fontSize: FontsValues.MEDIUM,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    color: Colors.black3,
-  },
   woView: {
     flexDirection: FlexProps.DIRECTIONROW,
     paddingHorizontal: paddingValues.PADDING_10,

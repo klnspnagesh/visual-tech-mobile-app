@@ -23,6 +23,7 @@ import {useIsFocused} from '@react-navigation/native';
 import {
   FontStyle,
   FontsFamily,
+  FontsValues,
   JustifyContentProps,
   alignProps,
   increaseFontSize,
@@ -163,16 +164,20 @@ const PinLogin = ({navigation}) => {
             isLandscape ? styles.MainContainerLandScape : styles.MainContainer
           }
           stylePinCodeCircle={styles.PinCodeCircle}
-          stylePinCodeTextButtonCircle={styles.PinCodeTextButtonCircle}
-          stylePinCodeTextSubtitle={styles.PinCodeTextSubtitle}
-          stylePinCodeTextTitle={styles.PinCodeTextTitle}
+          stylePinCodeTextButtonCircle={styles.PinCodeTextButtonCircle(
+            fontSize,
+          )}
+          stylePinCodeTextSubtitle={styles.PinCodeTextSubtitle(fontSize)}
+          stylePinCodeTextTitle={styles.PinCodeTextTitle(fontSize)}
           buttonDeleteText={Strings.DELETE}
           iconButtonDeleteDisabled={true}
           stylePinCodeColumnDeleteButton={[
             styles.PinCodeColumnDeleteButton,
             isLandscape && styles.PinCodeColumnDeleteButtonLandscape,
           ]}
-          stylePinCodeDeleteButtonText={styles.PinCodeDeleteButtonText}
+          stylePinCodeDeleteButtonText={styles.PinCodeDeleteButtonText(
+            fontSize,
+          )}
           titleChoose={Strings.TITLE_CHOOSE}
           titleConfirm={Strings.TITLE_CONFIRM}
           titleConfirmFailed={Strings.TITLE_CONFIRM_FAILED}
@@ -222,12 +227,12 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.INWHITE,
   },
-  title: {
-    fontSize: 20,
+  title: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
     textAlign: alignProps.ITEMSCENTER,
     margin: 10,
     marginTop: 20,
-  },
+  }),
   button: {
     marginBottom: 10,
     padding: 10,
@@ -268,20 +273,20 @@ const styles = StyleSheet.create({
     marginBottom: '15%',
   },
 
-  PinCodeTextButtonCircle: {
-    fontSize: 30,
+  PinCodeTextButtonCircle: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SIZE30, fontSize),
     fontWeight: '300',
-  },
+  }),
 
-  PinCodeTextSubtitle: {
-    fontSize: 18,
+  PinCodeTextSubtitle: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     fontWeight: '300',
-  },
+  }),
 
-  PinCodeTextTitle: {
-    fontSize: 25,
+  PinCodeTextTitle: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SIZE25, fontSize),
     fontWeight: '500',
-  },
+  }),
 
   PinCodeColumnDeleteButton: {
     top: 55,
@@ -292,10 +297,10 @@ const styles = StyleSheet.create({
     top: 28,
   },
 
-  PinCodeDeleteButtonText: {
-    fontSize: 16,
+  PinCodeDeleteButtonText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     fontWeight: '400',
-  },
+  }),
 
   PinCodeColumnButtons: {
     top: '-6%',
@@ -322,7 +327,7 @@ const styles = StyleSheet.create({
   },
 
   LeftComponentText: fontSize => ({
-    fontSize: increaseFontSize(16, fontSize),
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     fontWeight: '400',
     color: 'black',
   }),

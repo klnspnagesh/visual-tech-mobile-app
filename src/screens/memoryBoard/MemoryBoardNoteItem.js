@@ -1,13 +1,15 @@
 import React from 'react';
 import {View, Text, Image, TouchableOpacity} from 'react-native';
-import {FontsFamily} from '../../utils/Values';
+import {FontsFamily, FontsValues, increaseFontSize} from '../../utils/Values';
 import {TOP_TABS_NAVIGATION, WINDOWWIDTH} from '../../utils/constants';
 import MemoryBoardModalPreview from './MemoryBoardModalPreview';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Strings from '../../utils/Strings';
 import {useNavigation} from '@react-navigation/native';
+import {useFontSize} from '../../components/FontSizeContext';
 
 const MemoryBoardNoteItem = ({item, removeItem}) => {
+  const {fontSize, iconSize} = useFontSize();
   const navigation = useNavigation();
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [selectedItem, setSelectedItem] = React.useState(null);
@@ -46,7 +48,7 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
               />
               <Text
                 style={{
-                  fontSize: 16,
+                  fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
                   fontFamily: FontsFamily.SOFIAPROBOLD,
                   color: 'black',
                   paddingHorizontal: 5,
@@ -99,7 +101,7 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
             <Text
               numberOfLines={1}
               style={{
-                fontSize: 16,
+                fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
                 fontFamily: FontsFamily.SOFIAPROBOLD,
                 color: 'black',
                 paddingHorizontal: 5,
@@ -201,7 +203,7 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
               <Text
                 numberOfLines={1}
                 style={{
-                  fontSize: 16,
+                  fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
                   fontFamily: FontsFamily.SOFIAPROBOLD,
                   color: 'black',
                   paddingHorizontal: 5,
@@ -258,7 +260,7 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
             <Text
               numberOfLines={1}
               style={{
-                fontSize: 16,
+                fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
                 fontFamily: FontsFamily.SOFIAPROBOLD,
                 color: 'black',
                 paddingHorizontal: 5,

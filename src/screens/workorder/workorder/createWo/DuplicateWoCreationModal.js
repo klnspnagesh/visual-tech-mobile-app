@@ -18,6 +18,7 @@ import {
   LettersSpacing,
   ModalPositions,
   alignProps,
+  increaseFontSize,
 } from '../../../../utils/Values';
 import CustomText from '../../../../components/atoms/CustomText';
 import CheckBox from '@react-native-community/checkbox';
@@ -33,7 +34,10 @@ import {
 import InternetConnectionCheck from '../../../../components/molecules/InternetConnectionCheck';
 import {CreateDuplicateAsyn} from '../../../../services/CustomerService';
 import {DbWorkOrderDuplicate} from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderDuplicate';
-import {TOP_TABS_NAVIGATION} from '../../../../utils/constants';
+import {
+  TOP_TABS_NAVIGATION,
+  fontContext_values,
+} from '../../../../utils/constants';
 import {
   InsertWorkorderWorkFlow,
   InsertWorkorderstep,
@@ -42,6 +46,7 @@ import db from '../../../../sqlDatabase/SqliteMainDb';
 import {insertTransactionFun} from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import {insertAndStepForWorkflow} from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
+import {useFontSize} from '../../../../components/FontSizeContext';
 
 const Close = '../../../../assets/Images/CloseOverlay.png';
 const CancelIcon = require('../../../../assets/Images/AddMain.png');
@@ -54,6 +59,7 @@ const DuplicateWoCreationModal = ({
   navigation,
   route,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
   const [work, setWork] = useState([]);
   const [selectedWork, setSelectedWork] = useState([]);
   const [techn, setTech] = useState([]);
@@ -440,7 +446,7 @@ const DuplicateWoCreationModal = ({
                   <View style={CustomerModalStyles.viewAlign3}>
                     <View style={CustomerModalStyles.fisrtView}>
                       <CustomText
-                        txtStyle={CustomerModalStyles.ImageGallerytxt}
+                        txtStyle={CustomerModalStyles.ImageGallerytxt(fontSize)}
                         text={`Duplicate Work Order for #${cID}`}
                       />
                     </View>
@@ -453,7 +459,7 @@ const DuplicateWoCreationModal = ({
                         <Image
                           source={require(Close)}
                           resizeMode={AttachmentDimensions.RESIZEMODE}
-                          style={CustomerModalStyles.closeIcon}
+                          style={CustomerModalStyles.closeIcon(iconSize)}
                         />
                       </TouchableOpacity>
                     </View>
@@ -597,7 +603,7 @@ const DuplicateWoCreationModal = ({
                           IconUrl={CancelIcon}
                           text={Strings.CANCEL}
                           iconStyle={styles.iconStyle}
-                          textStyle={styles.buttonText}
+                          textStyle={styles.buttonText(fontSize)}
                           onClick={() => {
                             handleDuplicateModal();
                           }}
@@ -609,7 +615,7 @@ const DuplicateWoCreationModal = ({
                           IconUrl={SaveIcon}
                           text={Strings.CONFIRM}
                           iconStyle={styles.iconSaveStyle}
-                          textStyle={styles.buttonText}
+                          textStyle={styles.buttonText(fontSize)}
                           onClick={() => {
                             handleConform();
                           }}
@@ -648,13 +654,13 @@ const styles = StyleSheet.create({
     transform: [{rotate: '45deg'}],
   },
 
-  buttonText: {
+  buttonText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: Colors.black,
     letterSpacing: LettersSpacing.EMWIDER,
-    fontSize: FontsValues.SMALL,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     paddingLeft: 10,
-  },
+  }),
 
   iconSaveStyle: {
     tintColor: Colors.black,

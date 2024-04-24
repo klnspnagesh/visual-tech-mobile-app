@@ -81,7 +81,7 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                   <View style={styles.filterIconView}>
                     <View style={styles.headerTextView}>
                       <CustomText
-                        txtStyle={styles.headertext}
+                        txtStyle={styles.headertext(fontSize)}
                         text={Strings.ADDFILTER}
                       />
                     </View>
@@ -115,7 +115,7 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                   <CustomButton
                     btnStyle={styles.filterView}
                     text={Strings.DATE}
-                    textStyle={FilterStyles.txtStyle}
+                    textStyle={FilterStyles.txtStyle(fontSize)}
                     onClick={() => hideDatePicker()}
                     imageUrl={require(CalendarImg)}
                     imageStyle={FilterStyles.calenderIconStyle}
@@ -575,14 +575,14 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.modalbgColor,
   },
-  headertext: {
-    fontSize: FontsValues.SEMILARGE,
+  headertext: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     paddingHorizontal: 10,
     alignSelf: alignProps.ITEMSCENTER,
-  },
+  }),
   firstView: {
     marginTop: 10,
     alignSelf: alignProps.ITEMSCENTER,
@@ -604,14 +604,6 @@ const styles = StyleSheet.create({
     height: 515,
     width: (WINDOWWIDTH * 91) / 100,
     borderRadius: 10,
-  },
-  innerTextView: {
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    fontSize: FontsValues.SMALLSEMI,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    marginTop: 8,
-    marginLeft: 5,
-    color: Colors.black3,
   },
   centeredView: {
     flex: 1,
