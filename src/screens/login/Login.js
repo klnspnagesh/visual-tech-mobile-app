@@ -6,6 +6,7 @@ import {
   KeyboardAvoidingView,
   ActivityIndicator,
   ScrollView,
+  Alert,
 } from 'react-native';
 import LoginStyles from '../login/LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
@@ -124,14 +125,17 @@ const Login = ({navigation, EsLintIssues}) => {
       await new Promise((resolve, reject) => {
         db.transaction(tx => {
           const executeQuery = query => {
+            console.log(query, 'exexute query');
             return new Promise((resolveQuery, rejectQuery) => {
               tx.executeSql(
                 query,
                 [],
                 (_, resultSet) => {
+                  console.log(resultSet, 'lineresultset');
                   resolveQuery();
                 },
                 (_, error) => {
+                  console.log(query, 'executeerror');
                   rejectQuery(error);
                 },
               );
@@ -142,6 +146,7 @@ const Login = ({navigation, EsLintIssues}) => {
 
           // Execute maintenance queries
           maintenancequeries.forEach(query => {
+            console.log(query, 'testquery');
             queryPromises.push(executeQuery(query));
           });
 
@@ -153,14 +158,15 @@ const Login = ({navigation, EsLintIssues}) => {
           // Wait for all queries to complete
           Promise.all(queryPromises)
             .then(() => {
-              // insertWorkFlowlistFn();
-              // localdbStepSummary();
-              // localdbStepChoice();
+              Alert.alert('Test');
+              insertWorkFlowlistFn();
+              localdbStepSummary();
+              localdbStepChoice();
               UserData();
-              // localdbAllTechnicians();
-              // localdbSponsor();
-              // localdbSponsorMaintanance();
-              // localdbAllCustomers();
+              localdbAllTechnicians();
+              localdbSponsor();
+              localdbSponsorMaintanance();
+              localdbAllCustomers();
 
               if (!hasPin) {
                 SubNavigation({

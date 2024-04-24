@@ -36,10 +36,10 @@ const insertOrReplaceBulkObjects = async tableData => {
               );
             }
           } catch (executionError) {
-            // console.log(
-            //   'lOGGERR777 executionError BULKDATA ERROR',
-            //   executionError.message,
-            // );
+            console.log(
+              'lOGGERR777 executionError BULKDATA ERROR',
+              executionError.message,
+            );
             // Rollback the transaction if an error occurs during execution
             await executeSql('ROLLBACK');
             return; // Exit function early if execution fails

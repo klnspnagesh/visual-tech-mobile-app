@@ -67,8 +67,8 @@ function fetchDetailsPageNotes(workorder) {
     db.transaction(
       tx => {
         tx.executeSql(
-          'SELECT * FROM notes WHERE workorder_id=?',
-          [workorder],
+          'SELECT * FROM notes WHERE  reference_type=? and reference_id=?',
+          [100, workorder],
           (_, res) => {
             const DetailsPagenotes = [];
             for (let i = 0; i < res.rows.length; i++) {
@@ -94,8 +94,8 @@ function fetchTagDetails(workorderId) {
     db.transaction(
       tx => {
         tx.executeSql(
-          'SELECT * FROM tag WHERE work_order_id=?',
-          [workorderId],
+          'SELECT * FROM tag WHERE reference_type=? and reference_id=?',
+          [100, workorderId],
           async (_, res) => {
             const tags = [];
             for (let i = 0; i < res.rows.length; i++) {
@@ -190,6 +190,7 @@ function fetchWorkOrderWorkflowDetails(workorderId) {
             for (let i = 0; i < res.rows.length; i++) {
               woWorkflowResponse.push(res.rows.item(i));
             }
+            console.log(woWorkflowResponse, 'resultslength');
             resolve(woWorkflowResponse);
           },
           (_, error) => {
@@ -529,7 +530,7 @@ async function fetchWoListBasedOnTech(techcode, userId) {
 export async function fetchWoList(techcode, userId) {
   try {
     const wolist = await fetchWoListBasedOnTech(techcode, userId);
-
+    console.log(wolist, 'pushed');
     const workorders = [];
 
     for (const wo of wolist) {
@@ -539,7 +540,7 @@ export async function fetchWoList(techcode, userId) {
           wo.work_order_id,
           wo.customer_id,
         );
-
+        console.log(workorder, 'pushedworkordera');
         workorders.push(workorder);
       } catch (error) {}
     }
@@ -740,6 +741,7 @@ export async function fetchDetails(techcode, workorder, customer) {
     console.log(serviceOrder[0], 'workorders');
     return serviceOrder[0];
   } catch (error) {
+    console.error('Error in fetchDetails:', error);
     throw error;
   } finally {
   }
