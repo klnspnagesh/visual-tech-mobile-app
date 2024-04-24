@@ -134,6 +134,7 @@ const Workorder = ({navigation, route}) => {
 
       if (network && (downloadcount < 1 || downloadcount === undefined)) {
         const res = await workorderListAsync();
+        console.log(res, 'workorderlist');
 
         await insertOrReplaceBulkObjects(res.data);
         const date = new Date();
@@ -141,6 +142,7 @@ const Workorder = ({navigation, route}) => {
         const formattedFromDate = moment(date, 'MM-DD-YYYY').format(
           'MM-DD-YYYY',
         );
+        console.log(insertOrReplaceBulkObjects, 'insertOrReplaceBulkObjects');
         const attachmentsInfo = [
           // { techId: user,wono: 0, fromDate: formattedToDate, toDate: formattedFromDate },
           {

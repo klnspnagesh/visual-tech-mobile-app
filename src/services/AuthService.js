@@ -100,6 +100,7 @@ export const loginUserDataAsync = async () => {
         return resJson;
       })
       .catch(_err => {});
+    console.log(res, 'line103');
     return res;
   } catch (error) {}
 };

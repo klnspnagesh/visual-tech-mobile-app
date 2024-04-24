@@ -114,6 +114,7 @@ const Login = ({navigation, EsLintIssues}) => {
   const UserData = async () => {
     try {
       const response = await loginUserDataAsync();
+      console.log(response, 'userresponse');
       insertUser(response.data);
     } catch (error) {}
   };
@@ -128,11 +129,9 @@ const Login = ({navigation, EsLintIssues}) => {
                 query,
                 [],
                 (_, resultSet) => {
-                 
                   resolveQuery();
                 },
                 (_, error) => {
-                 
                   rejectQuery(error);
                 },
               );
@@ -154,14 +153,14 @@ const Login = ({navigation, EsLintIssues}) => {
           // Wait for all queries to complete
           Promise.all(queryPromises)
             .then(() => {
-              insertWorkFlowlistFn();
-              localdbStepSummary();
-              localdbStepChoice();
+              // insertWorkFlowlistFn();
+              // localdbStepSummary();
+              // localdbStepChoice();
               UserData();
-              localdbAllTechnicians();
-              localdbSponsor();
-              localdbSponsorMaintanance();
-              localdbAllCustomers();
+              // localdbAllTechnicians();
+              // localdbSponsor();
+              // localdbSponsorMaintanance();
+              // localdbAllCustomers();
 
               if (!hasPin) {
                 SubNavigation({
@@ -186,6 +185,7 @@ const Login = ({navigation, EsLintIssues}) => {
               resolve(); // Resolve the outer promise to indicate completion
             })
             .catch(error => {
+              console.log(error, 'lineerror');
               reject(error); // Reject the outer promise if any query fails
             });
         });

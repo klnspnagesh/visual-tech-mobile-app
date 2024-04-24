@@ -8,7 +8,7 @@ export const localdbAllMemoryBoardData = async result => {
   try {
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * FROM recent_view WHERE id = ?',
+        'SELECT * FROM recent_view WHERE recent_view_id = ?',
         [item.id],
         (_tx, selectResults) => {
           if (selectResults.rows.length > 0) {
@@ -51,9 +51,9 @@ export const localdbAllMemoryBoardData = async result => {
           } else {
             // If record doesn't exist, perform insert
             tx.executeSql(
-              'INSERT INTO recent_view (id, created_date, modified_date, created_by, modified_by, sponsor_id, user_id, view_type, reference_type, reference_id, resolve, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+              'INSERT INTO recent_view (recent_view_id, created_date, modified_date, created_by, modified_by, sponsor_id, user_id, view_type, reference_type, reference_id, resolve, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
               [
-                item.id,
+                item.recent_view_id,
                 item.created_date,
                 item.modified_date,
                 item.created_by,

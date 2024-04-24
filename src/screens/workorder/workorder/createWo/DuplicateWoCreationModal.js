@@ -228,7 +228,7 @@ const DuplicateWoCreationModal = ({
     try {
       db.transaction(tx => {
         tx.executeSql(
-          'INSERT INTO work_order_step (work_order_step_id, work_order_id, step_id, content_note, attachment_list, created_by, modified_by, created_date, modified_date, sponsor_id, workorder_workflow_id, choice_result, step_complete) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+          'INSERT INTO work_order_step (work_order_step_id, work_order_id, step_id, content_note, attachment_id_list, created_by, modified_by, created_date, modified_date, sponsor_id, work_order_workflow_id, choice_result, step_complete,line_number) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)',
           [
             workorder_step_id,
             woId,
@@ -242,6 +242,7 @@ const DuplicateWoCreationModal = ({
             1,
             workorder_workflow_id,
             '',
+            0,
             0,
           ],
           (_tx, wostep) => {
@@ -304,7 +305,7 @@ const DuplicateWoCreationModal = ({
               db.transaction(
                 tx => {
                   tx.executeSql(
-                    'INSERT INTO work_order_workflow(workflow_id,work_order_workflow_id, work_order_id, sponsor_id, label, notes, created_by, created_date) VALUES (?,?,?,?,?,?,?,?)',
+                    'INSERT INTO work_order_workflow(workflow_id,work_order_workflow_id, work_order_id, sponsor_id,label_workflow, notes, created_by, created_date) VALUES (?,?,?,?,?,?,?,?)',
                     [
                       it.workflow_id,
                       workorder_workflow_id,

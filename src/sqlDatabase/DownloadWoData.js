@@ -2,6 +2,7 @@ import {Alert} from 'react-native';
 import db from './SqliteMainDb';
 
 const insertOrReplaceBulkObjects = async tableData => {
+  console.log(tableData, 'line234');
   try {
     // Start a transaction
 
