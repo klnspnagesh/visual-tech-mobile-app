@@ -45,16 +45,19 @@ export const addWONotesAsync = async (user, sono, inpObj) => {
 
 export const addWorkFlowNotesAsync = async (
   id,
-  equipmentId,
-  user,
+  // equipmentId,
+  // user,
   sono,
-  workordworkFlowId,
-  workordStepId,
-  workflowid,
-  custNo,
-  company,
+  type,
+  // workordworkFlowId,
+  // workordStepId,
+  // workflowid,
+  // custNo,
+  // company,
+
   inpObj,
 ) => {
+  console.log(inpObj, 'inpobjnote');
   try {
     // Check internet connection
     const network = await InternetConnectionCheck();
@@ -67,28 +70,39 @@ export const addWorkFlowNotesAsync = async (
         Accept: ACCEPT,
         Authorization: `Bearer ${token}`,
       };
+
       const url =
         DEV_NINEPACK_URL +
-        `/notes?id=${id}&equipment=${equipmentId}&technician=${user}&workorder=${sono}&workorder_workflow=${workordworkFlowId}&workorder_step=${workordStepId}&workflow=${workflowid}&customer=${custNo}&company=${company}`;
+        `/notes?id=${id}&referenceId=${sono}&referenceType=${type}`;
+      // `/notes?id=${id}&equipment=${equipmentId}&technician=${user}&workorder=${sono}&workorder_workflow=${workordworkFlowId}&workorder_step=${workordStepId}&workflow=${workflowid}&customer=${custNo}&company=${company}`;
 
       const response = await RNFetchBlob.config({
         trusty: true,
       }).fetch(APIMETHODS.POST, url, headers, JSON.stringify(inpObj));
 
       const resJson = await response.json();
+      console.log(resJson, 'lineapinotes');
 
       if (resJson.success) {
         const InputNoteitem = [
           {
             id: resJson.data.id,
-            workorder_id: sono,
-            created_date: new Date(),
-            technician_id: user,
-            notes: inpObj.content,
-            title: inpObj.title,
-            workorder_workflow_id: workordworkFlowId,
-            workorder_step_id: workordStepId,
-            customer_id: custNo,
+            type: resJson?.data?.type,
+            notes: resJson?.data?.notes,
+            title: resJson?.data?.title,
+            reference_type: resJson?.data?.reference_type,
+            reference_id: sono,
+            transaction_id: resJson?.data?.transaction_id,
+            uuid_id: resJson?.data?.uuid_id,
+
+            // workorder_id: sono,
+            // created_date: new Date(),
+            // technician_id: user,
+            // notes: inpObj.content,
+            // title: inpObj.title,
+            // workorder_workflow_id: workordworkFlowId,
+            // workorder_step_id: workordStepId,
+            // customer_id: custNo,
           },
         ];
 

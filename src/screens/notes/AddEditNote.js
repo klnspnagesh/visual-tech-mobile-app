@@ -25,6 +25,7 @@ import {
   Varaitions,
   WINDOWWIDTH,
   EMP_NAME,
+  notesTagsTypes,
 } from '../../utils/constants';
 import {
   FlexProps,
@@ -149,36 +150,58 @@ const AddEditNote = ({navigation, route}) => {
         if (flag) {
           const requestBody = {
             content: discription,
-            title: title,
-            technician: user,
+            title: '',
+            // technician: user,
           };
+
           const response = await addWorkFlowNotesAsync(
             0, //id
-            equipmentId ? equipmentId : 0,
-            user ? user : 0,
             sono ? sono : 0,
-            work_order_workflow_id ? work_order_workflow_id : 0,
-            workorder_step_id ? workorder_step_id : 0,
-            0, //workflowid
-            custNo ? custNo : 0,
-            companyId ? companyId : 0,
+            notesTagsTypes.work_order,
+            // equipmentId ? equipmentId : 0,
+            // user ? user : 0,
+            // sono ? sono : 0,
+            // work_order_workflow_id ? work_order_workflow_id : 0,
+            // workorder_step_id ? workorder_step_id : 0,
+            // 0, //workflowid
+            // custNo ? custNo : 0,
+            // companyId ? companyId : 0,
             requestBody,
           );
 
           const {data} = response;
-
+          console.log(response, 'notesres');
           res = {
             data: {
+              // "id": 5,
+              // "type": "",
+              // "notes": "testing notes",
+              // "title": "samba",
+              // "created_by": 1,
+              // "modified_by": 1,
+              // "created_date": "2024-04-24T12:29:53.718Z",
+              // "modified_date": "2024-04-24T12:29:53.718Z",
+              // "reference_type": 100,
+              // "reference_id": 650,
+              // "transaction_id": 0,
+              // "uuid_id": ""
               note: {
-                content: data?.notes,
-                date_created: data?.modified_date,
+                // content: data?.notes,
+                // date_created: data?.modified_date,
                 id: data?.id,
-                owner: data?.created_by,
-                owner_id: data?.created_by,
+                type: '',
+                notes: data?.notes,
+                // owner: data?.created_by,
+                // owner_id: data?.created_by,
                 title: data?.title,
-                owner_avatar: null,
-                workorder_id: data?.workorder_id,
-                equipment_id: data?.equipment_id,
+                reference_type: data?.reference_type,
+                reference_id: data?.reference_id,
+                transaction_id: data?.transaction_id,
+                uuid_id: data?.uuid_id,
+
+                // owner_avatar: null,
+                // workorder_id: data?.workorder_id,
+                // equipment_id: data?.equipment_id,
               },
             },
 

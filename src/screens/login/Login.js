@@ -158,7 +158,7 @@ const Login = ({navigation, EsLintIssues}) => {
           // Wait for all queries to complete
           Promise.all(queryPromises)
             .then(() => {
-              Alert.alert('Test');
+              // Alert.alert('Test');
               insertWorkFlowlistFn();
               localdbStepSummary();
               localdbStepChoice();
