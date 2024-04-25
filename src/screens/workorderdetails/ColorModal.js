@@ -200,7 +200,7 @@ const ColorModal = ({
                       }}
                     />
                   </View>
-                  <View style={styles.tagNameView}>
+                  {/* <View style={styles.tagNameView}>
                     <Text style={styles.tagNameTxt}>{Strings.TAGCOLOR}</Text>
                   </View>
                   <TouchableOpacity
@@ -218,7 +218,7 @@ const ColorModal = ({
                         <Text>{` ${oldColor}`}</Text>
                       </TextInput>
                     </View>
-                  </TouchableOpacity>
+                  </TouchableOpacity> */}
                   <View style={styles.buttons}>
                     <CustomButton
                       btnStyle={styles.customButton}
@@ -267,14 +267,14 @@ const styles = StyleSheet.create({
   },
   pswdmodalView: {
     // flex: 2,
-    marginTop: (WINDOWHEIGHT * 10.3) / 100,
-    height: 270,
+    // marginTop: (WINDOWHEIGHT * 10.3) / 100,
+    height: 'auto',
     // margin: 20,
     backgroundColor: Colors.white,
     // height: 275,
     width: (WINDOWWIDTH * 90) / 100,
-    alignItems: 'center',
-    justifyContent: 'center',
+    // alignItems: 'center',
+    // justifyContent: 'center',
     borderRadius: 10,
   },
   textdesc: {
@@ -287,7 +287,9 @@ const styles = StyleSheet.create({
     padding: paddingValues.PADDING_10,
   },
   centeredView: {
+    flex: 1,
     alignSelf: alignProps.ITEMSCENTER,
+    justifyContent: 'center',
   },
   customButton: {
     marginTop: 10,
@@ -340,7 +342,7 @@ const styles = StyleSheet.create({
     borderRadius: 5,
   },
   buttons: {
-    marginTop: 15,
+    // marginTop: 15,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
   },

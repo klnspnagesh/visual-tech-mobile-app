@@ -18,7 +18,7 @@ import {
   alignProps,
   increaseFontSize,
 } from '../../../../utils/Values';
-const EMAIL_ICON = require('../../../../assets/Images/BackArrow.png');
+const EMAIL_ICON = require('../../../../assets/Images/Backimg.png');
 import {SubNavigation} from '../../../../navigation/SubNavigation';
 import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
 import {workorderListAsync} from '../../../../services/AuthService';
@@ -85,8 +85,16 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
               navigation.goBack();
             }}>
             <View
-              style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
-              <Image source={EMAIL_ICON} style={{height: 20, width: 20}} />
+              style={{
+                flex: 1,
+                paddingHorizontal: 10,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}>
+              <Image
+                source={EMAIL_ICON}
+                style={{height: 20, width: 20, marginTop: 4}}
+              />
             </View>
           </TouchableOpacity>
           <View style={styles.headerView}>
@@ -200,6 +208,8 @@ export default CreateWorkOrderScreen;
 const styles = StyleSheet.create({
   mainView: {
     flexDirection: FlexProps.DIRECTIONROW,
+    // justifyContent: 'center',
+    // alignItems: 'center',
     paddingVertical: 4,
   },
   headerView: {

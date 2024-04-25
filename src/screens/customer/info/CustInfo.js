@@ -8,17 +8,14 @@ import {
   Linking,
   Alert,
   StyleSheet,
+  FlatList,
 } from 'react-native';
 
 import Icon from 'react-native-vector-icons/Ionicons';
 import {WoDetailsStyles} from './CustInfoStyles';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
-import {
-  ADDEDITNOTE,
-  BOTTOM_TAB_NAVIGATION,
-  STATIC_EMIAL,
-} from '../../../utils/constants';
+import {ADDEDITNOTE, NOTES, STATIC_EMIAL} from '../../../utils/constants';
 import {IconSizes, FontsFamily, FlexProps} from '../../../utils/Values';
 import {WINDOWWIDTH} from '../../../utils/constants';
 import AdditionalFields from '../../workorderdetails/AdditionalFields/AdditionalFields';
@@ -32,7 +29,6 @@ import {
 } from '../../../services/CreateWoService';
 import WorkOrderSkeleton from '../../../components/organisms/WorkOrderSkeleton';
 import {SubNavigation} from '../../../navigation/SubNavigation';
-import ColorModal from '../../workorderdetails/ColorModal';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import TagItems from '../../workorder/workorder/tags/TagItems';
 import {getCusttagDetails} from '../../../sqlDatabase/LocalDbComponents/DbTags';
@@ -41,6 +37,9 @@ import AddMemoryBoardNote from '../../memoryBoard/AddMemoryBoardNote';
 import {findByRecordeRcentViewExists} from '../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import {useFocusEffect} from '@react-navigation/native';
 import TagModal from '../../workorderdetails/TagModal';
+import {findByCustomerId} from '../../../sqlDatabase/LocalDbComponents/NotesRepository';
+import NotesItem from '../../workorderdetails/NotesItem';
+import ColorModal from '../../workorderdetails/ColorModal';
 
 const CustInfo = ({route, navigation, data}) => {
   const sono = route?.params?.custItem?.Customer?.id;
@@ -56,6 +55,7 @@ const CustInfo = ({route, navigation, data}) => {
   const [loading, setLoading] = React.useState(false);
   const [additionalFields, setAdditionalFields] = React.useState(false);
   const [customerData, setCustomerData] = React.useState([]);
+  const [customerNotesData, setCustomerNotesData] = React.useState([]);
   const [customerAdditionalFields, setcustomerAdditionalFields] =
     React.useState([]);
   const [createContactModal, setCreateContactModal] = React.useState(false);
@@ -71,6 +71,11 @@ const CustInfo = ({route, navigation, data}) => {
   const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] =
     useState(false);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
+  const [selectedNoteId2, setSelectedNoteId2] = useState(null);
+
+  const handleCustomerSelectedNoteId = noteId => {
+    setSelectedNoteId2(noteId);
+  };
 
   const funExpand = item => {
     switch (item) {
@@ -104,20 +109,24 @@ const CustInfo = ({route, navigation, data}) => {
       tx.executeSql(
         'SELECT * FROM customer WHERE customer_id=?',
         [route?.params?.custItem?.Customer?.id],
-        (_, results) => {
+        async (_, results) => {
           if (results.rows.length > 0) {
             let customerData = [];
             for (let i = 0; i < results.rows.length; i++) {
               customerData.push(results.rows.item(i));
             }
-
             setCustomerData(customerData);
+            let customerNotesRes = await findByCustomerId(
+              route?.params?.custItem?.Customer?.id,
+            );
+            setCustomerNotesData(customerNotesRes);
           } else {
           }
         },
         (_, error) => {},
       );
     });
+
     const flag = await findByRecordeRcentViewExists(
       10,
       route?.params?.custItem?.Customer?.id,
@@ -161,13 +170,6 @@ const CustInfo = ({route, navigation, data}) => {
             try {
               if (results.rows.length > 0) {
                 const CustomerDetails = results.rows.item(0);
-
-                // const custDetails = await getCustDeatils(
-                //   workOrderDetails.customer_id,
-                // );
-                // setcustomerName(custDetails.name);
-                // setCustomerId(custDetails.customer_id);
-
                 const updatedFields = res?.map((field, i) => {
                   const fieldName = 'extra_field_' + (i + 1);
                   const updatedValue =
@@ -188,7 +190,7 @@ const CustInfo = ({route, navigation, data}) => {
   }, [route?.params?.custItem?.Customer?.id]);
 
   useFocusEffect(
-    React.useCallback(() => {
+    React.useCallback(async () => {
       const loadData = async () => {
         try {
           await Promise.all([getCustomerInfo()]);
@@ -246,6 +248,12 @@ const CustInfo = ({route, navigation, data}) => {
   //   };
   //   checkMemoryBoard();
   // }, [route.params.custNo]);
+
+  const handleDeletedCustomerNotePush = deletedNoteId => {
+    setCustomerNotesData(prevNotes =>
+      prevNotes.filter(note => note.id !== deletedNoteId),
+    );
+  };
 
   return (
     <ScrollView style={WoDetailsStyles.mainView}>
@@ -377,65 +385,82 @@ const CustInfo = ({route, navigation, data}) => {
                   <View>
                     {customerData.map((item, index) => (
                       <View>
-                        {item?.name && (
-                          <View>
-                            <Text style={styles.addressView}>{item?.name}</Text>
-                          </View>
-                        )}
+                        <View>
+                          {item?.name && (
+                            <View>
+                              <Text style={styles.addressView}>
+                                {item?.name}
+                              </Text>
+                            </View>
+                          )}
+                        </View>
 
-                        {item?.address && (
-                          <View>
-                            <Text style={styles.addressView}>
-                              {item?.address}, {item?.city}
-                            </Text>
-                          </View>
-                        )}
+                        <View>
+                          {item?.address && (
+                            <View>
+                              <Text style={styles.addressView}>
+                                {item?.address}, {item?.city}
+                              </Text>
+                            </View>
+                          )}
+                        </View>
 
-                        {item?.country && (
-                          <View>
-                            <Text style={styles.addressView}>
-                              {item?.country}
-                            </Text>
-                          </View>
-                        )}
+                        <View>
+                          {item?.country && (
+                            <View>
+                              <Text style={styles.addressView}>
+                                {item?.country}
+                              </Text>
+                            </View>
+                          )}
+                        </View>
 
-                        {item?.zip_code && (
-                          <Text
-                            style={[
-                              WoDetailsStyles.techdescTxt,
-                              {fontFamily: FontsFamily.SOFIAPROBOLD},
-                            ]}>
-                            {item?.zip_code}
-                          </Text>
-                        )}
-                        {item?.email && (
-                          <View>
-                            <Text style={styles.addressView}>
-                              {item?.email}
+                        <View>
+                          {item?.zip_code && (
+                            <Text
+                              style={[
+                                WoDetailsStyles.techdescTxt,
+                                {fontFamily: FontsFamily.SOFIAPROBOLD},
+                              ]}>
+                              {item?.zip_code}
                             </Text>
+                          )}
+                        </View>
+
+                        <View style={{flexDirection: 'row'}}>
+                          <View style={{width: (WINDOWWIDTH * 80) / 100}}>
+                            {item?.email && (
+                              <View>
+                                <Text style={styles.addressView}>
+                                  {item?.email}
+                                </Text>
+                              </View>
+                            )}
                           </View>
-                        )}
+                          <View>
+                            <TouchableOpacity
+                              onPress={() => {
+                                setColorModalVisible(true);
+                                setServiceId(sono);
+                              }}>
+                              <View style={WoDetailsStyles.DetailsRighttagView}>
+                                <Text
+                                  style={WoDetailsStyles.DetailsRightTagTxt}>
+                                  Tag
+                                </Text>
+                                <Image
+                                  source={require('../../../assets/Images/addround.png')}
+                                  style={WoDetailsStyles.DetailsAddImage}
+                                />
+                              </View>
+                            </TouchableOpacity>
+                          </View>
+                        </View>
                       </View>
                     ))}
                   </View>
                 </View>
-                <View style={{alignItems: 'flex-end', paddingRight: 8}}>
-                  <TouchableOpacity
-                    onPress={() => {
-                      setColorModalVisible(true);
-                      setServiceId(sono);
-                    }}>
-                    <View style={WoDetailsStyles.DetailsRighttagView}>
-                      <Text style={WoDetailsStyles.DetailsRightTagTxt}>
-                        Tag
-                      </Text>
-                      <Image
-                        source={require('../../../assets/Images/addround.png')}
-                        style={WoDetailsStyles.DetailsAddImage}
-                      />
-                    </View>
-                  </TouchableOpacity>
-                </View>
+                <View style={{alignItems: 'flex-end', paddingRight: 8}}></View>
                 <View style={Workorderstyles.tagView}>
                   {equipTags?.slice(0, 4).map((it, index2) => (
                     <TagItems
@@ -477,7 +502,7 @@ const CustInfo = ({route, navigation, data}) => {
                         });
                       }}>
                       <Image
-                        source={require('../../../assets/Images/contacts.png')}
+                        source={require('../../../assets/Images/contactsimg.png')}
                         style={WoDetailsStyles.contactImgView}
                       />
                     </TouchableOpacity>
@@ -559,16 +584,18 @@ const CustInfo = ({route, navigation, data}) => {
                                     </View>
 
                                     <View>
-                                      {it?.name && (
-                                        <View>
-                                          <Text
-                                            style={CreateWoUiStyles.headingTextNAME(
-                                              fontSize,
-                                            )}>
-                                            {it?.name}
-                                          </Text>
-                                        </View>
-                                      )}
+                                      <View>
+                                        {it?.name && (
+                                          <View>
+                                            <Text
+                                              style={CreateWoUiStyles.headingTextNAME(
+                                                fontSize,
+                                              )}>
+                                              {it?.name}
+                                            </Text>
+                                          </View>
+                                        )}
+                                      </View>
                                       <View>
                                         <Text
                                           style={CreateWoUiStyles.headingPhoneText(
@@ -640,27 +667,56 @@ const CustInfo = ({route, navigation, data}) => {
                 <View style={WoDetailsStyles.contactView}>
                   <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
                     <TouchableOpacity
-                    // onPress={() => {
-                    //   SubNavigation({
-                    //     to: 'CustomerContacts',
-                    //     navigation: navigation,
-                    //     customerIdforContact: route?.params?.custNo,
-                    //     params: {
-                    //       getContactFromStorage,
-                    //       customerIdforContact: route?.params?.custNo,
-                    //     },
-                    //   });
-                    // }}
-                    >
+                      onPress={() => {
+                        SubNavigation({
+                          to: NOTES,
+                          params: {
+                            sono: route?.params?.custItem?.id,
+                            jobStatus: route?.params?.custItem?.status,
+                            custNo: route?.params?.custItem?.Customer?.id,
+                            customerName:
+                              route?.params?.custItem?.Customer?.name,
+                            action: Strings.WORKORDERNOTE,
+                            navFalsey: true,
+                          },
+                          navigation: navigation,
+                        });
+                      }}>
                       <Image
                         resizeMode="contain"
                         source={require('../../../assets/Images/EditIcon.png')}
-                        style={{height: 18, width: 18}}
+                        style={{height: 18, width: 18, marginTop: 5}}
                       />
                     </TouchableOpacity>
-                    <Text style={WoDetailsStyles.headerTextStyle}>Notes</Text>
+                    <Text style={WoDetailsStyles.headerTextStyle}>
+                      Notes ({customerNotesData?.length})
+                    </Text>
                   </View>
-                  <TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => {
+                      SubNavigation({
+                        to: ADDEDITNOTE,
+                        params: {
+                          sono: route?.params?.custItem?.id,
+                          jobStatus: route?.params?.custItem?.status,
+                          interfacenumber:
+                            route?.params?.custItem?.interfacenumber,
+                          custNo: route?.params?.custItem?.Customer?.id,
+                          customerName: route?.params?.custItem?.Customer?.name,
+                          work_order_workflow_id: 0,
+                          workorder_step_id: 0,
+                          action: Strings.WORKORDERNOTE,
+                          flag: true,
+                          isCustomerNotes: true,
+                          isWorkflowsAdd: true,
+                          newFigmaScreens: true,
+                          isdetailsDel: true,
+                          handleCustomerSelectedNoteId:
+                            handleCustomerSelectedNoteId,
+                        },
+                        navigation: navigation,
+                      });
+                    }}>
                     <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
                       <View style={WoDetailsStyles.servicedateView}>
                         <View style={{marginRight: 5, marginTop: 2}}>
@@ -680,30 +736,32 @@ const CustInfo = ({route, navigation, data}) => {
             {/* //expanded true for contacts.... */}
             {NotesExpanded === true && (
               <View>
-                {/* <FlatList
-                  data={serviceOrderNotes
+                <FlatList
+                  data={customerNotesData
                     ?.sort((a, b) => b.id - a.id)
                     .slice(0, 3)}
-                  extraData={serviceOrderNotes}
+                  extraData={customerNotesData}
                   keyExtractor={item => item.id}
-                  initialNumToRender={serviceOrderNotes?.length}
+                  initialNumToRender={customerNotesData?.length}
                   renderItem={({item}) => (
                     <NotesItem
                       item={item}
                       params={route.params}
                       action={false}
                       // refresh={isFocused}
-                      selectedNoteId={selectedNoteId2}
-                      id={id}
-                      // when={handleDeletedNotePush}
+                      // selectedNoteId={selectedNoteId2}
+                      // id={id}
+                      when={handleDeletedCustomerNotePush}
                       isDetailsNotes={true}
-                      handleCustomerSelectedNoteId={
-                        handleCustomerSelectedNoteId
-                      }
+                      isCustomerName={true}
+                      // handleCustomerSelectedNoteId={
+                      //   handleCustomerSelectedNoteId
+                      // }
+                      postEditGoBack={true}
                       numberOfLinesTwo={true}
                     />
                   )}
-                /> */}
+                />
               </View>
             )}
           </View>
@@ -723,12 +781,12 @@ const CustInfo = ({route, navigation, data}) => {
             setNewContact={setNewContact}
           />
 
-          <TagModal
-           handlecolorModal={() => setColorModalVisible(!ColorModalVisible)}
-           ColorModalVisible={ColorModalVisible}
-          />
+          {/* <TagModal
+            handlecolorModal={() => setColorModalVisible(!ColorModalVisible)}
+            ColorModalVisible={ColorModalVisible}
+          /> */}
 
-          {/* <ColorModal
+          <ColorModal
             handlecolorModal={() => setColorModalVisible(false)}
             handleCloseModal={ColorModalVisible}
             navigation={navigation}
@@ -737,7 +795,7 @@ const CustInfo = ({route, navigation, data}) => {
             workflowId={0}
             onNewTagPush={handleNewTagPush}
             handleClearAction={handleClearAction}
-          /> */}
+          />
 
           <AddMemoryBoardNote
             ModalVisible={() => setAddMemoryBoardModalVisible(false)}

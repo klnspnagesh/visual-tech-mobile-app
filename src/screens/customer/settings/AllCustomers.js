@@ -1,3 +1,4 @@
+// Import React and other required libraries
 import React from 'react';
 import {
   View,
@@ -9,18 +10,15 @@ import {
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {
-  FlexProps,
+  increaseFontSize,
   FontsFamily,
   FontsValues,
+  FlexProps,
+  alignProps,
   JustifyContentProps,
   SearchDimensions,
-  alignProps,
-  increaseFontSize,
 } from '../../../utils/Values';
-import {
-  getCustomersAsync,
-  getCustomersOnlineAsync,
-} from '../../../services/CustomerService';
+import {getCustomersAsync} from '../../../services/CustomerService';
 import Strings from '../../../utils/Strings';
 import Search from '../../workorder/search/Search';
 import {WoDetailsStyles} from '../../workorderdetails/WoDetailsStyles';
@@ -28,73 +26,82 @@ import Colors from '../../../utils/Colors';
 import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {saveUserInLocalStorageAsync} from '../../../services/LocalStorage';
+import {WINDOWWIDTH} from '../../../utils/constants';
 
-const EMAIL_ICON = require('../../../assets/Images/BackArrow.png');
+// Define the icons
+const EMAIL_ICON = require('../../../assets/Images/Backimg.png');
 const CHAT_USER = require('../../../assets/Images/ChatUser.png');
 
+// Define the component
 const AllCustomers = ({route, navigation}) => {
+  // State variables
   const {fontSize, iconSize} = useFontSize();
   const [loading, setLoading] = React.useState(false);
   const [customerList, setCustomerList] = React.useState([]);
   const [searchTerm, setSearchTerm] = React.useState('');
   const [filteredCustomerList, setFilteredCustomerList] = React.useState([]);
 
+  // Fetch customer list
   const getCustomersList = React.useCallback(async () => {
     setLoading(true);
     try {
       const res = await getCustomersAsync();
-
-      // network ? setCustomerList(res.data) : setCustomerList(res);
-      // setCustomerList(res);
-      setFilteredCustomerList(res);
-      // network
-      //   ? setFilteredCustomerList(res.data[0].objects)
-      //   : setFilteredCustomerList(res); // Initialize filtered list with all customers
-    } catch (error) {}
+      setCustomerList(res); // Set the customer list
+      setFilteredCustomerList(res); // Initialize filtered list with all customers
+    } catch (error) {
+      console.error('Error fetching customers:', error);
+    }
     setLoading(false);
   }, []);
 
+  // Effect to fetch customers on component mount
   React.useEffect(() => {
     getCustomersList();
   }, [getCustomersList]);
 
-  // Function to filter customer list based on search term
-  const filterCustomerList = () => {
+  // Filter customer list based on search term
+  React.useEffect(() => {
     const filteredList = customerList.filter(item =>
       item?.name?.toLowerCase().includes(searchTerm.toLowerCase()),
     );
     setFilteredCustomerList(filteredList);
-  };
+  }, [customerList, searchTerm]);
 
+  // Handle search input change
   const handleSearchChange = text => {
     setSearchTerm(text);
-    filterCustomerList();
   };
 
+  // Handle customer press
   const handleCustomerPress = async item => {
     saveUserInLocalStorageAsync(item?.customer_id, 'CUST_ID');
     route.params.getUserFromStorage(item);
     navigation.goBack();
   };
 
+  // Render component
   return (
     <SafeAreaView style={styles.safeView}>
       <View>
+        {/* Header */}
         <View style={styles.secondView}>
-          <TouchableOpacity
-            onPress={() => {
-              navigation.goBack();
-            }}>
+          <TouchableOpacity onPress={() => navigation.goBack()}>
             <View style={styles.iconView}>
-              <Image source={EMAIL_ICON} />
+              <Image
+                source={EMAIL_ICON}
+                style={{height: 25, width: 25, marginTop: 4}}
+              />
             </View>
           </TouchableOpacity>
           <View style={styles.addcust}>
             <Text style={styles.addcustText(fontSize)}>Add Customer</Text>
           </View>
         </View>
-
-        <View style={styles.borderLine} />
+        {/* Separator */}
+        <View
+          style={{width: WINDOWWIDTH, height: 2, backgroundColor: Colors.blue7}}
+        />
+        {/* Search input */}
         <View style={WoDetailsStyles.searchTop}>
           <Search
             onChangeText={handleSearchChange}
@@ -110,36 +117,30 @@ const AllCustomers = ({route, navigation}) => {
             iconColor={Colors.iconColor}
           />
         </View>
+        {/* Customer list */}
         <ScrollView>
           {!loading && filteredCustomerList?.length === 0 && (
             <View style={styles.noResultsContainer}>
               <Text style={styles.noResultsText}>No results found</Text>
             </View>
           )}
-
           {!loading &&
-            filteredCustomerList?.map(
-              item =>
-                item?.name && (
-                  <View key={item?.field_id} style={styles.main}>
-                    <TouchableOpacity onPress={() => handleCustomerPress(item)}>
-                      <View style={styles.second}>
-                        <View style={styles.imageText}>
-                          <View>
-                            <Image
-                              source={CHAT_USER}
-                              style={styles.imageline}
-                            />
-                          </View>
-                          <Text style={styles.nameText(fontSize)}>
-                            {item?.name}
-                          </Text>
-                        </View>
+            filteredCustomerList?.map(item => (
+              <View key={item?.field_id} style={styles.main}>
+                <TouchableOpacity onPress={() => handleCustomerPress(item)}>
+                  <View style={styles.second}>
+                    <View style={styles.imageText}>
+                      <View>
+                        <Image source={CHAT_USER} style={styles.imageline} />
                       </View>
-                    </TouchableOpacity>
+                      <Text style={styles.nameText(fontSize)}>
+                        {item?.name}
+                      </Text>
+                    </View>
                   </View>
-                ),
-            )}
+                </TouchableOpacity>
+              </View>
+            ))}
         </ScrollView>
       </View>
     </SafeAreaView>
@@ -148,13 +149,17 @@ const AllCustomers = ({route, navigation}) => {
 
 export default AllCustomers;
 
+// Styles
 const styles = StyleSheet.create({
   safeView: {flex: 1},
   secondView: {
     flexDirection: FlexProps.DIRECTIONROW,
     paddingVertical: 4,
   },
-  iconView: {padding: 5},
+  iconView: {
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   addcust: {
     flex: 1,
     marginTop: 1,
@@ -167,7 +172,6 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black,
   }),
-  borderLine: {borderWidth: 0.7, borderColor: Colors.black},
   main: {
     paddingHorizontal: 13,
     flexDirection: FlexProps.DIRECTIONROW,
@@ -196,5 +200,9 @@ const styles = StyleSheet.create({
   noResultsContainer: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
+  },
+  noResultsText: {
+    fontSize: 16,
+    color: Colors.black,
   },
 });

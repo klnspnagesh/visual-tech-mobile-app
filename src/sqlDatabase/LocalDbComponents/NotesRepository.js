@@ -294,3 +294,29 @@ export const editWONotesAsyncV2 = async (user, sono, noteId, inpObj) => {
     }
   } catch (error) {}
 };
+
+export const findByCustomerId = async customerId => {
+  try {
+    return await new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT * FROM notes WHERE customer_id=?',
+          [customerId],
+          (tx2, results) => {
+            const notes = [];
+            for (let i = 0; i < results.rows.length; ++i) {
+              notes.push(results.rows.item(i));
+            }
+
+            resolve(notes);
+          },
+          error => {
+            reject(error);
+          },
+        );
+      });
+    });
+  } catch (error) {
+    throw error;
+  }
+};

@@ -319,7 +319,7 @@ const woresponse = async sono => {
           workflow_steps.push({
             workflow_step_id: workflowsteps.step_id,
             workflow_id: workflowsteps.workflow_id,
-            work_order_workflow_id: wostepitem.workorder_workflow_id,
+            work_order_workflow_id: wostepitem.work_order_workflow_id,
             workorder_step_id: wostepitem.work_order_step_id,
             workorder_step_content_note: wostepitem.content_note,
             name: workflowsteps.step_name,
@@ -381,7 +381,7 @@ const woresponse = async sono => {
           workflow_notification_email_list: workflows.notification_email_list,
           workflow_team_id_list: workflows.team_id_list,
           workflow_category: workflows.category,
-          work_order_label: woworkflowitem.label,
+          work_order_label: woworkflowitem.label_workflow,
           workflow_note: woworkflowitem.notes,
           isInMemoryBoard: flag,
           // eslint-disable-next-line no-undef

@@ -22,6 +22,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import {Image} from 'react-native';
 import {
   BOTTOM_TAB_NAVIGATION,
+  Status,
   Varaitions,
   WINDOWWIDTH,
 } from '../../utils/constants';
@@ -32,7 +33,7 @@ import {WoDetailsStyles} from '../../screens/workorderdetails/WoDetailsStyles';
 import {SubNavigation} from '../../navigation/SubNavigation';
 
 const FilterMain = '../../assets/Images/FilterIcon.png';
-const BackArrow = '../../assets/Images/BackArrow.png';
+const BackArrow = '../../assets/Images/backArroweimg.png';
 
 const CustDynamicHeader = ({route, navigation, title}) => {
   let orientation = HandleModeChange();
@@ -58,7 +59,10 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                 custItem: route?.custItem,
               });
             }}>
-            <Image source={require(BackArrow)} style={styles.backbutton} />
+            <Image
+              source={require(BackArrow)}
+              style={{height: 24, width: 24}}
+            />
           </TouchableOpacity>
 
           <View
@@ -74,31 +78,37 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                 justifyContent: 'center',
                 alignItems: 'center',
               }}>
-              <View style={{flexDirection: 'row'}}>
-                <Text numberOfLines={1} style={styles.title1}>
-                  {route?.custItem?.Customer?.name}
-                </Text>
-                <Text numberOfLines={1} style={styles.title2}>
-                  {' '}
-                  ({route?.custItem?.Customer?.id})
-                </Text>
-              </View>
+              <TouchableOpacity>
+                <View style={{flexDirection: 'row'}}>
+                  <Text numberOfLines={1} style={styles.title1}>
+                    {route?.custItem?.Customer?.name}
+                  </Text>
+                  <Text numberOfLines={1} style={styles.title2}>
+                    {' '}
+                    ({route?.custItem?.Customer?.id})
+                  </Text>
+                </View>
+              </TouchableOpacity>
             </View>
             {/* required code */}
-            <View>
-              {title === Strings.TITLECUSTINFO ? (
-                <TouchableOpacity onPress={handleIconPress}>
-                  <Icon
-                    name={'pencil'}
-                    size={IconSizes.VERYSMALL}
-                    color={Colors.shadow}
-                    style={WoDetailsStyles.pencilIconView}
-                  />
-                </TouchableOpacity>
-              ) : (
-                ''
-              )}
-            </View>
+            {route?.custItem?.status === Status.COMPLETED ? (
+              ''
+            ) : (
+              <View>
+                {title === Strings.TITLECUSTINFO ? (
+                  <TouchableOpacity onPress={handleIconPress}>
+                    <Icon
+                      name={'pencil'}
+                      size={IconSizes.VERYSMALL}
+                      color={Colors.shadow}
+                      style={{height: 24, width: 24}}
+                    />
+                  </TouchableOpacity>
+                ) : (
+                  ''
+                )}
+              </View>
+            )}
           </View>
 
           {/* <View style={styles.flexDir}>

@@ -413,7 +413,7 @@ const NotesStyles = StyleSheet.create({
   jobStatusStyle: {
     alignSelf: alignProps.FLEXEND,
     marginRight: 1,
-    marginTop: 8,
+    // marginTop: 8,
   },
   custName: {
     fontSize: FontsValues.MEDIUM,
@@ -430,7 +430,7 @@ const NotesStyles = StyleSheet.create({
   woView: {
     flexDirection: FlexProps.DIRECTIONROW,
     paddingHorizontal: paddingValues.PADDING_10,
-    marginTop: 2,
+    // marginTop: 2,
     justifyContent: alignProps.SPACEBETWEEN,
   },
   titleColor: {
@@ -452,9 +452,9 @@ const NotesStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.SPACEBETWEEN,
   },
-  IconLeftMargin: {marginLeft: 15, marginTop: 10},
-  headerMainView: {flex: 1, marginTop: 10, alignItems: alignProps.ITEMSCENTER},
-  iconViewTopMargin: {marginRight: 10, marginTop: 10},
+  IconLeftMargin: {marginLeft: 15, marginTop: 4},
+  headerMainView: {flex: 1, marginTop: 4, alignItems: alignProps.ITEMSCENTER},
+  iconViewTopMargin: {marginRight: 10, marginTop: 4},
 
   searchTop2: {marginTop: 15},
   headerText: {

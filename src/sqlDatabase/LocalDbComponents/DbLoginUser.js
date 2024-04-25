@@ -2,9 +2,10 @@ import db from '../SqliteMainDb';
 import {Alert} from 'react-native';
 
 const insertUser = (userData, onSuccess, onError) => {
+  console.log(userData, 'line9808');
   db.transaction(tx => {
     tx.executeSql(
-      'INSERT INTO users (user_id,first_name, last_name, email_id, active, telephone, time_zone, created_by, modified_by, password, sponsor_id, user_name, role, create_work_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)',
+      'INSERT INTO user(user_id,first_name, last_name, email_id, active, telephone, time_zone, created_by, modified_by, password, sponsor_id, user_name, role) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
       [
         userData.user_id,
         userData.first_name,
@@ -19,10 +20,10 @@ const insertUser = (userData, onSuccess, onError) => {
         userData.sponsor_id,
         userData.user_name,
         userData.role,
-        userData.create_work_order,
       ],
       (_, {rowsAffected}) => {
         if (rowsAffected > 0) {
+          console.log(rowsAffected, 'lineeffected');
           // Alert.alert('success');
           onSuccess(); // Callback on successful insertion
         } else {

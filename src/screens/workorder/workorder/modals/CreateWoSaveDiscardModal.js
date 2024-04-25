@@ -60,19 +60,11 @@ const CreateWoSaveDiscardModal = ({
 
                 <View>
                   <Text
-                    // numberOfLines={1}
                     style={CreateWoSaveDiscardStyles.custdescTxtStyle(
                       fontSize,
                     )}>
                     {Strings.CHANGESHAVENOTSAVED}
                   </Text>
-                  {/* <Text
-                    // numberOfLines={1}
-                    style={CreateWoSaveDiscardStyles.custdescTxtStyle2(
-                      fontSize,
-                    )}>
-                    {Strings.CONTINUE}
-                  </Text> */}
                 </View>
                 <View>
                   <View style={CreateWoSaveDiscardStyles.iconTop}>

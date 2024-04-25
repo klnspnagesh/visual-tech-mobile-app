@@ -188,73 +188,69 @@ const CustLibrary = ({route, navigation, data}) => {
   return (
     <View style={CustLibraryStyles.mainView}>
       <View style={CustLibraryStyles.subView} />
-      {!loading ? (
-        <ScrollView>
-          <Collapse
-            isExpanded={GalleryExpanded}
-            onToggle={isExpanded => setGalleryExpanded(isExpanded)}>
-            <CollapseHeader>
-              <TouchableOpacity
-                onPress={() => funExpand(LibraryCategories.GALLERY)}>
-                <View style={CustLibraryStyles.mainIconTxt}>
-                  <View style={CustLibraryStyles.iconTxt}>
-                    <Image
-                      resizeMode="contain"
-                      source={require('../../../assets/Images/GalleryLib.png')}
-                      style={CustLibraryStyles.forwardIcon}
-                    />
-                    <Text style={CustLibraryStyles.typeText}>
-                      {Strings.GALLERY}
-                    </Text>
-                  </View>
+      {/* {!loading ? ( */}
+      <ScrollView>
+        <Collapse
+          isExpanded={GalleryExpanded}
+          onToggle={isExpanded => setGalleryExpanded(isExpanded)}>
+          <CollapseHeader>
+            <TouchableOpacity
+              onPress={() => funExpand(LibraryCategories.GALLERY)}>
+              <View style={CustLibraryStyles.mainIconTxt}>
+                <View style={CustLibraryStyles.iconTxt}>
+                  <Image
+                    resizeMode="contain"
+                    source={require('../../../assets/Images/GalleryLib.png')}
+                    style={CustLibraryStyles.forwardIcon}
+                  />
+                  <Text style={CustLibraryStyles.typeText}>
+                    {Strings.GALLERY}
+                  </Text>
                 </View>
-              </TouchableOpacity>
-            </CollapseHeader>
-            <CollapseBody>
-              <View style={Workorderstyles.newViewTop}>
+              </View>
+            </TouchableOpacity>
+          </CollapseHeader>
+          <CollapseBody>
+            <View style={Workorderstyles.newViewTop}>
+              <View>
                 <View>
-                  <View>
-                    <ScrollView>
-                      {chunkArray(customerAttachments, 6).map(
-                        (row, rowIndex) => (
-                          <View
-                            key={rowIndex}
-                            style={{
-                              flexDirection: 'row',
-                              marginBottom: 10,
-                              paddingHorizontal: 10,
-                            }}>
-                            {row.map((attachment, index) => (
-                              <TouchableOpacity
-                                key={index}
-                                onPress={() =>
-                                  NavigateToImage(attachment, index)
-                                }>
-                                {!attachment.file_type.startsWith(
-                                  APPLICATIONSLASH,
-                                ) && (
-                                  <View style={{flex: 1, paddingHorizontal: 3}}>
-                                    <Image
-                                      source={{
-                                        uri: attachment?.file_path?.includes(
-                                          'storage',
-                                        )
-                                          ? `file://${attachment?.file_path}`
-                                          : attachment?.file_path,
-                                      }}
-                                      style={Workorderstyles.mediaImageStyle}
-                                    />
-                                  </View>
-                                )}
-                              </TouchableOpacity>
-                            ))}
-                          </View>
-                        ),
-                      )}
-                    </ScrollView>
-                  </View>
+                  <ScrollView>
+                    {chunkArray(customerAttachments, 6).map((row, rowIndex) => (
+                      <View
+                        key={rowIndex}
+                        style={{
+                          flexDirection: 'row',
+                          marginBottom: 10,
+                          paddingHorizontal: 10,
+                        }}>
+                        {row.map((attachment, index) => (
+                          <TouchableOpacity
+                            key={index}
+                            onPress={() => NavigateToImage(attachment, index)}>
+                            {!attachment.file_type.startsWith(
+                              APPLICATIONSLASH,
+                            ) && (
+                              <View style={{flex: 1, paddingHorizontal: 3}}>
+                                <Image
+                                  source={{
+                                    uri: attachment?.file_path?.includes(
+                                      'storage',
+                                    )
+                                      ? `file://${attachment?.file_path}`
+                                      : attachment?.file_path,
+                                  }}
+                                  style={Workorderstyles.mediaImageStyle}
+                                />
+                              </View>
+                            )}
+                          </TouchableOpacity>
+                        ))}
+                      </View>
+                    ))}
+                  </ScrollView>
                 </View>
-                {/* {GalleryExpanded && (
+              </View>
+              {/* {GalleryExpanded && (
                 <View style={Workorderstyles.imagesView}>
                   {galleryAttachments?.length > 0 && (
                     <View style={Workorderstyles.apiImage}>
@@ -340,58 +336,55 @@ const CustLibrary = ({route, navigation, data}) => {
                   )}
                 </View>
               )} */}
-              </View>
-            </CollapseBody>
-          </Collapse>
+            </View>
+          </CollapseBody>
+        </Collapse>
 
-          <Collapse
-            isExpanded={dExpanded}
-            onToggle={isExpanded => setdExpanded(isExpanded)}>
-            <CollapseHeader>
-              <TouchableOpacity
-                onPress={() => funExpand(LibraryCategories.DOCS)}>
-                <View style={CustLibraryStyles.mainIconTxt}>
-                  <View style={CustLibraryStyles.iconTxt}>
-                    <Image
-                      source={require('../../../assets/Images/DocumentLib.png')}
-                      style={CustLibraryStyles.forwardIcon}
-                    />
-                    <Text style={CustLibraryStyles.typeText}>
-                      {Strings.DOCUMENTS}
-                    </Text>
-                  </View>
+        <Collapse
+          isExpanded={dExpanded}
+          onToggle={isExpanded => setdExpanded(isExpanded)}>
+          <CollapseHeader>
+            <TouchableOpacity onPress={() => funExpand(LibraryCategories.DOCS)}>
+              <View style={CustLibraryStyles.mainIconTxt}>
+                <View style={CustLibraryStyles.iconTxt}>
+                  <Image
+                    source={require('../../../assets/Images/DocumentLib.png')}
+                    style={CustLibraryStyles.forwardIcon}
+                  />
+                  <Text style={CustLibraryStyles.typeText}>
+                    {Strings.DOCUMENTS}
+                  </Text>
                 </View>
-              </TouchableOpacity>
-            </CollapseHeader>
-            <CollapseBody>
-              <View style={Workorderstyles.newViewTop}>
-                {customerAttachments?.length > 0 && (
-                  <View style={Workorderstyles.apiImage}>
-                    {customerAttachments
-                      .slice(0, 5)
-                      .map((docAttachItem, index) => (
-                        <View
-                          style={Workorderstyles.mediaimageLeft}
-                          key={index}>
-                          {docAttachItem.file_type.startsWith(
-                            APPLICATIONSLASH,
-                          ) && (
-                            <TouchableOpacity
-                              onPress={() =>
-                                NavigateToImage(docAttachItem, index)
-                              }>
-                              <Image
-                                key={docAttachItem.id}
-                                source={require('../../../assets/Images/pdfIcon.png')}
-                                style={Workorderstyles.mediaImageStyle}
-                              />
-                            </TouchableOpacity>
-                          )}
-                        </View>
-                      ))}
-                  </View>
-                )}
-                {/* {dExpanded && (
+              </View>
+            </TouchableOpacity>
+          </CollapseHeader>
+          <CollapseBody>
+            <View style={Workorderstyles.newViewTop}>
+              {customerAttachments?.length > 0 && (
+                <View style={Workorderstyles.apiImage}>
+                  {customerAttachments
+                    .slice(0, 5)
+                    .map((docAttachItem, index) => (
+                      <View style={Workorderstyles.mediaimageLeft} key={index}>
+                        {docAttachItem.file_type.startsWith(
+                          APPLICATIONSLASH,
+                        ) && (
+                          <TouchableOpacity
+                            onPress={() =>
+                              NavigateToImage(docAttachItem, index)
+                            }>
+                            <Image
+                              key={docAttachItem.id}
+                              source={require('../../../assets/Images/pdfIcon.png')}
+                              style={Workorderstyles.mediaImageStyle}
+                            />
+                          </TouchableOpacity>
+                        )}
+                      </View>
+                    ))}
+                </View>
+              )}
+              {/* {dExpanded && (
                 <View style={Workorderstyles.imagesView}>
              
                         {docAttachments?.length > 5 && !imageViewExpanded && (
@@ -444,15 +437,15 @@ const CustLibrary = ({route, navigation, data}) => {
                   )}
                 </View>
               )} */}
-              </View>
-            </CollapseBody>
-          </Collapse>
+            </View>
+          </CollapseBody>
+        </Collapse>
 
-          <View style={CustLibraryStyles.bottomLineTop} />
-        </ScrollView>
-      ) : (
+        <View style={CustLibraryStyles.bottomLineTop} />
+      </ScrollView>
+      {/* ) : (
         <WorkOrderSkeleton />
-      )}
+      )} */}
       <WoListImageModal
         ImageModal={() => setImageModalVisible(false)}
         handleImage={ImageModalVisible}

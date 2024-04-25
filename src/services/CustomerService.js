@@ -75,6 +75,7 @@ export const CustomerContactAsyn = async data => {
       throw new Error('error create contact');
     }
     const responseData = await response.json();
+    console.log(responseData, 'linecontact');
 
     return responseData;
   } catch (error) {

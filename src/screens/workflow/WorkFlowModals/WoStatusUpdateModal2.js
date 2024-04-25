@@ -18,6 +18,8 @@ import {
   ModalPositions,
   JustifyContentProps,
   IconNames,
+  AttachmentDimensions,
+  increaseIconSize,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import CustomText from '../../../components/atoms/CustomText';
@@ -34,6 +36,7 @@ import {
   saveUserInLocalStorageAsync,
 } from '../../../services/LocalStorage';
 import {Status} from '../../../utils/constants';
+const FilterMain = '../../../assets/Images/Overlay_Close.png';
 
 const WoStatusUpdateModal2 = ({
   modalVisible,
@@ -150,91 +153,80 @@ const WoStatusUpdateModal2 = ({
                         text={Strings.WORKORDERSTATUS}
                       />
                     </View>
-                    <View style={styles.handleModalstyle}>
+                    <View>
                       <TouchableOpacity style={{}} onPress={handleModal}>
-                        <Icon
-                          name={IconNames.CLOSE}
-                          size={15}
-                          style={styles.closeIcon}
+                        <Image
+                          style={{height: 20, width: 20}}
+                          source={require(FilterMain)}
                           color={Colors.shadow}
                         />
                       </TouchableOpacity>
                     </View>
                   </View>
-                  <View
+                  {/* <View
                     style={[
                       styles.bottomLine,
                       {borderBottomColor: Colors.searchbgColor},
                     ]}
-                  />
+                  /> */}
                 </View>
 
                 <View style={styles.statusView}>
                   <TouchableOpacity onPress={() => handleStatusChange('To Do')}>
                     <View style={styles.rowStyle}>
-                      <Text>To Do</Text>
                       <Icon
                         name={!openStatus ? 'ellipse-outline' : 'ellipse'}
                         size={IconSizes.SMALL}
-                        color={Colors.grey35}
+                        color={Colors.black}
                         style={styles.iconStyle}
                       />
+                      <Text>Open</Text>
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity
-                    onPress={() => handleStatusChange('In Progress')}>
+                    onPress={() => handleStatusChange('In Progress')}
+                    style={{marginTop: 5}}>
                     <View style={styles.rowStyle}>
-                      <Text>In Progress</Text>
                       <Icon
                         name={!inProgressStatus ? 'ellipse-outline' : 'ellipse'}
                         size={IconSizes.SMALL}
-                        color={Colors.grey35}
+                        color={Colors.black}
                         style={styles.iconStyle}
                       />
+                      <Text>In Progress</Text>
                     </View>
                   </TouchableOpacity>
 
-                  <TouchableOpacity onPress={() => handleStatusChange('Hold')}>
+                  <TouchableOpacity
+                    onPress={() => handleStatusChange('Hold')}
+                    style={{marginTop: 5}}>
                     <View style={styles.rowStyle}>
-                      <Text>Hold</Text>
                       <Icon
                         name={!holdStatus ? 'ellipse-outline' : 'ellipse'}
                         size={IconSizes.SMALL}
-                        color={Colors.grey35}
+                        color={Colors.black}
                         style={styles.iconStyle}
                       />
+                      <Text>Hold</Text>
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity
+                    style={{marginTop: 5}}
                     onPress={() => handleStatusChange('Completed')}>
                     <View style={styles.rowStyle}>
-                      <Text>Completed</Text>
                       <Icon
                         name={!completedStatus ? 'ellipse-outline' : 'ellipse'}
                         size={IconSizes.SMALL}
-                        color={Colors.grey35}
+                        color={Colors.black}
                         style={styles.iconStyle}
                       />
+                      <Text>Completed</Text>
                     </View>
                   </TouchableOpacity>
                 </View>
 
                 <View style={styles.changeStautsTopView}>
                   <View style={styles.changeStatusmidView}>
-                    <TouchableOpacity
-                      onPress={() => handleStatusChange(prvStatus, true)}>
-                      <View style={styles.changestatussubview}>
-                        <View style={styles.rowStyle}>
-                          <Text style={styles.changeStatusText}>
-                            Change Status
-                          </Text>
-                          <Image
-                            source={require('../../../assets/Images/update.png')}
-                            style={ToggleSwitchStyles.statusChange}
-                          />
-                        </View>
-                      </View>
-                    </TouchableOpacity>
                     <TouchableOpacity onPress={handleModal}>
                       <View>
                         <View style={styles.cancelView}>
@@ -250,7 +242,22 @@ const WoStatusUpdateModal2 = ({
                         </View>
                       </View>
                     </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() => handleStatusChange(prvStatus, true)}>
+                      <View style={styles.changestatussubview}>
+                        <View style={styles.rowStyle}>
+                          <Text style={styles.changeStatusText}>
+                            Change Status
+                          </Text>
+                          <Image
+                            source={require('../../../assets/Images/update.png')}
+                            style={ToggleSwitchStyles.statusChange}
+                          />
+                        </View>
+                      </View>
+                    </TouchableOpacity>
                   </View>
+                  <View style={{marginBottom: 10}}></View>
                 </View>
               </View>
             </TouchableWithoutFeedback>
@@ -276,9 +283,18 @@ export default WoStatusUpdateModal2;
 
 const styles = StyleSheet.create({
   statusView: {
-    alignItems: 'flex-end',
-    justifyContent: 'flex-end',
-    marginRight: 60,
+    marginLeft: 40,
+    // marginTop: 5,
+    // alignItems: 'center',
+    // justifyContent: 'center',
+    // marginRight: 60,
+  },
+  filterMainimg: {
+    marginTop: 2,
+    marginRight: 20,
+    // resizeMode: AttachmentDimensions.AttachmentDimensions,
+    width: 30,
+    height: 30,
   },
   iconStyle: {paddingRight: 5, marginLeft: 10},
   closeIcon: {borderRadius: 5},
@@ -286,8 +302,9 @@ const styles = StyleSheet.create({
   handleModalstyle: {
     backgroundColor: '#d2d6d3',
     borderRadius: 250,
-    width: 22,
-    height: 22,
+    width: 18,
+    height: 18,
+    marginTop: 2,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
@@ -303,12 +320,12 @@ const styles = StyleSheet.create({
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     paddingHorizontal: 5,
-    paddingEnd: 80,
+    // paddingEnd: 80,
   },
   cancelView: {
     backgroundColor: Colors.bgColor,
     height: 40,
-    width: 95,
+    width: 80,
     borderRadius: 5,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
@@ -317,15 +334,18 @@ const styles = StyleSheet.create({
   },
 
   settingstxtView: {
-    padding: 8,
+    // padding: 8,
+    flex: 1,
+    marginTop: 5,
+    paddingHorizontal: 10,
   },
-  cancelTxt: {fontWeight: 'bold', fontSize: 14},
+  cancelTxt: {fontWeight: 'bold', fontSize: 14, color: 'black'},
   statusupdatemodalView: {
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
     height: 200,
-    width: 280,
-    borderRadius: 5,
+    width: 260,
+    borderRadius: 3,
   },
   closebtn: {
     borderRadius: 5,
@@ -333,7 +353,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
 
-  changeStatusText: {fontWeight: 'bold', fontSize: 14},
+  changeStatusText: {fontWeight: 'bold', fontSize: 14, color: 'black'},
   centeredView: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -367,18 +387,20 @@ const styles = StyleSheet.create({
     height: 20,
   },
   filterIconView: {
+    flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: 'space-between',
   },
-  changeStautsTopView: {marginTop: 10},
+  changeStautsTopView: {marginTop: 5},
   changeStatusmidView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEAROUND,
+    justifyContent: JustifyContentProps.SPACEEVENLY,
     marginTop: 5,
   },
   changestatussubview: {
     backgroundColor: Colors.bgColor,
     height: 40,
-    width: 155,
+    width: 145,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 5,

@@ -7,9 +7,11 @@ import {
 
 export const insertWorkFlowlistFn = async () => {
   const workflowres = await getSpecificWorkFlowsAsync();
+  console.log(workflowres, 'linres');
 
   const workflowPromises = workflowres.data.workflow.map(
     async (item, index) => {
+      console.log(item, 'lineitem');
       return new Promise(async (resolve, reject) => {
         try {
           db.transaction(async tx => {
@@ -28,6 +30,7 @@ export const insertWorkFlowlistFn = async () => {
                       0,
                     ],
                     async (_tx, txresults) => {
+                      console.log(txresults, 'insertwork_Flows');
                       resolve(txresults);
                     },
                   );
@@ -37,6 +40,7 @@ export const insertWorkFlowlistFn = async () => {
                     'UPDATE  work_Flows SET workflow_name=? WHERE workflow_id=?',
                     [item.workflow_name, item.workflow_id],
                     async (_tx, txresults) => {
+                      console.log(txresults, 'line43update');
                       // 'UPDATE notes SET content = ? WHERE wrk_ord_nbr = ? AND workorder_workflow_id = ? AND workorder_step_id = ?',
                       resolve(txresults);
                     },
@@ -67,7 +71,7 @@ export const insertWorkorderWorkflows = async () => {
               (innertx, results) => {
                 if (results.rows.length === 0) {
                   tx.executeSql(
-                    'INSERT INTO work_order_workflow(workflow_id,work_order_workflow_id, work_order_id, sponsor_id, label, notes, created_by, created_date) VALUES (?,?,?,?,?,?,?,?)',
+                    'INSERT INTO work_order_workflow(workflow_id,work_order_workflow_id, work_order_id, sponsor_id, label_workflow, notes, created_by, created_date) VALUES (?,?,?,?,?,?,?,?)',
                     [
                       item.workflow_id,
                       item.work_order_workflow_id,
@@ -113,7 +117,7 @@ export const insertWorkorderWorkflowstep = async () => {
               (wotx, results) => {
                 if (results.rows.length === 0) {
                   wotx.executeSql(
-                    'INSERT INTO work_order_step(choice_result,sponsor_id, work_order_step_id, work_order_id, step_id, content_note, attachment_list, workorder_workflow_id, created_by, created_date,step_complete) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+                    'INSERT INTO work_order_step(choice_result,sponsor_id, work_order_step_id, work_order_id, step_id, content_note, attachment_id_list,work_order_workflow_id, created_by, created_date,step_complete,line_number) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
                     [
                       it.choice_result === null ? '' : it.choice_result,
                       it.sponsor_id,
@@ -126,6 +130,7 @@ export const insertWorkorderWorkflowstep = async () => {
                       it.created_by,
                       it.created_date,
                       it?.step_complete,
+                      0,
                     ],
                     async (_tx, wostepresults) => {
                       resolve(wostepresults);

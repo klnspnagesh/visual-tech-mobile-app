@@ -132,7 +132,7 @@ const AddWorkFlowModal = ({
     try {
       db.transaction(tx => {
         tx.executeSql(
-          'INSERT INTO work_order_step(choice_result,sponsor_id, work_order_step_id, work_order_id, step_id, content_note, attachment_list, workorder_workflow_id, created_by, created_date) VALUES (?,?,?,?,?,?,?,?,?,?)',
+          'INSERT INTO work_order_step(choice_result,sponsor_id, work_order_step_id, work_order_id, step_id, content_note,attachment_id_list,work_order_workflow_id, created_by,created_date,line_number) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
           [
             '',
             1,
@@ -144,6 +144,7 @@ const AddWorkFlowModal = ({
             workorder_workflow_id,
             user,
             Today,
+            0,
           ],
           (_tx, wostep) => {
             tx.executeSql(
@@ -224,7 +225,7 @@ const AddWorkFlowModal = ({
         try {
           db.transaction(tx => {
             tx.executeSql(
-              'INSERT INTO work_order_workflow(workflow_id,work_order_workflow_id, work_order_id, sponsor_id, label, notes, created_by, created_date) VALUES (?,?,?,?,?,?,?,?)',
+              'INSERT INTO work_order_workflow(workflow_id,work_order_workflow_id, work_order_id, sponsor_id,label_workflow, notes, created_by, created_date) VALUES (?,?,?,?,?,?,?,?)',
               [
                 it.workflow_id,
                 workorder_workflow_id,

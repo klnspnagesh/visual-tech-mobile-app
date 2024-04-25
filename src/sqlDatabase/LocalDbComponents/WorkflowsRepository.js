@@ -333,8 +333,8 @@ export const insertAndStepForWorkflow = async (
         tx.executeSql(
           `
     INSERT INTO work_order_step 
-    (work_order_step_id, work_order_id, step_id, content_note, attachment_list, created_by, modified_by, created_date, modified_date, sponsor_id, workorder_workflow_id, choice_result, step_complete)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    (work_order_step_id, work_order_id, step_id, content_note, attachment_id_list, created_by, modified_by, created_date, modified_date, sponsor_id,work_order_workflow_id, choice_result, step_complete,line_number)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)
 `,
           [
             workflow.work_order_step_id,
@@ -350,6 +350,7 @@ export const insertAndStepForWorkflow = async (
             workorder_workflow_id,
             null, // choice_result placeholder
             0, // step_complete placeholder for the new record
+            0,
           ],
           (_, resultSetInsert) => {
             if (resultSetInsert.rowsAffected > 0) {

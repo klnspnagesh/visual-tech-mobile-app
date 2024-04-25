@@ -20,7 +20,6 @@ import moment from 'moment';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
 // import Loader from '../../utils/Loader';
-import ColorModal from './ColorModal';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
 import TagNameModal from '../workorder/modals/tagdeletemodal/TagNameModal';
@@ -38,7 +37,7 @@ import {
   EMPTY,
   ADDEQUIPMENT,
 } from '../../utils/constants';
-import {searchEquipmentFilter} from '../../utils/SearchUtils';
+// import {searchEquipmentFilter} from '../../utils/SearchUtils';
 import {useFocusEffect} from '@react-navigation/native';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
@@ -59,8 +58,9 @@ import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import CreateContactModal from '../workorder/workorder/createWo/CreateContactModal';
 import AddMemoryBoardNote from '../memoryBoard/AddMemoryBoardNote';
 import {findByRecordeRcentViewExists} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
-import TagModal from './TagModal';
-import { UseAppContext } from '../AppContextLogin/LoginAppContext';
+// import TagModal from './TagModal';
+import {UseAppContext} from '../AppContextLogin/LoginAppContext';
+import ColorModal from './ColorModal';
 
 const CONTACT_USER = require('../../assets/Images/ChatUser.png');
 const CALL_USER = require('../../assets/Images/Callimg.png');
@@ -96,7 +96,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [workodrDetailsTags, setworkodrDetailsTags] = React.useState([]);
   const [workOrderAttachments] = React.useState('');
   const [woListforFilter, setWoListforFilter] = React.useState([]);
-  const [search, setSearch] = React.useState('');
+  // const [search, setSearch] = React.useState('');
   const [loading, setLoading] = React.useState(true);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
@@ -164,9 +164,9 @@ const WorkOrderDetails = ({route, navigation}) => {
     }
   };
 
-  const searchFilterFunction = text => {
-    searchEquipmentFilter(text, woListforFilter, setWorkOrderList, setSearch);
-  };
+  // const searchFilterFunction = text => {
+  //   searchEquipmentFilter(text, woListforFilter, setWorkOrderList, setSearch);
+  // };
   const handleNewTagPush = tag => {
     setworkodrDetailsTags(prevTags => [...prevTags, tag]);
     setServiceId('');
@@ -205,10 +205,9 @@ const WorkOrderDetails = ({route, navigation}) => {
     const res =
       // woObject === undefined
       await getWorkorderDetailsasync(sono, user, custNo);
-
     // : {WorkOrderDetails: woObject};
     // const res = {WorkOrderDetails: woObject};
-
+    console.log(res, 'linedetails');
     setAdditionalFieldsRes(res?.WorkOrderDetails?.additional_fields);
     setId(user);
     setWorkOrderList(res?.WorkOrderDetails?.equipments);
@@ -319,7 +318,7 @@ const WorkOrderDetails = ({route, navigation}) => {
       setServiceId('');
       setEquipmentId('');
       setWorkflowId('');
-      setSearch('');
+      // setSearch('');
       getConverstaionList();
       getWorkOrdersDetails();
       setSelectedNoteId2(selectedNoteId);
@@ -365,7 +364,6 @@ const WorkOrderDetails = ({route, navigation}) => {
     // setcontactDisplayObj();
   };
 
-
   return (
     <ScrollView style={WoDetailsStyles.mainView}>
       {loading ? (
@@ -389,21 +387,27 @@ const WorkOrderDetails = ({route, navigation}) => {
                   <View style={WoDetailsStyles.DetailsStyles}>
                     <View style={WoDetailsStyles.mainSub}>
                       <Image
-                        style={{height: 28, width: 28}}
+                        style={WoDetailsStyles.infoImg}
                         source={require('../../assets/Images/detailsImg.png')}
                       />
                       <Text style={WoDetailsStyles.headerTextStyle2}>Info</Text>
                     </View>
                     <View style={WoDetailsStyles.servicedateView}>
-                      <Image
-                        source={require('../../assets/Images/Locimg.png')}
-                        style={{
-                          height: 20,
-                          width: 20,
-                          tintColor: 'black',
-                          marginRight: 10,
-                        }}
-                      />
+                      {woDetails?.Customer?.latitude &&
+                      woDetails?.Customer?.longitude ? (
+                        <TouchableOpacity>
+                          <Image
+                            source={require('../../assets/Images/Locimg.png')}
+                            style={WoDetailsStyles.locImg}
+                          />
+                        </TouchableOpacity>
+                      ) : (
+                        <Image
+                          source={require('../../assets/Images/Locimg.png')}
+                          style={WoDetailsStyles.grayImg}
+                        />
+                      )}
+
                       <TouchableOpacity
                         onPress={() => {
                           Linking.openURL(
@@ -447,11 +451,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                       {isInMemoryBoard ? (
                         <Image
                           source={require('../../assets/Images/MBoardBlue.png')}
-                          style={{
-                            height: 20,
-                            width: 20,
-                            marginRight: 10,
-                          }}
+                          style={WoDetailsStyles.mboardblue}
                         />
                       ) : (
                         <TouchableOpacity
@@ -597,23 +597,52 @@ const WorkOrderDetails = ({route, navigation}) => {
                 </View>
               </View>
 
+              {WoData?.WorkOrderDetails?.Customer?.address?.city && (
+                <View style={{paddingHorizontal: 10}}>
+                  <Text style={WoDetailsStyles.servicetypeText}>
+                    {WoData?.WorkOrderDetails?.Customer?.address?.city}
+                  </Text>
+                </View>
+              )}
+              {WoData?.WorkOrderDetails?.Customer?.address?.state && (
+                <View>
+                  <Text style={WoDetailsStyles.servicetypeText}>
+                    {WoData?.WorkOrderDetails?.Customer?.address?.state}
+                  </Text>
+                </View>
+              )}
+
+              {/* {WoData?.WorkOrderDetails?.Customer?.address && (
+                <View style={WoDetailsStyles.detailsMainView}>
+                  {WoData?.WorkOrderDetails?.Customer?.address ? (
+                    <View>
+                      <Text style={WoDetailsStyles.servicetypeText}>
+                        {WoData?.WorkOrderDetails?.Customer?.address?.city
+                          ? `${WoData?.WorkOrderDetails?.Customer?.address?.city} `
+                          : ''}
+                      </Text>
+                      {WoData?.WorkOrderDetails?.Customer?.address?.state &&
+                        WoData?.WorkOrderDetails?.Customer?.address?.zip && (
+                          <Text style={WoDetailsStyles.servicetypeText}>
+                            {WoData.WorkOrderDetails.Customer.address.state}
+                            {WoData.WorkOrderDetails.Customer.address.zip}
+                          </Text>
+                        )}
+                    </View>
+                  ) : null}
+                </View>
+              )} */}
+
               <View style={WoDetailsStyles.detailsMainView}>
-                {WoData?.WorkOrderDetails?.Customer?.address ? (
-                  <View>
+                {WoData?.WorkOrderDetails?.Customer?.email && (
+                  <View style={WoDetailsStyles.servicedateView}>
                     <Text style={WoDetailsStyles.servicetypeText}>
-                      {WoData?.WorkOrderDetails?.Customer?.address?.city
-                        ? `${WoData?.WorkOrderDetails?.Customer?.address?.city} `
+                      {WoData && WoData.WorkOrderDetails
+                        ? WoData?.WorkOrderDetails?.Customer?.email
                         : ''}
                     </Text>
-                    {WoData?.WorkOrderDetails?.Customer?.address?.state &&
-                      WoData?.WorkOrderDetails?.Customer?.address?.zip && (
-                        <Text style={WoDetailsStyles.servicetypeText}>
-                          {WoData.WorkOrderDetails.Customer.address.state}
-                          {WoData.WorkOrderDetails.Customer.address.zip}
-                        </Text>
-                      )}
                   </View>
-                ) : null}
+                )}
               </View>
 
               <View style={WoDetailsStyles.DetailsTagsView}>
@@ -902,31 +931,34 @@ const WorkOrderDetails = ({route, navigation}) => {
                       </Text>
                     </View>
                   </View>
-
-                  <View style={WoDetailsStyles.eqptViewlatest}>
-                    <TouchableOpacity
-                      onPress={() =>
-                        SubNavigation({
-                          to: ADDEQUIPMENT,
-                          navigation: navigation,
-                          params: {
-                            sono: route.params.sono,
-                            jobStatus: route.params.jobStatus,
-                            custNo: route.params.custNo,
-                            customerName: route.params.customerName,
-                            work_order_workflow_id: 0,
-                            workorder_step_id: 0,
-                          },
-                        })
-                      }>
-                      <Icon
-                        name={Strings.ADDPLUS}
-                        size={IconSizes.LARGE}
-                        color={Colors.shadow}
-                        style={WoDetailsStyles.iconStyle}
-                      />
-                    </TouchableOpacity>
-                  </View>
+                  {jobStatus === Status.COMPLETED ? (
+                    ''
+                  ) : (
+                    <View style={WoDetailsStyles.eqptViewlatest}>
+                      <TouchableOpacity
+                        onPress={() =>
+                          SubNavigation({
+                            to: ADDEQUIPMENT,
+                            navigation: navigation,
+                            params: {
+                              sono: route.params.sono,
+                              jobStatus: route.params.jobStatus,
+                              custNo: route.params.custNo,
+                              customerName: route.params.customerName,
+                              work_order_workflow_id: 0,
+                              workorder_step_id: 0,
+                            },
+                          })
+                        }>
+                        <Icon
+                          name={Strings.ADDPLUS}
+                          size={IconSizes.LARGE}
+                          color={Colors.shadow}
+                          style={WoDetailsStyles.iconStyle}
+                        />
+                      </TouchableOpacity>
+                    </View>
+                  )}
                 </View>
               </TouchableOpacity>
             </CollapseHeader>
@@ -1019,41 +1051,45 @@ const WorkOrderDetails = ({route, navigation}) => {
                         </Text>
                       </View>
                     </View>
-                    <View>
-                      <View style={WoDetailsStyles.communicationadd}>
-                        <TouchableOpacity
-                          onPress={() => {
-                            SubNavigation({
-                              to: ADDEDITNOTE,
-                              params: {
-                                sono: sono,
-                                jobStatus: prevStatus,
-                                interfacenumber: interfacenumber,
-                                custNo: custNo,
-                                customerName: customerName,
-                                work_order_workflow_id: 0,
-                                workorder_step_id: 0,
-                                action: Strings.WORKORDERNOTE,
-                                flag: true,
-                                isDetailsNotes: true,
-                                isWorkflowsAdd: true,
-                                newFigmaScreens: true,
-                                isdetailsDel: true,
-                                handleDetailsSelectedNoteId:
-                                  handleDetailsSelectedNoteId,
-                              },
-                              navigation: navigation,
-                            });
-                          }}>
-                          <Icon
-                            name={Strings.ADDPLUS}
-                            size={IconSizes.LARGE}
-                            color={Colors.shadow}
-                            style={WoDetailsStyles.iconStyle}
-                          />
-                        </TouchableOpacity>
+                    {jobStatus === Status.COMPLETED ? (
+                      ''
+                    ) : (
+                      <View>
+                        <View style={WoDetailsStyles.communicationadd}>
+                          <TouchableOpacity
+                            onPress={() => {
+                              SubNavigation({
+                                to: ADDEDITNOTE,
+                                params: {
+                                  sono: sono,
+                                  jobStatus: prevStatus,
+                                  interfacenumber: interfacenumber,
+                                  custNo: custNo,
+                                  customerName: customerName,
+                                  work_order_workflow_id: 0,
+                                  workorder_step_id: 0,
+                                  action: Strings.WORKORDERNOTE,
+                                  flag: true,
+                                  isDetailsNotes: true,
+                                  isWorkflowsAdd: true,
+                                  newFigmaScreens: true,
+                                  isdetailsDel: true,
+                                  handleDetailsSelectedNoteId:
+                                    handleDetailsSelectedNoteId,
+                                },
+                                navigation: navigation,
+                              });
+                            }}>
+                            <Icon
+                              name={Strings.ADDPLUS}
+                              size={IconSizes.LARGE}
+                              color={Colors.shadow}
+                              style={WoDetailsStyles.iconStyle}
+                            />
+                          </TouchableOpacity>
+                        </View>
                       </View>
-                    </View>
+                    )}
                   </View>
                 </TouchableOpacity>
               </View>
@@ -1100,12 +1136,11 @@ const WorkOrderDetails = ({route, navigation}) => {
                           params: {
                             ConArr: dataArr,
                             sono: sono,
-                            data:WoData,
+                            data: WoData,
                           },
                         });
                         handleIconStatusShow();
-                      }
-                      }>
+                      }}>
                       <Image
                         source={require('../../assets/Images/Chatbubbleimg.png')}
                         style={WoDetailsStyles.chatImg}
@@ -1141,17 +1176,20 @@ const WorkOrderDetails = ({route, navigation}) => {
                       style={WoDetailsStyles.iconsViewchat}
                     /> */}
                   </View>
-                  <View style={WoDetailsStyles.communicationadd}>
-                    <TouchableOpacity
-                      onPress={() => setSelComTypeModal(!selComTypeModal)}>
-                      <Icon
-                        name={Strings.ADDPLUS}
-                        size={IconSizes.LARGE}
-                        color={Colors.shadow}
-                        style={WoDetailsStyles.iconStyle}
-                      />
-                    </TouchableOpacity>
-                    {/* <TouchableOpacity
+                  {jobStatus === Status.COMPLETED ? (
+                    ''
+                  ) : (
+                    <View style={WoDetailsStyles.communicationadd}>
+                      <TouchableOpacity
+                        onPress={() => setSelComTypeModal(!selComTypeModal)}>
+                        <Icon
+                          name={Strings.ADDPLUS}
+                          size={IconSizes.LARGE}
+                          color={Colors.shadow}
+                          style={WoDetailsStyles.iconStyle}
+                        />
+                      </TouchableOpacity>
+                      {/* <TouchableOpacity
                       onPress={() =>
                         navigation.navigate(BOTTOM_TAB_NAVIGATION, {
                           screen: Strings.COMMUNICATION,
@@ -1166,7 +1204,8 @@ const WorkOrderDetails = ({route, navigation}) => {
                         style={WoDetailsStyles.forwardArrowView}
                       />
                     </TouchableOpacity> */}
-                  </View>
+                    </View>
+                  )}
                 </View>
               </TouchableOpacity>
             </CollapseHeader>
@@ -1187,12 +1226,12 @@ const WorkOrderDetails = ({route, navigation}) => {
             setNewContact={temporaryContactPush}
           />
 
-          <TagModal
-           handlecolorModal={() => setColorModalVisible(!ColorModalVisible)}
-           ColorModalVisible={ColorModalVisible}
-          />
+          {/* <TagModal
+            handlecolorModal={() => setColorModalVisible(!ColorModalVisible)}
+            ColorModalVisible={ColorModalVisible}
+          /> */}
 
-          {/* <ColorModal
+          <ColorModal
             handlecolorModal={() => setColorModalVisible(false)}
             handleCloseModal={ColorModalVisible}
             navigation={navigation}
@@ -1201,7 +1240,7 @@ const WorkOrderDetails = ({route, navigation}) => {
             workflowId={workflowId}
             onNewTagPush={handleNewTagPush}
             handleClearAction={handleClearAction}
-          /> */}
+          />
           <WoListImageModal
             ImageModal={() => setImageModalVisible(false)}
             handleImage={ImageModalVisible}

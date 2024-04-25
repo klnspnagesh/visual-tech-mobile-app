@@ -32,8 +32,14 @@ const LibraryStyles = StyleSheet.create({
   forwardIcon: iconSize => ({
     marginTop: 2,
     marginLeft: 4,
-    height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
-    width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+  }),
+  forwardIconDocs: iconSize => ({
+    marginTop: 2,
+    marginLeft: 4,
+    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
   }),
   iconTxt: {
     flex: 1,

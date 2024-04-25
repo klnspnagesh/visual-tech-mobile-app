@@ -70,7 +70,7 @@ import AddMemoryBoardNote from '../memoryBoard/AddMemoryBoardNote';
 import TagModal from '../workorderdetails/TagModal';
 import { WorkOrderUseContext } from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 // const USER_ICON = require('../../assets/Images/filledEqpt.png');
-const MBOARD_ICON = require('../../assets/Images/MBoard.png');
+const MBOARD_ICON = require('../../assets/Images/MBoardimg.png');
 
 const WorkFlow = ({
   route,
@@ -702,7 +702,67 @@ const WorkFlow = ({
     setworkflows(updatedWorkflows);
   };
 
+  // const refreshnewEquipment = equipement => {
+  //   console.log(equipement, 'refreshnewEquipment', workflows);
+  //   setworkflows(prevWorkflows =>
+  //     prevWorkflows.map(workflow => {
+  //       const equipmentIndex = workflow.Equipments.findIndex(
+  //         eq => eq.equipment_id === equipement?.data?.equipment_id,
+  //       );
+  //       console.log('equipmentIndex', equipmentIndex);
 
+  //       // If the equipment is found, replace it with the new equipment
+  //       if (equipmentIndex !== -1) {
+  //         workflow.Equipments[equipmentIndex] = equipement;
+  //       }
+  //       console.log(workflow, 'workflowequipmentIndex');
+  //       return workflow; // Return the modified workflow
+  //     }),
+  //   );
+  // };
+
+  const refreshnewEquipment = equipment => {
+    setworkflows(prevWorkflows => {
+      return prevWorkflows.map(workflow => {
+        const equipmentIndex = workflow.Equipments.findIndex(
+          eq => eq.equipment_id === equipment?.data?.equipment_id,
+        );
+
+        // If the equipment is found, replace it with the new equipment
+        if (equipmentIndex !== -1) {
+          const updatedWorkflow = {
+            ...workflow,
+            Equipments: [
+              ...workflow.Equipments.slice(0, equipmentIndex),
+              equipment,
+              ...workflow.Equipments.slice(equipmentIndex + 1),
+            ],
+          };
+
+          return updatedWorkflow;
+        }
+        // If equipment not found, return the original workflow
+        return workflow;
+      });
+    });
+  };
+
+  const handleCreateButton = item => {
+    SubNavigation({
+      to: CREATEEQUIPMENT,
+      navigation: navigation,
+      params: {
+        sono: route?.params?.sono,
+        jobStatus: route?.params?.jobStatus,
+        custNo: route?.params?.custNo,
+        customerName: route?.params?.customerName,
+        work_order_workflow_id: 0,
+        workorder_step_id: 0,
+        equipObj: item[0],
+        refreshnewEquipment: refreshnewEquipment,
+      },
+    });
+  };
 
   return (
     <ScrollView style={WorkFlowStyles.mainView}>
@@ -779,32 +839,44 @@ const WorkFlow = ({
                             : Status.AUTO
                         }
                         style={styles.addquipment}>
-                        <TouchableOpacity
-                          onPress={() =>
-                            SubNavigation({
-                              to: ADDEQUIPMENT,
-                              navigation: navigation,
-                              params: {
-                                sono: route.params.sono,
-                                jobStatus: route.params.jobStatus,
-                                custNo: route.params.custNo,
-                                customerName: route.params.customerName,
-                                work_order_workflow_id:
-                                  it?.work_order_workflow_id,
-                                workorder_step_id: 0,
-                                // type: 'Add',
-                                // screenName: 'workflows',
-                                // refreshnewEquipment: refreshnewEquipment,
-                              },
-                            })
-                          }>
-                          <View style={styles.addequipmentimg}>
-                            <Image
-                              source={require('../../assets/Images/add-equipment.png')}
-                              style={WorkFlowStyles.usericon}
-                            />
-                          </View>
-                        </TouchableOpacity>
+                        <View style={styles.addequipmentimg}>
+                          {it?.Equipments?.length > 0 ? (
+                            <TouchableOpacity
+                              onPress={() =>
+                                handleCreateButton(it?.Equipments)
+                              }>
+                              <Image
+                                source={require('../../assets/Images/EditEqptimg.png')}
+                                style={WorkFlowStyles.usericon}
+                              />
+                            </TouchableOpacity>
+                          ) : (
+                            <TouchableOpacity
+                              onPress={() =>
+                                SubNavigation({
+                                  to: ADDEQUIPMENT,
+                                  navigation: navigation,
+                                  params: {
+                                    sono: route.params.sono,
+                                    jobStatus: route.params.jobStatus,
+                                    custNo: route.params.custNo,
+                                    customerName: route.params.customerName,
+                                    work_order_workflow_id:
+                                      it?.work_order_workflow_id,
+                                    workorder_step_id: 0,
+                                    // type: 'Add',
+                                    // screenName: 'workflows',
+                                    // refreshnewEquipment: refreshnewEquipment,
+                                  },
+                                })
+                              }>
+                              <Image
+                                source={require('../../assets/Images/AddEqptimg.png')}
+                                style={WorkFlowStyles.usericon}
+                              />
+                            </TouchableOpacity>
+                          )}
+                        </View>
 
                         {it?.isInMemoryBoard ? (
                           <Image

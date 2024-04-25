@@ -15,16 +15,22 @@ import {useFontSize} from '../../../../components/FontSizeContext';
 import Strings from '../../../../utils/Strings';
 import {WoDetailsStyles} from '../../../workorderdetails/WoDetailsStyles';
 import Colors from '../../../../utils/Colors';
-import {FontsFamily, SearchDimensions} from '../../../../utils/Values';
+import {
+  FlexProps,
+  FontsFamily,
+  JustifyContentProps,
+  SearchDimensions,
+  alignProps,
+} from '../../../../utils/Values';
 import CreateContactModal from './CreateContactModal';
-import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
 import {getContactList} from '../../../../services/CreateWoService';
+import {WINDOWWIDTH} from '../../../../utils/constants';
 
 const CONTACT_USER = require('../../../../assets/Images/ChatUser.png');
 const CALL_USER = require('../../../../assets/Images/Call.png');
 const CHAT_DETAILS = require('../../../../assets/Images/chatdetails.png');
-const EMAIL_ICON = require('../../../../assets/Images/BackArrow.png');
-const ADD_MAIN = require('../../../../assets/Images/AddMain.png');
+const EMAIL_ICON = require('../../../../assets/Images/Backimg.png');
+const ADD_MAIN = require('../../../../assets/Images/Addimg.png');
 
 const CustomerContacts = ({route, navigation}) => {
   const contextData = WorkOrderUseContext();
@@ -33,9 +39,9 @@ const CustomerContacts = ({route, navigation}) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [filteredData, setFilteredData] = useState([]);
   const [createContactModal, setCreateContactModal] = useState(false);
-  const [cidNo, setCIdNo] = React.useState(null);
-  const [conData, setConData] = useState([]);
-  const [customerContactsList, setcustomerContactsList] = useState('');
+  // const [cidNo, setCIdNo] = React.useState(null);
+  // const [conData, setConData] = useState([]);
+  // const [customerContactsList, setcustomerContactsList] = useState('');
   const [customerAllContactsList, setcustomerAllContactsList] = useState([]);
 
   // useEffect(() => {
@@ -112,30 +118,64 @@ const CustomerContacts = ({route, navigation}) => {
   };
 
   const renderItem = ({item}) => (
-    <TouchableOpacity onPress={() => handleContactPress(item)}>
+    <TouchableOpacity
+      onPress={() => handleContactPress(item)}
+      style={{
+        justifyContent: JustifyContentProps.CONTENTCENTER,
+        alignItems: alignProps.ITEMSCENTER,
+      }}>
       {/* onPress={handleContactPress} */}
-      <View style={CreateWoUiStyles.custNameView}>
-        <View style={CreateWoUiStyles.custNameSubView}>
-          <View style={CreateWoUiStyles.custSubView}>
-            <View>
-              <Image
-                source={CONTACT_USER}
-                style={CreateWoUiStyles.contactUserView}
-              />
-            </View>
-            <View style={CreateWoUiStyles.contaxtMainView}>
-              <Text style={CreateWoUiStyles.contactMainText}>{item.name}</Text>
-              <Text style={CreateWoUiStyles.contactSubText}>
-                {item.telephone}
-              </Text>
-              <Text style={CreateWoUiStyles.contactSubText}>{item.email}</Text>
+      <View
+        style={{
+          flex: 1,
+          padding: 5,
+          borderWidth: 1,
+          borderColor: 'black',
+          borderRadius: 4,
+          marginTop: 7,
+          marginBottom: 2,
+          width: (WINDOWWIDTH * 96) / 100,
+        }}>
+        <View style={{flexDirection: 'row'}}>
+          <View
+            style={{
+              flex: 1,
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+            }}>
+            <View style={{flexDirection: 'row'}}>
+              <View>
+                <Image source={CONTACT_USER} style={{height: 25, width: 25}} />
+              </View>
+              <View
+                style={{
+                  marginLeft: 3,
+                  height: 40,
+                }}>
+                <Text style={CreateWoUiStyles.contactMainText}>
+                  {item.name}
+                </Text>
+                <Text style={CreateWoUiStyles.contactSubText}>
+                  {item.telephone}
+                </Text>
+                <Text style={CreateWoUiStyles.contactSubText}>
+                  {item.email}
+                </Text>
+              </View>
             </View>
           </View>
-          <View style={CreateWoUiStyles.contactComView}>
-            <Image source={CALL_USER} style={CreateWoUiStyles.usrImg} />
+          <View
+            style={{
+              flexDirection: 'row',
+              marginTop: 3,
+            }}>
+            <Image
+              source={CALL_USER}
+              style={{height: 20, width: 20, marginRight: 10}}
+            />
             <Image
               source={CHAT_DETAILS}
-              style={CreateWoUiStyles.chatViewsecond}
+              style={{height: 20, width: 20, marginRight: 4}}
             />
           </View>
         </View>
@@ -151,7 +191,7 @@ const CustomerContacts = ({route, navigation}) => {
           onPress={() => {
             navigation.goBack();
           }}>
-          <Image source={EMAIL_ICON} />
+          <Image source={EMAIL_ICON} style={styles.backIcon} />
         </TouchableOpacity>
 
         <View style={styles.addcust}>
@@ -163,11 +203,11 @@ const CustomerContacts = ({route, navigation}) => {
           onPress={() => {
             setCreateContactModal(!createContactModal);
           }}>
-          <Image source={ADD_MAIN} />
+          <Image source={ADD_MAIN} style={styles.addBtn} />
         </TouchableOpacity>
       </View>
 
-      <View style={styles.borderLine} />
+      <View style={styles.blueLine} />
       <View style={WoDetailsStyles.searchTop}>
         <Search
           onChangeText={setSearchQuery}
@@ -210,27 +250,38 @@ export default CustomerContacts;
 const styles = StyleSheet.create({
   secondView: {
     display: 'flex',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: 5,
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    paddingVertical: 4,
   },
-  iconView: {padding: 0},
+  iconView: {
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+  },
 
   addcust: {
     marginTop: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
   },
   addcustText: fontSize => ({
     fontSize: 18,
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    color: 'black',
+    color: Colors.black,
   }),
-  borderLine: {borderWidth: 0.7, borderColor: 'black'},
+  borderLine: {borderWidth: 0.7, borderColor: Colors.black},
   noResultsContainer: {
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
   },
+  blueLine: {
+    width: WINDOWWIDTH,
+    height: 2,
+    backgroundColor: Colors.blue7,
+    marginVertical: 2,
+  },
+  backIcon: {height: 25, width: 25, marginTop: 3},
+  addBtn: {height: 18, width: 18, marginTop: 3, marginRight: 5},
 });

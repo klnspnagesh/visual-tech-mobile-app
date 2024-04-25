@@ -99,6 +99,7 @@ const CreateEquipment = ({route, navigation}) => {
           work_order_workflow_id,
           inpObj,
         );
+
         if (resOfAddEquip.success) {
           route?.params?.screenName !== 'workflows' &&
             route?.params?.refreshnewEquipment(resOfAddEquip);
@@ -138,7 +139,7 @@ const CreateEquipment = ({route, navigation}) => {
         title={
           route?.params?.type === 'Add'
             ? ADD_EQUIPMENT
-            : getEquipType(route?.params?.equipObj?.equipment_type).value
+            : getEquipType(route?.params?.equipObj?.equipment_type)?.value
         }
         route={route?.params}
         reload={''}
