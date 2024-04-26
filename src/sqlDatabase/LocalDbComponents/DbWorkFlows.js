@@ -154,6 +154,7 @@ export const insertWorkorderWorkflowstep = async () => {
 };
 
 export const deleteWorkorderWorkflows = async work_order_workflow_id => {
+  console.log('deleteWorkorderWorkflows', work_order_workflow_id);
   return new Promise(async (resolve, reject) => {
     try {
       db.transaction(async tx => {
@@ -163,11 +164,11 @@ export const deleteWorkorderWorkflows = async work_order_workflow_id => {
           async (_tx, results) => {
             if (results.rowsAffected > 0) {
               tx.executeSql(
-                'DELETE FROM work_order_step WHERE workorder_workflow_id = ?',
+                'DELETE FROM work_order_step WHERE work_order_workflow_id = ?',
                 [work_order_workflow_id],
                 async (innertx, res) => {
                   innertx.executeSql(
-                    'DELETE FROM notes WHERE workorder_workflow_id = ?',
+                    'DELETE FROM notes WHERE reference_type = 40 and reference_id  = ?',
                     [work_order_workflow_id],
                     async (steptx, notesres) => {
                       resolve(true);

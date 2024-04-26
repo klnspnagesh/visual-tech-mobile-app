@@ -113,17 +113,20 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     setIndicatorLoad(false);
   }, [sono]);
 
+  console.log('setPreviousSelecetedWorkflows', previousSelecetedWorkflows);
   async function getNotesAndAttachmentsInfo(previousSeleceted) {
     return await Promise.all(
       previousSeleceted.map(async item => {
+        console.log('setPreviousSelecetedWorkflows item', item);
+
         const {label, work_order_workflow_id, notes, workflow_id} = item;
 
-        const [notesCount, attachmentsCount] = await Promise.all([
-          getNotesCountBasedOnWorkOrderWorkflowId(work_order_workflow_id),
-          getAttachmentsCountBasedOnWorkOrderWorkflowId(work_order_workflow_id),
-        ]);
+        // const [notesCount, attachmentsCount] = await Promise.all([
+        //   getNotesCountBasedOnWorkOrderWorkflowId(work_order_workflow_id),
+        //   getAttachmentsCountBasedOnWorkOrderWorkflowId(work_order_workflow_id),
+        // ]);
 
-        const isAttachContent = notesCount > 0 || attachmentsCount > 0;
+        const isAttachContent = false;
 
         return {
           label,
@@ -182,7 +185,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       delworkordWrkflowId,
       sono,
     );
-
+    console.log('deleteWorkFlowAsync', response);
     if (response.success) {
       const res = await deleteWorkorderWorkflows(delworkordWrkflowId);
       if (res) {
@@ -500,7 +503,13 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           work_order_workflow_id,
           sono,
         );
-
+        console.log(
+          'deleteWorkFlowAsync43343443 args',
+          workflow_id,
+          work_order_workflow_id,
+          sono,
+        );
+        console.log('deleteWorkFlowAsync43343443', response);
         if (response?.success) {
           await deleteWorkorderWorkflows(work_order_workflow_id);
         }

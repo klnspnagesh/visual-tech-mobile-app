@@ -26,7 +26,7 @@ export function fetchBasicWorkflowsInfoByServiceOrderId(id) {
     db.transaction(
       tx => {
         tx.executeSql(
-          'SELECT workflow_id,work_order_workflow_id,label,notes FROM work_order_workflow WHERE work_order_id=?',
+          'SELECT workflow_id,work_order_workflow_id,label_workflow as label,notes FROM work_order_workflow WHERE work_order_id=?',
           [id],
           async (_, res) => {
             const woWorkflowResponse = [];

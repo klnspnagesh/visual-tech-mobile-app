@@ -103,8 +103,8 @@ export const getnotesDetails = async (
     try {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT  * FROM notes WHERE workorder_id = ? AND workorder_workflow_id = ? AND  workorder_step_id = ?',
-          [work_order_id, work_order_workflow_id, work_order_step_id],
+          'SELECT  * FROM notes WHERE reference_type= 40 AND reference_id  = ?',
+          [work_order_workflow_id],
           (txselect, results) => {
             let NotesArray = [];
             for (let i = 0; i < results.rows.length; i++) {

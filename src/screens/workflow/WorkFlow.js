@@ -322,6 +322,7 @@ const WorkFlow = ({
         .catch(error => {});
     }
   }, [sono]);
+  console.log(workflows, 'Loggerrrrrr');
 
   // const getWorkFlows = React.useCallback(async () => {
   //   getWorkFlowsAsync(sono)

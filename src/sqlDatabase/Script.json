@@ -12,7 +12,7 @@
 
     "CREATE TABLE IF NOT EXISTS work_order_workflow(work_order_workflow_id serial PRIMARY KEY, work_order_id INT, sponsor_id INT, label_workflow VARCHAR(20), notes VARCHAR(500), created_by INT, modified_by INT, created_date TEXT, modified_date TEXT, workflow_id INT, equipment_id INT);",
 
-    "CREATE TABLE IF NOT EXISTS work_order_step(work_order_step_id INT PRIMARY KEY, work_order_id INT, step_id INT, content_note VARCHAR(2000), attachment_id_list INT not null, created_by INT not null, modified_by INT not null, created_date TEXT not null, modified_date TEXT not null, sponsor_id INT, work_order_workflow_id INT not null, choice_result TEXT, step_complete BOOLEAN,line_number INT null);",
+    "CREATE TABLE IF NOT EXISTS work_order_step(work_order_step_id INT PRIMARY KEY, work_order_id INT, step_id INT, content_note VARCHAR(2000), attachment_id_list INT, created_by INT not null, modified_by INT not null, created_date TEXT not null, modified_date TEXT not null, sponsor_id INT, work_order_workflow_id INT not null, choice_result TEXT, step_complete BOOLEAN,line_number INT null);",
 
     "CREATE TABLE IF NOT EXISTS work_Flows(id INTEGER PRIMARY KEY AUTOINCREMENT,workflow_id INT,sponsor_id INT,workflow_name  VARCHAR(20),local_id int,server_id int);",
 
