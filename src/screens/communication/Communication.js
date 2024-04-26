@@ -6,6 +6,7 @@ import {
   FontsValues,
   IconSizes,
   SearchDimensions,
+  increaseFontSize,
 } from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import {CommunicationsStyles} from './CommunicationStyles';
@@ -283,7 +284,7 @@ const Communication = ({route, navigation}) => {
         headerText={Strings.COMMUNICATION}
         headerStyle={CommunicationsStyles.headerStyle}
         textColor={Colors.shadow}
-        textSize={FontsValues.SEMILARGE}
+        textSize={increaseFontSize(FontsValues.SEMILARGE, fontSize)}
         navigation={navigation}
         cummunication={true}
         backArrowButton={route?.params?.backArrowButton}

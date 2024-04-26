@@ -18,6 +18,8 @@ import {
   MMDDYYYY,
   ModalPositions,
   increaseFontSize,
+  increaseIconSize,
+  IconSizes,
 } from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import CustomText from '../../components/atoms/CustomText';
@@ -46,7 +48,7 @@ const NotesHistoryModal = ({handleNotesHistoryModal, handleModal, params}) => {
                   <TouchableOpacity onPress={handleNotesHistoryModal}>
                     <Image
                       source={require('../../assets/Images/close.png')}
-                      style={styles.img}
+                      style={styles.img(iconSize)}
                     />
                   </TouchableOpacity>
                 </View>
@@ -100,12 +102,12 @@ const styles = StyleSheet.create({
     paddingTop: 5,
     paddingHorizontal: 10,
   }),
-  img: {
-    height: 20,
-    width: 20,
+  img: iconSize => ({
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
     marginTop: 10,
     marginRight: 20,
-  },
+  }),
   close: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,

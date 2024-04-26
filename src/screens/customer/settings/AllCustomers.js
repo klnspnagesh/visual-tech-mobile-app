@@ -18,6 +18,7 @@ import {
   JustifyContentProps,
   SearchDimensions,
   increaseIconSize,
+  IconSizes,
 } from '../../../utils/Values';
 import {getCustomersAsync} from '../../../services/CustomerService';
 import Strings from '../../../utils/Strings';
@@ -90,7 +91,11 @@ const AllCustomers = ({route, navigation}) => {
             <View style={styles.iconView}>
               <Image
                 source={EMAIL_ICON}
-                style={{height: 25, width: 25, marginTop: 4}}
+                style={{
+                  height: increaseIconSize(IconSizes.LARGE, iconSize),
+                  width: increaseIconSize(IconSizes.LARGE, iconSize),
+                  marginTop: 4,
+                }}
               />
             </View>
           </TouchableOpacity>

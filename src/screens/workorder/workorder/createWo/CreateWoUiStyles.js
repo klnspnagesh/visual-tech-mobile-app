@@ -209,14 +209,14 @@ const CreateWoUiStyles = StyleSheet.create({
       ? Colors.requiredRed
       : Colors.TXTINPT,
   }),
-  placeholderStyle: {
-    fontSize: FontsValues.SMALLSEMI,
+  placeholderStyle: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     alignSelf: alignProps.SELFCENTER,
     color: Colors.black,
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPRO,
-    marginHorizontal: FontsValues.SMALLSEMI,
-  },
+    marginHorizontal: 15,
+  }),
   iconStyle: {
     width: 23,
     height: 23,
@@ -242,11 +242,6 @@ const CreateWoUiStyles = StyleSheet.create({
   StarMandateaddfields: {
     color: 'red',
     marginTop: 3,
-  },
-
-  inputSearchStyle: {
-    height: 40,
-    fontSize: FontsValues.SEMIMEDIUM,
   },
   item: {
     borderColor: Colors.black,
@@ -1361,14 +1356,14 @@ const CreateWoUiStyles = StyleSheet.create({
   itemText: {
     color: Colors.black,
   },
-  selectedTextStyle: {
-    fontSize: FontsValues.SMALLSEMI,
+  selectedTextStyle: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     alignSelf: alignProps.SELFCENTER,
     color: Colors.black,
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPRO,
-    marginHorizontal: FontsValues.SMALLSEMI,
-  },
+    marginHorizontal: 15,
+  }),
 
   contactSymb: {
     display: 'flex',

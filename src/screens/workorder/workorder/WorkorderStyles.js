@@ -442,13 +442,13 @@ const Workorderstyles = StyleSheet.create({
   },
   imgthreedots: iconSize => ({
     marginLeft: 2,
-    height: increaseIconSize(20, iconSize),
-    width: increaseIconSize(20, iconSize),
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
     marginTop: 26,
   }),
   mediaimgthreedots: iconSize => ({
-    height: increaseIconSize(20, iconSize),
-    width: increaseIconSize(20, iconSize),
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
   }),
   wrenchIconstyle: iconSize => ({
     height: increaseIconSize(IconSizes.SEMILARGE, iconSize),

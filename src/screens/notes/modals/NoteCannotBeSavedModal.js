@@ -49,8 +49,8 @@ const NoteCannotBeSavedModal = ({...props}) => {
                         <Image
                           source={require('../../../assets/Images/CloseOverlay.png')}
                           style={{
-                            height: increaseIconSize(20, iconSize),
-                            width: increaseIconSize(20, iconSize),
+                            height: increaseIconSize(IconSizes.SMALL, iconSize),
+                            width: increaseIconSize(IconSizes.SMALL, iconSize),
                           }}
                         />
                       </View>

@@ -56,7 +56,7 @@ const TagNameModal = ({
                         <Image
                           source={require(ForwardImg)}
                           resizeMode={AttachmentDimensions.RESIZEMODE}
-                          style={ErrorMsgModalStyles.TAG}
+                          style={ErrorMsgModalStyles.TAG(iconSize)}
                         />
                       </View>
                     </TouchableOpacity>

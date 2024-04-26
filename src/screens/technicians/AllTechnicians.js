@@ -12,6 +12,7 @@ import {
   FlexProps,
   FontsFamily,
   FontsValues,
+  IconSizes,
   JustifyContentProps,
   SearchDimensions,
   alignProps,
@@ -80,7 +81,11 @@ const AllTechnicians = ({route, navigation}) => {
             <View style={styles.iconView}>
               <Image
                 source={EMAIL_ICON}
-                style={{height: 25, width: 25, marginTop: 3}}
+                style={{
+                  height: increaseIconSize(IconSizes.LARGE, iconSize),
+                  width: increaseIconSize(IconSizes.LARGE, iconSize),
+                  marginTop: 3,
+                }}
               />
             </View>
           </TouchableOpacity>

@@ -1,6 +1,12 @@
 import React from 'react';
 import {View, Text, Image, TouchableOpacity} from 'react-native';
-import {FontsFamily, FontsValues, increaseFontSize} from '../../utils/Values';
+import {
+  FontsFamily,
+  FontsValues,
+  IconSizes,
+  increaseFontSize,
+  increaseIconSize,
+} from '../../utils/Values';
 import {TOP_TABS_NAVIGATION, WINDOWWIDTH} from '../../utils/constants';
 import MemoryBoardModalPreview from './MemoryBoardModalPreview';
 import {SubNavigation} from '../../navigation/SubNavigation';
@@ -40,7 +46,10 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
                 marginTop: 5,
               }}>
               <Image
-                style={{height: 20, width: 20}}
+                style={{
+                  height: increaseIconSize(IconSizes.SMALL, iconSize),
+                  width: increaseIconSize(IconSizes.SMALL, iconSize),
+                }}
                 source={
                   reference_type.find(it => it?.id === item?.reference_type)
                     ?.imageUrl
@@ -193,7 +202,10 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
                 marginTop: 5,
               }}>
               <Image
-                style={{height: 25, width: 20}}
+                style={{
+                  height: increaseIconSize(25, iconSize),
+                  width: increaseIconSize(20, iconSize),
+                }}
                 source={
                   reference_type.find(it => it?.id === item?.reference_type)
                     ?.imageUrl

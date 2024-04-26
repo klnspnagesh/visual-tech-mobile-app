@@ -848,7 +848,7 @@ const WorkFlow = ({
                               }>
                               <Image
                                 source={require('../../assets/Images/EditEqptimg.png')}
-                                style={WorkFlowStyles.usericon}
+                                style={WorkFlowStyles.usericon(iconSize)}
                               />
                             </TouchableOpacity>
                           ) : (

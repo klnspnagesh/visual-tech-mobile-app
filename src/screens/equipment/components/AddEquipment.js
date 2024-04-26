@@ -114,7 +114,10 @@ const AddEquipment = ({route, navigation}) => {
         style={{flexDirection: 'row'}}>
         <View style={styles.createView(orientation)}>
           <View style={{flexDirection: 'row'}}>
-            <Icon name={'add'} size={20} />
+            <Icon
+              name={'add'}
+              size={increaseIconSize(IconSizes.SMALL, iconSize)}
+            />
             <Text style={styles.wobtn(fontSize)}>Create New Equipment</Text>
           </View>
         </View>

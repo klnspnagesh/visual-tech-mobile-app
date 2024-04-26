@@ -22,6 +22,7 @@ import {
   IconNames,
   FontsValues,
   FontsFamily,
+  increaseFontSize,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import Loader from '../../utils/Loader';
@@ -190,7 +191,7 @@ const Mediacenter = ({route, navigation}) => {
         headerText={Strings.FILEROOM}
         headerStyle={CommunicationsStyles.headerStyle}
         textColor={Colors.shadow}
-        textSize={FontsValues.SEMILARGE}
+        textSize={increaseFontSize(FontsValues.SEMILARGE, fontSize)}
         navigation={navigation}
       />
       <View style={MediacenterStyles.subView} />

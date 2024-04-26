@@ -615,7 +615,11 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                 onPress={() => {
                   ValidationsFun();
                 }}>
-                <Icon name={'save'} size={20} color={'black'} />
+                <Icon
+                  name={'save'}
+                  size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                  color={'black'}
+                />
               </TouchableOpacity>
             ) : (
               <WorkflowSaveLoader />
@@ -696,7 +700,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                       style={CreateWoUiStyles.edgeiconStyle}>
                                       <Icon
                                         name={'person'}
-                                        size={15}
+                                        size={increaseIconSize(
+                                          IconSizes.LITTLESMALL,
+                                          iconSize,
+                                        )}
                                         color={'black'}
                                         style={{}}
                                       />
@@ -778,7 +785,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                     style={CreateWoUiStyles.edgeiconStyle}>
                                     <Icon
                                       name={'location'}
-                                      size={15}
+                                      size={increaseIconSize(
+                                        IconSizes.LITTLESMALL,
+                                        iconSize,
+                                      )}
                                       color={'gray'}
                                     />
                                   </TouchableOpacity>
@@ -821,7 +831,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                       style={CreateWoUiStyles.edgeiconStyle}>
                                       <Icon
                                         name={'calendar'}
-                                        size={15}
+                                        size={increaseIconSize(
+                                          IconSizes.LITTLESMALL,
+                                          iconSize,
+                                        )}
                                         color={'gray'}
                                       />
                                     </View>
@@ -866,7 +879,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                       style={CreateWoUiStyles.edgeiconStyle}>
                                       <Icon
                                         name={'time'}
-                                        size={15}
+                                        size={increaseIconSize(
+                                          IconSizes.LITTLESMALL,
+                                          iconSize,
+                                        )}
                                         color={'gray'}
                                       />
                                     </View>
@@ -890,15 +906,12 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                 style={EquipmentInfoStyles.dropdown(
                                   validationErrors.type_Err,
                                 )}
-                                placeholderStyle={
-                                  CreateWoUiStyles.placeholderStyle
-                                }
-                                selectedTextStyle={
-                                  CreateWoUiStyles.selectedTextStyle
-                                }
-                                inputSearchStyle={
-                                  CreateWoUiStyles.inputSearchStyle
-                                }
+                                placeholderStyle={CreateWoUiStyles.placeholderStyle(
+                                  fontSize,
+                                )}
+                                selectedTextStyle={CreateWoUiStyles.selectedTextStyle(
+                                  fontSize,
+                                )}
                                 labelField={'field_setup'}
                                 valueField={'id'}
                                 iconStyle={CreateWoUiStyles.iconStyle}
@@ -1060,7 +1073,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                       style={CreateWoUiStyles.edgeiconStyle}>
                                       <Icon
                                         name={'person'}
-                                        size={15}
+                                        size={increaseIconSize(
+                                          IconSizes.LITTLESMALL,
+                                          iconSize,
+                                        )}
                                         color={'black'}
                                       />
                                     </View>
@@ -1171,7 +1187,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                               style={CreateWoUiStyles.iconImg}>
                                               <Image
                                                 source={require('../../../../assets/Images/ChatUser.png')}
-                                                style={WoDetailsStyles.contactImgView(
+                                                style={WoDetailsStyles.contactUserImg(
                                                   iconSize,
                                                 )}
                                               />

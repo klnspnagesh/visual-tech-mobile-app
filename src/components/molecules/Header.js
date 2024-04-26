@@ -13,6 +13,7 @@ import {
   FlexProps,
   increaseFontSize,
   increaseIconSize,
+  IconSizes,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import SettingsModal from '../organisms/SettingsModal';
@@ -155,8 +156,8 @@ const Header = ({
             <Image
               source={require('../../assets/Images/Addimg.png')}
               style={{
-                height: increaseIconSize(17, iconSize),
-                width: increaseIconSize(17, iconSize),
+                height: increaseIconSize(IconSizes.SIZE17, iconSize),
+                width: increaseIconSize(IconSizes.SIZE17, iconSize),
                 marginRight: 4,
                 marginTop: 3,
               }}
@@ -240,12 +241,7 @@ const Header = ({
           ]}>
           <TouchableOpacity onPress={() => expandAllWorkOrdersHandle()}>
             <CustomText
-              txtStyle={styles.headerTextStyle(
-                textColor,
-                textSize,
-                textWeight,
-                fontSize,
-              )}
+              txtStyle={styles.headerTextStyle(textColor, textSize, textWeight)}
               text={headerText}
             />
           </TouchableOpacity>
@@ -293,9 +289,9 @@ const styles = StyleSheet.create({
         ? UpdateAppModal.MARGNTOP3
         : UpdateAppModal.MARGNTOP7,
   }),
-  headerTextStyle: (textColor, textSize, textWeight, fontSize) => ({
+  headerTextStyle: (textColor, textSize, textWeight) => ({
     color: textColor,
-    fontSize: increaseFontSize(textSize, fontSize),
+    fontSize: textSize,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: LettersSpacing.NORMAL,
   }),

@@ -29,23 +29,23 @@ import Strings from '../../../utils/Strings';
 import {useFontSize} from '../../../components/FontSizeContext';
 const FilterMain = '../../../assets/Images/FilterAltFill.png';
 
-const CheckboxItem = ({label, checked, onPress}) => (
+const CheckboxItem = ({label, checked, onPress, fontSize, iconSize}) => (
   <View style={styles.text4TopMargin}>
     <View style={styles.text4Top}>
-      <Text style={styles.text4}>{label}:</Text>
+      <Text style={styles.text4(fontSize)}>{label}:</Text>
       <View style={styles.titleSubView}>
         <TouchableOpacity onPress={onPress} activeOpacity={0.8}>
           <View style={styles.checkmarkView}>
             {checked ? (
               <Icon
                 name={IconNames.CHECKMARK}
-                size={IconSizes.LARGE}
+                size={increaseIconSize(IconSizes.LARGE, iconSize)}
                 style={styles.checkMark}
               />
             ) : (
               <Icon
                 name={IconNames.STOP}
-                size={IconSizes.LARGE}
+                size={increaseIconSize(IconSizes.LARGE, iconSize)}
                 color={Colors.white}
                 style={styles.checkMark}
               />
@@ -134,16 +134,22 @@ const WorkFlowFilterModal = ({modalVisible, handleModal, navigation}) => {
                     label={Strings.FILTERALL}
                     checked={checkedAll}
                     onPress={() => handleCheckbox(Strings.FILTERALL2)}
+                    fontSize={fontSize}
+                    iconSize={iconSize}
                   />
                   <CheckboxItem
                     label={Strings.FILTEROPEN}
                     checked={checkedOpen}
                     onPress={() => handleCheckbox(Strings.FILTEROPEN2)}
+                    fontSize={fontSize}
+                    iconSize={iconSize}
                   />
                   <CheckboxItem
                     label={Strings.FILTERREQUIRED}
                     checked={checkedRequired}
                     onPress={() => handleCheckbox(Strings.FILTERREQUIRED2)}
+                    fontSize={fontSize}
+                    iconSize={iconSize}
                   />
                 </View>
 
@@ -293,12 +299,12 @@ const styles = StyleSheet.create({
   icon2: {marginRight: 5, color: Colors.black3},
   icon1: {marginRight: 10, color: Colors.black3},
   iconTop: {marginTop: 15},
-  text4: {
+  text4: fontSize => ({
     letterSpacing: LettersSpacing.EMSMALLWide,
-    fontSize: FontsValues.SMALLSEMI,
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     color: Colors.black3,
-  },
+  }),
   text4Top: {flexDirection: FlexProps.DIRECTIONROW, marginBottom: 5},
   text4TopMargin: {marginRight: 50},
   nextMainView: {

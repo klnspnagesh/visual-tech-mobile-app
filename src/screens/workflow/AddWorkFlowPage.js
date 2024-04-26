@@ -780,7 +780,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             }>
             <Icon
               name={'trash'}
-              size={increaseIconSize(20, iconSize)}
+              size={increaseIconSize(IconSizes.SMALL, iconSize)}
               color={'black'}
               style={styles.trashnoblur}
             />
@@ -840,7 +840,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             }>
             <Icon
               name={'trash'}
-              size={increaseIconSize(20, iconSize)}
+              size={increaseIconSize(IconSizes.SMALL, iconSize)}
               color={item?.isAttachContent ? '#C5C5C5' : 'black'}
               style={styles.trashblur}
             />
@@ -906,7 +906,13 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                 navigation.goBack();
               }}>
               <View>
-                <Image source={EMAIL_ICON} style={{height: 25, width: 25}} />
+                <Image
+                  source={EMAIL_ICON}
+                  style={{
+                    height: increaseIconSize(25, iconSize),
+                    width: increaseIconSize(25, iconSize),
+                  }}
+                />
               </View>
             </TouchableOpacity>
             <View style={styles.addworkflowView}>
@@ -917,7 +923,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                 <TouchableOpacity onPress={handleButtonClick}>
                   <Icon
                     name={'save'}
-                    size={increaseIconSize(23, iconSize)}
+                    size={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
                     color={'black'}
                   />
                 </TouchableOpacity>

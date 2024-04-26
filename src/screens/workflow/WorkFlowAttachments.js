@@ -3,12 +3,19 @@ import {View, TouchableOpacity, Image, StyleSheet} from 'react-native';
 import {WorkFlowStyles} from './WorkFlowStyles';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {FlexProps, IconNames, IconSizes} from '../../utils/Values';
+import {
+  FlexProps,
+  IconNames,
+  IconSizes,
+  increaseIconSize,
+} from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import {WoListImageModal} from '../workorder/modals/wolistimagemodal/WoListImageModal';
 import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
+import {useFontSize} from '../../components/FontSizeContext';
 
 const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
+  const {fontSize, iconSize} = useFontSize();
   const CustNo = route.params.custNo;
   const [imagedata, setimagedata] = React.useState(media);
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
@@ -76,7 +83,7 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                 <TouchableOpacity key={it.ID} onPress={() => showPdfFun(it)}>
                   <Image
                     source={require('../../assets/Images/pdfIcon.png')}
-                    style={styles.pdfwordIcon}
+                    style={styles.pdfwordIcon(iconSize)}
                   />
                 </TouchableOpacity>
               )}
@@ -84,7 +91,7 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                 <TouchableOpacity key={it.ID} onPress={() => showPdfFun(it)}>
                   <Image
                     source={require('../../assets/Images/word.png')}
-                    style={styles.pdfwordIcon}
+                    style={styles.pdfwordIcon(iconSize)}
                   />
                 </TouchableOpacity>
               )}
@@ -93,7 +100,7 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                 <TouchableOpacity key={it.ID} onPress={() => showPdfFun(it)}>
                   <Image
                     source={require('../../assets/Images/excel.png')}
-                    style={styles.imgStyle}
+                    style={styles.imgStyle(fontSize)}
                   />
                 </TouchableOpacity>
               )}
@@ -106,7 +113,7 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                   onPress={() => NavigateToImage(it)}>
                   <Image
                     source={require('../../assets/Images/videoimage.png')}
-                    style={styles.pdfwordIcon}
+                    style={styles.pdfwordIcon(iconSize)}
                   />
                 </TouchableOpacity>
               ) : it?.thumbnail?.includes('audio/') ? (
@@ -115,7 +122,7 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                   onPress={() => NavigateToImage(it)}>
                   <Image
                     source={require('../../assets/Images/audio.png')}
-                    style={styles.audio}
+                    style={styles.audio(iconSize)}
                   />
                 </TouchableOpacity>
               ) : (
@@ -126,7 +133,7 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                       onPress={() => showPdfFun(it)}>
                       <Image
                         source={require('../../assets/Images/Notes.png')}
-                        style={styles.imgStyle}
+                        style={styles.imgStyle(fontSize)}
                       />
                     </TouchableOpacity>
                   ) : (
@@ -143,7 +150,7 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                                 uri: it?.file_path,
                               }
                         }
-                        style={WorkFlowStyles.stepattachment}
+                        style={WorkFlowStyles.stepattachment(iconSize)}
                       />
                     </TouchableOpacity>
                   )}
@@ -157,7 +164,7 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
             <TouchableOpacity onPress={() => setimageViewExpanded(true)}>
               <Image
                 source={require('../../assets/Images/elipsehorizontal.png')}
-                style={Workorderstyles.imgthreedots}
+                style={Workorderstyles.imgthreedots(iconSize)}
               />
             </TouchableOpacity>
           )}
@@ -177,7 +184,7 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                           onPress={() => showPdfFun(it)}>
                           <Image
                             source={require('../../assets/Images/pdfIcon.png')}
-                            style={styles.pdfImage}
+                            style={styles.pdfImage(iconSize)}
                           />
                         </TouchableOpacity>
                       )}
@@ -187,7 +194,7 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                           onPress={() => showPdfFun(it)}>
                           <Image
                             source={require('../../assets/Images/word.png')}
-                            style={styles.pdfwordIcon}
+                            style={styles.pdfwordIcon(iconSize)}
                           />
                         </TouchableOpacity>
                       )}
@@ -197,7 +204,7 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                           onPress={() => showPdfFun(it)}>
                           <Image
                             source={require('../../assets/Images/excel.png')}
-                            style={styles.imgStyle}
+                            style={styles.imgStyle(fontSize)}
                           />
                         </TouchableOpacity>
                       )}
@@ -210,7 +217,7 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                           onPress={() => NavigateToImage(it)}>
                           <Image
                             source={require('../../assets/Images/videoimage.png')}
-                            style={styles.pdfwordIcon}
+                            style={styles.pdfwordIcon(iconSize)}
                           />
                         </TouchableOpacity>
                       ) : (
@@ -221,7 +228,7 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                               onPress={() => showPdfFun(it)}>
                               <Image
                                 source={require('../../assets/Images/Notes.png')}
-                                style={styles.imgStyle}
+                                style={styles.imgStyle(fontSize)}
                               />
                             </TouchableOpacity>
                           ) : (
@@ -231,7 +238,7 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
                               {/* onLongPress={() => handleLongPress(it.ID)}> */}
                               <Image
                                 source={{uri: it.thumbnail}}
-                                style={WorkFlowStyles.stepattachment}
+                                style={WorkFlowStyles.stepattachment(iconSize)}
                               />
                             </TouchableOpacity>
                           )}
@@ -246,7 +253,7 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
               <TouchableOpacity onPress={() => setimageViewExpanded(false)}>
                 <Icon
                   name={IconNames.CHEVRONUPOUTLINE}
-                  size={IconSizes.MEDIUM}
+                  size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                   color={Colors.black2}
                   style={Workorderstyles.imgLstIcon}
                 />
@@ -283,18 +290,25 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
 export default WorkFlowAttachments;
 const styles = StyleSheet.create({
   mainView: {flexDirection: FlexProps.DIRECTIONROW},
-  pdfwordIcon: {
+  pdfwordIcon: iconSize => ({
     marginLeft: 3,
-    height: 50,
-    width: 50,
-  },
-  imgStyle: {
-    height: 45,
-    width: 45,
+    height: increaseIconSize(IconSizes.SIZE50, iconSize),
+    width: increaseIconSize(IconSizes.SIZE50, iconSize),
+  }),
+  imgStyle: iconSize => ({
+    height: increaseIconSize(IconSizes.SIZE45, iconSize),
+    width: increaseIconSize(IconSizes.SIZE45, iconSize),
     marginTop: 3,
     marginLeft: 3,
     borderRadius: 5,
-  },
-  pdfImage: {marginLeft: 3, height: 40, width: 40},
-  audio: {height: 38, width: 38},
+  }),
+  pdfImage: iconSize => ({
+    marginLeft: 3,
+    height: increaseIconSize(IconSizes.SIZE40, iconSize),
+    width: increaseIconSize(IconSizes.SIZE40, iconSize),
+  }),
+  audio: iconSize => ({
+    height: increaseIconSize(IconSizes.SIZE38, iconSize),
+    width: increaseIconSize(IconSizes.SIZE38, iconSize),
+  }),
 });

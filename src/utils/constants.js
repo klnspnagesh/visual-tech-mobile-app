@@ -247,8 +247,8 @@ export const TEXTPLAIN = 'text/plain';
 export const SMALLIMAGE = 'image';
 export const SMALLVIDEO = 'video';
 export const DYNAMICHEADER = 'dynamicheader';
-export const FONTINCREASERANGE = 14;
-export const FONTDECREASERANGE = -14;
+export const FONTINCREASERANGE = 12;
+export const FONTDECREASERANGE = -12;
 export const CustomTextInput_Values = {
   width80: '80%',
   width90: '90%',

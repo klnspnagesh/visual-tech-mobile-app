@@ -11,6 +11,7 @@ import {
   SearchDimensions,
   increaseFontSize,
   increaseIconSize,
+  IconSizes,
 } from '../../utils/Values';
 import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
 
@@ -374,8 +375,16 @@ export const WorkFlowStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     marginRight: 4,
   },
-  attachment: {height: 48, width: 48, marginLeft: 8},
-  stepattachment: {height: 48, width: 48, marginRight: 5},
+  attachment: iconSize => ({
+    hheight: increaseIconSize(IconSizes.SIZE48, iconSize),
+    width: increaseIconSize(IconSizes.SIZE48, iconSize),
+    marginLeft: 8,
+  }),
+  stepattachment: iconSize => ({
+    height: increaseIconSize(IconSizes.SIZE48, iconSize),
+    width: increaseIconSize(IconSizes.SIZE48, iconSize),
+    marginRight: 5,
+  }),
   attachmentView: {marginTop: 5, flexDirection: FlexProps.DIRECTIONROW},
   iconView: {
     flexDirection: FlexProps.DIRECTIONROW,

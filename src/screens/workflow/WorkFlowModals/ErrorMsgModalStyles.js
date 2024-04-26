@@ -62,12 +62,12 @@ export const ErrorMsgModalStyles = StyleSheet.create({
     marginTop: 7,
     marginRight: 10,
   }),
-  TAG: {
-    height: 18,
-    width: 18,
+  TAG: iconSize => ({
+    height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+    width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
     marginTop: 2,
     marginRight: 10,
-  },
+  }),
   locationIcon: {
     height: 15,
     width: 15,

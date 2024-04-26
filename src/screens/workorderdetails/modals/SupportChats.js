@@ -248,12 +248,12 @@ const SupportChats = ({route, navigation}) => {
           !active ? (
             <Image
               source={FAB_OPEN_ICON}
-              style={SupportChatsStyles.actionButtonIcon}
+              style={SupportChatsStyles.actionButtonIcon(iconSize)}
             />
           ) : (
             <Image
               source={FAB_OPEN_ICON}
-              style={SupportChatsStyles.actionButtonIcon}
+              style={SupportChatsStyles.actionButtonIcon(iconSize)}
             />
           )
         }>
@@ -269,7 +269,7 @@ const SupportChats = ({route, navigation}) => {
           size={IconSizes.SIZE30}>
           <Image
             source={EMAIL_ICON}
-            style={SupportChatsStyles.actionButtonIcon}
+            style={SupportChatsStyles.actionButtonIcon(iconSize)}
           />
         </ActionButton.Item>
         <ActionButton.Item
@@ -284,7 +284,7 @@ const SupportChats = ({route, navigation}) => {
           size={IconSizes.SIZE30}>
           <Image
             source={CALL_ICON}
-            style={SupportChatsStyles.actionButtonIcon}
+            style={SupportChatsStyles.actionButtonIcon(iconSize)}
           />
         </ActionButton.Item>
         <ActionButton.Item
@@ -299,7 +299,7 @@ const SupportChats = ({route, navigation}) => {
           size={IconSizes.SIZE30}>
           <Image
             source={CHAT_ICON}
-            style={SupportChatsStyles.actionButtonIcon}
+            style={SupportChatsStyles.actionButtonIcon(iconSize)}
           />
         </ActionButton.Item>
       </ActionButton>

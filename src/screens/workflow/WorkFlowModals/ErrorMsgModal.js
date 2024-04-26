@@ -14,6 +14,7 @@ import {
   FlexProps,
   FontsFamily,
   IconNames,
+  IconSizes,
   JustifyContentProps,
   LettersSpacing,
   ModalPositions,
@@ -56,7 +57,10 @@ const ErrorMsgModal = ({...props}) => {
                       <TouchableOpacity style={{}} onPress={props.props}>
                         <Icon
                           name={IconNames.CLOSE}
-                          size={increaseIconSize(15, iconSize)}
+                          size={increaseIconSize(
+                            IconSizes.LITTLESMALL,
+                            iconSize,
+                          )}
                           style={styles.closeIcon}
                           color={Colors.shadow}
                         />

@@ -221,7 +221,7 @@ const DynamicHeader = ({
                     }}>
                     <Icon
                       name={IconNames.PENCIL}
-                      size={IconSizes.SMALL}
+                      size={increaseIconSize(IconSizes.SMALL, iconSize)}
                       style={styles.ellipsStyle(iconSize)}
                     />
                   </TouchableOpacity>
@@ -242,7 +242,7 @@ const DynamicHeader = ({
             <TouchableOpacity onPress={() => getActionOnHeader()}>
               <Icon
                 name={IconNames.ELLIPSISVERTICAL}
-                size={IconSizes.SMALL}
+                size={increaseIconSize(IconSizes.SMALL, iconSize)}
                 style={{color: Colors.black}}
               />
             </TouchableOpacity>

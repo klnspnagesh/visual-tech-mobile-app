@@ -12,6 +12,7 @@ import {
   ModalPositions,
   increaseFontSize,
   increaseIconSize,
+  IconSizes,
 } from '../../../utils/Values';
 import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 
@@ -70,8 +71,8 @@ export const WoDetailsStyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
   }),
   DetailsAddImage: iconSize => ({
-    height: increaseIconSize(13, iconSize),
-    width: increaseIconSize(13, iconSize),
+    height: increaseIconSize(IconSizes.ICONSIZE13, iconSize),
+    width: increaseIconSize(IconSizes.ICONSIZE13, iconSize),
     marginLeft: 4,
   }),
   DetailsTagsView: {
