@@ -43,21 +43,8 @@ export const addWONotesAsync = async (user, sono, inpObj) => {
   } catch (error) {}
 };
 
-export const addWorkFlowNotesAsync = async (
-  id,
-  // equipmentId,
-  // user,
-  sono,
-  type,
-  // workordworkFlowId,
-  // workordStepId,
-  // workflowid,
-  // custNo,
-  // company,
-
-  inpObj,
-) => {
-  console.log(inpObj, 'inpobjnote');
+export const addWorkFlowNotesAsync = async (id, wo, sono, type, inpObj) => {
+  console.log(inpObj, 'inpobjnote', id, wo, sono, type);
   try {
     // Check internet connection
     const network = await InternetConnectionCheck();
@@ -73,7 +60,8 @@ export const addWorkFlowNotesAsync = async (
 
       const url =
         DEV_NINEPACK_URL +
-        `/notes?id=${id}&referenceId=${sono}&referenceType=${type}`;
+        `/notes?woId=${sono}&id=${id}&referenceId=${wo}&referenceType=${type}&Uuid=test`;
+      // `/notes?id=${id}&referenceId=${sono}&referenceType=${type}`;
       // `/notes?id=${id}&equipment=${equipmentId}&technician=${user}&workorder=${sono}&workorder_workflow=${workordworkFlowId}&workorder_step=${workordStepId}&workflow=${workflowid}&customer=${custNo}&company=${company}`;
 
       const response = await RNFetchBlob.config({
@@ -81,7 +69,7 @@ export const addWorkFlowNotesAsync = async (
       }).fetch(APIMETHODS.POST, url, headers, JSON.stringify(inpObj));
 
       const resJson = await response.json();
-      console.log(resJson, 'lineapinotes');
+      console.log(resJson.data, 'lineapinotes');
 
       if (resJson.success) {
         const InputNoteitem = [
@@ -114,14 +102,14 @@ export const addWorkFlowNotesAsync = async (
       // Offline mode
       await offlinenote(
         id,
-        equipmentId,
-        user,
+        // equipmentId,
+        // user,
         sono,
-        workordworkFlowId,
-        workordStepId,
-        workflowid,
-        custNo,
-        company,
+        // workordworkFlowId,
+        // workordStepId,
+        // workflowid,
+        // custNo,
+        // company,
         inpObj,
       );
     }
@@ -282,7 +270,7 @@ export const deleteNoteAsync = async noteId => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'DELETE FROM notes WHERE id = ?',
+          'DELETE FROM note WHERE id = ?',
           [noteId],
           async (innertx, results) => {
             // Check if results is defined and contains rowsAffected

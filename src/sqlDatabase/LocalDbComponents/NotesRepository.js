@@ -300,7 +300,7 @@ export const findByCustomerId = async customerId => {
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM notes WHERE customer_id=?',
+          'SELECT * FROM note WHERE customer_id=?',
           [customerId],
           (tx2, results) => {
             const notes = [];

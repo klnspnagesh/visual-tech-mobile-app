@@ -154,18 +154,14 @@ const AddEditNote = ({navigation, route}) => {
             // technician: user,
           };
 
+          // "CREATE TABLE IF NOT EXISTS note(id INT primary key,work_order_id INT,type VARCHAR(200),notes text,created_by INT,modified_by INT,created_date TEXT,modified_date TEXT,title VARCHAR(20),reference_type INT,reference_id INT,transaction_id INT,uuid_id VARCHAR(200));",
           const response = await addWorkFlowNotesAsync(
-            0, //id
+            0,
+            isCustomerNotes === true ? custNo : sono,
             sono ? sono : 0,
-            notesTagsTypes.work_order,
-            // equipmentId ? equipmentId : 0,
-            // user ? user : 0,
-            // sono ? sono : 0,
-            // work_order_workflow_id ? work_order_workflow_id : 0,
-            // workorder_step_id ? workorder_step_id : 0,
-            // 0, //workflowid
-            // custNo ? custNo : 0,
-            // companyId ? companyId : 0,
+            isCustomerNotes === true
+              ? notesTagsTypes.customer
+              : notesTagsTypes.work_order,
             requestBody,
           );
 

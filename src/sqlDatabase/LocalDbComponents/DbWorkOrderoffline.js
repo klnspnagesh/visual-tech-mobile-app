@@ -68,7 +68,7 @@ function fetchDetailsPageNotes(workorder) {
     db.transaction(
       tx => {
         tx.executeSql(
-          'SELECT * FROM notes WHERE reference_type=? AND reference_id=?',
+          'SELECT * FROM note WHERE reference_type=? AND reference_id=?',
           [100, workorder],
           (_, res) => {
             const detailsPageNotes = [];
@@ -216,7 +216,7 @@ export const getwoAttachmentDetails = async work_order_id => {
         let attachmentArray = [];
 
         tx.executeSql(
-          'SELECT * FROM attachment WHERE workorder_id = ?',
+          'SELECT * FROM attachment WHERE work_order_id = ?',
           [work_order_id],
           async (innertx, results) => {
             if (results.rows.length > 0) {
@@ -585,11 +585,12 @@ export const getadditionalFields = (wono, additionalFields) => {
 };
 
 const customerContactDetail = contactId => {
+  console.log(contactId, 'customerContactDetail');
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * FROM contact',
-        [],
+        'SELECT * FROM contact where contact_id=?',
+        [contactId],
         (_, {rows}) => {
           const data = [];
           for (let i = 0; i < rows.length; i++) {
@@ -645,9 +646,10 @@ export async function fetchDetails(techcode, workorder, customer) {
     let library_no = attachmentsResponse.length || 0;
     let workoflow_no = woWorkflowResponse.length || 0;
     let contactDetailItem = []; // Change from "contactDetailItem" to "contactDetailItem"
-    if (woDetails[0].contact_id.length > 0) {
+    if (woDetails[0].contact_id > 0) {
       await customerContactDetail(woDetails[0].contact_id)
         .then(Contactitem => {
+          console.log('customerContactDetail', Contactitem);
           contactDetailItem.push(Contactitem[0]); // Change "Push" to "push"
         })
         .catch(error => {});

@@ -54,14 +54,14 @@ export const getwoworkflowstep = (sono, work_order_workflow_id) => {
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {
       tx.executeSql(
-        'SELECT * FROM work_order_step WHERE work_order_id=? AND workorder_workflow_id=?',
+        'SELECT * FROM work_order_step WHERE work_order_id=? AND work_order_workflow_id=?',
         [sono, work_order_workflow_id],
         (_tx, RES) => {
           const workordersteparray = [];
           for (let i = 0; i < RES.rows.length; i++) {
             workordersteparray.push(RES.rows.item(i));
           }
-
+          console.log('workordersteparray', workordersteparray);
           resolve(workordersteparray); // Resolve the promise with the data
         },
         (_tx, error) => {
@@ -80,7 +80,7 @@ export const getwoworkflowstepNon = (
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {
       tx.executeSql(
-        'SELECT * FROM work_order_step wostep inner join workflow_step step on wostep.step_id = step.step_id WHERE wostep.work_order_id=? AND wostep.workorder_workflow_id=? and wostep.step_complete=?',
+        'SELECT * FROM work_order_step wostep inner join workflow_step step on wostep.step_id = step.step_id WHERE wostep.work_order_id=? AND wostep.work_order_workflow_id=? and wostep.step_complete=?',
         [sono, work_order_workflow_id, stepChoice],
         (_tx, RES) => {
           const workordersteparray = [];
@@ -107,7 +107,7 @@ export const getRequiredNonCompletedWorkflowSteps = (
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {
       tx.executeSql(
-        'SELECT * FROM work_order_step wostep inner join workflow_step step on wostep.step_id = step.step_id WHERE wostep.work_order_id=? AND wostep.workorder_workflow_id=? and wostep.step_complete=? and step.step_required=?',
+        'SELECT * FROM work_order_step wostep inner join workflow_step step on wostep.step_id = step.step_id WHERE wostep.work_order_id=? AND wostep.work_order_workflow_id=? and wostep.step_complete=? and step.step_required=?',
         [sono, work_order_workflow_id, stepChoice, steprequired],
         (_tx, RES) => {
           const workordersteparray = [];
@@ -262,13 +262,13 @@ const woresponse = async sono => {
 
           const fetchnotesDetails = getnotesDetails(
             sono,
-            wostepitem.workorder_workflow_id,
+            wostepitem.work_order_workflow_id,
             wostepitem.work_order_step_id,
           );
 
           const fetchattachmentDetails = getAttachmentDetails(
             sono,
-            wostepitem.workorder_workflow_id,
+            wostepitem.work_order_workflow_id,
             wostepitem.work_order_step_id,
           );
 
@@ -347,6 +347,8 @@ const woresponse = async sono => {
             notification_contacts: workflowsteps.notification_contacts,
             attachment_list: attachmentDetails,
             notes: notesDetails,
+            // attachment_list: [],
+            // notes: [],
             content_note: wostepitem.content_note,
             choice_result: wostepitem.choice_result,
             step_required: workflowsteps.step_required === 1 ? true : false,
@@ -354,7 +356,10 @@ const woresponse = async sono => {
               notesDetails.workorder_workflow_step_notes.length > 0
                 ? true
                 : false,
+
             resallowAttachment: attachmentDetails.length > 0 ? true : false,
+            // resallowNote: false,
+            // resallowAttachment: true,
             resallowCustomerView: true,
             step_complete: wostepitem?.step_complete,
           });
@@ -363,15 +368,16 @@ const woresponse = async sono => {
         await Promise.all(setPromises);
         // ... (Rest of your code)
 
-        const workflowtagdetails = await gettagDetails(
-          parseInt(sono),
-          woworkflowitem.work_order_workflow_id,
-        );
-        const flag = await findByRecordeRcentViewExists(
-          10,
-          woworkflowitem.work_order_workflow_id,
-          40,
-        );
+        // const workflowtagdetails = await gettagDetails(
+        //   parseInt(sono),
+        //   woworkflowitem.work_order_workflow_id,
+        // );
+        // const flag = await findByRecordeRcentViewExists(
+        //   10,
+        //   woworkflowitem.work_order_workflow_id,
+        //   40,
+        // );
+        const flag = false;
 
         workorderWorkflowResponse.push({
           workflow_id: workflows.workflow_id,
@@ -385,15 +391,16 @@ const woresponse = async sono => {
           workflow_note: woworkflowitem.notes,
           isInMemoryBoard: flag,
           // eslint-disable-next-line no-undef
-          tags: workflowtagdetails.map(tagdetail => ({
-            id: tagdetail.tag_id || '',
-            workorder_id: sono || '',
-            workflow_id: workflows.workflow_id || '',
-            workorder_workflow_id: tagdetail.workorder_workflow_id || '',
-            workorder_step_id: tagdetail.workorder_step_id || '',
-            name: tagdetail.tag_data || '',
-            color: tagdetail.color || '',
-          })),
+          // tags: workflowtagdetails.map(tagdetail => ({
+          //   id: tagdetail.tag_id || '',
+          //   workorder_id: sono || '',
+          //   workflow_id: workflows.workflow_id || '',
+          //   workorder_workflow_id: tagdetail.workorder_workflow_id || '',
+          //   workorder_step_id: tagdetail.workorder_step_id || '',
+          //   name: tagdetail.tag_data || '',
+          //   color: tagdetail.color || '',
+          // })),
+          tags: [],
           work_order_steps: work_order_step,
           Workflows_steps: workflow_steps,
           Equipments: woEquipment,

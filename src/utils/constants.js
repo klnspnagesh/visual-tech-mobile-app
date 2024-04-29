@@ -490,7 +490,7 @@ export const TransactionTable_Values = {
   SELECT_Transactions: 'SELECT * from Transactions',
   SELECT_Work_order: 'SELECT * from work_order',
   SELECT_Tag: 'SELECT * from tag',
-  SELECT_Notes: 'SELECT * from notes',
+  SELECT_Notes: 'SELECT * from note',
   SELECT_Attachment: 'SELECT * from attachment',
   SELECT_Customer: 'SELECT * from customer',
   SELECT_Equipment: 'SELECT * from equipment',

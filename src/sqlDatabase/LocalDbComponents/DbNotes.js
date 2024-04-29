@@ -9,12 +9,13 @@ export const insertnotestoDb = async item => {
     console.log(item, 'dbnotessss');
     return new Promise((resolve, reject) => {
       try {
-        // 'CREATE TABLE IF NOT EXISTS notes(id INT primary key,type VARCHAR(200),notes text,created_by INT,modified_by INT,created_date TEXT not null,modified_date TEXT not null,title VARCHAR(20),reference_type INT,reference_id INT,transaction_id INT,uuid_id VARCHAR(200));',
+        // "CREATE TABLE IF NOT EXISTS note(id INT primary key,work_order_id INT,type VARCHAR(200),notes text,created_by INT,modified_by INT,created_date TEXT,modified_date TEXT,title VARCHAR(20),reference_type INT,reference_id INT,transaction_id INT,uuid_id VARCHAR(200));",
         db.transaction(tx => {
           tx.executeSql(
-            'INSERT INTO notes(id,type,notes,title,reference_type,reference_id,transaction_id,uuid_id) VALUES (?,?,?,?,?,?,?,?)',
+            'INSERT INTO note(id,work_order_id,type,notes,title,reference_type,reference_id,transaction_id,uuid_id) VALUES (?,?,?,?,?,?,?,?,?)',
             [
               it.id,
+              0,
               it.type,
               it.notes,
               it.title,
@@ -27,7 +28,7 @@ export const insertnotestoDb = async item => {
               console.log(results, 'noteresults');
               if (results.rowsAffected > 0) {
                 await insertTransactionFun(
-                  'notes',
+                  'note',
                   'add',
                   it.id,
                   network ? true : false,
@@ -63,13 +64,13 @@ export const upDateNotes = async item => {
     try {
       db.transaction(tx => {
         tx.executeSql(
-          'UPDATE notes SET notes=? WHERE id=?',
+          'UPDATE note SET notes=? WHERE id=?',
           [item[0].notes, item[0].id],
           async (_, results) => {
             if (results.rowsAffected > 0) {
               // Rows were updated
               await insertTransactionFun(
-                'notes',
+                'note',
                 'update',
                 item[0].id,
                 network ? true : false,
@@ -103,8 +104,8 @@ export const getnotesDetails = async (
     try {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT  * FROM notes WHERE workorder_id = ? AND workorder_workflow_id = ? AND  workorder_step_id = ?',
-          [work_order_id, work_order_workflow_id, work_order_step_id],
+          'SELECT  * FROM note WHERE reference_type= 40 AND reference_id  = ?',
+          [work_order_workflow_id],
           (txselect, results) => {
             let NotesArray = [];
             for (let i = 0; i < results.rows.length; i++) {

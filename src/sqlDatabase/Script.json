@@ -4,15 +4,15 @@
 
     "CREATE TABLE IF NOT EXISTS wo_details(id INTEGER PRIMARY KEY AUTOINCREMENT, wrk_ord_nbr INT,customer_nbr INT,customer_name  VARCHAR(20),email_address VARCHAR(20),description VARCHAR(20),wrk_status VARCHAR(20),local_id int,server_id int);",
 
-    "CREATE TABLE IF NOT EXISTS notes(id INT primary key,type VARCHAR(200),notes text,created_by INT,modified_by INT,created_date TEXT,modified_date TEXT,title VARCHAR(20),reference_type INT,reference_id INT,transaction_id INT,uuid_id VARCHAR(200));",
+    "CREATE TABLE IF NOT EXISTS note(id INT primary key,work_order_id INT,type VARCHAR(200),notes text,created_by INT,modified_by INT,created_date TEXT,modified_date TEXT,title VARCHAR(20),reference_type INT,reference_id INT,transaction_id INT,uuid_id VARCHAR(200));",
 
-    "CREATE TABLE IF NOT EXISTS tag(sponsor_id INT,tag_data VARCHAR(250),created_by INT, modified_by INT,created_date TEXT,modified_date TEXT,color VARCHAR(20),tag_id INT PRIMARY KEY,reference_type INT,reference_id INT,edit_allowed INT,uuid_id VARCHAR(200));",
+    "CREATE TABLE IF NOT EXISTS tag(sponsor_id INT,work_order_id INT,tag_data VARCHAR(250),created_by INT, modified_by INT,created_date TEXT,modified_date TEXT,color VARCHAR(20),tag_id INT PRIMARY KEY,reference_type INT,reference_id INT,edit_allowed INT,uuid_id VARCHAR(200));",
 
-    "CREATE TABLE IF NOT EXISTS attachment( id INTEGER PRIMARY KEY, path_url VARCHAR(400),original_path_url VARCHAR(400), type VARCHAR(25), filename VARCHAR(70), file_type VARCHAR(50), workorder_id INT, customer_id INT, company_id INT, technician_id INT, equipment_id INT, created_by INT, modified_by INT, created_date TEXT, modified_date TEXT, thumbnail VARCHAR(20), workorder_step_id INT, workorder_workflow_id INT, workflow_id int, workflow_step_id int,sponsor_id INT);",
+    "CREATE TABLE IF NOT EXISTS attachment( id INTEGER PRIMARY KEY,work_order_id INT, path_url VARCHAR(400),original_path_url VARCHAR(400), type VARCHAR(25), filename VARCHAR(70), file_type VARCHAR(50), created_by INT, modified_by INT, created_date TEXT, modified_date TEXT, thumbnail VARCHAR(20),reference_type INT,reference_id INT,uuid_id VARCHAR(200));",
 
     "CREATE TABLE IF NOT EXISTS work_order_workflow(work_order_workflow_id serial PRIMARY KEY, work_order_id INT, sponsor_id INT, label_workflow VARCHAR(20), notes VARCHAR(500), created_by INT, modified_by INT, created_date TEXT, modified_date TEXT, workflow_id INT, equipment_id INT);",
 
-    "CREATE TABLE IF NOT EXISTS work_order_step(work_order_step_id INT PRIMARY KEY, work_order_id INT, step_id INT, content_note VARCHAR(2000), attachment_id_list INT not null, created_by INT not null, modified_by INT not null, created_date TEXT not null, modified_date TEXT not null, sponsor_id INT, work_order_workflow_id INT not null, choice_result TEXT, step_complete BOOLEAN,line_number INT null);",
+    "CREATE TABLE IF NOT EXISTS work_order_step(work_order_step_id INT PRIMARY KEY, work_order_id INT, step_id INT, content_note VARCHAR(2000), attachment_id_list INT, created_by INT NULL, modified_by INT NULL, created_date TEXT NULL, modified_date TEXT NULL,sponsor_id INT, work_order_workflow_id INT NULL, choice_result TEXT, step_complete BOOLEAN,line_number INT NULL,workflow_id INT);",
 
     "CREATE TABLE IF NOT EXISTS work_Flows(id INTEGER PRIMARY KEY AUTOINCREMENT,workflow_id INT,sponsor_id INT,workflow_name  VARCHAR(20),local_id int,server_id int);",
 
@@ -35,7 +35,6 @@
 
     "CREATE TABLE IF NOT EXISTS sponsor(sponsor_id INTEGER PRIMARY KEY,company_id INTEGER UNIQUE,name TEXT,address TEXT,address_2 TEXT,city TEXT,state TEXT,zip_code TEXT,created_date TEXT DEFAULT CURRENT_TIMESTAMP,modified_date TEXT,created_by INTEGER,modified_by INTEGER,telephone TEXT,email TEXT,retain_communication INTEGER,integration_system TEXT,integration_create_equipment INTEGER,color_primary TEXT,  color_secondary TEXT,color_tertiary TEXT,color_dark_primary TEXT,   color_dark_secondary TEXT, color_dark_tertiary TEXT,common_field_mapping TEXT,  extra_field_mapping TEXT,customer_mapping TEXT,customer_extra_mapping TEXT,wo_mapping TEXT,wo_extra_mapping TEXT,equipment_mapping TEXT,equipment_extra_mapping TEXT,card_catelog_order TEXT,history_day INTEGER DEFAULT 24,setting TEXT NULL,country TEXT NULL,logo BLOB NULL,latitude NUMERIC,longitude NUMERIC)",
     "CREATE TABLE IF NOT EXISTS sponsor_form(sponsor_id integer NOT NULL,form_id integer NOT NULL, created_date TEXT DEFAULT CURRENT_TIMESTAMP, modified_date TEXT,  created_by integer, modified_by integer,name character varying(80),content bytea, comment text,local_id int,server_id int)",
-
 
     "CREATE TABLE IF NOT EXISTS integration_third_party(third_party_name character varying(100), third_party_id integer NOT NULL,customer_address jsonb, customer_mapping json,  customer_extra_mapping json,wo_mapping json,wo_extra_mapping json,equipment_mapping json, equipment_extra_mapping json,local_id int,server_id int)",
 

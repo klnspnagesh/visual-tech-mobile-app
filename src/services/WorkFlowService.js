@@ -99,6 +99,7 @@ export const PostAttachMediaAsync = async inpObj => {
       )
       .then(resp => resp.json())
       .then(resJson => {
+        console.log(resJson, 'insertAttachmentFun', inpObj);
         return resJson;
       });
     return res;
@@ -134,6 +135,7 @@ export const deleteWorkFlowAsync = async (
   work_order_workflow_id,
   sono,
 ) => {
+  console.log('deleteWorkFlowAsync', workflow_id, work_order_workflow_id, sono);
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const headers = {

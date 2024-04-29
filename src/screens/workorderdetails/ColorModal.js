@@ -68,13 +68,20 @@ const ColorModal = ({
         seterrTxt('');
 
         const fakeRes = {
-          color: oldColor,
-          id: resp?.data?.tag?.tag_id,
+          referenceType: 100,
+          referenceId: serviceId,
           name: title,
-          workorder_workflow: workorderworkflowId,
-          workflow_id: resp?.data?.tag?.workflow_id,
+          color: oldColor,
+          uuid: 'string',
           work_order_id: serviceId,
-          equipment_id: resp?.data?.tag?.equipment_id,
+
+          // color: oldColor,
+          // id: resp?.data?.tag?.tag_id,
+          // name: title,
+          // workorder_workflow: workorderworkflowId,
+          // workflow_id: resp?.data?.tag?.workflow_id,
+          // work_order_id: serviceId,
+          // equipment_id: resp?.data?.tag?.equipment_id,
         };
 
         if (serviceId) {
@@ -110,15 +117,23 @@ const ColorModal = ({
 
       try {
         const Input = {
-          workflow: workflowId || 0,
-          workorder: serviceId || 0,
-          equipment: equipmentId || 0,
-          workorder_workflow: workorderworkflowId || 0,
-          sponsor: 0,
-          technician: user,
+          referenceType: 100,
+          referenceId: serviceId,
           name: title,
           color: oldColor,
+          uuid: 'string',
+          work_order_id: serviceId || 0,
+
+          // workflow: workflowId || 0,
+          // workorder: serviceId || 0,
+          // equipment: equipmentId || 0,
+          // workorder_workflow: workorderworkflowId || 0,
+          // sponsor: 0,
+          // technician: user,
+          // name: title,
+          // color: oldColor,
         };
+        console.log(Input, 'line122tag');
         if (internetConnection) {
           res = await addNewTag(Input);
           if (res?.success) {
