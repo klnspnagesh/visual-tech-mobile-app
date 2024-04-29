@@ -47,6 +47,7 @@ export const addWorkFlowNotesAsync = async (
   id,
   // equipmentId,
   // user,
+  wo, //wo
   sono,
   type,
   // workordworkFlowId,
@@ -57,7 +58,7 @@ export const addWorkFlowNotesAsync = async (
 
   inpObj,
 ) => {
-  console.log(inpObj, 'inpobjnote');
+  console.log(inpObj, 'inpobjnote', id, wo, sono, type);
   try {
     // Check internet connection
     const network = await InternetConnectionCheck();

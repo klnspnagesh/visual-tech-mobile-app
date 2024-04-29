@@ -68,7 +68,7 @@ function fetchDetailsPageNotes(workorder) {
     db.transaction(
       tx => {
         tx.executeSql(
-          'SELECT * FROM notes WHERE reference_type=? AND reference_id=?',
+          'SELECT * FROM note WHERE reference_type=? AND reference_id=?',
           [100, workorder],
           (_, res) => {
             const detailsPageNotes = [];
