@@ -400,7 +400,7 @@ export const getRequiredNonCompletedWorkflowStepsCount = (
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {
       tx.executeSql(
-        'SELECT COUNT(*) as count FROM work_order_step wostep inner join workflow_step step on wostep.step_id = step.step_id WHERE wostep.work_order_id=? AND wostep.workorder_workflow_id=? and wostep.step_complete=? and step.step_required=?',
+        'SELECT COUNT(*) as count FROM work_order_step wostep inner join workflow_step step on wostep.step_id = step.step_id WHERE wostep.work_order_id=? AND wostep.work_order_workflow_id=? and wostep.step_complete=? and step.step_required=?',
         [sono, work_order_workflow_id, stepChoice, steprequired],
         (_tx, RES) => {
           const count = RES.rows.item(0).count;

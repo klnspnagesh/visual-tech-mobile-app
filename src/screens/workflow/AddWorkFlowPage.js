@@ -33,7 +33,12 @@ import {WINDOWHEIGHT} from '../../utils/constants';
 import {WorkFlowModalStyles} from './WorkFlowModals/WorkFlowModalStyles';
 import Colors from '../../utils/Colors';
 import DeleteWorkFlowModal from './WorkFlowModals/DeleteWorkFlowModal';
-import {deleteWorkorderWorkflows} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
+import {
+  deleteWorkorderWorkflow2,
+  deleteWorkorderWorkflowBasedOnId,
+  deleteWorkorderWorkflows,
+  deleteWorkorderWorkflowsData,
+} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import {
   editNotesByWorkOrderWorkflowIdAtWorkflowLevel,
   fetchBasicWorkflowsInfoByServiceOrderId,
@@ -509,9 +514,12 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           work_order_workflow_id,
           sono,
         );
-        console.log('deleteWorkFlowAsync43343443', response);
+
         if (response?.success) {
-          await deleteWorkorderWorkflows(work_order_workflow_id);
+          let isTrue = await deleteWorkorderWorkflowBasedOnId(
+            work_order_workflow_id,
+          );
+          isTrue && deleteWorkorderWorkflowsData(work_order_workflow_id);
         }
       } catch (error) {}
     },

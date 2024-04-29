@@ -153,43 +153,81 @@ export const insertWorkorderWorkflowstep = async () => {
   return Promise.all(workflowstepSummaryPromises);
 };
 
-export const deleteWorkorderWorkflows = async work_order_workflow_id => {
+export const deleteWorkorderWorkflowsData = async work_order_workflow_id => {
   console.log('deleteWorkorderWorkflows', work_order_workflow_id);
   return new Promise(async (resolve, reject) => {
     try {
       db.transaction(async tx => {
         tx.executeSql(
-          'DELETE FROM work_order_workflow WHERE work_order_workflow_id = ?',
+          'DELETE FROM work_order_step WHERE work_order_workflow_id = ?',
           [work_order_workflow_id],
           async (_tx, results) => {
-            if (results.rowsAffected > 0) {
-              tx.executeSql(
-                'DELETE FROM work_order_step WHERE work_order_workflow_id = ?',
-                [work_order_workflow_id],
-                async (innertx, res) => {
-                  innertx.executeSql(
-                    'DELETE FROM notes WHERE reference_type = 40 and reference_id  = ?',
-                    [work_order_workflow_id],
-                    async (steptx, notesres) => {
-                      resolve(true);
-                    },
-                  );
-                  tx.executeSql(
-                    'DELETE FROM attachment WHERE workorder_workflow_id = ?',
-                    [work_order_workflow_id],
-                    async (attachmenttx, notesres) => {
-                      resolve(true);
-                    },
-                  );
-                  resolve(true);
-                },
-              );
-            }
+            console.log('deleteWorkorderWorkflows results', results);
+
+            _tx.executeSql(
+              'DELETE FROM notes WHERE reference_type = 40 AND reference_id = ?',
+              [work_order_workflow_id],
+              async (__steptx, notesres) => {
+                console.log('Deleted notes', notesres);
+                // Deleting records from notes table
+
+                _tx.executeSql(
+                  'DELETE FROM attachment WHERE workorder_workflow_id = ?',
+                  [work_order_workflow_id],
+                  async (__attachmenttx, attachmentres) => {
+                    console.log('Deleted attachments', attachmentres);
+                    // Deleting records from attachment table
+
+                    resolve(true); // Resolve with true when all deletions are successful
+                  },
+                  (_attachmenttx, attachmenterror) => {
+                    console.error(
+                      'Error deleting attachments',
+                      attachmenterror,
+                    );
+                    reject(false); // Reject with false if there's an error deleting attachments
+                  },
+                );
+              },
+              (_steptx, noteserror) => {
+                console.error('Error deleting notes', noteserror);
+                reject(false); // Reject with false if there's an error deleting notes
+              },
+            );
+          },
+          (_tx, error) => {
+            console.error('Error deleting steps', error);
+            reject(false); // Reject with false if there's an error deleting steps
           },
         );
       });
     } catch (error) {
-      reject(false);
+      console.error('Transaction error', error);
+      reject(false); // Reject with false if there's an error in the transaction
     }
   });
 };
+
+export const deleteWorkorderWorkflowBasedOnId =
+  async work_order_workflow_id => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'DELETE FROM work_order_workflow WHERE work_order_workflow_id = ?',
+          [work_order_workflow_id],
+          (_tx, results) => {
+            if (results.rowsAffected > 0) {
+              resolve(true);
+            } else {
+              reject(new Error('No rows affected by deletion.'));
+            }
+          },
+          (_, error) => {
+            console.error('Error deleting work order workflow:', error);
+            reject(error);
+            return true; // Prevent further error handling by transaction
+          },
+        );
+      });
+    });
+  };
