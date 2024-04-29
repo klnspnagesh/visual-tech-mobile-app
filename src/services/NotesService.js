@@ -102,14 +102,14 @@ export const addWorkFlowNotesAsync = async (id, wo, sono, type, inpObj) => {
       // Offline mode
       await offlinenote(
         id,
-        equipmentId,
-        user,
+        // equipmentId,
+        // user,
         sono,
-        workordworkFlowId,
-        workordStepId,
-        workflowid,
-        custNo,
-        company,
+        // workordworkFlowId,
+        // workordStepId,
+        // workflowid,
+        // custNo,
+        // company,
         inpObj,
       );
     }
@@ -270,7 +270,7 @@ export const deleteNoteAsync = async noteId => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'DELETE FROM notes WHERE id = ?',
+          'DELETE FROM note WHERE id = ?',
           [noteId],
           async (innertx, results) => {
             // Check if results is defined and contains rowsAffected

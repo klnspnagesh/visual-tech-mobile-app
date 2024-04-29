@@ -546,7 +546,7 @@ export const downloadAttachmentsAsync = async requestData => {
       throw new Error(Req_Failed_Status + response.status);
     }
     const responseJson = await response.json();
-
+    console.log(responseJson, 'responseJsonresponseJson');
     // Store downloaded attachments in AsyncStorage
 
     // configureBackgroundFetch(requestData);

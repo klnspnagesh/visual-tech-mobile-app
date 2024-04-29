@@ -99,6 +99,7 @@ export const PostAttachMediaAsync = async inpObj => {
       )
       .then(resp => resp.json())
       .then(resJson => {
+        console.log(resJson, 'insertAttachmentFun', inpObj);
         return resJson;
       });
     return res;

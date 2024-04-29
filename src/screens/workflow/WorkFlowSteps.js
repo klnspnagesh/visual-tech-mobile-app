@@ -234,6 +234,7 @@ const WorkFlowSteps = ({
       );
 
       const res = await PostAttachMediaAsync(inpObj);
+      console.log(res, 'insertAttachmentFun');
       if (checkStepRules(item)) {
         updateStepComplete(item?.workorder_step_id, false);
         item.step_complete = 1;
