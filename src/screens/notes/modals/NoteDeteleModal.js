@@ -18,8 +18,9 @@ import Colors from '../../../utils/Colors';
 
 const NoteDeleteModal = ({when, onClose, ...props}) => {
   const deleteNote = async noteId => {
-    await deleteNoteAsync(noteId);
+    let res = await deleteNoteAsync(noteId);
     props?.navBack && props?.navigation.goBack();
+
     onClose(false);
     props.props(false);
     when(noteId);

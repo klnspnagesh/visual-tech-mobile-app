@@ -97,7 +97,6 @@ const AddEditNote = ({navigation, route}) => {
   const [internetConnection, setinternetConnection] = React.useState(true);
 
   NetInfo.fetch().then(state => {
-    // setConnectionStatus(state.type);
     setinternetConnection(!state.isConnected);
   });
 
@@ -154,7 +153,6 @@ const AddEditNote = ({navigation, route}) => {
             // technician: user,
           };
 
-          // "CREATE TABLE IF NOT EXISTS note(id INT primary key,work_order_id INT,type VARCHAR(200),notes text,created_by INT,modified_by INT,created_date TEXT,modified_date TEXT,title VARCHAR(20),reference_type INT,reference_id INT,transaction_id INT,uuid_id VARCHAR(200));",
           const response = await addWorkFlowNotesAsync(
             0,
             isCustomerNotes === true ? custNo : sono,
@@ -162,11 +160,14 @@ const AddEditNote = ({navigation, route}) => {
             isCustomerNotes === true
               ? notesTagsTypes.customer
               : notesTagsTypes.work_order,
+
             requestBody,
+            isCustomerNotes,
+            custNo,
           );
 
           const {data} = response;
-          console.log(response, 'notesres');
+
           res = {
             data: {
               // "id": 5,
@@ -184,7 +185,7 @@ const AddEditNote = ({navigation, route}) => {
               note: {
                 // content: data?.notes,
                 // date_created: data?.modified_date,
-                id: data?.id,
+                id: data?.note_id,
                 type: '',
                 notes: data?.notes,
                 // owner: data?.created_by,
@@ -194,6 +195,7 @@ const AddEditNote = ({navigation, route}) => {
                 reference_id: data?.reference_id,
                 transaction_id: data?.transaction_id,
                 uuid_id: data?.uuid_id,
+                workorder_id: data?.work_order_id,
 
                 // owner_avatar: null,
                 // workorder_id: data?.workorder_id,
@@ -433,15 +435,17 @@ const AddEditNote = ({navigation, route}) => {
         navigation.goBack();
       } else {
         const res = await addWorkFlowNotesAsyncV2(
-          0,
-          0, //equipmentid
-          user, //technician
           sono,
-          route?.params?.i?.work_order_workflow_id,
-          route?.params?.i?.workorder_step_id,
-          0, //workflowid
-          custNo,
-          companyId, //company
+          0,
+          route?.params?.i?.workorder_step_id, //refId
+          // 0, //equipmentid
+          // user, //technician
+          // sono,
+          // route?.params?.i?.work_order_workflow_id,
+          notesTagsTypes.work_flow_step,
+          // 0, //workflowid
+          // custNo,
+          // companyId, //company
           requestBody,
         );
 

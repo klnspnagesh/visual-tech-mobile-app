@@ -26,7 +26,6 @@ export const inserttaglistFn = async item => {
                 0,
               ],
               (txinsert, results) => {
-                console.log(results, 'linetagres');
                 if (results && results.insertId) {
                   resolve(it);
                 } else {

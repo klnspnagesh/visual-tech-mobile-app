@@ -139,16 +139,18 @@ export const deleteWorkflowNoteInLocal = async (
   });
 };
 
+// sono,
+// 0,
+// route?.params?.i?.workorder_step_id, //refId
+// notesTagsTypes.work_flow_step,
+
+// requestBody,
+
 export const addWorkFlowNotesAsyncV2 = async (
-  id,
-  equipmentId,
-  user,
   sono,
-  workordworkFlowId,
+  id,
   workordStepId,
-  workflowid,
-  custNo,
-  company,
+  refType,
   inpObj,
 ) => {
   try {
@@ -203,16 +205,14 @@ export const addWorkFlowNotesAsyncV2 = async (
       });
     } else {
       const token = await getUserFromStorageAsync(TOKEN);
-
       const headers = {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
         Authorization: `Bearer ${token}`,
       };
-
       const url =
         DEV_NINEPACK_URL +
-        `/notes?id=${id}&equipment=${equipmentId}&technician=${user}&workorder=${sono}&workorder_workflow=${workordworkFlowId}&workorder_step=${workordStepId}&workflow=${workflowid}&customer=${custNo}&company=${company}`;
+        `/notes?woId=${sono}&id=${id}&referenceId=${workordStepId}&referenceType=${refType}&Uuid=test`;
 
       const res = await RNFetchBlob.config({
         trusty: true,
@@ -295,13 +295,13 @@ export const editWONotesAsyncV2 = async (user, sono, noteId, inpObj) => {
   } catch (error) {}
 };
 
-export const findByCustomerId = async customerId => {
+export const findByCustomerId = async (customerId, refType) => {
   try {
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM note WHERE customer_id=?',
-          [customerId],
+          'SELECT * FROM note WHERE reference_id=? and reference_type =?',
+          [customerId, refType],
           (tx2, results) => {
             const notes = [];
             for (let i = 0; i < results.rows.length; ++i) {

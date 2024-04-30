@@ -23,7 +23,6 @@ const insertUser = (userData, onSuccess, onError) => {
       ],
       (_, {rowsAffected}) => {
         if (rowsAffected > 0) {
-          console.log(rowsAffected, 'lineeffected');
           // Alert.alert('success');
           onSuccess(); // Callback on successful insertion
         } else {

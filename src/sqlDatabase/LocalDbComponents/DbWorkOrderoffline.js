@@ -192,7 +192,7 @@ function fetchWorkOrderWorkflowDetails(workorderId) {
             for (let i = 0; i < res.rows.length; i++) {
               woWorkflowResponse.push(res.rows.item(i));
             }
-            console.log(woWorkflowResponse, 'resultslength');
+
             resolve(woWorkflowResponse);
           },
           (_, error) => {
@@ -532,7 +532,6 @@ async function fetchWoListBasedOnTech(techcode, userId) {
 export async function fetchWoList(techcode, userId) {
   try {
     const wolist = await fetchWoListBasedOnTech(techcode, userId);
-    console.log(wolist, 'pushed');
     const workorders = [];
 
     for (const wo of wolist) {
@@ -585,7 +584,6 @@ export const getadditionalFields = (wono, additionalFields) => {
 };
 
 const customerContactDetail = contactId => {
-  console.log(contactId, 'customerContactDetail');
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -596,7 +594,7 @@ const customerContactDetail = contactId => {
           for (let i = 0; i < rows.length; i++) {
             data.push(rows.item(i));
           }
-          console.log(data, 'line1842');
+
           resolve(data);
         },
         (_, error) => {
@@ -610,7 +608,7 @@ const customerContactDetail = contactId => {
 export async function fetchDetails(techcode, workorder, customer) {
   try {
     const woDetails = await fetchWorkOrders(workorder);
-    console.log(woDetails, 'woDetails');
+
     // Alert.alert('woDetails');
     const customers = await fetchCustomerDetails(customer);
     // console.log(customers, 'customers');
@@ -649,7 +647,6 @@ export async function fetchDetails(techcode, workorder, customer) {
     if (woDetails[0].contact_id > 0) {
       await customerContactDetail(woDetails[0].contact_id)
         .then(Contactitem => {
-          console.log('customerContactDetail', Contactitem);
           contactDetailItem.push(Contactitem[0]); // Change "Push" to "push"
         })
         .catch(error => {});
