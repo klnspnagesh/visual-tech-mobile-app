@@ -713,10 +713,10 @@ const CustInfo = ({route, navigation, data}) => {
                             interfacenumber:
                               route?.params?.custItem?.interfacenumber,
                             custNo: route?.params?.custItem?.Customer?.id,
-                            customerName:
-                              route?.params?.custItem?.Customer?.name,
-                            work_order_workflow_id: 0,
-                            workorder_step_id: 0,
+                            // customerName:
+                            //   route?.params?.custItem?.Customer?.name,
+                            // work_order_workflow_id: 0,
+                            // workorder_step_id: 0,
                             action: Strings.WORKORDERNOTE,
                             flag: true,
                             isCustomerNotes: true,

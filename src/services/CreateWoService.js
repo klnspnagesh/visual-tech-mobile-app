@@ -58,6 +58,7 @@ export const createWorkOrderasync = async createWorkOrderData => {
         throw new Error('line36');
       }
       const responseData = await response.json();
+      console.log(responseData, 'line61api');
       return responseData;
     }
   } catch (error) {

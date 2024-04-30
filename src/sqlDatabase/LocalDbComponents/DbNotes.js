@@ -15,7 +15,7 @@ export const insertnotestoDb = async item => {
             'INSERT INTO note(id,work_order_id,type,notes,title,reference_type,reference_id,transaction_id,uuid_id) VALUES (?,?,?,?,?,?,?,?,?)',
             [
               it.id,
-              0,
+              it.workorder_id,
               it.type,
               it.notes,
               it.title,

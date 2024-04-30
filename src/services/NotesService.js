@@ -74,7 +74,7 @@ export const addWorkFlowNotesAsync = async (id, wo, sono, type, inpObj) => {
       if (resJson.success) {
         const InputNoteitem = [
           {
-            id: resJson.data.id,
+            id: resJson.data.note_id,
             type: resJson?.data?.type,
             notes: resJson?.data?.notes,
             title: resJson?.data?.title,
@@ -82,8 +82,7 @@ export const addWorkFlowNotesAsync = async (id, wo, sono, type, inpObj) => {
             reference_id: sono,
             transaction_id: resJson?.data?.transaction_id,
             uuid_id: resJson?.data?.uuid_id,
-
-            // workorder_id: sono,
+            workorder_id: resJson?.data?.work_order_id,
             // created_date: new Date(),
             // technician_id: user,
             // notes: inpObj.content,
@@ -93,7 +92,7 @@ export const addWorkFlowNotesAsync = async (id, wo, sono, type, inpObj) => {
             // customer_id: custNo,
           },
         ];
-
+        console.log(InputNoteitem, 'line90');
         await insertnotestoDb(InputNoteitem);
       }
 
@@ -263,6 +262,7 @@ export const deleteNoteAsync = async noteId => {
         .fetch(APIMETHODS.DELETE, url, headers)
         .then(resp => resp.json())
         .then(resJson => {
+          console.log(resJson, 'apiservice');
           return resJson;
         })
         .catch(_err => {});
@@ -273,6 +273,7 @@ export const deleteNoteAsync = async noteId => {
           'DELETE FROM note WHERE id = ?',
           [noteId],
           async (innertx, results) => {
+            console.log(results, 'line276service');
             // Check if results is defined and contains rowsAffected
             if (results && results.rowsAffected > 0) {
               // If at least one row was affected, resolve with true
