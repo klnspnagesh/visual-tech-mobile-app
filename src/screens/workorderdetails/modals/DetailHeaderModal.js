@@ -39,7 +39,6 @@ const DetailHeaderModal = ({
   isSearch,
   handleNewStatusPush,
 }) => {
-  console.log(route, 'line6767');
   const [CustomerModalVisible, setCustomerModalVisible] = React.useState(false);
   const [custName, setCustName] = React.useState('');
   const [custId, setCustId] = React.useState('');

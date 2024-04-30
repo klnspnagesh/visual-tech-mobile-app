@@ -99,9 +99,7 @@ export const localdbStepSummary = async () => {
               },
             );
           });
-        } catch (error) {
-          console.log(error, 'updateerror');
-        }
+        } catch (error) {}
       });
     } catch (error) {}
   });

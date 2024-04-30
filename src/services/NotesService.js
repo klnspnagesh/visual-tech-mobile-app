@@ -43,8 +43,15 @@ export const addWONotesAsync = async (user, sono, inpObj) => {
   } catch (error) {}
 };
 
-export const addWorkFlowNotesAsync = async (id, wo, sono, type, inpObj) => {
-  console.log(inpObj, 'inpobjnote', id, wo, sono, type);
+export const addWorkFlowNotesAsync = async (
+  id,
+  wo,
+  sono,
+  type,
+  inpObj,
+  cutomerFlag,
+  customerId,
+) => {
   try {
     // Check internet connection
     const network = await InternetConnectionCheck();
@@ -61,15 +68,12 @@ export const addWorkFlowNotesAsync = async (id, wo, sono, type, inpObj) => {
       const url =
         DEV_NINEPACK_URL +
         `/notes?woId=${sono}&id=${id}&referenceId=${wo}&referenceType=${type}&Uuid=test`;
-      // `/notes?id=${id}&referenceId=${sono}&referenceType=${type}`;
-      // `/notes?id=${id}&equipment=${equipmentId}&technician=${user}&workorder=${sono}&workorder_workflow=${workordworkFlowId}&workorder_step=${workordStepId}&workflow=${workflowid}&customer=${custNo}&company=${company}`;
 
       const response = await RNFetchBlob.config({
         trusty: true,
       }).fetch(APIMETHODS.POST, url, headers, JSON.stringify(inpObj));
 
       const resJson = await response.json();
-      console.log(resJson.data, 'lineapinotes');
 
       if (resJson.success) {
         const InputNoteitem = [
@@ -79,7 +83,7 @@ export const addWorkFlowNotesAsync = async (id, wo, sono, type, inpObj) => {
             notes: resJson?.data?.notes,
             title: resJson?.data?.title,
             reference_type: resJson?.data?.reference_type,
-            reference_id: sono,
+            reference_id: cutomerFlag ? customerId : sono,
             transaction_id: resJson?.data?.transaction_id,
             uuid_id: resJson?.data?.uuid_id,
             workorder_id: resJson?.data?.work_order_id,
@@ -92,7 +96,7 @@ export const addWorkFlowNotesAsync = async (id, wo, sono, type, inpObj) => {
             // customer_id: custNo,
           },
         ];
-        console.log(InputNoteitem, 'line90');
+
         await insertnotestoDb(InputNoteitem);
       }
 
@@ -262,7 +266,6 @@ export const deleteNoteAsync = async noteId => {
         .fetch(APIMETHODS.DELETE, url, headers)
         .then(resp => resp.json())
         .then(resJson => {
-          console.log(resJson, 'apiservice');
           return resJson;
         })
         .catch(_err => {});
@@ -273,7 +276,6 @@ export const deleteNoteAsync = async noteId => {
           'DELETE FROM note WHERE id = ?',
           [noteId],
           async (innertx, results) => {
-            console.log(results, 'line276service');
             // Check if results is defined and contains rowsAffected
             if (results && results.rowsAffected > 0) {
               // If at least one row was affected, resolve with true

@@ -6,10 +6,8 @@ export const insertnotestoDb = async item => {
   const network = await InternetConnectionCheck();
 
   const insertionPromises = item.map(it => {
-    console.log(item, 'dbnotessss');
     return new Promise((resolve, reject) => {
       try {
-        // "CREATE TABLE IF NOT EXISTS note(id INT primary key,work_order_id INT,type VARCHAR(200),notes text,created_by INT,modified_by INT,created_date TEXT,modified_date TEXT,title VARCHAR(20),reference_type INT,reference_id INT,transaction_id INT,uuid_id VARCHAR(200));",
         db.transaction(tx => {
           tx.executeSql(
             'INSERT INTO note(id,work_order_id,type,notes,title,reference_type,reference_id,transaction_id,uuid_id) VALUES (?,?,?,?,?,?,?,?,?)',
@@ -25,7 +23,6 @@ export const insertnotestoDb = async item => {
               '',
             ],
             async (txinsert, results) => {
-              console.log(results, 'noteresults');
               if (results.rowsAffected > 0) {
                 await insertTransactionFun(
                   'note',

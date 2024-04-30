@@ -15,7 +15,12 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import {WoDetailsStyles} from './CustInfoStyles';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
-import {ADDEDITNOTE, NOTES, STATIC_EMIAL} from '../../../utils/constants';
+import {
+  ADDEDITNOTE,
+  NOTES,
+  STATIC_EMIAL,
+  notesTagsTypes,
+} from '../../../utils/constants';
 import {IconSizes, FontsFamily, FlexProps} from '../../../utils/Values';
 import {WINDOWWIDTH} from '../../../utils/constants';
 import AdditionalFields from '../../workorderdetails/AdditionalFields/AdditionalFields';
@@ -115,11 +120,11 @@ const CustInfo = ({route, navigation, data}) => {
             for (let i = 0; i < results.rows.length; i++) {
               customerData.push(results.rows.item(i));
             }
-            console.log(customerData, 'linedata');
             setLoading(false);
             setCustomerData(customerData);
             let customerNotesRes = await findByCustomerId(
               route?.params?.custItem?.Customer?.id,
+              notesTagsTypes.customer,
             );
             setCustomerNotesData(customerNotesRes);
           } else {
@@ -158,7 +163,7 @@ const CustInfo = ({route, navigation, data}) => {
 
     // try {
     //   const res = await getContactList(route?.params?.custItem?.Customer?.id);
-    //   console.log(res, 'line146');
+
     //   setcustomerAllContactsList(res);
     // } catch (error) {}
 
