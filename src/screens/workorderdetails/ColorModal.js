@@ -110,7 +110,7 @@ const ColorModal = ({
         });
         item.sort((a, b) => b.tag_id - a.tag_id);
 
-        await inserttaglistFn(item);
+        await inserttaglistFn(item, serviceId);
 
         handleClearAction();
       };
@@ -133,7 +133,7 @@ const ColorModal = ({
           // name: title,
           // color: oldColor,
         };
-        console.log(Input, 'line122tag');
+
         if (internetConnection) {
           res = await addNewTag(Input);
           if (res?.success) {

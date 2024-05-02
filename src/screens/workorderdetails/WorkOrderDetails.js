@@ -207,7 +207,7 @@ const WorkOrderDetails = ({route, navigation}) => {
       await getWorkorderDetailsasync(sono, user, custNo);
     // : {WorkOrderDetails: woObject};
     // const res = {WorkOrderDetails: woObject};
-    console.log(res, 'linedetails');
+
     setAdditionalFieldsRes(res?.WorkOrderDetails?.additional_fields);
     setId(user);
     setWorkOrderList(res?.WorkOrderDetails?.equipments);
@@ -218,10 +218,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     setWoDetails(res?.WorkOrderDetails);
     setPrevStatus(res?.WorkOrderDetails?.status);
     setWoListforFilter(res?.WorkOrderDetails?.equipments);
-    console.log(
-      res?.WorkOrderDetails?.contact,
-      'WorkOrderDetailsgetWorkOrdersDetails',
-    );
+
     setcontactDisplayObj(
       res?.WorkOrderDetails?.contact ? res?.WorkOrderDetails?.contact : {},
     );

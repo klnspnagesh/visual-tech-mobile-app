@@ -115,7 +115,6 @@ const Login = ({navigation, EsLintIssues}) => {
   const UserData = async () => {
     try {
       const response = await loginUserDataAsync();
-      // console.log(response, 'userresponse');
       insertUser(response.data);
     } catch (error) {}
   };
@@ -125,17 +124,14 @@ const Login = ({navigation, EsLintIssues}) => {
       await new Promise((resolve, reject) => {
         db.transaction(tx => {
           const executeQuery = query => {
-            // console.log(query, 'exexute query');
             return new Promise((resolveQuery, rejectQuery) => {
               tx.executeSql(
                 query,
                 [],
                 (_, resultSet) => {
-                  // console.log(resultSet, 'lineresultset');
                   resolveQuery();
                 },
                 (_, error) => {
-                  // console.log(query, 'executeerror');
                   rejectQuery(error);
                 },
               );
@@ -146,7 +142,6 @@ const Login = ({navigation, EsLintIssues}) => {
 
           // Execute maintenance queries
           maintenancequeries.forEach(query => {
-            console.log(query, 'testquery');
             queryPromises.push(executeQuery(query));
           });
 
@@ -191,7 +186,6 @@ const Login = ({navigation, EsLintIssues}) => {
               resolve(); // Resolve the outer promise to indicate completion
             })
             .catch(error => {
-              console.log(error, 'lineerror');
               reject(error); // Reject the outer promise if any query fails
             });
         });
