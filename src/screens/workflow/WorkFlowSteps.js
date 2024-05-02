@@ -234,7 +234,7 @@ const WorkFlowSteps = ({
       );
 
       const res = await PostAttachMediaAsync(inpObj);
-      console.log(res, 'insertAttachmentFun');
+
       if (checkStepRules(item)) {
         updateStepComplete(item?.workorder_step_id, false);
         item.step_complete = 1;
@@ -657,12 +657,6 @@ const WorkFlowSteps = ({
             },
           );
         });
-        console.log(
-          'CheckingYesOrNo',
-          checkStepRules(item),
-          '2nd',
-          NonRequiredStepRules(item),
-        );
 
         if (NonRequiredStepRules(item)) {
           updateStepComplete(item?.workorder_step_id, false);
@@ -824,12 +818,6 @@ const WorkFlowSteps = ({
     Date: 'Select Date', // Example text for the Date label
     customer_Placeholder: 'Select Date', // Example placeholder text for the TextInput
   };
-
-  // // Example usage:
-  // console.log(getShorterForm('Distance', 'Inches')); // Output: 'in'
-  // console.log(getShorterForm('Area', 'Square Feet')); // Output: 'ft²'
-  // console.log(getShorterForm('Speed', 'Miles per Hour')); // Output: 'Not found'
-  // console.log(getShorterForm('Temperature', 'Degrees Celsius')); // Output: '°C'
 
   return (
     <View

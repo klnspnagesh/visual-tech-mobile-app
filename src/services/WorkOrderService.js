@@ -122,7 +122,6 @@ export const addNewTag = async inpObj => {
       )
       .then(resp => resp.json())
       .then(resJson => {
-        console.log(resJson, 'tagapi');
         return resJson;
       })
       .catch(_err => {});

@@ -322,7 +322,6 @@ const WorkFlow = ({
         .catch(error => {});
     }
   }, [sono]);
-  console.log(workflows, 'Loggerrrrrr');
 
   // const getWorkFlows = React.useCallback(async () => {
   //   getWorkFlowsAsync(sono)
@@ -692,25 +691,6 @@ const WorkFlow = ({
     });
     setworkflows(updatedWorkflows);
   };
-
-  // const refreshnewEquipment = equipement => {
-  //   console.log(equipement, 'refreshnewEquipment', workflows);
-  //   setworkflows(prevWorkflows =>
-  //     prevWorkflows.map(workflow => {
-  //       const equipmentIndex = workflow.Equipments.findIndex(
-  //         eq => eq.equipment_id === equipement?.data?.equipment_id,
-  //       );
-  //       console.log('equipmentIndex', equipmentIndex);
-
-  //       // If the equipment is found, replace it with the new equipment
-  //       if (equipmentIndex !== -1) {
-  //         workflow.Equipments[equipmentIndex] = equipement;
-  //       }
-  //       console.log(workflow, 'workflowequipmentIndex');
-  //       return workflow; // Return the modified workflow
-  //     }),
-  //   );
-  // };
 
   const refreshnewEquipment = equipment => {
     setworkflows(prevWorkflows => {

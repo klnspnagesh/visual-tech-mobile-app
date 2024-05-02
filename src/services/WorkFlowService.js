@@ -73,7 +73,7 @@ export const getSpecificWorkFlowsAsync = async () => {
 
     if (response.ok) {
       const resJson = await response.json();
-      console.log(resJson, 'line76');
+
       return resJson;
     } else {
       throw new Error('Request failed with status ' + response.status);
@@ -99,7 +99,6 @@ export const PostAttachMediaAsync = async inpObj => {
       )
       .then(resp => resp.json())
       .then(resJson => {
-        console.log(resJson, 'insertAttachmentFun', inpObj);
         return resJson;
       });
     return res;
@@ -135,7 +134,6 @@ export const deleteWorkFlowAsync = async (
   work_order_workflow_id,
   sono,
 ) => {
-  console.log('deleteWorkFlowAsync', workflow_id, work_order_workflow_id, sono);
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const headers = {

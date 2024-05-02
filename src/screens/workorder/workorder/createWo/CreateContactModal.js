@@ -258,7 +258,7 @@ const CreateContactModal = ({
   }, [contactObj]);
 
   // useEffect(() => {
-  //   console.log(contactObj, 'line244objects');
+
   //   if (Object?.keys(contactObj)?.length > 0) {
   //     setFirstName(contactObj?.name);
   //     setLastName(contactObj?.name);
@@ -302,7 +302,7 @@ const CreateContactModal = ({
           Type = 'Edit';
         }
         custdata.contact_id = responseData?.data?.contact_id;
-        // console.log(responseData, 'line292');
+
         // setcustContacts(responseData?.data);
         // if (responseData.success) {
       }

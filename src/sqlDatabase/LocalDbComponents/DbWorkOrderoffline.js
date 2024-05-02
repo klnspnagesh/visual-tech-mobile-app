@@ -541,7 +541,7 @@ export async function fetchWoList(techcode, userId) {
           wo.work_order_id,
           wo.customer_id,
         );
-        console.log(workorder, 'pushedworkordera');
+
         workorders.push(workorder);
       } catch (error) {}
     }
@@ -608,28 +608,16 @@ const customerContactDetail = contactId => {
 export async function fetchDetails(techcode, workorder, customer) {
   try {
     const woDetails = await fetchWorkOrders(workorder);
-
-    // Alert.alert('woDetails');
     const customers = await fetchCustomerDetails(customer);
-    // console.log(customers, 'customers');
-    // Alert.alert('customers');
     const tags = await fetchTagDetails(workorder);
-    // console.log(tags, 'tags');
-    // Alert.alert('tags');
     let equipments = [];
     equipments = await fetchEquipmentDetails(workorder);
-    // console.log(equipments, 'equipments');
-    // Alert.alert('equipments');
+
     let wotechnician = []; // Declare using let instead of const
     if (woDetails.length > 0) {
       wotechnician = await fetchTechnicians(woDetails[0].technician_id);
     }
-    // console.log(wotechnician, 'wotechnician');
-    // Alert.alert('wotechnician');
     const notesres = await fetchDetailsPageNotes(workorder);
-
-    // console.log(notesres, 'notesres');
-    // Alert.alert('notesres');
     const woWorkflowResponse = await fetchWorkOrderWorkflowDetails(workorder);
     const attachmentsResponse = await getwoAttachmentDetails(workorder);
 

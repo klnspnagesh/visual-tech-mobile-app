@@ -189,14 +189,16 @@ const TopTabsNavigation = ({route, navigation}) => {
               orientation === Varaitions.LANDSCAPE
                 ? Dimensions.get(Varaitions.WINDOW).width / 3
                 : (screenWidth * 32) / 100,
+
             flexDirection: FlexProps.DIRECTIONROW,
             height: 32,
           },
           tabBarIndicatorStyle: {
             backgroundColor: Colors.LibText,
-            width: orientation === Varaitions.LANDSCAPE ? 200 : 108,
-            // marginLeft: 8,
+            width: orientation === Varaitions.LANDSCAPE ? 200 : 110,
+            marginLeft: 8,
             justifyContent: JustifyContentProps.CONTENTCENTER,
+            alignItems: 'center',
           },
           tabBarStyle: {
             elevation: 0,

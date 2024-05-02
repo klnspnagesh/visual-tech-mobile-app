@@ -7,11 +7,9 @@ import {
 
 export const insertWorkFlowlistFn = async () => {
   const workflowres = await getSpecificWorkFlowsAsync();
-  console.log(workflowres, 'linres');
 
   const workflowPromises = workflowres.data.workflow.map(
     async (item, index) => {
-      console.log(item, 'lineitem');
       return new Promise(async (resolve, reject) => {
         try {
           db.transaction(async tx => {
@@ -30,7 +28,6 @@ export const insertWorkFlowlistFn = async () => {
                       0,
                     ],
                     async (_tx, txresults) => {
-                      console.log(txresults, 'insertwork_Flows');
                       resolve(txresults);
                     },
                   );
@@ -40,7 +37,6 @@ export const insertWorkFlowlistFn = async () => {
                     'UPDATE  work_Flows SET workflow_name=? WHERE workflow_id=?',
                     [item.workflow_name, item.workflow_id],
                     async (_tx, txresults) => {
-                      console.log(txresults, 'line43update');
                       // 'UPDATE notes SET content = ? WHERE wrk_ord_nbr = ? AND workorder_workflow_id = ? AND workorder_step_id = ?',
                       resolve(txresults);
                     },
@@ -154,7 +150,6 @@ export const insertWorkorderWorkflowstep = async () => {
 };
 
 export const deleteWorkorderWorkflowsData = async work_order_workflow_id => {
-  console.log('deleteWorkorderWorkflows', work_order_workflow_id);
   return new Promise(async (resolve, reject) => {
     try {
       db.transaction(async tx => {
@@ -162,22 +157,16 @@ export const deleteWorkorderWorkflowsData = async work_order_workflow_id => {
           'DELETE FROM work_order_step WHERE work_order_workflow_id = ?',
           [work_order_workflow_id],
           async (_tx, results) => {
-            console.log('deleteWorkorderWorkflows results', results);
-
             _tx.executeSql(
               'DELETE FROM notes WHERE reference_type = 40 AND reference_id = ?',
               [work_order_workflow_id],
               async (__steptx, notesres) => {
-                console.log('Deleted notes', notesres);
                 // Deleting records from notes table
 
                 _tx.executeSql(
                   'DELETE FROM attachment WHERE workorder_workflow_id = ?',
                   [work_order_workflow_id],
                   async (__attachmenttx, attachmentres) => {
-                    console.log('Deleted attachments', attachmentres);
-                    // Deleting records from attachment table
-
                     resolve(true); // Resolve with true when all deletions are successful
                   },
                   (_attachmenttx, attachmenterror) => {
