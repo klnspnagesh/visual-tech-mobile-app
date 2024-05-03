@@ -83,17 +83,21 @@ export const findLocalMaxNoteIdPlusOne = () => {
 
 export const editWorkflowStepNoteByIdsInLocal = async (
   id,
-  workOrderWorkflowId,
-  workOrderStepId,
+  reference_id,
+  reference_type,
+  // workOrderWorkflowId,
+  // workOrderStepId,
   content, // new content to update
 ) => {
+  console.log(id, reference_id, reference_type, content, 'editednotes');
   return new Promise(async (resolve, reject) => {
     try {
       db.transaction(async tx => {
         tx.executeSql(
-          'UPDATE note SET notes = ? WHERE note_id = ? AND workorder_workflow_id = ? AND workorder_step_id = ?',
-          [content, id, workOrderWorkflowId, workOrderStepId],
+          'UPDATE note SET notes = ? WHERE note_id = ? AND reference_id = ? AND reference_type = ?',
+          [content, id, reference_id, reference_type],
           async (_tx, results) => {
+            console.log(results, 'edited');
             if (results.rowsAffected > 0) {
               resolve(true);
             } else {
@@ -235,6 +239,7 @@ export const addWorkFlowNotesAsyncV2 = async (
 };
 
 export const editWONotesAsyncV2 = async (user, sono, noteId, inpObj) => {
+  console.log(user, sono, noteId, inpObj, 'editapiservice');
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     if (!isConnected) {

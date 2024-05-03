@@ -161,7 +161,8 @@ const WorkflowNoteItem = ({
                 </View>
 
                 {showDeleteIcon && (
-                  <TouchableOpacity onPress={() => handleDeletenote(item.id)}>
+                  <TouchableOpacity
+                    onPress={() => handleDeletenote(item.note_id)}>
                     <Icon
                       name={IconNames.TRASH}
                       size={IconSizes.VERYSMALL}
@@ -232,9 +233,11 @@ const WorkflowNoteItem = ({
         content={item?.content || item?.notes}
         navigation={navigation}
         onClose={handleCloseModal}
-        workOrderWorkflowId={item?.workorder_workflow_id}
-        workOrderStepId={item?.workorder_step_id}
-        noteId={item?.id}
+        referenceId={item?.reference_id}
+        referenceType={item?.reference_type}
+        // workOrderWorkflowId={item?.workorder_workflow_id}
+        // workOrderStepId={item?.workorder_step_id}
+        noteId={item?.note_id}
         removeNoteForStep={removeNoteForStep}
       />
     </View>

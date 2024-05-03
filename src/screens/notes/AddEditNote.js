@@ -341,15 +341,19 @@ const AddEditNote = ({navigation, route}) => {
 
       if (internetConnection) {
         await editWorkflowStepNoteByIdsInLocal(
-          item?.id,
-          item.workorder_workflow_id,
-          item.workorder_step_id,
+          item?.note_id,
+          item?.reference_id,
+          item.reference_type,
+          // item.workorder_workflow_id,
+          // item.workorder_step_id,
           discription,
         );
         route.params.editNoteForStepSoftReload(
-          item?.id,
-          item.workorder_workflow_id,
-          item.workorder_step_id,
+          item?.note_id,
+          item?.reference_id,
+          item.reference_type,
+          // item.workorder_workflow_id,
+          // item.workorder_step_id,
           discription,
         );
         navigation.goBack();
@@ -376,8 +380,8 @@ const AddEditNote = ({navigation, route}) => {
           console.log(res, 'lineres');
           route.params.editNoteForStepSoftReload(
             item.note_id,
-            item.workorder_workflow_id,
-            item.work_order_step_id,
+            item.reference_id,
+            item.reference_type,
             discription,
           );
           navigation.goBack();
