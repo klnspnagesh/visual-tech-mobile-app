@@ -438,3 +438,54 @@ export function editNotesByWorkOrderWorkflowIdAtWorkflowLevel(
     );
   });
 }
+export const insertAttachmentIfNeeded = async attachment => {
+  return new Promise((resolve, reject) => {
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          `
+            INSERT INTO attachment 
+            (work_order_id, path_url, original_path_url, type, filename, file_type, created_by, modified_by, created_date, modified_date, reference_type, reference_id, uuid_id)
+            SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+            WHERE NOT EXISTS (
+              SELECT 1 FROM attachment 
+              WHERE work_order_id = ? 
+              AND reference_id = ? 
+              AND reference_type = ? 
+              AND filename = ?
+            )
+          `,
+          [
+            attachment.work_order_id,
+            attachment.file_path,
+            attachment.original_file_path,
+            attachment.file_type,
+            attachment.filename,
+            attachment.file_type,
+            attachment.created_by,
+            attachment.modified_by,
+            attachment.created_date,
+            attachment.modified_date,
+            attachment.reference_type,
+            attachment.reference_id,
+            attachment.uuid,
+            attachment.work_order_id,
+            attachment.reference_id,
+            attachment.reference_type,
+            attachment.filename,
+          ],
+          (_, resultSetInsert) => {
+            if (resultSetInsert.rowsAffected > 0) {
+              resolve(true);
+            } else {
+              resolve(false);
+            }
+          },
+          (_, errorInsert) => reject(errorInsert),
+        );
+      },
+      error => reject(error),
+      () => {},
+    );
+  });
+};

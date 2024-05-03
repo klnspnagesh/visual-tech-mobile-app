@@ -103,7 +103,7 @@ const AttachMediaModal = ({
         content: item.base64,
         work_order_id: sono,
         reference_id: workordStepId,
-        reference_type: notesTagsTypes.work_flow_step,
+        reference_type: notesTagsTypes.work_order_step,
         uuid: '',
       };
 

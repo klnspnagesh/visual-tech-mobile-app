@@ -168,13 +168,19 @@ const AttachPickerModal = ({
       file_type: inpObj?.file_type,
     };
     if (internet) {
-      // const res = await PostAttachMediaAsync(inpObj);
-      // if (res.success) {
-      mediapicker === 'true' && handleMediaImg(inpObj);
-      handleimg(img, {...inpObj, ...img}, selectedStep, localinpObj, companyId);
-      setLoading(false);
-      closeModal();
-      // }
+      const res = await PostAttachMediaAsync(inpObj);
+      if (res.success) {
+        mediapicker === 'true' && handleMediaImg(inpObj);
+        handleimg(
+          img,
+          {...inpObj, ...img},
+          selectedStep,
+          localinpObj,
+          companyId,
+        );
+        setLoading(false);
+        closeModal();
+      }
     } else {
       mediapicker === 'true' && handleMediaImg(inpObj);
       handleimg(handleimg(img, inpObj, selectedStep, localinpObj, companyId));

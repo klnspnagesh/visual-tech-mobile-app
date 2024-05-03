@@ -225,6 +225,7 @@ const WorkFlowSteps = ({
     localfileattachmentsoriginal,
     conpanyId,
   ) => {
+    console.log('executeInBackgroundexecuteInBackground', inpObj);
     try {
       let localAttachFun = await insertattachmentlistFn(
         item,
@@ -261,6 +262,7 @@ const WorkFlowSteps = ({
 
   const PostAttachmentMedia = async (data, type) => {
     // const user = await getUserFromStorageAsync(Strings.EMPID);
+    console.log('Lockeractions on screen data, type', data, type);
     const conpanyId = await getUserFromStorageAsync('companyId');
     const fileName = data.uri.split('/').pop();
     const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
@@ -275,7 +277,7 @@ const WorkFlowSteps = ({
       content: imageObj.base64,
       work_order_id: sono,
       reference_id: item?.workorder_step_id,
-      reference_type: notesTagsTypes.work_flow_step,
+      reference_type: notesTagsTypes.work_order_step,
       uuid: '',
     };
 
@@ -307,12 +309,15 @@ const WorkFlowSteps = ({
   };
 
   const takePicture = async function (camera) {
+    console.log('takePicturetakePicture', camera);
     // setLoading(true);
     const options = {quality: 0.1, base64: true};
     const data = await camera.takePictureAsync(options);
     // const metaDataaa = await RNFetchBlob.fs.stat(data.uri);
     //  let metaDataaa = await getImageMetaData(data.uri);
+    console.log('takePicturetakePicture data', data);
     const base64Compressed = await compressImagefun(data.uri);
+
     const reqBody = {
       ...data,
       base64Original: data.base64,
@@ -321,10 +326,7 @@ const WorkFlowSteps = ({
     };
     const res = await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
 
-    // if (res) {
-
-    //   // setLoading(false);
-    // }
+    console.log('Lockeractions on screen', 'requestbody', reqBody, res);
   };
 
   const Submit = async camera => {
@@ -479,6 +481,7 @@ const WorkFlowSteps = ({
     localfileattachmentsoriginal,
     conpanyId,
   ) => {
+    console.log('handlenoteImageFunhandlenoteImageFun');
     item?.attachment_list?.push(img);
     setWorkOrderAttachments(item?.attachment_list);
     item.resallowAttachment = true;
@@ -493,7 +496,7 @@ const WorkFlowSteps = ({
       conpanyId,
     );
 
-    // setcameraModalVisible(false);
+    setcameraModalVisible(false);
   };
 
   function chunkArray(arr, size) {

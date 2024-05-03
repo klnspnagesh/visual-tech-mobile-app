@@ -2,7 +2,8 @@ import {ReadFilesFromLocalStorage} from '../../services/LocalDeviceStorage';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import db from '../../sqlDatabase/SqliteMainDb';
 import Strings from '../../utils/Strings';
-import {notesTagsTypes, referenceType} from '../../utils/constants';
+import {notesTagsTypes} from '../../utils/constants';
+import {insertAttachmentIfNeeded} from './WorkflowsRepository';
 
 const selectAttachmentByWoWfId =
   'SELECT count(*) FROM attachment WHERE reference_type = ? AND reference_id = ? AND filename = ?';
@@ -25,46 +26,21 @@ const insertattachmentlistFn = async (
   conpanyId,
 ) => {
   try {
-    return await new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          selectAttachmentByWoWfId,
-          [referenceType.WORK_FLOW, inpObj?.workorder_step, inpObj?.filename],
-          (txselect, results) => {
-            const count = results.rows.item(0)[countstar];
-            if (count === 0) {
-              txselect.executeSql(
-                insertAttachments,
-                [
-                  inpObj.filename,
-                  inpObj.file_type,
-                  inpObj.workorder,
-                  pathUrl,
-                  original_path_url,
-                  item?.workorder_step_id
-                    ? item?.workorder_step_id
-                    : inpObj?.workorder_step,
-                  referenceType.WORK_FLOW,
-                ],
-                (txinsert, insertresults) => {
-                  if (insertresults.rowsAffected > 0) {
-                    resolve({success: true});
-                  } else {
-                    reject({success: false});
-                  }
-                },
-                error => {
-                  reject(error);
-                },
-              );
-            } else {
-              resolve({success: true});
-            }
-          },
-        );
-      });
-    });
+    const success = await insertAttachmentIfNeeded(inpObj);
+    if (success) {
+      // The attachment was inserted successfully or already existed
+      // Now you can proceed with your logic here
+      // For example, you can continue with inserting into other tables or performing other operations
+    } else {
+      // The attachment already existed and was not inserted again
+      console.info(
+        'The attachment already existed and was not inserted again:',
+        inpObj,
+      );
+    }
   } catch (error) {
+    // Handle any errors that occur during attachment insertion
+    console.error('Error inserting attachment:', error);
     throw error;
   }
 };
@@ -87,7 +63,7 @@ export const getAttachmentDetails = async (
 
         tx.executeSql(
           selectAttachmentByWoId,
-          [work_order_id, notesTagsTypes.work_flow_step, work_order_step_id],
+          [work_order_id, notesTagsTypes.work_order_step, work_order_step_id],
           async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
