@@ -389,6 +389,7 @@ const AddEditNote = ({navigation, route}) => {
   };
 
   const forWorkflowAddNote = async () => {
+    console.log('forWorkflowAddNote 1 routeprops', route?.params);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const name = await getUserFromStorageAsync(EMP_NAME);
     const companyId = await getUserFromStorageAsync(Strings.COMPANYID2);
@@ -452,6 +453,8 @@ const AddEditNote = ({navigation, route}) => {
           // companyId, //company
           requestBody,
         );
+
+        console.log('forWorkflowAddNote 2 addWorkFlowNotesAsyncV2', res);
 
         if (res?.success) {
           let target = mapNotesOnlineToOffline(res?.data);
