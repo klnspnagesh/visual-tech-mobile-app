@@ -2,7 +2,7 @@ import {ReadFilesFromLocalStorage} from '../../services/LocalDeviceStorage';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import db from '../../sqlDatabase/SqliteMainDb';
 import Strings from '../../utils/Strings';
-import {referenceType} from '../../utils/constants';
+import {notesTagsTypes, referenceType} from '../../utils/constants';
 
 const selectAttachmentByWoWfId =
   'SELECT count(*) FROM attachment WHERE reference_type = ? AND reference_id = ? AND filename = ?';
@@ -74,6 +74,12 @@ export const getAttachmentDetails = async (
   work_order_workflow_id,
   work_order_step_id,
 ) => {
+  console.log(
+    'getAttachmentDetailsgetAttachmentDetails',
+    work_order_id,
+
+    work_order_step_id,
+  );
   return new Promise((resolve, reject) => {
     try {
       db.transaction(tx => {
@@ -81,7 +87,7 @@ export const getAttachmentDetails = async (
 
         tx.executeSql(
           selectAttachmentByWoId,
-          [work_order_id, referenceType.WORK_FLOW, work_order_step_id],
+          [work_order_id, notesTagsTypes.work_flow_step, work_order_step_id],
           async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
@@ -173,8 +179,14 @@ export const insertAttachment = async (
   path_url,
   original_path_url,
 ) => {
+  console.log(
+    'insertAttachmentinsertAttachment',
+    attachmentData,
+    path_url,
+    original_path_url,
+  );
   if (
-    attachmentData.workorder_id.length > 0 &&
+    attachmentData.work_order_id.length > 0 &&
     attachmentData.filename.length > 0
   ) {
     return;
@@ -192,6 +204,7 @@ export const insertAttachment = async (
       selectValues,
       (tx, results) => {
         const {count} = results.rows.item(0);
+        console.log('Morecountcheck', count);
         if (count > 0) {
           console.log(
             'An attachment with the same work order number and filename already exists.',
@@ -210,10 +223,9 @@ export const insertAttachment = async (
           modified_by,
           created_date,
           modified_date,
-          thumbnail,
           reference_id,
-          reference_type,
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`;
+          reference_type
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`;
 
         const values = [
           path_url,
@@ -221,21 +233,24 @@ export const insertAttachment = async (
           attachmentData?.type,
           attachmentData?.filename,
           attachmentData?.file_type,
-          attachmentData?.workorder_id,
+          attachmentData?.work_order_id,
           attachmentData?.created_by,
           attachmentData?.modified_by,
           attachmentData?.created_date,
           attachmentData?.modified_date,
-          attachmentData?.thumbnail,
-          attachmentData?.workorder_step_id,
-          attachmentData?.workorder_workflow_id,
+          attachmentData?.reference_id,
+          attachmentData?.reference_type,
         ];
 
         tx.executeSql(
           insertQuery,
           values,
-          (tx, results) => {},
-          error => {},
+          (tx, results) => {
+            console.log('resultsresultsresultsresultsresults', results);
+          },
+          error => {
+            console.log('resultsresultsresultsresultsresults error', error);
+          },
         );
       },
       error => {},

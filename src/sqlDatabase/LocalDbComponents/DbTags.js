@@ -1,6 +1,7 @@
 import db from '../SqliteMainDb';
 
 export const inserttaglistFn = async item => {
+  console.log('inserttaglistFn', item);
   const tagArray = [];
   await Promise.all(
     item.map(async it => {
@@ -20,8 +21,10 @@ export const inserttaglistFn = async item => {
                 it.created_date,
                 it.modified_date,
                 it.sponsor_id,
-                100, //refType should send
-                it.work_order_id,
+                it.workorder_workflow_id ? 50 : 100, //refType should send
+                it.workorder_workflow_id
+                  ? it.workorder_workflow_id
+                  : it.work_order_id,
                 0,
                 0,
               ],
@@ -50,8 +53,8 @@ export const gettagDetails = async (work_order_id, work_order_workflow_id) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * FROM tag WHERE work_order_id = ? AND workorder_workflow_id = ?',
-        [work_order_id, work_order_workflow_id],
+        'SELECT * FROM tag WHERE work_order_id = ? AND reference_type=? AND reference_id=?',
+        [work_order_id, 50, work_order_workflow_id],
         (_, results) => {
           let tagsArray = [];
           for (let i = 0; i < results.rows.length; i++) {

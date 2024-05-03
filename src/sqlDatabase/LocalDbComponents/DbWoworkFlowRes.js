@@ -368,10 +368,10 @@ const woresponse = async sono => {
         await Promise.all(setPromises);
         // ... (Rest of your code)
 
-        // const workflowtagdetails = await gettagDetails(
-        //   parseInt(sono),
-        //   woworkflowitem.work_order_workflow_id,
-        // );
+        const workflowtagdetails = await gettagDetails(
+          parseInt(sono),
+          woworkflowitem.work_order_workflow_id,
+        );
         // const flag = await findByRecordeRcentViewExists(
         //   10,
         //   woworkflowitem.work_order_workflow_id,
@@ -391,16 +391,16 @@ const woresponse = async sono => {
           workflow_note: woworkflowitem.notes,
           isInMemoryBoard: flag,
           // eslint-disable-next-line no-undef
-          // tags: workflowtagdetails.map(tagdetail => ({
-          //   id: tagdetail.tag_id || '',
-          //   workorder_id: sono || '',
-          //   workflow_id: workflows.workflow_id || '',
-          //   workorder_workflow_id: tagdetail.workorder_workflow_id || '',
-          //   workorder_step_id: tagdetail.workorder_step_id || '',
-          //   name: tagdetail.tag_data || '',
-          //   color: tagdetail.color || '',
-          // })),
-          tags: [],
+          tags: workflowtagdetails.map(tagdetail => ({
+            id: tagdetail.tag_id || '',
+            workorder_id: sono || '',
+            workflow_id: workflows.workflow_id || '',
+            workorder_workflow_id: tagdetail.workorder_workflow_id || '',
+            workorder_step_id: tagdetail.workorder_step_id || '',
+            name: tagdetail.tag_data || '',
+            color: tagdetail.color || '',
+          })),
+          // tags: [],
           work_order_steps: work_order_step,
           Workflows_steps: workflow_steps,
           Equipments: woEquipment,

@@ -1133,12 +1133,12 @@ const WorkFlow = ({
             </View>
           )}
 
-          <TagModal
+          {/* <TagModal
             handlecolorModal={() => setColorModalVisible(!ColorModalVisible)}
             ColorModalVisible={ColorModalVisible}
-          />
+          /> */}
 
-          {/* <ColorModal
+          <ColorModal
             handlecolorModal={() => setColorModalVisible(false)}
             handleCloseModal={ColorModalVisible}
             navigation={navigation}
@@ -1149,7 +1149,7 @@ const WorkFlow = ({
             workorderworkflowId={workorderworkflowId}
             onNewTagPushWorkFlow={handleNewTagPush}
             handleClearAction={handleClearAction}
-          /> */}
+          />
           <CompleteWoModal
             handleCompleteWoModal={() => setCompleteWoModalVisible(false)}
             handleWoCloseModal={CompleteWoModalVisible}
