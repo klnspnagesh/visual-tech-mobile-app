@@ -1,4 +1,4 @@
-import {equipement_type} from '../../utils/constants';
+import {equipement_type, notesTagsTypes} from '../../utils/constants';
 import db from '../SqliteMainDb';
 
 export const countByServiceOrderId = async id => {
@@ -115,12 +115,13 @@ export const updateNoteByIdsInLocal = async (
   workOrderStepId,
   content, // new content to update
 ) => {
+  console.log(noteId, workOrderStepId, content, 'alltypeees');
   return new Promise(async (resolve, reject) => {
     try {
       db.transaction(async tx => {
         tx.executeSql(
-          'UPDATE notes SET notes = ? WHERE id = ? AND workorder_workflow_id = ? AND workorder_step_id = ?',
-          [content, noteId, workOrderWorkflowId, workOrderStepId],
+          'UPDATE note SET notes = ? WHERE note_id = ? AND reference_type = ? AND reference_id = ?',
+          [content, noteId, notesTagsTypes.work_flow_step, workOrderStepId],
           async (_tx, results) => {
             if (results.rowsAffected > 0) {
               resolve(true);
@@ -140,24 +141,25 @@ export const updateNoteByIdsInLocal = async (
 };
 
 export const addNoteByIdsInLocal = async res => {
+  console.log(res, 'addNoteByIdsInLocal');
   return new Promise(async (resolve, reject) => {
     try {
       db.transaction(async txnotes => {
+        // "CREATE TABLE IF NOT EXISTS note(note_id INT primary key,work_order_id INT,type VARCHAR(200),notes text,created_by INT,modified_by INT,created_date TEXT,modified_date TEXT,title VARCHAR(20),reference_type INT,reference_id INT,transaction_id INT,uuid_id VARCHAR(200));",
         txnotes.executeSql(
-          'INSERT INTO notes (id, notes, workorder_id, technician_id, equipment_id, created_date, title, workflow_id, step_id, workorder_workflow_id, workorder_step_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);',
+          'INSERT INTO note(note_id,work_order_id,type,notes,title,reference_type,reference_id,transaction_id,uuid_id) VALUES (?,?,?,?,?,?,?,?,?)',
+          // 'INSERT INTO note(note_id, notes, workorder_id, technician_id, equipment_id, created_date, title, workflow_id, step_id, workorder_workflow_id, workorder_step_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);',
 
           [
             res?.id,
-            res?.content,
             res?.wrk_ord_nbr,
-            res?.technician_id,
-            0,
-            res?.date_created,
+            '',
+            res?.content,
             res?.title,
-            res?.workflow_id,
-            res?.step_id,
-            res?.workorder_workflow_id,
-            res?.workorder_step_id,
+            res?.reference_type,
+            res?.reference_id,
+            '',
+            '',
           ],
           async (_txinsert, notesresults) => {
             if (notesresults.rowsAffected > 0) {

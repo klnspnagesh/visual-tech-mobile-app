@@ -120,6 +120,7 @@ const WorkFlowSteps = ({
   wWfId,
   forwardworkflowfun,
 }) => {
+  console.log(item, 'linestepitem');
   const [selectedNoteId2, setSelectedNoteId2] = React.useState(null);
   const [userId, setUserId] = React.useState('');
   const [softRelaodCheck, setSoftRelaodCheck] = React.useState(false);
@@ -768,16 +769,20 @@ const WorkFlowSteps = ({
       newContent,
     );
   };
-
+  console.log(localdbnotes, 'notesworkflowsadd');
   const addNoteForStepSoftReload = async res => {
+    console.log(res, 'line773');
     if (!internetConnection) {
+      console.log(res, 'offlinenote');
       setSelectedNoteId2(res?.id);
     } else {
+      console.log(res, 'onlinenote');
       setSelectedNoteId2(res?.id);
     }
     // Replace the first element of workorder_workflow_step_notes with res
     item.notes.workorder_workflow_step_notes[0] = res;
     // Set localdbnotes to the updated value
+
     setlocaldbnotes(item.notes.workorder_workflow_step_notes);
 
     if (checkStepRules(item, true, replaceWorkflowStep, it)) {

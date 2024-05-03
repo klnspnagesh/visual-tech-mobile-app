@@ -45,6 +45,7 @@ const WorkflowNoteItem = ({
   EsLintIssue,
   editNoteForStepSoftReload,
 }) => {
+  console.log(item, 'lineworkflownotes');
   const [notesViewExpanded] = useState(true);
   const [showDeleteIcon, setShowDeleteIcon] = useState(false);
   const [noteDeleteModal, setNoteDeleteModal] = React.useState(false);
@@ -114,7 +115,7 @@ const WorkflowNoteItem = ({
                 newFigmaScreens: newFigmaScreens.NotesScreenVersion,
                 when: when,
                 isWorkflows: true,
-                sono: item?.workorder_id || item?.wrk_ord_nbr,
+                sono: item?.work_order_id || item?.wrk_ord_nbr,
                 customerName: 'WorkflowStep',
                 editNoteForStepSoftReload: editNoteForStepSoftReload,
               },
