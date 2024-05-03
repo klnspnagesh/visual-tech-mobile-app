@@ -4,11 +4,9 @@ import db from '../SqliteMainDb';
 import {insertTransactionFun} from './CommonTransaction';
 
 export const insertnotestoDb = async item => {
-  console.log(item, 'dbItem');
   const network = await InternetConnectionCheck();
 
   const insertionPromises = item.map(it => {
-    console.log(item, 'dbnoteitem');
     return new Promise((resolve, reject) => {
       try {
         db.transaction(tx => {
@@ -26,7 +24,6 @@ export const insertnotestoDb = async item => {
               '',
             ],
             async (txinsert, results) => {
-              console.log(results, 'line28');
               if (results.rowsAffected > 0) {
                 await insertTransactionFun(
                   'note',
@@ -37,7 +34,7 @@ export const insertnotestoDb = async item => {
                   JSON.stringify(it),
                 );
               }
-              console.log(it, 'final');
+
               resolve(it);
             },
             error => {
@@ -59,18 +56,15 @@ export const insertnotestoDb = async item => {
   }
 };
 export const upDateNotes = async item => {
-  console.log(item, 'line58update');
   const network = await InternetConnectionCheck();
 
   return new Promise((resolve, reject) => {
-    console.log(item, 'entered');
     try {
       db.transaction(tx => {
         tx.executeSql(
           'UPDATE note SET notes=? WHERE note_id=?',
           [item[0].notes, item[0].id],
           async (_, results) => {
-            console.log(results, 'lineresults');
             if (results.rowsAffected > 0) {
               // Rows were updated
               await insertTransactionFun(
@@ -81,7 +75,7 @@ export const upDateNotes = async item => {
                 item[0].id,
                 JSON.stringify(item[0]),
               );
-              console.log(results, 'updateresults');
+
               resolve(results);
             } else {
               // No rows were updated
@@ -105,7 +99,6 @@ export const getnotesDetails = async (
   work_order_workflow_id,
   work_order_step_id,
 ) => {
-  console.log(work_order_step_id, work_order_id, 'notesdetails');
   return new Promise((resolve, reject) => {
     try {
       db.transaction(tx => {
@@ -113,12 +106,11 @@ export const getnotesDetails = async (
           'SELECT * FROM note WHERE reference_id = ?',
           [work_order_step_id],
           (tx, results) => {
-            console.log(results, 'notesresultsfinal');
             let NotesArray = [];
             for (let i = 0; i < results.rows.length; i++) {
               NotesArray.push(results.rows.item(i));
             }
-            console.log(NotesArray, 'linenotesarray');
+
             const NotesObj = {workorder_workflow_step_notes: NotesArray};
             resolve(NotesObj); // Assuming resolve and reject are available in the scope
           },

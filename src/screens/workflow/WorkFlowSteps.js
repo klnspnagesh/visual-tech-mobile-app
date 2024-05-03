@@ -121,7 +121,6 @@ const WorkFlowSteps = ({
   wWfId,
   forwardworkflowfun,
 }) => {
-  console.log(item, 'linestepitem');
   const [selectedNoteId2, setSelectedNoteId2] = React.useState(null);
   const [userId, setUserId] = React.useState('');
   const [softRelaodCheck, setSoftRelaodCheck] = React.useState(false);
@@ -741,41 +740,27 @@ const WorkFlowSteps = ({
 
   const editNoteForStepSoftReload = async (
     noteId,
-    WorkOrderWorkflowId,
-    workOrderStepId,
+    reference_id,
+    reference_type,
     newContent,
   ) => {
-    setSelectedNoteId2(noteId);
-    const updatedNotes = item.notes.workorder_workflow_step_notes.map(note => {
-      if (
-        note.workorder_workflow_id === WorkOrderWorkflowId &&
-        note.workorder_step_id === workOrderStepId
-      ) {
-        return {
-          ...note,
-          content: newContent,
-        };
-      }
-      return note;
-    });
+    item.notes.workorder_workflow_step_notes =
+      item.notes.workorder_workflow_step_notes[0].notes = newContent;
 
-    item.notes.workorder_workflow_step_notes = updatedNotes;
-    setlocaldbnotes(updatedNotes);
     await updateNoteByIdsInLocal(
       noteId,
-      WorkOrderWorkflowId,
-      workOrderStepId,
+      reference_id,
+      reference_type,
       newContent,
     );
+    setSelectedNoteId2(noteId);
+    setlocaldbnotes(updatedNotes);
   };
-  console.log(localdbnotes, 'notesworkflowsadd');
+
   const addNoteForStepSoftReload = async res => {
-    console.log(res, 'line773');
     if (!internetConnection) {
-      console.log(res, 'offlinenote');
       setSelectedNoteId2(res?.id);
     } else {
-      console.log(res, 'onlinenote');
       setSelectedNoteId2(res?.id);
     }
     // Replace the first element of workorder_workflow_step_notes with res

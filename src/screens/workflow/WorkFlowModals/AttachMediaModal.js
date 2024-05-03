@@ -108,7 +108,7 @@ const AttachMediaModal = ({
       };
 
       const res = await PostAttachMediaAsync(inpObj);
-      console.log('PostAttachmentMediaPostAttachmentMedia', res);
+
       if (res.success) {
         handlenoteimg(res?.data?.attachment);
         indexNo++;

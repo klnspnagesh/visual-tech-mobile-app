@@ -1,7 +1,6 @@
 import db from '../SqliteMainDb';
 
 export const inserttaglistFn = async item => {
-  console.log('inserttaglistFn', item);
   const tagArray = [];
   await Promise.all(
     item.map(async it => {

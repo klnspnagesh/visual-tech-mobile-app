@@ -89,7 +89,6 @@ export const editWorkflowStepNoteByIdsInLocal = async (
   // workOrderStepId,
   content, // new content to update
 ) => {
-  console.log(id, reference_id, reference_type, content, 'editednotes');
   return new Promise(async (resolve, reject) => {
     try {
       db.transaction(async tx => {
@@ -97,7 +96,6 @@ export const editWorkflowStepNoteByIdsInLocal = async (
           'UPDATE note SET notes = ? WHERE note_id = ? AND reference_id = ? AND reference_type = ?',
           [content, id, reference_id, reference_type],
           async (_tx, results) => {
-            console.log(results, 'edited');
             if (results.rowsAffected > 0) {
               resolve(true);
             } else {
@@ -157,7 +155,6 @@ export const addWorkFlowNotesAsyncV2 = async (
   refType,
   inpObj,
 ) => {
-  console.log(sono, id, workordStepId, refType, inpObj, 'workflownote');
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     if (!isConnected) {
@@ -230,7 +227,7 @@ export const addWorkFlowNotesAsyncV2 = async (
         .catch(error => {
           throw error;
         });
-      console.log(res, 'notesresdata');
+
       return res;
     }
   } catch (error) {
@@ -239,7 +236,6 @@ export const addWorkFlowNotesAsyncV2 = async (
 };
 
 export const editWONotesAsyncV2 = async (user, sono, noteId, inpObj) => {
-  console.log(user, sono, noteId, inpObj, 'editapiservice');
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     if (!isConnected) {

@@ -82,7 +82,6 @@ export const getSpecificWorkFlowsAsync = async () => {
 };
 
 export const PostAttachMediaAsync = async inpObj => {
-  console.log('PostAttachMediaAsyncargsdd', inpObj);
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const res = await RNFetchBlob.config({
@@ -100,13 +99,10 @@ export const PostAttachMediaAsync = async inpObj => {
       )
       .then(resp => resp.json())
       .then(resJson => {
-        console.log('LoggerrattachresJsonresJsonresJson', resJson);
         return resJson;
       });
     return res;
-  } catch (error) {
-    console.log('Loggerrattach', error);
-  }
+  } catch (error) {}
 };
 
 export const UpdateWorkorderstep = async inpObj => {
