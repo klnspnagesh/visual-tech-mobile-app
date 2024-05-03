@@ -191,7 +191,11 @@ const Workorder = ({navigation, route}) => {
                 'original_' + operation.filename,
                 operation.content,
               );
-
+            console.log(
+              localfileattachmentsoriginal,
+              'ThisIsresssss',
+              localfileattachmentsthumbnail,
+            );
             const attachmentsUpload = await insertAttachment(
               operation,
               localfileattachmentsthumbnail,

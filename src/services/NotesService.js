@@ -183,6 +183,7 @@ export const offlinenote = async (
 };
 
 export const editWONotesAsync = async (user, sono, noteId, inpObj) => {
+  console.log(user, sono, noteId, inpObj, 'editparams');
   try {
     // Online call
     const network = await InternetConnectionCheck();
@@ -220,7 +221,7 @@ export const editWONotesAsync = async (user, sono, noteId, inpObj) => {
         workorder_step_id: 0,
       },
     ];
-
+    console.log(InputNoteitem, 'lineinputitem');
     const res = await upDateNotes(InputNoteitem);
 
     const response = {
@@ -247,6 +248,7 @@ export const editWONotesAsync = async (user, sono, noteId, inpObj) => {
 // Import your internet connection library
 
 export const deleteNoteAsync = async noteId => {
+  console.log(noteId, 'noteIddelete');
   try {
     // Check for internet connection
     const isConnected = await InternetConnectionCheck(); // Replace checkInternetConnection with the approprisate function from your library
@@ -266,6 +268,7 @@ export const deleteNoteAsync = async noteId => {
         .fetch(APIMETHODS.DELETE, url, headers)
         .then(resp => resp.json())
         .then(resJson => {
+          console.log(resJson, 'deletenote');
           return resJson;
         })
         .catch(_err => {});
@@ -273,7 +276,7 @@ export const deleteNoteAsync = async noteId => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'DELETE FROM note WHERE id = ?',
+          'DELETE FROM note WHERE note_id = ?',
           [noteId],
           async (innertx, results) => {
             // Check if results is defined and contains rowsAffected

@@ -36,6 +36,7 @@ import {
   ADDEDITNOTE,
   WINDOWWIDTH,
   mappingsMeasurement,
+  notesTagsTypes,
 } from '../../utils/constants';
 import {OriginalandCompressedModal} from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
@@ -120,6 +121,7 @@ const WorkFlowSteps = ({
   wWfId,
   forwardworkflowfun,
 }) => {
+  console.log(item, 'linestepitem');
   const [selectedNoteId2, setSelectedNoteId2] = React.useState(null);
   const [userId, setUserId] = React.useState('');
   const [softRelaodCheck, setSoftRelaodCheck] = React.useState(false);
@@ -259,7 +261,7 @@ const WorkFlowSteps = ({
   };
 
   const PostAttachmentMedia = async (data, type) => {
-    const user = await getUserFromStorageAsync(Strings.EMPID);
+    // const user = await getUserFromStorageAsync(Strings.EMPID);
     const conpanyId = await getUserFromStorageAsync('companyId');
     const fileName = data.uri.split('/').pop();
     const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
@@ -272,12 +274,10 @@ const WorkFlowSteps = ({
       file_type: imageObj.fileType,
       filename: item.workorder_step_id + '_' + imageObj.fileName,
       content: imageObj.base64,
-      technician: JSON.parse(user),
-      customer: route.params.custNo,
-      workorder: sono,
-      equipment: 0,
-      workorder_workflow: item?.work_order_workflow_id,
-      workorder_step: item?.workorder_step_id,
+      work_order_id: sono,
+      reference_id: item?.workorder_step_id,
+      reference_type: notesTagsTypes.work_flow_step,
+      uuid: '',
     };
 
     const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
@@ -768,16 +768,20 @@ const WorkFlowSteps = ({
       newContent,
     );
   };
-
+  console.log(localdbnotes, 'notesworkflowsadd');
   const addNoteForStepSoftReload = async res => {
+    console.log(res, 'line773');
     if (!internetConnection) {
+      console.log(res, 'offlinenote');
       setSelectedNoteId2(res?.id);
     } else {
+      console.log(res, 'onlinenote');
       setSelectedNoteId2(res?.id);
     }
     // Replace the first element of workorder_workflow_step_notes with res
     item.notes.workorder_workflow_step_notes[0] = res;
     // Set localdbnotes to the updated value
+
     setlocaldbnotes(item.notes.workorder_workflow_step_notes);
 
     if (checkStepRules(item, true, replaceWorkflowStep, it)) {

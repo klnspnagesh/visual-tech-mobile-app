@@ -220,6 +220,7 @@ export const getwoAttachmentDetails = async work_order_id => {
           [work_order_id],
           async (innertx, results) => {
             if (results.rows.length > 0) {
+              console.log('sjhxasgxhaGSXHJahgxhABHGSX', results);
               for (let i = 0; i < results.rows.length; i++) {
                 // const content_type_compressed = await ReadFilesFromLocalStorage(
                 //   results.rows.item(i).path_url,
@@ -227,6 +228,7 @@ export const getwoAttachmentDetails = async work_order_id => {
                 // const content_type_original = await ReadFilesFromLocalStorage(
                 //   results.rows.item(i).original_path_url,
                 // );
+
                 if (results.rows.item(i).path_url !== null) {
                   attachmentArray.push({
                     attachment_name: results.rows.item(i).filename,

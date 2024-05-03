@@ -126,6 +126,7 @@ const WorkOrderDetails = ({route, navigation}) => {
 
   const [contactObj, setContactObj] = React.useState({});
   const handleDetailsSelectedNoteId = noteId => {
+    console.log(noteId, 'highlight');
     setSelectedNoteId2(noteId);
   };
   NetInfo.fetch().then(state => {
@@ -173,8 +174,10 @@ const WorkOrderDetails = ({route, navigation}) => {
   };
 
   const handleDeletedNotePush = deletedNoteId => {
+    console.log(deletedNoteId, 'deletedId');
+    console.log(serviceOrderNotes, 'updatednotes');
     setServiceOrderNotes(prevNotes =>
-      prevNotes.filter(note => note.id !== deletedNoteId),
+      prevNotes.filter(note => note.note_id !== deletedNoteId),
     );
   };
 

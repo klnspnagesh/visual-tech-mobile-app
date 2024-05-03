@@ -27,13 +27,15 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
 
   const decisionMaking = async (
     noteId,
-    workOrderWorkflowId,
-    workOrderStepId,
+    referenceId,
+    referenceType,
+    // workOrderWorkflowId,
+    // workOrderStepId,
   ) => {
     let res = await deleteNoteAsync(noteId);
 
     if (res) {
-      props?.removeNoteForStep(noteId, workOrderWorkflowId, workOrderStepId);
+      props?.removeNoteForStep(noteId, referenceId, referenceType);
     }
     props.props(false);
   };

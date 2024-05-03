@@ -31,7 +31,7 @@ export const addWorkflowStepNoteByIdsInLocal = (res, isServerOff) => {
 const executeInsert = (resolve, reject, res, isServerOff, maxId_here) => {
   db.transaction(txnotes => {
     txnotes.executeSql(
-      'INSERT INTO notes (id, notes, workorder_id, technician_id, equipment_id, created_date, title, workflow_id, step_id, workorder_workflow_id, workorder_step_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);',
+      'INSERT INTO note(note_id, notes, work_order_id, technician_id, equipment_id, created_date, title, workflow_id, step_id, workorder_workflow_id, workorder_step_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);',
       [
         maxId_here || res?.id,
         res?.content,
@@ -63,7 +63,7 @@ export const findLocalMaxNoteIdPlusOne = () => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT MAX(id) AS maxId FROM notes',
+        'SELECT MAX(id) AS maxId FROM note',
         [],
         (_tx, result) => {
           const maxNoteId = result.rows.item(0).maxId;
@@ -83,17 +83,21 @@ export const findLocalMaxNoteIdPlusOne = () => {
 
 export const editWorkflowStepNoteByIdsInLocal = async (
   id,
-  workOrderWorkflowId,
-  workOrderStepId,
+  reference_id,
+  reference_type,
+  // workOrderWorkflowId,
+  // workOrderStepId,
   content, // new content to update
 ) => {
+  console.log(id, reference_id, reference_type, content, 'editednotes');
   return new Promise(async (resolve, reject) => {
     try {
       db.transaction(async tx => {
         tx.executeSql(
-          'UPDATE notes SET notes = ? WHERE id = ? AND workorder_workflow_id = ? AND workorder_step_id = ?',
-          [content, id, workOrderWorkflowId, workOrderStepId],
+          'UPDATE note SET notes = ? WHERE note_id = ? AND reference_id = ? AND reference_type = ?',
+          [content, id, reference_id, reference_type],
           async (_tx, results) => {
+            console.log(results, 'edited');
             if (results.rowsAffected > 0) {
               resolve(true);
             } else {
@@ -119,7 +123,7 @@ export const deleteWorkflowNoteInLocal = async (
     try {
       db.transaction(async tx => {
         tx.executeSql(
-          'DELETE FROM notes WHERE workorder_workflow_id = ? and workorder_step_id = ?',
+          'DELETE FROM note WHERE workorder_workflow_id = ? and workorder_step_id = ?',
           [workOrderWorkflowId, workOrderStepId],
           async (_tx, results) => {
             if (results.rowsAffected > 0) {
@@ -153,6 +157,7 @@ export const addWorkFlowNotesAsyncV2 = async (
   refType,
   inpObj,
 ) => {
+  console.log(sono, id, workordStepId, refType, inpObj, 'workflownote');
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     if (!isConnected) {
@@ -225,7 +230,7 @@ export const addWorkFlowNotesAsyncV2 = async (
         .catch(error => {
           throw error;
         });
-
+      console.log(res, 'notesresdata');
       return res;
     }
   } catch (error) {
@@ -234,6 +239,7 @@ export const addWorkFlowNotesAsyncV2 = async (
 };
 
 export const editWONotesAsyncV2 = async (user, sono, noteId, inpObj) => {
+  console.log(user, sono, noteId, inpObj, 'editapiservice');
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     if (!isConnected) {

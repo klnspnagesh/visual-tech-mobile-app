@@ -114,7 +114,7 @@ const NotesItem = ({
         key={item?.id}
         style={[
           WoDetailsStyles.NotesDisplayMainView,
-          selectedNoteId === item?.id && styles.SelectedNote,
+          selectedNoteId === item?.note_id && styles.SelectedNote,
         ]}>
         <TouchableOpacity
           onLongPress={() => handleLongPress(item.id)}
@@ -250,7 +250,7 @@ const NotesItem = ({
         props3={noteDeleteModal}
         when={when}
         owner={item?.owner}
-        noteId={item?.id}
+        noteId={item?.note_id}
         content={item?.notes}
         navigation={navigation}
         params={params}

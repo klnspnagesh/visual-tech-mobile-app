@@ -74,7 +74,7 @@ const AddNoteModal = ({
       workflow_id: res.workflow_id || null,
       workorder_step_id: res.workorder_step_id || null,
       workorder_workflow_id: res.workorder_workflow_id || null,
-      wrk_ord_nbr: res.workorder_id || null, // Assuming 'workorder_id' maps to 'wrk_ord_nbr'
+      wrk_ord_nbr: res.work_order_id || null, // Assuming 'workorder_id' maps to 'wrk_ord_nbr'
     };
   }
   const WorkFlowaddNoteFun = async ItemObj => {
@@ -178,7 +178,7 @@ const AddNoteModal = ({
                 (txnotes, results) => {
                   if (results.rows.length === 0) {
                     txnotes.executeSql(
-                      'INSERT INTO note(local_id,id,wrk_ord_nbr, owner,technician_id, content, title,workorder_workflow_id,workorder_step_id,workflow_id,step_id,date_created) VALUES (?,?,?,?,?, ?, ?, ?, ?,?,?,?)',
+                      'INSERT INTO note(local_id,note_id,wrk_ord_nbr, owner,technician_id, content, title,workorder_workflow_id,workorder_step_id,workflow_id,step_id,date_created) VALUES (?,?,?,?,?, ?, ?, ?, ?,?,?,?)',
                       [
                         server_note_response200?.id,
                         server_note_response200?.id,

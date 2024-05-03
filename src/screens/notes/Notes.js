@@ -65,7 +65,7 @@ const Notes = ({route, navigation}) => {
   };
   const handleDeletedNotePush = deletedNoteId => {
     setNoteList(prevNotes =>
-      prevNotes.filter(note => note.id !== deletedNoteId),
+      prevNotes.filter(note => note.note_id !== deletedNoteId),
     );
   };
   const getWorkOrdersDetails = useCallback(async () => {
