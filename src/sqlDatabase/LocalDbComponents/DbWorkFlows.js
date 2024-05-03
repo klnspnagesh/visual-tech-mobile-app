@@ -4,6 +4,7 @@ import {
   getwoWorkflowSummary,
   getwoWorkflowStepSummary,
 } from '../../services/WorkFlowService';
+import {notesTagsTypes} from '../../utils/constants';
 
 export const insertWorkFlowlistFn = async () => {
   const workflowres = await getSpecificWorkFlowsAsync();
@@ -154,39 +155,39 @@ export const deleteWorkorderWorkflowsData = async work_order_workflow_id => {
     try {
       db.transaction(async tx => {
         tx.executeSql(
-          'DELETE FROM work_order_step WHERE work_order_workflow_id = ?',
-          [work_order_workflow_id],
-          async (_tx, results) => {
+          'DELETE FROM attachment WHERE reference_type = ? AND reference_id IN (SELECT work_order_step_id FROM work_order_step WHERE work_order_workflow_id = ?)',
+          [notesTagsTypes.work_order_step, work_order_workflow_id],
+          async (_tx, attachmentres) => {
+            // Deleting attachments
+            console.log('Deleting attachments', attachmentres);
             _tx.executeSql(
-              'DELETE FROM notes WHERE reference_type = 40 AND reference_id = ?',
+              'DELETE FROM work_order_step WHERE work_order_workflow_id = ?',
               [work_order_workflow_id],
-              async (__steptx, notesres) => {
-                // Deleting records from notes table
+              async (__steptx, results) => {
+                // Deleting work order steps
 
-                _tx.executeSql(
-                  'DELETE FROM attachment WHERE workorder_workflow_id = ?',
-                  [work_order_workflow_id],
-                  async (__attachmenttx, attachmentres) => {
+                // Nested transaction for deleting notes
+                __steptx.executeSql(
+                  'DELETE FROM note WHERE reference_type = ? AND reference_id IN (SELECT work_order_step_id FROM work_order_step WHERE work_order_workflow_id = ?)',
+                  [notesTagsTypes.work_order_step, work_order_workflow_id],
+                  async (___tx, notesres) => {
                     resolve(true); // Resolve with true when all deletions are successful
                   },
-                  (_attachmenttx, attachmenterror) => {
-                    console.error(
-                      'Error deleting attachments',
-                      attachmenterror,
-                    );
-                    reject(false); // Reject with false if there's an error deleting attachments
+                  (___tx, noteserror) => {
+                    console.error('Error deleting notes', noteserror);
+                    reject(false); // Reject with false if there's an error deleting notes
                   },
                 );
               },
-              (_steptx, noteserror) => {
-                console.error('Error deleting notes', noteserror);
-                reject(false); // Reject with false if there's an error deleting notes
+              (__steptx, error) => {
+                console.error('Error deleting steps', error);
+                reject(false); // Reject with false if there's an error deleting steps
               },
             );
           },
-          (_tx, error) => {
-            console.error('Error deleting steps', error);
-            reject(false); // Reject with false if there's an error deleting steps
+          (_tx, attachmenterror) => {
+            console.error('Error deleting attachments', attachmenterror);
+            reject(false); // Reject with false if there's an error deleting attachments
           },
         );
       });
