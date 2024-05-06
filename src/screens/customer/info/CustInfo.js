@@ -19,6 +19,7 @@ import {
   ADDEDITNOTE,
   NOTES,
   STATIC_EMIAL,
+  VC_MIC,
   notesTagsTypes,
 } from '../../../utils/constants';
 import {IconSizes, FontsFamily, FlexProps} from '../../../utils/Values';
@@ -258,7 +259,7 @@ const CustInfo = ({route, navigation, data}) => {
 
   const handleDeletedCustomerNotePush = deletedNoteId => {
     setCustomerNotesData(prevNotes =>
-      prevNotes.filter(note => note.id !== deletedNoteId),
+      prevNotes.filter(note => note.note_id !== deletedNoteId),
     );
   };
 
@@ -694,6 +695,7 @@ const CustInfo = ({route, navigation, data}) => {
                                 route?.params?.custItem?.Customer?.name,
                               action: Strings.WORKORDERNOTE,
                               navFalsey: true,
+                              custnotes: true,
                             },
                             navigation: navigation,
                           });

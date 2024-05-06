@@ -75,6 +75,8 @@ const EquipementUI = ({
   );
   const [addtionalFields, setAdditionalFields] = useState([]);
   const [equipNote, setEquipNote] = useState(equipObject?.note || '');
+  const [InfoViewExpanded, setInfoViewExpanded] = React.useState(true);
+  const [AddfieldsExpanded, setAddfieldsExpanded] = React.useState(true);
 
   const getEquipType = value => {
     return equipement_type.find(item => item.value === value);
@@ -110,6 +112,20 @@ const EquipementUI = ({
 
   const hideDatePickerEW = () => {
     setDatePickerVisibilityEW(false);
+  };
+
+  const funExpand = item => {
+    switch (item) {
+      case 'INFOVIEW':
+        setInfoViewExpanded(!InfoViewExpanded);
+        break;
+      case 'ADDFIELDSVIEW':
+        setAddfieldsExpanded(!AddfieldsExpanded);
+        break;
+
+      default:
+        break;
+    }
   };
 
   const setInputObject = React.useCallback(() => {
@@ -257,7 +273,7 @@ const EquipementUI = ({
       {console.log(addtionalFields, 'addtionalFields')}
       <ScrollView>
         <View pointerEvents={editable === false ? 'none' : 'auto'}>
-          <TouchableOpacity>
+          <TouchableOpacity onPress={() => funExpand('INFOVIEW')}>
             <View style={styles.addViewStyle}>
               <Image
                 source={require('../../assets/Images/Desk_alt_fill.png')}
@@ -266,215 +282,218 @@ const EquipementUI = ({
               <Text style={styles.addTextStyles(fontSize)}>Info</Text>
             </View>
           </TouchableOpacity>
-
-          <View>
-            <View style={EquipmentUiStyles.EquipView}>
+          {InfoViewExpanded === true && (
+            <View>
               <View>
-                <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                  {equipementUI_keys.Equipment_ID}
-                  <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
-                    {' '}
-                    *
-                  </Text>
-                </Text>
-              </View>
+                <View style={EquipmentUiStyles.EquipView}>
+                  <View>
+                    <Text style={EquipmentUiStyles.headingText(fontSize)}>
+                      {equipementUI_keys.Equipment_ID}
+                      <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
+                        {' '}
+                        *
+                      </Text>
+                    </Text>
+                  </View>
 
-              <View style={EquipmentUiStyles.custnameInputView()}>
-                <View style={EquipmentUiStyles.textinputIcon}>
-                  <TextInput
-                    style={EquipmentUiStyles.eqptIdView(fontSize)}
-                    editable={false}
-                    placeholder={equipementUI_keys.EquipID_Placeholder}
-                    value={String(equipID)}
-                    onChangeText={text => setEquipID(text)}
-                  />
-                </View>
-              </View>
-            </View>
-          </View>
-
-          <View>
-            <View style={EquipmentUiStyles.EquipView}>
-              <View>
-                <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                  {equipementUI_keys.Equipment_Type}:
-                  <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
-                    {' '}
-                    *
-                  </Text>
-                </Text>
-              </View>
-              <TouchableOpacity>
-                <Dropdown
-                  style={styles.dropdown(
-                    highlightedFields,
-                    equipementUI_keys.Equipment_Type,
-                  )}
-                  placeholderStyle={styles.placeholderStyle}
-                  selectedTextStyle={styles.selectedTextStyle}
-                  labelField={equipementUI_keys.EquipDropdownlabel}
-                  valueField={equipementUI_keys.EquipDropdownvalue}
-                  iconStyle={styles.iconStyle}
-                  data={equipement_type}
-                  value={equipType}
-                  maxHeight={180}
-                  placeholder={'Select type'}
-                  onChange={handleDropdownChange}
-                  renderItem={renderItemPartNum}
-                />
-              </TouchableOpacity>
-            </View>
-          </View>
-
-          <View>
-            <View style={EquipmentUiStyles.EquipView}>
-              <View>
-                <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                  {equipementUI_keys.Equipment_Loacation}:
-                  <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
-                    {' '}
-                    *
-                  </Text>
-                </Text>
-              </View>
-              <TouchableOpacity>
-                <View
-                  style={EquipmentUiStyles.custnameInputView(
-                    highlightedFields,
-                    equipementUI_keys.Equipment_Loacation,
-                  )}>
-                  <View style={EquipmentUiStyles.textinputIcon}>
-                    <TextInput
-                      style={[EquipmentUiStyles.eqptIdView(fontSize)]}
-                      placeholder={equipementUI_keys.EquipLocation_Placeholder}
-                      value={equipLoc}
-                      onChangeText={text => {
-                        const higlitField = highlightedFields.filter(
-                          item =>
-                            item !== equipementUI_keys.Equipment_Loacation,
-                        );
-                        setHighlightedFields(higlitField);
-                        setEquipLoc(text);
-                      }}
-                    />
+                  <View style={EquipmentUiStyles.custnameInputView()}>
+                    <View style={EquipmentUiStyles.textinputIcon}>
+                      <TextInput
+                        style={EquipmentUiStyles.eqptIdView(fontSize)}
+                        editable={false}
+                        placeholder={equipementUI_keys.EquipID_Placeholder}
+                        value={String(equipID)}
+                        onChangeText={text => setEquipID(text)}
+                      />
+                    </View>
                   </View>
                 </View>
-              </TouchableOpacity>
-            </View>
-          </View>
-
-          <View>
-            <View style={EquipmentUiStyles.EquipView}>
-              <View>
-                <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                  {equipementUI_keys.Equipment_Manufacturer}:
-                  <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
-                    {' '}
-                    *
-                  </Text>
-                </Text>
               </View>
-              <TouchableOpacity>
-                <Dropdown
-                  style={styles.dropdown(
-                    highlightedFields,
-                    equipementUI_keys.Equipment_Manufacturer,
-                  )}
-                  placeholderStyle={styles.placeholderStyle}
-                  selectedTextStyle={styles.selectedTextStyle}
-                  iconStyle={styles.iconStyle}
-                  data={manufacture_type}
-                  maxHeight={180}
-                  labelField={equipementUI_keys.EquipDropdownlabel}
-                  valueField={equipementUI_keys.EquipDropdownvalue}
-                  value={manufactureID}
-                  placeholder={
-                    manufacture_type.find(
-                      type => type.key === equipObject?.manufacturer_id,
-                    )?.value || equipementUI_keys.Manufacturer_Placeholder
-                  }
-                  onChange={item => {
-                    const higlitField = highlightedFields.filter(
-                      it => it !== equipementUI_keys.Equipment_Manufacturer,
-                    );
-                    setHighlightedFields(higlitField);
-                    setManfactureID(item);
-                  }}
-                  renderItem={renderManufactureitem}
-                />
-              </TouchableOpacity>
-            </View>
-          </View>
 
-          <View>
-            <View style={EquipmentUiStyles.EquipView}>
               <View>
-                <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                  {equipementUI_keys.Model_Number}:
-                  <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
-                    {' '}
-                    *
-                  </Text>
-                </Text>
-              </View>
-              <View
-                style={EquipmentUiStyles.custnameInputView(
-                  highlightedFields,
-                  equipementUI_keys.Model_Number,
-                )}>
-                <View style={EquipmentUiStyles.textinputIcon}>
-                  <TextInput
-                    style={[EquipmentUiStyles.eqptIdView(fontSize)]}
-                    placeholder={equipementUI_keys.ModelNumber_Placeholder}
-                    value={String(equipModel)}
-                    onChangeText={text => {
-                      const higlitField = highlightedFields.filter(
-                        it => it !== equipementUI_keys.Model_Number,
-                      );
-                      setHighlightedFields(higlitField);
-                      setEquipModel(text);
-                    }}
-                  />
+                <View style={EquipmentUiStyles.EquipView}>
+                  <View>
+                    <Text style={EquipmentUiStyles.headingText(fontSize)}>
+                      {equipementUI_keys.Equipment_Type}:
+                      <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
+                        {' '}
+                        *
+                      </Text>
+                    </Text>
+                  </View>
+                  <TouchableOpacity>
+                    <Dropdown
+                      style={styles.dropdown(
+                        highlightedFields,
+                        equipementUI_keys.Equipment_Type,
+                      )}
+                      placeholderStyle={styles.placeholderStyle}
+                      selectedTextStyle={styles.selectedTextStyle}
+                      labelField={equipementUI_keys.EquipDropdownlabel}
+                      valueField={equipementUI_keys.EquipDropdownvalue}
+                      iconStyle={styles.iconStyle}
+                      data={equipement_type}
+                      value={equipType}
+                      maxHeight={180}
+                      placeholder={'Select type'}
+                      onChange={handleDropdownChange}
+                      renderItem={renderItemPartNum}
+                    />
+                  </TouchableOpacity>
                 </View>
               </View>
-            </View>
-          </View>
 
-          <View>
-            <View style={EquipmentUiStyles.EquipView}>
               <View>
-                <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                  {equipementUI_keys.Serial_Number}:
-                  <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
-                    {' '}
-                    *
-                  </Text>
-                </Text>
-              </View>
-              <View
-                style={EquipmentUiStyles.custnameInputView(
-                  highlightedFields,
-                  equipementUI_keys.Serial_Number,
-                )}>
-                <View style={EquipmentUiStyles.textinputIcon}>
-                  <TextInput
-                    style={[EquipmentUiStyles.eqptIdView(fontSize)]}
-                    placeholder={equipementUI_keys.SerialNumber_Placeholder}
-                    value={String(equipSeqNo)}
-                    onChangeText={text => {
-                      const higlitField = highlightedFields.filter(
-                        it => it !== equipementUI_keys.Serial_Number,
-                      );
-                      setHighlightedFields(higlitField);
-                      setEquipSeqNo(text);
-                    }}
-                  />
+                <View style={EquipmentUiStyles.EquipView}>
+                  <View>
+                    <Text style={EquipmentUiStyles.headingText(fontSize)}>
+                      {equipementUI_keys.Equipment_Loacation}:
+                      <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
+                        {' '}
+                        *
+                      </Text>
+                    </Text>
+                  </View>
+                  <TouchableOpacity>
+                    <View
+                      style={EquipmentUiStyles.custnameInputView(
+                        highlightedFields,
+                        equipementUI_keys.Equipment_Loacation,
+                      )}>
+                      <View style={EquipmentUiStyles.textinputIcon}>
+                        <TextInput
+                          style={[EquipmentUiStyles.eqptIdView(fontSize)]}
+                          placeholder={
+                            equipementUI_keys.EquipLocation_Placeholder
+                          }
+                          value={equipLoc}
+                          onChangeText={text => {
+                            const higlitField = highlightedFields.filter(
+                              item =>
+                                item !== equipementUI_keys.Equipment_Loacation,
+                            );
+                            setHighlightedFields(higlitField);
+                            setEquipLoc(text);
+                          }}
+                        />
+                      </View>
+                    </View>
+                  </TouchableOpacity>
                 </View>
               </View>
-            </View>
-          </View>
 
-          {/* <View>
+              <View>
+                <View style={EquipmentUiStyles.EquipView}>
+                  <View>
+                    <Text style={EquipmentUiStyles.headingText(fontSize)}>
+                      {equipementUI_keys.Equipment_Manufacturer}:
+                      <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
+                        {' '}
+                        *
+                      </Text>
+                    </Text>
+                  </View>
+                  <TouchableOpacity>
+                    <Dropdown
+                      style={styles.dropdown(
+                        highlightedFields,
+                        equipementUI_keys.Equipment_Manufacturer,
+                      )}
+                      placeholderStyle={styles.placeholderStyle}
+                      selectedTextStyle={styles.selectedTextStyle}
+                      iconStyle={styles.iconStyle}
+                      data={manufacture_type}
+                      maxHeight={180}
+                      labelField={equipementUI_keys.EquipDropdownlabel}
+                      valueField={equipementUI_keys.EquipDropdownvalue}
+                      value={manufactureID}
+                      placeholder={
+                        manufacture_type.find(
+                          type => type.key === equipObject?.manufacturer_id,
+                        )?.value || equipementUI_keys.Manufacturer_Placeholder
+                      }
+                      onChange={item => {
+                        const higlitField = highlightedFields.filter(
+                          it => it !== equipementUI_keys.Equipment_Manufacturer,
+                        );
+                        setHighlightedFields(higlitField);
+                        setManfactureID(item);
+                      }}
+                      renderItem={renderManufactureitem}
+                    />
+                  </TouchableOpacity>
+                </View>
+              </View>
+
+              <View>
+                <View style={EquipmentUiStyles.EquipView}>
+                  <View>
+                    <Text style={EquipmentUiStyles.headingText(fontSize)}>
+                      {equipementUI_keys.Model_Number}:
+                      <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
+                        {' '}
+                        *
+                      </Text>
+                    </Text>
+                  </View>
+                  <View
+                    style={EquipmentUiStyles.custnameInputView(
+                      highlightedFields,
+                      equipementUI_keys.Model_Number,
+                    )}>
+                    <View style={EquipmentUiStyles.textinputIcon}>
+                      <TextInput
+                        style={[EquipmentUiStyles.eqptIdView(fontSize)]}
+                        placeholder={equipementUI_keys.ModelNumber_Placeholder}
+                        value={String(equipModel)}
+                        onChangeText={text => {
+                          const higlitField = highlightedFields.filter(
+                            it => it !== equipementUI_keys.Model_Number,
+                          );
+                          setHighlightedFields(higlitField);
+                          setEquipModel(text);
+                        }}
+                      />
+                    </View>
+                  </View>
+                </View>
+              </View>
+
+              <View>
+                <View style={EquipmentUiStyles.EquipView}>
+                  <View>
+                    <Text style={EquipmentUiStyles.headingText(fontSize)}>
+                      {equipementUI_keys.Serial_Number}:
+                      <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
+                        {' '}
+                        *
+                      </Text>
+                    </Text>
+                  </View>
+                  <View
+                    style={EquipmentUiStyles.custnameInputView(
+                      highlightedFields,
+                      equipementUI_keys.Serial_Number,
+                    )}>
+                    <View style={EquipmentUiStyles.textinputIcon}>
+                      <TextInput
+                        style={[EquipmentUiStyles.eqptIdView(fontSize)]}
+                        placeholder={equipementUI_keys.SerialNumber_Placeholder}
+                        value={String(equipSeqNo)}
+                        onChangeText={text => {
+                          const higlitField = highlightedFields.filter(
+                            it => it !== equipementUI_keys.Serial_Number,
+                          );
+                          setHighlightedFields(higlitField);
+                          setEquipSeqNo(text);
+                        }}
+                      />
+                    </View>
+                  </View>
+                </View>
+              </View>
+
+              {/* <View>
             <View style={EquipmentUiStyles.EquipView}>
               <View>
                 <Text style={EquipmentUiStyles.headingText(fontSize)}>
@@ -524,40 +543,43 @@ const EquipementUI = ({
             </View>
           </View> */}
 
-          <View>
-            <View style={EquipmentUiStyles.EquipView}>
               <View>
-                <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                  {equipementUI_keys.Note}:
-                  <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
-                    {' '}
-                    *
-                  </Text>
-                </Text>
-              </View>
-              <View
-                style={EquipmentUiStyles.custnameInputView(
-                  highlightedFields,
-                  equipementUI_keys.Note,
-                )}>
-                <View style={EquipmentUiStyles.textinputIcon}>
-                  <TextInput
-                    style={[EquipmentUiStyles.eqptIdView(fontSize)]}
-                    placeholder={equipementUI_keys.Note_Placeholder}
-                    value={equipNote}
-                    onChangeText={text => {
-                      const higlitField = highlightedFields.filter(
-                        it => it !== equipementUI_keys.Note,
-                      );
-                      setHighlightedFields(higlitField);
-                      setEquipNote(text);
-                    }}
-                  />
+                <View style={EquipmentUiStyles.EquipView}>
+                  <View>
+                    <Text style={EquipmentUiStyles.headingText(fontSize)}>
+                      {equipementUI_keys.Note}:
+                      <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
+                        {' '}
+                        *
+                      </Text>
+                    </Text>
+                  </View>
+                  <View
+                    style={EquipmentUiStyles.custnameInputView(
+                      highlightedFields,
+                      equipementUI_keys.Note,
+                    )}>
+                    <View style={EquipmentUiStyles.textinputIcon}>
+                      <TextInput
+                        style={[EquipmentUiStyles.eqptIdView(fontSize)]}
+                        placeholder={equipementUI_keys.Note_Placeholder}
+                        value={equipNote}
+                        onChangeText={text => {
+                          const higlitField = highlightedFields.filter(
+                            it => it !== equipementUI_keys.Note,
+                          );
+                          setHighlightedFields(higlitField);
+                          setEquipNote(text);
+                        }}
+                      />
+                    </View>
+                  </View>
                 </View>
               </View>
             </View>
-          </View>
-          <TouchableOpacity>
+          )}
+
+          <TouchableOpacity onPress={() => funExpand('ADDFIELDSVIEW')}>
             <View style={styles.addViewStyle}>
               <Image
                 source={require('../../assets/Images/Left_Icon.png')}
@@ -568,12 +590,14 @@ const EquipementUI = ({
               </Text>
             </View>
           </TouchableOpacity>
-          <FlatList
-            data={addtionalFields}
-            initialNumToRender={addtionalFields.length}
-            keyExtractor={item => item?.field_id}
-            renderItem={renderItemFun}
-          />
+          {AddfieldsExpanded === true && (
+            <FlatList
+              data={addtionalFields}
+              initialNumToRender={addtionalFields.length}
+              keyExtractor={item => item?.field_id}
+              renderItem={renderItemFun}
+            />
+          )}
           <View style={EquipmentInfoStyles.buttonSubView} />
         </View>
       </ScrollView>

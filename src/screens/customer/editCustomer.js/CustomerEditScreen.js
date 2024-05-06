@@ -441,13 +441,13 @@ const CustomerEditScreen = ({route, navigation}) => {
             renderItem={renderItemFun}
           />
 
-          <AdditionalFields
+          {/* <AdditionalFields
             additionalFields={addtionalFields}
             setAdditionalFields={() => setAdditionalFields(!addtionalFields)}
             navigation={navigation}
             funExpand={funExpand}
             additionalFieldsRes={custAdditionalFields}
-          />
+          /> */}
           <View style={EquipmentInfoStyles.buttonSubView} />
         </View>
       </ScrollView>
