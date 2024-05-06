@@ -767,7 +767,7 @@ const CustInfo = ({route, navigation, data}) => {
                         action={false}
                         // refresh={isFocused}
                         // selectedNoteId={selectedNoteId2}
-                        // id={id}
+                        // id={item.note_id}
                         when={handleDeletedCustomerNotePush}
                         isDetailsNotes={true}
                         isCustomerName={true}

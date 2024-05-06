@@ -44,7 +44,6 @@ const ColorModal = ({
   workorderworkflowId,
   onNewTagPushWorkFlow,
 }) => {
-  console.log('ColorModalColorModal', serviceId, workorderworkflowId);
   const [ColorPickerModalVisible, setColorPickerModalVisible] =
     React.useState(false);
   const [oldColor, setOldColor] = React.useState(Colors.gray_7);

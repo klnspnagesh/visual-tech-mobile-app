@@ -121,7 +121,6 @@ const WorkFlowSteps = ({
   wWfId,
   forwardworkflowfun,
 }) => {
-  console.log(item, 'linestepitem');
   const [selectedNoteId2, setSelectedNoteId2] = React.useState(null);
   const [userId, setUserId] = React.useState('');
   const [softRelaodCheck, setSoftRelaodCheck] = React.useState(false);
@@ -226,6 +225,7 @@ const WorkFlowSteps = ({
     localfileattachmentsoriginal,
     conpanyId,
   ) => {
+    console.log('executeInBackgroundexecuteInBackground', inpObj);
     try {
       let localAttachFun = await insertattachmentlistFn(
         item,
@@ -262,6 +262,7 @@ const WorkFlowSteps = ({
 
   const PostAttachmentMedia = async (data, type) => {
     // const user = await getUserFromStorageAsync(Strings.EMPID);
+    console.log('Lockeractions on screen data, type', data, type);
     const conpanyId = await getUserFromStorageAsync('companyId');
     const fileName = data.uri.split('/').pop();
     const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
@@ -276,7 +277,7 @@ const WorkFlowSteps = ({
       content: imageObj.base64,
       work_order_id: sono,
       reference_id: item?.workorder_step_id,
-      reference_type: notesTagsTypes.work_flow_step,
+      reference_type: notesTagsTypes.work_order_step,
       uuid: '',
     };
 
@@ -308,12 +309,15 @@ const WorkFlowSteps = ({
   };
 
   const takePicture = async function (camera) {
+    console.log('takePicturetakePicture', camera);
     // setLoading(true);
     const options = {quality: 0.1, base64: true};
     const data = await camera.takePictureAsync(options);
     // const metaDataaa = await RNFetchBlob.fs.stat(data.uri);
     //  let metaDataaa = await getImageMetaData(data.uri);
+    console.log('takePicturetakePicture data', data);
     const base64Compressed = await compressImagefun(data.uri);
+
     const reqBody = {
       ...data,
       base64Original: data.base64,
@@ -322,10 +326,7 @@ const WorkFlowSteps = ({
     };
     const res = await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
 
-    // if (res) {
-
-    //   // setLoading(false);
-    // }
+    console.log('Lockeractions on screen', 'requestbody', reqBody, res);
   };
 
   const Submit = async camera => {
@@ -480,6 +481,7 @@ const WorkFlowSteps = ({
     localfileattachmentsoriginal,
     conpanyId,
   ) => {
+    console.log('handlenoteImageFunhandlenoteImageFun');
     item?.attachment_list?.push(img);
     setWorkOrderAttachments(item?.attachment_list);
     item.resallowAttachment = true;
@@ -494,7 +496,7 @@ const WorkFlowSteps = ({
       conpanyId,
     );
 
-    // setcameraModalVisible(false);
+    setcameraModalVisible(false);
   };
 
   function chunkArray(arr, size) {
@@ -741,41 +743,27 @@ const WorkFlowSteps = ({
 
   const editNoteForStepSoftReload = async (
     noteId,
-    WorkOrderWorkflowId,
-    workOrderStepId,
+    reference_id,
+    reference_type,
     newContent,
   ) => {
-    setSelectedNoteId2(noteId);
-    const updatedNotes = item.notes.workorder_workflow_step_notes.map(note => {
-      if (
-        note.workorder_workflow_id === WorkOrderWorkflowId &&
-        note.workorder_step_id === workOrderStepId
-      ) {
-        return {
-          ...note,
-          content: newContent,
-        };
-      }
-      return note;
-    });
+    item.notes.workorder_workflow_step_notes =
+      item.notes.workorder_workflow_step_notes[0].notes = newContent;
 
-    item.notes.workorder_workflow_step_notes = updatedNotes;
-    setlocaldbnotes(updatedNotes);
     await updateNoteByIdsInLocal(
       noteId,
-      WorkOrderWorkflowId,
-      workOrderStepId,
+      reference_id,
+      reference_type,
       newContent,
     );
+    setSelectedNoteId2(noteId);
+    setlocaldbnotes(updatedNotes);
   };
-  console.log(localdbnotes, 'notesworkflowsadd');
+
   const addNoteForStepSoftReload = async res => {
-    console.log(res, 'line773');
     if (!internetConnection) {
-      console.log(res, 'offlinenote');
       setSelectedNoteId2(res?.id);
     } else {
-      console.log(res, 'onlinenote');
       setSelectedNoteId2(res?.id);
     }
     // Replace the first element of workorder_workflow_step_notes with res

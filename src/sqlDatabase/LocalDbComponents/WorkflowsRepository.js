@@ -1,3 +1,4 @@
+import {Alert} from 'react-native';
 import {equipement_type, notesTagsTypes} from '../../utils/constants';
 import db from '../SqliteMainDb';
 
@@ -111,17 +112,16 @@ export const deleteWorkflowNoteByIdsInLocal = async (
 
 export const updateNoteByIdsInLocal = async (
   noteId,
-  workOrderWorkflowId,
-  workOrderStepId,
+  reference_id,
+  reference_type,
   content, // new content to update
 ) => {
-  console.log(noteId, workOrderStepId, content, 'alltypeees');
   return new Promise(async (resolve, reject) => {
     try {
       db.transaction(async tx => {
         tx.executeSql(
           'UPDATE note SET notes = ? WHERE note_id = ? AND reference_type = ? AND reference_id = ?',
-          [content, noteId, notesTagsTypes.work_flow_step, workOrderStepId],
+          [content, noteId, reference_type, reference_id],
           async (_tx, results) => {
             if (results.rowsAffected > 0) {
               resolve(true);
@@ -141,14 +141,11 @@ export const updateNoteByIdsInLocal = async (
 };
 
 export const addNoteByIdsInLocal = async res => {
-  console.log(res, 'addNoteByIdsInLocal');
   return new Promise(async (resolve, reject) => {
     try {
       db.transaction(async txnotes => {
-        // "CREATE TABLE IF NOT EXISTS note(note_id INT primary key,work_order_id INT,type VARCHAR(200),notes text,created_by INT,modified_by INT,created_date TEXT,modified_date TEXT,title VARCHAR(20),reference_type INT,reference_id INT,transaction_id INT,uuid_id VARCHAR(200));",
         txnotes.executeSql(
           'INSERT INTO note(note_id,work_order_id,type,notes,title,reference_type,reference_id,transaction_id,uuid_id) VALUES (?,?,?,?,?,?,?,?,?)',
-          // 'INSERT INTO note(note_id, notes, workorder_id, technician_id, equipment_id, created_date, title, workflow_id, step_id, workorder_workflow_id, workorder_step_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);',
 
           [
             res?.id,
@@ -441,3 +438,54 @@ export function editNotesByWorkOrderWorkflowIdAtWorkflowLevel(
     );
   });
 }
+export const insertAttachmentIfNeeded = async attachment => {
+  return new Promise((resolve, reject) => {
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          `
+            INSERT INTO attachment 
+            (work_order_id, path_url, original_path_url, type, filename, file_type, created_by, modified_by, created_date, modified_date, reference_type, reference_id, uuid_id)
+            SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+            WHERE NOT EXISTS (
+              SELECT 1 FROM attachment 
+              WHERE work_order_id = ? 
+              AND reference_id = ? 
+              AND reference_type = ? 
+              AND filename = ?
+            )
+          `,
+          [
+            attachment.work_order_id,
+            attachment.file_path,
+            attachment.original_file_path,
+            attachment.file_type,
+            attachment.filename,
+            attachment.file_type,
+            attachment.created_by,
+            attachment.modified_by,
+            attachment.created_date,
+            attachment.modified_date,
+            attachment.reference_type,
+            attachment.reference_id,
+            attachment.uuid,
+            attachment.work_order_id,
+            attachment.reference_id,
+            attachment.reference_type,
+            attachment.filename,
+          ],
+          (_, resultSetInsert) => {
+            if (resultSetInsert.rowsAffected > 0) {
+              resolve(true);
+            } else {
+              resolve(false);
+            }
+          },
+          (_, errorInsert) => reject(errorInsert),
+        );
+      },
+      error => reject(error),
+      () => {},
+    );
+  });
+};

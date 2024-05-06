@@ -183,7 +183,6 @@ export const offlinenote = async (
 };
 
 export const editWONotesAsync = async (user, sono, noteId, inpObj) => {
-  console.log(user, sono, noteId, inpObj, 'editparams');
   try {
     // Online call
     const network = await InternetConnectionCheck();
@@ -221,7 +220,6 @@ export const editWONotesAsync = async (user, sono, noteId, inpObj) => {
         workorder_step_id: 0,
       },
     ];
-    console.log(InputNoteitem, 'lineinputitem');
     const res = await upDateNotes(InputNoteitem);
 
     const response = {
@@ -248,7 +246,6 @@ export const editWONotesAsync = async (user, sono, noteId, inpObj) => {
 // Import your internet connection library
 
 export const deleteNoteAsync = async noteId => {
-  console.log(noteId, 'noteIddelete');
   try {
     // Check for internet connection
     const isConnected = await InternetConnectionCheck(); // Replace checkInternetConnection with the approprisate function from your library
@@ -261,14 +258,12 @@ export const deleteNoteAsync = async noteId => {
         Authorization: `Bearer ${token}`,
       };
       const url = DEV_NINEPACK_URL + `/technician/notes/${noteId}`;
-
       await RNFetchBlob.config({
         trusty: true,
       })
         .fetch(APIMETHODS.DELETE, url, headers)
         .then(resp => resp.json())
         .then(resJson => {
-          console.log(resJson, 'deletenote');
           return resJson;
         })
         .catch(_err => {});

@@ -83,7 +83,7 @@ const AddEditNote = ({navigation, route}) => {
     isWorkflowsAdd,
     when,
   } = route.params;
-  console.log(item, 'lineparamsiem');
+
   const [NoteshistoryModal, setNoteshistoryModal] = React.useState(false);
   const [noteDeleteModal, setNoteDeleteModal] = React.useState(false);
   const [discription, setDiscription] = useState('');
@@ -167,7 +167,7 @@ const AddEditNote = ({navigation, route}) => {
           );
 
           const {data} = response;
-          console.log(response, 'notesresponse');
+
           res = {
             data: {
               // "id": 5,
@@ -215,7 +215,7 @@ const AddEditNote = ({navigation, route}) => {
             };
 
             res = await editWONotesAsync(user, sono, item.note_id, requestBody);
-            console.log(res, 'editres');
+
             if (route.params?.postEditGoBack) {
               navigation.goBack();
             }
@@ -359,17 +359,14 @@ const AddEditNote = ({navigation, route}) => {
         navigation.goBack();
       } else {
         const res = await addWorkFlowNotesAsyncV2(
-          item?.note_id,
-          0, //equipmentid
-          user, //technician
           sono,
           // item?.workorder_workflow_id,
+          item?.note_id,
           item?.reference_id,
-          0, //workflowid
-          custNo,
-          companyId, //company
+          notesTagsTypes.work_order_step, //company
           requestBody,
         );
+
         if (res.success) {
           // await updateNoteByIdsInLocal(
           //   item.id,
@@ -377,13 +374,14 @@ const AddEditNote = ({navigation, route}) => {
           //   item.workorder_step_id,
           //   discription,
           // );
-          console.log(res, 'lineres');
+
           route.params.editNoteForStepSoftReload(
             item.note_id,
             item.reference_id,
             item.reference_type,
             discription,
           );
+
           navigation.goBack();
         }
       }
@@ -393,7 +391,6 @@ const AddEditNote = ({navigation, route}) => {
   };
 
   const forWorkflowAddNote = async () => {
-    console.log('forWorkflowAddNote 1 routeprops', route?.params);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const name = await getUserFromStorageAsync(EMP_NAME);
     const companyId = await getUserFromStorageAsync(Strings.COMPANYID2);
@@ -437,12 +434,11 @@ const AddEditNote = ({navigation, route}) => {
             route?.params?.i?.work_order_workflow_id || null,
           wrk_ord_nbr: sono || null,
         };
-        console.log(responseBody, 'line434');
+
         addWorkflowStepNoteByIdsInLocal(responseBody, internetConnection);
         route.params.addNoteForStepSoftReload(responseBody);
         navigation.goBack();
       } else {
-        // "CREATE TABLE IF NOT EXISTS note(note_id INT primary key,work_order_id INT,type VARCHAR(200),notes text,created_by INT,modified_by INT,created_date TEXT,modified_date TEXT,title VARCHAR(20),reference_type INT,reference_id INT,transaction_id INT,uuid_id VARCHAR(200));",
         const res = await addWorkFlowNotesAsyncV2(
           sono,
           0,
@@ -451,14 +447,12 @@ const AddEditNote = ({navigation, route}) => {
           // user, //technician
           // sono,
           // route?.params?.i?.work_order_workflow_id,
-          notesTagsTypes.work_flow_step,
+          notesTagsTypes.work_order_step,
           // 0, //workflowid
           // custNo,
           // companyId, //company
           requestBody,
         );
-
-        console.log('forWorkflowAddNote 2 addWorkFlowNotesAsyncV2', res);
 
         if (res?.success) {
           let target = mapNotesOnlineToOffline(res?.data);
@@ -474,7 +468,6 @@ const AddEditNote = ({navigation, route}) => {
   };
 
   function mapNotesOnlineToOffline(res) {
-    console.log(res, 'mapNotesOnlineToOffline');
     return {
       content: res.notes || '', // Map 'notes' to 'content'
       date_created: res.created_date || null, // Add 'date_created'
