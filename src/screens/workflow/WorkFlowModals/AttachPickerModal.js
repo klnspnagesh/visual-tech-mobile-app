@@ -11,7 +11,7 @@ import {
   IconNames,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
-import {WINDOWWIDTH} from '../../../utils/constants';
+import {WINDOWWIDTH, notesTagsTypes} from '../../../utils/constants';
 import Strings from '../../../utils/Strings';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
@@ -144,20 +144,33 @@ const AttachPickerModal = ({
     //   companyId,
     // );
 
+    // const inpObj = {
+    //   file_type: item?.type,
+    //   filename: selectedStep.workorder_step_id + '_' + item.name,
+    //   content: base64Content?.base64 ? base64Content?.base64 : base64Content,
+    //   technician: JSON.parse(user),
+    //   customer: custNo,
+    //   workorder: sono,
+    //   equipment: 0,
+    //   workorder_workflow: selectedStep?.work_order_workflow_id,
+    //   workorder_step: selectedStep?.workorder_step_id,
+    //   content_original: base64Content_original?.base64_original
+    //     ? base64Content_original?.base64_original
+    //     : '',
+    // };
     const inpObj = {
       file_type: item?.type,
       filename: selectedStep.workorder_step_id + '_' + item.name,
       content: base64Content?.base64 ? base64Content?.base64 : base64Content,
-      technician: JSON.parse(user),
-      customer: custNo,
-      workorder: sono,
-      equipment: 0,
-      workorder_workflow: selectedStep?.work_order_workflow_id,
-      workorder_step: selectedStep?.workorder_step_id,
+      work_order_id: sono,
+      reference_id: selectedStep?.workorder_step_id,
+      reference_type: notesTagsTypes.work_order_step,
+      uuid: '',
       content_original: base64Content_original?.base64_original
         ? base64Content_original?.base64_original
         : '',
     };
+
     let img = {
       thumbnail: `data:${inpObj.file_type};base64,${inpObj.content}`,
       thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content_original}`,
