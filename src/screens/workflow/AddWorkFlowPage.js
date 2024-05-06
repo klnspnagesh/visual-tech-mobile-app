@@ -131,7 +131,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         ]);
 
         const isAttachContent = notesCount > 0 || attachmentsCount > 0;
-
         return {
           label,
           work_order_workflow_id,

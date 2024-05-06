@@ -32,7 +32,7 @@ const fetchSingeResultSet = request => {
 
             if (referenceType === 'WORKFLOW') {
               query =
-                'SELECT wow.work_order_id, wow.label, wow.notes, wo.customer_id,wo.status,wo.interface_number, c.name AS customer_name FROM work_order_workflow wow LEFT JOIN work_order wo ON wow.work_order_id = wo.work_order_id LEFT JOIN customer c ON wo.customer_id = c.customer_id WHERE wow.work_order_workflow_id = ?';
+                'SELECT wow.work_order_id, wow.label_workflow, wow.notes, wo.customer_id,wo.status,wo.interface_number, c.name AS customer_name FROM work_order_workflow wow LEFT JOIN work_order wo ON wow.work_order_id = wo.work_order_id LEFT JOIN customer c ON wo.customer_id = c.customer_id WHERE wow.work_order_workflow_id = ?';
             } else if (referenceType === 'EQUIPMENT') {
               query = `
                 SELECT equipment_type, model_number, serial_number
@@ -72,7 +72,7 @@ const fetchSingeResultSet = request => {
                     response.status = rowItem.status;
                     response.type = 'WORKORDER';
                   } else if (referenceType === 'WORKFLOW') {
-                    response.label = rowItem.label;
+                    response.label = rowItem.label_workflow;
                     response.desc = rowItem.notes;
                     response.work_order_id = rowItem.work_order_id;
                     response.customer_id = rowItem.customer_id;
@@ -93,7 +93,7 @@ const fetchSingeResultSet = request => {
                     response.type = 'CUSTOMER';
                   }
                   results.push(response);
-
+                  console.log(response, '96line');
                   innerResolve();
                 } else {
                   results.push(null);
