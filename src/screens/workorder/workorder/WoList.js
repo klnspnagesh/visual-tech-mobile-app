@@ -665,7 +665,7 @@ const WoList = ({item, params, navigation}) => {
         // Phone={custPhone}
         // latitude={latitude}
         // longitude={longitude}
-        custItem={item}
+        customerItem={item}
         // params={DYNAMICHEADER}
       />
       <DeleteTagModal

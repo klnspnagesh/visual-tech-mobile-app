@@ -54,6 +54,7 @@ const DynamicHeader = ({
   handleWoStatusFun,
   EsLintIssue,
 }) => {
+  console.log(route, 'dynamic');
   const {fontSize, iconSize} = useFontSize();
   const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(route?.jobStatus);
@@ -255,7 +256,11 @@ const DynamicHeader = ({
               onPress={() => {
                 navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
                   screen: 'INFO_CUSTOMER',
-                  custItem: route?.woObject,
+                  custItem: route?.custNo,
+                  wonum: route.sono,
+                  status: route.jobStatus,
+                  interfacenumber: route.interfacenumber,
+
                   // setCustName(route?.Customer?.name),
                   //    setCustDesc(route?.Customer?.description)
                   //    setcustPhone(route?.Customer?.phone)
