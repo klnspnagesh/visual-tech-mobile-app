@@ -505,10 +505,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         );
 
         if (response?.success) {
-          let isTrue = await deleteWorkorderWorkflowBasedOnId(
-            work_order_workflow_id,
-          );
-          isTrue && deleteWorkorderWorkflowsData(work_order_workflow_id);
+          deleteWorkorderWorkflowsData(work_order_workflow_id);
+          await deleteWorkorderWorkflowBasedOnId(work_order_workflow_id);
         }
       } catch (error) {}
     },

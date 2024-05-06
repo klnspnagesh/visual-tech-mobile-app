@@ -28,6 +28,7 @@ import NetInfo from '@react-native-community/netinfo';
 const Close = '../../../assets/Images/CloseOverlay.png';
 
 const RequiredStepsExistModal = ({...props}) => {
+  console.log('RequiredStepsExistModal props', props);
   const [internetConnection, setinternetConnection] = React.useState(true);
   NetInfo.fetch().then(state => {
     setinternetConnection(!state.isConnected);

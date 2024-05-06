@@ -9,6 +9,7 @@ export const checkStepRules = (
   wWfId,
   softRelaodCheck,
 ) => {
+  console.log('checkStepRulesitem', item);
   if (
     item.step_required &&
     (item.note_required
