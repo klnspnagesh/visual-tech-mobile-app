@@ -1,5 +1,12 @@
 import React, {useEffect, useState, useCallback} from 'react';
-import {View, FlatList, Text, TouchableOpacity, StyleSheet} from 'react-native';
+import {
+  View,
+  FlatList,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  Alert,
+} from 'react-native';
 import Strings from '../../utils/Strings';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
@@ -38,6 +45,7 @@ const Notes = ({route, navigation}) => {
     selectedNoteId,
     action,
     EsLintIssue,
+    custnotes,
   } = route.params;
   const [WoData, setWoData] = useState(null);
   const isFocused = useIsFocused();
@@ -143,7 +151,9 @@ const Notes = ({route, navigation}) => {
   useEffect(() => {
     setNotesSearchModalVisible(false);
     // if (!initialLoad || route?.params?.flag) {
+
     getWorkOrdersDetails();
+
     // setInitialLoad(true);
     // }
 

@@ -386,6 +386,7 @@ const EquipmentInfo = ({route, navigation}) => {
             </TouchableOpacity>
             <FlatList
               data={additionalFields}
+              initialNumToRender={additionalFields.length}
               keyExtractor={item => item?.field_id}
               renderItem={renderItemFun}
             />

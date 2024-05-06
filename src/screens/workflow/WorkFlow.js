@@ -54,6 +54,7 @@ import woresponse, {
   woresponseNonComplited,
 } from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import {
+  checkStepCompletion,
   countByServiceOrderId,
   fetchBasicWorkflowIds,
   getRequiredCompletedWorkflowStepsCount,
@@ -256,7 +257,7 @@ const WorkFlow = ({
 
   //   fetchData();
   // }, []);
-
+  console.log('LoggerrrrrrrCheck', workflows);
   const toggleIconExpand = async item => {
     let data = [...expandedLabel];
 
@@ -403,6 +404,8 @@ const WorkFlow = ({
         false,
         false,
       );
+
+      console.log('IsAllStepsAreCompletedOrNot', checkStepCompletion(sono));
 
       setNonRequiredCount(getNonRequiredCount);
     }
@@ -564,6 +567,10 @@ const WorkFlow = ({
   // }, [sono]);
 
   function areAllRequiredStepsCompleted(workflow) {
+    workflow.Workflows_steps.map(step => {
+      console.log('LoggerrcheckStepRules', checkStepRules(step));
+    });
+    // Alert.alert('Workflow Level ChecBox');
     return workflow.Workflows_steps.every(
       step => !step.step_required || checkStepRules(step),
     );
@@ -582,6 +589,8 @@ const WorkFlow = ({
   };
 
   function areAllCompeted(workflow) {
+    console.log('areAllCompetedareAllCompeted workflow return', workflow);
+    console.log('areAllCompetedareAllCompeted softRefersh', softRefersh);
     if (softRefersh) {
       return (
         workflow.Workflows_steps.filter(step => step?.step_complete === 1)
@@ -772,6 +781,11 @@ const WorkFlow = ({
                               setIsReqWWID(it.work_order_workflow_id);
                               setIsAllRequiredStepsAreDone(
                                 areAllRequiredStepsCompleted(it),
+                              );
+                              console.log(
+                                'setIsAllRequiredStepsAreDonesetIsAllRequiredStepsAreDone count',
+                                areAllRequiredStepsCompleted(it),
+                                it,
                               );
                               setIsAllNonRequiredStepsAreDone(
                                 areAllNonRequiredStepsCompleted(it),

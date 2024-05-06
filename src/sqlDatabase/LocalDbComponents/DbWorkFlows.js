@@ -165,11 +165,10 @@ export const deleteWorkorderWorkflowsData = async work_order_workflow_id => {
               [work_order_workflow_id],
               async (__steptx, results) => {
                 // Deleting work order steps
-
-                // Nested transaction for deleting notes
-                __steptx.executeSql(
-                  'DELETE FROM note WHERE reference_type = ? AND reference_id IN (SELECT work_order_step_id FROM work_order_step WHERE work_order_workflow_id = ?)',
-                  [notesTagsTypes.work_order_step, work_order_workflow_id],
+                console.log('afterstepsdelete', results);
+                _tx.executeSql(
+                  'DELETE FROM notes WHERE reference_type = 40 AND reference_id = ?',
+                  [work_order_workflow_id],
                   async (___tx, notesres) => {
                     resolve(true); // Resolve with true when all deletions are successful
                   },
