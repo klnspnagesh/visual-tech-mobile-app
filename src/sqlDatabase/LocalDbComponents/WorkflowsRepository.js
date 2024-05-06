@@ -177,26 +177,25 @@ export const addNoteByIdsInLocal = async res => {
 };
 
 //To find attach content faster
-export const getNotesCountBasedOnWorkOrderWorkflowId =
+export const getNoteCountBasedOnWorkOrderWorkflowId =
   async work_order_workflow_id => {
-    return new Promise((resolve, reject) => {
-      db.transaction(async tx => {
-        try {
-          const results = await new Promise((innerResolve, innerReject) => {
-            tx.executeSql(
-              'SELECT COUNT(*) AS count FROM notes WHERE workorder_workflow_id = ?',
-              [work_order_workflow_id],
-              (_, resultSet) => innerResolve(resultSet),
-              (_, error) => innerReject(error),
-            );
-          });
-          const count = results.rows.item(0).count;
-          resolve(count);
-        } catch (error) {
-          reject(error);
-        }
+    try {
+      const count = await new Promise((resolve, reject) => {
+        db.transaction(tx => {
+          tx.executeSql(
+            'SELECT COUNT(*) AS count FROM note AS att INNER JOIN work_order_step AS step ON att.reference_id = step.work_order_step_id WHERE att.reference_type = ? AND step.work_order_workflow_id = ?',
+            [notesTagsTypes.work_order_step, work_order_workflow_id],
+            (_, resultSet) => resolve(resultSet.rows.item(0).count),
+
+            (_, error) => reject(error),
+          );
+        });
       });
-    });
+      console.log('getAttachmentsCountBasedOnWorkOrderWorkflowId', count);
+      return count;
+    } catch (error) {
+      throw error;
+    }
   };
 
 export const getAttachmentsCountBasedOnWorkOrderWorkflowId =
@@ -205,13 +204,15 @@ export const getAttachmentsCountBasedOnWorkOrderWorkflowId =
       const count = await new Promise((resolve, reject) => {
         db.transaction(tx => {
           tx.executeSql(
-            'SELECT COUNT(*) AS count FROM attachment WHERE workorder_workflow_id = ?',
-            [work_order_workflow_id],
+            'SELECT COUNT(*) AS count FROM attachment AS att INNER JOIN work_order_step AS step ON att.reference_id = step.work_order_step_id WHERE att.reference_type = ? AND step.work_order_workflow_id = ?',
+            [notesTagsTypes.work_order_step, work_order_workflow_id],
             (_, resultSet) => resolve(resultSet.rows.item(0).count),
+
             (_, error) => reject(error),
           );
         });
       });
+      console.log('getAttachmentsCountBasedOnWorkOrderWorkflowId', count);
       return count;
     } catch (error) {
       throw error;

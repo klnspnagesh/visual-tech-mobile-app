@@ -43,6 +43,9 @@ import {
   editNotesByWorkOrderWorkflowIdAtWorkflowLevel,
   fetchBasicWorkflowsInfoByServiceOrderId,
   getAttachmentsCountBasedOnWorkOrderWorkflowId,
+  getAttachmentsCountBasedOnWorkOrderWorkflowId2,
+  getNoteCountBasedOnWorkOrderWorkflowId,
+  getNotesCountBasedOnWorkOrderStepId,
   getNotesCountBasedOnWorkOrderWorkflowId,
   insertAndStepForWorkflow,
 } from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
@@ -122,12 +125,12 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     return await Promise.all(
       previousSeleceted.map(async item => {
         const {label, work_order_workflow_id, notes, workflow_id} = item;
-        // const [notesCount, attachmentsCount] = await Promise.all([
-        //   getNotesCountBasedOnWorkOrderWorkflowId(work_order_workflow_id),
-        //   getAttachmentsCountBasedOnWorkOrderWorkflowId(work_order_workflow_id),
-        // ]);
+        const [notesCount, attachmentsCount] = await Promise.all([
+          getNoteCountBasedOnWorkOrderWorkflowId(work_order_workflow_id),
+          getAttachmentsCountBasedOnWorkOrderWorkflowId(work_order_workflow_id),
+        ]);
 
-        const isAttachContent = false;
+        const isAttachContent = notesCount > 0 || attachmentsCount > 0;
 
         return {
           label,
