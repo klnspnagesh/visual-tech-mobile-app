@@ -728,7 +728,7 @@ const WorkFlowSteps = ({
     const updatedNotes = item?.notes?.workorder_workflow_step_notes.filter(
       note =>
         !(
-          note.id === noteId &&
+          note.note_id === noteId &&
           note.workorder_workflow_id === WorkOrderWorkflowId &&
           note.workorder_step_id === workOrderStepId
         ),
@@ -898,8 +898,7 @@ const WorkFlowSteps = ({
                             to: ADDEDITNOTE,
                             params: {
                               ...route.params,
-                              item: item?.notes
-                                ?.workorder_workflow_step_notes[0],
+                              item: localdbnotes,
                               flag: false, // Add flag: true to params
                               isDetailsNotes: false,
                               navigateTwoStop: true,
