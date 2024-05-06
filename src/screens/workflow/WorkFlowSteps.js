@@ -757,7 +757,6 @@ const WorkFlowSteps = ({
       newContent,
     );
     setSelectedNoteId2(noteId);
-    setlocaldbnotes(updatedNotes);
   };
 
   const addNoteForStepSoftReload = async res => {

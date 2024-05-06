@@ -249,7 +249,7 @@ export const updateAllStepCompleteAsOne = async work_order_workflow_id => {
     db.transaction(
       tx => {
         tx.executeSql(
-          'UPDATE work_order_step SET step_complete = 1 WHERE workorder_workflow_id = ?',
+          'UPDATE work_order_step SET step_complete = 1 WHERE work_order_workflow_id = ?',
           [work_order_workflow_id],
           (_, resultSet) => {
             resolve(resultSet.rowsAffected > 0);
@@ -268,7 +268,7 @@ export const getWorkOrderStepsBasedOnWorkflowId2 =
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM work_order_step WHERE workorder_workflow_id = ?',
+          'SELECT * FROM work_order_step WHERE work_order_workflow_id = ?',
           [work_order_workflow_id],
           (_, resultSet) => {
             const workOrderSteps = resultSet.rows.raw();
@@ -375,7 +375,7 @@ export const getRequiredCompletedWorkflowStepsCount = (
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {
       tx.executeSql(
-        'SELECT COUNT(*) AS count FROM work_order_step wostep INNER JOIN workflow_step step ON wostep.step_id = step.step_id WHERE wostep.work_order_id=? AND wostep.step_complete=? AND step.step_required=?',
+        'SELECT COUNT(*) AS count FROM work_order_step wostep INNER JOIN workflow_step step ON wostep.step_id = step.step_id INNER JOIN work_order_workflow woflow ON woflow.work_order_workflow_id=wostep.work_order_workflow_id WHERE  wostep.work_order_id=? AND wostep.step_complete=? AND step.step_required=?',
         [sono, step_complete, step_required], // Assuming 0 represents incomplete step
         (_tx, RES) => {
           const count = RES.rows.item(0).count;
@@ -403,7 +403,6 @@ export const getRequiredNonCompletedWorkflowStepsCount = (
         [sono, work_order_workflow_id, stepChoice, steprequired],
         (_tx, RES) => {
           const count = RES.rows.item(0).count;
-
           resolve(count); // Resolve the promise with the count
         },
         (_tx, error) => {
@@ -487,5 +486,44 @@ export const insertAttachmentIfNeeded = async attachment => {
       error => reject(error),
       () => {},
     );
+  });
+};
+
+export const checkStepCompletion = async workOrderId => {
+  try {
+    const totalCount = await getCount(workOrderId, false); // Count all steps
+    const completeCount = await getCount(workOrderId, true); // Count completed steps
+    return totalCount === completeCount; // Return true if counts are the same
+  } catch (error) {
+    console.error('Error:', error);
+    return false;
+  }
+};
+
+const getCount = async (workOrderId, stepComplete) => {
+  return await new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      let sqlQuery =
+        'SELECT COUNT(*) AS count FROM work_order_step WHERE work_order_id = ?';
+      let params = [workOrderId];
+
+      // If stepComplete is true, add the condition to count only completed steps
+      if (stepComplete) {
+        sqlQuery += ' AND step_complete = ?';
+        params.push(1);
+      }
+
+      tx.executeSql(
+        sqlQuery,
+        params,
+        (tx2, results) => {
+          const count = results.rows.item(0).count;
+          resolve(count);
+        },
+        error => {
+          reject(error);
+        },
+      );
+    });
   });
 };

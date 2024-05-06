@@ -361,7 +361,9 @@ const woresponse = async sono => {
             // resallowNote: false,
             // resallowAttachment: true,
             resallowCustomerView: true,
-            step_complete: wostepitem?.step_complete,
+            step_complete: wostepitem?.step_complete
+              ? wostepitem?.step_complete
+              : 0,
           });
         });
 
@@ -659,6 +661,8 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
           );
 
           const setPromises = workorderstep.map(async wostepitem => {
+            console.log(wostepitem, 'wostepitemwostepitemwostepitem');
+
             let workflowsteps = [];
             let workflow_choice = [];
 
@@ -728,6 +732,7 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
               content_note: wostepitem.content_note || '',
               attachment_list: '',
             });
+
             workflow_steps.push({
               workflow_step_id: workflowsteps.step_id,
               workflow_id: workflowsteps.workflow_id,
@@ -768,7 +773,9 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
                   : false,
               resallowAttachment: attachmentDetails.length > 0 ? true : false,
               resallowCustomerView: true,
-              step_complete: wostepitem?.step_complete,
+              step_complete: wostepitem?.step_complete
+                ? wostepitem?.step_complete
+                : 0,
             });
           });
 
