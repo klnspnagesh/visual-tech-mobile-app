@@ -29,7 +29,7 @@ import {
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import {insertTransactionFun} from '../../sqlDatabase/LocalDbComponents/CommonTransaction';
-import {WINDOWHEIGHT} from '../../utils/constants';
+import {WINDOWHEIGHT, notesTagsTypes} from '../../utils/constants';
 import {WorkFlowModalStyles} from './WorkFlowModals/WorkFlowModalStyles';
 import Colors from '../../utils/Colors';
 import DeleteWorkFlowModal from './WorkFlowModals/DeleteWorkFlowModal';
@@ -38,8 +38,12 @@ import {
   deleteWorkorderWorkflowBasedOnId,
   deleteWorkorderWorkflows,
   deleteWorkorderWorkflowsData,
+  deleteWorkorderWorkflowsData2,
 } from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import {
+  deleteAttachmentsBasedOnWorkOrderWorkflowId,
+  deleteNotesBasedOnWorkOrderWorkflowId,
+  deleteWorkOrderStepsBasedOnWorkOrderWorkflowId,
   editNotesByWorkOrderWorkflowIdAtWorkflowLevel,
   fetchBasicWorkflowsInfoByServiceOrderId,
   getAttachmentsCountBasedOnWorkOrderWorkflowId,
@@ -507,8 +511,18 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         );
 
         if (response?.success) {
-          deleteWorkorderWorkflowsData(work_order_workflow_id);
-          await deleteWorkorderWorkflowBasedOnId(work_order_workflow_id);
+          deleteAttachmentsBasedOnWorkOrderWorkflowId(
+            work_order_workflow_id,
+            notesTagsTypes.work_order_step,
+          );
+          deleteNotesBasedOnWorkOrderWorkflowId(
+            work_order_workflow_id,
+            notesTagsTypes.work_order_step,
+          );
+          deleteWorkOrderStepsBasedOnWorkOrderWorkflowId(
+            work_order_workflow_id,
+          );
+          deleteWorkorderWorkflowBasedOnId(work_order_workflow_id);
         }
       } catch (error) {}
     },

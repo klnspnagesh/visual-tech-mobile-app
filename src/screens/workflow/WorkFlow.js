@@ -425,7 +425,6 @@ const WorkFlow = ({
     },
     [sono],
   );
-
   React.useEffect(() => {
     const zoneWoStatusListener = EventRegister.addEventListener(
       EquipmentWorkFlows_Values.eventListener,

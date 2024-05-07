@@ -231,7 +231,7 @@ export const getwoAttachmentDetails = async work_order_id => {
                 // const content_type_original = await ReadFilesFromLocalStorage(
                 //   results.rows.item(i).original_path_url,
                 // );
-
+                console.log(results.rows.item(i), 'resultsrows');
                 if (results.rows.item(i).path_url !== null) {
                   attachmentArray.push({
                     attachment_name: results.rows.item(i).filename,

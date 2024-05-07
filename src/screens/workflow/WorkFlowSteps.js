@@ -668,10 +668,12 @@ const WorkFlowSteps = ({
         });
 
         if (NonRequiredStepRules(item)) {
+          console.log('Loggerrrr111 enterred if', item?.workorder_step_id);
           updateStepComplete(item?.workorder_step_id, false);
           item.step_complete = 1;
           setSoftRelaodCheck(!softRelaodCheck);
         } else {
+          console.log('Loggerrrr111 enterred else', item?.workorder_step_id);
           updateStepComplete(item?.workorder_step_id, true);
           item.step_complete = 0;
           setSoftRelaodCheck(!softRelaodCheck);
