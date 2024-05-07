@@ -64,7 +64,7 @@ const CustSettings = ({route, navigation, data}) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM work_order WHERE customer_id=?',
-        [route.params.custItem.Customer.id],
+        [route.params.custItem],
         (_, results) => {
           if (results.rows.length > 0) {
             let custWoData = [];

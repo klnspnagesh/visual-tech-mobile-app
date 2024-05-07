@@ -48,7 +48,10 @@ import NotesItem from '../../workorderdetails/NotesItem';
 import ColorModal from '../../workorderdetails/ColorModal';
 
 const CustInfo = ({route, navigation, data}) => {
+  console.log(route, data, 'custdata');
   const sono = route?.params?.custItem?.Customer?.id;
+
+  // const custItem = route?.params.custNumber
   const {fontSize} = useFontSize();
   const [DetailsExpanded, setDetailsExpanded] = React.useState(true);
   const [DeleteTag, SetDeleteTag] = React.useState({});
@@ -114,7 +117,7 @@ const CustInfo = ({route, navigation, data}) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM customer WHERE customer_id=?',
-        [route?.params?.custItem?.Customer?.id],
+        [route?.params?.custItem],
         async (_, results) => {
           if (results.rows.length > 0) {
             let customerData = [];
@@ -123,8 +126,9 @@ const CustInfo = ({route, navigation, data}) => {
             }
             setLoading(false);
             setCustomerData(customerData);
+            console.log(customerData, 'line127');
             let customerNotesRes = await findByCustomerId(
-              route?.params?.custItem?.Customer?.id,
+              route?.params?.custItem,
               notesTagsTypes.customer,
             );
             setCustomerNotesData(customerNotesRes);
@@ -137,20 +141,18 @@ const CustInfo = ({route, navigation, data}) => {
 
     const flag = await findByRecordeRcentViewExists(
       10,
-      route?.params?.custItem?.Customer?.id,
+      route?.params?.custItem,
       10,
     );
 
     setIsInMemoryBoard(flag);
 
     try {
-      const res = await getContactList(route?.params?.custItem?.Customer?.id);
+      const res = await getContactList(route?.params?.custItem);
       setcustomerAllContactsList(res);
     } catch (error) {}
 
-    const TagsList = await getCusttagDetails(
-      route?.params?.custItem?.Customer?.id,
-    );
+    const TagsList = await getCusttagDetails(route?.params?.custItem);
     const renameTagArr = TagsList?.map(item => ({
       color: item?.color,
       equipment_id: item?.equipment_id,
@@ -169,11 +171,11 @@ const CustInfo = ({route, navigation, data}) => {
     // } catch (error) {}
 
     const res = await getcustomerWoAdditionalFieldsAync();
-    if (route?.params?.custItem?.Customer?.id) {
+    if (route?.params?.custItem) {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM customer WHERE customer_id = ?',
-          [parseInt(route?.params?.custItem?.Customer?.id)],
+          [parseInt(route?.params?.custItem)],
           async (txn, results) => {
             try {
               if (results.rows.length > 0) {
@@ -195,7 +197,7 @@ const CustInfo = ({route, navigation, data}) => {
     setcustomerAdditionalFields(res);
 
     setLoading(false);
-  }, [route?.params?.custItem?.Customer?.id]);
+  }, [route?.params?.custItem]);
 
   useFocusEffect(
     React.useCallback(async () => {
@@ -506,12 +508,10 @@ const CustInfo = ({route, navigation, data}) => {
                           SubNavigation({
                             to: 'CustomerContacts',
                             navigation: navigation,
-                            customerIdforContact:
-                              route?.params?.custItem?.Customer?.id,
+                            customerIdforContact: route?.params?.custItem,
                             params: {
                               getContactFromStorage,
-                              customerIdforContact:
-                                route?.params?.custItem?.Customer?.id,
+                              customerIdforContact: route?.params?.custItem,
                               custinfoParam: true,
                             },
                           });
@@ -684,22 +684,23 @@ const CustInfo = ({route, navigation, data}) => {
                   <View style={WoDetailsStyles.contactView}>
                     <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
                       <TouchableOpacity
-                        onPress={() => {
-                          SubNavigation({
-                            to: NOTES,
-                            params: {
-                              sono: route?.params?.custItem?.id,
-                              jobStatus: route?.params?.custItem?.status,
-                              custNo: route?.params?.custItem?.Customer?.id,
-                              customerName:
-                                route?.params?.custItem?.Customer?.name,
-                              action: Strings.WORKORDERNOTE,
-                              navFalsey: true,
-                              custnotes: true,
-                            },
-                            navigation: navigation,
-                          });
-                        }}>
+                      // onPress={() => {
+                      //   SubNavigation({
+                      //     to: NOTES,
+                      //     params: {
+                      //       sono: route?.params?.custItem,
+                      //       jobStatus: route?.params?.custItem?.status,
+                      //       custNo: route?.params?.custItem?.Customer?.id,
+                      //       customerName:
+                      //         route?.params?.custItem?.Customer?.name,
+                      //       action: Strings.WORKORDERNOTE,
+                      //       navFalsey: true,
+                      //       custnotes: true,
+                      //     },
+                      //     navigation: navigation,
+                      //   });
+                      // }}
+                      >
                         <Image
                           resizeMode="contain"
                           source={require('../../../assets/Images/EditIcon.png')}
@@ -715,11 +716,10 @@ const CustInfo = ({route, navigation, data}) => {
                         SubNavigation({
                           to: ADDEDITNOTE,
                           params: {
-                            sono: route?.params?.custItem?.id,
-                            jobStatus: route?.params?.custItem?.status,
-                            interfacenumber:
-                              route?.params?.custItem?.interfacenumber,
-                            custNo: route?.params?.custItem?.Customer?.id,
+                            sono: route?.params?.wonum,
+                            jobStatus: route?.params?.status,
+                            interfacenumber: route?.params?.interfacenumber,
+                            custNo: route?.params?.custItem,
                             // customerName:
                             //   route?.params?.custItem?.Customer?.name,
                             // work_order_workflow_id: 0,
@@ -796,7 +796,7 @@ const CustInfo = ({route, navigation, data}) => {
             <CreateContactModal
               handleModalContact={() => setCreateContactModal(false)}
               handleModal={createContactModal}
-              cidNo={route?.params?.custItem?.Customer?.id}
+              cidNo={route?.params?.custItem}
               setNewContact={setNewContact}
             />
 

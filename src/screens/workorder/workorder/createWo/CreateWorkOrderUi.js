@@ -524,7 +524,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       return;
     } else {
       const res = await CreateWoFun();
-
+      console.log(res, 'linewores');
       if (res.success) {
         SubNavigation({
           to: TOP_TABS_NAVIGATION,

@@ -90,7 +90,7 @@ const CustLibrary = ({route, navigation, data}) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM attachment WHERE customer_id=?',
-        [route.params.custItem.Customer.id],
+        [route.params.custItem],
         (_, results) => {
           if (results.rows.length > 0) {
             let custAttachments = [];
@@ -131,7 +131,7 @@ const CustLibrary = ({route, navigation, data}) => {
         },
       );
     });
-  }, [route.params.custItem.Customer.id]);
+  }, [route.params.custItem]);
 
   React.useEffect(() => {
     getCustomerAttachments();

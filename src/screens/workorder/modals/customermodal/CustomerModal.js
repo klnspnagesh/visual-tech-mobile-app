@@ -34,10 +34,11 @@ const CustomerModal = ({
   // latitude,
   // longitude,
   // params,
-  custItem,
+  customerItem,
 }) => {
   const navigation = useNavigation();
-
+  const custItem = customerItem?.Customer?.id;
+  console.log(customerItem, 'Itemcustomer');
   return (
     <View>
       <Modal
@@ -61,7 +62,7 @@ const CustomerModal = ({
                       />
                       <CustomText
                         txtStyle={CustomerModalStyles.ImageGallerytxt}
-                        text={custItem?.Customer?.name}
+                        text={customerItem?.Customer?.name}
                       />
                     </View>
 
@@ -94,7 +95,7 @@ const CustomerModal = ({
                       }}>
                       <TouchableOpacity
                         onPress={() => {
-                          Linking.openURL(`tel:${custItem.Customer.phone}`);
+                          Linking.openURL(`tel:${customerItem.Customer.phone}`);
                         }}>
                         <View
                           style={{

@@ -172,7 +172,7 @@ export const insertAttachment = async (
 
   const selectQuery = `SELECT COUNT(*) AS count FROM attachment WHERE work_order_id = ? AND filename = ?;`;
 
-  const selectValues = [attachmentData.workorder_id, attachmentData.filename];
+  const selectValues = [attachmentData.work_order_id, attachmentData.filename];
 
   db.transaction(tx => {
     tx.executeSql(

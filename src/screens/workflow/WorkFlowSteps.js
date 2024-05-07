@@ -431,6 +431,13 @@ const WorkFlowSteps = ({
     localinpObj,
     companyId,
   ) => {
+    const newObj = {
+      ...inpObj,
+      created_by: localinpObj?.technician,
+      modified_by: localinpObj?.technician,
+      created_date: '',
+      modified_date: '',
+    };
     item.resallowAttachment = true;
     item?.attachment_list?.push(img);
     setContentState(true);
@@ -438,7 +445,7 @@ const WorkFlowSteps = ({
     setSelectedDocPickerModalVisible(false);
     await insertattachmentlistFn(
       selectedStep,
-      localinpObj,
+      newObj,
       localinpObj.file_path,
       localinpObj.compressed_uri,
       companyId,
