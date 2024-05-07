@@ -93,7 +93,6 @@ const fetchSingeResultSet = request => {
                     response.type = 'CUSTOMER';
                   }
                   results.push(response);
-                  console.log(response, '96line');
                   innerResolve();
                 } else {
                   results.push(null);

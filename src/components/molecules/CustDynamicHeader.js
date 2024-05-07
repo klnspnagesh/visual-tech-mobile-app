@@ -38,7 +38,7 @@ const BackArrow = '../../assets/Images/backArroweimg.png';
 
 const CustDynamicHeader = ({route, navigation, title}) => {
   const [customerTotalData, setcustomerTotalData] = React.useState([]);
-  console.log(route, 'cstroute');
+
   let orientation = HandleModeChange();
 
   const handleIconPress = () => {
@@ -59,7 +59,6 @@ const CustDynamicHeader = ({route, navigation, title}) => {
             let customerAllData = [];
             for (let i = 0; i < results.rows.length; i++) {
               customerAllData.push(results.rows.item(i));
-              console.log(customerAllData, 'linealldata');
             }
             setcustomerTotalData(customerAllData);
           } else {
@@ -78,13 +77,13 @@ const CustDynamicHeader = ({route, navigation, title}) => {
         <View style={styles.subView}>
           <TouchableOpacity
             onPress={() => {
-              // navigation.goBack();
-              SubNavigation({
-                to: BOTTOM_TAB_NAVIGATION,
-                params: '',
-                navigation: navigation,
-                custItem: route?.custItem,
-              });
+              navigation.goBack();
+              // SubNavigation({
+              //   to: BOTTOM_TAB_NAVIGATION,
+              //   params: '',
+              //   navigation: navigation,
+              //   custItem: route?.custItem,
+              // });
             }}>
             <Image
               source={require(BackArrow)}

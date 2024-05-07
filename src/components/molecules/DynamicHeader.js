@@ -54,7 +54,6 @@ const DynamicHeader = ({
   handleWoStatusFun,
   EsLintIssue,
 }) => {
-  console.log(route, 'dynamic');
   const {fontSize, iconSize} = useFontSize();
   const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(route?.jobStatus);

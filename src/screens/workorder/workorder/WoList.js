@@ -48,6 +48,7 @@ import {findByRecordeRcentViewExists} from '../../../sqlDatabase/LocalDbComponen
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 
 const WoList = ({item, params, navigation}) => {
+  console.log(item, 'line51');
   const {fontSize, iconSize} = useFontSize();
   const CustNo = item?.Customer?.id;
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
@@ -592,7 +593,7 @@ const WoList = ({item, params, navigation}) => {
                               style={Workorderstyles.specificImg}
                               key={it?.ID}>
                               <TouchableOpacity
-                                onPress={() => NavigateToImage(it, index)}>
+                                onPress={() => NavigateToImage(it, 6 + index)}>
                                 <Image
                                   source={{
                                     uri: it?.file_path.includes('storage')

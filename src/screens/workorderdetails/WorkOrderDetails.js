@@ -1098,10 +1098,10 @@ const WorkOrderDetails = ({route, navigation}) => {
             <CollapseBody>
               <FlatList
                 data={serviceOrderNotes
-                  ?.sort((a, b) => b.id - a.id)
+                  ?.sort((a, b) => b.note_id - a.note_id)
                   .slice(0, 3)}
                 extraData={serviceOrderNotes}
-                keyExtractor={item => item.id}
+                keyExtractor={item => item.note_id}
                 initialNumToRender={serviceOrderNotes?.length}
                 renderItem={({item}) => (
                   <NotesItem

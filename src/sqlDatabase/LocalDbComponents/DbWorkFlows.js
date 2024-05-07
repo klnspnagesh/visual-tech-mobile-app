@@ -158,6 +158,12 @@ export const deleteWorkorderWorkflowsData = async work_order_workflow_id => {
           'DELETE FROM attachment WHERE reference_type = ? AND reference_id IN (SELECT work_order_step_id FROM work_order_step WHERE work_order_workflow_id = ?)',
           [notesTagsTypes.work_order_step, work_order_workflow_id],
           async (_tx, attachmentres) => {
+            console.log(
+              'attachmentsdelete res',
+              notesTagsTypes.work_order_step,
+              work_order_workflow_id,
+              attachmentres,
+            );
             // Deleting attachments
             console.log('Deleting attachments', attachmentres);
             _tx.executeSql(
@@ -187,6 +193,41 @@ export const deleteWorkorderWorkflowsData = async work_order_workflow_id => {
           (_tx, attachmenterror) => {
             console.error('Error deleting attachments', attachmenterror);
             reject(false); // Reject with false if there's an error deleting attachments
+          },
+        );
+      });
+    } catch (error) {
+      console.error('Transaction error', error);
+      reject(false); // Reject with false if there's an error in the transaction
+    }
+  });
+};
+
+export const deleteWorkorderWorkflowsData2 = async work_order_workflow_id => {
+  return new Promise(async (resolve, reject) => {
+    try {
+      db.transaction(tx => {
+        tx.executeSql(
+          'DELETE FROM work_order_step WHERE work_order_workflow_id = ?',
+          [work_order_workflow_id],
+          (__steptx, results) => {
+            // Deleting work order steps
+            console.log('afterstepsdelete', results);
+            __steptx.executeSql(
+              'DELETE FROM notes WHERE reference_type = 40 AND reference_id = ?',
+              [work_order_workflow_id],
+              (___tx, notesres) => {
+                resolve(true); // Resolve with true when all deletions are successful
+              },
+              (___tx, noteserror) => {
+                console.error('Error deleting notes', noteserror);
+                reject(false); // Reject with false if there's an error deleting notes
+              },
+            );
+          },
+          (__steptx, error) => {
+            console.error('Error deleting steps', error);
+            reject(false); // Reject with false if there's an error deleting steps
           },
         );
       });

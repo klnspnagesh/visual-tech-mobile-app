@@ -131,10 +131,8 @@ const Mediacenter = ({route, navigation}) => {
             const filteredData = memoryNoteData.filter(
               item => item.reference_type !== 100,
             );
-            console.log(filteredData, 'Filtered Data'); // Check if filtering works
 
             let res = await fetchSingeResultSet(filteredData);
-            console.log(res, 'Fetched Data');
 
             // setSingeEntity(res);
             setmemoryBoardNote(res);

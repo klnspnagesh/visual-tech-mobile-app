@@ -1,6 +1,7 @@
 import {Alert} from 'react-native';
 import {equipement_type, notesTagsTypes} from '../../utils/constants';
 import db from '../SqliteMainDb';
+import {workflowUpDateStep} from '../../services/WorkFlowService';
 
 export const countByServiceOrderId = async id => {
   try {
@@ -283,6 +284,8 @@ export const getWorkOrderStepsBasedOnWorkflowId2 =
   };
 
 export const updateStepComplete = async (work_order_step_id, flag) => {
+  !flag && (await workflowUpDateStep(0, work_order_step_id));
+
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
@@ -397,14 +400,69 @@ export const getRequiredNonCompletedWorkflowStepsCount = (
   stepChoice,
   steprequired,
 ) => {
+  console.log(
+    'getRequiredNonCompletedWorkflowStepsCount',
+    sono,
+    work_order_workflow_id,
+    stepChoice,
+    steprequired,
+  );
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {
       tx.executeSql(
         'SELECT COUNT(*) as count FROM work_order_step wostep inner join workflow_step step on wostep.step_id = step.step_id WHERE wostep.work_order_id=? AND wostep.work_order_workflow_id=? and wostep.step_complete=? and step.step_required=?',
         [sono, work_order_workflow_id, stepChoice, steprequired],
-        (_tx, RES) => {
+        async (_tx, RES) => {
           const count = RES.rows.item(0).count;
+
+          let rec = await getRequiredNonCompletedWorkflowSteps(
+            sono,
+            work_order_workflow_id,
+            stepChoice,
+            steprequired,
+          );
+
+          console.log(
+            'getRequiredNonCompletedWorkflowStepsCount res',
+            RES.rows.item(0).count,
+          );
+          console.log('getRequiredNonCompletedWorkflowStepsCount records', rec);
+
           resolve(count); // Resolve the promise with the count
+        },
+        (_tx, error) => {
+          reject(error); // Reject the promise if there's an error
+        },
+      );
+    });
+  });
+};
+
+export const getRequiredNonCompletedWorkflowSteps = (
+  sono,
+  work_order_workflow_id,
+  stepChoice,
+  steprequired,
+) => {
+  console.log(
+    'getRequiredNonCompletedWorkflowSteps',
+    sono,
+    work_order_workflow_id,
+    stepChoice,
+    steprequired,
+  );
+  return new Promise((resolve, reject) => {
+    db.transaction(function (tx) {
+      tx.executeSql(
+        'SELECT wostep.*, step.* FROM work_order_step wostep INNER JOIN workflow_step step ON wostep.step_id = step.step_id WHERE wostep.work_order_id=? AND wostep.work_order_workflow_id=? AND wostep.step_complete=? AND step.step_required=?',
+        [sono, work_order_workflow_id, stepChoice, steprequired],
+        (_tx, RES) => {
+          const records = [];
+          for (let i = 0; i < RES.rows.length; i++) {
+            records.push(RES.rows.item(i));
+          }
+          console.log('getRequiredNonCompletedWorkflowSteps res', records);
+          resolve(records); // Resolve the promise with the records
         },
         (_tx, error) => {
           reject(error); // Reject the promise if there's an error
@@ -439,6 +497,7 @@ export function editNotesByWorkOrderWorkflowIdAtWorkflowLevel(
   });
 }
 export const insertAttachmentIfNeeded = async attachment => {
+  console.log('insertAttachmentIfNeeded', attachment);
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
@@ -528,3 +587,76 @@ const getCount = async (workOrderId, stepComplete) => {
     });
   });
 };
+
+export const deleteAttachmentsBasedOnWorkOrderWorkflowId = async (
+  work_order_workflow_id,
+  reference_type,
+) => {
+  try {
+    const affectedRows = await new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'DELETE FROM attachment WHERE reference_id IN (SELECT work_order_step_id FROM work_order_step WHERE work_order_workflow_id = ?) AND reference_type = ?',
+          [work_order_workflow_id, reference_type],
+          (_, resultSet) => resolve(resultSet.rowsAffected),
+          (_, error) => reject(error),
+        );
+      });
+    });
+    console.log(
+      'deleteAttachmentsBasedOnWorkOrderWorkflowId - Affected Rows:',
+      affectedRows,
+    );
+    return affectedRows;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const deleteNotesBasedOnWorkOrderWorkflowId = async (
+  work_order_workflow_id,
+  reference_type,
+) => {
+  try {
+    const affectedRows = await new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'DELETE FROM note WHERE reference_id IN (SELECT work_order_step_id FROM work_order_step WHERE work_order_workflow_id = ?) AND reference_type = ?',
+          [work_order_workflow_id, reference_type],
+          (_, resultSet) => resolve(resultSet.rowsAffected),
+          (_, error) => reject(error),
+        );
+      });
+    });
+    console.log(
+      'deleteNotesBasedOnWorkOrderWorkflowId - Affected Rows:',
+      affectedRows,
+    );
+    return affectedRows;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const deleteWorkOrderStepsBasedOnWorkOrderWorkflowId =
+  async work_order_workflow_id => {
+    try {
+      const affectedRows = await new Promise((resolve, reject) => {
+        db.transaction(tx => {
+          tx.executeSql(
+            'DELETE FROM work_order_step WHERE work_order_workflow_id = ?',
+            [work_order_workflow_id],
+            (_, resultSet) => resolve(resultSet.rowsAffected),
+            (_, error) => reject(error),
+          );
+        });
+      });
+      console.log(
+        'deleteStepsBasedOnWorkOrderWorkflowId - Affected Rows:',
+        affectedRows,
+      );
+      return affectedRows;
+    } catch (error) {
+      throw error;
+    }
+  };
