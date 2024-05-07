@@ -49,7 +49,6 @@ import ColorModal from '../../workorderdetails/ColorModal';
 
 const CustInfo = ({route, navigation, data}) => {
   const sono = route?.params?.custItem?.Customer?.id;
-
   // const custItem = route?.params.custNumber
   const {fontSize} = useFontSize();
   const [DetailsExpanded, setDetailsExpanded] = React.useState(true);
@@ -683,23 +682,22 @@ const CustInfo = ({route, navigation, data}) => {
                   <View style={WoDetailsStyles.contactView}>
                     <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
                       <TouchableOpacity
-                      // onPress={() => {
-                      //   SubNavigation({
-                      //     to: NOTES,
-                      //     params: {
-                      //       sono: route?.params?.custItem,
-                      //       jobStatus: route?.params?.custItem?.status,
-                      //       custNo: route?.params?.custItem?.Customer?.id,
-                      //       customerName:
-                      //         route?.params?.custItem?.Customer?.name,
-                      //       action: Strings.WORKORDERNOTE,
-                      //       navFalsey: true,
-                      //       custnotes: true,
-                      //     },
-                      //     navigation: navigation,
-                      //   });
-                      // }}
-                      >
+                        onPress={() => {
+                          SubNavigation({
+                            to: NOTES,
+                            params: {
+                              sono: route?.params?.wonum,
+                              jobStatus: route?.params?.status,
+                              custNo: route?.params?.custItem,
+                              customerName:
+                                route?.params?.custItem?.Customer?.name,
+                              action: Strings.WORKORDERNOTE,
+                              navFalsey: true,
+                              custnotes: true,
+                            },
+                            navigation: navigation,
+                          });
+                        }}>
                         <Image
                           resizeMode="contain"
                           source={require('../../../assets/Images/EditIcon.png')}
@@ -756,10 +754,10 @@ const CustInfo = ({route, navigation, data}) => {
                 <View>
                   <FlatList
                     data={customerNotesData
-                      ?.sort((a, b) => b.id - a.id)
+                      ?.sort((a, b) => b.note_id - a.note_id)
                       .slice(0, 3)}
                     extraData={customerNotesData}
-                    keyExtractor={item => item.id}
+                    keyExtractor={item => item.note_id}
                     initialNumToRender={customerNotesData?.length}
                     renderItem={({item}) => (
                       <NotesItem

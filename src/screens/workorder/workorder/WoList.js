@@ -593,7 +593,7 @@ const WoList = ({item, params, navigation}) => {
                               style={Workorderstyles.specificImg}
                               key={it?.ID}>
                               <TouchableOpacity
-                                onPress={() => NavigateToImage(it, index)}>
+                                onPress={() => NavigateToImage(it, 6 + index)}>
                                 <Image
                                   source={{
                                     uri: it?.file_path.includes('storage')

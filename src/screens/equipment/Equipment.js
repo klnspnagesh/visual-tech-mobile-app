@@ -23,10 +23,10 @@ import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
   const woId = route?.params?.custId
     ? route?.params.woId
-    : route?.params?.custItem;
+    : route?.params?.wonum;
   const custId = route?.params?.custId
     ? route?.params.custId
-    : route?.params?.custNo;
+    : route?.params?.custItem;
 
   const [WoData, setWoData] = useState(null);
   const [workOrderList, setWorkOrderList] = React.useState([]);

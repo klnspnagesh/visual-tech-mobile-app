@@ -21,6 +21,7 @@ export const getWorkorderDetailsasync = async (sono, user, custNo) => {
     // const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     // if (!isConnected) {
     const res = {WorkOrderDetails: await fetchDetails(user, sono, custNo)};
+    console.log(res, 'testnotesapi');
     return res;
   } catch (error) {
     // else {

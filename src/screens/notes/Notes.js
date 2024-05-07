@@ -288,9 +288,9 @@ const Notes = ({route, navigation}) => {
       <View style={NotesStyles.flaListView}>
         {WoData ? (
           <FlatList
-            data={noteList?.sort((a, b) => b.id - a.id)}
+            data={noteList?.sort((a, b) => b.note_id - a.note_id)}
             extraData={noteList}
-            keyExtractor={item => item.id}
+            keyExtractor={item => item.note_id}
             initialNumToRender={noteList.length}
             renderItem={({item}) => (
               <NotesItem
