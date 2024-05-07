@@ -19,6 +19,7 @@ const CustEquipments = ({route, navigation, data}) => {
             for (let i = 0; i < results.rows.length; i++) {
               eqptAllData.push(results.rows.item(i));
             }
+
             seteqptData(eqptAllData);
           } else {
           }
@@ -26,7 +27,7 @@ const CustEquipments = ({route, navigation, data}) => {
         (_, error) => {},
       );
     });
-  }, [route?.params?.custItem?.Customer?.id]);
+  }, [route?.params?.custItem]);
 
   React.useEffect(() => {
     getCustomerEquipmentList();

@@ -23,7 +23,7 @@ import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
   const woId = route?.params?.custId
     ? route?.params.woId
-    : route?.params?.custItem?.id;
+    : route?.params?.custItem;
   const custId = route?.params?.custId
     ? route?.params.custId
     : route?.params?.custNo;

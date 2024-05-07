@@ -48,7 +48,6 @@ import NotesItem from '../../workorderdetails/NotesItem';
 import ColorModal from '../../workorderdetails/ColorModal';
 
 const CustInfo = ({route, navigation, data}) => {
-  console.log(route, data, 'custdata');
   const sono = route?.params?.custItem?.Customer?.id;
 
   // const custItem = route?.params.custNumber
@@ -126,7 +125,7 @@ const CustInfo = ({route, navigation, data}) => {
             }
             setLoading(false);
             setCustomerData(customerData);
-            console.log(customerData, 'line127');
+
             let customerNotesRes = await findByCustomerId(
               route?.params?.custItem,
               notesTagsTypes.customer,

@@ -174,7 +174,7 @@ const EquipementUI = ({
     if (Object.keys(getData)?.length === 0) {
       try {
         const filteredRes = res.filter(item => item.name.length > 0);
-        console.log(filteredRes, 'filteredRes1');
+
         setAdditionalFields(filteredRes);
       } catch (error) {}
     } else {
@@ -185,9 +185,7 @@ const EquipementUI = ({
           field.value = getData[key] || '';
         }
       });
-
       const filteredRes = res.filter(item => item.name.length > 0);
-      console.log(filteredRes, 'filteredRes2');
       setAdditionalFields(filteredRes);
     }
   }, [getData]);
@@ -230,7 +228,6 @@ const EquipementUI = ({
   };
 
   const renderItemFun = ({item, index}) => {
-    console.log(item, 'itemitemietm');
     return (
       <View style={styles.addItemViewStyle}>
         <Text style={styles.addItemTextStyle(fontSize)}>
@@ -270,7 +267,6 @@ const EquipementUI = ({
 
   return (
     <View style={EquipmentInfoStyles.container}>
-      {console.log(addtionalFields, 'addtionalFields')}
       <ScrollView>
         <View pointerEvents={editable === false ? 'none' : 'auto'}>
           <TouchableOpacity onPress={() => funExpand('INFOVIEW')}>
