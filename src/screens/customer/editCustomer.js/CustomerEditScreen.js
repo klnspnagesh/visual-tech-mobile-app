@@ -181,7 +181,7 @@ const CustomerEditScreen = ({route, navigation}) => {
       isValid = false;
     }
 
-    addtionalFields.forEach(field => {
+    custAdditionalFields.forEach(field => {
       if (field?.required && !field.value) {
         newValidationErrors[field.name] = true;
         isValid = false;
@@ -192,7 +192,10 @@ const CustomerEditScreen = ({route, navigation}) => {
 
     if (isValid) {
       setSpinnerSave(true);
-      const custRes = await customerEditFunAsync(customerData, addtionalFields);
+      const custRes = await customerEditFunAsync(
+        customerData,
+        custAdditionalFields,
+      );
       if (custRes.success) {
         navigation.goBack();
         setSpinnerSave(false);
