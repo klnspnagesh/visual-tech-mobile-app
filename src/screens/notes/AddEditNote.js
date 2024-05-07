@@ -83,7 +83,7 @@ const AddEditNote = ({navigation, route}) => {
     isWorkflowsAdd,
     when,
   } = route.params;
-
+  console.log(route.params, 'addeditnoteroute');
   const [NoteshistoryModal, setNoteshistoryModal] = React.useState(false);
   const [noteDeleteModal, setNoteDeleteModal] = React.useState(false);
   const [discription, setDiscription] = useState('');
@@ -156,7 +156,8 @@ const AddEditNote = ({navigation, route}) => {
           const response = await addWorkFlowNotesAsync(
             0,
             isCustomerNotes === true ? custNo : sono,
-            sono ? sono : 0,
+            isCustomerNotes === true ? 0 : sono,
+            // sono ? sono : 0,
             isCustomerNotes === true
               ? notesTagsTypes.customer
               : notesTagsTypes.work_order,

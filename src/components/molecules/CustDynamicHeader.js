@@ -77,13 +77,13 @@ const CustDynamicHeader = ({route, navigation, title}) => {
         <View style={styles.subView}>
           <TouchableOpacity
             onPress={() => {
-              // navigation.goBack();
-              SubNavigation({
-                to: BOTTOM_TAB_NAVIGATION,
-                params: '',
-                navigation: navigation,
-                custItem: route?.custItem,
-              });
+              navigation.goBack();
+              // SubNavigation({
+              //   to: BOTTOM_TAB_NAVIGATION,
+              //   params: '',
+              //   navigation: navigation,
+              //   custItem: route?.custItem,
+              // });
             }}>
             <Image
               source={require(BackArrow)}
