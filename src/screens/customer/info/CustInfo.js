@@ -687,7 +687,9 @@ const CustInfo = ({route, navigation, data}) => {
                             to: NOTES,
                             params: {
                               sono: route?.params?.wonum,
-                              jobStatus: route?.params?.status,
+                              jobStatus: route?.params?.status
+                                ? route?.params?.status
+                                : status,
                               custNo: route?.params?.custItem,
                               customerName:
                                 route?.params?.custItem?.Customer?.name,

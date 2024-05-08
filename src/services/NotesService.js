@@ -182,7 +182,7 @@ export const offlinenote = async (
   });
 };
 
-export const editWONotesAsync = async (user, sono, noteId, inpObj) => {
+export const editWONotesAsync = async (noteId, sono, wo, type, inpObj) => {
   try {
     // Online call
     const network = await InternetConnectionCheck();
@@ -192,9 +192,9 @@ export const editWONotesAsync = async (user, sono, noteId, inpObj) => {
       const response = await RNFetchBlob.config({
         trusty: true,
       }).fetch(
-        APIMETHODS.PUT,
+        APIMETHODS.POST,
         DEV_NINEPACK_URL +
-          `/technician/${user}/service_orders/${sono}/notes/${noteId}`,
+          `/notes?woId=${sono}&id=${noteId}&referenceId=${wo}&referenceType=${type}&Uuid=test`,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
@@ -204,6 +204,7 @@ export const editWONotesAsync = async (user, sono, noteId, inpObj) => {
       );
 
       const resJson = await response.json();
+
       // Assuming you need to handle something with resJson, you can add logic here
     }
 
@@ -211,13 +212,22 @@ export const editWONotesAsync = async (user, sono, noteId, inpObj) => {
     const InputNoteitem = [
       {
         id: noteId,
-        workorder_id: sono,
-        created_date: new Date(),
-        technician_id: user,
-        notes: inpObj.note,
+        type: type,
+        notes: inpObj.content,
         title: inpObj.title,
-        workorder_workflow_id: 0,
-        workorder_step_id: 0,
+        reference_type: type,
+        reference_id: wo,
+        // transaction_id: resJson?.data?.transaction_id,
+        // uuid_id: resJson?.data?.uuid_id,
+        // workorder_id: resJson?.data?.work_order_id,
+        // id: noteId,
+        // workorder_id: sono,
+        // created_date: new Date(),
+        // technician_id: user,
+        // notes: inpObj.note,
+        // title: inpObj.title,
+        // workorder_workflow_id: 0,
+        // workorder_step_id: 0,
       },
     ];
     const res = await upDateNotes(InputNoteitem);
@@ -230,7 +240,7 @@ export const editWONotesAsync = async (user, sono, noteId, inpObj) => {
         created_by: Number(res[0]?.technician_id),
         title: res[0]?.title,
         owner_avatar: null,
-        workorder_id: res[0]?.workorder_id,
+        workorder_id: res[0]?.reference_id,
         equipment_id: 0,
       },
       reason: Mediacenter_values.Req_success,

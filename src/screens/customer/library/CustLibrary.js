@@ -95,7 +95,6 @@ const CustLibrary = ({route, navigation, data}) => {
   };
 
   const getCustomerAttachments = React.useCallback(() => {
-    Alert.alert('clciked');
     setLoading(true);
     db.transaction(tx => {
       tx.executeSql(
