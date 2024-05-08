@@ -158,8 +158,8 @@ const AddEditNote = ({navigation, route}) => {
           const response = await addWorkFlowNotesAsync(
             0,
             isCustomerNotes === true ? custNo : sono,
-            isCustomerNotes === true ? 0 : sono,
-            // sono ? sono : 0,
+            // isCustomerNotes === true ? sono : sono,
+            sono ? sono : 0,
             isCustomerNotes === true
               ? notesTagsTypes.customer
               : notesTagsTypes.work_order,
