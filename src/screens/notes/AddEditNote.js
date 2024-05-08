@@ -83,13 +83,15 @@ const AddEditNote = ({navigation, route}) => {
     isWorkflowsAdd,
     when,
   } = route.params;
-  console.log(route.params, 'addeditnoteroute');
+
   const [NoteshistoryModal, setNoteshistoryModal] = React.useState(false);
   const [noteDeleteModal, setNoteDeleteModal] = React.useState(false);
   const [discription, setDiscription] = useState('');
   const [title, setTitle] = useState('');
   const panelRef = useRef(null);
-  const [prevStatus, setPrevStatus] = React.useState(route?.params?.jobStatus);
+  const [prevStatus, setPrevStatus] = React.useState(
+    route?.params?.jobStatus ? route?.params?.jobStatus : route.params.status,
+  );
   const [noteCannotBeSavedModal, setNoteCannotBeSavedModal] =
     React.useState(false);
   const [noteLoading, setNoteLoading] = React.useState(false);
@@ -210,13 +212,25 @@ const AddEditNote = ({navigation, route}) => {
         } else {
           if (discription !== item.content) {
             const requestBody = {
-              note: discription,
+              content: discription,
               title: title,
               technician: user,
             };
 
-            res = await editWONotesAsync(user, sono, item.note_id, requestBody);
+            // res = await editWONotesAsync(user, sono, item.note_id, requestBody);
+            res = await editWONotesAsync(
+              item.note_id,
+              isCustomerNotes === true ? custNo : sono,
+              isCustomerNotes === true ? 0 : sono,
+              // sono ? sono : 0,
+              isCustomerNotes === true
+                ? notesTagsTypes.customer
+                : notesTagsTypes.work_order,
 
+              requestBody,
+              isCustomerNotes,
+              custNo,
+            );
             if (route.params?.postEditGoBack) {
               navigation.goBack();
             }
@@ -737,7 +751,7 @@ const AddEditNote = ({navigation, route}) => {
       <View style={NotesStyles.headerPadding}>
         <View style={NotesStyles.headerFlex}>
           <Text numberOfLines={1} style={styles.headerWoText}>
-            {`${Strings.WORKORDER3}${sono}`}
+            {`${Strings.WORKORDER3}${sono ? sono : route.params.wonum}`}
           </Text>
           {/* <Text numberOfLines={1} style={styles.headerCustText}>
             {`• ${customerName}`}
