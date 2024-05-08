@@ -52,6 +52,12 @@ const Reducer = (state,action) =>{
                             workFlowModal:false,
                            };
 
+        case 'WORK_FLOW_STATUS':
+                            return {
+                                ...state,
+                                workFlowStatus:action.payload,
+                               };
+
 
         default:
             return state;

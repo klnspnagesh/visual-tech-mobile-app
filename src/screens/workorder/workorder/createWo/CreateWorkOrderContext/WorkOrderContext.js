@@ -13,6 +13,7 @@ const initialState = {
   mediaStatus: false,
   duplicateModalStatus: false,
   workFlowModal:false,
+  workFlowStatus:false,
 };
 
 const WorkOrderProvider = ({children}) => {
@@ -96,6 +97,8 @@ const WorkOrderProvider = ({children}) => {
     });
   };
 
+
+
   return (
     <WorkOrderContext.Provider
       value={{
@@ -107,6 +110,7 @@ const WorkOrderProvider = ({children}) => {
         handleDuplicateModal,
         handleWorkFlowModalOpen,
         handleWorkFlowModalClose,
+        dispatch,
       }}>
       {children}
     </WorkOrderContext.Provider>

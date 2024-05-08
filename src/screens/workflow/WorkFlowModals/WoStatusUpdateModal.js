@@ -32,6 +32,7 @@ import { TOP_TABS_NAVIGATION } from '../../../utils/constants';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 import { WorkOrderUseContext } from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 
+
 const WoStatusUpdateModal = ({
   modalVisible,
   handleModal,
@@ -49,7 +50,9 @@ const WoStatusUpdateModal = ({
   const [prvStatus, setPrvStatus] = useState(status);
 
   const [internetConnection, setinternetConnection] = React.useState(true);
-  const {handleWorkFlowModalOpen} = WorkOrderUseContext();
+  const {handleWorkFlowModalOpen,dispatch} = WorkOrderUseContext();
+  const WFStatus = WorkOrderUseContext();
+
 
 
 
@@ -57,6 +60,7 @@ const WoStatusUpdateModal = ({
     // setConnectionStatus(state.type);
     setinternetConnection(!state.isConnected);
   });
+
 
 
 
@@ -94,19 +98,23 @@ const WoStatusUpdateModal = ({
     setInProgressStatus(inProgress);
     setHoldStatus(hold);
     setCompletedStatus(completed);
+
     if (action) {
       if (newstatus === 'Completed') {
         handleWorkFlowHeaderModal();
         handleModal(!modalVisible);
-        handleWorkFlowModalOpen();
-        SubNavigation({
-          to:Strings.WORKFLOW ,
-          navigation: navigation,
-        });
         EventRegister.emit(
           'EventListener for work order status change',
           newstatus,
         );
+
+        if (newstatus === 'Completed' && WFStatus?.workFlowStatus === false){
+        SubNavigation({
+          to:Strings.WORKFLOW ,
+          navigation: navigation,
+        });
+        handleWorkFlowModalOpen();
+        }
       }
 
       if (newstatus !== 'Completed') {
@@ -119,9 +127,9 @@ const WoStatusUpdateModal = ({
           };
         } else {
           res = await wostatusasync(sono, newstatus);
-
           updateOfflineStatus(sono, newstatus);
         }
+
         if (res?.success) {
           handleNewStatusPush(res);
           handleModal(!modalVisible);
@@ -130,6 +138,25 @@ const WoStatusUpdateModal = ({
       }
     }
   };
+
+  useEffect(()=>{
+    const getStatus = async() =>{
+      let res;
+      if (WFStatus?.workFlowStatus === true){
+        res = await wostatusasync(sono, 'Completed');
+        updateOfflineStatus(sono,'Completed' );
+        if (res.success){
+          handleNewStatusPush(res);
+          handleModal(!modalVisible);
+          handleWorkFlowHeaderModal();
+        }
+      }
+    };
+  getStatus();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[WFStatus?.workFlowStatus]);
+
+
 
   return (
     <View>
