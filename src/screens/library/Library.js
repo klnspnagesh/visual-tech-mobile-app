@@ -137,16 +137,16 @@ const Library = ({route, navigation}) => {
     //   }
     // }
     if (data.file_type.includes(PDF)) {
-      SubNavigation({
-        to: PDFVIEW,
-        params: {
-          uri: data?.thumbnail,
-          file_type: data?.file_type,
-        },
-        navigation: navigation,
-      });
-    } else {
-      FileViewer.open(data.thumbnail)
+      //   SubNavigation({
+      //     to: PDFVIEW,
+      //     params: {
+      //       uri: data?.thumbnail,
+      //       file_type: data?.file_type,
+      //     },
+      //     navigation: navigation,
+      //   });
+      // } else {
+      FileViewer.open(data.original_file_path)
         .then(() => {})
         .catch(error => {});
     }
