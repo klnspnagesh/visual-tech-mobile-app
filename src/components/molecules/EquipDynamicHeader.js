@@ -67,6 +67,11 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
     setPrevStatus(route?.jobStatus);
   }, [prevStatus, isFocused, title, route?.jobStatus]);
 
+  // React.useEffect(() => {
+  //   prevStatus === Status.TO_DO ? setAction(true) : setAction(false);
+  //   setPrevStatus(route?.params.status);
+  // }, [prevStatus, isFocused, title, route?.params.status]);
+
   const refreshnewEquipment = equipement => {
     navigation.goBack();
   };
@@ -135,9 +140,9 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
               : route?.params?.route?.customerName}
           </Text>
 
-          <Text numberOfLines={1} style={styles.eqinfoDetailsTextstatus}>
+          {/* <Text numberOfLines={1} style={styles.eqinfoDetailsTextstatus}>
             {route?.params?.status}
-          </Text>
+          </Text> */}
         </View>
         <View style={[styles.bottomLine, {borderBottomColor: getColor()}]} />
         <WorkFlowHeaderModal
