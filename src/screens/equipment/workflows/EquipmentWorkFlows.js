@@ -269,7 +269,7 @@ const EquipmentWorkFlows = ({
     setLoading(true);
     const equipId = route?.params?.equipmentId;
     const res = await fetchEquipmentDetails(equipId);
-
+    console.log(res, 'line272');
     setworkflows(res);
     setworkflowsFilter(res);
     setLoading(false);
@@ -453,7 +453,7 @@ const EquipmentWorkFlows = ({
                       <View>
                         <CustomText
                           txtStyle={styles.woNameText(fontSize)}
-                          text={Strings.WORKORDERNAME + it?.interface_number}
+                          text={it.name + '#' + it?.interface_number}
                         />
                       </View>
 
@@ -470,7 +470,7 @@ const EquipmentWorkFlows = ({
                       <View style={styles.wocustNameView}>
                         <Text style={styles.customerTextHeading(fontSize)}>
                           <Text style={styles.customerText(fontSize)}>
-                            {it?.note}
+                            {it?.description}
                           </Text>
                         </Text>
                       </View>
@@ -591,10 +591,10 @@ const styles = StyleSheet.create({
   bordertextView: {
     height: 'auto',
     width: (WINDOWWIDTH * 96) / 100,
-    borderWidth: 0.5,
+    borderWidth: 1,
     borderColor: 'gray',
     marginTop: 10,
-    borderRadius: 2,
+    borderRadius: 4,
     padding: 8,
     alignSelf: 'center',
   },

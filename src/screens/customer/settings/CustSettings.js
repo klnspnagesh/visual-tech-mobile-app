@@ -109,48 +109,49 @@ const CustSettings = ({route, navigation, data}) => {
               {/* <Text>testing</Text> */}
               {customerWorkOrders?.map((item, index) => (
                 <TouchableOpacity
-                  key={item.id}
-                  style={[styles.centeredView]}
-                  onPress={() => {
-                    SubNavigation({
-                      to: TOP_TABS_NAVIGATION,
-                      screen: Strings.DETAILS,
-                      params: {
-                        sono: route?.params?.custItem?.id,
-                        interfacenumber:
-                          route?.params?.custItem?.interfacenumber,
-                        custNo: route?.params?.custItem?.Customer?.id,
-                        customerName: route?.params?.custItem?.Customer?.name,
-                        customerDesc: route?.params?.custItem?.description,
+                // key={item.id}
+                // style={[styles.centeredView]}
+                // onPress={() => {
+                //   SubNavigation({
+                //     to: TOP_TABS_NAVIGATION,
+                //     screen: Strings.DETAILS,
+                //     params: {
+                //       sono: route?.params?.custItem?.id,
+                //       interfacenumber:
+                //         route?.params?.custItem?.interfacenumber,
+                //       custNo: route?.params?.custItem?.Customer?.id,
+                //       customerName: route?.params?.custItem?.Customer?.name,
+                //       customerDesc: route?.params?.custItem?.description,
 
-                        jobStatus: route?.params?.custItem?.status,
-                        // cookies: params?.cookies,
-                        attachment: route?.params?.custItem?.attachments,
-                        woObject: route?.params?.custItem,
-                      },
-                      navigation: navigation,
-                    });
-                  }}
-                  // onPress={() => {
-                  //   SubNavigation({
-                  //     to: TOP_TABS_NAVIGATION,
-                  //     screen: Strings.DETAILS,
-                  //     params: {
-                  //       sono: route?.params?.custItem?.id,
-                  //       interfacenumber:
-                  //         route?.params?.custItem?.interfacenumber,
-                  //       custNo: route?.params?.custItem?.Customer?.id,
-                  //       customerName:
-                  //         route?.params?.custItem?.Customer?.name,
-                  //       customerDesc: route?.params?.custItem?.description,
-                  //       jobStatus: route?.params?.custItem?.status,
-                  //       cookies: route?.params?.cookies,
-                  //       attachment: route?.params?.custItem?.attachments,
-                  //       woObject: item,
-                  //     },
-                  //     navigation: navigation,
-                  //   });
-                  // }}
+                //       jobStatus: route?.params?.custItem?.status,
+                //       // cookies: params?.cookies,
+                //       attachment: route?.params?.custItem?.attachments,
+                //       woObject: route?.params?.custItem,
+                //     },
+                //     navigation: navigation,
+                //   });
+                // }}
+                //first is correct
+                // onPress={() => {
+                //   SubNavigation({
+                //     to: TOP_TABS_NAVIGATION,
+                //     screen: Strings.DETAILS,
+                //     params: {
+                //       sono: route?.params?.custItem?.id,
+                //       interfacenumber:
+                //         route?.params?.custItem?.interfacenumber,
+                //       custNo: route?.params?.custItem?.Customer?.id,
+                //       customerName:
+                //         route?.params?.custItem?.Customer?.name,
+                //       customerDesc: route?.params?.custItem?.description,
+                //       jobStatus: route?.params?.custItem?.status,
+                //       cookies: route?.params?.cookies,
+                //       attachment: route?.params?.custItem?.attachments,
+                //       woObject: item,
+                //     },
+                //     navigation: navigation,
+                //   });
+                // }}
                 >
                   <View style={styles.bordertextView}>
                     <View style={styles.nameanddate}>
