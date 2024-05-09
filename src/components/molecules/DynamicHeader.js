@@ -54,6 +54,7 @@ const DynamicHeader = ({
   handleWoStatusFun,
   EsLintIssue,
 }) => {
+  console.log(route, 'linedynamicheader');
   const {fontSize, iconSize} = useFontSize();
   const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(route?.jobStatus);
@@ -259,6 +260,7 @@ const DynamicHeader = ({
                   wonum: route.sono,
                   status: route.jobStatus,
                   interfacenumber: route.interfacenumber,
+                  custName: route.customerName,
 
                   // setCustName(route?.Customer?.name),
                   //    setCustDesc(route?.Customer?.description)

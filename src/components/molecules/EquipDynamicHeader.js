@@ -37,6 +37,7 @@ import {useIsFocused} from '@react-navigation/native';
 import {SubNavigation} from '../../navigation/SubNavigation';
 
 const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
+  console.log(route, 'line40');
   const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(route?.jobStatus);
   const [action, setAction] = React.useState(false ? action : true);
@@ -54,7 +55,7 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
   };
 
   const getEquipType = value => {
-    return equipement_type?.find(item => item.key === value).value;
+    return equipement_type?.find(item => item?.key === value)?.value;
   };
 
   const getColor = () => {
@@ -133,6 +134,10 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
               ? route?.customerName
               : route?.params?.route?.customerName}
           </Text>
+
+          <Text numberOfLines={1} style={styles.eqinfoDetailsTextstatus}>
+            {route?.params?.status}
+          </Text>
         </View>
         <View style={[styles.bottomLine, {borderBottomColor: getColor()}]} />
         <WorkFlowHeaderModal
@@ -200,7 +205,7 @@ const styles = StyleSheet.create({
   eqinfoDetails: {
     flexDirection: FlexProps.DIRECTIONROW,
     marginLeft: 5,
-    // justifyContent: JustifyContentProps.SPACEAROUND,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   titleView: {
     marginLeft: 15,
@@ -214,6 +219,13 @@ const styles = StyleSheet.create({
     fontSize: FontsValues.SMALL,
     color: Colors.INBLACK,
     letterSpacing: 0.14,
+  },
+  eqinfoDetailsTextstatus: {
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontSize: FontsValues.SMALL,
+    color: Colors.INBLACK,
+    letterSpacing: 0.14,
+    marginRight: 10,
   },
   eqinfoDetailsText2: {
     fontWeight: FontWeight.BOLD,
