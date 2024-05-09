@@ -142,6 +142,7 @@ const WorkOrderDetails = ({route, navigation}) => {
  
   const {handleIconStatusShow} = UseAppContext();
    const {dispatch} = WorkOrderUseContext();
+   const state = WorkOrderUseContext();
    const isFocused = useIsFocused();
 
 
@@ -161,11 +162,11 @@ const WorkOrderDetails = ({route, navigation}) => {
        };
 
      checkStepCompletion(sono).then((result) => {
-     console.log(result,'999t');
-     if (result === true){
+     console.log(result,'999t',totalCountStatus,completeCountStatus);
+     if (result === true && totalCountStatus !== 0 && completeCountStatus !== 0){
       dispatch({
         type: 'WORK_FLOW_STATUS',
-        payload:result,
+        payload:true,
       });
      } else if (result === true && totalCountStatus === 0 && completeCountStatus === 0) {
       dispatch({
@@ -173,7 +174,6 @@ const WorkOrderDetails = ({route, navigation}) => {
         payload: false,
       });
     }
-
      else {
       dispatch({
         type: 'WORK_FLOW_STATUS',
@@ -185,7 +185,8 @@ const WorkOrderDetails = ({route, navigation}) => {
    });
      },[dispatch, sono, isFocused, totalCountStatus, completeCountStatus]);
 
-  
+
+     console.log(state.workFlowStatus,"{{{{{{{")
 
      const getCount = async (workOrderId, stepComplete) => {
 
