@@ -229,7 +229,6 @@ const WorkOrderDetails = ({route, navigation}) => {
       case Strings.ADDITIONAL_FIELDS:
         setAdditionalFields(!additionalFields);
         break;
-
       case Strings.WODETAILSEQUIPMENTS:
         setEquipmentsExpanded(!EquipmentsExpanded);
         break;
@@ -247,6 +246,7 @@ const WorkOrderDetails = ({route, navigation}) => {
   // const searchFilterFunction = text => {
   //   searchEquipmentFilter(text, woListforFilter, setWorkOrderList, setSearch);
   // };
+
   const handleNewTagPush = tag => {
     setworkodrDetailsTags(prevTags => [...prevTags, tag]);
     setServiceId('');
