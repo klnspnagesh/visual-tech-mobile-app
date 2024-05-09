@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   View,
   Text,
@@ -69,6 +69,7 @@ import NetInfo from '@react-native-community/netinfo';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import AddMemoryBoardNote from '../memoryBoard/AddMemoryBoardNote';
 import TagModal from '../workorderdetails/TagModal';
+import { WorkOrderUseContext } from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 // const USER_ICON = require('../../assets/Images/filledEqpt.png');
 const MBOARD_ICON = require('../../assets/Images/MBoardimg.png');
 
@@ -149,9 +150,18 @@ const WorkFlow = ({
     useState(false);
   const [wfId, setWfId] = useState(null);
   const [isAllStepsComplited, setisAllStepsComplited] = React.useState(false);
+  const {workFlowModal,handleWorkFlowModalClose} = WorkOrderUseContext();
   NetInfo.fetch().then(state => {
     setinternetConnection(!state.isConnected);
   });
+
+
+  useEffect(()=>{
+    if (workFlowModal === true){
+      setCompleteWoFun();
+      handleWorkFlowModalClose();
+    }
+  },[workFlowModal, handleWorkFlowModalClose, setCompleteWoFun]);
 
   EsLintIssues && rerender;
   const handleCheckbox = item => {
@@ -1135,6 +1145,7 @@ const WorkFlow = ({
                     </View>
                   </View>
                 </TouchableOpacity>
+
                 <View style={WorkFlowStyles.bottomView} />
               </View>
             </View>

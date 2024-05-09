@@ -40,6 +40,24 @@ const Reducer = (state,action) =>{
                             duplicateModalStatus:action.payload,
                            };
 
+        case 'WORK_FLOW_MODAL_OPEN':
+                            return {
+                                ...state,
+                                workFlowModal:true,
+                               };
+
+        case 'WORK_FLOW_MODAL_CLOSE':
+                        return {
+                            ...state,
+                            workFlowModal:false,
+                           };
+
+        case 'WORK_FLOW_STATUS':
+                            return {
+                                ...state,
+                                workFlowStatus:action.payload,
+                               };
+
 
         default:
             return state;
