@@ -19,6 +19,7 @@ import AddMemoryBoardNote from '../../memoryBoard/AddMemoryBoardNote';
 import {findByRecordeRcentViewExists} from '../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import TagModal from '../../workorderdetails/TagModal';
 const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
+  console.log(route, 'eqptItem');
   const newBuildRoute = route?.params?.params?.route
     ? route?.params?.params?.route
     : route?.params;
@@ -127,6 +128,8 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
               editable: false,
               sono: woId,
               mBoardProps,
+              status: route?.params?.jobStatus,
+              custName: route?.params?.custName,
             },
           });
         }}>
@@ -316,8 +319,8 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
           <View style={EquipmentStyles.tagsBottomMargin} />
 
           <TagModal
-           handlecolorModal={() => setColorModalVisible(!ColorModalVisible)}
-           ColorModalVisible={ColorModalVisible}
+            handlecolorModal={() => setColorModalVisible(!ColorModalVisible)}
+            ColorModalVisible={ColorModalVisible}
           />
 
           {/* <ColorModal
@@ -329,7 +332,6 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
             onNewTagPush={handleNewTagPush}
             handleClearAction={handleClearAction}
           /> */}
-
 
           <DeleteTagModal
             handleDeleteTagModal={() => setDeleteTagModalVisible(false)}

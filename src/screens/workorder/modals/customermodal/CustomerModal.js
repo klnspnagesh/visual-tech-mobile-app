@@ -36,10 +36,12 @@ const CustomerModal = ({
   // params,
   customerItem,
 }) => {
+  console.log(customerItem, 'linenamecust');
   const navigation = useNavigation();
   const custItem = customerItem?.Customer?.id;
   const wonum = customerItem?.id;
   const status = customerItem?.status;
+  const custName = customerItem?.Customer.name;
 
   return (
     <View>
@@ -181,6 +183,7 @@ const CustomerModal = ({
                             custItem,
                             wonum,
                             status,
+                            custName,
                             // customerName,
                             // customerdesc,
                             // custNo,
