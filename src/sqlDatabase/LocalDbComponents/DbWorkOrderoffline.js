@@ -2,6 +2,10 @@ import db from '../SqliteMainDb';
 import {ReadFilesFromLocalStorage} from '../../services/LocalDeviceStorage';
 import {getWoAdditionalFieldsAync} from '../../services/CreateWoService';
 import {Alert} from 'react-native';
+import {
+  selectAllEquipmentTypes,
+  selectAllManufactureTypes,
+} from '../../screens/equipment/components/EquipDropDownAPI';
 
 function fetchWorkOrders(workorder) {
   return new Promise((resolve, reject) => {
@@ -544,7 +548,8 @@ export async function fetchWoList(techcode, userId) {
           wo.work_order_id,
           wo.customer_id,
         );
-
+        await selectAllEquipmentTypes();
+        await selectAllManufactureTypes();
         workorders.push(workorder);
       } catch (error) {}
     }

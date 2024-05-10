@@ -23,6 +23,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import {fetchEquipmentDetails} from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import Strings from '../../../utils/Strings';
 import {HandleModeChange} from '../../../utils/OrientationChange';
+import AddEquipmentCard from './AddEquipmentCard';
 
 const AddEquipment = ({route, navigation}) => {
   const {sono} = route?.params;
@@ -82,30 +83,14 @@ const AddEquipment = ({route, navigation}) => {
     });
   };
 
-  const renderEquipItem = ({item}) => {
-    const eqItem = CommonEquipObj(item);
-    return (
-      <TouchableOpacity
-        style={styles.equipCard}
-        onPress={() => handleEqipCard(item)}>
-        <Text style={styles.equipName(fontSize)}>{eqItem.name}</Text>
-        <View style={styles.secondLine}>
-          <Text style={styles.modalNoKey(fontSize)}>
-            Model:
-            <Text style={styles.modalNoValue(fontSize)}>
-              {eqItem.model_number}
-            </Text>
-          </Text>
-          <Text style={styles.serialKey(fontSize)}>
-            Serial No:
-            <Text style={styles.modalNoValue(fontSize)}>
-              {eqItem.serial_number}
-            </Text>
-          </Text>
-        </View>
-      </TouchableOpacity>
-    );
-  };
+  const renderEquipItem = ({item}) => (
+    <AddEquipmentCard
+      item={item}
+      fontSize={fontSize}
+      handleEqipCard={handleEqipCard}
+    />
+  );
+
   return (
     <SafeAreaView style={styles.container}>
       <AddEquipHeader uiBackHandler={uiBackHandler} route={route} />
@@ -187,54 +172,14 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   }),
-  equipCard: {
-    width: '98%',
-    height: 60,
-    borderWidth: 1,
-    alignSelf: alignProps.SELFCENTER,
-    borderColor: Colors.TXTINPT,
-    // marginTop: 10,
-    borderRadius: 5,
-    marginTop: 8,
-  },
-  equipName: fontSize => ({
-    color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPRO,
-    letterSpacing: 0.18,
-    paddingHorizontal: 5,
-  }),
+
   wobtn: fontSize => ({
     marginLeft: 4,
     marginTop: 1,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
   }),
-  secondLine: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    alignItems: 'center',
-    justifyContent: JustifyContentProps.FLEXSTART,
-    paddingLeft: 40,
-  },
-  modalNoKey: fontSize => ({
-    color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPRO,
-    letterSpacing: 0.18,
-  }),
-  serialKey: fontSize => ({
-    color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPRO,
-    letterSpacing: 0.18,
-    marginLeft: 20,
-  }),
-  modalNoValue: fontSize => ({
-    color: Colors.detailsSearch,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPRO,
-    letterSpacing: 0.18,
-  }),
+
   descTextView: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
