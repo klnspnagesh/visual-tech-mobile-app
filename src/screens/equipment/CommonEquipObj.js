@@ -4,7 +4,7 @@ export const CommonEquipObj = EObject => {
   const getEquipType = value => {
     return equipement_type.find(item => item.key === value);
   };
-  console.log(EObject, 'equipmentObject');
+
   const equipObject = {
     active: 1,
     customer_id: EObject?.customer_id,

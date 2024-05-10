@@ -405,11 +405,6 @@ export const getEquipmentLibrary = async equipmentId => {
 };
 
 export const workflowUpDateStep = async (woWorkflowid, wostepId) => {
-  console.log(
-    'workflowUpDateStepworkflowUpDateStep args',
-    woWorkflowid,
-    wostepId,
-  );
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const res = await RNFetchBlob.config({
@@ -427,7 +422,6 @@ export const workflowUpDateStep = async (woWorkflowid, wostepId) => {
       )
       .then(resp => resp.json())
       .then(resJson => {
-        console.log('workflowUpDateStepworkflowUpDateStep', resJson);
         return resJson;
       });
     return res;

@@ -49,7 +49,7 @@ import ColorModal from '../../workorderdetails/ColorModal';
 
 const CustInfo = ({route, navigation, data}) => {
   const sono = route?.params?.custItem;
-  console.log(route, 'custinfo');
+
   // const custItem = route?.params.custNumber
   const {fontSize} = useFontSize();
   const [DetailsExpanded, setDetailsExpanded] = React.useState(true);

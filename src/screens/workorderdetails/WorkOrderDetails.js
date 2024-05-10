@@ -128,7 +128,6 @@ const WorkOrderDetails = ({route, navigation}) => {
 
   const [contactObj, setContactObj] = React.useState({});
   const handleDetailsSelectedNoteId = noteId => {
-    console.log(noteId, 'highlight');
     setSelectedNoteId2(noteId);
   };
   NetInfo.fetch().then(state => {
@@ -182,8 +181,6 @@ const WorkOrderDetails = ({route, navigation}) => {
   //    console.error(error);
   //  });
   //    },[dispatch, sono, isFocused, totalCountStatus, completeCountStatus]);
-
-  console.log(state.workFlowStatus, '{{{{{{{');
 
   const getCount = async (workOrderId, stepComplete) => {
     return await new Promise((resolve, reject) => {
@@ -251,8 +248,6 @@ const WorkOrderDetails = ({route, navigation}) => {
   };
 
   const handleDeletedNotePush = deletedNoteId => {
-    console.log(deletedNoteId, 'deletedId');
-    console.log(serviceOrderNotes, 'updatednotes');
     setServiceOrderNotes(prevNotes =>
       prevNotes.filter(note => note.note_id !== deletedNoteId),
     );

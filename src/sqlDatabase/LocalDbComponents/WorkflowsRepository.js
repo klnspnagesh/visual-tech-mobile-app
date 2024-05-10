@@ -192,7 +192,7 @@ export const getNoteCountBasedOnWorkOrderWorkflowId =
           );
         });
       });
-      console.log('getAttachmentsCountBasedOnWorkOrderWorkflowId', count);
+
       return count;
     } catch (error) {
       throw error;
@@ -213,7 +213,7 @@ export const getAttachmentsCountBasedOnWorkOrderWorkflowId =
           );
         });
       });
-      console.log('getAttachmentsCountBasedOnWorkOrderWorkflowId', count);
+
       return count;
     } catch (error) {
       throw error;
@@ -400,13 +400,6 @@ export const getRequiredNonCompletedWorkflowStepsCount = (
   stepChoice,
   steprequired,
 ) => {
-  console.log(
-    'getRequiredNonCompletedWorkflowStepsCount',
-    sono,
-    work_order_workflow_id,
-    stepChoice,
-    steprequired,
-  );
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {
       tx.executeSql(
@@ -421,12 +414,6 @@ export const getRequiredNonCompletedWorkflowStepsCount = (
             stepChoice,
             steprequired,
           );
-
-          console.log(
-            'getRequiredNonCompletedWorkflowStepsCount res',
-            RES.rows.item(0).count,
-          );
-          console.log('getRequiredNonCompletedWorkflowStepsCount records', rec);
 
           resolve(count); // Resolve the promise with the count
         },
@@ -444,13 +431,6 @@ export const getRequiredNonCompletedWorkflowSteps = (
   stepChoice,
   steprequired,
 ) => {
-  console.log(
-    'getRequiredNonCompletedWorkflowSteps',
-    sono,
-    work_order_workflow_id,
-    stepChoice,
-    steprequired,
-  );
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {
       tx.executeSql(
@@ -461,7 +441,7 @@ export const getRequiredNonCompletedWorkflowSteps = (
           for (let i = 0; i < RES.rows.length; i++) {
             records.push(RES.rows.item(i));
           }
-          console.log('getRequiredNonCompletedWorkflowSteps res', records);
+
           resolve(records); // Resolve the promise with the records
         },
         (_tx, error) => {
@@ -497,7 +477,6 @@ export function editNotesByWorkOrderWorkflowIdAtWorkflowLevel(
   });
 }
 export const insertAttachmentIfNeeded = async attachment => {
-  console.log('insertAttachmentIfNeeded', attachment);
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
@@ -603,10 +582,7 @@ export const deleteAttachmentsBasedOnWorkOrderWorkflowId = async (
         );
       });
     });
-    console.log(
-      'deleteAttachmentsBasedOnWorkOrderWorkflowId - Affected Rows:',
-      affectedRows,
-    );
+
     return affectedRows;
   } catch (error) {
     throw error;
@@ -628,10 +604,7 @@ export const deleteNotesBasedOnWorkOrderWorkflowId = async (
         );
       });
     });
-    console.log(
-      'deleteNotesBasedOnWorkOrderWorkflowId - Affected Rows:',
-      affectedRows,
-    );
+
     return affectedRows;
   } catch (error) {
     throw error;
@@ -651,10 +624,7 @@ export const deleteWorkOrderStepsBasedOnWorkOrderWorkflowId =
           );
         });
       });
-      console.log(
-        'deleteStepsBasedOnWorkOrderWorkflowId - Affected Rows:',
-        affectedRows,
-      );
+
       return affectedRows;
     } catch (error) {
       throw error;

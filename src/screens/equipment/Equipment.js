@@ -21,7 +21,6 @@ import {useFocusEffect} from '@react-navigation/native';
 import TagModal from '../workorderdetails/TagModal';
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
-  console.log(route, 'testname');
   const woId = route?.params?.custId
     ? route?.params.woId
     : route?.params?.wonum;

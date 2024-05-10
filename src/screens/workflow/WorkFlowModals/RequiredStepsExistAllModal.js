@@ -25,7 +25,6 @@ import Colors from '../../../utils/Colors';
 const Close = '../../../assets/Images/CloseOverlay.png';
 
 const RequiredStepsExistAllModal = ({...props}) => {
-  console.log('RequiredStepsExistAllModal', props);
   return (
     <View>
       <Modal

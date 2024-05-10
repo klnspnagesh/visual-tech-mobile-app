@@ -37,9 +37,10 @@ import {useIsFocused} from '@react-navigation/native';
 import {SubNavigation} from '../../navigation/SubNavigation';
 
 const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
-  console.log(route, 'line40');
   const [isInSelection, setIsInSelection] = React.useState(false);
-  const [prevStatus, setPrevStatus] = React.useState(route?.jobStatus);
+  const [prevStatus, setPrevStatus] = React.useState(
+    route?.jobStatus ? route?.jobStatus : route.params.status,
+  );
   const [action, setAction] = React.useState(false ? action : true);
   const [detailsHeaderModalVisable, setDetailsHeaderModalVisable] =
     React.useState(false);
@@ -64,7 +65,7 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
 
   React.useEffect(() => {
     prevStatus === Status.TO_DO ? setAction(true) : setAction(false);
-    setPrevStatus(route?.jobStatus);
+    setPrevStatus(route?.jobStatus ? route?.jobStatus : route?.params?.status);
   }, [prevStatus, isFocused, title, route?.jobStatus]);
 
   // React.useEffect(() => {
@@ -83,7 +84,9 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
         sono: route?.params?.sono,
         jobStatus: route?.params?.jobStatus,
         custNo: route?.params?.custNo,
-        customerName: route?.params?.customerName,
+        customerName: route?.params?.customerName
+          ? route?.params?.customerName
+          : route?.params?.custName,
         work_order_workflow_id: 0,
         workorder_step_id: 0,
         equipObj: route?.params?.equipObj,
@@ -134,10 +137,16 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
             {equipmentHeader_values.WONAME}
             {route?.sono ? route?.sono : route?.params?.route?.sono}
           </Text> */}
-          <Text numberOfLines={1} style={styles.eqinfoDetailsText}>
+          {/* <Text numberOfLines={1} style={styles.eqinfoDetailsText}>
             {route?.customerName
               ? route?.customerName
               : route?.params?.route?.customerName}
+          </Text> */}
+
+          <Text numberOfLines={1} style={styles.eqinfoDetailsText}>
+            {route?.customerName ||
+              route?.params?.route?.customerName ||
+              route?.params?.custName}
           </Text>
 
           {/* <Text numberOfLines={1} style={styles.eqinfoDetailsTextstatus}>

@@ -56,7 +56,6 @@ export const insertnotestoDb = async item => {
   }
 };
 export const upDateNotes = async item => {
-  console.log(item, 'lone39');
   const network = await InternetConnectionCheck();
 
   return new Promise((resolve, reject) => {
@@ -76,7 +75,7 @@ export const upDateNotes = async item => {
                 item[0].id,
                 JSON.stringify(item[0]),
               );
-              console.log(results, 'dnedit');
+
               resolve(item);
             } else {
               // No rows were updated

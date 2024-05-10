@@ -69,7 +69,7 @@ import NetInfo from '@react-native-community/netinfo';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import AddMemoryBoardNote from '../memoryBoard/AddMemoryBoardNote';
 import TagModal from '../workorderdetails/TagModal';
-import { WorkOrderUseContext } from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import {WorkOrderUseContext} from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 // const USER_ICON = require('../../assets/Images/filledEqpt.png');
 const MBOARD_ICON = require('../../assets/Images/MBoardimg.png');
 
@@ -150,18 +150,17 @@ const WorkFlow = ({
     useState(false);
   const [wfId, setWfId] = useState(null);
   const [isAllStepsComplited, setisAllStepsComplited] = React.useState(false);
-  const {workFlowModal,handleWorkFlowModalClose} = WorkOrderUseContext();
+  const {workFlowModal, handleWorkFlowModalClose} = WorkOrderUseContext();
   NetInfo.fetch().then(state => {
     setinternetConnection(!state.isConnected);
   });
 
-
-  useEffect(()=>{
-    if (workFlowModal === true){
+  useEffect(() => {
+    if (workFlowModal === true) {
       setCompleteWoFun();
       handleWorkFlowModalClose();
     }
-  },[workFlowModal, handleWorkFlowModalClose, setCompleteWoFun]);
+  }, [workFlowModal, handleWorkFlowModalClose, setCompleteWoFun]);
 
   EsLintIssues && rerender;
   const handleCheckbox = item => {
@@ -257,7 +256,7 @@ const WorkFlow = ({
 
   //   fetchData();
   // }, []);
-  console.log('LoggerrrrrrrCheck', workflows);
+
   const toggleIconExpand = async item => {
     let data = [...expandedLabel];
 
@@ -404,8 +403,6 @@ const WorkFlow = ({
         false,
         false,
       );
-
-      console.log('IsAllStepsAreCompletedOrNot', checkStepCompletion(sono));
 
       setNonRequiredCount(getNonRequiredCount);
     }
@@ -566,9 +563,7 @@ const WorkFlow = ({
   // }, [sono]);
 
   function areAllRequiredStepsCompleted(workflow) {
-    workflow.Workflows_steps.map(step => {
-      console.log('LoggerrcheckStepRules', checkStepRules(step));
-    });
+    workflow.Workflows_steps.map(step => {});
     // Alert.alert('Workflow Level ChecBox');
     return workflow.Workflows_steps.every(
       step => !step.step_required || checkStepRules(step),
@@ -588,8 +583,6 @@ const WorkFlow = ({
   };
 
   function areAllCompeted(workflow) {
-    console.log('areAllCompetedareAllCompeted workflow return', workflow);
-    console.log('areAllCompetedareAllCompeted softRefersh', softRefersh);
     if (softRefersh) {
       return (
         workflow.Workflows_steps.filter(step => step?.step_complete === 1)
@@ -781,11 +774,11 @@ const WorkFlow = ({
                               setIsAllRequiredStepsAreDone(
                                 areAllRequiredStepsCompleted(it),
                               );
-                              console.log(
-                                'setIsAllRequiredStepsAreDonesetIsAllRequiredStepsAreDone count',
-                                areAllRequiredStepsCompleted(it),
-                                it,
-                              );
+                              // console.log(
+                              //   'setIsAllRequiredStepsAreDonesetIsAllRequiredStepsAreDone count',
+                              //   areAllRequiredStepsCompleted(it),
+                              //   it,
+                              // );
                               setIsAllNonRequiredStepsAreDone(
                                 areAllNonRequiredStepsCompleted(it),
                               );

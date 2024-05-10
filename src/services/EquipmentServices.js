@@ -42,7 +42,6 @@ export const addEquipmentFun = async (
       );
 
       const updatedRest = {...rest, ...additionalFieldsObj};
-      console.log(updatedRest, 'equipmentSent');
       res = await RNFetchBlob.config({
         trusty: true,
       })
@@ -60,7 +59,6 @@ export const addEquipmentFun = async (
         )
         .then(resp => resp.json())
         .then(resJson => {
-          console.log(resJson, 'resJsonresJson');
           return resJson;
         })
         .catch(_err => {
