@@ -36,6 +36,10 @@ import {
 import Colors from '../../utils/Colors';
 import {useFontSize} from '../../components/FontSizeContext';
 import CommonEquipObj from './CommonEquipObj';
+import {
+  getEquipmentTypesAsync,
+  getManufactorTypesAsync,
+} from './components/EquipDropDownAPI';
 
 const EquipementUI = ({
   data,
@@ -49,50 +53,35 @@ const EquipementUI = ({
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const [getData, setGetData] = React.useState({});
-  const equipObject = React.useMemo(() => {
-    if (data?.equipObj) {
-      const Obj = CommonEquipObj(data?.equipObj);
-      setGetData(data?.equipObj);
-      return Obj;
-    } else {
-      setGetData({});
-      return {};
-    }
-  }, [data?.equipObj]);
+  const equipObject = data?.equipObj && CommonEquipObj(data?.equipObj);
+  // const equipObject = React.useMemo(() => {
+  //   if (data?.equipObj) {
+  //     const Obj = CommonEquipObj(data?.equipObj);
+  //     setGetData(data?.equipObj);
+  //     return Obj;
+  //   } else {
+  //     setGetData({});
+  //     return {};
+  //   }
+  // }, [data?.equipObj]);
   const waran_date =
     equipObject?.warranty_date &&
     moment(equipObject?.warranty_date).format('YYYY-MM-DD');
   const paramsObj = params;
   const [EWDate, setEWDate] = React.useState(waran_date || '');
   const [isDatePickerVisibleEW, setDatePickerVisibilityEW] = useState(false);
-  const [equipID, setEquipID] = useState(
-    params?.type !== 'Add' ? equipObject?.equipment_id : 0,
-  );
-  const [equipLoc, setEquipLoc] = useState(equipObject?.location || '');
-  const [equipModel, setEquipModel] = useState(equipObject?.model_number || '');
-  const [equipSeqNo, setEquipSeqNo] = useState(
-    equipObject?.serial_number || '',
-  );
+  const [equipID, setEquipID] = useState(0);
+  const [equipLoc, setEquipLoc] = useState('');
+  const [equipModel, setEquipModel] = useState('');
+  const [equipSeqNo, setEquipSeqNo] = useState('');
   const [addtionalFields, setAdditionalFields] = useState([]);
+  const [equipTypeArr, setEquipTypeArr] = useState([]);
+  const [manfArr, setManfArr] = useState([]);
   const [equipNote, setEquipNote] = useState(equipObject?.note || '');
   const [InfoViewExpanded, setInfoViewExpanded] = React.useState(true);
   const [AddfieldsExpanded, setAddfieldsExpanded] = React.useState(true);
-
-  const getEquipType = value => {
-    return equipement_type.find(item => item.value === value);
-  };
-
-  const getManufType = key => {
-    return manufacture_type.find(item => item.key === key);
-  };
-  const [equipType, setEquipType] = useState(
-    equipObject?.name ? getEquipType(equipObject?.name) : {},
-  );
-  const [manufactureID, setManfactureID] = useState(
-    equipObject?.manufacturer_id
-      ? getManufType(equipObject?.manufacturer_id)
-      : {},
-  );
+  const [equipType, setEquipType] = useState({});
+  const [manufactureID, setManfactureID] = useState({});
   const showDatePickerEW = () => {
     setDatePickerVisibilityEW(true);
   };
@@ -127,16 +116,15 @@ const EquipementUI = ({
         break;
     }
   };
-
   const setInputObject = React.useCallback(() => {
     if (paramsObj !== undefined) {
       const {custNo} = paramsObj;
       const inpObj = {
         equipment_id: equipObject?.equipment_id || 0,
         customer_id: custNo !== undefined ? custNo : equipObject?.customer_id,
-        equipment_type: equipType?.key || 0,
+        equipment_type: equipType?.equipment_type_id || 0,
         location: equipLoc,
-        manufacturer_id: manufactureID.key || 0,
+        manufacturer_id: manufactureID?.manufacturer_id || 0,
         model_number: equipModel,
         note: equipNote,
         sequence_id: 0,
@@ -159,8 +147,8 @@ const EquipementUI = ({
     equipObject?.customer_id,
     equipObject?.equipment_id,
     equipSeqNo,
-    equipType?.key,
-    manufactureID.key,
+    equipType?.equipment_type_id,
+    manufactureID?.manufacturer_id,
     parametersFun,
     paramsObj,
   ]);
@@ -169,11 +157,36 @@ const EquipementUI = ({
     setInputObject();
   }, [setInputObject]);
 
+  const getEquipTypeandManufacture = React.useCallback(async () => {
+    setEquipTypeArr(equipement_type);
+    setManfArr(manufacture_type);
+    if (data?.equipObj) {
+      setGetData(data?.equipObj);
+      setEquipID(equipObject?.equipment_id);
+      setEquipLoc(equipObject?.location);
+      setEquipModel(equipObject?.model_number);
+      setEquipSeqNo(equipObject?.serial_number);
+      setEquipNote(equipObject?.note);
+      setManfactureID(equipObject?.manufacturer);
+      setEquipType(equipObject?.name);
+    }
+  }, [
+    data?.equipObj,
+    equipObject?.equipment_id,
+    equipObject?.location,
+    equipObject?.manufacturer,
+    equipObject?.model_number,
+    equipObject?.name,
+    equipObject?.note,
+    equipObject?.serial_number,
+  ]);
+
   const getAdditionalFieldsFun = React.useCallback(async () => {
     const res = await equipAdditionalFieldFun();
+
     if (Object.keys(getData)?.length === 0) {
       try {
-        const filteredRes = res.filter(item => item.name.length > 0);
+        const filteredRes = res.filter(item => item?.name?.length > 0);
 
         setAdditionalFields(filteredRes);
       } catch (error) {}
@@ -185,14 +198,15 @@ const EquipementUI = ({
           field.value = getData[key] || '';
         }
       });
-      const filteredRes = res.filter(item => item.name.length > 0);
+      const filteredRes = res.filter(item => item?.name?.length > 0);
       setAdditionalFields(filteredRes);
     }
   }, [getData]);
 
   React.useEffect(() => {
+    getEquipTypeandManufacture();
     getAdditionalFieldsFun();
-  }, [getAdditionalFieldsFun]);
+  }, [getAdditionalFieldsFun, getEquipTypeandManufacture]);
 
   const onChangeTextHandler = (text, item) => {
     setAdditionalFields(prevValues => {
@@ -205,7 +219,9 @@ const EquipementUI = ({
         }
         return field;
       });
-      const higlitField = emptyRequiredFields.filter(it => it !== item?.name);
+      const higlitField = emptyRequiredFields.filter(
+        it => it !== item?.field_id,
+      );
 
       setEmptyRequiredFields(higlitField);
       return updatedFields;
@@ -221,7 +237,7 @@ const EquipementUI = ({
               ? EquipmentInfoStyles.selectedItemText(fontSize)
               : EquipmentInfoStyles.itemText(fontSize)
           }>
-          {item.value}
+          {item.equipment_description}
         </Text>
       </View>
     );
@@ -239,7 +255,7 @@ const EquipementUI = ({
         <TextInput
           style={styles.addInputStyle(
             emptyRequiredFields,
-            item?.name,
+            item?.field_id,
             fontSize,
           )}
           placeholder={equipementUI_keys.AdditionalField_Placeholder}
@@ -259,7 +275,7 @@ const EquipementUI = ({
               ? EquipmentInfoStyles.selectedItemText
               : EquipmentInfoStyles.itemText
           }>
-          {item.value}
+          {item.manufacturer_description}
         </Text>
       </View>
     );
@@ -267,6 +283,7 @@ const EquipementUI = ({
 
   return (
     <View style={EquipmentInfoStyles.container}>
+      {console.log(equipObject, 'Desk_alt_fill.png', addtionalFields)}
       <ScrollView>
         <View pointerEvents={editable === false ? 'none' : 'auto'}>
           <TouchableOpacity onPress={() => funExpand('INFOVIEW')}>
@@ -328,7 +345,7 @@ const EquipementUI = ({
                       labelField={equipementUI_keys.EquipDropdownlabel}
                       valueField={equipementUI_keys.EquipDropdownvalue}
                       iconStyle={styles.iconStyle}
-                      data={equipement_type}
+                      data={equipTypeArr}
                       value={equipType}
                       maxHeight={180}
                       placeholder={'Select type'}
@@ -398,16 +415,12 @@ const EquipementUI = ({
                       placeholderStyle={styles.placeholderStyle}
                       selectedTextStyle={styles.selectedTextStyle}
                       iconStyle={styles.iconStyle}
-                      data={manufacture_type}
+                      data={manfArr}
                       maxHeight={180}
-                      labelField={equipementUI_keys.EquipDropdownlabel}
-                      valueField={equipementUI_keys.EquipDropdownvalue}
+                      labelField={equipementUI_keys.Manufacturelabel}
+                      valueField={equipementUI_keys.Manufacturevalue}
                       value={manufactureID}
-                      placeholder={
-                        manufacture_type.find(
-                          type => type.key === equipObject?.manufacturer_id,
-                        )?.value || equipementUI_keys.Manufacturer_Placeholder
-                      }
+                      placeholder={equipementUI_keys.Manufacturer_Placeholder}
                       onChange={item => {
                         const higlitField = highlightedFields.filter(
                           it => it !== equipementUI_keys.Equipment_Manufacturer,
@@ -488,57 +501,6 @@ const EquipementUI = ({
                   </View>
                 </View>
               </View>
-
-              {/* <View>
-            <View style={EquipmentUiStyles.EquipView}>
-              <View>
-                <Text style={EquipmentUiStyles.headingText(fontSize)}>
-                  {equipementUI_keys.Warranty_Date}:
-                  <Text style={EquipmentUiStyles.requiredStyles(fontSize)}>
-                    {' '}
-                    *
-                  </Text>
-                </Text>
-              </View>
-              <TouchableOpacity onPress={showDatePickerEW}>
-                <View
-                  style={EquipmentUiStyles.custnameInputView(
-                    highlightedFields,
-                    equipementUI_keys.Warranty_Date,
-                  )}>
-                  <View style={EquipmentUiStyles.textinputIcon}>
-                    <TextInput
-                      style={[EquipmentUiStyles.eqptIdView(fontSize)]}
-                      editable={false}
-                      placeholder={equipementUI_keys.WarrantyDate_Placeholder}
-                      value={EWDate}
-                    />
-                    <View style={EquipmentUiStyles.edgeiconStyle}>
-                      <Icon
-                        name={'calendar'}
-                        size={increaseIconSize(IconSizes.SEMISMALL, iconSize)}
-                        color={'gray'}
-                        style={{}}
-                      />
-                    </View>
-                  </View>
-                </View>
-              </TouchableOpacity>
-              <DateTimePickerModal
-                isVisible={isDatePickerVisibleEW}
-                mode={equipementUI_keys.Calendar_Mode}
-                onConfirm={date => {
-                  const higlitField = highlightedFields.filter(
-                    it => it !== equipementUI_keys.Warranty_Date,
-                  );
-                  setHighlightedFields(higlitField);
-                  handleConfirmEndofWarnty(date);
-                }}
-                onCancel={hideDatePickerEW}
-              />
-            </View>
-          </View> */}
-
               <View>
                 <View style={EquipmentUiStyles.EquipView}>
                   <View>
@@ -589,7 +551,7 @@ const EquipementUI = ({
           {AddfieldsExpanded === true && (
             <FlatList
               data={addtionalFields}
-              initialNumToRender={addtionalFields.length}
+              initialNumToRender={addtionalFields?.length}
               keyExtractor={item => item?.field_id}
               renderItem={renderItemFun}
             />

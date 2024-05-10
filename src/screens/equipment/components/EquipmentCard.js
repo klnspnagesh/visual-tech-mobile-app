@@ -24,6 +24,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
     ? route?.params?.params?.route
     : route?.params;
   const eqItem = CommonEquipObj(item);
+  console.log(eqItem, 'eqItemeqItem');
   const navigation = useNavigation();
   const [tagViewExpanded, settagViewExpanded] = React.useState(false);
   const [tagsArr, setTagsArr] = React.useState([]);
@@ -143,7 +144,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
               onPress={() => setcardViewExpanded(!cardViewExpanded)}>
               <View>
                 <Text numberofLines={1} style={EquipmentStyles.EqHeaderText}>
-                  {eqItem?.name}
+                  {eqItem?.name?.equipment_description}
                 </Text>
               </View>
             </TouchableOpacity>

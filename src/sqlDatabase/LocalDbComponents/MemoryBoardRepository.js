@@ -8,7 +8,7 @@ const fetchSingeResultSet = request => {
     {id: 40, return: 'WORKFLOW'}, //workflow
   ];
   const getEquipType = value => {
-    return equipement_type.find(item => item.key === value);
+    return equipement_type.find(item => item.equipment_type_id === value);
   };
 
   return new Promise((resolve, reject) => {
@@ -83,7 +83,7 @@ const fetchSingeResultSet = request => {
                   } else if (referenceType === 'EQUIPMENT') {
                     response.equipment_name = getEquipType(
                       rowItem.equipment_type,
-                    )?.value;
+                    )?.equipment_code;
                     response.model_number = rowItem.model_number;
                     response.serial_number = rowItem.serial_number;
                     response.type = 'EQUIPMENT';

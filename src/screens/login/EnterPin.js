@@ -42,6 +42,7 @@ import {
 } from '../../utils/Values';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {localdbAllCustomers} from '../../sqlDatabase/LocalDbComponents/DbAllCustomers';
+import {localEquipAndManufactureTypes} from '../equipment/components/EquipDropDownAPI';
 
 const EnterPin = ({navigation, route}) => {
   const {
@@ -182,6 +183,7 @@ const EnterPin = ({navigation, route}) => {
           await insertWorkFlowlistFn();
           await localdbStepSummary();
           await localdbStepChoice();
+          await localEquipAndManufactureTypes();
           // Continue with the rest of your code here
         }
       }

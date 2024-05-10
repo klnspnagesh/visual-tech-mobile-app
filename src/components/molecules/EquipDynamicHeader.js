@@ -55,9 +55,9 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
   const handleNewStatusPush = newStatus => {
     setPrevStatus(newStatus);
   };
-
   const getEquipType = value => {
-    return equipement_type?.find(item => item?.key === value)?.value;
+    return equipement_type?.find(item => item.equipment_type_id === value)
+      ?.equipment_description;
   };
 
   const getColor = () => {
@@ -67,7 +67,7 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
   React.useEffect(() => {
     prevStatus === Status.TO_DO ? setAction(true) : setAction(false);
     setPrevStatus(route?.jobStatus ? route?.jobStatus : route?.params?.status);
-  }, [prevStatus, isFocused, title, route?.jobStatus]);
+  }, [prevStatus, isFocused, title, route?.jobStatus, route?.params?.status]);
 
   // React.useEffect(() => {
   //   prevStatus === Status.TO_DO ? setAction(true) : setAction(false);
