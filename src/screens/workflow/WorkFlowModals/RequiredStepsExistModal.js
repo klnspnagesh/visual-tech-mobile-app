@@ -25,11 +25,14 @@ import Colors from '../../../utils/Colors';
 import {updateAllStepCompleteAsOne} from '../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {workflowUpDateStep} from '../../../services/WorkFlowService';
 import NetInfo from '@react-native-community/netinfo';
+import { WorkOrderUseContext } from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 const Close = '../../../assets/Images/CloseOverlay.png';
 
 const RequiredStepsExistModal = ({...props}) => {
   console.log('RequiredStepsExistModal props', props);
   const [internetConnection, setinternetConnection] = React.useState(true);
+  const {dispatch} = WorkOrderUseContext();
+
   NetInfo.fetch().then(state => {
     setinternetConnection(!state.isConnected);
   });
@@ -123,6 +126,10 @@ const RequiredStepsExistModal = ({...props}) => {
                         <TouchableOpacity
                           onPress={async () => {
                             if (internetConnection) {
+                              dispatch({
+                                type:'WORK_FLOW_CONFORM',
+                                payload:true,
+                              });
                               updateAllStepCompleteAsOne(props?.getIsReqWWID)
                                 .then()
                                 .catch();

@@ -163,7 +163,7 @@ const WorkOrderDetails = ({route, navigation}) => {
 
      checkStepCompletion(sono).then((result) => {
      console.log(result,'999t',totalCountStatus,completeCountStatus);
-     if (result === true && totalCountStatus !== 0 && completeCountStatus !== 0){
+     if (result === true && totalCountStatus !== 0 && completeCountStatus !== 0 && state.WfConformClick === true){
       dispatch({
         type: 'WORK_FLOW_STATUS',
         payload:true,
@@ -183,10 +183,10 @@ const WorkOrderDetails = ({route, navigation}) => {
    }).catch((error) => {
      console.error(error);
    });
-     },[dispatch, sono, isFocused, totalCountStatus, completeCountStatus]);
+     },[dispatch, sono, isFocused, totalCountStatus, completeCountStatus, state.WfConformClick]);
 
 
-     console.log(state.workFlowStatus,"{{{{{{{")
+     console.log(state.workFlowStatus,"{{{{{{{",state.WfConformClick);
 
      const getCount = async (workOrderId, stepComplete) => {
 
