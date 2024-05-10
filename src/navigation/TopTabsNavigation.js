@@ -78,6 +78,7 @@ const renderLibrary = (route, navigation, _title) =>
   );
 
 const TopTabsNavigation = ({route, navigation}) => {
+  console.log(route, 'tabs');
   const {fontSize, iconSize} = useFontSize();
   const [focusEffectCompleted, setFocusEffectCompleted] = React.useState(false);
   const [loading, setLoading] = React.useState(true);

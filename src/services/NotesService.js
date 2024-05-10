@@ -256,6 +256,7 @@ export const editWONotesAsync = async (noteId, sono, wo, type, inpObj) => {
 // Import your internet connection library
 
 export const deleteNoteAsync = async noteId => {
+  console.log(noteId, 'delId');
   try {
     // Check for internet connection
     const isConnected = await InternetConnectionCheck(); // Replace checkInternetConnection with the approprisate function from your library
@@ -284,25 +285,20 @@ export const deleteNoteAsync = async noteId => {
           'DELETE FROM note WHERE note_id = ?',
           [noteId],
           async (innertx, results) => {
-            // Check if results is defined and contains rowsAffected
             if (results && results.rowsAffected > 0) {
-              // If at least one row was affected, resolve with true
               resolve(true);
-              // Perform actions after successful deletion, if needed
             } else {
-              // If no rows were affected, resolve with false
               resolve(false);
             }
           },
           error => {
-            // Reject with the error
             reject(error);
           },
         );
       });
     });
   } catch (error) {
-    throw error; // Re-throw any caught errors for the caller to handle
+    throw error;
   }
 };
 

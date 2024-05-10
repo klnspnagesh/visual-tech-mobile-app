@@ -110,6 +110,7 @@ const Library = ({route, navigation}) => {
   };
 
   const showPdfFun = async data => {
+    console.log(data, 'line1133data');
     /** the below code is required for document viewer API its necessary*/
     // const res = await getWorkorderAttachments(
     //   data.id,

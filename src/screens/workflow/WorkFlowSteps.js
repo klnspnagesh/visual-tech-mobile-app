@@ -261,7 +261,7 @@ const WorkFlowSteps = ({
 
   const PostAttachmentMedia = async (data, type) => {
     // const user = await getUserFromStorageAsync(Strings.EMPID);
-
+    console.log('Lockeractions', data, type);
     const conpanyId = await getUserFromStorageAsync('companyId');
     const fileName = data.uri.split('/').pop();
     const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
@@ -279,7 +279,7 @@ const WorkFlowSteps = ({
       reference_type: notesTagsTypes.work_order_step,
       uuid: '',
     };
-
+    console.log(inpObj, 'line289');
     const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
       'original_' + inpObj.filename,
       inpObj.content,
@@ -306,7 +306,7 @@ const WorkFlowSteps = ({
     );
     // Execute in background
   };
-
+  // console.log(attachmentData, 'attachdataaa');
   const takePicture = async function (camera) {
     // setLoading(true);
     const options = {quality: 0.1, base64: true};
@@ -361,6 +361,7 @@ const WorkFlowSteps = ({
         };
 
         const res = await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
+
         // if (res) {
         //   setvideoModalVisible(false);
         // }
