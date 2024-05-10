@@ -29,7 +29,6 @@ import { WorkOrderUseContext } from '../../workorder/workorder/createWo/CreateWo
 const Close = '../../../assets/Images/CloseOverlay.png';
 
 const RequiredStepsExistModal = ({...props}) => {
-  console.log('RequiredStepsExistModal props', props);
   const [internetConnection, setinternetConnection] = React.useState(true);
   const {dispatch} = WorkOrderUseContext();
 

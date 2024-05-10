@@ -1,10 +1,15 @@
 import moment from 'moment';
 import {Dimensions} from 'react-native';
+import {
+  getEquipmentTypesAsync,
+  getManufactorTypesAsync,
+} from '../screens/equipment/components/EquipDropDownAPI';
 export const DEV_NINEPACK_URL = 'https://dev-api.9packsoftware.com';
 export const DEV_NINEPACK_URL_SHARE = 'https://qa-app.9packsoftware.com';
 export const FIREBASE_PUSH_NOTIFICATION = 'https://fcm.googleapis.com/fcm/send';
 export const DEVICE_DETAILS_LIST = '/maintenance/device/details/fetch';
 export const DEVICE_DETAIL_ADD = '/maintenance/device/details/add';
+export const GETEQUIPMENTMANUF_TYPE = '/maintenance/getMaintanancedownloaddata';
 export const CONTENT_TYPE = 'application/json';
 export const ACCEPT = 'application/json';
 export const EMP_NAME = 'EmpName';
@@ -304,21 +309,15 @@ export const BottomTabValues = {
   Document: 'document',
   Document_NotFocused: 'document-outline',
 };
+export let equipement_type = [];
+export const equipmentAssignArr = async data => {
+  equipement_type = [...data];
+};
 
-export const equipement_type = [
-  {value: 'AC Unit', key: 1},
-  {value: 'Heaters', key: 2},
-  {value: 'Humedifer', key: 3},
-  {value: 'Evaporative Coolers', key: 4},
-  {value: 'Thermostats', key: 5},
-];
-export const manufacture_type = [
-  {value: 'LG', key: 1},
-  {value: 'Daikin', key: 2},
-  {value: 'Samsung', key: 3},
-  {value: 'Whirlphool', key: 4},
-  {value: 'Hitachi', key: 5},
-];
+export let manufacture_type = [];
+export const manufactureAssignArr = async data => {
+  manufacture_type = [...data];
+};
 export const EMPTY = 'Empty';
 export const TOP_EQUIP_TABS_NAVIGATION = 'TOP_EQUIP_TABS_NAVIGATION';
 export const EQUIPMENT_INFO = 'EQUIPMENT_INFO';
@@ -331,8 +330,10 @@ export const equipementUI_keys = {
   EquipName_Placeholder: 'Input Equipment Name',
   Equipment_Type: 'Type',
   EquipType_Placeholder: 'Select type.',
-  EquipDropdownlabel: 'value',
-  EquipDropdownvalue: 'key',
+  EquipDropdownlabel: 'equipment_description',
+  EquipDropdownvalue: 'equipment_type_id',
+  Manufacturelabel: 'manufacturer_description',
+  Manufacturevalue: 'manufacturer_id',
   Equipment_Loacation: 'Location',
   EquipLocation_Placeholder: 'Please enter Location.',
   Equipment_Manufacturer: 'Manufacturer',

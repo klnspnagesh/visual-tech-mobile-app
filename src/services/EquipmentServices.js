@@ -42,7 +42,6 @@ export const addEquipmentFun = async (
       );
 
       const updatedRest = {...rest, ...additionalFieldsObj};
-      console.log(updatedRest, 'equipmentSent');
       res = await RNFetchBlob.config({
         trusty: true,
       })
@@ -60,7 +59,6 @@ export const addEquipmentFun = async (
         )
         .then(resp => resp.json())
         .then(resJson => {
-          console.log(resJson, 'resJsonresJson');
           return resJson;
         })
         .catch(_err => {
@@ -70,11 +68,11 @@ export const addEquipmentFun = async (
 
     // return res;
     const getEquipType = key => {
-      return equipement_type.find(item => item.key === key);
+      return equipement_type.find(item => item.equipment_type_id === key);
     };
 
     const getManufType = key => {
-      return manufacture_type.find(item => item.key === key);
+      return manufacture_type.find(item => item.manufacturer_id === key);
     };
     return new Promise((resolve, reject) => {
       let maxNoteId = 0;
@@ -88,6 +86,12 @@ export const addEquipmentFun = async (
               inpObj?.equipment_id === 0
                 ? result.rows.item(0).maxId + 1
                 : inpObj.equipment_id;
+            console.log(
+              getEquipType(inpObj?.equipment_type),
+              'nageshsh',
+              inpObj,
+              res,
+            );
             const offlineinpObj = {
               equipment_id: res?.data?.equipment_id
                 ? Number(res?.data?.equipment_id)
@@ -108,8 +112,9 @@ export const addEquipmentFun = async (
               active: res?.data?.active || inpObj.active,
               unit_reference:
                 res?.data?.unit_reference || inpObj.unit_reference,
-              equip_name: getEquipType(inpObj.equipment_type).value,
-              manufacture: getManufType(inpObj.manufacturer_id).value,
+              equip_name: getEquipType(inpObj?.equipment_type)?.equipment_code,
+              manufacture: getManufType(inpObj?.manufacturer_id)
+                ?.manufacturer_code,
               equipmentAdditionalField: inpObj?.equipmentAdditionalField,
             };
             if (inpObj?.equipment_id === 0) {
@@ -201,7 +206,7 @@ export const equipAdditionalFieldFun = async () => {
                 order: field.order,
               });
             });
-
+            console.log(equipmentAdditionalField, 'kafjdsfjasd');
             resolve(equipmentAdditionalField);
           },
           error => {

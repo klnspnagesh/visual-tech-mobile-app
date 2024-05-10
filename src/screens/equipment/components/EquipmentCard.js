@@ -19,11 +19,11 @@ import AddMemoryBoardNote from '../../memoryBoard/AddMemoryBoardNote';
 import {findByRecordeRcentViewExists} from '../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import TagModal from '../../workorderdetails/TagModal';
 const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
-  console.log(route, 'eqptItem');
   const newBuildRoute = route?.params?.params?.route
     ? route?.params?.params?.route
     : route?.params;
   const eqItem = CommonEquipObj(item);
+  console.log(eqItem, 'eqItemeqItem');
   const navigation = useNavigation();
   const [tagViewExpanded, settagViewExpanded] = React.useState(false);
   const [tagsArr, setTagsArr] = React.useState([]);
@@ -128,8 +128,12 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
               editable: false,
               sono: woId,
               mBoardProps,
-              status: route?.params?.jobStatus,
-              custName: route?.params?.custName,
+              status: route?.params?.jobStatus
+                ? route?.params?.jobStatus
+                : route?.params?.status,
+              custName: route?.params?.custName
+                ? route?.params?.custName
+                : route.params.customerName,
             },
           });
         }}>
@@ -139,7 +143,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
               onPress={() => setcardViewExpanded(!cardViewExpanded)}>
               <View>
                 <Text numberofLines={1} style={EquipmentStyles.EqHeaderText}>
-                  {eqItem?.name}
+                  {eqItem?.name?.equipment_description}
                 </Text>
               </View>
             </TouchableOpacity>

@@ -37,7 +37,6 @@ import {SubNavigation} from '../../../navigation/SubNavigation';
 import Loader from '../../../utils/Loader';
 
 const CustSettings = ({route, navigation, data}) => {
-  console.log(route, 'line404040');
   const {fontSize} = useFontSize();
   const [woListforFilter, setWoListforFilter] = useState([]);
   const [loading, setLoading] = React.useState(false);
@@ -72,7 +71,7 @@ const CustSettings = ({route, navigation, data}) => {
             for (let i = 0; i < results.rows.length; i++) {
               custWoData.push(results.rows.item(i));
             }
-            console.log(custWoData, 'linecustwoData');
+
             setcustomerWorkOrders(custWoData);
             setLoading(false);
           } else {

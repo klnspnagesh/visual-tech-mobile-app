@@ -57,13 +57,13 @@ const CreateEquipment = ({route, navigation}) => {
       field => field.required && !field.value,
     );
 
-    if (missingFields.length > 0 || emptyFields.length > 0) {
+    if (missingFields?.length > 0 || emptyFields?.length > 0) {
       const missingFieldNames = missingFields.map(
         field => fieldDisplayNames[field] || field,
       );
       setHighlightedFields(missingFieldNames);
-      setEmptyRequiredFields(emptyFields.map(field => field.name));
-      if (missingFields.length > 0) {
+      setEmptyRequiredFields(emptyFields.map(field => field.field_id));
+      if (missingFields?.length > 0) {
         const errorMessage = `${missingFieldNames.join(',' + '\n')}`;
         setModalMessage(errorMessage);
         setModalVisible(true);
@@ -131,7 +131,7 @@ const CreateEquipment = ({route, navigation}) => {
   }, []);
 
   const getEquipType = key => {
-    return equipement_type.find(item => item.key === key);
+    return equipement_type.find(item => item.equipment_type_id === key);
   };
   return (
     <View style={EquipmentInfoStyles.topMainView}>
@@ -139,7 +139,11 @@ const CreateEquipment = ({route, navigation}) => {
         title={
           route?.params?.type === 'Add'
             ? ADD_EQUIPMENT
-            : getEquipType(route?.params?.equipObj?.equipment_type)?.value
+            : getEquipType(route?.params?.equipObj?.equipment_type)
+                ?.equipment_description
+            ? getEquipType(route?.params?.equipObj?.equipment_type)
+                ?.equipment_description
+            : ''
         }
         route={route?.params}
         reload={''}

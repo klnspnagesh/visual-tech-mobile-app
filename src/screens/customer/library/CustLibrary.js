@@ -38,7 +38,6 @@ import RNFetchBlob from 'rn-fetch-blob';
 import WorkOrderSkeleton from '../../../components/organisms/WorkOrderSkeleton';
 
 const CustLibrary = ({route, navigation, data}) => {
-  console.log(route, 'line33');
   const [GalleryExpanded, setGalleryExpanded] = React.useState(true);
   const [dExpanded, setdExpanded] = React.useState(true);
   const [base64Image, setBase64Image] = React.useState(null);
@@ -102,7 +101,6 @@ const CustLibrary = ({route, navigation, data}) => {
         [route.params.custItem, notesTagsTypes.customer],
         (_, results) => {
           if (results.rows.length > 0) {
-            console.log(results, 'line97777');
             let custAttachments = [];
             for (let i = 0; i < results.rows.length; i++) {
               custAttachments.push({
@@ -130,7 +128,7 @@ const CustLibrary = ({route, navigation, data}) => {
               });
               // custAttachments.push(results.rows.item(i));
             }
-            console.log(custAttachments, 'custattach');
+
             setcustomerAttachments(custAttachments);
             setLoading(false);
           } else {

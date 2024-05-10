@@ -2,7 +2,6 @@
 import db from './SqliteMainDb';
 
 const insertOrReplaceBulkObjects = async tableData => {
-  console.log(tableData, 'line234');
   try {
     // Start a transaction
 
@@ -29,11 +28,6 @@ const insertOrReplaceBulkObjects = async tableData => {
           try {
             if (tableName !== 'attachment') {
               await executeSql(insertOrReplaceQuery, Object.values(object));
-              console.log(
-                insertOrReplaceQuery,
-                Object.values(object),
-                'insertion',
-              );
             }
           } catch (executionError) {
             console.error(
@@ -75,7 +69,7 @@ const executeSql = (query, params = []) => {
           //   'params',
           //   params,
           // );
-          console.log(error, 'line78');
+
           reject(error);
         },
       );

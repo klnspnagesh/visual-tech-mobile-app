@@ -66,7 +66,6 @@ const CustomTabLabel = (label, focused) => (
 );
 
 const TopCustTabsNavigation = ({route, navigation}) => {
-  console.log(route, 'linecusttabs');
   const [_title, setTitle] = React.useState(
     route?.params?.custItem?.Customer?.name,
   );

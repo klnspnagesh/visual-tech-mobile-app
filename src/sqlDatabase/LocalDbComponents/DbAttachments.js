@@ -50,12 +50,6 @@ export const getAttachmentDetails = async (
   work_order_workflow_id,
   work_order_step_id,
 ) => {
-  console.log(
-    'getAttachmentDetailsgetAttachmentDetails',
-    work_order_id,
-
-    work_order_step_id,
-  );
   return new Promise((resolve, reject) => {
     try {
       db.transaction(tx => {
@@ -155,12 +149,6 @@ export const insertAttachment = async (
   path_url,
   original_path_url,
 ) => {
-  console.log(
-    'insertAttachmentinsertAttachment',
-    attachmentData,
-    path_url,
-    original_path_url,
-  );
   if (
     attachmentData.work_order_id.length > 0 &&
     attachmentData.filename.length > 0

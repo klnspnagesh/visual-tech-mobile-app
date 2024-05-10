@@ -661,8 +661,6 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
           );
 
           const setPromises = workorderstep.map(async wostepitem => {
-            console.log(wostepitem, 'wostepitemwostepitemwostepitem');
-
             let workflowsteps = [];
             let workflow_choice = [];
 

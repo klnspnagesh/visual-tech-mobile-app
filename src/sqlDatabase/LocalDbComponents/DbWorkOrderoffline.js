@@ -2,6 +2,10 @@ import db from '../SqliteMainDb';
 import {ReadFilesFromLocalStorage} from '../../services/LocalDeviceStorage';
 import {getWoAdditionalFieldsAync} from '../../services/CreateWoService';
 import {Alert} from 'react-native';
+import {
+  selectAllEquipmentTypes,
+  selectAllManufactureTypes,
+} from '../../screens/equipment/components/EquipDropDownAPI';
 
 function fetchWorkOrders(workorder) {
   return new Promise((resolve, reject) => {
@@ -64,7 +68,6 @@ function fetchCustomerDetails(customerId) {
 }
 
 function fetchDetailsPageNotes(workorder) {
-  console.log(workorder, 'wonum');
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
@@ -77,7 +80,7 @@ function fetchDetailsPageNotes(workorder) {
             for (let i = 0; i < res.rows.length; i++) {
               detailsPageNotes.push(res.rows.item(i));
             }
-            console.log(detailsPageNotes, 'line80');
+
             resolve(detailsPageNotes); // Resolve with the array of notes
           },
           (_, error) => {
@@ -223,7 +226,6 @@ export const getwoAttachmentDetails = async work_order_id => {
           [work_order_id],
           async (innertx, results) => {
             if (results.rows.length > 0) {
-              console.log('sjhxasgxhaGSXHJahgxhABHGSX', results);
               for (let i = 0; i < results.rows.length; i++) {
                 // const content_type_compressed = await ReadFilesFromLocalStorage(
                 //   results.rows.item(i).path_url,
@@ -231,7 +233,7 @@ export const getwoAttachmentDetails = async work_order_id => {
                 // const content_type_original = await ReadFilesFromLocalStorage(
                 //   results.rows.item(i).original_path_url,
                 // );
-                console.log(results.rows.item(i), 'resultsrows');
+
                 if (results.rows.item(i).path_url !== null) {
                   attachmentArray.push({
                     attachment_name: results.rows.item(i).filename,
@@ -546,7 +548,8 @@ export async function fetchWoList(techcode, userId) {
           wo.work_order_id,
           wo.customer_id,
         );
-
+        await selectAllEquipmentTypes();
+        await selectAllManufactureTypes();
         workorders.push(workorder);
       } catch (error) {}
     }
