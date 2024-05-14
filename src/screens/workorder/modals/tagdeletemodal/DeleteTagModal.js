@@ -13,6 +13,7 @@ import {deleteTagAsync} from '../../../../services/WorkOrderService';
 import Colors from '../../../../utils/Colors';
 import {ModalPositions} from '../../../../utils/Values';
 import {deleteTagByIdLocal} from '../../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
+import {useFontSize} from '../../../../components/FontSizeContext';
 
 const DeleteTagModal = ({
   handleDeleteTagModal,
@@ -22,6 +23,7 @@ const DeleteTagModal = ({
   onHandleTagDeletePush,
   action,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
   const DeleteTag = async () => {
     const tagId = tagname?.id;
     const res = await deleteTagAsync(tagId);
@@ -52,11 +54,11 @@ const DeleteTagModal = ({
             <TouchableWithoutFeedback style={WorkFlowModalStyles.pswdmodalView}>
               <View style={WorkFlowModalStyles.DelTAGmodalView}>
                 <View style={WorkFlowModalStyles.completeWoView}>
-                  <Text style={WorkFlowModalStyles.deletetagTxt}>
+                  <Text style={WorkFlowModalStyles.deletetagTxt(fontSize)}>
                     {Strings.DELETEDESC}
                   </Text>
                   <View>
-                    <Text style={WorkFlowModalStyles.deletetagname}>
+                    <Text style={WorkFlowModalStyles.deletetagname(fontSize)}>
                       {tagname.name}
                       <Text style={{color: Colors.black}}> ?</Text>
                     </Text>
@@ -67,13 +69,13 @@ const DeleteTagModal = ({
                     <CustomButton
                       btnStyle={WorkFlowModalStyles.customButton2}
                       text={Strings.DELETION}
-                      textStyle={WorkFlowModalStyles.buttonText2}
+                      textStyle={WorkFlowModalStyles.buttonText2(fontSize)}
                       onClick={DeleteTag}
                     />
                     <CustomButton
                       btnStyle={WorkFlowModalStyles.customButton}
                       text={Strings.CANCEL}
-                      textStyle={WorkFlowModalStyles.buttonText}
+                      textStyle={WorkFlowModalStyles.buttonText(fontSize)}
                       onClick={handleDeleteTagModal}
                     />
                   </View>

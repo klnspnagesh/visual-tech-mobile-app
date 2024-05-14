@@ -9,18 +9,20 @@ import {
   SearchDimensions,
   ChangePswdModal,
   UpdateAppModal,
+  increaseFontSize,
+  increaseIconSize,
 } from '../../../../utils/Values';
-import { Varaitions } from '../../../../utils/constants';
+import {Varaitions} from '../../../../utils/constants';
 
 export const CommunicationTypeModalStyle = StyleSheet.create({
   statusIcon: {paddingVertical: 5, paddingRight: 5},
-  statusText: {
+  statusText: fontSize => ({
     color: Colors.shadow,
-    fontSize: FontsValues.SEMIMEDIUM,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     paddingHorizontal: 8,
     paddingVertical: 5,
-  },
+  }),
   statusView: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
@@ -38,10 +40,16 @@ export const CommunicationTypeModalStyle = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEAROUND,
     width: SearchDimensions.WIDTH100,
   },
-  modalView:(orientation)=>({
-    height: orientation === Varaitions.LANDSCAPE ? ChangePswdModal.HEIGHT130  : ChangePswdModal.HEIGHT50,
+  modalView: orientation => ({
+    height:
+      orientation === Varaitions.LANDSCAPE
+        ? ChangePswdModal.HEIGHT130
+        : ChangePswdModal.HEIGHT50,
     width: SearchDimensions.WIDTH45,
-    marginTop: orientation === Varaitions.LANDSCAPE ? UpdateAppModal.MARGNTOP20 : UpdateAppModal.MARGNTOP4,
+    marginTop:
+      orientation === Varaitions.LANDSCAPE
+        ? UpdateAppModal.MARGNTOP20
+        : UpdateAppModal.MARGNTOP4,
     alignSelf: alignProps.FLEXSTART,
   }),
   mainView: {
@@ -51,19 +59,19 @@ export const CommunicationTypeModalStyle = StyleSheet.create({
     alignSelf: alignProps.SELFCENTER,
   },
   container: {flex: 1, backgroundColor: Colors.modalbgColor},
-  filterIcon: {
-    width: 15,
-    height: 15,
+  filterIcon: iconSize => ({
+    width: increaseIconSize(15, iconSize),
+    height: increaseIconSize(15, iconSize),
     marginVertical: 5,
     marginRight: 5,
-  },
-  comTypeStyle: {
+  }),
+  comTypeStyle: fontSize => ({
     color: Colors.shadow,
-    fontSize: FontsValues.SMALL,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     paddingHorizontal: 5,
     paddingVertical: 5,
-  },
+  }),
   comstatusView: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,

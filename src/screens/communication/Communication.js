@@ -6,6 +6,7 @@ import {
   FontsValues,
   IconSizes,
   SearchDimensions,
+  increaseFontSize,
 } from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import {CommunicationsStyles} from './CommunicationStyles';
@@ -47,7 +48,8 @@ import {readMailsFromCust} from '../../services/AuthService';
 import ActionButton from 'react-native-action-button';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import CallConfirmationModal from './modals/CallConfirmationModal/CallConfirmationModal';
-import { useIsFocused } from '@react-navigation/native';
+import {useIsFocused} from '@react-navigation/native';
+import {useFontSize} from '../../components/FontSizeContext';
 
 const CHAT_ICON = require('../../assets/Images/add_chat.png');
 const EMAIL_ICON = require('../../assets/Images/EmailIcon.png');
@@ -55,6 +57,7 @@ const CALL_ICON = require('../../assets/Images/Call_FAB.png');
 const FAB_OPEN_ICON = require('../../assets/Images/add_main.png');
 
 const Communication = ({route, navigation}) => {
+  const {fontSize, iconSize} = useFontSize();
   const [search, setSearch] = useState('');
   const [token, setToken] = useState('');
   const [sono, setSono] = useState('');
@@ -71,7 +74,7 @@ const Communication = ({route, navigation}) => {
   const [emailListArr, setEmailListArr] = useState([]);
   const [converListArr, setConverListArr] = useState([]);
   const isFocused = useIsFocused();
-  
+
   const sortByDateList = list => {
     setLoading(true);
     const Today = new Date();
@@ -281,7 +284,7 @@ const Communication = ({route, navigation}) => {
         headerText={Strings.COMMUNICATION}
         headerStyle={CommunicationsStyles.headerStyle}
         textColor={Colors.shadow}
-        textSize={FontsValues.SEMILARGE}
+        textSize={increaseFontSize(FontsValues.SEMILARGE, fontSize)}
         navigation={navigation}
         cummunication={true}
         backArrowButton={route?.params?.backArrowButton}
@@ -317,7 +320,7 @@ const Communication = ({route, navigation}) => {
             />
           ) : (
             <CustomText
-              txtStyle={CommunicationsStyles.noCovStyle}
+              txtStyle={CommunicationsStyles.noCovStyle(fontSize)}
               text={NO_CONVERSATIONS}
             />
           )}
@@ -335,7 +338,7 @@ const Communication = ({route, navigation}) => {
             <Image
               source={FAB_OPEN_ICON}
               style={[
-                CommunicationsStyles.actionButtonIcon,
+                CommunicationsStyles.actionButtonIcon(iconSize),
                 {transform: [{rotate: '45deg'}]},
               ]}
             />
@@ -343,7 +346,7 @@ const Communication = ({route, navigation}) => {
             <Image
               source={FAB_OPEN_ICON}
               style={[
-                CommunicationsStyles.actionButtonIcon,
+                CommunicationsStyles.actionButtonIcon(iconSize),
                 {transform: [{rotate: '45deg'}]},
               ]}
             />
@@ -362,7 +365,7 @@ const Communication = ({route, navigation}) => {
           size={30}>
           <Image
             source={EMAIL_ICON}
-            style={CommunicationsStyles.actionButtonIcon}
+            style={CommunicationsStyles.actionButtonIcon(iconSize)}
           />
         </ActionButton.Item>
         <ActionButton.Item
@@ -371,7 +374,7 @@ const Communication = ({route, navigation}) => {
           size={Communications_Values.size30}>
           <Image
             source={CALL_ICON}
-            style={CommunicationsStyles.actionButtonIcon}
+            style={CommunicationsStyles.actionButtonIcon(iconSize)}
           />
         </ActionButton.Item>
         <ActionButton.Item
@@ -386,7 +389,7 @@ const Communication = ({route, navigation}) => {
           size={Communications_Values.size30}>
           <Image
             source={CHAT_ICON}
-            style={CommunicationsStyles.actionButtonIcon}
+            style={CommunicationsStyles.actionButtonIcon(iconSize)}
           />
         </ActionButton.Item>
       </ActionButton>

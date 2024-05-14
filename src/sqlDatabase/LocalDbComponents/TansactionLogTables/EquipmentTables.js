@@ -14,11 +14,15 @@ import {
   FontsValues,
   IconSizes,
   alignProps,
+  increaseFontSize,
+  increaseIconSize,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {TransactionTable_Values} from '../../../utils/constants';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 const EquipmentTables = ({context}) => {
+  const {fontSize, iconSize} = useFontSize();
   const [expandedId, setExpandedId] = React.useState(null);
 
   const toggleAccordion = id => {
@@ -39,7 +43,7 @@ const EquipmentTables = ({context}) => {
               <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                 <View style={WoDetailsStyles.contactView}>
                   <View style={styles.collpaseHedView}>
-                    <Text style={WoDetailsStyles.headerTextStyle}>
+                    <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                       {item.name}
                     </Text>
                     <Icon
@@ -48,7 +52,7 @@ const EquipmentTables = ({context}) => {
                           ? Strings.CHEVRONDOWNOUTLINE
                           : Strings.CHEVRONUPOUTLINE
                       }
-                      size={IconSizes.SMALL}
+                      size={increaseIconSize(IconSizes.SMALL, iconSize)}
                       color={Colors.shadow}
                       style={WoDetailsStyles.topView}
                     />
@@ -60,40 +64,46 @@ const EquipmentTables = ({context}) => {
           <CollapseBody>
             <View style={styles.detailsContainer}>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>
+                <Text style={styles.subHeddingText(fontSize)}>
                   {TransactionTable_Values.Id}
                 </Text>
-                <Text style={styles.decText}>{item.id}</Text>
+                <Text style={styles.decText(fontSize)}>{item.id}</Text>
               </View>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>
+                <Text style={styles.subHeddingText(fontSize)}>
                   {TransactionTable_Values.Customer_Id}
                 </Text>
-                <Text style={styles.decText}>{item.customer_id}</Text>
+                <Text style={styles.decText(fontSize)}>{item.customer_id}</Text>
               </View>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>
+                <Text style={styles.subHeddingText(fontSize)}>
                   {TransactionTable_Values.model_number}
                 </Text>
-                <Text style={styles.decText}>{item.equipment_model}</Text>
+                <Text style={styles.decText(fontSize)}>
+                  {item.equipment_model}
+                </Text>
               </View>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>
+                <Text style={styles.subHeddingText(fontSize)}>
                   {TransactionTable_Values.serial}
                 </Text>
-                <Text style={styles.decText}>{item.serial}</Text>
+                <Text style={styles.decText(fontSize)}>{item.serial}</Text>
               </View>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>
+                <Text style={styles.subHeddingText(fontSize)}>
                   {TransactionTable_Values.manufacturer}
                 </Text>
-                <Text style={styles.decText}>{item.manufacturer}</Text>
+                <Text style={styles.decText(fontSize)}>
+                  {item.manufacturer}
+                </Text>
               </View>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>
+                <Text style={styles.subHeddingText(fontSize)}>
                   {TransactionTable_Values.instructions}
                 </Text>
-                <Text style={styles.decText}>{item.instructions}</Text>
+                <Text style={styles.decText(fontSize)}>
+                  {item.instructions}
+                </Text>
               </View>
             </View>
           </CollapseBody>
@@ -120,10 +130,10 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     width: '90%',
   },
-  decText: {
-    fontSize: FontsValues.SEMISMALL,
+  decText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     color: Colors.gray1,
-  },
+  }),
   detailsContainer: {
     marginBottom: 5,
     borderRadius: 4,
@@ -132,9 +142,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 5,
     paddingVertical: 5,
   },
-  subHeddingText: {
-    fontSize: FontsValues.SEMISMALL,
+  subHeddingText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     color: Colors.gray1,
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-  },
+  }),
 });

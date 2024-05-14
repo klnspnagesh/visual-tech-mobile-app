@@ -14,11 +14,15 @@ import {
   FontsValues,
   IconSizes,
   alignProps,
+  increaseFontSize,
+  increaseIconSize,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {TransactionTable_Values} from '../../../utils/constants';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 const CustomerTables = ({context}) => {
+  const {fontSize, iconSize} = useFontSize();
   const [expandedId, setExpandedId] = React.useState(null);
 
   const toggleAccordion = id => {
@@ -39,7 +43,7 @@ const CustomerTables = ({context}) => {
               <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                 <View style={WoDetailsStyles.contactView}>
                   <View style={styles.collpaseHedView}>
-                    <Text style={WoDetailsStyles.headerTextStyle}>
+                    <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                       {item.name}
                     </Text>
                     <Icon
@@ -48,7 +52,7 @@ const CustomerTables = ({context}) => {
                           ? Strings.CHEVRONDOWNOUTLINE
                           : Strings.CHEVRONUPOUTLINE
                       }
-                      size={IconSizes.SMALL}
+                      size={increaseIconSize(IconSizes.SMALL, iconSize)}
                       color={Colors.shadow}
                       style={WoDetailsStyles.topView}
                     />
@@ -60,40 +64,48 @@ const CustomerTables = ({context}) => {
           <CollapseBody>
             <View style={styles.detailsContainer}>
               <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel}>
+                <Text style={styles.detailsLabel(fontSize)}>
                   {TransactionTable_Values.Customer_Id}
                 </Text>
-                <Text style={styles.detailsText}>{item.customer_id}</Text>
+                <Text style={styles.detailsText(fontSize)}>
+                  {item.customer_id}
+                </Text>
               </View>
               <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel}>
+                <Text style={styles.detailsLabel(fontSize)}>
                   {TransactionTable_Values.City}
                 </Text>
-                <Text style={styles.detailsText}>{item.city}</Text>
+                <Text style={styles.detailsText(fontSize)}>{item.city}</Text>
               </View>
               <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel}>
+                <Text style={styles.detailsLabel(fontSize)}>
                   {TransactionTable_Values.Address}
                 </Text>
-                <Text style={styles.detailsText}>{item.address}</Text>
+                <Text style={styles.detailsText(fontSize)}>{item.address}</Text>
               </View>
               <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel}>
+                <Text style={styles.detailsLabel(fontSize)}>
                   {TransactionTable_Values.Address_2}
                 </Text>
-                <Text style={styles.detailsText}>{item.address2}</Text>
+                <Text style={styles.detailsText(fontSize)}>
+                  {item.address2}
+                </Text>
               </View>
               <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel}>
+                <Text style={styles.detailsLabel(fontSize)}>
                   {TransactionTable_Values.Telephone}
                 </Text>
-                <Text style={styles.detailsText}>{item.telephone}</Text>
+                <Text style={styles.detailsText(fontSize)}>
+                  {item.telephone}
+                </Text>
               </View>
               <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel}>
+                <Text style={styles.detailsLabel(fontSize)}>
                   {TransactionTable_Values.Telephone_2}
                 </Text>
-                <Text style={styles.detailsText}>{item.telephone_2}</Text>
+                <Text style={styles.detailsText(fontSize)}>
+                  {item.telephone_2}
+                </Text>
               </View>
             </View>
           </CollapseBody>
@@ -134,15 +146,15 @@ const styles = StyleSheet.create({
     marginTop: 3,
     marginLeft: 10,
   },
-  detailsLabel: {
-    fontSize: FontsValues.SMALL,
+  detailsLabel: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.black2,
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     marginLeft: 2,
-  },
-  detailsText: {
-    fontSize: FontsValues.SMALL,
+  }),
+  detailsText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.gray1,
     letterSpacing: 0.5,
-  },
+  }),
 });

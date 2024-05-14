@@ -9,6 +9,9 @@ import {
   FontsFamily,
   alignProps,
   SearchDimensions,
+  increaseFontSize,
+  increaseIconSize,
+  IconSizes,
 } from '../../../utils/Values';
 import {Varaitions, WINDOWWIDTH} from '../../../utils/constants';
 
@@ -33,20 +36,20 @@ export const TagSearchStyles = StyleSheet.create({
     paddingHorizontal: paddingValues.PADDING_10,
     marginTop: 2,
   },
-  img: {marginTop: 2},
-  text: {
+  img: iconSize => ({marginTop: 2}),
+  text: fontSize => ({
     color: Colors.black3,
-    fontSize: FontsValues.SEMILARGE,
+    fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
     fontWeight: FontWeight.BOLD,
-  },
+  }),
   imgView2: {flexDirection: FlexProps.DIRECTIONROW, marginTop: 4},
-  img2: {
+  img2: iconSize => ({
     marginTop: 2,
     marginRight: 3,
     resizeMode: 'contain',
-    width: 20,
-    height: 20,
-  },
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+  }),
   line: {
     borderBottomWidth: 2,
     width: SearchDimensions.WIDTH100,
@@ -54,12 +57,12 @@ export const TagSearchStyles = StyleSheet.create({
     marginBottom: 7,
   },
   searchView: {marginTop: 10, marginBottom: 10},
-  tagSearchMsg: {
+  tagSearchMsg: fontSize => ({
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: FontsValues.SMALL,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.gray_7,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
-  },
+  }),
   searchHeaderView: {
     backgroundColor: Colors.white,
     marginTop: 40,

@@ -12,18 +12,24 @@ import {
   FlexProps,
   FontWeight,
   FontsFamily,
+  FontsValues,
   IconSizes,
   JustifyContentProps,
   ModalPositions,
   alignProps,
+  increaseFontSize,
+  increaseIconSize,
 } from '../../utils/Values';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../utils/Colors';
+import {useFontSize} from '../../components/FontSizeContext';
 
 const EquipmentHeaderModal = ({
   handleWorkFlowHeaderModal,
   handleWorkflowHeaderCloseModal,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
+
   return (
     <View>
       <Modal
@@ -41,10 +47,10 @@ const EquipmentHeaderModal = ({
                   <View style={styles.headerModal}>
                     <Icon
                       name={'share-social'}
-                      size={IconSizes.SEMISMALL}
+                      size={increaseIconSize(IconSizes.SEMISMALL, iconSize)}
                       style={styles.woheadericon}
                     />
-                    <Text style={styles.sharetxt}>Share</Text>
+                    <Text style={styles.sharetxt(fontSize)}>Share</Text>
                   </View>
                 </TouchableOpacity>
                 <View>
@@ -52,7 +58,7 @@ const EquipmentHeaderModal = ({
                     <View style={styles.headerModal}>
                       <Image
                         source={require('../../assets/Images/Filter_main.png')}
-                        style={styles.woheaderupdateicon}
+                        style={styles.woheaderupdateicon(iconSize)}
                       />
                       <Text style={styles.sharetxt}>Filter</Text>
                     </View>
@@ -94,14 +100,14 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
   },
-  sharetxt: {
+  sharetxt: fontSize => ({
     // marginTop: 10,
-    fontSize: 14,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     marginLeft: 6,
     fontFamily: FontsFamily.SOFIAPRO,
     fontWeight: FontWeight.BOLD,
     letterSpacing: 0.5,
-  },
+  }),
   woheadericon: {marginTop: 0, marginLeft: 0},
-  woheaderupdateicon: {marginTop: 0, marginLeft: 0},
+  woheaderupdateicon: iconSize => ({marginTop: 0, marginLeft: 0}),
 });

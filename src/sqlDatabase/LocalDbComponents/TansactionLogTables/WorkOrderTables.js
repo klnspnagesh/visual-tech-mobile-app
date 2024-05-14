@@ -15,12 +15,17 @@ import {
   IconSizes,
   YEARMONTHDATE,
   alignProps,
+  increaseFontSize,
+  increaseIconSize,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import moment from 'moment';
 import {TransactionTable_Values} from '../../../utils/constants';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 const WorkOrderTables = ({context}) => {
+  const {fontSize, iconSize} = useFontSize();
+
   const [expandedId, setExpandedId] = React.useState(null);
   const toggleAccordion = id => {
     setExpandedId(prevId => (prevId === id ? null : id));
@@ -44,7 +49,7 @@ const WorkOrderTables = ({context}) => {
               <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                 <View style={WoDetailsStyles.contactView}>
                   <View style={styles.collpaseHedView}>
-                    <Text style={WoDetailsStyles.headerTextStyle}>
+                    <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                       {item.work_order_id}
                     </Text>
                     <Icon
@@ -53,7 +58,7 @@ const WorkOrderTables = ({context}) => {
                           ? Strings.CHEVRONDOWNOUTLINE
                           : Strings.CHEVRONUPOUTLINE
                       }
-                      size={IconSizes.SMALL}
+                      size={increaseIconSize(IconSizes.SMALL, iconSize)}
                       color={Colors.shadow}
                       style={WoDetailsStyles.topView}
                     />
@@ -65,54 +70,54 @@ const WorkOrderTables = ({context}) => {
           <CollapseBody>
             <View style={styles.detailsContainer}>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>
+                <Text style={styles.subHeddingText(fontSize)}>
                   {TransactionTable_Values.Id}
                 </Text>
-                <Text style={styles.decText}>{item.id}</Text>
+                <Text style={styles.decText(fontSize)}>{item.id}</Text>
               </View>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>
+                <Text style={styles.subHeddingText(fontSize)}>
                   {TransactionTable_Values.Date}
                 </Text>
-                <Text style={styles.decText}>
+                <Text style={styles.decText(fontSize)}>
                   {moment(item.work_order_date).format(
                     YEARMONTHDATE.DisplayDate,
                   )}
                 </Text>
               </View>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>
+                <Text style={styles.subHeddingText(fontSize)}>
                   {TransactionTable_Values.Customer_Id}
                 </Text>
-                <Text style={styles.decText}>{item.customer_id}</Text>
+                <Text style={styles.decText(fontSize)}>{item.customer_id}</Text>
               </View>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>
+                <Text style={styles.subHeddingText(fontSize)}>
                   {TransactionTable_Values.Status}
                 </Text>
-                <Text style={styles.decText}>{item.status}</Text>
+                <Text style={styles.decText(fontSize)}>{item.status}</Text>
               </View>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>
+                <Text style={styles.subHeddingText(fontSize)}>
                   {TransactionTable_Values.Description}
                 </Text>
-                <Text style={styles.decText} numberOfLines={1}>
+                <Text style={styles.decText(fontSize)} numberOfLines={1}>
                   {item.note}
                 </Text>
               </View>
 
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>
+                <Text style={styles.subHeddingText(fontSize)}>
                   {TransactionTable_Values.WorkOrder_Name}
                 </Text>
-                <Text style={styles.decText}>{item.name}</Text>
+                <Text style={styles.decText(fontSize)}>{item.name}</Text>
               </View>
 
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>
+                <Text style={styles.subHeddingText(fontSize)}>
                   {TransactionTable_Values.ReasonForWo}
                 </Text>
-                <Text style={styles.decText} numberOfLines={1}>
+                <Text style={styles.decText(fontSize)} numberOfLines={1}>
                   {item.reason}
                 </Text>
               </View>
@@ -121,7 +126,7 @@ const WorkOrderTables = ({context}) => {
                 {Object.entries(item).map(
                   ([key, value]) =>
                     key.startsWith('extra_field_') && (
-                      <Text key={key} style={styles.subHeddingText}>
+                      <Text key={key} style={styles.subHeddingText(fontSize)}>
                         {key} : <Text>{value}</Text>
                       </Text>
                     ),
@@ -152,18 +157,18 @@ const styles = StyleSheet.create({
     marginLeft: 10,
     width: '90%',
   },
-  decText: {
-    fontSize: FontsValues.SMALL,
+  decText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.gray1,
     letterSpacing: 0.5,
     width: 200,
-  },
-  subHeddingText: {
-    fontSize: FontsValues.SMALL,
+  }),
+  subHeddingText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.black2,
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     marginLeft: 2,
-  },
+  }),
   detailsContainer: {
     marginBottom: 5,
     borderRadius: 4,

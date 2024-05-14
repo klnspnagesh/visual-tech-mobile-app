@@ -11,8 +11,10 @@ import {
   JustifyContentProps,
   LettersSpacing,
   alignProps,
+  increaseIconSize,
 } from '../../../utils/Values';
 import CustomIcon from '../../../components/atoms/CustomIcon';
+import {useFontSize} from '../../../components/FontSizeContext';
 const GlobalSearchIcon = '../../../assets/Images/GlobalSearch.png';
 
 const Search = ({
@@ -35,6 +37,7 @@ const Search = ({
   isIconVisible,
   isSearch,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
   return (
     <View
       style={[
@@ -51,7 +54,7 @@ const Search = ({
       {isIconVisible && isSearch === undefined ? (
         <Icon
           name={IconNames.SEARCH}
-          size={IconSizes.SEMISMALL}
+          size={increaseIconSize(IconSizes.SEMISMALL, iconSize)}
           color={iconColor || Colors.black2}
         />
       ) : (

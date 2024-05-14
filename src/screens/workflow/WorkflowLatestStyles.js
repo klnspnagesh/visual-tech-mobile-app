@@ -51,12 +51,12 @@ export const WorkflowLatestStyles = StyleSheet.create({
     color: Colors.details,
     fontFamily: FontsFamily.SOFIAPRO,
   },
-  NotifHeading: {
-    fontSize: 12,
+  NotifHeading: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     paddingHorizontal: 7,
     color: Colors.details,
     fontFamily: FontsFamily.SOFIAPRO,
-  },
+  }),
   descView: {marginTop: 4},
   descTxt: fontSize => ({
     letterSpacing: 0.5,

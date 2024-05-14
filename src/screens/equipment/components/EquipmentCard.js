@@ -7,7 +7,7 @@ import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import TagNameModal from '../../workorder/modals/tagdeletemodal/TagNameModal';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {IconSizes} from '../../../utils/Values';
+import {IconSizes, increaseIconSize} from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import ColorModal from '../../workorderdetails/ColorModal';
 import WoListAttachments from '../../workorder/workorder/WoListAttachments';
@@ -18,7 +18,10 @@ import {getEquiptagDetails} from '../../../sqlDatabase/LocalDbComponents/DbTags'
 import AddMemoryBoardNote from '../../memoryBoard/AddMemoryBoardNote';
 import {findByRecordeRcentViewExists} from '../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import TagModal from '../../workorderdetails/TagModal';
+import {useFontSize} from '../../../components/FontSizeContext';
+
 const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
+  const {fontSize, iconSize} = useFontSize();
   const newBuildRoute = route?.params?.params?.route
     ? route?.params?.params?.route
     : route?.params;
@@ -142,7 +145,9 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
             <TouchableOpacity
               onPress={() => setcardViewExpanded(!cardViewExpanded)}>
               <View>
-                <Text numberofLines={1} style={EquipmentStyles.EqHeaderText}>
+                <Text
+                  numberofLines={1}
+                  style={EquipmentStyles.EqHeaderText(fontSize)}>
                   {eqItem?.name?.equipment_description}
                 </Text>
               </View>
@@ -152,7 +157,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
                 <View style={EquipmentStyles.memoView}>
                   <Image
                     source={require('../../../assets/Images/MBoardBlue.png')}
-                    style={EquipmentStyles.memoImg}
+                    style={EquipmentStyles.memoImg(iconSize)}
                   />
                 </View>
               ) : (
@@ -164,7 +169,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
                   <View style={EquipmentStyles.memoView}>
                     <Image
                       source={require('../../../assets/Images/MBoardimg.png')}
-                      style={EquipmentStyles.memoImg}
+                      style={EquipmentStyles.memoImg(iconSize)}
                     />
                   </View>
                 </TouchableOpacity>
@@ -177,10 +182,10 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
                   setEquipmentId(item?.equipment_id);
                 }}>
                 <View style={EquipmentStyles.tagImgView}>
-                  <Text style={EquipmentStyles.tagImgTxt}>Tag</Text>
+                  <Text style={EquipmentStyles.tagImgTxt(fontSize)}>Tag</Text>
                   <Image
                     source={require('../../../assets/Images/addround.png')}
-                    style={EquipmentStyles.addImgWhite}
+                    style={EquipmentStyles.addImgWhite(iconSize)}
                   />
                 </View>
               </TouchableOpacity>
@@ -188,14 +193,22 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
           </View>
           <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
             <View style={EquipmentStyles.modelView}>
-              <Text style={EquipmentStyles.modelText}>Model No # :</Text>
-              <Text numberOfLines={1} style={EquipmentStyles.modelTextVal}>
+              <Text style={EquipmentStyles.modelText(fontSize)}>
+                Model No # :
+              </Text>
+              <Text
+                numberOfLines={1}
+                style={EquipmentStyles.modelTextVal(fontSize)}>
                 {eqItem?.model_number}
               </Text>
             </View>
             <View style={EquipmentStyles.eqSnoView}>
-              <Text style={EquipmentStyles.serNoText}>Serial No # :</Text>
-              <Text numberOfLines={1} style={EquipmentStyles.serNoValText}>
+              <Text style={EquipmentStyles.serNoText(fontSize)}>
+                Serial No # :
+              </Text>
+              <Text
+                numberOfLines={1}
+                style={EquipmentStyles.serNoValText(fontSize)}>
                 {eqItem?.serial_number}
               </Text>
             </View>
@@ -218,7 +231,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
                   <TouchableOpacity onPress={() => settagViewExpanded(true)}>
                     <Image
                       source={require('../../../assets/Images/elipsehorizontal.png')}
-                      style={Workorderstyles.threedots}
+                      style={Workorderstyles.threedots(iconSize)}
                     />
                   </TouchableOpacity>
                 )}
@@ -243,7 +256,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
                           onPress={() => settagViewExpanded(false)}>
                           <Icon
                             name="chevron-up-outline"
-                            size={IconSizes.MEDIUM}
+                            size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                             color={Colors.black2}
                             style={Workorderstyles.ChevronupIcon}
                           />
@@ -273,7 +286,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
                   <TouchableOpacity onPress={() => setimageViewExpanded(true)}>
                     <Image
                       source={require('../../../assets/Images/elipsehorizontal.png')}
-                      style={Workorderstyles.imgthreedots}
+                      style={Workorderstyles.imgthreedots(iconSize)}
                     />
                   </TouchableOpacity>
                 )}
@@ -299,7 +312,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
                                     uri: `data:${it.file_type};base64,${it.thumbnail}`,
                                   }
                             }
-                            style={Workorderstyles.imageStyle}
+                            style={Workorderstyles.imageStyle(iconSize)}
                           />
                         </TouchableOpacity>
                       </View>
@@ -311,7 +324,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
                 <TouchableOpacity onPress={() => setimageViewExpanded(false)}>
                   <Icon
                     name="chevron-up-outline"
-                    size={IconSizes.MEDIUM}
+                    size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                     color={Colors.black2}
                     style={Workorderstyles.imgLstIcon}
                   />

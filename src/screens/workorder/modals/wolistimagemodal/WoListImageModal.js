@@ -17,6 +17,7 @@ import {
   alignProps,
   SearchDimensions,
   FontWeight,
+  increaseIconSize,
 } from '../../../../utils/Values';
 import {getWorkorderAttachments} from '../../../../services/WorkOrderService';
 import {WoListImgModalStyles} from './WoListImgModalStyles';
@@ -40,6 +41,7 @@ import NetInfo from '@react-native-community/netinfo';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
 import Video from 'react-native-video';
 import {WorkFlowStyles} from '../../../workflow/WorkFlowStyles';
+import {useFontSize} from '../../../../components/FontSizeContext';
 
 const closeImg = '../../../../assets/Images/close.png';
 
@@ -53,6 +55,7 @@ export const WoListImageModal = ({
   libProps,
   navigation,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
   const webviewRef = React.useRef(null);
   const [workOrderAttachImage, setWorkOrderAttachImage] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
@@ -252,14 +255,14 @@ export const WoListImageModal = ({
         <TouchableWithoutFeedback>
           <View style={WoListImgModalStyles.modalView(orientation)}>
             <View style={WoListImgModalStyles.ImageGalleryView}>
-              <Text style={WoListImgModalStyles.ImageGallerytxt}>
+              <Text style={WoListImgModalStyles.ImageGallerytxt(fontSize)}>
                 {Strings.IMAGEGALLERY}
               </Text>
               <TouchableOpacity onPress={ImageModal}>
                 <Image
                   source={require(closeImg)}
                   resizeMode={AttachmentDimensions.RESIZEMODE}
-                  style={WoListImgModalStyles.closeIcon}
+                  style={WoListImgModalStyles.closeIcon(iconSize)}
                 />
               </TouchableOpacity>
             </View>
@@ -291,12 +294,12 @@ export const WoListImageModal = ({
                               {!isVideoPlay ? (
                                 <Image
                                   source={require('../../../../assets/Images/Pause.png')}
-                                  style={styles.videoPlay}
+                                  style={styles.videoPlay(iconSize)}
                                 />
                               ) : (
                                 <Image
                                   source={require('../../../../assets/Images/Play.png')}
-                                  style={styles.videoPlay}
+                                  style={styles.videoPlay(iconSize)}
                                 />
                               )}
                             </TouchableOpacity>
@@ -342,7 +345,10 @@ export const WoListImageModal = ({
                               }}>
                               <Icon
                                 name={IconNames.CHEVRONBACKOUTLINE}
-                                size={IconSizes.MEDIUM}
+                                size={increaseIconSize(
+                                  IconSizes.MEDIUM,
+                                  iconSize,
+                                )}
                                 style={WoListImgModalStyles.iconStyle}
                                 color={Colors.white}
                               />
@@ -417,7 +423,10 @@ export const WoListImageModal = ({
                               }}>
                               <Icon
                                 name={IconNames.CHEVRONFORWARD}
-                                size={IconSizes.LARGE}
+                                size={increaseIconSize(
+                                  IconSizes.LARGE,
+                                  iconSize,
+                                )}
                                 style={WoListImgModalStyles.iconStyle}
                                 color={Colors.white}
                               />
@@ -458,7 +467,7 @@ export const WoListImageModal = ({
                       <View style={WoListImgModalStyles.opnLibView}>
                         <Icon
                           name={IconNames.CHEVRONBACKOUTLINE}
-                          size={IconSizes.MEDIUM}
+                          size={increaseIconSize(IconSizes.MEDIUM,iconSize)}
                           style={WoListImgModalStyles.iconStyle}
                         />
                         <Text style={styles.previousTxt}>
@@ -479,7 +488,7 @@ export const WoListImageModal = ({
                         <View style={styles.forwardIcon}>
                           <Icon
                             name={IconNames.CHEVRONFORWARD}
-                            size={IconSizes.MEDIUM}
+                            size={increaseIconSize(IconSizes.MEDIUM,iconSize)}
                             style={WoListImgModalStyles.iconStyle}
                           />
                         </View>
@@ -589,9 +598,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: 'transparent', // Make controls container transparent so it doesn't block video
   },
-  videoPlay: {
+  videoPlay: iconSize => ({
     resizeMode: 'contain',
-    width: 25,
-    height: 25,
-  },
+    width: increaseIconSize(IconSizes.LARGE, iconSize),
+    height: increaseIconSize(IconSizes.LARGE, iconSize),
+  }),
 });

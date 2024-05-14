@@ -30,6 +30,7 @@ import {
   FlexProps,
   IconNames,
   increaseFontSize,
+  increaseIconSize,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import CustomText from '../atoms/CustomText';
@@ -128,7 +129,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                     <TouchableOpacity onPress={ModalVisible}>
                       <Image
                         source={require('../../assets/Images/CloseOverlay.png')}
-                        style={{height: 20, width: 20}}
+                        style={styles.closeModalImage(iconSize)}
                       />
                     </TouchableOpacity>
                   </View>
@@ -275,6 +276,10 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
 export default SettingsModal;
 const styles = StyleSheet.create({
+  closeModalImage: iconSize => ({
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+  }),
   modalfirst: {
     height: '100%',
     width: '100%',

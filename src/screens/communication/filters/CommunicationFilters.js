@@ -4,6 +4,7 @@ import CustomButton from '../../../components/atoms/CustomButton';
 import {CommunicationFiltersStyle} from './CommunicationFiltersStyle';
 import Strings from '../../../utils/Strings';
 import {FilterStyles} from '../../workorder/filters/FilterStyles';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 const FilterImg = '../../../assets/Images/FilterIcon.png';
 const CalendarImg = '../../../assets/Images/Calender.png';
@@ -14,12 +15,13 @@ const CommunicationFilters = ({
   handleCDatefilter,
   handleCStatusFilter,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
   return (
     <View style={CommunicationFiltersStyle.container}>
       <CustomButton
         btnStyle={CommunicationFiltersStyle.ctype_filterView}
         text={Strings.COMMUNICATION_TYPE}
-        textStyle={FilterStyles.commtxtStyle}
+        textStyle={FilterStyles.commtxtStyle(fontSize)}
         onClick={handleCTypefilter}
         imageUrl={require(FilterImg)}
         imageStyle={CommunicationFiltersStyle.IconStyle}
@@ -27,7 +29,7 @@ const CommunicationFilters = ({
       <CustomButton
         btnStyle={CommunicationFiltersStyle.cdate_filterView}
         text={Strings.DATE}
-        textStyle={FilterStyles.commtxtStyle}
+        textStyle={FilterStyles.commtxtStyle(fontSize)}
         onClick={handleCDatefilter}
         imageUrl={require(CalendarImg)}
         imageStyle={CommunicationFiltersStyle.iconStyle3}
@@ -35,7 +37,7 @@ const CommunicationFilters = ({
       <CustomButton
         btnStyle={CommunicationFiltersStyle.cstatus_filterView}
         text={Strings.STATUS}
-        textStyle={FilterStyles.commtxtStyle}
+        textStyle={FilterStyles.commtxtStyle(fontSize)}
         onClick={handleCStatusFilter}
         imageUrl={require(StatusImg)}
         imageStyle={CommunicationFiltersStyle.IconStyle2}

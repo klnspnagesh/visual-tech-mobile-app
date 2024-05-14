@@ -13,10 +13,14 @@ import {
   FontsValues,
   IconSizes,
   alignProps,
+  increaseFontSize,
+  increaseIconSize,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 const AttachmentTables = ({context}) => {
+  const {fontSize, iconSize} = useFontSize();
   const [expandedId, setExpandedId] = React.useState(null);
 
   const toggleAccordion = id => {
@@ -37,7 +41,7 @@ const AttachmentTables = ({context}) => {
               <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                 <View style={WoDetailsStyles.contactView}>
                   <View style={styles.collpaseHedView}>
-                    <Text style={WoDetailsStyles.headerTextStyle}>
+                    <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                       {item.workorder_id}
                     </Text>
                     <Icon
@@ -46,7 +50,7 @@ const AttachmentTables = ({context}) => {
                           ? Strings.CHEVRONDOWNOUTLINE
                           : Strings.CHEVRONUPOUTLINE
                       }
-                      size={IconSizes.SMALL}
+                      size={increaseIconSize(IconSizes.SMALL, iconSize)}
                       color={Colors.shadow}
                       style={WoDetailsStyles.topView}
                     />
@@ -61,9 +65,9 @@ const AttachmentTables = ({context}) => {
                 source={{
                   uri: `data:${item.file_type};base64,${item.thumbnail}`,
                 }}
-                style={styles.attachmentImageView}
+                style={styles.attachmentImageView(iconSize)}
               />
-              <Text style={styles.decText}>{item.filename}</Text>
+              <Text style={styles.decText(fontSize)}>{item.filename}</Text>
             </View>
           </CollapseBody>
         </Collapse>
@@ -75,7 +79,10 @@ const AttachmentTables = ({context}) => {
 export default AttachmentTables;
 
 const styles = StyleSheet.create({
-  attachmentImageView: {width: 100, height: 100},
+  attachmentImageView: iconSize => ({
+    width: increaseIconSize(100, iconSize),
+    height: increaseIconSize(100, iconSize),
+  }),
   collpaseHedView: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
@@ -88,8 +95,8 @@ const styles = StyleSheet.create({
     marginTop: 5,
     marginLeft: 15,
   },
-  decText: {
-    fontSize: FontsValues.SEMISMALL,
+  decText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     color: Colors.gray1,
-  },
+  }),
 });

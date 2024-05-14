@@ -9,6 +9,7 @@ import {
   BEGIN_EMAIL,
 } from '../../../../utils/constants';
 import Strings from '../../../../utils/Strings';
+import {useFontSize} from '../../../../components/FontSizeContext';
 
 const BottomButtons = ({
   cancelButtonFun,
@@ -16,12 +17,14 @@ const BottomButtons = ({
   addMemembers,
   typeOfCommunication,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
+
   return (
     <View style={BottomButtonsStyles.container}>
       <CustomButton
         btnStyle={BottomButtonsStyles.cancelbtnStyle(addMemembers)}
         text={CANCEL}
-        textStyle={BottomButtonsStyles.canceltextStyle}
+        textStyle={BottomButtonsStyles.canceltextStyle(fontSize)}
         onClick={cancelButtonFun}
       />
       {addMemembers && (
@@ -34,7 +37,7 @@ const BottomButtons = ({
               ? BEGIN_CHAT
               : BEGIN_EMAIL
           }
-          textStyle={BottomButtonsStyles.beginChattextStyle}
+          textStyle={BottomButtonsStyles.beginChattextStyle(fontSize)}
           onClick={beginChatFun}
         />
       )}

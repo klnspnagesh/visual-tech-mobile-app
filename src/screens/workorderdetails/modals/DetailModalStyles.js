@@ -8,6 +8,7 @@ import {
   alignProps,
   JustifyContentProps,
   FontWeight,
+  increaseFontSize,
 } from '../../../utils/Values';
 import {WINDOWWIDTH} from '../../../utils/constants';
 
@@ -396,14 +397,14 @@ export const DetailModalStyles = StyleSheet.create({
     alignItems: 'center',
   },
   woheadericon: {marginLeft: 4},
-  sharetxt: {
+  sharetxt: fontSize => ({
     // marginTop: 10,
-    fontSize: 14,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     marginLeft: 6,
     fontFamily: FontsFamily.SOFIAPRO,
     fontWeight: FontWeight.BOLD,
     letterSpacing: 0.5,
-  },
+  }),
   addIcon: {marginLeft: 4, color: '#585A5B'},
   headermodalsearchicon: {marginTop: 10, marginLeft: 6},
   iconandText3: {flexDirection: FlexProps.DIRECTIONROW, paddingHorizontal: 4},

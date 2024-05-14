@@ -11,6 +11,7 @@ import Strings from '../../../utils/Strings';
 import {WorkFlowModalStyles} from './WorkFlowModalStyles';
 import Colors from '../../../utils/Colors';
 import {ModalPositions} from '../../../utils/Values';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 const DeleteWorkFlowModal = ({
   handleDeleteWorkFlowModal,
@@ -18,6 +19,7 @@ const DeleteWorkFlowModal = ({
   delobject,
   DeleteWorkFlowsFun,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
   return (
     <View>
       <Modal
@@ -32,10 +34,10 @@ const DeleteWorkFlowModal = ({
             <TouchableWithoutFeedback style={WorkFlowModalStyles.pswdmodalView}>
               <View style={WorkFlowModalStyles.DelWfmodalView}>
                 <View style={WorkFlowModalStyles.completeWoView}>
-                  <Text style={WorkFlowModalStyles.deleteWoTxt}>
+                  <Text style={WorkFlowModalStyles.deleteWoTxt(fontSize)}>
                     {Strings.DELETEDESC}
                   </Text>
-                  <Text style={WorkFlowModalStyles.deleteWoTxtname}>
+                  <Text style={WorkFlowModalStyles.deleteWoTxtname(fontSize)}>
                     {delobject.workflow_name}
                     <Text style={{color: Colors.black}}> ?</Text>
                   </Text>
@@ -45,13 +47,13 @@ const DeleteWorkFlowModal = ({
                     <CustomButton
                       btnStyle={WorkFlowModalStyles.customButton}
                       text={Strings.DELETION}
-                      textStyle={WorkFlowModalStyles.buttonText2}
+                      textStyle={WorkFlowModalStyles.buttonText2(fontSize)}
                       onClick={DeleteWorkFlowsFun}
                     />
                     <CustomButton
                       btnStyle={WorkFlowModalStyles.customButton}
                       text={Strings.CANCEL}
-                      textStyle={WorkFlowModalStyles.buttonText}
+                      textStyle={WorkFlowModalStyles.buttonText(fontSize)}
                       onClick={handleDeleteWorkFlowModal}
                     />
                   </View>

@@ -1,6 +1,11 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../../utils/Colors';
-import {FontsFamily, FontsValues} from '../../../../utils/Values';
+import {
+  FontsFamily,
+  FontsValues,
+  increaseFontSize,
+  increaseIconSize,
+} from '../../../../utils/Values';
 
 export const TechnicianListStyles = StyleSheet.create({
   container: {
@@ -14,17 +19,17 @@ export const TechnicianListStyles = StyleSheet.create({
     alignItems: 'center',
     height: 22,
   },
-  cantactTextStyle: cantacts => ({
+  cantactTextStyle: (cantacts, fontSize) => ({
     color: Colors.black3,
-    fontSize: FontsValues.SMALL,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: cantacts
       ? FontsFamily.SOFIAPROBOLD
       : FontsFamily.SOFIAPROREGULAR,
     letterSpacing: 0.25,
   }),
-  groupsTextStyle: groups => ({
+  groupsTextStyle: (groups, fontSize) => ({
     color: Colors.black3,
-    fontSize: FontsValues.SMALL,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: groups ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPROREGULAR,
     letterSpacing: 0.25,
   }),
@@ -35,20 +40,20 @@ export const TechnicianListStyles = StyleSheet.create({
     width: '95%',
     alignSelf: 'center',
   },
-  nameStyle: {
+  nameStyle: fontSize => ({
     color: Colors.black,
-    fontSize: FontsValues.SEMIMEDIUM,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 1,
-  },
-  addButton: {
-    width: 17,
-    height: 17,
-  },
-  avatarStyle: {
-    width: 40,
-    height: 40,
-  },
+  }),
+  addButton: iconSize => ({
+    width: increaseIconSize(17, iconSize),
+    height: increaseIconSize(17, iconSize),
+  }),
+  avatarStyle: iconSize => ({
+    width: increaseIconSize(40, iconSize),
+    height: increaseIconSize(40, iconSize),
+  }),
   avatarView: {
     flexDirection: 'row',
     alignItems: 'center',

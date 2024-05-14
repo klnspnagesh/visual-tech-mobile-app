@@ -15,12 +15,16 @@ import {
   IconSizes,
   YEARMONTHDATE,
   alignProps,
+  increaseFontSize,
+  increaseIconSize,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import moment from 'moment';
 import {TransactionTable_Values} from '../../../utils/constants';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 const NoteTables = ({context}) => {
+  const {fontSize, iconSize} = useFontSize();
   const [expandedId, setExpandedId] = React.useState(null);
   const toggleAccordion = id => {
     setExpandedId(prevId => (prevId === id ? null : id));
@@ -39,7 +43,7 @@ const NoteTables = ({context}) => {
               <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                 <View style={WoDetailsStyles.contactView}>
                   <View style={styles.collpaseHedView}>
-                    <Text style={WoDetailsStyles.headerTextStyle}>
+                    <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                       {item.title}
                     </Text>
                     <Icon
@@ -48,7 +52,7 @@ const NoteTables = ({context}) => {
                           ? Strings.CHEVRONDOWNOUTLINE
                           : Strings.CHEVRONUPOUTLINE
                       }
-                      size={IconSizes.SMALL}
+                      size={increaseIconSize(IconSizes.SMALL, iconSize)}
                       color={Colors.shadow}
                       style={WoDetailsStyles.topView}
                     />
@@ -60,38 +64,38 @@ const NoteTables = ({context}) => {
           <CollapseBody>
             <View style={styles.detailsContainer}>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>
+                <Text style={styles.subHeddingText(fontSize)}>
                   {TransactionTable_Values.Id}
                 </Text>
-                <Text style={styles.decText}>{item.id}</Text>
+                <Text style={styles.decText(fontSize)}>{item.id}</Text>
               </View>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>
+                <Text style={styles.subHeddingText(fontSize)}>
                   {TransactionTable_Values.Date}
                 </Text>
-                <Text style={styles.decText}>
+                <Text style={styles.decText(fontSize)}>
                   {moment(item.date_created).format(YEARMONTHDATE.DisplayDate)}
                 </Text>
               </View>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>
+                <Text style={styles.subHeddingText(fontSize)}>
                   {TransactionTable_Values.Title}
                 </Text>
-                <Text style={styles.decText}>{item.title}</Text>
+                <Text style={styles.decText(fontSize)}>{item.title}</Text>
               </View>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>
+                <Text style={styles.subHeddingText(fontSize)}>
                   {TransactionTable_Values.Content}
                 </Text>
-                <Text style={styles.decText} numberOfLines={1}>
+                <Text style={styles.decText(fontSize)} numberOfLines={1}>
                   {item.content}
                 </Text>
               </View>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>
+                <Text style={styles.subHeddingText(fontSize)}>
                   {TransactionTable_Values.Work_Order_Id}
                 </Text>
-                <Text style={styles.decText}>{item.wrk_ord_nbr}</Text>
+                <Text style={styles.decText(fontSize)}>{item.wrk_ord_nbr}</Text>
               </View>
             </View>
           </CollapseBody>
@@ -126,13 +130,13 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     width: '90%',
   },
-  decText: {
-    fontSize: FontsValues.SEMISMALL,
+  decText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     color: Colors.gray1,
-  },
-  subHeddingText: {
-    fontSize: FontsValues.SEMISMALL,
+  }),
+  subHeddingText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     color: Colors.gray1,
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-  },
+  }),
 });

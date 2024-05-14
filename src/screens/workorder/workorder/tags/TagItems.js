@@ -8,11 +8,15 @@ import {
   IconSizes,
   JustifyContentProps,
   alignProps,
+  increaseFontSize,
+  increaseIconSize,
 } from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
 import {EMPTY, WINDOWWIDTH} from '../../../../utils/constants';
+import {useFontSize} from '../../../../components/FontSizeContext';
 
 const TagItems = ({it, item, handlerClick, handlerLongClick}) => {
+  const {fontSize, iconSize} = useFontSize();
   const [isClicked, setIsClicked] = useState(false);
   const handleTextClick = () => {
     setIsClicked(!isClicked);
@@ -27,7 +31,7 @@ const TagItems = ({it, item, handlerClick, handlerLongClick}) => {
         <TouchableOpacity
           onPress={handleTextClick}
           onLongPress={() => handlerClick(it, item.id)}>
-          <Text style={styles.itemText}>
+          <Text style={styles.itemText(fontSize)}>
             {it.name && it.name.length > 8
               ? it.name.substring(0, 15)
               : it.name || EMPTY}
@@ -39,7 +43,7 @@ const TagItems = ({it, item, handlerClick, handlerLongClick}) => {
             <View style={styles.iconView}>
               <Icon
                 name={IconNames.TRASH}
-                size={IconSizes.SEMISMALL}
+                size={increaseIconSize(IconSizes.SEMISMALL, iconSize)}
                 color={Colors.INWHITE}
               />
             </View>
@@ -61,12 +65,12 @@ const styles = StyleSheet.create({
     height: 25,
     borderRadius: 4,
   },
-  itemText: {
+  itemText: fontSize => ({
     marginLeft: 2,
     color: Colors.INWHITE,
     width: (WINDOWWIDTH * 10) / 100,
-    fontSize: FontsValues.SMALL,
-  },
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+  }),
   iconView: {marginLeft: 2},
 });
 

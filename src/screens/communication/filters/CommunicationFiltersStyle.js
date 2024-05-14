@@ -19,13 +19,6 @@ export const CommunicationFiltersStyle = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     marginTop: 8,
   },
-  txtStyle: {
-    color: Colors.black3,
-    fontSize: FontsValues.SEMISMALL,
-    paddingLeft: 3,
-    paddingRight: 8,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-  },
   iconStyle3: {
     width: 18,
     height: 18,

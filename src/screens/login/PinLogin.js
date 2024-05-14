@@ -23,11 +23,15 @@ import {useIsFocused} from '@react-navigation/native';
 import {
   FontStyle,
   FontsFamily,
+  FontsValues,
   JustifyContentProps,
   alignProps,
+  increaseFontSize,
 } from '../../utils/Values';
+import {useFontSize} from '../../components/FontSizeContext';
 
 const PinLogin = ({navigation}) => {
+  const {fontSize, iconSize} = useFontSize();
   const [PINCodeStatus, setPINCodeStatus] = useState('choose');
   const {handleSetPassword} = UseAppContext();
   const [storedUser, setStoredUser] = React.useState('');
@@ -128,7 +132,9 @@ const PinLogin = ({navigation}) => {
           handleNewPasscode();
         }}>
         {pswLength ? (
-          <Text style={styles.LeftComponentText}>{Strings.NEW_PASSCODE}</Text>
+          <Text style={styles.LeftComponentText(fontSize)}>
+            {Strings.NEW_PASSCODE}
+          </Text>
         ) : null}
       </TouchableOpacity>
     );
@@ -158,16 +164,20 @@ const PinLogin = ({navigation}) => {
             isLandscape ? styles.MainContainerLandScape : styles.MainContainer
           }
           stylePinCodeCircle={styles.PinCodeCircle}
-          stylePinCodeTextButtonCircle={styles.PinCodeTextButtonCircle}
-          stylePinCodeTextSubtitle={styles.PinCodeTextSubtitle}
-          stylePinCodeTextTitle={styles.PinCodeTextTitle}
+          stylePinCodeTextButtonCircle={styles.PinCodeTextButtonCircle(
+            fontSize,
+          )}
+          stylePinCodeTextSubtitle={styles.PinCodeTextSubtitle(fontSize)}
+          stylePinCodeTextTitle={styles.PinCodeTextTitle(fontSize)}
           buttonDeleteText={Strings.DELETE}
           iconButtonDeleteDisabled={true}
           stylePinCodeColumnDeleteButton={[
             styles.PinCodeColumnDeleteButton,
             isLandscape && styles.PinCodeColumnDeleteButtonLandscape,
           ]}
-          stylePinCodeDeleteButtonText={styles.PinCodeDeleteButtonText}
+          stylePinCodeDeleteButtonText={styles.PinCodeDeleteButtonText(
+            fontSize,
+          )}
           titleChoose={Strings.TITLE_CHOOSE}
           titleConfirm={Strings.TITLE_CONFIRM}
           titleConfirmFailed={Strings.TITLE_CONFIRM_FAILED}
@@ -193,7 +203,9 @@ const PinLogin = ({navigation}) => {
         />
 
         <View style={isLandscape ? styles.ServiceLandScape : styles.Service}>
-          <Text style={styles.COPYRIGHT_TEXT}>{Strings.COPYRIGHT}</Text>
+          <Text style={styles.COPYRIGHT_TEXT(fontSize)}>
+            {Strings.COPYRIGHT}
+          </Text>
         </View>
       </View>
     </ScrollView>
@@ -215,12 +227,12 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.INWHITE,
   },
-  title: {
-    fontSize: 20,
+  title: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
     textAlign: alignProps.ITEMSCENTER,
     margin: 10,
     marginTop: 20,
-  },
+  }),
   button: {
     marginBottom: 10,
     padding: 10,
@@ -261,20 +273,20 @@ const styles = StyleSheet.create({
     marginBottom: '15%',
   },
 
-  PinCodeTextButtonCircle: {
-    fontSize: 30,
+  PinCodeTextButtonCircle: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SIZE30, fontSize),
     fontWeight: '300',
-  },
+  }),
 
-  PinCodeTextSubtitle: {
-    fontSize: 18,
+  PinCodeTextSubtitle: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     fontWeight: '300',
-  },
+  }),
 
-  PinCodeTextTitle: {
-    fontSize: 25,
+  PinCodeTextTitle: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SIZE25, fontSize),
     fontWeight: '500',
-  },
+  }),
 
   PinCodeColumnDeleteButton: {
     top: 55,
@@ -285,10 +297,10 @@ const styles = StyleSheet.create({
     top: 28,
   },
 
-  PinCodeDeleteButtonText: {
-    fontSize: 16,
+  PinCodeDeleteButtonText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     fontWeight: '400',
-  },
+  }),
 
   PinCodeColumnButtons: {
     top: '-6%',
@@ -314,11 +326,11 @@ const styles = StyleSheet.create({
     right: '0%',
   },
 
-  LeftComponentText: {
-    fontSize: 16,
+  LeftComponentText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     fontWeight: '400',
     color: 'black',
-  },
+  }),
 
   Service: {
     display: 'flex',
@@ -336,13 +348,13 @@ const styles = StyleSheet.create({
     bottom: '1%',
   },
 
-  COPYRIGHT_TEXT: {
+  COPYRIGHT_TEXT: fontSize => ({
     textAlign: alignProps.ITEMSCENTER,
     alignItems: alignProps.ITEMSCENTER,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontStyle: FontStyle.NORMAL,
     color: Colors.grey12,
-  },
+  }),
 });
 
 export default PinLogin;

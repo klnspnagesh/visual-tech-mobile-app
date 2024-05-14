@@ -13,6 +13,7 @@ import NoteDelete2Styles from './NoteDeleteModalStyles';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {getWorkorderDetailsasync} from '../../../services/WorkOrderService';
 import {searchNotesFilter} from '../../../utils/SearchUtils';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 const NotesSearchModal = ({
   handleNotesHistoryModal,
@@ -20,6 +21,7 @@ const NotesSearchModal = ({
   params,
   onOpen,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
   const [search, setSearch] = React.useState('');
   const {sono, custNo} = params;
   const [noteListforFilter, setNoteListforFilter] = React.useState(null);
@@ -52,11 +54,14 @@ const NotesSearchModal = ({
               <View style={styles.modalContent2}>
                 <View style={styles.close}>
                   <CustomText
-                    txtStyle={styles.headertext}
+                    txtStyle={styles.headertext(fontSize)}
                     text={Strings.NOTEHISEARCH}
                   />
                   <TouchableOpacity onPress={handleNotesHistoryModal}>
-                    <Image source={require(CloseImg)} style={styles.img2} />
+                    <Image
+                      source={require(CloseImg)}
+                      style={styles.img2(iconSize)}
+                    />
                   </TouchableOpacity>
                 </View>
                 <View style={NotesStyles.searchTop2}>
@@ -95,7 +100,9 @@ const NotesSearchModal = ({
                 <View style={NoteDelete2Styles.buttonsMainView5}>
                   <TouchableOpacity>
                     <View style={NoteDelete2Styles.button2View5}>
-                      <Text style={NoteDelete2Styles.button2Text}>SAVE</Text>
+                      <Text style={NoteDelete2Styles.button2Text(fontSize)}>
+                        SAVE
+                      </Text>
                     </View>
                   </TouchableOpacity>
                 </View>

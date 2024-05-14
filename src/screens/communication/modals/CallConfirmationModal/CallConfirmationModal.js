@@ -4,11 +4,14 @@ import {CallConfirmationModalStyle} from './CallConfirmationModalStyle';
 import CustomText from '../../../../components/atoms/CustomText';
 import CustomButton from '../../../../components/atoms/CustomButton';
 import {COFIRMATION_COMMUNICATION_TYPE} from '../../../../utils/constants';
+import {useFontSize} from '../../../../components/FontSizeContext';
 
 const VOICE_CALL = require('../../../../assets/Images/Call.png');
 const VIDEO_CALL = require('../../../../assets/Images/videocam.png');
 
 const CallConfirmationModal = ({Visible, closeModal, addTechnicianCallFun}) => {
+  const {fontSize, iconSize} = useFontSize();
+
   return (
     <View>
       <Modal
@@ -21,14 +24,14 @@ const CallConfirmationModal = ({Visible, closeModal, addTechnicianCallFun}) => {
             <View style={CallConfirmationModalStyle.confirmTextView}>
               <CustomText
                 text={COFIRMATION_COMMUNICATION_TYPE}
-                txtStyle={CallConfirmationModalStyle.confirmText}
+                txtStyle={CallConfirmationModalStyle.confirmText(fontSize)}
               />
             </View>
             <View style={CallConfirmationModalStyle.callButtonsView}>
               <CustomButton
                 text="Voice Call"
                 btnStyle={CallConfirmationModalStyle.callButtons}
-                textStyle={CallConfirmationModalStyle.callButtonText}
+                textStyle={CallConfirmationModalStyle.callButtonText(fontSize)}
                 imageUrl={VOICE_CALL}
                 imageStyle={CallConfirmationModalStyle.callIcon}
                 preffix={true}
@@ -36,7 +39,7 @@ const CallConfirmationModal = ({Visible, closeModal, addTechnicianCallFun}) => {
               <CustomButton
                 text="Video Call"
                 btnStyle={CallConfirmationModalStyle.callButtons}
-                textStyle={CallConfirmationModalStyle.callButtonText}
+                textStyle={CallConfirmationModalStyle.callButtonText(fontSize)}
                 imageUrl={VIDEO_CALL}
                 imageStyle={CallConfirmationModalStyle.callIcon}
                 preffix={true}

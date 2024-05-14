@@ -12,11 +12,12 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import {StatusOptionModalStyle} from './StatusOptionModalStyle';
 import {Status} from '../../../../utils/constants';
 import Colors from '../../../../utils/Colors';
-import {IconSizes} from '../../../../utils/Values';
+import {IconSizes, increaseIconSize} from '../../../../utils/Values';
 import {
   getUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../../../services/LocalStorage';
+import {useFontSize} from '../../../../components/FontSizeContext';
 const FilterMain = '../../../../assets/Images/FilterIcon.png';
 
 const StatusOptionModal = ({
@@ -25,6 +26,7 @@ const StatusOptionModal = ({
   handleWOListByStatus,
   isFocused,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
   const [selectedStatus, setSelectedStatus] = useState(new Set());
 
   const toggleStatus = status => {
@@ -48,10 +50,12 @@ const StatusOptionModal = ({
       style={styles.renderStatusTuchView}
       onPress={() => toggleStatus(status)}>
       <View style={StatusOptionModalStyle.statusView}>
-        <Text style={StatusOptionModalStyle.statusText}>{status}</Text>
+        <Text style={StatusOptionModalStyle.statusText(fontSize)}>
+          {status}
+        </Text>
         <Icon
           name={selectedStatus.has(status) ? 'ellipse' : 'ellipse-outline'}
-          size={IconSizes.SMALL}
+          size={increaseIconSize(IconSizes.SMALL, iconSize)}
           color={Colors.grey35}
           style={StatusOptionModalStyle.statusIcon}
         />
@@ -86,12 +90,12 @@ const StatusOptionModal = ({
                 <View style={StatusOptionModalStyle.modalParent}>
                   <TouchableOpacity onPress={closeModal}>
                     <View style={StatusOptionModalStyle.statusView}>
-                      <Text style={StatusOptionModalStyle.statusText}>
+                      <Text style={StatusOptionModalStyle.statusText(fontSize)}>
                         Status
                       </Text>
                       <Image
                         source={require(FilterMain)}
-                        style={StatusOptionModalStyle.statusTextIcon}
+                        style={StatusOptionModalStyle.statusTextIcon(iconSize)}
                       />
                     </View>
                   </TouchableOpacity>

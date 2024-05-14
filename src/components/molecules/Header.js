@@ -11,6 +11,9 @@ import {
   JustifyContentProps,
   UpdateAppModal,
   FlexProps,
+  increaseFontSize,
+  increaseIconSize,
+  IconSizes,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import SettingsModal from '../organisms/SettingsModal';
@@ -29,6 +32,7 @@ import InternetConnectionCheck from './InternetConnectionCheck';
 import {Image} from 'react-native';
 import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
 import {WoDetailsStyles} from '../../screens/workorderdetails/WoDetailsStyles';
+import {useFontSize} from '../FontSizeContext';
 const SettingsIcon = require('../../assets/Images/settings.png');
 const SyncImg = require('../../assets/Images/syncImg.png');
 const GlobalSearchIcon = require('../../assets/Images/Gsearchimg.png');
@@ -55,6 +59,7 @@ const Header = ({
   data,
   isFocused,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
   const [SettingsModalVisible, setSettingsModalVisible] = useState(false);
   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const [collapsableValue, setcollapsableValue] = useState(false);
@@ -150,7 +155,12 @@ const Header = ({
           <View style={styles.addWoImg}>
             <Image
               source={require('../../assets/Images/Addimg.png')}
-              style={{height: 17, width: 17, marginRight: 4, marginTop: 3}}
+              style={{
+                height: increaseIconSize(IconSizes.SIZE17, iconSize),
+                width: increaseIconSize(IconSizes.SIZE17, iconSize),
+                marginRight: 4,
+                marginTop: 3,
+              }}
             />
           </View>
         </TouchableOpacity>
@@ -279,7 +289,7 @@ const styles = StyleSheet.create({
         ? UpdateAppModal.MARGNTOP3
         : UpdateAppModal.MARGNTOP7,
   }),
-  headerTextStyle: (textColor, textSize) => ({
+  headerTextStyle: (textColor, textSize, textWeight) => ({
     color: textColor,
     fontSize: textSize,
     fontFamily: FontsFamily.SOFIAPROBOLD,

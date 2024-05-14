@@ -17,6 +17,7 @@ import {
   FontsValues,
   IconSizes,
   increaseFontSize,
+  increaseIconSize,
 } from '../../utils/Values';
 const EMAIL_ICON = require('../../assets/Images/Backimg.png');
 import NetInfo from '@react-native-community/netinfo';
@@ -774,7 +775,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       <View style={styles.addIconView}>
         <Icon
           name={'add'}
-          size={IconSizes.SMALL}
+          size={increaseIconSize(IconSizes.SMALL, iconSize)}
           color={Colors.black}
           style={WorkFlowModalStyles.tickmark}
         />
@@ -800,7 +801,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             }>
             <Icon
               name={'trash'}
-              size={20}
+              size={increaseIconSize(IconSizes.SMALL, iconSize)}
               color={'black'}
               style={styles.trashnoblur}
             />
@@ -860,14 +861,14 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             }>
             <Icon
               name={'trash'}
-              size={20}
+              size={increaseIconSize(IconSizes.SMALL, iconSize)}
               color={item?.isAttachContent ? '#C5C5C5' : 'black'}
               style={styles.trashblur}
             />
           </TouchableOpacity>
           <Text
             key={item?.label}
-            style={[styles.labeltxt(item?.isAttachContent)]}>
+            style={[styles.labeltxt(item?.isAttachContent, fontSize)]}>
             {item?.label}
           </Text>
         </View>
@@ -926,7 +927,13 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                 navigation.goBack();
               }}>
               <View>
-                <Image source={EMAIL_ICON} style={{height: 25, width: 25}} />
+                <Image
+                  source={EMAIL_ICON}
+                  style={{
+                    height: increaseIconSize(25, iconSize),
+                    width: increaseIconSize(25, iconSize),
+                  }}
+                />
               </View>
             </TouchableOpacity>
             <View style={styles.addworkflowView}>
@@ -935,7 +942,11 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             {!spinnerSave ? (
               <View>
                 <TouchableOpacity onPress={handleButtonClick}>
-                  <Icon name={'save'} size={20} color={'black'} />
+                  <Icon
+                    name={'save'}
+                    size={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
+                    color={'black'}
+                  />
                 </TouchableOpacity>
               </View>
             ) : (
@@ -958,7 +969,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               <View style={WorkFlowModalStyles.searchworkflownameView2}>
                 <Icon
                   name={'search'}
-                  size={IconSizes.SMALL}
+                  size={increaseIconSize(IconSizes.SMALL, iconSize)}
                   style={WorkFlowModalStyles.searchIcon}
                 />
                 <TextInput
@@ -1096,9 +1107,9 @@ const styles = StyleSheet.create({
   // addedDisplaySub: {height: '50%', backgroundColor: 'white'},
   addedDisplaySub: {backgroundColor: 'white'},
   addedDisplywf: {height: '65%', backgroundColor: 'white'},
-  labeltxt: isAttachContent => ({
+  labeltxt: (isAttachContent, fontSize) => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: 15,
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     letterSpacing: 0.5,
     color: isAttachContent ? '#C5C5C5' : Colors.Icon_black,
     // marginLeft: 5,

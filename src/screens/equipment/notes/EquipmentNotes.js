@@ -1,6 +1,6 @@
 import React from 'react';
 import {View, TouchableOpacity, Image, Text, FlatList} from 'react-native';
-import {IconSizes} from '../../../utils/Values';
+import {IconSizes, increaseIconSize} from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {
   Collapse,
@@ -16,8 +16,10 @@ import {ADDEDITNOTE, WINDOWHEIGHT} from '../../../utils/constants';
 import {getNotesBasedOnIds} from '../../../services/NotesService';
 import {useIsFocused} from '@react-navigation/native';
 import Loader from '../../../utils/Loader';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 const EquipmentNotes = ({route, navigation}) => {
+  const {fontSize, iconSize} = useFontSize();
   const {custNo, customerName, jobStatus} = route?.params?.route?.params
     ? route?.params?.route?.params
     : route?.params?.route;
@@ -101,9 +103,9 @@ const EquipmentNotes = ({route, navigation}) => {
                 <View style={WoDetailsStyles.Notes}>
                   <Image
                     source={require('../../../assets/Images/EditIcon.png')}
-                    style={WoDetailsStyles.newPencilIcon}
+                    style={WoDetailsStyles.newPencilIcon(iconSize)}
                   />
-                  <Text style={WoDetailsStyles.collapseNotes}>
+                  <Text style={WoDetailsStyles.collapseNotes(fontSize)}>
                     {Strings.NOTES} ({Notes?.length})
                   </Text>
                   <Icon
@@ -112,7 +114,7 @@ const EquipmentNotes = ({route, navigation}) => {
                         ? Strings.ARROWUP
                         : Strings.CHEVRONDOWNOUTLINE
                     }
-                    size={IconSizes.VERYSMALL}
+                    size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
                     color={Colors.shadow}
                     style={WoDetailsStyles.iconsView}
                   />
@@ -142,7 +144,7 @@ const EquipmentNotes = ({route, navigation}) => {
                       }}>
                       <Icon
                         name={'add'}
-                        size={IconSizes.LARGE}
+                        size={increaseIconSize(IconSizes.LARGE, iconSize)}
                         color={Colors.shadow}
                         style={WoDetailsStyles.iconStyle}
                       />

@@ -14,16 +14,22 @@ import {
   JustifyContentProps,
   alignProps,
   FlexProps,
+  increaseFontSize,
+  FontsValues,
+  increaseIconSize,
+  IconSizes,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import CustomText from '../atoms/CustomText';
 import Strings from '../../utils/Strings';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import CustomIcon from '../atoms/CustomIcon';
+import {useFontSize} from '../FontSizeContext';
 
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 
 const DataSyncModal = ({ModalVisible, handleModal, navigation}) => {
+  const {fontSize, iconSize} = useFontSize();
   let orientation = HandleModeChange();
   return (
     <View>
@@ -39,18 +45,18 @@ const DataSyncModal = ({ModalVisible, handleModal, navigation}) => {
               <View style={styles.settingsmodalView(orientation)}>
                 <View style={styles.settingstxtView}>
                   <CustomText
-                    txtStyle={styles.headertext}
+                    txtStyle={styles.headertext(fontSize)}
                     text={`Data Sync Error`}
                   />
                   <TouchableOpacity onPress={ModalVisible}>
                     <CustomIcon
                       imageUrl={CloseImg}
-                      imageStyle={styles.closeImgStyle}
+                      imageStyle={styles.closeImgStyle(iconSize)}
                     />
                   </TouchableOpacity>
                 </View>
                 <View>
-                  <Text style={styles.profileInfo}>
+                  <Text style={styles.profileInfo(fontSize)}>
                     {Strings.DATASYNCERROR}
                   </Text>
                 </View>
@@ -72,12 +78,12 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.modalbgColor,
   },
-  headertext: {
-    fontSize: 17,
+  headertext: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-  },
+  }),
   settingstxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
@@ -99,11 +105,15 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
-  profileInfo: {
+  profileInfo: fontSize => ({
     marginTop: 5,
-    fontSize: 14,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     color: '#585A5B',
-  },
-  closeImgStyle: {height: 20, width: 20, marginLeft: 5},
+  }),
+  closeImgStyle: iconSize => ({
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    marginLeft: 5,
+  }),
 });

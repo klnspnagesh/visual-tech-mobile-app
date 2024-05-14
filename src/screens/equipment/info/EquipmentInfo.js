@@ -340,7 +340,7 @@ const EquipmentInfo = ({route, navigation}) => {
                       </Text>
                       <Image
                         source={require('../../../assets/Images/addround.png')}
-                        style={WoDetailsStyles.DetailsAddImage}
+                        style={WoDetailsStyles.DetailsAddImage(iconSize)}
                       />
                     </View>
                   </TouchableOpacity>

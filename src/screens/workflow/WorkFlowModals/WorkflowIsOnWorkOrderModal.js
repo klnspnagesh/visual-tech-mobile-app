@@ -8,9 +8,15 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 
-import {IconNames, ModalPositions, IconSizes} from '../../../utils/Values';
+import {
+  IconNames,
+  ModalPositions,
+  IconSizes,
+  increaseIconSize,
+} from '../../../utils/Values';
 import CustomText from '../../../components/atoms/CustomText';
 import {WorkflowIsOnWorkOrderModalStyles} from './WorkflowIsOnWorkOrderModalStyles';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 const WorkflowIsOnWorkOrderModal = ({
   isVisible,
@@ -19,6 +25,7 @@ const WorkflowIsOnWorkOrderModal = ({
   optinalSelected,
   handleOptionSelect,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
   return (
     <View>
       <Modal
@@ -35,9 +42,9 @@ const WorkflowIsOnWorkOrderModal = ({
                 <View style={WorkflowIsOnWorkOrderModalStyles.ImageGalleryView}>
                   <View style={WorkflowIsOnWorkOrderModalStyles.fisrtView}>
                     <CustomText
-                      txtStyle={
-                        WorkflowIsOnWorkOrderModalStyles.ImageGallerytxt
-                      }
+                      txtStyle={WorkflowIsOnWorkOrderModalStyles.ImageGallerytxt(
+                        fontSize,
+                      )}
                       text={'Workflow is on Work Order'}
                     />
                   </View>
@@ -46,12 +53,16 @@ const WorkflowIsOnWorkOrderModal = ({
                 <View>
                   <Text
                     numberOfLines={1}
-                    style={WorkflowIsOnWorkOrderModalStyles.custdescTxtStyle}>
+                    style={WorkflowIsOnWorkOrderModalStyles.custdescTxtStyle(
+                      fontSize,
+                    )}>
                     {'This workflow is already on the work order. Are you'}
                   </Text>
                   <Text
                     numberOfLines={1}
-                    style={WorkflowIsOnWorkOrderModalStyles.custdescTxtStyle2}>
+                    style={WorkflowIsOnWorkOrderModalStyles.custdescTxtStyle2(
+                      fontSize,
+                    )}>
                     {'sure you would like to add this workflow again?'}
                   </Text>
                 </View>
@@ -64,14 +75,17 @@ const WorkflowIsOnWorkOrderModal = ({
                             WorkflowIsOnWorkOrderModalStyles.buttonDiscard
                           }>
                           <Text
-                            style={
-                              WorkflowIsOnWorkOrderModalStyles.buttonDiscardText
-                            }>
+                            style={WorkflowIsOnWorkOrderModalStyles.buttonDiscardText(
+                              fontSize,
+                            )}>
                             {'Cancel'}
                           </Text>
                           <Icon
                             name={'close'}
-                            size={IconSizes.VERYSMALL}
+                            size={increaseIconSize(
+                              IconSizes.VERYSMALL,
+                              iconSize,
+                            )}
                             style={WorkflowIsOnWorkOrderModalStyles.icon1}
                           />
                         </View>
@@ -83,14 +97,17 @@ const WorkflowIsOnWorkOrderModal = ({
                         <View
                           style={WorkflowIsOnWorkOrderModalStyles.buttonReturn}>
                           <Text
-                            style={
-                              WorkflowIsOnWorkOrderModalStyles.buttonDiscardText
-                            }>
+                            style={WorkflowIsOnWorkOrderModalStyles.buttonDiscardText(
+                              fontSize,
+                            )}>
                             {'Confirm'}
                           </Text>
                           <Icon
                             name={'save'}
-                            size={IconSizes.VERYSMALL}
+                            size={increaseIconSize(
+                              IconSizes.VERYSMALL,
+                              iconSize,
+                            )}
                             style={WorkflowIsOnWorkOrderModalStyles.icon2}
                           />
                         </View>

@@ -20,29 +20,32 @@ import {
   ModalPositions,
   JustifyContentProps,
   IconNames,
+  increaseIconSize,
+  increaseFontSize,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
+import {useFontSize} from '../../../components/FontSizeContext';
 const FilterMain = '../../../assets/Images/FilterAltFill.png';
 
-const CheckboxItem = ({label, checked, onPress}) => (
+const CheckboxItem = ({label, checked, onPress, fontSize, iconSize}) => (
   <View style={styles.text4TopMargin}>
     <View style={styles.text4Top}>
-      <Text style={styles.text4}>{label}:</Text>
+      <Text style={styles.text4(fontSize)}>{label}:</Text>
       <View style={styles.titleSubView}>
         <TouchableOpacity onPress={onPress} activeOpacity={0.8}>
           <View style={styles.checkmarkView}>
             {checked ? (
               <Icon
                 name={IconNames.CHECKMARK}
-                size={IconSizes.LARGE}
+                size={increaseIconSize(IconSizes.LARGE, iconSize)}
                 style={styles.checkMark}
               />
             ) : (
               <Icon
                 name={IconNames.STOP}
-                size={IconSizes.LARGE}
+                size={increaseIconSize(IconSizes.LARGE, iconSize)}
                 color={Colors.white}
                 style={styles.checkMark}
               />
@@ -58,6 +61,7 @@ const WorkFlowFilterModal = ({modalVisible, handleModal, navigation}) => {
   const [checkedAll, setCheckedAll] = useState(false);
   const [checkedOpen, setCheckedOpen] = useState(false);
   const [checkedRequired, setCheckedRequired] = useState(false);
+  const {fontSize, iconSize} = useFontSize();
 
   const handleCheckbox = filter => {
     if (filter === Strings.FILTERALL2) {
@@ -86,14 +90,14 @@ const WorkFlowFilterModal = ({modalVisible, handleModal, navigation}) => {
                   <View style={styles.filterIconView}>
                     <View>
                       <Image
-                        style={styles.filterIcon}
+                        style={styles.filterIcon(iconSize)}
                         source={require(FilterMain)}
                         color={Colors.shadow}
                       />
                     </View>
                     <View style={styles.headerTextView}>
                       <CustomText
-                        txtStyle={styles.headertext}
+                        txtStyle={styles.headertext(fontSize)}
                         text={Strings.WORKORDERFILTER}
                       />
                     </View>
@@ -110,7 +114,7 @@ const WorkFlowFilterModal = ({modalVisible, handleModal, navigation}) => {
                       <TouchableOpacity style={{}} onPress={handleModal}>
                         <Icon
                           name={IconNames.CLOSE}
-                          size={IconSizes.SMALL}
+                          size={increaseIconSize(IconSizes.SMALL, iconSize)}
                           style={{borderRadius: 5}}
                           color={Colors.shadow}
                         />
@@ -130,16 +134,22 @@ const WorkFlowFilterModal = ({modalVisible, handleModal, navigation}) => {
                     label={Strings.FILTERALL}
                     checked={checkedAll}
                     onPress={() => handleCheckbox(Strings.FILTERALL2)}
+                    fontSize={fontSize}
+                    iconSize={iconSize}
                   />
                   <CheckboxItem
                     label={Strings.FILTEROPEN}
                     checked={checkedOpen}
                     onPress={() => handleCheckbox(Strings.FILTEROPEN2)}
+                    fontSize={fontSize}
+                    iconSize={iconSize}
                   />
                   <CheckboxItem
                     label={Strings.FILTERREQUIRED}
                     checked={checkedRequired}
                     onPress={() => handleCheckbox(Strings.FILTERREQUIRED2)}
+                    fontSize={fontSize}
+                    iconSize={iconSize}
                   />
                 </View>
 
@@ -147,20 +157,20 @@ const WorkFlowFilterModal = ({modalVisible, handleModal, navigation}) => {
                   <View style={styles.button1}>
                     <TouchableOpacity>
                       <View style={styles.text}>
-                        <Text style={styles.text2}>Save</Text>
+                        <Text style={styles.text2(fontSize)}>Save</Text>
                         <Icon
                           name={IconNames.SAVE}
-                          size={IconSizes.SMALL2}
+                          size={increaseIconSize(IconSizes.SMALL2, iconSize)}
                           style={styles.icon1}
                         />
                       </View>
                     </TouchableOpacity>
                     <TouchableOpacity onPress={handleModal}>
                       <View style={styles.img2}>
-                        <Text style={styles.text3}>Cancel</Text>
+                        <Text style={styles.text3(fontSize)}>Cancel</Text>
                         <Icon
                           name={IconNames.CLOSE}
-                          size={IconSizes.SMALL}
+                          size={increaseIconSize(IconSizes.SMALL, iconSize)}
                           style={styles.icon2}
                         />
                       </View>
@@ -185,14 +195,14 @@ const styles = StyleSheet.create({
     alignItems: JustifyContentProps.CONTENTCENTER,
     backgroundColor: Colors.modalbgColor,
   },
-  headertext: {
-    fontSize: 17,
+  headertext: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     paddingHorizontal: 10,
     alignSelf: JustifyContentProps.CONTENTCENTER,
-  },
+  }),
   firstView: {
     marginTop: 10,
     alignSelf: JustifyContentProps.CONTENTCENTER,
@@ -259,14 +269,14 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
   },
-  text2: {
+  text2: fontSize => ({
     marginBottom: 4,
     marginRight: 10,
     letterSpacing: LettersSpacing.EMSMALLWide,
-    fontSize: FontsValues.SMALLSEMI,
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
-  },
+  }),
   img2: {
     flexDirection: FlexProps.DIRECTIONROW,
     height: 37,
@@ -277,24 +287,24 @@ const styles = StyleSheet.create({
     alignItems: JustifyContentProps.CONTENTCENTER,
     borderWidth: 1,
   },
-  text3: {
+  text3: fontSize => ({
     marginLeft: 10,
     marginBottom: 1,
     marginRight: 5,
     letterSpacing: LettersSpacing.EMSMALLWide,
-    fontSize: FontsValues.SMALLSEMI,
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
-  },
+  }),
   icon2: {marginRight: 5, color: Colors.black3},
   icon1: {marginRight: 10, color: Colors.black3},
   iconTop: {marginTop: 15},
-  text4: {
+  text4: fontSize => ({
     letterSpacing: LettersSpacing.EMSMALLWide,
-    fontSize: FontsValues.SMALLSEMI,
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     color: Colors.black3,
-  },
+  }),
   text4Top: {flexDirection: FlexProps.DIRECTIONROW, marginBottom: 5},
   text4TopMargin: {marginRight: 50},
   nextMainView: {
@@ -303,14 +313,14 @@ const styles = StyleSheet.create({
   },
   iconClose: {marginTop: 3, marginLeft: 5},
   headerTextView: {justifyContent: JustifyContentProps.SPACEBETWEEN},
-  filterIcon: {
+  filterIcon: iconSize => ({
     marginTop: 5,
     marginRight: 5,
     marginLeft: 40,
     resizeMode: 'contain',
-    width: 20,
-    height: 20,
-  },
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+  }),
   filterIconView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,

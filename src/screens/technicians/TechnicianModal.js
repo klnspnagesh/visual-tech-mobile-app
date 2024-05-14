@@ -13,18 +13,22 @@ import {CustomerModalStyles} from '../workorder/modals/customermodal/CustomerMod
 import {
   AttachmentDimensions,
   FontsFamily,
+  FontsValues,
   ModalPositions,
+  increaseFontSize,
 } from '../../utils/Values';
 import CustomText from '../../components/atoms/CustomText';
 import Strings from '../../utils/Strings';
 import {BOTTOM_TAB_NAVIGATION} from '../../utils/constants';
-const CustomerImg = '../../assets/Images/customerImg.png';
+import {useFontSize} from '../../components/FontSizeContext';
+const CustomerImg = require('../../assets/Images/customerImg.png');
 const Close = '../../assets/Images/CloseOverlay.png';
 const CallImg = '../../assets/Images/FocussedCall.png';
 const ChatImg = '../../assets/Images/FocussedChat.png';
 const logout = '../../assets/Images/logout.png';
 
 const TechnicianModal = ({...props}) => {
+  const {fontSize, iconSize} = useFontSize();
   const navigation = useNavigation();
   return (
     <View>
@@ -43,12 +47,12 @@ const TechnicianModal = ({...props}) => {
                   <View style={CustomerModalStyles.viewAlign3}>
                     <View style={CustomerModalStyles.fisrtView}>
                       <Image
-                        source={require(CustomerImg)}
-                        resizeMode={AttachmentDimensions.RESIZEMODE}
-                        style={CustomerModalStyles.custImage}
+                        source={CustomerImg}
+                        resizeMode={AttachmentDimensions.AttachmentDimensions}
+                        style={CustomerModalStyles.custImage(iconSize)}
                       />
                       <CustomText
-                        txtStyle={CustomerModalStyles.ImageGallerytxt}
+                        txtStyle={CustomerModalStyles.ImageGallerytxt(fontSize)}
                         text={props.technicianName}
                       />
                     </View>
@@ -57,8 +61,8 @@ const TechnicianModal = ({...props}) => {
                       <TouchableOpacity onPress={props.props}>
                         <Image
                           source={require(Close)}
-                          resizeMode={AttachmentDimensions.RESIZEMODE}
-                          style={CustomerModalStyles.closeIcon}
+                          resizeMode={AttachmentDimensions.AttachmentDimensions}
+                          style={CustomerModalStyles.closeIcon(iconSize)}
                         />
                       </TouchableOpacity>
                     </View>
@@ -101,7 +105,10 @@ const TechnicianModal = ({...props}) => {
                           <Text
                             style={{
                               textAlign: 'center',
-                              fontSize: 14,
+                              fontSize: increaseFontSize(
+                                FontsValues.SMALL,
+                                fontSize,
+                              ),
                               fontFamily: FontsFamily.SOFIAPROMEDIUM,
                             }}>
                             call
@@ -135,7 +142,10 @@ const TechnicianModal = ({...props}) => {
                           <Text
                             style={{
                               textAlign: 'center',
-                              fontSize: 14,
+                              fontSize: increaseFontSize(
+                                FontsValues.SMALL,
+                                fontSize,
+                              ),
                               fontFamily: FontsFamily.SOFIAPROMEDIUM,
                             }}>
                             Message
@@ -172,7 +182,10 @@ const TechnicianModal = ({...props}) => {
                           <Text
                             style={{
                               textAlign: 'center',
-                              fontSize: 14,
+                              fontSize: increaseFontSize(
+                                FontsValues.SMALL,
+                                fontSize,
+                              ),
                               fontFamily: FontsFamily.SOFIAPROMEDIUM,
                             }}>
                             Remove From Wo
@@ -195,7 +208,7 @@ const TechnicianModal = ({...props}) => {
                         }}>
                         <Image
                           source={require(CallImg)}
-                          resizeMode={AttachmentDimensions.RESIZEMODE}
+                          resizeMode={AttachmentDimensions.AttachmentDimensions}
                           style={CustomerModalStyles.locationIcon}
                         />
                         <CustomText
@@ -213,7 +226,7 @@ const TechnicianModal = ({...props}) => {
                         style={CustomerModalStyles.chatViewStyle}>
                         <Image
                           source={require(ChatImg)}
-                          resizeMode={AttachmentDimensions.RESIZEMODE}
+                          resizeMode={AttachmentDimensions.AttachmentDimensions}
                           style={CustomerModalStyles.locationIcon}
                         />
                         <CustomText
@@ -230,7 +243,7 @@ const TechnicianModal = ({...props}) => {
                         style={CustomerModalStyles.locationViewStyle}>
                         <Image
                           source={require(LocationImg)}
-                          resizeMode={AttachmentDimensions.RESIZEMODE}
+                          resizeMode={AttachmentDimensions.AttachmentDimensions}
                           style={CustomerModalStyles.locationIcon}
                         />
                         <CustomText

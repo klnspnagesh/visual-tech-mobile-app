@@ -17,6 +17,8 @@ import {
   alignProps,
   JustifyContentProps,
   SearchDimensions,
+  increaseIconSize,
+  IconSizes,
 } from '../../../utils/Values';
 import {getCustomersAsync} from '../../../services/CustomerService';
 import Strings from '../../../utils/Strings';
@@ -89,7 +91,11 @@ const AllCustomers = ({route, navigation}) => {
             <View style={styles.iconView}>
               <Image
                 source={EMAIL_ICON}
-                style={{height: 25, width: 25, marginTop: 4}}
+                style={{
+                  height: increaseIconSize(IconSizes.LARGE, iconSize),
+                  width: increaseIconSize(IconSizes.LARGE, iconSize),
+                  marginTop: 4,
+                }}
               />
             </View>
           </TouchableOpacity>
@@ -121,7 +127,9 @@ const AllCustomers = ({route, navigation}) => {
         <ScrollView>
           {!loading && filteredCustomerList?.length === 0 && (
             <View style={styles.noResultsContainer}>
-              <Text style={styles.noResultsText}>No results found</Text>
+              <Text style={styles.noResultsText(fontSize)}>
+                No results found
+              </Text>
             </View>
           )}
           {!loading &&
@@ -131,7 +139,10 @@ const AllCustomers = ({route, navigation}) => {
                   <View style={styles.second}>
                     <View style={styles.imageText}>
                       <View>
-                        <Image source={CHAT_USER} style={styles.imageline} />
+                        <Image
+                          source={CHAT_USER}
+                          style={styles.imageline(iconSize)}
+                        />
                       </View>
                       <Text style={styles.nameText(fontSize)}>
                         {item?.name}
@@ -191,7 +202,10 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black,
   }),
-  imageline: {width: 40, height: 40},
+  imageline: iconSize => ({
+    width: increaseIconSize(40, iconSize),
+    height: increaseIconSize(40, iconSize),
+  }),
   loaderView: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -201,8 +215,8 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
-  noResultsText: {
-    fontSize: 16,
+  noResultsText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     color: Colors.black,
-  },
+  }),
 });

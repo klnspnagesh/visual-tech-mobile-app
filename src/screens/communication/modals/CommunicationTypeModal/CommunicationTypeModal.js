@@ -14,12 +14,14 @@ import {
   ModalProperties,
 } from '../../../../utils/constants';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {IconSizes} from '../../../../utils/Values';
+import {IconSizes, increaseIconSize} from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
-import { HandleModeChange } from '../../../../utils/OrientationChange';
+import {HandleModeChange} from '../../../../utils/OrientationChange';
+import {useFontSize} from '../../../../components/FontSizeContext';
 const FilterImg = '../../../../assets/Images/FilterIcon.png';
 
 const CommunicationTypeModal = ({Visible, closeModal, handleCommType}) => {
+  const {fontSize, iconSize} = useFontSize();
   const [selectedTypes, setSelectedTypes] = useState([]);
   let orientation = HandleModeChange();
   const toggleTypeSelection = type => {
@@ -43,24 +45,28 @@ const CommunicationTypeModal = ({Visible, closeModal, handleCommType}) => {
     type === ComType.COM_TYPE ? (
       <TouchableOpacity key={type} onPress={() => closeModal()}>
         <View style={CommunicationTypeModalStyle.comstatusView}>
-          <Text style={CommunicationTypeModalStyle.comTypeStyle}>{type}</Text>
+          <Text style={CommunicationTypeModalStyle.comTypeStyle(fontSize)}>
+            {type}
+          </Text>
           <Image
             source={require(FilterImg)}
-            style={CommunicationTypeModalStyle.filterIcon}
+            style={CommunicationTypeModalStyle.filterIcon(iconSize)}
           />
         </View>
       </TouchableOpacity>
     ) : (
       <TouchableOpacity key={type} onPress={() => toggleTypeSelection(type)}>
         <View style={CommunicationTypeModalStyle.statusView}>
-          <Text style={CommunicationTypeModalStyle.statusText}>{type}</Text>
+          <Text style={CommunicationTypeModalStyle.statusText(fontSize)}>
+            {type}
+          </Text>
           <Icon
             name={
               isTypeSelected(type)
                 ? Com_Status_Modal_Values.ellipse_Icon
                 : Com_Status_Modal_Values.ellipse_outline_Icon
             }
-            size={IconSizes.SMALL}
+            size={increaseIconSize(IconSizes.SMALL, iconSize)}
             color={Colors.grey35}
             style={CommunicationTypeModalStyle.statusIcon}
           />
