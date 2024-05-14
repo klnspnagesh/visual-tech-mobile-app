@@ -23,8 +23,10 @@ import Colors from '../../utils/Colors';
 import Search from '../workorder/search/Search';
 import {getTechnicianAync} from '../../services/TechnicianService';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
+import {WINDOWWIDTH} from '../../utils/constants';
+import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 
-const EMAIL_ICON = require('../../assets/Images/BackArrow.png');
+const EMAIL_ICON = require('../../assets/Images/Backimg.png');
 const CHAT_USER = require('../../assets/Images/ChatUser.png');
 
 const AllTechnicians = ({route, navigation}) => {
@@ -71,15 +73,25 @@ const AllTechnicians = ({route, navigation}) => {
               navigation.goBack();
             }}>
             <View style={styles.iconView}>
-              <Image source={EMAIL_ICON} />
+              <Image
+                source={EMAIL_ICON}
+                style={{height: 25, width: 25, marginTop: 3}}
+              />
             </View>
           </TouchableOpacity>
           <View style={styles.addcust}>
             <Text style={styles.addcustText}>Add Technician</Text>
           </View>
         </View>
-
-        <View style={styles.borderLine} />
+        <View
+          style={{
+            width: WINDOWWIDTH,
+            height: 2,
+            backgroundColor: Colors.blue7,
+            // marginVertical: 5,
+          }}
+        />
+        {/* <View style={styles.borderLine} /> */}
         <View style={WoDetailsStyles.searchTop}>
           <Search
             onChangeText={filterTechnicians}
@@ -97,8 +109,8 @@ const AllTechnicians = ({route, navigation}) => {
         </View>
         <ScrollView>
           {loading ? (
-            <View style={styles.loaderView}>
-              <Loader />
+            <View>
+              <WorkOrderSkeleton />
             </View>
           ) : searchText.length > 0 && filteredTechnicianList.length === 0 ? (
             <View style={styles.noResultsContainer}>
@@ -141,7 +153,7 @@ const styles = StyleSheet.create({
   safeView: {flex: 1},
   secondView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    paddingVertical: 4,
+    // paddingVertical: 4,
   },
   iconView: {padding: 5},
   addcust: {

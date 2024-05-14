@@ -73,6 +73,7 @@ export const getSpecificWorkFlowsAsync = async () => {
 
     if (response.ok) {
       const resJson = await response.json();
+
       return resJson;
     } else {
       throw new Error('Request failed with status ' + response.status);

@@ -74,7 +74,7 @@ const AddNoteModal = ({
       workflow_id: res.workflow_id || null,
       workorder_step_id: res.workorder_step_id || null,
       workorder_workflow_id: res.workorder_workflow_id || null,
-      wrk_ord_nbr: res.workorder_id || null, // Assuming 'workorder_id' maps to 'wrk_ord_nbr'
+      wrk_ord_nbr: res.work_order_id || null, // Assuming 'workorder_id' maps to 'wrk_ord_nbr'
     };
   }
   const WorkFlowaddNoteFun = async ItemObj => {
@@ -173,12 +173,12 @@ const AddNoteModal = ({
           try {
             db.transaction(tx => {
               tx.executeSql(
-                'SELECT * FROM notes where workorder_workflow_id=? and workorder_step_id=?',
+                'SELECT * FROM note where workorder_workflow_id=? and workorder_step_id=?',
                 [ItemObj.work_order_workflow_id, ItemObj.workorder_step_id],
                 (txnotes, results) => {
                   if (results.rows.length === 0) {
                     txnotes.executeSql(
-                      'INSERT INTO notes(local_id,id,wrk_ord_nbr, owner,technician_id, content, title,workorder_workflow_id,workorder_step_id,workflow_id,step_id,date_created) VALUES (?,?,?,?,?, ?, ?, ?, ?,?,?,?)',
+                      'INSERT INTO note(local_id,note_id,wrk_ord_nbr, owner,technician_id, content, title,workorder_workflow_id,workorder_step_id,workflow_id,step_id,date_created) VALUES (?,?,?,?,?, ?, ?, ?, ?,?,?,?)',
                       [
                         server_note_response200?.id,
                         server_note_response200?.id,
@@ -258,7 +258,7 @@ const AddNoteModal = ({
                 async (txNupdate, results) => {
                   if (results.rowsAffected > 0) {
                     txNupdate.executeSql(
-                      'SELECT * FROM notes WHERE wrk_ord_nbr = ? AND workorder_workflow_id = ? AND workorder_step_id = ?',
+                      'SELECT * FROM note WHERE wrk_ord_nbr = ? AND workorder_workflow_id = ? AND workorder_step_id = ?',
                       [
                         sono,
                         ItemObj.work_order_workflow_id,

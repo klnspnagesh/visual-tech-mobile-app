@@ -1,6 +1,7 @@
 import React, {createContext, useContext, useEffect, useReducer} from 'react';
 import reducer from './Reducer';
 import {getUserFromStorageAsync} from '../../../../../services/LocalStorage';
+import { WORKFLOW } from '../../../../../utils/constants';
 
 const WorkOrderContext = createContext();
 
@@ -11,6 +12,9 @@ const initialState = {
   datePickerStatus: false,
   mediaStatus: false,
   duplicateModalStatus: false,
+  workFlowModal:false,
+  workFlowStatus:false,
+  WfConformClick:false,
 };
 
 const WorkOrderProvider = ({children}) => {
@@ -82,6 +86,20 @@ const WorkOrderProvider = ({children}) => {
     });
   };
 
+  const handleWorkFlowModalOpen = () => {
+    dispatch({
+      type: 'WORK_FLOW_MODAL_OPEN',
+    });
+  };
+
+  const handleWorkFlowModalClose = () => {
+    dispatch({
+      type: 'WORK_FLOW_MODAL_CLOSE',
+    });
+  };
+
+
+
   return (
     <WorkOrderContext.Provider
       value={{
@@ -91,6 +109,9 @@ const WorkOrderProvider = ({children}) => {
         handleDatePickerModal,
         handleMediaModal,
         handleDuplicateModal,
+        handleWorkFlowModalOpen,
+        handleWorkFlowModalClose,
+        dispatch,
       }}>
       {children}
     </WorkOrderContext.Provider>

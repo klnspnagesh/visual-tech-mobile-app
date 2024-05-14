@@ -1,6 +1,5 @@
-import React from 'react';
+import React, {useEffect, useState} from 'react';
 import {
-  SafeAreaView,
   View,
   Text,
   TouchableOpacity,
@@ -23,13 +22,13 @@ import {
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
+import {Status} from '../../utils/constants';
 
 import {Image} from 'react-native';
 import {
   ADD_WORKFLOW_PAGE,
   BOTTOM_TAB_NAVIGATION,
   DYNAMICHEADER,
-  Status,
   WINDOWWIDTH,
 } from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
@@ -46,6 +45,7 @@ import {HandleModeChange} from '../../utils/OrientationChange';
 import CustomerModal from '../../screens/workorder/modals/customermodal/CustomerModal';
 import {EventRegister} from 'react-native-event-listeners';
 import {useFontSize} from '../FontSizeContext';
+import {SafeAreaView} from 'react-native-safe-area-context';
 
 const DynamicHeader = ({
   route,
@@ -73,6 +73,11 @@ const DynamicHeader = ({
   const [longitude, setLongitude] = React.useState('');
   const [isWorkflowTitleOpacity, setIsWorkflowTitleOpacity] =
     React.useState(false);
+  const [nam, setNam] = useState('');
+
+  useEffect(() => {
+    setNam(title);
+  }, [isFocused, title]);
 
   EsLintIssue && CustName;
   const isFocused = useIsFocused();
@@ -132,29 +137,43 @@ const DynamicHeader = ({
 
   return (
     <SafeAreaView>
-      <View style={styles.headerDetails}>
+      <View>
         <View style={styles.threeViews}>
           <TouchableOpacity
             onPress={() => {
-              navigation.goBack();
-              // SubNavigation({
-              //   to: BOTTOM_TAB_NAVIGATION,
-              //   params: '',
-              //   navigation: navigation,
-              // });
+              // navigation.goBack();
+              SubNavigation({
+                to: Strings.WORKORDERS,
+                screen: Strings.WORKORDERS,
+                params: {},
+                navigation: navigation,
+              });
             }}>
             <Image source={BACK_ICON} style={styles.backbutton(iconSize)} />
           </TouchableOpacity>
           {isWorkflowTitleOpacity ? (
             <TouchableOpacity onPress={() => expandAllWorkflowsHandle()}>
-              <Text style={styles.titleColor(fontSize)}>
+              <Text
+                style={[
+                  styles.titleColor(fontSize),
+                  nam === 'Media Center'
+                    ? {marginLeft: 0}
+                    : {marginLeft: '22%'},
+                  nam === 'Workflow' ? {marginLeft: '25%'} : {marginLeft: 0},
+                ]}>
                 {Strings.WORKORDER3}
                 {route?.interfacenumber}
               </Text>
             </TouchableOpacity>
           ) : (
             <TouchableOpacity onPress={() => expandAllWorkOrderDetailsHandle()}>
-              <Text style={styles.titleColor(fontSize)}>
+              <Text
+                style={[
+                  styles.titleColor(fontSize),
+                  nam === Strings.DETAILS
+                    ? {marginLeft: '24%'}
+                    : {marginLeft: 0},
+                ]}>
                 {Strings.WORKORDER3}
                 {route?.interfacenumber}
               </Text>
@@ -175,7 +194,7 @@ const DynamicHeader = ({
                       navigation: navigation,
                     });
                   }}
-                  style={{paddingLeft: 10}}>
+                  style={{paddingRight: 7}}>
                   <Image
                     style={styles.filterMain(
                       iconSize,
@@ -189,20 +208,24 @@ const DynamicHeader = ({
             )}
             {title === Strings.WODETAIL ? (
               <View style={{flexDirection: 'row', marginRight: 10}}>
-                <TouchableOpacity
-                  onPress={() => {
-                    SubNavigation({
-                      to: 'CreateWorkOrderUi',
-                      params: {...route, editable: true},
-                      navigation: navigation,
-                    });
-                  }}>
-                  <Icon
-                    name={IconNames.PENCIL}
-                    size={IconSizes.SMALL}
-                    style={styles.ellipsStyle(iconSize)}
-                  />
-                </TouchableOpacity>
+                {route?.jobStatus === Status.COMPLETED ? (
+                  ''
+                ) : (
+                  <TouchableOpacity
+                    onPress={() => {
+                      SubNavigation({
+                        to: 'CreateWorkOrderUi',
+                        params: {...route, editable: true},
+                        navigation: navigation,
+                      });
+                    }}>
+                    <Icon
+                      name={IconNames.PENCIL}
+                      size={IconSizes.SMALL}
+                      style={styles.ellipsStyle(iconSize)}
+                    />
+                  </TouchableOpacity>
+                )}
               </View>
             ) : (
               <View>
@@ -232,7 +255,12 @@ const DynamicHeader = ({
               onPress={() => {
                 navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
                   screen: 'INFO_CUSTOMER',
-                  custItem: route?.woObject,
+                  custItem: route?.custNo,
+                  wonum: route.sono,
+                  status: route.jobStatus,
+                  interfacenumber: route.interfacenumber,
+                  custName: route.customerName,
+
                   // setCustName(route?.Customer?.name),
                   //    setCustDesc(route?.Customer?.description)
                   //    setcustPhone(route?.Customer?.phone)
@@ -355,14 +383,14 @@ const styles = StyleSheet.create({
   jobStatusStyle: fontSize => ({
     alignSelf: alignProps.FLEXEND,
     marginRight: 1,
-    marginTop: 8,
+    marginTop: 3,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
   }),
   custName: (orientation, fontSize) => ({
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     color: Colors.LibText,
-    marginTop: 5,
+    // marginTop: 5,
     marginLeft: 5,
     width:
       orientation === Varaitions.LANDSCAPE

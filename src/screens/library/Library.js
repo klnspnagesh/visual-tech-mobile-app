@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   Image,
   StyleSheet,
-  Alert,
 } from 'react-native';
 import {
   Collapse,
@@ -39,8 +38,8 @@ import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import moment from 'moment';
 import {FilterDate, PDFVIEW} from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
-import ImageFilled from '../../assets/Images/image_filled.png';
-import DocFilled from '../../assets/Images/docfilled.png';
+import ImageFilled from '../../assets/Images/Galleryimg.png';
+import DocFilled from '../../assets/Images/docImg.png';
 import PdfIcon from '../../assets/Images/pdfIcon.png';
 import {useFontSize} from '../../components/FontSizeContext';
 
@@ -138,16 +137,16 @@ const Library = ({route, navigation}) => {
     //   }
     // }
     if (data.file_type.includes(PDF)) {
-      SubNavigation({
-        to: PDFVIEW,
-        params: {
-          uri: data?.thumbnail,
-          file_type: data?.file_type,
-        },
-        navigation: navigation,
-      });
-    } else {
-      FileViewer.open(data.thumbnail)
+      //   SubNavigation({
+      //     to: PDFVIEW,
+      //     params: {
+      //       uri: data?.thumbnail,
+      //       file_type: data?.file_type,
+      //     },
+      //     navigation: navigation,
+      //   });
+      // } else {
+      FileViewer.open(data.original_file_path)
         .then(() => {})
         .catch(error => {});
     }
@@ -234,6 +233,7 @@ const Library = ({route, navigation}) => {
                     <View style={styles.funLnline}>
                       <Image
                         source={ImageFilled}
+                        resizeMode="contain"
                         style={LibraryStyles.forwardIcon(iconSize)}
                       />
                       <Text style={LibraryStyles.typeText(fontSize)}>
@@ -332,7 +332,8 @@ const Library = ({route, navigation}) => {
                     <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
                       <Image
                         source={DocFilled}
-                        style={LibraryStyles.forwardIcon(iconSize)}
+                        resizeMode="contain"
+                        style={LibraryStyles.forwardIconDocs(iconSize)}
                       />
                       <Text style={LibraryStyles.typeText(fontSize)}>
                         {Strings.DOCUMENTS} ({docAttachments?.length})

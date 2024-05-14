@@ -22,6 +22,7 @@ import Loader from '../../../utils/Loader';
 import Icon from 'react-native-vector-icons/Ionicons';
 import AttachPickerModal from './AttachPickerModal';
 import {WoListImageModal} from '../../workorder/modals/wolistimagemodal/WoListImageModal';
+import {notesTagsTypes} from '../../../utils/constants';
 
 const AttachMediaModal = ({
   handleAttachMediaModal,
@@ -100,15 +101,14 @@ const AttachMediaModal = ({
         file_type: item.fileType,
         filename: workordStepId + '_' + item.fileName,
         content: item.base64,
-        technician: JSON.parse(user),
-        customer: custNo,
-        workorder: sono,
-        equipment: 0,
-        workorder_workflow: workordworkFlowId,
-        workorder_step: workordStepId,
+        work_order_id: sono,
+        reference_id: workordStepId,
+        reference_type: notesTagsTypes.work_order_step,
+        uuid: '',
       };
 
       const res = await PostAttachMediaAsync(inpObj);
+
       if (res.success) {
         handlenoteimg(res?.data?.attachment);
         indexNo++;

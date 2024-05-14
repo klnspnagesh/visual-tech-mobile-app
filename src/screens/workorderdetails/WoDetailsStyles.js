@@ -22,6 +22,24 @@ export const WoDetailsStyles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
+  mboardblue: {
+    height: 20,
+    width: 20,
+    marginRight: 10,
+  },
+  grayImg: {
+    height: 20,
+    width: 20,
+    tintColor: 'gray', // Change color to gray for the blurred icon
+    marginRight: 10,
+  },
+  infoImg: {height: 28, width: 28},
+  locImg: {
+    height: 20,
+    width: 20,
+    tintColor: 'black',
+    marginRight: 10,
+  },
   contactsMainView: {
     flex: 1,
     justifyContent: 'center',
@@ -476,12 +494,13 @@ export const WoDetailsStyles = StyleSheet.create({
   },
 
   NotesDetailTextView: {
-    fontSize: FontsValues.SEMISMALL,
+    fontSize: FontsValues.SMALL,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontStyle: FontWeight.NORMAL,
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.details,
     marginLeft: 5,
+    width: (WINDOWWIDTH * 90) / 100,
   },
   IconNoteView: {
     flex: 1,
@@ -502,7 +521,7 @@ export const WoDetailsStyles = StyleSheet.create({
     color: Colors.black,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: FontsValues.SEMISMALL,
-    marginTop: 1,
+    marginTop: 3,
   },
   imagesView: {
     paddingHorizontal: 8,
@@ -521,6 +540,7 @@ export const WoDetailsStyles = StyleSheet.create({
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.black3,
     marginLeft: 7,
+    marginTop: 3,
   },
   StepNoteSubjectView: {
     width: 100,

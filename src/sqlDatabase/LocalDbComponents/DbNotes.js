@@ -1,4 +1,5 @@
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
+import {notesTagsTypes} from '../../utils/constants';
 import db from '../SqliteMainDb';
 import {insertTransactionFun} from './CommonTransaction';
 
@@ -10,22 +11,22 @@ export const insertnotestoDb = async item => {
       try {
         db.transaction(tx => {
           tx.executeSql(
-            'INSERT INTO notes(id,workorder_id,created_date,technician_id,notes,title,workorder_workflow_id,workorder_step_id) VALUES (?,?,?,?,?,?,?,?)',
+            'INSERT INTO note(note_id,work_order_id,type,notes,title,reference_type,reference_id,transaction_id,uuid_id) VALUES (?,?,?,?,?,?,?,?,?)',
             [
               it.id,
               it.workorder_id,
-              it.created_date,
-              it.technician_id,
+              it.type,
               it.notes,
               it.title,
-              it.workorder_workflow_id,
-              it.workorder_step_id,
-              // Number(it.technician_id), //owner
+              it.reference_type,
+              it.reference_id,
+              it.transaction_id,
+              '',
             ],
             async (txinsert, results) => {
               if (results.rowsAffected > 0) {
                 await insertTransactionFun(
-                  'notes',
+                  'note',
                   'add',
                   it.id,
                   network ? true : false,
@@ -33,6 +34,7 @@ export const insertnotestoDb = async item => {
                   JSON.stringify(it),
                 );
               }
+
               resolve(it);
             },
             error => {
@@ -60,20 +62,21 @@ export const upDateNotes = async item => {
     try {
       db.transaction(tx => {
         tx.executeSql(
-          'UPDATE notes SET notes=? WHERE id=?',
+          'UPDATE note SET notes=? WHERE note_id=?',
           [item[0].notes, item[0].id],
           async (_, results) => {
             if (results.rowsAffected > 0) {
               // Rows were updated
               await insertTransactionFun(
-                'notes',
+                'note',
                 'update',
                 item[0].id,
                 network ? true : false,
                 item[0].id,
                 JSON.stringify(item[0]),
               );
-              resolve(results);
+
+              resolve(item);
             } else {
               // No rows were updated
               reject(new Error('No rows were updated'));
@@ -100,23 +103,26 @@ export const getnotesDetails = async (
     try {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT  * FROM notes WHERE workorder_id = ? AND workorder_workflow_id = ? AND  workorder_step_id = ?',
-          [work_order_id, work_order_workflow_id, work_order_step_id],
-          (txselect, results) => {
+          'SELECT * FROM note WHERE reference_id = ?',
+          [work_order_step_id],
+          (tx, results) => {
             let NotesArray = [];
             for (let i = 0; i < results.rows.length; i++) {
               NotesArray.push(results.rows.item(i));
             }
 
             const NotesObj = {workorder_workflow_step_notes: NotesArray};
-            resolve(NotesObj);
+            resolve(NotesObj); // Assuming resolve and reject are available in the scope
           },
-          error => {
+          (tx, error) => {
+            // Corrected parameter name from error to error
+            console.error('Error executing SQL query:', error);
             reject(error);
           },
         );
       });
     } catch (error) {
+      console.error('Error in getnotesDetails:', error);
       reject(error);
     }
   });

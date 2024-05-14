@@ -30,7 +30,13 @@ import {
 // import {useIsFocused} from '@react-navigation/native';
 import NetInfo from '@react-native-community/netinfo';
 import SelectDateModal from './workorder/modals/SelectDateModal';
-import {CreateEquipPage_values, DAYS, FilterDate} from '../../utils/constants';
+import {
+  CreateEquipPage_values,
+  DAYS,
+  FilterDate,
+  equipement_type,
+  manufacture_type,
+} from '../../utils/constants';
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../components/FontSizeContext';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
@@ -38,6 +44,10 @@ import {fetchWoList} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderofflin
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import {insertAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+import {
+  getEquipmentTypesAsync,
+  getManufactorTypesAsync,
+} from '../equipment/components/EquipDropDownAPI';
 
 const Workorder = ({navigation, route}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -134,13 +144,13 @@ const Workorder = ({navigation, route}) => {
 
       if (network && (downloadcount < 1 || downloadcount === undefined)) {
         const res = await workorderListAsync();
-
         await insertOrReplaceBulkObjects(res.data);
         const date = new Date();
         const formattedToDate = moment(date, 'MM-DD-YYYY').format('MM-DD-YYYY');
         const formattedFromDate = moment(date, 'MM-DD-YYYY').format(
           'MM-DD-YYYY',
         );
+
         const attachmentsInfo = [
           // { techId: user,wono: 0, fromDate: formattedToDate, toDate: formattedFromDate },
           {
@@ -155,6 +165,11 @@ const Workorder = ({navigation, route}) => {
       }
       const techId = await getUserFromStorageAsync(Strings.TECH_ID);
       const Wores = await fetchWoList(techId);
+      console.log(
+        equipement_type,
+        manufacture_type,
+        'equipement_typemanufacture_type',
+      );
       setWorkOrderList(Wores.WorkOrderList);
       if (Wores.WorkOrderList.length > 0) {
         await saveUserInLocalStorageAsync(1, 'DownloadCount');
@@ -237,6 +252,7 @@ const Workorder = ({navigation, route}) => {
         textSize={increaseFontSize(FontsValues.SEMILARGE, fontSize)}
         navigation={navigation}
         loading={loading}
+        workOder={true}
       />
       {/* <Filters
         handleWOnumberfilter={handleWOFilter}

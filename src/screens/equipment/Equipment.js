@@ -18,13 +18,15 @@ import EquipmentCard from './components/EquipmentCard';
 
 import EquipmentFilters from './components/filters/EquipmentFilters';
 import {useFocusEffect} from '@react-navigation/native';
+import TagModal from '../workorderdetails/TagModal';
+import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
   const woId = route?.params?.custId
     ? route?.params.woId
-    : route?.params?.custItem?.id;
+    : route?.params?.wonum;
   const custId = route?.params?.custId
     ? route?.params.custId
-    : route?.params?.custNo;
+    : route?.params?.custItem;
 
   const [WoData, setWoData] = useState(null);
   const [workOrderList, setWorkOrderList] = React.useState([]);
@@ -194,7 +196,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
         </View>
 
         {loading ? (
-          <Loader />
+          <WorkOrderSkeleton />
         ) : (
           <View style={EquipmentStyles.mainElseView}>
             {dynamicHeader ? (
@@ -260,7 +262,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
         )}
         <View style={EquipmentStyles.gapView} />
 
-        <ColorModal
+        {/* <ColorModal
           handlecolorModal={() => setColorModalVisible(false)}
           handleCloseModal={ColorModalVisible}
           navigation={navigation}
@@ -269,7 +271,13 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
           workflowId={workflowId}
           onNewTagPush={''}
           handleClearAction={handleClearAction}
+        /> */}
+
+        <TagModal
+          handlecolorModal={() => setColorModalVisible(!ColorModalVisible)}
+          ColorModalVisible={ColorModalVisible}
         />
+
         <DeleteTagModal
           handleDeleteTagModal={() => setDeleteTagModalVisible(false)}
           handleDeleteTagCloseModal={DeleteTagModalVisible}

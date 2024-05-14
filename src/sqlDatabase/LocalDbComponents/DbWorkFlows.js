@@ -4,6 +4,7 @@ import {
   getwoWorkflowSummary,
   getwoWorkflowStepSummary,
 } from '../../services/WorkFlowService';
+import {notesTagsTypes} from '../../utils/constants';
 
 export const insertWorkFlowlistFn = async () => {
   const workflowres = await getSpecificWorkFlowsAsync();
@@ -67,7 +68,7 @@ export const insertWorkorderWorkflows = async () => {
               (innertx, results) => {
                 if (results.rows.length === 0) {
                   tx.executeSql(
-                    'INSERT INTO work_order_workflow(workflow_id,work_order_workflow_id, work_order_id, sponsor_id, label, notes, created_by, created_date) VALUES (?,?,?,?,?,?,?,?)',
+                    'INSERT INTO work_order_workflow(workflow_id,work_order_workflow_id, work_order_id, sponsor_id, label_workflow, notes, created_by, created_date) VALUES (?,?,?,?,?,?,?,?)',
                     [
                       item.workflow_id,
                       item.work_order_workflow_id,
@@ -113,7 +114,7 @@ export const insertWorkorderWorkflowstep = async () => {
               (wotx, results) => {
                 if (results.rows.length === 0) {
                   wotx.executeSql(
-                    'INSERT INTO work_order_step(choice_result,sponsor_id, work_order_step_id, work_order_id, step_id, content_note, attachment_list, workorder_workflow_id, created_by, created_date,step_complete) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+                    'INSERT INTO work_order_step(choice_result,sponsor_id, work_order_step_id, work_order_id, step_id, content_note, attachment_id_list,work_order_workflow_id, created_by, created_date,step_complete,line_number) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
                     [
                       it.choice_result === null ? '' : it.choice_result,
                       it.sponsor_id,
@@ -126,6 +127,7 @@ export const insertWorkorderWorkflowstep = async () => {
                       it.created_by,
                       it.created_date,
                       it?.step_complete,
+                      0,
                     ],
                     async (_tx, wostepresults) => {
                       resolve(wostepresults);
@@ -148,42 +150,108 @@ export const insertWorkorderWorkflowstep = async () => {
   return Promise.all(workflowstepSummaryPromises);
 };
 
-export const deleteWorkorderWorkflows = async work_order_workflow_id => {
+export const deleteWorkorderWorkflowsData = async work_order_workflow_id => {
   return new Promise(async (resolve, reject) => {
     try {
       db.transaction(async tx => {
         tx.executeSql(
-          'DELETE FROM work_order_workflow WHERE work_order_workflow_id = ?',
-          [work_order_workflow_id],
-          async (_tx, results) => {
-            if (results.rowsAffected > 0) {
-              tx.executeSql(
-                'DELETE FROM work_order_step WHERE workorder_workflow_id = ?',
-                [work_order_workflow_id],
-                async (innertx, res) => {
-                  innertx.executeSql(
-                    'DELETE FROM notes WHERE workorder_workflow_id = ?',
-                    [work_order_workflow_id],
-                    async (steptx, notesres) => {
-                      resolve(true);
-                    },
-                  );
-                  tx.executeSql(
-                    'DELETE FROM attachment WHERE workorder_workflow_id = ?',
-                    [work_order_workflow_id],
-                    async (attachmenttx, notesres) => {
-                      resolve(true);
-                    },
-                  );
-                  resolve(true);
-                },
-              );
-            }
+          'DELETE FROM attachment WHERE reference_type = ? AND reference_id IN (SELECT work_order_step_id FROM work_order_step WHERE work_order_workflow_id = ?)',
+          [notesTagsTypes.work_order_step, work_order_workflow_id],
+          async (_tx, attachmentres) => {
+            // Deleting attachments
+
+            _tx.executeSql(
+              'DELETE FROM work_order_step WHERE work_order_workflow_id = ?',
+              [work_order_workflow_id],
+              async (__steptx, results) => {
+                // Deleting work order steps
+
+                _tx.executeSql(
+                  'DELETE FROM notes WHERE reference_type = 40 AND reference_id = ?',
+                  [work_order_workflow_id],
+                  async (___tx, notesres) => {
+                    resolve(true); // Resolve with true when all deletions are successful
+                  },
+                  (___tx, noteserror) => {
+                    console.error('Error deleting notes', noteserror);
+                    reject(false); // Reject with false if there's an error deleting notes
+                  },
+                );
+              },
+              (__steptx, error) => {
+                console.error('Error deleting steps', error);
+                reject(false); // Reject with false if there's an error deleting steps
+              },
+            );
+          },
+          (_tx, attachmenterror) => {
+            console.error('Error deleting attachments', attachmenterror);
+            reject(false); // Reject with false if there's an error deleting attachments
           },
         );
       });
     } catch (error) {
-      reject(false);
+      console.error('Transaction error', error);
+      reject(false); // Reject with false if there's an error in the transaction
     }
   });
 };
+
+export const deleteWorkorderWorkflowsData2 = async work_order_workflow_id => {
+  return new Promise(async (resolve, reject) => {
+    try {
+      db.transaction(tx => {
+        tx.executeSql(
+          'DELETE FROM work_order_step WHERE work_order_workflow_id = ?',
+          [work_order_workflow_id],
+          (__steptx, results) => {
+            // Deleting work order steps
+
+            __steptx.executeSql(
+              'DELETE FROM notes WHERE reference_type = 40 AND reference_id = ?',
+              [work_order_workflow_id],
+              (___tx, notesres) => {
+                resolve(true); // Resolve with true when all deletions are successful
+              },
+              (___tx, noteserror) => {
+                console.error('Error deleting notes', noteserror);
+                reject(false); // Reject with false if there's an error deleting notes
+              },
+            );
+          },
+          (__steptx, error) => {
+            console.error('Error deleting steps', error);
+            reject(false); // Reject with false if there's an error deleting steps
+          },
+        );
+      });
+    } catch (error) {
+      console.error('Transaction error', error);
+      reject(false); // Reject with false if there's an error in the transaction
+    }
+  });
+};
+
+export const deleteWorkorderWorkflowBasedOnId =
+  async work_order_workflow_id => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'DELETE FROM work_order_workflow WHERE work_order_workflow_id = ?',
+          [work_order_workflow_id],
+          (_tx, results) => {
+            if (results.rowsAffected > 0) {
+              resolve(true);
+            } else {
+              reject(new Error('No rows affected by deletion.'));
+            }
+          },
+          (_, error) => {
+            console.error('Error deleting work order workflow:', error);
+            reject(error);
+            return true; // Prevent further error handling by transaction
+          },
+        );
+      });
+    });
+  };

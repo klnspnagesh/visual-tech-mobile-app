@@ -25,6 +25,7 @@ import {
   Varaitions,
   WINDOWWIDTH,
   EMP_NAME,
+  notesTagsTypes,
 } from '../../utils/constants';
 import {
   FlexProps,
@@ -88,7 +89,9 @@ const AddEditNote = ({navigation, route}) => {
   const [discription, setDiscription] = useState('');
   const [title, setTitle] = useState('');
   const panelRef = useRef(null);
-  const [prevStatus, setPrevStatus] = React.useState(route?.params?.jobStatus);
+  const [prevStatus, setPrevStatus] = React.useState(
+    route?.params?.jobStatus ? route?.params?.jobStatus : route.params.status,
+  );
   const [noteCannotBeSavedModal, setNoteCannotBeSavedModal] =
     React.useState(false);
   const [noteLoading, setNoteLoading] = React.useState(false);
@@ -96,7 +99,6 @@ const AddEditNote = ({navigation, route}) => {
   const [internetConnection, setinternetConnection] = React.useState(true);
 
   NetInfo.fetch().then(state => {
-    // setConnectionStatus(state.type);
     setinternetConnection(!state.isConnected);
   });
 
@@ -149,36 +151,58 @@ const AddEditNote = ({navigation, route}) => {
         if (flag) {
           const requestBody = {
             content: discription,
-            title: title,
-            technician: user,
+            title: '',
+            // technician: user,
           };
+
           const response = await addWorkFlowNotesAsync(
-            0, //id
-            equipmentId ? equipmentId : 0,
-            user ? user : 0,
+            0,
+            isCustomerNotes === true ? custNo : sono,
+            // isCustomerNotes === true ? sono : sono,
             sono ? sono : 0,
-            work_order_workflow_id ? work_order_workflow_id : 0,
-            workorder_step_id ? workorder_step_id : 0,
-            0, //workflowid
-            custNo ? custNo : 0,
-            companyId ? companyId : 0,
+            isCustomerNotes === true
+              ? notesTagsTypes.customer
+              : notesTagsTypes.work_order,
+
             requestBody,
+            isCustomerNotes,
+            custNo,
           );
 
           const {data} = response;
 
           res = {
             data: {
+              // "id": 5,
+              // "type": "",
+              // "notes": "testing notes",
+              // "title": "samba",
+              // "created_by": 1,
+              // "modified_by": 1,
+              // "created_date": "2024-04-24T12:29:53.718Z",
+              // "modified_date": "2024-04-24T12:29:53.718Z",
+              // "reference_type": 100,
+              // "reference_id": 650,
+              // "transaction_id": 0,
+              // "uuid_id": ""
               note: {
-                content: data?.notes,
-                date_created: data?.modified_date,
-                id: data?.id,
-                owner: data?.created_by,
-                owner_id: data?.created_by,
+                // content: data?.notes,
+                // date_created: data?.modified_date,
+                id: data?.note_id,
+                type: '',
+                notes: data?.notes,
+                // owner: data?.created_by,
+                // owner_id: data?.created_by,
                 title: data?.title,
-                owner_avatar: null,
-                workorder_id: data?.workorder_id,
-                equipment_id: data?.equipment_id,
+                reference_type: data?.reference_type,
+                reference_id: data?.reference_id,
+                transaction_id: data?.transaction_id,
+                uuid_id: data?.uuid_id,
+                workorder_id: data?.work_order_id,
+
+                // owner_avatar: null,
+                // workorder_id: data?.workorder_id,
+                // equipment_id: data?.equipment_id,
               },
             },
 
@@ -188,12 +212,28 @@ const AddEditNote = ({navigation, route}) => {
         } else {
           if (discription !== item.content) {
             const requestBody = {
-              note: discription,
+              content: discription,
               title: title,
               technician: user,
             };
 
-            res = await editWONotesAsync(user, sono, item.id, requestBody);
+            // res = await editWONotesAsync(user, sono, item.note_id, requestBody);
+            res = await editWONotesAsync(
+              item.note_id,
+              isCustomerNotes === true ? custNo : sono,
+              isCustomerNotes === true ? 0 : sono,
+              // sono ? sono : 0,
+              isCustomerNotes === true
+                ? notesTagsTypes.customer
+                : notesTagsTypes.work_order,
+
+              requestBody,
+              isCustomerNotes,
+              custNo,
+            );
+            if (route.params?.postEditGoBack) {
+              navigation.goBack();
+            }
           } else {
             // Show alert
             Alert.alert('Please edit the note before saving.');
@@ -316,31 +356,32 @@ const AddEditNote = ({navigation, route}) => {
 
       if (internetConnection) {
         await editWorkflowStepNoteByIdsInLocal(
-          item?.id,
-          item.workorder_workflow_id,
-          item.workorder_step_id,
+          item?.note_id,
+          item?.reference_id,
+          item.reference_type,
+          // item.workorder_workflow_id,
+          // item.workorder_step_id,
           discription,
         );
         route.params.editNoteForStepSoftReload(
-          item?.id,
-          item.workorder_workflow_id,
-          item.workorder_step_id,
+          item?.note_id,
+          item?.reference_id,
+          item.reference_type,
+          // item.workorder_workflow_id,
+          // item.workorder_step_id,
           discription,
         );
         navigation.goBack();
       } else {
         const res = await addWorkFlowNotesAsyncV2(
-          item?.id,
-          0, //equipmentid
-          user, //technician
           sono,
-          item?.workorder_workflow_id,
-          item?.workorder_step_id,
-          0, //workflowid
-          custNo,
-          companyId, //company
+          // item?.workorder_workflow_id,
+          item?.note_id,
+          item?.reference_id,
+          notesTagsTypes.work_order_step, //company
           requestBody,
         );
+
         if (res.success) {
           // await updateNoteByIdsInLocal(
           //   item.id,
@@ -348,12 +389,14 @@ const AddEditNote = ({navigation, route}) => {
           //   item.workorder_step_id,
           //   discription,
           // );
+
           route.params.editNoteForStepSoftReload(
-            item.id,
-            item.workorder_workflow_id,
-            item.workorder_step_id,
+            item.note_id,
+            item.reference_id,
+            item.reference_type,
             discription,
           );
+
           navigation.goBack();
         }
       }
@@ -406,20 +449,23 @@ const AddEditNote = ({navigation, route}) => {
             route?.params?.i?.work_order_workflow_id || null,
           wrk_ord_nbr: sono || null,
         };
+
         addWorkflowStepNoteByIdsInLocal(responseBody, internetConnection);
         route.params.addNoteForStepSoftReload(responseBody);
         navigation.goBack();
       } else {
         const res = await addWorkFlowNotesAsyncV2(
-          0,
-          0, //equipmentid
-          user, //technician
           sono,
-          route?.params?.i?.work_order_workflow_id,
-          route?.params?.i?.workorder_step_id,
-          0, //workflowid
-          custNo,
-          companyId, //company
+          0,
+          route?.params?.i?.workorder_step_id, //refId
+          // 0, //equipmentid
+          // user, //technician
+          // sono,
+          // route?.params?.i?.work_order_workflow_id,
+          notesTagsTypes.work_order_step,
+          // 0, //workflowid
+          // custNo,
+          // companyId, //company
           requestBody,
         );
 
@@ -440,15 +486,17 @@ const AddEditNote = ({navigation, route}) => {
     return {
       content: res.notes || '', // Map 'notes' to 'content'
       date_created: res.created_date || null, // Add 'date_created'
-      id: res.id || null, // Add 'id'
-      owner: res.technician_id || null, // Map 'technician_id' to 'owner'
-      step_id: res.step_id || null,
-      technician_id: res.technician_id || null,
+      id: res.note_id || null, // Add 'id'
+      // owner: res.technician_id || null, // Map 'technician_id' to 'owner'
+      // step_id: res.step_id || null,
+      // technician_id: res.technician_id || null,
       title: res.title || '', // Map 'title' directly
-      workflow_id: res.workflow_id || null,
-      workorder_step_id: res.workorder_step_id || null,
-      workorder_workflow_id: res.workorder_workflow_id || null,
-      wrk_ord_nbr: res.workorder_id || null, // Assuming 'workorder_id' maps to 'wrk_ord_nbr'
+      reference_id: res.reference_id || '',
+      reference_type: res.reference_type || '',
+      // workflow_id: res.workflow_id || null,
+      // workorder_step_id: res.workorder_step_id || null,
+      // workorder_workflow_id: res.workorder_workflow_id || null,
+      wrk_ord_nbr: res.work_order_id || null, // Assuming 'workorder_id' maps to 'wrk_ord_nbr'
     };
   }
 
@@ -703,7 +751,7 @@ const AddEditNote = ({navigation, route}) => {
       <View style={NotesStyles.headerPadding}>
         <View style={NotesStyles.headerFlex}>
           <Text numberOfLines={1} style={styles.headerWoText}>
-            {`${Strings.WORKORDER3}${sono}`}
+            {`${Strings.WORKORDER3}${sono ? sono : route.params.wonum}`}
           </Text>
           {/* <Text numberOfLines={1} style={styles.headerCustText}>
             {`• ${customerName}`}

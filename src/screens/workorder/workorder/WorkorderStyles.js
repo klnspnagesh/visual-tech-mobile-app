@@ -169,6 +169,24 @@ const Workorderstyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.black2,
     letterSpacing: LettersSpacing.NORMAL,
+    // width: (WINDOWWIDTH * 70) / 100,
+    // marginLeft: 2,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+  }),
+  woNameTextname: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    color: Colors.black2,
+    letterSpacing: LettersSpacing.NORMAL,
+    // width: '3%',
+    // maxWidth: '20%',
+    marginLeft: 4,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+  }),
+  woNameText2: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    color: Colors.black2,
+    letterSpacing: LettersSpacing.NORMAL,
+    // width: '75%',
     // marginLeft: 2,
     fontFamily: FontsFamily.SOFIAPROBOLD,
   }),
@@ -493,7 +511,7 @@ const Workorderstyles = StyleSheet.create({
     textAlign: alignProps.ITEMSCENTER,
   },
   custNameView: {marginLeft: 3},
-  wocustNameView: {flexDirection: 'row', marginLeft: 3},
+  wocustNameView: {flexDirection: FlexProps.DIRECTIONROW, marginLeft: 3},
   threeIconsRow: {flexDirection: FlexProps.DIRECTIONROW},
   upIcon: {marginLeft: 5, marginTop: 8},
   statusTouchableOpacity: {
@@ -507,6 +525,7 @@ const Workorderstyles = StyleSheet.create({
     resizeMode: 'cover',
     borderRadius: 5,
   },
+  namenumView: {flexDirection: FlexProps.DIRECTIONROW, width: '70%'},
   newView: {
     height: 50,
     // height: 108,
@@ -517,10 +536,8 @@ const Workorderstyles = StyleSheet.create({
   mBordImg: {
     width: 20,
     height: 20,
-
     flex: 0,
     flexGrow: 0,
-
     right: '26.88%',
   },
   mBordView: {flexDirection: FlexProps.DIRECTIONROW},

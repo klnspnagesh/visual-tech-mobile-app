@@ -154,7 +154,7 @@ export default {
   ECONNOTBESAVEDDESC3: 'the equipment to continue.',
 
   CHANGESHAVENOTSAVED:
-    'Changes have not been saved. Would you like to Continue? ',
+    'Changes have not been saved. Would you like to continue? ',
   CONTINUE: 'continue?',
 
   // IconS......

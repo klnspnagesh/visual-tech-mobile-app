@@ -2,17 +2,19 @@ import {ReadFilesFromLocalStorage} from '../../services/LocalDeviceStorage';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import db from '../../sqlDatabase/SqliteMainDb';
 import Strings from '../../utils/Strings';
+import {notesTagsTypes} from '../../utils/constants';
+import {insertAttachmentIfNeeded} from './WorkflowsRepository';
 
 const selectAttachmentByWoWfId =
-  'SELECT count(*) FROM attachment WHERE workorder_workflow_id = ? AND workorder_step_id = ? AND filename = ?';
+  'SELECT count(*) FROM attachment WHERE reference_type = ? AND reference_id = ? AND filename = ?';
 
 const insertAttachments =
-  'INSERT INTO attachment(filename, file_type, workorder_id, customer_id, company_id, technician_id, equipment_id, path_url, original_path_url, workorder_step_id, workorder_workflow_id, sponsor_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)';
+  'INSERT INTO attachment(filename, file_type, work_order_id, path_url, original_path_url, reference_id, reference_type) VALUES (?,?,?,?,?,?,?)';
 
 const selectAttachmentByWoId =
-  'SELECT * FROM attachment WHERE workorder_id = ? AND workorder_workflow_id = ? AND  workorder_step_id = ?';
+  'SELECT * FROM attachment WHERE work_order_id = ? AND reference_type = ? AND  reference_id = ?';
 
-const getAttachmentByWoId = 'SELECT * FROM attachment WHERE workorder_id = ?';
+const getAttachmentByWoId = 'SELECT * FROM attachment WHERE work_order_id = ?';
 
 const countstar = 'count(*)';
 
@@ -24,57 +26,21 @@ const insertattachmentlistFn = async (
   conpanyId,
 ) => {
   try {
-    return await new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          selectAttachmentByWoWfId,
-          [
-            inpObj?.workorder_workflow,
-            inpObj?.workorder_step,
-            inpObj?.filename,
-          ],
-          (txselect, results) => {
-            const count = results.rows.item(0)[countstar];
-            if (count === 0) {
-              txselect.executeSql(
-                insertAttachments,
-                [
-                  inpObj.filename,
-                  inpObj.file_type,
-                  inpObj.workorder,
-                  inpObj.customer,
-                  conpanyId,
-                  inpObj.technician,
-                  inpObj.equipment,
-                  pathUrl,
-                  original_path_url,
-                  item?.workorder_step_id
-                    ? item?.workorder_step_id
-                    : inpObj?.workorder_step,
-                  item?.work_order_workflow_id
-                    ? item?.work_order_workflow_id
-                    : inpObj?.workorder_workflow,
-                  1,
-                ],
-                (txinsert, insertresults) => {
-                  if (insertresults.rowsAffected > 0) {
-                    resolve({success: true});
-                  } else {
-                    reject({success: false});
-                  }
-                },
-                error => {
-                  reject(error);
-                },
-              );
-            } else {
-              resolve({success: true});
-            }
-          },
-        );
-      });
-    });
+    const success = await insertAttachmentIfNeeded(inpObj);
+    if (success) {
+      // The attachment was inserted successfully or already existed
+      // Now you can proceed with your logic here
+      // For example, you can continue with inserting into other tables or performing other operations
+    } else {
+      // The attachment already existed and was not inserted again
+      console.info(
+        'The attachment already existed and was not inserted again:',
+        inpObj,
+      );
+    }
   } catch (error) {
+    // Handle any errors that occur during attachment insertion
+    console.error('Error inserting attachment:', error);
     throw error;
   }
 };
@@ -91,7 +57,7 @@ export const getAttachmentDetails = async (
 
         tx.executeSql(
           selectAttachmentByWoId,
-          [work_order_id, work_order_workflow_id, work_order_step_id],
+          [work_order_id, notesTagsTypes.work_order_step, work_order_step_id],
           async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
@@ -184,7 +150,7 @@ export const insertAttachment = async (
   original_path_url,
 ) => {
   if (
-    attachmentData.workorder_id.length > 0 &&
+    attachmentData.work_order_id.length > 0 &&
     attachmentData.filename.length > 0
   ) {
     return;
@@ -192,9 +158,9 @@ export const insertAttachment = async (
 
   const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
 
-  const selectQuery = `SELECT COUNT(*) AS count FROM attachment WHERE workorder_id = ? AND filename = ?;`;
+  const selectQuery = `SELECT COUNT(*) AS count FROM attachment WHERE work_order_id = ? AND filename = ?;`;
 
-  const selectValues = [attachmentData.workorder_id, attachmentData.filename];
+  const selectValues = [attachmentData.work_order_id, attachmentData.filename];
 
   db.transaction(tx => {
     tx.executeSql(
@@ -202,6 +168,7 @@ export const insertAttachment = async (
       selectValues,
       (tx, results) => {
         const {count} = results.rows.item(0);
+        console.log('Morecountcheck', count);
         if (count > 0) {
           console.log(
             'An attachment with the same work order number and filename already exists.',
@@ -215,22 +182,14 @@ export const insertAttachment = async (
           type,
           filename,
           file_type,
-          workorder_id,
-          customer_id,
-          company_id,
-          technician_id,
-          equipment_id,
+          work_order_id,
           created_by,
           modified_by,
           created_date,
           modified_date,
-          thumbnail,
-          workorder_step_id,
-          workorder_workflow_id,
-          workflow_id,
-          workflow_step_id,
-          sponsor_id
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`;
+          reference_id,
+          reference_type
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`;
 
         const values = [
           path_url,
@@ -238,28 +197,24 @@ export const insertAttachment = async (
           attachmentData?.type,
           attachmentData?.filename,
           attachmentData?.file_type,
-          attachmentData?.workorder_id,
-          attachmentData?.customer_id,
-          attachmentData?.company_id,
-          attachmentData?.technician_id,
-          attachmentData?.equipment_id,
+          attachmentData?.work_order_id,
           attachmentData?.created_by,
           attachmentData?.modified_by,
           attachmentData?.created_date,
           attachmentData?.modified_date,
-          attachmentData?.thumbnail,
-          attachmentData?.workorder_step_id,
-          attachmentData?.workorder_workflow_id,
-          attachmentData?.workflow_id || 0,
-          attachmentData?.workflow_step_id || 0,
-          sponsor_id,
+          attachmentData?.reference_id,
+          attachmentData?.reference_type,
         ];
 
         tx.executeSql(
           insertQuery,
           values,
-          (tx, results) => {},
-          error => {},
+          (tx, results) => {
+            console.log('resultsresultsresultsresultsresults', results);
+          },
+          error => {
+            console.log('resultsresultsresultsresultsresults error', error);
+          },
         );
       },
       error => {},

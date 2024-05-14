@@ -68,13 +68,20 @@ const ColorModal = ({
         seterrTxt('');
 
         const fakeRes = {
-          color: oldColor,
-          id: resp?.data?.tag?.tag_id,
+          referenceType: 100,
+          referenceId: serviceId,
           name: title,
-          workorder_workflow: workorderworkflowId,
-          workflow_id: resp?.data?.tag?.workflow_id,
+          color: oldColor,
+          uuid: 'string',
           work_order_id: serviceId,
-          equipment_id: resp?.data?.tag?.equipment_id,
+
+          // color: oldColor,
+          // id: resp?.data?.tag?.tag_id,
+          // name: title,
+          // workorder_workflow: workorderworkflowId,
+          // workflow_id: resp?.data?.tag?.workflow_id,
+          // work_order_id: serviceId,
+          // equipment_id: resp?.data?.tag?.equipment_id,
         };
 
         if (serviceId) {
@@ -103,22 +110,30 @@ const ColorModal = ({
         });
         item.sort((a, b) => b.tag_id - a.tag_id);
 
-        await inserttaglistFn(item);
+        await inserttaglistFn(item, serviceId);
 
         handleClearAction();
       };
 
       try {
         const Input = {
-          workflow: workflowId || 0,
-          workorder: serviceId || 0,
-          equipment: equipmentId || 0,
-          workorder_workflow: workorderworkflowId || 0,
-          sponsor: 0,
-          technician: user,
+          referenceType: workorderworkflowId ? 50 : 100,
+          referenceId: workorderworkflowId ? workorderworkflowId : serviceId,
           name: title,
           color: oldColor,
+          uuid: 'string',
+          work_order_id: serviceId || 0,
+
+          // workflow: workflowId || 0,
+          // workorder: serviceId || 0,
+          // equipment: equipmentId || 0,
+          // workorder_workflow: workorderworkflowId || 0,
+          // sponsor: 0,
+          // technician: user,
+          // name: title,
+          // color: oldColor,
         };
+
         if (internetConnection) {
           res = await addNewTag(Input);
           if (res?.success) {
@@ -200,7 +215,7 @@ const ColorModal = ({
                       }}
                     />
                   </View>
-                  <View style={styles.tagNameView}>
+                  {/* <View style={styles.tagNameView}>
                     <Text style={styles.tagNameTxt}>{Strings.TAGCOLOR}</Text>
                   </View>
                   <TouchableOpacity
@@ -218,7 +233,7 @@ const ColorModal = ({
                         <Text>{` ${oldColor}`}</Text>
                       </TextInput>
                     </View>
-                  </TouchableOpacity>
+                  </TouchableOpacity> */}
                   <View style={styles.buttons}>
                     <CustomButton
                       btnStyle={styles.customButton}
@@ -267,14 +282,14 @@ const styles = StyleSheet.create({
   },
   pswdmodalView: {
     // flex: 2,
-    marginTop: (WINDOWHEIGHT * 10.3) / 100,
-    height: 270,
+    // marginTop: (WINDOWHEIGHT * 10.3) / 100,
+    height: 'auto',
     // margin: 20,
     backgroundColor: Colors.white,
     // height: 275,
     width: (WINDOWWIDTH * 90) / 100,
-    alignItems: 'center',
-    justifyContent: 'center',
+    // alignItems: 'center',
+    // justifyContent: 'center',
     borderRadius: 10,
   },
   textdesc: {
@@ -287,7 +302,9 @@ const styles = StyleSheet.create({
     padding: paddingValues.PADDING_10,
   },
   centeredView: {
+    flex: 1,
     alignSelf: alignProps.ITEMSCENTER,
+    justifyContent: 'center',
   },
   customButton: {
     marginTop: 10,
@@ -340,7 +357,7 @@ const styles = StyleSheet.create({
     borderRadius: 5,
   },
   buttons: {
-    marginTop: 15,
+    // marginTop: 15,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
   },

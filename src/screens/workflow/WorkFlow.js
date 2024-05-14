@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   View,
   Text,
@@ -54,6 +54,7 @@ import woresponse, {
   woresponseNonComplited,
 } from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import {
+  checkStepCompletion,
   countByServiceOrderId,
   fetchBasicWorkflowIds,
   getRequiredCompletedWorkflowStepsCount,
@@ -67,8 +68,10 @@ import {updateOfflineStatus} from '../../sqlDatabase/LocalDbComponents/WorkOrder
 import NetInfo from '@react-native-community/netinfo';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import AddMemoryBoardNote from '../memoryBoard/AddMemoryBoardNote';
+import TagModal from '../workorderdetails/TagModal';
+import {WorkOrderUseContext} from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 // const USER_ICON = require('../../assets/Images/filledEqpt.png');
-const MBOARD_ICON = require('../../assets/Images/MBoard.png');
+const MBOARD_ICON = require('../../assets/Images/MBoardimg.png');
 
 const WorkFlow = ({
   route,
@@ -147,9 +150,17 @@ const WorkFlow = ({
     useState(false);
   const [wfId, setWfId] = useState(null);
   const [isAllStepsComplited, setisAllStepsComplited] = React.useState(false);
+  const {workFlowModal, handleWorkFlowModalClose} = WorkOrderUseContext();
   NetInfo.fetch().then(state => {
     setinternetConnection(!state.isConnected);
   });
+
+  useEffect(() => {
+    if (workFlowModal === true) {
+      setCompleteWoFun();
+      handleWorkFlowModalClose();
+    }
+  }, [workFlowModal, handleWorkFlowModalClose, setCompleteWoFun]);
 
   EsLintIssues && rerender;
   const handleCheckbox = item => {
@@ -421,7 +432,6 @@ const WorkFlow = ({
     },
     [sono],
   );
-
   React.useEffect(() => {
     const zoneWoStatusListener = EventRegister.addEventListener(
       EquipmentWorkFlows_Values.eventListener,
@@ -553,6 +563,8 @@ const WorkFlow = ({
   // }, [sono]);
 
   function areAllRequiredStepsCompleted(workflow) {
+    workflow.Workflows_steps.map(step => {});
+    // Alert.alert('Workflow Level ChecBox');
     return workflow.Workflows_steps.every(
       step => !step.step_required || checkStepRules(step),
     );
@@ -691,6 +703,49 @@ const WorkFlow = ({
     setworkflows(updatedWorkflows);
   };
 
+  const refreshnewEquipment = equipment => {
+    setworkflows(prevWorkflows => {
+      return prevWorkflows.map(workflow => {
+        const equipmentIndex = workflow.Equipments.findIndex(
+          eq => eq.equipment_id === equipment?.data?.equipment_id,
+        );
+
+        // If the equipment is found, replace it with the new equipment
+        if (equipmentIndex !== -1) {
+          const updatedWorkflow = {
+            ...workflow,
+            Equipments: [
+              ...workflow.Equipments.slice(0, equipmentIndex),
+              equipment,
+              ...workflow.Equipments.slice(equipmentIndex + 1),
+            ],
+          };
+
+          return updatedWorkflow;
+        }
+        // If equipment not found, return the original workflow
+        return workflow;
+      });
+    });
+  };
+
+  const handleCreateButton = item => {
+    SubNavigation({
+      to: CREATEEQUIPMENT,
+      navigation: navigation,
+      params: {
+        sono: route?.params?.sono,
+        jobStatus: route?.params?.jobStatus,
+        custNo: route?.params?.custNo,
+        customerName: route?.params?.customerName,
+        work_order_workflow_id: 0,
+        workorder_step_id: 0,
+        equipObj: item[0],
+        refreshnewEquipment: refreshnewEquipment,
+      },
+    });
+  };
+
   return (
     <ScrollView style={WorkFlowStyles.mainView}>
       {loading ? (
@@ -719,6 +774,11 @@ const WorkFlow = ({
                               setIsAllRequiredStepsAreDone(
                                 areAllRequiredStepsCompleted(it),
                               );
+                              // console.log(
+                              //   'setIsAllRequiredStepsAreDonesetIsAllRequiredStepsAreDone count',
+                              //   areAllRequiredStepsCompleted(it),
+                              //   it,
+                              // );
                               setIsAllNonRequiredStepsAreDone(
                                 areAllNonRequiredStepsCompleted(it),
                               );
@@ -766,32 +826,44 @@ const WorkFlow = ({
                             : Status.AUTO
                         }
                         style={styles.addquipment}>
-                        <TouchableOpacity
-                          onPress={() =>
-                            SubNavigation({
-                              to: ADDEQUIPMENT,
-                              navigation: navigation,
-                              params: {
-                                sono: route.params.sono,
-                                jobStatus: route.params.jobStatus,
-                                custNo: route.params.custNo,
-                                customerName: route.params.customerName,
-                                work_order_workflow_id:
-                                  it?.work_order_workflow_id,
-                                workorder_step_id: 0,
-                                // type: 'Add',
-                                // screenName: 'workflows',
-                                // refreshnewEquipment: refreshnewEquipment,
-                              },
-                            })
-                          }>
-                          <View style={styles.addequipmentimg}>
-                            <Image
-                              source={require('../../assets/Images/add-equipment.png')}
-                              style={WorkFlowStyles.usericon}
-                            />
-                          </View>
-                        </TouchableOpacity>
+                        <View style={styles.addequipmentimg}>
+                          {it?.Equipments?.length > 0 ? (
+                            <TouchableOpacity
+                              onPress={() =>
+                                handleCreateButton(it?.Equipments)
+                              }>
+                              <Image
+                                source={require('../../assets/Images/EditEqptimg.png')}
+                                style={WorkFlowStyles.usericon}
+                              />
+                            </TouchableOpacity>
+                          ) : (
+                            <TouchableOpacity
+                              onPress={() =>
+                                SubNavigation({
+                                  to: ADDEQUIPMENT,
+                                  navigation: navigation,
+                                  params: {
+                                    sono: route.params.sono,
+                                    jobStatus: route.params.jobStatus,
+                                    custNo: route.params.custNo,
+                                    customerName: route.params.customerName,
+                                    work_order_workflow_id:
+                                      it?.work_order_workflow_id,
+                                    workorder_step_id: 0,
+                                    // type: 'Add',
+                                    // screenName: 'workflows',
+                                    // refreshnewEquipment: refreshnewEquipment,
+                                  },
+                                })
+                              }>
+                              <Image
+                                source={require('../../assets/Images/AddEqptimg.png')}
+                                style={WorkFlowStyles.usericon}
+                              />
+                            </TouchableOpacity>
+                          )}
+                        </View>
 
                         {it?.isInMemoryBoard ? (
                           <Image
@@ -1066,6 +1138,7 @@ const WorkFlow = ({
                     </View>
                   </View>
                 </TouchableOpacity>
+
                 <View style={WorkFlowStyles.bottomView} />
               </View>
             </View>
@@ -1076,6 +1149,12 @@ const WorkFlow = ({
               </View>
             </View>
           )}
+
+          {/* <TagModal
+            handlecolorModal={() => setColorModalVisible(!ColorModalVisible)}
+            ColorModalVisible={ColorModalVisible}
+          /> */}
+
           <ColorModal
             handlecolorModal={() => setColorModalVisible(false)}
             handleCloseModal={ColorModalVisible}

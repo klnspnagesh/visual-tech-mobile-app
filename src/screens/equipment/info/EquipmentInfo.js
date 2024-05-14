@@ -9,7 +9,11 @@ import {
 } from 'react-native';
 import EquipmentInfoStyles from './EquipmentInfoStyles';
 import {Image} from 'react-native';
-import {Varaitions, manufacture_type} from '../../../utils/constants';
+import {
+  Varaitions,
+  equipement_type,
+  manufacture_type,
+} from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {
   FlexProps,
@@ -80,7 +84,8 @@ const EquipmentInfo = ({route, navigation}) => {
   // const data = route?.params?.params ? route?.params?.params : route?.params;
 
   const getManufType = key => {
-    return manufacture_type.find(item => item.key === key).value;
+    return manufacture_type?.find(item => item?.manufacturer_id === key)
+      ?.manufacturer_code;
   };
 
   const getEquipmentTags = React.useCallback(async () => {
@@ -103,6 +108,7 @@ const EquipmentInfo = ({route, navigation}) => {
 
   const getAdditionalFieldsFun = React.useCallback(async () => {
     const res = await equipAdditionalFieldFun();
+    console.log(equipement_type, 'beforeforEach', manufacture_type);
     if (Object.keys(data).length > 0) {
       res.forEach(field => {
         const fieldNumber = field.field_id;
@@ -111,6 +117,7 @@ const EquipmentInfo = ({route, navigation}) => {
           field.value = data[key];
         }
       });
+      console.log(res, 'afterforEach');
       const filteredRes = res.filter(item => item.name.length > 0);
       setAdditionalFields(filteredRes);
     } else {
@@ -129,7 +136,7 @@ const EquipmentInfo = ({route, navigation}) => {
   const renderItemFun = ({item, index}) => {
     return (
       <View style={styles.EquipView}>
-        {item.required === true && (
+        {item.value.length > 0 && (
           <View>
             {eqptAdditionalFields === true && (
               // <Text style={styles.headingText(fontSize)}>
@@ -282,7 +289,7 @@ const EquipmentInfo = ({route, navigation}) => {
 
                     <View>
                       <Text style={styles.custnameInputView(fontSize)}>
-                        {equiObject?.name}
+                        {equiObject?.name?.equipment_description}
                       </Text>
                     </View>
                   </View>
@@ -299,7 +306,7 @@ const EquipmentInfo = ({route, navigation}) => {
                     </View>
                     <View>
                       <Text style={styles.custnameInputView(fontSize)}>
-                        {getManufType(equiObject?.manufacturer_id)}
+                        {equiObject?.manufacturer?.manufacturer_description}
                       </Text>
                     </View>
                   </View>
@@ -384,8 +391,10 @@ const EquipmentInfo = ({route, navigation}) => {
                 </Text>
               </View>
             </TouchableOpacity>
+            {console.log(additionalFields, 'adsfasdfsd')}
             <FlatList
               data={additionalFields}
+              initialNumToRender={additionalFields.length}
               keyExtractor={item => item?.field_id}
               renderItem={renderItemFun}
             />

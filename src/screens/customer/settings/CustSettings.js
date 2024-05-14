@@ -64,7 +64,7 @@ const CustSettings = ({route, navigation, data}) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM work_order WHERE customer_id=?',
-        [route.params.custItem.Customer.id],
+        [route.params.custItem],
         (_, results) => {
           if (results.rows.length > 0) {
             let custWoData = [];
@@ -82,7 +82,7 @@ const CustSettings = ({route, navigation, data}) => {
         },
       );
     });
-  }, [route?.params?.custItem?.Customer?.id]);
+  }, [route?.params?.custItem]);
 
   React.useEffect(() => {
     getCustomerWoInfo();
@@ -104,91 +104,84 @@ const CustSettings = ({route, navigation, data}) => {
       />
       <ScrollView style={{height: '86%'}}>
         <View>
-          {!loading ? (
-            <View>
-              {/* <Text>testing</Text> */}
-              {customerWorkOrders?.map((item, index) => (
-                <TouchableOpacity
-                  key={item.id}
-                  style={[styles.centeredView]}
-                  onPress={() => {
-                    SubNavigation({
-                      to: TOP_TABS_NAVIGATION,
-                      screen: Strings.DETAILS,
-                      params: {
-                        sono: route?.params?.custItem?.id,
-                        interfacenumber:
-                          route?.params?.custItem?.interfacenumber,
-                        custNo: route?.params?.custItem?.Customer?.id,
-                        customerName: route?.params?.custItem?.Customer?.name,
-                        customerDesc: route?.params?.custItem?.description,
-
-                        jobStatus: route?.params?.custItem?.status,
-                        // cookies: params?.cookies,
-                        attachment: route?.params?.custItem?.attachments,
-                        woObject: route?.params?.custItem,
-                      },
-                      navigation: navigation,
-                    });
-                  }}
-                  // onPress={() => {
-                  //   SubNavigation({
-                  //     to: TOP_TABS_NAVIGATION,
-                  //     screen: Strings.DETAILS,
-                  //     params: {
-                  //       sono: route?.params?.custItem?.id,
-                  //       interfacenumber:
-                  //         route?.params?.custItem?.interfacenumber,
-                  //       custNo: route?.params?.custItem?.Customer?.id,
-                  //       customerName:
-                  //         route?.params?.custItem?.Customer?.name,
-                  //       customerDesc: route?.params?.custItem?.description,
-                  //       jobStatus: route?.params?.custItem?.status,
-                  //       cookies: route?.params?.cookies,
-                  //       attachment: route?.params?.custItem?.attachments,
-                  //       woObject: item,
-                  //     },
-                  //     navigation: navigation,
-                  //   });
-                  // }}
-                >
-                  <View style={styles.bordertextView}>
-                    <View style={styles.nameanddate}>
-                      <View>
-                        <CustomText
-                          txtStyle={styles.woNameText(fontSize)}
-                          text={Strings.WORKORDERNAME + item?.interface_number}
-                        />
-                      </View>
-
-                      <View>
-                        <Text style={styles.dateView}>
-                          {moment(item.created_date).format(
-                            'h:mm A [on] MM/DD/YY',
-                          )}
-                        </Text>
-                      </View>
+          <View>
+            {/* <Text>testing</Text> */}
+            {customerWorkOrders?.map((item, index) => (
+              <TouchableOpacity
+                key={item.id}
+                style={[styles.centeredView]}
+                onPress={() => {
+                  SubNavigation({
+                    to: TOP_TABS_NAVIGATION,
+                    screen: Strings.DETAILS,
+                    params: {
+                      sono: item?.work_order_id,
+                      interfacenumber: item.interface_number,
+                      custNo: item.customer_id,
+                      customerName: route?.params?.custName,
+                      customerDesc: item.description,
+                      jobStatus: item.status,
+                      // cookies: params?.cookies,
+                      // attachment: route?.params?.custItem?.attachments,
+                      // woObject: route?.params?.custItem,
+                    },
+                    navigation: navigation,
+                  });
+                }}
+                //first is correct
+                // onPress={() => {
+                //   SubNavigation({
+                //     to: TOP_TABS_NAVIGATION,
+                //     screen: Strings.DETAILS,
+                //     params: {
+                //       sono: route?.params?.custItem?.id,
+                //       interfacenumber:
+                //         route?.params?.custItem?.interfacenumber,
+                //       custNo: route?.params?.custItem?.Customer?.id,
+                //       customerName:
+                //         route?.params?.custItem?.Customer?.name,
+                //       customerDesc: route?.params?.custItem?.description,
+                //       jobStatus: route?.params?.custItem?.status,
+                //       cookies: route?.params?.cookies,
+                //       attachment: route?.params?.custItem?.attachments,
+                //       woObject: item,
+                //     },
+                //     navigation: navigation,
+                //   });
+                // }}
+              >
+                <View style={styles.bordertextView}>
+                  <View style={styles.nameanddate}>
+                    <View>
+                      <CustomText
+                        txtStyle={styles.woNameText(fontSize)}
+                        text={item.name + ' #' + item?.interface_number}
+                      />
                     </View>
 
-                    <View style={styles.woCustNameandstatusView}>
-                      <View style={styles.wocustNameView}>
-                        <Text style={styles.customerTextHeading(fontSize)}>
-                          Note :
-                          <Text style={styles.customerText(fontSize)}>
-                            {item?.description}
-                          </Text>
-                        </Text>
-                      </View>
+                    <View>
+                      <Text style={styles.dateView}>
+                        {moment(item.created_date).format(
+                          'h:mm A [on] MM/DD/YY',
+                        )}
+                      </Text>
                     </View>
                   </View>
-                </TouchableOpacity>
-              ))}
-            </View>
-          ) : (
-            <View>
-              <Loader />
-            </View>
-          )}
+
+                  <View style={styles.woCustNameandstatusView}>
+                    <View style={styles.wocustNameView}>
+                      <Text style={styles.customerTextHeading(fontSize)}>
+                        Note :
+                        <Text style={styles.customerText(fontSize)}>
+                          {item?.description}
+                        </Text>
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+              </TouchableOpacity>
+            ))}
+          </View>
         </View>
       </ScrollView>
     </SafeAreaView>

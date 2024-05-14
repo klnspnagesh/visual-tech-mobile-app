@@ -47,6 +47,7 @@ import {readMailsFromCust} from '../../services/AuthService';
 import ActionButton from 'react-native-action-button';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import CallConfirmationModal from './modals/CallConfirmationModal/CallConfirmationModal';
+import { useIsFocused } from '@react-navigation/native';
 
 const CHAT_ICON = require('../../assets/Images/add_chat.png');
 const EMAIL_ICON = require('../../assets/Images/EmailIcon.png');
@@ -69,7 +70,8 @@ const Communication = ({route, navigation}) => {
   const [tempSearchArr, setTempSearchArr] = useState([]);
   const [emailListArr, setEmailListArr] = useState([]);
   const [converListArr, setConverListArr] = useState([]);
-
+  const isFocused = useIsFocused();
+  
   const sortByDateList = list => {
     setLoading(true);
     const Today = new Date();
@@ -281,6 +283,10 @@ const Communication = ({route, navigation}) => {
         textColor={Colors.shadow}
         textSize={FontsValues.SEMILARGE}
         navigation={navigation}
+        cummunication={true}
+        backArrowButton={route?.params?.backArrowButton}
+        data={route?.params?.data}
+        isFocused={isFocused}
       />
       <CommunicationFilters
         handleCTypefilter={handleCTypeFilter}

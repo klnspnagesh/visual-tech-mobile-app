@@ -1,5 +1,4 @@
 function layersFunction(responseData) {
-
   const wolistlayer = {
     id: responseData.wrk_ord_nbr || responseData.id,
     description: responseData.comment || responseData.description,
@@ -43,7 +42,7 @@ function layersFunction(responseData) {
         file_type: responseData.file_type || responseData.file_type,
         customer_id: responseData.customer_id || responseData.customer_id,
         company_id: responseData.company_id || responseData.company_id,
-        workorder_id: responseData.workorder_id || responseData.workorder_id,
+        workorder_id: responseData.work_order_id || responseData.workorder_id,
         equipment_id: responseData.equipment_id || responseData.equipment_id,
         woworkflowid: responseData.woworkflowid || responseData.woworkflowid,
         wostepid: responseData.wostepid || responseData.wostepid,

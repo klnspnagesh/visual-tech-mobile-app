@@ -11,7 +11,7 @@ const CustEquipments = ({route, navigation, data}) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM equipment WHERE customer_id=?',
-        [route.params.custItem.Customer.id],
+        [route.params.custItem],
         (_, results) => {
           // setLoading(false); // Set loading to false regardless of results
           if (results.rows.length > 0) {
@@ -27,7 +27,7 @@ const CustEquipments = ({route, navigation, data}) => {
         (_, error) => {},
       );
     });
-  }, [route?.params?.custItem?.Customer?.id]);
+  }, [route?.params?.custItem]);
 
   React.useEffect(() => {
     getCustomerEquipmentList();

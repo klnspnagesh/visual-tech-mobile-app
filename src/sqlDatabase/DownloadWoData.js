@@ -1,4 +1,4 @@
-import {Alert} from 'react-native';
+// import {Alert} from 'react-native';
 import db from './SqliteMainDb';
 
 const insertOrReplaceBulkObjects = async tableData => {
@@ -28,17 +28,12 @@ const insertOrReplaceBulkObjects = async tableData => {
           try {
             if (tableName !== 'attachment') {
               await executeSql(insertOrReplaceQuery, Object.values(object));
-              console.log(
-                insertOrReplaceQuery,
-                Object.values(object),
-                'insertion',
-              );
             }
           } catch (executionError) {
-            // console.log(
-            //   'lOGGERR777 executionError BULKDATA ERROR',
-            //   executionError.message,
-            // );
+            console.error(
+              'lOGGERR777 executionError BULKDATA ERROR',
+              executionError.message,
+            );
             // Rollback the transaction if an error occurs during execution
             await executeSql('ROLLBACK');
             return; // Exit function early if execution fails
@@ -62,6 +57,7 @@ const executeSql = (query, params = []) => {
         query,
         params,
         (_, result) => {
+          console.log(result, 'line9898', query);
           resolve(result);
         },
         (_, error) => {
@@ -73,6 +69,7 @@ const executeSql = (query, params = []) => {
           //   'params',
           //   params,
           // );
+
           reject(error);
         },
       );

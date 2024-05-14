@@ -6,6 +6,7 @@ import {
   KeyboardAvoidingView,
   ActivityIndicator,
   ScrollView,
+  Alert,
 } from 'react-native';
 import LoginStyles from '../login/LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
@@ -49,6 +50,7 @@ import {localdbAllCustomers} from '../../sqlDatabase/LocalDbComponents/DbAllCust
 import {localdbAllTechnicians} from '../../sqlDatabase/LocalDbComponents/DbAllTechnicians';
 import {localdbSponsor} from '../../sqlDatabase/LocalDbComponents/DbSponsor';
 import {localdbSponsorMaintanance} from '../../sqlDatabase/LocalDbComponents/DbSponsorMaintenance';
+import {localEquipAndManufactureTypes} from '../equipment/components/EquipDropDownAPI';
 
 const CompanyImg = '../../assets/Images/company1.png';
 
@@ -128,11 +130,9 @@ const Login = ({navigation, EsLintIssues}) => {
                 query,
                 [],
                 (_, resultSet) => {
-                 
                   resolveQuery();
                 },
                 (_, error) => {
-                 
                   rejectQuery(error);
                 },
               );
@@ -154,6 +154,7 @@ const Login = ({navigation, EsLintIssues}) => {
           // Wait for all queries to complete
           Promise.all(queryPromises)
             .then(() => {
+              // Alert.alert('Test');
               insertWorkFlowlistFn();
               localdbStepSummary();
               localdbStepChoice();
@@ -162,7 +163,7 @@ const Login = ({navigation, EsLintIssues}) => {
               localdbSponsor();
               localdbSponsorMaintanance();
               localdbAllCustomers();
-
+              localEquipAndManufactureTypes();
               if (!hasPin) {
                 SubNavigation({
                   to: 'PinLogin',

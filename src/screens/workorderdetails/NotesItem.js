@@ -35,6 +35,7 @@ const NotesItem = ({
   action,
   refresh,
   selectedNoteId,
+  isCustomerName,
   lock,
   id,
   when,
@@ -42,6 +43,7 @@ const NotesItem = ({
   handleDetailsSelectedNoteId,
   numberOfLinesTwo,
   EsLintIssue,
+  postEditGoBack,
 }) => {
   const [notesViewExpanded] = useState(true);
   const [showDeleteIcon, setShowDeleteIcon] = useState(false);
@@ -112,7 +114,7 @@ const NotesItem = ({
         key={item?.id}
         style={[
           WoDetailsStyles.NotesDisplayMainView,
-          selectedNoteId === item?.id && styles.SelectedNote,
+          selectedNoteId === item?.note_id && styles.SelectedNote,
         ]}>
         <TouchableOpacity
           onLongPress={() => handleLongPress(item.id)}
@@ -130,6 +132,7 @@ const NotesItem = ({
                 handleDetailsSelectedNoteId: handleDetailsSelectedNoteId,
                 newFigmaScreens: newFigmaScreens.NotesScreenVersion,
                 when: when,
+                postEditGoBack: postEditGoBack,
               },
               navigation: navigation,
             });
@@ -196,12 +199,16 @@ const NotesItem = ({
                       {item?.content}
                     </Text>
                   ) : (
-                    <Text style={WoDetailsStyles.NotesDetailTextView}>
+                    <Text
+                      style={WoDetailsStyles.NotesDetailTextView}
+                      numberOfLines={2}>
                       {item?.content}
                     </Text>
                   )
                 ) : (
-                  <Text style={WoDetailsStyles.NotesDetailTextView}>
+                  <Text
+                    style={WoDetailsStyles.NotesDetailTextView}
+                    numberOfLines={2}>
                     {item?.notes}
                   </Text>
                 )}
@@ -243,7 +250,7 @@ const NotesItem = ({
         props3={noteDeleteModal}
         when={when}
         owner={item?.owner}
-        noteId={item?.id}
+        noteId={item?.note_id}
         content={item?.notes}
         navigation={navigation}
         params={params}

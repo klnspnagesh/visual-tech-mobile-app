@@ -9,6 +9,7 @@ const initialState = {
   logoutModalStatus:false,
   resetPin:false,
   usePasswordLogin:false,
+  iconStatus:false,
 };
 
 const AppProvider = ({children}) =>{
@@ -57,11 +58,20 @@ const handleUsePasswordLoginHide = () => {
     dispatch({type:'USE_PASSWORD_LOGIN_HIDE'});
 };
 
+const handleIconStatusShow = () =>{
+    dispatch({type:'SHOW_ICON'});
+};
+
+const handleIconStatusHide = () =>{
+    dispatch({type:'HIDE_ICON'});
+};
+
 
    return <AppContext.Provider value={{...state,
     handleClearPassword,handleSetPassword,handleOpenLogoutModal,
    handleCloseLogoutModal,handleShowResetPin,handleHideResetPin
-   ,handleUsePasswordLogin,handleUsePasswordLoginHide}}>
+   ,handleUsePasswordLogin,handleUsePasswordLoginHide,handleIconStatusShow,
+   handleIconStatusHide}}>
     {children}
     </AppContext.Provider>;
 };

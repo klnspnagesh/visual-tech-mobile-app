@@ -33,6 +33,7 @@ import WorkflowSaveLoader from '../../workflow/WorkFlowModals/WorkflowSaveLoader
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {customerEditFunAsync} from '../../../services/CustomerService';
 import {getcustomerWoAdditionalFieldsAync} from '../../../services/CreateWoService';
+import AdditionalFields from '../../workorderdetails/AdditionalFields/AdditionalFields';
 
 const CustomerEditScreen = ({route, navigation}) => {
   const {custNo} = route?.params;
@@ -49,12 +50,24 @@ const CustomerEditScreen = ({route, navigation}) => {
     email: false,
     address: false,
   });
+  const [custAdditionalFields, setcustAdditionalFields] = React.useState([]);
 
   const CONTACT_ICON = require('../../../assets/Images/contacts.png');
   const BACK_ICON = require('../../../assets/Images/BackArrow.png');
 
+  const funExpand = item => {
+    switch (item) {
+      case 'Additional Fields':
+        setAdditionalFields(!addtionalFields);
+        break;
+
+      default:
+        break;
+    }
+  };
+
   const onChangeTextHandler = (text, item) => {
-    setAdditionalFields(prevValues => {
+    setcustAdditionalFields(prevValues => {
       const updatedFields = prevValues.map(field => {
         if (field.field_id === item?.field_id) {
           return {
@@ -100,7 +113,7 @@ const CustomerEditScreen = ({route, navigation}) => {
     if (Object.keys(customerObj)?.length === 0) {
       try {
         const filteredRes = res.filter(item => item.name.length > 0);
-        setAdditionalFields(filteredRes);
+        setcustAdditionalFields(filteredRes);
       } catch (error) {}
     } else {
       res.forEach(field => {
@@ -112,7 +125,7 @@ const CustomerEditScreen = ({route, navigation}) => {
       });
     }
     const filteredRes = res.filter(item => item.name.length > 0);
-    setAdditionalFields(filteredRes);
+    setcustAdditionalFields(filteredRes);
   }, []);
 
   const getCustomerDetailsById = React.useCallback(() => {
@@ -168,7 +181,7 @@ const CustomerEditScreen = ({route, navigation}) => {
       isValid = false;
     }
 
-    addtionalFields.forEach(field => {
+    custAdditionalFields.forEach(field => {
       if (field?.required && !field.value) {
         newValidationErrors[field.name] = true;
         isValid = false;
@@ -179,7 +192,10 @@ const CustomerEditScreen = ({route, navigation}) => {
 
     if (isValid) {
       setSpinnerSave(true);
-      const custRes = await customerEditFunAsync(customerData, addtionalFields);
+      const custRes = await customerEditFunAsync(
+        customerData,
+        custAdditionalFields,
+      );
       if (custRes.success) {
         navigation.goBack();
         setSpinnerSave(false);
@@ -193,7 +209,7 @@ const CustomerEditScreen = ({route, navigation}) => {
 
   return (
     <SafeAreaView>
-      <View style={CreateWoUiStyles.mainView}>
+      <View style={CreateWoUiStyles.custEditmainView}>
         <TouchableOpacity
           onPress={() => {
             navigation.goBack();
@@ -423,10 +439,18 @@ const CustomerEditScreen = ({route, navigation}) => {
             </View>
           </TouchableOpacity>
           <FlatList
-            data={addtionalFields}
+            data={custAdditionalFields}
             keyExtractor={item => item?.field_id}
             renderItem={renderItemFun}
           />
+
+          {/* <AdditionalFields
+            additionalFields={addtionalFields}
+            setAdditionalFields={() => setAdditionalFields(!addtionalFields)}
+            navigation={navigation}
+            funExpand={funExpand}
+            additionalFieldsRes={custAdditionalFields}
+          /> */}
           <View style={EquipmentInfoStyles.buttonSubView} />
         </View>
       </ScrollView>
@@ -514,7 +538,7 @@ const styles = StyleSheet.create({
     color: Colors.details,
     marginLeft: 4,
     width: '35%',
-    textAlign: 'center',
+    // textAlign: 'center',
   }),
   addInputStyle: (emptyRequiredFields, field, fontSize) => ({
     fontFamily: FontsFamily.SOFIAPROREGULAR,

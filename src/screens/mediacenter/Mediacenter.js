@@ -126,13 +126,23 @@ const Mediacenter = ({route, navigation}) => {
             for (let i = 0; i < results.rows.length; i++) {
               memoryNoteData.push(results.rows.item(i));
             }
-            let res = await fetchSingeResultSet(memoryNoteData);
+
+            // Filter memoryNoteData to remove items with reference_type equal to 100
+            const filteredData = memoryNoteData.filter(
+              item => item.reference_type !== 100,
+            );
+
+            let res = await fetchSingeResultSet(filteredData);
+
             // setSingeEntity(res);
             setmemoryBoardNote(res);
           } else {
+            // Handle case when there are no results
           }
         },
-        (_, error) => {},
+        (_, error) => {
+          // Handle SQL error
+        },
       );
     });
   }, []);

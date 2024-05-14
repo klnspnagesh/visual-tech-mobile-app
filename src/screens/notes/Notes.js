@@ -1,5 +1,12 @@
 import React, {useEffect, useState, useCallback} from 'react';
-import {View, FlatList, Text, TouchableOpacity, StyleSheet} from 'react-native';
+import {
+  View,
+  FlatList,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  Alert,
+} from 'react-native';
 import Strings from '../../utils/Strings';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
@@ -38,6 +45,7 @@ const Notes = ({route, navigation}) => {
     selectedNoteId,
     action,
     EsLintIssue,
+    custnotes,
   } = route.params;
   const [WoData, setWoData] = useState(null);
   const isFocused = useIsFocused();
@@ -65,7 +73,7 @@ const Notes = ({route, navigation}) => {
   };
   const handleDeletedNotePush = deletedNoteId => {
     setNoteList(prevNotes =>
-      prevNotes.filter(note => note.id !== deletedNoteId),
+      prevNotes.filter(note => note.note_id !== deletedNoteId),
     );
   };
   const getWorkOrdersDetails = useCallback(async () => {
@@ -143,7 +151,9 @@ const Notes = ({route, navigation}) => {
   useEffect(() => {
     setNotesSearchModalVisible(false);
     // if (!initialLoad || route?.params?.flag) {
+
     getWorkOrdersDetails();
+
     // setInitialLoad(true);
     // }
 
@@ -278,9 +288,9 @@ const Notes = ({route, navigation}) => {
       <View style={NotesStyles.flaListView}>
         {WoData ? (
           <FlatList
-            data={noteList?.sort((a, b) => b.id - a.id)}
+            data={noteList?.sort((a, b) => b.note_id - a.note_id)}
             extraData={noteList}
-            keyExtractor={item => item.id}
+            keyExtractor={item => item.note_id}
             initialNumToRender={noteList.length}
             renderItem={({item}) => (
               <NotesItem
@@ -341,6 +351,6 @@ const styles = StyleSheet.create({
     flex: 0,
     flexGrow: 0,
     alignItems: alignProps.ITEMSCENTER,
-    marginTop: 5,
+    // marginTop: 2,
   },
 });

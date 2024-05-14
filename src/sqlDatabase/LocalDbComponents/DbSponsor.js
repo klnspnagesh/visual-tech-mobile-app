@@ -42,7 +42,7 @@ export const localdbSponsor = async () => {
                 equipment_mapping, 
                 equipment_extra_mapping, 
                 card_catelog_order, 
-                history_month, 
+                history_day, 
                 setting, 
                 country, 
                 logo, 
@@ -80,7 +80,7 @@ export const localdbSponsor = async () => {
                 equipment_mapping = excluded.equipment_mapping, 
                 equipment_extra_mapping = excluded.equipment_extra_mapping, 
                 card_catelog_order = excluded.card_catelog_order, 
-                history_month = excluded.history_month, 
+                history_day = excluded.history_day, 
                 setting = excluded.setting, 
                 country = excluded.country, 
                 logo = excluded.logo, 
@@ -119,7 +119,7 @@ export const localdbSponsor = async () => {
           JSON.stringify(sponsorData.equipment_mapping),
           JSON.stringify(sponsorData.equipment_extra_mapping),
           JSON.stringify(sponsorData.card_catelog_order),
-          sponsorData.history_month,
+          sponsorData.history_day,
           JSON.stringify(sponsorData.setting)
             ? JSON.stringify(sponsorData.setting)
             : 0,

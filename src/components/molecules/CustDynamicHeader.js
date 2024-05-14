@@ -22,6 +22,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import {Image} from 'react-native';
 import {
   BOTTOM_TAB_NAVIGATION,
+  Status,
   Varaitions,
   WINDOWWIDTH,
 } from '../../utils/constants';
@@ -30,77 +31,112 @@ import Strings from '../../utils/Strings';
 import {Dimensions} from 'react-native';
 import {WoDetailsStyles} from '../../screens/workorderdetails/WoDetailsStyles';
 import {SubNavigation} from '../../navigation/SubNavigation';
+import db from '../../sqlDatabase/SqliteMainDb';
 
 const FilterMain = '../../assets/Images/FilterIcon.png';
-const BackArrow = '../../assets/Images/BackArrow.png';
+const BackArrow = '../../assets/Images/backArroweimg.png';
 
 const CustDynamicHeader = ({route, navigation, title}) => {
+  const [customerTotalData, setcustomerTotalData] = React.useState([]);
+
   let orientation = HandleModeChange();
 
   const handleIconPress = () => {
     SubNavigation({
       to: 'CustomerEditScreen',
-      params: {custNo: route?.custItem.Customer.id},
+      params: {custNo: route?.custItem},
       navigation: navigation,
     });
   };
+
+  const custData = () => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM customer WHERE customer_id=?',
+        [route?.custItem],
+        async (_, results) => {
+          if (results.rows.length > 0) {
+            let customerAllData = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              customerAllData.push(results.rows.item(i));
+            }
+            setcustomerTotalData(customerAllData);
+          } else {
+          }
+        },
+        (_, error) => {},
+      );
+    });
+  };
+  React.useEffect(() => {
+    custData();
+  }, []);
   return (
     <SafeAreaView>
       <View style={styles.mainView}>
         <View style={styles.subView}>
           <TouchableOpacity
             onPress={() => {
-              // navigation.goBack();
-              SubNavigation({
-                to: BOTTOM_TAB_NAVIGATION,
-                params: '',
-                navigation: navigation,
-                custItem: route?.custItem,
-              });
+              navigation.goBack();
+              // SubNavigation({
+              //   to: BOTTOM_TAB_NAVIGATION,
+              //   params: '',
+              //   navigation: navigation,
+              //   custItem: route?.custItem,
+              // });
             }}>
-            <Image source={require(BackArrow)} style={styles.backbutton} />
+            <Image
+              source={require(BackArrow)}
+              style={{height: 24, width: 24}}
+            />
           </TouchableOpacity>
-
-          <View
-            style={{
-              flex: 1,
-              flexDirection: FlexProps.DIRECTIONROW,
-              justifyContent: 'space-between',
-            }}>
+          {customerTotalData?.map(item => (
             <View
               style={{
                 flex: 1,
-                flexDirection: 'row',
-                justifyContent: 'center',
-                alignItems: 'center',
+                flexDirection: FlexProps.DIRECTIONROW,
+                justifyContent: 'space-between',
               }}>
-              <View style={{flexDirection: 'row'}}>
-                <Text numberOfLines={1} style={styles.title1}>
-                  {route?.custItem?.Customer?.name}
-                </Text>
-                <Text numberOfLines={1} style={styles.title2}>
-                  {' '}
-                  ({route?.custItem?.Customer?.id})
-                </Text>
-              </View>
-            </View>
-            {/* required code */}
-            <View>
-              {title === Strings.TITLECUSTINFO ? (
-                <TouchableOpacity onPress={handleIconPress}>
-                  <Icon
-                    name={'pencil'}
-                    size={IconSizes.VERYSMALL}
-                    color={Colors.shadow}
-                    style={WoDetailsStyles.pencilIconView}
-                  />
+              <View
+                style={{
+                  flex: 1,
+                  flexDirection: 'row',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}>
+                <TouchableOpacity>
+                  <View style={{flexDirection: 'row'}}>
+                    <Text numberOfLines={1} style={styles.title1}>
+                      {item.name}
+                    </Text>
+                    <Text numberOfLines={1} style={styles.title2}>
+                      {' '}
+                      ({item.customer_id})
+                    </Text>
+                  </View>
                 </TouchableOpacity>
-              ) : (
+              </View>
+              {/* required code */}
+              {route?.custItem?.status === Status.COMPLETED ? (
                 ''
+              ) : (
+                <View>
+                  {title === Strings.TITLECUSTINFO ? (
+                    <TouchableOpacity onPress={handleIconPress}>
+                      <Icon
+                        name={'pencil'}
+                        size={IconSizes.VERYSMALL}
+                        color={Colors.shadow}
+                        style={{height: 24, width: 24}}
+                      />
+                    </TouchableOpacity>
+                  ) : (
+                    ''
+                  )}
+                </View>
               )}
             </View>
-          </View>
-
+          ))}
           {/* <View style={styles.flexDir}>
             {title === Strings.TITLELIBRARY && (
               <View>

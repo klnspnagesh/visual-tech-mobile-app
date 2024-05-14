@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   titleView: {
-    marginRight: '25%',
+    marginRight: '35%',
     // marginLeft: 15,
     // width: '75%',
     // alignSelf: Status.AUTO,

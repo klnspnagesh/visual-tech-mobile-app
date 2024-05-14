@@ -12,6 +12,7 @@ import {DetailModalStyles} from './DetailModalStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
   AttachmentDimensions,
+  FontWeight,
   FontsFamily,
   IconNames,
   IconSizes,
@@ -23,7 +24,7 @@ import {
 import CustomerModal from '../../workorder/modals/customermodal/CustomerModal';
 import {shareFun} from '../../../services/WorkOrderService';
 import {SubNavigation} from '../../../navigation/SubNavigation';
-import {TAGSEARCH, SUPPORT_CHATS} from '../../../utils/constants';
+import {TAGSEARCH, SUPPORT_CHATS, Status} from '../../../utils/constants';
 
 import CustomIcon from '../../../components/atoms/CustomIcon';
 import WoStatusUpdateModal from '../../workflow/WorkFlowModals/WoStatusUpdateModal';
@@ -71,14 +72,7 @@ const DetailHeaderModal = ({
             <TouchableWithoutFeedback
               style={DetailModalStyles.wfHeadermodalView}>
               <View style={DetailModalStyles.wfHeadermodalView}>
-                <TouchableOpacity onPress={handleUpdateStatus}>
-                  {/* onPress={() => {
-                    SubNavigation({
-                      to: SUPPORT_CHATS,
-                      params: '',
-                      navigation: navigation,
-                    });
-                  }}> */}
+                {route?.jobStatus === Status.COMPLETED ? (
                   <View style={DetailModalStyles.headerModal}>
                     <Image
                       source={require('../../../assets/Images/update.png')}
@@ -90,16 +84,37 @@ const DetailHeaderModal = ({
                         resizeMode: AttachmentDimensions.RESIZEMODE,
                       }}
                     />
-                    {/* <Icon
-                      name={IconNames.MDCHATBUBBLEELLIPSES}
-                      size={IconSizes.SEMISMALL}
-                      style={DetailModalStyles.woheadericon}
-                    /> */}
-                    <Text style={DetailModalStyles.sharetxt}>
+                    <Text
+                      style={{
+                        color: '#ebe9e6',
+                        fontSize: 14,
+                        marginLeft: 6,
+                        fontFamily: FontsFamily.SOFIAPRO,
+                        fontWeight: FontWeight.BOLD,
+                        letterSpacing: 0.5,
+                      }}>
                       Update Status
                     </Text>
                   </View>
-                </TouchableOpacity>
+                ) : (
+                  <TouchableOpacity onPress={handleUpdateStatus}>
+                    <View style={DetailModalStyles.headerModal}>
+                      <Image
+                        source={require('../../../assets/Images/update.png')}
+                        style={{
+                          // marginTop: 10,
+                          marginLeft: 3,
+                          width: 20,
+                          height: 20,
+                          resizeMode: AttachmentDimensions.RESIZEMODE,
+                        }}
+                      />
+                      <Text style={DetailModalStyles.sharetxt}>
+                        Update Status
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                )}
 
                 {/* {route?.custNo === undefined || route?.custNo === 0 ? (
                   <TouchableOpacity>

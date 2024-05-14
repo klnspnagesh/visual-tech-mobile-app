@@ -42,6 +42,8 @@ import {WorkOrderUseContext} from './CreateWorkOrderContext/WorkOrderContext';
 import {getContactList} from '../../../../services/CreateWoService';
 import {WoDetailsStyles} from '../../../workorderdetails/WoDetailsStyles';
 import WorkflowSaveLoader from '../../../workflow/WorkFlowModals/WorkflowSaveLoader';
+import {FontsFamily} from '../../../../utils/Values';
+import Colors from '../../../../utils/Colors';
 
 const EMAIL_ICON = require('../../../../assets/Images/backArroweimg.png');
 const INFO_ICON = require('../../../../assets/Images/detailsImg.png');
@@ -116,6 +118,15 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     selectedTime: '',
     contact_id: 0,
   });
+
+  const [inputHeights, setInputHeights] = React.useState({}); // State to store heights of each TextInput
+
+  const handleContentSizeChange = (key, contentWidth, contentHeight) => {
+    setInputHeights(prevState => ({
+      ...prevState,
+      [key]: contentHeight,
+    }));
+  };
 
   const expandAllWoSectionsHandle = async () => {
     EventRegister.emit('SHOW_OPEN_WORKORDER_SECTIONS', true);
@@ -577,7 +588,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         <View style={CreateWoUiStyles.mainView}>
           <TouchableOpacity onPress={() => setVisible(true)}>
             <View style={CreateWoUiStyles.emailIcon}>
-              <Image source={EMAIL_ICON} style={{height: 25, width: 25}} />
+              <Image
+                source={EMAIL_ICON}
+                style={{height: 25, width: 25, marginTop: 2}}
+              />
             </View>
           </TouchableOpacity>
 
@@ -597,7 +611,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                 onPress={() => {
                   ValidationsFun();
                 }}>
-                <Icon name={'save'} size={23} color={'black'} />
+                <Icon name={'save'} size={20} color={'black'} />
               </TouchableOpacity>
             ) : (
               <WorkflowSaveLoader />
@@ -907,10 +921,22 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                               <View
                                 style={CreateWoUiStyles.custdiscInputView(
                                   validationErrors.note_Err,
+                                  inputHeights,
                                 )}>
                                 <View style={CreateWoUiStyles.textinputIcon}>
                                   <TextInput
-                                    style={[CreateWoUiStyles.custEquipNbrInput]}
+                                    style={{
+                                      flex: 1,
+                                      fontSize: 14,
+                                      fontFamily: FontsFamily.SOFIAPRO,
+                                      letterSpacing: 0.5,
+                                      height: Math.max(
+                                        40,
+                                        inputHeights['0000'] || 40,
+                                      ),
+                                      color: Colors.black,
+                                      paddingVertical: 0,
+                                    }}
                                     multiline={true}
                                     placeholder={
                                       createworkorderUI_keys.Description_Placeholder
@@ -926,6 +952,13 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                         note_Err: false,
                                       }));
                                     }}
+                                    onContentSizeChange={e =>
+                                      handleContentSizeChange(
+                                        '0000',
+                                        e.nativeEvent.contentSize.width,
+                                        e.nativeEvent.contentSize.height,
+                                      )
+                                    }
                                   />
                                 </View>
                               </View>

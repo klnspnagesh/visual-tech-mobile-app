@@ -25,6 +25,26 @@ const CreateWoUiStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
+  custEquipNbrInput2: {
+    flex: 1,
+    fontSize: 14,
+    fontFamily: FontsFamily.SOFIAPRO,
+    letterSpacing: 0.5,
+    height: 30,
+    color: Colors.black,
+    paddingVertical: 0,
+  },
+  custdateInputView2: dateErr => ({
+    marginTop: 4,
+    paddingHorizontal: FontsValues.SMALLSEMI,
+    paddingLeft: 5,
+    height: 30,
+    width: (windowWidth * 93) / 100,
+    borderWidth: 1,
+    borderColor: Colors.TXTINPT,
+    alignSelf: alignProps.SELFCENTER,
+    borderRadius: 7,
+  }),
   woText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     letterSpacing: 0.5,
@@ -39,8 +59,12 @@ const CreateWoUiStyles = StyleSheet.create({
   },
   mainView: {
     flexDirection: 'row',
+    paddingHorizontal: 6,
+  },
+  custEditmainView: {
+    flexDirection: 'row',
 
-    paddingVertical: 4,
+    // paddingVertical: 4,
     paddingHorizontal: 6,
   },
   required: {
@@ -65,7 +89,7 @@ const CreateWoUiStyles = StyleSheet.create({
     color: Colors.black,
   },
   lineView: {borderWidth: 1, borderColor: Colors.blue7},
-  savebtn: {marginTop: 3},
+  savebtn: {alignItems: 'center', justifyContent: 'center'},
   emailIcon: {padding: 3},
   eqmodalno: {
     fontSize: FontsValues.SEMIMEDIUM,
@@ -483,7 +507,7 @@ const CreateWoUiStyles = StyleSheet.create({
   },
   InfoView: {
     flexDirection: 'row',
-    marginTop: 10,
+    marginTop: 4,
     marginHorizontal: FontsValues.SMALLSEMI,
   },
 
@@ -571,11 +595,11 @@ const CreateWoUiStyles = StyleSheet.create({
 
   // custtimeInputView
 
-  custdiscInputView: discriptionErr => ({
+  custdiscInputView: (discriptionErr, inputHeights) => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
-    height: 36,
+    height: Math.max(40, inputHeights['0000'] || 36),
     width: (windowWidth * 93) / 100,
     borderWidth: 1,
     borderColor: discriptionErr ? Colors.requiredRed : Colors.TXTINPT,
@@ -645,6 +669,15 @@ const CreateWoUiStyles = StyleSheet.create({
     alignItems: 'center',
   },
   custEquipNbrInput: {
+    flex: 1,
+    fontSize: 14,
+    fontFamily: FontsFamily.SOFIAPRO,
+    letterSpacing: 0.5,
+    height: 36,
+    color: Colors.black,
+    paddingVertical: 0,
+  },
+  descText: {
     flex: 1,
     fontSize: 14,
     fontFamily: FontsFamily.SOFIAPRO,
@@ -1280,7 +1313,7 @@ const CreateWoUiStyles = StyleSheet.create({
     width: WINDOWWIDTH,
     height: 2,
     backgroundColor: Colors.blue7,
-    marginVertical: 5,
+    marginVertical: 3,
   },
   costViewBackground: {
     backgroundColor: Colors.QBGCOLOR,

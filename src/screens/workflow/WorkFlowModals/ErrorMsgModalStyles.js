@@ -17,19 +17,20 @@ export const ErrorMsgModalStyles = StyleSheet.create({
   },
   fisrtView: {flexDirection: 'row'},
   modalView: {
-    margin: 20,
+    // margin: 20,
     backgroundColor: Colors.white,
-    marginTop: 10,
+    // marginTop: 10,
     shadowColor: Colors.shadow,
-    height: CustModal.HEIGHT,
-    width: CustModal.WIDTH,
+    height: 'auto',
+    width: 'auto',
+    padding: 4,
     shadowOffset: {
       width: 0,
       height: 2,
     },
     shadowOpacity: 0.25,
     shadowRadius: 4,
-    elevation: 5,
+    // elevation: 5,
     borderRadius: 2,
   },
   ImageGalleryView: {
@@ -40,17 +41,18 @@ export const ErrorMsgModalStyles = StyleSheet.create({
   custdescTxtStyle: {
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: FontsValues.SEMIMEDIUM,
-
+    fontSize: 14,
     marginLeft: 5,
+    letterSpacing: 0.5,
   },
   ImageGallerytxt: {
     paddingHorizontal: 5,
     color: '#260105',
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: 18,
-    marginTop: 7,
-    marginLeft: 5,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: 17,
+    letterSpacing: 0.5,
+    // marginTop: 7,
+    // marginLeft: 5,
   },
   closeIcon: {
     height: 20,
@@ -135,5 +137,5 @@ export const ErrorMsgModalStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: LettersSpacing.NORMAL,
   },
-  prtText: {flexDirection: 'row', paddingHorizontal: 40},
+  prtText: {flexDirection: 'row', paddingHorizontal: 30},
 });

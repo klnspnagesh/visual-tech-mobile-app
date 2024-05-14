@@ -435,12 +435,14 @@ const EquipmentWorkFlows = ({
                       to: TOP_TABS_NAVIGATION,
                       screen: Strings.DETAILS,
                       params: {
-                        sono: route?.params?.sono,
-                        interfacenumber: route?.params?.sono,
-                        custNo: route?.params?.equipObj?.customer_id,
-                        customerName: route?.params?.route?.customerName,
+                        sono: it.work_order_id,
+                        interfacenumber: it.interface_number,
+                        custNo: it.customer_id,
+                        customerName: route?.params?.route?.customerName
+                          ? route?.params?.route?.customerName
+                          : route?.params.custName,
                         // customerDesc: item?.note,
-                        jobStatus: jobStatus,
+                        jobStatus: it.status,
                         // cookies: params?.cookies,
                         // attachment: item?.attachments,
                         // woObject: item,
@@ -453,7 +455,7 @@ const EquipmentWorkFlows = ({
                       <View>
                         <CustomText
                           txtStyle={styles.woNameText(fontSize)}
-                          text={Strings.WORKORDERNAME + it?.interface_number}
+                          text={it.name + '#' + it?.interface_number}
                         />
                       </View>
 
@@ -470,7 +472,7 @@ const EquipmentWorkFlows = ({
                       <View style={styles.wocustNameView}>
                         <Text style={styles.customerTextHeading(fontSize)}>
                           <Text style={styles.customerText(fontSize)}>
-                            {it?.note}
+                            {it?.description}
                           </Text>
                         </Text>
                       </View>
@@ -591,10 +593,10 @@ const styles = StyleSheet.create({
   bordertextView: {
     height: 'auto',
     width: (WINDOWWIDTH * 96) / 100,
-    borderWidth: 0.5,
+    borderWidth: 1,
     borderColor: 'gray',
     marginTop: 10,
-    borderRadius: 2,
+    borderRadius: 4,
     padding: 8,
     alignSelf: 'center',
   },

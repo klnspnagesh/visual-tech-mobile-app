@@ -31,7 +31,7 @@ export const addWorkflowStepNoteByIdsInLocal = (res, isServerOff) => {
 const executeInsert = (resolve, reject, res, isServerOff, maxId_here) => {
   db.transaction(txnotes => {
     txnotes.executeSql(
-      'INSERT INTO notes (id, notes, workorder_id, technician_id, equipment_id, created_date, title, workflow_id, step_id, workorder_workflow_id, workorder_step_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);',
+      'INSERT INTO note(note_id, notes, work_order_id, technician_id, equipment_id, created_date, title, workflow_id, step_id, workorder_workflow_id, workorder_step_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);',
       [
         maxId_here || res?.id,
         res?.content,
@@ -63,7 +63,7 @@ export const findLocalMaxNoteIdPlusOne = () => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT MAX(id) AS maxId FROM notes',
+        'SELECT MAX(id) AS maxId FROM note',
         [],
         (_tx, result) => {
           const maxNoteId = result.rows.item(0).maxId;
@@ -83,16 +83,18 @@ export const findLocalMaxNoteIdPlusOne = () => {
 
 export const editWorkflowStepNoteByIdsInLocal = async (
   id,
-  workOrderWorkflowId,
-  workOrderStepId,
+  reference_id,
+  reference_type,
+  // workOrderWorkflowId,
+  // workOrderStepId,
   content, // new content to update
 ) => {
   return new Promise(async (resolve, reject) => {
     try {
       db.transaction(async tx => {
         tx.executeSql(
-          'UPDATE notes SET notes = ? WHERE id = ? AND workorder_workflow_id = ? AND workorder_step_id = ?',
-          [content, id, workOrderWorkflowId, workOrderStepId],
+          'UPDATE note SET notes = ? WHERE note_id = ? AND reference_id = ? AND reference_type = ?',
+          [content, id, reference_id, reference_type],
           async (_tx, results) => {
             if (results.rowsAffected > 0) {
               resolve(true);
@@ -119,7 +121,7 @@ export const deleteWorkflowNoteInLocal = async (
     try {
       db.transaction(async tx => {
         tx.executeSql(
-          'DELETE FROM notes WHERE workorder_workflow_id = ? and workorder_step_id = ?',
+          'DELETE FROM note WHERE workorder_workflow_id = ? and workorder_step_id = ?',
           [workOrderWorkflowId, workOrderStepId],
           async (_tx, results) => {
             if (results.rowsAffected > 0) {
@@ -139,16 +141,18 @@ export const deleteWorkflowNoteInLocal = async (
   });
 };
 
+// sono,
+// 0,
+// route?.params?.i?.workorder_step_id, //refId
+// notesTagsTypes.work_flow_step,
+
+// requestBody,
+
 export const addWorkFlowNotesAsyncV2 = async (
-  id,
-  equipmentId,
-  user,
   sono,
-  workordworkFlowId,
+  id,
   workordStepId,
-  workflowid,
-  custNo,
-  company,
+  refType,
   inpObj,
 ) => {
   try {
@@ -203,16 +207,14 @@ export const addWorkFlowNotesAsyncV2 = async (
       });
     } else {
       const token = await getUserFromStorageAsync(TOKEN);
-
       const headers = {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
         Authorization: `Bearer ${token}`,
       };
-
       const url =
         DEV_NINEPACK_URL +
-        `/notes?id=${id}&equipment=${equipmentId}&technician=${user}&workorder=${sono}&workorder_workflow=${workordworkFlowId}&workorder_step=${workordStepId}&workflow=${workflowid}&customer=${custNo}&company=${company}`;
+        `/notes?woId=${sono}&id=${id}&referenceId=${workordStepId}&referenceType=${refType}&Uuid=test`;
 
       const res = await RNFetchBlob.config({
         trusty: true,
@@ -293,4 +295,30 @@ export const editWONotesAsyncV2 = async (user, sono, noteId, inpObj) => {
       return res;
     }
   } catch (error) {}
+};
+
+export const findByCustomerId = async (customerId, refType) => {
+  try {
+    return await new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT * FROM note WHERE reference_id=? and reference_type =?',
+          [customerId, refType],
+          (tx2, results) => {
+            const notes = [];
+            for (let i = 0; i < results.rows.length; ++i) {
+              notes.push(results.rows.item(i));
+            }
+
+            resolve(notes);
+          },
+          error => {
+            reject(error);
+          },
+        );
+      });
+    });
+  } catch (error) {
+    throw error;
+  }
 };
