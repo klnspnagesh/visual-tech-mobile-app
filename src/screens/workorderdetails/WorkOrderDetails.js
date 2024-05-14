@@ -681,7 +681,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                 </View>
               )}
               {WoData?.WorkOrderDetails?.Customer?.address?.state && (
-                <View>
+                <View style={{paddingHorizontal: 10}}>
                   <Text style={WoDetailsStyles.servicetypeText}>
                     {WoData?.WorkOrderDetails?.Customer?.address?.state}
                   </Text>

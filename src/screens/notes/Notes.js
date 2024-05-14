@@ -90,13 +90,25 @@ const Notes = ({route, navigation}) => {
       isCustomerNotes,
     );
     if (isEdited) {
-      setallNoteList(prevNotes => [
-        ...prevNotes,
-        mapSourceToTargetEdit(
-          instantnote,
-          isCustomerNotes ? notesTagsTypes.customer : notesTagsTypes.work_order,
-        ),
-      ]);
+      // setallNoteList(prevNotes => [
+      //   ...prevNotes,
+      //   mapSourceToTargetEdit(
+      //     instantnote,
+      //     isCustomerNotes ? notesTagsTypes.customer : notesTagsTypes.work_order,
+      //   ),
+      // ]);
+      const newNote = mapSourceToTargetEdit(
+        instantnote,
+        isCustomerNotes ? notesTagsTypes.customer : notesTagsTypes.work_order,
+      );
+      const updatedNoteList = allnoteList.map(note => {
+        if (note.note_id === newNote.note_id) {
+          return instantnote; // Replace the old note with the edited instantNote
+        } else {
+          return note; // Keep the note unchanged
+        }
+      });
+      setallNoteList(updatedNoteList);
     } else {
       setallNoteList(prevNotes => [
         ...prevNotes,

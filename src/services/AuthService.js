@@ -69,7 +69,7 @@ export const loginAsync = async (username, password, companyId) => {
         .catch(err => {
           return err;
         });
-
+      console.log(res, 'linelogin');
       return res;
     } else {
       const success = await findByUserName(username, password);
