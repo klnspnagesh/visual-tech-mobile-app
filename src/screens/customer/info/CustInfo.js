@@ -446,7 +446,9 @@ const CustInfo = ({route, navigation, data}) => {
                                 <View
                                   style={WoDetailsStyles.DetailsRighttagView}>
                                   <Text
-                                    style={WoDetailsStyles.DetailsRightTagTxt}>
+                                    style={WoDetailsStyles.DetailsRightTagTxt(
+                                      fontSize,
+                                    )}>
                                     Tag
                                   </Text>
                                   <Image
@@ -690,7 +692,7 @@ const CustInfo = ({route, navigation, data}) => {
                           style={{height: 18, width: 18, marginTop: 5}}
                         />
                       </TouchableOpacity>
-                      <Text style={WoDetailsStyles.headerTextStyle}>
+                      <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                         Notes ({customerNotesData?.length})
                       </Text>
                     </View>

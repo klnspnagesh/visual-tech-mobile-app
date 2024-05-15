@@ -1412,15 +1412,13 @@ const CreateWoUiStyles = StyleSheet.create({
   },
 
   contactMainText: fontSize => ({
-    fontFamily: FontsFamily.ROBOTO,
-    fontWeight: '700',
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     lineHeight: 16,
   }),
 
   contactSubText: fontSize => ({
-    fontFamily: FontsFamily.ROBOTO,
-    fontWeight: '400',
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
     lineHeight: 11,
   }),

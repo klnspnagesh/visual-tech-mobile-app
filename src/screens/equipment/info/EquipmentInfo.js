@@ -155,12 +155,12 @@ const EquipmentInfo = ({route, navigation}) => {
                       <Text>{'  '}</Text>
                     )}
                   </View>
-                  {/* { <Text style={EquipmentInfoStyles.required}>* </Text>} */}
                   <Text
                     numberOfLines={2}
                     style={{
                       width: 100,
                       fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                      fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
                     }}>
                     {item?.name}
                   </Text>
@@ -172,15 +172,10 @@ const EquipmentInfo = ({route, navigation}) => {
                     style={{
                       width: '75%',
                       fontFamily: FontsFamily.SOFIAPRO,
+                      fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
                     }}>
                     {item?.value}
                   </Text>
-                  {/* <TextInput
-                  style={styles.keyFieldInput(orientation)}
-                  placeholder={Strings.PLACEHOLDER}
-                  placeholderTextColor={Colors.TXTINPT}
-                  value={field?.value}
-                /> */}
                 </View>
               </View>
             )}

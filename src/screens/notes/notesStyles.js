@@ -35,6 +35,13 @@ const NotesStyles = StyleSheet.create({
     borderBottomColor: Colors.black3,
     borderBottomWidth: 1,
   },
+  descTxt2: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    letterSpacing: LettersSpacing.NORMAL,
+    color: Colors.black3,
+    paddingHorizontal: 10,
+  }),
   detailsMainView: {
     paddingHorizontal: paddingValues.PADDING_10,
     flexDirection: FlexProps.DIRECTIONROW,

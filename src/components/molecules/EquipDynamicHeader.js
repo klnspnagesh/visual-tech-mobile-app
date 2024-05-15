@@ -147,15 +147,11 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
               : route?.params?.route?.customerName}
           </Text> */}
 
-          <Text numberOfLines={1} style={styles.eqinfoDetailsText}>
+          <Text numberOfLines={1} style={styles.eqinfoDetailsText(fontSize)}>
             {route?.customerName ||
               route?.params?.route?.customerName ||
               route?.params?.custName}
           </Text>
-
-          {/* <Text numberOfLines={1} style={styles.eqinfoDetailsTextstatus}>
-            {route?.params?.status}
-          </Text> */}
         </View>
         <View style={[styles.bottomLine, {borderBottomColor: getColor()}]} />
         <WorkFlowHeaderModal
@@ -225,13 +221,6 @@ const styles = StyleSheet.create({
     color: Colors.INBLACK,
     letterSpacing: 0.14,
   }),
-  eqinfoDetailsTextstatus: {
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    fontSize: FontsValues.SMALL,
-    color: Colors.INBLACK,
-    letterSpacing: 0.14,
-    marginRight: 10,
-  },
   eqinfoDetailsText2: {
     fontWeight: FontWeight.BOLD,
     color: Colors.INBLACK,

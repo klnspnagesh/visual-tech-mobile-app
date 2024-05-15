@@ -20,6 +20,8 @@ import {
   IconNames,
   AttachmentDimensions,
   increaseIconSize,
+  increaseFontSize,
+  FontsValues,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import CustomText from '../../../components/atoms/CustomText';
@@ -322,14 +324,14 @@ const styles = StyleSheet.create({
     alignItems: JustifyContentProps.CONTENTCENTER,
     backgroundColor: Colors.modalbgColor,
   },
-  headertext: {
-    fontSize: 17,
+  headertext: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     paddingHorizontal: 5,
     // paddingEnd: 80,
-  },
+  }),
   cancelView: {
     backgroundColor: Colors.bgColor,
     height: 40,

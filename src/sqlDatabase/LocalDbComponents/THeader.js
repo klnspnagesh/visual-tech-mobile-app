@@ -59,8 +59,8 @@ const THeader = ({navigation, handleDropdownChange, selectedOption}) => {
           placeholderStyle={styles.placeholderStyle(fontSize)}
           selectedTextStyle={styles.selectedTextStyle(fontSize)}
           inputSearchStyle={styles.inputSearchStyle(fontSize)}
-          labelField={equipementUI_keys.EquipDropdownlabel}
-          valueField={equipementUI_keys.EquipDropdownvalue}
+          labelField={'value'}
+          valueField={'key'}
           iconStyle={styles.iconStyle}
           data={dropdownOptions}
           value={selectedOption}
@@ -98,11 +98,11 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: 'white',
   },
-  title: {
-    fontSize: 18,
+  title: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     fontWeight: 'bold',
     color: Colors.black,
-  },
+  }),
   dropdownContainer: {
     width: 300,
   },
