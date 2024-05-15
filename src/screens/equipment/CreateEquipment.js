@@ -13,15 +13,12 @@ import {
   equipement_type,
   fieldDisplayNames,
 } from '../../utils/constants';
-import EquipmentAlert from './EquipmentAlert';
 import EquipmentCannotBeSavedModal from './modals/EquipmentCannotBeSavedModal';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 
 const CreateEquipment = ({route, navigation}) => {
   const [equipObj, setEquipObj] = React.useState({});
-  const [isModalVisible, setModalVisible] = React.useState(false);
-  const [modalMessage, setModalMessage] = React.useState('');
   const [highlightedFields, setHighlightedFields] = React.useState([]);
   const [isVisible, setVisible] = React.useState(false);
   const [emptyRequiredFields, setEmptyRequiredFields] = React.useState([]);
@@ -63,16 +60,8 @@ const CreateEquipment = ({route, navigation}) => {
       );
       setHighlightedFields(missingFieldNames);
       setEmptyRequiredFields(emptyFields.map(field => field.field_id));
-      if (missingFields?.length > 0) {
-        const errorMessage = `${missingFieldNames.join(',' + '\n')}`;
-        setModalMessage(errorMessage);
-        setModalVisible(true);
-      }
       return false;
     }
-
-    // if (emptyFields.length > 0) return false;
-
     return true;
   }, []);
 
@@ -166,16 +155,10 @@ const CreateEquipment = ({route, navigation}) => {
         emptyRequiredFields={emptyRequiredFields}
         setEmptyRequiredFields={setEmptyRequiredFields}
       />
-      <EquipmentAlert
-        isVisible={isModalVisible}
-        message={modalMessage}
-        onClose={() => setModalVisible(false)}
-      />
       <EquipmentCannotBeSavedModal
         isVisible={isVisible}
         backButtonFun={backBtnFun}
         onClose={() => setVisible(false)}
-        onCloseAlert={() => setModalVisible(false)}
         equipObj={equipObj}
         setEquipObj={setEquipObj}
         createEquipFun={createEquipFun}

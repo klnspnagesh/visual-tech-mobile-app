@@ -6,6 +6,7 @@ import {
   Image,
   ScrollView,
   Text,
+  StyleSheet,
 } from 'react-native';
 import {
   FontsFamily,
@@ -108,5 +109,4 @@ const NotesHistoryModal = ({
     </Modal>
   );
 };
-
 export default NotesHistoryModal;

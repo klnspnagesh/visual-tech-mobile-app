@@ -21,7 +21,6 @@ import {useFontSize} from '../../../components/FontSizeContext';
 const EquipmentCannotBeSavedModal = ({
   isVisible,
   onClose,
-  onCloseAlert,
   equipObj,
   setEquipObj,
   createEquipFun,

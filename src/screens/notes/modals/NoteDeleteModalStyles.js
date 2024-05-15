@@ -321,6 +321,8 @@ export const NoteDeleteStyles = StyleSheet.create({
     borderRadius: 5,
     marginBottom: 5,
   },
+  headertextnotes: fontSize => ({}),
+  contentheadertext: fontSize => ({}),
   button2Text: fontSize => ({
     color: Colors.INWHITE,
     textAlign: alignProps.ITEMSCENTER,

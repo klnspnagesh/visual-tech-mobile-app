@@ -385,14 +385,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   headerTextView: {justifyContent: JustifyContentProps.SPACEBETWEEN},
-  filterIcon: {
+  filterIcon: iconSize => ({
     marginTop: 3,
     marginRight: 5,
     marginLeft: 40,
     resizeMode: 'contain',
-    width: 20,
-    height: 20,
-  },
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+  }),
   filterIconView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
