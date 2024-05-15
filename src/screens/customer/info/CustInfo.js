@@ -114,7 +114,6 @@ const CustInfo = ({route, navigation, data}) => {
   const handleinstantNotePush = (instantnote, isEdited, isCustomerNotes) => {
     if (isEdited) {
       setSelectedNoteId2(instantnote?.data?.id);
-
       const updatedNoteList = customerNotesData.map(note => {
         if (note.note_id === instantnote?.data?.id) {
           return {...note, notes: instantnote?.data?.notes}; // Replace the old note with the edited instantNote
@@ -124,6 +123,7 @@ const CustInfo = ({route, navigation, data}) => {
       });
       setCustomerNotesData(updatedNoteList);
     } else {
+      setSelectedNoteId2(instantnote?.data?.note_id);
       setCustomerNotesData(prevNotes => [
         ...prevNotes,
         mapSourceToTarget(instantnote),
@@ -808,7 +808,7 @@ const CustInfo = ({route, navigation, data}) => {
                         params={route.params}
                         action={false}
                         // refresh={isFocused}
-                        // selectedNoteId={selectedNoteId2}
+                        selectedNoteId={selectedNoteId2}
                         // id={item.note_id}
                         when={handleDeletedCustomerNotePush}
                         isDetailsNotes={true}

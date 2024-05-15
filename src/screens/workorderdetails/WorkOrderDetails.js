@@ -128,6 +128,7 @@ const WorkOrderDetails = ({route, navigation}) => {
 
   const [contactObj, setContactObj] = React.useState({});
   const handleDetailsSelectedNoteId = noteId => {
+    console.log('handleDetailsSelectedNoteId', noteId);
     setSelectedNoteId2(noteId);
   };
   NetInfo.fetch().then(state => {
@@ -394,14 +395,14 @@ const WorkOrderDetails = ({route, navigation}) => {
     setLoading(false);
   }, [sono]);
 
-  // React.useEffect(() => {
-  //   (async () => {
-  //     try {
-  //       let getSelected = await getUserFromStorageAsync('SelectedNoteId');
-  //       setSelectedNoteId2(getSelected);
-  //     } catch (error) {}
-  //   })();
-  // }, [setSelectedNoteId2]);
+  React.useEffect(() => {
+    (async () => {
+      try {
+        let getSelected = await getUserFromStorageAsync('SelectedNoteId');
+        setSelectedNoteId2(getSelected);
+      } catch (error) {}
+    })();
+  }, [setSelectedNoteId2]);
 
   const TwilioClient = Ttoken => {
     return new Client(Ttoken);

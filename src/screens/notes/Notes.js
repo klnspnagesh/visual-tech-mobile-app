@@ -64,6 +64,7 @@ const Notes = ({route, navigation}) => {
   const [work_order_workflow_id, setWorkOrderWorkFlowId] = React.useState(0);
   const [workorder_step_id, setWorkOrderStepId] = React.useState(0);
   const [allnoteList, setallNoteList] = React.useState([]);
+  const [selectedNoteId2, setSelectedNoteId2] = useState(null);
 
   const handleOpenModal = position => {
     setIconPosition(position);
@@ -83,20 +84,17 @@ const Notes = ({route, navigation}) => {
 
   const handleinstantNotePush = (instantnote, isEdited, isCustomerNotes) => {
     if (isEdited) {
-      const newNote = mapSourceToTargetEdit(
-        instantnote,
-        isCustomerNotes ? notesTagsTypes.customer : notesTagsTypes.work_order,
-      );
-
+      setSelectedNoteId2(instantnote?.data?.id);
       const updatedNoteList = allnoteList.map(note => {
-        if (note.note_id === newNote.note_id) {
-          return newNote; // Replace the old note with the edited instantNote
+        if (note.note_id === instantnote?.data?.id) {
+          return {...note, notes: instantnote?.data?.notes}; // Replace the old note with the edited instantNote
         } else {
           return note; // Keep the note unchanged
         }
       });
       setallNoteList(updatedNoteList);
     } else {
+      setSelectedNoteId2(instantnote?.data?.note_id);
       setallNoteList(prevNotes => [
         ...prevNotes,
         mapSourceToTarget(instantnote),
@@ -419,7 +417,7 @@ const Notes = ({route, navigation}) => {
               params={route.params}
               action={false}
               // refresh={isFocused}
-              // selectedNoteId={selectedNoteId2}
+              selectedNoteId={selectedNoteId2}
               id={id}
               when={handleDeletedNotePush}
               handleinstantNotePush={handleinstantNotePush}
