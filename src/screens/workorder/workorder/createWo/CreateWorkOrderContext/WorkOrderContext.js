@@ -14,6 +14,7 @@ const initialState = {
   duplicateModalStatus: false,
   workFlowModal:false,
   workFlowStatus:false,
+  WfConformClick:false,
 };
 
 const WorkOrderProvider = ({children}) => {

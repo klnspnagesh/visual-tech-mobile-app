@@ -63,8 +63,9 @@ import {findByRecordeRcentViewExists} from '../../sqlDatabase/LocalDbComponents/
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import ColorModal from './ColorModal';
 import db from '../../sqlDatabase/SqliteMainDb';
-import {WorkOrderUseContext} from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import { WorkOrderUseContext } from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import {useIsFocused} from '@react-navigation/native';
+
 
 const CONTACT_USER = require('../../assets/Images/ChatUser.png');
 const CALL_USER = require('../../assets/Images/Callimg.png');
@@ -129,6 +130,7 @@ const WorkOrderDetails = ({route, navigation}) => {
 
   const [contactObj, setContactObj] = React.useState({});
   const handleDetailsSelectedNoteId = noteId => {
+    console.log(noteId, 'highlight');
     setSelectedNoteId2(noteId);
   };
   NetInfo.fetch().then(state => {
@@ -138,78 +140,82 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [selComTypeModal, setSelComTypeModal] = React.useState(false);
   const [totalCountStatus, setTotalCountStatus] = useState(0);
   const [completeCountStatus, setCompleteCountStatus] = useState(0);
-
+ 
   const {handleIconStatusShow} = UseAppContext();
-  const {dispatch} = WorkOrderUseContext();
-  const state = WorkOrderUseContext();
-  const isFocused = useIsFocused();
+   const {dispatch} = WorkOrderUseContext();
+   const state = WorkOrderUseContext();
+   const isFocused = useIsFocused();
 
-  // useEffect(()=>{
 
-  //   const checkStepCompletion = async (workOrderId) => {
-  //        try {
-  //          const totalCount = await getCount(workOrderId, false); // Count all steps
-  //          const completeCount = await getCount(workOrderId, true); // Count completed steps
-  //          setTotalCountStatus(totalCount);
-  //          setCompleteCountStatus(completeCount);
-  //          return totalCount === completeCount; // Return true if counts are the same
-  //        } catch (error) {
-  //          console.error("Error:", error);
-  //          return false;
-  //        }
-  //      };
+  useEffect(()=>{
 
-  //    checkStepCompletion(sono).then((result) => {
-  //    console.log(result,'999t',totalCountStatus,completeCountStatus);
-  //    if (result === true && totalCountStatus !== 0 && completeCountStatus !== 0){
-  //     dispatch({
-  //       type: 'WORK_FLOW_STATUS',
-  //       payload:true,
-  //     });
-  //    } else if (result === true && totalCountStatus === 0 && completeCountStatus === 0) {
-  //     dispatch({
-  //       type: 'WORK_FLOW_STATUS',
-  //       payload: false,
-  //     });
-  //   }
-  //    else {
-  //     dispatch({
-  //       type: 'WORK_FLOW_STATUS',
-  //       payload:false,
-  //     });
-  //    }
-  //  }).catch((error) => {
-  //    console.error(error);
-  //  });
-  //    },[dispatch, sono, isFocused, totalCountStatus, completeCountStatus]);
+    const checkStepCompletion = async (workOrderId) => {
+         try {
+           const totalCount = await getCount(workOrderId, false); // Count all steps
+           const completeCount = await getCount(workOrderId, true); // Count completed steps
+           setTotalCountStatus(totalCount);
+           setCompleteCountStatus(completeCount);
+           return totalCount === completeCount; // Return true if counts are the same
+         } catch (error) {
+           console.error("Error:", error);
+           return false;
+         }
+       };
 
-  const getCount = async (workOrderId, stepComplete) => {
-    return await new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        let sqlQuery =
-          'SELECT COUNT(*) AS count FROM work_order_step WHERE work_order_id = ?';
-        let params = [workOrderId];
-
-        // If stepComplete is true, add the condition to count only completed steps
-        if (stepComplete) {
-          sqlQuery += ' AND step_complete = ?';
-          params.push(1);
-        }
-
-        tx.executeSql(
-          sqlQuery,
-          params,
-          (tx2, results) => {
-            const count = results.rows.item(0).count;
-            resolve(count);
-          },
-          error => {
-            reject(error);
-          },
-        );
+     checkStepCompletion(sono).then((result) => {
+     console.log(result,'999t',totalCountStatus,completeCountStatus);
+     if (result === true && totalCountStatus !== 0 && completeCountStatus !== 0 && state.WfConformClick === true){
+      dispatch({
+        type: 'WORK_FLOW_STATUS',
+        payload:true,
       });
-    });
-  };
+     } else if (result === true && totalCountStatus === 0 && completeCountStatus === 0) {
+      dispatch({
+        type: 'WORK_FLOW_STATUS',
+        payload: false,
+      });
+    }
+     else {
+      dispatch({
+        type: 'WORK_FLOW_STATUS',
+        payload:false,
+      });
+     }
+   }).catch((error) => {
+     console.error(error);
+   });
+     },[dispatch, sono, isFocused, totalCountStatus, completeCountStatus, state.WfConformClick]);
+
+
+     console.log(state.workFlowStatus,"{{{{{{{",state.WfConformClick);
+
+     const getCount = async (workOrderId, stepComplete) => {
+
+       return await new Promise((resolve, reject) => {
+         db.transaction(tx => {
+           let sqlQuery = 'SELECT COUNT(*) AS count FROM work_order_step WHERE work_order_id = ?';
+           let params = [workOrderId];
+
+           // If stepComplete is true, add the condition to count only completed steps
+           if (stepComplete) {
+             sqlQuery += ' AND step_complete = ?';
+             params.push(1);
+           }
+
+           tx.executeSql(
+             sqlQuery,
+             params,
+             (tx2, results) => {
+               const count = results.rows.item(0).count;
+               resolve(count);
+             },
+             error => {
+               reject(error);
+             },
+           );
+         });
+       });
+     };
 
   const funExpand = item => {
     switch (item) {
@@ -249,6 +255,8 @@ const WorkOrderDetails = ({route, navigation}) => {
   };
 
   const handleDeletedNotePush = deletedNoteId => {
+    console.log(deletedNoteId, 'deletedId');
+    console.log(serviceOrderNotes, 'updatednotes');
     setServiceOrderNotes(prevNotes =>
       prevNotes.filter(note => note.note_id !== deletedNoteId),
     );

@@ -59,6 +59,12 @@ const Reducer = (state,action) =>{
                                };
 
 
+        case 'WORK_FLOW_CONFORM':
+                            return {
+                                 ...state,
+                                    WfConformClick:action.payload,
+                                   };
+
         default:
             return state;
     }

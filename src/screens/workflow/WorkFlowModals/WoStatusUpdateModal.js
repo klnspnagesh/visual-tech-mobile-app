@@ -35,6 +35,9 @@ import {TOP_TABS_NAVIGATION} from '../../../utils/constants';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import {useFontSize} from '../../../components/FontSizeContext';
+import {TOP_TABS_NAVIGATION} from '../../../utils/constants';
+import {SubNavigation} from '../../../navigation/SubNavigation';
+import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 
 const WoStatusUpdateModal = ({
   modalVisible,
@@ -104,13 +107,13 @@ const WoStatusUpdateModal = ({
           newstatus,
         );
 
-        // if (newstatus === 'Completed' && WFStatus?.workFlowStatus === false){
-        // SubNavigation({
-        //   to:Strings.WORKFLOW ,
-        //   navigation: navigation,
-        // });
-        // handleWorkFlowModalOpen();
-        // }
+        if (newstatus === 'Completed' && WFStatus?.workFlowStatus === false) {
+          SubNavigation({
+            to: Strings.WORKFLOW,
+            navigation: navigation,
+          });
+          handleWorkFlowModalOpen();
+        }
       }
 
       if (newstatus !== 'Completed') {
