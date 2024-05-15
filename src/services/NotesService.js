@@ -256,7 +256,6 @@ export const editWONotesAsync = async (noteId, sono, wo, type, inpObj) => {
 // Import your internet connection library
 
 export const deleteNoteAsync = async noteId => {
-  console.log(noteId, 'delId');
   try {
     // Check for internet connection
     const isConnected = await InternetConnectionCheck(); // Replace checkInternetConnection with the approprisate function from your library

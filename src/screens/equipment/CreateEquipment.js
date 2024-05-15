@@ -19,7 +19,6 @@ import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 
 const CreateEquipment = ({route, navigation}) => {
-  console.log(route, 'headerroute');
   const [equipObj, setEquipObj] = React.useState({});
   const [isModalVisible, setModalVisible] = React.useState(false);
   const [modalMessage, setModalMessage] = React.useState('');

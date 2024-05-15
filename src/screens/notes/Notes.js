@@ -49,7 +49,7 @@ const Notes = ({route, navigation}) => {
     custnotes,
   } = route.params;
   const [WoData, setWoData] = useState(null);
-  console.log(route.params, 'linesono');
+
   const isFocused = useIsFocused();
 
   const [notesSearchModalVisible, setNotesSearchModalVisible] = useState(false);
@@ -82,28 +82,15 @@ const Notes = ({route, navigation}) => {
   };
 
   const handleinstantNotePush = (instantnote, isEdited, isCustomerNotes) => {
-    console.log(
-      instantnote,
-      'linenotesssss',
-      allnoteList,
-      isEdited,
-      isCustomerNotes,
-    );
     if (isEdited) {
-      // setallNoteList(prevNotes => [
-      //   ...prevNotes,
-      //   mapSourceToTargetEdit(
-      //     instantnote,
-      //     isCustomerNotes ? notesTagsTypes.customer : notesTagsTypes.work_order,
-      //   ),
-      // ]);
       const newNote = mapSourceToTargetEdit(
         instantnote,
         isCustomerNotes ? notesTagsTypes.customer : notesTagsTypes.work_order,
       );
+
       const updatedNoteList = allnoteList.map(note => {
         if (note.note_id === newNote.note_id) {
-          return instantnote; // Replace the old note with the edited instantNote
+          return newNote; // Replace the old note with the edited instantNote
         } else {
           return note; // Keep the note unchanged
         }
@@ -152,7 +139,7 @@ const Notes = ({route, navigation}) => {
       type: '', // Assuming type is always an empty string
       note_id: sourceObj.data.id, // Assuming id corresponds to note_id
     };
-    console.log(targetObj, 'edittaget');
+
     return targetObj;
   }
 
@@ -238,12 +225,11 @@ const Notes = ({route, navigation}) => {
         [sono],
         (_, results) => {
           if (results.rows.length > 0) {
-            console.log(results, 'linenotes');
             let detailnotes = [];
             for (let i = 0; i < results.rows.length; i++) {
               detailnotes.push(results.rows.item(i));
             }
-            console.log(detailnotes, 'detailsnotes');
+
             setallNoteList(detailnotes);
             // setLoading(false);
           } else {
@@ -264,12 +250,11 @@ const Notes = ({route, navigation}) => {
         [custNo],
         (_, results) => {
           if (results.rows.length > 0) {
-            console.log(results, 'linenotes');
             let detailnotes = [];
             for (let i = 0; i < results.rows.length; i++) {
               detailnotes.push(results.rows.item(i));
             }
-            console.log(detailnotes, 'detailsnotes');
+
             setallNoteList(detailnotes);
             // setLoading(false);
           } else {
@@ -422,7 +407,6 @@ const Notes = ({route, navigation}) => {
         />
       </View>
       <View style={NotesStyles.flaListView}>
-        {console.log(allnoteList, 'innerconsole')}
         {/* {allnoteList ? ( */}
         <FlatList
           data={allnoteList?.sort((a, b) => b.note_id - a.note_id)}

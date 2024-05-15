@@ -84,7 +84,7 @@ const AddEditNote = ({navigation, route}) => {
     when,
     handleinstantNotePush,
   } = route.params;
-  console.log(route.params, 'line86');
+
   const [NoteshistoryModal, setNoteshistoryModal] = React.useState(false);
   const [noteDeleteModal, setNoteDeleteModal] = React.useState(false);
   const [discription, setDiscription] = useState('');
@@ -171,8 +171,9 @@ const AddEditNote = ({navigation, route}) => {
           );
 
           const {data} = response;
+
           handleinstantNotePush(response);
-          console.log(response, 'apires');
+
           res = {
             data: {
               note: {
@@ -222,7 +223,6 @@ const AddEditNote = ({navigation, route}) => {
               custNo,
             );
 
-            console.log(res, 'editednote');
             handleinstantNotePush(res, true, isCustomerNotes);
             if (route.params?.postEditGoBack) {
               navigation.goBack();
@@ -346,7 +346,7 @@ const AddEditNote = ({navigation, route}) => {
         title: name,
         technician: user,
       };
-
+      setNoteLoading(true);
       if (internetConnection) {
         await editWorkflowStepNoteByIdsInLocal(
           item?.note_id,
@@ -393,6 +393,7 @@ const AddEditNote = ({navigation, route}) => {
           navigation.goBack();
         }
       }
+      setNoteLoading(false);
     } else {
       setNoteCannotBeSavedModal(true);
     }

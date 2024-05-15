@@ -47,7 +47,6 @@ const renderEquipmentWorkFlows = (route, navigation) => (
   />
 );
 const TopEquipTabsNavigation = ({route, navigation}) => {
-  console.log(route, 'lineequipmetns');
   const _title =
     typeof route?.params?.params?.equipmentName === 'number'
       ? route?.params?.params?.equipObj?.name
