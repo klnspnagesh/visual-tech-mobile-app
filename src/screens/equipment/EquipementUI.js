@@ -340,8 +340,8 @@ const EquipementUI = ({
                         highlightedFields,
                         equipementUI_keys.Equipment_Type,
                       )}
-                      placeholderStyle={styles.placeholderStyle}
-                      selectedTextStyle={styles.selectedTextStyle}
+                      placeholderStyle={styles.placeholderStyle(fontSize)}
+                      selectedTextStyle={styles.selectedTextStyle(fontSize)}
                       labelField={equipementUI_keys.EquipDropdownlabel}
                       valueField={equipementUI_keys.EquipDropdownvalue}
                       iconStyle={styles.iconStyle}
@@ -412,8 +412,8 @@ const EquipementUI = ({
                         highlightedFields,
                         equipementUI_keys.Equipment_Manufacturer,
                       )}
-                      placeholderStyle={styles.placeholderStyle}
-                      selectedTextStyle={styles.selectedTextStyle}
+                      placeholderStyle={styles.placeholderStyle(fontSize)}
+                      selectedTextStyle={styles.selectedTextStyle(fontSize)}
                       iconStyle={styles.iconStyle}
                       data={manfArr}
                       maxHeight={180}

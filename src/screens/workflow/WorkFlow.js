@@ -868,6 +868,7 @@ const WorkFlow = ({
                                   },
                                 })
                               }>
+                              {console.log(it, 'sfhdshfusdhf', route)}
                               <Image
                                 source={require('../../assets/Images/AddEqptimg.png')}
                                 style={WorkFlowStyles.usericon(iconSize)}

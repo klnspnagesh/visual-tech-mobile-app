@@ -297,6 +297,7 @@ const NotesStyles = StyleSheet.create({
   jobStatusStyle: fontSize => ({
     alignSelf: alignProps.FLEXEND,
     marginRight: 1,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     // marginTop: 8,
   }),
 

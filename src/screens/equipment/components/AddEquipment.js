@@ -74,7 +74,7 @@ const AddEquipment = ({route, navigation}) => {
         jobStatus: route?.params?.jobStatus,
         custNo: route?.params?.custNo,
         customerName: route?.params?.customerName,
-        work_order_workflow_id: 0,
+        work_order_workflow_id: route?.params?.work_order_workflow_id || 0,
         workorder_step_id: 0,
         equipObj: item,
         type: 'Add',

@@ -754,8 +754,18 @@ export const WoDetailsStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEEVENLY,
     alignItems: alignProps.ITEMSCENTER,
   },
-  newVectorIcon: iconSize => ({marginTop: 5, marginLeft: 5}),
-  newVectorEqptIcon: iconSize => ({marginTop: 5, marginLeft: 8}),
+  newVectorIcon: iconSize => ({
+    marginTop: 5,
+    marginLeft: 5,
+    height: increaseIconSize(20, iconSize),
+    width: increaseIconSize(20, iconSize),
+  }),
+  newVectorEqptIcon: iconSize => ({
+    marginTop: 5,
+    marginLeft: 8,
+    height: increaseIconSize(20, iconSize),
+    width: increaseIconSize(20, iconSize),
+  }),
   newPencilIcon: IconSize => ({
     height: increaseIconSize(20, IconSize),
     width: increaseIconSize(20, IconSize),
