@@ -139,11 +139,14 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [selComTypeModal, setSelComTypeModal] = React.useState(false);
   const [totalCountStatus, setTotalCountStatus] = useState(0);
   const [completeCountStatus, setCompleteCountStatus] = useState(0);
+  const [editContactModal, setEditContactModal] = React.useState(false);
+  const [customerAllContactsList, setcustomerAllContactsList] = React.useState('');
  
   const {handleIconStatusShow} = UseAppContext();
    const {dispatch} = WorkOrderUseContext();
    const state = WorkOrderUseContext();
    const isFocused = useIsFocused();
+   
 
 
   useEffect(()=>{
@@ -162,7 +165,6 @@ const WorkOrderDetails = ({route, navigation}) => {
        };
 
      checkStepCompletion(sono).then((result) => {
-     console.log(result,'999t',totalCountStatus,completeCountStatus);
      if (result === true && totalCountStatus !== 0 && completeCountStatus !== 0 && state.WfConformClick === true){
       dispatch({
         type: 'WORK_FLOW_STATUS',
@@ -185,8 +187,6 @@ const WorkOrderDetails = ({route, navigation}) => {
    });
      },[dispatch, sono, isFocused, totalCountStatus, completeCountStatus, state.WfConformClick]);
 
-
-     console.log(state.workFlowStatus,"{{{{{{{",state.WfConformClick);
 
      const getCount = async (workOrderId, stepComplete) => {
 
@@ -254,8 +254,6 @@ const WorkOrderDetails = ({route, navigation}) => {
   };
 
   const handleDeletedNotePush = deletedNoteId => {
-    console.log(deletedNoteId, 'deletedId');
-    console.log(serviceOrderNotes, 'updatednotes');
     setServiceOrderNotes(prevNotes =>
       prevNotes.filter(note => note.note_id !== deletedNoteId),
     );
@@ -408,8 +406,13 @@ const WorkOrderDetails = ({route, navigation}) => {
       setSelectedNoteId2(selectedNoteId);
 
       return () => {};
-    }, [getConverstaionList, getWorkOrdersDetails, selectedNoteId]),
+    }, [getConverstaionList, getWorkOrdersDetails, selectedNoteId ]),
   );
+
+  useEffect(()=>{
+    getWorkOrdersDetails();
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[customerAllContactsList]);
 
   function chunkArray(arr, size) {
     const chunkedArr = [];
@@ -440,7 +443,11 @@ const WorkOrderDetails = ({route, navigation}) => {
 
   const contactModalOpen = async item => {
     setContactObj(item);
-    setCreateContactModal(true);
+    setCreateContactModal(false);
+  };
+
+  const setNewContact = item => {
+    setcustomerAllContactsList(contactList => [item, ...contactList]);
   };
 
   const getContactFromStorage = item => {
@@ -876,7 +883,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                   {Object?.keys(contactDisplayObj)?.length === 0 && (
                     <TouchableOpacity
                       onPress={() => {
-                        // setCreateContactModal(!createContactModal);
+                        setCreateContactModal(!createContactModal);
                         SubNavigation({
                           to: 'CustomerContacts',
                           navigation: navigation,
@@ -907,7 +914,11 @@ const WorkOrderDetails = ({route, navigation}) => {
                     <View style={WoDetailsStyles.iconTxtView}>
                       <View style={WoDetailsStyles.iconTxtView}>
                         <TouchableOpacity
-                          onPress={() => contactModalOpen(contactDisplayObj)}>
+                          onPress={() => {
+                            contactModalOpen(contactDisplayObj);
+                            setNewContact(contactDisplayObj);
+                            setEditContactModal(!editContactModal);
+                            }}>
                           <View>
                             <Image
                               source={CONTACT_USER}
@@ -1303,12 +1314,30 @@ const WorkOrderDetails = ({route, navigation}) => {
           <View style={WoDetailsStyles.spacingView} />
 
           <CreateContactModal
-            handleModalContact={() => setCreateContactModal(false)}
-            handleModal={createContactModal}
+                  handleModalContact={() => {
+                    setCreateContactModal(false);
+                    setEditContactModal(false);
+                  }}
+            handleModal={createContactModal || editContactModal}
             cidNo={route?.params?.custNo}
             contactObj={contactObj}
-            setNewContact={temporaryContactPush}
+            editData={contactObj}
+            setNewContact={setNewContact}
+            editContactModal={editContactModal}
           />
+
+
+{/* <CreateContactModal
+              handleModalContact={() => {
+                setCreateContactModal(false);
+                setEditContactModal(false);
+              }}
+              handleModal={createContactModal || editContactModal}
+              cidNo={route?.params?.custItem}
+              setNewContact={setNewContact}
+              editContactModal={editContactModal}
+              editData={editData}
+            /> */}
 
           {/* <TagModal
             handlecolorModal={() => setColorModalVisible(!ColorModalVisible)}
@@ -1382,3 +1411,5 @@ const WorkOrderDetails = ({route, navigation}) => {
 };
 
 export default WorkOrderDetails;
+
+

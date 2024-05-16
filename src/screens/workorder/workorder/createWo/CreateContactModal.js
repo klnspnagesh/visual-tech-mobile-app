@@ -43,6 +43,8 @@ const CreateContactModal = ({
   cidNo,
   setNewContact,
   contactObj,
+  editContactModal,
+  editData,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const [firstName, setFirstName] = useState('');
@@ -62,6 +64,7 @@ const CreateContactModal = ({
   const {handleMediaModal, mediaStatus} = WorkOrderUseContext();
 
   const closeModalAndNavigateBack = () => {
+    console.log("called2")
     handleModalContact();
     // handleReset();
   };
@@ -268,6 +271,7 @@ const CreateContactModal = ({
   // }, [contactObj]);
 
   const handleSaveData = async () => {
+    console.log('called');
     let validate = handleValidation();
     let resContactSave;
     if (validate) {
@@ -312,17 +316,8 @@ const CreateContactModal = ({
         responseData?.data?.contact_id,
         Type,
       );
-
+    console.log(custdata,"data999t")
       setNewContact(custdata);
-      // // }
-
-      // if (resContactSave) {
-      //   if (resContactSave.rowsAffected > 0) {
-      //     // Alert.alert('called');
-      //     setRowEffected(true);
-      //   }
-      // }
-
       closeModalAndNavigateBack();
       // handleReset();
     }
@@ -355,6 +350,23 @@ const CreateContactModal = ({
       .catch(error => {});
   };
 
+
+  useEffect(()=>{
+    if (editContactModal === true){
+      setFirstName(editData.name);
+      setLastName('LastName');
+      setPhNum(editData.telephone);
+      setEmail(editData.email);
+    }
+  },[editContactModal, editData, editData?.email, editData?.name, editData?.telephone]);
+
+const resetFields = () =>{
+  setFirstName('');
+  setLastName('');
+  setPhNum('');
+  setEmail('');
+};
+
   // const handleDocument = async () =>{
   //   try {
   //     const res = await DocumentPicker.pick({
@@ -378,17 +390,25 @@ const CreateContactModal = ({
         propagateSwipe={true}
         visible={handleModal}>
         <TouchableOpacity
-          onPress={closeModalAndNavigateBack}
+          onPress={()=>{
+            closeModalAndNavigateBack();
+              resetFields();
+          }}
           style={styles.modalfirst}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback style={styles.pswdmodalView}>
               <View style={styles.pswdmodalView}>
                 <View style={styles.headerView}>
                   <View>
-                    <Text style={styles.headerText}>Create Contact</Text>
+                    <Text style={styles.headerText}>{editContactModal ? 'Edit Contact' : 'Create Contact'}</Text>
                   </View>
 
-                  <TouchableOpacity onPress={closeModalAndNavigateBack}>
+                  <TouchableOpacity
+                    onPress={()=>{
+                      closeModalAndNavigateBack();
+                        resetFields();
+                    }}
+                  >
                     <Image
                       source={require('../../../../assets/Images/Overlay_Close.png')}
                       style={styles.imageline}
@@ -533,7 +553,10 @@ const CreateContactModal = ({
                       text={Strings.CANCEL}
                       iconStyle={styles.iconStyle}
                       textStyle={styles.buttonText}
-                      onClick={closeModalAndNavigateBack}
+                      onClick={()=>{
+                        closeModalAndNavigateBack();
+                          resetFields();
+                      }}
                     />
                   </View>
                   <View>
