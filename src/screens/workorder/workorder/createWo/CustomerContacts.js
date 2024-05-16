@@ -117,8 +117,80 @@ const CustomerContacts = ({route, navigation}) => {
     // onItemSelected(selectedItem);
   };
 
-  const renderItem = ({item}) => (
-    <TouchableOpacity
+console.log(route?.params?.custinfoParam,"999t")
+
+  const renderItem = ({item}) => {
+
+    return (
+     <>
+     {route?.params?.custinfoParam ?
+       <View
+       style={{
+        justifyContent: JustifyContentProps.CONTENTCENTER,
+        alignItems: alignProps.ITEMSCENTER,
+      }}
+       >
+       {/* onPress={handleContactPress} */}
+       <View
+         style={{
+           flex: 1,
+           padding: 5,
+           borderWidth: 1,
+           borderColor: 'black',
+           borderRadius: 4,
+           marginTop: 7,
+           marginBottom: 2,
+           width: (WINDOWWIDTH * 96) / 100,
+         }}>
+         <View style={{flexDirection: 'row'}}>
+           <View
+             style={{
+               flex: 1,
+               flexDirection: 'row',
+               justifyContent: 'space-between',
+             }}>
+             <View style={{flexDirection: 'row'}}>
+               <View>
+                 <Image source={CONTACT_USER} style={{height: 25, width: 25}} />
+               </View>
+               <View
+                 style={{
+                   marginLeft: 3,
+                   height: 40,
+                 }}>
+                 <Text style={CreateWoUiStyles.contactMainText}>
+                   {item.name}
+                 </Text>
+                 <Text style={CreateWoUiStyles.contactSubText}>
+                   {item.telephone}
+                 </Text>
+                 <Text style={CreateWoUiStyles.contactSubText}>
+                   {item.email}
+                 </Text>
+               </View>
+             </View>
+           </View>
+           <View
+             style={{
+               flexDirection: 'row',
+               marginTop: 3,
+             }}>
+             <Image
+               source={CALL_USER}
+               style={{height: 20, width: 20, marginRight: 10}}
+             />
+             <Image
+               source={CHAT_DETAILS}
+               style={{height: 20, width: 20, marginRight: 4}}
+             />
+           </View>
+         </View>
+       </View>
+     </View>
+
+     :
+
+     <TouchableOpacity
       onPress={() => handleContactPress(item)}
       style={{
         justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -181,7 +253,11 @@ const CustomerContacts = ({route, navigation}) => {
         </View>
       </View>
     </TouchableOpacity>
-  );
+
+    }
+     </>
+    )
+  };
 
   return (
     <SafeAreaView style={{flex: 1}}>
