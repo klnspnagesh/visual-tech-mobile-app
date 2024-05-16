@@ -64,7 +64,6 @@ const CreateContactModal = ({
   const {handleMediaModal, mediaStatus} = WorkOrderUseContext();
 
   const closeModalAndNavigateBack = () => {
-    console.log("called2")
     handleModalContact();
     // handleReset();
   };
@@ -271,7 +270,6 @@ const CreateContactModal = ({
   // }, [contactObj]);
 
   const handleSaveData = async () => {
-    console.log('called');
     let validate = handleValidation();
     let resContactSave;
     if (validate) {
@@ -316,7 +314,6 @@ const CreateContactModal = ({
         responseData?.data?.contact_id,
         Type,
       );
-    console.log(custdata,"data999t")
       setNewContact(custdata);
       closeModalAndNavigateBack();
       // handleReset();

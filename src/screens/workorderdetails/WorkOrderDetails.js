@@ -129,7 +129,6 @@ const WorkOrderDetails = ({route, navigation}) => {
 
   const [contactObj, setContactObj] = React.useState({});
   const handleDetailsSelectedNoteId = noteId => {
-    console.log(noteId, 'highlight');
     setSelectedNoteId2(noteId);
   };
   NetInfo.fetch().then(state => {
@@ -1327,17 +1326,6 @@ const WorkOrderDetails = ({route, navigation}) => {
           />
 
 
-{/* <CreateContactModal
-              handleModalContact={() => {
-                setCreateContactModal(false);
-                setEditContactModal(false);
-              }}
-              handleModal={createContactModal || editContactModal}
-              cidNo={route?.params?.custItem}
-              setNewContact={setNewContact}
-              editContactModal={editContactModal}
-              editData={editData}
-            /> */}
 
           {/* <TagModal
             handlecolorModal={() => setColorModalVisible(!ColorModalVisible)}

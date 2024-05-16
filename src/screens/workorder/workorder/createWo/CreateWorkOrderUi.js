@@ -75,6 +75,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const [cidNo, setCIdNo] = React.useState(null);
   const [dynamicFieldErrors, setDynamicFieldErrors] = React.useState({});
   const [contData, setContData] = useState([]);
+  const [customerAllContactsList, setcustomerAllContactsList] = React.useState('');
+  const [editContactModal, setEditContactModal] = React.useState(false);
   const [contactObj, setContactObj] = React.useState({});
   const ContextData = WorkOrderUseContext();
 
@@ -581,6 +583,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     };
     fetchData();
   }, []);
+
+  const setNewContact = item => {
+    setcustomerAllContactsList(contactList => [item, ...contactList]);
+  };
 
   return (
     <SafeAreaView>
@@ -1129,9 +1135,11 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                       <View style={CreateWoUiStyles.contactRow}>
                                         <View style={CreateWoUiStyles.rowView}>
                                           <TouchableOpacity
-                                            onPress={() =>
-                                              contactModalOpen(customerContact)
-                                            }>
+                                            onPress={() =>{                                              // contactModalOpen(customerContact)
+                                              contactModalOpen(customerContact);
+                                              setNewContact(customerContact);
+                                               setEditContactModal(!editContactModal);
+                                            }}>
                                             <View
                                               style={CreateWoUiStyles.iconImg}>
                                               <Image
@@ -1317,11 +1325,16 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         />
 
         <CreateContactModal
-          handleModalContact={() => setCreateContactModal(false)}
-          handleModal={createContactModal}
+           handleModalContact={() => {
+            setCreateContactModal(false);
+            setEditContactModal(false);
+          }}
+          handleModal={createContactModal || editContactModal}
           cidNo={cidNo}
           contactObj={contactObj}
           setNewContact={setcustomerContact}
+          editContactModal={editContactModal}
+          editData={contactObj}
         />
       </View>
     </SafeAreaView>

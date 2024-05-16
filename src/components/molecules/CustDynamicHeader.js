@@ -70,7 +70,9 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   };
   React.useEffect(() => {
     custData();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
   return (
     <SafeAreaView>
       <View style={styles.mainView}>
@@ -85,6 +87,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
               //   custItem: route?.custItem,
               // });
             }}>
+
             <Image
               source={require(BackArrow)}
               style={{height: 24, width: 24}}
