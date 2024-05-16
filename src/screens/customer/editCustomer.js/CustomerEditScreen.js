@@ -412,7 +412,7 @@ getContactData();
           </View>
 
           {ContactsViewExpanded === true && (
-               customerAllContactsList.slice(0, 3).map((data,index)=>{
+               customerAllContactsList.slice(0, 1).map((data,index)=>{
                  return (
                   <View>
                   <View style={styles.contactsView}>
