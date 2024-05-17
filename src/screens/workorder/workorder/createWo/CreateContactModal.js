@@ -61,7 +61,7 @@ const CreateContactModal = ({
     EmailErr: false,
   });
 
-  console.log(editData,"999t")
+
 
   const {handleMediaModal, mediaStatus} = WorkOrderUseContext();
 
@@ -376,7 +376,6 @@ const CreateContactModal = ({
     }
   },[editContactModal, editData, editData?.email, editData?.name, editData?.telephone]);
 
-  console.log(editData?.contact_id,"data999t")
 
 const resetFields = () =>{
   setFirstName('');
