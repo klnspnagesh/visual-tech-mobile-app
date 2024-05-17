@@ -689,7 +689,7 @@ const CustInfo = ({route, navigation, data}) => {
                         <Image
                           resizeMode="contain"
                           source={require('../../../assets/Images/EditIcon.png')}
-                          style={{height: 18, width: 18, marginTop: 5}}
+                          style={styles.notesPencilIcon(iconSize)}
                         />
                       </TouchableOpacity>
                       <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
@@ -824,50 +824,55 @@ const CustInfo = ({route, navigation, data}) => {
 export default CustInfo;
 
 const styles = StyleSheet.create({
+  notesPencilIcon: iconSize => ({
+    height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+    width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+    marginTop: 5,
+  }),
   editIconStyle: iconSize => ({
-    height: increaseIconSize(18, iconSize),
-    width: increaseIconSize(18, iconSize),
+    height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+    width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
   }),
   chatBubbleImageStyle: iconSize => ({
-    height: increaseIconSize(20, iconSize),
-    width: increaseIconSize(20, iconSize),
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
     marginRight: 4,
   }),
   callImageStyle: iconSize => ({
-    height: increaseIconSize(16, iconSize),
-    width: increaseIconSize(16, iconSize),
+    height: increaseIconSize(IconSizes.VERYSMALL, iconSize),
+    width: increaseIconSize(IconSizes.VERYSMALL, iconSize),
     marginRight: 9,
   }),
   chatUserImageStyle: iconSize => ({
-    height: increaseIconSize(30, iconSize),
-    width: increaseIconSize(30, iconSize),
+    height: increaseIconSize(IconSizes.SIZE30, iconSize),
+    width: increaseIconSize(IconSizes.SIZE30, iconSize),
     marginRight: 5,
   }),
   MBoardImageStyle: iconSize => ({
-    height: increaseIconSize(20, iconSize),
-    width: increaseIconSize(20, iconSize),
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
     // tintColor: 'black',
     marginTop: 1,
   }),
   MBoardBlueStyle: iconSize => ({
-    height: increaseIconSize(20, iconSize),
-    width: increaseIconSize(20, iconSize),
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
     marginTop: 1,
   }),
   chatbubbleImageStyle: iconSize => ({
-    height: increaseIconSize(20, iconSize),
-    width: increaseIconSize(20, iconSize),
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
     tintColor: 'black',
   }),
   callimageStyle: iconSize => ({
-    height: increaseIconSize(16, iconSize),
-    width: increaseIconSize(16, iconSize),
+    height: increaseIconSize(IconSizes.VERYSMALL, iconSize),
+    width: increaseIconSize(IconSizes.VERYSMALL, iconSize),
     tintColor: 'black',
     marginTop: 4,
   }),
   locImageStyle: iconSize => ({
-    height: increaseIconSize(20, iconSize),
-    width: increaseIconSize(20, iconSize),
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
     tintColor: 'black',
   }),
   addressView: fontSize => ({

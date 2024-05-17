@@ -14,6 +14,7 @@ import {
   alignProps,
   increaseFontSize,
   increaseIconSize,
+  AttachmentDimensions,
 } from '../utils/Values';
 import {Dimensions, SafeAreaView, StyleSheet} from 'react-native';
 import {Image, View, Text, Alert} from 'react-native';
@@ -100,7 +101,7 @@ const TopTabsNavigation = ({route, navigation}) => {
     if (tabLabel === WORK_ORDER_DETAILS) {
       return (
         <View style={styles.detailsView}>
-          <Text style={styles.detailsText(focused, fontSize)}>
+          <Text style={styles.detailsText(focused, fontSize)} numberOfLines={1}>
             {Strings.DETAILS}
           </Text>
         </View>
@@ -109,7 +110,9 @@ const TopTabsNavigation = ({route, navigation}) => {
     if (tabLabel === WORK_FLOW) {
       return (
         <View style={styles.workflowView}>
-          <Text style={styles.workflowText(focused, fontSize)}>
+          <Text
+            style={styles.workflowText(focused, fontSize)}
+            numberOfLines={1}>
             {Strings.WORKFLOW}
           </Text>
         </View>
@@ -118,7 +121,7 @@ const TopTabsNavigation = ({route, navigation}) => {
     if (tabLabel === MEDIA_CENTER) {
       return (
         <View style={styles.mediacenter}>
-          <Text style={styles.mediatext(focused, fontSize)}>
+          <Text style={styles.mediatext(focused, fontSize)} numberOfLines={1}>
             {Strings.MEDIACENTER2}
           </Text>
         </View>
@@ -133,28 +136,33 @@ const TopTabsNavigation = ({route, navigation}) => {
   const handleBIcon = (focused, tabName, iconSize) => {
     if (tabName === WORK_ORDER_DETAILS) {
       return (
-        <Image
-          source={focused ? require(FilledDoc) : require(UnFilledDoc)}
-          size={increaseIconSize(IconSizes.SMALL, iconSize)}
-        />
+        <View style={styles.iconStyles}>
+          <Image
+            source={focused ? require(FilledDoc) : require(UnFilledDoc)}
+            style={styles.iconTop(iconSize)}
+          />
+        </View>
       );
     }
 
     if (tabName === WORK_FLOW) {
       return (
-        <Image
-          source={focused ? require(FilledWrench) : require(UnFilledWrench)}
-          size={increaseIconSize(IconSizes.SMALL, iconSize)}
-        />
+        <View style={styles.iconStyles}>
+          <Image
+            source={focused ? require(FilledWrench) : require(UnFilledWrench)}
+            style={styles.iconTop(iconSize)}
+          />
+        </View>
       );
     }
     if (tabName === MEDIA_CENTER) {
       return (
-        <Image
-          source={focused ? require(FilledLibrary) : require(UnFilledLibrary)}
-          size={increaseIconSize(IconSizes.SMALL, iconSize)}
-          style={styles.iconTop}
-        />
+        <View style={styles.iconStyles}>
+          <Image
+            source={focused ? require(FilledLibrary) : require(UnFilledLibrary)}
+            style={styles.iconTop(iconSize)}
+          />
+        </View>
       );
     }
   };
@@ -199,6 +207,8 @@ const TopTabsNavigation = ({route, navigation}) => {
 
             flexDirection: FlexProps.DIRECTIONROW,
             height: 32,
+            justifyContent: 'center',
+            alignItems: 'center',
           },
           tabBarIndicatorStyle: {
             backgroundColor: Colors.LibText,
@@ -271,40 +281,54 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
-  iconTop: {
-    marginTop: 4,
-  },
+  iconTop: iconSize => ({
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    resizeMode: AttachmentDimensions.AttachmentDimensions,
+  }),
   detailsView: {
     width: 48,
-    justifyContent: 'center',
-    alignItems: 'center',
+    height: 40,
+    justifyContent: alignProps.ITEMSCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  iconStyles: {
+    height: 40,
+    justifyContent: alignProps.ITEMSCENTER,
+    alignItems: alignProps.ITEMSCENTER,
   },
   detailsText: (focused, fontSize) => ({
     fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
     marginBottom: 10,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: 0.3,
-    color: focused ? 'black' : 'gray',
+    color: focused ? Colors.black : Colors.grey35,
   }),
   workflowView: {
     width: 80,
-    justifyContent: 'center',
-    alignItems: 'center',
+    height: 40,
+    justifyContent: alignProps.ITEMSCENTER,
+    alignItems: alignProps.ITEMSCENTER,
     marginRight: 20,
   },
   workflowText: (focused, fontSize) => ({
     fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
     marginBottom: 10,
-    color: focused ? 'black' : 'gray',
+    color: focused ? Colors.black : Colors.grey35,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: 0.3,
   }),
-  mediacenter: {width: 95, justifyContent: 'center', alignItems: 'center'},
+  mediacenter: {
+    width: 95,
+    justifyContent: alignProps.ITEMSCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    height: 40,
+  },
   mediatext: (focused, fontSize) => ({
     fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
     marginBottom: 10,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: 0.3,
-    color: focused ? 'black' : 'gray',
+    color: focused ? Colors.black : Colors.grey35,
   }),
 });

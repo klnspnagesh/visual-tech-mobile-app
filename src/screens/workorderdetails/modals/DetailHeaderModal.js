@@ -90,15 +90,9 @@ const DetailHeaderModal = ({
                     <View style={DetailModalStyles.headerModal}>
                       <Image
                         source={require('../../../assets/Images/update.png')}
-                        style={{
-                          // marginTop: 10,
-                          marginLeft: 3,
-                          width: 20,
-                          height: 20,
-                          resizeMode: AttachmentDimensions.RESIZEMODE,
-                        }}
+                        style={styles.updateImage(iconSize)}
                       />
-                      <Text style={DetailModalStyles.sharetxt}>
+                      <Text style={DetailModalStyles.sharetxt(fontSize)}>
                         Update Status
                       </Text>
                     </View>
