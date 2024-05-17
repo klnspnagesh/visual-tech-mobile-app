@@ -53,7 +53,7 @@ const NotesHistoryModal = ({
                 </View>
                 <View style={{alignItems: 'flex-end'}}>
                   <View style={styles.dateandtext}>
-                    <CustomText
+                    {/* <CustomText
                       txtStyle={{
                         fontsize: 12,
                         fontfamily: FontsFamily.SOFIAPRO,
@@ -61,7 +61,7 @@ const NotesHistoryModal = ({
                       text={moment(params?.created_date).format(
                         YEARMONTHDATE.MMDDYYYY,
                       )}
-                    />
+                    /> */}
                   </View>
                 </View>
                 {/* <View style={styles.bothViews}>
