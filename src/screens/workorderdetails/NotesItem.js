@@ -44,6 +44,7 @@ const NotesItem = ({
   numberOfLinesTwo,
   EsLintIssue,
   postEditGoBack,
+  handleinstantNotePush,
 }) => {
   const [notesViewExpanded] = useState(true);
   const [showDeleteIcon, setShowDeleteIcon] = useState(false);
@@ -133,6 +134,7 @@ const NotesItem = ({
                 newFigmaScreens: newFigmaScreens.NotesScreenVersion,
                 when: when,
                 postEditGoBack: postEditGoBack,
+                handleinstantNotePush: handleinstantNotePush,
               },
               navigation: navigation,
             });

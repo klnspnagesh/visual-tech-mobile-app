@@ -42,6 +42,7 @@ import ImageFilled from '../../assets/Images/Galleryimg.png';
 import DocFilled from '../../assets/Images/docImg.png';
 import PdfIcon from '../../assets/Images/pdfIcon.png';
 import {useFontSize} from '../../components/FontSizeContext';
+import EllipseHorizontal from '../../assets/Images/elipsehorizontal.png';
 
 const Library = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -248,32 +249,45 @@ const Library = ({route, navigation}) => {
               <View style={Workorderstyles.newViewTop}>
                 {GalleryExpanded && (
                   <View style={Workorderstyles.imagesView}>
-                    {galleryAttachments?.length > 0 && (
-                      <View style={Workorderstyles.apiImage}>
-                        {galleryAttachments?.map((data, index) => (
-                          <View
-                            style={Workorderstyles.mediaimageLeft}
-                            key={index}>
-                            <TouchableOpacity
-                              onPress={() => NavigateToImage(data, index)}>
-                              <Image
-                                key={data.id}
-                                source={
-                                  data?.thumbnail.includes(Strings.BASE64)
-                                    ? {uri: data?.thumbnail}
-                                    : {
-                                        uri: `data:${data.file_type};base64,${data.thumbnail}`,
-                                      }
-                                }
-                                style={Workorderstyles.mediaImageStyle}
-                              />
-                            </TouchableOpacity>
-                          </View>
-                        ))}
+                    {galleryAttachments?.slice(0, 5).map((data, index) => (
+                      <View style={Workorderstyles.mediaimageLeft} key={index}>
+                        <TouchableOpacity
+                          onPress={() => NavigateToImage(data, index)}>
+                          {data.file_type.startsWith('image/') ? (
+                            <Image
+                              key={data.id}
+                              source={
+                                data?.thumbnail.includes(Strings.BASE64)
+                                  ? {uri: data?.thumbnail}
+                                  : {
+                                      uri: `data:${data.file_type};base64,${data.thumbnail}`,
+                                    }
+                              }
+                              style={Workorderstyles.mediaImageStyle}
+                            />
+                          ) : (
+                            <Image
+                              source={require('../../assets/Images/videoimage.png')}
+                              style={Workorderstyles.mediaImageStyle}
+                            />
+                          )}
+                        </TouchableOpacity>
                       </View>
+                    ))}
+                    {/* Render three dots if the number of images is greater than five */}
+
+                    {galleryAttachments.length > 6 && !imageViewExpanded && (
+                      <TouchableOpacity
+                        onPress={() => setimageViewExpanded(true)}>
+                        <Image
+                          source={EllipseHorizontal}
+                          style={Workorderstyles.imgthreedots(iconSize)}
+                        />
+                      </TouchableOpacity>
                     )}
                   </View>
                 )}
+
                 {imageViewExpanded && galleryAttachments?.length > 5 && (
                   <View style={Workorderstyles.expandimagetagView}>
                     {chunkArray(galleryAttachments?.slice(5), 5).map(
@@ -286,8 +300,26 @@ const Library = ({route, navigation}) => {
                               style={Workorderstyles.newSubView}
                               key={it.ID}>
                               <TouchableOpacity
-                                onPress={() => NavigateToImage(it, index)}>
-                                <Image
+                                onPress={() => NavigateToImage(it, 5 + index)}>
+                                {it.file_type.startsWith('image/') ? ( // Check if the file type starts with 'image/'
+                                  <Image
+                                    key={it.id}
+                                    source={
+                                      it?.thumbnail.includes(Strings.BASE64)
+                                        ? {uri: it?.thumbnail}
+                                        : {
+                                            uri: `data:${it.file_type};base64,${it.thumbnail}`,
+                                          }
+                                    }
+                                    style={Workorderstyles.mediaImageStyle}
+                                  />
+                                ) : (
+                                  <Image
+                                    source={require('../../assets/Images/videoimage.png')}
+                                    style={Workorderstyles.mediaImageStyle}
+                                  />
+                                )}
+                                {/* <Image
                                   source={
                                     it?.thumbnail.includes(Strings.BASE64)
                                       ? {uri: it?.thumbnail}
@@ -296,7 +328,7 @@ const Library = ({route, navigation}) => {
                                         }
                                   }
                                   style={Workorderstyles.mediaImageStyle}
-                                />
+                                /> */}
                               </TouchableOpacity>
                             </View>
                           ))}

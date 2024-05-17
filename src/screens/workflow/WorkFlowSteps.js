@@ -306,7 +306,7 @@ const WorkFlowSteps = ({
     );
     // Execute in background
   };
-
+  // console.log(attachmentData, 'attachdataaa');
   const takePicture = async function (camera) {
     // setLoading(true);
     const options = {quality: 0.1, base64: true};
@@ -361,6 +361,7 @@ const WorkFlowSteps = ({
         };
 
         const res = await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
+
         // if (res) {
         //   setvideoModalVisible(false);
         // }
