@@ -61,6 +61,8 @@ const CreateContactModal = ({
     EmailErr: false,
   });
 
+  console.log(editData,"999t")
+
   const {handleMediaModal, mediaStatus} = WorkOrderUseContext();
 
   const closeModalAndNavigateBack = () => {
@@ -245,19 +247,33 @@ const CreateContactModal = ({
     setLastName('');
   };
 
+  // useEffect(() => {
+  //   if (contactObj !== undefined && Object?.keys(contactObj).length > 0) {
+  //     setFirstName(contactObj.name ?? '');
+  //     setLastName(contactObj.name ?? '');
+  //     setPhNum(contactObj.telephone ?? '');
+  //     setEmail(contactObj.email ?? '');
+  //   } else {
+  //     setFirstName('');
+  //     setLastName('');
+  //     setPhNum('');
+  //     setEmail('');
+  //   }
+  // }, [contactObj]);
+
   useEffect(() => {
-    if (contactObj !== undefined && Object?.keys(contactObj).length > 0) {
-      setFirstName(contactObj.name ?? '');
-      setLastName(contactObj.name ?? '');
-      setPhNum(contactObj.telephone ?? '');
-      setEmail(contactObj.email ?? '');
+    if (editData !== undefined && Object?.keys(editData).length > 0) {
+      setFirstName(editData.name ?? '');
+      setLastName(editData.name ?? '');
+      setPhNum(editData.telephone ?? '');
+      setEmail(editData.email ?? '');
     } else {
       setFirstName('');
       setLastName('');
       setPhNum('');
       setEmail('');
     }
-  }, [contactObj]);
+  }, [editData]);
 
   // useEffect(() => {
 
@@ -275,10 +291,10 @@ const CreateContactModal = ({
     if (validate) {
       const custdata = {
         // customer_id: `${cidNo}`,
-        customer_id: contactObj?.customer_id
-          ? contactObj?.customer_id
+        customer_id: editData?.customer_id
+          ? editData?.customer_id
           : `${cidNo}`,
-        contact_id: contactObj?.contact_id ? contactObj?.contact_id : 0,
+        contact_id: editData?.contact_id ? editData?.contact_id : 0,
         name: `${firstName}`,
         address: '',
         address_2: '',
@@ -292,6 +308,9 @@ const CreateContactModal = ({
         country: '',
         contacts_additional_fields: {},
       };
+
+
+
       const network = await InternetConnectionCheck();
       let responseData = {};
       let Type;
@@ -356,6 +375,8 @@ const CreateContactModal = ({
       setEmail(editData.email);
     }
   },[editContactModal, editData, editData?.email, editData?.name, editData?.telephone]);
+
+  console.log(editData?.contact_id,"data999t")
 
 const resetFields = () =>{
   setFirstName('');
