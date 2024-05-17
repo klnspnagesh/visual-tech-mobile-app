@@ -117,7 +117,6 @@ const CustomerContacts = ({route, navigation}) => {
     // onItemSelected(selectedItem);
   };
 
-console.log(route?.params?.custinfoParam,"999t")
 
   const renderItem = ({item}) => {
 
