@@ -257,15 +257,24 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     user,
     Today,
   ) => {
-    insertAndStepForWorkflow(workflowstepitem, workorder_workflow_id, user);
+    console.log(
+      'insertworkorderstepinsertworkorderstep',
+      workorder_step_id,
+      workflowstepitem,
+      workorder_workflow_id,
+      user,
+      Today,
+    );
+    //  insertAndStepForWorkflow(workflowstepitem, workorder_workflow_id, user);
+
     try {
       db.transaction(tx => {
         tx.executeSql(
-          'INSERT INTO work_order_step (work_order_step_id, work_order_id, step_id, content_note, attachment_id_list, created_by, modified_by, created_date, modified_date, sponsor_id, work_order_workflow_id, choice_result, step_complete,line_number) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)',
+          'INSERT INTO work_order_workflow_step (work_order_workflow_step_id, work_order_id, workflow_step_id, content_note, attachment_id_list, created_by, modified_by, created_date, modified_date, sponsor_id, work_order_workflow_id, choice_result, step_complete,line_number) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)',
           [
             workorder_step_id,
             sono,
-            workflowstepitem.step_id,
+            workflowstepitem.workflow_step_id,
             '',
             [],
             user,
@@ -280,7 +289,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           ],
           (_tx, wostep) => {
             tx.executeSql(
-              'SELECT * FROM work_order_step',
+              'SELECT * FROM work_order_workflow_step',
               [],
               (_txwos, wostepsselection) => {
                 const woflowsteparray = [];
@@ -294,7 +303,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             if (wostep.rowsAffected > 0) {
               if (internetConnection) {
                 insertTransactionFun(
-                  'work_order_step',
+                  'work_order_workflow_step',
                   'add',
                   workorder_step_id,
                   true,
@@ -335,7 +344,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT MAX(work_order_step_id) AS maxId FROM work_order_step',
+          'SELECT MAX(work_order_workflow_step_id) AS maxId FROM work_order_workflow_step',
           [],
           (_tx, result) => {
             if (result.rows.length > 0) {
@@ -368,6 +377,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                 notes: it?.note || '',
                 workflow_id: it?.workflow_id,
               });
+              console.log('linenumber371', woworkflowres);
               if (woworkflowres.success) {
                 workorder_workflow_id = woworkflowres.data.woworkflowId;
               }
@@ -393,6 +403,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                       Today,
                     ],
                     (_tx, woworkflow) => {
+                      console.log('Loggerrr397', woworkflow.rowsAffected, it);
                       if (woworkflow.rowsAffected > 0) {
                         if (internetConnection) {
                           insertTransactionFun(
@@ -408,38 +419,59 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                         'SELECT * FROM workflow_step WHERE workflow_id=?',
                         [it.workflow_id],
                         (_txres, workflowstepresults) => {
+                          console.log(
+                            'workflowsteparrayworkflowsteparray',
+                            workflowstepresults,
+                          );
                           const workflowsteparray = [];
                           for (
                             let i = 0;
                             i < workflowstepresults.rows.length;
                             i++
                           ) {
+                            console.log(
+                              'line418workflowsteparray',
+                              workflowsteparray,
+                            );
                             workflowsteparray.push(
                               workflowstepresults.rows.item(i),
                             );
                           }
 
+                          console.log(
+                            'workflowsteparrayline441',
+                            workflowsteparray,
+                          );
                           const promises = workflowsteparray.map(
                             async workflowstepitem => {
                               let workorder_step_id = 0;
-
+                              console.log(
+                                'workflowstepitemline448',
+                                workflowstepitem,
+                              );
                               if (internetConnection) {
+                                console.log(
+                                  'internetConnectionline450',
+                                  internetConnection,
+                                );
                                 try {
                                   const response = await InsertWorkorderstep({
                                     work_order_id: sono,
                                     workflow_id: workflowstepitem.workflow_id,
-                                    step_id: workflowstepitem.step_id,
+                                    step_id: workflowstepitem.workflow_step_id,
                                     attachment_list: 0,
                                     content_note: '',
                                     workorder_workflow_id:
                                       workorder_workflow_id,
                                   });
-
+                                  console.log('linenumber456', response);
                                   if (response.success) {
                                     workorder_step_id =
                                       response.data.woworkflowstepId;
                                   }
-                                } catch (ex) {}
+                                } catch (ex) {
+                                  console.log('linenumber473', ex);
+                                }
                               } else {
                                 workorder_step_id = await getMaxWoworkstepId();
                               }

@@ -150,7 +150,7 @@ const Workorder = ({navigation, route}) => {
         const formattedFromDate = moment(date, 'MM-DD-YYYY').format(
           'MM-DD-YYYY',
         );
-
+        console.log(res.data, 'line153');
         const attachmentsInfo = [
           // { techId: user,wono: 0, fromDate: formattedToDate, toDate: formattedFromDate },
           {

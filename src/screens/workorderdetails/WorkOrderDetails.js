@@ -160,6 +160,7 @@ const WorkOrderDetails = ({route, navigation}) => {
 
     checkStepCompletion(sono)
       .then(result => {
+        console.log(result, '999t', totalCountStatus, completeCountStatus);
         if (
           result === true &&
           totalCountStatus !== 0 &&
@@ -198,11 +199,13 @@ const WorkOrderDetails = ({route, navigation}) => {
     state.WfConformClick,
   ]);
 
+  console.log(state.workFlowStatus, '{{{{{{{', state.WfConformClick);
+
   const getCount = async (workOrderId, stepComplete) => {
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {
         let sqlQuery =
-          'SELECT COUNT(*) AS count FROM work_order_step WHERE work_order_id = ?';
+          'SELECT COUNT(*) AS count FROM work_order_workflow_step WHERE work_order_id = ?';
         let params = [workOrderId];
 
         // If stepComplete is true, add the condition to count only completed steps

@@ -18,10 +18,10 @@ import {
 import CustomText from '../atoms/CustomText';
 import Strings from '../../utils/Strings';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { LogoutNavigation } from '../../navigation/SubNavigation';
-import { LOGIN } from '../../utils/constants';
+import {LogoutNavigation} from '../../navigation/SubNavigation';
+import {LOGIN} from '../../utils/constants';
 
-const logoutFun = (navigation) => {
+const logoutFun = navigation => {
   AsyncStorage.clear();
   LogoutNavigation({
     to: LOGIN,
@@ -29,7 +29,12 @@ const logoutFun = (navigation) => {
   });
 };
 
-const ChangePasswordModal = ({ handlePswdModal, handleModal, navigation, when }) => {
+const ChangePasswordModal = ({
+  handlePswdModal,
+  handleModal,
+  navigation,
+  when,
+}) => {
   const closeModalAndNavigateBack = () => {
     handlePswdModal(); // Close the current modal
 
@@ -40,16 +45,28 @@ const ChangePasswordModal = ({ handlePswdModal, handleModal, navigation, when })
 
   return (
     <View>
-      <Modal animationType="fade" transparent={true} propagateSwipe={true} visible={handleModal}>
-        <TouchableOpacity onPress={closeModalAndNavigateBack} style={styles.modalfirst}>
+      <Modal
+        animationType="fade"
+        transparent={true}
+        propagateSwipe={true}
+        visible={handleModal}>
+        <TouchableOpacity
+          onPress={closeModalAndNavigateBack}
+          style={styles.modalfirst}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback style={styles.pswdmodalView}>
               <View style={styles.pswdmodalView}>
                 <View>
-                  <CustomText txtStyle={styles.headertext} text={Strings.PASSWORDRESET} />
+                  <CustomText
+                    txtStyle={styles.headertext}
+                    text={Strings.PASSWORDRESET}
+                  />
                 </View>
                 <View style={styles.viewTxt}>
-                  <CustomText txtStyle={styles.textdesc} text={Strings.PSWDTXT} />
+                  <CustomText
+                    txtStyle={styles.textdesc}
+                    text={Strings.PSWDTXT}
+                  />
                 </View>
 
                 <View>
