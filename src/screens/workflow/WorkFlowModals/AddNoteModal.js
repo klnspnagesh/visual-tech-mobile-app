@@ -178,7 +178,7 @@ const AddNoteModal = ({
                 (txnotes, results) => {
                   if (results.rows.length === 0) {
                     txnotes.executeSql(
-                      'INSERT INTO note(local_id,note_id,wrk_ord_nbr, owner,technician_id, content, title,workorder_workflow_id,workorder_step_id,workflow_id,step_id,date_created) VALUES (?,?,?,?,?, ?, ?, ?, ?,?,?,?)',
+                      'INSERT INTO note(local_id,note_id,wrk_ord_nbr, owner,technician_id, content, title,workorder_workflow_id,workorder_step_id,workflow_id,workflow_step_id,date_created) VALUES (?,?,?,?,?, ?, ?, ?, ?,?,?,?)',
                       [
                         server_note_response200?.id,
                         server_note_response200?.id,

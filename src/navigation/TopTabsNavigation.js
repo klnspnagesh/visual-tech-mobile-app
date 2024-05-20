@@ -28,10 +28,7 @@ import {getUserFromStorageAsync} from '../services/LocalStorage';
 import {storeLocalDeviceAttachments} from '../services/LocalDeviceStorage';
 import insertattachmentlistFn from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import {getDownloadData} from '../services/WorkOrderService';
-import {
-  insertWorkorderWorkflows,
-  insertWorkorderWorkflowstep,
-} from '../sqlDatabase/LocalDbComponents/DbWorkFlows';
+import {insertWorkorderWorkflows} from '../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import Loader from '../utils/Loader';
 import db from '../sqlDatabase/SqliteMainDb';
 import {Varaitions} from '../utils/constants';
