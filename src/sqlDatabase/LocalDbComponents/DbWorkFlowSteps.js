@@ -13,7 +13,7 @@ export const localdbStepSummary = async () => {
           db.transaction(tx => {
             tx.executeSql(
               'SELECT * FROM workflow_step where workflow_step_id=?',
-              [item.step_id],
+              [item.workflow_step_id],
               (tx, results) => {
                 if (results.rows.length === 0) {
                   tx.executeSql(
@@ -49,6 +49,7 @@ export const localdbStepSummary = async () => {
                     ],
                     (_tx, results) => {
                       if (results.rowsAffected > 0) {
+
                         console.log(results, 'addwostepsteps');
                       }
                     },
@@ -82,7 +83,7 @@ export const localdbStepSummary = async () => {
                       item.template,
                       item.sponsor_id ? item.sponsor_id : 0,
                       item.workflow_id ? item.workflow_id : 0,
-                      item.step_id ? item.step_id : 0,
+                      item.workflow_step_id ? item.workflow_step_id : 0,
                     ],
                     (_tx, results) => {
                       if (results.rowsAffected > 0) {

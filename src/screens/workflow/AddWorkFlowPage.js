@@ -265,7 +265,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       user,
       Today,
     );
-    //  insertAndStepForWorkflow(workflowstepitem, workorder_workflow_id, user);
+    // insertAndStepForWorkflow(workflowstepitem, workorder_workflow_id, user);
 
     try {
       db.transaction(tx => {
@@ -415,10 +415,12 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                           );
                         }
                       }
+
                       tx.executeSql(
                         'SELECT * FROM workflow_step WHERE workflow_id=?',
                         [it.workflow_id],
                         (_txres, workflowstepresults) => {
+                          Alert.alert('workflow_step inviked');
                           console.log(
                             'workflowsteparrayworkflowsteparray',
                             workflowstepresults,
