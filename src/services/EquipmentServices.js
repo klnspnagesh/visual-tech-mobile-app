@@ -61,7 +61,9 @@ export const addEquipmentFun = async (
         .then(resJson => {
           return resJson;
         })
-        .catch(_err => {});
+        .catch(_err => {
+          console.log(_err, 'resJson_err');
+        });
     }
 
     // return res;
@@ -84,7 +86,12 @@ export const addEquipmentFun = async (
               inpObj?.equipment_id === 0
                 ? result.rows.item(0).maxId + 1
                 : inpObj.equipment_id;
-
+            console.log(
+              getEquipType(inpObj?.equipment_type),
+              'nageshsh',
+              inpObj,
+              res,
+            );
             const offlineinpObj = {
               equipment_id: res?.data?.equipment_id
                 ? Number(res?.data?.equipment_id)
@@ -199,7 +206,7 @@ export const equipAdditionalFieldFun = async () => {
                 order: field.order,
               });
             });
-
+            console.log(equipmentAdditionalField, 'kafjdsfjasd');
             resolve(equipmentAdditionalField);
           },
           error => {

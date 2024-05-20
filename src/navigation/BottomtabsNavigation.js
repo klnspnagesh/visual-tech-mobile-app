@@ -107,6 +107,7 @@ const BottomtabsNavigation = ({navigation, route}) => {
           BottomTabValues.DeviceId,
         );
       },
+
       onNotification: async function (notification) {
         if (notification.userInteraction === true) {
           if (notification.data.type === VIDEOROOM) {
@@ -144,6 +145,8 @@ const BottomtabsNavigation = ({navigation, route}) => {
       popInitialNotification: true,
       requestPermissions: true,
     });
+
+
     firebase.messaging().onMessage(async message => {
       PushNotification.localNotification({
         channelId: CHANNEL_ID,

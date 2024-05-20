@@ -113,45 +113,6 @@ const CustInfo = ({route, navigation, data}) => {
     }
   };
 
-  const handleinstantNotePush = (instantnote, isEdited, isCustomerNotes) => {
-    if (isEdited) {
-      setSelectedNoteId2(instantnote?.data?.id);
-      const updatedNoteList = customerNotesData.map(note => {
-        if (note.note_id === instantnote?.data?.id) {
-          return {...note, notes: instantnote?.data?.notes}; // Replace the old note with the edited instantNote
-        } else {
-          return note; // Keep the note unchanged
-        }
-      });
-      setCustomerNotesData(updatedNoteList);
-    } else {
-      setSelectedNoteId2(instantnote?.data?.note_id);
-      setCustomerNotesData(prevNotes => [
-        ...prevNotes,
-        mapSourceToTarget(instantnote),
-      ]);
-    }
-  };
-
-  function mapSourceToTarget(sourceObj) {
-    const targetObj = {
-      work_order_id: sourceObj.data.work_order_id,
-      reference_id: sourceObj.data.reference_id,
-      reference_type: sourceObj.data.reference_type,
-      uuid_id: sourceObj.data.uuid_id,
-      created_date: sourceObj.data.created_date,
-      title: sourceObj.data.title,
-      modified_date: sourceObj.data.modified_date,
-      modified_by: sourceObj.data.modified_by,
-      transaction_id: sourceObj.data.transaction_id,
-      created_by: sourceObj.data.created_by,
-      notes: sourceObj.data.notes,
-      type: sourceObj.data.type,
-      note_id: sourceObj.data.note_id,
-    };
-    return targetObj;
-  }
-
   const getCustomerInfo = React.useCallback(async () => {
     setLoading(true);
     db.transaction(tx => {
@@ -777,7 +738,6 @@ const CustInfo = ({route, navigation, data}) => {
                             isdetailsDel: true,
                             handleCustomerSelectedNoteId:
                               handleCustomerSelectedNoteId,
-                            handleinstantNotePush: handleinstantNotePush,
                           },
                           navigation: navigation,
                         });
@@ -814,7 +774,7 @@ const CustInfo = ({route, navigation, data}) => {
                         params={route.params}
                         action={false}
                         // refresh={isFocused}
-                        selectedNoteId={selectedNoteId2}
+                        // selectedNoteId={selectedNoteId2}
                         // id={item.note_id}
                         when={handleDeletedCustomerNotePush}
                         isDetailsNotes={true}
@@ -824,7 +784,6 @@ const CustInfo = ({route, navigation, data}) => {
                         // }
                         postEditGoBack={true}
                         numberOfLinesTwo={true}
-                        handleinstantNotePush={handleinstantNotePush}
                       />
                     )}
                   />

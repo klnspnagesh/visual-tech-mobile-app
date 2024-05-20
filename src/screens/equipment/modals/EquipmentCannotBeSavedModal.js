@@ -11,8 +11,6 @@ import {EquipmentCannotBeSavedModalStyles} from './EquipmentCannotBeSavedModalSt
 import {IconNames, ModalPositions, IconSizes} from '../../../utils/Values';
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
-import {Image} from 'react-native';
-import EquipmentLibraryStyles from '../library/EquipmentLibraryStyles';
 
 const EquipmentCannotBeSavedModal = ({
   isVisible,
@@ -36,30 +34,20 @@ const EquipmentCannotBeSavedModal = ({
           onPress={onClose}>
           <View>
             <TouchableWithoutFeedback>
-              <View
-                style={EquipmentCannotBeSavedModalStyles.modalViewfornewDesign}>
+              <View style={EquipmentCannotBeSavedModalStyles.modalView}>
                 <View
                   style={EquipmentCannotBeSavedModalStyles.ImageGalleryView}>
-                  <View>
+                  <View style={EquipmentCannotBeSavedModalStyles.fisrtView}>
                     <CustomText
                       txtStyle={
                         EquipmentCannotBeSavedModalStyles.ImageGallerytxt
                       }
-                      text={'Discard Changes'}
+                      text={Strings.ECANNOTBESAVED}
                     />
-                  </View>
-                  <View>
-                    <TouchableOpacity onPress={onClose}>
-                      <Image
-                        source={require('../../../assets/Images/Overlay_Close.png')}
-                        // source={require('../../../assets/Images/Ovrelay_Close.png')}
-                        style={{height: 25, width: 25}}
-                      />
-                    </TouchableOpacity>
                   </View>
                 </View>
 
-                {/* <View>
+                <View>
                   <Text
                     numberOfLines={1}
                     style={EquipmentCannotBeSavedModalStyles.custdescTxtStyle}>
@@ -75,44 +63,28 @@ const EquipmentCannotBeSavedModal = ({
                     style={EquipmentCannotBeSavedModalStyles.custdescTxtStyle3}>
                     {Strings.ECONNOTBESAVEDDESC3}
                   </Text>
-                </View> */}
-
-                <View>
-                  <Text
-                    numberOfLines={1}
-                    style={EquipmentCannotBeSavedModalStyles.custdescTxtStyle3}>
-                    Changes have not been saved.Would you like to
-                  </Text>
-                  <Text
-                    numberOfLines={1}
-                    style={EquipmentCannotBeSavedModalStyles.custdescTxtStyle3}>
-                    continue?
-                  </Text>
                 </View>
                 <View>
                   <View style={EquipmentCannotBeSavedModalStyles.iconTop}>
                     <View style={EquipmentCannotBeSavedModalStyles.button1}>
                       <TouchableOpacity
-                        onPress={onClose}
-                        //for save Equipment use below code
-                        // onPress={() => {
-                        //   const {user, sono, work_order_workflow_id} =
-                        //     route?.params;
-                        //   setEquipObj(currentEquipObj => {
-                        //     // Assuming createEquipFun is a function defined somewhere else
-                        //     createEquipFun(
-                        //       currentEquipObj,
-                        //       user,
-                        //       sono,
-                        //       work_order_workflow_id,
-                        //     );
-                        //     onClose(!isVisible);
-                        //     // onCloseAlert(!isVisible);
-                        //     // Assuming you need to return the updated object or state
-                        //     return currentEquipObj; // or whatever your updated object should be
-                        //   });
-                        // }}
-                      >
+                        onPress={() => {
+                          const {user, sono, work_order_workflow_id} =
+                            route?.params;
+                          setEquipObj(currentEquipObj => {
+                            // Assuming createEquipFun is a function defined somewhere else
+                            createEquipFun(
+                              currentEquipObj,
+                              user,
+                              sono,
+                              work_order_workflow_id,
+                            );
+                            onClose(!isVisible);
+                            // onCloseAlert(!isVisible);
+                            // Assuming you need to return the updated object or state
+                            return currentEquipObj; // or whatever your updated object should be
+                          });
+                        }}>
                         <View
                           style={
                             EquipmentCannotBeSavedModalStyles.buttonReturn
@@ -121,11 +93,10 @@ const EquipmentCannotBeSavedModal = ({
                             style={
                               EquipmentCannotBeSavedModalStyles.buttonReturnText
                             }>
-                            {/* {'Save Equipment'} */}
-                            Cancel
+                            {'Save Equipment'}
                           </Text>
                           <Icon
-                            name={IconNames.CLOSE}
+                            name={IconNames.PENCIL}
                             size={IconSizes.VERYSMALL}
                             style={EquipmentCannotBeSavedModalStyles.icon1}
                           />

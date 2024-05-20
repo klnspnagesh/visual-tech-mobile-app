@@ -241,74 +241,74 @@ export const geteqptAdditionalFieldsAync = async () => {
 //   }
 // };
 
-// export const getContactList = async cusID => {
-//   try {
-//     const token = await getUserFromStorageAsync('Token');
-//     const headers = {
-//       'Content-Type': 'application/json',
-//       Accept: 'application/json',
-//       Authorization: `Bearer ${token}`,
-//     };
-//     const url = `https://dev-api.9packsoftware.com/customer/contact/${cusID}/fetch`;
-//     const response = await fetch(url, {
-//       method: 'GET',
-//       headers: headers,
-//     });
-
-//     if (!response.ok) {
-//       throw new Error('error create contact');
-//     }
-//     const responseData = await response.json();
-
-//     let res = responseData?.data.reverse();
-//     return res;
-//   } catch (error) {
-
-//     throw error;
-//   }
-// };
-
 export const getContactList = async cusID => {
-  // const network = await InternetConnectionCheck();
   try {
-    // if (network) {
-    //   const token = await getUserFromStorageAsync(TOKEN);
-    //   const response = await fetch(DEV_NINEPACK_URL + '/customer', {
-    //     method: APIMETHODS.GET,
-    //     headers: {
-    //       'Content-Type': CONTENT_TYPE,
-    //       Accept: ACCEPT,
-    //       Authorization: `${BEARER_VALUE} ${token}`,
-    //     },
-    //   });
-    //   if (!response.ok) {
-    //     throw new Error('Failed to fetch contacts');
-    //   }
-    //   const resJson = await response.json();
-    //   return resJson;
-    // } else {
-
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          'SELECT * FROM contact WHERE customer_id = ?',
-          [cusID],
-          (_, {rows}) => {
-            const data = rows.raw();
-
-            resolve(data);
-          },
-          (_, error) => {
-            reject(error);
-          },
-        );
-      });
+    const token = await getUserFromStorageAsync('Token');
+    const headers = {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+      Authorization: `Bearer ${token}`,
+    };
+    const url = `https://dev-api.9packsoftware.com/customer/contact/${cusID}/fetch`;
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: headers,
     });
-    // }
+
+    if (!response.ok) {
+      throw new Error('error create contact');
+    }
+    const responseData = await response.json();
+
+    let res = responseData?.data.reverse();
+    return res;
   } catch (error) {
+
     throw error;
   }
 };
+
+// export const getContactList = async cusID => {
+//   // const network = await InternetConnectionCheck();
+//   try {
+//     // if (network) {
+//     //   const token = await getUserFromStorageAsync(TOKEN);
+//     //   const response = await fetch(DEV_NINEPACK_URL + '/customer', {
+//     //     method: APIMETHODS.GET,
+//     //     headers: {
+//     //       'Content-Type': CONTENT_TYPE,
+//     //       Accept: ACCEPT,
+//     //       Authorization: `${BEARER_VALUE} ${token}`,
+//     //     },
+//     //   });
+//     //   if (!response.ok) {
+//     //     throw new Error('Failed to fetch contacts');
+//     //   }
+//     //   const resJson = await response.json();
+//     //   return resJson;
+//     // } else {
+
+//     return new Promise((resolve, reject) => {
+//       db.transaction(tx => {
+//         tx.executeSql(
+//           'SELECT * FROM contact WHERE customer_id = ?',
+//           [cusID],
+//           (_, {rows}) => {
+//             const data = rows.raw();
+
+//             resolve(data);
+//           },
+//           (_, error) => {
+//             reject(error);
+//           },
+//         );
+//       });
+//     });
+//     // }
+//   } catch (error) {
+//     throw error;
+//   }
+// };
 
 export const getWODuplicateList = () => {
   return new Promise((resolve, reject) => {
