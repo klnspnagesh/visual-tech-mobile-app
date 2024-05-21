@@ -421,7 +421,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                         'SELECT * FROM workflow_step WHERE workflow_id=?',
                         [it.workflow_id],
                         (_txres, workflowstepresults) => {
-                          Alert.alert('workflow_step inviked');
                           console.log(
                             'workflowsteparrayworkflowsteparray',
                             workflowstepresults,

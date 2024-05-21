@@ -282,6 +282,7 @@ const styles = StyleSheet.create({
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     width: increaseIconSize(IconSizes.SMALL, iconSize),
     resizeMode: AttachmentDimensions.AttachmentDimensions,
+    marginBottom: 10,
   }),
   detailsView: {
     width: 48,

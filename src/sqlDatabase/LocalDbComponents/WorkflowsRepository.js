@@ -600,6 +600,8 @@ export const deleteNotesBasedOnWorkOrderWorkflowId = async (
   work_order_workflow_id,
   reference_type,
 ) => {
+  console.log('BugFixline603', work_order_workflow_id, reference_type);
+
   try {
     const affectedRows = await new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -611,7 +613,7 @@ export const deleteNotesBasedOnWorkOrderWorkflowId = async (
         );
       });
     });
-
+    console.log('BugFixline614', affectedRows);
     return affectedRows;
   } catch (error) {
     throw error;

@@ -92,12 +92,16 @@ const EquipmentCannotBeSavedModal = ({
                 <View>
                   <Text
                     numberOfLines={1}
-                    style={EquipmentCannotBeSavedModalStyles.custdescTxtStyle3}>
+                    style={EquipmentCannotBeSavedModalStyles.custdescTxtStyle3(
+                      fontSize,
+                    )}>
                     Changes have not been saved.Would you like to
                   </Text>
                   <Text
                     numberOfLines={1}
-                    style={EquipmentCannotBeSavedModalStyles.custdescTxtStyle3}>
+                    style={EquipmentCannotBeSavedModalStyles.custdescTxtStyle3(
+                      fontSize,
+                    )}>
                     continue?
                   </Text>
                 </View>
