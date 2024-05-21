@@ -1,6 +1,13 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../../utils/Colors';
-import {FlexProps, FontsFamily, FontsValues, JustifyContentProps, alignProps} from '../../../../utils/Values';
+import {
+  FlexProps,
+  FontsFamily,
+  FontsValues,
+  JustifyContentProps,
+  alignProps,
+  increaseFontSize,
+} from '../../../../utils/Values';
 
 export const TopTabsStyles = StyleSheet.create({
   container: {
@@ -20,12 +27,12 @@ export const TopTabsStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 16,
   }),
-  addtextStyle: addMemembers => ({
+  addtextStyle: (addMemembers, fontSize) => ({
     color: addMemembers ? Colors.black3 : Colors.details,
     fontFamily: addMemembers
       ? FontsFamily.SOFIAPROBOLD
       : FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.SMALL,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: 0.25,
   }),
   recentbtnStyle: recentcalls => ({
@@ -38,12 +45,12 @@ export const TopTabsStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 16,
   }),
-  recenttextStyle: recentcalls => ({
+  recenttextStyle: (recentcalls, fontSize) => ({
     color: recentcalls ? Colors.black3 : Colors.details,
     fontFamily: recentcalls
       ? FontsFamily.SOFIAPROBOLD
       : FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.SMALL,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: 0.25,
   }),
 });

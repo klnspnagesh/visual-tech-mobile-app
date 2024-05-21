@@ -3,9 +3,13 @@ import {View, Modal, TouchableOpacity, Text, StyleSheet} from 'react-native';
 
 import {
   FlexProps,
+  FontsValues,
+  IconSizes,
   JustifyContentProps,
   ModalPositions,
   alignProps,
+  increaseFontSize,
+  increaseIconSize,
 } from '../../utils/Values';
 
 import {RNCamera} from 'react-native-camera';
@@ -14,6 +18,7 @@ import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
 import {WINDOWWIDTH} from '../../utils/constants';
 import Loader from '../../utils/Loader';
+import {useFontSize} from '../../components/FontSizeContext';
 
 const CameraModal = ({
   handleCameraModal,
@@ -24,6 +29,7 @@ const CameraModal = ({
   switchCameraFun,
   cameraFlip,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
   const cameraRef = React.useRef(null);
   const [loading, setLoading] = useState(false);
 
@@ -74,7 +80,7 @@ const CameraModal = ({
                 <View style={styles.flipIconView}>
                   <Icon
                     name="sync"
-                    size={30}
+                    size={increaseIconSize(IconSizes.SIZE30, iconSize)}
                     onPress={switchCameraFun}
                     color={Colors.white}
                   />
@@ -85,13 +91,17 @@ const CameraModal = ({
                     style={styles.capture}
                     onPress={() => capturePhoto(camera)}>
                     <View>
-                      <Text style={styles.cancelbutton}>{Strings.CAPTURE}</Text>
+                      <Text style={styles.cancelbutton(fontSize)}>
+                        {Strings.CAPTURE}
+                      </Text>
                     </View>
                   </TouchableOpacity>
 
                   <View style={styles.capture}>
                     <TouchableOpacity onPress={handleCameraModal}>
-                      <Text style={styles.cancelbutton}>{Strings.CANCEL}</Text>
+                      <Text style={styles.cancelbutton(fontSize)}>
+                        {Strings.CANCEL}
+                      </Text>
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -133,12 +143,12 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.blue7,
     alignSelf: alignProps.ITEMSCENTER,
   },
-  cancelbutton: {
+  cancelbutton: fontSize => ({
     color: Colors.white,
-    fontSize: 18,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     fontWeight: 'bold',
     letterSpacing: 0.5,
-  },
+  }),
   buttonsView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,

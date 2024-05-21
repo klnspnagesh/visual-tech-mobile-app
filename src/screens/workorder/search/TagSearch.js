@@ -16,7 +16,12 @@ import Loader from '../../../utils/Loader';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
-import {FontsFamily, SearchDimensions} from '../../../utils/Values';
+import {
+  FontsFamily,
+  FontsValues,
+  SearchDimensions,
+  increaseFontSize,
+} from '../../../utils/Values';
 import {useIsFocused} from '@react-navigation/native';
 import {TagSearchStyles} from './TagSearchStyles';
 import {getStatusColor} from '../../../utils/StatusColors';
@@ -25,10 +30,12 @@ import db from '../../../sqlDatabase/SqliteMainDb';
 import {WINDOWWIDTH} from '../../../utils/constants';
 import {postTagsAsync} from '../../../services/TagService';
 import {HandleModeChange} from '../../../utils/OrientationChange';
+import {useFontSize} from '../../../components/FontSizeContext';
 const FilterMain = '../../../assets/Images/FilterIcon.png';
 const BackArrow = '../../../assets/Images/BackArrow.png';
 
 const TagSearch = ({navigation, route}) => {
+  const {fontSize, iconSize} = useFontSize();
   const {jobStatus, action, isSearch} = route?.params;
   const [prevStatus, setPrevStatus] = React.useState(jobStatus);
   const getColor = () => (action ? Colors.gray10 : getStatusColor(prevStatus));
@@ -167,15 +174,20 @@ const TagSearch = ({navigation, route}) => {
             onPress={() => {
               navigation.goBack();
             }}>
-            <Image source={require(BackArrow)} style={TagSearchStyles.img} />
+            <Image
+              source={require(BackArrow)}
+              style={TagSearchStyles.img(iconSize)}
+            />
           </TouchableOpacity>
 
-          <Text style={TagSearchStyles.text}>{Strings.TAGSEARCH}</Text>
+          <Text style={TagSearchStyles.text(fontSize)}>
+            {Strings.TAGSEARCH}
+          </Text>
           <View style={[TagSearchStyles.imgView2]}>
             <View>
               <TouchableOpacity>
                 <Image
-                  style={TagSearchStyles.img2}
+                  style={TagSearchStyles.img2(iconSize)}
                   source={require(FilterMain)}
                   color={Colors.shadow}
                 />
@@ -226,12 +238,15 @@ const TagSearch = ({navigation, route}) => {
                       <View style={{flexDirection: 'row'}}>
                         <Image
                           source={require('../../../assets/Images/filerromdoc.png')}
-                          style={TagSearchStyles.img}
+                          style={TagSearchStyles.img(iconSize)}
                         />
 
                         <Text
                           style={{
-                            fontSize: 16,
+                            fontSize: increaseFontSize(
+                              FontsValues.SEMIMEDIUM,
+                              fontSize,
+                            ),
                             fontFamily: FontsFamily.SOFIAPROMEDIUM,
                             marginTop: 5,
                             color: 'black',
@@ -241,7 +256,10 @@ const TagSearch = ({navigation, route}) => {
                       </View>
                       <Text
                         style={{
-                          fontSize: 14,
+                          fontSize: increaseFontSize(
+                            FontsValues.SMALL,
+                            fontSize,
+                          ),
                           fontFamily: FontsFamily.SOFIAPRO,
                           marginTop: 3,
                           color: 'black',
@@ -250,7 +268,10 @@ const TagSearch = ({navigation, route}) => {
                       </Text>
                       <Text
                         style={{
-                          fontSize: 14,
+                          fontSize: increaseFontSize(
+                            FontsValues.SMALL,
+                            fontSize,
+                          ),
                           fontFamily: FontsFamily.SOFIAPRO,
                           marginTop: 3,
                           color: 'black',
@@ -284,7 +305,10 @@ const TagSearch = ({navigation, route}) => {
 
                         <Text
                           style={{
-                            fontSize: 16,
+                            fontSize: increaseFontSize(
+                              FontsValues.SEMIMEDIUM,
+                              fontSize,
+                            ),
                             fontFamily: FontsFamily.SOFIAPROMEDIUM,
                             marginTop: 5,
                             color: 'black',
@@ -301,7 +325,10 @@ const TagSearch = ({navigation, route}) => {
                         <View>
                           <Text
                             style={{
-                              fontSize: 14,
+                              fontSize: increaseFontSize(
+                                FontsValues.SMALL,
+                                fontSize,
+                              ),
                               fontFamily: FontsFamily.SOFIAPRO,
                               marginTop: 3,
                               color: 'black',
@@ -312,7 +339,10 @@ const TagSearch = ({navigation, route}) => {
                         <View>
                           <Text
                             style={{
-                              fontSize: 14,
+                              fontSize: increaseFontSize(
+                                FontsValues.SMALL,
+                                fontSize,
+                              ),
                               fontFamily: FontsFamily.SOFIAPRO,
                               marginTop: 3,
                               color: 'black',
@@ -324,7 +354,10 @@ const TagSearch = ({navigation, route}) => {
                       <View>
                         <Text
                           style={{
-                            fontSize: 14,
+                            fontSize: increaseFontSize(
+                              FontsValues.SMALL,
+                              fontSize,
+                            ),
                             fontFamily: FontsFamily.SOFIAPRO,
                             marginTop: 3,
                             color: 'black',
@@ -357,7 +390,10 @@ const TagSearch = ({navigation, route}) => {
 
                         <Text
                           style={{
-                            fontSize: 16,
+                            fontSize: increaseFontSize(
+                              FontsValues.SEMIMEDIUM,
+                              fontSize,
+                            ),
                             fontFamily: FontsFamily.SOFIAPROMEDIUM,
                             marginTop: 5,
                             marginLeft: 5,
@@ -368,7 +404,10 @@ const TagSearch = ({navigation, route}) => {
                       </View>
                       <Text
                         style={{
-                          fontSize: 14,
+                          fontSize: increaseFontSize(
+                            FontsValues.SMALL,
+                            fontSize,
+                          ),
                           fontFamily: FontsFamily.SOFIAPRO,
                           marginTop: 3,
                           color: 'black',
@@ -377,7 +416,10 @@ const TagSearch = ({navigation, route}) => {
                       </Text>
                       <Text
                         style={{
-                          fontSize: 14,
+                          fontSize: increaseFontSize(
+                            FontsValues.SMALL,
+                            fontSize,
+                          ),
                           fontFamily: FontsFamily.SOFIAPRO,
                           marginTop: 3,
                           color: 'black',
@@ -402,7 +444,7 @@ const TagSearch = ({navigation, route}) => {
       ) : (
         <View style={TagSearchStyles.searchIsEmptyView}>
           <CustomText
-            txtStyle={TagSearchStyles.tagSearchMsg}
+            txtStyle={TagSearchStyles.tagSearchMsg(fontSize)}
             text={Strings.TAGSEARCHEMPTYMSG}
           />
         </View>

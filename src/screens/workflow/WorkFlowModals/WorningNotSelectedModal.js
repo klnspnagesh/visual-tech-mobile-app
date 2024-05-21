@@ -8,11 +8,19 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 
-import {IconNames, ModalPositions, IconSizes} from '../../../utils/Values';
+import {
+  IconNames,
+  ModalPositions,
+  IconSizes,
+  increaseIconSize,
+} from '../../../utils/Values';
 import CustomText from '../../../components/atoms/CustomText';
 import {WorningNotSelectedModalStyles} from './WorningNotSeinModalStyles';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 const WorningNotSelectedModal = ({isVisible, onClose, navigation}) => {
+  const {fontSize, iconSize} = useFontSize();
+
   return (
     <View>
       <Modal
@@ -61,7 +69,10 @@ const WorningNotSelectedModal = ({isVisible, onClose, navigation}) => {
                           </Text>
                           <Icon
                             name={'close'}
-                            size={IconSizes.VERYSMALL}
+                            size={increaseIconSize(
+                              IconSizes.VERYSMALL,
+                              iconSize,
+                            )}
                             style={WorningNotSelectedModalStyles.icon1}
                           />
                         </View>
@@ -77,7 +88,10 @@ const WorningNotSelectedModal = ({isVisible, onClose, navigation}) => {
                           </Text>
                           <Icon
                             name={IconNames.CHEVRONBACKOUTLINE}
-                            size={IconSizes.VERYSMALL}
+                            size={increaseIconSize(
+                              IconSizes.VERYSMALL,
+                              iconSize,
+                            )}
                             style={WorningNotSelectedModalStyles.icon2}
                           />
                         </View>

@@ -18,6 +18,9 @@ import {
   ModalPositions,
   JustifyContentProps,
   IconNames,
+  FontsValues,
+  increaseFontSize,
+  increaseIconSize,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import CustomText from '../../../components/atoms/CustomText';
@@ -28,10 +31,10 @@ const FilterMain = '../../../assets/Images/FilterAltFill.png';
 import {EventRegister} from 'react-native-event-listeners';
 import {updateOfflineStatus} from '../../../sqlDatabase/LocalDbComponents/WorkOrderRepository';
 import NetInfo from '@react-native-community/netinfo';
-import { TOP_TABS_NAVIGATION } from '../../../utils/constants';
-import { SubNavigation } from '../../../navigation/SubNavigation';
-import { WorkOrderUseContext } from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
-
+import {useFontSize} from '../../../components/FontSizeContext';
+import {TOP_TABS_NAVIGATION} from '../../../utils/constants';
+import {SubNavigation} from '../../../navigation/SubNavigation';
+import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 
 const WoStatusUpdateModal = ({
   modalVisible,
@@ -43,6 +46,7 @@ const WoStatusUpdateModal = ({
   handleWorkFlowHeaderModal,
   route,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
   const [openStatus, setOpenStatus] = useState(false);
   const [inProgressStatus, setInProgressStatus] = useState(false);
   const [holdStatus, setHoldStatus] = useState(false);
@@ -50,21 +54,13 @@ const WoStatusUpdateModal = ({
   const [prvStatus, setPrvStatus] = useState(status);
 
   const [internetConnection, setinternetConnection] = React.useState(true);
-  const {handleWorkFlowModalOpen,dispatch} = WorkOrderUseContext();
+  const {handleWorkFlowModalOpen, dispatch} = WorkOrderUseContext();
   const WFStatus = WorkOrderUseContext();
-
-
-
 
   NetInfo.fetch().then(state => {
     // setConnectionStatus(state.type);
     setinternetConnection(!state.isConnected);
   });
-
-
-
-
-
 
   const handleStatusChange = async (newstatus, action) => {
     let res = null;
@@ -108,12 +104,12 @@ const WoStatusUpdateModal = ({
           newstatus,
         );
 
-        if (newstatus === 'Completed' && WFStatus?.workFlowStatus === false){
-        SubNavigation({
-          to:Strings.WORKFLOW ,
-          navigation: navigation,
-        });
-        handleWorkFlowModalOpen();
+        if (newstatus === 'Completed' && WFStatus?.workFlowStatus === false) {
+          SubNavigation({
+            to: Strings.WORKFLOW,
+            navigation: navigation,
+          });
+          handleWorkFlowModalOpen();
         }
       }
 
@@ -139,24 +135,22 @@ const WoStatusUpdateModal = ({
     }
   };
 
-  useEffect(()=>{
-    const getStatus = async() =>{
+  useEffect(() => {
+    const getStatus = async () => {
       let res;
-      if (WFStatus?.workFlowStatus === true){
+      if (WFStatus?.workFlowStatus === true) {
         res = await wostatusasync(sono, 'Completed');
-        updateOfflineStatus(sono,'Completed' );
-        if (res.success){
+        updateOfflineStatus(sono, 'Completed');
+        if (res.success) {
           handleNewStatusPush(res);
           handleModal(!modalVisible);
           handleWorkFlowHeaderModal();
         }
       }
     };
-  getStatus();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  },[WFStatus?.workFlowStatus]);
-
-
+    getStatus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [WFStatus?.workFlowStatus]);
 
   return (
     <View>
@@ -173,14 +167,14 @@ const WoStatusUpdateModal = ({
                   <View style={styles.filterIconView}>
                     <View>
                       <Image
-                        style={styles.filterIcon}
+                        style={styles.filterIcon(iconSize)}
                         source={require(FilterMain)}
                         color={Colors.shadow}
                       />
                     </View>
                     <View style={styles.headerTextView}>
                       <CustomText
-                        txtStyle={styles.headertext}
+                        txtStyle={styles.headertext(fontSize)}
                         text={Strings.WORKORDERSTATUS}
                       />
                     </View>
@@ -188,7 +182,10 @@ const WoStatusUpdateModal = ({
                       <TouchableOpacity style={{}} onPress={handleModal}>
                         <Icon
                           name={IconNames.CLOSE}
-                          size={15}
+                          size={increaseIconSize(
+                            IconSizes.LITTLESMALL,
+                            iconSize,
+                          )}
                           style={styles.closeIcon}
                           color={Colors.shadow}
                         />
@@ -209,7 +206,7 @@ const WoStatusUpdateModal = ({
                       <Text>To Do</Text>
                       <Icon
                         name={!openStatus ? 'ellipse-outline' : 'ellipse'}
-                        size={IconSizes.SMALL}
+                        size={increaseIconSize(IconSizes.SMALL, iconSize)}
                         color={Colors.grey35}
                         style={styles.iconStyle}
                       />
@@ -221,7 +218,7 @@ const WoStatusUpdateModal = ({
                       <Text>In Progress</Text>
                       <Icon
                         name={!inProgressStatus ? 'ellipse-outline' : 'ellipse'}
-                        size={IconSizes.SMALL}
+                        size={increaseIconSize(IconSizes.SMALL, iconSize)}
                         color={Colors.grey35}
                         style={styles.iconStyle}
                       />
@@ -233,7 +230,7 @@ const WoStatusUpdateModal = ({
                       <Text>Hold</Text>
                       <Icon
                         name={!holdStatus ? 'ellipse-outline' : 'ellipse'}
-                        size={IconSizes.SMALL}
+                        size={increaseIconSize(IconSizes.SMALL, iconSize)}
                         color={Colors.grey35}
                         style={styles.iconStyle}
                       />
@@ -245,14 +242,13 @@ const WoStatusUpdateModal = ({
                       <Text>Completed</Text>
                       <Icon
                         name={!completedStatus ? 'ellipse-outline' : 'ellipse'}
-                        size={IconSizes.SMALL}
+                        size={increaseIconSize(IconSizes.SMALL, iconSize)}
                         color={Colors.grey35}
                         style={styles.iconStyle}
                       />
                     </View>
                   </TouchableOpacity>
                 </View>
-
 
                 <View style={styles.changeStautsTopView}>
                   <View style={styles.changeStatusmidView}>
@@ -277,7 +273,10 @@ const WoStatusUpdateModal = ({
                             <Text style={styles.cancelTxt}>Cancel</Text>
                             <Icon
                               name={IconNames.CLOSE}
-                              size={15}
+                              size={increaseIconSize(
+                                IconSizes.LITTLESMALL,
+                                iconSize,
+                              )}
                               style={styles.closebtn}
                               // color={Colors.gray4}
                             />
@@ -322,14 +321,14 @@ const styles = StyleSheet.create({
     alignItems: JustifyContentProps.CONTENTCENTER,
     backgroundColor: Colors.modalbgColor,
   },
-  headertext: {
-    fontSize: 17,
+  headertext: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     paddingHorizontal: 18,
     alignSelf: JustifyContentProps.CONTENTCENTER,
-  },
+  }),
   cancelView: {
     backgroundColor: Colors.bgColor,
     height: 40,
@@ -383,14 +382,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   headerTextView: {justifyContent: JustifyContentProps.SPACEBETWEEN},
-  filterIcon: {
+  filterIcon: iconSize => ({
     marginTop: 3,
     marginRight: 5,
     marginLeft: 40,
     resizeMode: 'contain',
-    width: 20,
-    height: 20,
-  },
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+  }),
   filterIconView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,

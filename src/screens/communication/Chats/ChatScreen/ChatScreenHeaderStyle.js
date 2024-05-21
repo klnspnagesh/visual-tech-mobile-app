@@ -1,6 +1,12 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../../utils/Colors';
-import {FontsFamily, FontsValues} from '../../../../utils/Values';
+import {
+  FontsFamily,
+  FontsValues,
+  IconSizes,
+  increaseFontSize,
+  increaseIconSize,
+} from '../../../../utils/Values';
 
 export const ChatScreenHeaderStyle = StyleSheet.create({
   mainRow: {
@@ -15,26 +21,26 @@ export const ChatScreenHeaderStyle = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  backImageStyle: {
-    width: 20,
-    height: 20,
+  backImageStyle: iconSize => ({
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
     resizeMode: 'contain',
-  },
+  }),
   middleView: {
     width: '50%',
     height: '100%',
     justifyContent: 'space-evenly',
   },
-  headerTxt: {
+  headerTxt: fontSize => ({
     color: Colors.black2,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SMALL,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: 0.14,
-  },
-  secondaryTxt: {
+  }),
+  secondaryTxt: fontSize => ({
     color: Colors.gray_7,
-    fontSize: FontsValues.VERYSMALL,
-  },
+    fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
+  }),
   rightView: {
     width: '40%',
     height: '100%',
@@ -42,7 +48,7 @@ export const ChatScreenHeaderStyle = StyleSheet.create({
     justifyContent: 'space-around',
     alignItems: 'center',
   },
-  callImageStyle: {},
-  videocamImageStyle: {},
-  ellipseImageStyle: {},
+  callImageStyle: iconSize => ({}),
+  videocamImageStyle: iconSize => ({}),
+  ellipseImageStyle: iconSize => ({}),
 });

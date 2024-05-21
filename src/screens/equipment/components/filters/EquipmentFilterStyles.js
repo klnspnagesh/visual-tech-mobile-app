@@ -6,6 +6,9 @@ import {
   alignProps,
   FlexProps,
   JustifyContentProps,
+  increaseFontSize,
+  increaseIconSize,
+  IconSizes,
 } from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
 import {Status} from '../../../../utils/constants';
@@ -19,19 +22,19 @@ export const EquipmentFilterStyles = StyleSheet.create({
     alignSelf: alignProps.SELFCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
-  txtStyle: {
+  txtStyle: fontSize => ({
     color: Colors.black3,
-    fontSize: FontsValues.SMALL,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     paddingLeft: 3,
 
     fontFamily: FontsFamily.SOFIAPROBOLD,
-  },
-  IconStyle: {
-    width: 22,
-    height: 20,
+  }),
+  IconStyle: iconSize => ({
+    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
     marginTop: 2,
     resizeMode: AttachmentDimensions.RESIZEMODE,
-  },
+  }),
   calenderIconStyle: {
     width: 18,
     height: 18,

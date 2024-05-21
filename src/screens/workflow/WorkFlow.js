@@ -11,7 +11,12 @@ import {
 import Icon from 'react-native-vector-icons/Ionicons';
 import {WorkFlowStyles} from './WorkFlowStyles';
 import Colors from '../../utils/Colors';
-import {FlexProps, IconNames, IconSizes} from '../../utils/Values';
+import {
+  FlexProps,
+  IconNames,
+  IconSizes,
+  increaseIconSize,
+} from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import ColorModal from '../workorderdetails/ColorModal';
 import CompleteWoModal from '../workflow/WorkFlowModals/CompleteWoModal';
@@ -792,13 +797,19 @@ const WorkFlow = ({
                               {areAllCompeted(it) ? (
                                 <Icon
                                   name={IconNames.CHECKMARK}
-                                  size={IconSizes.SMALL}
+                                  size={increaseIconSize(
+                                    IconSizes.SMALL,
+                                    iconSize,
+                                  )}
                                   style={WorkFlowStyles.checkMark}
                                 />
                               ) : (
                                 <Icon
                                   name={IconNames.STOP}
-                                  size={IconSizes.SMALL}
+                                  size={increaseIconSize(
+                                    IconSizes.SMALL,
+                                    iconSize,
+                                  )}
                                   color={Colors.white}
                                   style={WorkFlowStyles.checkMark}
                                 />
@@ -809,7 +820,7 @@ const WorkFlow = ({
                         <View style={{width: (WINDOWHEIGHT * 30) / 100}}>
                           <Text
                             numberOfLines={2}
-                            style={WorkFlowStyles.workflownameView}>
+                            style={WorkFlowStyles.workflownameView(fontSize)}>
                             {it.workflow_name}:
                           </Text>
                         </View>
@@ -834,7 +845,7 @@ const WorkFlow = ({
                               }>
                               <Image
                                 source={require('../../assets/Images/EditEqptimg.png')}
-                                style={WorkFlowStyles.usericon}
+                                style={WorkFlowStyles.usericon(iconSize)}
                               />
                             </TouchableOpacity>
                           ) : (
@@ -857,9 +868,10 @@ const WorkFlow = ({
                                   },
                                 })
                               }>
+                              {console.log(it, 'sfhdshfusdhf', route)}
                               <Image
                                 source={require('../../assets/Images/AddEqptimg.png')}
-                                style={WorkFlowStyles.usericon}
+                                style={WorkFlowStyles.usericon(iconSize)}
                               />
                             </TouchableOpacity>
                           )}
@@ -868,7 +880,7 @@ const WorkFlow = ({
                         {it?.isInMemoryBoard ? (
                           <Image
                             source={require('../../assets/Images/MBoardBlue.png')}
-                            style={WorkFlowStyles.usericon}
+                            style={WorkFlowStyles.usericon(iconSize)}
                           />
                         ) : (
                           <TouchableOpacity
@@ -878,7 +890,7 @@ const WorkFlow = ({
                             }}>
                             <Image
                               source={MBOARD_ICON}
-                              style={WorkFlowStyles.usericon}
+                              style={WorkFlowStyles.usericon(iconSize)}
                             />
                           </TouchableOpacity>
                         )}
@@ -924,7 +936,7 @@ const WorkFlow = ({
                             </Text>
                             <Image
                               source={require('../../assets/Images/addround.png')}
-                              style={WorkFlowStyles.tagImg}
+                              style={WorkFlowStyles.tagImg(iconSize)}
                             />
                           </View>
                         </TouchableOpacity>
@@ -959,7 +971,7 @@ const WorkFlow = ({
                             key={tagnames?.id}>
                             <Text
                               style={[
-                                WoDetailsStyles.tagnameColorStyle,
+                                WoDetailsStyles.tagnameColorStyle(fontSize),
                                 {backgroundColor: tagnames.color},
                               ]}>
                               {tagnames.name && tagnames.name.length > 8
@@ -974,7 +986,7 @@ const WorkFlow = ({
                           <TouchableOpacity onPress={() => toggleExpands(it)}>
                             <Image
                               source={require('../../assets/Images/elipsehorizontal.png')}
-                              style={WoDetailsStyles.threedots}
+                              style={WoDetailsStyles.threedots(iconSize)}
                             />
                           </TouchableOpacity>
                         )}
@@ -1001,7 +1013,9 @@ const WorkFlow = ({
                                     key={tg.id}>
                                     <Text
                                       style={[
-                                        WoDetailsStyles.tagnameColorStyle,
+                                        WoDetailsStyles.tagnameColorStyle(
+                                          fontSize,
+                                        ),
                                         {backgroundColor: tg.color},
                                       ]}>
                                       {tg.name && tg.name.length > 8
@@ -1017,7 +1031,10 @@ const WorkFlow = ({
                                   onPress={() => toggleExpands(it)}>
                                   <Icon
                                     name={Strings.CHEVRONUPOUTLINE}
-                                    size={IconSizes.MEDIUM}
+                                    size={increaseIconSize(
+                                      IconSizes.MEDIUM,
+                                      iconSize,
+                                    )}
                                     color={Colors.black2}
                                     style={WoDetailsStyles.chevronUpIcon}
                                   />
@@ -1130,9 +1147,9 @@ const WorkFlow = ({
                     <View style={WorkFlowStyles.cmpltBtnSubView}>
                       <Image
                         source={require('../../assets/Images/UnFilledDoc.png')}
-                        style={styles.UnFilledDoc}
+                        style={styles.UnFilledDoc(iconSize)}
                       />
-                      <Text style={WorkFlowStyles.dropdownStatusTxt}>
+                      <Text style={WorkFlowStyles.dropdownStatusTxt(fontSize)}>
                         {'Update Work Order Status'}
                       </Text>
                     </View>
@@ -1261,7 +1278,12 @@ const WorkFlow = ({
 export default WorkFlow;
 
 const styles = StyleSheet.create({
-  UnFilledDoc: {height: 17, width: 13, marginRight: 5, resizeMode: 'contain'},
+  UnFilledDoc: iconSize => ({
+    height: increaseIconSize(17, iconSize),
+    width: increaseIconSize(13, iconSize),
+    marginRight: 5,
+    resizeMode: 'contain',
+  }),
   addequipmentimg: {paddingRight: 10},
   addquipment: {marginTop: 2, flexDirection: 'row'},
   checkbox: {marginBottom: 4},

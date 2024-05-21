@@ -1,7 +1,9 @@
 import {WINDOWWIDTH, WINDOWHEIGHT} from './constants';
 export let FontsValues = {
   VERYSMALL: 10,
+  MINISMALL: 11,
   SEMISMALL: 12,
+  FONTSIZE13: 13,
   SMALL: 14,
   SMALLSEMI: 15,
   SEMIMEDIUM: 16,
@@ -13,7 +15,9 @@ export let FontsValues = {
   lARGE: 22,
   EXTRALARGE: 23,
   FONTSIZE24: 24,
+  SIZE25: 25,
   SEMISMALL13: 13,
+  SIZE30: 30,
 };
 
 export const increaseFontSize = (currentSize, increaseSize) => {
@@ -72,8 +76,11 @@ export const LettersSpacing = {
 
 export const IconSizes = {
   TINY: 11,
+  ICONSIZE13: 13,
   LITTLESMALL: 15,
+  ICONSIZE14: 14,
   VERYSMALL: 16,
+  SIZE17: 17,
   SEMISMALL: 18,
   SMALL: 20,
   SMALL2: 14,
@@ -86,8 +93,12 @@ export const IconSizes = {
   MEDIUMSMALLLARGE: 33,
   EXTRALARGE: 60,
   SIZE40: 40,
+  SIZE38: 38,
   SIZE30: 30,
   ICONFIGMA: 24,
+  SIZE48: 48,
+  SIZE50: 50,
+  SIZE45: 45,
 };
 
 export const increaseIconSize = (currentSize, increaseSize) => {

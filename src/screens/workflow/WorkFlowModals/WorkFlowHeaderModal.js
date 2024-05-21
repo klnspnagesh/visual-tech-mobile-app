@@ -15,6 +15,9 @@ import {
   AttachmentDimensions,
   FontsFamily,
   FontWeight,
+  increaseIconSize,
+  FontsValues,
+  increaseFontSize,
 } from '../../../utils/Values';
 import {ToggleSwitchStyles} from '../ToggleSwitchStyles';
 import AddWorkFlowModal from './AddWorkFlowModal';
@@ -27,6 +30,7 @@ import {EventRegister} from 'react-native-event-listeners';
 import {saveUserInLocalStorageAsync} from '../../../services/LocalStorage';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
+import {useFontSize} from '../../../components/FontSizeContext';
 const GlobalSearchIcon = '../../../assets/Images/GlobalSearch.png';
 
 const WorkFlowHeaderModal = ({
@@ -40,6 +44,7 @@ const WorkFlowHeaderModal = ({
   EsLintIssues,
   title,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
   const JobStatusValue = status;
   const item = {
     id: route?.sono,
@@ -107,13 +112,14 @@ const WorkFlowHeaderModal = ({
                         source={require('../../../assets/Images/update.png')}
                         style={styles.updateStatusImg(
                           JobStatusValue === Status.COMPLETED,
+                          iconSize,
                         )}
                       />
                       <Text
                         style={
                           JobStatusValue === Status.COMPLETED
-                            ? ToggleSwitchStyles.sharetxtNext
-                            : ToggleSwitchStyles.sharetxt
+                            ? ToggleSwitchStyles.sharetxtNext(fontSize)
+                            : ToggleSwitchStyles.sharetxt(fontSize)
                         }>
                         Update Status
                       </Text>
@@ -131,10 +137,10 @@ const WorkFlowHeaderModal = ({
                     onPress={() => handleShowInst()}>
                     <CustomIcon
                       imageUrl={require('../../../assets/Images/toggle-inst.png')}
-                      imageStyle={styles.toggleInstImg}
+                      imageStyle={styles.toggleInstImg(iconSize)}
                     />
 
-                    <Text style={styles.toggleInstTxt}>
+                    <Text style={styles.toggleInstTxt(fontSize)}>
                       {enableInstructions
                         ? 'Enable Instructions'
                         : 'Disable Instructions'}
@@ -152,9 +158,9 @@ const WorkFlowHeaderModal = ({
                     onPress={() => handleShowOpenSteps()}>
                     <CustomIcon
                       imageUrl={require('../../../assets/Images/show-steps.png')}
-                      imageStyle={styles.showOpenStepsImg}
+                      imageStyle={styles.showOpenStepsImg(iconSize)}
                     />
-                    <Text style={styles.showOpenStepsTxt}>
+                    <Text style={styles.showOpenStepsTxt(fontSize)}>
                       {!showOpenSteps ? 'Show Open Steps' : 'Show All Steps'}
                     </Text>
                   </TouchableOpacity>
@@ -164,11 +170,11 @@ const WorkFlowHeaderModal = ({
                   <View style={ToggleSwitchStyles.headerModal}>
                     <Icon
                       name={'share-social'}
-                      size={IconSizes.SEMISMALL}
+                      size={increaseIconSize(IconSizes.SEMISMALL, iconSize)}
                       style={ToggleSwitchStyles.woheadericon}
                     />
 
-                    <Text style={styles.shareText}>Share</Text>
+                    <Text style={styles.shareText(fontSize)}>Share</Text>
                   </View>
                 </TouchableOpacity>
 
@@ -184,9 +190,11 @@ const WorkFlowHeaderModal = ({
                   <View style={ToggleSwitchStyles.headerModal}>
                     <CustomIcon
                       imageUrl={require(GlobalSearchIcon)}
-                      imageStyle={styles.globalSearchIcon}
+                      imageStyle={styles.globalSearchIcon(iconSize)}
                     />
-                    <Text style={ToggleSwitchStyles.sharetxt}>Search</Text>
+                    <Text style={ToggleSwitchStyles.sharetxt(fontSize)}>
+                      Search
+                    </Text>
                   </View>
                 </TouchableOpacity>
               </View>
@@ -216,54 +224,54 @@ const WorkFlowHeaderModal = ({
 export default WorkFlowHeaderModal;
 
 const styles = StyleSheet.create({
-  globalSearchIcon: {
+  globalSearchIcon: iconSize => ({
     marginTop: 2,
     marginLeft: 5,
-    width: 18,
-    height: 18,
+    width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+    height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
     resizeMode: AttachmentDimensions.RESIZEMODE,
-  },
-  shareText: {
+  }),
+  shareText: fontSize => ({
     // marginTop: 10,
-    fontSize: 14,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     marginLeft: 7,
     fontFamily: FontsFamily.SOFIAPRO,
     fontWeight: FontWeight.BOLD,
     letterSpacing: 0.5,
-  },
-  showOpenStepsTxt: {
+  }),
+  showOpenStepsTxt: fontSize => ({
     // marginTop: 10,
-    fontSize: 14,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     marginLeft: 7,
     fontFamily: FontsFamily.SOFIAPRO,
     fontWeight: FontWeight.BOLD,
     letterSpacing: 0.5,
-  },
-  showOpenStepsImg: {
+  }),
+  showOpenStepsImg: iconSize => ({
     // marginTop: 10,
     marginLeft: 4,
-    width: 18,
-    height: 18,
+    width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+    height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
     resizeMode: AttachmentDimensions.RESIZEMODE,
-  },
-  toggleInstTxt: {
+  }),
+  toggleInstTxt: fontSize => ({
     // marginTop: 10,
-    fontSize: 14,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     marginLeft: 7,
     fontFamily: FontsFamily.SOFIAPRO,
     fontWeight: FontWeight.BOLD,
     letterSpacing: 0.5,
-  },
-  toggleInstImg: {
+  }),
+  toggleInstImg: iconSize => ({
     // marginTop: 10,
     marginLeft: 5,
     resizeMode: AttachmentDimensions.RESIZEMODE,
-  },
-  updateStatusImg: val => ({
+  }),
+  updateStatusImg: (val, iconSize) => ({
     // marginTop: 10,
     marginLeft: 3,
-    width: 20,
-    height: 20,
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
     resizeMode: AttachmentDimensions.RESIZEMODE,
     tintColor: val && Colors.G979797,
   }),

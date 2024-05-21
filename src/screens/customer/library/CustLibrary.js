@@ -36,8 +36,11 @@ import {SubNavigation} from '../../../navigation/SubNavigation';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import RNFetchBlob from 'rn-fetch-blob';
 import WorkOrderSkeleton from '../../../components/organisms/WorkOrderSkeleton';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 const CustLibrary = ({route, navigation, data}) => {
+  const {fontSize, iconSize} = useFontSize();
+
   const [GalleryExpanded, setGalleryExpanded] = React.useState(true);
   const [dExpanded, setdExpanded] = React.useState(true);
   const [base64Image, setBase64Image] = React.useState(null);
@@ -209,9 +212,9 @@ const CustLibrary = ({route, navigation, data}) => {
                   <Image
                     resizeMode="contain"
                     source={require('../../../assets/Images/GalleryLib.png')}
-                    style={CustLibraryStyles.forwardIcon}
+                    style={CustLibraryStyles.forwardIcon(iconSize)}
                   />
-                  <Text style={CustLibraryStyles.typeText}>
+                  <Text style={CustLibraryStyles.typeText(fontSize)}>
                     {Strings.GALLERY}
                   </Text>
                 </View>
@@ -247,7 +250,9 @@ const CustLibrary = ({route, navigation, data}) => {
                                       ? `file://${attachment?.file_path}`
                                       : attachment?.file_path,
                                   }}
-                                  style={Workorderstyles.mediaImageStyle}
+                                  style={Workorderstyles.mediaImageStyle(
+                                    iconSize,
+                                  )}
                                 />
                               </View>
                             )}
@@ -357,9 +362,9 @@ const CustLibrary = ({route, navigation, data}) => {
                 <View style={CustLibraryStyles.iconTxt}>
                   <Image
                     source={require('../../../assets/Images/DocumentLib.png')}
-                    style={CustLibraryStyles.forwardIcon}
+                    style={CustLibraryStyles.forwardIcon(iconSize)}
                   />
-                  <Text style={CustLibraryStyles.typeText}>
+                  <Text style={CustLibraryStyles.typeText(fontSize)}>
                     {Strings.DOCUMENTS}
                   </Text>
                 </View>
@@ -384,7 +389,7 @@ const CustLibrary = ({route, navigation, data}) => {
                             <Image
                               key={docAttachItem.id}
                               source={require('../../../assets/Images/pdfIcon.png')}
-                              style={Workorderstyles.mediaImageStyle}
+                              style={Workorderstyles.mediaImageStyle(iconSize)}
                             />
                           </TouchableOpacity>
                         )}

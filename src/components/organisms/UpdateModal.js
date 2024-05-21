@@ -10,16 +10,19 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import CustomText from '../atoms/CustomText';
 import Colors from '../../utils/Colors';
 import {
-    FontsFamily,
-    FontsValues,
-    IconSizes,
-  } from '../../utils/Values';
-  import {WINDOWHEIGHT } from '../../utils/constants';
-  import { UpdateAppModal } from '../../utils/Values';
-
-
+  FontsFamily,
+  FontsValues,
+  IconSizes,
+  increaseFontSize,
+  increaseIconSize,
+} from '../../utils/Values';
+import {WINDOWHEIGHT} from '../../utils/constants';
+import {UpdateAppModal} from '../../utils/Values';
+import {useFontSize} from '../FontSizeContext';
 
 const UpdateModal = ({handleUpdateModal, handleModal}) => {
+  const {fontSize, iconSize} = useFontSize();
+
   return (
     <View>
       <Modal animationType="slide" transparent={true} visible={handleModal}>
@@ -31,7 +34,7 @@ const UpdateModal = ({handleUpdateModal, handleModal}) => {
                   <View style={styles.iconTxtView}>
                     <View style={styles.txtView}>
                       <CustomText
-                        txtStyle={styles.updatetxt}
+                        txtStyle={styles.updatetxt(fontSize)}
                         text="Update App"
                       />
                     </View>
@@ -39,7 +42,7 @@ const UpdateModal = ({handleUpdateModal, handleModal}) => {
                     <View style={styles.iconViewupdate}>
                       <Icon
                         name="close"
-                        size={14}
+                        size={increaseIconSize(IconSizes.ICONSIZE14, iconSize)}
                         color={'black'}
                         onPress={handleUpdateModal}
                         style={styles.iconNewView}
@@ -49,7 +52,7 @@ const UpdateModal = ({handleUpdateModal, handleModal}) => {
                   <View style={styles.tickView}>
                     <Icon
                       name="checkmark-done-outline"
-                      size={IconSizes.EXTRALARGE}
+                      size={increaseIconSize(IconSizes.EXTRALARGE, iconSize)}
                       color={Colors.shadow}
                     />
                   </View>
@@ -79,15 +82,22 @@ const styles = StyleSheet.create({
     width: UpdateAppModal.WIDTH,
   },
   iconView: {marginTop: 13, marginRight: 10},
-  iconViewupdate: {marginTop: 13, marginRight: 10,backgroundColor:'#d2d6d3',height:20,width:20,borderRadius:10},
+  iconViewupdate: {
+    marginTop: 13,
+    marginRight: 10,
+    backgroundColor: '#d2d6d3',
+    height: 20,
+    width: 20,
+    borderRadius: 10,
+  },
   tickView: {alignSelf: 'center', justifyContent: 'center'},
-  updatetxt: {
-    fontSize: FontsValues.SEMILARGE,
+  updatetxt: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
     color: Colors.shadow,
     marginTop: 10,
-    marginHorizontal:5,
+    marginHorizontal: 5,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-  },
+  }),
   txtView: {paddingHorizontal: '30%'},
   iconTxtView: {
     flex: 1,
@@ -96,5 +106,5 @@ const styles = StyleSheet.create({
   modalHeight: {
     height: (WINDOWHEIGHT * 20) / 100,
   },
-  iconNewView: {justifyContent:'center',alignSelf:'center',marginTop:2},
+  iconNewView: {justifyContent: 'center', alignSelf: 'center', marginTop: 2},
 });

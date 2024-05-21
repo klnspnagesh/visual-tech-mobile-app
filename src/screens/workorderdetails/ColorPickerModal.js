@@ -17,13 +17,15 @@ import {
   FlexProps,
   ModalPositions,
   SearchDimensions,
+  increaseFontSize,
 } from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
 import CustomButton from '../../components/atoms/CustomButton';
 import {Varaitions, WINDOWWIDTH} from '../../utils/constants';
 import {BitMapColorPicker as ColorPicker} from 'react-native-bitmap-color-picker';
-import { HandleModeChange } from '../../utils/OrientationChange';
+import {HandleModeChange} from '../../utils/OrientationChange';
+import {useFontSize} from '../../components/FontSizeContext';
 
 const ColorPickerModal = ({
   handlecolorModal,
@@ -31,6 +33,7 @@ const ColorPickerModal = ({
   navigation,
   onColorChange,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
   const [oldColor, setOldColor] = React.useState(Colors.gray_7);
   const colorPickerRef = React.useRef(null);
   let orientation = HandleModeChange();
@@ -38,8 +41,8 @@ const ColorPickerModal = ({
   const changeColor = (colorRgb, resType) => {
     if (resType === Strings.END) {
       colorRgb = colorRgb === Colors.FEFEFE ? Colors.gray_7 : colorRgb;
-        setOldColor(colorRgb);
-        onColorChange(colorRgb);
+      setOldColor(colorRgb);
+      onColorChange(colorRgb);
     }
   };
 
@@ -76,9 +79,9 @@ const ColorPickerModal = ({
 
                     <View style={styles.loginInputBox}>
                       <CustomTextInput
-                        style={styles.customTIPswdstyle}
+                        style={styles.customTIPswdstyle(fontSize)}
                         placeholder={oldColor}
-                        inputStyle={styles.inputStyle}
+                        inputStyle={styles.inputStyle(fontSize)}
                         value={Strings.HEX + oldColor}
                         onChangeText={text => {}}
                         editable={false}
@@ -89,13 +92,13 @@ const ColorPickerModal = ({
                     <CustomButton
                       btnStyle={styles.customButton}
                       text={Strings.SAVE}
-                      textStyle={styles.buttonText}
+                      textStyle={styles.buttonText(fontSize)}
                       onClick={handleSaveColor}
                     />
                     <CustomButton
                       btnStyle={styles.customButton2}
                       text={Strings.CANCEL}
-                      textStyle={styles.buttonText2}
+                      textStyle={styles.buttonText2(fontSize)}
                       onClick={handleCancelColor}
                     />
                   </View>
@@ -124,7 +127,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: paddingValues.PADDING_10,
     textAlign: alignProps.ITEMSCENTER,
   },
-  pswdmodalView:(orientation)=>({
+  pswdmodalView: orientation => ({
     margin: 20,
     marginTop: orientation === Varaitions.LANDSCAPE ? 0 : 300,
     backgroundColor: Colors.white,
@@ -168,20 +171,20 @@ const styles = StyleSheet.create({
     borderColor: Colors.black3,
     borderWidth: 1,
   },
-  buttonText: {
-    fontSize: FontsValues.SEMISMALL,
+  buttonText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.white,
     letterSpacing: LettersSpacing.EMWIDER,
     textTransform: alignProps.UPPERCASE,
-  },
-  buttonText2: {
-    fontSize: FontsValues.SEMISMALL,
+  }),
+  buttonText2: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
     letterSpacing: LettersSpacing.EMWIDER,
     textTransform: alignProps.UPPERCASE,
-  },
+  }),
   tagNameView: {paddingHorizontal: paddingValues.PADDING_8},
   tagNameTxt: {fontFamily: FontsFamily.SOFIAPROMEDIUM},
   txtinpt: {
@@ -208,24 +211,24 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginBottom: 5,
   },
-  customTIPswdstyle: {
+  customTIPswdstyle: fontSize => ({
     height: 35,
     backgroundColor: Colors.customTxInpt,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
-    fontSize: FontsValues.SEMILARGE,
+    fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
     paddingHorizontal: paddingValues.PADDING_2,
     marginTop: 5,
     borderBottomColor: Colors.inptContainerColor,
-  },
-  inputStyle: {
+  }),
+  inputStyle: fontSize => ({
     paddingVertical: 0,
     paddingHorizontal: 0,
     color: Colors.gray_7,
-    fontSize: FontsValues.SMALLSEMI,
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     marginBottom: 5,
-  },
+  }),
   inputStyle2: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,

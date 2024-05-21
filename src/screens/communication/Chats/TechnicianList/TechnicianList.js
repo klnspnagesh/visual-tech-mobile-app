@@ -1,6 +1,7 @@
 import {View, Text, FlatList, Image, TouchableOpacity} from 'react-native';
 import React from 'react';
 import {TechnicianListStyles} from './TechnicianListStyles';
+import {useFontSize} from '../../../../components/FontSizeContext';
 
 const ADD_BUTTON = require('../../../../assets/Images/AddMain.png');
 const AVATAR = require('../../../../assets/Images/UserCircle.png');
@@ -13,16 +14,18 @@ const TechnicianList = ({
   onClickGroups,
   addTechnicianFun,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
+
   return (
     <View style={TechnicianListStyles.container}>
       <View style={TechnicianListStyles.headerStyle}>
         <Text
-          style={TechnicianListStyles.cantactTextStyle(cantacts)}
+          style={TechnicianListStyles.cantactTextStyle(cantacts, fontSize)}
           onPress={onClickCantacts}>
           Cantacts
         </Text>
         <Text
-          style={TechnicianListStyles.groupsTextStyle(groups)}
+          style={TechnicianListStyles.groupsTextStyle(groups, fontSize)}
           onPress={onClickGroups}>
           Groups
         </Text>
@@ -35,18 +38,18 @@ const TechnicianList = ({
               <View style={TechnicianListStyles.avatarView}>
                 <Image
                   source={AVATAR}
-                  style={TechnicianListStyles.avatarStyle}
+                  style={TechnicianListStyles.avatarStyle(iconSize)}
                 />
               </View>
               <View style={TechnicianListStyles.contentView}>
                 <View style={TechnicianListStyles.secondView}>
-                  <Text style={TechnicianListStyles.nameStyle}>
+                  <Text style={TechnicianListStyles.nameStyle(fontSize)}>
                     {item.name}
                   </Text>
                   <TouchableOpacity onPress={() => addTechnicianFun(item)}>
                     <Image
                       source={ADD_BUTTON}
-                      style={TechnicianListStyles.addButton}
+                      style={TechnicianListStyles.addButton(iconSize)}
                     />
                   </TouchableOpacity>
                 </View>

@@ -20,7 +20,9 @@ import EquipmentFilters from './components/filters/EquipmentFilters';
 import {useFocusEffect} from '@react-navigation/native';
 import TagModal from '../workorderdetails/TagModal';
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
+import {useFontSize} from '../../components/FontSizeContext';
 const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
+  const {fontSize, iconSize} = useFontSize();
   const woId = route?.params?.custId
     ? route?.params.woId
     : route?.params?.wonum;
@@ -222,7 +224,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
                     <View style={EquipmentStyles.bottomStyle} />
                   </ScrollView>
                 ) : (
-                  <Text style={EquipmentStyles.noeqptTxt}>
+                  <Text style={EquipmentStyles.noeqptTxt(fontSize)}>
                     {Strings.NOEQUIPMENTS}
                   </Text>
                 )}
@@ -252,7 +254,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
                     <View style={EquipmentStyles.bottomStyle} />
                   </ScrollView>
                 ) : (
-                  <Text style={EquipmentStyles.noeqptTxt}>
+                  <Text style={EquipmentStyles.noeqptTxt(fontSize)}>
                     {Strings.NOEQUIPMENTS}
                   </Text>
                 )}

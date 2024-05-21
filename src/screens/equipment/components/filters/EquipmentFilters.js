@@ -3,6 +3,7 @@ import React from 'react';
 import CustomButton from '../../../../components/atoms/CustomButton';
 import {EquipmentFilterStyles} from './EquipmentFilterStyles';
 import {EquipmentFilters_values} from '../../../../utils/constants';
+import {useFontSize} from '../../../../components/FontSizeContext';
 
 const FilterImg = '../../../../assets/Images/FilterStatus.jpg';
 
@@ -11,6 +12,7 @@ const EquipmentFilters = ({
   handleWODatefilter,
   handleStatusFilter,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
   const [serNobool, setSerNoBool] = React.useState(false);
   const handleWONfilter = bool => {
     handleWOnumberfilter(!bool);
@@ -29,26 +31,26 @@ const EquipmentFilters = ({
       <CustomButton
         btnStyle={EquipmentFilterStyles.filterViewWono}
         text={EquipmentFilters_values.Equipment_Id}
-        textStyle={EquipmentFilterStyles.txtStyle}
+        textStyle={EquipmentFilterStyles.txtStyle(fontSize)}
         // onClick={() => handleWONfilter(serNobool)}
         imageUrl={require(FilterImg)}
-        imageStyle={EquipmentFilterStyles.IconStyle}
+        imageStyle={EquipmentFilterStyles.IconStyle(iconSize)}
       />
       <CustomButton
         btnStyle={EquipmentFilterStyles.filterViewWono}
         text={EquipmentFilters_values.Equipment_Type}
-        textStyle={EquipmentFilterStyles.txtStyle}
+        textStyle={EquipmentFilterStyles.txtStyle(fontSize)}
         // onClick={() => handleEqTypeFilter(serNobool)}
         imageUrl={require(FilterImg)}
-        imageStyle={EquipmentFilterStyles.IconStyle}
+        imageStyle={EquipmentFilterStyles.IconStyle(iconSize)}
       />
       <CustomButton
         btnStyle={EquipmentFilterStyles.filterViewWono}
         text={EquipmentFilters_values.Modal}
-        textStyle={EquipmentFilterStyles.txtStyle}
+        textStyle={EquipmentFilterStyles.txtStyle(fontSize)}
         // onClick={() => handleModelfilter(serNobool)}
         imageUrl={require(FilterImg)}
-        imageStyle={EquipmentFilterStyles.IconStyle}
+        imageStyle={EquipmentFilterStyles.IconStyle(iconSize)}
       />
     </View>
   );

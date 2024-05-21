@@ -160,7 +160,7 @@ const CustSettings = ({route, navigation, data}) => {
                     </View>
 
                     <View>
-                      <Text style={styles.dateView}>
+                      <Text style={styles.dateView(fontSize)}>
                         {moment(item.created_date).format(
                           'h:mm A [on] MM/DD/YY',
                         )}
@@ -242,9 +242,9 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     marginRight: 5,
   },
-  dateView: {
-    fontSize: 12,
+  dateView: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     marginTop: 2,
-  },
+  }),
 });

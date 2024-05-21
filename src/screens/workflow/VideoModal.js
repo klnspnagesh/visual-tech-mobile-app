@@ -1,10 +1,17 @@
 import React from 'react';
 import {View, Modal, Text, StyleSheet, Pressable} from 'react-native';
 
-import {ModalPositions} from '../../utils/Values';
+import {
+  FontsValues,
+  IconSizes,
+  ModalPositions,
+  increaseFontSize,
+  increaseIconSize,
+} from '../../utils/Values';
 import {RNCamera} from 'react-native-camera';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../utils/Strings';
+import {useFontSize} from '../../components/FontSizeContext';
 
 const VideoModal = ({
   handleVideoModal,
@@ -15,6 +22,7 @@ const VideoModal = ({
   cameraFlip,
 }) => {
   const camera = React.useRef(null);
+  const {fontSize, iconSize} = useFontSize();
 
   // eslint-disable-next-line react/no-unstable-nested-components
   const RenderCam = () => {
@@ -59,7 +67,7 @@ const VideoModal = ({
           <View style={styles.flipView}>
             <Icon
               name="sync"
-              size={30}
+              size={increaseIconSize(IconSizes.SIZE30, iconSize)}
               onPress={switchCameraFun}
               color={'#fff'}
             />
@@ -76,7 +84,7 @@ const VideoModal = ({
                 marginBottom: 30,
                 borderRadius: 4,
               }}>
-              <Text style={styles.RecTxtView}>Record</Text>
+              <Text style={styles.RecTxtView(fontSize)}>Record</Text>
             </Pressable>
 
             <Pressable
@@ -90,7 +98,7 @@ const VideoModal = ({
                 justifyContent: 'center',
                 marginBottom: 30,
               }}>
-              <Text style={styles.RecTxtView}>Cancel</Text>
+              <Text style={styles.RecTxtView(fontSize)}>Cancel</Text>
             </Pressable>
           </View>
         </View>
@@ -120,12 +128,12 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     flex: 0.95,
   },
-  RecTxtView: {
+  RecTxtView: fontSize => ({
     fontWeight: 'bold',
-    fontSize: 16,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     color: 'white',
     letterSpacing: 0.5,
-  },
+  }),
   flipView: {
     alignItems: 'center',
     alignSelf: 'flex-end',

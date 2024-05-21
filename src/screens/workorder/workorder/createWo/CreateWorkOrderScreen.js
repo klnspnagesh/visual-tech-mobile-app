@@ -13,10 +13,12 @@ import {
   FlexProps,
   FontsFamily,
   FontsValues,
+  IconSizes,
   JustifyContentProps,
   LettersSpacing,
   alignProps,
   increaseFontSize,
+  increaseIconSize,
 } from '../../../../utils/Values';
 const EMAIL_ICON = require('../../../../assets/Images/Backimg.png');
 import {SubNavigation} from '../../../../navigation/SubNavigation';
@@ -93,7 +95,7 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
               }}>
               <Image
                 source={EMAIL_ICON}
-                style={{height: 20, width: 20, marginTop: 4}}
+                style={styles.emailIconStyle(iconSize)}
               />
             </View>
           </TouchableOpacity>
@@ -120,7 +122,10 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
           }}>
           <View style={styles.createView(orientation)}>
             <View style={styles.innerView}>
-              <Icon name={'add'} size={20} />
+              <Icon
+                name={'add'}
+                size={increaseIconSize(IconSizes.SMALL, iconSize)}
+              />
               <Text style={styles.wobtn(fontSize)}>{Strings.CREATENEWWO}</Text>
             </View>
           </View>
@@ -206,6 +211,10 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
 export default CreateWorkOrderScreen;
 
 const styles = StyleSheet.create({
+  emailIconStyle: iconSize => ({
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+  }),
   mainView: {
     flexDirection: FlexProps.DIRECTIONROW,
     // justifyContent: 'center',

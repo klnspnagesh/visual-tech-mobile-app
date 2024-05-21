@@ -28,6 +28,8 @@ import {
   FontsValues,
   IconNames,
   IconSizes,
+  increaseFontSize,
+  increaseIconSize,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import CustomText from '../../components/atoms/CustomText';
@@ -42,6 +44,7 @@ import {
   findAndRemoveIfExists,
   findByRecordeRcentViewExists,
 } from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
+import {useFontSize} from '../../components/FontSizeContext';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 
 const MemoryBoardModalPreview = ({
@@ -54,6 +57,7 @@ const MemoryBoardModalPreview = ({
   preview,
   removeItem,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
   const [description, setDescription] = React.useState('');
   const [descriptionError, setDescriptionError] = React.useState(false);
 
@@ -95,19 +99,15 @@ const MemoryBoardModalPreview = ({
                 <View style={styles.settingstxtView}>
                   <View style={{flexDirection: 'row'}}>
                     <CustomText
-                      txtStyle={styles.headertext}
+                      txtStyle={styles.headertext(fontSize)}
                       text={preview?.label}
                     />
-                    {/* <CustomText
-                      txtStyle={styles.headertextno}
-                      text={preview?.reference_id}
-                    /> */}
                   </View>
 
                   <TouchableOpacity onPress={ModalVisible}>
                     <CustomIcon
                       imageUrl={CloseImg}
-                      imageStyle={styles.closeImg}
+                      imageStyle={styles.closeImg(iconSize)}
                     />
                   </TouchableOpacity>
                 </View>
@@ -117,7 +117,7 @@ const MemoryBoardModalPreview = ({
                     style={{
                       marginRight: 10,
                       fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                      fontSize: FontsValues.SMALL,
+                      fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
                       letterSpacing: LettersSpacing.NORMAL,
                       color: Colors.Icon_black,
                     }}>
@@ -147,8 +147,8 @@ const MemoryBoardModalPreview = ({
                     <View style={{flexDirection: 'row'}}>
                       <Image
                         style={{
-                          height: 16,
-                          width: 16,
+                          height: increaseIconSize(16, iconSize),
+                          width: increaseIconSize(16, iconSize),
                           marginTop: 1,
                           marginRight: 3,
                         }}
@@ -156,7 +156,10 @@ const MemoryBoardModalPreview = ({
                       />
                       <Text
                         style={{
-                          fontSize: FontsValues.SEMISMALL13,
+                          fontSize: increaseFontSize(
+                            FontsValues.SEMISMALL13,
+                            fontSize,
+                          ),
                           fontFamily: FontsFamily.SOFIAPRO,
                           color: Colors.black3,
                         }}>
@@ -175,12 +178,15 @@ const MemoryBoardModalPreview = ({
                         <Icon
                           name={'close'}
                           color={Colors.INBLACK}
-                          size={IconSizes.VERYSMALL}
+                          size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
                           style={styles.IconStyle}
                         />
                         <Text
                           style={{
-                            fontSize: FontsValues.SEMISMALL13,
+                            fontSize: increaseFontSize(
+                              FontsValues.SEMISMALL13,
+                              fontSize,
+                            ),
                             fontFamily: FontsFamily.SOFIAPRO,
                             color: Colors.black3,
                           }}>
@@ -210,8 +216,8 @@ const MemoryBoardModalPreview = ({
                       <View style={{flexDirection: 'row'}}>
                         <Image
                           style={{
-                            height: 16,
-                            width: 16,
+                            height: increaseIconSize(16, iconSize),
+                            width: increaseIconSize(16, iconSize),
                             marginTop: 1,
                             marginRight: 3,
                           }}
@@ -219,7 +225,10 @@ const MemoryBoardModalPreview = ({
                         />
                         <Text
                           style={{
-                            fontSize: FontsValues.SEMISMALL13,
+                            fontSize: increaseFontSize(
+                              FontsValues.SEMISMALL13,
+                              fontSize,
+                            ),
                             fontFamily: FontsFamily.SOFIAPRO,
                             color: Colors.black3,
                           }}>
@@ -248,28 +257,12 @@ const styles = StyleSheet.create({
   errorBorder: {
     borderColor: 'red',
   },
-  inputStyle: {
-    flex: 1,
-    height: '100%',
-    padding: 8,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.SMALL,
-    letterSpacing: LettersSpacing.NORMAL,
-    color: Colors.Icon_black,
-  },
-  headertext: {
-    fontSize: 17,
+  headertext: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-  },
-  headertextno: {
-    fontSize: 17,
-    paddingHorizontal: 10,
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    color: Colors.black3,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-  },
+  }),
   settingstxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
@@ -302,7 +295,11 @@ const styles = StyleSheet.create({
     height: '70%', // Set the height of the container View
   },
 
-  closeImg: {height: 20, width: 20, marginLeft: 5},
+  closeImg: iconSize => ({
+    height: increaseIconSize(20, iconSize),
+    width: increaseIconSize(20, iconSize),
+    marginLeft: 5,
+  }),
   btnsView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEAROUND,

@@ -20,6 +20,7 @@ import {
   FlexProps,
   ModalPositions,
   SearchDimensions,
+  increaseFontSize,
 } from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import CustomText from '../../components/atoms/CustomText';
@@ -31,6 +32,7 @@ import {addNewTag} from '../../services/WorkOrderService';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import LoginStyles from '../../screens/login/LoginStyles';
 import inserttaglistFn from '../../sqlDatabase/LocalDbComponents/DbTags';
+import {useFontSize} from '../../components/FontSizeContext';
 
 const ColorModal = ({
   handlecolorModal,
@@ -44,6 +46,7 @@ const ColorModal = ({
   workorderworkflowId,
   onNewTagPushWorkFlow,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
   const [ColorPickerModalVisible, setColorPickerModalVisible] =
     React.useState(false);
   const [oldColor, setOldColor] = React.useState(Colors.gray_7);
@@ -94,7 +97,7 @@ const ColorModal = ({
         let item = [];
 
         item.unshift({
-          work_order_id: parseInt(serviceId),
+          work_order_id: Number(serviceId),
           workflow_id: res?.data?.tag?.workflow_id,
           tag_data: title,
           color: oldColor,
@@ -180,17 +183,19 @@ const ColorModal = ({
                     justifyContent: JustifyContentProps.SPACEBETWEEN,
                   }}>
                   <CustomText
-                    txtStyle={styles.headertext}
+                    txtStyle={styles.headertext(fontSize)}
                     text={Strings.TEXTTAG}
                   />
                   <CustomText
-                    txtStyle={styles.headertext}
+                    txtStyle={styles.headertext(fontSize)}
                     text={`#${serviceId}`}
                   />
                 </View>
                 <View style={styles.viewTxt}>
                   <View style={styles.tagNameView}>
-                    <Text style={styles.tagNameTxt}>{Strings.TAGNAME}</Text>
+                    <Text style={styles.tagNameTxt(fontSize)}>
+                      {Strings.TAGNAME}
+                    </Text>
                   </View>
                   {isvalid &&
                     (title.length > 0 ? (
@@ -198,16 +203,16 @@ const ColorModal = ({
                     ) : (
                       <View style={styles.inputViewStyle}>
                         <CustomText
-                          txtStyle={LoginStyles.errorText}
+                          txtStyle={styles.errorText(fontSize)}
                           text={errTxt}
                         />
                       </View>
                     ))}
                   <View style={styles.loginInputBox}>
                     <CustomTextInput
-                      style={styles.customTIPswdstyle}
+                      style={styles.customTIPswdstyle(fontSize)}
                       placeholder={Strings.TAGNAMEPLACEHOLDER}
-                      inputStyle={styles.inputStyle}
+                      inputStyle={styles.inputStyle(fontSize)}
                       value={title}
                       onChangeText={text => {
                         setTitle(text);
@@ -216,7 +221,7 @@ const ColorModal = ({
                     />
                   </View>
                   {/* <View style={styles.tagNameView}>
-                    <Text style={styles.tagNameTxt}>{Strings.TAGCOLOR}</Text>
+                    <Text style={styles.tagNameTxt(fontSize)}>{Strings.TAGCOLOR}</Text>
                   </View>
                   <TouchableOpacity
                     onPress={() => setColorPickerModalVisible(true)}>
@@ -238,13 +243,13 @@ const ColorModal = ({
                     <CustomButton
                       btnStyle={styles.customButton}
                       text={Strings.SAVE}
-                      textStyle={styles.buttonText}
+                      textStyle={styles.buttonText(fontSize)}
                       onClick={handleSaveColor}
                     />
                     <CustomButton
                       btnStyle={styles.customButton2}
                       text={Strings.CANCEL}
-                      textStyle={styles.buttonText2}
+                      textStyle={styles.buttonText2(fontSize)}
                       onClick={handleCancelColor}
                     />
                   </View>
@@ -271,15 +276,21 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.modalbgColor,
   },
-  headertext: {
-    fontSize: FontsValues.SEMIMEDIUM,
+  errorText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    color: Colors.red2,
+    letterSpacing: LettersSpacing.NORMAL,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+  }),
+  headertext: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     letterSpacing: LettersSpacing.EMSMALLWide,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
     paddingTop: 10,
     paddingHorizontal: 10,
     textAlign: alignProps.ITEMSCENTER,
-  },
+  }),
   pswdmodalView: {
     // flex: 2,
     // marginTop: (WINDOWHEIGHT * 10.3) / 100,
@@ -328,22 +339,22 @@ const styles = StyleSheet.create({
     borderColor: Colors.black3,
     borderWidth: 1,
   },
-  buttonText: {
-    fontSize: FontsValues.SEMISMALL,
+  buttonText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.white,
     letterSpacing: LettersSpacing.EMWIDER,
     textTransform: alignProps.UPPERCASE,
-  },
-  buttonText2: {
-    fontSize: FontsValues.SEMISMALL,
+  }),
+  buttonText2: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
     letterSpacing: LettersSpacing.EMWIDER,
     textTransform: alignProps.UPPERCASE,
-  },
+  }),
   tagNameView: {paddingHorizontal: 8},
-  tagNameTxt: {fontFamily: FontsFamily.SOFIAPROMEDIUM},
+  tagNameTxt: fontSize => ({fontFamily: FontsFamily.SOFIAPROMEDIUM}),
   txtinpt: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
@@ -369,24 +380,24 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginBottom: 5,
   },
-  customTIPswdstyle: {
+  customTIPswdstyle: fontSize => ({
     height: 35,
     backgroundColor: Colors.customTxInpt,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
-    fontSize: FontsValues.SEMILARGE,
+    fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
     paddingHorizontal: 10,
     marginTop: 5,
     borderBottomColor: Colors.inptContainerColor,
-  },
-  inputStyle: {
+  }),
+  inputStyle: fontSize => ({
     paddingVertical: 0,
     paddingHorizontal: 0,
     color: Colors.gray_7,
-    fontSize: FontsValues.SMALLSEMI,
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     marginBottom: 5,
-  },
+  }),
   imageWheelView: {
     marginTop: 8,
     height: 40,
