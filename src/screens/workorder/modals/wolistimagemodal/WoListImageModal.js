@@ -400,8 +400,8 @@ export const WoListImageModal = ({
                               height:
                                 orientation === Varaitions.LANDSCAPE
                                   ? SearchDimensions.WIDTH50
-                                  : AttachmentDimensions.HEIGHT,
-                              width: '80%',
+                                  : WINDOWHEIGHT,
+                              width: (WINDOWWIDTH * 75) / 100,
                               alignSelf: 'center',
                               justifyContent: 'center',
                             }}
@@ -456,6 +456,53 @@ export const WoListImageModal = ({
                   )}
                 </>
               )}
+            </View>
+
+            <View
+              style={{
+                marginBottom: 20,
+                padding: 10,
+                flexDirection: 'row',
+                justifyContent: 'space-around',
+              }}>
+              <TouchableOpacity
+                onPress={ImageModal}
+                style={{
+                  height: 30,
+                  width: '47%',
+                  borderWidth: 1,
+                  borderColor: 'black',
+                  justifyContent: 'center',
+                  borderRadius: 8,
+                }}>
+                <View>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      justifyContent: 'center',
+                    }}>
+                    <Image
+                      source={require(closeImg)}
+                      resizeMode={AttachmentDimensions.RESIZEMODE}
+                      style={WoListImgModalStyles.closeIconbtn(iconSize)}
+                    />
+                    <Text style={{textAlign: 'center', fontSize: 15}}>
+                      close
+                    </Text>
+                  </View>
+                </View>
+              </TouchableOpacity>
+              <View
+                style={{
+                  height: 30,
+                  width: '47%',
+                  borderWidth: 1,
+                  borderColor: 'black',
+                  justifyContent: 'center',
+                  borderRadius: 8,
+                }}>
+                <Text style={{textAlign: 'center'}}>open media center</Text>
+              </View>
             </View>
             {/* <View style={WoListImgModalStyles.bottomView}>
               {!loading && Index > 0 && attachmentsLoaded && (

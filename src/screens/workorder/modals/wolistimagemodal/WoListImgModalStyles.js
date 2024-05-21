@@ -36,12 +36,13 @@ export const WoListImgModalStyles = StyleSheet.create({
     width: AttachmentDimensions.WIDTH,
   }),
   modalView: orientation => ({
-    margin: 20,
+    // margin: 20,
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
-    height:
-      orientation === Varaitions.LANDSCAPE ? 300 : (WINDOWHEIGHT * 45) / 100,
-    width: (WINDOWWIDTH * 90) / 100,
+    flex: 1,
+    // height:
+    //   orientation === Varaitions.LANDSCAPE ? 300 : (WINDOWHEIGHT * 45) / 100,
+    // width: (WINDOWWIDTH * 90) / 100,
     shadowOffset: {
       width: 0,
       height: 2,
@@ -49,7 +50,7 @@ export const WoListImgModalStyles = StyleSheet.create({
     shadowOpacity: 0.25,
     shadowRadius: 4,
     elevation: 5,
-    borderRadius: 16,
+    // borderRadius: 16,
   }),
   CompressedmodalView: orientation => ({
     margin: 20,
@@ -84,6 +85,12 @@ export const WoListImgModalStyles = StyleSheet.create({
     height: increaseIconSize(IconSizes.LARGE, iconSize),
     width: increaseIconSize(IconSizes.LARGE, iconSize),
     marginTop: 7,
+  }),
+  closeIconbtn: iconSize => ({
+    height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+    width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+    // marginTop: 7,
+    marginRight: 10,
   }),
   mainImgView: {
     flex: 1,

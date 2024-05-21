@@ -488,8 +488,8 @@ const Workorderstyles = StyleSheet.create({
     // height:60
   },
   imageStyle: iconSize => ({
-    height: increaseIconSize(46.5, iconSize),
-    width: increaseIconSize(46.5, iconSize),
+    height: increaseIconSize(48, iconSize),
+    width: increaseIconSize(48, iconSize),
     resizeMode: 'cover',
   }),
   imageStyle2: {

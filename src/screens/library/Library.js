@@ -268,7 +268,7 @@ const Library = ({route, navigation}) => {
                                       uri: `data:${data.file_type};base64,${data.thumbnail}`,
                                     }
                               }
-                              style={Workorderstyles.mediaImageStyle}
+                              style={Workorderstyles.mediaImageStyle(iconSize)}
                             />
                           ) : (
                             <Image
