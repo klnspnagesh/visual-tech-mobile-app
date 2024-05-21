@@ -13,10 +13,14 @@ import {
   FontsValues,
   IconSizes,
   alignProps,
+  increaseFontSize,
+  increaseIconSize,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 const TechniciansTables = ({context}) => {
+  const {fontSize, iconSize} = useFontSize();
   const [expandedId, setExpandedId] = React.useState(null);
 
   const toggleAccordion = id => {
@@ -37,7 +41,7 @@ const TechniciansTables = ({context}) => {
               <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                 <View style={WoDetailsStyles.contactView}>
                   <View style={styles.collpaseHedView}>
-                    <Text style={WoDetailsStyles.headerTextStyle}>
+                    <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                       {item.name}
                     </Text>
                     <Icon
@@ -46,7 +50,7 @@ const TechniciansTables = ({context}) => {
                           ? Strings.CHEVRONDOWNOUTLINE
                           : Strings.CHEVRONUPOUTLINE
                       }
-                      size={IconSizes.SMALL}
+                      size={increaseIconSize(IconSizes.SMALL, iconSize)}
                       color={Colors.shadow}
                       style={WoDetailsStyles.topView}
                     />
@@ -57,7 +61,7 @@ const TechniciansTables = ({context}) => {
           </CollapseHeader>
           <CollapseBody>
             <View style={styles.decBody}>
-              <Text style={styles.decText}>{item.address}</Text>
+              <Text style={styles.decText(fontSize)}>{item.address}</Text>
             </View>
           </CollapseBody>
         </Collapse>
@@ -81,8 +85,8 @@ const styles = StyleSheet.create({
     marginTop: 5,
     marginLeft: 15,
   },
-  decText: {
-    fontSize: FontsValues.SEMISMALL,
+  decText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     color: Colors.gray1,
-  },
+  }),
 });

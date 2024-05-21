@@ -12,12 +12,16 @@ import {
   FontsFamily,
   FontsValues,
   IconSizes,
+  increaseFontSize,
+  increaseIconSize,
   paddingValues,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import {TEXTPLAIN, WINDOWWIDTH} from '../../utils/constants';
+import {useFontSize} from '../../components/FontSizeContext';
 
 export default function TransactionList({item}) {
+  const {fontSize, iconSize} = useFontSize();
   const [DetailsExpanded, setDetailsExpanded] = React.useState(false);
 
   const funExpand = expandname => {
@@ -50,7 +54,7 @@ export default function TransactionList({item}) {
                         ? Strings.CHEVRONDOWNOUTLINE
                         : Strings.CHEVRONFORWARDOUTLINE
                     }
-                    size={IconSizes.LARGE}
+                    size={increaseIconSize(IconSizes.LARGE, iconSize)}
                     color={Colors.shadow}
                     style={WoDetailsStyles.iconStyle}
                   />
@@ -59,31 +63,17 @@ export default function TransactionList({item}) {
                       flexDirection: 'row',
                       flexWrap: 'wrap',
                     }}>
-                    <Text
-                      style={{
-                        fontFamily: FontsFamily.SOFIAPROBOLD,
-                        fontSize: FontsValues.MEDIUM,
-                        color: Colors.grey12,
-                        paddingLeft: paddingValues.PADDING_5,
-                        marginTop: 1,
-                      }}>
+                    <Text style={styles.transactionIdText(fontSize)}>
                       Transaction Id :
                     </Text>
-                    <Text
-                      style={{
-                        fontFamily: FontsFamily.SOFIAPROBOLD,
-                        fontSize: FontsValues.MEDIUM,
-                        color: Colors.blue7,
-                        paddingLeft: paddingValues.PADDING_5,
-                        marginTop: 1,
-                      }}>
+                    <Text style={styles.transactionValue(fontSize)}>
                       {item.transaction_id}
                     </Text>
 
                     {/* <Text
                       style={{
                         fontFamily: FontsFamily.SOFIAPROBOLD,
-                        fontSize: FontsValues.MEDIUM,
+                        fontSize: increaseFontSize(FontsValues.MEDIUM,fontSize),
                         color: Colors.grey12,
                         paddingLeft: paddingValues.PADDING_5,
                         marginTop: 1,
@@ -93,7 +83,7 @@ export default function TransactionList({item}) {
                     <Text
                       style={{
                         fontFamily: FontsFamily.SOFIAPROBOLD,
-                        fontSize: FontsValues.MEDIUM,
+                        fontSize: increaseFontSize(FontsValues.MEDIUM,fontSize),
                         color: Colors.blue7,
                         paddingLeft: paddingValues.PADDING_5,
                         marginTop: 1,
@@ -106,24 +96,11 @@ export default function TransactionList({item}) {
                   style={{
                     flexDirection: 'row',
                   }}>
-                  <Text
-                    style={{
-                      fontFamily: FontsFamily.SOFIAPROBOLD,
-                      fontSize: FontsValues.MEDIUM,
-                      color: Colors.grey12,
-                      paddingLeft: paddingValues.PADDING_5,
-                      marginTop: 1,
-                    }}>
+                  <Text style={styles.transactionIdText(fontSize)}>
                     Server_Sync :
                   </Text>
                   <Text
-                    style={{
-                      fontFamily: FontsFamily.SOFIAPROBOLD,
-                      fontSize: FontsValues.MEDIUM,
-                      color: item.server_sync === 1 ? 'green' : 'red',
-                      paddingLeft: paddingValues.PADDING_5,
-                      marginTop: 1,
-                    }}>
+                    style={styles.serverSyncValue(fontSize, item.server_sync)}>
                     {item.server_sync === 1 ? 'true' : 'false'}
                   </Text>
                 </View>
@@ -145,24 +122,10 @@ export default function TransactionList({item}) {
               style={{
                 flexDirection: 'row',
               }}>
-              <Text
-                style={{
-                  fontFamily: FontsFamily.SOFIAPROBOLD,
-                  fontSize: FontsValues.MEDIUM,
-                  color: Colors.grey12,
-                  paddingLeft: paddingValues.PADDING_5,
-                  marginTop: 1,
-                }}>
+              <Text style={styles.transactionIdText(fontSize)}>
                 Table_Name :
               </Text>
-              <Text
-                style={{
-                  fontFamily: FontsFamily.SOFIAPROBOLD,
-                  fontSize: FontsValues.MEDIUM,
-                  color: Colors.blue7,
-                  paddingLeft: paddingValues.PADDING_5,
-                  marginTop: 1,
-                }}>
+              <Text style={styles.transactionValue(fontSize)}>
                 {item.table_name}
               </Text>
             </View>
@@ -170,24 +133,8 @@ export default function TransactionList({item}) {
               style={{
                 flexDirection: 'row',
               }}>
-              <Text
-                style={{
-                  fontFamily: FontsFamily.SOFIAPROBOLD,
-                  fontSize: FontsValues.MEDIUM,
-                  color: Colors.grey12,
-                  paddingLeft: paddingValues.PADDING_5,
-                  marginTop: 1,
-                }}>
-                Index_Id :
-              </Text>
-              <Text
-                style={{
-                  fontFamily: FontsFamily.SOFIAPROBOLD,
-                  fontSize: FontsValues.MEDIUM,
-                  color: Colors.blue7,
-                  paddingLeft: paddingValues.PADDING_5,
-                  marginTop: 1,
-                }}>
+              <Text style={styles.transactionIdText(fontSize)}>Index_Id :</Text>
+              <Text style={styles.transactionValue(fontSize)}>
                 {item.index_id}
               </Text>
             </View>
@@ -195,24 +142,10 @@ export default function TransactionList({item}) {
               style={{
                 flexDirection: 'row',
               }}>
-              <Text
-                style={{
-                  fontFamily: FontsFamily.SOFIAPROBOLD,
-                  fontSize: FontsValues.MEDIUM,
-                  color: Colors.grey12,
-                  paddingLeft: paddingValues.PADDING_5,
-                  marginTop: 1,
-                }}>
+              <Text style={styles.transactionIdText(fontSize)}>
                 Transaction_Type :
               </Text>
-              <Text
-                style={{
-                  fontFamily: FontsFamily.SOFIAPROBOLD,
-                  fontSize: FontsValues.MEDIUM,
-                  color: Colors.blue7,
-                  paddingLeft: paddingValues.PADDING_5,
-                  marginTop: 1,
-                }}>
+              <Text style={styles.transactionValue(fontSize)}>
                 {item.transaction_type}
               </Text>
             </View>
@@ -220,24 +153,10 @@ export default function TransactionList({item}) {
               style={{
                 flexDirection: 'row',
               }}>
-              <Text
-                style={{
-                  fontFamily: FontsFamily.SOFIAPROBOLD,
-                  fontSize: FontsValues.MEDIUM,
-                  color: Colors.grey12,
-                  paddingLeft: paddingValues.PADDING_5,
-                  marginTop: 1,
-                }}>
+              <Text style={styles.transactionIdText(fontSize)}>
                 Server_Id :
               </Text>
-              <Text
-                style={{
-                  fontFamily: FontsFamily.SOFIAPROBOLD,
-                  fontSize: FontsValues.MEDIUM,
-                  color: Colors.blue7,
-                  paddingLeft: paddingValues.PADDING_5,
-                  marginTop: 1,
-                }}>
+              <Text style={styles.transactionValue(fontSize)}>
                 {item.server_id}
               </Text>
             </View>
@@ -245,28 +164,12 @@ export default function TransactionList({item}) {
               style={{
                 flexDirection: 'row',
               }}>
-              <Text
-                style={{
-                  fontFamily: FontsFamily.SOFIAPROBOLD,
-                  fontSize: FontsValues.MEDIUM,
-                  color: Colors.grey12,
-                  paddingLeft: paddingValues.PADDING_5,
-                  marginTop: 1,
-                }}>
+              <Text style={styles.transactionIdText(fontSize)}>
                 Transaction Data :
               </Text>
             </View>
             <View style={{justifyContent: 'center', alignItems: 'center'}}>
-              <Text
-                style={{
-                  width: 250,
-                  fontFamily: FontsFamily.SOFIAPROBOLD,
-                  fontSize: FontsValues.MEDIUM,
-                  color: Colors.blue7,
-                  // letterSpacing: 1,
-                  // paddingLeft: paddingValues.PADDING_5,
-                  marginTop: 1,
-                }}>
+              <Text style={styles.transactionDataValue(fontSize)}>
                 {item.transaction_data}
               </Text>
             </View>
@@ -277,4 +180,35 @@ export default function TransactionList({item}) {
   );
 }
 
-const styles = StyleSheet.create({});
+const styles = StyleSheet.create({
+  serverSyncValue: (fontSize, server_sync) => ({
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    color: server_sync === 1 ? 'green' : 'red',
+    paddingLeft: paddingValues.PADDING_5,
+    marginTop: 1,
+  }),
+  transactionDataValue: fontSize => ({
+    width: 250,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    color: Colors.blue7,
+    // letterSpacing: 1,
+    // paddingLeft: paddingValues.PADDING_5,
+    marginTop: 1,
+  }),
+  transactionValue: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    color: Colors.blue7,
+    paddingLeft: paddingValues.PADDING_5,
+    marginTop: 1,
+  }),
+  transactionIdText: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    color: Colors.grey12,
+    paddingLeft: paddingValues.PADDING_5,
+    marginTop: 1,
+  }),
+});

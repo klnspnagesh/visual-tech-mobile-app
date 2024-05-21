@@ -23,6 +23,8 @@ import {
   ModalPositions,
   SearchDimensions,
   JustifyContentProps,
+  increaseFontSize,
+  increaseIconSize,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import CustomText from '../../../components/atoms/CustomText';
@@ -30,10 +32,13 @@ import Strings from '../../../utils/Strings';
 import Search from '../../workorder/search/Search';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import {FilterStyles} from '../../workorder/filters/FilterStyles';
+import {useFontSize} from '../../../components/FontSizeContext';
 const CloseImg = '../../../assets/Images/close.png';
 const CalendarImg = '../../../assets/Images/Calender.png';
 
 const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
+  const {fontSize, iconSize} = useFontSize();
+
   const [checkedAll, setCheckedAll] = React.useState(false);
   const [checkedOpen, setCheckedOpen] = React.useState(false);
   const [checkedRequired, setCheckedRequired] = React.useState(false);
@@ -76,7 +81,7 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                   <View style={styles.filterIconView}>
                     <View style={styles.headerTextView}>
                       <CustomText
-                        txtStyle={styles.headertext}
+                        txtStyle={styles.headertext(fontSize)}
                         text={Strings.ADDFILTER}
                       />
                     </View>
@@ -84,7 +89,7 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                       <TouchableOpacity onPress={() => ModalVisible()}>
                         <Image
                           source={require(CloseImg)}
-                          style={[styles.img, styles.imgMargin]}
+                          style={[styles.img(iconSize), styles.imgMargin]}
                         />
                       </TouchableOpacity>
                     </View>
@@ -110,7 +115,7 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                   <CustomButton
                     btnStyle={styles.filterView}
                     text={Strings.DATE}
-                    textStyle={FilterStyles.txtStyle}
+                    textStyle={FilterStyles.txtStyle(fontSize)}
                     onClick={() => hideDatePicker()}
                     imageUrl={require(CalendarImg)}
                     imageStyle={FilterStyles.calenderIconStyle}
@@ -128,26 +133,36 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                   <View>
                     <View>
                       <View style={styles.filterMainSubView1}>
-                        <Text style={[styles.text4, styles.filterMaintext1]}>
+                        <Text
+                          style={[
+                            styles.text4(fontSize),
+                            styles.filterMaintext1,
+                          ]}>
                           {Strings.GALLERY2}
                         </Text>
                         <View style={styles.checkbox1View}>
-                          <View style={{backgroundColor:Colors.searchbgColor}}>
+                          <View style={{backgroundColor: Colors.searchbgColor}}>
                             <TouchableOpacity
-                          onPress={() => handleCheckbox(Strings.REQUIRED2)}
+                              onPress={() => handleCheckbox(Strings.REQUIRED2)}
                               activeOpacity={0.8}>
                               <View style={styles.checkmarkView}>
                                 {checkedRequired ? (
                                   <Icon
                                     name="checkmark"
-                                    size={IconSizes.LARGE}
+                                    size={increaseIconSize(
+                                      IconSizes.LARGE,
+                                      iconSize,
+                                    )}
                                     color={Colors.black}
                                     style={styles.checkMark}
                                   />
                                 ) : (
                                   <Icon
                                     name="stop"
-                                    size={IconSizes.LARGE}
+                                    size={increaseIconSize(
+                                      IconSizes.LARGE,
+                                      iconSize,
+                                    )}
                                     color={Colors.white}
                                     style={styles.checkMark}
                                   />
@@ -163,16 +178,18 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                   <View>
                     <View style={styles.filterSubView1}>
                       <View>
-                        <Text style={styles.text4}>{Strings.INSTALLATIONAND}</Text>
-                        <Text style={[styles.text4, styles.align]}>
+                        <Text style={styles.text4(fontSize)}>
+                          {Strings.INSTALLATIONAND}
+                        </Text>
+                        <Text style={[styles.text4(fontSize), styles.align]}>
                           {Strings.OPERATION2}
                         </Text>
-                        <Text style={[styles.text4, styles.align]}>
+                        <Text style={[styles.text4(fontSize), styles.align]}>
                           {Strings.MANUALS2}
                         </Text>
                       </View>
                       <View style={styles.margin1}>
-                      <View style={{backgroundColor:Colors.searchbgColor}}>
+                        <View style={{backgroundColor: Colors.searchbgColor}}>
                           <TouchableOpacity
                             onPress={() => handleCheckbox(Strings.REQUIRED2)}
                             activeOpacity={0.8}>
@@ -180,13 +197,19 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                               {checkedRequired ? (
                                 <Icon
                                   name="checkmark"
-                                  size={IconSizes.LARGE}
+                                  size={increaseIconSize(
+                                    IconSizes.LARGE,
+                                    iconSize,
+                                  )}
                                   style={styles.checkMark}
                                 />
                               ) : (
                                 <Icon
                                   name="stop"
-                                  size={IconSizes.LARGE}
+                                  size={increaseIconSize(
+                                    IconSizes.LARGE,
+                                    iconSize,
+                                  )}
                                   color={Colors.white}
                                   style={styles.checkMark}
                                 />
@@ -203,25 +226,35 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                   <View>
                     <View>
                       <View style={styles.filterFlex2}>
-                        <Text style={[styles.text4, styles.filterMainSubView2]}>
+                        <Text
+                          style={[
+                            styles.text4(fontSize),
+                            styles.filterMainSubView2,
+                          ]}>
                           {Strings.DOCUMENTS2}
                         </Text>
                         <View style={styles.checkbox2View}>
-                        <View style={{backgroundColor:Colors.searchbgColor}}>
+                          <View style={{backgroundColor: Colors.searchbgColor}}>
                             <TouchableOpacity
-                                onPress={() => handleCheckbox(Strings.REQUIRED2)}
+                              onPress={() => handleCheckbox(Strings.REQUIRED2)}
                               activeOpacity={0.8}>
                               <View style={styles.checkmarkView}>
                                 {checkedRequired ? (
                                   <Icon
                                     name="checkmark"
-                                    size={IconSizes.LARGE}
+                                    size={increaseIconSize(
+                                      IconSizes.LARGE,
+                                      iconSize,
+                                    )}
                                     style={styles.checkMark}
                                   />
                                 ) : (
                                   <Icon
                                     name="stop"
-                                    size={IconSizes.LARGE}
+                                    size={increaseIconSize(
+                                      IconSizes.LARGE,
+                                      iconSize,
+                                    )}
                                     color={Colors.white}
                                     style={styles.checkMark}
                                   />
@@ -237,29 +270,35 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                   <View>
                     <View style={styles.subView2}>
                       <View style={styles.margin2}>
-                        <Text style={[styles.text4, styles.align]}>
+                        <Text style={[styles.text4(fontSize), styles.align]}>
                           {Strings.SERVICE2}
                         </Text>
-                        <Text style={[styles.text4, styles.self]}>
+                        <Text style={[styles.text4(fontSize), styles.self]}>
                           {Strings.BULLETIONS2}
                         </Text>
                       </View>
                       <View style={styles.margin3}>
-                      <View style={{backgroundColor:Colors.searchbgColor}}>
+                        <View style={{backgroundColor: Colors.searchbgColor}}>
                           <TouchableOpacity
-                                onPress={() => handleCheckbox(Strings.REQUIRED2)}
+                            onPress={() => handleCheckbox(Strings.REQUIRED2)}
                             activeOpacity={0.8}>
                             <View style={styles.checkmarkView}>
                               {checkedRequired ? (
                                 <Icon
                                   name="checkmark"
-                                  size={IconSizes.LARGE}
+                                  size={increaseIconSize(
+                                    IconSizes.LARGE,
+                                    iconSize,
+                                  )}
                                   style={styles.checkMark}
                                 />
                               ) : (
                                 <Icon
                                   name="stop"
-                                  size={IconSizes.LARGE}
+                                  size={increaseIconSize(
+                                    IconSizes.LARGE,
+                                    iconSize,
+                                  )}
                                   color={Colors.white}
                                   style={styles.checkMark}
                                 />
@@ -276,25 +315,35 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                   <View>
                     <View>
                       <View style={styles.subView2Margin}>
-                        <Text style={[styles.text4, styles.textFilterView3]}>
+                        <Text
+                          style={[
+                            styles.text4(fontSize),
+                            styles.textFilterView3,
+                          ]}>
                           {Strings.PARTSMANUAL2}
                         </Text>
                         <View style={styles.checkbox4}>
-                        <View style={{backgroundColor:Colors.searchbgColor}}>
+                          <View style={{backgroundColor: Colors.searchbgColor}}>
                             <TouchableOpacity
-                                onPress={() => handleCheckbox(Strings.REQUIRED2)}
+                              onPress={() => handleCheckbox(Strings.REQUIRED2)}
                               activeOpacity={0.8}>
                               <View style={styles.checkmarkView}>
                                 {checkedRequired ? (
                                   <Icon
                                     name="checkmark"
-                                    size={IconSizes.LARGE}
+                                    size={increaseIconSize(
+                                      IconSizes.LARGE,
+                                      iconSize,
+                                    )}
                                     style={styles.checkMark}
                                   />
                                 ) : (
                                   <Icon
                                     name="stop"
-                                    size={IconSizes.LARGE}
+                                    size={increaseIconSize(
+                                      IconSizes.LARGE,
+                                      iconSize,
+                                    )}
                                     color={Colors.white}
                                     style={styles.checkMark}
                                   />
@@ -310,27 +359,35 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                   <View>
                     <View style={styles.subView5}>
                       <View style={styles.filterView5}>
-                        <Text style={[styles.text4, styles.align]}>
+                        <Text style={[styles.text4(fontSize), styles.align]}>
                           {Strings.INTERACTIVE2}
                         </Text>
-                        <Text style={[styles.text4]}>{Strings.PARTSDIAGRAMS2}</Text>
+                        <Text style={[styles.text4(fontSize)]}>
+                          {Strings.PARTSDIAGRAMS2}
+                        </Text>
                       </View>
                       <View style={styles.filterMargin5}>
-                      <View style={{backgroundColor:Colors.searchbgColor}}>
+                        <View style={{backgroundColor: Colors.searchbgColor}}>
                           <TouchableOpacity
-                              onPress={() => handleCheckbox(Strings.REQUIRED2)}
+                            onPress={() => handleCheckbox(Strings.REQUIRED2)}
                             activeOpacity={0.8}>
                             <View style={styles.checkmarkView}>
                               {checkedRequired ? (
                                 <Icon
                                   name="checkmark"
-                                  size={IconSizes.LARGE}
+                                  size={increaseIconSize(
+                                    IconSizes.LARGE,
+                                    iconSize,
+                                  )}
                                   style={styles.checkMark}
                                 />
                               ) : (
                                 <Icon
                                   name="stop"
-                                  size={IconSizes.LARGE}
+                                  size={increaseIconSize(
+                                    IconSizes.LARGE,
+                                    iconSize,
+                                  )}
                                   color={Colors.white}
                                   style={styles.checkMark}
                                 />
@@ -347,25 +404,35 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                   <View>
                     <View>
                       <View style={styles.filterFlex2}>
-                        <Text style={[styles.text4, styles.textFilterView3]}>
+                        <Text
+                          style={[
+                            styles.text4(fontSize),
+                            styles.textFilterView3,
+                          ]}>
                           {Strings.MAINTANCELOG}
                         </Text>
                         <View style={styles.checkbox1View}>
-                        <View style={{backgroundColor:Colors.searchbgColor}}>
+                          <View style={{backgroundColor: Colors.searchbgColor}}>
                             <TouchableOpacity
-                                onPress={() => handleCheckbox(Strings.REQUIRED2)}
+                              onPress={() => handleCheckbox(Strings.REQUIRED2)}
                               activeOpacity={0.8}>
                               <View style={styles.checkmarkView}>
                                 {checkedRequired ? (
                                   <Icon
                                     name="checkmark"
-                                    size={IconSizes.LARGE}
+                                    size={increaseIconSize(
+                                      IconSizes.LARGE,
+                                      iconSize,
+                                    )}
                                     style={styles.checkMark}
                                   />
                                 ) : (
                                   <Icon
                                     name="stop"
-                                    size={IconSizes.LARGE}
+                                    size={increaseIconSize(
+                                      IconSizes.LARGE,
+                                      iconSize,
+                                    )}
                                     color={Colors.white}
                                     style={styles.checkMark}
                                   />
@@ -381,13 +448,15 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                   <View>
                     <View style={styles.filterMargin6}>
                       <View style={styles.filterView5}>
-                        <Text style={[styles.text4, styles.align]}>
+                        <Text style={[styles.text4(fontSize), styles.align]}>
                           {Strings.VIDEOBASED}
                         </Text>
-                        <Text style={[styles.text4]}>{Strings.CURRENTEQUIPMENT}</Text>
+                        <Text style={[styles.text4(fontSize)]}>
+                          {Strings.CURRENTEQUIPMENT}
+                        </Text>
                       </View>
                       <View style={styles.margin6}>
-                      <View style={{backgroundColor:Colors.searchbgColor}}>
+                        <View style={{backgroundColor: Colors.searchbgColor}}>
                           <TouchableOpacity
                             onPress={() => handleCheckbox(Strings.REQUIRED2)}
                             activeOpacity={0.8}>
@@ -395,13 +464,19 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                               {checkedRequired ? (
                                 <Icon
                                   name="checkmark"
-                                  size={IconSizes.LARGE}
+                                  size={increaseIconSize(
+                                    IconSizes.LARGE,
+                                    iconSize,
+                                  )}
                                   style={styles.checkMark}
                                 />
                               ) : (
                                 <Icon
                                   name="stop"
-                                  size={IconSizes.LARGE}
+                                  size={increaseIconSize(
+                                    IconSizes.LARGE,
+                                    iconSize,
+                                  )}
                                   color={Colors.white}
                                   style={styles.checkMark}
                                 />
@@ -418,13 +493,13 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                   <View>
                     <View style={styles.filterFlex2}>
                       <View>
-                        <Text style={styles.text4}>GENERAL</Text>
-                        <Text style={[styles.text4, styles.align]}>
+                        <Text style={styles.text4(fontSize)}>GENERAL</Text>
+                        <Text style={[styles.text4(fontSize), styles.align]}>
                           MANUALS
                         </Text>
                       </View>
                       <View style={styles.margin7}>
-                      <View style={{backgroundColor:Colors.searchbgColor}}>
+                        <View style={{backgroundColor: Colors.searchbgColor}}>
                           <TouchableOpacity
                             onPress={() => handleCheckbox(Strings.REQUIRED2)}
                             activeOpacity={0.8}>
@@ -432,13 +507,19 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                               {checkedRequired ? (
                                 <Icon
                                   name="checkmark"
-                                  size={IconSizes.LARGE}
+                                  size={increaseIconSize(
+                                    IconSizes.LARGE,
+                                    iconSize,
+                                  )}
                                   style={styles.checkMark}
                                 />
                               ) : (
                                 <Icon
                                   name="stop"
-                                  size={IconSizes.LARGE}
+                                  size={increaseIconSize(
+                                    IconSizes.LARGE,
+                                    iconSize,
+                                  )}
                                   color={Colors.white}
                                   style={styles.checkMark}
                                 />
@@ -456,8 +537,12 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                     <View>
                       <TouchableOpacity>
                         <View style={styles.text}>
-                          <Icon name={'save'} size={14} style={styles.icon1} />
-                          <Text style={styles.text2}>Save</Text>
+                          <Icon
+                            name={'save'}
+                            size={increaseIconSize(14, iconSize)}
+                            style={styles.icon1}
+                          />
+                          <Text style={styles.text2(fontSize)}>Save</Text>
                         </View>
                       </TouchableOpacity>
                     </View>
@@ -465,10 +550,10 @@ const LibraryFilterModal = ({ModalVisible, handleModal, navigation}) => {
                       <View style={styles.img2}>
                         <Icon
                           name={'close'}
-                          size={IconSizes.SMALL}
+                          size={increaseIconSize(IconSizes.SMALL, iconSize)}
                           style={styles.icon2}
                         />
-                        <Text style={styles.text3}>Cancel</Text>
+                        <Text style={styles.text3(fontSize)}>Cancel</Text>
                       </View>
                     </TouchableOpacity>
                   </View>
@@ -490,14 +575,14 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.modalbgColor,
   },
-  headertext: {
-    fontSize: FontsValues.SEMILARGE,
+  headertext: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     paddingHorizontal: 10,
     alignSelf: alignProps.ITEMSCENTER,
-  },
+  }),
   firstView: {
     marginTop: 10,
     alignSelf: alignProps.ITEMSCENTER,
@@ -519,14 +604,6 @@ const styles = StyleSheet.create({
     height: 515,
     width: (WINDOWWIDTH * 91) / 100,
     borderRadius: 10,
-  },
-  innerTextView: {
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    fontSize: FontsValues.SMALLSEMI,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    marginTop: 8,
-    marginLeft: 5,
-    color: Colors.black3,
   },
   centeredView: {
     flex: 1,
@@ -563,14 +640,14 @@ const styles = StyleSheet.create({
     margin: '5%',
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  text2: {
+  text2: fontSize => ({
     marginBottom: 4,
     marginRight: 10,
     letterSpacing: LettersSpacing.EMSMALLWide,
-    fontSize: FontsValues.SMALLSEMI,
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
-  },
+  }),
   img2: {
     flexDirection: FlexProps.DIRECTIONROW,
     height: 35,
@@ -579,25 +656,28 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
-  text3: {
+  text3: fontSize => ({
     marginBottom: 2,
     marginRight: 5,
     letterSpacing: LettersSpacing.EMSMALLWide,
-    fontSize: FontsValues.SMALLSEMI,
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
-  },
+  }),
   icon2: {marginRight: 5, color: Colors.black3},
   icon1: {marginRight: 10, color: Colors.black3},
   iconTop: {marginTop: 15},
-  text4: {
-    fontSize: FontsValues.SEMISMALL,
+  text4: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
-  },
+  }),
   text4Top: {flexDirection: FlexProps.DIRECTIONROW, marginBottom: 5},
   text4TopMargin: {marginRight: 50},
-  nextMainView: {alignItems: alignProps.FLEXEND, justifyContent: alignProps.FLEXEND},
+  nextMainView: {
+    alignItems: alignProps.FLEXEND,
+    justifyContent: alignProps.FLEXEND,
+  },
   iconClose: {marginTop: 3, marginLeft: 5},
   headerTextView: {justifyContent: JustifyContentProps.SPACEBETWEEN},
   filterIcon: {
@@ -614,10 +694,10 @@ const styles = StyleSheet.create({
     marginTop: '1%',
   },
   closeTopView: {marginRight: '3.5%'},
-  img: {
-    height: ImageDimensions.HEIGHTSALL,
-    width: ImageDimensions.WIDTHSMALL,
-  },
+  img: iconSize => ({
+    height: increaseIconSize(ImageDimensions.HEIGHTSALL, iconSize),
+    width: increaseIconSize(ImageDimensions.WIDTHSMALL, iconSize),
+  }),
   searchTop2: {marginBottom: '4%'},
   filterView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -633,7 +713,10 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
   imgMargin: {marginTop: 7},
-  textViewDate: {alignItems: alignProps.ITEMSCENTER, fontFamily: FontsFamily.SOFIAPRO},
+  textViewDate: {
+    alignItems: alignProps.ITEMSCENTER,
+    fontFamily: FontsFamily.SOFIAPRO,
+  },
   textViewDateMargin: {marginBottom: 15},
   filterMainView1: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -677,7 +760,11 @@ const styles = StyleSheet.create({
     marginTop: 15,
     marginLeft: 6,
   },
-  filterMargin6: {flex: 1, flexDirection: FlexProps.DIRECTIONROW, marginRight: 10},
+  filterMargin6: {
+    flex: 1,
+    flexDirection: FlexProps.DIRECTIONROW,
+    marginRight: 10,
+  },
   margin6: {marginTop: 15, marginLeft: 10},
   filterView7: {
     flexDirection: FlexProps.DIRECTIONROW,

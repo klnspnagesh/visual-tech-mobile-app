@@ -230,7 +230,11 @@ const CustomerEditScreen = ({route, navigation}) => {
         <View style={CreateWoUiStyles.savebtn}>
           {!spinnerSave ? (
             <TouchableOpacity onPress={onSaveEditFun}>
-              <Icon name={'save'} size={23} color={'black'} />
+              <Icon
+                name={'save'}
+                size={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
+                color={'black'}
+              />
             </TouchableOpacity>
           ) : (
             <WorkflowSaveLoader />
@@ -395,7 +399,7 @@ const CustomerEditScreen = ({route, navigation}) => {
                         <View style={styles.UserIconView}>
                           <Image
                             source={require('../../../assets/Images/ChatUser.png')}
-                            style={WoDetailsStyles.contactImgView}
+                            style={WoDetailsStyles.contactImgView(iconSize)}
                           />
                         </View>
                         <View style={styles.textsView}>
@@ -416,7 +420,7 @@ const CustomerEditScreen = ({route, navigation}) => {
                       <TouchableOpacity>
                         <Icon
                           name={'pencil'}
-                          size={IconSizes.SMALL}
+                          size={increaseIconSize(IconSizes.SMALL, iconSize)}
                           color={Colors.shadow}
                           style={WoDetailsStyles.pencilIconView}
                         />
@@ -479,26 +483,6 @@ const styles = StyleSheet.create({
     height: 2,
     backgroundColor: Colors.blue7,
     marginVertical: 5,
-  },
-  placeholderStyle: {
-    fontSize: FontsValues.SMALL,
-    alignSelf: alignProps.SELFCENTER,
-    color: Colors.black,
-    letterSpacing: 0.5,
-    fontFamily: FontsFamily.SOFIAPRO,
-    paddingLeft: 10,
-  },
-  selectedTextStyle: {
-    fontSize: FontsValues.SMALL,
-    alignSelf: alignProps.SELFCENTER,
-    color: Colors.black,
-    letterSpacing: 0.5,
-    fontFamily: FontsFamily.SOFIAPRO,
-    paddingLeft: 10,
-  },
-  inputSearchStyle: {
-    height: 40,
-    fontSize: FontsValues.SEMIMEDIUM,
   },
   iconStyle: {
     width: 30,

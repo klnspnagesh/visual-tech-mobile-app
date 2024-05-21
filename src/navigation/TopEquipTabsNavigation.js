@@ -9,6 +9,10 @@ import {
   LettersSpacing,
   FlexProps,
   JustifyContentProps,
+  increaseFontSize,
+  increaseIconSize,
+  IconNames,
+  IconSizes,
 } from '../utils/Values';
 import {Dimensions, SafeAreaView, StyleSheet} from 'react-native';
 import {Image} from 'react-native';
@@ -17,6 +21,7 @@ import Colors from '../utils/Colors';
 import Strings from '../utils/Strings';
 import {CREATEEQUIPMENT, Varaitions, WINDOWWIDTH} from '../utils/constants';
 import {SubNavigation} from './SubNavigation';
+import {useFontSize} from '../components/FontSizeContext';
 
 const FilledDoc = '../assets/Images/docfilled.png';
 const UnFilledDoc = '../assets/Images/docunfilled.png';
@@ -47,6 +52,7 @@ const renderEquipmentWorkFlows = (route, navigation) => (
   />
 );
 const TopEquipTabsNavigation = ({route, navigation}) => {
+  const {fontSize, iconSize} = useFontSize();
   const _title =
     typeof route?.params?.params?.equipmentName === 'number'
       ? route?.params?.params?.equipObj?.name
@@ -60,28 +66,28 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
         return (
           <Image
             source={focused ? require(FilledDoc) : require(UnFilledDoc)}
-            style={styles.resizeImg1}
+            style={styles.resizeImg1(iconSize)}
           />
         );
       case Strings.EQUIPMENT_LIBRARY:
         return (
           <Image
             source={focused ? require(FilledLibrary) : require(UnFilledLibrary)}
-            style={styles.resizeImg2}
+            style={styles.resizeImg2(iconSize)}
           />
         );
       case Strings.EQUIPMENT_NOTES:
         return (
           <Image
             source={focused ? require(FilledNotes) : require(UnFilledNotes)}
-            style={styles.resizeImg3}
+            style={styles.resizeImg3(iconSize)}
           />
         );
       case Strings.EQUIPMENT_WORKFLOWS:
         return (
           <Image
             source={focused ? require(FilledWrench) : require(UnFilledWrench)}
-            style={styles.resizeImg4}
+            style={styles.resizeImg4(iconSize)}
           />
         );
       default:
@@ -129,7 +135,7 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
             textTransform: 'none',
             fontFamily: FontsFamily.SOFIAPROBOLD,
             letterSpacing: LettersSpacing.NORMAL,
-            fontSize: FontsValues.SMALL,
+            fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
             height: 40,
           },
           tabBarScrollEnabled: false,
@@ -198,8 +204,24 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
-  resizeImg1: {resizeMode: 'contain', width: 22, height: 22},
-  resizeImg2: {resizeMode: 'contain', width: 22, height: 22},
-  resizeImg3: {resizeMode: 'contain', width: 20, height: 20},
-  resizeImg4: {resizeMode: 'contain', width: 20, height: 20},
+  resizeImg1: iconSize => ({
+    resizeMode: 'contain',
+    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
+  }),
+  resizeImg2: iconSize => ({
+    resizeMode: 'contain',
+    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
+  }),
+  resizeImg3: iconSize => ({
+    resizeMode: 'contain',
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+  }),
+  resizeImg4: iconSize => ({
+    resizeMode: 'contain',
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+  }),
 });

@@ -24,13 +24,13 @@ export const FilterStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     marginTop: 8,
   },
-  commtxtStyle: {
+  commtxtStyle: fontSize => ({
     color: Colors.black3,
-    fontSize: 12,
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     paddingLeft: 3,
     paddingRight: 8,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-  },
+  }),
   txtStyle: fontSize => ({
     color: Colors.black3,
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),

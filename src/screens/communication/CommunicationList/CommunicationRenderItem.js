@@ -1,7 +1,7 @@
-import { Text, TouchableOpacity, View, Image } from 'react-native';
+import {Text, TouchableOpacity, View, Image} from 'react-native';
 import React from 'react';
 import moment from 'moment/moment';
-import { CommunicationRenderItemStyle } from './CommunicationRenderItemStyle';
+import {CommunicationRenderItemStyle} from './CommunicationRenderItemStyle';
 import {
   CHATSCREEN,
   CHATSEP,
@@ -15,14 +15,16 @@ import {
   LAST_MESSAGE_IS_VIDEO,
   VIDEO_FILE,
 } from '../../../utils/constants';
-import { SubNavigation } from '../../../navigation/SubNavigation';
-import { YEARMONTHDATE } from '../../../utils/Values';
+import {SubNavigation} from '../../../navigation/SubNavigation';
+import {YEARMONTHDATE} from '../../../utils/Values';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 const USER_ICON = require('../../../assets/Images/UserCircle.png');
 const CHAT_ICON = require('../../../assets/Images/FocussedChat.png');
 const EMAIL_ICON = require('../../../assets/Images/EmailIcon.png');
 
-const CommunicationRenderItem = ({ navigation, item, page }) => {
+const CommunicationRenderItem = ({navigation, item, page}) => {
+  const {fontSize, iconSize} = useFontSize();
   const [author, setAuthor] = React.useState('');
   const [lastMsg, setLastMsg] = React.useState('');
   const getlastMessageOfConv = React.useCallback(messages => {
@@ -98,7 +100,7 @@ const CommunicationRenderItem = ({ navigation, item, page }) => {
               <View style={CommunicationRenderItemStyle.converstaionAlignVIew}>
                 <Image
                   source={USER_ICON}
-                  style={CommunicationRenderItemStyle.userIconStyle}
+                  style={CommunicationRenderItemStyle.userIconStyle(iconSize)}
                   resizeMode={CommunicationRenderItem_Values.Resize_Mode}
                 />
               </View>
@@ -106,7 +108,9 @@ const CommunicationRenderItem = ({ navigation, item, page }) => {
                 <View style={CommunicationRenderItemStyle.rowViewWithSpace}>
                   <View style={CommunicationRenderItemStyle.rowAlign}>
                     <Text
-                      style={CommunicationRenderItemStyle.conversationName}
+                      style={CommunicationRenderItemStyle.conversationName(
+                        fontSize,
+                      )}
                       numberOfLines={1}>
                       {item.from}
                     </Text>
@@ -114,19 +118,24 @@ const CommunicationRenderItem = ({ navigation, item, page }) => {
                   <View style={CommunicationRenderItemStyle.secRowAlign}>
                     <Image
                       source={EMAIL_ICON}
-                      style={CommunicationRenderItemStyle.smallIconStyle}
+                      style={CommunicationRenderItemStyle.smallIconStyle(
+                        iconSize,
+                      )}
                       resizeMode={CommunicationRenderItem_Values.Resize_Mode}
                     />
                     <Text
                       numberOfLines={1}
-                      style={
-                        CommunicationRenderItemStyle.authorText
-                      }>{`${item.subject}`}</Text>
+                      style={CommunicationRenderItemStyle.authorText(
+                        fontSize,
+                      )}>{`${item.subject}`}</Text>
                   </View>
                 </View>
                 <View style={CommunicationRenderItemStyle.openChatButton}>
                   <View>
-                    <Text style={CommunicationRenderItemStyle.convDateText}>
+                    <Text
+                      style={CommunicationRenderItemStyle.convDateText(
+                        fontSize,
+                      )}>
                       {moment(item.date).format(CONVERSATION_TIME)}
                     </Text>
                   </View>
@@ -144,7 +153,7 @@ const CommunicationRenderItem = ({ navigation, item, page }) => {
               <View style={CommunicationRenderItemStyle.converstaionAlignVIew}>
                 <Image
                   source={USER_ICON}
-                  style={CommunicationRenderItemStyle.userIconStyle}
+                  style={CommunicationRenderItemStyle.userIconStyle(iconSize)}
                   resizeMode={CommunicationRenderItem_Values.Resize_Mode}
                 />
               </View>
@@ -152,46 +161,52 @@ const CommunicationRenderItem = ({ navigation, item, page }) => {
                 <View style={CommunicationRenderItemStyle.rowViewWithSpace}>
                   <View style={CommunicationRenderItemStyle.rowAlign}>
                     <Text
-                      style={CommunicationRenderItemStyle.conversationName}
+                      style={CommunicationRenderItemStyle.conversationName(
+                        fontSize,
+                      )}
                       numberOfLines={1}>
                       {author}
                     </Text>
                   </View>
 
                   <View style={CommunicationRenderItemStyle.lastMessageStyle}>
-
                     <View>
                       <Image
                         source={CHAT_ICON}
-                        style={CommunicationRenderItemStyle.smallIconStyle}
+                        style={CommunicationRenderItemStyle.smallIconStyle(
+                          iconSize,
+                        )}
                         resizeMode={CommunicationRenderItem_Values.Resize_Mode}
                       />
                     </View>
                     <View>
-                      <Text numberOfLines={1}
+                      <Text
+                        numberOfLines={1}
                         style={[
-                          CommunicationRenderItemStyle.authorText,
+                          CommunicationRenderItemStyle.authorText(fontSize),
                           CommunicationRenderItemStyle.authorTextWidth,
-                        ]}
-                      >
-                        {lastMsg.length > 10 ? `${lastMsg.slice(0, 25)}...` : lastMsg}
+                        ]}>
+                        {lastMsg.length > 10
+                          ? `${lastMsg.slice(0, 25)}...`
+                          : lastMsg}
                       </Text>
                     </View>
                   </View>
                 </View>
                 <View style={CommunicationRenderItemStyle.openChatButton}>
-                  <Text style={CommunicationRenderItemStyle.authorText}>
+                  <Text
+                    style={CommunicationRenderItemStyle.authorText(fontSize)}>
                     {item.lastMessage === undefined
                       ? moment(item?.date).format(YEARMONTHDATE.MMDDYYYY) +
-                      '-' +
-                      moment(item?.date).format(YEARMONTHDATE.HHMMA)
+                        '-' +
+                        moment(item?.date).format(YEARMONTHDATE.HHMMA)
                       : moment(item.lastMessage.dateCreated).format(
-                        YEARMONTHDATE.MMDDYYYY,
-                      ) +
-                      '-' +
-                      moment(item.lastMessage.dateCreated).format(
-                        YEARMONTHDATE.HHMMA,
-                      )}
+                          YEARMONTHDATE.MMDDYYYY,
+                        ) +
+                        '-' +
+                        moment(item.lastMessage.dateCreated).format(
+                          YEARMONTHDATE.HHMMA,
+                        )}
                   </Text>
                 </View>
               </View>

@@ -9,18 +9,20 @@ import {
   SearchDimensions,
   ChangePswdModal,
   UpdateAppModal,
+  increaseFontSize,
+  increaseIconSize,
 } from '../../../../utils/Values';
-import { Varaitions } from '../../../../utils/constants';
+import {Varaitions} from '../../../../utils/constants';
 
 export const CommunicationStatusModalStyle = StyleSheet.create({
   statusIcon: {paddingVertical: 5, paddingRight: 5},
-  statusText: {
+  statusText: fontSize => ({
     color: Colors.shadow,
-    fontSize: FontsValues.SEMIMEDIUM,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     paddingHorizontal: 8,
     paddingVertical: 5,
-  },
+  }),
   statusView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
@@ -35,11 +37,17 @@ export const CommunicationStatusModalStyle = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     width: SearchDimensions.WIDTH100,
   },
-  modalView:(orientation)=>({
-    height: orientation === Varaitions.LANDSCAPE ? ChangePswdModal.HEIGHT120 : ChangePswdModal.HEIGHT60,
+  modalView: orientation => ({
+    height:
+      orientation === Varaitions.LANDSCAPE
+        ? ChangePswdModal.HEIGHT120
+        : ChangePswdModal.HEIGHT60,
     width: SearchDimensions.WIDTH33,
     alignSelf: alignProps.FLEXEND,
-    marginTop: orientation === Varaitions.LANDSCAPE ? UpdateAppModal.MARGNTOP19 : UpdateAppModal.MARGNTOP0,
+    marginTop:
+      orientation === Varaitions.LANDSCAPE
+        ? UpdateAppModal.MARGNTOP19
+        : UpdateAppModal.MARGNTOP0,
   }),
   mainView: {
     width: SearchDimensions.WIDTH,
@@ -48,10 +56,10 @@ export const CommunicationStatusModalStyle = StyleSheet.create({
     alignSelf: alignProps.SELFCENTER,
   },
   container: {flex: 1, backgroundColor: Colors.modalbgColor},
-  filterIcon: {
-    width: 15,
-    height: 25,
+  filterIcon: iconSize => ({
+    width: increaseIconSize(15, iconSize),
+    height: increaseIconSize(25, iconSize),
     marginVertical: 5,
     marginRight: 10,
-  },
+  }),
 });

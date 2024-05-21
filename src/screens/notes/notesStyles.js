@@ -11,6 +11,7 @@ import {
   FlexProps,
   FontWeight,
   WINDOWWIDTH,
+  increaseFontSize,
 } from '../../utils/Values';
 
 const NotesStyles = StyleSheet.create({
@@ -29,17 +30,18 @@ const NotesStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
   },
   iconStyle: {marginTop: 2, marginLeft: 4},
-  headerTextStyle: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.MEDIUM,
-    color: Colors.shadow,
-    paddingLeft: paddingValues.PADDING_5,
-    marginTop: 1,
-  },
+
   lineView: {
     borderBottomColor: Colors.black3,
     borderBottomWidth: 1,
   },
+  descTxt2: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    letterSpacing: LettersSpacing.NORMAL,
+    color: Colors.black3,
+    paddingHorizontal: 10,
+  }),
   detailsMainView: {
     paddingHorizontal: paddingValues.PADDING_10,
     flexDirection: FlexProps.DIRECTIONROW,
@@ -48,20 +50,7 @@ const NotesStyles = StyleSheet.create({
   servicedateView: {
     flexDirection: FlexProps.DIRECTIONROW,
   },
-  servicetypeText: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SEMIMEDIUM,
-    letterSpacing: LettersSpacing.EMLARGE,
-    color: Colors.black3,
-  },
-  reqDateTxt: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SMALL,
-    letterSpacing: LettersSpacing.EMLARGE,
-    color: Colors.black3,
-    marginLeft: 15,
-    marginTop: 3,
-  },
+
   DetailsRighttagView: {
     height: 20,
     width: 55,
@@ -71,11 +60,7 @@ const NotesStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 10,
   },
-  DetailsRightTagTxt: {
-    color: Colors.white,
-    textAlign: alignProps.ITEMSCENTER,
-    fontSize: FontsValues.VERYSMALL,
-  },
+
   DetailsAddImage: {height: 13, width: 13, marginLeft: 4},
   DetailsTagsView: {
     paddingHorizontal: paddingValues.PADDING_10,
@@ -133,19 +118,7 @@ const NotesStyles = StyleSheet.create({
     marginLeft: 4,
   },
   descriptionView: {paddingHorizontal: 13},
-  descTxt: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.SMALL,
-    letterSpacing: LettersSpacing.NORMAL,
-    color: Colors.black3,
-  },
-  descTxt2: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.SMALL,
-    letterSpacing: LettersSpacing.NORMAL,
-    color: Colors.black3,
-    paddingHorizontal: 10,
-  },
+
   bottomView: {marginTop: 10},
   searchView: {
     width: SearchDimensions.WIDTH,
@@ -169,11 +142,7 @@ const NotesStyles = StyleSheet.create({
     width: '100%',
   },
   collapseHeaderbgColor: {backgroundColor: Colors.bgColor},
-  noeqptTxt: {
-    textAlign: alignProps.ITEMSCENTER,
-    fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-  },
+
   eqptMainView: {
     marginTop: 5,
     paddingHorizontal: paddingValues.PADDING_10,
@@ -183,21 +152,9 @@ const NotesStyles = StyleSheet.create({
   imageIconView: {flexDirection: FlexProps.DIRECTIONROW},
   notes: {justifyContent: alignProps.ITEMSCENTER},
   notesMain: {alignSelf: alignProps.ITEMSCENTER, marginRight: 10},
-  eqptTxtView: {
-    color: Colors.black3,
-    fontSize: FontsValues.SEMIMEDIUM,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    letterSpacing: LettersSpacing.EMSMALLWide,
-  },
+
   srNoView: {flexDirection: FlexProps.DIRECTIONROW, marginTop: 3},
-  srNoTxt: {
-    marginRight: 5,
-    marginTop: 3,
-    color: Colors.black3,
-    fontSize: FontsValues.VERYSMALL,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    letterSpacing: LettersSpacing.EMSMALLWide,
-  },
+
   tagImgView: {
     height: 20,
     width: 55,
@@ -207,11 +164,7 @@ const NotesStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 10,
   },
-  tagImgTxt: {
-    color: Colors.white,
-    textAlign: alignProps.ITEMSCENTER,
-    fontSize: FontsValues.VERYSMALL,
-  },
+
   addImgWhite: {height: 13, width: 13, marginLeft: 4},
   imgStyle: {
     height: 64,
@@ -238,20 +191,7 @@ const NotesStyles = StyleSheet.create({
     paddingHorizontal: paddingValues.PADDING_3,
     marginTop: 2,
   },
-  editView: {
-    height: 30,
-    width: 100,
-    borderWidth: 0.5,
-    fontSize: FontsValues.SEMILARGE,
-    letterSpacing: LettersSpacing.EMSMALLWide,
-  },
-  editText: {
-    marginLeft: 8,
-    fontSize: FontsValues.SEMILARGE,
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    color: Colors.black3,
-    fontWeight: FontWeight.WEIGHT_600,
-  },
+
   avatarStyle: {
     width: 20,
     height: 20,
@@ -261,15 +201,6 @@ const NotesStyles = StyleSheet.create({
     marginLet: 5,
   },
 
-  NotesDetailTextView: {
-    fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontStyle: FontStyle.NORMAL,
-
-    lineHeight: 22,
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    color: Colors.details,
-  },
   IconNoteView: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
@@ -278,26 +209,13 @@ const NotesStyles = StyleSheet.create({
   NotesDetailMainView: {
     paddingHorizontal: 18,
   },
-  reqDatesTxt: {
-    color: Colors.shadow,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SEMISMALL,
-    marginTop: 3,
-    marginRight: 4,
-  },
+
   NotesDisplayMainView: {
     marginTop: 5,
     paddingHorizontal: paddingValues.PADDING_5,
     // alignSelf: alignProps.ITEMSCENTER,
   },
-  NoteSubjectView: {
-    width: 120,
-    fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontStyle: FontStyle.NORMAL,
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    color: Colors.black3,
-  },
+
   threeview: {flexDirection: FlexProps.DIRECTIONROW},
   pencilIcon: {color: Colors.black3, marginTop: 2},
   headerView: {
@@ -312,7 +230,7 @@ const NotesStyles = StyleSheet.create({
     // justifyContent: 'space-',
     alignItems: alignProps.ITEMSCENTER,
   },
-  noteTitleView: {
+  noteTitleView: fontSize => ({
     textAlign: alignProps.ITEMSCENTER,
     height: 35,
     width: 200,
@@ -322,46 +240,12 @@ const NotesStyles = StyleSheet.create({
     marginEnd: 50,
     marginStart: 50,
     borderColor: Colors.grey35,
-  },
+  }),
   descriptionView2: {
     flex: 1,
     backgroundColor: Colors.searchbgColor,
   },
-  descText: {
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontWeight: FontWeight.WEIGHT_300,
-    fontSize: 12,
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    fontStyle: FontStyle.NORMAL,
-    color: Colors.black,
-  },
-  headerInfo: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontStyle: FontStyle.NORMAL,
-    fontWeight: FontWeight.WEIGHT_800,
-    fontSize: FontsValues.SEMIMEDIUM,
-    lineHeight: 35,
-    display: 'flex',
-    alignItems: alignProps.ITEMSCENTER,
-    color: Colors.black3,
-    flex: 0,
-    alignSelf: alignProps.ITEMSCENTER,
-    flexGrow: 0,
-  },
-  headerNameInfo: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontStyle: FontStyle.NORMAL,
-    fontWeight: FontWeight.WEIGHT_800,
-    width: 100,
-    fontSize: FontsValues.SEMIMEDIUM,
-    lineHeight: 35,
-    display: 'flex',
-    alignItems: alignProps.ITEMSCENTER,
-    color: Colors.black3,
-    flex: 0,
-    alignSelf: alignProps.ITEMSCENTER,
-    flexGrow: 0,
-  },
+
   arrowMargin: {marginTop: 10},
   arrowMargin2: {marginTop: 10, marginLeft: 12},
   arrowMargin3: {marginTop: 10, marginLeft: 10},
@@ -410,34 +294,20 @@ const NotesStyles = StyleSheet.create({
     borderBottomWidth: 2,
     width: WINDOWWIDTH,
   },
-  jobStatusStyle: {
+  jobStatusStyle: fontSize => ({
     alignSelf: alignProps.FLEXEND,
     marginRight: 1,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     // marginTop: 8,
-  },
-  custName: {
-    fontSize: FontsValues.MEDIUM,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    color: Colors.black3,
-    marginLeft: 5,
-    width: 80,
-  },
-  wotxtStyle: {
-    fontSize: FontsValues.MEDIUM,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    color: Colors.black3,
-  },
+  }),
+
   woView: {
     flexDirection: FlexProps.DIRECTIONROW,
     paddingHorizontal: paddingValues.PADDING_10,
     // marginTop: 2,
     justifyContent: alignProps.SPACEBETWEEN,
   },
-  titleColor: {
-    color: Colors.black3,
-    fontSize: FontsValues.SEMILARGE,
-    fontWeight: FontWeight.BOLD,
-  },
+
   direction: {flexDirection: FlexProps.DIRECTIONROW},
   backbutton: {marginTop: 2},
   headerDetails: {marginTop: 45},
@@ -457,11 +327,11 @@ const NotesStyles = StyleSheet.create({
   iconViewTopMargin: {marginRight: 10, marginTop: 4},
 
   searchTop2: {marginTop: 15},
-  headerText: {
+  headerText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.MEDIUM,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.black,
-  },
+  }),
   viewNoteBouttom: {
     borderBottomColor: Colors.grey45,
     borderBottomWidth: 1,

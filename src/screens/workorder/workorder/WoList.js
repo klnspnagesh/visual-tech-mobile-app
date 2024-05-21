@@ -599,7 +599,7 @@ const WoList = ({item, params, navigation}) => {
                                       ? `file://${it?.file_path}`
                                       : it?.file_path,
                                   }}
-                                  style={Workorderstyles.imageStyle}
+                                  style={Workorderstyles.imageStyle(iconSize)}
                                 />
                               </TouchableOpacity>
                             </View>
@@ -612,7 +612,7 @@ const WoList = ({item, params, navigation}) => {
                         onPress={() => setimageViewExpanded(false)}>
                         <Icon
                           name={Strings.UPARROW}
-                          size={IconSizes.MEDIUM}
+                          size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                           color={Colors.black2}
                           style={Workorderstyles.imgLstIcon}
                         />

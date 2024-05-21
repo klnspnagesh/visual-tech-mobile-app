@@ -4,10 +4,14 @@ import moment from 'moment';
 import {MessageBoxStyle} from './MessageBoxStyle';
 import AttachmentView from '../AttachmentView/AttachmentView';
 import Strings from '../../../../../utils/Strings';
+import {useFontSize} from '../../../../../components/FontSizeContext';
+import {increaseFontSize} from '../../../../../utils/Values';
 
 const UserIcon = require('../../../../../assets/Images/UserCircle.png');
 
 const MessageBox = ({item, userId}) => {
+  const {fontSize, iconSize} = useFontSize();
+
   const renderMessageBody = () => {
     // Regular expression to match URLs
     const urlRegex = /(https?:\/\/(?:www\.)?[^\s]+)/g;
@@ -37,19 +41,22 @@ const MessageBox = ({item, userId}) => {
     <View style={MessageBoxStyle.container}>
       <View style={MessageBoxStyle.messageContainer(userId, item)}>
         {item.author === userId && (
-          <Image source={UserIcon} style={MessageBoxStyle.userIconImage} />
+          <Image
+            source={UserIcon}
+            style={MessageBoxStyle.userIconImage(iconSize)}
+          />
         )}
         <View style={MessageBoxStyle.messageBoxView(userId, item)}>
           <View style={MessageBoxStyle.userNameandDate}>
-            <Text style={MessageBoxStyle.userAvatar(userId, item)}>
+            <Text style={MessageBoxStyle.userAvatar(userId, item, fontSize)}>
               {item.author}
             </Text>
-            <Text style={MessageBoxStyle.msgTime(userId, item)}>
+            <Text style={MessageBoxStyle.msgTime(userId, item, fontSize)}>
               {moment(item.dateCreated).format('h:mma')}
             </Text>
           </View>
           {item.type === Strings.MSG_TEXT && (
-            <Text style={MessageBoxStyle.MsgText(userId, item)}>
+            <Text style={MessageBoxStyle.MsgText(userId, item, fontSize)}>
               {renderMessageBody()}
             </Text>
           )}
@@ -58,7 +65,7 @@ const MessageBox = ({item, userId}) => {
         {item.author !== userId && (
           <Image
             source={require('../../../../../assets/Images/UserCircle.png')}
-            style={MessageBoxStyle.userIconImage}
+            style={MessageBoxStyle.userIconImage(iconSize)}
           />
         )}
       </View>

@@ -24,6 +24,8 @@ import {
   FontWeight,
   FontsValues,
   alignProps,
+  increaseIconSize,
+  increaseFontSize,
 } from '../../utils/Values';
 import {useIsFocused} from '@react-navigation/native';
 import NoteSearchHeaderModal from './modals/NoteSearchHeaderModal';
@@ -35,6 +37,7 @@ import {ADDEDITNOTE, notesTagsTypes} from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import NetInfo from '@react-native-community/netinfo';
 import db from '../../sqlDatabase/SqliteMainDb';
+import {useFontSize} from '../../components/FontSizeContext';
 
 const Notes = ({route, navigation}) => {
   const {
@@ -48,6 +51,7 @@ const Notes = ({route, navigation}) => {
     EsLintIssue,
     custnotes,
   } = route.params;
+  const {fontSize, iconSize} = useFontSize();
   const [WoData, setWoData] = useState(null);
 
   const isFocused = useIsFocused();
@@ -278,7 +282,7 @@ const Notes = ({route, navigation}) => {
             <TouchableOpacity onPress={() => navigation.goBack()}>
               <Icon
                 name={Strings.ARROWBACK}
-                size={IconSizes.MEDIUM}
+                size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                 color={Colors.shadow}
                 style={NotesStyles.IconLeftMargin}
               />
@@ -287,41 +291,19 @@ const Notes = ({route, navigation}) => {
             <TouchableOpacity onPress={() => navigation.pop(1)}>
               <Icon
                 name={Strings.ARROWBACK}
-                size={IconSizes.MEDIUM}
+                size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                 color={Colors.shadow}
                 style={NotesStyles.IconLeftMargin}
               />
             </TouchableOpacity>
           )}
           <View style={NotesStyles.headerMainView}>
-            <Text style={NotesStyles.headerText}>
+            <Text style={NotesStyles.headerText(fontSize)}>
               Notes ({allnoteList?.length})
             </Text>
           </View>
 
           <TouchableOpacity
-            // onPress={() => {
-            //   SubNavigation({
-            //     to: ADDEDITNOTE,
-            //     params: {
-            //       sono: sono,
-            //       jobStatus: prevStatus,
-            //       interfacenumber: interfacenumber,
-            //       custNo: custNo,
-            //       customerName: customerName,
-            //       work_order_workflow_id: 0,
-            //       workorder_step_id: 0,
-            //       action: Strings.WORKORDERNOTE,
-            //       flag: true,
-            //       isDetailsNotes: true,
-            //       isWorkflowsAdd: true,
-            //       newFigmaScreens: true,
-            //       isdetailsDel: true,
-            //       handleDetailsSelectedNoteId: handleDetailsSelectedNoteId,
-            //     },
-            //     navigation: navigation,
-            //   });
-            // }}
             onPress={() => {
               // SubNavigation({
               //   to: ADDEDITNOTE,
@@ -364,7 +346,7 @@ const Notes = ({route, navigation}) => {
             <View style={NotesStyles.iconViewTopMargin}>
               <Icon
                 name={Strings.ADDPLUS}
-                size={IconSizes.LARGE}
+                size={increaseIconSize(IconSizes.LARGE, iconSize)}
                 color={Colors.shadow}
               />
             </View>
@@ -373,15 +355,16 @@ const Notes = ({route, navigation}) => {
 
         <View style={NotesStyles.woView}>
           <View style={NotesStyles.direction}>
-            <Text numberOfLines={1} style={styles.workOrderText}>
+            <Text numberOfLines={1} style={styles.workOrderText(fontSize)}>
               {`${Strings.WORKORDER3}${sono}`}
             </Text>
-            {/* <Text numberOfLines={1} style={styles.custHeaderText}>
-              {`  • ${customerName}`}
-            </Text> */}
           </View>
           <View>
-            <Text style={[NotesStyles.jobStatusStyle, {color: getColor()}]}>
+            <Text
+              style={[
+                NotesStyles.jobStatusStyle(fontSize),
+                {color: getColor()},
+              ]}>
               {prevStatus}
             </Text>
           </View>
@@ -450,30 +433,16 @@ const Notes = ({route, navigation}) => {
 export default Notes;
 
 const styles = StyleSheet.create({
-  custHeaderText: {
+  workOrderText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontStyle: FontStyle.NORMAL,
     fontWeight: FontWeight.WEIGHT_800,
     color: Colors.INBLACK,
-    fontSize: FontsValues.SEMIMEDIUM,
-    width: 150,
-    display: 'flex',
-    flex: 0,
-    flexGrow: 0,
-    alignItems: alignProps.ITEMSCENTER,
-    marginTop: 5,
-    marginStart: 10,
-  },
-  workOrderText: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontStyle: FontStyle.NORMAL,
-    fontWeight: FontWeight.WEIGHT_800,
-    color: Colors.INBLACK,
-    fontSize: FontsValues.SEMIMEDIUM,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     display: 'flex',
     flex: 0,
     flexGrow: 0,
     alignItems: alignProps.ITEMSCENTER,
     // marginTop: 2,
-  },
+  }),
 });

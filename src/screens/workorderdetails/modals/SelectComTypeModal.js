@@ -12,8 +12,11 @@ import {
   FontsFamily,
   FontsValues,
   IconNames,
+  IconSizes,
   JustifyContentProps,
   ModalPositions,
+  increaseFontSize,
+  increaseIconSize,
 } from '../../../utils/Values';
 import {WorkFlowModalStyles} from '../../workflow/WorkFlowModals/WorkFlowModalStyles';
 import Strings from '../../../utils/Strings';
@@ -22,8 +25,10 @@ import Colors from '../../../utils/Colors';
 import CustomButton from '../../../components/atoms/CustomButton';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {ADDTECHNICIAN} from '../../../utils/constants';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 const SelectComTypeModal = ({handleModal, navigation, handleComModal}) => {
+  const {fontSize, iconSize} = useFontSize();
   const handleComMethod = type => {
     switch (type) {
       case Strings.CALL:
@@ -67,14 +72,14 @@ const SelectComTypeModal = ({handleModal, navigation, handleComModal}) => {
             <TouchableWithoutFeedback style={WorkFlowModalStyles.pswdmodalView}>
               <View style={WorkFlowModalStyles.DelTAGmodalView}>
                 <View style={styles.container}>
-                  <Text style={styles.taginfoTxt}>
+                  <Text style={styles.taginfoTxt(fontSize)}>
                     {Strings.SELECTCOMMETHOD}
                   </Text>
                   <TouchableOpacity onPress={handleComModal}>
                     <Icon
                       name={IconNames.CLOSE}
                       style={styles.closeicon}
-                      size={15}
+                      size={increaseIconSize(IconSizes.LITTLESMALL, iconSize)}
                     />
                   </TouchableOpacity>
                 </View>
@@ -83,7 +88,7 @@ const SelectComTypeModal = ({handleModal, navigation, handleComModal}) => {
                     <CustomButton
                       btnStyle={WorkFlowModalStyles.customButton}
                       text={Strings.CALL}
-                      textStyle={WorkFlowModalStyles.buttonText}
+                      textStyle={WorkFlowModalStyles.buttonText(fontSize)}
                       onClick={() => handleComMethod(Strings.CALL)}
                       IconUrl={require('../../../assets/Images/Call.png')}
                       iconStyle={styles.iconViewStyle}
@@ -91,7 +96,7 @@ const SelectComTypeModal = ({handleModal, navigation, handleComModal}) => {
                     <CustomButton
                       btnStyle={WorkFlowModalStyles.customButton}
                       text={Strings.CHAT}
-                      textStyle={WorkFlowModalStyles.buttonText}
+                      textStyle={WorkFlowModalStyles.buttonText(fontSize)}
                       onClick={() => handleComMethod(Strings.CHAT)}
                       IconUrl={require('../../../assets/Images/chatImg.png')}
                       iconStyle={styles.iconViewStyle}
@@ -99,7 +104,7 @@ const SelectComTypeModal = ({handleModal, navigation, handleComModal}) => {
                     <CustomButton
                       btnStyle={WorkFlowModalStyles.customButton}
                       text={Strings.EMAILS}
-                      textStyle={WorkFlowModalStyles.buttonText}
+                      textStyle={WorkFlowModalStyles.buttonText(fontSize)}
                       onClick={() => handleComMethod(Strings.EMAILS)}
                       IconUrl={require('../../../assets/Images/EmailIcon.png')}
                       iconStyle={styles.iconViewStyle}
@@ -122,14 +127,14 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  taginfoTxt: {
-    fontSize: FontsValues.MEDIUM,
+  taginfoTxt: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
     paddingHorizontal: 19,
     textAlign: 'center',
     width: '85%',
-  },
+  }),
   closeicon: {marginRight: 15, marginTop: 5, color: Colors.black3},
   tagFullName: {
     fontSize: FontsValues.SEMIMEDIUM,

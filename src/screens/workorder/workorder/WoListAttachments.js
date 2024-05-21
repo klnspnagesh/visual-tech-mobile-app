@@ -1,12 +1,15 @@
 import React from 'react';
 import {View, TouchableOpacity, Image, StyleSheet} from 'react-native';
 import FastImage from 'react-native-fast-image';
-import {FlexProps} from '../../../utils/Values';
+import {FlexProps, IconSizes, increaseIconSize} from '../../../utils/Values';
 import Workorderstyles from './WorkorderStyles';
 import {PICK_MEDIA} from '../../../utils/constants';
 import FileViewer from 'react-native-file-viewer';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 const WoListAttachments = ({data}) => {
+  const {fontSize, iconSize} = useFontSize();
+
   const showPdfFun = async data => {
     //Commented Code Required
     // if (data.file_path.includes('.pdf')) {
@@ -34,7 +37,7 @@ const WoListAttachments = ({data}) => {
               <TouchableOpacity key={data.ID} onPress={() => showPdfFun(data)}>
                 <Image
                   source={require('../../../assets/Images/pdfIcon.png')}
-                  style={styles.pdfwordIcon}
+                  style={styles.pdfwordIcon(iconSize)}
                 />
               </TouchableOpacity>
             )}
@@ -42,7 +45,7 @@ const WoListAttachments = ({data}) => {
               <TouchableOpacity key={data.ID} onPress={() => showPdfFun(data)}>
                 <Image
                   source={require('../../../assets/Images/word.png')}
-                  style={styles.pdfwordIcon}
+                  style={styles.pdfwordIcon(iconSize)}
                 />
               </TouchableOpacity>
             )}
@@ -51,7 +54,7 @@ const WoListAttachments = ({data}) => {
               <TouchableOpacity key={data.ID} onPress={() => showPdfFun(data)}>
                 <Image
                   source={require('../../../assets/Images/excel.png')}
-                  style={styles.excelandText}
+                  style={styles.excelandText(iconSize)}
                 />
               </TouchableOpacity>
             )}
@@ -61,13 +64,13 @@ const WoListAttachments = ({data}) => {
             {data?.file_type?.includes(PICK_MEDIA.VIDEO) ? (
               <Image
                 source={require('../../../assets/Images/videoimage.png')}
-                style={styles.pdfwordIcon}
+                style={styles.pdfwordIcon(iconSize)}
               />
             ) : data?.file_type?.includes(PICK_MEDIA.AUDIO) ? (
               // <TouchableOpacity key={data.ID}>
               <Image
                 source={require('../../../assets/Images/audio.png')}
-                style={styles.audioImg}
+                style={styles.audioImg(iconSize)}
               />
             ) : (
               // </TouchableOpacity>
@@ -76,7 +79,7 @@ const WoListAttachments = ({data}) => {
                   <TouchableOpacity key={data.ID}>
                     <Image
                       source={require('../../../assets/Images/Notes.png')}
-                      style={styles.excelandText}
+                      style={styles.excelandText(iconSize)}
                     />
                   </TouchableOpacity>
                 ) : (
@@ -94,7 +97,7 @@ const WoListAttachments = ({data}) => {
                       //     priority: FastImage.priority.normal,
                       //   }
                     }
-                    style={Workorderstyles.imageStyle}
+                    style={Workorderstyles.imageStyle(iconSize)}
                   />
                 )}
               </View>
@@ -109,17 +112,20 @@ const WoListAttachments = ({data}) => {
 export default WoListAttachments;
 const styles = StyleSheet.create({
   mainView: {flexDirection: FlexProps.DIRECTIONROW},
-  pdfwordIcon: {
+  pdfwordIcon: iconSize => ({
     marginLeft: 3,
-    height: 45,
-    width: 45,
-  },
-  excelandText: {
-    height: 45,
-    width: 45,
+    height: increaseIconSize(IconSizes.SIZE45, iconSize),
+    width: increaseIconSize(IconSizes.SIZE45, iconSize),
+  }),
+  excelandText: iconSize => ({
+    height: increaseIconSize(IconSizes.SIZE45, iconSize),
+    width: increaseIconSize(IconSizes.SIZE45, iconSize),
     marginTop: 3,
     marginLeft: 3,
     borderRadius: 5,
-  },
-  audioImg: {height: 38, width: 38},
+  }),
+  audioImg: iconSize => ({
+    height: increaseIconSize(IconSizes.SIZE38, iconSize),
+    width: increaseIconSize(IconSizes.SIZE38, iconSize),
+  }),
 });

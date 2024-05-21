@@ -17,8 +17,11 @@ import {
   VC_ROOM_CONNECT,
   VC_ROOM_CONNECTING,
 } from '../../../utils/constants';
+import {IconSizes, increaseIconSize} from '../../../utils/Values';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 const Videoroom = ({route, navigation}) => {
+  const {fontSize, iconSize} = useFontSize();
   const {roomName, token} = route.params;
   const [isAudioEnabled, setIsAudioEnabled] = useState(true);
   const [status, setStatus] = useState('disconnected');
@@ -131,7 +134,7 @@ const Videoroom = ({route, navigation}) => {
                 onPress={_onMuteButtonPress}>
                 <Icon
                   name={isAudioEnabled ? VC_MIC : VC_MIC_OFF}
-                  size={VC_ICON_SIZE}
+                  size={increaseIconSize(VC_ICON_SIZE, iconSize)}
                   color={Colors.white}
                 />
               </TouchableOpacity>
@@ -140,7 +143,7 @@ const Videoroom = ({route, navigation}) => {
                 onPress={_onEndButtonPress}>
                 <Icon
                   name={VC_CALL}
-                  size={VC_ICON_SIZE}
+                  size={increaseIconSize(VC_ICON_SIZE, iconSize)}
                   color={Colors.white}
                   style={VideoroomStyle.callIconStyle}
                 />
@@ -150,7 +153,7 @@ const Videoroom = ({route, navigation}) => {
                 onPress={_onFlipButtonPress}>
                 <Icon
                   name={VC_CAMERA_REV}
-                  size={VC_ICON_SIZE}
+                  size={increaseIconSize(VC_ICON_SIZE, iconSize)}
                   color={Colors.white}
                 />
               </TouchableOpacity>

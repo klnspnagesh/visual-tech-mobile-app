@@ -12,6 +12,8 @@ import {
   SearchDimensions,
   AttachmentDimensions,
   ChangePswdModal,
+  increaseIconSize,
+  increaseFontSize,
 } from '../../../../utils/Values';
 import {
   Varaitions,
@@ -26,7 +28,7 @@ export const WoListImgModalStyles = StyleSheet.create({
     backgroundColor: Colors.modalbgColor,
     height: SearchDimensions.WIDTH100,
   },
-  compressedImageView: orientation => ({
+  compressedImageView: (orientation, iconSize) => ({
     height:
       orientation === Varaitions.LANDSCAPE
         ? ChangePswdModal.HEIGHT80
@@ -72,17 +74,17 @@ export const WoListImgModalStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  ImageGallerytxt: {
+  ImageGallerytxt: fontSize => ({
     paddingHorizontal: 5,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.MEDIUM,
-  },
-  closeIcon: {
-    height: 25,
-    width: 25,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+  }),
+  closeIcon: iconSize => ({
+    height: increaseIconSize(IconSizes.LARGE, iconSize),
+    width: increaseIconSize(IconSizes.LARGE, iconSize),
     marginTop: 7,
-  },
+  }),
   mainImgView: {
     flex: 1,
   },

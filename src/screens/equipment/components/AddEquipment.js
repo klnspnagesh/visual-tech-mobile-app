@@ -74,7 +74,7 @@ const AddEquipment = ({route, navigation}) => {
         jobStatus: route?.params?.jobStatus,
         custNo: route?.params?.custNo,
         customerName: route?.params?.customerName,
-        work_order_workflow_id: 0,
+        work_order_workflow_id: route?.params?.work_order_workflow_id || 0,
         workorder_step_id: 0,
         equipObj: item,
         type: 'Add',
@@ -94,21 +94,15 @@ const AddEquipment = ({route, navigation}) => {
   return (
     <SafeAreaView style={styles.container}>
       <AddEquipHeader uiBackHandler={uiBackHandler} route={route} />
-      {/* <CustomButton
-        text={'Create New Equipment'}
-        IconUrl={require('../../../assets/Images/AddMain.png')}
-        iconStyle={styles.iconStyles(iconSize)}
-        btnStyle={styles.createEquipStyle}
-        textStyle={styles.createTextStyle(fontSize)}
-        onClick={handleCreateButton}
-      /> */}
-
       <TouchableOpacity
         onPress={handleCreateButton}
         style={{flexDirection: 'row'}}>
         <View style={styles.createView(orientation)}>
           <View style={{flexDirection: 'row'}}>
-            <Icon name={'add'} size={20} />
+            <Icon
+              name={'add'}
+              size={increaseIconSize(IconSizes.SMALL, iconSize)}
+            />
             <Text style={styles.wobtn(fontSize)}>Create New Equipment</Text>
           </View>
         </View>
@@ -149,12 +143,6 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
   container: {flex: 1},
-  createTextStyle: fontSize => ({
-    fontSize: 14,
-    letterSpacing: 0.1,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    color: Colors.black,
-  }),
   bodyTextStyle: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROREGULAR,

@@ -17,12 +17,19 @@ import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
 import {
   ADDEDITNOTE,
+  BOTTOM_TAB_NAVIGATION,
   NOTES,
   STATIC_EMIAL,
-  VC_MIC,
   notesTagsTypes,
 } from '../../../utils/constants';
-import {IconSizes, FontsFamily, FlexProps} from '../../../utils/Values';
+import {
+  IconSizes,
+  FontsFamily,
+  FlexProps,
+  increaseIconSize,
+  increaseFontSize,
+  FontsValues,
+} from '../../../utils/Values';
 import {WINDOWWIDTH} from '../../../utils/constants';
 import AdditionalFields from '../../workorderdetails/AdditionalFields/AdditionalFields';
 import db from '../../../sqlDatabase/SqliteMainDb';
@@ -51,7 +58,7 @@ const CustInfo = ({route, navigation, data}) => {
   const sono = route?.params?.custItem;
 
   // const custItem = route?.params.custNumber
-  const {fontSize} = useFontSize();
+  const {fontSize, iconSize} = useFontSize();
   const [DetailsExpanded, setDetailsExpanded] = React.useState(true);
   const [DeleteTag, SetDeleteTag] = React.useState({});
   const [ContactExpanded, setContactExpanded] = React.useState(true);
@@ -322,9 +329,11 @@ const CustInfo = ({route, navigation, data}) => {
                     <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
                       <Image
                         source={require('../../../assets/Images/Desk_alt_fill.png')}
-                        style={WoDetailsStyles.custImgView}
+                        style={WoDetailsStyles.custImgView(iconSize)}
                       />
-                      <Text style={WoDetailsStyles.headerTextStyle}>Info</Text>
+                      <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
+                        Info
+                      </Text>
                     </View>
 
                     <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
@@ -333,11 +342,7 @@ const CustInfo = ({route, navigation, data}) => {
                           <View style={styles.imageicons}>
                             <Image
                               source={require('../../../assets/Images/Locimg.png')}
-                              style={{
-                                height: 20,
-                                width: 20,
-                                tintColor: 'black',
-                              }}
+                              style={styles.locImageStyle(iconSize)}
                             />
                             {/* <Icon
                             name={'location'}
@@ -355,12 +360,7 @@ const CustInfo = ({route, navigation, data}) => {
                           <View style={styles.imageicons}>
                             <Image
                               source={require('../../../assets/Images/Callimg.png')}
-                              style={{
-                                height: 16,
-                                width: 16,
-                                tintColor: 'black',
-                                marginTop: 4,
-                              }}
+                              style={styles.callImageStyle(iconSize)}
                             />
                           </View>
                         </TouchableOpacity>
@@ -369,11 +369,7 @@ const CustInfo = ({route, navigation, data}) => {
                           <View style={styles.imageicons}>
                             <Image
                               source={require('../../../assets/Images/Chatbubbleimg.png')}
-                              style={{
-                                height: 20,
-                                width: 20,
-                                tintColor: 'black',
-                              }}
+                              style={styles.chatBubbleImageStyle(iconSize)}
                             />
                           </View>
                         </TouchableOpacity>
@@ -381,12 +377,7 @@ const CustInfo = ({route, navigation, data}) => {
                           <View style={styles.imageicons}>
                             <Image
                               source={require('../../../assets/Images/MBoardBlue.png')}
-                              style={{
-                                height: 20,
-                                width: 20,
-
-                                marginTop: 1,
-                              }}
+                              style={styles.MBoardBlueStyle(iconSize)}
                             />
                           </View>
                         ) : (
@@ -398,12 +389,7 @@ const CustInfo = ({route, navigation, data}) => {
                             <View style={styles.imageicons}>
                               <Image
                                 source={require('../../../assets/Images/MBoardimg.png')}
-                                style={{
-                                  height: 20,
-                                  width: 20,
-                                  // tintColor: 'black',
-                                  marginTop: 1,
-                                }}
+                                style={styles.MBoardImageStyle(iconSize)}
                               />
                             </View>
                           </TouchableOpacity>
@@ -441,7 +427,7 @@ const CustInfo = ({route, navigation, data}) => {
                           <View>
                             {item?.name && (
                               <View>
-                                <Text style={styles.addressView}>
+                                <Text style={styles.addressView(fontSize)}>
                                   {item?.name}
                                 </Text>
                               </View>
@@ -451,7 +437,7 @@ const CustInfo = ({route, navigation, data}) => {
                           <View>
                             {item?.address && (
                               <View>
-                                <Text style={styles.addressView}>
+                                <Text style={styles.addressView(fontSize)}>
                                   {item?.address}, {item?.city}
                                 </Text>
                               </View>
@@ -461,7 +447,7 @@ const CustInfo = ({route, navigation, data}) => {
                           <View>
                             {item?.country && (
                               <View>
-                                <Text style={styles.addressView}>
+                                <Text style={styles.addressView(fontSize)}>
                                   {item?.country}
                                 </Text>
                               </View>
@@ -472,7 +458,7 @@ const CustInfo = ({route, navigation, data}) => {
                             {item?.zip_code && (
                               <Text
                                 style={[
-                                  WoDetailsStyles.techdescTxt,
+                                  WoDetailsStyles.techdescTxt(fontSize),
                                   {fontFamily: FontsFamily.SOFIAPROBOLD},
                                 ]}>
                                 {item?.zip_code}
@@ -484,7 +470,7 @@ const CustInfo = ({route, navigation, data}) => {
                             <View style={{width: (WINDOWWIDTH * 80) / 100}}>
                               {item?.email && (
                                 <View>
-                                  <Text style={styles.addressView}>
+                                  <Text style={styles.addressView(fontSize)}>
                                     {item?.email}
                                   </Text>
                                 </View>
@@ -499,12 +485,16 @@ const CustInfo = ({route, navigation, data}) => {
                                 <View
                                   style={WoDetailsStyles.DetailsRighttagView}>
                                   <Text
-                                    style={WoDetailsStyles.DetailsRightTagTxt}>
+                                    style={WoDetailsStyles.DetailsRightTagTxt(
+                                      fontSize,
+                                    )}>
                                     Tag
                                   </Text>
                                   <Image
                                     source={require('../../../assets/Images/addround.png')}
-                                    style={WoDetailsStyles.DetailsAddImage}
+                                    style={WoDetailsStyles.DetailsAddImage(
+                                      iconSize,
+                                    )}
                                   />
                                 </View>
                               </TouchableOpacity>
@@ -556,10 +546,10 @@ const CustInfo = ({route, navigation, data}) => {
                         }}>
                         <Image
                           source={require('../../../assets/Images/contactsimg.png')}
-                          style={WoDetailsStyles.contactImgView}
+                          style={WoDetailsStyles.contactImgView(iconSize)}
                         />
                       </TouchableOpacity>
-                      <Text style={WoDetailsStyles.headerTextStyle}>
+                      <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                         Contacts ({customerAllContactsList?.length})
                       </Text>
                     </View>
@@ -572,7 +562,10 @@ const CustInfo = ({route, navigation, data}) => {
                           <View style={styles.singleIcon}>
                             <Icon
                               name={'add'}
-                              size={IconSizes.MEDIUM}
+                              size={increaseIconSize(
+                                IconSizes.MEDIUM,
+                                iconSize,
+                              )}
                               color={Colors.shadow}
                               style={WoDetailsStyles.iconsView}
                             />
@@ -630,11 +623,9 @@ const CustInfo = ({route, navigation, data}) => {
                                         <Image
                                           resizeMode="contain"
                                           source={require('../../../assets/Images/ChatUser.png')}
-                                          style={{
-                                            height: 30,
-                                            width: 30,
-                                            marginRight: 5,
-                                          }}
+                                          style={styles.chatUserImageStyle(
+                                            iconSize,
+                                          )}
                                         />
                                       </View>
 
@@ -678,20 +669,14 @@ const CustInfo = ({route, navigation, data}) => {
                                       <Image
                                         resizeMode="contain"
                                         source={require('../../../assets/Images/Callimg.png')}
-                                        style={{
-                                          height: 16,
-                                          width: 16,
-                                          marginRight: 9,
-                                        }}
+                                        style={styles.callimageStyle(iconSize)}
                                       />
                                       <Image
                                         resizeMode="contain"
                                         source={require('../../../assets/Images/Chatbubbleimg.png')}
-                                        style={{
-                                          height: 20,
-                                          width: 20,
-                                          marginRight: 4,
-                                        }}
+                                        style={styles.chatbubbleImageStyle(
+                                          iconSize,
+                                        )}
                                       />
                                     </View>
                                   </View>
@@ -729,7 +714,7 @@ const CustInfo = ({route, navigation, data}) => {
                               sono: route?.params?.wonum,
                               jobStatus: route?.params?.status
                                 ? route?.params?.status
-                                : status,
+                                : route?.params?.status,
                               custNo: route?.params?.custItem,
                               customerName:
                                 route?.params?.custItem?.Customer?.name,
@@ -743,10 +728,10 @@ const CustInfo = ({route, navigation, data}) => {
                         <Image
                           resizeMode="contain"
                           source={require('../../../assets/Images/EditIcon.png')}
-                          style={{height: 18, width: 18, marginTop: 5}}
+                          style={styles.notesPencilIcon(iconSize)}
                         />
                       </TouchableOpacity>
-                      <Text style={WoDetailsStyles.headerTextStyle}>
+                      <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                         Notes ({customerNotesData?.length})
                       </Text>
                     </View>
@@ -781,7 +766,10 @@ const CustInfo = ({route, navigation, data}) => {
                           <View style={{marginRight: 5, marginTop: 2}}>
                             <Icon
                               name={'add'}
-                              size={IconSizes.MEDIUM}
+                              size={increaseIconSize(
+                                IconSizes.MEDIUM,
+                                iconSize,
+                              )}
                               color={Colors.shadow}
                               style={WoDetailsStyles.iconsView}
                             />
@@ -877,14 +865,65 @@ const CustInfo = ({route, navigation, data}) => {
 export default CustInfo;
 
 const styles = StyleSheet.create({
-  addressView: {
+  notesPencilIcon: iconSize => ({
+    height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+    width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+    marginTop: 5,
+  }),
+  editIconStyle: iconSize => ({
+    height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+    width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+  }),
+  chatBubbleImageStyle: iconSize => ({
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    marginRight: 4,
+  }),
+  callImageStyle: iconSize => ({
+    height: increaseIconSize(IconSizes.VERYSMALL, iconSize),
+    width: increaseIconSize(IconSizes.VERYSMALL, iconSize),
+    marginRight: 9,
+  }),
+  chatUserImageStyle: iconSize => ({
+    height: increaseIconSize(IconSizes.SIZE30, iconSize),
+    width: increaseIconSize(IconSizes.SIZE30, iconSize),
+    marginRight: 5,
+  }),
+  MBoardImageStyle: iconSize => ({
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    // tintColor: 'black',
+    marginTop: 1,
+  }),
+  MBoardBlueStyle: iconSize => ({
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    marginTop: 1,
+  }),
+  chatbubbleImageStyle: iconSize => ({
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    tintColor: 'black',
+  }),
+  callimageStyle: iconSize => ({
+    height: increaseIconSize(IconSizes.VERYSMALL, iconSize),
+    width: increaseIconSize(IconSizes.VERYSMALL, iconSize),
+    tintColor: 'black',
+    marginTop: 4,
+  }),
+  locImageStyle: iconSize => ({
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    tintColor: 'black',
+  }),
+  addressView: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: 14,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: 0.5,
     color: Colors.black3,
     marginLeft: 5,
     marginTop: 1,
-  },
+  }),
   imageicons: {marginRight: 8},
   singleIcon: {marginRight: 5, marginTop: 2},
 });

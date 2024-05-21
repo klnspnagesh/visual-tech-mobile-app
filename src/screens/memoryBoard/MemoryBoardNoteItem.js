@@ -1,13 +1,21 @@
 import React from 'react';
 import {View, Text, Image, TouchableOpacity} from 'react-native';
-import {FontsFamily} from '../../utils/Values';
+import {
+  FontsFamily,
+  FontsValues,
+  IconSizes,
+  increaseFontSize,
+  increaseIconSize,
+} from '../../utils/Values';
 import {TOP_TABS_NAVIGATION, WINDOWWIDTH} from '../../utils/constants';
 import MemoryBoardModalPreview from './MemoryBoardModalPreview';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Strings from '../../utils/Strings';
 import {useNavigation} from '@react-navigation/native';
+import {useFontSize} from '../../components/FontSizeContext';
 
 const MemoryBoardNoteItem = ({item, removeItem}) => {
+  const {fontSize, iconSize} = useFontSize();
   const navigation = useNavigation();
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [selectedItem, setSelectedItem] = React.useState(null);
@@ -38,7 +46,10 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
                 marginTop: 5,
               }}>
               <Image
-                style={{height: 20, width: 20}}
+                style={{
+                  height: increaseIconSize(IconSizes.SMALL, iconSize),
+                  width: increaseIconSize(IconSizes.SMALL, iconSize),
+                }}
                 source={
                   reference_type.find(it => it?.id === item?.reference_type)
                     ?.imageUrl
@@ -46,11 +57,10 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
               />
               <Text
                 style={{
-                  fontSize: 16,
+                  fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
                   fontFamily: FontsFamily.SOFIAPROBOLD,
                   color: 'black',
                   paddingHorizontal: 5,
-                  // marginTop: 2,
                 }}>
                 Work Order #{item.reference_id}
               </Text>
@@ -100,7 +110,7 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
             <Text
               numberOfLines={1}
               style={{
-                fontSize: 16,
+                fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
                 fontFamily: FontsFamily.SOFIAPROBOLD,
                 color: 'black',
                 paddingHorizontal: 5,
@@ -192,7 +202,10 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
                 marginTop: 5,
               }}>
               <Image
-                style={{height: 25, width: 20}}
+                style={{
+                  height: increaseIconSize(25, iconSize),
+                  width: increaseIconSize(20, iconSize),
+                }}
                 source={
                   reference_type.find(it => it?.id === item?.reference_type)
                     ?.imageUrl
@@ -202,7 +215,7 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
               <Text
                 numberOfLines={1}
                 style={{
-                  fontSize: 16,
+                  fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
                   fontFamily: FontsFamily.SOFIAPROBOLD,
                   color: 'black',
                   paddingHorizontal: 5,
@@ -259,7 +272,7 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
             <Text
               numberOfLines={1}
               style={{
-                fontSize: 16,
+                fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
                 fontFamily: FontsFamily.SOFIAPROBOLD,
                 color: 'black',
                 paddingHorizontal: 5,

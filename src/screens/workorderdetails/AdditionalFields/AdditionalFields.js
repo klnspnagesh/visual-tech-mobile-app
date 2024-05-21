@@ -8,6 +8,7 @@ import {
   FontsValues,
   IconSizes,
   JustifyContentProps,
+  increaseFontSize,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {
@@ -17,6 +18,7 @@ import {
 } from 'accordion-collapse-react-native';
 import Field from './Field';
 import {WoDetailsStyles} from '../WoDetailsStyles';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 const AdditionalFields = ({
   additionalFields,
@@ -24,6 +26,7 @@ const AdditionalFields = ({
   funExpand,
   additionalFieldsRes,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
   return (
     <Collapse
       isExpanded={!additionalFields}
@@ -40,10 +43,12 @@ const AdditionalFields = ({
                 }}>
                 <Image
                   source={require('../../../assets/Images/Left_Icon.png')}
-                  style={WoDetailsStyles.newVectorIcon}
+                  style={WoDetailsStyles.newVectorIcon(iconSize)}
                 />
                 <View style={styles.addFieldsView}>
-                  <Text style={styles.addFieldsText}>Additional Fields</Text>
+                  <Text style={styles.addFieldsText(fontSize)}>
+                    Additional Fields
+                  </Text>
                   {/* <Icon
                     name={
                       !additionalFields
@@ -72,13 +77,13 @@ const AdditionalFields = ({
 };
 
 const styles = StyleSheet.create({
-  addFieldsText: {
+  addFieldsText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    fontSize: FontsValues.MEDIUM,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
     paddingLeft: 7,
     marginTop: 2,
-  },
+  }),
   addFieldsView: {marginTop: 2, flexDirection: FlexProps.DIRECTIONROW},
   iconStyle: {marginTop: 4, marginRight: 7},
   mainView: {

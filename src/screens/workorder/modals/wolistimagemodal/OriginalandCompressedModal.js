@@ -17,16 +17,17 @@ import {
   ModalPositions,
   alignProps,
 } from '../../../../utils/Values';
-import { getWorkorderAttachments } from '../../../../services/WorkOrderService';
-import { WoListImgModalStyles } from './WoListImgModalStyles';
+import {getWorkorderAttachments} from '../../../../services/WorkOrderService';
+import {WoListImgModalStyles} from './WoListImgModalStyles';
 import Strings from '../../../../utils/Strings';
 import Loader from '../../../../utils/Loader';
 import ImageZoom from 'react-native-image-pan-zoom';
-import { WebView } from 'react-native-webview';
+import {WebView} from 'react-native-webview';
 import Colors from '../../../../utils/Colors';
-import { WINDOWHEIGHT, WINDOWWIDTH } from '../../../../utils/constants';
+import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../../utils/constants';
 import RNFetchBlob from 'rn-fetch-blob';
-import { HandleModeChange } from '../../../../utils/OrientationChange';
+import {HandleModeChange} from '../../../../utils/OrientationChange';
+import {useFontSize} from '../../../../components/FontSizeContext';
 const closeImg = '../../../../assets/Images/close.png';
 
 export const OriginalandCompressedModal = ({
@@ -36,6 +37,7 @@ export const OriginalandCompressedModal = ({
   Index,
   handleImageIndex,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
   const webviewRef = React.useRef(null);
   const [workOrderAttachImage, setWorkOrderAttachImage] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
@@ -102,7 +104,6 @@ export const OriginalandCompressedModal = ({
     }
   }, [loading, Index, handleImageIndex]);
 
-
   const htmlCompressedContent = `
   <html lang="en">
   <head>
@@ -137,10 +138,11 @@ export const OriginalandCompressedModal = ({
   </head>
   <body>
   <video id="myVideo" controls style="object-fit: contain;">
-  <source src="${workOrderAttachImage?.attachment
+  <source src="${
+    workOrderAttachImage?.attachment
       ? workOrderAttachImage?.attachment
       : activeObject.thumbnail
-    }" type="video/mp4">
+  }" type="video/mp4">
         Your browser does not support the video tag.
   </video>
    
@@ -163,7 +165,6 @@ export const OriginalandCompressedModal = ({
   </html>
 `;
 
-
   return (
     <View>
       <Modal
@@ -177,14 +178,14 @@ export const OriginalandCompressedModal = ({
           <TouchableWithoutFeedback>
             <View style={WoListImgModalStyles.CompressedmodalView(orientation)}>
               <View style={WoListImgModalStyles.ImageGalleryView}>
-                <Text style={WoListImgModalStyles.ImageGallerytxt}>
+                <Text style={WoListImgModalStyles.ImageGallerytxt(fontSize)}>
                   {Strings.IMAGEGALLERY}
                 </Text>
                 <TouchableOpacity onPress={ImageModal}>
                   <Image
                     source={require(closeImg)}
                     resizeMode={AttachmentDimensions.RESIZEMODE}
-                    style={WoListImgModalStyles.closeIcon}
+                    style={WoListImgModalStyles.closeIcon(iconSize)}
                   />
                 </TouchableOpacity>
               </View>
@@ -199,24 +200,23 @@ export const OriginalandCompressedModal = ({
                       showsHorizontalScrollIndicator={false}>
                       {workOrderAttachImage?.file_type?.startsWith(
                         Strings.VIDEOSLASH,
-                      ) || activeObject?.thumbnail.includes(Strings.VIDEOSLASH) ? (
+                      ) ||
+                      activeObject?.thumbnail.includes(Strings.VIDEOSLASH) ? (
                         <ScrollView>
                           <View>
-
-
                             <View style={styles.webViewStyle}>
                               <WebView
-                                source={{ html: htmlCompressedContent }}
+                                source={{html: htmlCompressedContent}}
                                 style={styles.flexStyle}
                                 javaScriptEnabled={true}
                                 domStorageEnabled={true}
                                 allowsFullscreenVideo={true}
                               />
                               <View style={styles.exact}>
-                                <Text style={{ fontWeight: FontWeight.BOLD }}>
+                                <Text style={{fontWeight: FontWeight.BOLD}}>
                                   Compressed
                                 </Text>
-                                <Text style={styles.compressed}>
+                                <Text style={styles.compressed(fontSize)}>
                                   {compressedFileMB.toFixed(2)}mb
                                 </Text>
                               </View>
@@ -224,8 +224,9 @@ export const OriginalandCompressedModal = ({
                           </View>
                         </ScrollView>
                       ) : workOrderAttachImage?.file_type?.startsWith(
-                        Strings.IMAGESLASH,
-                      ) || activeObject?.thumbnail.includes(Strings.IMAGESLASH) ? (
+                          Strings.IMAGESLASH,
+                        ) ||
+                        activeObject?.thumbnail.includes(Strings.IMAGESLASH) ? (
                         <View style={styles.imageView}>
                           <ImageZoom
                             cropWidth={AttachmentDimensions.WIDTH}
@@ -238,28 +239,33 @@ export const OriginalandCompressedModal = ({
                                   ? workOrderAttachImage?.attachment
                                   : activeObject.thumbnail,
                               }}
-                              resizeMode={AttachmentDimensions.AttachmentDimensions}
-                              style={WoListImgModalStyles.compressedImageView(orientation)}
+                              resizeMode={
+                                AttachmentDimensions.AttachmentDimensions
+                              }
+                              style={WoListImgModalStyles.compressedImageView(
+                                orientation,
+                                iconSize,
+                              )}
                             />
                           </ImageZoom>
 
                           <View style={styles.compressedView}>
-                            <Text style={{ fontWeight: FontWeight.BOLD }}>
+                            <Text style={{fontWeight: FontWeight.BOLD}}>
                               Compressed
                             </Text>
-                            <Text style={styles.compressed}>
+                            <Text style={styles.compressed(fontSize)}>
                               {compressedFileMB.toFixed(2)}mb
                             </Text>
                           </View>
                         </View>
                       ) : workOrderAttachImage.file_type?.startsWith(
-                        Strings.AUDIOSLASH,
-                      ) ? (
+                          Strings.AUDIOSLASH,
+                        ) ? (
                         <TouchableOpacity>
                           <View style={styles.webViewaudioStyle}>
                             <WebView
                               ref={webviewRef}
-                              source={{ uri: workOrderAttachImage.attachment }}
+                              source={{uri: workOrderAttachImage.attachment}}
                               injectedJavaScript={`
                                 document.getElementsByTagName("audio")[0].removeAttribute("autoplay"); // this one was the key for me!
                             `}
@@ -314,7 +320,7 @@ const styles = StyleSheet.create({
     fontWeight: FontWeight.BOLD,
     letterSpacing: 0.5,
   },
-  forwardIcon: { marginTop: 2 },
+  forwardIcon: {marginTop: 2},
   libMainView: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
@@ -331,24 +337,24 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     marginBottom: 10,
   },
-  libImage: { height: 15 },
+  libImage: {height: 15},
   openlibTxt: {
     fontSize: 16,
     color: Colors.black3,
     fontWeight: FontWeight.BOLD,
     letterSpacing: 0.5,
   },
-  next: { flex: 1, alignItems: alignProps.FLEXEND },
+  next: {flex: 1, alignItems: alignProps.FLEXEND},
   originalView: {
     paddingHorizontal: 10,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEAROUND,
   },
-  compressed: {
+  compressed: fontSize => ({
     fontWeight: FontWeight.BOLD,
     color: Colors.blue7,
     marginLeft: 20,
-  },
+  }),
   compressedView: {
     paddingHorizontal: 10,
     flexDirection: FlexProps.DIRECTIONROW,
@@ -373,7 +379,7 @@ const styles = StyleSheet.create({
     height: 200,
     width: AttachmentDimensions.WIDTH,
   },
-  flexStyle: { flex: 1 },
+  flexStyle: {flex: 1},
 });
 
 /** wrap the container with this container when comparing with original and compressed  */
@@ -437,7 +443,6 @@ const styles = StyleSheet.create({
 //     <View style={styles.zoomView} />  */}
 // {/* </View> */ }
 // {/* </ScrollView> */ }
-
 
 /** Code is useful and needed for compressing images or videos */
 

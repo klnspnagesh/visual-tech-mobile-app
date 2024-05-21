@@ -14,17 +14,22 @@ import {
   AttachmentDimensions,
   FlexProps,
   FontsFamily,
+  FontsValues,
   IconNames,
   IconSizes,
   JustifyContentProps,
   ModalPositions,
   alignProps,
+  increaseFontSize,
+  increaseIconSize,
 } from '../../../utils/Values';
 import {WINDOWWIDTH} from '../../../utils/constants';
 import Colors from '../../../utils/Colors';
+import {useFontSize} from '../../../components/FontSizeContext';
 const Close = '../../../assets/Images/CloseOverlay.png';
 
 const RequiredStepsExistAllModal = ({...props}) => {
+  const {fontSize, iconSize} = useFontSize();
   return (
     <View>
       <Modal
@@ -42,7 +47,7 @@ const RequiredStepsExistAllModal = ({...props}) => {
                   <View style={CustomerModalStyles.viewAlign3}>
                     <View style={CustomerModalStyles.fisrtView}>
                       <View>
-                        <Text style={styles.titleOfModal}>
+                        <Text style={styles.titleOfModal(fontSize)}>
                           {props?.requiredCount > 0
                             ? 'Required Steps Exist'
                             : 'Open Steps Remaining'}
@@ -55,7 +60,7 @@ const RequiredStepsExistAllModal = ({...props}) => {
                         <Image
                           source={require(Close)}
                           resizeMode={AttachmentDimensions.RESIZEMODE}
-                          style={CustomerModalStyles.closestepsIcon}
+                          style={CustomerModalStyles.closestepsIcon(iconSize)}
                         />
                       </TouchableOpacity>
                     </View>
@@ -66,7 +71,7 @@ const RequiredStepsExistAllModal = ({...props}) => {
                       {props?.requiredCount === 0 &&
                       props?.nonRequiredCount === 0 ? (
                         <View style={styles.remainStepsSub}>
-                          <Text style={styles.remainStepsTxt2}>
+                          <Text style={styles.remainStepsTxt2(fontSize)}>
                             View Remaining Open Steps
                           </Text>
                         </View>
@@ -79,7 +84,7 @@ const RequiredStepsExistAllModal = ({...props}) => {
                             props.props();
                           }}>
                           <View style={styles.remainStepsSub}>
-                            <Text style={styles.remainStepsTxt}>
+                            <Text style={styles.remainStepsTxt(fontSize)}>
                               View Remaining Open Steps
                             </Text>
                           </View>
@@ -92,10 +97,10 @@ const RequiredStepsExistAllModal = ({...props}) => {
                     <View style={styles.concelModal}>
                       <TouchableOpacity onPress={props.props}>
                         <View style={styles.cancelModalSub}>
-                          <Text style={styles.cancelTxt}>Cancel</Text>
+                          <Text style={styles.cancelTxt(fontSize)}>Cancel</Text>
                           <Icon
                             name={IconNames.CLOSE}
-                            size={IconSizes.SMALL}
+                            size={increaseIconSize(IconSizes.SMALL, iconSize)}
                             color={Colors.INBLACK}
                             style={styles.closeIcon}
                           />
@@ -111,10 +116,15 @@ const RequiredStepsExistAllModal = ({...props}) => {
                             );
                           }}>
                           <View style={styles.confirmNoBlur}>
-                            <Text style={styles.confirmNoBlurTxt}>Confirm</Text>
+                            <Text style={styles.confirmNoBlurTxt(fontSize)}>
+                              Confirm
+                            </Text>
                             <Icon
                               name={IconNames.SAVE}
-                              size={16}
+                              size={increaseIconSize(
+                                IconSizes.VERYSMALL,
+                                iconSize,
+                              )}
                               color={Colors.INBLACK}
                               style={styles.confirmIconStyles}
                             />
@@ -122,10 +132,15 @@ const RequiredStepsExistAllModal = ({...props}) => {
                         </TouchableOpacity>
                       ) : (
                         <View style={styles.confirmSub}>
-                          <Text style={styles.confirmText}>Confirm</Text>
+                          <Text style={styles.confirmText(fontSize)}>
+                            Confirm
+                          </Text>
                           <Icon
                             name={IconNames.SAVE}
-                            size={16}
+                            size={increaseIconSize(
+                              IconSizes.VERYSMALL,
+                              iconSize,
+                            )}
                             color={Colors.G979797}
                             style={styles.confirmIconStyles}
                           />
@@ -146,13 +161,13 @@ const RequiredStepsExistAllModal = ({...props}) => {
 export default RequiredStepsExistAllModal;
 
 const styles = StyleSheet.create({
-  confirmNoBlurTxt: {
+  confirmNoBlurTxt: fontSize => ({
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: 15,
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     letterSpacing: 0.5,
     color: Colors.INBLACK,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-  },
+  }),
   confirmNoBlur: {
     height: 30,
     width: (WINDOWWIDTH * 44) / 100,
@@ -166,13 +181,13 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.E9EBEC,
   },
   confirmIconStyles: {left: 5, marginTop: 2},
-  confirmText: {
+  confirmText: fontSize => ({
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: 15,
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     letterSpacing: 0.5,
     color: Colors.G979797,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-  },
+  }),
   confirmSub: {
     height: 30,
     width: (WINDOWWIDTH * 44) / 100,
@@ -186,13 +201,13 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.E9EBEC,
   },
   closeIcon: {marginTop: 2, marginLeft: 4},
-  cancelTxt: {
+  cancelTxt: fontSize => ({
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: 15,
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     letterSpacing: 0.5,
     color: Colors.INBLACK,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-  },
+  }),
   cancelModalSub: {
     height: 30,
     width: (WINDOWWIDTH * 44) / 100,
@@ -210,18 +225,18 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
-  remainStepsTxt: {
+  remainStepsTxt: fontSize => ({
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: 16,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: Colors.INBLACK,
-  },
-  remainStepsTxt2: {
+  }),
+  remainStepsTxt2: fontSize => ({
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: 16,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: Colors.G979797,
-  },
+  }),
   remainStepsSub: {
     height: 30,
     width: (WINDOWWIDTH * 55) / 100,
@@ -239,10 +254,10 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
-  titleOfModal: {
-    fontSize: 18,
+  titleOfModal: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     letterSpacing: 0.5,
     color: Colors.black,
-  },
+  }),
 });

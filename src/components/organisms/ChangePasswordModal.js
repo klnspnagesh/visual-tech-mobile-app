@@ -13,6 +13,7 @@ import {
   FontsFamily,
   FontsValues,
   LettersSpacing,
+  increaseFontSize,
   paddingValues,
 } from '../../utils/Values';
 import CustomText from '../atoms/CustomText';
@@ -20,6 +21,7 @@ import Strings from '../../utils/Strings';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {LogoutNavigation} from '../../navigation/SubNavigation';
 import {LOGIN} from '../../utils/constants';
+import {useFontSize} from '../FontSizeContext';
 
 const logoutFun = navigation => {
   AsyncStorage.clear();
@@ -35,6 +37,8 @@ const ChangePasswordModal = ({
   navigation,
   when,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
+
   const closeModalAndNavigateBack = () => {
     handlePswdModal(); // Close the current modal
 
@@ -58,13 +62,13 @@ const ChangePasswordModal = ({
               <View style={styles.pswdmodalView}>
                 <View>
                   <CustomText
-                    txtStyle={styles.headertext}
+                    txtStyle={styles.headertext(fontSize)}
                     text={Strings.PASSWORDRESET}
                   />
                 </View>
                 <View style={styles.viewTxt}>
                   <CustomText
-                    txtStyle={styles.textdesc}
+                    txtStyle={styles.textdesc(fontSize)}
                     text={Strings.PSWDTXT}
                   />
                 </View>
@@ -73,7 +77,7 @@ const ChangePasswordModal = ({
                   <CustomButton
                     btnStyle={styles.customButton}
                     text={Strings.RETURNHOME}
-                    textStyle={styles.buttonText}
+                    textStyle={styles.buttonText(fontSize)}
                     onClick={() => logoutFun(navigation)}
                   />
                 </View>
@@ -95,14 +99,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: Colors.modalbgColor,
   },
-  headertext: {
-    fontSize: FontsValues.SEMIMEDIUM,
+  headertext: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     letterSpacing: LettersSpacing.EMSMALLWide,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
     paddingTop: 5,
     textAlign: 'center',
-  },
+  }),
   pswdmodalView: {
     margin: 20,
     backgroundColor: Colors.white,
@@ -110,12 +114,12 @@ const styles = StyleSheet.create({
     width: ChangePswdModal.WIDTH,
     borderRadius: 10,
   },
-  textdesc: {
-    fontSize: FontsValues.SEMISMALL,
+  textdesc: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.black3,
-  },
+  }),
   viewTxt: {
     padding: paddingValues.PADDING_10,
   },
@@ -133,11 +137,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: 8,
   },
-  buttonText: {
-    fontSize: FontsValues.SEMISMALL,
+  buttonText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.white,
     letterSpacing: LettersSpacing.EMWIDER,
     textTransform: 'uppercase',
-  },
+  }),
 });

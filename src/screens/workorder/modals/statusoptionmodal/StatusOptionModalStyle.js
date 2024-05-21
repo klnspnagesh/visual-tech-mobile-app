@@ -5,28 +5,31 @@ import {
   FlexProps,
   FontsFamily,
   FontsValues,
+  IconSizes,
   JustifyContentProps,
   alignProps,
+  increaseFontSize,
+  increaseIconSize,
 } from '../../../../utils/Values';
 
 export const StatusOptionModalStyle = StyleSheet.create({
-  statusTextIcon: {
-    width: 15,
-    height: 15,
+  statusTextIcon: iconSize => ({
+    width: increaseIconSize(IconSizes.LITTLESMALL, iconSize),
+    height: increaseIconSize(IconSizes.LITTLESMALL, iconSize),
     resizeMode: AttachmentDimensions.AttachmentDimensions,
     paddingRight: 30,
-  },
+  }),
   statusIcon: {
     paddingVertical: 5,
     paddingRight: 5,
   },
-  statusText: {
+  statusText: fontSize => ({
     color: Colors.shadow,
-    fontSize: FontsValues.SMALL,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     paddingHorizontal: 10,
     paddingVertical: 5,
-  },
+  }),
   statusView: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,

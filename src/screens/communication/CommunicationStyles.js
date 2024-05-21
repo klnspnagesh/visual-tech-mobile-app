@@ -1,5 +1,6 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../utils/Colors';
+import {IconSizes, increaseIconSize} from '../../utils/Values';
 
 export const CommunicationsStyles = StyleSheet.create({
   mainView: {
@@ -13,21 +14,21 @@ export const CommunicationsStyles = StyleSheet.create({
     alignSelf: 'center',
     justifyContent: 'space-between',
   },
-  noCovStyle: {
+  noCovStyle: fontSize => ({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-  },
+  }),
   listStyle: {
     flex: 1,
   },
-  actionButtonIcon: {
-    width: 20,
-    height: 20,
+  actionButtonIcon: iconSize => ({
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
     gap: 10,
     color: Colors.white,
     resizeMode: 'contain',
 
     tintColor: Colors.white,
-  },
+  }),
 });

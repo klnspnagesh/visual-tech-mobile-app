@@ -13,11 +13,13 @@ import {
   AttachmentDimensions,
   FlexProps,
   FontsFamily,
+  FontsValues,
   IconNames,
   IconSizes,
   JustifyContentProps,
   ModalPositions,
   alignProps,
+  increaseFontSize,
 } from '../../../utils/Values';
 import {BOTTOM_TAB_NAVIGATION, WINDOWWIDTH} from '../../../utils/constants';
 import Colors from '../../../utils/Colors';
@@ -32,9 +34,11 @@ import {
   saveUserInLocalStorageAsync,
 } from '../../../services/LocalStorage';
 import Strings from '../../../utils/Strings';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 const StatusChangeAlert = ({...props}) => {
   const navigation = useNavigation();
+  const {fontSize, iconSize} = useFontSize();
 
   return (
     <View>
@@ -53,7 +57,7 @@ const StatusChangeAlert = ({...props}) => {
                   <View style={StatusChangeAlertStyles.viewAlign3}>
                     <View style={StatusChangeAlertStyles.fisrtView}>
                       <View>
-                        <Text style={styles.titleOfModal}>
+                        <Text style={styles.titleOfModal(fontSize)}>
                           Status Change:{' '}
                           {props?.prvS || props?.params?.jobStatus}
                         </Text>
@@ -65,7 +69,9 @@ const StatusChangeAlert = ({...props}) => {
                         <Image
                           source={require(Close)}
                           resizeMode={AttachmentDimensions.RESIZEMODE}
-                          style={StatusChangeAlertStyles.closestepsIcon}
+                          style={StatusChangeAlertStyles.closestepsIcon(
+                            iconSize,
+                          )}
                         />
                       </TouchableOpacity>
                     </View>
@@ -86,7 +92,7 @@ const StatusChangeAlert = ({...props}) => {
                           );
                         }}>
                         <View style={styles.remainStepsSub}>
-                          <Text style={styles.remainStepsTxt}>
+                          <Text style={styles.remainStepsTxt(fontSize)}>
                             Return to Home Screen
                           </Text>
                         </View>
@@ -170,12 +176,12 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
-  remainStepsTxt: {
+  remainStepsTxt: fontSize => ({
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: 16,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: Colors.INBLACK,
-  },
+  }),
   remainStepsSub: {
     height: 33,
     width: (WINDOWWIDTH * 55) / 100,
@@ -193,10 +199,10 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
-  titleOfModal: {
-    fontSize: 18,
+  titleOfModal: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     letterSpacing: 0.5,
     color: Colors.black,
-  },
+  }),
 });

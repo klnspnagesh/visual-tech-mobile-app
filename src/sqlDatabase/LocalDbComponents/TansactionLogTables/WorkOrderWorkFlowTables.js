@@ -15,12 +15,16 @@ import {
   IconSizes,
   YEARMONTHDATE,
   alignProps,
+  increaseFontSize,
+  increaseIconSize,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import moment from 'moment';
 import {TransactionTable_Values} from '../../../utils/constants';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 const WorkOrderWorkFlowTables = ({context}) => {
+  const {fontSize, iconSize} = useFontSize();
   const [expandedId, setExpandedId] = React.useState(null);
   const toggleAccordion = id => {
     setExpandedId(prevId => (prevId === id ? null : id));
@@ -39,7 +43,7 @@ const WorkOrderWorkFlowTables = ({context}) => {
               <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                 <View style={WoDetailsStyles.contactView}>
                   <View style={styles.collpaseHedView}>
-                    <Text style={WoDetailsStyles.headerTextStyle}>
+                    <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                       {item.work_order_workflow_id}
                     </Text>
                     <Icon
@@ -48,7 +52,7 @@ const WorkOrderWorkFlowTables = ({context}) => {
                           ? Strings.CHEVRONDOWNOUTLINE
                           : Strings.CHEVRONUPOUTLINE
                       }
-                      size={IconSizes.SMALL}
+                      size={increaseIconSize(IconSizes.SMALL, iconSize)}
                       color={Colors.shadow}
                       style={WoDetailsStyles.topView}
                     />
@@ -61,16 +65,16 @@ const WorkOrderWorkFlowTables = ({context}) => {
             <View style={styles.collapseBodyView}>
               <View>
                 <View style={styles.decBody}>
-                  <Text style={styles.subHeddingText}>
+                  <Text style={styles.subHeddingText(fontSize)}>
                     {TransactionTable_Values.Id}
                   </Text>
-                  <Text style={styles.decText}>{item.id}</Text>
+                  <Text style={styles.decText(fontSize)}>{item.id}</Text>
                 </View>
                 <View style={styles.decBody}>
-                  <Text style={styles.subHeddingText}>
+                  <Text style={styles.subHeddingText(fontSize)}>
                     {TransactionTable_Values.Date}
                   </Text>
-                  <Text style={styles.decText}>
+                  <Text style={styles.decText(fontSize)}>
                     {moment(item.created_date).format(
                       YEARMONTHDATE.DisplayDate,
                     )}
@@ -79,23 +83,27 @@ const WorkOrderWorkFlowTables = ({context}) => {
               </View>
               <View>
                 <View style={styles.decBody}>
-                  <Text style={styles.subHeddingText}>
+                  <Text style={styles.subHeddingText(fontSize)}>
                     {TransactionTable_Values.Work_Order_Id}
                   </Text>
-                  <Text style={styles.decText}>{item.work_order_id}</Text>
+                  <Text style={styles.decText(fontSize)}>
+                    {item.work_order_id}
+                  </Text>
                 </View>
                 <View style={styles.decBody}>
-                  <Text style={styles.subHeddingText}>
+                  <Text style={styles.subHeddingText(fontSize)}>
                     {TransactionTable_Values.Sponsor_Id}
                   </Text>
-                  <Text style={styles.decText}>{item.sponsor_id}</Text>
+                  <Text style={styles.decText(fontSize)}>
+                    {item.sponsor_id}
+                  </Text>
                 </View>
               </View>
               <View style={styles.decBody}>
-                <Text style={styles.subHeddingText}>
+                <Text style={styles.subHeddingText(fontSize)}>
                   {TransactionTable_Values.Name}
                 </Text>
-                <Text style={styles.decText}>{item.label}</Text>
+                <Text style={styles.decText(fontSize)}>{item.label}</Text>
               </View>
             </View>
           </CollapseBody>
@@ -126,15 +134,16 @@ const styles = StyleSheet.create({
     marginTop: 3,
     marginLeft: 10,
   },
-  decText: {
-    fontSize: FontsValues.SMALL,
+  decText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.gray1,
     letterSpacing: 0.5,
-  },
-  subHeddingText: {
-    fontSize: FontsValues.SMALL,
+    width: 200,
+  }),
+  subHeddingText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.black2,
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     marginLeft: 2,
-  },
+  }),
 });

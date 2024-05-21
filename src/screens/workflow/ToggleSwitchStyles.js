@@ -9,6 +9,7 @@ import {
   JustifyContentProps,
   FontWeight,
   AttachmentDimensions,
+  increaseFontSize,
 } from '../../utils/Values';
 import {WINDOWWIDTH} from '../../utils/constants';
 
@@ -403,24 +404,24 @@ export const ToggleSwitchStyles = StyleSheet.create({
   },
   woheadericon: {marginLeft: 4},
   woheaderupdateicon: {marginLeft: 4},
-  statusChange: {marginLeft: 4, marginTop: 3},
-  sharetxt: {
+  statusChange: iconSize => ({marginLeft: 4, marginTop: 3}),
+  sharetxt: fontSize => ({
     // marginTop: 10,
-    fontSize: 14,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     marginLeft: 6,
     fontFamily: FontsFamily.SOFIAPRO,
     fontWeight: FontWeight.BOLD,
     letterSpacing: 0.5,
-  },
-  sharetxtNext: {
+  }),
+  sharetxtNext: fontSize => ({
     color: '#ebe9e6',
     marginBottom: 1,
-    fontSize: 14,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     marginLeft: 6,
     fontFamily: FontsFamily.SOFIAPRO,
     fontWeight: FontWeight.BOLD,
     letterSpacing: 0.5,
-  },
+  }),
 
   addIcon: {marginLeft: 4, color: Colors.details},
   headermodalsearchicon: {

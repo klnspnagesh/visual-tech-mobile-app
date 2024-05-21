@@ -1,4 +1,5 @@
 import {StyleSheet} from 'react-native';
+import {IconSizes, increaseIconSize} from '../../../../../utils/Values';
 
 export const AvatarOverlayStyle = StyleSheet.create({
   avatarOverlay: {
@@ -6,10 +7,10 @@ export const AvatarOverlayStyle = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarImage: {
-    width: 25,
-    height: 25,
+  avatarImage: iconSize => ({
+    width: increaseIconSize(IconSizes.LARGE, iconSize),
+    height: increaseIconSize(IconSizes.LARGE, iconSize),
     borderRadius: 25 / 2,
     marginLeft: -15,
-  },
+  }),
 });

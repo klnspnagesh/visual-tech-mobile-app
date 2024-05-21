@@ -7,7 +7,6 @@ import ForgetPassword from '../screens/login/ForgetPassword';
 import WorkFlow from '../screens/workflow/WorkFlow';
 import Library from '../screens/library/Library';
 import Equipment from '../screens/equipment/Equipment';
-import Customer from '../screens/customer/Customer';
 import Notes from '../screens/notes/Notes';
 import AddEditNote from '../screens/notes/AddEditNote';
 import {
@@ -199,13 +198,6 @@ const HomepageStack = () => (
       component={Equipment}
       options={{
         headerShown: false,
-      }}
-    />
-    <Stack.Screen
-      name={CUSTOMER}
-      component={Customer}
-      options={{
-        headerShown: true,
       }}
     />
     <Stack.Screen

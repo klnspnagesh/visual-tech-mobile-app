@@ -17,7 +17,12 @@ import LibraryStyles from './LibraryStyles';
 import {useIsFocused} from '@react-navigation/native';
 import Strings from '../../utils/Strings';
 import FileViewer from 'react-native-file-viewer';
-import {IconSizes, IconNames, FlexProps} from '../../utils/Values';
+import {
+  IconSizes,
+  IconNames,
+  FlexProps,
+  increaseIconSize,
+} from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import Loader from '../../utils/Loader';
 import {
@@ -268,7 +273,7 @@ const Library = ({route, navigation}) => {
                           ) : (
                             <Image
                               source={require('../../assets/Images/videoimage.png')}
-                              style={Workorderstyles.mediaImageStyle}
+                              style={Workorderstyles.mediaImageStyle(iconSize)}
                             />
                           )}
                         </TouchableOpacity>
@@ -327,7 +332,9 @@ const Library = ({route, navigation}) => {
                                           uri: `data:${it.file_type};base64,${it.thumbnail}`,
                                         }
                                   }
-                                  style={Workorderstyles.mediaImageStyle}
+                                  style={Workorderstyles.mediaImageStyle(
+                                    iconSize,
+                                  )}
                                 /> */}
                               </TouchableOpacity>
                             </View>
@@ -341,7 +348,7 @@ const Library = ({route, navigation}) => {
                         style={Workorderstyles.newView}>
                         <Icon
                           name={IconNames.CHEVRONUPOUTLINE}
-                          size={IconSizes.MEDIUM}
+                          size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                           color={Colors.black2}
                           style={Workorderstyles.imgLstIcon}
                         />
@@ -389,7 +396,9 @@ const Library = ({route, navigation}) => {
                               onPress={() => NavigateToImage(data, index)}>
                               <Image
                                 source={PdfIcon}
-                                style={Workorderstyles.mediaImageStyle}
+                                style={Workorderstyles.mediaImageStyle(
+                                  iconSize,
+                                )}
                               />
                             </TouchableOpacity>
                           </View>
@@ -413,7 +422,9 @@ const Library = ({route, navigation}) => {
                                 onPress={() => NavigateToImage(it, index)}>
                                 <Image
                                   source={{uri: it.thumbnail}}
-                                  style={Workorderstyles.mediaImageStyle}
+                                  style={Workorderstyles.mediaImageStyle(
+                                    iconSize,
+                                  )}
                                 />
                               </TouchableOpacity>
                             </View>
@@ -427,7 +438,7 @@ const Library = ({route, navigation}) => {
                         style={Workorderstyles.newView}>
                         <Icon
                           name={Strings.UPARROW}
-                          size={IconSizes.MEDIUM}
+                          size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                           color={Colors.black2}
                           style={Workorderstyles.imgLstIcon}
                         />

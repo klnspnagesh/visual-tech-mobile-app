@@ -21,6 +21,8 @@ import {
   FontsValues,
   IconNames,
   IconSizes,
+  increaseFontSize,
+  increaseIconSize,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import CustomText from '../../components/atoms/CustomText';
@@ -31,6 +33,7 @@ import {addMemoryBoardNoteAsync} from '../../services/MemoryBoardNoteService';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {localdbAllMemoryBoardData} from '../../sqlDatabase/LocalDbComponents/DbMemoryBoard';
 import {findByRecordeRcentViewExists} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
+import {useFontSize} from '../../components/FontSizeContext';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 
 const AddMemoryBoardNote = ({
@@ -46,6 +49,7 @@ const AddMemoryBoardNote = ({
   setIsInMemoryBoardState,
   savePushInMemoryBoard,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
   const [description, setDescription] = React.useState('');
   const [descriptionError, setDescriptionError] = React.useState(false);
 
@@ -147,14 +151,14 @@ const AddMemoryBoardNote = ({
               <View style={styles.settingsmodalView(orientation)}>
                 <View style={styles.settingstxtView}>
                   <CustomText
-                    txtStyle={styles.headertext}
+                    txtStyle={styles.headertext(fontSize)}
                     text={`Add Memory Board Note`}
                   />
 
                   <TouchableOpacity onPress={ModalVisible}>
                     <CustomIcon
                       imageUrl={CloseImg}
-                      imageStyle={styles.closeImg}
+                      imageStyle={styles.closeImg(iconSize)}
                     />
                   </TouchableOpacity>
                 </View>
@@ -164,18 +168,13 @@ const AddMemoryBoardNote = ({
                     style={{
                       marginRight: 10,
                       fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                      fontSize: FontsValues.SMALL,
+                      fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
                       letterSpacing: LettersSpacing.NORMAL,
                       color: Colors.Icon_black,
                     }}>
                     Note :
                   </Text>
                 </View>
-                {/* <View
-                  style={[
-                    styles.memorycontainer,
-                    descriptionError && styles.errorBorder,
-                  ]}> */}
                 <View style={styles.memorycontainer}>
                   <View>
                     <TextInput
@@ -183,10 +182,6 @@ const AddMemoryBoardNote = ({
                       placeholder="Please enter description."
                       value={description}
                       onChangeText={handleChange}
-                      // style={[
-                      //   styles.inputStyle,
-                      //   descriptionError && {borderColor: 'red'}, // Apply red border if description is empty
-                      // ]}
                     />
                   </View>
                 </View>
@@ -199,12 +194,15 @@ const AddMemoryBoardNote = ({
                       <View style={{flexDirection: 'row'}}>
                         <Icon
                           name={'close'}
-                          size={IconSizes.VERYSMALL}
+                          size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
                           style={styles.IconStyle}
                         />
                         <Text
                           style={{
-                            fontSize: FontsValues.SMALLSEMI,
+                            fontSize: increaseFontSize(
+                              FontsValues.SMALLSEMI,
+                              fontSize,
+                            ),
                             fontFamily: FontsFamily.SOFIAPRO,
                             color: Colors.black3,
                           }}>
@@ -219,12 +217,15 @@ const AddMemoryBoardNote = ({
                       <View style={{flexDirection: 'row'}}>
                         <Icon
                           name={IconNames.SAVE}
-                          size={IconSizes.VERYSMALL}
+                          size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
                           style={styles.IconStyle}
                         />
                         <Text
                           style={{
-                            fontSize: FontsValues.SMALLSEMI,
+                            fontSize: increaseFontSize(
+                              FontsValues.SMALLSEMI,
+                              fontSize,
+                            ),
                             fontFamily: FontsFamily.SOFIAPRO,
                             color: Colors.black3,
                           }}>
@@ -253,21 +254,12 @@ const styles = StyleSheet.create({
   errorBorder: {
     borderColor: 'red',
   },
-  inputStyle: {
-    flex: 1,
-    height: '100%',
-    padding: 8,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.SMALL,
-    letterSpacing: LettersSpacing.NORMAL,
-    color: Colors.Icon_black,
-  },
-  headertext: {
-    fontSize: 17,
+  headertext: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-  },
+  }),
   settingstxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
@@ -300,7 +292,11 @@ const styles = StyleSheet.create({
     height: '70%', // Set the height of the container View
   },
 
-  closeImg: {height: 20, width: 20, marginLeft: 5},
+  closeImg: iconSize => ({
+    height: increaseIconSize(20, iconSize),
+    width: increaseIconSize(20, iconSize),
+    marginLeft: 5,
+  }),
   btnsView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEAROUND,

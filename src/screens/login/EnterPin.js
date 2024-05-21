@@ -37,12 +37,15 @@ import EnterPinLeftComponent from './EnterPinLeftComponent';
 import {
   FontStyle,
   FontsFamily,
+  FontsValues,
   JustifyContentProps,
   alignProps,
+  increaseFontSize,
 } from '../../utils/Values';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {localdbAllCustomers} from '../../sqlDatabase/LocalDbComponents/DbAllCustomers';
 import {localEquipAndManufactureTypes} from '../equipment/components/EquipDropDownAPI';
+import {useFontSize} from '../../components/FontSizeContext';
 
 const EnterPin = ({navigation, route}) => {
   const {
@@ -52,6 +55,7 @@ const EnterPin = ({navigation, route}) => {
     handleUsePasswordLogin,
     handleUsePasswordLoginHide,
   } = UseAppContext();
+  const {fontSize, iconSize} = useFontSize();
   const [storedUser, setStoredUser] = React.useState('');
   const [storedPswd, setStoredPswd] = React.useState('');
   const [attempts, setAttempts] = React.useState(1);
@@ -314,16 +318,16 @@ const EnterPin = ({navigation, route}) => {
             isLandscape ? styles.MainContainerLandScape : styles.MainContainer
           }
           stylePinCodeCircle={styles.pinCodeCircle}
-          stylePinCodeTextButtonCircle={styles.pinCodeCircleButton}
-          stylePinCodeTextSubtitle={styles.pinCodeTextSubTitle}
-          stylePinCodeTextTitle={styles.pinCodeTextTitle}
+          stylePinCodeTextButtonCircle={styles.pinCodeCircleButton(fontSize)}
+          stylePinCodeTextSubtitle={styles.pinCodeTextSubTitle(fontSize)}
+          stylePinCodeTextTitle={styles.pinCodeTextTitle(fontSize)}
           buttonDeleteText={Strings.DELETE}
           iconButtonDeleteDisabled={true}
           stylePinCodeColumnDeleteButton={[
             styles.PinCodeColumnDeleteButton,
             isLandscape && styles.PinCodeColumnDeleteButtonLandscape,
           ]}
-          stylePinCodeDeleteButtonText={styles.pinCodeDeleteText}
+          stylePinCodeDeleteButtonText={styles.pinCodeDeleteText(fontSize)}
           titleEnter={
             route?.params === `${Strings.PIN_MANAGER}`
               ? Strings.PIN_MANAGER_TEXT
@@ -353,7 +357,9 @@ const EnterPin = ({navigation, route}) => {
         />
 
         <View style={isLandscape ? styles.ServiceLandScape : styles.Service}>
-          <Text style={styles.COPYRIGHT_TEXT}>{Strings.COPYRIGHT}</Text>
+          <Text style={styles.COPYRIGHT_TEXT(fontSize)}>
+            {Strings.COPYRIGHT}
+          </Text>
         </View>
       </View>
     </ScrollView>
@@ -399,7 +405,10 @@ const styles = StyleSheet.create({
     color: '#fff',
   },
 
-  pinCodeCircleButton: {fontSize: 30, fontWeight: '300'},
+  pinCodeCircleButton: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SIZE30, fontSize),
+    fontWeight: '300',
+  }),
 
   pinCodeCircle: {
     backgroundColor: Colors.INBLACK,
@@ -419,14 +428,20 @@ const styles = StyleSheet.create({
     top: 28,
   },
 
-  pinCodeTextSubTitle: {fontSize: 18, fontWeight: '300'},
-  pinCodeTextTitle: {fontSize: 25, fontWeight: '500'},
+  pinCodeTextSubTitle: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontWeight: '300',
+  }),
+  pinCodeTextTitle: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SIZE25, fontSize),
+    fontWeight: '500',
+  }),
 
-  pinCodeDeleteText: {
+  pinCodeDeleteText: fontSize => ({
     color: Colors.inred,
-    fontSize: 16,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     fontWeight: '400',
-  },
+  }),
 
   container: {
     flex: 1,
@@ -464,11 +479,11 @@ const styles = StyleSheet.create({
     bottom: '1%',
   },
 
-  COPYRIGHT_TEXT: {
+  COPYRIGHT_TEXT: fontSize => ({
     textAlign: alignProps.ITEMSCENTER,
     alignItems: alignProps.ITEMSCENTER,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontStyle: FontStyle.NORMAL,
+    fontStyle: increaseFontSize(FontStyle.NORMAL, fontSize),
     color: Colors.grey12,
-  },
+  }),
 });

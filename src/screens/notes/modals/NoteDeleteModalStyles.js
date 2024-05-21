@@ -12,6 +12,8 @@ import {
   ModalPositions,
   JustifyContentProps,
   FontWeight,
+  increaseFontSize,
+  increaseIconSize,
 } from '../../../utils/Values';
 import {WINDOWWIDTH} from '../../../utils/constants';
 
@@ -67,28 +69,20 @@ export const NoteDeleteStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.SPACEBETWEEN,
   },
-  custdescTxtStyle: {
+  custdescTxtStyle: fontSize => ({
     letterSpacing: LettersSpacing.NORMAL,
     paddingHorizontal: paddingValues.PADDING_10,
     marginTop: 10,
     color: Colors.black3,
-    fontSize: FontsValues.SMALL,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROREGULAR,
-  },
-  ImageGallerytxt: {
-    paddingHorizontal: paddingValues.PADDING_5,
-    color: Colors.black3,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.MEDIUM,
-    marginTop: 10,
-    marginLeft: 5,
-  },
-  ImageGallerytxt3: {
+  }),
+  ImageGallerytxt3: fontSize => ({
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.MEDIUM,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     textAlign: alignProps.ITEMSCENTER,
-  },
+  }),
   closeIcon: {
     height: 20,
     width: 20,
@@ -122,14 +116,6 @@ export const NoteDeleteStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: alignProps.ITEMSCENTER,
   },
-  calltxtStyle: {
-    fontSize: FontsValues.SEMISMALL,
-    color: Colors.black3,
-    marginLeft: 5,
-    lineHeight: 18,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    letterSpacing: LettersSpacing.NORMAL,
-  },
   chatViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
     borderColor: Colors.iconColor,
@@ -138,14 +124,6 @@ export const NoteDeleteStyles = StyleSheet.create({
     height: CustModal.CALLCHATLOCHEIGHT,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: alignProps.ITEMSCENTER,
-  },
-  chatTxtStyle: {
-    fontSize: FontsValues.SEMISMALL,
-    color: Colors.black3,
-    marginLeft: 5,
-    lineHeight: 18,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    letterSpacing: LettersSpacing.NORMAL,
   },
   locationViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -157,84 +135,32 @@ export const NoteDeleteStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: alignProps.ITEMSCENTER,
   },
-  locationTxtStyle: {
-    fontSize: FontsValues.SEMISMALL,
-    color: Colors.black3,
-    marginLeft: 5,
-    lineHeight: 18,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    letterSpacing: LettersSpacing.NORMAL,
-  },
   modalfirst: {
     flex: 1,
     justifyContent: alignProps.ITEMSCENTER,
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.modalbgColor,
   },
-  headertext: {
-    fontSize: FontsValues.SEMIMEDIUM,
+  headertext: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     letterSpacing: LettersSpacing.EMSMALLWide,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
     paddingTop: paddingValues.PADDING_10,
     paddingHorizontal: 20,
-  },
-  headertextnotes: {
-    fontSize: FontsValues.SEMIMEDIUM,
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    fontFamily: FontsFamily.SOFIAPRO,
-    color: Colors.black3,
-    paddingTop: paddingValues.PADDING_10,
-    paddingHorizontal: 20,
-  },
-  headertext2: {
-    fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    color: Colors.black3,
-    marginTop: 5,
-  },
-  headertext3: {
-    fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPRO,
-    color: Colors.black3,
-    paddingTop: 7,
-  },
-  dateandtext: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    marginRight: 10,
-    marginTop: 5,
-  },
-  contentheadertext: {
-    fontSize: FontsValues.SMALL,
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    color: Colors.black3,
-    paddingTop: 5,
-    paddingHorizontal: 20,
-    width: (WINDOWWIDTH * 98) / 100,
-  },
-  contentheadertext2: {
-    fontSize: FontsValues.SMALL,
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    color: Colors.black3,
-    paddingTop: 5,
-    paddingHorizontal: 14,
-    paddingEnd: 27,
-    width: (WINDOWWIDTH * 98) / 100,
-  },
-  img: {
-    height: ImageDimensions.HEIGHTSALL,
-    width: ImageDimensions.WIDTHSMALL,
+  }),
+  img: iconSize => ({
+    height: increaseIconSize(ImageDimensions.HEIGHTSALL, iconSize),
+    width: increaseIconSize(ImageDimensions.WIDTHSMALL, iconSize),
     marginTop: 12,
     marginRight: 10,
-  },
-  img2: {
-    height: ImageDimensions.HEIGHTSALL,
-    width: ImageDimensions.WIDTHSMALL,
+  }),
+  img2: iconSize => ({
+    height: increaseIconSize(ImageDimensions.HEIGHTSALL, iconSize),
+    width: increaseIconSize(ImageDimensions.WIDTHSMALL, iconSize),
     marginTop: 12,
     marginRight: 20,
-  },
+  }),
   close: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.SPACEBETWEEN,
@@ -374,14 +300,14 @@ export const NoteDeleteStyles = StyleSheet.create({
     backgroundColor: Colors.inptContainerColor,
     borderRadius: 5,
   },
-  button1Text: {
+  button1Text: fontSize => ({
     color: Colors.INBLACK,
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: 18,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     fontWeight: FontWeight.BOLD,
     marginTop: 8,
     borderRadius: 5,
-  },
+  }),
   button2View: {
     height: 40,
     width: (windowWidth * 40) / 100,
@@ -395,13 +321,15 @@ export const NoteDeleteStyles = StyleSheet.create({
     borderRadius: 5,
     marginBottom: 5,
   },
-  button2Text: {
+  headertextnotes: fontSize => ({}),
+  contentheadertext: fontSize => ({}),
+  button2Text: fontSize => ({
     color: Colors.INWHITE,
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: 18,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     fontWeight: FontWeight.BOLD,
     marginTop: 8,
-  },
+  }),
   button4Text: {marginTop: 30},
   textViewAlert: {
     justifyContent: JustifyContentProps.CONTENTCENTER,

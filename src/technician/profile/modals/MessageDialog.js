@@ -7,15 +7,23 @@ import {
   Dimensions,
   Image,
 } from 'react-native';
-import {FontsFamily, IconSizes} from '../../../utils/Values';
+import {
+  FontsFamily,
+  FontsValues,
+  IconSizes,
+  increaseFontSize,
+  increaseIconSize,
+} from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import Strings from '../../../utils/Strings';
 import {BOTTOM_TAB_NAVIGATION, EMP_NAME} from '../../../utils/constants';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 const {width, height} = Dimensions.get('window');
 
 const MessageDialog = ({isVisible, onClose, navigation}) => {
+  const {fontSize, iconSize} = useFontSize();
   const [techname, settechName] = React.useState('');
   const [techid, settechid] = React.useState('');
   const [phone, setPhone] = React.useState('');
@@ -54,7 +62,7 @@ const MessageDialog = ({isVisible, onClose, navigation}) => {
             <View style={styles.techImg}>
               <Image
                 source={require('../../../assets/Images/customerImg.png')}
-                size={IconSizes.SMALL}
+                size={increaseIconSize(IconSizes.SMALL, iconSize)}
                 color={Colors.shadow}
               />
             </View>
@@ -62,13 +70,13 @@ const MessageDialog = ({isVisible, onClose, navigation}) => {
             {/* Text and buttons */}
             <View style={styles.textAndButtons}>
               {/* Header Text */}
-              <Text style={styles.headerText}>{techname}</Text>
+              <Text style={styles.headerText(fontSize)}>{techname}</Text>
               <View style={styles.spaceText}>
                 {/* Body Text */}
-                <Text style={styles.bodyText}>ID: #{techid}</Text>
-                <Text style={styles.bodyText}>PHONE: {phone}</Text>
-                <Text style={styles.bodyText}>E-MAIL: {email}</Text>
-                <Text style={styles.bodyText}>Address: N/A</Text>
+                <Text style={styles.bodyText(fontSize)}>ID: #{techid}</Text>
+                <Text style={styles.bodyText(fontSize)}>PHONE: {phone}</Text>
+                <Text style={styles.bodyText(fontSize)}>E-MAIL: {email}</Text>
+                <Text style={styles.bodyText(fontSize)}>Address: N/A</Text>
               </View>
               {/* Buttons */}
               <View style={styles.buttons}>
@@ -76,7 +84,7 @@ const MessageDialog = ({isVisible, onClose, navigation}) => {
                 <TouchableOpacity style={styles.leftButton}>
                   <View style={styles.focusBorder} />
                   <View style={styles.buttonBackground}>
-                    <Text style={styles.buttonText}>More info</Text>
+                    <Text style={styles.buttonText(fontSize)}>More info</Text>
                   </View>
                 </TouchableOpacity>
 
@@ -91,14 +99,14 @@ const MessageDialog = ({isVisible, onClose, navigation}) => {
                       onClose(); // Close the modal
                     }}
                     style={styles.simpleButton}>
-                    <Text style={styles.buttonText}>Quick chat</Text>
+                    <Text style={styles.buttonText(fontSize)}>Quick chat</Text>
                   </TouchableOpacity>
 
                   {/* Simple Button 2 */}
                   <TouchableOpacity
                     style={styles.simpleButton}
                     onPress={onClose}>
-                    <Text style={styles.buttonText}>Ok</Text>
+                    <Text style={styles.buttonText(fontSize)}>Ok</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -180,25 +188,25 @@ const styles = {
     padding: 7,
     flex: 1,
   },
-  headerText: {
+  headerText: fontSize => ({
     width: '100%',
     height: 32,
     fontFamily: 'SF Pro Text',
     fontWeight: '700',
-    fontSize: 13,
+    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
     lineHeight: 16,
     color: '#000000',
     marginTop: 3,
-  },
-  bodyText: {
+  }),
+  bodyText: fontSize => ({
     width: '100%',
     height: 14,
     fontFamily: FontsFamily.SOFIAPRO,
     fontWeight: '500',
-    fontSize: 11,
+    fontSize: increaseFontSize(FontsValues.MINISMALL, fontSize),
     lineHeight: 14,
     color: '#000000',
-  },
+  }),
   buttons: {
     width: '100%',
     flexDirection: 'row',
@@ -231,15 +239,15 @@ const styles = {
     justifyContent: 'center',
     alignItems: 'center',
   },
-  buttonText: {
+  buttonText: fontSize => ({
     height: 16,
     textAlign: 'center',
     fontFamily: 'SF Pro Text',
     fontWeight: '500',
-    fontSize: 13,
+    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
     lineHeight: 16,
     color: '#000000',
-  },
+  }),
   rightButtons: {
     flexDirection: 'row',
     alignItems: 'center',

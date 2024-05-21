@@ -8,6 +8,8 @@ import {
   paddingValues,
   JustifyContentProps,
   FlexProps,
+  IconSizes,
+  increaseIconSize,
 } from '../../../../utils/Values';
 
 export const StatusChangeAlertStyles = StyleSheet.create({
@@ -77,19 +79,19 @@ export const StatusChangeAlertStyles = StyleSheet.create({
     marginLeft: 5,
   },
   closeIcon: {
-    height: 24,
-    width: 24,
+    height: IconSizes.ICONFIGMA,
+    width: IconSizes.ICONFIGMA,
     marginTop: 8,
     position: 'absolute',
     right: -40,
   },
-  closestepsIcon: {
-    height: 24,
-    width: 24,
+  closestepsIcon: iconSize => ({
+    height: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
+    width: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
     // marginTop: 8,
     position: 'absolute',
     right: -40,
-  },
+  }),
   locationIcon: {
     height: 15,
     width: 15,

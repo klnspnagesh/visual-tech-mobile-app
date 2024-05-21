@@ -11,12 +11,10 @@ import CustomText from '../../../components/atoms/CustomText';
 import CustomButton from '../../../components/atoms/CustomButton';
 import Strings from '../../../utils/Strings';
 import {WorkFlowModalStyles} from './WorkFlowModalStyles';
+import {useFontSize} from '../../../components/FontSizeContext';
 
-const CompleteWoModal = ({
-  handleCompleteWoModal,
-  handleWoCloseModal,
-}) => {
-
+const CompleteWoModal = ({handleCompleteWoModal, handleWoCloseModal}) => {
+  const {fontSize, iconSize} = useFontSize();
 
   return (
     <View>
@@ -33,18 +31,18 @@ const CompleteWoModal = ({
               <View style={WorkFlowModalStyles.pswdmodalView}>
                 <View style={WorkFlowModalStyles.txtView}>
                   <CustomText
-                    txtStyle={WorkFlowModalStyles.headertext}
+                    txtStyle={WorkFlowModalStyles.headertext(fontSize)}
                     text={Strings.UPDATEWOSTATUS}
                   />
                   <TouchableOpacity onPress={handleCompleteWoModal}>
                     <Image
                       source={require('../../../assets/Images/close.png')}
-                      style={WorkFlowModalStyles.closeImg}
+                      style={WorkFlowModalStyles.closeImg(iconSize)}
                     />
                   </TouchableOpacity>
                 </View>
                 <View style={WorkFlowModalStyles.completeWoView}>
-                  <Text style={WorkFlowModalStyles.completeWoTxt}>
+                  <Text style={WorkFlowModalStyles.completeWoTxt(fontSize)}>
                     {Strings.PLEASECOMPLETEREMAINGWO}
                   </Text>
                 </View>
@@ -53,13 +51,13 @@ const CompleteWoModal = ({
                     <CustomButton
                       btnStyle={WorkFlowModalStyles.customButton2}
                       text={Strings.OPEN}
-                      textStyle={WorkFlowModalStyles.buttonText2}
+                      textStyle={WorkFlowModalStyles.buttonText2(fontSize)}
                       onClick={handleCompleteWoModal}
                     />
                     <CustomButton
                       btnStyle={WorkFlowModalStyles.customButton}
                       text={Strings.REQUIRED}
-                      textStyle={WorkFlowModalStyles.buttonText}
+                      textStyle={WorkFlowModalStyles.buttonText(fontSize)}
                     />
                   </View>
                 </View>

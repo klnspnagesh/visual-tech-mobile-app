@@ -18,6 +18,7 @@ import {
   JustifyContentProps,
   YEARMONTHDATE,
   IconNames,
+  increaseIconSize,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 
@@ -26,6 +27,7 @@ import NoteDeleteModal from '../notes/modals/NoteDeteleModal';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {ADDEDITNOTE} from '../../utils/constants';
 import {useNavigation} from '@react-navigation/native';
+import {useFontSize} from '../../components/FontSizeContext';
 
 const NotesItemFlows = ({
   item,
@@ -41,6 +43,7 @@ const NotesItemFlows = ({
   numberOfLinesTwo,
   EsLintIssue,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
   const [notesViewExpanded] = useState(true);
   const [showDeleteIcon, setShowDeleteIcon] = useState(false);
   const [noteDeleteModal, setNoteDeleteModal] = React.useState(false);
@@ -120,13 +123,13 @@ const NotesItemFlows = ({
                       ? require('../../assets/Images/profile.png')
                       : require('../../assets/Images/profile.png')
                   }
-                  size={IconSizes.SMALL}
+                  size={increaseIconSize(IconSizes.SMALL, iconSize)}
                   color={Colors.shadow}
                 />
 
                 <View style={styles.itemTitle}>
                   <Text
-                    style={WoDetailsStyles.NoteSubjectView}
+                    style={WoDetailsStyles.NoteSubjectView(fontSize)}
                     numberOfLines={1}>
                     {item?.title}
                   </Text>
@@ -142,7 +145,7 @@ const NotesItemFlows = ({
 
               <View style={WoDetailsStyles.oneView}>
                 <View style={WoDetailsStyles.itemDateView}>
-                  <Text style={WoDetailsStyles.reqDatesTxt}>
+                  <Text style={WoDetailsStyles.reqDatesTxt(fontSize)}>
                     {moment(item?.date_created).format(YEARMONTHDATE.MMDDYYYY)}-
                     {moment(item?.date_created).format(YEARMONTHDATE.HHMMA)}
                   </Text>
@@ -152,7 +155,7 @@ const NotesItemFlows = ({
                   <TouchableOpacity onPress={() => handleDeletenote(item.id)}>
                     <Icon
                       name={IconNames.TRASH}
-                      size={IconSizes.VERYSMALL}
+                      size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
                       color={Colors.shadow}
                     />
                   </TouchableOpacity>
@@ -167,17 +170,17 @@ const NotesItemFlows = ({
                 {item?.content ? (
                   numberOfLinesTwo ? (
                     <Text
-                      style={WoDetailsStyles.NotesDetailTextView}
+                      style={WoDetailsStyles.NotesDetailTextView(fontSize)}
                       numberOfLines={2}>
                       {item?.content}
                     </Text>
                   ) : (
-                    <Text style={WoDetailsStyles.NotesDetailTextView}>
+                    <Text style={WoDetailsStyles.NotesDetailTextView(fontSize)}>
                       {item?.content}
                     </Text>
                   )
                 ) : (
-                  <Text style={WoDetailsStyles.NotesDetailTextView}>
+                  <Text style={WoDetailsStyles.NotesDetailTextView(fontSize)}>
                     {item?.notes}
                   </Text>
                 )}
