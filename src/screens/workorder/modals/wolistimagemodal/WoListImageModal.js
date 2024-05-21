@@ -579,8 +579,8 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
   },
   webViewStyle: {
-    height: (WINDOWHEIGHT * 40) / 100,
-    width: (WINDOWWIDTH * 95) / 100,
+    height: (WINDOWHEIGHT * 70) / 100,
+    width: WINDOWWIDTH,
     justifyContent: 'center',
     alignItems: 'center',
     // paddingHorizontal: 15,
@@ -629,9 +629,12 @@ const styles = StyleSheet.create({
   webview: {flex: 1},
   next: {flex: 1, alignItems: alignProps.FLEXEND},
   video: {
+    // flex: 1,
     width: '100%', // Make the video fill the container horizontally
     aspectRatio: 16 / 9,
-    height: '80%',
+    height: '100%',
+    // justifyContent: 'center',
+    // alignItems: 'center',
     // zIndex: 1, // Adjust aspect ratio as per your video aspect ratio
     // Add any other styles you need for the video container
   },

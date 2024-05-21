@@ -350,10 +350,11 @@ const WorkFlowSteps = ({
           );
           return;
         }
+        console.log(uri, 'line368', fileInfo);
         const base64Original = await RNFS.readFile(uri, 'base64');
         const compressedUri = await Video.compress(uri, {
           compressionMethod: 'manual',
-          maxSize: 1080,
+          // maxSize: 1080,
         });
         const base64Compressed = await RNFS.readFile(compressedUri, 'base64');
 
@@ -365,7 +366,6 @@ const WorkFlowSteps = ({
         };
 
         const res = await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
-
         // if (res) {
         //   setvideoModalVisible(false);
         // }
@@ -382,7 +382,9 @@ const WorkFlowSteps = ({
         //     }
         //   })
         //   .catch(error => {});
-      } catch (error) {}
+      } catch (error) {
+        console.log(error, 'shfjasdhfj');
+      }
     }
   };
 
