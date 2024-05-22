@@ -380,40 +380,42 @@ export const WoListImageModal = ({
                           position: 'relative',
                           // backgroundColor: 'orange',
                         }}>
-                        {/* <ImageZoom
-                            cropWidth={AttachmentDimensions.WIDTH}
-                            cropHeight={AttachmentDimensions.HEIGHT}
-                            imageWidth={AttachmentDimensions.WIDTH}
-                            imageHeight={AttachmentDimensions.HEIGHT}
-                            centerOn={{x: -20, y: 0, scale: 1, duration: 0}}> */}
-                        <FastImage
-                          source={{
-                            priority: FastImage.priority.normal,
-                            uri: activeObject?.original_file_path?.includes(
-                              'storage',
-                            )
-                              ? `file://${activeObject?.original_file_path}`
-                              : activeObject?.original_file_path,
+                        <ImageZoom
+                          cropWidth={WINDOWWIDTH}
+                          cropHeight={WINDOWHEIGHT}
+                          imageWidth={WINDOWWIDTH}
+                          imageHeight={WINDOWHEIGHT}
+                          centerOn={{x: 0, y: 0, scale: 1, duration: 0}}>
+                          <FastImage
+                            source={{
+                              priority: FastImage.priority.normal,
+                              uri: activeObject?.original_file_path?.includes(
+                                'storage',
+                              )
+                                ? `file://${activeObject?.original_file_path}`
+                                : activeObject?.original_file_path,
 
-                            //   activeObject?.thumbnail?.includes(
-                            //     Strings.BASE64,
-                            //   )
-                            // ? activeObject?.file_path
-                            // : `data:${activeObject?.file_type};base64,${activeObject?.thumbnail}`,
-                          }}
-                          resizeMode={AttachmentDimensions.AttachmentDimensions}
-                          style={{
-                            height:
-                              orientation === Varaitions.LANDSCAPE
-                                ? SearchDimensions.WIDTH50
-                                : WINDOWHEIGHT,
-                            width: WINDOWWIDTH,
+                              //   activeObject?.thumbnail?.includes(
+                              //     Strings.BASE64,
+                              //   )
+                              // ? activeObject?.file_path
+                              // : `data:${activeObject?.file_type};base64,${activeObject?.thumbnail}`,
+                            }}
+                            resizeMode={
+                              AttachmentDimensions.AttachmentDimensions
+                            }
+                            style={{
+                              height:
+                                orientation === Varaitions.LANDSCAPE
+                                  ? SearchDimensions.WIDTH50
+                                  : WINDOWHEIGHT,
+                              width: WINDOWWIDTH,
 
-                            alignSelf: 'center',
-                            justifyContent: 'center',
-                          }}
-                        />
-                        {/* </ImageZoom> */}
+                              alignSelf: 'center',
+                              justifyContent: 'center',
+                            }}
+                          />
+                        </ImageZoom>
                       </View>
                       <View
                         style={{
