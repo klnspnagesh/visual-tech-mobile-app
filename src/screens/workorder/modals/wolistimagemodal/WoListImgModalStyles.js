@@ -92,6 +92,12 @@ export const WoListImgModalStyles = StyleSheet.create({
     // marginTop: 7,
     marginRight: 10,
   }),
+  bookIconbtn: iconSize => ({
+    height: increaseIconSize(IconSizes.VERYSMALL, iconSize),
+    width: increaseIconSize(IconSizes.VERYSMALL, iconSize),
+    marginTop: 2,
+    marginRight: 10,
+  }),
   mainImgView: {
     flex: 1,
   },

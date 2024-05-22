@@ -342,7 +342,7 @@ const Login = ({navigation, EsLintIssues}) => {
                     style={LoginStyles.customTIPswdstyle(orientation, fontSize)}
                     placeholder={Strings.PASSWORD}
                     value={password}
-                    inputStyle={LoginStyles.inputStyle}
+                    inputStyle={LoginStyles.inputStyle(fontSize)}
                     onChangeText={text => {
                       setPassword(text);
                       setisvalid(false);
