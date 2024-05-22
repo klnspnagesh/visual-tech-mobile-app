@@ -138,7 +138,7 @@ const AddWorkFlowModal = ({
     try {
       db.transaction(tx => {
         tx.executeSql(
-          'INSERT INTO work_order_step(choice_result,sponsor_id, work_order_step_id, work_order_id, step_id, content_note,attachment_id_list,work_order_workflow_id, created_by,created_date,line_number) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+          'INSERT INTO work_order_workflow_step(choice_result,sponsor_id, work_order_workflow_step_id, work_order_id, workflow_step_id, content_note,attachment_id_list,work_order_workflow_id, created_by,created_date,line_number) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
           [
             '',
             1,
@@ -154,7 +154,7 @@ const AddWorkFlowModal = ({
           ],
           (_tx, wostep) => {
             tx.executeSql(
-              'SELECT * FROM work_order_step',
+              'SELECT * FROM work_order_workflow_step',
               [],
               (_txwos, wostepsselection) => {
                 const woflowsteparray = [];
@@ -167,7 +167,7 @@ const AddWorkFlowModal = ({
             if (wostep.rowsAffected > 0) {
               if (internetConnection) {
                 insertTransactionFun(
-                  'work_order_step',
+                  'work_order_workflow_step',
                   'add',
                   workorder_step_id,
                   true,
@@ -305,7 +305,7 @@ const AddWorkFlowModal = ({
                         } else {
                           // get max workorder_step_id from work_order_step table
                           tx.executeSql(
-                            'SELECT MAX(work_order_step_id) AS maxId FROM work_order_step',
+                            'SELECT MAX(work_order_workflow_step_id) AS maxId FROM work_order_workflow_step',
                             [],
                             async (_tx, result) => {
                               try {

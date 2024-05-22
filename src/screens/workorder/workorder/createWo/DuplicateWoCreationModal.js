@@ -203,7 +203,7 @@ const DuplicateWoCreationModal = ({
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT MAX(work_order_step_id) AS maxId FROM work_order_step',
+          'SELECT MAX(work_order_workflow_step_id) AS maxId FROM work_order_workflow_step',
           [],
           (_tx, result) => {
             if (result.rows.length > 0) {
@@ -234,7 +234,7 @@ const DuplicateWoCreationModal = ({
     try {
       db.transaction(tx => {
         tx.executeSql(
-          'INSERT INTO work_order_step (work_order_step_id, work_order_id, step_id, content_note, attachment_id_list, created_by, modified_by, created_date, modified_date, sponsor_id, work_order_workflow_id, choice_result, step_complete,line_number) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)',
+          'INSERT INTO work_order_workflow_step (work_order_workflow_step_id, work_order_id, workflow_step_id, content_note, attachment_id_list, created_by, modified_by, created_date, modified_date, sponsor_id, work_order_workflow_id, choice_result, step_complete,line_number) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)',
           [
             workorder_step_id,
             woId,
@@ -253,7 +253,7 @@ const DuplicateWoCreationModal = ({
           ],
           (_tx, wostep) => {
             tx.executeSql(
-              'SELECT * FROM work_order_step',
+              'SELECT * FROM work_order_workflow_step',
               [],
               (_txwos, wostepsselection) => {
                 const woflowsteparray = [];
@@ -267,7 +267,7 @@ const DuplicateWoCreationModal = ({
             if (wostep.rowsAffected > 0) {
               if (network) {
                 insertTransactionFun(
-                  'work_order_step',
+                  'work_order_workflow_step',
                   'add',
                   workorder_step_id,
                   true,

@@ -63,9 +63,8 @@ import {findByRecordeRcentViewExists} from '../../sqlDatabase/LocalDbComponents/
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import ColorModal from './ColorModal';
 import db from '../../sqlDatabase/SqliteMainDb';
-import { WorkOrderUseContext } from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import {WorkOrderUseContext} from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import {useIsFocused} from '@react-navigation/native';
-
 
 const CONTACT_USER = require('../../assets/Images/ChatUser.png');
 const CALL_USER = require('../../assets/Images/Callimg.png');
@@ -130,7 +129,7 @@ const WorkOrderDetails = ({route, navigation}) => {
 
   const [contactObj, setContactObj] = React.useState({});
   const handleDetailsSelectedNoteId = noteId => {
-    console.log(noteId, 'highlight');
+    console.log('handleDetailsSelectedNoteId', noteId);
     setSelectedNoteId2(noteId);
   };
   NetInfo.fetch().then(state => {
@@ -140,82 +139,96 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [selComTypeModal, setSelComTypeModal] = React.useState(false);
   const [totalCountStatus, setTotalCountStatus] = useState(0);
   const [completeCountStatus, setCompleteCountStatus] = useState(0);
- 
+
   const {handleIconStatusShow} = UseAppContext();
-   const {dispatch} = WorkOrderUseContext();
-   const state = WorkOrderUseContext();
-   const isFocused = useIsFocused();
+  const {dispatch} = WorkOrderUseContext();
+  const state = WorkOrderUseContext();
+  const isFocused = useIsFocused();
 
+  useEffect(() => {
+    const checkStepCompletion = async workOrderId => {
+      try {
+        const totalCount = await getCount(workOrderId, false); // Count all steps
+        const completeCount = await getCount(workOrderId, true); // Count completed steps
+        setTotalCountStatus(totalCount);
+        setCompleteCountStatus(completeCount);
+        return totalCount === completeCount; // Return true if counts are the same
+      } catch (error) {
+        console.error('Error:', error);
+        return false;
+      }
+    };
 
-  useEffect(()=>{
-
-    const checkStepCompletion = async (workOrderId) => {
-         try {
-           const totalCount = await getCount(workOrderId, false); // Count all steps
-           const completeCount = await getCount(workOrderId, true); // Count completed steps
-           setTotalCountStatus(totalCount);
-           setCompleteCountStatus(completeCount);
-           return totalCount === completeCount; // Return true if counts are the same
-         } catch (error) {
-           console.error("Error:", error);
-           return false;
-         }
-       };
-
-     checkStepCompletion(sono).then((result) => {
-     console.log(result,'999t',totalCountStatus,completeCountStatus);
-     if (result === true && totalCountStatus !== 0 && completeCountStatus !== 0 && state.WfConformClick === true){
-      dispatch({
-        type: 'WORK_FLOW_STATUS',
-        payload:true,
+    checkStepCompletion(sono)
+      .then(result => {
+        console.log(result, '999t', totalCountStatus, completeCountStatus);
+        if (
+          result === true &&
+          totalCountStatus !== 0 &&
+          completeCountStatus !== 0 &&
+          state.WfConformClick === true
+        ) {
+          dispatch({
+            type: 'WORK_FLOW_STATUS',
+            payload: true,
+          });
+        } else if (
+          result === true &&
+          totalCountStatus === 0 &&
+          completeCountStatus === 0
+        ) {
+          dispatch({
+            type: 'WORK_FLOW_STATUS',
+            payload: false,
+          });
+        } else {
+          dispatch({
+            type: 'WORK_FLOW_STATUS',
+            payload: false,
+          });
+        }
+      })
+      .catch(error => {
+        console.error(error);
       });
-     } else if (result === true && totalCountStatus === 0 && completeCountStatus === 0) {
-      dispatch({
-        type: 'WORK_FLOW_STATUS',
-        payload: false,
+  }, [
+    dispatch,
+    sono,
+    isFocused,
+    totalCountStatus,
+    completeCountStatus,
+    state.WfConformClick,
+  ]);
+
+  console.log(state.workFlowStatus, '{{{{{{{', state.WfConformClick);
+
+  const getCount = async (workOrderId, stepComplete) => {
+    return await new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        let sqlQuery =
+          'SELECT COUNT(*) AS count FROM work_order_workflow_step WHERE work_order_id = ?';
+        let params = [workOrderId];
+
+        // If stepComplete is true, add the condition to count only completed steps
+        if (stepComplete) {
+          sqlQuery += ' AND step_complete = ?';
+          params.push(1);
+        }
+
+        tx.executeSql(
+          sqlQuery,
+          params,
+          (tx2, results) => {
+            const count = results.rows.item(0).count;
+            resolve(count);
+          },
+          error => {
+            reject(error);
+          },
+        );
       });
-    }
-     else {
-      dispatch({
-        type: 'WORK_FLOW_STATUS',
-        payload:false,
-      });
-     }
-   }).catch((error) => {
-     console.error(error);
-   });
-     },[dispatch, sono, isFocused, totalCountStatus, completeCountStatus, state.WfConformClick]);
-
-
-     console.log(state.workFlowStatus,"{{{{{{{",state.WfConformClick);
-
-     const getCount = async (workOrderId, stepComplete) => {
-
-       return await new Promise((resolve, reject) => {
-         db.transaction(tx => {
-           let sqlQuery = 'SELECT COUNT(*) AS count FROM work_order_step WHERE work_order_id = ?';
-           let params = [workOrderId];
-
-           // If stepComplete is true, add the condition to count only completed steps
-           if (stepComplete) {
-             sqlQuery += ' AND step_complete = ?';
-             params.push(1);
-           }
-
-           tx.executeSql(
-             sqlQuery,
-             params,
-             (tx2, results) => {
-               const count = results.rows.item(0).count;
-               resolve(count);
-             },
-             error => {
-               reject(error);
-             },
-           );
-         });
-       });
-     };
+    });
+  };
 
   const funExpand = item => {
     switch (item) {
@@ -249,14 +262,51 @@ const WorkOrderDetails = ({route, navigation}) => {
   //   searchEquipmentFilter(text, woListforFilter, setWorkOrderList, setSearch);
   // };
 
+  const handleinstantNotePush = (instantnote, isEdited, isCustomerNotes) => {
+    if (isEdited) {
+      setSelectedNoteId2(instantnote?.data?.id);
+
+      const updatedNoteList = serviceOrderNotes.map(note => {
+        if (note.note_id === instantnote?.data?.id) {
+          return null; // Replace the old note with the edited instantNote
+        } else {
+          return note; // Keep the note unchanged
+        }
+      });
+      setServiceOrderNotes(updatedNoteList);
+    } else {
+      setServiceOrderNotes(prevNotes => [
+        ...prevNotes,
+        mapSourceToTarget(instantnote),
+      ]);
+    }
+  };
+
+  function mapSourceToTarget(sourceObj) {
+    const targetObj = {
+      work_order_id: sourceObj.data.work_order_id,
+      reference_id: sourceObj.data.reference_id,
+      reference_type: sourceObj.data.reference_type,
+      uuid_id: sourceObj.data.uuid_id,
+      created_date: sourceObj.data.created_date,
+      title: sourceObj.data.title,
+      modified_date: sourceObj.data.modified_date,
+      modified_by: sourceObj.data.modified_by,
+      transaction_id: sourceObj.data.transaction_id,
+      created_by: sourceObj.data.created_by,
+      notes: sourceObj.data.notes,
+      type: sourceObj.data.type,
+      note_id: sourceObj.data.note_id,
+    };
+    return targetObj;
+  }
+
   const handleNewTagPush = tag => {
     setworkodrDetailsTags(prevTags => [...prevTags, tag]);
     setServiceId('');
   };
 
   const handleDeletedNotePush = deletedNoteId => {
-    console.log(deletedNoteId, 'deletedId');
-    console.log(serviceOrderNotes, 'updatednotes');
     setServiceOrderNotes(prevNotes =>
       prevNotes.filter(note => note.note_id !== deletedNoteId),
     );
@@ -349,14 +399,14 @@ const WorkOrderDetails = ({route, navigation}) => {
     setLoading(false);
   }, [sono]);
 
-  // React.useEffect(() => {
-  //   (async () => {
-  //     try {
-  //       let getSelected = await getUserFromStorageAsync('SelectedNoteId');
-  //       setSelectedNoteId2(getSelected);
-  //     } catch (error) {}
-  //   })();
-  // }, [setSelectedNoteId2]);
+  React.useEffect(() => {
+    (async () => {
+      try {
+        let getSelected = await getUserFromStorageAsync('SelectedNoteId');
+        setSelectedNoteId2(getSelected);
+      } catch (error) {}
+    })();
+  }, [setSelectedNoteId2]);
 
   const TwilioClient = Ttoken => {
     return new Client(Ttoken);
@@ -679,7 +729,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                 </View>
               )}
               {WoData?.WorkOrderDetails?.Customer?.address?.state && (
-                <View>
+                <View style={{paddingHorizontal: 10}}>
                   <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
                     {WoData?.WorkOrderDetails?.Customer?.address?.state}
                   </Text>
@@ -1148,6 +1198,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                                   isdetailsDel: true,
                                   handleDetailsSelectedNoteId:
                                     handleDetailsSelectedNoteId,
+                                  handleinstantNotePush: handleinstantNotePush,
                                 },
                                 navigation: navigation,
                               });
@@ -1169,10 +1220,10 @@ const WorkOrderDetails = ({route, navigation}) => {
             <CollapseBody>
               <FlatList
                 data={serviceOrderNotes
-                  ?.sort((a, b) => b.id - a.id)
+                  ?.sort((a, b) => b.note_id - a.note_id)
                   .slice(0, 3)}
                 extraData={serviceOrderNotes}
-                keyExtractor={item => item.id}
+                keyExtractor={item => item.note_id}
                 initialNumToRender={serviceOrderNotes?.length}
                 renderItem={({item}) => (
                   <NotesItem
@@ -1186,6 +1237,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                     isDetailsNotes={true}
                     handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
                     numberOfLinesTwo={true}
+                    handleinstantNotePush={handleinstantNotePush}
                   />
                 )}
               />

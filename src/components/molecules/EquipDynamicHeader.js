@@ -121,8 +121,9 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
               {/* {route?.params?.equipObj?.equipment_type} */}
             </Text>
           </View>
+
           <View style={styles.cameraIcon}>
-            {scrName && (
+            {route?.params?.status !== 'Completed' && scrName && (
               <TouchableOpacity onPress={handleCreateButton}>
                 <Image
                   source={require('../../assets/Images/EditIcon.png')}

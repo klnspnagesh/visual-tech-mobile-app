@@ -51,17 +51,18 @@ export const getWoWorkFlowbasedonId = (sono, WoWorkflowId) => {
 };
 
 export const getwoworkflowstep = (sono, work_order_workflow_id) => {
+  console.log('workordersteparray props', sono, work_order_workflow_id);
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {
       tx.executeSql(
-        'SELECT * FROM work_order_step WHERE work_order_id=? AND work_order_workflow_id=?',
+        'SELECT * FROM work_order_workflow_step WHERE work_order_id=? AND work_order_workflow_id=?',
         [sono, work_order_workflow_id],
         (_tx, RES) => {
           const workordersteparray = [];
           for (let i = 0; i < RES.rows.length; i++) {
             workordersteparray.push(RES.rows.item(i));
           }
-
+          console.log('workordersteparray', workordersteparray);
           resolve(workordersteparray); // Resolve the promise with the data
         },
         (_tx, error) => {
@@ -80,7 +81,7 @@ export const getwoworkflowstepNon = (
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {
       tx.executeSql(
-        'SELECT * FROM work_order_step wostep inner join workflow_step step on wostep.step_id = step.step_id WHERE wostep.work_order_id=? AND wostep.work_order_workflow_id=? and wostep.step_complete=?',
+        'SELECT * FROM work_order_workflow_step wostep inner join workflow_step step on wostep.workflow_step_id = step.workflow_step_id WHERE wostep.work_order_id=? AND wostep.work_order_workflow_id=? and wostep.step_complete=?',
         [sono, work_order_workflow_id, stepChoice],
         (_tx, RES) => {
           const workordersteparray = [];
@@ -107,7 +108,7 @@ export const getRequiredNonCompletedWorkflowSteps = (
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {
       tx.executeSql(
-        'SELECT * FROM work_order_step wostep inner join workflow_step step on wostep.step_id = step.step_id WHERE wostep.work_order_id=? AND wostep.work_order_workflow_id=? and wostep.step_complete=? and step.step_required=?',
+        'SELECT * FROM work_order_workflow_step wostep inner join workflow_step step on wostep.workflow_step_id = step.workflow_step_id WHERE wostep.work_order_id=? AND wostep.work_order_workflow_id=? and wostep.step_complete=? and step.step_required=?',
         [sono, work_order_workflow_id, stepChoice, steprequired],
         (_tx, RES) => {
           const workordersteparray = [];
@@ -125,7 +126,7 @@ export const getRequiredNonCompletedWorkflowSteps = (
   });
 };
 
-// 'SELECT * FROM work_order_step WHERE workflow_id=?,workorder_workflow_id=?,work_order_id=?',
+// 'SELECT * FROM work_order_workflow_step WHERE workflow_id=?,workorder_workflow_id=?,work_order_id=?',
 // [workflow_id, work_order_workflow_id, sono],
 export const getworkflows = workflow_id => {
   return new Promise((resolve, reject) => {
@@ -152,7 +153,7 @@ export const getworkflowsteps = step_id => {
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {
       tx.executeSql(
-        'SELECT * FROM workflow_step WHERE step_id=?',
+        'SELECT * FROM workflow_step WHERE workflow_step_id=?',
         [step_id],
         (innerTx, res) => {
           const workflowsteps = [];
@@ -173,7 +174,7 @@ export const getworkflowstepchoice = (step_id, sponsor_id) => {
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {
       tx.executeSql(
-        'SELECT * FROM workflow_step_choice WHERE  step_id = ? AND sponsor_id = ?',
+        'SELECT * FROM workflow_step_choice WHERE  workflow_step_id = ? AND sponsor_id = ?',
         [step_id, sponsor_id],
         (_tx, res) => {
           const workflowstepchoice = [];
@@ -228,7 +229,7 @@ const woresponse = async sono => {
         workordworkflowarray = result;
       })
       .catch(error => {});
-
+    console.log('line232', workordworkflowarray);
     const results = await Promise.all(
       workordworkflowarray.map(async woworkflowitem => {
         let work_order_step = [];
@@ -253,23 +254,32 @@ const woresponse = async sono => {
         const setPromises = workorderstep.map(async wostepitem => {
           let workflowsteps = [];
           let workflow_choice = [];
-
-          const fetchWorkflowSteps = getworkflowsteps(wostepitem.step_id);
+          console.log(
+            'fetchWorkflowStepsfetchWorkflowSteps22',
+            wostepitem.workflow_step_id,
+          );
+          const fetchWorkflowSteps = getworkflowsteps(
+            wostepitem.workflow_step_id,
+          );
+          console.log(
+            'fetchWorkflowStepsfetchWorkflowSteps',
+            fetchWorkflowSteps,
+          );
           const fetchWorkflowChoice = getworkflowstepchoice(
-            wostepitem.step_id,
+            wostepitem.workflow_step_id,
             wostepitem.sponsor_id,
           );
 
           const fetchnotesDetails = getnotesDetails(
             sono,
             wostepitem.work_order_workflow_id,
-            wostepitem.work_order_step_id,
+            wostepitem.work_order_workflow_step_id,
           );
 
           const fetchattachmentDetails = getAttachmentDetails(
             sono,
             wostepitem.work_order_workflow_id,
-            wostepitem.work_order_step_id,
+            wostepitem.work_order_workflow_step_id,
           );
 
           const [workflowstepsres, choiceRes, notesDetails, attachmentDetails] =
@@ -279,7 +289,13 @@ const woresponse = async sono => {
               fetchnotesDetails,
               fetchattachmentDetails,
             ]);
-
+          console.log(
+            'line286',
+            workflowstepsres,
+            choiceRes,
+            notesDetails,
+            attachmentDetails,
+          );
           workflowsteps = workflowstepsres[0];
           workflow_choice = choiceRes;
 
@@ -288,7 +304,7 @@ const woresponse = async sono => {
           if (workflow_choice.length > 0) {
             step_choice = workflow_choice.map(choice => ({
               choice_id: choice.choice_id,
-              step_id: choice.step_id,
+              step_id: choice.workflow_step_id,
               response_workflow_id: choice.response_workflow_id,
               response: choice.response,
               contact_list: choice.contact_list,
@@ -312,15 +328,15 @@ const woresponse = async sono => {
           //   workorder_step: wostepitem.work_order_step_id,
           // };
           work_order_step.push({
-            work_order_step_id: wostepitem.work_order_step_id || '',
+            work_order_step_id: wostepitem.work_order_workflow_step_id || '',
             content_note: wostepitem.content_note || '',
             attachment_list: '',
           });
           workflow_steps.push({
-            workflow_step_id: workflowsteps.step_id,
+            workflow_step_id: workflowsteps.workflow_step_id,
             workflow_id: workflowsteps.workflow_id,
             work_order_workflow_id: wostepitem.work_order_workflow_id,
-            workorder_step_id: wostepitem.work_order_step_id,
+            workorder_step_id: wostepitem.work_order_workflow_step_id,
             workorder_step_content_note: wostepitem.content_note,
             name: workflowsteps.step_name,
             location: workflowsteps.step_location,
@@ -459,22 +475,24 @@ export const woresponseNonComplited = async (sono, stepCompleted) => {
             let workflowsteps = [];
             let workflow_choice = [];
 
-            const fetchWorkflowSteps = getworkflowsteps(wostepitem.step_id);
+            const fetchWorkflowSteps = getworkflowsteps(
+              wostepitem.workflow_step_id,
+            );
             const fetchWorkflowChoice = getworkflowstepchoice(
-              wostepitem.step_id,
+              wostepitem.workflow_step_id,
               wostepitem.sponsor_id,
             );
 
             const fetchnotesDetails = getnotesDetails(
               sono,
               wostepitem.workorder_workflow_id,
-              wostepitem.work_order_step_id,
+              wostepitem.work_order_workflow_step_id,
             );
 
             const fetchattachmentDetails = getAttachmentDetails(
               sono,
               wostepitem.workorder_workflow_id,
-              wostepitem.work_order_step_id,
+              wostepitem.work_order_workflow_step_id,
             );
 
             const [
@@ -497,7 +515,7 @@ export const woresponseNonComplited = async (sono, stepCompleted) => {
             if (workflow_choice.length > 0) {
               step_choice = workflow_choice.map(choice => ({
                 choice_id: choice.choice_id,
-                step_id: choice.step_id,
+                step_id: choice.workflow_step_id,
                 response_workflow_id: choice.response_workflow_id,
                 response: choice.response,
                 contact_list: choice.contact_list,
@@ -521,15 +539,15 @@ export const woresponseNonComplited = async (sono, stepCompleted) => {
             //   workorder_step: wostepitem.work_order_step_id,
             // };
             work_order_step.push({
-              work_order_step_id: wostepitem.work_order_step_id || '',
+              work_order_step_id: wostepitem.work_order_workflow_step_id || '',
               content_note: wostepitem.content_note || '',
               attachment_list: '',
             });
             workflow_steps.push({
-              workflow_step_id: workflowsteps.step_id,
+              workflow_step_id: workflowsteps.workflow_step_id,
               workflow_id: workflowsteps.workflow_id,
-              work_order_workflow_id: wostepitem.workorder_workflow_id,
-              workorder_step_id: wostepitem.work_order_step_id,
+              work_order_workflow_id: wostepitem.work_order_workflow_id,
+              workorder_step_id: wostepitem.work_order_workflow_step_id,
               workorder_step_content_note: wostepitem.content_note,
               name: workflowsteps.step_name,
               location: workflowsteps.step_location,
@@ -664,22 +682,24 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
             let workflowsteps = [];
             let workflow_choice = [];
 
-            const fetchWorkflowSteps = getworkflowsteps(wostepitem.step_id);
+            const fetchWorkflowSteps = getworkflowsteps(
+              wostepitem.workflow_step_id,
+            );
             const fetchWorkflowChoice = getworkflowstepchoice(
-              wostepitem.step_id,
+              wostepitem.workflow_step_id,
               wostepitem.sponsor_id,
             );
 
             const fetchnotesDetails = getnotesDetails(
               workOrderID,
               wostepitem.workorder_workflow_id,
-              wostepitem.work_order_step_id,
+              wostepitem.work_order_workflow_step_id,
             );
 
             const fetchattachmentDetails = getAttachmentDetails(
               workOrderID,
               wostepitem.workorder_workflow_id,
-              wostepitem.work_order_step_id,
+              wostepitem.work_order_workflow_step_id,
             );
 
             const [
@@ -702,7 +722,7 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
             if (workflow_choice.length > 0) {
               step_choice = workflow_choice.map(choice => ({
                 choice_id: choice.choice_id,
-                step_id: choice.step_id,
+                step_id: choice.workflow_step_id,
                 response_workflow_id: choice.response_workflow_id,
                 response: choice.response,
                 contact_list: choice.contact_list,
@@ -726,16 +746,16 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
             //   workorder_step: wostepitem.work_order_step_id,
             // };
             work_order_step.push({
-              work_order_step_id: wostepitem.work_order_step_id || '',
+              work_order_step_id: wostepitem.work_order_workflow_step_id || '',
               content_note: wostepitem.content_note || '',
               attachment_list: '',
             });
 
             workflow_steps.push({
-              workflow_step_id: workflowsteps.step_id,
+              workflow_step_id: workflowsteps.workflow_step_id,
               workflow_id: workflowsteps.workflow_id,
-              work_order_workflow_id: wostepitem.workorder_workflow_id,
-              workorder_step_id: wostepitem.work_order_step_id,
+              work_order_workflow_id: wostepitem.work_order_workflow_id,
+              workorder_step_id: wostepitem.work_order_workflow_step_id,
               workorder_step_content_note: wostepitem.content_note,
               name: workflowsteps.step_name,
               location: workflowsteps.step_location,

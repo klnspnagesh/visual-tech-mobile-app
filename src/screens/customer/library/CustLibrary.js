@@ -100,8 +100,8 @@ const CustLibrary = ({route, navigation, data}) => {
     setLoading(true);
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * FROM attachment WHERE reference_id=? AND reference_type =?',
-        [route.params.custItem, notesTagsTypes.customer],
+        'SELECT * FROM attachment WHERE work_order_id=?',
+        [route.params.wonum],
         (_, results) => {
           if (results.rows.length > 0) {
             let custAttachments = [];

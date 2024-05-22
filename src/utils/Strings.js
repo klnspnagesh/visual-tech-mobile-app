@@ -396,7 +396,7 @@ export default {
   ID: 'id',
   TYPE: 'type',
   WOWFID: 'workorder_workflow_id',
-  WOSID: 'workorder_step_id',
+  WOSID: 'work_order_workiflow_step_id',
   ICONAFO: 'arrow-forward-outline',
   AUTHPAGE: 'Authpage',
   DBTRANSACTION: 'DbTransaction',

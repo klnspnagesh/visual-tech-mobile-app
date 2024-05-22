@@ -13,7 +13,6 @@ import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
 
 const AddEquipmentCard = ({item, handleEqipCard}) => {
-  console.log(item, 'AddEquipmentCard');
   const eqItem = CommonEquipObj(item);
   const {fontSize, iconSize} = useFontSize();
   return (

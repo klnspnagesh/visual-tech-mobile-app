@@ -46,6 +46,7 @@ const NotesItem = ({
   numberOfLinesTwo,
   EsLintIssue,
   postEditGoBack,
+  handleinstantNotePush,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const [notesViewExpanded] = useState(true);
@@ -136,6 +137,7 @@ const NotesItem = ({
                 newFigmaScreens: newFigmaScreens.NotesScreenVersion,
                 when: when,
                 postEditGoBack: postEditGoBack,
+                handleinstantNotePush: handleinstantNotePush,
               },
               navigation: navigation,
             });

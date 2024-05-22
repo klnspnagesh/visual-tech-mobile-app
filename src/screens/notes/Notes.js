@@ -33,9 +33,10 @@ import {getStatusColor} from '../../utils/StatusColors';
 import Search from '../workorder/search/Search';
 import {searchNotesFilter} from '../../utils/SearchUtils';
 import {getWorkFlowsAsync} from '../../services/WorkFlowService';
-import {ADDEDITNOTE} from '../../utils/constants';
+import {ADDEDITNOTE, notesTagsTypes} from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import NetInfo from '@react-native-community/netinfo';
+import db from '../../sqlDatabase/SqliteMainDb';
 import {useFontSize} from '../../components/FontSizeContext';
 
 const Notes = ({route, navigation}) => {
@@ -52,6 +53,7 @@ const Notes = ({route, navigation}) => {
   } = route.params;
   const {fontSize, iconSize} = useFontSize();
   const [WoData, setWoData] = useState(null);
+
   const isFocused = useIsFocused();
 
   const [notesSearchModalVisible, setNotesSearchModalVisible] = useState(false);
@@ -65,6 +67,8 @@ const Notes = ({route, navigation}) => {
   const [id, setId] = React.useState(null);
   const [work_order_workflow_id, setWorkOrderWorkFlowId] = React.useState(0);
   const [workorder_step_id, setWorkOrderStepId] = React.useState(0);
+  const [allnoteList, setallNoteList] = React.useState([]);
+  const [selectedNoteId2, setSelectedNoteId2] = useState(null);
 
   const handleOpenModal = position => {
     setIconPosition(position);
@@ -75,11 +79,74 @@ const Notes = ({route, navigation}) => {
   const handleCloseModal = () => {
     setNotesSearchModalVisible(false);
   };
+
   const handleDeletedNotePush = deletedNoteId => {
-    setNoteList(prevNotes =>
+    setallNoteList(prevNotes =>
       prevNotes.filter(note => note.note_id !== deletedNoteId),
     );
   };
+
+  const handleinstantNotePush = (instantnote, isEdited, isCustomerNotes) => {
+    if (isEdited) {
+      setSelectedNoteId2(instantnote?.data?.id);
+      const updatedNoteList = allnoteList.map(note => {
+        if (note.note_id === instantnote?.data?.id) {
+          return {...note, notes: instantnote?.data?.notes}; // Replace the old note with the edited instantNote
+        } else {
+          return note; // Keep the note unchanged
+        }
+      });
+      setallNoteList(updatedNoteList);
+    } else {
+      setSelectedNoteId2(instantnote?.data?.note_id);
+      setallNoteList(prevNotes => [
+        ...prevNotes,
+        mapSourceToTarget(instantnote),
+      ]);
+    }
+  };
+
+  function mapSourceToTarget(sourceObj) {
+    const targetObj = {
+      work_order_id: sourceObj.data.work_order_id,
+      reference_id: sourceObj.data.reference_id,
+      reference_type: sourceObj.data.reference_type,
+      uuid_id: sourceObj.data.uuid_id,
+      created_date: sourceObj.data.created_date,
+      title: sourceObj.data.title,
+      modified_date: sourceObj.data.modified_date,
+      modified_by: sourceObj.data.modified_by,
+      transaction_id: sourceObj.data.transaction_id,
+      created_by: sourceObj.data.created_by,
+      notes: sourceObj.data.notes,
+      type: sourceObj.data.type,
+      note_id: sourceObj.data.note_id,
+    };
+    return targetObj;
+  }
+
+  function mapSourceToTargetEdit(sourceObj, refType) {
+    const targetObj = {
+      work_order_id: sourceObj.data.workorder_id,
+      reference_id: sourceObj.data.workorder_id, // Assuming workorder_id is the reference_id
+      reference_type: refType, // Assuming reference_type is always 100
+      uuid_id: 'test', // Assuming uuid_id is always "test"
+      created_date: new Date().toISOString(), // Assuming created_date is current date/time
+      title: sourceObj.data.title,
+      modified_date: new Date().toISOString(), // Assuming modified_date is current date/time
+      modified_by: 1, // Assuming modified_by is always 1
+      transaction_id: 0, // Assuming transaction_id is always 0
+      created_by: sourceObj.data.created_by || 1, // Assuming created_by defaults to 1 if not provided
+      notes: sourceObj.data.notes,
+      type: '', // Assuming type is always an empty string
+      note_id: sourceObj.data.id, // Assuming id corresponds to note_id
+    };
+
+    return targetObj;
+  }
+
+  // Example source object
+
   const getWorkOrdersDetails = useCallback(async () => {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     const user = await getUserFromStorageAsync(Strings.EMPID);
@@ -152,33 +219,61 @@ const Notes = ({route, navigation}) => {
     searchNotesFilter(text, noteListforFilter, setNoteList, setSearch);
   };
 
-  useEffect(() => {
-    setNotesSearchModalVisible(false);
-    // if (!initialLoad || route?.params?.flag) {
+  const getdetailspageNotes = React.useCallback(() => {
+    // setLoading(true);
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM note WHERE work_order_id =?',
+        [sono],
+        (_, results) => {
+          if (results.rows.length > 0) {
+            let detailnotes = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              detailnotes.push(results.rows.item(i));
+            }
 
-    getWorkOrdersDetails();
+            setallNoteList(detailnotes);
+            // setLoading(false);
+          } else {
+          }
+        },
+        (_, error) => {
+          setLoading(false);
+        },
+      );
+    });
+  }, [sono]);
 
-    // setInitialLoad(true);
-    // }
+  const getcustomerpageNotes = React.useCallback(() => {
+    // setLoading(true);
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM note WHERE reference_id =?',
+        [custNo],
+        (_, results) => {
+          if (results.rows.length > 0) {
+            let detailnotes = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              detailnotes.push(results.rows.item(i));
+            }
 
-    if (isFocused) {
-      getWorkOrdersDetails();
-    }
+            setallNoteList(detailnotes);
+            // setLoading(false);
+          } else {
+          }
+        },
+        (_, error) => {
+          setLoading(false);
+        },
+      );
+    });
+  }, [custNo]);
 
-    if (route?.params?.flag) {
-      navigation.setParams({flag: false});
-    }
-    setHighlightedNoteId(selectedNoteId);
-    setSearch('');
-  }, [
-    getWorkOrdersDetails,
-    isFocused,
-    route?.params?.flag,
-    // initialLoad,
-    navigation,
-    selectedNoteId,
-    route.params.isFocused,
-  ]);
+  React.useEffect(() => {
+    custnotes === true ? getcustomerpageNotes() : getdetailspageNotes();
+    // getdetailspageNotes();
+  }, [getcustomerpageNotes, getdetailspageNotes]);
+
   return (
     <View style={NotesStyles.mainView}>
       <View style={NotesStyles.marginViewTop}>
@@ -204,23 +299,47 @@ const Notes = ({route, navigation}) => {
           )}
           <View style={NotesStyles.headerMainView}>
             <Text style={NotesStyles.headerText(fontSize)}>
-              Notes ({noteList?.length})
+              Notes ({allnoteList?.length})
             </Text>
           </View>
 
           <TouchableOpacity
             onPress={() => {
+              // SubNavigation({
+              //   to: ADDEDITNOTE,
+              //   params: {
+              //     ...route?.params,
+              //     work_order_workflow_id,
+              //     workorder_step_id,
+              //     flag: true,
+              //     action: action,
+              //     isWorkflowsAdd: true,
+              //     newFigmaScreens: true,
+              //   }, // Add flag: true to params
+              //   navigation: navigation,
+              // });
               SubNavigation({
                 to: ADDEDITNOTE,
                 params: {
-                  ...route?.params,
-                  work_order_workflow_id,
-                  workorder_step_id,
+                  sono: sono,
+                  jobStatus: jobStatus,
+                  interfacenumber: sono,
+                  custNo: custNo,
+
+                  // customerName:
+                  //   route?.params?.custItem?.Customer?.name,
+                  // work_order_workflow_id: 0,
+                  // workorder_step_id: 0,
+
+                  action: Strings.WORKORDERNOTE,
                   flag: true,
-                  action: action,
+                  isCustomerNotes: false,
                   isWorkflowsAdd: true,
                   newFigmaScreens: true,
-                }, // Add flag: true to params
+                  isdetailsDel: true,
+                  handleinstantNotePush: handleinstantNotePush,
+                  // handleCustomerSelectedNoteId: handleCustomerSelectedNoteId,
+                },
                 navigation: navigation,
               });
             }}>
@@ -269,31 +388,35 @@ const Notes = ({route, navigation}) => {
         />
       </View>
       <View style={NotesStyles.flaListView}>
-        {WoData ? (
-          <FlatList
-            data={noteList?.sort((a, b) => b.note_id - a.note_id)}
-            extraData={noteList}
-            keyExtractor={item => item.note_id}
-            initialNumToRender={noteList.length}
-            renderItem={({item}) => (
-              <NotesItem
-                item={item}
-                params={route.params}
-                action={true}
-                refresh={isFocused}
-                selectedNoteId={HighlightedNoteId}
-                id={id}
-                when={handleDeletedNotePush}
-              />
-            )}
-          />
-        ) : (
+        {/* {allnoteList ? ( */}
+        <FlatList
+          data={allnoteList?.sort((a, b) => b.note_id - a.note_id)}
+          extraData={allnoteList}
+          keyExtractor={item => item.note_id}
+          initialNumToRender={allnoteList?.length}
+          renderItem={({item}) => (
+            <NotesItem
+              item={item}
+              params={route.params}
+              action={false}
+              // refresh={isFocused}
+              selectedNoteId={selectedNoteId2}
+              id={id}
+              when={handleDeletedNotePush}
+              handleinstantNotePush={handleinstantNotePush}
+              // isDetailsNotes={true}
+              // handleDetailsSelectedNoteId={handleDetailsSelectedNoteId}
+              numberOfLinesTwo={true}
+            />
+          )}
+        />
+        {/* ) : (
           // Display Loader when WoData is null
 
           <View style={NotesStyles.loaderView}>
             <Loader />
           </View>
-        )}
+        )} */}
       </View>
       <NoteSearchHeaderModal
         visible={notesSearchModalVisible}

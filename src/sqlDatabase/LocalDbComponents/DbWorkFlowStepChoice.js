@@ -12,7 +12,7 @@ const localdbStepChoice = async () => {
           (txselect, results) => {
             if (results.rows.length === 0) {
               txselect.executeSql(
-                'INSERT INTO workflow_step_choice(sponsor_id,workflow_id,step_id,choice_id,response,contact_list,response_workflow_id,created_by,modified_by,created_date,modified_date) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+                'INSERT INTO workflow_step_choice(sponsor_id,workflow_id,workflow_step_id,choice_id,response,contact_list,response_workflow_id,created_by,modified_by,created_date,modified_date) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
                 [
                   item.sponsor_id ? item.sponsor_id : 0,
                   item.workflow_id ? item.workflow_id : 0,

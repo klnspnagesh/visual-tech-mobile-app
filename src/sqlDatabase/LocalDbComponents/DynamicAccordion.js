@@ -89,7 +89,7 @@ const DynamicAccordion = ({allTablesData}) => {
       id: 9,
       title: 'Work Order Step',
       component: WorkOrderStepTables,
-      content: allTablesData.work_order_step,
+      content: allTablesData.work_order_workflow_step,
     },
     {
       id: 10,

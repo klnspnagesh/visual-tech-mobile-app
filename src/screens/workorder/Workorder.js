@@ -150,7 +150,7 @@ const Workorder = ({navigation, route}) => {
         const formattedFromDate = moment(date, 'MM-DD-YYYY').format(
           'MM-DD-YYYY',
         );
-
+        console.log(res.data, 'line153');
         const attachmentsInfo = [
           // { techId: user,wono: 0, fromDate: formattedToDate, toDate: formattedFromDate },
           {
@@ -165,11 +165,7 @@ const Workorder = ({navigation, route}) => {
       }
       const techId = await getUserFromStorageAsync(Strings.TECH_ID);
       const Wores = await fetchWoList(techId);
-      console.log(
-        equipement_type,
-        manufacture_type,
-        'equipement_typemanufacture_type',
-      );
+
       setWorkOrderList(Wores.WorkOrderList);
       if (Wores.WorkOrderList.length > 0) {
         await saveUserInLocalStorageAsync(1, 'DownloadCount');

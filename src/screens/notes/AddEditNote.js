@@ -85,6 +85,7 @@ const AddEditNote = ({navigation, route}) => {
     newFigmaScreens,
     isWorkflowsAdd,
     when,
+    handleinstantNotePush,
   } = route.params;
   const {fontSize, iconSize} = useFontSize();
 
@@ -175,20 +176,10 @@ const AddEditNote = ({navigation, route}) => {
 
           const {data} = response;
 
+          handleinstantNotePush(response);
+
           res = {
             data: {
-              // "id": 5,
-              // "type": "",
-              // "notes": "testing notes",
-              // "title": "samba",
-              // "created_by": 1,
-              // "modified_by": 1,
-              // "created_date": "2024-04-24T12:29:53.718Z",
-              // "modified_date": "2024-04-24T12:29:53.718Z",
-              // "reference_type": 100,
-              // "reference_id": 650,
-              // "transaction_id": 0,
-              // "uuid_id": ""
               note: {
                 // content: data?.notes,
                 // date_created: data?.modified_date,
@@ -224,10 +215,10 @@ const AddEditNote = ({navigation, route}) => {
             // res = await editWONotesAsync(user, sono, item.note_id, requestBody);
             res = await editWONotesAsync(
               item.note_id,
-              isCustomerNotes === true ? custNo : sono,
-              isCustomerNotes === true ? 0 : sono,
+              isCustomerNotes === true ? custNo : sono, //refId
+              isCustomerNotes === true ? 0 : sono, //sono
               // sono ? sono : 0,
-              isCustomerNotes === true
+              isCustomerNotes === true //reType
                 ? notesTagsTypes.customer
                 : notesTagsTypes.work_order,
 
@@ -235,6 +226,8 @@ const AddEditNote = ({navigation, route}) => {
               isCustomerNotes,
               custNo,
             );
+
+            handleinstantNotePush(res, true, isCustomerNotes);
             if (route.params?.postEditGoBack) {
               navigation.goBack();
             }
@@ -274,11 +267,8 @@ const AddEditNote = ({navigation, route}) => {
           }
         } else if (isDetailsNotes) {
           if (res?.success) {
-            handleDetailsSelectedNoteId(+res?.data?.note?.id);
-            await saveUserInLocalStorageAsync(
-              +res?.data?.note?.id,
-              'SelectedNoteId',
-            );
+            handleDetailsSelectedNoteId(+res?.data?.id);
+            await saveUserInLocalStorageAsync(+res?.data?.id, 'SelectedNoteId');
             setDiscription('');
             setTitle('');
             SubNavigation({
@@ -357,7 +347,7 @@ const AddEditNote = ({navigation, route}) => {
         title: name,
         technician: user,
       };
-
+      setNoteLoading(true);
       if (internetConnection) {
         await editWorkflowStepNoteByIdsInLocal(
           item?.note_id,
@@ -404,6 +394,7 @@ const AddEditNote = ({navigation, route}) => {
           navigation.goBack();
         }
       }
+      setNoteLoading(false);
     } else {
       setNoteCannotBeSavedModal(true);
     }

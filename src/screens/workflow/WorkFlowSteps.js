@@ -124,6 +124,7 @@ const WorkFlowSteps = ({
   wWfId,
   forwardworkflowfun,
 }) => {
+  console.log(item, 'stepItemnnn');
   const [selectedNoteId2, setSelectedNoteId2] = React.useState(null);
   const [userId, setUserId] = React.useState('');
   const [softRelaodCheck, setSoftRelaodCheck] = React.useState(false);
@@ -309,7 +310,7 @@ const WorkFlowSteps = ({
     );
     // Execute in background
   };
-
+  // console.log(attachmentData, 'attachdataaa');
   const takePicture = async function (camera) {
     // setLoading(true);
     const options = {quality: 0.1, base64: true};
@@ -349,10 +350,11 @@ const WorkFlowSteps = ({
           );
           return;
         }
+        console.log(uri, 'line368', fileInfo);
         const base64Original = await RNFS.readFile(uri, 'base64');
         const compressedUri = await Video.compress(uri, {
           compressionMethod: 'manual',
-          maxSize: 1080,
+          // maxSize: 1080,
         });
         const base64Compressed = await RNFS.readFile(compressedUri, 'base64');
 
@@ -380,7 +382,9 @@ const WorkFlowSteps = ({
         //     }
         //   })
         //   .catch(error => {});
-      } catch (error) {}
+      } catch (error) {
+        console.log(error, 'shfjasdhfj');
+      }
     }
   };
 
@@ -614,7 +618,7 @@ const WorkFlowSteps = ({
     const DataArray = [];
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * from work_order_step',
+        'SELECT * from work_order_workflow_step',
         [], // Replace with the correct value
         (_tx, res) => {
           for (let i = 0; i < res.rows.length; i++) {
@@ -644,11 +648,11 @@ const WorkFlowSteps = ({
         }
         db.transaction(tx => {
           tx.executeSql(
-            'UPDATE work_order_step set content_note= ? , choice_result=? WHERE work_order_step_id = ?',
+            'UPDATE work_order_workflow_step set content_note= ? , choice_result=? WHERE work_order_workflow_step_id = ?',
             [addInput, addInput, inputitem.workorder_step_id],
             (_tx, res2) => {
               tx.executeSql(
-                'SELECT * from work_order_step',
+                'SELECT * from work_order_workflow_step',
                 [],
                 (_tx2, res) => {
                   for (let i = 0; i < res.rows.length; i++) {}
