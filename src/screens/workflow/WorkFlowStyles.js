@@ -30,6 +30,16 @@ export const WorkFlowStyles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 0,
   }),
+  txtInptStylenew: flag => ({
+    // marginTop: 1,
+    // height: 28,
+    // borderColor: Colors.bgColor,
+    // borderWidth: 1,
+    width: WINDOWWIDTH,
+    // borderRadius: 8,
+    // paddingHorizontal: 10,
+    paddingVertical: 0,
+  }),
   customTextInputsec2: {
     height: 30,
     width: (WINDOWWIDTH * 23) / 100,
