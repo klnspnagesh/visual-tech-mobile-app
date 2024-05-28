@@ -836,7 +836,7 @@ const WorkFlowSteps = ({
                       <View
                         style={{
                           flexDirection: FlexProps.DIRECTIONROW,
-                          width: (WINDOWWIDTH * 58) / 100,
+                          width: (WINDOWWIDTH * 50) / 100,
                         }}>
                         <Text style={WorkflowLatestStyles.StepName(fontSize)}>
                           {item.name}
@@ -846,6 +846,11 @@ const WorkFlowSteps = ({
                             *
                           </Text>
                         )}
+                      </View>
+                      <View style={{marginBottom: 4}}>
+                        <Text style={WorkflowLatestStyles.StepType(fontSize)}>
+                          {item.type}
+                        </Text>
                       </View>
                     </View>
                   </View>
@@ -1725,6 +1730,11 @@ const WorkFlowSteps = ({
                           />
                         </TouchableOpacity>
                       </View>
+                      <View style={{marginBottom: 4}}>
+                        <Text style={WorkflowLatestStyles.StepType(fontSize)}>
+                          {item.type}
+                        </Text>
+                      </View>
                     </View>
                   </View>
                 </View>
@@ -1773,12 +1783,6 @@ const WorkFlowSteps = ({
                       )}
                     </TouchableOpacity>
                   )}
-
-                  <View style={{marginBottom: 4}}>
-                    <Text style={WorkflowLatestStyles.StepType(fontSize)}>
-                      {item.type}
-                    </Text>
-                  </View>
 
                   {/* )} */}
                   <View>
@@ -2038,8 +2042,10 @@ const WorkFlowSteps = ({
                           />
                         </TouchableOpacity>
                       </View>
-                      <Text style={WorkflowLatestStyles.NotifHeading(fontSize)}>
-                        {item.name}
+                    </View>
+                    <View style={{marginBottom: 4}}>
+                      <Text style={WorkflowLatestStyles.StepType(fontSize)}>
+                        {item.type}
                       </Text>
                     </View>
                   </View>
@@ -3081,9 +3087,11 @@ const WorkFlowSteps = ({
                           flexDirection: FlexProps.DIRECTIONROW,
                           width: (WINDOWWIDTH * 58) / 100,
                         }}>
-                        <Text style={WorkflowLatestStyles.StepName(fontSize)}>
-                          {item.name}
-                        </Text>
+                        <View style={{marginLeft: 4}}>
+                          <Text style={WorkflowLatestStyles.StepName(fontSize)}>
+                            {item.name}
+                          </Text>
+                        </View>
                         {item?.step_required && (
                           <Text style={WorkFlowStyles.required(fontSize)}>
                             *
