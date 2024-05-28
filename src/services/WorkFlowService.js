@@ -134,7 +134,6 @@ export const deleteWorkFlowAsync = async (
   work_order_workflow_id,
   sono,
 ) => {
-  console.log('deleteWorkFlowAsync', workflow_id, work_order_workflow_id, sono);
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
@@ -154,7 +153,7 @@ export const deleteWorkFlowAsync = async (
         return resJson;
       })
       .catch(_err => {});
-    console.log('deleteWorkFlowAsync res', res);
+
     return res;
   } catch (error) {}
 };
@@ -274,7 +273,6 @@ export const getwoWorkflowStepSummary = async () => {
       )
       .then(resp => resp.json())
       .then(resJson => {
-        console.log(resJson, 'APICALLSTEPS');
         return resJson;
       });
     return res;
@@ -305,8 +303,6 @@ export const InsertWorkorderWorkFlow = async inpObj => {
 };
 
 export const InsertWorkorderstep = async inpObj => {
-  console.log('InsertWorkorderstepdhashdhashdhashdhasdh', inpObj);
-
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const res = await RNFetchBlob.config({
@@ -326,7 +322,7 @@ export const InsertWorkorderstep = async inpObj => {
       .then(resJson => {
         return resJson;
       });
-    console.log('LINE329', res);
+
     return res;
   } catch (error) {}
 };

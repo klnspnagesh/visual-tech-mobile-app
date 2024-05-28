@@ -41,6 +41,7 @@ const DetailHeaderModal = ({
   isSearch,
   handleNewStatusPush,
 }) => {
+  console.log(route, 'line44');
   const {fontSize, iconSize} = useFontSize();
   const [CustomerModalVisible, setCustomerModalVisible] = React.useState(false);
   const [custName, setCustName] = React.useState('');
@@ -129,6 +130,20 @@ const DetailHeaderModal = ({
                   </TouchableOpacity>
                 )} */}
 
+                <View style={DetailModalStyles.headerModal}>
+                  <TouchableOpacity
+                    onPress={() => shareFun(item)}
+                    style={DetailModalStyles.headerModal}>
+                    <Icon
+                      name={IconNames.SHARESOCIAL}
+                      size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                      style={DetailModalStyles.addIcon}
+                    />
+                    <Text style={DetailModalStyles.sharetxt(fontSize)}>
+                      Share
+                    </Text>
+                  </TouchableOpacity>
+                </View>
                 <View style={DetailModalStyles.headerModal}>
                   <TouchableOpacity
                     onPress={() => shareFun(item)}

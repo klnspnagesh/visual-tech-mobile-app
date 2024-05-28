@@ -168,11 +168,8 @@ export const insertAttachment = async (
       selectValues,
       (tx, results) => {
         const {count} = results.rows.item(0);
-        console.log('Morecountcheck', count);
+
         if (count > 0) {
-          console.log(
-            'An attachment with the same work order number and filename already exists.',
-          );
           return;
         }
 
@@ -209,12 +206,8 @@ export const insertAttachment = async (
         tx.executeSql(
           insertQuery,
           values,
-          (tx, results) => {
-            console.log('resultsresultsresultsresultsresults', results);
-          },
-          error => {
-            console.log('resultsresultsresultsresultsresults error', error);
-          },
+          (tx, results) => {},
+          error => {},
         );
       },
       error => {},

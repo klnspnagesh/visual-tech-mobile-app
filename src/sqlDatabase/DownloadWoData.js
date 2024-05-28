@@ -45,7 +45,6 @@ const insertOrReplaceBulkObjects = async tableData => {
     // Commit the transaction
     await executeSql('COMMIT');
   } catch (error) {
-    // console.log('lOGGERR777 Error occurred BULKDATA ERROR', error.message);
     // Alert.alert('Error occurred', error.message);
   }
 };
@@ -57,19 +56,9 @@ const executeSql = (query, params = []) => {
         query,
         params,
         (_, result) => {
-          console.log(result, 'line9898', query);
           resolve(result);
         },
         (_, error) => {
-          // console.log(
-          //   'lOGGERR777 error BULKDATA ERROR',
-          //   error.message,
-          //   'query',
-          //   query,
-          //   'params',
-          //   params,
-          // );
-
           reject(error);
         },
       );

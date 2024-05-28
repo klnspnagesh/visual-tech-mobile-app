@@ -316,7 +316,7 @@ const WorkFlow = ({
       }
     }
   }, [delworkflowId, delworkordWrkflowId, sono, workflows]);
-  console.log('workflowsssssssssss', workflows);
+
   const getWoResponse = React.useCallback(async () => {
     const ifExist = await countByServiceOrderId(sono);
     if (ifExist > 0) {
@@ -868,7 +868,6 @@ const WorkFlow = ({
                                   },
                                 })
                               }>
-                              {console.log(it, 'sfhdshfusdhf', route)}
                               <Image
                                 source={require('../../assets/Images/AddEqptimg.png')}
                                 style={WorkFlowStyles.usericon(iconSize)}

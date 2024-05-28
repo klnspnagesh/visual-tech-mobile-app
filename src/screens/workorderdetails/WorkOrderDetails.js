@@ -129,7 +129,6 @@ const WorkOrderDetails = ({route, navigation}) => {
 
   const [contactObj, setContactObj] = React.useState({});
   const handleDetailsSelectedNoteId = noteId => {
-    console.log('handleDetailsSelectedNoteId', noteId);
     setSelectedNoteId2(noteId);
   };
   NetInfo.fetch().then(state => {
@@ -161,7 +160,6 @@ const WorkOrderDetails = ({route, navigation}) => {
 
     checkStepCompletion(sono)
       .then(result => {
-        console.log(result, '999t', totalCountStatus, completeCountStatus);
         if (
           result === true &&
           totalCountStatus !== 0 &&
@@ -199,8 +197,6 @@ const WorkOrderDetails = ({route, navigation}) => {
     completeCountStatus,
     state.WfConformClick,
   ]);
-
-  console.log(state.workFlowStatus, '{{{{{{{', state.WfConformClick);
 
   const getCount = async (workOrderId, stepComplete) => {
     return await new Promise((resolve, reject) => {

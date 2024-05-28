@@ -125,7 +125,6 @@ const WorkFlowSteps = ({
   wWfId,
   forwardworkflowfun,
 }) => {
-  console.log(item, 'stepItemnnn');
   const [selectedNoteId2, setSelectedNoteId2] = React.useState(null);
   const [userId, setUserId] = React.useState('');
   const [softRelaodCheck, setSoftRelaodCheck] = React.useState(false);
@@ -311,7 +310,7 @@ const WorkFlowSteps = ({
     );
     // Execute in background
   };
-  // console.log(attachmentData, 'attachdataaa');
+
   const takePicture = async function (camera) {
     // setLoading(true);
     const options = {quality: 0.1, base64: true};
@@ -351,7 +350,7 @@ const WorkFlowSteps = ({
           );
           return;
         }
-        console.log(uri, 'line368', fileInfo);
+
         const base64Original = await RNFS.readFile(uri, 'base64');
         const compressedUri = await Video.compress(uri, {
           compressionMethod: 'manual',
@@ -383,9 +382,7 @@ const WorkFlowSteps = ({
         //     }
         //   })
         //   .catch(error => {});
-      } catch (error) {
-        console.log(error, 'shfjasdhfj');
-      }
+      } catch (error) {}
     }
   };
 
