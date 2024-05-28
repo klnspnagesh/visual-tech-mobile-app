@@ -89,7 +89,7 @@ const EquipmentCannotBeSavedModal = ({
                   </Text>
                 </View> */}
 
-                <View>
+                <View styl={{height: '30%'}}>
                   <Text
                     numberOfLines={1}
                     style={EquipmentCannotBeSavedModalStyles.custdescTxtStyle3(
@@ -105,7 +105,7 @@ const EquipmentCannotBeSavedModal = ({
                     continue?
                   </Text>
                 </View>
-                <View>
+                <View styl={{height: '40%'}}>
                   <View style={EquipmentCannotBeSavedModalStyles.iconTop}>
                     <View style={EquipmentCannotBeSavedModalStyles.button1}>
                       <TouchableOpacity

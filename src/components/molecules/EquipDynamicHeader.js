@@ -78,6 +78,7 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
   // }, [prevStatus, isFocused, title, route?.params.status]);
 
   const refreshnewEquipment = equipement => {
+    console.log('EquipDynamicHeader');
     navigation.goBack();
   };
   const handleCreateButton = () => {
@@ -253,7 +254,9 @@ const styles = StyleSheet.create({
   },
   filterMainTop: {flexDirection: FlexProps.DIRECTIONROW},
   editIconStyle: iconSize => ({
-    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    marginTop: 2,
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    resizeMode: 'contain',
   }),
 });
