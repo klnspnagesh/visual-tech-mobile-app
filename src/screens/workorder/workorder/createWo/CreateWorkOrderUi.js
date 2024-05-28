@@ -779,10 +779,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                     placeholder={
                                       createworkorderUI_keys.Address_Placeholder
                                     }
+                                    editable={false}
                                     value={String(workOrderData.address)}
                                   />
-                                  <TouchableOpacity
-                                    style={CreateWoUiStyles.edgeiconStyle}>
+                                  <View style={CreateWoUiStyles.edgeiconStyle}>
                                     <Icon
                                       name={'location'}
                                       size={increaseIconSize(
@@ -791,7 +791,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                       )}
                                       color={'gray'}
                                     />
-                                  </TouchableOpacity>
+                                  </View>
                                 </View>
                               </View>
                             </View>

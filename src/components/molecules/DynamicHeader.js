@@ -329,6 +329,7 @@ const DynamicHeader = ({
           isFocused={isFocused}
           isSearch={Strings.GLOBALSEARCH}
           handleNewStatusPush={handleNewStatusPush}
+          title={title}
         />
         {/* This code is required for future
         <WorkFlowFilterModal
@@ -336,11 +337,11 @@ const DynamicHeader = ({
           handleModal={() => setFilterHeaderModalVisable(false)}
           navigation={navigation}
         /> */}
-        <LibraryFilterModal
+        {/* <LibraryFilterModal
           ModalVisible={() => setLibraryHeaderModalVisable(false)}
           handleModal={libraryHeaderModalVisable}
           navigation={navigation}
-        />
+        /> */}
       </View>
       <SoStatusModal
         props={() => setIsInSelection(false)}

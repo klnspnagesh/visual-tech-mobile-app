@@ -40,8 +40,8 @@ const DetailHeaderModal = ({
   isFocused,
   isSearch,
   handleNewStatusPush,
+  title,
 }) => {
-  console.log(route, 'line44');
   const {fontSize, iconSize} = useFontSize();
   const [CustomerModalVisible, setCustomerModalVisible] = React.useState(false);
   const [custName, setCustName] = React.useState('');
@@ -144,20 +144,24 @@ const DetailHeaderModal = ({
                     </Text>
                   </TouchableOpacity>
                 </View>
-                <View style={DetailModalStyles.headerModal}>
-                  <TouchableOpacity
-                    onPress={() => shareFun(item)}
-                    style={DetailModalStyles.headerModal}>
-                    <Icon
-                      name={IconNames.SHARESOCIAL}
-                      size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                      style={DetailModalStyles.addIcon}
-                    />
-                    <Text style={DetailModalStyles.sharetxt(fontSize)}>
-                      Share
-                    </Text>
-                  </TouchableOpacity>
-                </View>
+                {title === 'Media Center' ? (
+                  <View style={DetailModalStyles.headerModal}>
+                    <TouchableOpacity
+                      // onPress={() => shareFun(item)}
+                      style={DetailModalStyles.headerModal}>
+                      <Icon
+                        name={IconNames.Add}
+                        size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                        style={DetailModalStyles.addIcon}
+                      />
+                      <Text style={DetailModalStyles.sharetxt(fontSize)}>
+                        Add Media
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                ) : (
+                  ''
+                )}
                 <TouchableOpacity
                   onPress={() => {
                     SubNavigation({
