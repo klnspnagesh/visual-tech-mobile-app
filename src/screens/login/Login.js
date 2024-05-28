@@ -166,6 +166,7 @@ const Login = ({navigation, EsLintIssues}) => {
               localdbSponsorMaintanance();
               localdbAllCustomers();
               localEquipAndManufactureTypes();
+
               if (!hasPin) {
                 SubNavigation({
                   to: 'PinLogin',

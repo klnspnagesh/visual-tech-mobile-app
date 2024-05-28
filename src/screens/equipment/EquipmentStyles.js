@@ -144,7 +144,8 @@ export const EquipmentStyles = StyleSheet.create({
   eqCardStyles: {
     height: 'auto',
     borderWidth: 1,
-    borderColor: 'gray',
+    // borderColor: 'gray',
+    borderColor: Colors.TXTINPT,
     borderRadius: 5,
     marginBottom: 5,
     justifyContent: 'center',

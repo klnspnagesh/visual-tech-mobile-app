@@ -292,7 +292,7 @@ export default {
   PREAUTH: 'preAuthTracker',
   PASWD: 'pswd',
   TITLECUSTSETTINGS: 'WorkOrder',
-  TITLECUSTEQUIPMENTS: 'Equipments',
+  TITLECUSTEQUIPMENTS: 'Equipment',
 
   //CAMERA PERMISSIONS
   TITTLE: 'Permission to use camera',

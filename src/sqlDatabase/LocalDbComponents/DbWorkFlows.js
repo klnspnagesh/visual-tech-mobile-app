@@ -103,10 +103,8 @@ export const insertWorkorderWorkflows = async () => {
 
 export const insertWorkorderWorkflowstep = async () => {
   const woWorkflowStepSummary = await getwoWorkflowStepSummary();
-  console.log(woWorkflowStepSummary, 'STEPSINSERTION');
   const workflowstepSummaryPromises =
     woWorkflowStepSummary.data.woWorkflowStepSummary.map(async (it, index) => {
-      console.log('insertWorkorderWorkflowstep it', it);
       return new Promise(async (resolve, reject) => {
         try {
           db.transaction(async tx => {
@@ -136,10 +134,7 @@ export const insertWorkorderWorkflowstep = async () => {
                     },
                   );
                 }
-                console.log(
-                  'insertWorkorderWorkflowstep count',
-                  results.rows.item(0).count,
-                );
+
                 const count = results.rows.item(0).count; // Retrieve the count value
                 resolve(count);
               },

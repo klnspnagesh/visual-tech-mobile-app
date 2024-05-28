@@ -6,7 +6,6 @@ export const localdbStepSummary = async () => {
   const workOrderStepsSummary = await getStepsSummary();
 
   workOrderStepsSummary.data.stepsSummary.map(item => {
-    console.log(item, 'stepitemonline');
     try {
       db.transaction(_tx => {
         try {
@@ -49,8 +48,6 @@ export const localdbStepSummary = async () => {
                     ],
                     (_tx, results) => {
                       if (results.rowsAffected > 0) {
-
-                        console.log(results, 'addwostepsteps');
                       }
                     },
                   );

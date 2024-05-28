@@ -24,7 +24,7 @@ import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
 import TagNameModal from '../workorder/modals/tagdeletemodal/TagNameModal';
-import {IconSizes, increaseIconSize} from '../../utils/Values';
+import {FlexProps, IconSizes, increaseIconSize} from '../../utils/Values';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {
   EQUIPMENT,
@@ -129,7 +129,6 @@ const WorkOrderDetails = ({route, navigation}) => {
 
   const [contactObj, setContactObj] = React.useState({});
   const handleDetailsSelectedNoteId = noteId => {
-    console.log('handleDetailsSelectedNoteId', noteId);
     setSelectedNoteId2(noteId);
   };
   NetInfo.fetch().then(state => {
@@ -161,7 +160,6 @@ const WorkOrderDetails = ({route, navigation}) => {
 
     checkStepCompletion(sono)
       .then(result => {
-        console.log(result, '999t', totalCountStatus, completeCountStatus);
         if (
           result === true &&
           totalCountStatus !== 0 &&
@@ -199,8 +197,6 @@ const WorkOrderDetails = ({route, navigation}) => {
     completeCountStatus,
     state.WfConformClick,
   ]);
-
-  console.log(state.workFlowStatus, '{{{{{{{', state.WfConformClick);
 
   const getCount = async (workOrderId, stepComplete) => {
     return await new Promise((resolve, reject) => {
@@ -341,7 +337,7 @@ const WorkOrderDetails = ({route, navigation}) => {
       await getWorkorderDetailsasync(sono, user, custNo);
     // : {WorkOrderDetails: woObject};
     // const res = {WorkOrderDetails: woObject};
-
+    console.log(res, 'line340');
     setAdditionalFieldsRes(res?.WorkOrderDetails?.additional_fields);
     setId(user);
     setWorkOrderList(res?.WorkOrderDetails?.equipments);
@@ -624,15 +620,17 @@ const WorkOrderDetails = ({route, navigation}) => {
               </View>
 
               <View style={WoDetailsStyles.detailsMainView}>
-                {WoData?.WorkOrderDetails?.Customer?.phone && (
-                  <View style={WoDetailsStyles.servicedateView}>
-                    <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                      {WoData && WoData.WorkOrderDetails
-                        ? WoData?.WorkOrderDetails?.Customer?.phone
-                        : ''}
-                    </Text>
-                  </View>
-                )}
+                <View>
+                  {WoData?.WorkOrderDetails?.Customer?.email && (
+                    <View style={WoDetailsStyles.servicedateView}>
+                      <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
+                        {WoData && WoData.WorkOrderDetails
+                          ? WoData?.WorkOrderDetails?.Customer?.email
+                          : ''}
+                      </Text>
+                    </View>
+                  )}
+                </View>
 
                 <View style={WoDetailsStyles.servicedateView}>
                   <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
@@ -692,7 +690,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                   <View>
                     <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
                       {WoData?.WorkOrderDetails?.Customer?.address?.street_1
-                        ? `${WoData?.WorkOrderDetails?.Customer?.address?.street_1}, `
+                        ? `${WoData?.WorkOrderDetails?.Customer?.phone}, `
                         : ''}
                     </Text>
                   </View>
@@ -721,20 +719,45 @@ const WorkOrderDetails = ({route, navigation}) => {
                 </View>
               </View>
 
-              {WoData?.WorkOrderDetails?.Customer?.address?.city && (
-                <View style={{paddingHorizontal: 10}}>
-                  <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                    {WoData?.WorkOrderDetails?.Customer?.address?.city}
-                  </Text>
-                </View>
-              )}
-              {WoData?.WorkOrderDetails?.Customer?.address?.state && (
-                <View style={{paddingHorizontal: 10}}>
-                  <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                    {WoData?.WorkOrderDetails?.Customer?.address?.state}
-                  </Text>
-                </View>
-              )}
+              <View>
+                {WoData?.WorkOrderDetails?.Customer?.address?.street_1 && (
+                  <View style={{paddingHorizontal: 10}}>
+                    <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
+                      {WoData?.WorkOrderDetails?.Customer?.address.street_1}
+                    </Text>
+                  </View>
+                )}
+              </View>
+              <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
+                {WoData?.WorkOrderDetails?.Customer?.address?.city && (
+                  <View style={{paddingHorizontal: 10}}>
+                    <Text style={WoDetailsStyles.servicetypecityText(fontSize)}>
+                      {WoData?.WorkOrderDetails?.Customer?.address?.city}{' '}
+                      {WoData?.WorkOrderDetails?.Customer?.address?.state && (
+                        <Text>, </Text>
+                      )}
+                    </Text>
+                  </View>
+                )}
+                {WoData?.WorkOrderDetails?.Customer?.address?.state && (
+                  <View>
+                    <Text
+                      style={WoDetailsStyles.servicetypestateText(fontSize)}>
+                      {WoData?.WorkOrderDetails?.Customer?.address?.state}{' '}
+                      {WoData?.WorkOrderDetails?.Customer?.address?.zip && (
+                        <Text>, </Text>
+                      )}
+                    </Text>
+                  </View>
+                )}
+                {WoData?.WorkOrderDetails?.Customer?.address?.zip && (
+                  <View style={{paddingHorizontal: 10}}>
+                    <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
+                      {WoData?.WorkOrderDetails?.Customer?.address?.zip}{' '}
+                    </Text>
+                  </View>
+                )}
+              </View>
 
               {/* {WoData?.WorkOrderDetails?.Customer?.address && (
                 <View style={WoDetailsStyles.detailsMainView}>
@@ -757,7 +780,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                 </View>
               )} */}
 
-              <View style={WoDetailsStyles.detailsMainView}>
+              {/* <View style={WoDetailsStyles.detailsMainView}>
                 {WoData?.WorkOrderDetails?.Customer?.email && (
                   <View style={WoDetailsStyles.servicedateView}>
                     <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
@@ -767,7 +790,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                     </Text>
                   </View>
                 )}
-              </View>
+              </View> */}
 
               <View style={WoDetailsStyles.DetailsTagsView}>
                 {workodrDetailsTags?.slice(0, 4).map(it => (

@@ -51,7 +51,6 @@ export const getWoWorkFlowbasedonId = (sono, WoWorkflowId) => {
 };
 
 export const getwoworkflowstep = (sono, work_order_workflow_id) => {
-  console.log('workordersteparray props', sono, work_order_workflow_id);
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {
       tx.executeSql(
@@ -62,7 +61,7 @@ export const getwoworkflowstep = (sono, work_order_workflow_id) => {
           for (let i = 0; i < RES.rows.length; i++) {
             workordersteparray.push(RES.rows.item(i));
           }
-          console.log('workordersteparray', workordersteparray);
+
           resolve(workordersteparray); // Resolve the promise with the data
         },
         (_tx, error) => {
@@ -170,12 +169,12 @@ export const getworkflowsteps = step_id => {
   });
 };
 
-export const getworkflowstepchoice = (step_id, sponsor_id) => {
+export const getworkflowstepchoice = (step_id, sponsor_id, workflow_id) => {
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {
       tx.executeSql(
-        'SELECT * FROM workflow_step_choice WHERE  workflow_step_id = ? AND sponsor_id = ?',
-        [step_id, sponsor_id],
+        'SELECT * FROM workflow_step_choice WHERE  workflow_step_id = ? AND sponsor_id = ? AND workflow_id = ?',
+        [step_id, sponsor_id, workflow_id],
         (_tx, res) => {
           const workflowstepchoice = [];
           for (let i = 0; i < res.rows.length; i++) {
@@ -229,7 +228,7 @@ const woresponse = async sono => {
         workordworkflowarray = result;
       })
       .catch(error => {});
-    console.log('line232', workordworkflowarray);
+
     const results = await Promise.all(
       workordworkflowarray.map(async woworkflowitem => {
         let work_order_step = [];
@@ -254,20 +253,15 @@ const woresponse = async sono => {
         const setPromises = workorderstep.map(async wostepitem => {
           let workflowsteps = [];
           let workflow_choice = [];
-          console.log(
-            'fetchWorkflowStepsfetchWorkflowSteps22',
-            wostepitem.workflow_step_id,
-          );
+
           const fetchWorkflowSteps = getworkflowsteps(
             wostepitem.workflow_step_id,
           );
-          console.log(
-            'fetchWorkflowStepsfetchWorkflowSteps',
-            fetchWorkflowSteps,
-          );
+
           const fetchWorkflowChoice = getworkflowstepchoice(
             wostepitem.workflow_step_id,
             wostepitem.sponsor_id,
+            workflows.workflow_id, //added
           );
 
           const fetchnotesDetails = getnotesDetails(
@@ -289,13 +283,7 @@ const woresponse = async sono => {
               fetchnotesDetails,
               fetchattachmentDetails,
             ]);
-          console.log(
-            'line286',
-            workflowstepsres,
-            choiceRes,
-            notesDetails,
-            attachmentDetails,
-          );
+
           workflowsteps = workflowstepsres[0];
           workflow_choice = choiceRes;
 
@@ -481,6 +469,7 @@ export const woresponseNonComplited = async (sono, stepCompleted) => {
             const fetchWorkflowChoice = getworkflowstepchoice(
               wostepitem.workflow_step_id,
               wostepitem.sponsor_id,
+              workflows.workflow_id,
             );
 
             const fetchnotesDetails = getnotesDetails(
@@ -688,6 +677,7 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
             const fetchWorkflowChoice = getworkflowstepchoice(
               wostepitem.workflow_step_id,
               wostepitem.sponsor_id,
+              workflows.workflow_id, //added
             );
 
             const fetchnotesDetails = getnotesDetails(

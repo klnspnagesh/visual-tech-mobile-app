@@ -16,7 +16,7 @@ const localdbStepChoice = async () => {
                 [
                   item.sponsor_id ? item.sponsor_id : 0,
                   item.workflow_id ? item.workflow_id : 0,
-                  item.step_id ? item.step_id : 0,
+                  item.workflow_step_id ? item.workflow_step_id : 0,
                   item.choice_id,
                   item.response,
                   item.contact_list,

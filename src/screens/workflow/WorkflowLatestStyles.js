@@ -20,6 +20,14 @@ export const WorkflowLatestStyles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: Colors.white,
   },
+  StepType: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    // paddingHorizontal: ,
+    // fontWeight: FontWeight.BOLD,
+    color: Colors.gray10,
+    letterSpacing: 0.5,
+    fontFamily: FontsFamily.SOFIAPRO,
+  }),
   ImageNameView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
@@ -50,6 +58,10 @@ export const WorkflowLatestStyles = StyleSheet.create({
     paddingHorizontal: 7,
     color: Colors.details,
     fontFamily: FontsFamily.SOFIAPRO,
+  },
+  txtInptStylenew: {
+    width: WINDOWWIDTH,
+    paddingVertical: 0,
   },
   NotifHeading: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),

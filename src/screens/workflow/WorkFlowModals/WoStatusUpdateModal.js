@@ -32,7 +32,7 @@ import {EventRegister} from 'react-native-event-listeners';
 import {updateOfflineStatus} from '../../../sqlDatabase/LocalDbComponents/WorkOrderRepository';
 import NetInfo from '@react-native-community/netinfo';
 import {useFontSize} from '../../../components/FontSizeContext';
-import {TOP_TABS_NAVIGATION} from '../../../utils/constants';
+import {TOP_TABS_NAVIGATION, WINDOWWIDTH} from '../../../utils/constants';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 
@@ -165,13 +165,13 @@ const WoStatusUpdateModal = ({
               <View style={styles.statusupdatemodalView}>
                 <View style={styles.settingstxtView}>
                   <View style={styles.filterIconView}>
-                    <View>
+                    {/* <View>
                       <Image
                         style={styles.filterIcon(iconSize)}
                         source={require(FilterMain)}
                         color={Colors.shadow}
                       />
-                    </View>
+                    </View> */}
                     <View style={styles.headerTextView}>
                       <CustomText
                         txtStyle={styles.headertext(fontSize)}
@@ -192,80 +192,66 @@ const WoStatusUpdateModal = ({
                       </TouchableOpacity>
                     </View>
                   </View>
-                  <View
+                  {/* <View
                     style={[
                       styles.bottomLine,
                       {borderBottomColor: Colors.searchbgColor},
                     ]}
-                  />
+                  /> */}
                 </View>
 
                 <View style={styles.statusView}>
                   <TouchableOpacity onPress={() => handleStatusChange('To Do')}>
                     <View style={styles.rowStyle}>
-                      <Text>To Do</Text>
                       <Icon
                         name={!openStatus ? 'ellipse-outline' : 'ellipse'}
                         size={increaseIconSize(IconSizes.SMALL, iconSize)}
                         color={Colors.grey35}
                         style={styles.iconStyle}
                       />
+                      <Text>To Do</Text>
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity
                     onPress={() => handleStatusChange('In Progress')}>
                     <View style={styles.rowStyle}>
-                      <Text>In Progress</Text>
                       <Icon
                         name={!inProgressStatus ? 'ellipse-outline' : 'ellipse'}
                         size={increaseIconSize(IconSizes.SMALL, iconSize)}
                         color={Colors.grey35}
                         style={styles.iconStyle}
                       />
+                      <Text>In Progress</Text>
                     </View>
                   </TouchableOpacity>
 
                   <TouchableOpacity onPress={() => handleStatusChange('Hold')}>
                     <View style={styles.rowStyle}>
-                      <Text>Hold</Text>
                       <Icon
                         name={!holdStatus ? 'ellipse-outline' : 'ellipse'}
                         size={increaseIconSize(IconSizes.SMALL, iconSize)}
                         color={Colors.grey35}
                         style={styles.iconStyle}
                       />
+                      <Text>Hold</Text>
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity
                     onPress={() => handleStatusChange('Completed')}>
                     <View style={styles.rowStyle}>
-                      <Text>Completed</Text>
                       <Icon
                         name={!completedStatus ? 'ellipse-outline' : 'ellipse'}
                         size={increaseIconSize(IconSizes.SMALL, iconSize)}
                         color={Colors.grey35}
                         style={styles.iconStyle}
                       />
+                      <Text>Completed</Text>
                     </View>
                   </TouchableOpacity>
                 </View>
 
                 <View style={styles.changeStautsTopView}>
                   <View style={styles.changeStatusmidView}>
-                    <TouchableOpacity
-                      onPress={() => handleStatusChange(prvStatus, true)}>
-                      <View style={styles.changestatussubview}>
-                        <View style={styles.rowStyle}>
-                          <Text style={styles.changeStatusText}>
-                            Change Status
-                          </Text>
-                          <Image
-                            source={require('../../../assets/Images/update.png')}
-                            style={ToggleSwitchStyles.statusChange}
-                          />
-                        </View>
-                      </View>
-                    </TouchableOpacity>
                     <TouchableOpacity onPress={handleModal}>
                       <View>
                         <View style={styles.cancelView}>
@@ -284,6 +270,20 @@ const WoStatusUpdateModal = ({
                         </View>
                       </View>
                     </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() => handleStatusChange(prvStatus, true)}>
+                      <View style={styles.changestatussubview}>
+                        <View style={styles.rowStyle}>
+                          <Text style={styles.changeStatusText}>
+                            Change Status
+                          </Text>
+                          <Image
+                            source={require('../../../assets/Images/update.png')}
+                            style={ToggleSwitchStyles.statusChange}
+                          />
+                        </View>
+                      </View>
+                    </TouchableOpacity>
                   </View>
                 </View>
               </View>
@@ -299,15 +299,17 @@ export default WoStatusUpdateModal;
 
 const styles = StyleSheet.create({
   statusView: {
-    alignItems: 'flex-end',
-    justifyContent: 'flex-end',
-    marginRight: 60,
+    // alignItems: 'flex-end',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    marginLeft: (WINDOWWIDTH * 10) / 100,
+    // alignItems: alignProps.ITEMSCENTER,
+    // marginRight: 60,
   },
   iconStyle: {paddingRight: 5, marginLeft: 10},
   closeIcon: {borderRadius: 5},
   rowStyle: {flexDirection: FlexProps.DIRECTIONROW},
   handleModalstyle: {
-    marginRight: 40,
+    // marginRight: 40,
     backgroundColor: '#d2d6d3',
     borderRadius: 250,
     width: 22,
@@ -326,7 +328,7 @@ const styles = StyleSheet.create({
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    paddingHorizontal: 18,
+    // paddingHorizontal: 18,
     alignSelf: JustifyContentProps.CONTENTCENTER,
   }),
   cancelView: {
@@ -347,9 +349,9 @@ const styles = StyleSheet.create({
   statusupdatemodalView: {
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
-    height: 200,
-    width: 280,
-    borderRadius: 5,
+    height: 180,
+    width: 250,
+    // borderRadius: 5,
   },
   closebtn: {
     borderRadius: 5,
@@ -392,10 +394,14 @@ const styles = StyleSheet.create({
   }),
   filterIconView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    // alignItems: alignProps.ITEMSCENTER,
   },
-  changeStautsTopView: {marginTop: 10},
+  changeStautsTopView: {
+    marginTop: 10,
+    // justifyContent: 'center',
+    // alignItems: 'center',
+  },
   changeStatusmidView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEAROUND,
@@ -403,7 +409,7 @@ const styles = StyleSheet.create({
   changestatussubview: {
     backgroundColor: Colors.bgColor,
     height: 40,
-    width: 140,
+    width: 138,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 5,
