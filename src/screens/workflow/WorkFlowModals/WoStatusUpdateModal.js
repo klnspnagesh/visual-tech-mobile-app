@@ -52,24 +52,20 @@ const WoStatusUpdateModal = ({
   const [holdStatus, setHoldStatus] = useState(false);
   const [completedStatus, setCompletedStatus] = useState(false);
   const [prvStatus, setPrvStatus] = useState(status);
-
+  const [statusUpdagte, setStatusUpdagte] = useState('');
   const [internetConnection, setinternetConnection] = React.useState(true);
   const {handleWorkFlowModalOpen, dispatch} = WorkOrderUseContext();
   const WFStatus = WorkOrderUseContext();
 
-  NetInfo.fetch().then(state => {
-    // setConnectionStatus(state.type);
-    setinternetConnection(!state.isConnected);
-  });
-
-  const handleStatusChange = async (newstatus, action) => {
-    let res = null;
+  useEffect(() => {
+    setPrvStatus(status);
+    console.log(status, 'line6222', prvStatus);
     let open = false;
     let inProgress = false;
     let hold = false;
     let completed = false;
 
-    switch (newstatus) {
+    switch (status) {
       case 'To Do':
         setPrvStatus('To Do');
         open = !open;
@@ -94,7 +90,53 @@ const WoStatusUpdateModal = ({
     setInProgressStatus(inProgress);
     setHoldStatus(hold);
     setCompletedStatus(completed);
+  }, [status]);
 
+  NetInfo.fetch().then(state => {
+    // setConnectionStatus(state.type);
+    setinternetConnection(!state.isConnected);
+  });
+
+  const handleStatusChange = async (newstatus, action) => {
+    let res = null;
+    let open = false;
+    let inProgress = false;
+    let hold = false;
+    let completed = false;
+    let statusUpdate = '';
+    switch (newstatus) {
+      case 'To Do':
+        statusUpdate = 'To Do';
+        // setPrvStatus('To Do');
+        open = !open;
+        break;
+      case 'In Progress':
+        statusUpdate = 'In Progress';
+        // setPrvStatus('In Progress');
+        inProgress = !inProgress;
+        break;
+      case 'Hold':
+        statusUpdate = 'Hold';
+        // setPrvStatus('Hold');
+        hold = !hold;
+        break;
+      case 'Completed':
+        statusUpdate = 'Completed';
+        // setPrvStatus('Completed');
+        completed = !completed;
+        break;
+      default:
+        break;
+    }
+
+    setOpenStatus(open);
+    setInProgressStatus(inProgress);
+    setHoldStatus(hold);
+    setCompletedStatus(completed);
+    setStatusUpdagte(statusUpdate);
+  };
+
+  const handleChangeStatusFun = async (newstatus, action) => {
     if (action) {
       if (newstatus === 'Completed') {
         handleWorkFlowHeaderModal();
@@ -152,6 +194,10 @@ const WoStatusUpdateModal = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [WFStatus?.workFlowStatus]);
 
+  const handleCloseModal = () => {
+    handleStatusChange(status);
+    handleModal();
+  };
   return (
     <View>
       <Modal
@@ -159,7 +205,7 @@ const WoStatusUpdateModal = ({
         transparent={true}
         propagateSwipe={true}
         visible={modalVisible}>
-        <TouchableOpacity onPress={handleModal} style={styles.modalfirst}>
+        <TouchableOpacity onPress={handleCloseModal} style={styles.modalfirst}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback style={styles.statusupdatemodalView}>
               <View style={styles.statusupdatemodalView}>
@@ -179,7 +225,7 @@ const WoStatusUpdateModal = ({
                       />
                     </View>
                     <View style={styles.handleModalstyle}>
-                      <TouchableOpacity style={{}} onPress={handleModal}>
+                      <TouchableOpacity style={{}} onPress={handleCloseModal}>
                         <Icon
                           name={IconNames.CLOSE}
                           size={increaseIconSize(
@@ -252,7 +298,7 @@ const WoStatusUpdateModal = ({
 
                 <View style={styles.changeStautsTopView}>
                   <View style={styles.changeStatusmidView}>
-                    <TouchableOpacity onPress={handleModal}>
+                    <TouchableOpacity onPress={handleCloseModal}>
                       <View>
                         <View style={styles.cancelView}>
                           <View style={styles.rowStyle}>
@@ -271,7 +317,9 @@ const WoStatusUpdateModal = ({
                       </View>
                     </TouchableOpacity>
                     <TouchableOpacity
-                      onPress={() => handleStatusChange(prvStatus, true)}>
+                      onPress={() =>
+                        handleChangeStatusFun(statusUpdagte, true)
+                      }>
                       <View style={styles.changestatussubview}>
                         <View style={styles.rowStyle}>
                           <Text style={styles.changeStatusText}>

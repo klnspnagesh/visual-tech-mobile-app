@@ -1058,18 +1058,27 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       />
       <WorningCancelDeleteModal
         isVisible={isModalVisible}
-        onClose={() => setModalVisible(!isModalVisible)}
+        onClose={() => {
+          setModalVisible(!isModalVisible);
+          setSpinnerSave(false);
+        }}
         navigation={navigation}
         takeAction={takeAction}
       />
       <WorningNotSelectedModal
         isVisible={isModalVisible2}
-        onClose={() => setModalVisible2(!isModalVisible2)}
+        onClose={() => {
+          setModalVisible2(false);
+          setSpinnerSave(false); // Ensure spinnerSave is set to false when the modal is closed
+        }}
         navigation={navigation}
       />
       <WorkflowIsOnWorkOrderModal
         isVisible={workflowIsOnWorkOrderModalVisible}
-        onClose={() => setWorkflowIsOnWorkOrderModalVisible(false)}
+        onClose={() => {
+          setWorkflowIsOnWorkOrderModalVisible(false);
+          setSpinnerSave(false);
+        }}
         navigation={navigation}
         optinalSelected={optinalSelected}
         handleOptionSelect={handleOptionSelect}
