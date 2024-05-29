@@ -222,7 +222,7 @@ const NotesStyles = StyleSheet.create({
     width: WINDOWWIDTH,
     height: 40,
     flexDirection: FlexProps.DIRECTIONROW,
-    marginTop: 20,
+    marginTop: 30,
     justifyContent: alignProps.SPACEBETWEEN,
     alignItems: alignProps.ITEMSCENTER,
   },

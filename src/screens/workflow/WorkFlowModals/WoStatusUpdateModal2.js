@@ -301,7 +301,12 @@ const WoStatusUpdateModal2 = ({
                           </Text>
                           <Image
                             source={require('../../../assets/Images/update.png')}
-                            style={ToggleSwitchStyles.statusChange(iconSize)}
+                            style={{
+                              height: 15,
+                              width: 15,
+                              marginTop: 3,
+                              marginLeft: 4,
+                            }}
                           />
                         </View>
                       </View>

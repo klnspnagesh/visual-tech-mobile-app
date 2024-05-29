@@ -276,7 +276,7 @@ export const WorkFlowStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.3,
     paddingHorizontal: 10,
-    marginTop: 6,
+    marginTop: 8,
   }),
   workflowDateView: {
     fontSize: 14,
@@ -353,10 +353,11 @@ export const WorkFlowStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    height: 20,
-    width: 20,
+    height: 24,
+    width: 22,
     borderWidth: 1,
     marginTop: 8,
+    // marginVertical: 5,
   },
   stepcheckmarkView: {
     flexDirection: FlexProps.DIRECTIONROW,

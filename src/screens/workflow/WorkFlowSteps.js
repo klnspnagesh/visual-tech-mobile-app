@@ -387,23 +387,53 @@ const WorkFlowSteps = ({
   };
 
   const showPdfFun = async data => {
-    //Commented Code Required
-    // if (data.file_path.includes('.pdf')) {
-    //   // SubNavigation({
-    //   //   to: PDFVIEW,
-    //   //   params: {
-    //   //     uri: data?.thumbnail,
-    //   //     file_path: data?.file_path,
-    //   //     attachment_name: data?.attachment_name,
-    //   //   },
-    //   //   navigation: navigation,
-    //   // });
-    // } else {
-    FileViewer.open(data.file_path)
+    FileViewer.open(data.original_file_path)
       .then(() => {})
       .catch(error => {});
-    // }
   };
+
+  // const showPdfFun = async data => {
+  //   /** the below code is required for document viewer API its necessary*/
+  //   // const res = await getWorkorderAttachments(
+  //   //   data.id,
+  //   //   data.workorder_step_id,
+  //   //   data.workorder_workflow_id,
+  //   //   data.customer_id,
+  //   //   data.workorder_id,
+  //   //   data.equipment_id,
+  //   //   data.created_by,
+  //   // );
+  //   // if (res.success) {
+  //   //   if (data.file_type.includes('pdf')) {
+  //   //     SubNavigation({
+  //   //       to: PDFVIEW,
+  //   //       params: {
+  //   //         uri: res.data?.attachment,
+  //   //         file_type: res.data?.file_type,
+  //   //       },
+  //   //       navigation: navigation,
+  //   //     });
+  //   //   } else {
+  //   //     FileViewer.open(res.data.attachment)
+  //   //       .then(() => {})
+  //   //       .catch(error => {});
+  //   //   }
+  //   // }
+  //   if (data.file_type.includes(PDF)) {
+  //     //   SubNavigation({
+  //     //     to: PDFVIEW,
+  //     //     params: {
+  //     //       uri: data?.thumbnail,
+  //     //       file_type: data?.file_type,
+  //     //     },
+  //     //     navigation: navigation,
+  //     //   });
+  //     // } else {
+  //     FileViewer.open(data.original_file_path)
+  //       .then(() => {})
+  //       .catch(error => {});
+  //   }
+  // };
 
   const Stop = camera => {
     setRecVideo(!RecVideo);

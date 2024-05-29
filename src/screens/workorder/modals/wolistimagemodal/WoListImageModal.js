@@ -9,6 +9,15 @@ import {
   StyleSheet,
 } from 'react-native';
 import {
+  Status,
+  // TOP_TABS_NAVIGATION,
+  EQUIPMENT,
+  // LIBRARY,
+  MEDIA,
+  WORK_FLOW,
+  APPLICATIONSLASH,
+} from '../../../../utils/constants';
+import {
   AttachmentDimensions,
   FlexProps,
   IconNames,
@@ -56,6 +65,7 @@ export const WoListImageModal = ({
   handleImageIndex,
   libProps,
   navigation,
+  mediaButtonFlag,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const webviewRef = React.useRef(null);
@@ -151,19 +161,19 @@ export const WoListImageModal = ({
     }
   };
 
-  const openLibraryScreen = React.useCallback(async () => {
-    await SubNavigation({
-      to: TOP_TABS_NAVIGATION,
-      screen: LIBRARY,
-      params: libProps,
-      navigation: navigation,
-    });
-  }, [libProps, navigation]);
+  // const openLibraryScreen = React.useCallback(async () => {
+  //   await SubNavigation({
+  //     to: TOP_TABS_NAVIGATION,
+  //     screen: LIBRARY,
+  //     params: libProps,
+  //     navigation: navigation,
+  //   });
+  // }, [libProps, navigation]);
 
-  const onPressOpenLibrary = React.useMemo(
-    () => openLibraryScreen,
-    [openLibraryScreen],
-  );
+  // const onPressOpenLibrary = React.useMemo(
+  //   () => openLibraryScreen,
+  //   [openLibraryScreen],
+  // );
 
   const htmlContent = `
   <html lang="en">
@@ -249,17 +259,18 @@ export const WoListImageModal = ({
     <Modal
       animationType={ModalPositions.FADE}
       transparent={true}
-      propagateSwipe={true}
+      // propagateSwipe={true}
       visible={handleImage}>
-      <TouchableOpacity
-        onPress={ImageModal}
-        style={WoListImgModalStyles.mainView}>
-        <TouchableWithoutFeedback>
+      <TouchableWithoutFeedback onPress={ImageModal}>
+        <View style={WoListImgModalStyles.mainView}>
           <View style={WoListImgModalStyles.modalView(orientation)}>
             <View style={WoListImgModalStyles.ImageGalleryView}>
-              <Text style={WoListImgModalStyles.ImageGallerytxt(fontSize)}>
-                {Strings.IMAGEGALLERY}
-              </Text>
+              <View>
+                <Text style={WoListImgModalStyles.ImageGallerytxt(fontSize)}>
+                  {Strings.IMAGEGALLERY}
+                </Text>
+              </View>
+
               <TouchableOpacity onPress={ImageModal}>
                 <Image
                   source={require(closeImg)}
@@ -373,7 +384,7 @@ export const WoListImageModal = ({
                           height:
                             orientation === Varaitions.LANDSCAPE
                               ? SearchDimensions.WIDTH50
-                              : AttachmentDimensions.HEIGHT,
+                              : 80,
                           width: WINDOWWIDTH,
                           alignSelf: 'center',
                           justifyContent: 'center',
@@ -382,9 +393,9 @@ export const WoListImageModal = ({
                         }}>
                         <ImageZoom
                           cropWidth={WINDOWWIDTH}
-                          cropHeight={WINDOWHEIGHT}
+                          cropHeight={(WINDOWHEIGHT * 60) / 100}
                           imageWidth={WINDOWWIDTH}
-                          imageHeight={WINDOWHEIGHT}
+                          imageHeight={(WINDOWHEIGHT * 60) / 100}
                           centerOn={{x: 0, y: 0, scale: 1, duration: 0}}>
                           <FastImage
                             source={{
@@ -408,7 +419,7 @@ export const WoListImageModal = ({
                               height:
                                 orientation === Varaitions.LANDSCAPE
                                   ? SearchDimensions.WIDTH50
-                                  : WINDOWHEIGHT,
+                                  : (WINDOWHEIGHT * 60) / 100,
                               width: WINDOWWIDTH,
 
                               alignSelf: 'center',
@@ -511,40 +522,65 @@ export const WoListImageModal = ({
                   </View>
                 </View>
               </TouchableOpacity>
-              <TouchableOpacity
-                style={{
-                  height: 30,
-                  width: '47%',
-                  borderWidth: 1,
-                  borderColor: 'black',
-                  justifyContent: 'center',
-                  borderRadius: 8,
-                  backgroundColor: '#e9ebec',
-                }}>
-                <View>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      justifyContent: 'center',
-                    }}>
-                    <Image
-                      source={require(bookImg)}
-                      resizeMode={AttachmentDimensions.RESIZEMODE}
-                      style={WoListImgModalStyles.bookIconbtn(iconSize)}
-                    />
-                    <Text
+              {mediaButtonFlag === true ? (
+                <TouchableOpacity
+                  style={{
+                    height: 30,
+                    width: '47%',
+                    borderWidth: 1,
+                    borderColor: 'black',
+                    justifyContent: 'center',
+                    borderRadius: 8,
+                    backgroundColor: '#e9ebec',
+                  }}
+                  onPress={() => {
+                    SubNavigation({
+                      to: TOP_TABS_NAVIGATION,
+                      params: {
+                        sono: libProps?.sono,
+                        interfacenumber: libProps?.sono,
+                        custNo: libProps?.custNo,
+                        customerName: libProps?.customerName,
+                        // customerDesc: item?.Customer?.description
+                        //   ? item?.Customer?.description
+                        //   : '',
+                        jobStatus: libProps?.jobStatus,
+                        // cookies: params?.cookies,
+                        // attachment: item?.attachments,
+                        // woObject: item,
+                        screen: MEDIA,
+                      },
+                      navigation: navigation,
+                    });
+                  }}>
+                  <View>
+                    <View
                       style={{
-                        textAlign: 'center',
-                        fontSize: 15,
-                        fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                        letterSpacing: 0.5,
+                        flexDirection: 'row',
+                        justifyContent: 'center',
                       }}>
-                      Open Media Center
-                    </Text>
+                      <Image
+                        source={require(bookImg)}
+                        resizeMode={AttachmentDimensions.RESIZEMODE}
+                        style={WoListImgModalStyles.bookIconbtn(iconSize)}
+                      />
+                      <Text
+                        style={{
+                          textAlign: 'center',
+                          fontSize: 15,
+                          fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                          letterSpacing: 0.5,
+                        }}>
+                        Open Media Center
+                      </Text>
+                    </View>
                   </View>
-                </View>
-              </TouchableOpacity>
+                </TouchableOpacity>
+              ) : (
+                ''
+              )}
             </View>
+
             {/* <View style={WoListImgModalStyles.bottomView}>
               {!loading && Index > 0 && attachmentsLoaded && (
                 <View>
@@ -566,7 +602,7 @@ export const WoListImageModal = ({
                   </TouchableOpacity>
                 </View>
               )}
-
+ 
               {!loading && Index < lastIndex && attachmentsLoaded && (
                 <View style={styles.next}>
                   <TouchableOpacity onPress={handleNext}>
@@ -604,8 +640,8 @@ export const WoListImageModal = ({
               )}
             </View> */}
           </View>
-        </TouchableWithoutFeedback>
-      </TouchableOpacity>
+        </View>
+      </TouchableWithoutFeedback>
     </Modal>
   );
 };

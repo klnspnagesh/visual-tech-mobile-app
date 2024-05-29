@@ -770,7 +770,7 @@ const WorkFlow = ({
                   <TouchableOpacity onPress={() => toggleIconExpand(it)}>
                     <View style={WorkFlowStyles.wfnameStyle}>
                       <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
-                        <View style={styles.checkbox}>
+                        <View>
                           <TouchableOpacity
                             onPress={() => {
                               setRequiredStepExistModalVisible(true);
@@ -1285,5 +1285,5 @@ const styles = StyleSheet.create({
   }),
   addequipmentimg: {paddingRight: 10},
   addquipment: {marginTop: 2, flexDirection: 'row'},
-  checkbox: {marginBottom: 4},
+  checkbox: {backgroundColor: 'red'},
 });
