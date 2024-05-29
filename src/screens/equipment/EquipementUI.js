@@ -348,7 +348,7 @@ const EquipementUI = ({
                       data={equipTypeArr}
                       value={equipType}
                       maxHeight={180}
-                      placeholder={'Select type'}
+                      placeholder={'Please select type'}
                       onChange={handleDropdownChange}
                       renderItem={renderItemPartNum}
                     />
