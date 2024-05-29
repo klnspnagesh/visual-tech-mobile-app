@@ -330,7 +330,8 @@ const EquipmentInfo = ({route, navigation}) => {
                       setServiceId(sono);
                     }}>
                     <View style={WoDetailsStyles.DetailsRighttagView}>
-                      <Text style={WoDetailsStyles.DetailsRightTagTxt}>
+                      <Text
+                        style={WoDetailsStyles.DetailsRightTagTxt(fontSize)}>
                         Tag
                       </Text>
                       <Image

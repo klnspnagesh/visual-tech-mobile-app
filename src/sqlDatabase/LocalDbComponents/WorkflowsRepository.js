@@ -330,12 +330,6 @@ export const insertAndStepForWorkflow = async (
   workorder_workflow_id,
   user,
 ) => {
-  console.log(
-    'insertAndStepForWorkflow',
-    workflow,
-    workorder_workflow_id,
-    user,
-  );
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
@@ -363,7 +357,6 @@ export const insertAndStepForWorkflow = async (
           ],
           (_, resultSetInsert) => {
             if (resultSetInsert.rowsAffected > 0) {
-              console.log('lone366', resultSetInsert.rowsAffected);
               resolve(true);
             } else {
               resolve(false);
@@ -600,8 +593,6 @@ export const deleteNotesBasedOnWorkOrderWorkflowId = async (
   work_order_workflow_id,
   reference_type,
 ) => {
-  console.log('BugFixline603', work_order_workflow_id, reference_type);
-
   try {
     const affectedRows = await new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -613,7 +604,7 @@ export const deleteNotesBasedOnWorkOrderWorkflowId = async (
         );
       });
     });
-    console.log('BugFixline614', affectedRows);
+
     return affectedRows;
   } catch (error) {
     throw error;

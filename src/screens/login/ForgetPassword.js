@@ -67,7 +67,7 @@ const ForgetPassword = ({navigation}) => {
               />
               <TouchableOpacity onPress={() => navigation.goBack()}>
                 <CustomText
-                  txtStyle={LoginStyles.cancelButton(fontSize)}
+                  txtStyle={LoginStyles.cancelButton(orientation, fontSize)}
                   text={Strings.CANCEL}
                 />
               </TouchableOpacity>

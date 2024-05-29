@@ -56,11 +56,14 @@ export const EquipmentCannotBeSavedModalStyles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 5,
     borderRadius: 10,
+    paddingVertical: 10,
+    justifyContent: 'space-between',
   },
   ImageGalleryView: {
-    padding: paddingValues.PADDING_5,
+    paddingHorizontal: paddingValues.PADDING_5,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
+    height: '30%',
   },
   custdescTxtStyle: fontSize => ({
     letterSpacing: LettersSpacing.NORMAL,

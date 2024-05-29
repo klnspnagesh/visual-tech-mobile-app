@@ -65,7 +65,7 @@ const Loginstyles = StyleSheet.create({
   welcomeText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.FONTSIZE24, fontSize),
     color: Colors.black2,
-    fontFamily: FontsFamily.ROBOTO,
+    fontFamily: FontsFamily.SOFIAPRO,
     lineHeight: 28,
     fontWeight: '400',
     letterSpacing: 1,
@@ -266,16 +266,16 @@ const Loginstyles = StyleSheet.create({
     borderBottomLeftRadius: 8,
   },
 
-  cancelButton: {
+  cancelButton: (orientation, fontSize) => ({
     marginTop: UpdateAppModal.MARGNTOP3,
     fontFamily: FontsFamily.ROBOTO,
     fontStyle: FontStyle.NORMAL,
-    fontSize: FontsValues.SEMISMALL,
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     lineHeight: 14,
     color: Colors.black3,
     flex: 0,
     flexGrow: 0,
-  },
+  }),
   text: (orientation, fontSize) => ({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontStyle: FontStyle.NORMAL,

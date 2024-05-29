@@ -312,8 +312,9 @@ const EquipmentUiStyles = StyleSheet.create({
   custnameInputView: (highlightedFields, field) => ({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
+    // paddingVertical: 10,
     paddingLeft: 5,
-    height: 36,
+    height: 'auto',
     width: (windowWidth * 93) / 100,
     borderWidth: 1,
     borderColor: highlightedFields?.includes(field)
@@ -361,7 +362,7 @@ const EquipmentUiStyles = StyleSheet.create({
     letterSpacing: 0.5,
     height: 36,
     color: Colors.black,
-    paddingVertical: 0,
+    paddingVertical: 10,
   }),
   saveTxt: {color: Colors.white, fontWeight: FontWeight.BOLD},
   saveImage: {

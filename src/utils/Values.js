@@ -125,6 +125,7 @@ export const IconNames = {
   MDCHATBUBBLEELLIPSES: 'md-chatbubble-ellipses',
   PERSON: 'person',
   SHARESOCIAL: 'share-social',
+  Add: 'add',
   SEARCH: 'search',
   TRASH: 'trash',
   CLIPBORD: 'clipboard',

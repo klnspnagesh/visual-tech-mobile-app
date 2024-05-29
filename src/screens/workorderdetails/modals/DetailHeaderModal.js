@@ -40,6 +40,7 @@ const DetailHeaderModal = ({
   isFocused,
   isSearch,
   handleNewStatusPush,
+  title,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const [CustomerModalVisible, setCustomerModalVisible] = React.useState(false);
@@ -143,6 +144,24 @@ const DetailHeaderModal = ({
                     </Text>
                   </TouchableOpacity>
                 </View>
+                {title === 'Media Center' ? (
+                  <View style={DetailModalStyles.headerModal}>
+                    <TouchableOpacity
+                      // onPress={() => shareFun(item)}
+                      style={DetailModalStyles.headerModal}>
+                      <Icon
+                        name={IconNames.Add}
+                        size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                        style={DetailModalStyles.addIcon}
+                      />
+                      <Text style={DetailModalStyles.sharetxt(fontSize)}>
+                        Add Media
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                ) : (
+                  ''
+                )}
                 <TouchableOpacity
                   onPress={() => {
                     SubNavigation({

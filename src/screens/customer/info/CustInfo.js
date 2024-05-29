@@ -909,7 +909,9 @@ const styles = StyleSheet.create({
     height: increaseIconSize(IconSizes.VERYSMALL, iconSize),
     width: increaseIconSize(IconSizes.VERYSMALL, iconSize),
     tintColor: 'black',
-    marginTop: 4,
+    marginTop: 2,
+    marginRight: 10,
+    // marginBottom: 2,
   }),
   locImageStyle: iconSize => ({
     height: increaseIconSize(IconSizes.SMALL, iconSize),

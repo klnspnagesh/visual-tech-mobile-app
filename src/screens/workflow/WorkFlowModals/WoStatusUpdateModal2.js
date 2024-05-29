@@ -59,6 +59,41 @@ const WoStatusUpdateModal2 = ({
     React.useState(false);
   const [prvS, setPrvS] = useState(null);
 
+  React.useEffect(() => {
+    setPrvStatus(params?.jobStatus);
+
+    let open = false;
+    let inProgress = false;
+    let hold = false;
+    let completed = false;
+
+    switch (params?.jobStatus) {
+      case 'To Do':
+        setPrvStatus('To Do');
+        open = !open;
+        break;
+      case 'In Progress':
+        setPrvStatus('In Progress');
+        inProgress = !inProgress;
+        break;
+      case 'Hold':
+        setPrvStatus('Hold');
+        hold = !hold;
+        break;
+      case 'Completed':
+        setPrvStatus('Completed');
+        completed = !completed;
+        break;
+      default:
+        break;
+    }
+
+    setOpenStatus(open);
+    setInProgressStatus(inProgress);
+    setHoldStatus(hold);
+    setCompletedStatus(completed);
+  }, [params?.jobStatus]);
+
   NetInfo.fetch().then(state => {
     setinternetConnection(!state.isConnected);
   });
@@ -138,6 +173,11 @@ const WoStatusUpdateModal2 = ({
     })();
   }, [prvS, statusChangeAlertVisible]);
 
+  const handleCloseModal = () => {
+    handleStatusChange(params?.jobStatus);
+    handleModal();
+  };
+
   return (
     <View>
       <Modal
@@ -145,7 +185,7 @@ const WoStatusUpdateModal2 = ({
         transparent={true}
         propagateSwipe={true}
         visible={modalVisible}>
-        <TouchableOpacity onPress={handleModal} style={styles.modalfirst}>
+        <TouchableOpacity onPress={handleCloseModal} style={styles.modalfirst}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback style={styles.statusupdatemodalView}>
               <View style={styles.statusupdatemodalView}>
@@ -158,7 +198,7 @@ const WoStatusUpdateModal2 = ({
                       />
                     </View>
                     <View>
-                      <TouchableOpacity style={{}} onPress={handleModal}>
+                      <TouchableOpacity style={{}} onPress={handleCloseModal}>
                         <Image
                           style={{
                             height: increaseIconSize(IconSizes.SMALL, iconSize),
@@ -187,7 +227,7 @@ const WoStatusUpdateModal2 = ({
                         color={Colors.black}
                         style={styles.iconStyle}
                       />
-                      <Text>Open</Text>
+                      <Text>To Do</Text>
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity
@@ -234,7 +274,7 @@ const WoStatusUpdateModal2 = ({
 
                 <View style={styles.changeStautsTopView}>
                   <View style={styles.changeStatusmidView}>
-                    <TouchableOpacity onPress={handleModal}>
+                    <TouchableOpacity onPress={handleCloseModal}>
                       <View>
                         <View style={styles.cancelView}>
                           <View style={styles.rowStyle}>

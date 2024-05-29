@@ -218,6 +218,14 @@ const NotesStyles = StyleSheet.create({
 
   threeview: {flexDirection: FlexProps.DIRECTIONROW},
   pencilIcon: {color: Colors.black3, marginTop: 2},
+  addEditNoteHeader: {
+    width: WINDOWWIDTH,
+    height: 40,
+    flexDirection: FlexProps.DIRECTIONROW,
+    marginTop: 20,
+    justifyContent: alignProps.SPACEBETWEEN,
+    alignItems: alignProps.ITEMSCENTER,
+  },
   headerView: {
     flexDirection: FlexProps.DIRECTIONROW,
     marginTop: 35,
@@ -248,7 +256,10 @@ const NotesStyles = StyleSheet.create({
 
   arrowMargin: {marginTop: 10},
   arrowMargin2: {marginTop: 10, marginLeft: 12},
-  arrowMargin3: {marginTop: 10, marginLeft: 10},
+  arrowMargin3: {
+    marginTop: 10,
+    marginLeft: 10,
+  },
   titleMargin: {marginTop: 10},
   saveMargin: {marginLeft: 15, marginTop: 7},
   saveMargin2: {marginTop: 10, marginRight: 22},

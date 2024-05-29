@@ -497,8 +497,10 @@ const AddEditNote = ({navigation, route}) => {
 
   return (
     <SafeAreaView style={NotesStyles.mainView}>
-      <View style={NotesStyles.headerView}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
+      <View style={NotesStyles.addEditNoteHeader}>
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+          style={{width: '10%'}}>
           <View style={NotesStyles.arrowMargin3}>
             <Icon
               name={Strings.ARROWBACK}
@@ -509,12 +511,36 @@ const AddEditNote = ({navigation, route}) => {
         </TouchableOpacity>
 
         {newFigmaScreens && <View style={styles.noViewDisplay(orientation)} />}
-
-        {route.params.isWorkflowsAdd ? (
-          newFigmaScreens ? (
+        <View
+          style={{
+            width: '70%',
+            alignSelf: 'center',
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}>
+          {route.params.isWorkflowsAdd ? (
+            newFigmaScreens ? (
+              <View>
+                <Text style={styles.noteEditText(fontSize)}>
+                  {'Add New Note'}
+                </Text>
+              </View>
+            ) : (
+              <View style={NotesStyles.titleMargin}>
+                <TextInput
+                  placeholder={Strings.NOTETITLE}
+                  value={title}
+                  onChangeText={setTitle}
+                  ref={panelRef}
+                  autoFocus={true}
+                  style={NotesStyles.noteTitleView(fontSize)}
+                />
+              </View>
+            )
+          ) : newFigmaScreens ? (
             <View style={{}}>
               <Text style={styles.noteEditText(fontSize)}>
-                {'Add New Note'}
+                {Strings.WOEDITNOTE}
               </Text>
             </View>
           ) : (
@@ -528,69 +554,85 @@ const AddEditNote = ({navigation, route}) => {
                 style={NotesStyles.noteTitleView(fontSize)}
               />
             </View>
-          )
-        ) : newFigmaScreens ? (
-          <View style={{}}>
-            <Text style={styles.noteEditText(fontSize)}>
-              {Strings.WOEDITNOTE}
-            </Text>
-          </View>
-        ) : (
-          <View style={NotesStyles.titleMargin}>
-            <TextInput
-              placeholder={Strings.NOTETITLE}
-              value={title}
-              onChangeText={setTitle}
-              ref={panelRef}
-              autoFocus={true}
-              style={NotesStyles.noteTitleView(fontSize)}
-            />
-          </View>
-        )}
+          )}
+        </View>
+        <View
+          style={{
+            width: '20%',
+            alignSelf: 'center',
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}>
+          {route?.params?.isdetailsDel ? (
+            <View
+              style={{
+                flexDirection: FlexProps.DIRECTIONROW,
+                visibility: 'hidden',
+              }}>
+              {route.params.isWorkflows ? (
+                <View style={NotesStyles.saveMargin2} />
+              ) : (
+                newFigmaScreens && null
+              )}
+              {route.params.isWorkflowsAdd ? (
+                <View style={styles.inlineissue} />
+              ) : route.params.isWorkflows ? (
+                newFigmaScreens && (
+                  <TouchableOpacity onPress={() => setNoteshistoryModal(true)}>
+                    <View style={styles.bookIcon}>
+                      <Icon
+                        name={IconNames.BOOK}
+                        size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                        color={flag ? Colors.shadow : Colors.gray1}
+                      />
+                    </View>
+                  </TouchableOpacity>
+                )
+              ) : (
+                newFigmaScreens && (
+                  <TouchableOpacity onPress={() => setNoteshistoryModal(true)}>
+                    <View style={styles.bookIcon}>
+                      <Icon
+                        name={IconNames.BOOK}
+                        size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                        color={flag ? Colors.shadow : Colors.gray1}
+                      />
+                    </View>
+                  </TouchableOpacity>
+                )
+              )}
 
-        {route?.params?.isdetailsDel ? (
-          <View
-            style={{
-              flexDirection: FlexProps.DIRECTIONROW,
-              visibility: 'hidden',
-            }}>
-            {route.params.isWorkflows ? (
-              <View style={NotesStyles.saveMargin2} />
-            ) : (
-              newFigmaScreens && null
-            )}
-            {route.params.isWorkflowsAdd ? (
-              <View style={styles.inlineissue} />
-            ) : route.params.isWorkflows ? (
-              newFigmaScreens && (
-                <TouchableOpacity onPress={() => setNoteshistoryModal(true)}>
-                  <View style={styles.bookIcon}>
-                    <Icon
-                      name={IconNames.BOOK}
-                      size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-                      color={flag ? Colors.shadow : Colors.gray1}
-                    />
-                  </View>
-                </TouchableOpacity>
-              )
-            ) : (
-              newFigmaScreens && (
-                <TouchableOpacity onPress={() => setNoteshistoryModal(true)}>
-                  <View style={styles.bookIcon}>
-                    <Icon
-                      name={IconNames.BOOK}
-                      size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-                      color={flag ? Colors.shadow : Colors.gray1}
-                    />
-                  </View>
-                </TouchableOpacity>
-              )
-            )}
-
-            {route.params.isWorkflowsAdd ? (
-              route.params.isWorkflows ? (
+              {route.params.isWorkflowsAdd ? (
+                route.params.isWorkflows ? (
+                  !noteLoading ? (
+                    <TouchableOpacity onPress={forWorkflowAddNote}>
+                      <View style={styles.addIconNew}>
+                        <Icon
+                          name={Strings.ADD}
+                          size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                          color={flag ? Colors.shadow : Colors.gray1}
+                        />
+                      </View>
+                    </TouchableOpacity>
+                  ) : (
+                    <NoteSaveLoader />
+                  )
+                ) : !noteLoading ? (
+                  <TouchableOpacity onPress={addEditNoteFun}>
+                    <View style={styles.addIconNew}>
+                      <Icon
+                        name={Strings.ADD}
+                        size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                        color={flag ? Colors.shadow : Colors.gray1}
+                      />
+                    </View>
+                  </TouchableOpacity>
+                ) : (
+                  <NoteSaveLoader />
+                )
+              ) : route.params.isWorkflows ? (
                 !noteLoading ? (
-                  <TouchableOpacity onPress={forWorkflowAddNote}>
+                  <TouchableOpacity onPress={forWorkflowEditNote}>
                     <View style={styles.addIconNew}>
                       <Icon
                         name={Strings.ADD}
@@ -614,38 +656,11 @@ const AddEditNote = ({navigation, route}) => {
                 </TouchableOpacity>
               ) : (
                 <NoteSaveLoader />
-              )
-            ) : route.params.isWorkflows ? (
-              !noteLoading ? (
-                <TouchableOpacity onPress={forWorkflowEditNote}>
-                  <View style={styles.addIconNew}>
-                    <Icon
-                      name={Strings.ADD}
-                      size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-                      color={flag ? Colors.shadow : Colors.gray1}
-                    />
-                  </View>
-                </TouchableOpacity>
-              ) : (
-                <NoteSaveLoader />
-              )
-            ) : !noteLoading ? (
-              <TouchableOpacity onPress={addEditNoteFun}>
-                <View style={styles.addIconNew}>
-                  <Icon
-                    name={Strings.ADD}
-                    size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-                    color={flag ? Colors.shadow : Colors.gray1}
-                  />
-                </View>
-              </TouchableOpacity>
-            ) : (
-              <NoteSaveLoader />
-            )}
-          </View>
-        ) : (
-          <View style={styles.trashMainView}>
-            {/* {route.params.isWorkflows ? (
+              )}
+            </View>
+          ) : (
+            <View style={styles.trashMainView}>
+              {/* {route.params.isWorkflows ? (
               <View style={NotesStyles.saveMargin2} />
             ) : (
               newFigmaScreens && (
@@ -660,38 +675,65 @@ const AddEditNote = ({navigation, route}) => {
                 </TouchableOpacity>
               )
             )} */}
-            {route.params.isWorkflowsAdd ? (
-              <View style={styles.inlineissue} />
-            ) : route.params.isWorkflows ? (
-              newFigmaScreens && (
-                <TouchableOpacity onPress={() => setNoteshistoryModal(true)}>
-                  <View style={styles.bookIcon}>
-                    <Icon
-                      name={IconNames.BOOK}
-                      size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-                      color={flag ? Colors.shadow : Colors.gray1}
-                    />
-                  </View>
-                </TouchableOpacity>
-              )
-            ) : (
-              newFigmaScreens && (
-                <TouchableOpacity onPress={() => setNoteshistoryModal(true)}>
-                  <View style={styles.bookIcon}>
-                    <Icon
-                      name={IconNames.BOOK}
-                      size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-                      color={flag ? Colors.shadow : Colors.gray1}
-                    />
-                  </View>
-                </TouchableOpacity>
-              )
-            )}
+              {route.params.isWorkflowsAdd ? (
+                <View style={styles.inlineissue} />
+              ) : route.params.isWorkflows ? (
+                newFigmaScreens && (
+                  <TouchableOpacity onPress={() => setNoteshistoryModal(true)}>
+                    <View style={styles.bookIcon}>
+                      <Icon
+                        name={IconNames.BOOK}
+                        size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                        color={flag ? Colors.shadow : Colors.gray1}
+                      />
+                    </View>
+                  </TouchableOpacity>
+                )
+              ) : (
+                newFigmaScreens && (
+                  <TouchableOpacity onPress={() => setNoteshistoryModal(true)}>
+                    <View style={styles.bookIcon}>
+                      <Icon
+                        name={IconNames.BOOK}
+                        size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                        color={flag ? Colors.shadow : Colors.gray1}
+                      />
+                    </View>
+                  </TouchableOpacity>
+                )
+              )}
 
-            {route.params.isWorkflowsAdd ? (
-              route.params.isWorkflows ? (
+              {route.params.isWorkflowsAdd ? (
+                route.params.isWorkflows ? (
+                  !noteLoading ? (
+                    <TouchableOpacity onPress={forWorkflowAddNote}>
+                      <View style={styles.addIconNew}>
+                        <Icon
+                          name={Strings.ADD}
+                          size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                          color={flag ? Colors.shadow : Colors.gray1}
+                        />
+                      </View>
+                    </TouchableOpacity>
+                  ) : (
+                    <NoteSaveLoader />
+                  )
+                ) : !noteLoading ? (
+                  <TouchableOpacity onPress={addEditNoteFun}>
+                    <View style={styles.addIconNew}>
+                      <Icon
+                        name={Strings.ADD}
+                        size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                        color={flag ? Colors.shadow : Colors.gray1}
+                      />
+                    </View>
+                  </TouchableOpacity>
+                ) : (
+                  <NoteSaveLoader />
+                )
+              ) : route.params.isWorkflows ? (
                 !noteLoading ? (
-                  <TouchableOpacity onPress={forWorkflowAddNote}>
+                  <TouchableOpacity onPress={forWorkflowEditNote}>
                     <View style={styles.addIconNew}>
                       <Icon
                         name={Strings.ADD}
@@ -715,36 +757,10 @@ const AddEditNote = ({navigation, route}) => {
                 </TouchableOpacity>
               ) : (
                 <NoteSaveLoader />
-              )
-            ) : route.params.isWorkflows ? (
-              !noteLoading ? (
-                <TouchableOpacity onPress={forWorkflowEditNote}>
-                  <View style={styles.addIconNew}>
-                    <Icon
-                      name={Strings.ADD}
-                      size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-                      color={flag ? Colors.shadow : Colors.gray1}
-                    />
-                  </View>
-                </TouchableOpacity>
-              ) : (
-                <NoteSaveLoader />
-              )
-            ) : !noteLoading ? (
-              <TouchableOpacity onPress={addEditNoteFun}>
-                <View style={styles.addIconNew}>
-                  <Icon
-                    name={Strings.ADD}
-                    size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-                    color={flag ? Colors.shadow : Colors.gray1}
-                  />
-                </View>
-              </TouchableOpacity>
-            ) : (
-              <NoteSaveLoader />
-            )}
-          </View>
-        )}
+              )}
+            </View>
+          )}
+        </View>
       </View>
 
       <View style={NotesStyles.headerPadding}>

@@ -104,7 +104,7 @@ export const ContentTypes = {
   // TABLE: 'Fill out table',
   MULTIPLECHOICE: 'Create Drop Down',
   YESNO: 'Yes/No Selection',
-  TABLE: 'Fill Out Table',
+  TABLE: 'Fill out Table',
   CREATEEQUIPMENT: 'Create Equipment',
   // NOTEONLY: 'Fill out table',
   // VIDEO: DocumentPickerTabs.VIDEO,
@@ -252,8 +252,8 @@ export const TEXTPLAIN = 'text/plain';
 export const SMALLIMAGE = 'image';
 export const SMALLVIDEO = 'video';
 export const DYNAMICHEADER = 'dynamicheader';
-export const FONTINCREASERANGE = 12;
-export const FONTDECREASERANGE = -12;
+export const FONTINCREASERANGE = 3;
+export const FONTDECREASERANGE = -3;
 export const CustomTextInput_Values = {
   width80: '80%',
   width90: '90%',

@@ -30,6 +30,16 @@ export const WorkFlowStyles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 0,
   }),
+  txtInptStylenew: flag => ({
+    // marginTop: 1,
+    // height: 28,
+    // borderColor: Colors.bgColor,
+    // borderWidth: 1,
+    width: WINDOWWIDTH,
+    // borderRadius: 8,
+    // paddingHorizontal: 10,
+    paddingVertical: 0,
+  }),
   customTextInputsec2: {
     height: 30,
     width: (WINDOWWIDTH * 23) / 100,
@@ -150,15 +160,15 @@ export const WorkFlowStyles = StyleSheet.create({
   titleImgView: {height: 33, width: 33, borderRadius: 2},
   titleImgViewdropdown: {height: 33, width: 33, borderRadius: 2},
   titleAttachImgView: iconSize => ({
-    height: increaseIconSize(33, iconSize),
-    width: increaseIconSize(33, iconSize),
+    height: increaseIconSize(38, iconSize),
+    width: increaseIconSize(38, iconSize),
     borderRadius: 2,
     marginTop: 6,
   }),
   titleAttachEqptView: iconSize => ({
-    height: increaseIconSize(20, iconSize),
-    width: increaseIconSize(20, iconSize),
-    marginTop: 6,
+    height: increaseIconSize(25, iconSize),
+    width: increaseIconSize(25, iconSize),
+    marginTop: 10,
     marginLeft: 5,
   }),
   txtIptSideTxt: {

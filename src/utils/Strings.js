@@ -291,8 +291,8 @@ export default {
   HOMEPAGE: 'Homepage',
   PREAUTH: 'preAuthTracker',
   PASWD: 'pswd',
-  TITLECUSTSETTINGS: 'WorkOrder',
-  TITLECUSTEQUIPMENTS: 'Equipments',
+  TITLECUSTSETTINGS: 'Work Order',
+  TITLECUSTEQUIPMENTS: 'Equipment',
 
   //CAMERA PERMISSIONS
   TITTLE: 'Permission to use camera',

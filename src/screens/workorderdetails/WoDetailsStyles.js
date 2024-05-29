@@ -158,6 +158,22 @@ export const WoDetailsStyles = StyleSheet.create({
     marginLeft: 5,
     marginTop: 1,
   }),
+  servicetypecityText: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    letterSpacing: 0.5,
+    color: Colors.black3,
+    marginLeft: 5,
+    marginTop: 1,
+  }),
+  servicetypestateText: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    letterSpacing: 0.5,
+    color: Colors.black3,
+    // marginLeft: 5,
+    marginTop: 1,
+  }),
   nameservicetypeText: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: FontsValues.SEMIMEDIUM,
