@@ -847,6 +847,22 @@ const WorkFlowSteps = ({
     customer_Placeholder: 'Select Date', // Example placeholder text for the TextInput
   };
 
+  function determineInputType(input) {
+    const keywords = input.toLowerCase().split(' ');
+
+    if (keywords.includes('numeric')) {
+      return 'Enter Numeric';
+    } else if (keywords.includes('email')) {
+      return 'Enter Email';
+    } else if (keywords.includes('phone')) {
+      return 'Enter Phone';
+    } else if (keywords.includes('text')) {
+      return 'Enter Text';
+    } else {
+      return 'Enter Value';
+    }
+  }
+
   return (
     <View
       key={item.name}
@@ -1438,6 +1454,10 @@ const WorkFlowSteps = ({
                 style={{width: WINDOWWIDTH, paddingVertical: 0}}
                 placeholder="enter name"
               /> */}
+                {console.log(
+                  'NewLoggeFind',
+                  determineInputType(item?.numeric_unit),
+                )}
                 <TextInput
                   style={WorkFlowStyles.txtInptStylenew(
                     item?.numeric_type === 'Text Field',
@@ -1452,8 +1472,13 @@ const WorkFlowSteps = ({
                   }
                   value={item.content_note}
                   onBlur={() => addinputFunction(item, text, '')}
-                  placeholder="Enter value"
+                  placeholder={determineInputType(item?.numeric_unit)}
                   placeholderTextColor="#CCCCCC"
+                  keyboardType={
+                    item.numeric_type === 'General Fields'
+                      ? 'default'
+                      : 'numeric'
+                  }
                 />
               </View>
               {(item?.numeric_type === 'Area' ||
