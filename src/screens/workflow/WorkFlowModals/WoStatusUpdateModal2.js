@@ -48,6 +48,7 @@ const WoStatusUpdateModal2 = ({
   params,
   handleWoStatusFun,
 }) => {
+  console.log('WoStatusUpdateModal2WoStatusUpdateModal2', params);
   const {fontSize, iconSize} = useFontSize();
   const [openStatus, setOpenStatus] = useState(false);
   const [inProgressStatus, setInProgressStatus] = useState(false);
@@ -60,14 +61,14 @@ const WoStatusUpdateModal2 = ({
   const [prvS, setPrvS] = useState(null);
 
   React.useEffect(() => {
-    setPrvStatus(params?.jobStatus);
+    setPrvStatus(prvS);
 
     let open = false;
     let inProgress = false;
     let hold = false;
     let completed = false;
 
-    switch (params?.jobStatus) {
+    switch (prvS) {
       case 'To Do':
         setPrvStatus('To Do');
         open = !open;
@@ -92,7 +93,7 @@ const WoStatusUpdateModal2 = ({
     setInProgressStatus(inProgress);
     setHoldStatus(hold);
     setCompletedStatus(completed);
-  }, [params?.jobStatus]);
+  }, [params.jobStatus, prvS]);
 
   NetInfo.fetch().then(state => {
     setinternetConnection(!state.isConnected);
@@ -168,7 +169,9 @@ const WoStatusUpdateModal2 = ({
         const flag = await getUserFromStorageAsync('GOBACKHOME');
         const status = await getUserFromStorageAsync('PrevS');
         setPrvS(status ? status : prvS);
-        setStatusChangeAlertVisible(flag ? flag : statusChangeAlertVisible);
+        if (status === 'Completed') {
+          setStatusChangeAlertVisible(flag ? flag : statusChangeAlertVisible);
+        }
       } catch (error) {}
     })();
   }, [prvS, statusChangeAlertVisible]);
