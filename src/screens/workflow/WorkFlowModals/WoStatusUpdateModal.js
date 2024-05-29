@@ -327,7 +327,12 @@ const WoStatusUpdateModal = ({
                           </Text>
                           <Image
                             source={require('../../../assets/Images/update.png')}
-                            style={ToggleSwitchStyles.statusChange}
+                            style={{
+                              height: 15,
+                              width: 15,
+                              marginTop: 3,
+                              marginLeft: 4,
+                            }}
                           />
                         </View>
                       </View>
@@ -383,7 +388,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.bgColor,
     height: 40,
     width: 90,
-    borderRadius: 5,
+    borderRadius: 8,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderWidth: 1,
@@ -460,7 +465,7 @@ const styles = StyleSheet.create({
     width: 138,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    borderRadius: 5,
+    borderRadius: 8,
     borderWidth: 1,
     borderColor: Colors.black,
   },

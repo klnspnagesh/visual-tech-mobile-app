@@ -34,6 +34,7 @@ import {WINDOWHEIGHT, notesTagsTypes} from '../../utils/constants';
 import {WorkFlowModalStyles} from './WorkFlowModals/WorkFlowModalStyles';
 import Colors from '../../utils/Colors';
 import DeleteWorkFlowModal from './WorkFlowModals/DeleteWorkFlowModal';
+import ActionButton from 'react-native-action-button';
 import {
   deleteWorkorderWorkflow2,
   deleteWorkorderWorkflowBasedOnId,
@@ -985,18 +986,38 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               </View>
             </View>
 
-            <ScrollView nestedScrollEnabled={true}>
+            <ScrollView nestedScrollEnabled={true} style={{flex: 1}}>
               <View
                 style={{
                   height: (WINDOWHEIGHT * 38) / 100,
+                  position: 'relative',
                 }}>
                 <FlatList
-                  data={filteredWorkflows} // Pass the array of mapped items
-                  renderItem={renderWoAddItem} // Render each item
-                  keyExtractor={item => item?.workflow_id?.toString()} // Key extractor
+                  data={filteredWorkflows}
+                  renderItem={renderWoAddItem}
+                  keyExtractor={item => item?.workflow_id?.toString()}
                 />
               </View>
             </ScrollView>
+            <ActionButton
+              buttonColor="white"
+              offsetY={(WINDOWHEIGHT * 39) / 100}
+              onPress={() => {
+                // Handle Action Button press
+              }}
+              icon={
+                <Image
+                  source={require('../../assets/Images/BackArrow.png')} // Replace with your image path
+                  style={{
+                    transform: [{rotate: '-90deg'}],
+                    marginBottom: 20,
+                    height: 35,
+                    width: 35,
+                    marginRight: 15,
+                  }}
+                />
+              }
+            />
 
             {/* Display added workflows */}
             <View

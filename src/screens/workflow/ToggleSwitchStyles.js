@@ -404,7 +404,7 @@ export const ToggleSwitchStyles = StyleSheet.create({
   },
   woheadericon: {marginLeft: 4},
   woheaderupdateicon: {marginLeft: 4},
-  statusChange: iconSize => ({marginLeft: 4, marginTop: 3}),
+  statusChange: iconSize => ({marginLeft: 5, marginTop: 5}),
   sharetxt: fontSize => ({
     // marginTop: 10,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),

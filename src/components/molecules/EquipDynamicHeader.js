@@ -78,7 +78,6 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
   // }, [prevStatus, isFocused, title, route?.params.status]);
 
   const refreshnewEquipment = equipement => {
-    console.log('EquipDynamicHeader');
     navigation.goBack();
   };
   const handleCreateButton = () => {
