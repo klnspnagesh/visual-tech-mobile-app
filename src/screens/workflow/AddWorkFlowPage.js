@@ -999,7 +999,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                 />
               </View>
             </ScrollView>
-            <ActionButton
+            {/* <ActionButton
               buttonColor="white"
               offsetY={(WINDOWHEIGHT * 39) / 100}
               onPress={() => {
@@ -1011,13 +1011,13 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                   style={{
                     transform: [{rotate: '-90deg'}],
                     marginBottom: 20,
-                    height: 35,
-                    width: 35,
+                    height: 25,
+                    width: 25,
                     marginRight: 15,
                   }}
                 />
               }
-            />
+            /> */}
 
             {/* Display added workflows */}
             <View
