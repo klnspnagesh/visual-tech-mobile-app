@@ -59,7 +59,6 @@ const WoStatusUpdateModal = ({
 
   useEffect(() => {
     setPrvStatus(status);
-    console.log(status, 'line6222', prvStatus);
     let open = false;
     let inProgress = false;
     let hold = false;

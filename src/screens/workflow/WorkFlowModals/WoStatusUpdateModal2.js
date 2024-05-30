@@ -48,7 +48,6 @@ const WoStatusUpdateModal2 = ({
   params,
   handleWoStatusFun,
 }) => {
-  console.log('WoStatusUpdateModal2WoStatusUpdateModal2', params);
   const {fontSize, iconSize} = useFontSize();
   const [openStatus, setOpenStatus] = useState(false);
   const [inProgressStatus, setInProgressStatus] = useState(false);
