@@ -249,18 +249,18 @@ const WorkFlow = ({
     }));
   };
 
-  // React.useEffect(() => {
-  //   async function fetchData() {
-  //     try {
-  //       const LocalExpandedLabel = await getUserFromStorageAsync(
-  //         EquipmentWorkFlows_Values.ExpandedLabel,
-  //       );
-  //       setExpandedLabel(LocalExpandedLabel || []); // Set to an empty array if LocalExpandedLabel is undefined or null
-  //     } catch (error) {}
-  //   }
+  React.useEffect(() => {
+    async function fetchData() {
+      try {
+        const LocalExpandedLabel = await getUserFromStorageAsync(
+          EquipmentWorkFlows_Values.ExpandedLabel,
+        );
+        setExpandedLabel(LocalExpandedLabel || []); // Set to an empty array if LocalExpandedLabel is undefined or null
+      } catch (error) {}
+    }
 
-  //   fetchData();
-  // }, []);
+    fetchData();
+  }, []);
 
   const toggleIconExpand = async item => {
     let data = [...expandedLabel];

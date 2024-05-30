@@ -364,6 +364,7 @@ const EquipmentUiStyles = StyleSheet.create({
     color: Colors.black,
     paddingVertical: 10,
   }),
+
   saveTxt: {color: Colors.white, fontWeight: FontWeight.BOLD},
   saveImage: {
     width: FontsValues.SMALLSEMI,

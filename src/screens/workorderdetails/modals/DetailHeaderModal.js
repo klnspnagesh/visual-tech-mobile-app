@@ -26,6 +26,7 @@ import CustomerModal from '../../workorder/modals/customermodal/CustomerModal';
 import {shareFun} from '../../../services/WorkOrderService';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {TAGSEARCH, SUPPORT_CHATS, Status} from '../../../utils/constants';
+import MediaAddModal from './MediaAddModal';
 
 import CustomIcon from '../../../components/atoms/CustomIcon';
 import WoStatusUpdateModal from '../../workflow/WorkFlowModals/WoStatusUpdateModal';
@@ -49,6 +50,7 @@ const DetailHeaderModal = ({
   const [custDesc, setCustDesc] = React.useState('');
   const [workFlowStatusModalVisible, setWorkFlowStatusModalVisible] =
     React.useState(false);
+  const [addMediaModalVisible, setaddMediaModalVisible] = React.useState(false);
   // Convert route into item
   const item = {
     id: route?.sono,
@@ -57,6 +59,11 @@ const DetailHeaderModal = ({
 
   const handleUpdateStatus = () => {
     setWorkFlowStatusModalVisible();
+    handleWorkFlowHeaderModal();
+  };
+
+  const handleAddMediaModal = () => {
+    setaddMediaModalVisible();
     handleWorkFlowHeaderModal();
   };
   // React.useEffect(() => {
@@ -147,6 +154,7 @@ const DetailHeaderModal = ({
                 {title === 'Media Center' ? (
                   <View style={DetailModalStyles.headerModal}>
                     <TouchableOpacity
+                      onPress={handleAddMediaModal}
                       // onPress={() => shareFun(item)}
                       style={DetailModalStyles.headerModal}>
                       <Icon
@@ -201,6 +209,15 @@ const DetailHeaderModal = ({
         sono={route?.sono}
         handleNewStatusPush={handleNewStatusPush}
         handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
+      />
+      <MediaAddModal
+        mediamodalVisible={addMediaModalVisible}
+        handleCloseModal={() => setaddMediaModalVisible(false)}
+        navigation={navigation}
+        // status={route?.jobStatus}
+        // sono={route?.sono}
+        // handleNewStatusPush={handleNewStatusPush}
+        // handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
       />
     </View>
   );

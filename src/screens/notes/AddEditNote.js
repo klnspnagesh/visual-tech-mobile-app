@@ -583,7 +583,7 @@ const AddEditNote = ({navigation, route}) => {
                       <Icon
                         name={IconNames.BOOK}
                         size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-                        color={flag ? Colors.shadow : Colors.gray1}
+                        color={flag ? Colors.shadow : Colors.red}
                       />
                     </View>
                   </TouchableOpacity>
@@ -847,8 +847,24 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     marginTop: 5,
   }),
-  addIconNew: {marginTop: 10, marginRight: 10},
-  bookIcon: {marginTop: 11, marginRight: 22},
+  addIconNew: {
+    height: 30,
+    width: 30,
+    // backgroundColor: 'yellow',
+    marginTop: 13,
+    marginRight: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  bookIcon: {
+    height: 30,
+    width: 30,
+    // backgroundColor: 'red',
+    marginTop: 13,
+    marginRight: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   trashMainView: {flexDirection: FlexProps.DIRECTIONROW},
   noteEditText: fontSize => ({
     marginTop: 10,

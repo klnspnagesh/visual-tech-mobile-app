@@ -120,7 +120,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     contact_id: 0,
   });
 
-  const [inputHeights, setInputHeights] = React.useState({}); // State to store heights of each TextInput
+  const [inputHeights, setInputHeights] = React.useState(36); // State to store heights of each TextInput
 
   const handleContentSizeChange = (key, contentWidth, contentHeight) => {
     setInputHeights(prevState => ({
@@ -940,6 +940,28 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
                             {/* {Description view} */}
 
+                            {/* <View style={EquipmentUiStyles.textinputIcon}>
+                      <TextInput
+                        style={[
+                          EquipmentUiStyles.eqptIdView(fontSize),
+                          {height: inputHeight},
+                        ]}
+                        placeholder={equipementUI_keys.Note_Placeholder}
+                        value={equipNote}
+                        multiline={true}
+                        onContentSizeChange={e =>
+                          setInputHeight(e.nativeEvent.contentSize.height)
+                        }
+                        onChangeText={text => {
+                          const higlitField = highlightedFields.filter(
+                            it => it !== equipementUI_keys.Note,
+                          );
+                          setHighlightedFields(higlitField);
+                          setEquipNote(text);
+                        }}
+                      />
+                    </View> */}
+
                             <View style={CreateWoUiStyles.custEquipNbrView}>
                               <View>
                                 <Text
@@ -960,6 +982,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                       CreateWoUiStyles.custEquipNbrInput(
                                         fontSize,
                                       ),
+                                      {height: inputHeights},
                                     ]}
                                     multiline={true}
                                     placeholder={
@@ -977,12 +1000,17 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                       }));
                                     }}
                                     onContentSizeChange={e =>
-                                      handleContentSizeChange(
-                                        '0000',
-                                        e.nativeEvent.contentSize.width,
+                                      setInputHeights(
                                         e.nativeEvent.contentSize.height,
                                       )
                                     }
+                                    // onContentSizeChange={e =>
+                                    //   handleContentSizeChange(
+                                    //     '0000',
+                                    //     e.nativeEvent.contentSize.width,
+                                    //     e.nativeEvent.contentSize.height,
+                                    //   )
+                                    // }
                                   />
                                 </View>
                               </View>

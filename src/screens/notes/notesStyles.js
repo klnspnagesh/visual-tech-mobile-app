@@ -262,7 +262,7 @@ const NotesStyles = StyleSheet.create({
   },
   titleMargin: {marginTop: 10},
   saveMargin: {marginLeft: 15, marginTop: 7},
-  saveMargin2: {marginTop: 10, marginRight: 22},
+  saveMargin2: {marginTop: 12},
   statusInprgs: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontStyle: FontStyle.NORMAL,
