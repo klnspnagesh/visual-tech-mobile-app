@@ -1,5 +1,6 @@
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import { UpdateTransactionInUUID } from '../../services/UuidDemo2';
 import Strings from '../../utils/Strings';
 import db from '../SqliteMainDb';
 import {insertTransactionFun} from './CommonTransaction';
@@ -235,6 +236,10 @@ export const insertEquipment = async (
                       workorder,
                     );
                   }
+
+                  // TO DO: Update UUID Table with server UUID info, based on Client-UUID 
+                  UpdateTransactionInUUID(JSON.stringify(item))
+
                   resolve(dataObj);
                 },
               );

@@ -104,8 +104,8 @@ const CreateEquipment = ({route, navigation}) => {
         setSpinnerSave(false);
         return;
       }
-      addTransactionInUUID(inpObj?.uuid_id,11);
-      saveEquipment(inpObj);
+      addTransactionInUUID(inpObj?.uuid,11);
+      // saveEquipment(inpObj);
         const resOfAddEquip = await addEquipmentFun(
           user,
           sono,

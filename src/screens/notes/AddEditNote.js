@@ -116,7 +116,7 @@ const AddEditNote = ({navigation, route}) => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT uuid FROM uuid_transaction',
+          'SELECT uuid FROM uuid',
           [],
           (_, { rows }) => {
             const data = rows.raw();

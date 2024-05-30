@@ -283,7 +283,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     db.transaction(tx => {
       tx.executeSql(
         'SELECT note,equipment_id,uuid_id,isSync,location FROM equipment_data'
-        // 'SELECT uuid, uuid_referenceType FROM  uuid_transaction'
+        // 'SELECT uuid, uuid_referenceType FROM  uuid'
         ,
         [],
         (_, { rows }) => {
