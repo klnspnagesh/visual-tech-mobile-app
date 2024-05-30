@@ -36,6 +36,7 @@ import {
   Status,
   EMPTY,
   ADDEQUIPMENT,
+  BottomTabValues,
 } from '../../utils/constants';
 // import {searchEquipmentFilter} from '../../utils/SearchUtils';
 import {useFocusEffect} from '@react-navigation/native';
@@ -64,6 +65,7 @@ import ColorModal from './ColorModal';
 import db from '../../sqlDatabase/SqliteMainDb';
 import { WorkOrderUseContext } from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import {useIsFocused} from '@react-navigation/native';
+import { Uuid } from '../../services/Uuid';
 
 
 const CONTACT_USER = require('../../assets/Images/ChatUser.png');
@@ -82,6 +84,9 @@ const WorkOrderDetails = ({route, navigation}) => {
   } = route?.params;
 
   const {fontSize} = useFontSize();
+
+  const res = Uuid();
+  console.log(res,'test999t');
 
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
   const [WoData, setWoData] = useState(null);
@@ -145,7 +150,8 @@ const WorkOrderDetails = ({route, navigation}) => {
    const {dispatch} = WorkOrderUseContext();
    const state = WorkOrderUseContext();
    const isFocused = useIsFocused();
-   
+
+
 
 
   useEffect(()=>{
@@ -269,6 +275,33 @@ const WorkOrderDetails = ({route, navigation}) => {
     setworkodrDetailsTags(updateTagArr);
   };
 
+
+  useEffect(()=>{
+   const customerContactDetail = contactId => {
+  console.log(contactId,"eve999t","47")
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT note,equipment_id,uuid_id,isSync,location FROM equipment_data'
+        // 'SELECT uuid, uuid_referenceType FROM  uuid_transaction'
+        ,
+        [],
+        (_, { rows }) => {
+          const data = rows.raw();
+          console.log(data,'eveid999t');
+          resolve(data);
+        },
+        (_, error) => {
+          reject(error);
+          return true;
+        }
+      );
+    });
+  });
+};
+    customerContactDetail();
+  },[]);
+
   // const networkConnection = async () => {
   //   const network = await InternetConnectionCheck();
   //   setinternetconnection(network);
@@ -295,7 +328,8 @@ const WorkOrderDetails = ({route, navigation}) => {
     setWorkOrderList(res?.WorkOrderDetails?.equipments);
     // setWorkOrderTechnician(res?.WorkOrderDetails?.Technician);
 
-    setworkodrDetailsTags(res?.WorkOrderDetails?.tags);
+
+
     setServiceOrderNotes(res?.WorkOrderDetails?.notes);
     setWoDetails(res?.WorkOrderDetails);
     setPrevStatus(res?.WorkOrderDetails?.status);
@@ -310,6 +344,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     setIsInMemoryBoard(flag);
     setLoading(false);
   }, [custNo, sono]);
+  
   const handlerLongClick = tag => {
     setDeleteTagModalVisible(true);
     SetDeleteTag(tag);

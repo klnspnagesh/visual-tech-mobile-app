@@ -9,13 +9,11 @@ import {
 } from '../utils/constants';
 import {getUserFromStorageAsync} from './LocalStorage';
 import Strings from '../utils/Strings';
-import NetInfo from '@react-native-community/netinfo';
 import {
   insertnotestoDb,
   upDateNotes,
 } from '../sqlDatabase/LocalDbComponents/DbNotes';
 import db from '../sqlDatabase/SqliteMainDb';
-import {Alert} from 'react-native';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 
 export const addWONotesAsync = async (user, sono, inpObj) => {
@@ -51,6 +49,7 @@ export const addWorkFlowNotesAsync = async (
   inpObj,
   cutomerFlag,
   customerId,
+  uuid
 ) => {
   try {
     // Check internet connection
@@ -67,14 +66,13 @@ export const addWorkFlowNotesAsync = async (
 
       const url =
         DEV_NINEPACK_URL +
-        `/notes?woId=${sono}&id=${id}&referenceId=${wo}&referenceType=${type}&Uuid=test`;
+        `/notes?woId=${sono}&id=${id}&referenceId=${wo}&referenceType=${type}&Uuid=${uuid}`;
 
       const response = await RNFetchBlob.config({
         trusty: true,
       }).fetch(APIMETHODS.POST, url, headers, JSON.stringify(inpObj));
 
       const resJson = await response.json();
-
       if (resJson.success) {
         const InputNoteitem = [
           {
@@ -96,7 +94,6 @@ export const addWorkFlowNotesAsync = async (
             // customer_id: custNo,
           },
         ];
-
         await insertnotestoDb(InputNoteitem);
       }
 
@@ -117,7 +114,8 @@ export const addWorkFlowNotesAsync = async (
       );
     }
   } catch (error) {
-    throw error;
+    // throw error;
+    console.log('error in notes added',error);
   }
 };
 
