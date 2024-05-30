@@ -47,7 +47,8 @@ const AttachPickerModal = ({
   handleNextPageNavigation,
   handleVideoPageNavigation,
 }) => {
-  const {sono, custNo} = route.params;
+  console.log(route, 'lineattachpicer');
+  const {sono, custNo} = route?.params;
   const {fontSize, iconSize} = useFontSize();
   const [selectedDocument] = React.useState({});
   const [loading, setLoading] = React.useState(false);

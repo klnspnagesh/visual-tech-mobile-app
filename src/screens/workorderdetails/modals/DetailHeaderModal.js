@@ -7,6 +7,7 @@ import {
   TouchableWithoutFeedback,
   StyleSheet,
   Image,
+  Alert,
 } from 'react-native';
 import {DetailModalStyles} from './DetailModalStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -31,6 +32,7 @@ import MediaAddModal from './MediaAddModal';
 import CustomIcon from '../../../components/atoms/CustomIcon';
 import WoStatusUpdateModal from '../../workflow/WorkFlowModals/WoStatusUpdateModal';
 import {useFontSize} from '../../../components/FontSizeContext';
+import AttachPickerModal from '../../workflow/WorkFlowModals/AttachPickerModal';
 const GlobalSearchIcon = '../../../assets/Images/GlobalSearch.png';
 
 const DetailHeaderModal = ({
@@ -43,6 +45,7 @@ const DetailHeaderModal = ({
   handleNewStatusPush,
   title,
 }) => {
+  console.log(route, 'line3737');
   const {fontSize, iconSize} = useFontSize();
   const [CustomerModalVisible, setCustomerModalVisible] = React.useState(false);
   const [custName, setCustName] = React.useState('');
@@ -51,6 +54,9 @@ const DetailHeaderModal = ({
   const [workFlowStatusModalVisible, setWorkFlowStatusModalVisible] =
     React.useState(false);
   const [addMediaModalVisible, setaddMediaModalVisible] = React.useState(false);
+  const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
+    React.useState(false);
+  const [attachpickerRoute, setattachpickerRoute] = React.useState({});
   // Convert route into item
   const item = {
     id: route?.sono,
@@ -62,13 +68,18 @@ const DetailHeaderModal = ({
     handleWorkFlowHeaderModal();
   };
 
+  const handleAttachModal = () => {
+    Alert.alert('clicked');
+    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+    // item;
+  };
   const handleAddMediaModal = () => {
     setaddMediaModalVisible();
     handleWorkFlowHeaderModal();
   };
-  // React.useEffect(() => {
-  //   setCustomerModalVisible(false);
-  // }, [isFocused]);
+  React.useEffect(() => {
+    setattachpickerRoute(route);
+  }, []);
   return (
     <View>
       <Modal
@@ -154,8 +165,9 @@ const DetailHeaderModal = ({
                 {title === 'Media Center' ? (
                   <View style={DetailModalStyles.headerModal}>
                     <TouchableOpacity
-                      onPress={handleAddMediaModal}
                       // onPress={() => shareFun(item)}
+                      // onPress={handleAddMediaModal}
+                      // onPress={handleAttachModal}
                       style={DetailModalStyles.headerModal}>
                       <Icon
                         name={IconNames.Add}
@@ -219,6 +231,16 @@ const DetailHeaderModal = ({
         // handleNewStatusPush={handleNewStatusPush}
         // handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
       />
+      {/* <AttachPickerModal
+        handleAttachPickerModal={() => setSelectedDocPickerModalVisible(false)}
+        handleAttachPickerCloseModal={selectedDocPickerModalVisible}
+        navigation={navigation}
+        route={attachpickerRoute}
+        // selectedStep={item}
+        // handleimg={handleimgChange}
+        // handleNextPageNavigation={handleTakeaPhoto}
+        // handleVideoPageNavigation={handleTakeaVideo}
+      /> */}
     </View>
   );
 };

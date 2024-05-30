@@ -39,9 +39,15 @@ import {
 } from '../../../utils/constants';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import DocumentPicker from 'react-native-document-picker';
+import {PickerTypes} from '../../../utils/constants';
+import CameraModal from '../../workflow/CameraModal';
+import {compressImagefun} from '../../../components/organisms/CompressFunction';
 
 const MediaAddModal = ({mediamodalVisible, handleCloseModal}) => {
   const {fontSize, iconSize} = useFontSize();
+  const [cameraModalVisible, setcameraModalVisible] = React.useState(false);
+  const [cameraSwitch, setcameraSwitch] = React.useState(false);
   //   const [openStatus, setOpenStatus] = useState(false);
   //   const [inProgressStatus, setInProgressStatus] = useState(false);
   //   const [holdStatus, setHoldStatus] = useState(false);
@@ -56,6 +62,33 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal}) => {
   //     handleStatusChange(status);
   //     handleModal();
   //   };
+
+  const switchCameraFun = () => {
+    setcameraSwitch(!cameraSwitch);
+  };
+
+  const handleTakeaPhoto = () => {
+    setcameraModalVisible(!cameraModalVisible);
+    // setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+  };
+
+  const takePicture = async function (camera) {
+    // setLoading(true);
+    const options = {quality: 0.1, base64: true};
+    const data = await camera.takePictureAsync(options);
+    // const metaDataaa = await RNFetchBlob.fs.stat(data.uri);
+    //  let metaDataaa = await getImageMetaData(data.uri);
+
+    const base64Compressed = await compressImagefun(data.uri);
+
+    // const reqBody = {
+    //   ...data,
+    //   base64Original: data.base64,
+    //   base64Compressed: base64Compressed?.base64,
+    //   uri: data.uri,
+    // };
+    // const res = await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
+  };
   return (
     <View>
       <Modal
@@ -103,12 +136,14 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal}) => {
                         justifyContent: 'center',
                         alignItems: 'center',
                       }}>
-                      <Icon
-                        name={IconNames.CAMERA}
-                        size={increaseIconSize(IconSizes.LARGE, iconSize)}
-                        style={styles.closeIcon}
-                        color={Colors.white}
-                      />
+                      <TouchableOpacity onPress={handleTakeaPhoto}>
+                        <Icon
+                          name={IconNames.CAMERA}
+                          size={increaseIconSize(IconSizes.LARGE, iconSize)}
+                          style={styles.closeIcon}
+                          color={Colors.white}
+                        />
+                      </TouchableOpacity>
                     </View>
                     <View
                       style={{
@@ -119,12 +154,14 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal}) => {
                         justifyContent: 'center',
                         alignItems: 'center',
                       }}>
-                      <Icon
-                        name={IconNames.GALLERYIMAGE}
-                        size={increaseIconSize(IconSizes.LARGE, iconSize)}
-                        style={styles.closeIcon}
-                        color={Colors.white}
-                      />
+                      <TouchableOpacity>
+                        <Icon
+                          name={IconNames.GALLERYIMAGE}
+                          size={increaseIconSize(IconSizes.LARGE, iconSize)}
+                          style={styles.closeIcon}
+                          color={Colors.white}
+                        />
+                      </TouchableOpacity>
                     </View>
                     <View
                       style={{
@@ -135,12 +172,14 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal}) => {
                         justifyContent: 'center',
                         alignItems: 'center',
                       }}>
-                      <Icon
-                        name={IconNames.DOCUMENT}
-                        size={increaseIconSize(IconSizes.LARGE, iconSize)}
-                        style={styles.closeIcon}
-                        color={Colors.white}
-                      />
+                      <TouchableOpacity>
+                        <Icon
+                          name={IconNames.DOCUMENT}
+                          size={increaseIconSize(IconSizes.LARGE, iconSize)}
+                          style={styles.closeIcon}
+                          color={Colors.white}
+                        />
+                      </TouchableOpacity>
                     </View>
                   </View>
                 </View>
@@ -149,6 +188,15 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal}) => {
           </View>
         </TouchableOpacity>
       </Modal>
+      <CameraModal
+        handleCameraModal={() => setcameraModalVisible(false)}
+        handleCameraCloseModal={cameraModalVisible}
+        // navigation={navigation}
+        // route={route}
+        takePicture={takePicture}
+        switchCameraFun={switchCameraFun}
+        cameraFlip={cameraSwitch}
+      />
     </View>
   );
 };
