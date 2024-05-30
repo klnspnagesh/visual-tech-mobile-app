@@ -554,10 +554,11 @@ const WorkFlowSteps = ({
   // };
 
   const handleTextChange = (inpttext, newitem, inputType) => {
+    console.log('handleTextChangehandleTextChange', inpttext, inputType);
     newitem.content_note = inpttext;
     setText(inpttext);
 
-    if (inputType === 'email') {
+    if (inputType === 'Enter Email') {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
       if (inpttext.trim() !== '' && !emailRegex.test(inpttext)) {
@@ -566,7 +567,7 @@ const WorkFlowSteps = ({
         setError('');
       }
     }
-    if (inputType === 'tel') {
+    if (inputType === 'Enter Phone') {
       const phoneRegex =
         /^(?:\+\d{1,2}\s?)?(?:\d{1,3}[-\s]?)?(?:\(\d{3}\)|\d{3})[-\s]?\d{3}[-\s]?\d{4}$/;
 
@@ -1454,10 +1455,8 @@ const WorkFlowSteps = ({
                 style={{width: WINDOWWIDTH, paddingVertical: 0}}
                 placeholder="enter name"
               /> */}
-                {console.log(
-                  'NewLoggeFind',
-                  determineInputType(item?.numeric_unit),
-                )}
+                {/* {error ? <Text style={{color: 'red'}}>{error}</Text> : null} */}
+
                 <TextInput
                   style={WorkFlowStyles.txtInptStylenew(
                     item?.numeric_type === 'Text Field',
@@ -1467,7 +1466,8 @@ const WorkFlowSteps = ({
                     handleTextChange(
                       Inpttext,
                       item,
-                      getShorterForm(item?.numeric_type, item?.numeric_unit),
+                      // getShorterForm(item?.numeric_type, item?.numeric_unit),
+                      determineInputType(item?.numeric_unit),
                     )
                   }
                   value={item.content_note}
@@ -1476,7 +1476,8 @@ const WorkFlowSteps = ({
                   placeholderTextColor="#CCCCCC"
                   keyboardType={
                     item.numeric_type === 'General Fields'
-                      ? 'default'
+                      ? // determineInputType(item?.numeric_unit) !== 'Enter Phone'
+                        'default'
                       : 'numeric'
                   }
                 />
@@ -1503,8 +1504,8 @@ const WorkFlowSteps = ({
                 <Text>{item.numeric_unit}</Text>
               </View>
             </View>
-
             {error ? <Text style={{color: 'red'}}>{error}</Text> : null}
+
             {item?.numeric_type !== 'Date' && (
               <View style={WorkFlowStyles.textInptStyle}>
                 <View style={WorkFlowStyles.searchandtextView}>

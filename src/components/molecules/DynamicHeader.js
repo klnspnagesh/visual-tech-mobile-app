@@ -46,6 +46,7 @@ import CustomerModal from '../../screens/workorder/modals/customermodal/Customer
 import {EventRegister} from 'react-native-event-listeners';
 import {useFontSize} from '../FontSizeContext';
 import {SafeAreaView} from 'react-native-safe-area-context';
+import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
 
 const DynamicHeader = ({
   route,
@@ -115,6 +116,7 @@ const DynamicHeader = ({
     if (title === Strings.WOWORKFLOW) {
       setIsWorkflowTitleOpacity(true);
       setFilterIconVisable(true);
+      saveUserInLocalStorageAsync(route?.jobStatus, 'PrevS');
     }
     if (title === Strings.MEDIACENTER2) {
       setIsWorkflowTitleOpacity(false);

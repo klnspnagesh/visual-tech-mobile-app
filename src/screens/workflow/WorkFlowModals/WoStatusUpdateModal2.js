@@ -167,13 +167,13 @@ const WoStatusUpdateModal2 = ({
       try {
         const flag = await getUserFromStorageAsync('GOBACKHOME');
         const status = await getUserFromStorageAsync('PrevS');
-        setPrvS(status ? status : prvS);
+        setPrvS(status ? status : params?.jobStatus);
         if (status === 'Completed') {
           setStatusChangeAlertVisible(flag ? flag : statusChangeAlertVisible);
         }
       } catch (error) {}
     })();
-  }, [prvS, statusChangeAlertVisible]);
+  }, [params?.jobStatus, prvS, statusChangeAlertVisible]);
 
   const handleCloseModal = () => {
     handleStatusChange(params?.jobStatus);

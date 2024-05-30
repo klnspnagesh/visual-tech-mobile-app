@@ -26,7 +26,10 @@ import {
 } from '../utils/constants';
 import DynamicHeader from '../components/molecules/DynamicHeader';
 import Colors from '../utils/Colors';
-import {getUserFromStorageAsync} from '../services/LocalStorage';
+import {
+  getUserFromStorageAsync,
+  saveUserInLocalStorageAsync,
+} from '../services/LocalStorage';
 import {storeLocalDeviceAttachments} from '../services/LocalDeviceStorage';
 import insertattachmentlistFn from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import {getDownloadData} from '../services/WorkOrderService';
@@ -168,6 +171,7 @@ const TopTabsNavigation = ({route, navigation}) => {
     if (res?.data?.status) {
       setJobStatus(res?.data?.status);
       setParams({...params, jobStatus: res?.data?.status});
+      saveUserInLocalStorageAsync(res?.data?.status, 'PrevS');
     }
   };
 
