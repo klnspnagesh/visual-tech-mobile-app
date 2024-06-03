@@ -20,6 +20,8 @@ import {
   IconNames,
   AttachmentDimensions,
   increaseIconSize,
+  increaseFontSize,
+  FontsValues,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import CustomText from '../../../components/atoms/CustomText';
@@ -36,6 +38,7 @@ import {
   saveUserInLocalStorageAsync,
 } from '../../../services/LocalStorage';
 import {Status} from '../../../utils/constants';
+import {useFontSize} from '../../../components/FontSizeContext';
 const FilterMain = '../../../assets/Images/Overlay_Close.png';
 
 const WoStatusUpdateModal2 = ({
@@ -45,6 +48,7 @@ const WoStatusUpdateModal2 = ({
   params,
   handleWoStatusFun,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
   const [openStatus, setOpenStatus] = useState(false);
   const [inProgressStatus, setInProgressStatus] = useState(false);
   const [holdStatus, setHoldStatus] = useState(false);
@@ -54,6 +58,41 @@ const WoStatusUpdateModal2 = ({
   const [statusChangeAlertVisible, setStatusChangeAlertVisible] =
     React.useState(false);
   const [prvS, setPrvS] = useState(null);
+
+  React.useEffect(() => {
+    setPrvStatus(params?.jobStatus);
+
+    let open = false;
+    let inProgress = false;
+    let hold = false;
+    let completed = false;
+
+    switch (params?.jobStatus) {
+      case 'To Do':
+        setPrvStatus('To Do');
+        open = !open;
+        break;
+      case 'In Progress':
+        setPrvStatus('In Progress');
+        inProgress = !inProgress;
+        break;
+      case 'Hold':
+        setPrvStatus('Hold');
+        hold = !hold;
+        break;
+      case 'Completed':
+        setPrvStatus('Completed');
+        completed = !completed;
+        break;
+      default:
+        break;
+    }
+
+    setOpenStatus(open);
+    setInProgressStatus(inProgress);
+    setHoldStatus(hold);
+    setCompletedStatus(completed);
+  }, [params?.jobStatus]);
 
   NetInfo.fetch().then(state => {
     setinternetConnection(!state.isConnected);
@@ -134,6 +173,11 @@ const WoStatusUpdateModal2 = ({
     })();
   }, [prvS, statusChangeAlertVisible]);
 
+  const handleCloseModal = () => {
+    handleStatusChange(params?.jobStatus);
+    handleModal();
+  };
+
   return (
     <View>
       <Modal
@@ -141,7 +185,7 @@ const WoStatusUpdateModal2 = ({
         transparent={true}
         propagateSwipe={true}
         visible={modalVisible}>
-        <TouchableOpacity onPress={handleModal} style={styles.modalfirst}>
+        <TouchableOpacity onPress={handleCloseModal} style={styles.modalfirst}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback style={styles.statusupdatemodalView}>
               <View style={styles.statusupdatemodalView}>
@@ -149,14 +193,17 @@ const WoStatusUpdateModal2 = ({
                   <View style={styles.filterIconView}>
                     <View>
                       <CustomText
-                        txtStyle={styles.headertext}
+                        txtStyle={styles.headertext(fontSize)}
                         text={Strings.WORKORDERSTATUS}
                       />
                     </View>
                     <View>
-                      <TouchableOpacity style={{}} onPress={handleModal}>
+                      <TouchableOpacity style={{}} onPress={handleCloseModal}>
                         <Image
-                          style={{height: 20, width: 20}}
+                          style={{
+                            height: increaseIconSize(IconSizes.SMALL, iconSize),
+                            width: increaseIconSize(IconSizes.SMALL, iconSize),
+                          }}
                           source={require(FilterMain)}
                           color={Colors.shadow}
                         />
@@ -176,11 +223,11 @@ const WoStatusUpdateModal2 = ({
                     <View style={styles.rowStyle}>
                       <Icon
                         name={!openStatus ? 'ellipse-outline' : 'ellipse'}
-                        size={IconSizes.SMALL}
+                        size={increaseIconSize(IconSizes.SMALL, iconSize)}
                         color={Colors.black}
                         style={styles.iconStyle}
                       />
-                      <Text>Open</Text>
+                      <Text>To Do</Text>
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity
@@ -189,7 +236,7 @@ const WoStatusUpdateModal2 = ({
                     <View style={styles.rowStyle}>
                       <Icon
                         name={!inProgressStatus ? 'ellipse-outline' : 'ellipse'}
-                        size={IconSizes.SMALL}
+                        size={increaseIconSize(IconSizes.SMALL, iconSize)}
                         color={Colors.black}
                         style={styles.iconStyle}
                       />
@@ -203,7 +250,7 @@ const WoStatusUpdateModal2 = ({
                     <View style={styles.rowStyle}>
                       <Icon
                         name={!holdStatus ? 'ellipse-outline' : 'ellipse'}
-                        size={IconSizes.SMALL}
+                        size={increaseIconSize(IconSizes.SMALL, iconSize)}
                         color={Colors.black}
                         style={styles.iconStyle}
                       />
@@ -216,7 +263,7 @@ const WoStatusUpdateModal2 = ({
                     <View style={styles.rowStyle}>
                       <Icon
                         name={!completedStatus ? 'ellipse-outline' : 'ellipse'}
-                        size={IconSizes.SMALL}
+                        size={increaseIconSize(IconSizes.SMALL, iconSize)}
                         color={Colors.black}
                         style={styles.iconStyle}
                       />
@@ -227,14 +274,17 @@ const WoStatusUpdateModal2 = ({
 
                 <View style={styles.changeStautsTopView}>
                   <View style={styles.changeStatusmidView}>
-                    <TouchableOpacity onPress={handleModal}>
+                    <TouchableOpacity onPress={handleCloseModal}>
                       <View>
                         <View style={styles.cancelView}>
                           <View style={styles.rowStyle}>
                             <Text style={styles.cancelTxt}>Cancel</Text>
                             <Icon
                               name={IconNames.CLOSE}
-                              size={15}
+                              size={increaseIconSize(
+                                IconSizes.LITTLESMALL,
+                                iconSize,
+                              )}
                               style={styles.closebtn}
                               // color={Colors.gray4}
                             />
@@ -251,7 +301,7 @@ const WoStatusUpdateModal2 = ({
                           </Text>
                           <Image
                             source={require('../../../assets/Images/update.png')}
-                            style={ToggleSwitchStyles.statusChange}
+                            style={ToggleSwitchStyles.statusChange(iconSize)}
                           />
                         </View>
                       </View>
@@ -314,14 +364,14 @@ const styles = StyleSheet.create({
     alignItems: JustifyContentProps.CONTENTCENTER,
     backgroundColor: Colors.modalbgColor,
   },
-  headertext: {
-    fontSize: 17,
+  headertext: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     paddingHorizontal: 5,
     // paddingEnd: 80,
-  },
+  }),
   cancelView: {
     backgroundColor: Colors.bgColor,
     height: 40,

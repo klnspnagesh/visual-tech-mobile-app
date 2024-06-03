@@ -291,8 +291,8 @@ export default {
   HOMEPAGE: 'Homepage',
   PREAUTH: 'preAuthTracker',
   PASWD: 'pswd',
-  TITLECUSTSETTINGS: 'WorkOrder',
-  TITLECUSTEQUIPMENTS: 'Equipments',
+  TITLECUSTSETTINGS: 'Work Order',
+  TITLECUSTEQUIPMENTS: 'Equipment',
 
   //CAMERA PERMISSIONS
   TITTLE: 'Permission to use camera',
@@ -396,7 +396,7 @@ export default {
   ID: 'id',
   TYPE: 'type',
   WOWFID: 'workorder_workflow_id',
-  WOSID: 'workorder_step_id',
+  WOSID: 'work_order_workiflow_step_id',
   ICONAFO: 'arrow-forward-outline',
   AUTHPAGE: 'Authpage',
   DBTRANSACTION: 'DbTransaction',

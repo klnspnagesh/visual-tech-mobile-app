@@ -11,6 +11,8 @@ import {
   alignProps,
   ToggleSwitchPositions,
   increaseFontSize,
+  IconSizes,
+  increaseIconSize,
 } from '../../../../utils/Values';
 import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../../utils/constants';
 
@@ -21,7 +23,11 @@ export const CreateWoSaveDiscardStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.modalbgColor,
   },
-  closeImgStyle: {height: 20, width: 20, marginLeft: 5},
+  closeImgStyle: iconSize => ({
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    marginLeft: 5,
+  }),
   fisrtView: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
@@ -174,16 +180,16 @@ export const CreateWoSaveDiscardStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.INBLACK,
   },
-  buttonReturnText: {
+  buttonReturnText: fontSize => ({
     marginBottom: 4,
     marginRight: 5,
     marginLeft: 10,
     letterSpacing: LettersSpacing.EMSMALLWide,
-    fontSize: FontsValues.SMALLSEMI,
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: Colors.black3,
     textAlign: alignProps.ITEMSCENTER,
-  },
+  }),
   icon1: {color: Colors.black3, marginBottom: 2},
   buttonDiscard: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -196,14 +202,14 @@ export const CreateWoSaveDiscardStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.INBLACK,
   },
-  buttonDiscardText: {
+  buttonDiscardText: fontSize => ({
     marginBottom: 2,
     marginRight: 5,
     letterSpacing: LettersSpacing.EMSMALLWide,
-    fontSize: FontsValues.SMALL,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: Colors.black3,
     textAlign: alignProps.ITEMSCENTER,
-  },
+  }),
   icon2: {marginRight: 5, color: Colors.black3, marginBottom: 2},
 });

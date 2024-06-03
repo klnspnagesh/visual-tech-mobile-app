@@ -13,19 +13,24 @@ import {
   FlexProps,
   FontsFamily,
   FontsValues,
+  IconSizes,
   JustifyContentProps,
   LettersSpacing,
   alignProps,
+  increaseFontSize,
+  increaseIconSize,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
 import CustomButton from '../../components/atoms/CustomButton';
 import Strings from '../../utils/Strings';
+import {useFontSize} from '../../components/FontSizeContext';
 
 const CancelIcon = require('../../assets/Images/AddMain.png');
 const SaveIcon = require('../../assets/Images/save.png');
 
 const TagModal = ({ColorModalVisible, handlecolorModal}) => {
+  const {fontSize, iconSize} = useFontSize();
   const [firstName, setFirstName] = useState('');
 
   const closeModalAndNavigateBack = () => {
@@ -55,14 +60,14 @@ const TagModal = ({ColorModalVisible, handlecolorModal}) => {
               <View style={styles.pswdmodalView}>
                 <View style={styles.headerView}>
                   <View>
-                    <Text style={styles.headerText}>Add Tag</Text>
+                    <Text style={styles.headerText(fontSize)}>Add Tag</Text>
                   </View>
 
                   <TouchableOpacity onPress={closeModalAndNavigateBack}>
                     <Image
                       // source={require('../../../../assets/Images/Overlay_Close.png')}
                       source={require('../../assets/Images/Overlay_Close.png')}
-                      style={styles.imageline}
+                      style={styles.imageline(iconSize)}
                     />
                   </TouchableOpacity>
                 </View>
@@ -72,7 +77,7 @@ const TagModal = ({ColorModalVisible, handlecolorModal}) => {
                   <View style={styles.InputView}>
                     <View style={CreateWoUiStyles.textinputIcon}>
                       <TextInput
-                        style={[CreateWoUiStyles.custEquipNbrInput]}
+                        style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
                         multiline={true}
                         placeholder={'Input Tag Name'}
                         onChangeText={handleFirstName}
@@ -89,7 +94,7 @@ const TagModal = ({ColorModalVisible, handlecolorModal}) => {
                       IconUrl={CancelIcon}
                       text={Strings.CANCEL}
                       iconStyle={styles.iconStyle}
-                      textStyle={styles.buttonText}
+                      textStyle={styles.buttonText(fontSize)}
                       onClick={closeModalAndNavigateBack}
                     />
                   </View>
@@ -99,7 +104,7 @@ const TagModal = ({ColorModalVisible, handlecolorModal}) => {
                       IconUrl={SaveIcon}
                       text={Strings.SAVE}
                       iconStyle={styles.iconSaveStyle}
-                      textStyle={styles.buttonText}
+                      textStyle={styles.buttonText(fontSize)}
                       onClick={() => handleSaveData()}
                     />
                   </View>
@@ -162,18 +167,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
 
-  headerText: {
+  headerText: fontSize => ({
     fontFamily: FontsFamily.ROBOTO,
     fontWeight: '700',
-    fontSize: 18,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     lineHeight: 21,
     color: '#050709',
-  },
+  }),
 
-  imageline: {
-    width: 23,
-    height: 23,
-  },
+  imageline: iconSize => ({
+    width: increaseIconSize(IconSizes.LITTLESMALL, iconSize),
+    height: increaseIconSize(IconSizes.LITTLESMALL, iconSize),
+  }),
 
   UserImageView: {
     display: 'flex',
@@ -222,13 +227,13 @@ const styles = StyleSheet.create({
     transform: [{rotate: '45deg'}],
   },
 
-  buttonText: {
+  buttonText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: Colors.black,
     letterSpacing: LettersSpacing.EMWIDER,
-    fontSize: FontsValues.SMALL,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     paddingLeft: 10,
-  },
+  }),
 
   iconSaveStyle: {
     tintColor: Colors.black,

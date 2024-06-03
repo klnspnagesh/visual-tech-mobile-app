@@ -8,20 +8,28 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {EquipmentCannotBeSavedModalStyles} from './EquipmentCannotBeSavedModalStyles';
-import {IconNames, ModalPositions, IconSizes} from '../../../utils/Values';
+import {
+  IconNames,
+  ModalPositions,
+  IconSizes,
+  increaseIconSize,
+} from '../../../utils/Values';
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
+import {Image} from 'react-native';
+import EquipmentLibraryStyles from '../library/EquipmentLibraryStyles';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 const EquipmentCannotBeSavedModal = ({
   isVisible,
   onClose,
-  onCloseAlert,
   equipObj,
   setEquipObj,
   createEquipFun,
   route,
   navigation,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
   return (
     <View>
       <Modal
@@ -39,10 +47,10 @@ const EquipmentCannotBeSavedModal = ({
                   style={EquipmentCannotBeSavedModalStyles.ImageGalleryView}>
                   <View style={EquipmentCannotBeSavedModalStyles.fisrtView}>
                     <CustomText
-                      txtStyle={
-                        EquipmentCannotBeSavedModalStyles.ImageGallerytxt
-                      }
-                      text={Strings.ECANNOTBESAVED}
+                      txtStyle={EquipmentCannotBeSavedModalStyles.ImageGallerytxt(
+                        fontSize,
+                      )}
+                      text={'Discard Changes'}
                     />
                   </View>
                 </View>
@@ -50,21 +58,44 @@ const EquipmentCannotBeSavedModal = ({
                 <View>
                   <Text
                     numberOfLines={1}
-                    style={EquipmentCannotBeSavedModalStyles.custdescTxtStyle}>
+                    style={EquipmentCannotBeSavedModalStyles.custdescTxtStyle(
+                      fontSize,
+                    )}>
                     {Strings.ECONNOTBESAVEDDESC1}
                   </Text>
                   <Text
                     numberOfLines={1}
-                    style={EquipmentCannotBeSavedModalStyles.custdescTxtStyle2}>
+                    style={EquipmentCannotBeSavedModalStyles.custdescTxtStyle2(
+                      fontSize,
+                    )}>
                     {Strings.ECONNOTBESAVEDDESC2}
                   </Text>
                   <Text
                     numberOfLines={1}
-                    style={EquipmentCannotBeSavedModalStyles.custdescTxtStyle3}>
+                    style={EquipmentCannotBeSavedModalStyles.custdescTxtStyle3(
+                      fontSize,
+                    )}>
                     {Strings.ECONNOTBESAVEDDESC3}
                   </Text>
+                </View> */}
+
+                <View styl={{height: '30%'}}>
+                  <Text
+                    numberOfLines={1}
+                    style={EquipmentCannotBeSavedModalStyles.custdescTxtStyle3(
+                      fontSize,
+                    )}>
+                    Changes have not been saved.Would you like to
+                  </Text>
+                  <Text
+                    numberOfLines={1}
+                    style={EquipmentCannotBeSavedModalStyles.custdescTxtStyle3(
+                      fontSize,
+                    )}>
+                    continue?
+                  </Text>
                 </View>
-                <View>
+                <View styl={{height: '40%'}}>
                   <View style={EquipmentCannotBeSavedModalStyles.iconTop}>
                     <View style={EquipmentCannotBeSavedModalStyles.button1}>
                       <TouchableOpacity
@@ -90,10 +121,11 @@ const EquipmentCannotBeSavedModal = ({
                             EquipmentCannotBeSavedModalStyles.buttonReturn
                           }>
                           <Text
-                            style={
-                              EquipmentCannotBeSavedModalStyles.buttonReturnText
-                            }>
-                            {'Save Equipment'}
+                            style={EquipmentCannotBeSavedModalStyles.buttonReturnText(
+                              fontSize,
+                            )}>
+                            {/* {'Save Equipment'} */}
+                            Cancel
                           </Text>
                           <Icon
                             name={IconNames.PENCIL}
@@ -112,14 +144,17 @@ const EquipmentCannotBeSavedModal = ({
                             EquipmentCannotBeSavedModalStyles.buttonDiscard
                           }>
                           <Text
-                            style={
-                              EquipmentCannotBeSavedModalStyles.buttonDiscardText
-                            }>
+                            style={EquipmentCannotBeSavedModalStyles.buttonDiscardText(
+                              fontSize,
+                            )}>
                             {Strings.DISCARD}
                           </Text>
                           <Icon
                             name={IconNames.TRASH}
-                            size={IconSizes.VERYSMALL}
+                            size={increaseIconSize(
+                              IconSizes.VERYSMALL,
+                              iconSize,
+                            )}
                             style={EquipmentCannotBeSavedModalStyles.icon2}
                           />
                         </View>

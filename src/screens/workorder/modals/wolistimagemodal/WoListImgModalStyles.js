@@ -12,6 +12,8 @@ import {
   SearchDimensions,
   AttachmentDimensions,
   ChangePswdModal,
+  increaseIconSize,
+  increaseFontSize,
 } from '../../../../utils/Values';
 import {
   Varaitions,
@@ -26,7 +28,7 @@ export const WoListImgModalStyles = StyleSheet.create({
     backgroundColor: Colors.modalbgColor,
     height: SearchDimensions.WIDTH100,
   },
-  compressedImageView: orientation => ({
+  compressedImageView: (orientation, iconSize) => ({
     height:
       orientation === Varaitions.LANDSCAPE
         ? ChangePswdModal.HEIGHT80
@@ -34,12 +36,13 @@ export const WoListImgModalStyles = StyleSheet.create({
     width: AttachmentDimensions.WIDTH,
   }),
   modalView: orientation => ({
-    margin: 20,
+    // margin: 20,
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
-    height:
-      orientation === Varaitions.LANDSCAPE ? 300 : (WINDOWHEIGHT * 45) / 100,
-    width: (WINDOWWIDTH * 90) / 100,
+    flex: 1,
+    // height:
+    //   orientation === Varaitions.LANDSCAPE ? 300 : (WINDOWHEIGHT * 45) / 100,
+    // width: (WINDOWWIDTH * 90) / 100,
     shadowOffset: {
       width: 0,
       height: 2,
@@ -47,7 +50,7 @@ export const WoListImgModalStyles = StyleSheet.create({
     shadowOpacity: 0.25,
     shadowRadius: 4,
     elevation: 5,
-    borderRadius: 16,
+    // borderRadius: 16,
   }),
   CompressedmodalView: orientation => ({
     margin: 20,
@@ -72,17 +75,29 @@ export const WoListImgModalStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  ImageGallerytxt: {
+  ImageGallerytxt: fontSize => ({
     paddingHorizontal: 5,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.MEDIUM,
-  },
-  closeIcon: {
-    height: 25,
-    width: 25,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+  }),
+  closeIcon: iconSize => ({
+    height: increaseIconSize(IconSizes.LARGE, iconSize),
+    width: increaseIconSize(IconSizes.LARGE, iconSize),
     marginTop: 7,
-  },
+  }),
+  closeIconbtn: iconSize => ({
+    height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+    width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+    // marginTop: 7,
+    marginRight: 10,
+  }),
+  bookIconbtn: iconSize => ({
+    height: increaseIconSize(IconSizes.VERYSMALL, iconSize),
+    width: increaseIconSize(IconSizes.VERYSMALL, iconSize),
+    marginTop: 2,
+    marginRight: 10,
+  }),
   mainImgView: {
     flex: 1,
   },

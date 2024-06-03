@@ -221,7 +221,7 @@ const DynamicHeader = ({
                     }}>
                     <Icon
                       name={IconNames.PENCIL}
-                      size={IconSizes.SMALL}
+                      size={increaseIconSize(IconSizes.SMALL, iconSize)}
                       style={styles.ellipsStyle(iconSize)}
                     />
                   </TouchableOpacity>
@@ -242,7 +242,7 @@ const DynamicHeader = ({
             <TouchableOpacity onPress={() => getActionOnHeader()}>
               <Icon
                 name={IconNames.ELLIPSISVERTICAL}
-                size={IconSizes.SMALL}
+                size={increaseIconSize(IconSizes.SMALL, iconSize)}
                 style={{color: Colors.black}}
               />
             </TouchableOpacity>
@@ -329,6 +329,7 @@ const DynamicHeader = ({
           isFocused={isFocused}
           isSearch={Strings.GLOBALSEARCH}
           handleNewStatusPush={handleNewStatusPush}
+          title={title}
         />
         {/* This code is required for future
         <WorkFlowFilterModal
@@ -336,11 +337,11 @@ const DynamicHeader = ({
           handleModal={() => setFilterHeaderModalVisable(false)}
           navigation={navigation}
         /> */}
-        <LibraryFilterModal
+        {/* <LibraryFilterModal
           ModalVisible={() => setLibraryHeaderModalVisable(false)}
           handleModal={libraryHeaderModalVisable}
           navigation={navigation}
-        />
+        /> */}
       </View>
       <SoStatusModal
         props={() => setIsInSelection(false)}
@@ -397,11 +398,6 @@ const styles = StyleSheet.create({
         ? SearchDimensions.WIDTHAUTO
         : (WINDOWWIDTH * 60) / 100,
   }),
-  wotxtStyle: {
-    fontSize: FontsValues.MEDIUM,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    color: Colors.black3,
-  },
   woView: {
     flexDirection: FlexProps.DIRECTIONROW,
     paddingHorizontal: paddingValues.PADDING_10,

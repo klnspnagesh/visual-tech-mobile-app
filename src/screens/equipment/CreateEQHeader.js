@@ -7,6 +7,7 @@ import {
   StyleSheet,
   SafeAreaView,
   StatusBar,
+  ToastAndroid,
 } from 'react-native';
 import {
   FontsValues,
@@ -25,6 +26,7 @@ import {Status, WINDOWWIDTH} from '../../utils/constants';
 import Colors from '../../utils/Colors';
 import {useFontSize} from '../../components/FontSizeContext';
 import WorkflowSaveLoader from '../workflow/WorkFlowModals/WorkflowSaveLoader';
+import {backgroundUpload} from 'react-native-compressor';
 
 const CreateEQHeader = ({
   route,
@@ -38,32 +40,47 @@ const CreateEQHeader = ({
     <SafeAreaView>
       <View style={styles.headerDetails}>
         <View style={styles.threeViews}>
-          <TouchableOpacity onPress={handleBackFun}>
-            <Image
-              source={require('../../assets/Images/BackArrow.png')}
-              style={styles.backbutton(iconSize)}
-            />
-          </TouchableOpacity>
+          <View style={styles.leftSideView}>
+            <TouchableOpacity
+              onPress={handleBackFun}
+              style={styles.leftSideView}>
+              <Image
+                source={require('../../assets/Images/BackArrow.png')}
+                style={styles.backbutton(iconSize)}
+              />
+            </TouchableOpacity>
+          </View>
           <View style={styles.titleView}>
             <Text style={styles.titleColor(fontSize)}>{title}</Text>
           </View>
           <View style={styles.rightSideView}>
-            <TouchableOpacity onPress={handleBackFun} style={{marginRight: 10}}>
-              <Image
-                source={require('../../assets/Images/Cameraimg.png')}
-                style={styles.backbutton(iconSize)}
-              />
-            </TouchableOpacity>
-            {!spinnerSave ? (
-              <TouchableOpacity onPress={handleSaveFun}>
+            <View style={styles.rightSideButton}>
+              <TouchableOpacity
+                onPress={() => {
+                  ToastAndroid.show(
+                    'This feature will be available in a future update.',
+                    ToastAndroid.SHORT,
+                  );
+                }}
+                style={styles.rightSideViewStyle}>
                 <Image
-                  source={require('../../assets/Images/saveLarge.png')}
-                  style={styles.backbuttonsave(iconSize)}
+                  source={require('../../assets/Images/Cameraimg.png')}
+                  style={styles.backbutton(iconSize)}
                 />
               </TouchableOpacity>
-            ) : (
-              <WorkflowSaveLoader />
-            )}
+            </View>
+            <View style={styles.rightSideButton}>
+              {!spinnerSave ? (
+                <TouchableOpacity onPress={handleSaveFun}>
+                  <Image
+                    source={require('../../assets/Images/saveLarge.png')}
+                    style={styles.backbuttonsave(iconSize)}
+                  />
+                </TouchableOpacity>
+              ) : (
+                <WorkflowSaveLoader />
+              )}
+            </View>
           </View>
         </View>
         <View style={styles.eqinfoDetails}>
@@ -79,6 +96,16 @@ const CreateEQHeader = ({
 export default CreateEQHeader;
 
 const styles = StyleSheet.create({
+  rightSideButton: {
+    width: (WINDOWWIDTH * 8) / 100,
+    alignSelf: 'center',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  leftSideView: {
+    width: (WINDOWWIDTH * 8) / 100,
+  },
+  rightSideViewStyle: {marginRight: 0},
   bottomLine: {
     borderBottomWidth: 2,
     width: WINDOWWIDTH,
@@ -89,19 +116,6 @@ const styles = StyleSheet.create({
     marginRight: 1,
     marginTop: 8,
   },
-  custName: {
-    fontSize: FontsValues.MEDIUM,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    color: Colors.black3,
-    marginLeft: 5,
-    width: 80,
-  },
-  wotxtStyle: {
-    fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    color: Colors.black3,
-    marginTop: 5,
-  },
   eqinfoDetails: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.FLEXEND,
@@ -109,8 +123,8 @@ const styles = StyleSheet.create({
     marginLeft: 5,
   },
   titleView: {
-    marginLeft: 15,
-    width: '75%',
+    // marginLeft: 15,
+    width: (WINDOWWIDTH * 70) / 100,
     alignItems: 'center',
     alignSelf: Status.AUTO,
     justifyContent: 'center',
@@ -141,14 +155,14 @@ const styles = StyleSheet.create({
     resizeMode: 'contain',
     width: increaseIconSize(IconSizes.MEDIUM, iconSize),
     height: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    marginRight: 20,
+    // marginRight: 20,
   }),
-  headerDetails: {marginTop: 40},
+  headerDetails: {marginTop: 40, width: WINDOWWIDTH},
   threeViews: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     marginTop: 1,
-    width: '95%',
+    width: (WINDOWWIDTH * 95) / 100,
     alignSelf: 'center',
   },
   filterMain: {
@@ -161,5 +175,8 @@ const styles = StyleSheet.create({
   filterMainTop: {flexDirection: FlexProps.DIRECTIONROW},
   rightSideView: {
     flexDirection: FlexProps.DIRECTIONROW,
+    width: (WINDOWWIDTH * 20) / 100,
+    alignSelf: 'center',
+    justifyContent: 'space-around',
   },
 });

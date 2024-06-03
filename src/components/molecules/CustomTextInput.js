@@ -66,7 +66,7 @@ const CustomTextInput = ({
       {pwdIcon && (
         <Icon
           name={pwdIcon}
-          size={pwdSize}
+          size={increaseIconSize(pwdSize, iconSize)}
           style={styles.iconStyle}
           color={pwdIconColor}
           onPress={handlePwdSecure}

@@ -18,7 +18,7 @@ import {
 } from '../utils/constants';
 import Colors from '../utils/Colors';
 import Strings from '../utils/Strings';
-import {IconSizes, SearchDimensions} from '../utils/Values';
+import {IconSizes, SearchDimensions, increaseIconSize} from '../utils/Values';
 import {
   getUserFromStorageAsync,
   saveUserInLocalStorageAsync,
@@ -35,11 +35,12 @@ import CheckPermissions from '../components/organisms/CheckPermissions';
 import {SubNavigation} from './SubNavigation';
 import DeviceInfo from 'react-native-device-info';
 import {HandleModeChange} from '../utils/OrientationChange';
-import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
-import { TouchableOpacity } from 'react-native';
+import {UseAppContext} from '../screens/AppContextLogin/LoginAppContext';
+import {TouchableOpacity} from 'react-native';
+import {useFontSize} from '../components/FontSizeContext';
 
 const Tab = createBottomTabNavigator();
-const handleBIcon = (focused, tabName , handleIconStatusHide) => {
+const handleBIcon = (focused, tabName, iconSize) => {
   let orientation = HandleModeChange();
   if (tabName === WORK_ORDER) {
     return (
@@ -49,7 +50,7 @@ const handleBIcon = (focused, tabName , handleIconStatusHide) => {
             ? require('../assets/Images/FilledDocument.png')
             : require('../assets/Images/UnFilledDoc.png')
         }
-        style={styles.documentStyle}
+        style={styles.documentStyle(iconSize)}
       />
     );
   }
@@ -62,7 +63,7 @@ const handleBIcon = (focused, tabName , handleIconStatusHide) => {
             ? BottomTabValues.Chat_Focused
             : BottomTabValues.CHat_NotFocused
         }
-        size={24}
+        size={increaseIconSize(IconSizes.LARGE, iconSize)}
         color={focused ? Colors.Icon_black : Colors.Icon_grey}
         style={styles.iconStyle(orientation)}
       />
@@ -74,7 +75,7 @@ const handleBIcon = (focused, tabName , handleIconStatusHide) => {
       <View>
         <Icon
           name={focused ? BottomTabValues.Document : 'document-outline'}
-          size={24}
+          size={increaseIconSize(IconSizes.LARGE, iconSize)}
           color={focused ? Colors.Icon_black : Colors.Icon_grey}
           style={styles.iconStyle(orientation)}
         />
@@ -84,6 +85,8 @@ const handleBIcon = (focused, tabName , handleIconStatusHide) => {
 };
 
 const BottomtabsNavigation = ({navigation, route}) => {
+  const {fontSize, iconSize} = useFontSize();
+
   const getToken = useCallback(async () => {
     const user = await getUserFromStorageAsync(EMP_NAME);
     const res = await generateTokenAsync(user);
@@ -203,18 +206,20 @@ const BottomtabsNavigation = ({navigation, route}) => {
           options={{
             unmountOnBlur: true,
             headerShown: false,
-            tabBarIcon: ({focused}) => handleBIcon(focused, WORK_ORDER,handleIconStatusHide),
-            tabBarButton: (props) => (
-              <TouchableOpacity {...props}
-              onPress={()=>{
-                SubNavigation({
-                  to: Strings.WORKORDERS,
-                  params: {},
-                  navigation: navigation,
-                });
-                handleIconStatusHide();
-              }}
-               />
+            tabBarIcon: ({focused}) =>
+              handleBIcon(focused, WORK_ORDER, iconSize),
+            tabBarButton: props => (
+              <TouchableOpacity
+                {...props}
+                onPress={() => {
+                  SubNavigation({
+                    to: Strings.WORKORDERS,
+                    params: {},
+                    navigation: navigation,
+                  });
+                  handleIconStatusHide();
+                }}
+              />
             ),
           }}
         />
@@ -224,18 +229,20 @@ const BottomtabsNavigation = ({navigation, route}) => {
           options={{
             unmountOnBlur: true,
             headerShown: false,
-            tabBarIcon: ({focused}) => handleBIcon(focused, COMMUNICATION),
-            tabBarButton: (props) => (
-              <TouchableOpacity {...props}
-              onPress={()=>{
-                SubNavigation({
-                  to: COMMUNICATION,
-                  params: {},
-                  navigation: navigation,
-                });
-                handleIconStatusHide();
-              }}
-               />
+            tabBarIcon: ({focused}) =>
+              handleBIcon(focused, COMMUNICATION, iconSize),
+            tabBarButton: props => (
+              <TouchableOpacity
+                {...props}
+                onPress={() => {
+                  SubNavigation({
+                    to: COMMUNICATION,
+                    params: {},
+                    navigation: navigation,
+                  });
+                  handleIconStatusHide();
+                }}
+              />
             ),
           }}
         />
@@ -245,7 +252,8 @@ const BottomtabsNavigation = ({navigation, route}) => {
           options={{
             unmountOnBlur: true,
             headerShown: false,
-            tabBarIcon: ({focused}) => handleBIcon(focused, MEDIA_FILE),
+            tabBarIcon: ({focused}) =>
+              handleBIcon(focused, MEDIA_FILE, iconSize),
           }}
         />
       </Tab.Navigator>
@@ -261,17 +269,14 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
     paddingTop: StatusBar.currentHeight - 10,
   },
-  documentStyle: {
-    height: 23,
-    width: 18,
+  documentStyle: iconSize => ({
+    height: increaseIconSize(IconSizes.SEMILARGE, iconSize),
+    width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
     marginTop: 3,
     resizeMode: 'contain',
-  },
-  iconStyle: (orientation) => ({
+  }),
+  iconStyle: orientation => ({
     marginTop: 5,
-    width:
-      orientation === Strings.LANDSCAPE
-        ? 22
-        : SearchDimensions.WIDTHAUTO,
+    width: orientation === Strings.LANDSCAPE ? 22 : SearchDimensions.WIDTHAUTO,
   }),
 });

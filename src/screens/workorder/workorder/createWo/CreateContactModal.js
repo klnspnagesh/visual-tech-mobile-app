@@ -15,9 +15,12 @@ import {
   FlexProps,
   FontsFamily,
   FontsValues,
+  IconSizes,
   JustifyContentProps,
   LettersSpacing,
   alignProps,
+  increaseFontSize,
+  increaseIconSize,
 } from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
 import CreateWoUiStyles from './CreateWoUiStyles';
@@ -429,7 +432,7 @@ const resetFields = () =>{
                   >
                     <Image
                       source={require('../../../../assets/Images/Overlay_Close.png')}
-                      style={styles.imageline}
+                      style={styles.imageline(iconSize)}
                     />
                   </TouchableOpacity>
                 </View>
@@ -441,7 +444,7 @@ const resetFields = () =>{
                     }}>
                     <Image
                       source={require('../../../../assets/Images/user_circle_outline_main.png')}
-                      style={styles.UserImage}
+                      style={styles.UserImage(iconSize)}
                     />
                   </TouchableOpacity>
                 </View>
@@ -465,7 +468,7 @@ const resetFields = () =>{
                     )}>
                     <View style={CreateWoUiStyles.textinputIcon}>
                       <TextInput
-                        style={[CreateWoUiStyles.custEquipNbrInput]}
+                        style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
                         multiline={true}
                         placeholder={Strings.MEDIA_FIRST_NAME}
                         onChangeText={handleFirstName}
@@ -494,7 +497,7 @@ const resetFields = () =>{
                     )}>
                     <View style={CreateWoUiStyles.textinputIcon}>
                       <TextInput
-                        style={[CreateWoUiStyles.custEquipNbrInput]}
+                        style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
                         multiline={true}
                         placeholder={Strings.MEDIA_LAST_NAME}
                         onChangeText={handleLastName}
@@ -523,7 +526,7 @@ const resetFields = () =>{
                     )}>
                     <View style={CreateWoUiStyles.textinputIcon}>
                       <TextInput
-                        style={[CreateWoUiStyles.custEquipNbrInput]}
+                        style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
                         multiline={true}
                         placeholder={Strings.MEDIA_PHONE_NUMBER}
                         onChangeText={handlePhNum}
@@ -553,7 +556,7 @@ const resetFields = () =>{
                     )}>
                     <View style={CreateWoUiStyles.textinputIcon}>
                       <TextInput
-                        style={[CreateWoUiStyles.custEquipNbrInput]}
+                        style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
                         multiline={true}
                         placeholder={Strings.MEDIA_EMAIL}
                         onChangeText={handleEmail}
@@ -583,7 +586,7 @@ const resetFields = () =>{
                       IconUrl={SaveIcon}
                       text={Strings.SAVE}
                       iconStyle={styles.iconSaveStyle}
-                      textStyle={styles.buttonText}
+                      textStyle={styles.buttonText(fontSize)}
                       onClick={() => handleSaveData()}
                     />
                   </View>
@@ -610,7 +613,9 @@ const resetFields = () =>{
               <View style={styles.mediamodalView}>
                 <View style={styles.headerView}>
                   <View>
-                    <Text style={styles.headerText}>Media Upload</Text>
+                    <Text style={styles.headerText(fontSize)}>
+                      Media Upload
+                    </Text>
                   </View>
 
                   <TouchableOpacity
@@ -619,7 +624,7 @@ const resetFields = () =>{
                     }}>
                     <Image
                       source={require('../../../../assets/Images/Overlay_Close.png')}
-                      style={styles.imageline}
+                      style={styles.imageline(iconSize)}
                     />
                   </TouchableOpacity>
                 </View>
@@ -672,7 +677,7 @@ const resetFields = () =>{
                         IconUrl={CancelIcon}
                         text={Strings.CANCEL}
                         iconStyle={styles.iconStyle}
-                        textStyle={styles.buttonText}
+                        textStyle={styles.buttonText(fontSize)}
                         onClick={closeModalAndNavigateBack}
                       />
                     </View>
@@ -682,7 +687,7 @@ const resetFields = () =>{
                         IconUrl={SaveIcon}
                         text={Strings.SAVE_AND_UPLOAD}
                         iconStyle={styles.iconSaveStyle}
-                        textStyle={styles.buttonText}
+                        textStyle={styles.buttonText(fontSize)}
                         onClick={() => handleSaveData()}
                       />
                     </View>
@@ -746,18 +751,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
 
-  headerText: {
+  headerText: fontSize => ({
     fontFamily: FontsFamily.ROBOTO,
     fontWeight: '700',
-    fontSize: 18,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     lineHeight: 21,
     color: '#050709',
-  },
+  }),
 
-  imageline: {
-    width: 23,
-    height: 23,
-  },
+  imageline: iconSize => ({
+    width: increaseIconSize(IconSizes.SEMILARGE, iconSize),
+    height: increaseIconSize(IconSizes.SEMILARGE, iconSize),
+  }),
 
   UserImageView: {
     display: 'flex',
@@ -765,10 +770,10 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
   },
 
-  UserImage: {
-    height: 128,
-    width: 128,
-  },
+  UserImage: iconSize => ({
+    height: increaseIconSize(128, iconSize),
+    width: increaseIconSize(128, iconSize),
+  }),
 
   footerView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -806,13 +811,13 @@ const styles = StyleSheet.create({
     transform: [{rotate: '45deg'}],
   },
 
-  buttonText: {
+  buttonText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: Colors.black,
     letterSpacing: LettersSpacing.EMWIDER,
-    fontSize: FontsValues.SMALL,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     paddingLeft: 10,
-  },
+  }),
 
   iconSaveStyle: {
     tintColor: Colors.black,

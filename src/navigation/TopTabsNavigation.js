@@ -13,6 +13,8 @@ import {
   JustifyContentProps,
   alignProps,
   increaseFontSize,
+  increaseIconSize,
+  AttachmentDimensions,
 } from '../utils/Values';
 import {Dimensions, SafeAreaView, StyleSheet} from 'react-native';
 import {Image, View, Text, Alert} from 'react-native';
@@ -28,10 +30,7 @@ import {getUserFromStorageAsync} from '../services/LocalStorage';
 import {storeLocalDeviceAttachments} from '../services/LocalDeviceStorage';
 import insertattachmentlistFn from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import {getDownloadData} from '../services/WorkOrderService';
-import {
-  insertWorkorderWorkflows,
-  insertWorkorderWorkflowstep,
-} from '../sqlDatabase/LocalDbComponents/DbWorkFlows';
+import {insertWorkorderWorkflows} from '../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import Loader from '../utils/Loader';
 import db from '../sqlDatabase/SqliteMainDb';
 import {Varaitions} from '../utils/constants';
@@ -95,25 +94,33 @@ const TopTabsNavigation = ({route, navigation}) => {
 
   const [orientation, setOrientation] = React.useState(null);
 
-  const handleLabel = (focused, tabLabel) => {
+  const handleLabel = (focused, tabLabel, fontSize) => {
     if (tabLabel === WORK_ORDER_DETAILS) {
       return (
         <View style={styles.detailsView}>
-          <Text style={styles.detailsText(focused)}>{Strings.DETAILS}</Text>
+          <Text style={styles.detailsText(focused, fontSize)} numberOfLines={1}>
+            {Strings.DETAILS}
+          </Text>
         </View>
       );
     }
     if (tabLabel === WORK_FLOW) {
       return (
         <View style={styles.workflowView}>
-          <Text style={styles.workflowText(focused)}>{Strings.WORKFLOW}</Text>
+          <Text
+            style={styles.workflowText(focused, fontSize)}
+            numberOfLines={1}>
+            {Strings.WORKFLOW}
+          </Text>
         </View>
       );
     }
     if (tabLabel === MEDIA_CENTER) {
       return (
         <View style={styles.mediacenter}>
-          <Text style={styles.mediatext(focused)}>{Strings.MEDIACENTER2}</Text>
+          <Text style={styles.mediatext(focused, fontSize)} numberOfLines={1}>
+            {Strings.MEDIACENTER2}
+          </Text>
         </View>
       );
     }
@@ -123,31 +130,36 @@ const TopTabsNavigation = ({route, navigation}) => {
     setParams(route?.params?.params ? route?.params?.params : route?.params);
   }, [route?.params]);
 
-  const handleBIcon = (focused, tabName) => {
+  const handleBIcon = (focused, tabName, iconSize) => {
     if (tabName === WORK_ORDER_DETAILS) {
       return (
-        <Image
-          source={focused ? require(FilledDoc) : require(UnFilledDoc)}
-          size={IconSizes.SMALL}
-        />
+        <View style={styles.iconStyles}>
+          <Image
+            source={focused ? require(FilledDoc) : require(UnFilledDoc)}
+            style={styles.iconTop(iconSize)}
+          />
+        </View>
       );
     }
 
     if (tabName === WORK_FLOW) {
       return (
-        <Image
-          source={focused ? require(FilledWrench) : require(UnFilledWrench)}
-          size={IconSizes.SMALL}
-        />
+        <View style={styles.iconStyles}>
+          <Image
+            source={focused ? require(FilledWrench) : require(UnFilledWrench)}
+            style={styles.iconTop(iconSize)}
+          />
+        </View>
       );
     }
     if (tabName === MEDIA_CENTER) {
       return (
-        <Image
-          source={focused ? require(FilledLibrary) : require(UnFilledLibrary)}
-          size={IconSizes.SMALL}
-          style={styles.iconTop}
-        />
+        <View style={styles.iconStyles}>
+          <Image
+            source={focused ? require(FilledLibrary) : require(UnFilledLibrary)}
+            style={styles.iconTop(iconSize)}
+          />
+        </View>
       );
     }
   };
@@ -192,6 +204,8 @@ const TopTabsNavigation = ({route, navigation}) => {
 
             flexDirection: FlexProps.DIRECTIONROW,
             height: 32,
+            justifyContent: 'center',
+            alignItems: 'center',
           },
           tabBarIndicatorStyle: {
             backgroundColor: Colors.LibText,
@@ -217,8 +231,9 @@ const TopTabsNavigation = ({route, navigation}) => {
             // unmountOnBlur: true,
             headerShown: false,
             tabBarLabel: ({focused}) =>
-              handleLabel(focused, WORK_ORDER_DETAILS),
-            tabBarIcon: ({focused}) => handleBIcon(focused, WORK_ORDER_DETAILS),
+              handleLabel(focused, WORK_ORDER_DETAILS, fontSize),
+            tabBarIcon: ({focused}) =>
+              handleBIcon(focused, WORK_ORDER_DETAILS, iconSize),
           }}
           listeners={() => setTitle(WORK_ORDER_DETAILS)}
         />
@@ -230,8 +245,10 @@ const TopTabsNavigation = ({route, navigation}) => {
             // lazy: true,
             // unmountOnBlur: true,
             headerShown: false,
-            tabBarLabel: ({focused}) => handleLabel(focused, WORK_FLOW),
-            tabBarIcon: ({focused}) => handleBIcon(focused, WORK_FLOW),
+            tabBarLabel: ({focused}) =>
+              handleLabel(focused, WORK_FLOW, fontSize),
+            tabBarIcon: ({focused}) =>
+              handleBIcon(focused, WORK_FLOW, iconSize),
           }}
           listeners={() => setTitle(WORKFLOWS)}
         />
@@ -243,8 +260,10 @@ const TopTabsNavigation = ({route, navigation}) => {
             // lazy: true,
             // unmountOnBlur: true,
             headerShown: false,
-            tabBarLabel: ({focused}) => handleLabel(focused, MEDIA_CENTER),
-            tabBarIcon: ({focused}) => handleBIcon(focused, MEDIA_CENTER),
+            tabBarLabel: ({focused}) =>
+              handleLabel(focused, MEDIA_CENTER, fontSize),
+            tabBarIcon: ({focused}) =>
+              handleBIcon(focused, MEDIA_CENTER, iconSize),
           }}
           listeners={() => setTitle(MEDIA_CENTER)}
         />
@@ -259,40 +278,55 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
-  iconTop: {
-    marginTop: 4,
-  },
+  iconTop: iconSize => ({
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    resizeMode: AttachmentDimensions.AttachmentDimensions,
+    marginBottom: 10,
+  }),
   detailsView: {
     width: 48,
-    justifyContent: 'center',
-    alignItems: 'center',
+    height: 40,
+    justifyContent: alignProps.ITEMSCENTER,
+    alignItems: alignProps.ITEMSCENTER,
   },
-  detailsText: focused => ({
+  iconStyles: {
+    height: 40,
+    justifyContent: alignProps.ITEMSCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  detailsText: (focused, fontSize) => ({
     fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
     marginBottom: 10,
-    fontSize: 14,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: 0.3,
-    color: focused ? 'black' : 'gray',
+    color: focused ? Colors.black : Colors.grey35,
   }),
   workflowView: {
     width: 80,
-    justifyContent: 'center',
-    alignItems: 'center',
+    height: 40,
+    justifyContent: alignProps.ITEMSCENTER,
+    alignItems: alignProps.ITEMSCENTER,
     marginRight: 20,
   },
-  workflowText: focused => ({
+  workflowText: (focused, fontSize) => ({
     fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
     marginBottom: 10,
-    color: focused ? 'black' : 'gray',
-    fontSize: 14,
+    color: focused ? Colors.black : Colors.grey35,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: 0.3,
   }),
-  mediacenter: {width: 95, justifyContent: 'center', alignItems: 'center'},
-  mediatext: focused => ({
+  mediacenter: {
+    width: 95,
+    justifyContent: alignProps.ITEMSCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    height: 40,
+  },
+  mediatext: (focused, fontSize) => ({
     fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
     marginBottom: 10,
-    fontSize: 14,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: 0.3,
-    color: focused ? 'black' : 'gray',
+    color: focused ? Colors.black : Colors.grey35,
   }),
 });

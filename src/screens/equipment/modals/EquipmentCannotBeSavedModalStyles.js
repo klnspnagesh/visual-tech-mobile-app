@@ -10,6 +10,7 @@ import {
   JustifyContentProps,
   alignProps,
   ToggleSwitchPositions,
+  increaseFontSize,
 } from '../../../utils/Values';
 import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 
@@ -37,43 +38,62 @@ export const EquipmentCannotBeSavedModalStyles = StyleSheet.create({
     elevation: 5,
     borderRadius: 3,
   },
+  modalViewfornewDesign: {
+    // margin: 20,
+    backgroundColor: Colors.white,
+    marginTop: 10,
+    shadowColor: Colors.shadow,
+    height: (WINDOWHEIGHT * 15) / 100,
+    width: (WINDOWWIDTH * 95) / 100,
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    borderRadius: 10,
+    paddingVertical: 10,
+    justifyContent: 'space-between',
+  },
   ImageGalleryView: {
-    padding: paddingValues.PADDING_5,
+    paddingHorizontal: paddingValues.PADDING_5,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
+    height: '30%',
   },
-  custdescTxtStyle: {
+  custdescTxtStyle: fontSize => ({
     letterSpacing: LettersSpacing.NORMAL,
     paddingHorizontal: 10,
     color: Colors.black3,
-    fontSize: FontsValues.SMALL,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     textAlign: alignProps.ITEMSCENTER,
-  },
-  custdescTxtStyle2: {
+  }),
+  custdescTxtStyle2: fontSize => ({
     letterSpacing: LettersSpacing.NORMAL,
     paddingHorizontal: 10,
     color: Colors.black3,
-    fontSize: FontsValues.SMALL,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     textAlign: alignProps.ITEMSCENTER,
-  },
-  custdescTxtStyle3: {
+  }),
+  custdescTxtStyle3: fontSize => ({
     letterSpacing: LettersSpacing.NORMAL,
     paddingHorizontal: 10,
     color: Colors.black3,
-    fontSize: FontsValues.SMALL,
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     textAlign: alignProps.ITEMSCENTER,
-  },
-  ImageGallerytxt: {
+  }),
+  ImageGallerytxt: fontSize => ({
     paddingHorizontal: 3,
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.MEDIUM,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     marginLeft: 5,
     marginBottom: 3,
-  },
+  }),
   closeIcon: {
     height: 20,
     width: 20,
@@ -107,14 +127,14 @@ export const EquipmentCannotBeSavedModalStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
-  calltxtStyle: {
-    fontSize: FontsValues.SEMISMALL,
+  calltxtStyle: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     color: Colors.black3,
     marginLeft: 5,
     lineHeight: 18,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: LettersSpacing.NORMAL,
-  },
+  }),
   chatViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
     borderColor: Colors.iconColor,
@@ -124,14 +144,14 @@ export const EquipmentCannotBeSavedModalStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
-  chatTxtStyle: {
-    fontSize: FontsValues.SEMISMALL,
+  chatTxtStyle: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     color: Colors.black3,
     marginLeft: 5,
     lineHeight: 18,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: LettersSpacing.NORMAL,
-  },
+  }),
   locationViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
     borderColor: Colors.iconColor,
@@ -142,15 +162,15 @@ export const EquipmentCannotBeSavedModalStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
-  locationTxtStyle: {
-    fontSize: FontsValues.SEMISMALL,
+  locationTxtStyle: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     color: Colors.black3,
     marginLeft: 5,
     lineHeight: 18,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: LettersSpacing.NORMAL,
-  },
-  iconTop: {marginTop: 15},
+  }),
+  iconTop: {marginTop: 5},
   button1: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
@@ -166,17 +186,17 @@ export const EquipmentCannotBeSavedModalStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.INBLACK,
   },
-  buttonReturnText: {
-    marginBottom: 4,
-    marginRight: 5,
+  buttonReturnText: fontSize => ({
+    // marginBottom: 4,
+    // marginRight: 5,
     marginLeft: 10,
     letterSpacing: LettersSpacing.EMSMALLWide,
-    fontSize: FontsValues.SMALLSEMI,
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
     textAlign: alignProps.ITEMSCENTER,
-  },
-  icon1: {marginRight: 10, color: Colors.black3},
+  }),
+  icon1: {marginRight: 10, color: Colors.black3, marginLeft: 10},
   buttonDiscard: {
     flexDirection: FlexProps.DIRECTIONROW,
     height: 40,
@@ -188,14 +208,14 @@ export const EquipmentCannotBeSavedModalStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.INBLACK,
   },
-  buttonDiscardText: {
+  buttonDiscardText: fontSize => ({
     marginBottom: 2,
     marginRight: 5,
     letterSpacing: LettersSpacing.EMSMALLWide,
-    fontSize: FontsValues.SMALLSEMI,
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
     textAlign: alignProps.ITEMSCENTER,
-  },
+  }),
   icon2: {marginRight: 5, color: Colors.black3},
 });

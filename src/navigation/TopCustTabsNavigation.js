@@ -10,6 +10,9 @@ import {
   FlexProps,
   JustifyContentProps,
   LettersSpacing,
+  increaseFontSize,
+  increaseIconSize,
+  IconSizes,
 } from '../utils/Values';
 import {Dimensions, SafeAreaView, StyleSheet, View} from 'react-native';
 import {Image, Text} from 'react-native';
@@ -19,6 +22,7 @@ import CustEquipments from '../screens/customer/equipments/CustEquipments';
 import {getUserFromStorageAsync} from '../services/LocalStorage';
 import {getCustomerInfoAsync} from '../services/WorkOrderService';
 import {Status, Varaitions, WINDOWWIDTH} from '../utils/constants';
+import {useFontSize} from '../components/FontSizeContext';
 
 const FilledDoc = '../assets/Images/docfilled.png';
 const UnFilledDoc = '../assets/Images/docunfilled.png';
@@ -61,11 +65,12 @@ const renderCustEquipments = (route, navigation, info) => (
   />
 );
 
-const CustomTabLabel = (label, focused) => (
-  <Text style={styles.customLabelStyle(focused)}>{label}</Text>
+const CustomTabLabel = (label, focused, fontSize) => (
+  <Text style={styles.customLabelStyle(focused, fontSize)}>{label}</Text>
 );
 
 const TopCustTabsNavigation = ({route, navigation}) => {
+  const {fontSize, iconSize} = useFontSize();
   const [_title, setTitle] = React.useState(
     route?.params?.custItem?.Customer?.name,
   );
@@ -89,20 +94,20 @@ const TopCustTabsNavigation = ({route, navigation}) => {
   //   getCustomerWorkOrdersList();
   // }, [getCustomerWorkOrdersList]);
 
-  const handleBIcon = (focused, tabName) => {
+  const handleBIcon = (focused, tabName, iconSize) => {
     switch (tabName) {
       case Strings.TITLECUSTINFO:
         return (
           <Image
             source={focused ? require(FilledDoc) : require(UnFilledDoc)}
-            style={styles.tabIconStyle}
+            style={styles.tabIconStyle(iconSize)}
           />
         );
       case Strings.TITLELIBRARY:
         return (
           <Image
             source={focused ? require(FilledLibrary) : require(UnFilledLibrary)}
-            style={styles.tabIconStyle}
+            style={styles.tabIconStyle(iconSize)}
           />
         );
       case Strings.TITLECUSTSETTINGS:
@@ -111,7 +116,7 @@ const TopCustTabsNavigation = ({route, navigation}) => {
             source={
               focused ? require(Filledbreifcase) : require(UnFilledBriefCase)
             }
-            style={styles.tabIconStyle}
+            style={styles.tabIconStyle(iconSize)}
           />
         );
 
@@ -121,7 +126,7 @@ const TopCustTabsNavigation = ({route, navigation}) => {
             source={
               focused ? require(UnFilledEquipment) : require(FilledEquipment)
             }
-            style={styles.tabIconStyle}
+            style={styles.tabIconStyle(iconSize)}
           />
         );
       default:
@@ -143,14 +148,6 @@ const TopCustTabsNavigation = ({route, navigation}) => {
           route.params?.screenName ? Strings.WORKFLOW : Strings.DETAILS
         }
         screenOptions={{
-          // tabBarLabelStyle: {
-          //   // textTransform: 'none',
-          //   // fontFamily: FontsFamily.SOFIAPROBOLD,
-          //   // letterSpacing: LettersSpacing.NORMAL,
-          //   // fontSize: FontsValues.SMALL,
-          //   height: 40,
-          //   width: Dimensions.get(Varaitions.WINDOW).width / 4,
-          // },
           tabBarScrollEnabled: false,
           tabBarItemStyle: {
             // width: Dimensions.get(Varaitions.WINDOW).width / 3.9,
@@ -178,8 +175,9 @@ const TopCustTabsNavigation = ({route, navigation}) => {
           component={() => renderCustInfo(route, navigation, info)}
           options={{
             tabBarIcon: ({focused}) =>
-              handleBIcon(focused, Strings.TITLECUSTINFO),
-            tabBarLabel: ({focused}) => CustomTabLabel('Details', focused),
+              handleBIcon(focused, Strings.TITLECUSTINFO, iconSize),
+            tabBarLabel: ({focused}) =>
+              CustomTabLabel('Details', focused, fontSize),
           }}
           listeners={() => setTitle(Strings.TITLECUSTINFO)}
         />
@@ -190,9 +188,9 @@ const TopCustTabsNavigation = ({route, navigation}) => {
             lazy: true,
             unmountOnBlur: true,
             tabBarIcon: ({focused}) =>
-              handleBIcon(focused, Strings.TITLECUSTSETTINGS),
+              handleBIcon(focused, Strings.TITLECUSTSETTINGS, iconSize),
             tabBarLabel: ({focused}) =>
-              CustomTabLabel(Strings.TITLECUSTSETTINGS, focused),
+              CustomTabLabel(Strings.TITLECUSTSETTINGS, focused, fontSize),
           }}
           listeners={() => setTitle(Strings.TITLECUSTSETTINGS)}
         />
@@ -203,9 +201,9 @@ const TopCustTabsNavigation = ({route, navigation}) => {
             lazy: true,
             unmountOnBlur: true,
             tabBarIcon: ({focused}) =>
-              handleBIcon(focused, Strings.TITLECUSTEQUIPMENTS),
+              handleBIcon(focused, Strings.TITLECUSTEQUIPMENTS, iconSize),
             tabBarLabel: ({focused}) =>
-              CustomTabLabel(Strings.TITLECUSTEQUIPMENTS, focused),
+              CustomTabLabel(Strings.TITLECUSTEQUIPMENTS, focused, fontSize),
           }}
           listeners={() => setTitle(Strings.TITLECUSTEQUIPMENTS)}
         />
@@ -217,9 +215,9 @@ const TopCustTabsNavigation = ({route, navigation}) => {
             unmountOnBlur: true,
             headerShown: false,
             tabBarIcon: ({focused}) =>
-              handleBIcon(focused, Strings.TITLELIBRARY),
+              handleBIcon(focused, Strings.TITLELIBRARY, iconSize),
             tabBarLabel: ({focused}) =>
-              CustomTabLabel(Strings.TITLELIBRARY, focused),
+              CustomTabLabel(Strings.TITLELIBRARY, focused, fontSize),
           }}
           listeners={() => setTitle(Strings.TITLELIBRARY)}
         />
@@ -231,21 +229,18 @@ const TopCustTabsNavigation = ({route, navigation}) => {
 export default TopCustTabsNavigation;
 
 const styles = StyleSheet.create({
-  tabIconStyle: {height: 20, width: 20},
-  customLabelStyle: focused => ({
+  tabIconStyle: iconSize => ({
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+  }),
+  customLabelStyle: (focused, fontSize) => ({
     textTransform: Status.NONE,
     fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
-    fontSize: focused ? 11 : 12,
+    fontSize: focused
+      ? increaseFontSize(FontsValues.MINISMALL, fontSize)
+      : increaseFontSize(FontsValues.SEMISMALL, fontSize),
     height: 40,
-    // width: Dimensions.get(Varaitions.WINDOW).width / 6,
-    // marginLeft: 20/,
-    // width: 85,
     marginTop: 6,
-    // alignItems: 'center',
-    // backgroundColor: 'red',
-    // paddingLeft: 5,
-    // paddingRight: '10%',
-    // maxWidth: '100%',
     color: focused ? Colors.black : Colors.black,
   }),
   MainView: {

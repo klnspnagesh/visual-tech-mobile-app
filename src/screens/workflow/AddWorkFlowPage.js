@@ -17,6 +17,7 @@ import {
   FontsValues,
   IconSizes,
   increaseFontSize,
+  increaseIconSize,
 } from '../../utils/Values';
 const EMAIL_ICON = require('../../assets/Images/Backimg.png');
 import NetInfo from '@react-native-community/netinfo';
@@ -33,6 +34,7 @@ import {WINDOWHEIGHT, notesTagsTypes} from '../../utils/constants';
 import {WorkFlowModalStyles} from './WorkFlowModals/WorkFlowModalStyles';
 import Colors from '../../utils/Colors';
 import DeleteWorkFlowModal from './WorkFlowModals/DeleteWorkFlowModal';
+import ActionButton from 'react-native-action-button';
 import {
   deleteWorkorderWorkflow2,
   deleteWorkorderWorkflowBasedOnId,
@@ -257,15 +259,16 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     user,
     Today,
   ) => {
-    insertAndStepForWorkflow(workflowstepitem, workorder_workflow_id, user);
+    // insertAndStepForWorkflow(workflowstepitem, workorder_workflow_id, user);
+
     try {
       db.transaction(tx => {
         tx.executeSql(
-          'INSERT INTO work_order_step (work_order_step_id, work_order_id, step_id, content_note, attachment_id_list, created_by, modified_by, created_date, modified_date, sponsor_id, work_order_workflow_id, choice_result, step_complete,line_number) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)',
+          'INSERT INTO work_order_workflow_step (work_order_workflow_step_id, work_order_id, workflow_step_id, content_note, attachment_id_list, created_by, modified_by, created_date, modified_date, sponsor_id, work_order_workflow_id, choice_result, step_complete,line_number) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)',
           [
             workorder_step_id,
             sono,
-            workflowstepitem.step_id,
+            workflowstepitem.workflow_step_id,
             '',
             [],
             user,
@@ -280,7 +283,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           ],
           (_tx, wostep) => {
             tx.executeSql(
-              'SELECT * FROM work_order_step',
+              'SELECT * FROM work_order_workflow_step',
               [],
               (_txwos, wostepsselection) => {
                 const woflowsteparray = [];
@@ -294,7 +297,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             if (wostep.rowsAffected > 0) {
               if (internetConnection) {
                 insertTransactionFun(
-                  'work_order_step',
+                  'work_order_workflow_step',
                   'add',
                   workorder_step_id,
                   true,
@@ -335,7 +338,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT MAX(work_order_step_id) AS maxId FROM work_order_step',
+          'SELECT MAX(work_order_workflow_step_id) AS maxId FROM work_order_workflow_step',
           [],
           (_tx, result) => {
             if (result.rows.length > 0) {
@@ -368,6 +371,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                 notes: it?.note || '',
                 workflow_id: it?.workflow_id,
               });
+
               if (woworkflowres.success) {
                 workorder_workflow_id = woworkflowres.data.woworkflowId;
               }
@@ -404,6 +408,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                           );
                         }
                       }
+
                       tx.executeSql(
                         'SELECT * FROM workflow_step WHERE workflow_id=?',
                         [it.workflow_id],
@@ -428,7 +433,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                                   const response = await InsertWorkorderstep({
                                     work_order_id: sono,
                                     workflow_id: workflowstepitem.workflow_id,
-                                    step_id: workflowstepitem.step_id,
+                                    step_id: workflowstepitem.workflow_step_id,
                                     attachment_list: 0,
                                     content_note: '',
                                     workorder_workflow_id:
@@ -774,7 +779,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       <View style={styles.addIconView}>
         <Icon
           name={'add'}
-          size={IconSizes.SMALL}
+          size={increaseIconSize(IconSizes.SMALL, iconSize)}
           color={Colors.black}
           style={WorkFlowModalStyles.tickmark}
         />
@@ -800,7 +805,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             }>
             <Icon
               name={'trash'}
-              size={20}
+              size={increaseIconSize(IconSizes.SMALL, iconSize)}
               color={'black'}
               style={styles.trashnoblur}
             />
@@ -860,14 +865,14 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             }>
             <Icon
               name={'trash'}
-              size={20}
+              size={increaseIconSize(IconSizes.SMALL, iconSize)}
               color={item?.isAttachContent ? '#C5C5C5' : 'black'}
               style={styles.trashblur}
             />
           </TouchableOpacity>
           <Text
             key={item?.label}
-            style={[styles.labeltxt(item?.isAttachContent)]}>
+            style={[styles.labeltxt(item?.isAttachContent, fontSize)]}>
             {item?.label}
           </Text>
         </View>
@@ -926,7 +931,13 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                 navigation.goBack();
               }}>
               <View>
-                <Image source={EMAIL_ICON} style={{height: 25, width: 25}} />
+                <Image
+                  source={EMAIL_ICON}
+                  style={{
+                    height: increaseIconSize(25, iconSize),
+                    width: increaseIconSize(25, iconSize),
+                  }}
+                />
               </View>
             </TouchableOpacity>
             <View style={styles.addworkflowView}>
@@ -935,7 +946,11 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             {!spinnerSave ? (
               <View>
                 <TouchableOpacity onPress={handleButtonClick}>
-                  <Icon name={'save'} size={20} color={'black'} />
+                  <Icon
+                    name={'save'}
+                    size={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
+                    color={'black'}
+                  />
                 </TouchableOpacity>
               </View>
             ) : (
@@ -958,7 +973,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               <View style={WorkFlowModalStyles.searchworkflownameView2}>
                 <Icon
                   name={'search'}
-                  size={IconSizes.SMALL}
+                  size={increaseIconSize(IconSizes.SMALL, iconSize)}
                   style={WorkFlowModalStyles.searchIcon}
                 />
                 <TextInput
@@ -971,18 +986,38 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               </View>
             </View>
 
-            <ScrollView nestedScrollEnabled={true}>
+            <ScrollView nestedScrollEnabled={true} style={{flex: 1}}>
               <View
                 style={{
                   height: (WINDOWHEIGHT * 38) / 100,
+                  position: 'relative',
                 }}>
                 <FlatList
-                  data={filteredWorkflows} // Pass the array of mapped items
-                  renderItem={renderWoAddItem} // Render each item
-                  keyExtractor={item => item?.workflow_id?.toString()} // Key extractor
+                  data={filteredWorkflows}
+                  renderItem={renderWoAddItem}
+                  keyExtractor={item => item?.workflow_id?.toString()}
                 />
               </View>
             </ScrollView>
+            {/* <ActionButton
+              buttonColor="white"
+              offsetY={(WINDOWHEIGHT * 39) / 100}
+              onPress={() => {
+                // Handle Action Button press
+              }}
+              icon={
+                <Image
+                  source={require('../../assets/Images/BackArrow.png')} // Replace with your image path
+                  style={{
+                    transform: [{rotate: '-90deg'}],
+                    marginBottom: 20,
+                    height: 25,
+                    width: 25,
+                    marginRight: 15,
+                  }}
+                />
+              }
+            /> */}
 
             {/* Display added workflows */}
             <View
@@ -1044,18 +1079,27 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       />
       <WorningCancelDeleteModal
         isVisible={isModalVisible}
-        onClose={() => setModalVisible(!isModalVisible)}
+        onClose={() => {
+          setModalVisible(!isModalVisible);
+          setSpinnerSave(false);
+        }}
         navigation={navigation}
         takeAction={takeAction}
       />
       <WorningNotSelectedModal
         isVisible={isModalVisible2}
-        onClose={() => setModalVisible2(!isModalVisible2)}
+        onClose={() => {
+          setModalVisible2(false);
+          setSpinnerSave(false); // Ensure spinnerSave is set to false when the modal is closed
+        }}
         navigation={navigation}
       />
       <WorkflowIsOnWorkOrderModal
         isVisible={workflowIsOnWorkOrderModalVisible}
-        onClose={() => setWorkflowIsOnWorkOrderModalVisible(false)}
+        onClose={() => {
+          setWorkflowIsOnWorkOrderModalVisible(false);
+          setSpinnerSave(false);
+        }}
         navigation={navigation}
         optinalSelected={optinalSelected}
         handleOptionSelect={handleOptionSelect}
@@ -1096,9 +1140,9 @@ const styles = StyleSheet.create({
   // addedDisplaySub: {height: '50%', backgroundColor: 'white'},
   addedDisplaySub: {backgroundColor: 'white'},
   addedDisplywf: {height: '65%', backgroundColor: 'white'},
-  labeltxt: isAttachContent => ({
+  labeltxt: (isAttachContent, fontSize) => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: 15,
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     letterSpacing: 0.5,
     color: isAttachContent ? '#C5C5C5' : Colors.Icon_black,
     // marginLeft: 5,

@@ -9,16 +9,22 @@ import {
   alignProps,
   FontWeight,
   UpdateAppModal,
+  IconSizes,
+  increaseFontSize,
+  FontsValues,
 } from '../../../utils/Values';
 import Strings from '../../../utils/Strings';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import {Varaitions} from '../../../utils/constants';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 const Field = ({field}) => {
+  const {fontSize, iconSize} = useFontSize();
   let orientation = HandleModeChange();
   if (!field.name) {
     return null;
   }
+
   return (
     <View style={styles.autoLayout}>
       {field?.value?.length > 0 && (
@@ -32,13 +38,15 @@ const Field = ({field}) => {
               )}
             </View>
             {/* { <Text style={EquipmentInfoStyles.required}>* </Text>} */}
-            <Text style={styles.subTitle} numberOfLines={3}>
+            <Text style={styles.subTitle(fontSize)} numberOfLines={3}>
               {field?.name}
             </Text>
           </View>
           <View style={styles.selfTextField}>
             <Text>: </Text>
-            <Text style={styles.keyFieldInput(orientation)} numberOfLines={2}>
+            <Text
+              style={styles.keyFieldInput(orientation, fontSize)}
+              numberOfLines={2}>
               {field?.value}
             </Text>
             {/* <TextInput
@@ -88,10 +96,10 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     // justifyContent: 'center',
   },
-  keyFieldInput: orientation => ({
+  keyFieldInput: (orientation, fontSize) => ({
     fontFamily: FontsFamily.SOFIAPRO,
     fontWeight: FontWeight.WEIGHT_500,
-    fontSize: 14,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.Icon_black,
     borderRadius: 5,
     // marginTop: 2,
@@ -102,11 +110,11 @@ const styles = StyleSheet.create({
     // height: 33,
     // textAlign: UpdateAppModal.LEFT,
   }),
-  subTitle: {
+  subTitle: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: 14,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.details,
-  },
+  }),
 });
 
 const EquipmentInfoStyles = StyleSheet.create({

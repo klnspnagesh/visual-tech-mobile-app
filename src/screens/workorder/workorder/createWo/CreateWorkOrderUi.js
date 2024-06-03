@@ -44,6 +44,7 @@ import {WoDetailsStyles} from '../../../workorderdetails/WoDetailsStyles';
 import WorkflowSaveLoader from '../../../workflow/WorkFlowModals/WorkflowSaveLoader';
 import {FontsFamily} from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
+import {IconSizes, increaseIconSize} from '../../../../utils/Values';
 
 const EMAIL_ICON = require('../../../../assets/Images/backArroweimg.png');
 const INFO_ICON = require('../../../../assets/Images/detailsImg.png');
@@ -52,7 +53,7 @@ const CONTACT_ICON = require('../../../../assets/Images/contactsimg.png');
 const ADD_MAIN = require('../../../../assets/Images/Addimg.png');
 
 const CreateWorkOrderUi = ({route, navigation}) => {
-  const {fontSize} = useFontSize();
+  const {fontSize, iconSize} = useFontSize();
   const [InfoViewExpanded, setInfoViewExpanded] = React.useState(true);
   const [ContactsViewExpanded, setContactsViewExpanded] = React.useState(true);
   const [AddFieldsExpanded, setAddFieldsExpanded] = React.useState(true);
@@ -596,7 +597,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
             <View style={CreateWoUiStyles.emailIcon}>
               <Image
                 source={EMAIL_ICON}
-                style={{height: 25, width: 25, marginTop: 2}}
+                style={{
+                  height: increaseIconSize(IconSizes.LARGE, iconSize),
+                  width: increaseIconSize(IconSizes.LARGE, iconSize),
+                }}
               />
             </View>
           </TouchableOpacity>
@@ -617,7 +621,11 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                 onPress={() => {
                   ValidationsFun();
                 }}>
-                <Icon name={'save'} size={20} color={'black'} />
+                <Icon
+                  name={'save'}
+                  size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                  color={'black'}
+                />
               </TouchableOpacity>
             ) : (
               <WorkflowSaveLoader />
@@ -648,7 +656,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                             <View>
                               <Image
                                 source={INFO_ICON}
-                                style={CreateWoUiStyles.infoImg}
+                                style={CreateWoUiStyles.infoImg(iconSize)}
                               />
                             </View>
                             <Text style={CreateWoUiStyles.InfoText(fontSize)}>
@@ -684,7 +692,9 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                   <View style={CreateWoUiStyles.textinputIcon}>
                                     <TextInput
                                       style={[
-                                        CreateWoUiStyles.custEquipNbrInput,
+                                        CreateWoUiStyles.custEquipNbrInput(
+                                          fontSize,
+                                        ),
                                       ]}
                                       editable={false}
                                       placeholder={
@@ -696,7 +706,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                       style={CreateWoUiStyles.edgeiconStyle}>
                                       <Icon
                                         name={'person'}
-                                        size={15}
+                                        size={increaseIconSize(
+                                          IconSizes.LITTLESMALL,
+                                          iconSize,
+                                        )}
                                         color={'black'}
                                         style={{}}
                                       />
@@ -722,7 +735,11 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                 )}>
                                 <View style={CreateWoUiStyles.textinputIcon}>
                                   <TextInput
-                                    style={[CreateWoUiStyles.custEquipNbrInput]}
+                                    style={[
+                                      CreateWoUiStyles.custEquipNbrInput(
+                                        fontSize,
+                                      ),
+                                    ]}
                                     multiline={true}
                                     placeholder={
                                       createworkorderUI_keys.Name_Placeholder
@@ -760,20 +777,27 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                 )}>
                                 <View style={CreateWoUiStyles.textinputIcon}>
                                   <TextInput
-                                    style={[CreateWoUiStyles.custEquipNbrInput]}
+                                    style={[
+                                      CreateWoUiStyles.custEquipNbrInput(
+                                        fontSize,
+                                      ),
+                                    ]}
                                     placeholder={
                                       createworkorderUI_keys.Address_Placeholder
                                     }
+                                    editable={false}
                                     value={String(workOrderData.address)}
                                   />
-                                  <TouchableOpacity
-                                    style={CreateWoUiStyles.edgeiconStyle}>
+                                  <View style={CreateWoUiStyles.edgeiconStyle}>
                                     <Icon
                                       name={'location'}
-                                      size={15}
+                                      size={increaseIconSize(
+                                        IconSizes.LITTLESMALL,
+                                        iconSize,
+                                      )}
                                       color={'gray'}
                                     />
-                                  </TouchableOpacity>
+                                  </View>
                                 </View>
                               </View>
                             </View>
@@ -799,7 +823,9 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                   <View style={CreateWoUiStyles.textinputIcon}>
                                     <TextInput
                                       style={[
-                                        CreateWoUiStyles.custEquipNbrInput,
+                                        CreateWoUiStyles.custEquipNbrInput(
+                                          fontSize,
+                                        ),
                                       ]}
                                       editable={false}
                                       placeholder={
@@ -811,7 +837,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                       style={CreateWoUiStyles.edgeiconStyle}>
                                       <Icon
                                         name={'calendar'}
-                                        size={15}
+                                        size={increaseIconSize(
+                                          IconSizes.LITTLESMALL,
+                                          iconSize,
+                                        )}
                                         color={'gray'}
                                       />
                                     </View>
@@ -842,7 +871,9 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                   <View style={CreateWoUiStyles.textinputIcon}>
                                     <TextInput
                                       style={[
-                                        CreateWoUiStyles.custEquipNbrInput,
+                                        CreateWoUiStyles.custEquipNbrInput(
+                                          fontSize,
+                                        ),
                                       ]}
                                       editable={false}
                                       placeholder={
@@ -854,7 +885,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                       style={CreateWoUiStyles.edgeiconStyle}>
                                       <Icon
                                         name={'time'}
-                                        size={15}
+                                        size={increaseIconSize(
+                                          IconSizes.LITTLESMALL,
+                                          iconSize,
+                                        )}
                                         color={'gray'}
                                       />
                                     </View>
@@ -878,15 +912,12 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                 style={EquipmentInfoStyles.dropdown(
                                   validationErrors.type_Err,
                                 )}
-                                placeholderStyle={
-                                  CreateWoUiStyles.placeholderStyle
-                                }
-                                selectedTextStyle={
-                                  CreateWoUiStyles.selectedTextStyle
-                                }
-                                inputSearchStyle={
-                                  CreateWoUiStyles.inputSearchStyle
-                                }
+                                placeholderStyle={CreateWoUiStyles.placeholderStyle(
+                                  fontSize,
+                                )}
+                                selectedTextStyle={CreateWoUiStyles.selectedTextStyle(
+                                  fontSize,
+                                )}
                                 labelField={'field_setup'}
                                 valueField={'id'}
                                 iconStyle={CreateWoUiStyles.iconStyle}
@@ -931,18 +962,11 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                 )}>
                                 <View style={CreateWoUiStyles.textinputIcon}>
                                   <TextInput
-                                    style={{
-                                      flex: 1,
-                                      fontSize: 14,
-                                      fontFamily: FontsFamily.SOFIAPRO,
-                                      letterSpacing: 0.5,
-                                      height: Math.max(
-                                        40,
-                                        inputHeights['0000'] || 40,
+                                    style={[
+                                      CreateWoUiStyles.custEquipNbrInput(
+                                        fontSize,
                                       ),
-                                      color: Colors.black,
-                                      paddingVertical: 0,
-                                    }}
+                                    ]}
                                     multiline={true}
                                     placeholder={
                                       createworkorderUI_keys.Description_Placeholder
@@ -989,7 +1013,11 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                   <TextInput
                                     multiline={true}
                                     maxLength={20}
-                                    style={[CreateWoUiStyles.custEquipNbrInput]}
+                                    style={[
+                                      CreateWoUiStyles.custEquipNbrInput(
+                                        fontSize,
+                                      ),
+                                    ]}
                                     placeholder={
                                       createworkorderUI_keys.Reason_Placeholder
                                     }
@@ -1038,7 +1066,9 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                     <TextInput
                                       editable={false}
                                       style={[
-                                        CreateWoUiStyles.custEquipNbrInput,
+                                        CreateWoUiStyles.custEquipNbrInput(
+                                          fontSize,
+                                        ),
                                       ]}
                                       placeholder={
                                         createworkorderUI_keys.Technician_Placeholder
@@ -1049,7 +1079,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                       style={CreateWoUiStyles.edgeiconStyle}>
                                       <Icon
                                         name={'person'}
-                                        size={15}
+                                        size={increaseIconSize(
+                                          IconSizes.LITTLESMALL,
+                                          iconSize,
+                                        )}
                                         color={'black'}
                                       />
                                     </View>
@@ -1071,7 +1104,16 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                               <View style={CreateWoUiStyles.contactSymb}>
                                 <Image
                                   source={CONTACT_ICON}
-                                  style={{height: 25, width: 25}}
+                                  style={{
+                                    height: increaseIconSize(
+                                      IconSizes.LARGE,
+                                      iconSize,
+                                    ),
+                                    width: increaseIconSize(
+                                      IconSizes.LARGE,
+                                      iconSize,
+                                    ),
+                                  }}
                                 />
 
                                 <Text
@@ -1098,7 +1140,16 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                     }}>
                                     <Image
                                       source={ADD_MAIN}
-                                      style={{height: 17, width: 17}}
+                                      style={{
+                                        height: increaseIconSize(
+                                          IconSizes.VERYSMALL,
+                                          iconSize,
+                                        ),
+                                        width: increaseIconSize(
+                                          IconSizes.VERYSMALL,
+                                          iconSize,
+                                        ),
+                                      }}
                                     />
                                   </TouchableOpacity>
                                 </View>
@@ -1144,9 +1195,9 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                               style={CreateWoUiStyles.iconImg}>
                                               <Image
                                                 source={require('../../../../assets/Images/ChatUser.png')}
-                                                style={
-                                                  WoDetailsStyles.contactImgView
-                                                }
+                                                style={WoDetailsStyles.contactUserImg(
+                                                  iconSize,
+                                                )}
                                               />
                                             </View>
                                           </TouchableOpacity>
@@ -1181,12 +1232,16 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                           <Image
                                             resizeMode="contain"
                                             source={require('../../../../assets/Images/Callimg.png')}
-                                            style={CreateWoUiStyles.callImg}
+                                            style={CreateWoUiStyles.callImg(
+                                              iconSize,
+                                            )}
                                           />
                                           <Image
                                             resizeMode="contain"
                                             source={require('../../../../assets/Images/Chatbubbleimg.png')}
-                                            style={CreateWoUiStyles.chatIcon}
+                                            style={CreateWoUiStyles.chatIcon(
+                                              iconSize,
+                                            )}
                                           />
                                         </View>
                                       </View>
@@ -1256,7 +1311,9 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                           multiline={true}
                                           maxLength={50}
                                           style={[
-                                            CreateWoUiStyles.custEquipNbrInput,
+                                            CreateWoUiStyles.custEquipNbrInput(
+                                              fontSize,
+                                            ),
                                           ]}
                                           placeholder={
                                             item.control_type === 'numeric'

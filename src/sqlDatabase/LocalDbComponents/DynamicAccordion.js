@@ -24,6 +24,8 @@ import {
   FontsFamily,
   FontsValues,
   IconSizes,
+  increaseFontSize,
+  increaseIconSize,
   paddingValues,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
@@ -35,8 +37,10 @@ import WorkFlowStepChoiceTables from './TansactionLogTables/WorkFlowStepChoiceTa
 import SponsorTables from './TansactionLogTables/SponsorTables';
 import WorkflowStepTables from './TansactionLogTables/WorkflowStepTables';
 import ContactTables from './TansactionLogTables/ContactTables';
+import {useFontSize} from '../../components/FontSizeContext';
 
 const DynamicAccordion = ({allTablesData}) => {
+  const {fontSize, iconSize} = useFontSize();
   const accordionData = [
     {
       id: 1,
@@ -85,7 +89,7 @@ const DynamicAccordion = ({allTablesData}) => {
       id: 9,
       title: 'Work Order Step',
       component: WorkOrderStepTables,
-      content: allTablesData.work_order_step,
+      content: allTablesData.work_order_workflow_step,
     },
     {
       id: 10,
@@ -141,14 +145,16 @@ const DynamicAccordion = ({allTablesData}) => {
                   styles.contactView,
                 ]}>
                 <View style={styles.collpaseHedView}>
-                  <Text style={styles.headerTextStyle}>{item.title}</Text>
+                  <Text style={styles.headerTextStyle(fontSize)}>
+                    {item.title}
+                  </Text>
                   <Icon
                     name={
                       expandedId !== item.id
                         ? 'chevron-down-outline'
                         : 'chevron-up-outline'
                     }
-                    size={IconSizes.SMALL}
+                    size={increaseIconSize(IconSizes.SMALL, iconSize)}
                     color={Colors.shadow}
                     style={{marginLeft: 3}}
                   />
@@ -174,14 +180,14 @@ const styles = StyleSheet.create({
   },
   container: {flex: 1, padding: 5},
   collapseHeaderView: {marginTop: 5, justifyContent: 'center'},
-  headerTextStyle: {
+  headerTextStyle: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.LARGEMEDIUM,
+    fontSize: increaseFontSize(FontsValues.LARGEMEDIUM, fontSize),
     textDecorationLine: 'underline',
     color: Colors.blue7,
     paddingLeft: paddingValues.PADDING_5,
     marginTop: 1,
-  },
+  }),
 });
 
 export default DynamicAccordion;

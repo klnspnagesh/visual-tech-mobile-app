@@ -14,9 +14,10 @@ import {
   ModalProperties,
 } from '../../../../utils/constants';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {IconSizes} from '../../../../utils/Values';
+import {IconSizes, increaseIconSize} from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
-import { HandleModeChange } from '../../../../utils/OrientationChange';
+import {HandleModeChange} from '../../../../utils/OrientationChange';
+import {useFontSize} from '../../../../components/FontSizeContext';
 let statusArr = [];
 const FilterImg = '../../../../assets/Images/Status.png';
 
@@ -25,6 +26,7 @@ const CommunicationStatusModal = ({
   closeModal,
   handleWOListByStatus,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
   const [isTodo, setIsTodo] = React.useState(false);
   const [isInProgress, setIsInProgress] = React.useState(false);
   const [isHold, setHold] = React.useState(false);
@@ -92,23 +94,32 @@ const CommunicationStatusModal = ({
           onPress={closeModal}>
           <View style={CommunicationStatusModalStyle.mainView}>
             <TouchableWithoutFeedback>
-              <View style={CommunicationStatusModalStyle.modalView(orientation)}>
+              <View
+                style={CommunicationStatusModalStyle.modalView(orientation)}>
                 <View style={CommunicationStatusModalStyle.modalParent}>
                   <TouchableOpacity onPress={closeModal}>
                     <View style={CommunicationStatusModalStyle.statusView}>
-                      <Text style={CommunicationStatusModalStyle.statusText}>
+                      <Text
+                        style={CommunicationStatusModalStyle.statusText(
+                          fontSize,
+                        )}>
                         {ComStatus.CANCEL}
                       </Text>
                       <Image
                         source={require(FilterImg)}
-                        style={CommunicationStatusModalStyle.filterIcon}
+                        style={CommunicationStatusModalStyle.filterIcon(
+                          iconSize,
+                        )}
                       />
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity
                     onPress={() => statusSelectFun(ComStatus.READ)}>
                     <View style={CommunicationStatusModalStyle.statusView}>
-                      <Text style={CommunicationStatusModalStyle.statusText}>
+                      <Text
+                        style={CommunicationStatusModalStyle.statusText(
+                          fontSize,
+                        )}>
                         {ComStatus.READ}
                       </Text>
                       <Icon
@@ -117,7 +128,7 @@ const CommunicationStatusModal = ({
                             ? Com_Status_Modal_Values.ellipse_outline_Icon
                             : Com_Status_Modal_Values.ellipse_Icon
                         }
-                        size={IconSizes.SMALL}
+                        size={increaseIconSize(IconSizes.SMALL, iconSize)}
                         color={Colors.grey35}
                         style={CommunicationStatusModalStyle.statusIcon}
                       />
@@ -126,7 +137,10 @@ const CommunicationStatusModal = ({
                   <TouchableOpacity
                     onPress={() => statusSelectFun(ComStatus.UNREAD)}>
                     <View style={CommunicationStatusModalStyle.statusView}>
-                      <Text style={CommunicationStatusModalStyle.statusText}>
+                      <Text
+                        style={CommunicationStatusModalStyle.statusText(
+                          fontSize,
+                        )}>
                         {ComStatus.UNREAD}
                       </Text>
                       <Icon
@@ -135,7 +149,7 @@ const CommunicationStatusModal = ({
                             ? Com_Status_Modal_Values.ellipse_outline_Icon
                             : Com_Status_Modal_Values.ellipse_Icon
                         }
-                        size={IconSizes.SMALL}
+                        size={increaseIconSize(IconSizes.SMALL, iconSize)}
                         color={Colors.grey35}
                         style={CommunicationStatusModalStyle.statusIcon}
                       />
@@ -144,7 +158,10 @@ const CommunicationStatusModal = ({
                   <TouchableOpacity
                     onPress={() => statusSelectFun(ComStatus.VOICEMAILS)}>
                     <View style={CommunicationStatusModalStyle.statusView}>
-                      <Text style={CommunicationStatusModalStyle.statusText}>
+                      <Text
+                        style={CommunicationStatusModalStyle.statusText(
+                          fontSize,
+                        )}>
                         {ComStatus.VOICEMAILS}
                       </Text>
                       <Icon
@@ -153,7 +170,7 @@ const CommunicationStatusModal = ({
                             ? Com_Status_Modal_Values.ellipse_outline_Icon
                             : Com_Status_Modal_Values.ellipse_Icon
                         }
-                        size={IconSizes.SMALL}
+                        size={increaseIconSize(IconSizes.SMALL, iconSize)}
                         color={Colors.grey35}
                         style={CommunicationStatusModalStyle.statusIcon}
                       />
@@ -162,7 +179,10 @@ const CommunicationStatusModal = ({
                   <TouchableOpacity
                     onPress={() => statusSelectFun(ComStatus.MISSEDCALLS)}>
                     <View style={CommunicationStatusModalStyle.statusView}>
-                      <Text style={CommunicationStatusModalStyle.statusText}>
+                      <Text
+                        style={CommunicationStatusModalStyle.statusText(
+                          fontSize,
+                        )}>
                         {ComStatus.MISSEDCALLS}
                       </Text>
                       <Icon
@@ -171,7 +191,7 @@ const CommunicationStatusModal = ({
                             ? Com_Status_Modal_Values.ellipse_outline_Icon
                             : Com_Status_Modal_Values.ellipse_Icon
                         }
-                        size={IconSizes.SMALL}
+                        size={increaseIconSize(IconSizes.SMALL, iconSize)}
                         color={Colors.grey35}
                         style={CommunicationStatusModalStyle.statusIcon}
                       />

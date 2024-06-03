@@ -1,5 +1,4 @@
 import React from 'react';
-
 import {
   SafeAreaView,
   View,
@@ -16,6 +15,8 @@ import {
   JustifyContentProps,
   FontWeight,
   IconSizes,
+  increaseFontSize,
+  increaseIconSize,
 } from '../../utils/Values';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -32,6 +33,7 @@ import {Dimensions} from 'react-native';
 import {WoDetailsStyles} from '../../screens/workorderdetails/WoDetailsStyles';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import db from '../../sqlDatabase/SqliteMainDb';
+import {useFontSize} from '../FontSizeContext';
 
 const FilterMain = '../../assets/Images/FilterIcon.png';
 const BackArrow = '../../assets/Images/backArroweimg.png';
@@ -40,7 +42,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   const [customerTotalData, setcustomerTotalData] = React.useState([]);
 
   let orientation = HandleModeChange();
-
+  const {fontSize, iconSize} = useFontSize();
   const handleIconPress = () => {
     SubNavigation({
       to: 'CustomerEditScreen',
@@ -90,7 +92,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
 
             <Image
               source={require(BackArrow)}
-              style={{height: 24, width: 24}}
+              style={styles.backbutton(iconSize)}
             />
           </TouchableOpacity>
           {customerTotalData?.map(item => (
@@ -109,10 +111,10 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                 }}>
                 <TouchableOpacity>
                   <View style={{flexDirection: 'row'}}>
-                    <Text numberOfLines={1} style={styles.title1}>
+                    <Text numberOfLines={1} style={styles.title1(fontSize)}>
                       {item.name}
                     </Text>
-                    <Text numberOfLines={1} style={styles.title2}>
+                    <Text numberOfLines={1} style={styles.title2(fontSize)}>
                       {' '}
                       ({item.customer_id})
                     </Text>
@@ -128,7 +130,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                     <TouchableOpacity onPress={handleIconPress}>
                       <Icon
                         name={'pencil'}
-                        size={IconSizes.VERYSMALL}
+                        size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
                         color={Colors.shadow}
                         style={{height: 24, width: 24}}
                       />
@@ -154,18 +156,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
             )}
           </View> */}
         </View>
-        {/* <View style={styles.bottomView}>
-          <View style={styles.flexDir}>
-            <Text style={styles.subText}>
-              Work Order # {route?.params?.sono}
-            </Text>
-          </View>
-        </View> */}
-
         <View style={styles.borderLine(orientation)} />
-        {/* <View
-          style={[styles.line, {borderBottomColor: Colors.searchbgColor}]}
-        /> */}
       </View>
     </SafeAreaView>
   );
@@ -176,12 +167,6 @@ const styles = StyleSheet.create({
   line: {
     borderBottomWidth: 2,
     width: WINDOWWIDTH,
-  },
-  subText: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontWeight: FontWeight.WEIGHT_300,
-    color: Colors.black3,
-    fontSize: 16,
   },
   flexDir: {flexDirection: FlexProps.DIRECTIONROW},
   bottomView: {
@@ -197,19 +182,18 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
   },
-  title2: {
+  title2: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: 12,
-    // letterSpacing: 0.5,
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     justifyContent: JustifyContentProps.CONTENTCENTER,
     marginTop: 1,
-  },
-  title1: {
+  }),
+  title1: fontSize => ({
     color: Colors.black3,
-    fontSize: FontsValues.MEDIUM,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.4,
-  },
+  }),
   subView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
@@ -226,4 +210,12 @@ const styles = StyleSheet.create({
     marginVertical: 5,
   }),
   mainView: {marginTop: 45},
+  pencilIconView: iconSize => ({
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+  }),
+  backbutton: iconSize => ({
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+  }),
 });

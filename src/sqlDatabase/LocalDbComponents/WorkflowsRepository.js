@@ -184,7 +184,7 @@ export const getNoteCountBasedOnWorkOrderWorkflowId =
       const count = await new Promise((resolve, reject) => {
         db.transaction(tx => {
           tx.executeSql(
-            'SELECT COUNT(*) AS count FROM note AS att INNER JOIN work_order_step AS step ON att.reference_id = step.work_order_step_id WHERE att.reference_type = ? AND step.work_order_workflow_id = ?',
+            'SELECT COUNT(*) AS count FROM note AS att INNER JOIN work_order_workflow_step AS step ON att.reference_id = step.work_order_workflow_step_id WHERE att.reference_type = ? AND step.work_order_workflow_id = ?',
             [notesTagsTypes.work_order_step, work_order_workflow_id],
             (_, resultSet) => resolve(resultSet.rows.item(0).count),
 
@@ -205,7 +205,7 @@ export const getAttachmentsCountBasedOnWorkOrderWorkflowId =
       const count = await new Promise((resolve, reject) => {
         db.transaction(tx => {
           tx.executeSql(
-            'SELECT COUNT(*) AS count FROM attachment AS att INNER JOIN work_order_step AS step ON att.reference_id = step.work_order_step_id WHERE att.reference_type = ? AND step.work_order_workflow_id = ?',
+            'SELECT COUNT(*) AS count FROM attachment AS att INNER JOIN work_order_workflow_step AS step ON att.reference_id = step.work_order_workflow_step_id WHERE att.reference_type = ? AND step.work_order_workflow_id = ?',
             [notesTagsTypes.work_order_step, work_order_workflow_id],
             (_, resultSet) => resolve(resultSet.rows.item(0).count),
 
@@ -226,7 +226,7 @@ export const getWorkOrderStepsBasedOnWorkflowId =
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT step_complete FROM work_order_step WHERE workorder_workflow_id = ?',
+          'SELECT step_complete FROM work_order_workflow_step WHERE workorder_workflow_id = ?',
           [work_order_workflow_id],
           (_, resultSet) => {
             const workOrderSteps = resultSet.rows.raw();
@@ -251,7 +251,7 @@ export const updateAllStepCompleteAsOne = async work_order_workflow_id => {
     db.transaction(
       tx => {
         tx.executeSql(
-          'UPDATE work_order_step SET step_complete = 1 WHERE work_order_workflow_id = ?',
+          'UPDATE work_order_workflow_step SET step_complete = 1 WHERE work_order_workflow_id = ?',
           [work_order_workflow_id],
           (_, resultSet) => {
             resolve(resultSet.rowsAffected > 0);
@@ -270,7 +270,7 @@ export const getWorkOrderStepsBasedOnWorkflowId2 =
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM work_order_step WHERE work_order_workflow_id = ?',
+          'SELECT * FROM work_order_workflow_step WHERE work_order_workflow_id = ?',
           [work_order_workflow_id],
           (_, resultSet) => {
             const workOrderSteps = resultSet.rows.raw();
@@ -290,9 +290,9 @@ export const updateStepComplete = async (work_order_step_id, flag) => {
     db.transaction(
       tx => {
         tx.executeSql(
-          `UPDATE work_order_step SET step_complete = ${
+          `UPDATE work_order_workflow_step SET step_complete = ${
             flag ? 0 : 1
-          } WHERE work_order_step_id = ?`,
+          } WHERE work_order_workflow_step_id = ?`,
           [work_order_step_id],
           (_, resultSet) => {
             resolve(resultSet.rowsAffected > 0);
@@ -311,7 +311,7 @@ export const getAllWorkOrderSteps = async work_order_workflow_id => {
     db.transaction(tx => {
       tx.executeSql(
         // Updated SQL query to retrieve all columns from 'work_order_step' table
-        'SELECT * FROM work_order_step',
+        'SELECT * FROM work_order_workflow_step',
         [],
         (_, resultSet) => {
           // Extracting raw data from the result set
@@ -335,14 +335,14 @@ export const insertAndStepForWorkflow = async (
       tx => {
         tx.executeSql(
           `
-    INSERT INTO work_order_step 
-    (work_order_step_id, work_order_id, step_id, content_note, attachment_id_list, created_by, modified_by, created_date, modified_date, sponsor_id,work_order_workflow_id, choice_result, step_complete,line_number)
+    INSERT INTO work_order_workflow_step 
+    (work_order_workflow_step_id, work_order_id, workflow_step_id, content_note, attachment_id_list, created_by, modified_by, created_date, modified_date, sponsor_id,work_order_workflow_id, choice_result, step_complete,line_number)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)
 `,
           [
             workflow.work_order_step_id,
             workflow.work_order_id,
-            workflow.step_id,
+            workflow.workflow_step_id,
             '',
             workflow.step_attachments,
             user,
@@ -379,7 +379,7 @@ export const getRequiredCompletedWorkflowStepsCount = (
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {
       tx.executeSql(
-        'SELECT COUNT(*) AS count FROM work_order_step wostep INNER JOIN workflow_step step ON wostep.step_id = step.step_id INNER JOIN work_order_workflow woflow ON woflow.work_order_workflow_id=wostep.work_order_workflow_id WHERE  wostep.work_order_id=? AND wostep.step_complete=? AND step.step_required=?',
+        'SELECT COUNT(*) AS count FROM work_order_workflow_step wostep INNER JOIN workflow_step step ON wostep.workflow_step_id = step.workflow_step_id INNER JOIN work_order_workflow woflow ON woflow.work_order_workflow_id=wostep.work_order_workflow_id WHERE  wostep.work_order_id=? AND wostep.step_complete=? AND step.step_required=?',
         [sono, step_complete, step_required], // Assuming 0 represents incomplete step
         (_tx, RES) => {
           const count = RES.rows.item(0).count;
@@ -403,7 +403,7 @@ export const getRequiredNonCompletedWorkflowStepsCount = (
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {
       tx.executeSql(
-        'SELECT COUNT(*) as count FROM work_order_step wostep inner join workflow_step step on wostep.step_id = step.step_id WHERE wostep.work_order_id=? AND wostep.work_order_workflow_id=? and wostep.step_complete=? and step.step_required=?',
+        'SELECT COUNT(*) as count FROM work_order_workflow_step wostep inner join workflow_step step on wostep.workflow_step_id = step.workflow_step_id WHERE wostep.work_order_id=? AND wostep.work_order_workflow_id=? and wostep.step_complete=? and step.step_required=?',
         [sono, work_order_workflow_id, stepChoice, steprequired],
         async (_tx, RES) => {
           const count = RES.rows.item(0).count;
@@ -434,7 +434,7 @@ export const getRequiredNonCompletedWorkflowSteps = (
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {
       tx.executeSql(
-        'SELECT wostep.*, step.* FROM work_order_step wostep INNER JOIN workflow_step step ON wostep.step_id = step.step_id WHERE wostep.work_order_id=? AND wostep.work_order_workflow_id=? AND wostep.step_complete=? AND step.step_required=?',
+        'SELECT wostep.*, step.* FROM work_order_workflow_step wostep INNER JOIN workflow_step step ON wostep.workflow_step_id = step.workflow_step_id WHERE wostep.work_order_id=? AND wostep.work_order_workflow_id=? AND wostep.step_complete=? AND step.step_required=?',
         [sono, work_order_workflow_id, stepChoice, steprequired],
         (_tx, RES) => {
           const records = [];
@@ -543,7 +543,7 @@ const getCount = async (workOrderId, stepComplete) => {
   return await new Promise((resolve, reject) => {
     db.transaction(tx => {
       let sqlQuery =
-        'SELECT COUNT(*) AS count FROM work_order_step WHERE work_order_id = ?';
+        'SELECT COUNT(*) AS count FROM work_order_workflow_step WHERE work_order_id = ?';
       let params = [workOrderId];
 
       // If stepComplete is true, add the condition to count only completed steps
@@ -575,7 +575,7 @@ export const deleteAttachmentsBasedOnWorkOrderWorkflowId = async (
     const affectedRows = await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'DELETE FROM attachment WHERE reference_id IN (SELECT work_order_step_id FROM work_order_step WHERE work_order_workflow_id = ?) AND reference_type = ?',
+          'DELETE FROM attachment WHERE reference_id IN (SELECT work_order_workflow_step_id FROM work_order_workflow_step WHERE work_order_workflow_id = ?) AND reference_type = ?',
           [work_order_workflow_id, reference_type],
           (_, resultSet) => resolve(resultSet.rowsAffected),
           (_, error) => reject(error),
@@ -597,7 +597,7 @@ export const deleteNotesBasedOnWorkOrderWorkflowId = async (
     const affectedRows = await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'DELETE FROM note WHERE reference_id IN (SELECT work_order_step_id FROM work_order_step WHERE work_order_workflow_id = ?) AND reference_type = ?',
+          'DELETE FROM note WHERE reference_id IN (SELECT work_order_workflow_step_id FROM work_order_workflow_step WHERE work_order_workflow_id = ?) AND reference_type = ?',
           [work_order_workflow_id, reference_type],
           (_, resultSet) => resolve(resultSet.rowsAffected),
           (_, error) => reject(error),
@@ -617,7 +617,7 @@ export const deleteWorkOrderStepsBasedOnWorkOrderWorkflowId =
       const affectedRows = await new Promise((resolve, reject) => {
         db.transaction(tx => {
           tx.executeSql(
-            'DELETE FROM work_order_step WHERE work_order_workflow_id = ?',
+            'DELETE FROM work_order_workflow_step WHERE work_order_workflow_id = ?',
             [work_order_workflow_id],
             (_, resultSet) => resolve(resultSet.rowsAffected),
             (_, error) => reject(error),

@@ -8,14 +8,27 @@ import {
   ScrollView,
 } from 'react-native';
 import Colors from '../../utils/Colors';
-import {FlexProps, FontsFamily, FontsValues, LettersSpacing, alignProps,JustifyContentProps,MMDDYYYY, ModalPositions} from '../../utils/Values';
+import {
+  FlexProps,
+  FontsFamily,
+  FontsValues,
+  LettersSpacing,
+  alignProps,
+  JustifyContentProps,
+  MMDDYYYY,
+  ModalPositions,
+  increaseFontSize,
+  increaseIconSize,
+  IconSizes,
+} from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import CustomText from '../../components/atoms/CustomText';
 import moment from 'moment';
-
-
+import {useFontSize} from '../../components/FontSizeContext';
 
 const NotesHistoryModal = ({handleNotesHistoryModal, handleModal, params}) => {
+  const {fontSize, iconSize} = useFontSize();
+
   return (
     <Modal
       animationType={ModalPositions.FADE}
@@ -29,31 +42,31 @@ const NotesHistoryModal = ({handleNotesHistoryModal, handleModal, params}) => {
               <View style={styles.modalContent}>
                 <View style={styles.close}>
                   <CustomText
-                    txtStyle={styles.headertext}
+                    txtStyle={styles.headertext(fontSize)}
                     text={Strings.NOTEHISTORY}
                   />
                   <TouchableOpacity onPress={handleNotesHistoryModal}>
                     <Image
                       source={require('../../assets/Images/close.png')}
-                      style={styles.img}
+                      style={styles.img(iconSize)}
                     />
                   </TouchableOpacity>
                 </View>
 
                 <View style={styles.bothViews}>
                   <CustomText
-                    txtStyle={styles.headertext}
+                    txtStyle={styles.headertext(fontSize)}
                     text={params.owner}
                   />
                   <CustomText
-                    txtStyle={styles.headertext}
+                    txtStyle={styles.headertext(fontSize)}
                     text={moment(params.date_created).format(MMDDYYYY)}
                   />
                 </View>
 
                 <ScrollView style={styles.contentScrollView}>
                   <CustomText
-                    txtStyle={styles.contentheadertext}
+                    txtStyle={styles.contentheadertext(fontSize)}
                     text={params.content}
                   />
                 </ScrollView>
@@ -73,28 +86,28 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.modalbgColor,
   },
-  headertext: {
-    fontSize: FontsValues.SEMIMEDIUM,
+  headertext: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     letterSpacing: LettersSpacing.EMSMALLWide,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
     paddingTop: 5,
     paddingHorizontal: 10,
-  },
-  contentheadertext: {
-    fontSize: FontsValues.SMALL,
+  }),
+  contentheadertext: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: LettersSpacing.EMSMALLWide,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     color: Colors.black3,
     paddingTop: 5,
     paddingHorizontal: 10,
-  },
-  img: {
-    height: 20,
-    width: 20,
+  }),
+  img: iconSize => ({
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
     marginTop: 10,
     marginRight: 20,
-  },
+  }),
   close: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,

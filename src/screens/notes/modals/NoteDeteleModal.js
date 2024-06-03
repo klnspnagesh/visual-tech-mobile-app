@@ -15,8 +15,11 @@ import {WorkFlowModalStyles} from '../../workflow/WorkFlowModals/WorkFlowModalSt
 import CustomButton from '../../../components/atoms/CustomButton';
 import {ModalPositions} from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 const NoteDeleteModal = ({when, onClose, ...props}) => {
+  const {fontSize, iconSize} = useFontSize();
+
   const deleteNote = async noteId => {
     let res = await deleteNoteAsync(noteId);
     props?.navBack && props?.navigation.goBack();
@@ -82,14 +85,14 @@ const NoteDeleteModal = ({when, onClose, ...props}) => {
           <TouchableWithoutFeedback style={WorkFlowModalStyles.pswdmodalView}>
             <View style={WorkFlowModalStyles.DelTAGmodalView}>
               <View style={WorkFlowModalStyles.completeWoView}>
-                <Text style={WorkFlowModalStyles.deletetagTxt}>
+                <Text style={WorkFlowModalStyles.deletetagTxt(fontSize)}>
                   {Strings.DELETEDESC}
                 </Text>
                 <View>
-                  <Text style={WorkFlowModalStyles.deletetagname}>
+                  <Text style={WorkFlowModalStyles.deletetagname(fontSize)}>
                     <Text
                       numberOfLines={2}
-                      style={NoteDelete2Styles.custdescTxtStyle}>
+                      style={NoteDelete2Styles.custdescTxtStyle(fontSize)}>
                       {'    ' + props.content}
                     </Text>
                     <Text style={{color: Colors.red}}> ?</Text>
@@ -101,14 +104,14 @@ const NoteDeleteModal = ({when, onClose, ...props}) => {
                   <CustomButton
                     btnStyle={WorkFlowModalStyles.customButton2}
                     text={Strings.DELETION}
-                    textStyle={WorkFlowModalStyles.buttonText2}
+                    textStyle={WorkFlowModalStyles.buttonText2(fontSize)}
                     onClick={() => deleteNote(props.noteId)}
                     // onClick={DeleteTag}
                   />
                   <CustomButton
                     btnStyle={WorkFlowModalStyles.customButton}
                     text={Strings.CANCEL}
-                    textStyle={WorkFlowModalStyles.buttonText}
+                    textStyle={WorkFlowModalStyles.buttonText(fontSize)}
                     onClick={props.props}
                     // onClick={handleDeleteTagModal}
                   />

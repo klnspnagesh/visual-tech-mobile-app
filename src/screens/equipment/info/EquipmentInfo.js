@@ -155,12 +155,12 @@ const EquipmentInfo = ({route, navigation}) => {
                       <Text>{'  '}</Text>
                     )}
                   </View>
-                  {/* { <Text style={EquipmentInfoStyles.required}>* </Text>} */}
                   <Text
                     numberOfLines={2}
                     style={{
                       width: 100,
                       fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                      fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
                     }}>
                     {item?.name}
                   </Text>
@@ -172,15 +172,10 @@ const EquipmentInfo = ({route, navigation}) => {
                     style={{
                       width: '75%',
                       fontFamily: FontsFamily.SOFIAPRO,
+                      fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
                     }}>
                     {item?.value}
                   </Text>
-                  {/* <TextInput
-                  style={styles.keyFieldInput(orientation)}
-                  placeholder={Strings.PLACEHOLDER}
-                  placeholderTextColor={Colors.TXTINPT}
-                  value={field?.value}
-                /> */}
                 </View>
               </View>
             )}
@@ -335,12 +330,13 @@ const EquipmentInfo = ({route, navigation}) => {
                       setServiceId(sono);
                     }}>
                     <View style={WoDetailsStyles.DetailsRighttagView}>
-                      <Text style={WoDetailsStyles.DetailsRightTagTxt}>
+                      <Text
+                        style={WoDetailsStyles.DetailsRightTagTxt(fontSize)}>
                         Tag
                       </Text>
                       <Image
                         source={require('../../../assets/Images/addround.png')}
-                        style={WoDetailsStyles.DetailsAddImage}
+                        style={WoDetailsStyles.DetailsAddImage(iconSize)}
                       />
                     </View>
                   </TouchableOpacity>

@@ -82,6 +82,7 @@ const EquipementUI = ({
   const [AddfieldsExpanded, setAddfieldsExpanded] = React.useState(true);
   const [equipType, setEquipType] = useState({});
   const [manufactureID, setManfactureID] = useState({});
+  const [inputHeight, setInputHeight] = useState(36); // initial height
   const showDatePickerEW = () => {
     setDatePickerVisibilityEW(true);
   };
@@ -340,15 +341,15 @@ const EquipementUI = ({
                         highlightedFields,
                         equipementUI_keys.Equipment_Type,
                       )}
-                      placeholderStyle={styles.placeholderStyle}
-                      selectedTextStyle={styles.selectedTextStyle}
+                      placeholderStyle={styles.placeholderStyle(fontSize)}
+                      selectedTextStyle={styles.selectedTextStyle(fontSize)}
                       labelField={equipementUI_keys.EquipDropdownlabel}
                       valueField={equipementUI_keys.EquipDropdownvalue}
                       iconStyle={styles.iconStyle}
                       data={equipTypeArr}
                       value={equipType}
                       maxHeight={180}
-                      placeholder={'Select type'}
+                      placeholder={'Please select type'}
                       onChange={handleDropdownChange}
                       renderItem={renderItemPartNum}
                     />
@@ -412,8 +413,8 @@ const EquipementUI = ({
                         highlightedFields,
                         equipementUI_keys.Equipment_Manufacturer,
                       )}
-                      placeholderStyle={styles.placeholderStyle}
-                      selectedTextStyle={styles.selectedTextStyle}
+                      placeholderStyle={styles.placeholderStyle(fontSize)}
+                      selectedTextStyle={styles.selectedTextStyle(fontSize)}
                       iconStyle={styles.iconStyle}
                       data={manfArr}
                       maxHeight={180}
@@ -519,9 +520,16 @@ const EquipementUI = ({
                     )}>
                     <View style={EquipmentUiStyles.textinputIcon}>
                       <TextInput
-                        style={[EquipmentUiStyles.eqptIdView(fontSize)]}
+                        style={[
+                          EquipmentUiStyles.eqptIdView(fontSize),
+                          {height: inputHeight},
+                        ]}
                         placeholder={equipementUI_keys.Note_Placeholder}
                         value={equipNote}
+                        multiline={true}
+                        onContentSizeChange={e =>
+                          setInputHeight(e.nativeEvent.contentSize.height)
+                        }
                         onChangeText={text => {
                           const higlitField = highlightedFields.filter(
                             it => it !== equipementUI_keys.Note,
@@ -566,26 +574,22 @@ const EquipementUI = ({
 export default EquipementUI;
 
 const styles = StyleSheet.create({
-  placeholderStyle: {
-    fontSize: FontsValues.SMALL,
+  placeholderStyle: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    alignSelf: alignProps.SELFCENTER,
+    color: Colors.gray6,
+    letterSpacing: 0.5,
+    fontFamily: FontsFamily.SOFIAPRO,
+    paddingLeft: 10,
+  }),
+  selectedTextStyle: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     alignSelf: alignProps.SELFCENTER,
     color: Colors.black,
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPRO,
     paddingLeft: 10,
-  },
-  selectedTextStyle: {
-    fontSize: FontsValues.SMALL,
-    alignSelf: alignProps.SELFCENTER,
-    color: Colors.black,
-    letterSpacing: 0.5,
-    fontFamily: FontsFamily.SOFIAPRO,
-    paddingLeft: 10,
-  },
-  inputSearchStyle: {
-    height: 40,
-    fontSize: FontsValues.SEMIMEDIUM,
-  },
+  }),
   iconStyle: {
     width: 30,
     height: 30,

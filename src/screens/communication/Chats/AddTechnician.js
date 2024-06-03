@@ -40,8 +40,10 @@ import Colors from '../../../utils/Colors';
 import {Importance} from 'react-native-push-notification';
 import SelectedTechList from './TechnicianList/SelectedTechList';
 import {Client} from '@twilio/conversations';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 const AddTechnician = ({navigation, route}) => {
+  const {fontSize, iconSize} = useFontSize();
   const [search, setSearch] = useState('');
   const [chatId, setChatId] = useState('');
   const [techList, setTechList] = useState([]);
@@ -287,7 +289,7 @@ const AddTechnician = ({navigation, route}) => {
       <View style={AddTechnicianStyles.customTextView}>
         <CustomText
           text={AddTechnician_Values.Other_Mem_Organization}
-          txtStyle={AddTechnicianStyles.customTextStyle}
+          txtStyle={AddTechnicianStyles.customTextStyle(fontSize)}
         />
       </View>
       <Search

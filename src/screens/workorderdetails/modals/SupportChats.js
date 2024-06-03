@@ -13,7 +13,7 @@ import CommunicationTypeModal from '../../communication/modals/CommunicationType
 import CommunicationStatusModal from '../../communication/modals/CommunicationStatusModal/CommunicationStatusModal';
 import CommunicationList from '../../communication/CommunicationList/CommunicationList';
 import {Client} from '@twilio/conversations';
-import { getUserFromStorageAsync } from '../../../services/LocalStorage';
+import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import moment from 'moment';
 import CustomText from '../../../components/atoms/CustomText';
 import {
@@ -36,6 +36,7 @@ import {
 import {readMailsFromCust} from '../../../services/AuthService';
 import ActionButton from 'react-native-action-button';
 import {SubNavigation} from '../../../navigation/SubNavigation';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 const CHAT_ICON = require('../../../assets/Images/FocussedChat.png');
 const EMAIL_ICON = require('../../../assets/Images/EmailIcon.png');
@@ -43,6 +44,7 @@ const CALL_ICON = require('../../../assets/Images/Call_FAB.png');
 const FAB_OPEN_ICON = require('../../../assets/Images/AddMain.png');
 
 const SupportChats = ({route, navigation}) => {
+  const {fontSize, iconSize} = useFontSize();
   const [search] = useState('');
   const [token, setToken] = useState('');
   const [loading, setLoading] = useState(false);
@@ -191,7 +193,7 @@ const SupportChats = ({route, navigation}) => {
 
   return (
     <SafeAreaView style={SupportChatsStyles.mainView}>
-      <View style={SupportChatsStyles.mrgTop}/>
+      <View style={SupportChatsStyles.mrgTop} />
       <Header
         IconWidth={IconSizes.SMALL}
         IconHeight={IconSizes.SMALL}
@@ -229,7 +231,7 @@ const SupportChats = ({route, navigation}) => {
             />
           ) : (
             <CustomText
-              txtStyle={SupportChatsStyles.noCovStyle}
+              txtStyle={SupportChatsStyles.noCovStyle(fontSize)}
               text={NO_CONVERSATIONS}
             />
           )}
@@ -246,12 +248,12 @@ const SupportChats = ({route, navigation}) => {
           !active ? (
             <Image
               source={FAB_OPEN_ICON}
-              style={SupportChatsStyles.actionButtonIcon}
+              style={SupportChatsStyles.actionButtonIcon(iconSize)}
             />
           ) : (
             <Image
               source={FAB_OPEN_ICON}
-              style={SupportChatsStyles.actionButtonIcon}
+              style={SupportChatsStyles.actionButtonIcon(iconSize)}
             />
           )
         }>
@@ -267,7 +269,7 @@ const SupportChats = ({route, navigation}) => {
           size={IconSizes.SIZE30}>
           <Image
             source={EMAIL_ICON}
-            style={SupportChatsStyles.actionButtonIcon}
+            style={SupportChatsStyles.actionButtonIcon(iconSize)}
           />
         </ActionButton.Item>
         <ActionButton.Item
@@ -282,7 +284,7 @@ const SupportChats = ({route, navigation}) => {
           size={IconSizes.SIZE30}>
           <Image
             source={CALL_ICON}
-            style={SupportChatsStyles.actionButtonIcon}
+            style={SupportChatsStyles.actionButtonIcon(iconSize)}
           />
         </ActionButton.Item>
         <ActionButton.Item
@@ -297,7 +299,7 @@ const SupportChats = ({route, navigation}) => {
           size={IconSizes.SIZE30}>
           <Image
             source={CHAT_ICON}
-            style={SupportChatsStyles.actionButtonIcon}
+            style={SupportChatsStyles.actionButtonIcon(iconSize)}
           />
         </ActionButton.Item>
       </ActionButton>

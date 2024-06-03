@@ -43,6 +43,7 @@ export const addEquipmentFun = async (
       );
 
       const updatedRest = {...rest, ...additionalFieldsObj};
+
       res = await RNFetchBlob.config({
         trusty: true,
       })

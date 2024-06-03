@@ -10,6 +10,7 @@ import {
   JustifyContentProps,
   alignProps,
   ToggleSwitchPositions,
+  increaseFontSize,
 } from '../../../utils/Values';
 import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 
@@ -44,22 +45,22 @@ export const WorkflowIsOnWorkOrderModalStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  custdescTxtStyle: {
+  custdescTxtStyle: fontSize => ({
     letterSpacing: LettersSpacing.NORMAL,
     paddingHorizontal: 10,
     color: Colors.black3,
-    fontSize: FontsValues.SMALL,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     textAlign: alignProps.ITEMSCENTER,
-  },
-  custdescTxtStyle2: {
+  }),
+  custdescTxtStyle2: fontSize => ({
     letterSpacing: LettersSpacing.NORMAL,
     paddingHorizontal: 10,
     color: Colors.black3,
-    fontSize: FontsValues.SMALL,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     textAlign: alignProps.ITEMSCENTER,
-  },
+  }),
   custdescTxtStyle3: {
     letterSpacing: LettersSpacing.NORMAL,
     paddingHorizontal: 10,
@@ -68,14 +69,14 @@ export const WorkflowIsOnWorkOrderModalStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPRO,
     textAlign: alignProps.ITEMSCENTER,
   },
-  ImageGallerytxt: {
+  ImageGallerytxt: fontSize => ({
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SEMIMEDIUM,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     padding: 4,
     // marginBottom: 3,
     letterSpacing: 0.5,
-  },
+  }),
   closeIcon: {
     height: 20,
     width: 20,
@@ -195,14 +196,14 @@ export const WorkflowIsOnWorkOrderModalStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.INBLACK,
   },
-  buttonDiscardText: {
+  buttonDiscardText: fontSize => ({
     marginBottom: 2,
     marginRight: 5,
     letterSpacing: LettersSpacing.EMSMALLWide,
-    fontSize: FontsValues.SMALL,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: Colors.black3,
     textAlign: alignProps.ITEMSCENTER,
-  },
+  }),
   icon2: {marginRight: 5, color: Colors.black3, marginBottom: 1},
 });

@@ -18,9 +18,13 @@ import Colors from '../../../../utils/Colors';
 import {
   FlexProps,
   FontsFamily,
+  FontsValues,
+  IconSizes,
   JustifyContentProps,
   SearchDimensions,
   alignProps,
+  increaseFontSize,
+  increaseIconSize,
 } from '../../../../utils/Values';
 import CreateContactModal from './CreateContactModal';
 import {getContactList} from '../../../../services/CreateWoService';
@@ -216,20 +220,23 @@ const CustomerContacts = ({route, navigation}) => {
             }}>
             <View style={{flexDirection: 'row'}}>
               <View>
-                <Image source={CONTACT_USER} style={{height: 25, width: 25}} />
+                <Image
+                  source={CONTACT_USER}
+                  style={styles.contactUser(iconSize)}
+                />
               </View>
               <View
                 style={{
                   marginLeft: 3,
                   height: 40,
                 }}>
-                <Text style={CreateWoUiStyles.contactMainText}>
+                <Text style={CreateWoUiStyles.contactMainText(fontSize)}>
                   {item.name}
                 </Text>
-                <Text style={CreateWoUiStyles.contactSubText}>
+                <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
                   {item.telephone}
                 </Text>
-                <Text style={CreateWoUiStyles.contactSubText}>
+                <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
                   {item.email}
                 </Text>
               </View>
@@ -240,13 +247,10 @@ const CustomerContacts = ({route, navigation}) => {
               flexDirection: 'row',
               marginTop: 3,
             }}>
-            <Image
-              source={CALL_USER}
-              style={{height: 20, width: 20, marginRight: 10}}
-            />
+            <Image source={CALL_USER} style={styles.callUserImage(iconSize)} />
             <Image
               source={CHAT_DETAILS}
-              style={{height: 20, width: 20, marginRight: 4}}
+              style={styles.chatDetailsImage(iconSize)}
             />
           </View>
         </View>
@@ -266,7 +270,7 @@ const CustomerContacts = ({route, navigation}) => {
           onPress={() => {
             navigation.goBack();
           }}>
-          <Image source={EMAIL_ICON} style={styles.backIcon} />
+          <Image source={EMAIL_ICON} style={styles.backIcon(iconSize)} />
         </TouchableOpacity>
 
         <View style={styles.addcust}>
@@ -278,7 +282,7 @@ const CustomerContacts = ({route, navigation}) => {
           onPress={() => {
             setCreateContactModal(!createContactModal);
           }}>
-          <Image source={ADD_MAIN} style={styles.addBtn} />
+          <Image source={ADD_MAIN} style={styles.addBtn(iconSize)} />
         </TouchableOpacity>
       </View>
 
@@ -323,6 +327,20 @@ const CustomerContacts = ({route, navigation}) => {
 export default CustomerContacts;
 
 const styles = StyleSheet.create({
+  chatDetailsImage: iconSize => ({
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    marginRight: 4,
+  }),
+  callUserImage: iconSize => ({
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    marginRight: 10,
+  }),
+  contactUser: iconSize => ({
+    height: increaseIconSize(IconSizes.LARGE, iconSize),
+    width: increaseIconSize(IconSizes.LARGE, iconSize),
+  }),
   secondView: {
     display: 'flex',
     flexDirection: FlexProps.DIRECTIONROW,
@@ -341,7 +359,7 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
   },
   addcustText: fontSize => ({
-    fontSize: 18,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black,
@@ -357,6 +375,15 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.blue7,
     marginVertical: 2,
   },
-  backIcon: {height: 25, width: 25, marginTop: 3},
-  addBtn: {height: 18, width: 18, marginTop: 3, marginRight: 5},
+  backIcon: iconSize => ({
+    height: increaseIconSize(IconSizes.LARGE, iconSize),
+    width: increaseIconSize(IconSizes.LARGE, iconSize),
+    marginTop: 3,
+  }),
+  addBtn: iconSize => ({
+    height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+    width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+    marginTop: 3,
+    marginRight: 5,
+  }),
 });

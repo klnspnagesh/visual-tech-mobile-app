@@ -20,11 +20,16 @@ import {
 } from '../../../services/WorkFlowService';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
-import {IconSizes, ModalPositions} from '../../../utils/Values';
+import {
+  IconSizes,
+  ModalPositions,
+  increaseIconSize,
+} from '../../../utils/Values';
 import NetInfo from '@react-native-community/netinfo';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {insertTransactionFun} from '../../../sqlDatabase/LocalDbComponents/CommonTransaction';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 const AddWorkFlowModal = ({
   handleAddWorkFlowModal,
@@ -34,6 +39,7 @@ const AddWorkFlowModal = ({
   navigation,
 }) => {
   const {sono} = route;
+  const {fontSize, iconSize} = useFontSize();
 
   const [selectedOptions, setSelectedOptions] = React.useState([]);
   const [specificWorkFlow, setspecificWorkFlow] = React.useState([]);
@@ -132,7 +138,7 @@ const AddWorkFlowModal = ({
     try {
       db.transaction(tx => {
         tx.executeSql(
-          'INSERT INTO work_order_step(choice_result,sponsor_id, work_order_step_id, work_order_id, step_id, content_note,attachment_id_list,work_order_workflow_id, created_by,created_date,line_number) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+          'INSERT INTO work_order_workflow_step(choice_result,sponsor_id, work_order_workflow_step_id, work_order_id, workflow_step_id, content_note,attachment_id_list,work_order_workflow_id, created_by,created_date,line_number) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
           [
             '',
             1,
@@ -148,7 +154,7 @@ const AddWorkFlowModal = ({
           ],
           (_tx, wostep) => {
             tx.executeSql(
-              'SELECT * FROM work_order_step',
+              'SELECT * FROM work_order_workflow_step',
               [],
               (_txwos, wostepsselection) => {
                 const woflowsteparray = [];
@@ -161,7 +167,7 @@ const AddWorkFlowModal = ({
             if (wostep.rowsAffected > 0) {
               if (internetConnection) {
                 insertTransactionFun(
-                  'work_order_step',
+                  'work_order_workflow_step',
                   'add',
                   workorder_step_id,
                   true,
@@ -299,7 +305,7 @@ const AddWorkFlowModal = ({
                         } else {
                           // get max workorder_step_id from work_order_step table
                           tx.executeSql(
-                            'SELECT MAX(work_order_step_id) AS maxId FROM work_order_step',
+                            'SELECT MAX(work_order_workflow_step_id) AS maxId FROM work_order_workflow_step',
                             [],
                             async (_tx, result) => {
                               try {
@@ -452,7 +458,7 @@ const AddWorkFlowModal = ({
                   </TouchableOpacity> */}
 
                   <View>
-                    <Text style={WorkFlowModalStyles.addwoflowheader}>
+                    <Text style={WorkFlowModalStyles.addwoflowheader(fontSize)}>
                       Please choose the workflow you prefer.
                     </Text>
                   </View>
@@ -460,7 +466,7 @@ const AddWorkFlowModal = ({
                   <View style={WorkFlowModalStyles.searchworkflownameView}>
                     <Icon
                       name={'search'}
-                      size={IconSizes.SMALL}
+                      size={increaseIconSize(IconSizes.SMALL, iconSize)}
                       style={WorkFlowModalStyles.searchIcon}
                     />
                     <TextInput
@@ -489,7 +495,8 @@ const AddWorkFlowModal = ({
                           onPress={() => handleOptionSelect(option)}>
                           <View style={WorkFlowModalStyles.nameandcheckBoxView}>
                             <View>
-                              <Text style={WorkFlowModalStyles.flowname}>
+                              <Text
+                                style={WorkFlowModalStyles.flowname(fontSize)}>
                                 {option?.workflow_name}
                               </Text>
                             </View>
@@ -511,7 +518,10 @@ const AddWorkFlowModal = ({
                                 ) && (
                                   <Icon
                                     name={Strings.CHECKMARK}
-                                    size={IconSizes.SMALL}
+                                    size={increaseIconSize(
+                                      IconSizes.SMALL,
+                                      iconSize,
+                                    )}
                                     color={Colors.white}
                                     style={WorkFlowModalStyles.tickmark}
                                   />
@@ -522,7 +532,10 @@ const AddWorkFlowModal = ({
                         </TouchableOpacity>
                       ))
                     ) : (
-                      <Text style={WorkFlowModalStyles.noMatchesFoundText}>
+                      <Text
+                        style={WorkFlowModalStyles.noMatchesFoundText(
+                          fontSize,
+                        )}>
                         {Strings.NOMATCHESFOUND}
                       </Text>
                     )}
@@ -533,7 +546,8 @@ const AddWorkFlowModal = ({
                       <View style={WorkFlowModalStyles.AddCancelBtnView}>
                         <TouchableOpacity onPress={handleButtonClick}>
                           <View style={WorkFlowModalStyles.AddView}>
-                            <Text style={WorkFlowModalStyles.buttonTxt}>
+                            <Text
+                              style={WorkFlowModalStyles.buttonTxt(fontSize)}>
                               {Strings.ADDWORKFLOW}
                             </Text>
                           </View>
@@ -541,7 +555,8 @@ const AddWorkFlowModal = ({
 
                         <TouchableOpacity onPress={handleAddWorkFlowModal}>
                           <View style={WorkFlowModalStyles.cancelView}>
-                            <Text style={WorkFlowModalStyles.buttonTxt}>
+                            <Text
+                              style={WorkFlowModalStyles.buttonTxt(fontSize)}>
                               {Strings.CANCEL}
                             </Text>
                           </View>

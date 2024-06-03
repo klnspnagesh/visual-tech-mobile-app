@@ -14,13 +14,16 @@ import {
   FlexProps,
   FontsFamily,
   IconNames,
+  IconSizes,
   JustifyContentProps,
   LettersSpacing,
   ModalPositions,
   alignProps,
+  increaseIconSize,
 } from '../../../utils/Values';
 import CustomText from '../../../components/atoms/CustomText';
 import Colors from '../../../utils/Colors';
+import {useFontSize} from '../../../components/FontSizeContext';
 const ForwardImg = '../../../assets/Images/close.png';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../../utils/Strings';
@@ -29,6 +32,7 @@ const FilterMain = '../../../assets/Images/FilterAltFill.png';
 
 const ErrorMsgModal = ({...props}) => {
   let list = props?.message;
+  const {fontSize, iconSize} = useFontSize();
 
   return (
     <View>
@@ -45,7 +49,7 @@ const ErrorMsgModal = ({...props}) => {
                   <View style={styles.filterIconView}>
                     <View style={styles.headerTextView}>
                       <CustomText
-                        txtStyle={ErrorMsgModalStyles.ImageGallerytxt}
+                        txtStyle={ErrorMsgModalStyles.ImageGallerytxt(fontSize)}
                         text={'Required fields'}
                       />
                     </View>
@@ -53,7 +57,10 @@ const ErrorMsgModal = ({...props}) => {
                       <TouchableOpacity style={{}} onPress={props.props}>
                         <Icon
                           name={IconNames.CLOSE}
-                          size={15}
+                          size={increaseIconSize(
+                            IconSizes.LITTLESMALL,
+                            iconSize,
+                          )}
                           style={styles.closeIcon}
                           color={Colors.shadow}
                         />
@@ -75,7 +82,10 @@ const ErrorMsgModal = ({...props}) => {
                         <Text style={{letterSpacing: 0.3, color: 'black'}}>
                           *
                         </Text>
-                        <Text style={[ErrorMsgModalStyles.custdescTxtStyle]}>
+                        <Text
+                          style={[
+                            ErrorMsgModalStyles.custdescTxtStyle(fontSize),
+                          ]}>
                           {error}
                         </Text>
                       </View>

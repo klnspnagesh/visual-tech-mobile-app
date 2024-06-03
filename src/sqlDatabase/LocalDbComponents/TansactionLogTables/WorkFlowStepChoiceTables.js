@@ -19,11 +19,15 @@ import {
   FontsFamily,
   FontsValues,
   IconSizes,
+  increaseFontSize,
+  increaseIconSize,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import moment from 'moment';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 const WorkFlowStepChoiceTables = ({context}) => {
+  const {fontSize, iconSize} = useFontSize();
   const [expandedId, setExpandedId] = useState(null);
 
   const toggleAccordion = id => {
@@ -43,7 +47,7 @@ const WorkFlowStepChoiceTables = ({context}) => {
               style={styles.collapseHeaderView}>
               <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                 <View style={styles.collpaseHedView}>
-                  <Text style={WoDetailsStyles.headerTextStyle}>
+                  <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                     {item.response}
                   </Text>
                   <Icon
@@ -52,7 +56,7 @@ const WorkFlowStepChoiceTables = ({context}) => {
                         ? Strings.CHEVRONDOWNOUTLINE
                         : Strings.CHEVRONUPOUTLINE
                     }
-                    size={IconSizes.SMALL}
+                    size={increaseIconSize(IconSizes.SMALL, iconSize)}
                     color={Colors.shadow}
                     style={WoDetailsStyles.topView}
                   />
@@ -63,22 +67,30 @@ const WorkFlowStepChoiceTables = ({context}) => {
           <CollapseBody>
             <View style={styles.detailsContainer}>
               <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel}>{'Id : '}</Text>
-                <Text style={styles.detailsText}>{item.id}</Text>
+                <Text style={styles.detailsLabel(fontSize)}>{'Id : '}</Text>
+                <Text style={styles.detailsText(fontSize)}>{item.id}</Text>
               </View>
               <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel}>{'Date : '}</Text>
-                <Text style={styles.detailsText}>
+                <Text style={styles.detailsLabel(fontSize)}>{'Date : '}</Text>
+                <Text style={styles.detailsText(fontSize)}>
                   {moment(item.created_date).format('DD/MM/YYYY')}
                 </Text>
               </View>
               <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel}>{'Workflow Id : '}</Text>
-                <Text style={styles.detailsText}>{item.workflow_id}</Text>
+                <Text style={styles.detailsLabel(fontSize)}>
+                  {'Workflow Id : '}
+                </Text>
+                <Text style={styles.detailsText(fontSize)}>
+                  {item.workflow_id}
+                </Text>
               </View>
               <View style={styles.detailsRow}>
-                <Text style={styles.detailsLabel}>{'Sponsor Id : '}</Text>
-                <Text style={styles.detailsText}>{item.sponsor_id}</Text>
+                <Text style={styles.detailsLabel(fontSize)}>
+                  {'Sponsor Id : '}
+                </Text>
+                <Text style={styles.detailsText(fontSize)}>
+                  {item.sponsor_id}
+                </Text>
               </View>
             </View>
           </CollapseBody>
@@ -114,17 +126,17 @@ const styles = StyleSheet.create({
     marginTop: 3,
     marginLeft: 10,
   },
-  detailsLabel: {
-    fontSize: FontsValues.SMALL,
+  detailsLabel: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.black2,
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     marginLeft: 2,
-  },
-  detailsText: {
-    fontSize: FontsValues.SMALL,
+  }),
+  detailsText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.gray1,
     letterSpacing: 0.5,
-  },
+  }),
   floatingIcon: {
     position: 'absolute',
     bottom: 20,

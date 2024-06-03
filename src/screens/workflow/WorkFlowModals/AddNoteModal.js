@@ -18,6 +18,7 @@ import LoginStyles from '../../login/LoginStyles';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import {getnotesDetails} from '../../../sqlDatabase/LocalDbComponents/DbNotes';
 import NetInfo from '@react-native-community/netinfo';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 const AddNoteModal = ({
   handleAddNoteModal,
@@ -28,6 +29,7 @@ const AddNoteModal = ({
   handleAddedNote2,
   noteState,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
   const {sono} = route.params;
   const {custNo} = route.params;
   const workordStepId = Item.workorder_step_id;
@@ -178,7 +180,7 @@ const AddNoteModal = ({
                 (txnotes, results) => {
                   if (results.rows.length === 0) {
                     txnotes.executeSql(
-                      'INSERT INTO note(local_id,note_id,wrk_ord_nbr, owner,technician_id, content, title,workorder_workflow_id,workorder_step_id,workflow_id,step_id,date_created) VALUES (?,?,?,?,?, ?, ?, ?, ?,?,?,?)',
+                      'INSERT INTO note(local_id,note_id,wrk_ord_nbr, owner,technician_id, content, title,workorder_workflow_id,workorder_step_id,workflow_id,workflow_step_id,date_created) VALUES (?,?,?,?,?, ?, ?, ?, ?,?,?,?)',
                       [
                         server_note_response200?.id,
                         server_note_response200?.id,
@@ -344,13 +346,13 @@ const AddNoteModal = ({
               <View style={WorkFlowModalStyles.addnotemodalView(isvalid)}>
                 <View style={WorkFlowModalStyles.txtView}>
                   <CustomText
-                    txtStyle={WorkFlowModalStyles.headertextaddnote}
+                    txtStyle={WorkFlowModalStyles.headertextaddnote(fontSize)}
                     text={noteState ? Strings.EDITNOTE : Strings.NEWNOTE}
                   />
                   <TouchableOpacity onPress={handleAddNoteModal}>
                     <Image
                       source={require('../../../assets/Images/close.png')}
-                      style={WorkFlowModalStyles.closeImgaddnote}
+                      style={WorkFlowModalStyles.closeImgaddnote(iconSize)}
                     />
                   </TouchableOpacity>
                 </View>
@@ -358,7 +360,7 @@ const AddNoteModal = ({
                   isvalid === true && (
                     <View style={LoginStyles.errorTextView}>
                       <CustomText
-                        txtStyle={LoginStyles.errorText}
+                        txtStyle={LoginStyles.errorText(fontSize)}
                         text={
                           discription.trim().length === 0
                             ? Strings.FIELDSNOTEMPTY
@@ -403,13 +405,17 @@ const AddNoteModal = ({
                     <CustomButton
                       btnStyle={WorkFlowModalStyles.addnotecustomButton2}
                       text={Strings.SAVE}
-                      textStyle={WorkFlowModalStyles.addnotebuttonText2}
+                      textStyle={WorkFlowModalStyles.addnotebuttonText2(
+                        fontSize,
+                      )}
                       onClick={() => WorkFlowaddNoteFun(Item)}
                     />
                     <CustomButton
                       btnStyle={WorkFlowModalStyles.customButtonaddnote}
                       text={Strings.CANCEL}
-                      textStyle={WorkFlowModalStyles.addnotebuttonText}
+                      textStyle={WorkFlowModalStyles.addnotebuttonText(
+                        fontSize,
+                      )}
                       onClick={() => handleCancel()}
                     />
                   </View>

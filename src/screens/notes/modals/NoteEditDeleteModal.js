@@ -9,8 +9,9 @@ import {WoDetailsStyles} from '../../workorderdetails/WoDetailsStyles';
 import Strings from '../../../utils/Strings';
 import styles from './NoteDeleteModalStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {IconSizes} from '../../../utils/Values';
+import {IconSizes, increaseIconSize} from '../../../utils/Values';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 const NoteEditDeleteModal = ({
   visible,
@@ -23,6 +24,7 @@ const NoteEditDeleteModal = ({
   isDetailsNotes,
   handleDetailsSelectedNoteId,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
   const modalTopPosition = iconPosition - 29;
   const navigation = useNavigation();
   const [NoteshistoryModal, setNoteshistoryModal] = React.useState(false);
@@ -79,8 +81,11 @@ const NoteEditDeleteModal = ({
                   });
                 }}>
                 <View style={WoDetailsStyles.iconandText}>
-                  <Icon name="pencil" size={IconSizes.SMALL} />
-                  <Text style={WoDetailsStyles.editText}>
+                  <Icon
+                    name="pencil"
+                    size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                  />
+                  <Text style={WoDetailsStyles.editText(fontSize)}>
                     {Strings.EDITION}
                   </Text>
                 </View>
@@ -89,8 +94,11 @@ const NoteEditDeleteModal = ({
             {userID === item?.owner && (
               <TouchableOpacity onPress={() => setNoteDeleteModal(true)}>
                 <View style={WoDetailsStyles.iconandText}>
-                  <Icon name="trash" size={IconSizes.SMALL} />
-                  <Text style={WoDetailsStyles.deleteText}>
+                  <Icon
+                    name="trash"
+                    size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                  />
+                  <Text style={WoDetailsStyles.deleteText(fontSize)}>
                     {Strings.DELETION}
                   </Text>
                 </View>
@@ -101,10 +109,12 @@ const NoteEditDeleteModal = ({
               <View style={WoDetailsStyles.iconandText3}>
                 <Icon
                   name="book"
-                  size={IconSizes.SMALL}
+                  size={increaseIconSize(IconSizes.SMALL, iconSize)}
                   style={WoDetailsStyles.mtop}
                 />
-                <Text style={WoDetailsStyles.editText}>{Strings.HISTORY}</Text>
+                <Text style={WoDetailsStyles.editText(fontSize)}>
+                  {Strings.HISTORY}
+                </Text>
               </View>
             </TouchableOpacity>
           </View>

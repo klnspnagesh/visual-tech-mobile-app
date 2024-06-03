@@ -11,6 +11,8 @@ import {
   ModalPositions,
   FontsValues,
   increaseFontSize,
+  increaseIconSize,
+  IconSizes,
 } from '../../../../utils/Values';
 import {Status, WINDOWHEIGHT, WINDOWWIDTH} from '../../../../utils/constants';
 
@@ -227,14 +229,14 @@ const CreateWoUiStyles = StyleSheet.create({
       ? Colors.requiredRed
       : Colors.TXTINPT,
   }),
-  placeholderStyle: {
-    fontSize: FontsValues.SMALLSEMI,
+  placeholderStyle: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     alignSelf: alignProps.SELFCENTER,
     color: Colors.black,
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPRO,
-    marginHorizontal: FontsValues.SMALLSEMI,
-  },
+    marginHorizontal: 15,
+  }),
   iconStyle: {
     width: 23,
     height: 23,
@@ -260,11 +262,6 @@ const CreateWoUiStyles = StyleSheet.create({
   StarMandateaddfields: {
     color: 'red',
     marginTop: 3,
-  },
-
-  inputSearchStyle: {
-    height: 40,
-    fontSize: FontsValues.SEMIMEDIUM,
   },
   item: {
     borderColor: Colors.black,
@@ -423,21 +420,21 @@ const CreateWoUiStyles = StyleSheet.create({
     width: 367,
     borderRadius: 4,
   },
-  contactUserView: {
-    height: 26,
-    width: 26,
-  },
-  chatViewsecond: {
+  contactUserView: iconSize => ({
+    height: increaseIconSize(26, iconSize),
+    width: increaseIconSize(26, iconSize),
+  }),
+  chatViewsecond: iconSize => ({
     marginTop: 1,
-    height: 25,
-    width: 25,
-  },
-  usrImg: {
+    height: increaseIconSize(IconSizes.LARGE, iconSize),
+    width: increaseIconSize(IconSizes.LARGE, iconSize),
+  }),
+  usrImg: iconSize => ({
     marginTop: 3,
-    height: 25,
-    width: 25,
+    height: increaseIconSize(IconSizes.LARGE, iconSize),
+    width: increaseIconSize(IconSizes.LARGE, iconSize),
     marginRight: 8,
-  },
+  }),
 
   plus: {
     height: 25,
@@ -668,15 +665,15 @@ const CreateWoUiStyles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  custEquipNbrInput: {
+  custEquipNbrInput: fontSize => ({
     flex: 1,
-    fontSize: 14,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     letterSpacing: 0.5,
-    height: 36,
+    // height: 36,
     color: Colors.black,
-    paddingVertical: 0,
-  },
+    paddingVertical: 2,
+  }),
   descText: {
     flex: 1,
     fontSize: 14,
@@ -1272,7 +1269,10 @@ const CreateWoUiStyles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
-  infoImg: {height: 25, width: 25},
+  infoImg: iconSize => ({
+    height: increaseIconSize(IconSizes.LARGE, iconSize),
+    width: increaseIconSize(IconSizes.LARGE, iconSize),
+  }),
   iconImg: {
     marginTop: 3,
     // justifyContent: 'center',
@@ -1293,16 +1293,16 @@ const CreateWoUiStyles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  callImg: {
-    height: 20,
-    width: 20,
+  callImg: iconSize => ({
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
     marginRight: 9,
-  },
-  chatIcon: {
-    height: 24,
-    width: 24,
+  }),
+  chatIcon: iconSize => ({
+    height: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
+    width: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
     marginRight: 4,
-  },
+  }),
   quantityTextinput: {
     textAlign: alignProps.SELFCENTER,
     marginTop: 5,
@@ -1376,14 +1376,14 @@ const CreateWoUiStyles = StyleSheet.create({
   itemText: {
     color: Colors.black,
   },
-  selectedTextStyle: {
-    fontSize: FontsValues.SMALLSEMI,
+  selectedTextStyle: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     alignSelf: alignProps.SELFCENTER,
     color: Colors.black,
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPRO,
-    marginHorizontal: FontsValues.SMALLSEMI,
-  },
+    marginHorizontal: 15,
+  }),
 
   contactSymb: {
     display: 'flex',
@@ -1411,18 +1411,16 @@ const CreateWoUiStyles = StyleSheet.create({
     alignItems: 'center',
   },
 
-  contactMainText: {
-    fontFamily: FontsFamily.ROBOTO,
-    fontWeight: '700',
-    fontSize: 14,
+  contactMainText: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     lineHeight: 16,
-  },
+  }),
 
-  contactSubText: {
-    fontFamily: FontsFamily.ROBOTO,
-    fontWeight: '400',
-    fontSize: 10,
+  contactSubText: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
     lineHeight: 11,
-  },
+  }),
 });
 export default CreateWoUiStyles;

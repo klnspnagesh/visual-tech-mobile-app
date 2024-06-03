@@ -104,7 +104,7 @@ export const ContentTypes = {
   // TABLE: 'Fill out table',
   MULTIPLECHOICE: 'Create Drop Down',
   YESNO: 'Yes/No Selection',
-  TABLE: 'Fill Out Table',
+  TABLE: 'Fill out Table',
   CREATEEQUIPMENT: 'Create Equipment',
   // NOTEONLY: 'Fill out table',
   // VIDEO: DocumentPickerTabs.VIDEO,
@@ -252,8 +252,8 @@ export const TEXTPLAIN = 'text/plain';
 export const SMALLIMAGE = 'image';
 export const SMALLVIDEO = 'video';
 export const DYNAMICHEADER = 'dynamicheader';
-export const FONTINCREASERANGE = 14;
-export const FONTDECREASERANGE = -14;
+export const FONTINCREASERANGE = 3;
+export const FONTDECREASERANGE = -3;
 export const CustomTextInput_Values = {
   width80: '80%',
   width90: '90%',
@@ -497,7 +497,7 @@ export const TransactionTable_Values = {
   SELECT_Equipment: 'SELECT * from equipment',
   SELECT_Technician: 'SELECT * from technician',
   SELECT_Work_order_workflow: 'SELECT * from work_order_workflow',
-  SELECT_Work_order_step: 'SELECT * from work_order_step',
+  SELECT_Work_order_step: 'SELECT * from work_order_workflow_step',
   SELECT_Work_Flows: 'SELECT * from work_Flows',
   SELECT_Workflow_step_choice: 'SELECT * from workflow_step_choice',
   SELECT_Sponsor: 'SELECT * from sponsor',
@@ -556,6 +556,7 @@ export const notesTagsTypes = {
   work_order: 100,
   work_order_work_flow: 101,
   work_order_step: 102,
+  work_order_workflow_step: 102,
 };
 
 export const mappingsMeasurement = {

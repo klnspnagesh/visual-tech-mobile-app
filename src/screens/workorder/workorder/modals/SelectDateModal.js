@@ -7,7 +7,12 @@ import {
   TouchableWithoutFeedback,
 } from 'react-native';
 import {SelectDateModalStyles} from './SelectDateModalStyles';
-import {IconNames, IconSizes, ModalPositions} from '../../../../utils/Values';
+import {
+  IconNames,
+  IconSizes,
+  ModalPositions,
+  increaseIconSize,
+} from '../../../../utils/Values';
 import Icon from 'react-native-vector-icons/Ionicons';
 import moment from 'moment';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
@@ -20,8 +25,10 @@ import {
 } from '../../../../services/LocalStorage';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
 import Strings from '../../../../utils/Strings';
+import {useFontSize} from '../../../../components/FontSizeContext';
 
 const SelectDateModal = ({...props}) => {
+  const {fontSize, iconSize} = useFontSize();
   const [isDatePickerVisibleEW, setDatePickerVisibilityEW] =
     React.useState(false);
   const [isDatePickerVisibleLS, setDatePickerVisibilityLS] =
@@ -127,7 +134,10 @@ const SelectDateModal = ({...props}) => {
               <View style={SelectDateModalStyles.dateModalView(orientation)}>
                 <View>
                   <View style={SelectDateModalStyles.dateModalSubView}>
-                    <Text style={SelectDateModalStyles.dateModalSelectionText}>
+                    <Text
+                      style={SelectDateModalStyles.dateModalSelectionText(
+                        fontSize,
+                      )}>
                       Date Selection
                     </Text>
 
@@ -139,7 +149,7 @@ const SelectDateModal = ({...props}) => {
                       <View style={SelectDateModalStyles.dateModalCloseIcon}>
                         <Icon
                           name={IconNames.CLOSE}
-                          size={IconSizes.SEMISMALL}
+                          size={increaseIconSize(IconSizes.SEMISMALL, iconSize)}
                           color={Colors.INGRAY}
                           style={SelectDateModalStyles.dateModalCloseIconStyle}
                         />
@@ -150,7 +160,7 @@ const SelectDateModal = ({...props}) => {
                 <View style={SelectDateModalStyles.startView}>
                   <View style={SelectDateModalStyles.startSubView}>
                     <View>
-                      <Text style={SelectDateModalStyles.startText}>
+                      <Text style={SelectDateModalStyles.startText(fontSize)}>
                         Start :{' '}
                       </Text>
                     </View>
@@ -161,11 +171,17 @@ const SelectDateModal = ({...props}) => {
                         <View style={SelectDateModalStyles.startIconView}>
                           <Icon
                             name={Strings.CALENDERS}
-                            size={15}
+                            size={increaseIconSize(
+                              IconSizes.LITTLESMALL,
+                              iconSize,
+                            )}
                             style={SelectDateModalStyles.startIcon}
                             color={Colors.OOO}
                           />
-                          <Text style={SelectDateModalStyles.startDateText}>
+                          <Text
+                            style={SelectDateModalStyles.startDateText(
+                              fontSize,
+                            )}>
                             {EWDate !== ''
                               ? formatDate(EWDate)
                               : Strings.SELECTDATE}
@@ -179,7 +195,7 @@ const SelectDateModal = ({...props}) => {
                     <View style={SelectDateModalStyles.endView}>
                       <View style={SelectDateModalStyles.endSubView}>
                         <View style={SelectDateModalStyles.endTextView}>
-                          <Text style={SelectDateModalStyles.endText}>
+                          <Text style={SelectDateModalStyles.endText(fontSize)}>
                             End :{' '}
                           </Text>
                         </View>
@@ -191,11 +207,17 @@ const SelectDateModal = ({...props}) => {
                             <View style={SelectDateModalStyles.endIconView}>
                               <Icon
                                 name={Strings.CALENDERS}
-                                size={15}
+                                size={increaseIconSize(
+                                  IconSizes.LITTLESMALL,
+                                  iconSize,
+                                )}
                                 style={SelectDateModalStyles.endIcon}
                                 color={Colors.INBLACK}
                               />
-                              <Text style={SelectDateModalStyles.endDateText}>
+                              <Text
+                                style={SelectDateModalStyles.endDateText(
+                                  fontSize,
+                                )}>
                                 {LSDate !== ''
                                   ? formatDate(LSDate)
                                   : Strings.SELECTDATE}
@@ -230,7 +252,7 @@ const SelectDateModal = ({...props}) => {
                   <TouchableOpacity onPress={resetDates}>
                     <View style={SelectDateModalStyles.resetTuchSubView}>
                       <View style={SelectDateModalStyles.resetTuchTextView}>
-                        <Text style={SelectDateModalStyles.resetText}>
+                        <Text style={SelectDateModalStyles.resetText(fontSize)}>
                           Reset
                         </Text>
                       </View>
@@ -239,7 +261,9 @@ const SelectDateModal = ({...props}) => {
 
                   <TouchableOpacity onPress={saveDates}>
                     <View style={SelectDateModalStyles.saveSubView}>
-                      <Text style={SelectDateModalStyles.saveText}>Save</Text>
+                      <Text style={SelectDateModalStyles.saveText(fontSize)}>
+                        Save
+                      </Text>
                     </View>
                   </TouchableOpacity>
                 </View>

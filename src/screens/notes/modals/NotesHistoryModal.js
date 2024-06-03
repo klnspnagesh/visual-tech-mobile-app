@@ -6,16 +6,20 @@ import {
   Image,
   ScrollView,
   Text,
+  StyleSheet,
 } from 'react-native';
 import {
   FontsFamily,
+  FontsValues,
   ModalPositions,
   YEARMONTHDATE,
+  increaseFontSize,
 } from '../../../utils/Values';
 import Strings from '../../../utils/Strings';
 import CustomText from '../../../components/atoms/CustomText';
 import moment from 'moment';
 import styles from './NoteDeleteModalStyles';
+import {useFontSize} from '../../../components/FontSizeContext';
 const CloseImg = '../../../assets/Images/close.png';
 
 const NotesHistoryModal = ({
@@ -24,6 +28,7 @@ const NotesHistoryModal = ({
   params,
   dateCreated,
 }) => {
+  const {fontSize, iconSize} = useFontSize();
   return (
     <Modal
       animationType={ModalPositions.FADE}
@@ -41,27 +46,33 @@ const NotesHistoryModal = ({
               <View style={styles.modalContent}>
                 <View style={styles.close}>
                   <CustomText
-                    txtStyle={styles.headertext}
+                    txtStyle={styles.headertext(fontSize)}
                     text={Strings.NOTEHISTORY}
                   />
                   <TouchableOpacity
                     onPress={() => {
                       handleNotesHistoryModal(!handleModal);
                     }}>
-                    <Image source={require(CloseImg)} style={styles.img} />
+                    <Image
+                      source={require(CloseImg)}
+                      style={styles.img(iconSize)}
+                    />
                   </TouchableOpacity>
                 </View>
                 <View style={{alignItems: 'flex-end'}}>
                   <View style={styles.dateandtext}>
-                    <CustomText
+                    {/* <CustomText
                       txtStyle={{
-                        fontsize: 12,
+                        fontsize: increaseFontSize(
+                          FontsValues.SEMISMALL,
+                          fontSize,
+                        ),
                         fontfamily: FontsFamily.SOFIAPRO,
                       }}
                       text={moment(params?.created_date).format(
                         YEARMONTHDATE.MMDDYYYY,
                       )}
-                    />
+                    /> */}
                   </View>
                 </View>
                 {/* <View style={styles.bothViews}>
@@ -80,13 +91,13 @@ const NotesHistoryModal = ({
                 </View> */}
                 <View>
                   <CustomText
-                    txtStyle={styles.headertextnotes}
+                    txtStyle={styles.headertextnotes(fontSize)}
                     text={params?.notes}
                   />
                 </View>
                 <ScrollView style={styles.contentScrollView}>
                   <CustomText
-                    txtStyle={styles.contentheadertext}
+                    txtStyle={styles.contentheadertext(fontSize)}
                     text={params?.content}
                   />
                 </ScrollView>
@@ -98,5 +109,4 @@ const NotesHistoryModal = ({
     </Modal>
   );
 };
-
 export default NotesHistoryModal;

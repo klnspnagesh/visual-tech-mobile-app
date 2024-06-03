@@ -6,6 +6,9 @@ import {
   LettersSpacing,
   CustModal,
   paddingValues,
+  increaseFontSize,
+  increaseIconSize,
+  IconSizes,
 } from '../../../utils/Values';
 
 export const ErrorMsgModalStyles = StyleSheet.create({
@@ -38,34 +41,33 @@ export const ErrorMsgModalStyles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
-  custdescTxtStyle: {
+  custdescTxtStyle: fontSize => ({
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: 14,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+
     marginLeft: 5,
-    letterSpacing: 0.5,
-  },
-  ImageGallerytxt: {
+  }),
+  ImageGallerytxt: fontSize => ({
     paddingHorizontal: 5,
     color: '#260105',
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: 17,
-    letterSpacing: 0.5,
-    // marginTop: 7,
-    // marginLeft: 5,
-  },
-  closeIcon: {
-    height: 20,
-    width: 20,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    marginTop: 7,
+    marginLeft: 5,
+  }),
+  closeIcon: iconSize => ({
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
     marginTop: 7,
     marginRight: 10,
-  },
-  TAG: {
-    height: 18,
-    width: 18,
+  }),
+  TAG: iconSize => ({
+    height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+    width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
     marginTop: 2,
     marginRight: 10,
-  },
+  }),
   locationIcon: {
     height: 15,
     width: 15,

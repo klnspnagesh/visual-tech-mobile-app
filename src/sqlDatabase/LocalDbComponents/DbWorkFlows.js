@@ -109,12 +109,12 @@ export const insertWorkorderWorkflowstep = async () => {
         try {
           db.transaction(async tx => {
             tx.executeSql(
-              'SELECT * FROM work_order_step where work_order_step_id=?',
+              'SELECT * FROM work_order_workflow_step where work_order_workflow_step_id=?',
               [it.work_order_step_id],
               (wotx, results) => {
                 if (results.rows.length === 0) {
                   wotx.executeSql(
-                    'INSERT INTO work_order_step(choice_result,sponsor_id, work_order_step_id, work_order_id, step_id, content_note, attachment_id_list,work_order_workflow_id, created_by, created_date,step_complete,line_number) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
+                    'INSERT INTO work_order_workflow_step(choice_result,sponsor_id, work_order_workflow_step_id, work_order_id, workflow_step_id, content_note, attachment_id_list,work_order_workflow_id, created_by, created_date,step_complete,line_number) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
                     [
                       it.choice_result === null ? '' : it.choice_result,
                       it.sponsor_id,
@@ -134,6 +134,7 @@ export const insertWorkorderWorkflowstep = async () => {
                     },
                   );
                 }
+
                 const count = results.rows.item(0).count; // Retrieve the count value
                 resolve(count);
               },
@@ -155,13 +156,13 @@ export const deleteWorkorderWorkflowsData = async work_order_workflow_id => {
     try {
       db.transaction(async tx => {
         tx.executeSql(
-          'DELETE FROM attachment WHERE reference_type = ? AND reference_id IN (SELECT work_order_step_id FROM work_order_step WHERE work_order_workflow_id = ?)',
+          'DELETE FROM attachment WHERE reference_type = ? AND reference_id IN (SELECT work_order_workflow_step_id FROM work_order_workflow_step WHERE work_order_workflow_id = ?)',
           [notesTagsTypes.work_order_step, work_order_workflow_id],
           async (_tx, attachmentres) => {
             // Deleting attachments
 
             _tx.executeSql(
-              'DELETE FROM work_order_step WHERE work_order_workflow_id = ?',
+              'DELETE FROM work_order_workflow_step WHERE work_order_workflow_id = ?',
               [work_order_workflow_id],
               async (__steptx, results) => {
                 // Deleting work order steps
@@ -202,7 +203,7 @@ export const deleteWorkorderWorkflowsData2 = async work_order_workflow_id => {
     try {
       db.transaction(tx => {
         tx.executeSql(
-          'DELETE FROM work_order_step WHERE work_order_workflow_id = ?',
+          'DELETE FROM work_order_workflow_step WHERE work_order_workflow_id = ?',
           [work_order_workflow_id],
           (__steptx, results) => {
             // Deleting work order steps

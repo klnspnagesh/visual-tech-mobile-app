@@ -8,7 +8,12 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 
-import {IconNames, ModalPositions, IconSizes} from '../../../../utils/Values';
+import {
+  IconNames,
+  ModalPositions,
+  IconSizes,
+  increaseIconSize,
+} from '../../../../utils/Values';
 import CustomText from '../../../../components/atoms/CustomText';
 import Strings from '../../../../utils/Strings';
 import {CreateWoSaveDiscardStyles} from './CreateWoSaveDiscardStyles';
@@ -27,7 +32,7 @@ const CreateWoSaveDiscardModal = ({
   route,
   navigation,
 }) => {
-  const {fontSize} = useFontSize();
+  const {fontSize, iconSize} = useFontSize();
   return (
     <View>
       <Modal
@@ -52,7 +57,9 @@ const CreateWoSaveDiscardModal = ({
                     <TouchableOpacity onPress={onClose}>
                       <CustomIcon
                         imageUrl={CloseImg}
-                        imageStyle={CreateWoSaveDiscardStyles.closeImgStyle}
+                        imageStyle={CreateWoSaveDiscardStyles.closeImgStyle(
+                          iconSize,
+                        )}
                       />
                     </TouchableOpacity>
                   </View>
@@ -72,12 +79,17 @@ const CreateWoSaveDiscardModal = ({
                       <TouchableOpacity onPress={onClose}>
                         <View style={CreateWoSaveDiscardStyles.buttonReturn}>
                           <Text
-                            style={CreateWoSaveDiscardStyles.buttonReturnText}>
+                            style={CreateWoSaveDiscardStyles.buttonReturnText(
+                              fontSize,
+                            )}>
                             {'Cancel'}
                           </Text>
                           <Icon
                             name={'close'}
-                            size={IconSizes.VERYSMALL}
+                            size={increaseIconSize(
+                              IconSizes.VERYSMALL,
+                              iconSize,
+                            )}
                             style={CreateWoSaveDiscardStyles.icon1}
                           />
                         </View>
@@ -89,12 +101,17 @@ const CreateWoSaveDiscardModal = ({
                         }}>
                         <View style={CreateWoSaveDiscardStyles.buttonDiscard}>
                           <Text
-                            style={CreateWoSaveDiscardStyles.buttonDiscardText}>
+                            style={CreateWoSaveDiscardStyles.buttonDiscardText(
+                              fontSize,
+                            )}>
                             {Strings.DISCARD}
                           </Text>
                           <Icon
                             name={IconNames.TRASH}
-                            size={IconSizes.VERYSMALL}
+                            size={increaseIconSize(
+                              IconSizes.VERYSMALL,
+                              iconSize,
+                            )}
                             style={CreateWoSaveDiscardStyles.icon2}
                           />
                         </View>

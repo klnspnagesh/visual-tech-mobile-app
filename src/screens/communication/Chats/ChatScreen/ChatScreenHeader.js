@@ -5,6 +5,7 @@ import Strings from '../../../../utils/Strings';
 import AvatarOverlay from './AvatarOverlay/AvatarOverlay';
 import {getContactsAsync} from '../../../../services/AuthService';
 import {Telephone_Link, WO} from '../../../../utils/constants';
+import {useFontSize} from '../../../../components/FontSizeContext';
 
 const BACK_ARROW = require('../../../../assets/Images/ChatBackIcon.png');
 const CALL_ICON = require('../../../../assets/Images/Call.png');
@@ -12,6 +13,7 @@ const VIDEO_CAM = require('../../../../assets/Images/videocam.png');
 const ELLIPSE = require('../../../../assets/Images/Ellipse.png');
 
 const ChatScreenHeader = ({userId, conversation, navigation, wono}) => {
+  const {fontSize, iconSize} = useFontSize();
   const [participantList, setParticipantList] = useState([]);
   const getMembersList = useCallback(async () => {
     const res = await getContactsAsync();
@@ -41,14 +43,14 @@ const ChatScreenHeader = ({userId, conversation, navigation, wono}) => {
         style={ChatScreenHeaderStyle.backImg}>
         <Image
           source={BACK_ARROW}
-          style={ChatScreenHeaderStyle.backImageStyle}
+          style={ChatScreenHeaderStyle.backImageStyle(iconSize)}
         />
       </TouchableOpacity>
       <View style={ChatScreenHeaderStyle.middleView}>
-        <Text style={ChatScreenHeaderStyle.headerTxt}>
+        <Text style={ChatScreenHeaderStyle.headerTxt(fontSize)}>
           {Strings.SUPPORT_CHAT}
         </Text>
-        <Text style={ChatScreenHeaderStyle.secondaryTxt}>
+        <Text style={ChatScreenHeaderStyle.secondaryTxt(fontSize)}>
           {WO}
           {wono} • {userId}
         </Text>
@@ -64,7 +66,7 @@ const ChatScreenHeader = ({userId, conversation, navigation, wono}) => {
           <View style={ChatScreenHeaderStyle.callView}>
             <Image
               source={CALL_ICON}
-              style={ChatScreenHeaderStyle.callImageStyle}
+              style={ChatScreenHeaderStyle.callImageStyle(iconSize)}
             />
           </View>
         </TouchableOpacity>
@@ -72,14 +74,14 @@ const ChatScreenHeader = ({userId, conversation, navigation, wono}) => {
           <View style={ChatScreenHeaderStyle.videocamView}>
             <Image
               source={VIDEO_CAM}
-              style={ChatScreenHeaderStyle.videocamImageStyle}
+              style={ChatScreenHeaderStyle.videocamImageStyle(iconSize)}
             />
           </View>
         </TouchableOpacity>
         <TouchableOpacity style={ChatScreenHeaderStyle.ellipseView}>
           <Image
             source={ELLIPSE}
-            style={ChatScreenHeaderStyle.ellipseImageStyle}
+            style={ChatScreenHeaderStyle.ellipseImageStyle(iconSize)}
           />
         </TouchableOpacity>
       </View>
