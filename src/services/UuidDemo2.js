@@ -47,9 +47,9 @@ export const UpdateTransactionInUUID = (res) => { // res should be server UUID D
       (tx) => {
         tx.executeSql(
           'UPDATE uuid SET (sponsor_id,uuid_uuid, created_date, modified_date, created_by, modified_by,  reference_id, reference_type,interface_number,interface_sub_number,transaction_id) VALUES (?, ?)',
-          [res.UUIDObj.sponserId,res.UUIDObj.uuid_uuid, ...], // TO DO: hardcode some default values
+          // [res.UUIDObj.sponserId,res.UUIDObj.uuid_uuid, ...], // TO DO: hardcode some default values
           (_, results) => {
-            console.log('added trancation in uuid',uuid);
+            // console.log('added trancation in uuid',uuid);
             resolve(results);
           },
           (_, error) => {
