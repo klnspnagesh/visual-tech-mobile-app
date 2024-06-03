@@ -513,7 +513,7 @@ const AddEditNote = ({navigation, route}) => {
         {newFigmaScreens && <View style={styles.noViewDisplay(orientation)} />}
         <View
           style={{
-            width: '70%',
+            // width: '70%',
             alignSelf: 'center',
             justifyContent: 'center',
             alignItems: 'center',
@@ -852,7 +852,7 @@ const styles = StyleSheet.create({
     width: 30,
     // backgroundColor: 'yellow',
     marginTop: 13,
-    marginRight: 20,
+    // marginRight: 20,
     justifyContent: 'center',
     alignItems: 'center',
   },

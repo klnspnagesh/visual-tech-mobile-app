@@ -396,7 +396,7 @@ const styles = StyleSheet.create({
     marginTop: 5,
     paddingHorizontal: 10,
   },
-  cancelTxt: {fontWeight: 'bold', fontSize: 14, color: 'black'},
+  cancelTxt: {fontWeight: 'bold', fontSize: 14, color: Colors.grey35},
   statusupdatemodalView: {
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
@@ -410,7 +410,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
 
-  changeStatusText: {fontWeight: 'bold', fontSize: 14, color: 'black'},
+  changeStatusText: {fontWeight: 'bold', fontSize: 14, color: Colors.grey35},
   centeredView: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -460,7 +460,7 @@ const styles = StyleSheet.create({
     width: 145,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    borderRadius: 5,
+    borderRadius: 8,
     borderWidth: 1,
     borderColor: Colors.black,
   },

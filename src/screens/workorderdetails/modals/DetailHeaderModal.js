@@ -79,7 +79,7 @@ const DetailHeaderModal = ({
   };
   React.useEffect(() => {
     setattachpickerRoute(route);
-  }, []);
+  }, [route]);
   return (
     <View>
       <Modal
@@ -166,7 +166,7 @@ const DetailHeaderModal = ({
                   <View style={DetailModalStyles.headerModal}>
                     <TouchableOpacity
                       // onPress={() => shareFun(item)}
-                      // onPress={handleAddMediaModal}
+                      onPress={handleAddMediaModal}
                       // onPress={handleAttachModal}
                       style={DetailModalStyles.headerModal}>
                       <Icon

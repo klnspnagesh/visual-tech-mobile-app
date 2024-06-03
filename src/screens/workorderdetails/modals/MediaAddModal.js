@@ -7,6 +7,8 @@ import {
   StyleSheet,
   Image,
   Text,
+  Alert,
+  FlatList,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -33,9 +35,11 @@ import {updateOfflineStatus} from '../../../sqlDatabase/LocalDbComponents/WorkOr
 import NetInfo from '@react-native-community/netinfo';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {
+  DocumentPickerTabs,
   TOP_TABS_NAVIGATION,
   WINDOWHEIGHT,
   WINDOWWIDTH,
+  notesTagsTypes,
 } from '../../../utils/constants';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
@@ -43,25 +47,14 @@ import DocumentPicker from 'react-native-document-picker';
 import {PickerTypes} from '../../../utils/constants';
 import CameraModal from '../../workflow/CameraModal';
 import {compressImagefun} from '../../../components/organisms/CompressFunction';
+import {getUserFromStorageAsync} from '../../../services/LocalStorage';
+import {storeLocalDeviceAttachments} from '../../../services/LocalDeviceStorage';
 
-const MediaAddModal = ({mediamodalVisible, handleCloseModal}) => {
+const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
   const {fontSize, iconSize} = useFontSize();
   const [cameraModalVisible, setcameraModalVisible] = React.useState(false);
   const [cameraSwitch, setcameraSwitch] = React.useState(false);
-  //   const [openStatus, setOpenStatus] = useState(false);
-  //   const [inProgressStatus, setInProgressStatus] = useState(false);
-  //   const [holdStatus, setHoldStatus] = useState(false);
-  //   const [completedStatus, setCompletedStatus] = useState(false);
-  //   const [prvStatus, setPrvStatus] = useState(status);
-  //   const [statusUpdagte, setStatusUpdagte] = useState('');
-  //   const [internetConnection, setinternetConnection] = React.useState(true);
-  //   const {handleWorkFlowModalOpen, dispatch} = WorkOrderUseContext();
-  //   const WFStatus = WorkOrderUseContext();
-
-  //   const handleCloseModal = () => {
-  //     handleStatusChange(status);
-  //     handleModal();
-  //   };
+  const [selectedImage, setSelectedImage] = useState([]);
 
   const switchCameraFun = () => {
     setcameraSwitch(!cameraSwitch);
@@ -72,15 +65,65 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal}) => {
     // setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
   };
 
+  const PostAttachmentMedia = async (data, type) => {
+    console.log(data, type, 'line287');
+    // const user = await getUserFromStorageAsync(Strings.EMPID);
+
+    const conpanyId = await getUserFromStorageAsync('companyId');
+    const fileName = data.uri.split('/').pop();
+    const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
+    const imageObj = {
+      base64: data.base64,
+      fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
+      fileName: fileName,
+    };
+    const inpObj = {
+      file_type: imageObj.fileType,
+      filename: item.workorder_step_id + '_' + imageObj.fileName,
+      content: imageObj.base64,
+      // work_order_id: sono,
+      reference_id: item?.workorder_step_id,
+      reference_type: notesTagsTypes.work_order_step,
+      uuid: '',
+    };
+
+    const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
+      'original_' + inpObj.filename,
+      inpObj.content,
+    );
+    const localfileattachmentscompressed = await storeLocalDeviceAttachments(
+      inpObj.filename,
+      data.base64Compressed,
+    );
+    let attachmentData = {
+      ...inpObj,
+      thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
+      'thumbnail-name': inpObj.filename,
+      thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
+      attachment_name: inpObj.filename,
+      file_path: localfileattachmentscompressed,
+      original_file_path: localfileattachmentsoriginal,
+    };
+    // handlenoteImageFun(
+    //   attachmentData,
+    //   item,
+    //   localfileattachmentscompressed,
+    //   localfileattachmentsoriginal,
+    //   conpanyId,
+    // );
+    // Execute in background
+  };
+
   const takePicture = async function (camera) {
     // setLoading(true);
     const options = {quality: 0.1, base64: true};
     const data = await camera.takePictureAsync(options);
-    // const metaDataaa = await RNFetchBlob.fs.stat(data.uri);
-    //  let metaDataaa = await getImageMetaData(data.uri);
-
-    const base64Compressed = await compressImagefun(data.uri);
-
+    setcameraModalVisible(false);
+    Alert.alert('captured');
+    setSelectedImage(prevList => [...prevList, data]);
+    // console.log(data, 'line3456');
+    // const base64Compressed = await compressImagefun(data.uri);
+    // console.log(base64Compressed, 'line348787');
     // const reqBody = {
     //   ...data,
     //   base64Original: data.base64,
@@ -88,6 +131,76 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal}) => {
     //   uri: data.uri,
     // };
     // const res = await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
+    // console.log(res, 'apicall');
+  };
+  const [selectedItem, setSelectedItem] = useState(null);
+
+  const openDocumentPicker = async () => {
+    try {
+      const result = await DocumentPicker.pick({
+        type: [DocumentPicker.types.allFiles],
+      });
+      console.log(result);
+      // Do something with the selected document
+    } catch (err) {
+      if (DocumentPicker.isCancel(err)) {
+        // User cancelled the picker, exit any dialogs or menus and move on
+      } else {
+        throw err;
+      }
+    }
+  };
+
+  const openDeviceDocuments = async () => {
+    try {
+      const result = await DocumentPicker.pick({
+        type: [
+          DocumentPicker.types.pdf,
+          DocumentPicker.types.doc,
+          DocumentPicker.types.docx,
+        ],
+      });
+      console.log(result);
+      // Do something with the selected document
+    } catch (err) {
+      if (DocumentPicker.isCancel(err)) {
+        // User cancelled the picker, exit any dialogs or menus and move on
+      } else {
+        throw err;
+      }
+    }
+  };
+
+  const handleSave = selectedItem => {
+    console.log(selectedItem, 'onitem');
+    // Alert.alert('selected clicked');
+  };
+  const renderItem = ({item}) => {
+    const isSelected = selectedItem && selectedItem.uri === item.uri;
+
+    const handlePress = () => {
+      if (isSelected) {
+        setSelectedItem(null);
+      } else {
+        setSelectedItem(item);
+      }
+    };
+    return (
+      <TouchableOpacity onPress={handlePress} style={styles.item}>
+        <Image
+          source={{uri: item.uri}}
+          style={{width: 100, height: 100, margin: 5, resizeMode: 'contain'}}
+        />
+        {isSelected && (
+          <Icon
+            name="checkmark-circle"
+            size={20} // Adjust the size as needed
+            color="green" // Adjust the color as needed
+            style={styles.checkBox}
+          />
+        )}
+      </TouchableOpacity>
+    );
   };
   return (
     <View>
@@ -154,7 +267,7 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal}) => {
                         justifyContent: 'center',
                         alignItems: 'center',
                       }}>
-                      <TouchableOpacity>
+                      <TouchableOpacity onPress={openDocumentPicker}>
                         <Icon
                           name={IconNames.GALLERYIMAGE}
                           size={increaseIconSize(IconSizes.LARGE, iconSize)}
@@ -172,7 +285,7 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal}) => {
                         justifyContent: 'center',
                         alignItems: 'center',
                       }}>
-                      <TouchableOpacity>
+                      <TouchableOpacity onPress={openDeviceDocuments}>
                         <Icon
                           name={IconNames.DOCUMENT}
                           size={increaseIconSize(IconSizes.LARGE, iconSize)}
@@ -182,6 +295,32 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal}) => {
                       </TouchableOpacity>
                     </View>
                   </View>
+                  {/* <View style={{flex: 1, padding: 10}}> */}
+                  <View style={{marginTop: 5}}>
+                    <FlatList
+                      numColumns={3}
+                      data={selectedImage}
+                      renderItem={renderItem}
+                      keyExtractor={(item, index) => index.toString()}
+                      // horizontal={true}
+                    />
+                  </View>
+                  {/* </View> */}
+                </View>
+                <View style={styles.saveButtonContainer}>
+                  <TouchableOpacity onPress={handleSave(selectedItem)}>
+                    <View
+                      style={{
+                        height: 40,
+                        width: 100,
+                        backgroundColor: Colors.blue7,
+                        borderRadius: 10,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      }}>
+                      <Text style={{color: 'white'}}> Save</Text>
+                    </View>
+                  </TouchableOpacity>
                 </View>
               </View>
             </TouchableWithoutFeedback>
@@ -204,12 +343,42 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal}) => {
 export default MediaAddModal;
 
 const styles = StyleSheet.create({
+  itemsContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+  },
+  item: {
+    borderColor: 'transparent',
+    borderWidth: 2,
+  },
+  selectedItem: {
+    borderColor: 'blue',
+    borderWidth: 2,
+  },
+
   statusView: {
     // alignItems: 'flex-end',
     justifyContent: JustifyContentProps.CONTENTCENTER,
     marginLeft: (WINDOWWIDTH * 10) / 100,
     // alignItems: alignProps.ITEMSCENTER,
     // marginRight: 60,
+  },
+
+  checkBox: {
+    position: 'absolute',
+    top: 5,
+    right: 5,
+  },
+
+  saveButtonContainer: {
+    flex: 1,
+    position: 'absolute',
+    bottom: 20, // Adjust as needed
+    left: '50%',
+
+    // transform: [{translateX: '-50%'}],
+    width: '100%',
+    alignItems: 'center',
   },
 
   closeIcon: {borderRadius: 5},

@@ -11,7 +11,7 @@ const NoteSaveLoader = () => {
         height: 30,
         width: 30,
         // backgroundColor: 'orange',
-        marginRight: 20,
+        // marginRight: 20,
         justifyContent: 'center',
         alignItems: 'center',
       }}>

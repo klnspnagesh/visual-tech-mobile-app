@@ -1404,104 +1404,339 @@ const WorkFlowSteps = ({
               <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
                 Content :
               </Text>
-            </View>
-            {item?.numeric_type === 'Date' && (
-              <TouchableOpacity onPress={() => setIsLocalDateTimeVisible(true)}>
-                <View style={CreateWoUiStyles.custdateInputView2()}>
-                  <View style={CreateWoUiStyles.textinputIcon}>
-                    <View style={CreateWoUiStyles.edgeiconStyle}>
-                      <Icon name={'calendar'} size={15} color={'gray'} />
+              {item?.numeric_type === 'Date/Time' && (
+                <View>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                    }}>
+                    <View
+                      style={{
+                        height: 45,
+                        width: 90,
+                        borderWidth: 1,
+                        backgroundColor: 'white',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        borderRadius: 8,
+                      }}>
+                      <Text
+                        style={{
+                          fontSize: 15,
+                          letterSpacing: 0.5,
+                          fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                        }}>
+                        Input Time
+                      </Text>
                     </View>
-                    <TextInput
-                      style={CreateWoUiStyles.custEquipNbrInput2}
-                      editable={false}
-                      placeholder={createworkorderUI_keys.customer_Placeholder}
-                      value={item.content_note}
-                      // onEndEditing={() => addinputFunction(item, text, '')}
-                      onBlur={() => addinputFunction(item, text, '')}
-                    />
+                    <View
+                      style={{
+                        marginLeft: 10,
+                        height: 45,
+                        width: 90,
+                        borderWidth: 1,
+                        backgroundColor: 'white',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        borderRadius: 10,
+                      }}>
+                      <Text
+                        style={{
+                          fontSize: 15,
+                          letterSpacing: 0.5,
+                          fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                        }}>
+                        AM/PM
+                      </Text>
+                    </View>
+                    <View
+                      style={{
+                        marginLeft: 10,
+                        // height: 36,
+                        // width: 80,
+                        // borderWidth: 1,
+                        // backgroundColor: 'red',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        // borderRadius: 8,
+                      }}>
+                      <Text
+                        style={{
+                          fontSize: 15,
+                          letterSpacing: 0.5,
+                          fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                        }}>
+                        Between
+                      </Text>
+                    </View>
+                    <View
+                      style={{
+                        marginLeft: 10,
+                        height: 45,
+                        width: 90,
+                        borderWidth: 1,
+                        backgroundColor: 'white',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        borderRadius: 10,
+                      }}>
+                      <Text
+                        style={{
+                          fontSize: 15,
+                          letterSpacing: 0.5,
+                          fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                        }}>
+                        Input Time
+                      </Text>
+                    </View>
+                  </View>
+                  {/* Second Line */}
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      marginTop: 8,
+                    }}>
+                    <View
+                      style={{
+                        marginLeft: 10,
+                        height: 45,
+                        width: 90,
+                        borderWidth: 1,
+                        backgroundColor: 'white',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        borderRadius: 10,
+                      }}>
+                      <Text
+                        style={{
+                          fontSize: 15,
+                          letterSpacing: 0.5,
+                          fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                        }}>
+                        AM/PM
+                      </Text>
+                    </View>
+
+                    <View
+                      style={{
+                        marginLeft: 10,
+                        // height: 36,
+                        // width: 80,
+                        // borderWidth: 1,
+                        // backgroundColor: 'red',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        // borderRadius: 8,
+                      }}>
+                      <Text
+                        style={{
+                          fontSize: 15,
+                          letterSpacing: 0.5,
+                          fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                        }}>
+                        On
+                      </Text>
+                    </View>
+
+                    <View
+                      style={{
+                        marginLeft: 10,
+                        height: 45,
+                        width: 155,
+                        borderWidth: 1,
+                        backgroundColor: 'white',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        borderRadius: 10,
+                      }}>
+                      <Text
+                        style={{
+                          fontSize: 15,
+                          letterSpacing: 0.5,
+                          fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                        }}>
+                        Input Date (M/D/Y)
+                      </Text>
+                    </View>
+
+                    <View
+                      style={{
+                        marginLeft: 10,
+                        // height: 36,
+                        // width: 80,
+                        // borderWidth: 1,
+                        // backgroundColor: 'red',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        // borderRadius: 8,
+                      }}>
+                      <Text
+                        style={{
+                          fontSize: 15,
+                          letterSpacing: 0.5,
+                          fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                        }}>
+                        And
+                      </Text>
+                    </View>
+                  </View>
+                  {/* Third Line */}
+
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      marginTop: 8,
+                    }}>
+                    <View
+                      style={{
+                        marginLeft: 10,
+                        height: 45,
+                        width: 155,
+                        borderWidth: 1,
+                        backgroundColor: 'white',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        borderRadius: 10,
+                      }}>
+                      <Text
+                        style={{
+                          fontSize: 15,
+                          letterSpacing: 0.5,
+                          fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                        }}>
+                        Input Date (M/D/Y)
+                      </Text>
+                    </View>
                   </View>
                 </View>
-              </TouchableOpacity>
-            )}
+              )}
+            </View>
 
-            {item?.numeric_type === 'Date' && (
-              <DateTimePickerModal
-                isVisible={isLocalDateTimeVisible}
-                mode="date"
-                onConfirm={handleDateConfirm}
-                onCancel={() => {
-                  setIsLocalDateTimeVisible(!isLocalDateTimeVisible);
-                }}
-              />
-            )}
+            <View
+              style={{
+                display: item?.numeric_type === 'Date/Time' ? 'none' : 'flex',
+              }}>
+              {item?.numeric_type === 'Date' && (
+                <TouchableOpacity
+                  onPress={() => setIsLocalDateTimeVisible(true)}>
+                  <View style={CreateWoUiStyles.custdateInputView2()}>
+                    <View style={CreateWoUiStyles.textinputIcon}>
+                      <View style={CreateWoUiStyles.edgeiconStyle}>
+                        <Icon name={'calendar'} size={15} color={'gray'} />
+                      </View>
+                      <TextInput
+                        style={CreateWoUiStyles.custEquipNbrInput2}
+                        editable={false}
+                        placeholder={
+                          createworkorderUI_keys.customer_Placeholder
+                        }
+                        value={item.content_note}
+                        // onEndEditing={() => addinputFunction(item, text, '')}
+                        onBlur={() => addinputFunction(item, text, '')}
+                      />
+                    </View>
+                  </View>
+                </TouchableOpacity>
+              )}
+            </View>
+
+            <View
+              style={{
+                display: item?.numeric_type === 'Date/Time' ? 'none' : 'flex',
+              }}>
+              {item?.numeric_type === 'Date' && (
+                <DateTimePickerModal
+                  isVisible={isLocalDateTimeVisible}
+                  mode="date"
+                  onConfirm={handleDateConfirm}
+                  onCancel={() => {
+                    setIsLocalDateTimeVisible(!isLocalDateTimeVisible);
+                  }}
+                />
+              )}
+            </View>
             {/* SUDHEER STYLING */}
             <View
-              style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+              style={{
+                display:
+                  item?.numeric_type === 'Date/Time' ||
+                  item?.numeric_type === 'Date'
+                    ? 'none'
+                    : 'flex',
+              }}>
               <View
-                style={{
-                  flex: 1,
-                  // backgroundColor: 'red',
-                  height: 30,
-                  // width: (WINDOWWIDTH * 38) / 100,
-                  borderWidth: 1,
-                  borderColor: Colors.bgColor,
-                  borderRadius: 8,
-                  // marginLeft: 10,
-                  // padding: 5,
-                  justifyContent: JustifyContentProps.CONTENTCENTER,
-                }}>
-                {/* <TextInput
+                style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+                <View
+                  style={{
+                    flex: 1,
+                    // backgroundColor: 'red',
+                    height: 30,
+                    // width: (WINDOWWIDTH * 38) / 100,
+                    borderWidth: 1,
+                    borderColor: Colors.bgColor,
+                    borderRadius: 8,
+                    // marginLeft: 10,
+                    // padding: 5,
+                    justifyContent: JustifyContentProps.CONTENTCENTER,
+                  }}>
+                  {/* <TextInput
                 style={{width: WINDOWWIDTH, paddingVertical: 0}}
                 placeholder="enter name"
               /> */}
-                {/* {error ? <Text style={{color: 'red'}}>{error}</Text> : null} */}
+                  {/* {error ? <Text style={{color: 'red'}}>{error}</Text> : null} */}
 
-                <TextInput
-                  style={WorkFlowStyles.txtInptStylenew(
-                    item?.numeric_type === 'Text Field',
-                  )}
-                  editable={true}
-                  onChangeText={Inpttext =>
-                    handleTextChange(
-                      Inpttext,
-                      item,
-                      // getShorterForm(item?.numeric_type, item?.numeric_unit),
-                      determineInputType(item?.numeric_unit),
-                    )
-                  }
-                  value={item.content_note}
-                  onBlur={() => addinputFunction(item, text, '')}
-                  placeholder={determineInputType(item?.numeric_unit)}
-                  placeholderTextColor="#CCCCCC"
-                  keyboardType={
-                    item.numeric_type === 'General Fields'
-                      ? // determineInputType(item?.numeric_unit) !== 'Enter Phone'
-                        'default'
-                      : 'numeric'
-                  }
-                />
-              </View>
-              {(item?.numeric_type === 'Area' ||
-                item?.numeric_type === 'Volume') && (
-                <View style={{marginLeft: 8}}>
-                  <Text style={WorkFlowStyles.customTextPer(fontSize)}>
-                    Per
-                  </Text>
+                  <TextInput
+                    style={WorkFlowStyles.txtInptStylenew(
+                      item?.numeric_type === 'Text Field',
+                    )}
+                    editable={true}
+                    onChangeText={Inpttext =>
+                      handleTextChange(
+                        Inpttext,
+                        item,
+                        // getShorterForm(item?.numeric_type, item?.numeric_unit),
+                        determineInputType(item?.numeric_unit),
+                      )
+                    }
+                    value={item.content_note}
+                    onBlur={() => addinputFunction(item, text, '')}
+                    placeholder={determineInputType(item?.numeric_unit)}
+                    placeholderTextColor="#CCCCCC"
+                    keyboardType={
+                      item.numeric_type === 'General Fields'
+                        ? // determineInputType(item?.numeric_unit) !== 'Enter Phone'
+                          'default'
+                        : 'numeric'
+                    }
+                  />
                 </View>
-              )}
-              <View
-                style={{
-                  height: 30,
-                  // width: (WINDOWWIDTH * 38) / 100,
-                  borderWidth: 1,
-                  borderColor: Colors.bgColor,
-                  borderRadius: 8,
-                  marginLeft: 10,
-                  padding: 5,
-                  justifyContent: JustifyContentProps.CONTENTCENTER,
-                }}>
-                <Text>{item.numeric_unit}</Text>
+                {(item?.numeric_type === 'Area' ||
+                  item?.numeric_type === 'Volume') && (
+                  <View style={{marginLeft: 8}}>
+                    <Text style={WorkFlowStyles.customTextPer(fontSize)}>
+                      Per
+                    </Text>
+                  </View>
+                )}
+                <View
+                  style={{
+                    height: 30,
+                    // width: (WINDOWWIDTH * 38) / 100,
+                    borderWidth: 1,
+                    borderColor: Colors.bgColor,
+                    borderRadius: 8,
+                    marginLeft: 10,
+                    padding: 5,
+                    justifyContent: JustifyContentProps.CONTENTCENTER,
+                  }}>
+                  <Text>{item.numeric_unit}</Text>
+                </View>
               </View>
             </View>
             {error ? <Text style={{color: 'red'}}>{error}</Text> : null}

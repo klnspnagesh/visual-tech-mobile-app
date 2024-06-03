@@ -7,6 +7,7 @@ import {
   ActivityIndicator,
   ScrollView,
   Alert,
+  Text,
 } from 'react-native';
 import LoginStyles from '../login/LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
@@ -52,6 +53,7 @@ import {localdbSponsor} from '../../sqlDatabase/LocalDbComponents/DbSponsor';
 import {localdbSponsorMaintanance} from '../../sqlDatabase/LocalDbComponents/DbSponsorMaintenance';
 import {localEquipAndManufactureTypes} from '../equipment/components/EquipDropDownAPI';
 import {useFontSize} from '../../components/FontSizeContext';
+import {FontsFamily} from '../../utils/Values';
 
 const CompanyImg = '../../assets/Images/company1.png';
 
@@ -290,9 +292,7 @@ const Login = ({navigation, EsLintIssues}) => {
                 text={Strings.SIGININTOCONTINUE}
               />
             </View>
-
             <View />
-
             {isvalid === true &&
             (companyId.length === 0 ||
               username.length === 0 ||
@@ -451,6 +451,7 @@ const Login = ({navigation, EsLintIssues}) => {
                 </TouchableOpacity>
               </View>
             </View>
+
             <View style={LoginStyles.copyrightView}>
               <CustomText
                 txtStyle={LoginStyles.copyright(fontSize)}
