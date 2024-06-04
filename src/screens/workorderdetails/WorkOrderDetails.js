@@ -279,12 +279,12 @@ const WorkOrderDetails = ({route, navigation}) => {
 
   useEffect(()=>{
    const customerContactDetail = contactId => {
-  console.log(contactId,"eve999t","47")
+  console.log(contactId,'eve999t','47');
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT note,equipment_id,uuid_id,isSync,location FROM equipment_data'
-        // 'SELECT uuid, uuid_referenceType FROM  uuid'
+        // 'SELECT sponsor_id ,uuid_uuid , created_date , modified_date, created_by , modified_by ,  reference_id , reference_type,interface_number,interface_sub_number,transaction_id,uuid_id FROM  uuid'
+        'SELECT equipment_id FROM  Transactions'
         ,
         [],
         (_, { rows }) => {

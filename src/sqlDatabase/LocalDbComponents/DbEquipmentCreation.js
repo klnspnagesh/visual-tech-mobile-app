@@ -25,6 +25,8 @@ export const insertWorkorderEquipment = async (dataObj, workorder) => {
           0,
         ],
         async (_tx, results) => {
+     console.log('#AddEquipmentCheckPoint','#work_order_equipment',results);
+
           if (results.rowsAffected > 0) {
             const wequipmentdata = {
               equipment_id: dataObj?.equipment_id,
@@ -68,6 +70,7 @@ export const updateWorkFlowEquipment = async (
           'UPDATE work_order_workflow SET equipment_id=? WHERE work_order_workflow_id=? AND work_order_id=?',
           [equipmentId, woWorkflowId, workOrder],
           async (_, results) => {
+  console.log('#AddEquipmentCheckPoint','#work_order_workflow',results);
             if (results.rowsAffected > 0) {
               await insertTransactionFun(
                 'work_order_workflow',
@@ -101,8 +104,6 @@ export const insertEquipment = async (
 ) => {
   const network = await InternetConnectionCheck();
   const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);
-  // await Promise.all(
-  // item.map(async it => {
   try {
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -209,6 +210,7 @@ export const insertEquipment = async (
             item.note || '', // assuming item object has a note property
           ],
           async (txx, results) => {
+         console.log('#AddEquipmentCheckPoint','#equipment',results);
             if (results && results.insertId) {
               txx.executeSql(
                 'select * from equipment',
