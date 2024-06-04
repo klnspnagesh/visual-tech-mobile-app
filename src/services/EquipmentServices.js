@@ -44,7 +44,6 @@ export const addEquipmentFun = async (
       );
 
       const updatedRest = {...rest, ...additionalFieldsObj};
-      console.log(updatedRest,"newpro999t",inpObj);
 
       const obj  = {
         device_local_db_id: 2,
@@ -54,7 +53,6 @@ export const addEquipmentFun = async (
         data:updatedRest,
       };
 
-      console.log(updatedRest,'new999',obj);
 
 
       res = await RNFetchBlob.config({
@@ -200,7 +198,6 @@ export const equipAdditionalFieldFun = async () => {
                 order: field.order,
               });
             });
-            console.log(equipmentAdditionalField, 'kafjdsfjasd');
             resolve(equipmentAdditionalField);
           },
           error => {
@@ -294,7 +291,6 @@ export const equipAdditionalFieldFun = async () => {
 
 
 export const saveEquipment = (item) =>{
-  console.log(item,'dada0');
   return new Promise((resolve, reject) => {
     db.transaction(
       (tx) => {
@@ -405,17 +401,17 @@ export const saveEquipment = (item) =>{
             false,
           ],
           (_, results) => {
-            console.log('Insert successfulani:', results);
+            console.log('Insert successful:', results);
             resolve(results);
           },
           (_, error) => {
-            console.error('Insert error999:', error);
+            console.error('Insert error:', error);
             reject(error);
           }
         );
       },
       (error) => {
-        console.error('Transaction error999:', error);
+        console.error('Transaction error:', error);
         reject(error);
       }
     );
@@ -424,7 +420,6 @@ export const saveEquipment = (item) =>{
 
 
 export const handleEqpDataDbApi = (item,uuid) =>{
-  console.log(item?.data?.equipment_id,'dada0',uuid);
   return new Promise((resolve, reject) => {
     db.transaction(
       (tx) => {

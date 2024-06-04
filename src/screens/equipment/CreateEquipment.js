@@ -81,7 +81,6 @@ const CreateEquipment = ({route, navigation}) => {
     } else {
       inpObj = {...equipObj, equipment_id: equipObj?.equipment_id};
     }
-    console.log(inpObj,"inp999t");
     createEquipFun(inpObj, user, sono, work_order_workflow_id);
   };
 
@@ -102,7 +101,6 @@ const CreateEquipment = ({route, navigation}) => {
           work_order_workflow_id,
           inpObj,
         );
-       console.log(resOfAddEquip,'add999t');
         if (resOfAddEquip.success) {
           handleEqpDataDbApi(resOfAddEquip,inpObj.uuid_id);
           route?.params?.screenName !== 'workflows' &&

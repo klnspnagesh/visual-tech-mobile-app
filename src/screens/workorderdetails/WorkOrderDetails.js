@@ -86,8 +86,6 @@ const WorkOrderDetails = ({route, navigation}) => {
 
   const {fontSize, iconSize} = useFontSize();
 
-  const res = Uuid();
-  console.log(res,'test999t');
 
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
   const [WoData, setWoData] = useState(null);
@@ -321,8 +319,6 @@ const WorkOrderDetails = ({route, navigation}) => {
       await getWorkorderDetailsasync(sono, user, custNo);
     // : {WorkOrderDetails: woObject};
     // const res = {WorkOrderDetails: woObject};
-
-    console.log(res,"res999t")
 
     setAdditionalFieldsRes(res?.WorkOrderDetails?.additional_fields);
     setId(user);
