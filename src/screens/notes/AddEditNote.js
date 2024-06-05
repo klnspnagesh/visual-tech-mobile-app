@@ -85,8 +85,10 @@ const AddEditNote = ({navigation, route}) => {
     newFigmaScreens,
     isWorkflowsAdd,
     when,
+    identifier,
     handleinstantNotePush,
   } = route.params;
+  console.log(route.params, 'line9090909');
   const {fontSize, iconSize} = useFontSize();
 
   const [NoteshistoryModal, setNoteshistoryModal] = React.useState(false);
@@ -172,8 +174,9 @@ const AddEditNote = ({navigation, route}) => {
             requestBody,
             isCustomerNotes,
             custNo,
+            identifier,
           );
-
+          console.log(response, 'lone163');
           const {data} = response;
 
           handleinstantNotePush(response);

@@ -78,6 +78,7 @@ export const getWoAdditionalFieldsAync = async () => {
             for (let i = 0; i < result.rows.length; i++) {
               sponsorArray.push(result.rows.item(i));
             }
+            console.log(sponsorArray, 'sponsorArray');
             const AdditionalFields = sponsorArray[0]?.wo_extra_mapping;
             const workordersAdditionalField = JSON.parse(
               AdditionalFields || '[]',

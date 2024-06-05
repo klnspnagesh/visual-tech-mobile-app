@@ -50,7 +50,9 @@ const Notes = ({route, navigation}) => {
     action,
     EsLintIssue,
     custnotes,
+    isCustomerNotes,
   } = route.params;
+  console.log(route.params, 'line45454');
   const {fontSize, iconSize} = useFontSize();
   const [WoData, setWoData] = useState(null);
 
@@ -338,6 +340,7 @@ const Notes = ({route, navigation}) => {
                   newFigmaScreens: true,
                   isdetailsDel: true,
                   handleinstantNotePush: handleinstantNotePush,
+                  identifier: isCustomerNotes,
                   // handleCustomerSelectedNoteId: handleCustomerSelectedNoteId,
                 },
                 navigation: navigation,
@@ -412,7 +415,7 @@ const Notes = ({route, navigation}) => {
         />
         {/* ) : (
           // Display Loader when WoData is null
-
+ 
           <View style={NotesStyles.loaderView}>
             <Loader />
           </View>

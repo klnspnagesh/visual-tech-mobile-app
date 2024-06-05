@@ -48,6 +48,7 @@ import {findByRecordeRcentViewExists} from '../../../sqlDatabase/LocalDbComponen
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 
 const WoList = ({item, params, navigation}) => {
+  console.log(item, 'line535');
   const {fontSize, iconSize} = useFontSize();
   const CustNo = item?.Customer?.id;
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
@@ -277,13 +278,15 @@ const WoList = ({item, params, navigation}) => {
             </TouchableOpacity>
 
             <View style={Workorderstyles.woCustNameandstatusView}>
-              <View style={Workorderstyles.custNameView}>
-                <CustomText
-                  txtStyle={Workorderstyles.customerText(fontSize)}
-                  text={item?.Customer?.name}
-                  numberOfLines={1}
-                />
-              </View>
+              {item?.Customer?.name && (
+                <View style={Workorderstyles.custNameView}>
+                  <CustomText
+                    txtStyle={Workorderstyles.customerText(fontSize)}
+                    text={item?.Customer?.name}
+                    numberOfLines={1}
+                  />
+                </View>
+              )}
 
               <View>
                 <View style={statusStyles()}>
@@ -326,11 +329,12 @@ const WoList = ({item, params, navigation}) => {
               </View>
               <View style={Workorderstyles.threeIconsRow}>
                 {item?.Customer?.id === undefined ||
-                item?.Customer?.id === 0 ? (
+                item?.Customer?.id === 0 ||
+                item?.Customer?.id === '' ? (
                   <TouchableOpacity>
                     <Image
                       source={UserMainFill}
-                      style={Workorderstyles.personIconFigma(iconSize)}
+                      style={Workorderstyles.personIconFigmablur(iconSize)}
                     />
                   </TouchableOpacity>
                 ) : (

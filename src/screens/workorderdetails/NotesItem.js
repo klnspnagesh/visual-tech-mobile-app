@@ -48,6 +48,7 @@ const NotesItem = ({
   postEditGoBack,
   handleinstantNotePush,
 }) => {
+  console.log(item, 'line343343');
   const {fontSize, iconSize} = useFontSize();
   const [notesViewExpanded] = useState(true);
   const [showDeleteIcon, setShowDeleteIcon] = useState(false);

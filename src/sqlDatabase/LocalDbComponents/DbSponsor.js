@@ -3,7 +3,7 @@ import {getSponsorAync} from '../../services/SponsorService';
 
 export const localdbSponsor = async () => {
   const allSponsors = await getSponsorAync();
-
+  console.log(allSponsors, 'line09809');
   const sponsorData = allSponsors?.data;
 
   try {

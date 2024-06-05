@@ -138,6 +138,7 @@ const WoStatusUpdateModal = ({
   const handleChangeStatusFun = async (newstatus, action) => {
     if (action) {
       if (newstatus === 'Completed') {
+        handleCloseModal();
         handleWorkFlowHeaderModal();
         handleModal(!modalVisible);
         EventRegister.emit(

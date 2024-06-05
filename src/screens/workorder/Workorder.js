@@ -145,6 +145,7 @@ const Workorder = ({navigation, route}) => {
       if (network && (downloadcount < 1 || downloadcount === undefined)) {
         const res = await workorderListAsync();
         await insertOrReplaceBulkObjects(res.data);
+        console.log(res.data, 'line148');
         const date = new Date();
         const formattedToDate = moment(date, 'MM-DD-YYYY').format('MM-DD-YYYY');
         const formattedFromDate = moment(date, 'MM-DD-YYYY').format(
@@ -165,7 +166,7 @@ const Workorder = ({navigation, route}) => {
       }
       const techId = await getUserFromStorageAsync(Strings.TECH_ID);
       const Wores = await fetchWoList(techId);
-
+      console.log(Wores.WorkOrderList, 'line168');
       setWorkOrderList(Wores.WorkOrderList);
       if (Wores.WorkOrderList.length > 0) {
         await saveUserInLocalStorageAsync(1, 'DownloadCount');

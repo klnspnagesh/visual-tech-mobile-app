@@ -51,7 +51,19 @@ export const addWorkFlowNotesAsync = async (
   inpObj,
   cutomerFlag,
   customerId,
+  identifier,
 ) => {
+  console.log(
+    id,
+    wo,
+    sono,
+    type,
+    inpObj,
+    cutomerFlag,
+    customerId,
+    'datafull',
+    identifier,
+  );
   try {
     // Check internet connection
     const network = await InternetConnectionCheck();
@@ -67,14 +79,16 @@ export const addWorkFlowNotesAsync = async (
 
       const url =
         DEV_NINEPACK_URL +
-        `/notes?woId=${sono}&id=${id}&referenceId=${wo}&referenceType=${type}&Uuid=test`;
+        `/notes?woId=${sono}&id=${id}&referenceId=${
+          identifier ? customerId : wo
+        }&referenceType=${identifier ? 10 : type}&Uuid=test`;
 
       const response = await RNFetchBlob.config({
         trusty: true,
       }).fetch(APIMETHODS.POST, url, headers, JSON.stringify(inpObj));
 
       const resJson = await response.json();
-
+      console.log(resJson, 'resjsondalfjh');
       if (resJson.success) {
         const InputNoteitem = [
           {
@@ -87,7 +101,8 @@ export const addWorkFlowNotesAsync = async (
             transaction_id: resJson?.data?.transaction_id,
             uuid_id: resJson?.data?.uuid_id,
             workorder_id: resJson?.data?.work_order_id,
-            // created_date: new Date(),
+            created_date: resJson.data.created_date,
+
             // technician_id: user,
             // notes: inpObj.content,
             // title: inpObj.title,
@@ -97,7 +112,7 @@ export const addWorkFlowNotesAsync = async (
           },
         ];
 
-        await insertnotestoDb(InputNoteitem);
+        await insertnotestoDb(InputNoteitem, identifier, customerId);
       }
 
       return resJson;

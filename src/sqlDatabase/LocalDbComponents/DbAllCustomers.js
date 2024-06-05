@@ -2,19 +2,26 @@ import {getCustomersOnlineAsync} from '../../services/CustomerService';
 import db from '../SqliteMainDb';
 
 export const localdbAllCustomers = async () => {
-  const allCustomers = await getCustomersOnlineAsync();
-  const totalCustomers = allCustomers?.data[0].objects;
+  try {
+    const allCustomers = await getCustomersOnlineAsync();
+    const totalCustomers = allCustomers?.data[0].objects;
 
-  totalCustomers?.map(item => {
-    try {
+    console.log(allCustomers, 'allcust');
+    console.log(totalCustomers, 'toteal');
+
+    totalCustomers?.forEach(item => {
       db.transaction(tx => {
         // Check if customer_id already exists
         tx.executeSql(
           'SELECT * FROM customer WHERE customer_id = ?',
           [item.customer_id],
           (_tx, results) => {
+            console.log(results, item.customer_id, 'highestis');
             if (results.rows.length > 0) {
-              // Show alert or handle the situation accordingly
+              // Handle case where customer_id already exists
+              console.log(
+                `Customer with ID ${item.customer_id} already exists.`,
+              );
             } else {
               // If customer_id doesn't exist, insert the record
               tx.executeSql(
@@ -23,23 +30,36 @@ export const localdbAllCustomers = async () => {
                   item.address,
                   item.city,
                   item.country,
-                  item.email,
+                  item.email ? item.email : 'default',
                   item.customer_id,
                   item.latitude,
                   item.longitude,
-                  item.name,
+                  item.name ? item.name : 'default',
                   item.sponsor_id,
-                  item.telephone,
-                  item.telephone_2,
+                  item.telephone ? item.telephone : 'default',
+                  item.telephone_2 ? item.telephone_2 : 'default',
                 ],
-                (_tx, results) => {},
+                (_tx, results) => {
+                  console.log(results, 'line9898', item);
+                },
+                (tx, error) => {
+                  // Handle insertion error
+                  console.error('Error inserting customer:', error);
+                  return false; // Rollback the current transaction only
+                },
               );
             }
           },
+          (tx, error) => {
+            // Handle selection error
+            console.error('Error checking customer existence:', error);
+            return false; // Rollback the current transaction only
+          },
         );
       });
-    } catch (error) {
-      // Handle errors
-    }
-  });
+    });
+  } catch (error) {
+    // Handle errors from getCustomersOnlineAsync
+    console.error('Error fetching customers:', error);
+  }
 };

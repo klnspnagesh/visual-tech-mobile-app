@@ -721,6 +721,7 @@ const CustInfo = ({route, navigation, data}) => {
                               action: Strings.WORKORDERNOTE,
                               navFalsey: true,
                               custnotes: true,
+                              isCustomerNotes: true,
                             },
                             navigation: navigation,
                           });
