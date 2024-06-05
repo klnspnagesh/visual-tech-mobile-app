@@ -106,7 +106,8 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
           <TouchableOpacity
             onPress={() => {
               navigation.goBack();
-            }}>
+            }}
+            style={{width: '10%'}}>
             <Image
               source={require('../../assets/Images/BackArrow.png')}
               style={styles.backbutton(iconSize)}
@@ -211,10 +212,12 @@ const styles = StyleSheet.create({
   },
   titleView: {
     marginLeft: 15,
+    width: '70%',
   },
   cameraIcon: {
     marginLeft: 20,
     flexDirection: FlexProps.DIRECTIONROW,
+    width: '20%',
   },
   eqinfoDetailsText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
@@ -243,6 +246,8 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     paddingHorizontal: 10,
     marginTop: 1,
+    width: '95%',
+    alignSelf: 'center',
   },
   filterMain: {
     marginTop: 2,

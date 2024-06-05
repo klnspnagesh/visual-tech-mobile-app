@@ -69,7 +69,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const [customerContact, setcustomerContact] = React.useState('');
   const [loading, setLoading] = React.useState(true);
   const [spinnerSave, setSpinnerSave] = React.useState(false);
-
+  const inputRef = React.useRef(null);
   const [dropdownError, setdropDownError] = React.useState(false);
   const [createContactModal, setCreateContactModal] = useState(false);
   const [WorkOrderTypeObj, setWorkOrderTypeObj] = React.useState({});
@@ -79,6 +79,11 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const [contData, setContData] = useState([]);
   const [contactObj, setContactObj] = React.useState({});
   const ContextData = WorkOrderUseContext();
+  const [inputHeights, setInputHeights] = React.useState(
+    workOrderData?.description?.length > 0
+      ? workOrderData?.description?.length
+      : 36,
+  ); // State to store heights of each TextInput
 
   const {
     handleTimePickerModal,
@@ -121,14 +126,18 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     contact_id: 0,
   });
 
-  const [inputHeights, setInputHeights] = React.useState(36); // State to store heights of each TextInput
-
   const handleContentSizeChange = (key, contentWidth, contentHeight) => {
     setInputHeights(prevState => ({
       ...prevState,
       [key]: contentHeight,
     }));
   };
+
+  React.useEffect(() => {
+    if (inputRef.current) {
+      setInputHeights(inputRef.current.scrollHeight);
+    }
+  }, [workOrderData.description]);
 
   const expandAllWoSectionsHandle = async () => {
     EventRegister.emit('SHOW_OPEN_WORKORDER_SECTIONS', true);
@@ -983,6 +992,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                 )}>
                                 <View style={CreateWoUiStyles.textinputIcon}>
                                   <TextInput
+                                    ref={inputRef}
                                     style={[
                                       CreateWoUiStyles.custEquipNbrInput(
                                         fontSize,

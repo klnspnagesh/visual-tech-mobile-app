@@ -171,12 +171,12 @@ const NotesItem = ({
                   <Text>{+item?.owner === +id && <Text>(You)</Text>}</Text>
                 </Text> */}
               </View>
-
+              {console.log(item, 'date_createddate_created')}
               <View style={WoDetailsStyles.oneView}>
                 <View style={WoDetailsStyles.itemDateView}>
                   <Text style={WoDetailsStyles.reqDatesTxt(fontSize)}>
-                    {moment(item?.date_created).format(YEARMONTHDATE.MMDDYYYY)}-
-                    {moment(item?.date_created).format(YEARMONTHDATE.HHMMA)}
+                    {moment(item?.created_date).format(YEARMONTHDATE.MMDDYYYY)}-
+                    {moment(item?.created_date).format(YEARMONTHDATE.HHMMA)}
                   </Text>
                 </View>
 
