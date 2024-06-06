@@ -53,11 +53,14 @@ const WoStatusUpdateModal2 = ({
   const [inProgressStatus, setInProgressStatus] = useState(false);
   const [holdStatus, setHoldStatus] = useState(false);
   const [completedStatus, setCompletedStatus] = useState(false);
-  const [prvStatus, setPrvStatus] = useState(params?.jobStatus);
+  const [prvStatus, setPrvStatus] = useState('');
   const [internetConnection, setinternetConnection] = React.useState(true);
   const [statusChangeAlertVisible, setStatusChangeAlertVisible] =
     React.useState(false);
   const [prvS, setPrvS] = useState(null);
+  console.log('Logger99 prvS', prvS);
+  console.log('Logger99 prvStatus', prvStatus);
+  console.log('Logger99 params', params.jobStatus);
 
   React.useEffect(() => {
     setPrvStatus(prvS);
@@ -92,7 +95,7 @@ const WoStatusUpdateModal2 = ({
     setInProgressStatus(inProgress);
     setHoldStatus(hold);
     setCompletedStatus(completed);
-  }, [params.jobStatus, prvS]);
+  }, [prvS]);
 
   NetInfo.fetch().then(state => {
     setinternetConnection(!state.isConnected);
@@ -177,7 +180,7 @@ const WoStatusUpdateModal2 = ({
   }, [params?.jobStatus, prvS, statusChangeAlertVisible]);
 
   const handleCloseModal = () => {
-    handleStatusChange(params?.jobStatus);
+    handleStatusChange(prvS);
     handleModal();
   };
 
