@@ -411,7 +411,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                       }
 
                       tx.executeSql(
-                        'SELECT * FROM workflow_step WHERE workflow_id=?',
+                        'SELECT * FROM workflow_step WHERE workflow_id=? ORDER BY workflow_step_id ASC ',
                         [it.workflow_id],
                         (_txres, workflowstepresults) => {
                           const workflowsteparray = [];
