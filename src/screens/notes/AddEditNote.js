@@ -88,7 +88,7 @@ const AddEditNote = ({navigation, route}) => {
     identifier,
     handleinstantNotePush,
   } = route.params;
-  console.log(route.params, 'line9090909');
+
   const {fontSize, iconSize} = useFontSize();
 
   const [NoteshistoryModal, setNoteshistoryModal] = React.useState(false);
@@ -176,7 +176,7 @@ const AddEditNote = ({navigation, route}) => {
             custNo,
             identifier,
           );
-          console.log(response, 'lone163');
+
           const {data} = response;
 
           handleinstantNotePush(response);

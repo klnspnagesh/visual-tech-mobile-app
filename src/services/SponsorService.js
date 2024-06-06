@@ -31,7 +31,7 @@ export const getSponsorAync = async () => {
         throw new Error('Failed to fetch contacts');
       }
       const resJson = await response.json();
-      console.log(resJson, 'line234');
+
       return resJson;
     } else {
       //   return new Promise((resolve, reject) => {
@@ -76,7 +76,7 @@ export const getSponsorMaintenanceAync = async () => {
       }
 
       const resJson = await response.json();
-      console.log(resJson, 'maintenanvce');
+
       return resJson;
     } else {
       //   return new Promise((resolve, reject) => {

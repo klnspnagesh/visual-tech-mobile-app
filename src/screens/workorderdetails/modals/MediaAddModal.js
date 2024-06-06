@@ -160,7 +160,7 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
           DocumentPicker.types.docx,
         ],
       });
-      console.log(result);
+
       // Do something with the selected document
     } catch (err) {
       if (DocumentPicker.isCancel(err)) {
@@ -172,6 +172,7 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
   };
 
   const handleSave = selectedItem => {
+    // Alert.alert('called image');
     console.log(selectedItem, 'onitem');
     // Alert.alert('selected clicked');
   };
@@ -307,7 +308,7 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
                   </View>
                   {/* </View> */}
                 </View>
-                <View style={styles.saveButtonContainer}>
+                <View style={{alignItems: 'center', justifyContent: 'center'}}>
                   <TouchableOpacity onPress={handleSave(selectedItem)}>
                     <View
                       style={{
@@ -372,7 +373,7 @@ const styles = StyleSheet.create({
 
   saveButtonContainer: {
     flex: 1,
-    position: 'absolute',
+    // position: 'absolute',
     bottom: 20, // Adjust as needed
     left: '50%',
 

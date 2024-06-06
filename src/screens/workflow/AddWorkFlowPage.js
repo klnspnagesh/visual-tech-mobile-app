@@ -933,7 +933,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     const isScrollingUp = currentOffset > previousOffset;
     isArrowDown && setIsArrowDown(isScrollingUp);
     previousOffset = currentOffset;
-    console.log('Loggerr5555', previousOffset);
   };
 
   let previousOffset = 0;

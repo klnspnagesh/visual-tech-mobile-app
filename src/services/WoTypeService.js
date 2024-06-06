@@ -81,12 +81,11 @@ export const getSponsorMaintenanceData = async () => {
         'SELECT * FROM sponsor_maintenance',
         [],
         (tx, result) => {
-          console.log(result, 'sponsorline237676');
           const sponsorMaintenanceArray = [];
           for (let i = 0; i < result.rows.length; i++) {
             sponsorMaintenanceArray.push(result.rows.item(i));
           }
-          console.log(sponsorMaintenanceArray, 'line876');
+
           resolve(sponsorMaintenanceArray);
         },
         error => {
