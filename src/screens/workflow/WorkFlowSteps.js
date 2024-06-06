@@ -837,6 +837,7 @@ const WorkFlowSteps = ({
   }
 
   const handleDateConfirm = date => {
+    Alert.alert('dateselected');
     item.content_note = date.toLocaleDateString();
     setText(date.toLocaleDateString());
     addinputFunction(item, date.toLocaleDateString(), '');
@@ -1656,7 +1657,10 @@ const WorkFlowSteps = ({
                   mode="date"
                   onConfirm={handleDateConfirm}
                   onCancel={() => {
+                    Alert.alert('Cancel event');
                     setIsLocalDateTimeVisible(!isLocalDateTimeVisible);
+                    setText('');
+                    addinputFunction(item, '', '');
                   }}
                 />
               )}

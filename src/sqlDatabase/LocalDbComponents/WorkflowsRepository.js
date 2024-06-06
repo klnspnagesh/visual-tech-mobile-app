@@ -142,11 +142,12 @@ export const updateNoteByIdsInLocal = async (
 };
 
 export const addNoteByIdsInLocal = async res => {
+  console.log(res, 'line145');
   return new Promise(async (resolve, reject) => {
     try {
       db.transaction(async txnotes => {
         txnotes.executeSql(
-          'INSERT INTO note(note_id,work_order_id,type,notes,title,reference_type,reference_id,transaction_id,uuid_id) VALUES (?,?,?,?,?,?,?,?,?)',
+          'INSERT INTO note(note_id,work_order_id,type,notes,title,reference_type,reference_id,created_date,transaction_id,uuid_id) VALUES (?,?,?,?,?,?,?,?,?,?)',
 
           [
             res?.id,
@@ -156,6 +157,7 @@ export const addNoteByIdsInLocal = async res => {
             res?.title,
             res?.reference_type,
             res?.reference_id,
+            res?.date_created,
             '',
             '',
           ],

@@ -292,11 +292,11 @@ export const getContactList = async cusID => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM contact WHERE customer_id = ?',
-          [cusID],
+          'SELECT * FROM contact',
+          [],
           (_, {rows}) => {
             const data = rows.raw();
-
+            console.log(data, 'line878787');
             resolve(data);
           },
           (_, error) => {

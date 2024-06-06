@@ -48,6 +48,7 @@ const AllCustomers = ({route, navigation}) => {
     setLoading(true);
     try {
       const res = await getCustomersAsync();
+      console.log(res, 'line51d');
       setCustomerList(res); // Set the customer list
       setFilteredCustomerList(res); // Initialize filtered list with all customers
     } catch (error) {

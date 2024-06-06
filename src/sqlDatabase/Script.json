@@ -38,7 +38,8 @@
 
     "CREATE TABLE IF NOT EXISTS integration_third_party(third_party_name character varying(100), third_party_id integer NOT NULL,customer_address jsonb, customer_mapping json,  customer_extra_mapping json,wo_mapping json,wo_extra_mapping json,equipment_mapping json, equipment_extra_mapping json,local_id int,server_id int)",
 
-    "CREATE TABLE IF NOT EXISTS sponsor_maintenance(sponsor_id INTEGER PRIMARY KEY, package_id integer, field_name character varying,browse_data TEXT)",
+    "CREATE TABLE IF NOT EXISTS sponsor_maintenance(sponsor_maintenance_id INTEGER PRIMARY KEY,sponsor_id INTEGER, package_id integer, field_name character varying,browse_data TEXT)",
+
     "CREATE TABLE IF NOT EXISTS Transactions(transaction_id INTEGER PRIMARY KEY AUTOINCREMENT,table_name VARCHAR(30),transaction_type VARCHAR(20),index_id INT,server_sync BOOLEAN,server_id INT,transaction_data json)",
 
     "CREATE TABLE IF NOT EXISTS equipment_type (sponsor_id INTEGER, equipment_type_id INTEGER, created_date TIMESTAMP, modified_date TIMESTAMP, created_by INTEGER, modified_by INTEGER, equipment_code TEXT, equipment_description TEXT);",
