@@ -4,7 +4,6 @@ import db from '../SqliteMainDb';
 import {insertTransactionFun} from './CommonTransaction';
 
 export const insertnotestoDb = async (item, identifier, customerId) => {
-  console.log(item, identifier, customerId, 'namecustomer');
   const network = await InternetConnectionCheck();
 
   const insertionPromises = item.map(it => {
@@ -36,7 +35,7 @@ export const insertnotestoDb = async (item, identifier, customerId) => {
                   JSON.stringify(it),
                 );
               }
-              console.log(it, 'lineee7467');
+
               resolve(it);
             },
             error => {

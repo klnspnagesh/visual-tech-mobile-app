@@ -1,4 +1,4 @@
-import React, {useCallback} from 'react';
+import React, {useCallback, useState, useEffect} from 'react';
 import {
   View,
   Text,
@@ -129,6 +129,7 @@ const WorkFlowSteps = ({
   const [userId, setUserId] = React.useState('');
   const [softRelaodCheck, setSoftRelaodCheck] = React.useState(false);
   const {fontSize, iconSize} = useFontSize();
+  const [selectedDateField, setSelectedDateField] = useState(null);
   EsLintIssues && iconSize;
   const noteStateTriggerEditPush = newState => {
     setworkflownotes(newState?.notes?.workorder_workflow_step_notes);
@@ -554,7 +555,6 @@ const WorkFlowSteps = ({
   // };
 
   const handleTextChange = (inpttext, newitem, inputType) => {
-    console.log('handleTextChangehandleTextChange', inpttext, inputType);
     newitem.content_note = inpttext;
     setText(inpttext);
 
@@ -838,12 +838,22 @@ const WorkFlowSteps = ({
 
   const handleDateConfirm = date => {
     Alert.alert('dateselected');
+    // setSelectedDateField(date);
     item.content_note = date.toLocaleDateString();
     setText(date.toLocaleDateString());
     addinputFunction(item, date.toLocaleDateString(), '');
     setIsLocalDateTimeVisible(false); // Close the date picker modal
   };
 
+  const handleDateClear = () => {
+    // Alert.alert('cancellerd');
+
+    item.content_note = '';
+    setText('');
+    addinputFunction(item, '', '');
+    // setSelectedDateField(null); // Reset the selected date to null
+    setIsLocalDateTimeVisible(false); // Hide the date picker
+  };
   const createworkorderUI_keys = {
     Date: 'Select Date', // Example text for the Date label
     customer_Placeholder: 'Select Date', // Example placeholder text for the TextInput
@@ -1656,12 +1666,17 @@ const WorkFlowSteps = ({
                   isVisible={isLocalDateTimeVisible}
                   mode="date"
                   onConfirm={handleDateConfirm}
-                  onCancel={() => {
-                    Alert.alert('Cancel event');
-                    setIsLocalDateTimeVisible(!isLocalDateTimeVisible);
-                    setText('');
-                    addinputFunction(item, '', '');
-                  }}
+                  onCancel={handleDateClear}
+                  // onCancel={item => {
+                  //   console.log(item, 'cancelledITEM');
+                  //   // Alert.alert('Cancel event');
+                  //   // setSelectedDateField(null);
+                  //   // item.content_note = '';
+                  //   // addinputFunction(item, '', '');
+                  //   // setText('');
+                  //   // setIsLocalDateTimeVisible(!isLocalDateTimeVisible);
+                  //   // setText('');
+                  // }}
                 />
               )}
             </View>

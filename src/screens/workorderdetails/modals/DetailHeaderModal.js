@@ -45,7 +45,6 @@ const DetailHeaderModal = ({
   handleNewStatusPush,
   title,
 }) => {
-  console.log(route, 'line3737');
   const {fontSize, iconSize} = useFontSize();
   const [CustomerModalVisible, setCustomerModalVisible] = React.useState(false);
   const [custName, setCustName] = React.useState('');
@@ -166,8 +165,8 @@ const DetailHeaderModal = ({
                   <View style={DetailModalStyles.headerModal}>
                     <TouchableOpacity
                       // onPress={() => shareFun(item)}
-                      onPress={handleAddMediaModal}
-                      // onPress={handleAttachModal}
+                      // onPress={handleAddMediaModal}
+                      onPress={handleAttachModal}
                       style={DetailModalStyles.headerModal}>
                       <Icon
                         name={IconNames.Add}
@@ -235,7 +234,7 @@ const DetailHeaderModal = ({
         handleAttachPickerModal={() => setSelectedDocPickerModalVisible(false)}
         handleAttachPickerCloseModal={selectedDocPickerModalVisible}
         navigation={navigation}
-        route={attachpickerRoute}
+        // route={attachpickerRoute}
         // selectedStep={item}
         // handleimg={handleimgChange}
         // handleNextPageNavigation={handleTakeaPhoto}

@@ -52,7 +52,7 @@ const Notes = ({route, navigation}) => {
     custnotes,
     isCustomerNotes,
   } = route.params;
-  console.log(route.params, 'line45454');
+
   const {fontSize, iconSize} = useFontSize();
   const [WoData, setWoData] = useState(null);
 

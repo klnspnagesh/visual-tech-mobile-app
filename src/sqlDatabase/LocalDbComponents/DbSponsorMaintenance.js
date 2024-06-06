@@ -8,7 +8,6 @@ export const localdbSponsorMaintanance = async () => {
   const sponsorMaintenance = await getSponsorMaintenanceAync();
 
   const sponsorMaintainanceData = sponsorMaintenance?.data;
-  console.log(sponsorMaintainanceData, 'sponsorMaintainanceData');
   try {
     db.transaction(tx => {
       // Insert statement
@@ -33,18 +32,16 @@ export const localdbSponsorMaintanance = async () => {
           sponsorMaintainanceData.sponsor_maintenance_id,
         ],
         (tx, results) => {
-          console.log(results, 'insertiondata');
           // Select statement after insertion
           tx.executeSql(
             'SELECT * FROM sponsor_maintenance',
             [],
             (tx, result) => {
-              console.log(result, 'sponsorline237676');
               const sponsorMaintenanceArray = [];
               for (let i = 0; i < result.rows.length; i++) {
                 sponsorMaintenanceArray.push(result.rows.item(i));
               }
-              console.log(sponsorMaintenanceArray, 'servicemaintenance');
+
               // You can use the sponsorMaintenanceArray here or resolve a promise if needed
             },
             error => {
@@ -57,7 +54,5 @@ export const localdbSponsorMaintanance = async () => {
         },
       );
     });
-  } catch (error) {
-    console.log(error, 'line454');
-  }
+  } catch (error) {}
 };

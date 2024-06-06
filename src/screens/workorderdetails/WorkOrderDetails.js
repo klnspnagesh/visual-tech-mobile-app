@@ -337,7 +337,7 @@ const WorkOrderDetails = ({route, navigation}) => {
       await getWorkorderDetailsasync(sono, user, custNo);
     // : {WorkOrderDetails: woObject};
     // const res = {WorkOrderDetails: woObject};
-    console.log(res?.WorkOrderDetails, 'lineeee97786');
+
     setAdditionalFieldsRes(res?.WorkOrderDetails?.additional_fields);
     setId(user);
     setWorkOrderList(res?.WorkOrderDetails?.equipments);

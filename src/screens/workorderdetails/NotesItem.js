@@ -48,7 +48,6 @@ const NotesItem = ({
   postEditGoBack,
   handleinstantNotePush,
 }) => {
-  console.log(item, 'line343343');
   const {fontSize, iconSize} = useFontSize();
   const [notesViewExpanded] = useState(true);
   const [showDeleteIcon, setShowDeleteIcon] = useState(false);
@@ -172,7 +171,7 @@ const NotesItem = ({
                   <Text>{+item?.owner === +id && <Text>(You)</Text>}</Text>
                 </Text> */}
               </View>
-              {console.log(item, 'date_createddate_created')}
+
               <View style={WoDetailsStyles.oneView}>
                 <View style={WoDetailsStyles.itemDateView}>
                   <Text style={WoDetailsStyles.reqDatesTxt(fontSize)}>

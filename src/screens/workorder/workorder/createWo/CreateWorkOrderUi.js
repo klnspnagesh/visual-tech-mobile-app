@@ -56,7 +56,6 @@ const CONTACT_ICON = require('../../../../assets/Images/contactsimg.png');
 const ADD_MAIN = require('../../../../assets/Images/Addimg.png');
 
 const CreateWorkOrderUi = ({route, navigation}) => {
-  console.log('CreateWorkOrderUiCreateWorkOrderUi', route);
   const {fontSize, iconSize} = useFontSize();
   const [InfoViewExpanded, setInfoViewExpanded] = React.useState(true);
   const [ContactsViewExpanded, setContactsViewExpanded] = React.useState(true);
@@ -288,7 +287,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     await getSponsorMaintenanceData()
       .then(data => {
         resType = data;
-        console.log(data, 'data retrieved successfully');
       })
       .catch(error => {
         console.error(error, 'error retrieving data');

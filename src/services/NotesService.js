@@ -53,17 +53,6 @@ export const addWorkFlowNotesAsync = async (
   customerId,
   identifier,
 ) => {
-  console.log(
-    id,
-    wo,
-    sono,
-    type,
-    inpObj,
-    cutomerFlag,
-    customerId,
-    'datafull',
-    identifier,
-  );
   try {
     // Check internet connection
     const network = await InternetConnectionCheck();
@@ -88,7 +77,7 @@ export const addWorkFlowNotesAsync = async (
       }).fetch(APIMETHODS.POST, url, headers, JSON.stringify(inpObj));
 
       const resJson = await response.json();
-      console.log(resJson, 'resjsondalfjh');
+
       if (resJson.success) {
         const InputNoteitem = [
           {
