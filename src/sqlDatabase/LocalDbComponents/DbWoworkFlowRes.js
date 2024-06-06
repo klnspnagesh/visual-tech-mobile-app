@@ -291,7 +291,7 @@ const woresponse = async sono => {
 
           if (workflow_choice.length > 0) {
             step_choice = workflow_choice.map(choice => ({
-              choice_id: choice.choice_id,
+              choice_id: choice.workflow_step_choice_id,
               step_id: choice.workflow_step_id,
               response_workflow_id: choice.response_workflow_id,
               response: choice.response,
@@ -503,7 +503,7 @@ export const woresponseNonComplited = async (sono, stepCompleted) => {
 
             if (workflow_choice.length > 0) {
               step_choice = workflow_choice.map(choice => ({
-                choice_id: choice.choice_id,
+                choice_id: choice.workflow_step_choice_id,
                 step_id: choice.workflow_step_id,
                 response_workflow_id: choice.response_workflow_id,
                 response: choice.response,
@@ -711,7 +711,7 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
 
             if (workflow_choice.length > 0) {
               step_choice = workflow_choice.map(choice => ({
-                choice_id: choice.choice_id,
+                choice_id: choice.workflow_step_choice_id,
                 step_id: choice.workflow_step_id,
                 response_workflow_id: choice.response_workflow_id,
                 response: choice.response,

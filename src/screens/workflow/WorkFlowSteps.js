@@ -125,6 +125,7 @@ const WorkFlowSteps = ({
   wWfId,
   forwardworkflowfun,
 }) => {
+  console.log(item, 'line128');
   const [selectedNoteId2, setSelectedNoteId2] = React.useState(null);
   const [userId, setUserId] = React.useState('');
   const [softRelaodCheck, setSoftRelaodCheck] = React.useState(false);
@@ -837,7 +838,7 @@ const WorkFlowSteps = ({
   }
 
   const handleDateConfirm = date => {
-    Alert.alert('dateselected');
+    // Alert.alert('dateselected');
     // setSelectedDateField(date);
     item.content_note = date.toLocaleDateString();
     setText(date.toLocaleDateString());
@@ -1714,6 +1715,7 @@ const WorkFlowSteps = ({
                     style={WorkFlowStyles.txtInptStylenew(
                       item?.numeric_type === 'Text Field',
                     )}
+                    maxLength={10}
                     editable={true}
                     onChangeText={Inpttext =>
                       handleTextChange(

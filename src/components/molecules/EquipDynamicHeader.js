@@ -1,17 +1,16 @@
 import React from 'react';
-
 import {
   SafeAreaView,
   View,
   Text,
   TouchableOpacity,
   StyleSheet,
+  Image,
 } from 'react-native';
 import {getStatusColor} from '../../utils/StatusColors';
 import {
   FontsValues,
   FontsFamily,
-  alignProps,
   FlexProps,
   FontWeight,
   SearchDimensions,
@@ -21,8 +20,6 @@ import {
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
-
-import {Image} from 'react-native';
 import {
   CREATEEQUIPMENT,
   Status,
@@ -72,11 +69,6 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
     setPrevStatus(route?.jobStatus ? route?.jobStatus : route?.params?.status);
   }, [prevStatus, isFocused, title, route?.jobStatus, route?.params?.status]);
 
-  // React.useEffect(() => {
-  //   prevStatus === Status.TO_DO ? setAction(true) : setAction(false);
-  //   setPrevStatus(route?.params.status);
-  // }, [prevStatus, isFocused, title, route?.params.status]);
-
   const refreshnewEquipment = equipement => {
     navigation.goBack();
   };
@@ -104,13 +96,11 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
       <View style={styles.headerDetails}>
         <View style={styles.threeViews}>
           <TouchableOpacity
-            onPress={() => {
-              navigation.goBack();
-            }}
-            style={{width: '10%'}}>
+            onPress={() => navigation.goBack()}
+            style={styles.backButton}>
             <Image
               source={require('../../assets/Images/BackArrow.png')}
-              style={styles.backbutton(iconSize)}
+              style={styles.backButtonIcon(iconSize)}
             />
           </TouchableOpacity>
           <View style={styles.titleView}>
@@ -118,37 +108,20 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
               {route?.params?.equipmentName
                 ? getEquipType(route?.params?.equipmentName)
                 : 'Equipment'}
-              {/* {route?.params?.equipObj?.equipment_id} */}
-              {/* {route?.params?.equipObj?.equipment_type} */}
             </Text>
           </View>
-
-          <View style={styles.cameraIcon}>
-            {route?.params?.status !== 'Completed' && scrName && (
-              <TouchableOpacity onPress={handleCreateButton}>
-                <Image
-                  source={require('../../assets/Images/EditIcon.png')}
-                  color={Colors.shadow}
-                  style={styles.editIconStyle(iconSize)}
-                />
-              </TouchableOpacity>
-            )}
-          </View>
+          {route?.params?.status !== 'Completed' && scrName && (
+            <TouchableOpacity
+              onPress={handleCreateButton}
+              style={styles.rightIcon}>
+              <Image
+                source={require('../../assets/Images/EditIcon.png')}
+                style={styles.editIconStyle(iconSize)}
+              />
+            </TouchableOpacity>
+          )}
         </View>
         <View style={styles.eqinfoDetails}>
-          {/* <Text numberOfLines={1} style={styles.eqinfoDetailsText}>
-            {route?.params?.equipObj?.name}
-          </Text>
-          <Text numberOfLines={1} style={styles.eqinfoDetailsText2}>
-            {equipmentHeader_values.WONAME}
-            {route?.sono ? route?.sono : route?.params?.route?.sono}
-          </Text> */}
-          {/* <Text numberOfLines={1} style={styles.eqinfoDetailsText}>
-            {route?.customerName
-              ? route?.customerName
-              : route?.params?.route?.customerName}
-          </Text> */}
-
           <Text numberOfLines={1} style={styles.eqinfoDetailsText(fontSize)}>
             {route?.customerName ||
               route?.params?.route?.customerName ||
@@ -201,23 +174,27 @@ const styles = StyleSheet.create({
     width: SearchDimensions.WIDTH100,
   },
   jobStatusStyle: {
-    alignSelf: alignProps.FLEXEND,
+    alignSelf: 'flex-end',
     marginRight: 1,
     marginTop: 8,
   },
   eqinfoDetails: {
-    flexDirection: FlexProps.DIRECTIONROW,
+    flexDirection: 'row',
     marginLeft: 5,
-    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    justifyContent: 'space-between',
   },
   titleView: {
-    marginLeft: 15,
-    width: '70%',
+    flex: 1,
+    alignItems: 'center',
   },
-  cameraIcon: {
-    marginLeft: 20,
-    flexDirection: FlexProps.DIRECTIONROW,
-    width: '20%',
+  backButton: {
+    width: '5%',
+    justifyContent: 'center',
+  },
+  rightIcon: {
+    width: '25%',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   eqinfoDetailsText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
@@ -234,29 +211,31 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
     fontWeight: FontWeight.BOLD,
   }),
-  direction: {flexDirection: FlexProps.DIRECTIONROW},
-  backbutton: iconSize => ({
+  backButtonIcon: iconSize => ({
     marginTop: 2,
     width: increaseIconSize(IconSizes.SMALL, iconSize),
     height: increaseIconSize(IconSizes.SMALL, iconSize),
   }),
-  headerDetails: {marginTop: 40},
+  headerDetails: {
+    marginTop: 40,
+  },
   threeViews: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     paddingHorizontal: 10,
     marginTop: 1,
-    width: '95%',
-    alignSelf: 'center',
   },
   filterMain: {
     marginTop: 2,
     marginRight: 3,
-    resizeMode: AttachmentDimensions.AttachmentDimensions,
+    resizeMode: 'contain',
     width: 20,
     height: 20,
   },
-  filterMainTop: {flexDirection: FlexProps.DIRECTIONROW},
+  filterMainTop: {
+    flexDirection: 'row',
+  },
   editIconStyle: iconSize => ({
     marginTop: 2,
     width: increaseIconSize(IconSizes.SMALL, iconSize),

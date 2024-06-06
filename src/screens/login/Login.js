@@ -159,12 +159,12 @@ const Login = ({navigation, EsLintIssues}) => {
           Promise.all(queryPromises)
             .then(() => {
               // Alert.alert('Test');
-              localdbAllCustomers();
               insertWorkFlowlistFn();
               localdbStepSummary();
               localdbStepChoice();
               UserData();
               localdbAllTechnicians();
+              localdbAllCustomers();
               localdbSponsor();
               localdbSponsorMaintanance();
               localEquipAndManufactureTypes();
