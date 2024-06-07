@@ -317,7 +317,6 @@ const WorkFlowSteps = ({
       file_path: localfileattachmentscompressed,
       original_file_path: localfileattachmentsoriginal,
     };
-    console.log(item, 'itemitem');
     handlenoteImageFun(
       attachmentData,
       item,
@@ -334,7 +333,7 @@ const WorkFlowSteps = ({
     const data = await camera.takePictureAsync(options);
     // const metaDataaa = await RNFetchBlob.fs.stat(data.uri);
     //  let metaDataaa = await getImageMetaData(data.uri);
-    console.log(data, 'line322');
+
     const base64Compressed = await compressImagefun(data.uri);
 
     const reqBody = {
@@ -536,7 +535,6 @@ const WorkFlowSteps = ({
     localfileattachmentsoriginal,
     conpanyId,
   ) => {
-    console.log(img, conpanyId, 'line5353');
     item?.attachment_list?.push(img);
     setWorkOrderAttachments(item?.attachment_list);
     item.resallowAttachment = true;
