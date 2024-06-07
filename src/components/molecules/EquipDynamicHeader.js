@@ -115,16 +115,18 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
                 : 'Equipment'}
             </Text>
           </View>
-          {route?.params?.status !== 'Completed' && scrName && (
-            <TouchableOpacity
-              onPress={handleCreateButton}
-              style={styles.rightIcon}>
-              <Image
-                source={require('../../assets/Images/EditIcon.png')}
-                style={styles.editIconStyle(iconSize)}
-              />
-            </TouchableOpacity>
-          )}
+          <View style={styles.cameraIcon}>
+            {route?.params?.status !== 'Completed' && scrName && (
+              <TouchableOpacity
+                onPress={handleCreateButton}
+                style={styles.rightIcon}>
+                <Image
+                  source={require('../../assets/Images/EditIcon.png')}
+                  style={styles.editIconStyle(iconSize)}
+                />
+              </TouchableOpacity>
+            )}
+          </View>
         </View>
         <View style={styles.eqinfoDetails}>
           <Text numberOfLines={1} style={styles.eqinfoDetailsText(fontSize)}>
