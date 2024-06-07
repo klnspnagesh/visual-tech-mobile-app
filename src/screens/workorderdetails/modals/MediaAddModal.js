@@ -119,7 +119,7 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
     const options = {quality: 0.1, base64: true};
     const data = await camera.takePictureAsync(options);
     setcameraModalVisible(false);
-    Alert.alert('captured');
+
     setSelectedImage(prevList => [...prevList, data]);
     // console.log(data, 'line3456');
     // const base64Compressed = await compressImagefun(data.uri);

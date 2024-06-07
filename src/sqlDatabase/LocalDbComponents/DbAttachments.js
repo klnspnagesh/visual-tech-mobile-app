@@ -130,7 +130,7 @@ export const getWorkOrderAttachments = async work_order_id => {
                 }
               }
             }
-
+            console.log(attachmentArray, 'attachmentArray');
             resolve(attachmentArray);
           },
           error => {
