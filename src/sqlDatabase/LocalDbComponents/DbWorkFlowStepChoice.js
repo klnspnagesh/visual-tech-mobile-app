@@ -9,7 +9,7 @@ const localdbStepChoice = async () => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM workflow_step_choice where workflow_step_choice_id=?',
-          [item.choice_id],
+          [item.workflow_step_choice_id],
           (txselect, results) => {
             if (results.rows.length === 0) {
               txselect.executeSql(
@@ -18,7 +18,7 @@ const localdbStepChoice = async () => {
                   item.sponsor_id ? item.sponsor_id : 0,
                   item.workflow_id ? item.workflow_id : 0,
                   item.workflow_step_id ? item.workflow_step_id : 0,
-                  item.choice_id,
+                  item.workflow_step_choice_id,
                   item.response,
                   item.contact_list,
                   item.response_workflow_id,
