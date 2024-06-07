@@ -23,6 +23,7 @@ import {
 import {
   CREATEEQUIPMENT,
   Status,
+  WINDOWWIDTH,
   equipement_type,
   equipmentHeader_values,
 } from '../../utils/constants';
@@ -95,14 +96,18 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
     <SafeAreaView>
       <View style={styles.headerDetails}>
         <View style={styles.threeViews}>
-          <TouchableOpacity
-            onPress={() => navigation.goBack()}
-            style={styles.backButton}>
-            <Image
-              source={require('../../assets/Images/BackArrow.png')}
-              style={styles.backButtonIcon(iconSize)}
-            />
-          </TouchableOpacity>
+          <View style={styles.backButtonView}>
+            <TouchableOpacity
+              onPress={() => {
+                navigation.goBack();
+              }}>
+              <Image
+                source={require('../../assets/Images/BackArrow.png')}
+                style={styles.backButtonIcon(iconSize)}
+              />
+            </TouchableOpacity>
+          </View>
+
           <View style={styles.titleView}>
             <Text style={styles.titleColor(fontSize)}>
               {route?.params?.equipmentName
@@ -186,17 +191,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   titleView: {
-    flex: 1,
+    width: (WINDOWWIDTH * 85) / 100,
     alignItems: 'center',
   },
-  backButton: {
-    width: '5%',
-    justifyContent: 'center',
-  },
-  rightIcon: {
-    width: '25%',
-    justifyContent: 'center',
-    alignItems: 'center',
+  cameraIcon: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    width: (WINDOWWIDTH * 20) / 100,
   },
   eqinfoDetailsText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
@@ -222,9 +222,11 @@ const styles = StyleSheet.create({
     marginTop: 40,
   },
   threeViews: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    width: WINDOWWIDTH,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignItems: 'center',
+    alignSelf: 'center',
     paddingHorizontal: 10,
     marginTop: 1,
   },
@@ -244,4 +246,7 @@ const styles = StyleSheet.create({
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     resizeMode: 'contain',
   }),
+  backButtonView: {
+    width: (WINDOWWIDTH * 5) / 100,
+  },
 });

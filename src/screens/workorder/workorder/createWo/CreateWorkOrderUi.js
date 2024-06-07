@@ -1186,15 +1186,17 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                         <View>
                           <View style={CreateWoUiStyles.contactNameView}>
                             <View>
-                              <View style={CreateWoUiStyles.custEquipNbrView}>
-                                <Text
-                                  style={CreateWoUiStyles.headingText(
-                                    fontSize,
-                                  )}>
-                                  Please input a customer in order to pull up
-                                  any data here.
-                                </Text>
-                              </View>
+                              {!customerContact && (
+                                <View style={CreateWoUiStyles.custEquipNbrView}>
+                                  <Text
+                                    style={CreateWoUiStyles.headingText(
+                                      fontSize,
+                                    )}>
+                                    Please input a customer in order to pull up
+                                    any data here.
+                                  </Text>
+                                </View>
+                              )}
                             </View>
                           </View>
 
