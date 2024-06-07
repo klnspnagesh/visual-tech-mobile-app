@@ -286,7 +286,7 @@ export const getWorkOrderStepsBasedOnWorkflowId2 =
   };
 
 export const updateStepComplete = async (work_order_step_id, flag) => {
-  !flag && (await workflowUpDateStep(0, work_order_step_id));
+  await workflowUpDateStep(0, work_order_step_id, flag ? 0 : 1);
 
   return new Promise((resolve, reject) => {
     db.transaction(

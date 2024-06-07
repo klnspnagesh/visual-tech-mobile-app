@@ -123,6 +123,7 @@ export const UpdateWorkorderstep = async inpObj => {
       )
       .then(resp => resp.json())
       .then(resJson => {
+        console.log('lOGGERRRRRRRR', resJson);
         return resJson;
       });
     return res;
@@ -405,7 +406,7 @@ export const getEquipmentLibrary = async equipmentId => {
   }
 };
 
-export const workflowUpDateStep = async (woWorkflowid, wostepId) => {
+export const workflowUpDateStep = async (woWorkflowid, wostepId, type) => {
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const res = await RNFetchBlob.config({
@@ -414,7 +415,9 @@ export const workflowUpDateStep = async (woWorkflowid, wostepId) => {
       .fetch(
         APIMETHODS.GET,
         DEV_NINEPACK_URL +
-          `/workorder_workflow/upDateStep/${woWorkflowid}/${wostepId}`,
+          `/workorder_workflow/upDateStep/${woWorkflowid}/${wostepId}/${
+            type ? type : 0
+          }`,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
