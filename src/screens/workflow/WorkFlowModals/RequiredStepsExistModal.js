@@ -146,7 +146,6 @@ const RequiredStepsExistModal = ({...props}) => {
                                 await workflowUpDateStep(
                                   props?.getIsReqWWID,
                                   0,
-                                  1,
                                 );
                               } catch (error) {}
                             }
