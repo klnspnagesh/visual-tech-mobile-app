@@ -74,27 +74,24 @@ export const addTransactionInUUID = (items) => {
 
 // Update Columns sponsor_id,uuid_uuid, created_date, modified_date, created_by, modified_by,  reference_id, reference_type,interface_number,interface_sub_number,transaction_id
 // Based Server UUID Data received
-export const UpdateTransactionInUUID = (item) => {
+export const UpdateTransactionInUUID = (item, transId, clientUUID) => {
   console.log('#AddEquipmentCheckPoint',item);
   return new Promise((resolve, reject) => {
     db.transaction(
       (tx) => {
         tx.executeSql(
-          'UPDATE uuid SET sponsor_id = ?, uuid_uuid = ?, created_date = ?, modified_date = ?, created_by = ?, modified_by = ?, reference_id = ?, reference_type = ?, interface_number = ?, interface_sub_number = ?, transaction_id = ?, uuid_id = ? WHERE uuid_id = ?',
+          'UPDATE uuid SET sponsor_id = ?, uuid_uuid = ?, modified_date = ?, modified_by = ?, reference_id = ?, reference_type = ?, interface_number = ?, interface_sub_number = ?, transaction_id = ? WHERE uuid_id = ?',
           [
             item?.uuidResponse?.sponsor_id ,
             item?.uuidResponse?.uuid_uuid ,
-            item?.uuidResponse?.created_date ,
             item?.uuidResponse?.modified_date,
-            item?.uuidResponse?.created_by ,
             item?.uuidResponse?.modified_by,
             item?.uuidResponse?.reference_id,
             item?.uuidResponse?.reference_type ,
             item?.uuidResponse?.interface_number,
             item?.uuidResponse?.interface_sub_number,
-            item?.mobileTranslog?.transaction_id,
-            item?.uuidResponse?.uuid_id ,
-            item?.uuidResponse?.uuid_uuid,
+            transId, // Client-TransactionId // item?.mobileTranslog?.transaction_id,
+            clientUUID,
           ],
           (_, results) => {
             console.error('UUID Update Successfull:', results);
