@@ -498,25 +498,24 @@ const AddEditNote = ({navigation, route}) => {
   return (
     <SafeAreaView style={NotesStyles.mainView}>
       <View style={NotesStyles.addEditNoteHeader}>
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-          style={{width: '10%'}}>
-          <View style={NotesStyles.arrowMargin3}>
+        <View style={NotesStyles.arrowMargin3}>
+          <TouchableOpacity onPress={() => navigation.goBack()}>
             <Icon
               name={Strings.ARROWBACK}
               size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
               color={Colors.shadow}
             />
-          </View>
-        </TouchableOpacity>
+          </TouchableOpacity>
+        </View>
 
         {newFigmaScreens && <View style={styles.noViewDisplay(orientation)} />}
         <View
           style={{
-            width: '70%',
+            width: '60%',
             alignSelf: 'center',
             justifyContent: 'center',
             alignItems: 'center',
+            flexGrow: 1,
           }}>
           {route.params.isWorkflowsAdd ? (
             newFigmaScreens ? (
@@ -848,8 +847,12 @@ const styles = StyleSheet.create({
     marginTop: 5,
   }),
   addIconNew: {marginTop: 10, marginRight: 10},
-  bookIcon: {marginTop: 11, marginRight: 22},
-  trashMainView: {flexDirection: FlexProps.DIRECTIONROW},
+  bookIcon: {marginTop: 11},
+  trashMainView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: 'space-between',
+    width: '100%',
+  },
   noteEditText: fontSize => ({
     marginTop: 10,
     color: Colors.black3,
