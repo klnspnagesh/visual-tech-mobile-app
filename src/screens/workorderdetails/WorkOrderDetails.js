@@ -281,13 +281,12 @@ const WorkOrderDetails = ({route, navigation}) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        // 'SELECT sponsor_id ,uuid_uuid , created_date , modified_date, created_by , modified_by ,  reference_id , reference_type,interface_number,interface_sub_number,transaction_id,uuid_id FROM  uuid'
-        'SELECT equipment_id FROM  Transactions'
+        'SELECT sponsor_id ,uuid_uuid , created_date , modified_date, created_by , modified_by ,  reference_id , reference_type,interface_number,interface_sub_number,transaction_id,uuid_id FROM  uuid'
         ,
         [],
         (_, { rows }) => {
           const data = rows.raw();
-          console.log(data,'eveid999t');
+          console.log(data,'eveid999t1');
           resolve(data);
         },
         (_, error) => {
@@ -300,6 +299,108 @@ const WorkOrderDetails = ({route, navigation}) => {
 };
     customerContactDetail();
   },[]);
+
+  useEffect(()=>{
+    const customerContactDetail = contactId => {
+   console.log(contactId,'eve999t','47');
+   return new Promise((resolve, reject) => {
+     db.transaction(tx => {
+       tx.executeSql(
+         'SELECT transaction_data FROM  Transactions'
+         ,
+         [],
+         (_, { rows }) => {
+           const data = rows.raw();
+           console.log(data,'eveid999t2');
+           resolve(data);
+         },
+         (_, error) => {
+           reject(error);
+           return true;
+         }
+       );
+     });
+   });
+ };
+     customerContactDetail();
+   },[]);
+
+   useEffect(()=>{
+    const customerContactDetail = contactId => {
+   console.log(contactId,'eve999t','47');
+   return new Promise((resolve, reject) => {
+     db.transaction(tx => {
+       tx.executeSql(
+         'SELECT equipment_id FROM equipment'
+         ,
+         [],
+         (_, { rows }) => {
+           const data = rows.raw();
+           console.log(data,'eveid999t3');
+           resolve(data);
+         },
+         (_, error) => {
+           reject(error);
+           return true;
+         }
+       );
+     });
+   });
+ };
+     customerContactDetail();
+   },[]);
+
+   useEffect(()=>{
+    const customerContactDetail = contactId => {
+   console.log(contactId,'eve999t','47');
+   return new Promise((resolve, reject) => {
+     db.transaction(tx => {
+       tx.executeSql(
+         // 'SELECT sponsor_id ,uuid_uuid , created_date , modified_date, created_by , modified_by ,  reference_id , reference_type,interface_number,interface_sub_number,transaction_id,uuid_id FROM  uuid'
+         'SELECT equipment_id FROM  work_order_equipment'
+         ,
+         [],
+         (_, { rows }) => {
+           const data = rows.raw();
+           console.log(data,'eveid999t4');
+           resolve(data);
+         },
+         (_, error) => {
+           reject(error);
+           return true;
+         }
+       );
+     });
+   });
+ };
+     customerContactDetail();
+   },[]);
+
+   useEffect(()=>{
+    const customerContactDetail = contactId => {
+   console.log(contactId,'eve999t','47');
+   return new Promise((resolve, reject) => {
+     db.transaction(tx => {
+       tx.executeSql(
+         // 'SELECT sponsor_id ,uuid_uuid , created_date , modified_date, created_by , modified_by ,  reference_id , reference_type,interface_number,interface_sub_number,transaction_id,uuid_id FROM  uuid'
+         'SELECT equipment_id FROM  work_order_workflow'
+         ,
+         [],
+         (_, { rows }) => {
+           const data = rows.raw();
+           console.log(data,'eveid999t5');
+           resolve(data);
+         },
+         (_, error) => {
+           reject(error);
+           return true;
+         }
+       );
+     });
+   });
+ };
+     customerContactDetail();
+   },[]);
 
   // const networkConnection = async () => {
   //   const network = await InternetConnectionCheck();
@@ -341,7 +442,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     setIsInMemoryBoard(flag);
     setLoading(false);
   }, [custNo, sono]);
-  
+
   const handlerLongClick = tag => {
     setDeleteTagModalVisible(true);
     SetDeleteTag(tag);

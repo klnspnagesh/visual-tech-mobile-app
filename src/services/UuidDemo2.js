@@ -14,7 +14,11 @@ export const generateUUID = async () => {
   return `${deviceId}${day}${month}${year}${hours}${minutes}${seconds}`;
 };
 
-export const addTransactionInUUID = (item) => {
+export const addTransactionInUUID = (items) => {
+  const item = {
+    ...items,
+    created_date:new Date().toISOString(),
+  };
   console.log('#AddEquipmentCheckPoint',item);
 
   return new Promise((resolve, reject) => {

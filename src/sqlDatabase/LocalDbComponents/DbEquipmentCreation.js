@@ -25,7 +25,6 @@ export const insertWorkorderEquipment = async (dataObj, workorder) => {
           0,
         ],
         async (_tx, results) => {
-     console.log('#AddEquipmentCheckPoint','#work_order_equipment',results);
 
           if (results.rowsAffected > 0) {
             const wequipmentdata = {
@@ -37,14 +36,14 @@ export const insertWorkorderEquipment = async (dataObj, workorder) => {
               created_by: userId,
               modified_by: 0,
             };
-            await insertTransactionFun(
-              'work_order_equipment',
-              'add',
-              wequipmentdata.equipment_id,
-              network ? true : false,
-              wequipmentdata.equipment_id,
-              JSON.stringify(wequipmentdata),
-            );
+            // await insertTransactionFun(
+            //   'work_order_equipment',
+            //   'add',
+            //   wequipmentdata.equipment_id,
+            //   network ? true : false,
+            //   wequipmentdata.equipment_id,
+            //   JSON.stringify(wequipmentdata),
+            // );
           }
         },
         (_err, error) => console.error('Error inserting data: ', error.message),
@@ -70,7 +69,6 @@ export const updateWorkFlowEquipment = async (
           'UPDATE work_order_workflow SET equipment_id=? WHERE work_order_workflow_id=? AND work_order_id=?',
           [equipmentId, woWorkflowId, workOrder],
           async (_, results) => {
-  console.log('#AddEquipmentCheckPoint','#work_order_workflow',results);
             if (results.rowsAffected > 0) {
               await insertTransactionFun(
                 'work_order_workflow',
@@ -210,7 +208,6 @@ export const insertEquipment = async (
             item.note || '', // assuming item object has a note property
           ],
           async (txx, results) => {
-         console.log('#AddEquipmentCheckPoint','#equipment',results);
             if (results && results.insertId) {
               txx.executeSql(
                 'select * from equipment',

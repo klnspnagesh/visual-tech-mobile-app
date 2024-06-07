@@ -503,6 +503,9 @@ export const TransactionTable_Values = {
   SELECT_Sponsor: 'SELECT * from sponsor',
   SELECT_Workflow_step: 'SELECT * from workflow_step',
   SELECT_Contact: 'SELECT * from Contact',
+  SELECT_Work_order_equipment : 'SELECT * from work_order_equipment ',
+  SELECT_UUID: 'SELECT * from uuid',
+
 };
 
 export const dropdownOptions = [

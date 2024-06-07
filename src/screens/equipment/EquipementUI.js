@@ -284,7 +284,6 @@ const EquipementUI = ({
 
   return (
     <View style={EquipmentInfoStyles.container}>
-      {console.log(equipObject, 'Desk_alt_fill.png', addtionalFields)}
       <ScrollView>
         <View pointerEvents={editable === false ? 'none' : 'auto'}>
           <TouchableOpacity onPress={() => funExpand('INFOVIEW')}>

@@ -94,7 +94,7 @@ const CreateEquipment = ({route, navigation}) => {
         return;
       }
 
-        addTransactionInUUID(inpObj);
+        // addTransactionInUUID(inpObj);
         const resOfAddEquip = await addEquipmentFun(
           user,
           sono,
@@ -102,7 +102,6 @@ const CreateEquipment = ({route, navigation}) => {
           inpObj,
         );
         if (resOfAddEquip.success) {
-          handleEqpDataDbApi(resOfAddEquip,inpObj.uuid_id);
           route?.params?.screenName !== 'workflows' &&
             route?.params?.refreshnewEquipment(resOfAddEquip);
           navigation.goBack({resOfAddEquip});

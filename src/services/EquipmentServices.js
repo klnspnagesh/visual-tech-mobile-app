@@ -17,7 +17,7 @@ import {
   updateEquipment,
 } from '../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import db from '../sqlDatabase/SqliteMainDb';
-import { UpdateTransactionInUUID } from './UuidDemo2';
+import { UpdateTransactionInUUID, addTransactionInUUID } from './UuidDemo2';
 
 
 export const addEquipmentFun = async (
@@ -27,6 +27,7 @@ export const addEquipmentFun = async (
   inpObj,
 ) => {
   try {
+    addTransactionInUUID(inpObj);
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     let res = {};
     if (isConnected) {
@@ -46,7 +47,7 @@ export const addEquipmentFun = async (
       const updatedRest = {...rest, ...additionalFieldsObj};
 
       const obj  = {
-        device_local_db_id: 2,
+        device_local_db_id: 2, //client side transaction id
         device_id: 12,
         action: 'post',
         uuid: updatedRest?.uuid_id,
@@ -73,7 +74,6 @@ export const addEquipmentFun = async (
         .then(resp => resp.json())
         .then(resJson => {
           UpdateTransactionInUUID(resJson?.data);
-          console.log(resJson,'mobiletrans',resJson);
           return resJson;
         })
         .catch(_err => {
@@ -81,7 +81,6 @@ export const addEquipmentFun = async (
         });
     }
 
-    console.log('#OfflineCheckPoint','#CheckPoint1');
 
     const getEquipType = key => {
       return equipement_type.find(item => item.equipment_type_id === key);
@@ -91,34 +90,47 @@ export const addEquipmentFun = async (
       return manufacture_type.find(item => item.manufacturer_id === key);
     };
 
-    
 
-          const offlineinpObj = {
-            equipment_id: res?.data?.equipmentResponse?.equipment_id
-              ? Number(res?.data?.equipmentResponse?.equipment_id)
-              : inpObj?.uuid_id,
-            customer_id: res?.data?.equipmentResponse?.customer_id || inpObj.customer_id,
-            equipment_type:
-              res?.data?.equipmentResponse?.equipment_type || inpObj.equipment_type,
-            location: res?.data?.equipmentResponse?.location || inpObj.location,
-            manufacturer_id:
-              res?.data?.equipmentResponse?.manufacturer_id || inpObj.manufacturer_id,
-            model_number: res?.data?.equipmentResponse?.model_number || inpObj.model_number,
-            note: inpObj.note,
-            sequence_id: res?.data?.equipmentResponse?.sequence_id || inpObj.sequence_id,
-            serial_number: res?.data?.equipmentResponse?.serial_number || inpObj.serial_number,
-            installed_date:
-              res?.data?.equipmentResponse?.installed_date || inpObj.installed_date,
-            warranty_date: res?.data?.equipmentResponse?.warranty_date || inpObj.warranty_date,
-            active: res?.data?.equipmentResponse?.active || inpObj.active,
-            unit_reference:
-              res?.data?.equipmentResponse?.unit_reference || inpObj.unit_reference,
-            equip_name: getEquipType(inpObj?.equipment_type)?.equipment_code,
-            manufacture: getManufType(inpObj?.manufacturer_id)
-              ?.manufacturer_code,
-            equipmentAdditionalField: inpObj?.equipmentAdditionalField,
-          };
-          if (inpObj?.equipment_id === 0) {
+
+    const { equipmentResponse } = res?.data || {};
+    const {
+      uuid_id,
+      customer_id,
+      equipment_type,
+      location,
+      manufacturer_id,
+      model_number,
+      note,
+      sequence_id,
+      serial_number,
+      installed_date,
+      warranty_date,
+      active,
+      unit_reference,
+      equipmentAdditionalField,
+    } = inpObj || {};
+
+    const offlineinpObj = {
+      equipment_id: equipmentResponse?.equipment_id ? Number(equipmentResponse.equipment_id) : uuid_id,
+      customer_id: equipmentResponse?.customer_id || customer_id,
+      equipment_type: equipmentResponse?.equipment_type || equipment_type,
+      location: equipmentResponse?.location || location,
+      manufacturer_id: equipmentResponse?.manufacturer_id || manufacturer_id,
+      model_number: equipmentResponse?.model_number || model_number,
+      note,
+      sequence_id: equipmentResponse?.sequence_id || sequence_id,
+      serial_number: equipmentResponse?.serial_number || serial_number,
+      installed_date: equipmentResponse?.installed_date || installed_date,
+      warranty_date: equipmentResponse?.warranty_date || warranty_date,
+      active: equipmentResponse?.active || active,
+      unit_reference: equipmentResponse?.unit_reference || unit_reference,
+      equip_name: getEquipType(equipment_type)?.equipment_code,
+      manufacture: getManufType(manufacturer_id)?.manufacturer_code,
+      equipmentAdditionalField,
+    };
+
+
+          if (inpObj?.equipment_id === 0 ) {
             const resp = await insertEquipment(
               offlineinpObj,
               technician,
@@ -290,208 +302,4 @@ export const equipAdditionalFieldFun = async () => {
 // };
 
 
-export const saveEquipment = (item) =>{
-  return new Promise((resolve, reject) => {
-    db.transaction(
-      (tx) => {
-        tx.executeSql(
-          `INSERT INTO equipment_data (
-            equipment_id,
-            customer_id,
-            equipment_type,
-            install_date,
-            manufacturer_id,
-            model_number,
-            serial_number,
-            warranty_date,
-            location,
-            created_by,
-            modified_by,
-            created_date,
-            modified_date,
-            sequence_id,
-            sponsor_id,
-            active,
-            unit_reference,
-            extra_field_1,
-            extra_field_2,
-            extra_field_3,
-            extra_field_4,
-            extra_field_5,
-            extra_field_6,
-            extra_field_7,
-            extra_field_8,
-            extra_field_9,
-            extra_field_10,
-            extra_field_11,
-            extra_field_12,
-            extra_field_13,
-            extra_field_14,
-            extra_field_15,
-            extra_field_16,
-            extra_field_17,
-            extra_field_18,
-            extra_field_19,
-            extra_field_20,
-            extra_field_21,
-            extra_field_22,
-            extra_field_23,
-            extra_field_24,
-            extra_field_25,
-            extra_field_26,
-            extra_field_27,
-            extra_field_28,
-            extra_field_29,
-            extra_field_30,
-            note,
-            uuid_id,
-            isSync
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? , ? , ?)
-        ` ,
-          [
-            item.uuid_id || 0, // assuming item object has an equipment_id
-            item.customer_id || 0, // assuming item object has a customer_id property
-            item.equipment_type || 0, // assuming item object has an equipment_type property
-            item.install_date || '', // assuming item object has an install_date property
-            item.manufacturer_id || 0, // assuming item object has a manufacturer_id property
-            item.model_number || '', // assuming item object has a model_number property
-            item.serial_number || '', // assuming item object has a serial_number property
-            item.warranty_date || '', // assuming item object has a warranty_date property
-            item.location || '', // assuming item object has a location property
-            item.created_by || 0, // assuming item object has a created_by property
-            item.modified_by || 0, // assuming item object has a modified_by property
-            item.created_date || '', // assuming item object has a created_date property
-            item.modified_date || '', // assuming item object has a modified_date property
-            item.sequence_id || 0, // assuming item object has a sequence_id property
-            item?.sponcer_id || 0, // assuming item object has a sponsor_id property
-            item.active || false, // assuming item object has an active property
-            item.unit_reference || '', // assuming item object has a unit_reference property
-            item?.equipmentAdditionalField[0]?.value || '', // extra_field_1
-            item?.equipmentAdditionalField[1]?.value || '', // extra_field_2
-            item?.equipmentAdditionalField[2]?.value || '', // extra_field_3
-            item?.equipmentAdditionalField[3]?.value || '', // extra_field_4
-            item?.equipmentAdditionalField[4]?.value || '', // extra_field_5
-            item?.equipmentAdditionalField[5]?.value || '', // extra_field_6
-            item?.equipmentAdditionalField[6]?.value || '', // extra_field_7
-            item?.equipmentAdditionalField[7]?.value || '', // extra_field_8
-            item?.equipmentAdditionalField[8]?.value || '', // extra_field_9
-            item?.equipmentAdditionalField[9]?.value || '', // extra_field_10
-            item?.equipmentAdditionalField[10]?.value || '', // extra_field_11
-            item?.equipmentAdditionalField[11]?.value || '', // extra_field_12
-            item?.equipmentAdditionalField[12]?.value || '', // extra_field_13
-            item?.equipmentAdditionalField[13]?.value || '', // extra_field_14
-            item?.equipmentAdditionalField[14]?.value || '', // extra_field_15
-            item?.equipmentAdditionalField[15]?.value || '', // extra_field_16
-            item?.equipmentAdditionalField[16]?.value || '', // extra_field_17
-            item?.equipmentAdditionalField[17]?.value || '', // extra_field_18
-            item?.equipmentAdditionalField[18]?.value || '', // extra_field_19
-            item?.equipmentAdditionalField[19]?.value || '', // extra_field_20
-            item?.equipmentAdditionalField[20]?.value || '', // extra_field_21
-            item?.equipmentAdditionalField[21]?.value || '', // extra_field_22
-            item?.equipmentAdditionalField[22]?.value || '', // extra_field_23
-            item?.equipmentAdditionalField[23]?.value || '', // extra_field_24
-            item?.equipmentAdditionalField[24]?.value || '', // extra_field_25
-            item?.equipmentAdditionalField[25]?.value || '', // extra_field_26
-            item?.equipmentAdditionalField[26]?.value || '', // extra_field_27
-            item?.equipmentAdditionalField[27]?.value || '', // extra_field_28
-            item?.equipmentAdditionalField[28]?.value || '', // extra_field_29
-            item?.equipmentAdditionalField[29]?.value || '', // extra_field_30
-            item.note || '', // assuming item object has a note property
-            item?.uuid_id,
-            false,
-          ],
-          (_, results) => {
-            console.log('Insert successful:', results);
-            resolve(results);
-          },
-          (_, error) => {
-            console.error('Insert error:', error);
-            reject(error);
-          }
-        );
-      },
-      (error) => {
-        console.error('Transaction error:', error);
-        reject(error);
-      }
-    );
-  });
-}
 
-
-export const handleEqpDataDbApi = (item,uuid) =>{
-  return new Promise((resolve, reject) => {
-    db.transaction(
-      (tx) => {
-        tx.executeSql('UPDATE equipment_data SET  equipment_id = ?,customer_id = ?,equipment_type = ?,install_date = ?,manufacturer_id = ?,model_number = ?,serial_number = ?,warranty_date = ?,location = ?, created_by = ?,modified_by = ?,created_date = ?,modified_date = ?,sequence_id=?,sponsor_id = ?,active = ?,unit_reference = ?,extra_field_1 = ?,extra_field_2 = ?,extra_field_3 = ?,extra_field_4 = ?,extra_field_5 = ?,extra_field_6 = ?,extra_field_7 = ?,extra_field_8 = ?,extra_field_9 = ?,extra_field_10 = ?,extra_field_11 = ?,extra_field_12 = ?,extra_field_13 = ?,extra_field_14 = ?,extra_field_15 = ?,extra_field_16 = ?,extra_field_17 = ?,extra_field_18 = ?,extra_field_19 = ?,extra_field_20 = ?,extra_field_21 = ?,extra_field_22 = ? ,extra_field_23 = ?,extra_field_24 = ?,extra_field_25= ?,extra_field_26 = ?,extra_field_27 = ?,extra_field_28 = ?,extra_field_29 = ?,extra_field_30 = ?,note = ?,uuid_id = ?,isSync = ? WHERE uuid_id = ?'
-         ,
-          [
-            item?.data?.equipment_id, // assuming item object has an equipment_id
-            item?.data?.customer_id || 0, // assuming item? object has a customer_id property
-            item?.data?.equipment_type || 0, // assuming item object has an equipment_type property
-            item?.data?.install_date || '', // assuming item object has an install_date property
-            item?.data?.manufacturer_id || 0, // assuming item object has a manufacturer_id property
-            item?.data?.model_number || '', // assuming item object has a model_number property
-            item?.data?.serial_number || '', // assuming item object has a serial_number property
-            item?.data?.warranty_date || '', // assuming item object has a warranty_date property
-            item?.data?.location || '', // assuming item object has a location property
-            item?.data?.created_by || 0, // assuming item object has a created_by property
-            item?.data?.modified_by || 0, // assuming item object has a modified_by property
-            item?.data?.created_date || '', // assuming item object has a created_date property
-            item?.data?.modified_date || '', // assuming item object has a modified_date property
-            item?.data?.sequence_id || 0, // assuming item object has a sequence_id property
-            item?.data?.sponcer_id || 0, // assuming item object has a sponsor_id property
-            item?.data?.active || false, // assuming item object has an active property
-            item?.data?.unit_reference || '', // assuming item object has a unit_reference property
-            item?.data?.extra_field_1[0] || '', // extra_field_1
-            item?.data?.extra_field_2[1] || '', // extra_field_2
-            item?.data?.extra_field_3[2] || '', // extra_field_3
-            item?.data?.extra_field_4[3] || '', // extra_field_4
-            item?.data?.extra_field_5[4] || '', // extra_field_5
-            item?.data?.extra_field_6[5] || '', // extra_field_6
-            item?.data?.extra_field_7[6] || '', // extra_field_7
-            item?.data?.extra_field_8[7] || '', // extra_field_8
-            item?.data?.extra_field_9[8] || '', // extra_field_9
-            item?.data?.extra_field_10[9] || '', // extra_field_10
-            item?.data?.extra_field_11[10] || '', // extra_field_11
-            item?.data?.extra_field_12[11] || '', // extra_field_12
-            item?.data?.extra_field_13[12] || '', // extra_field_13
-            item?.data?.extra_field_14[13] || '', // extra_field_14
-            item?.data?.extra_field_15[14] || '', // extra_field_15
-            item?.data?.extra_field_16[15] || '', // extra_field_16
-            item?.data?.extra_field_17[16] || '', // extra_field_17
-            item?.data?.extra_field_18[17] || '', // extra_field_18
-            item?.data?.extra_field_19[18] || '', // extra_field_19
-            item?.data?.extra_field_20[19] || '', // extra_field_20
-            item?.data?.extra_field_21[20] || '', // extra_field_21
-            item?.data?.extra_field_22[21] || '', // extra_field_22
-            item?.data?.extra_field_23[22] || '', // extra_field_23
-            item?.data?.extra_field_24[23] || '', // extra_field_24
-            item?.data?.extra_field_25[24] || '', // extra_field_25
-            item?.data?.extra_field_26[25] || '', // extra_field_26
-            item?.data?.extra_field_27[26] || '', // extra_field_27
-            item?.data?.extra_field_28[27] || '', // extra_field_28
-            item?.data?.extra_field_29[28] || '', // extra_field_29
-            item?.data?.extra_field_30[29] || '', // extra_field_30
-            item?.data?.note || '', // assuming item object has a note property
-            uuid ,
-            true,
-            uuid ,
-          ],
-          (_, results) => {
-            console.log('Insert successful999updated:', results);
-            resolve(results);
-          },
-          (_, error) => {
-            console.error('Insert error999updated:', error);
-            reject(error);
-          }
-        );
-      },
-      (error) => {
-        console.error('Transaction error999updated:', error);
-        reject(error);
-      }
-    );
-  });
-};
