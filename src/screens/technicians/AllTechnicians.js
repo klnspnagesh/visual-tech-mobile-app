@@ -74,11 +74,11 @@ const AllTechnicians = ({route, navigation}) => {
     <SafeAreaView style={styles.safeView}>
       <View>
         <View style={styles.secondView}>
-          <View style={styles.iconView}>
-            <TouchableOpacity
-              onPress={() => {
-                navigation.goBack();
-              }}>
+          <TouchableOpacity
+            onPress={() => {
+              navigation.goBack();
+            }}>
+            <View style={styles.iconView}>
               <Image
                 source={EMAIL_ICON}
                 style={{
@@ -87,8 +87,8 @@ const AllTechnicians = ({route, navigation}) => {
                   marginTop: 3,
                 }}
               />
-            </TouchableOpacity>
-          </View>
+            </View>
+          </TouchableOpacity>
           <View style={styles.addcust}>
             <Text style={styles.addcustText(fontSize)}>Add Technician</Text>
           </View>
@@ -167,13 +167,11 @@ const styles = StyleSheet.create({
   safeView: {flex: 1},
   secondView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    width: WINDOWWIDTH,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    // paddingVertical: 4,
   },
-  iconView: {width: (WINDOWWIDTH * 5) / 100},
+  iconView: {padding: 5},
   addcust: {
-    width: (WINDOWWIDTH * 90) / 100,
+    flex: 1,
     marginTop: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,

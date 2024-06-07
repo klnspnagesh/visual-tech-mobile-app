@@ -95,7 +95,6 @@ import {
 } from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {NonRequiredStepRules} from './NonRequiredStepRules';
 import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
-import moment from 'moment';
 const USER_ICON = require('../../assets/Images/image_add_overlay.png');
 const GALLERY = require('../../assets/Images/gallery.png');
 const REQ_IMG = require('../../assets/Images/Req_Img.png');
@@ -127,19 +126,6 @@ const WorkFlowSteps = ({
   forwardworkflowfun,
 }) => {
   console.log(item, 'line128');
-  const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
-    React.useState(false);
-  const [endTimeModalIsVisible, setEndTimeModalIsVisible] =
-    React.useState(false);
-  const [startDateModalIsVisible, setStartDateModalIsVisible] =
-    React.useState(false);
-  const [endDateModalIsVisible, setEndDateModalIsVisible] =
-    React.useState(false);
-  const [localDateAndTime, setLocalDateAndTime] = React.useState(
-    item?.numeric_type === 'Date/Time' &&
-      item?.content_note &&
-      JSON.parse(item?.content_note),
-  );
   const [selectedNoteId2, setSelectedNoteId2] = React.useState(null);
   const [userId, setUserId] = React.useState('');
   const [softRelaodCheck, setSoftRelaodCheck] = React.useState(false);
@@ -317,7 +303,6 @@ const WorkFlowSteps = ({
       file_path: localfileattachmentscompressed,
       original_file_path: localfileattachmentsoriginal,
     };
-    console.log(item, 'itemitem');
     handlenoteImageFun(
       attachmentData,
       item,
@@ -334,7 +319,7 @@ const WorkFlowSteps = ({
     const data = await camera.takePictureAsync(options);
     // const metaDataaa = await RNFetchBlob.fs.stat(data.uri);
     //  let metaDataaa = await getImageMetaData(data.uri);
-    console.log(data, 'line322');
+
     const base64Compressed = await compressImagefun(data.uri);
 
     const reqBody = {
@@ -536,7 +521,6 @@ const WorkFlowSteps = ({
     localfileattachmentsoriginal,
     conpanyId,
   ) => {
-    console.log(img, conpanyId, 'line5353');
     item?.attachment_list?.push(img);
     setWorkOrderAttachments(item?.attachment_list);
     item.resallowAttachment = true;
@@ -678,7 +662,6 @@ const WorkFlowSteps = ({
   }, []);
 
   const addinputFunction = async (inputitem, addInput, inputFrom) => {
-    console.log('addinputFunction', inputitem, addInput, inputFrom);
     try {
       if (inputFrom === 'dropdown') {
         inputitem.choice_result = addInput;
@@ -893,68 +876,6 @@ const WorkFlowSteps = ({
     }
   }
 
-  const selectedStartTimeFun = date => {
-    const formattedTime = moment(date).format('hh:mm A');
-    setLocalDateAndTime({
-      ...localDateAndTime,
-      selectedStartTime: formattedTime.split(' '),
-    });
-    const stringify = JSON.stringify(localDateAndTime);
-    item.content_note = stringify;
-    addinputFunction(item, stringify, '');
-    setStartTimeModalIsVisible(false);
-  };
-  const selectedEndTimeFun = date => {
-    const formattedTime = moment(date).format('hh:mm A').split(' ');
-    setLocalDateAndTime({
-      ...localDateAndTime,
-      selectedEndTime: formattedTime,
-    });
-    const stringify = JSON.stringify(localDateAndTime);
-    item.content_note = stringify;
-    addinputFunction(item, stringify, '');
-    setEndTimeModalIsVisible(false);
-  };
-  const selectedStartDateFun = date => {
-    const formattedDate = moment(date).format('M/D/Y');
-    setLocalDateAndTime({
-      ...localDateAndTime,
-      selectedStartDate: formattedDate,
-    });
-    const stringify = JSON.stringify(localDateAndTime);
-    item.content_note = stringify;
-    addinputFunction(item, stringify, '');
-    setStartDateModalIsVisible(false);
-  };
-  const selectedEndDateFun = date => {
-    const formattedDate = moment(date).format('M/D/Y');
-    setLocalDateAndTime({
-      ...localDateAndTime,
-      selectedEndDate: formattedDate,
-    });
-    const stringify = JSON.stringify(localDateAndTime);
-    item.content_note = stringify;
-    addinputFunction(item, stringify, '');
-    setEndDateModalIsVisible(false);
-  };
-
-  const removeLocalDateAndTimeKey = keyToRemove => {
-    setLocalDateAndTime(prevState => {
-      const newState = {...prevState};
-      delete newState[keyToRemove];
-      return newState;
-    });
-    const stringify = JSON.stringify(localDateAndTime);
-    item.content_note = stringify;
-    addinputFunction(item, stringify, '');
-  };
-  console.log('localDateAndTime2', item?.content_note);
-  console.log(
-    'localDateAndTime',
-    item?.numeric_type === 'Date/Time' &&
-      item?.content_note &&
-      JSON.parse(item?.content_note),
-  );
   return (
     <View
       key={item.name}
@@ -1503,40 +1424,25 @@ const WorkFlowSteps = ({
                       justifyContent: 'center',
                       alignItems: 'center',
                     }}>
-                    <TouchableOpacity
-                      onPress={() => setStartTimeModalIsVisible(true)}>
-                      <View
+                    <View
+                      style={{
+                        height: 45,
+                        width: 90,
+                        borderWidth: 1,
+                        backgroundColor: 'white',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        borderRadius: 8,
+                      }}>
+                      <Text
                         style={{
-                          height: 45,
-                          width: 90,
-                          borderWidth: 1,
-                          backgroundColor: 'white',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          borderRadius: 8,
+                          fontSize: 15,
+                          letterSpacing: 0.5,
+                          fontFamily: FontsFamily.SOFIAPROMEDIUM,
                         }}>
-                        {localDateAndTime?.selectedStartTime &&
-                        localDateAndTime?.selectedStartTime.length === 2 ? (
-                          <Text
-                            style={{
-                              fontSize: 15,
-                              letterSpacing: 0.5,
-                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                            }}>
-                            {localDateAndTime?.selectedStartTime[0]}
-                          </Text>
-                        ) : (
-                          <Text
-                            style={{
-                              fontSize: 15,
-                              letterSpacing: 0.5,
-                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                            }}>
-                            Input Time
-                          </Text>
-                        )}
-                      </View>
-                    </TouchableOpacity>
+                        Input Time
+                      </Text>
+                    </View>
                     <View
                       style={{
                         marginLeft: 10,
@@ -1548,26 +1454,14 @@ const WorkFlowSteps = ({
                         alignItems: 'center',
                         borderRadius: 10,
                       }}>
-                      {localDateAndTime?.selectedStartTime &&
-                      localDateAndTime?.selectedStartTime.length === 2 ? (
-                        <Text
-                          style={{
-                            fontSize: 15,
-                            letterSpacing: 0.5,
-                            fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                          }}>
-                          {localDateAndTime?.selectedStartTime[1]}
-                        </Text>
-                      ) : (
-                        <Text
-                          style={{
-                            fontSize: 15,
-                            letterSpacing: 0.5,
-                            fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                          }}>
-                          AM/PM
-                        </Text>
-                      )}
+                      <Text
+                        style={{
+                          fontSize: 15,
+                          letterSpacing: 0.5,
+                          fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                        }}>
+                        AM/PM
+                      </Text>
                     </View>
                     <View
                       style={{
@@ -1589,41 +1483,26 @@ const WorkFlowSteps = ({
                         Between
                       </Text>
                     </View>
-                    <TouchableOpacity
-                      onPress={() => setEndTimeModalIsVisible(true)}>
-                      <View
+                    <View
+                      style={{
+                        marginLeft: 10,
+                        height: 45,
+                        width: 90,
+                        borderWidth: 1,
+                        backgroundColor: 'white',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        borderRadius: 10,
+                      }}>
+                      <Text
                         style={{
-                          marginLeft: 10,
-                          height: 45,
-                          width: 90,
-                          borderWidth: 1,
-                          backgroundColor: 'white',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          borderRadius: 10,
+                          fontSize: 15,
+                          letterSpacing: 0.5,
+                          fontFamily: FontsFamily.SOFIAPROMEDIUM,
                         }}>
-                        {localDateAndTime?.selectedEndTime &&
-                        localDateAndTime?.selectedEndTime.length === 2 ? (
-                          <Text
-                            style={{
-                              fontSize: 15,
-                              letterSpacing: 0.5,
-                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                            }}>
-                            {localDateAndTime?.selectedEndTime[0]}
-                          </Text>
-                        ) : (
-                          <Text
-                            style={{
-                              fontSize: 15,
-                              letterSpacing: 0.5,
-                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                            }}>
-                            Input Time
-                          </Text>
-                        )}
-                      </View>
-                    </TouchableOpacity>
+                        Input Time
+                      </Text>
+                    </View>
                   </View>
                   {/* Second Line */}
                   <View
@@ -1644,26 +1523,14 @@ const WorkFlowSteps = ({
                         alignItems: 'center',
                         borderRadius: 10,
                       }}>
-                      {localDateAndTime?.selectedEndTime &&
-                      localDateAndTime?.selectedEndTime.length === 2 ? (
-                        <Text
-                          style={{
-                            fontSize: 15,
-                            letterSpacing: 0.5,
-                            fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                          }}>
-                          {localDateAndTime?.selectedEndTime[1]}
-                        </Text>
-                      ) : (
-                        <Text
-                          style={{
-                            fontSize: 15,
-                            letterSpacing: 0.5,
-                            fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                          }}>
-                          AM/PM
-                        </Text>
-                      )}
+                      <Text
+                        style={{
+                          fontSize: 15,
+                          letterSpacing: 0.5,
+                          fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                        }}>
+                        AM/PM
+                      </Text>
                     </View>
 
                     <View
@@ -1687,40 +1554,27 @@ const WorkFlowSteps = ({
                       </Text>
                     </View>
 
-                    <TouchableOpacity
-                      onPress={() => setStartDateModalIsVisible(true)}>
-                      <View
+                    <View
+                      style={{
+                        marginLeft: 10,
+                        height: 45,
+                        width: 155,
+                        borderWidth: 1,
+                        backgroundColor: 'white',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        borderRadius: 10,
+                      }}>
+                      <Text
                         style={{
-                          marginLeft: 10,
-                          height: 45,
-                          width: 155,
-                          borderWidth: 1,
-                          backgroundColor: 'white',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          borderRadius: 10,
+                          fontSize: 15,
+                          letterSpacing: 0.5,
+                          fontFamily: FontsFamily.SOFIAPROMEDIUM,
                         }}>
-                        {localDateAndTime?.selectedStartDate ? (
-                          <Text
-                            style={{
-                              fontSize: 15,
-                              letterSpacing: 0.5,
-                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                            }}>
-                            {localDateAndTime?.selectedStartDate}
-                          </Text>
-                        ) : (
-                          <Text
-                            style={{
-                              fontSize: 15,
-                              letterSpacing: 0.5,
-                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                            }}>
-                            Input Date (M/D/Y)
-                          </Text>
-                        )}
-                      </View>
-                    </TouchableOpacity>
+                        Input Date (M/D/Y)
+                      </Text>
+                    </View>
+
                     <View
                       style={{
                         marginLeft: 10,
@@ -1751,40 +1605,26 @@ const WorkFlowSteps = ({
                       alignItems: 'center',
                       marginTop: 8,
                     }}>
-                    <TouchableOpacity
-                      onPress={() => setEndDateModalIsVisible(true)}>
-                      <View
+                    <View
+                      style={{
+                        marginLeft: 10,
+                        height: 45,
+                        width: 155,
+                        borderWidth: 1,
+                        backgroundColor: 'white',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        borderRadius: 10,
+                      }}>
+                      <Text
                         style={{
-                          marginLeft: 10,
-                          height: 45,
-                          width: 155,
-                          borderWidth: 1,
-                          backgroundColor: 'white',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          borderRadius: 10,
+                          fontSize: 15,
+                          letterSpacing: 0.5,
+                          fontFamily: FontsFamily.SOFIAPROMEDIUM,
                         }}>
-                        {localDateAndTime?.selectedEndDate ? (
-                          <Text
-                            style={{
-                              fontSize: 15,
-                              letterSpacing: 0.5,
-                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                            }}>
-                            {localDateAndTime?.selectedEndDate}
-                          </Text>
-                        ) : (
-                          <Text
-                            style={{
-                              fontSize: 15,
-                              letterSpacing: 0.5,
-                              fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                            }}>
-                            Input Date (M/D/Y)
-                          </Text>
-                        )}
-                      </View>
-                    </TouchableOpacity>
+                        Input Date (M/D/Y)
+                      </Text>
+                    </View>
                   </View>
                 </View>
               )}
@@ -4232,46 +4072,6 @@ const WorkFlowSteps = ({
         RecVideo={RecVideo}
         switchCameraFun={switchVideoFun}
         cameraFlip={videoSwitch}
-      />
-      <DateTimePickerModal
-        isVisible={startTimeModalIsVisible}
-        mode={'time'}
-        onConfirm={selectedStartTimeFun}
-        display="spinner"
-        onCancel={() => {
-          setStartTimeModalIsVisible(false);
-          removeLocalDateAndTimeKey('selectedStartTime');
-        }}
-      />
-      <DateTimePickerModal
-        isVisible={endTimeModalIsVisible}
-        mode={'time'}
-        onConfirm={selectedEndTimeFun}
-        display="spinner"
-        onCancel={() => {
-          setEndTimeModalIsVisible(false);
-          removeLocalDateAndTimeKey('selectedEndTime');
-        }}
-      />
-      <DateTimePickerModal
-        isVisible={startDateModalIsVisible}
-        mode={'date'}
-        onConfirm={selectedStartDateFun}
-        display="spinner"
-        onCancel={() => {
-          setStartDateModalIsVisible(false);
-          removeLocalDateAndTimeKey('selectedStartDate');
-        }}
-      />
-      <DateTimePickerModal
-        isVisible={endDateModalIsVisible}
-        mode={'date'}
-        onConfirm={selectedEndDateFun}
-        display="spinner"
-        onCancel={() => {
-          setEndDateModalIsVisible(false);
-          removeLocalDateAndTimeKey('selectedEndDate');
-        }}
       />
     </View>
   );

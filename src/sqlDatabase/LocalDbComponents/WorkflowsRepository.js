@@ -286,7 +286,7 @@ export const getWorkOrderStepsBasedOnWorkflowId2 =
   };
 
 export const updateStepComplete = async (work_order_step_id, flag) => {
-  await workflowUpDateStep(0, work_order_step_id, flag ? 0 : 1);
+  !flag && (await workflowUpDateStep(0, work_order_step_id));
 
   return new Promise((resolve, reject) => {
     db.transaction(
@@ -479,7 +479,6 @@ export function editNotesByWorkOrderWorkflowIdAtWorkflowLevel(
   });
 }
 export const insertAttachmentIfNeeded = async attachment => {
-  console.log(attachment, 'testattachmetns');
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
@@ -497,23 +496,23 @@ export const insertAttachmentIfNeeded = async attachment => {
             )
           `,
           [
-            attachment?.work_order_id,
-            attachment?.file_path,
-            attachment?.original_file_path,
-            attachment?.file_type,
-            attachment?.filename,
-            attachment?.file_type,
-            attachment?.created_by,
-            attachment?.modified_by,
-            attachment?.created_date,
-            attachment?.modified_date,
-            attachment?.reference_type,
-            attachment?.reference_id,
-            attachment?.uuid,
-            attachment?.work_order_id,
-            attachment?.reference_id,
-            attachment?.reference_type,
-            attachment?.filename,
+            attachment.work_order_id,
+            attachment.file_path,
+            attachment.original_file_path,
+            attachment.file_type,
+            attachment.filename,
+            attachment.file_type,
+            attachment.created_by,
+            attachment.modified_by,
+            attachment.created_date,
+            attachment.modified_date,
+            attachment.reference_type,
+            attachment.reference_id,
+            attachment.uuid,
+            attachment.work_order_id,
+            attachment.reference_id,
+            attachment.reference_type,
+            attachment.filename,
           ],
           (_, resultSetInsert) => {
             if (resultSetInsert.rowsAffected > 0) {

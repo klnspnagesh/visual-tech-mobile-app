@@ -534,12 +534,6 @@ const Workorderstyles = StyleSheet.create({
     resizeMode: 'cover',
     borderRadius: 5,
   }),
-  mediaImagevideoStyle: iconSize => ({
-    height: increaseIconSize(20, iconSize),
-    width: increaseIconSize(20, iconSize),
-    resizeMode: 'cover',
-    borderRadius: 5,
-  }),
   namenumView: {flexDirection: FlexProps.DIRECTIONROW, width: '70%'},
   newView: {
     height: 50,

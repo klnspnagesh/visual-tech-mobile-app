@@ -82,18 +82,23 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
     <SafeAreaView>
       <View>
         <View style={styles.mainView}>
-          <View style={styles.backButtonView}>
-            <TouchableOpacity
-              onPress={() => {
-                navigation.goBack();
+          <TouchableOpacity
+            onPress={() => {
+              navigation.goBack();
+            }}>
+            <View
+              style={{
+                flex: 1,
+                paddingHorizontal: 10,
+                alignItems: 'center',
+                justifyContent: 'center',
               }}>
               <Image
                 source={EMAIL_ICON}
                 style={styles.emailIconStyle(iconSize)}
               />
-            </TouchableOpacity>
-          </View>
-
+            </View>
+          </TouchableOpacity>
           <View style={styles.headerView}>
             <Text style={styles.headerTextView(fontSize)}>
               {Strings.CREATE_WO}
@@ -206,25 +211,18 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
 export default CreateWorkOrderScreen;
 
 const styles = StyleSheet.create({
-  backButtonView: {
-    width: (WINDOWWIDTH * 5) / 100,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   emailIconStyle: iconSize => ({
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     width: increaseIconSize(IconSizes.SMALL, iconSize),
   }),
   mainView: {
-    width: WINDOWWIDTH,
     flexDirection: FlexProps.DIRECTIONROW,
     // justifyContent: 'center',
     // alignItems: 'center',
     paddingVertical: 4,
-    paddingHorizontal: 10,
   },
   headerView: {
-    width: (WINDOWWIDTH * 90) / 100,
+    flex: 1,
     marginTop: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,

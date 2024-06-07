@@ -23,7 +23,6 @@ import {
 import {
   CREATEEQUIPMENT,
   Status,
-  WINDOWWIDTH,
   equipement_type,
   equipmentHeader_values,
 } from '../../utils/constants';
@@ -96,18 +95,14 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
     <SafeAreaView>
       <View style={styles.headerDetails}>
         <View style={styles.threeViews}>
-          <View style={styles.backButtonView}>
-            <TouchableOpacity
-              onPress={() => {
-                navigation.goBack();
-              }}>
-              <Image
-                source={require('../../assets/Images/BackArrow.png')}
-                style={styles.backButtonIcon(iconSize)}
-              />
-            </TouchableOpacity>
-          </View>
-
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            style={styles.backButton}>
+            <Image
+              source={require('../../assets/Images/BackArrow.png')}
+              style={styles.backButtonIcon(iconSize)}
+            />
+          </TouchableOpacity>
           <View style={styles.titleView}>
             <Text style={styles.titleColor(fontSize)}>
               {route?.params?.equipmentName
@@ -191,13 +186,17 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   titleView: {
-    width: (WINDOWWIDTH * 85) / 100,
+    flex: 1,
     alignItems: 'center',
-    flexGrow: 1,
   },
-  cameraIcon: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    width: (WINDOWWIDTH * 20) / 100,
+  backButton: {
+    width: '5%',
+    justifyContent: 'center',
+  },
+  rightIcon: {
+    width: '25%',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   eqinfoDetailsText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
@@ -223,11 +222,9 @@ const styles = StyleSheet.create({
     marginTop: 40,
   },
   threeViews: {
-    width: WINDOWWIDTH,
-    flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    alignSelf: 'center',
     paddingHorizontal: 10,
     marginTop: 1,
   },
@@ -247,7 +244,4 @@ const styles = StyleSheet.create({
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     resizeMode: 'contain',
   }),
-  backButtonView: {
-    width: (WINDOWWIDTH * 5) / 100,
-  },
 });

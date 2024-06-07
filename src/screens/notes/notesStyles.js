@@ -18,7 +18,6 @@ const NotesStyles = StyleSheet.create({
   mainView: {
     flex: 1,
     backgroundColor: Colors.white,
-    marginTop: 15,
   },
   flaListView: {flex: 1},
   collapseHeaderView: {},
@@ -221,11 +220,11 @@ const NotesStyles = StyleSheet.create({
   pencilIcon: {color: Colors.black3, marginTop: 2},
   addEditNoteHeader: {
     width: WINDOWWIDTH,
+    height: 40,
     flexDirection: FlexProps.DIRECTIONROW,
     marginTop: 30,
     justifyContent: alignProps.SPACEBETWEEN,
     alignItems: alignProps.ITEMSCENTER,
-    paddingHorizontal: 10,
   },
   headerView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -258,8 +257,8 @@ const NotesStyles = StyleSheet.create({
   arrowMargin: {marginTop: 10},
   arrowMargin2: {marginTop: 10, marginLeft: 12},
   arrowMargin3: {
-    width: '20%',
     marginTop: 10,
+    marginLeft: 10,
   },
   titleMargin: {marginTop: 10},
   saveMargin: {marginLeft: 15, marginTop: 7},
