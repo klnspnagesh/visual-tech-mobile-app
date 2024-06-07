@@ -665,7 +665,7 @@ const WorkFlow = ({
       } else {
         updateAllStepCompleteAsOne(workflow.work_order_workflow_id);
         try {
-          await workflowUpDateStep(workflow.work_order_workflow_id, 0);
+          await workflowUpDateStep(workflow.work_order_workflow_id, 0, 1);
         } catch (error) {}
       }
 
