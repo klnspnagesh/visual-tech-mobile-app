@@ -951,30 +951,12 @@ const WorkFlowSteps = ({
   };
 
   const removeLocalDateAndTimeKey = keyToRemove => {
-    console.log('removeLocalDateAndTimeKey keyToRemove', keyToRemove);
-    console.log('removeLocalDateAndTimeKey localDateAndTime', localDateAndTime);
-
-    // Create a new object without the key to remove
     const {[keyToRemove]: _, ...updatedLocalDateAndTime} = localDateAndTime;
-
-    // Update the state with the new object
     setLocalDateAndTime(updatedLocalDateAndTime);
-
-    // Convert the new object to a JSON string
     const stringify = JSON.stringify(updatedLocalDateAndTime);
-
-    // Use the stringified object as needed
     item.content_note = stringify;
     addinputFunction(item, stringify, '');
   };
-
-  console.log('localDateAndTime2', item?.content_note);
-  console.log(
-    'localDateAndTime',
-    item?.numeric_type === 'Date/Time' &&
-      item?.content_note &&
-      JSON.parse(item?.content_note),
-  );
 
   return (
     <View
