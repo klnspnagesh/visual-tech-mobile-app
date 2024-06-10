@@ -1,5 +1,12 @@
 import React from 'react';
-import {View, Modal, TouchableOpacity, Text, StyleSheet} from 'react-native';
+import {
+  View,
+  Modal,
+  TouchableOpacity,
+  Text,
+  StyleSheet,
+  Alert,
+} from 'react-native';
 import DocumentPicker from 'react-native-document-picker';
 import RNFS from 'react-native-fs';
 import {
@@ -63,11 +70,12 @@ const AttachPickerModal = ({
           handleNextPageNavigation();
           break;
         case PickerTypes.DOCUMENT:
-          setLoading(true);
+          // setLoading(true);
           res = await DocumentPicker.pick({
             type: [DocumentPicker.types.allFiles],
             copyTo: 'documentDirectory',
           });
+          Alert.alert('clicked');
           PostAttachmentMedia(res[0], companyId);
           break;
         case PickerTypes.PICKERAUDIO:
@@ -82,7 +90,7 @@ const AttachPickerModal = ({
           break;
       }
     } catch (err) {
-      setLoading(false);
+      // setLoading(false);
     }
   };
   const closeModal = () => {
@@ -92,6 +100,7 @@ const AttachPickerModal = ({
   };
 
   const PostAttachmentMedia = async (item, companyId) => {
+    console.log(item, 'line848');
     setLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const internet = await InternetConnectionCheck();

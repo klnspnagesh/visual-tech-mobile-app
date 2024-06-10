@@ -467,7 +467,8 @@ const Workorderstyles = StyleSheet.create({
   }),
   headerStyle: {
     width: '95%',
-    height: 50,
+    height: 45,
+    // backgroundColor: 'green',
     flexDirection: FlexProps.DIRECTIONROW,
     alignSelf: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.SPACEBETWEEN,

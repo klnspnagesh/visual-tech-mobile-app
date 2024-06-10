@@ -125,10 +125,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                         <TouchableOpacity onPress={handleIconPress}>
                           <Icon
                             name={'pencil'}
-                            size={increaseIconSize(
-                              IconSizes.VERYSMALL,
-                              iconSize,
-                            )}
+                            size={increaseIconSize(IconSizes.SMALL, iconSize)}
                             color={Colors.shadow}
                             style={{height: 24, width: 24}}
                           />
@@ -191,7 +188,7 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    marginTop: 1,
+    // marginTop: 1,
   }),
   title1: fontSize => ({
     color: Colors.black3,
@@ -205,7 +202,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: paddingValues.PADDING_10,
     marginTop: 2,
     width: WINDOWWIDTH,
-    height: 36,
+    height: 35,
     alignItems: 'center',
   },
   borderLine: orientation => ({
@@ -217,14 +214,14 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.blue7,
     marginVertical: 5,
   }),
-  mainView: {marginTop: 45},
+  mainView: {marginTop: 35},
   pencilIconView: iconSize => ({
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
   }),
   backbutton: iconSize => ({
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
   }),
   titileView: {
     width: (WINDOWWIDTH * 95) / 100,

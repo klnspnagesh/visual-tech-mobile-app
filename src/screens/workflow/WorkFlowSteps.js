@@ -1842,6 +1842,10 @@ const WorkFlowSteps = ({
               )}
             </View>
             {/* SUDHEER STYLING */}
+
+            <View>
+              <Text>hiiii</Text>
+            </View>
             <View
               style={{
                 display:

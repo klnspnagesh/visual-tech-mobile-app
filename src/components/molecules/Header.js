@@ -284,10 +284,7 @@ const styles = StyleSheet.create({
   }),
   iconStyle: orientation => ({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    marginTop:
-      orientation === Varaitions.LANDSCAPE
-        ? UpdateAppModal.MARGNTOP3
-        : UpdateAppModal.MARGNTOP7,
+    marginTop: orientation === Varaitions.LANDSCAPE ? '5%' : '5%',
   }),
   headerTextStyle: (textColor, textSize, textWeight) => ({
     color: textColor,

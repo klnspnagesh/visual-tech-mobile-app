@@ -7,7 +7,7 @@ const NoteSaveLoader = () => {
   return (
     <View
       style={{
-        marginTop: 12,
+        marginTop: 5,
         height: 30,
         width: 30,
         // backgroundColor: 'orange',

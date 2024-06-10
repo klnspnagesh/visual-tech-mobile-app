@@ -109,9 +109,13 @@ const Login = ({navigation, EsLintIssues}) => {
     handleClearPassword();
   };
 
-  NetInfo.fetch().then(source => {
-    setinternetConnection(source.isConnected);
-  });
+  useEffect(() => {
+    const fetchNetInfo = async () => {
+      const source = await NetInfo.fetch();
+      setinternetConnection(source.isConnected);
+    };
+    fetchNetInfo();
+  }, []);
 
   useEffect(() => {
     UserData();
@@ -121,7 +125,9 @@ const Login = ({navigation, EsLintIssues}) => {
     try {
       const response = await loginUserDataAsync();
       insertUser(response.data);
-    } catch (error) {}
+    } catch (error) {
+      console.error('Error fetching user data:', error);
+    }
   };
 
   const createTable = async () => {
@@ -158,7 +164,6 @@ const Login = ({navigation, EsLintIssues}) => {
           // Wait for all queries to complete
           Promise.all(queryPromises)
             .then(() => {
-              // Alert.alert('Test');
               insertWorkFlowlistFn();
               localdbStepSummary();
               localdbStepChoice();
@@ -196,7 +201,9 @@ const Login = ({navigation, EsLintIssues}) => {
             });
         });
       });
-    } catch (error) {}
+    } catch (error) {
+      console.error('Error creating table:', error);
+    }
   };
 
   const handleButton = async () => {
@@ -242,7 +249,7 @@ const Login = ({navigation, EsLintIssues}) => {
             const jsonValue = res.data.techcode;
             await saveUserInLocalStorageAsync(isChecked, Strings.ISCHECKED);
             await saveUserInLocalStorageAsync(jsonValue, Strings.EMPID);
-            createTable();
+            await createTable();
             clearTextInputs();
           } else {
             setisvalid(true);
@@ -256,9 +263,12 @@ const Login = ({navigation, EsLintIssues}) => {
               navigation: navigation,
             });
           } else {
+            setisvalid(true);
+            seterrTxt('Invalid credentials');
           }
         }
       } catch (error) {
+        console.error('Login error:', error);
       } finally {
         setIsLoading(false);
       }

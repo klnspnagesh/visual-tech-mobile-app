@@ -89,8 +89,10 @@ export const WoListImgModalStyles = StyleSheet.create({
   closeIconbtn: iconSize => ({
     height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
     width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
-    // marginTop: 7,
-    marginRight: 10,
+    marginTop: 2,
+    marginRight: 5,
+    // justifyContent: 'center',
+    // alignItems: 'center',
   }),
   bookIconbtn: iconSize => ({
     height: increaseIconSize(IconSizes.VERYSMALL, iconSize),
