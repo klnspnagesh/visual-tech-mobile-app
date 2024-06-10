@@ -20,7 +20,7 @@ const AddEquipmentCard = ({item, handleEqipCard}) => {
       style={styles.equipCard}
       onPress={() => handleEqipCard(item)}>
       <Text style={styles.equipName(fontSize)}>
-        {eqItem?.name?.equipment_description}
+        {eqItem?.name?.equipment_type_name}
       </Text>
       <View style={styles.secondLine}>
         <Text style={styles.modalNoKey(fontSize)}>

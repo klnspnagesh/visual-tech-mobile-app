@@ -65,7 +65,7 @@ const Notes = ({route, navigation}) => {
   const [prevStatus, setPrevStatus] = React.useState(jobStatus);
   const [search, setSearch] = React.useState('');
   const [noteList, setNoteList] = React.useState([]);
-  const [noteListforFilter, setNoteListforFilter] = React.useState('');
+  const [noteListforFilter, setNoteListforFilter] = React.useState([]);
   const [id, setId] = React.useState(null);
   const [work_order_workflow_id, setWorkOrderWorkFlowId] = React.useState(0);
   const [workorder_step_id, setWorkOrderStepId] = React.useState(0);

@@ -227,18 +227,8 @@ const Library = ({route, navigation}) => {
   React.useEffect(() => {
     const zoneWoStatusListener = EventRegister.addEventListener(
       'EventListener for Library add',
-
       inpObj => {
-        // setGalleryAttachments(res.data.attachment);
-        // const combinedData = [...resJson.data, inputObj];
-        console.log(inpObj, 'line2311');
-        // setGalleryAttachments(prevState => ({
-        //   ...prevState,
-        //   [inpObj]: !prevState[inpObj],
-        // }));
-        console.log(galleryAttachments, 'line23423');
         setGalleryAttachments(prevState => [...prevState, inpObj]);
-        // setCompleteWoFun();
       },
     );
     return () => {

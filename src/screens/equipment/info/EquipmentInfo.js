@@ -284,7 +284,7 @@ const EquipmentInfo = ({route, navigation}) => {
 
                     <View>
                       <Text style={styles.custnameInputView(fontSize)}>
-                        {equiObject?.name?.equipment_description}
+                        {equiObject?.name?.equipment_type_name}
                       </Text>
                     </View>
                   </View>
@@ -301,7 +301,7 @@ const EquipmentInfo = ({route, navigation}) => {
                     </View>
                     <View>
                       <Text style={styles.custnameInputView(fontSize)}>
-                        {equiObject?.manufacturer?.manufacturer_description}
+                        {equiObject?.manufacturer?.manufacturer_name}
                       </Text>
                     </View>
                   </View>

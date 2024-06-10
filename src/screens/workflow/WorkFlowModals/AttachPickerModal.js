@@ -54,7 +54,6 @@ const AttachPickerModal = ({
   handleNextPageNavigation,
   handleVideoPageNavigation,
 }) => {
-  console.log(route, 'line50');
   const {sono, custNo} = route?.params;
   const {fontSize, iconSize} = useFontSize();
   const [selectedDocument] = React.useState({});
@@ -75,7 +74,7 @@ const AttachPickerModal = ({
             type: [DocumentPicker.types.allFiles],
             copyTo: 'documentDirectory',
           });
-          Alert.alert('clicked');
+          // Alert.alert('clicked');
           PostAttachmentMedia(res[0], companyId);
           break;
         case PickerTypes.PICKERAUDIO:
@@ -100,7 +99,6 @@ const AttachPickerModal = ({
   };
 
   const PostAttachmentMedia = async (item, companyId) => {
-    console.log(item, 'line848');
     setLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const internet = await InternetConnectionCheck();
@@ -204,12 +202,14 @@ const AttachPickerModal = ({
           companyId,
         );
         setLoading(false);
+        handleAttachPickerModal();
         closeModal();
       }
     } else {
       mediapicker === 'true' && handleMediaImg(inpObj);
       handleimg(handleimg(img, inpObj, selectedStep, localinpObj, companyId));
       setLoading(false);
+      handleAttachPickerModal();
       closeModal();
     }
   };

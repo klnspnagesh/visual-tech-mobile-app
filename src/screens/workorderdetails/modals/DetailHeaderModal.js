@@ -64,7 +64,6 @@ const DetailHeaderModal = ({
   handleNewStatusPush,
   title,
 }) => {
-  console.log(route.sono, 'line674676', route.custNo);
   const {fontSize, iconSize} = useFontSize();
   const [CustomerModalVisible, setCustomerModalVisible] = React.useState(false);
   const [custName, setCustName] = React.useState('');
@@ -152,9 +151,9 @@ const DetailHeaderModal = ({
           base64: base64Original,
           uri: uri,
         };
-        console.log(data, 'line15454');
+        // console.log(data, 'line15454');
         const res = await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
-        console.log(res, 'line1567');
+        // console.log(res, 'line1567');
         // if (res) {
         //   setvideoModalVisible(false);
         // }
@@ -223,6 +222,10 @@ const DetailHeaderModal = ({
   ) => {
     console.log(inpObj, 'inputong');
     try {
+      setcameraModalVisible(false);
+      setvideoModalVisible(false);
+      handleWorkFlowHeaderModal();
+      EventRegister.emit('EventListener for Library add', inpObj);
       let localAttachFun = await insertattachmentlistFn(
         {},
         inpObj,
@@ -232,7 +235,7 @@ const DetailHeaderModal = ({
       );
       console.log(localAttachFun, 'localAttachFun', inpObj);
       const res = await PostAttachMediaAsync(inpObj);
-      EventRegister.emit('EventListener for Library add', inpObj);
+
       console.log(res, 'resresres');
 
       // if (checkStepRules(item)) {
@@ -241,9 +244,9 @@ const DetailHeaderModal = ({
       // }
 
       if (res.success) {
-        setcameraModalVisible(false);
-        setvideoModalVisible(false);
-        handleWorkFlowHeaderModal();
+        // setcameraModalVisible(false);
+        // setvideoModalVisible(false);
+        // handleWorkFlowHeaderModal();
 
         // Inside attachmentData called base64forpathUrl base64forOriginalpathUrl for offline
         // const base64forpathUrl = await ReadFilesFromLocalStorage(
@@ -329,6 +332,7 @@ const DetailHeaderModal = ({
     };
     const res = await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
     console.log(res, 'line3064');
+    setcameraModalVisible(false);
   };
 
   const switchCameraFun = () => {

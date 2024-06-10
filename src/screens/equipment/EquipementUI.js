@@ -238,7 +238,7 @@ const EquipementUI = ({
               ? EquipmentInfoStyles.selectedItemText(fontSize)
               : EquipmentInfoStyles.itemText(fontSize)
           }>
-          {item.equipment_description}
+          {item.equipment_type_name}
         </Text>
       </View>
     );
@@ -276,7 +276,7 @@ const EquipementUI = ({
               ? EquipmentInfoStyles.selectedItemText
               : EquipmentInfoStyles.itemText
           }>
-          {item.manufacturer_description}
+          {item.manufacturer_name}
         </Text>
       </View>
     );

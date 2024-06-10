@@ -58,7 +58,7 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
   };
   const getEquipType = value => {
     return equipement_type?.find(item => item.equipment_type_id === value)
-      ?.equipment_description;
+      ?.equipment_type_name;
   };
 
   const getColor = () => {
