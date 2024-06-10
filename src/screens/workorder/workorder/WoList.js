@@ -583,36 +583,56 @@ const WoList = ({item, params, navigation}) => {
                   </View>
                 </View>
 
-                {imageViewExpanded && item?.attachments?.length > 1 && (
+                {imageViewExpanded && item?.attachments?.length > 6 && (
                   <View style={Workorderstyles.expandimagetagView}>
                     {chunkArray(item?.attachments?.slice(6), 6).map(
-                      (chunk, rowIndex) => (
-                        <View
-                          key={rowIndex}
-                          style={Workorderstyles.secondimgExpanded}>
-                          {chunk.map((it, index) => (
-                            <View
-                              style={Workorderstyles.specificImg}
-                              key={it?.ID}>
-                              <TouchableOpacity
-                                onPress={() => NavigateToImage(it, 6 + index)}>
-                                <Image
-                                  source={{
-                                    uri: it?.file_path.includes('storage')
-                                      ? `file://${it?.file_path}`
-                                      : it?.file_path,
-                                  }}
-                                  style={Workorderstyles.imageStyle(iconSize)}
-                                />
-                              </TouchableOpacity>
-                            </View>
-                          ))}
-                        </View>
-                      ),
+                      (chunk, rowIndex) => {
+                        // Calculate the starting index for the current row
+                        const startIndex = 6 + rowIndex * 6;
+
+                        return (
+                          <View
+                            key={rowIndex}
+                            style={Workorderstyles.secondimgExpanded}>
+                            {chunk.map((it, index) => (
+                              <View
+                                style={Workorderstyles.specificImg}
+                                key={it?.ID}>
+                                <TouchableOpacity
+                                  onPress={() =>
+                                    NavigateToImage(it, startIndex + index)
+                                  }>
+                                  {it.file_type.startsWith('image/') ? (
+                                    <Image
+                                      source={{
+                                        uri: it?.file_path.includes('storage')
+                                          ? `file://${it?.file_path}`
+                                          : it?.file_path,
+                                      }}
+                                      style={Workorderstyles.imageStyle(
+                                        iconSize,
+                                      )}
+                                    />
+                                  ) : (
+                                    <Image
+                                      source={require('../../../assets/Images/videoimage.png')}
+                                      style={Workorderstyles.imageStyle(
+                                        iconSize,
+                                      )}
+                                    />
+                                  )}
+                                </TouchableOpacity>
+                              </View>
+                            ))}
+                          </View>
+                        );
+                      },
                     )}
+
                     {imageViewExpanded === true && (
                       <TouchableOpacity
-                        onPress={() => setimageViewExpanded(false)}>
+                        onPress={() => setimageViewExpanded(false)}
+                        style={Workorderstyles.newView}>
                         <Icon
                           name={Strings.UPARROW}
                           size={increaseIconSize(IconSizes.MEDIUM, iconSize)}

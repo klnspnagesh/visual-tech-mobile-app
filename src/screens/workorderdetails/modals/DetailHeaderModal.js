@@ -52,6 +52,7 @@ import {PostAttachMediaAsync} from '../../../services/WorkFlowService';
 const GlobalSearchIcon = '../../../assets/Images/GlobalSearch.png';
 import RNFS from 'react-native-fs';
 import {Video} from 'react-native-compressor';
+import {EventRegister} from 'react-native-event-listeners';
 
 const DetailHeaderModal = ({
   handleWorkFlowHeaderModal,
@@ -231,7 +232,9 @@ const DetailHeaderModal = ({
       );
       console.log(localAttachFun, 'localAttachFun', inpObj);
       const res = await PostAttachMediaAsync(inpObj);
+      EventRegister.emit('EventListener for Library add', inpObj);
       console.log(res, 'resresres');
+
       // if (checkStepRules(item)) {
       //   updateStepComplete(item?.workorder_step_id, false);
       //   item.step_complete = 1;

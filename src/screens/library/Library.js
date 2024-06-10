@@ -48,6 +48,7 @@ import DocFilled from '../../assets/Images/docImg.png';
 import PdfIcon from '../../assets/Images/pdfIcon.png';
 import {useFontSize} from '../../components/FontSizeContext';
 import EllipseHorizontal from '../../assets/Images/elipsehorizontal.png';
+import {EventRegister} from 'react-native-event-listeners';
 
 const Library = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -68,7 +69,7 @@ const Library = ({route, navigation}) => {
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
   const [imageindex, setImageindex] = React.useState(0);
-  const [galleryAttachments, setGalleryAttachments] = React.useState('');
+  const [galleryAttachments, setGalleryAttachments] = React.useState([]);
   const [docAttachments, setDocAttachments] = React.useState('');
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
 
@@ -222,6 +223,28 @@ const Library = ({route, navigation}) => {
     SetWoImage(galleryAttachments[activeIndex]);
     setGalleryAttachments(galleryAttachments);
   };
+
+  React.useEffect(() => {
+    const zoneWoStatusListener = EventRegister.addEventListener(
+      'EventListener for Library add',
+
+      inpObj => {
+        // setGalleryAttachments(res.data.attachment);
+        // const combinedData = [...resJson.data, inputObj];
+        console.log(inpObj, 'line2311');
+        // setGalleryAttachments(prevState => ({
+        //   ...prevState,
+        //   [inpObj]: !prevState[inpObj],
+        // }));
+        console.log(galleryAttachments, 'line23423');
+        setGalleryAttachments(prevState => [...prevState, inpObj]);
+        // setCompleteWoFun();
+      },
+    );
+    return () => {
+      EventRegister.removeEventListener(zoneWoStatusListener);
+    };
+  }, [galleryAttachments]);
 
   return (
     <View style={LibraryStyles.mainView}>

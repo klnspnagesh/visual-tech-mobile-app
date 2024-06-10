@@ -312,6 +312,7 @@ export const BottomTabValues = {
 };
 export let equipement_type = [];
 export const equipmentAssignArr = async data => {
+  console.log(data, 'selectAllEquipmentTypesselectAllEquipmentTypes');
   equipement_type = [...data];
 };
 
