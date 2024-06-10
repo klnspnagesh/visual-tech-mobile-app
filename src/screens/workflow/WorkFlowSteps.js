@@ -1518,7 +1518,10 @@ const WorkFlowSteps = ({
               </Text>
 
               {item?.numeric_type === 'Date/Time' &&
-                item?.numeric_unit === 'Day of the week selection' && (
+                (item?.numeric_unit === 'Day of the week selection' ||
+                  item?.numeric_unit === 'Month' ||
+                  item?.numeric_unit === 'Day' ||
+                  item?.numeric_unit === 'Year') && (
                   <View>
                     <View>
                       <View
@@ -1924,7 +1927,10 @@ const WorkFlowSteps = ({
                   </View>
                 )}
               {item?.numeric_type === 'Date/Time' &&
-                item?.numeric_unit === 'Date Range' && (
+                (item?.numeric_unit === 'Date Range' ||
+                  item?.numeric_unit === 'Month/Day/Year' ||
+                  item?.numeric_unit === 'Day/Month/Year' ||
+                  item?.numeric_unit === 'Month/Year') && (
                   <View>
                     <View
                       style={{
