@@ -331,7 +331,7 @@ const WorkOrderDetails = ({route, navigation}) => {
    return new Promise((resolve, reject) => {
      db.transaction(tx => {
        tx.executeSql(
-         'SELECT equipment_id FROM equipment'
+         'SELECT * FROM equipment'
          ,
          [],
          (_, { rows }) => {
@@ -357,7 +357,7 @@ const WorkOrderDetails = ({route, navigation}) => {
      db.transaction(tx => {
        tx.executeSql(
          // 'SELECT sponsor_id ,uuid_uuid , created_date , modified_date, created_by , modified_by ,  reference_id , reference_type,interface_number,interface_sub_number,transaction_id,uuid_id FROM  uuid'
-         'SELECT equipment_id FROM  work_order_equipment'
+         'SELECT * FROM  work_order_equipment'
          ,
          [],
          (_, { rows }) => {
@@ -383,7 +383,7 @@ const WorkOrderDetails = ({route, navigation}) => {
      db.transaction(tx => {
        tx.executeSql(
          // 'SELECT sponsor_id ,uuid_uuid , created_date , modified_date, created_by , modified_by ,  reference_id , reference_type,interface_number,interface_sub_number,transaction_id,uuid_id FROM  uuid'
-         'SELECT equipment_id FROM  work_order_workflow'
+         'SELECT * FROM  work_order_workflow'
          ,
          [],
          (_, { rows }) => {
@@ -401,6 +401,7 @@ const WorkOrderDetails = ({route, navigation}) => {
  };
      customerContactDetail();
    },[]);
+
 
   // const networkConnection = async () => {
   //   const network = await InternetConnectionCheck();

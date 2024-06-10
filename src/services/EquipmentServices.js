@@ -33,9 +33,9 @@ export const addEquipmentFun = async (
 
     const token = await getUserFromStorageAsync(TOKEN);
     let onlineInpObj = {...inpObj};
-    const {ns, ...rest} = onlineInpObj;
+    const {equipmentAdditionalFields, ...rest} = onlineInpObj;
 
-    const additionalFieldsObj = inpObj?.ns?.reduce(
+    const additionalFieldsObj = inpObj?.equipmentAdditionalField?.reduce(
       (acc, field) => {
         acc[`extra_field_${field?.field_id}`] = field?.value || '';
         return acc;
@@ -52,6 +52,8 @@ export const addEquipmentFun = async (
       data:updatedRest,
     };
 
+    console.log(obj,'res99t',isConnected,technician,workOrderWorkflowid,workorder);
+
     await insertTransactionFun(
       'equipment',
       'add',
@@ -62,10 +64,12 @@ export const addEquipmentFun = async (
     );
 
     // Fetch TransactionId from DB
-    const transId = getTransactionIdFun(obj.uuid);
+    const transId = await getTransactionIdFun(obj.uuid);
+    console.log(transId[0].transaction_id,'id999kat');
+    console.log('#AddEquipmentCheckPoint', transId[0].transaction_id);
+
 
     if (isConnected) {
-
       res = await RNFetchBlob.config({
         trusty: true,
       })
@@ -84,29 +88,33 @@ export const addEquipmentFun = async (
         .then(resp => resp.json())
         .then(async (resJson) => {
           const isSuccess = resJson != null && resJson?.success;
-          if (isSuccess){ 
+         console.log('#AddEquipmentCheckPoint', resJson);
+
+          if (isSuccess){
             // Update Transaction if Success
             await UpdateTransactionFun(
               resJson.data != null ? true : false,
-              (resJson.data != null && resJson.data.equipment_id != null ? Number(resJson.data.equipment_id) : 0), // zero
-              transId, // Client-TransactionId
+              (resJson.data != null && resJson.data?.equipmentResponse?.equipment_id != null ? Number(resJson.data?.equipmentResponse?.equipment_id) : 0), // zero
+              transId[0].transaction_id, // Client-TransactionId
             );
 
             // Update Server UUID details based on Client UUID
             await UpdateTransactionInUUID(
               resJson?.data,
               obj.uuid,
-              transId, // Client-TransactionId
+              transId[0].transaction_id, // Client-TransactionId
               );
           } else {
             // TODO : Ideally we should Update Transactions table for failure case also with error msg
           }
+          console.log('#AddEquipmentCheckPoint', 'end of API call');
           return resJson;
         })
         .catch(_err => {
           console.log(_err, 'resJson_err');
         });
     }
+
 
     const getEquipType = key => {
       return equipement_type.find(item => item.equipment_type_id === key);
@@ -130,7 +138,7 @@ export const addEquipmentFun = async (
       warranty_date,
       active,
       unit_reference,
-      n,
+      equipmentAdditionalField,
     } = inpObj || {};
 
     const offlineinpObj = {
@@ -149,9 +157,10 @@ export const addEquipmentFun = async (
       unit_reference: equipmentResponse?.unit_reference || unit_reference,
       equip_name: getEquipType(equipment_type)?.equipment_code,
       manufacture: getManufType(manufacturer_id)?.manufacturer_code,
-      n,
+      equipmentAdditionalField,
     };
 
+    console.log('#AddEquipmentCheckPoint', 'Before insert or update Equipment');
     if (inpObj?.equipment_id === 0 ) {
       const resp = await insertEquipment(
         offlineinpObj,
@@ -170,7 +179,6 @@ export const addEquipmentFun = async (
       return resp;
     }
     // Resolve with the result
-
 } catch (error) {
   throw error;
 }

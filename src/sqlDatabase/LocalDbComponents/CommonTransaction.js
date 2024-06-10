@@ -4,22 +4,27 @@ import db from '../SqliteMainDb';
 export const getTransactionIdFun = (
   severId
 ) => {
-  return await new Promise((resolve, reject) => {
+  return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT transaction_id FROM Transactions WHERE server_id = ?',
+        'SELECT transaction_id FROM Transactions WHERE server_id = ?'
+         ,
         [severId],
-        (tx2, results) => {
-          const count = results.rows.item(0).count;
-          resolve(count);
+        (_, { rows }) => {
+          const data = rows.raw();
+          console.log(data,'getTransactionIdFun');
+          resolve(data);
         },
-        error => {
+        (_, error) => {
           reject(error);
-        },
+          return true;
+        }
       );
     });
   });
 };
+
+
 
 export const insertTransactionFun = (
   tablename,
@@ -48,7 +53,7 @@ export const UpdateTransactionFun = (
   serversync,
   severId,
   transId) => {
-  console.log('#AddEquipmentCheckPoint', serversync, severId, clientUUID);
+  console.log('#AddEquipmentCheckPoint', serversync, severId, );
   return new Promise((resolve, reject) => {
     db.transaction(
       (tx) => {

@@ -19,7 +19,7 @@ export const addTransactionInUUID = (items) => {
     ...items,
     created_date:new Date().toISOString(),
   };
-  console.log('#AddEquipmentCheckPoint',item);
+  console.log('#AddEquipmentCheckPointUUID',item);
 
   return new Promise((resolve, reject) => {
     db.transaction(
@@ -41,7 +41,7 @@ export const addTransactionInUUID = (items) => {
           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           [
             item?.sponsor_id || 0,
-            item?.uuid_uuid || '',
+            item?.uuid_uuid || 0,
             item?.created_date || '',
             item?.modified_date || '',
             item?.created_by || '',
@@ -75,13 +75,14 @@ export const addTransactionInUUID = (items) => {
 // Update Columns sponsor_id,uuid_uuid, created_date, modified_date, created_by, modified_by,  reference_id, reference_type,interface_number,interface_sub_number,transaction_id
 // Based Server UUID Data received
 export const UpdateTransactionInUUID = (item, transId, clientUUID) => {
-  console.log('#AddEquipmentCheckPoint',item);
+  console.log('#AddEquipmentCheckPointUUID2',item,transId,clientUUID);
   return new Promise((resolve, reject) => {
     db.transaction(
       (tx) => {
         tx.executeSql(
-          'UPDATE uuid SET sponsor_id = ?, uuid_uuid = ?, modified_date = ?, modified_by = ?, reference_id = ?, reference_type = ?, interface_number = ?, interface_sub_number = ?, transaction_id = ? WHERE uuid_id = ?',
+          'UPDATE uuid SET uuid_id = ? ,sponsor_id = ?, uuid_uuid = ?, modified_date = ?, modified_by = ?, reference_id = ?, reference_type = ?, interface_number = ?, interface_sub_number = ?, transaction_id = ? WHERE uuid_id = ?',
           [
+            item?.uuidResponse?.uuid_id ,
             item?.uuidResponse?.sponsor_id ,
             item?.uuidResponse?.uuid_uuid ,
             item?.uuidResponse?.modified_date,
@@ -90,8 +91,8 @@ export const UpdateTransactionInUUID = (item, transId, clientUUID) => {
             item?.uuidResponse?.reference_type ,
             item?.uuidResponse?.interface_number,
             item?.uuidResponse?.interface_sub_number,
-            transId, // Client-TransactionId // item?.mobileTranslog?.transaction_id,
             clientUUID,
+            transId, // Client-TransactionId // item?.mobileTranslog?.transaction_id,
           ],
           (_, results) => {
             console.error('UUID Update Successfull:', results);
