@@ -16,7 +16,7 @@ import {
   updateEquipment,
 } from '../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import db from '../sqlDatabase/SqliteMainDb';
-import { UpdateTransactionInUUID, addTransactionInUUID } from './UuidDemo2';
+import { UpdateTransactionIdInUUID, UpdateTransactionInUUID, addTransactionInUUID } from './UuidDemo2';
 import { UpdateTransactionFun, getTransactionIdFun, insertTransactionFun } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 
 
@@ -101,8 +101,8 @@ export const addEquipmentFun = async (
             // Update Server UUID details based on Client UUID
             await UpdateTransactionInUUID(
               resJson?.data,
-              obj.uuid,
               transId[0].transaction_id, // Client-TransactionId
+              obj.uuid,
               );
           } else {
             // TODO : Ideally we should Update Transactions table for failure case also with error msg
@@ -113,9 +113,14 @@ export const addEquipmentFun = async (
         .catch(_err => {
           console.log(_err, 'resJson_err');
         });
+    } else {
+
+      // Update Client TransactionId based on Client UUID
+      await UpdateTransactionIdInUUID(
+        obj.uuid,
+        transId[0].transaction_id, // Client-TransactionId
+        );
     }
-
-
     const getEquipType = key => {
       return equipement_type.find(item => item.equipment_type_id === key);
     };

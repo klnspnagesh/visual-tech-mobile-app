@@ -74,6 +74,39 @@ export const addTransactionInUUID = (items) => {
 
 // Update Columns sponsor_id,uuid_uuid, created_date, modified_date, created_by, modified_by,  reference_id, reference_type,interface_number,interface_sub_number,transaction_id
 // Based Server UUID Data received
+export const UpdateTransactionIdInUUID = (transId, clientUUID) => {
+  console.log('#AddEquipmentCheckPointUUID2',transId,clientUUID);
+  return new Promise((resolve, reject) => {
+    db.transaction(
+      (tx) => {
+        tx.executeSql(
+          'UPDATE uuid SET transaction_id = ? WHERE uuid_id = ?',
+          [
+            transId, // Client-TransactionId // item?.mobileTranslog?.transaction_id,
+            clientUUID,
+          ],
+          (_, results) => {
+            console.error('UUID Update Successfull:', results);
+            console.log('#AddEquipmentCheckPoint',results);
+            resolve(results);
+          },
+          (_, error) => {
+            console.error('UUID Update error:', error);
+            reject(error);
+          }
+        );
+      },
+      (error) => {
+        console.error('Transaction error:', error);
+        reject(error);
+      }
+    );
+  });
+};
+
+
+// Update Columns sponsor_id,uuid_uuid, created_date, modified_date, created_by, modified_by,  reference_id, reference_type,interface_number,interface_sub_number,transaction_id
+// Based Server UUID Data received
 export const UpdateTransactionInUUID = (item, transId, clientUUID) => {
   console.log('#AddEquipmentCheckPointUUID2',item,transId,clientUUID);
   return new Promise((resolve, reject) => {
@@ -91,8 +124,8 @@ export const UpdateTransactionInUUID = (item, transId, clientUUID) => {
             item?.uuidResponse?.reference_type ,
             item?.uuidResponse?.interface_number,
             item?.uuidResponse?.interface_sub_number,
-            clientUUID,
             transId, // Client-TransactionId // item?.mobileTranslog?.transaction_id,
+            clientUUID,
           ],
           (_, results) => {
             console.error('UUID Update Successfull:', results);
