@@ -1518,6 +1518,66 @@ const WorkFlowSteps = ({
               </Text>
 
               {item?.numeric_type === 'Date/Time' &&
+                item?.numeric_unit === 'Day of the week selection' && (
+                  <View>
+                    <View>
+                      <View
+                        style={{
+                          flexDirection: 'row',
+
+                          // justifyContent: 'center',
+                          alignItems: 'center',
+                          marginTop: 3,
+                        }}>
+                        <TouchableOpacity
+                          onPress={() => setStartDateModalIsVisible(true)}>
+                          <View
+                            style={{
+                              height: 37,
+                              width: (WINDOWWIDTH * 90) / 100,
+                              borderWidth: 1,
+                              backgroundColor: 'white',
+                              justifyContent: 'center',
+                              // alignItems: 'center',
+
+                              borderRadius: 8,
+                            }}>
+                            {localDateAndTime?.selectedStartDate ? (
+                              <Text
+                                style={{
+                                  marginHorizontal: 10,
+                                  fontSize: 15,
+                                  letterSpacing: 0.5,
+                                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                }}>
+                                {localDateAndTime?.selectedStartDate} (
+                                {moment(
+                                  localDateAndTime?.selectedStartDate,
+                                  'M/D/Y',
+                                ).format('dddd')}
+                                )
+                              </Text>
+                            ) : (
+                              <Text
+                                style={{
+                                  marginHorizontal: 10,
+                                  fontSize: 15,
+                                  letterSpacing: 0.5,
+                                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                }}>
+                                Input Date (Weekday)
+                              </Text>
+                            )}
+                          </View>
+                        </TouchableOpacity>
+                      </View>
+                      {/* Second Line */}
+
+                      {/* Third Line */}
+                    </View>
+                  </View>
+                )}
+              {item?.numeric_type === 'Date/Time' &&
                 item?.numeric_unit === 'Long/Short' && (
                   <View>
                     <View>
