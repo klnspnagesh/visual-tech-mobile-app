@@ -61,7 +61,6 @@ export const updateWorkFlowEquipment = async (
   workOrder,
 ) => {
   const network = await InternetConnectionCheck();
-
   try {
     await new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -69,16 +68,6 @@ export const updateWorkFlowEquipment = async (
           'UPDATE work_order_workflow SET equipment_id=? WHERE work_order_workflow_id=? AND work_order_id=?',
           [equipmentId, woWorkflowId, workOrder],
           async (_, results) => {
-            if (results.rowsAffected > 0) {
-              await insertTransactionFun(
-                'work_order_workflow',
-                'update',
-                woWorkflowId,
-                network ? true : false,
-                woWorkflowId,
-                JSON.stringify(''),
-              );
-            }
             resolve(); // Resolve the Promise when the transaction is successful
           },
           (_, error) => {
@@ -219,22 +208,11 @@ export const insertEquipment = async (
                     success: true,
                   };
 
-                console.log('#AddEquipmentCheckPoint', 'Before  insertTransactionFun');
-
-                  if (results.rowsAffected > 0) {
-                    await insertTransactionFun(
-                      'equipment',
-                      'add',
-                      item.equipment_id,
-                      network ? true : false,
-                      item.equipment_id,
-                      JSON.stringify(item),
-                    );
-                  }
+            
                 console.log('#AddEquipmentCheckPoint', 'Before  insertWorkorderEquipment');
                   await insertWorkorderEquipment(item, workorder);
+                  console.log('#updateWorkFlowEquipment', workOrderWorkflowid ,workorder,item?.equipment_id);
                   if (workOrderWorkflowid > 0) {
-                console.log('#AddEquipmentCheckPoint', 'Before  updateWorkFlowEquipment');
                     await updateWorkFlowEquipment(
                       item.equipment_id,
                       workOrderWorkflowid,

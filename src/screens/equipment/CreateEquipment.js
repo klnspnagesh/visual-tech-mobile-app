@@ -27,6 +27,7 @@ const CreateEquipment = ({route, navigation}) => {
   const [emptyRequiredFields, setEmptyRequiredFields] = React.useState([]);
   const [spinnerSave, setSpinnerSave] = React.useState(false);
   const uuid = Uuid();
+ 
 
 
 
@@ -72,6 +73,7 @@ const CreateEquipment = ({route, navigation}) => {
   }, []);
 
   const handleSaveFun = async () => {
+    //  console.log('#AddEquipmentCheckPoint',route?.params);
     setSpinnerSave(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const {sono, work_order_workflow_id} = route?.params;
@@ -82,6 +84,7 @@ const CreateEquipment = ({route, navigation}) => {
       inpObj = {...equipObj, equipment_id: equipObj?.equipment_id};
     }
     createEquipFun(inpObj, user, sono, work_order_workflow_id);
+
   };
 
 
