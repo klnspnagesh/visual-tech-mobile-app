@@ -142,11 +142,12 @@ export const updateNoteByIdsInLocal = async (
 };
 
 export const addNoteByIdsInLocal = async res => {
+  console.log(res, 'line145');
   return new Promise(async (resolve, reject) => {
     try {
       db.transaction(async txnotes => {
         txnotes.executeSql(
-          'INSERT INTO note(note_id,work_order_id,type,notes,title,reference_type,reference_id,transaction_id,uuid_id) VALUES (?,?,?,?,?,?,?,?,?)',
+          'INSERT INTO note(note_id,work_order_id,type,notes,title,reference_type,reference_id,created_date,transaction_id,uuid_id) VALUES (?,?,?,?,?,?,?,?,?,?)',
 
           [
             res?.id,
@@ -156,6 +157,7 @@ export const addNoteByIdsInLocal = async res => {
             res?.title,
             res?.reference_type,
             res?.reference_id,
+            res?.date_created,
             '',
             '',
           ],
@@ -284,7 +286,7 @@ export const getWorkOrderStepsBasedOnWorkflowId2 =
   };
 
 export const updateStepComplete = async (work_order_step_id, flag) => {
-  !flag && (await workflowUpDateStep(0, work_order_step_id));
+  await workflowUpDateStep(0, work_order_step_id, flag ? 0 : 1);
 
   return new Promise((resolve, reject) => {
     db.transaction(
@@ -494,23 +496,23 @@ export const insertAttachmentIfNeeded = async attachment => {
             )
           `,
           [
-            attachment.work_order_id,
-            attachment.file_path,
-            attachment.original_file_path,
-            attachment.file_type,
-            attachment.filename,
-            attachment.file_type,
-            attachment.created_by,
-            attachment.modified_by,
-            attachment.created_date,
-            attachment.modified_date,
-            attachment.reference_type,
-            attachment.reference_id,
-            attachment.uuid,
-            attachment.work_order_id,
-            attachment.reference_id,
-            attachment.reference_type,
-            attachment.filename,
+            attachment?.work_order_id,
+            attachment?.file_path,
+            attachment?.original_file_path,
+            attachment?.file_type,
+            attachment?.filename,
+            attachment?.file_type,
+            attachment?.created_by,
+            attachment?.modified_by,
+            attachment?.created_date,
+            attachment?.modified_date,
+            attachment?.reference_type,
+            attachment?.reference_id,
+            attachment?.uuid,
+            attachment?.work_order_id,
+            attachment?.reference_id,
+            attachment?.reference_type,
+            attachment?.filename,
           ],
           (_, resultSetInsert) => {
             if (resultSetInsert.rowsAffected > 0) {

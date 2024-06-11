@@ -250,6 +250,7 @@ export default {
   CURRENTEQUIPMENT: 'CURRENT EQUIPMENT',
   WORKORDERFILTER: 'Work Flow Step Filter',
   WORKORDERSTATUS: 'Work Order Status',
+  MEDIAUPLOAD: 'Media Upload',
 
   ADDWORKFLOWMODALDESC: 'Please select which workflow you would like to use.',
   ATOZ: 'Sort A to Z',
@@ -291,7 +292,7 @@ export default {
   HOMEPAGE: 'Homepage',
   PREAUTH: 'preAuthTracker',
   PASWD: 'pswd',
-  TITLECUSTSETTINGS: 'Work Order',
+  TITLECUSTSETTINGS: 'Work Orders',
   TITLECUSTEQUIPMENTS: 'Equipment',
 
   //CAMERA PERMISSIONS

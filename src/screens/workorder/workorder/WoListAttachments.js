@@ -11,22 +11,9 @@ const WoListAttachments = ({data}) => {
   const {fontSize, iconSize} = useFontSize();
 
   const showPdfFun = async data => {
-    //Commented Code Required
-    // if (data.file_path.includes('.pdf')) {
-    //   // SubNavigation({
-    //   //   to: PDFVIEW,
-    //   //   params: {
-    //   //     uri: data?.thumbnail,
-    //   //     file_path: data?.file_path,
-    //   //     attachment_name: data?.attachment_name,
-    //   //   },
-    //   //   navigation: navigation,
-    //   // });
-    // } else {
-    FileViewer.open(data.file_path)
+    FileViewer.open(data.original_file_path)
       .then(() => {})
       .catch(error => {});
-    // }
   };
   return (
     <View>

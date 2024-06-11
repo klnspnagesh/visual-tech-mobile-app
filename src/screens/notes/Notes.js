@@ -49,7 +49,9 @@ const Notes = ({route, navigation}) => {
     action,
     EsLintIssue,
     custnotes,
+    isCustomerNotes,
   } = route.params;
+
   const {fontSize, iconSize} = useFontSize();
   const [WoData, setWoData] = useState(null);
   const isFocused = useIsFocused();
@@ -61,7 +63,7 @@ const Notes = ({route, navigation}) => {
   const [prevStatus, setPrevStatus] = React.useState(jobStatus);
   const [search, setSearch] = React.useState('');
   const [noteList, setNoteList] = React.useState([]);
-  const [noteListforFilter, setNoteListforFilter] = React.useState(null);
+  const [noteListforFilter, setNoteListforFilter] = React.useState([]);
   const [id, setId] = React.useState(null);
   const [work_order_workflow_id, setWorkOrderWorkFlowId] = React.useState(0);
   const [workorder_step_id, setWorkOrderStepId] = React.useState(0);
@@ -220,7 +222,11 @@ const Notes = ({route, navigation}) => {
                   action: action,
                   isWorkflowsAdd: true,
                   newFigmaScreens: true,
-                }, // Add flag: true to params
+                  isdetailsDel: true,
+                  handleinstantNotePush: handleinstantNotePush,
+                  identifier: isCustomerNotes,
+                  // handleCustomerSelectedNoteId: handleCustomerSelectedNoteId,
+                },
                 navigation: navigation,
               });
             }}>
@@ -289,7 +295,7 @@ const Notes = ({route, navigation}) => {
           />
         ) : (
           // Display Loader when WoData is null
-
+ 
           <View style={NotesStyles.loaderView}>
             <Loader />
           </View>

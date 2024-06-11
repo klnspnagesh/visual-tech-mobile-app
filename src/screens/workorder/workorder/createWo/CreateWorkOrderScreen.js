@@ -80,130 +80,123 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
 
   return (
     <SafeAreaView>
-      <View>
-        <View style={styles.mainView}>
+      <View style={styles.mainView}>
+        <View style={styles.backButtonView}>
           <TouchableOpacity
             onPress={() => {
               navigation.goBack();
             }}>
-            <View
-              style={{
-                flex: 1,
-                paddingHorizontal: 10,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}>
-              <Image
-                source={EMAIL_ICON}
-                style={styles.emailIconStyle(iconSize)}
-              />
-            </View>
+            <Image
+              source={EMAIL_ICON}
+              style={styles.emailIconStyle(iconSize)}
+            />
           </TouchableOpacity>
-          <View style={styles.headerView}>
-            <Text style={styles.headerTextView(fontSize)}>
-              {Strings.CREATE_WO}
-            </Text>
-          </View>
-        </View>
-        <View
-          style={{
-            width: WINDOWWIDTH,
-            height: 2,
-            backgroundColor: Colors.blue7,
-            marginVertical: 5,
-          }}
-        />
-        <TouchableOpacity
-          onPress={() => {
-            SubNavigation({
-              to: 'CreateWorkOrderUi',
-              navigation: navigation,
-            });
-          }}>
-          <View style={styles.createView(orientation)}>
-            <View style={styles.innerView}>
-              <Icon
-                name={'add'}
-                size={increaseIconSize(IconSizes.SMALL, iconSize)}
-              />
-              <Text style={styles.wobtn(fontSize)}>{Strings.CREATENEWWO}</Text>
-            </View>
-          </View>
-        </TouchableOpacity>
-        <View style={styles.descView}>
-          <Text style={styles.descTextView(fontSize)}>{Strings.WODESC}</Text>
         </View>
 
-        <ScrollView style={{height: '86%'}}>
-          {loading ? (
-            <View>
-              {/* <Loader /> */}
-              <WorkOrderSkeleton />
-            </View>
-          ) : (
-            <View>
-              {data?.map((item, index) => (
-                <TouchableOpacity
-                  key={item.id}
-                  style={[styles.centeredView]}
-                  onPress={() => {
-                    handleDuplicateModal();
-                    setCID(item?.work_order_id);
-                  }}>
-                  <View style={styles.woViewcreate(orientation)}>
+        <View style={styles.headerView}>
+          <Text style={styles.headerTextView(fontSize)}>
+            {Strings.CREATE_WO}
+          </Text>
+        </View>
+      </View>
+      <View
+        style={{
+          width: WINDOWWIDTH,
+          height: 2,
+          backgroundColor: Colors.blue7,
+          marginVertical: 5,
+        }}
+      />
+      <TouchableOpacity
+        onPress={() => {
+          SubNavigation({
+            to: 'CreateWorkOrderUi',
+            navigation: navigation,
+          });
+        }}>
+        <View style={styles.createView(orientation)}>
+          <View style={styles.innerView}>
+            <Icon
+              name={'add'}
+              size={increaseIconSize(IconSizes.SMALL, iconSize)}
+            />
+            <Text style={styles.wobtn(fontSize)}>{Strings.CREATENEWWO}</Text>
+          </View>
+        </View>
+      </TouchableOpacity>
+      <View style={styles.descView}>
+        <Text style={styles.descTextView(fontSize)}>{Strings.WODESC}</Text>
+      </View>
+
+      <ScrollView style={{height: '86%'}}>
+        {loading ? (
+          <View>
+            {/* <Loader /> */}
+            <WorkOrderSkeleton />
+          </View>
+        ) : (
+          <View>
+            {data?.map((item, index) => (
+              <TouchableOpacity
+                key={item.id}
+                style={[styles.centeredView]}
+                onPress={() => {
+                  handleDuplicateModal();
+                  setCID(item?.work_order_id);
+                }}>
+                <View style={styles.woViewcreate(orientation)}>
+                  <View>
                     <View>
-                      <View>
-                        <CustomText
-                          txtStyle={styles.woNameText(fontSize)}
-                          text={Strings.WORKORDERNAME + item?.work_order_id}
-                        />
-                      </View>
-                    </View>
-
-                    <View style={styles.woCustNameandstatusView}>
-                      <View style={styles.wocustNameView}>
-                        <Text
-                          numberOfLines={1}
-                          style={styles.customerTextHeading(fontSize)}>
-                          Customer Name :
-                        </Text>
-                        <Text
-                          numberOfLines={1}
-                          style={styles.customerText(fontSize)}>
-                          {''}
-                          {item?.name}
-                        </Text>
-                      </View>
-                    </View>
-                    <View style={styles.woCustNameandstatusView}>
-                      <View style={styles.wocustNameView}>
-                        <Text style={styles.customerTextHeading(fontSize)}>
-                          Note :
-                          <Text
-                            style={styles.customerText(fontSize)}
-                            numberOfLines={2}>
-                            {item?.description}
-                          </Text>
-                        </Text>
-                      </View>
+                      <CustomText
+                        txtStyle={styles.woNameText(fontSize)}
+                        text={Strings.WORKORDERNAME + item?.work_order_id}
+                      />
                     </View>
                   </View>
-                </TouchableOpacity>
-              ))}
-            </View>
-          )}
-        </ScrollView>
 
-        {duplicateModalStatus && (
-          <DuplicateWoCreationModal
-            handleDuplicateModal={handleDuplicateModal}
-            duplicateModalStatus={duplicateModalStatus}
-            cID={cID}
-            navigation={navigation}
-            route={route}
-          />
+                  <View style={styles.woCustNameandstatusView}>
+                    <View style={styles.wocustNameView}>
+                      <Text
+                        numberOfLines={1}
+                        style={styles.customerTextHeading(fontSize)}>
+                        Customer Name :
+                      </Text>
+                      <Text
+                        numberOfLines={1}
+                        style={styles.customerText(fontSize)}>
+                        {''}
+                        {item?.name}
+                      </Text>
+                    </View>
+                  </View>
+                  <View style={styles.woCustNameandstatusView}>
+                    <View style={styles.wocustNameView}>
+                      <Text style={styles.customerTextHeading(fontSize)}>
+                        Note :
+                        <Text
+                          style={styles.customerText(fontSize)}
+                          numberOfLines={2}>
+                          {item?.description}
+                        </Text>
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+              </TouchableOpacity>
+            ))}
+          </View>
         )}
-      </View>
+      </ScrollView>
+
+      {duplicateModalStatus && (
+        <DuplicateWoCreationModal
+          handleDuplicateModal={handleDuplicateModal}
+          duplicateModalStatus={duplicateModalStatus}
+          cID={cID}
+          navigation={navigation}
+          route={route}
+        />
+      )}
     </SafeAreaView>
   );
 };
@@ -211,19 +204,30 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
 export default CreateWorkOrderScreen;
 
 const styles = StyleSheet.create({
+  backButtonView: {
+    width: (WINDOWWIDTH * 5) / 100,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   emailIconStyle: iconSize => ({
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
   }),
   mainView: {
+    // flex: 1,
+    width: WINDOWWIDTH,
+    height: 30,
     flexDirection: FlexProps.DIRECTIONROW,
     // justifyContent: 'center',
     // alignItems: 'center',
-    paddingVertical: 4,
+    // paddingVertical: 4,
+    paddingHorizontal: 10,
   },
   headerView: {
-    flex: 1,
-    marginTop: 1,
+    // flex: 1,
+    width: (WINDOWWIDTH * 90) / 100,
+    // marginTop: 1,
+    // height: 40,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
@@ -236,7 +240,7 @@ const styles = StyleSheet.create({
   }),
   borderView: {borderWidth: 0.7, borderColor: Colors.blue7, height: 2},
   createView: orientation => ({
-    marginTop: 10,
+    marginTop: 8,
     marginLeft: 10,
     height: 'auto',
     width: orientation === Varaitions.LANDSCAPE ? '25%' : '50%',

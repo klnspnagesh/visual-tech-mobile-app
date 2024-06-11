@@ -7,6 +7,7 @@ import {
   ActivityIndicator,
   ScrollView,
   Alert,
+  Text,
 } from 'react-native';
 import LoginStyles from '../login/LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
@@ -52,6 +53,7 @@ import {localdbSponsor} from '../../sqlDatabase/LocalDbComponents/DbSponsor';
 import {localdbSponsorMaintanance} from '../../sqlDatabase/LocalDbComponents/DbSponsorMaintenance';
 import {localEquipAndManufactureTypes} from '../equipment/components/EquipDropDownAPI';
 import {useFontSize} from '../../components/FontSizeContext';
+import {FontsFamily} from '../../utils/Values';
 
 const CompanyImg = '../../assets/Images/company1.png';
 
@@ -107,9 +109,13 @@ const Login = ({navigation, EsLintIssues}) => {
     handleClearPassword();
   };
 
-  NetInfo.fetch().then(source => {
-    setinternetConnection(source.isConnected);
-  });
+  useEffect(() => {
+    const fetchNetInfo = async () => {
+      const source = await NetInfo.fetch();
+      setinternetConnection(source.isConnected);
+    };
+    fetchNetInfo();
+  }, []);
 
   useEffect(() => {
     UserData();
@@ -119,7 +125,9 @@ const Login = ({navigation, EsLintIssues}) => {
     try {
       const response = await loginUserDataAsync();
       insertUser(response.data);
-    } catch (error) {}
+    } catch (error) {
+      console.error('Error fetching user data:', error);
+    }
   };
 
   const createTable = async () => {
@@ -156,15 +164,14 @@ const Login = ({navigation, EsLintIssues}) => {
           // Wait for all queries to complete
           Promise.all(queryPromises)
             .then(() => {
-              // Alert.alert('Test');
               insertWorkFlowlistFn();
               localdbStepSummary();
               localdbStepChoice();
               UserData();
               localdbAllTechnicians();
+              localdbAllCustomers();
               localdbSponsor();
               localdbSponsorMaintanance();
-              localdbAllCustomers();
               localEquipAndManufactureTypes();
 
               if (!hasPin) {
@@ -194,7 +201,9 @@ const Login = ({navigation, EsLintIssues}) => {
             });
         });
       });
-    } catch (error) {}
+    } catch (error) {
+      console.error('Error creating table:', error);
+    }
   };
 
   const handleButton = async () => {
@@ -240,7 +249,7 @@ const Login = ({navigation, EsLintIssues}) => {
             const jsonValue = res.data.techcode;
             await saveUserInLocalStorageAsync(isChecked, Strings.ISCHECKED);
             await saveUserInLocalStorageAsync(jsonValue, Strings.EMPID);
-            createTable();
+            await createTable();
             clearTextInputs();
           } else {
             setisvalid(true);
@@ -254,9 +263,12 @@ const Login = ({navigation, EsLintIssues}) => {
               navigation: navigation,
             });
           } else {
+            setisvalid(true);
+            seterrTxt('Invalid credentials');
           }
         }
       } catch (error) {
+        console.error('Login error:', error);
       } finally {
         setIsLoading(false);
       }
@@ -290,9 +302,7 @@ const Login = ({navigation, EsLintIssues}) => {
                 text={Strings.SIGININTOCONTINUE}
               />
             </View>
-
             <View />
-
             {isvalid === true &&
             (companyId.length === 0 ||
               username.length === 0 ||
@@ -451,6 +461,7 @@ const Login = ({navigation, EsLintIssues}) => {
                 </TouchableOpacity>
               </View>
             </View>
+
             <View style={LoginStyles.copyrightView}>
               <CustomText
                 txtStyle={LoginStyles.copyright(fontSize)}

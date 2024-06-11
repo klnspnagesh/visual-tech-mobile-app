@@ -46,6 +46,7 @@ import CustomerModal from '../../screens/workorder/modals/customermodal/Customer
 import {EventRegister} from 'react-native-event-listeners';
 import {useFontSize} from '../FontSizeContext';
 import {SafeAreaView} from 'react-native-safe-area-context';
+import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
 
 const DynamicHeader = ({
   route,
@@ -115,6 +116,7 @@ const DynamicHeader = ({
     if (title === Strings.WOWORKFLOW) {
       setIsWorkflowTitleOpacity(true);
       setFilterIconVisable(true);
+      saveUserInLocalStorageAsync(route?.jobStatus, 'PrevS');
     }
     if (title === Strings.MEDIACENTER2) {
       setIsWorkflowTitleOpacity(false);
@@ -139,47 +141,47 @@ const DynamicHeader = ({
     <SafeAreaView>
       <View>
         <View style={styles.threeViews}>
-          <TouchableOpacity
-            onPress={() => {
-              // navigation.goBack();
-              SubNavigation({
-                to: Strings.WORKORDERS,
-                screen: Strings.WORKORDERS,
-                params: {},
-                navigation: navigation,
-              });
-            }}>
-            <Image source={BACK_ICON} style={styles.backbutton(iconSize)} />
-          </TouchableOpacity>
-          {isWorkflowTitleOpacity ? (
-            <TouchableOpacity onPress={() => expandAllWorkflowsHandle()}>
-              <Text
-                style={[
-                  styles.titleColor(fontSize),
-                  nam === 'Media Center'
-                    ? {marginLeft: 0}
-                    : {marginLeft: '22%'},
-                  nam === 'Workflow' ? {marginLeft: '25%'} : {marginLeft: 0},
-                ]}>
-                {Strings.WORKORDER3}
-                {route?.interfacenumber}
-              </Text>
+          <View style={styles.backButtonView}>
+            <TouchableOpacity
+              onPress={() => {
+                // navigation.goBack();
+                SubNavigation({
+                  to: Strings.WORKORDERS,
+                  screen: Strings.WORKORDERS,
+                  params: {},
+                  navigation: navigation,
+                });
+              }}>
+              <Image source={BACK_ICON} style={styles.backbutton(iconSize)} />
             </TouchableOpacity>
-          ) : (
-            <TouchableOpacity onPress={() => expandAllWorkOrderDetailsHandle()}>
-              <Text
-                style={[
-                  styles.titleColor(fontSize),
-                  nam === Strings.DETAILS
-                    ? {marginLeft: '24%'}
-                    : {marginLeft: 0},
-                ]}>
-                {Strings.WORKORDER3}
-                {route?.interfacenumber}
-              </Text>
-            </TouchableOpacity>
-          )}
-
+          </View>
+          <View style={styles.titileView}>
+            {isWorkflowTitleOpacity ? (
+              <TouchableOpacity onPress={() => expandAllWorkflowsHandle()}>
+                <Text
+                  style={[
+                    styles.titleColor(fontSize),
+                    nam === 'Media Center' ? {marginLeft: 0} : {marginLeft: 0},
+                    nam === 'Workflow' ? {marginLeft: 0} : {marginLeft: 0},
+                  ]}>
+                  {Strings.WORKORDER3}
+                  {route?.interfacenumber}
+                </Text>
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity
+                onPress={() => expandAllWorkOrderDetailsHandle()}>
+                <Text
+                  style={[
+                    styles.titleColor(fontSize),
+                    nam === Strings.DETAILS ? {marginLeft: 0} : {marginLeft: 0},
+                  ]}>
+                  {Strings.WORKORDER3}
+                  {route?.interfacenumber}
+                </Text>
+              </TouchableOpacity>
+            )}
+          </View>
           <View style={styles.filterMainTop}>
             {filterIconVisable && (
               <View
@@ -417,6 +419,7 @@ const styles = StyleSheet.create({
   }),
   headerDetails: {marginTop: 45},
   threeViews: {
+    width: WINDOWWIDTH,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     paddingHorizontal: paddingValues.PADDING_10,
@@ -430,5 +433,18 @@ const styles = StyleSheet.create({
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     tintColor: flag && Colors.G979797,
   }),
-  filterMainTop: {flexDirection: FlexProps.DIRECTIONROW},
+  filterMainTop: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    width: (WINDOWWIDTH * 12) / 100,
+    justifyContent: 'flex-end',
+  },
+  backButtonView: {
+    width: (WINDOWWIDTH * 5) / 100,
+  },
+  titileView: {
+    width: (WINDOWWIDTH * 80) / 100,
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'center',
+  },
 });

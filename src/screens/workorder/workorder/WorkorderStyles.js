@@ -384,6 +384,15 @@ const Workorderstyles = StyleSheet.create({
     width: increaseIconSize(IconSizes.MEDIUM, iconSize),
     height: increaseIconSize(IconSizes.MEDIUM, iconSize),
     marginRight: 12,
+    // flex: 0,
+    // flexGrow: 0,
+    // right: '50.88%',
+  }),
+  personIconFigmablur: iconSize => ({
+    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    marginRight: 12,
+    tintColor: Colors.gray7,
 
     // flex: 0,
     // flexGrow: 0,
@@ -458,7 +467,8 @@ const Workorderstyles = StyleSheet.create({
   }),
   headerStyle: {
     width: '95%',
-    height: 50,
+    height: 45,
+    // backgroundColor: 'green',
     flexDirection: FlexProps.DIRECTIONROW,
     alignSelf: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.SPACEBETWEEN,

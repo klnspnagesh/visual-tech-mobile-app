@@ -53,21 +53,24 @@ const WoStatusUpdateModal2 = ({
   const [inProgressStatus, setInProgressStatus] = useState(false);
   const [holdStatus, setHoldStatus] = useState(false);
   const [completedStatus, setCompletedStatus] = useState(false);
-  const [prvStatus, setPrvStatus] = useState(params?.jobStatus);
+  const [prvStatus, setPrvStatus] = useState('');
   const [internetConnection, setinternetConnection] = React.useState(true);
   const [statusChangeAlertVisible, setStatusChangeAlertVisible] =
     React.useState(false);
   const [prvS, setPrvS] = useState(null);
+  // console.log('Logger99 prvS', prvS);
+  // console.log('Logger99 prvStatus', prvStatus);
+  // console.log('Logger99 params', params.jobStatus);
 
   React.useEffect(() => {
-    setPrvStatus(params?.jobStatus);
+    setPrvStatus(prvS);
 
     let open = false;
     let inProgress = false;
     let hold = false;
     let completed = false;
 
-    switch (params?.jobStatus) {
+    switch (prvS) {
       case 'To Do':
         setPrvStatus('To Do');
         open = !open;
@@ -92,7 +95,7 @@ const WoStatusUpdateModal2 = ({
     setInProgressStatus(inProgress);
     setHoldStatus(hold);
     setCompletedStatus(completed);
-  }, [params?.jobStatus]);
+  }, [prvS]);
 
   NetInfo.fetch().then(state => {
     setinternetConnection(!state.isConnected);
@@ -133,6 +136,7 @@ const WoStatusUpdateModal2 = ({
     if (action) {
       if (newstatus === 'Completed') {
         handleModal(!modalVisible);
+        handleCloseModal();
         EventRegister.emit(
           'EventListener for work order status change',
           newstatus,
@@ -167,14 +171,16 @@ const WoStatusUpdateModal2 = ({
       try {
         const flag = await getUserFromStorageAsync('GOBACKHOME');
         const status = await getUserFromStorageAsync('PrevS');
-        setPrvS(status ? status : prvS);
-        setStatusChangeAlertVisible(flag ? flag : statusChangeAlertVisible);
+        setPrvS(status ? status : params?.jobStatus);
+        if (status === 'Completed') {
+          setStatusChangeAlertVisible(flag ? flag : statusChangeAlertVisible);
+        }
       } catch (error) {}
     })();
-  }, [prvS, statusChangeAlertVisible]);
+  }, [params?.jobStatus, prvS, statusChangeAlertVisible]);
 
   const handleCloseModal = () => {
-    handleStatusChange(params?.jobStatus);
+    handleStatusChange(prvS);
     handleModal();
   };
 
@@ -301,7 +307,12 @@ const WoStatusUpdateModal2 = ({
                           </Text>
                           <Image
                             source={require('../../../assets/Images/update.png')}
-                            style={ToggleSwitchStyles.statusChange(iconSize)}
+                            style={{
+                              height: 15,
+                              width: 15,
+                              marginTop: 3,
+                              marginLeft: 4,
+                            }}
                           />
                         </View>
                       </View>
@@ -389,7 +400,7 @@ const styles = StyleSheet.create({
     marginTop: 5,
     paddingHorizontal: 10,
   },
-  cancelTxt: {fontWeight: 'bold', fontSize: 14, color: 'black'},
+  cancelTxt: {fontWeight: 'bold', fontSize: 14, color: Colors.grey35},
   statusupdatemodalView: {
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
@@ -403,7 +414,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
 
-  changeStatusText: {fontWeight: 'bold', fontSize: 14, color: 'black'},
+  changeStatusText: {fontWeight: 'bold', fontSize: 14, color: Colors.grey35},
   centeredView: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -453,7 +464,7 @@ const styles = StyleSheet.create({
     width: 145,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    borderRadius: 5,
+    borderRadius: 8,
     borderWidth: 1,
     borderColor: Colors.black,
   },

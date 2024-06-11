@@ -7,6 +7,7 @@ import {
   TouchableWithoutFeedback,
   StyleSheet,
   Image,
+  Alert,
 } from 'react-native';
 import {DetailModalStyles} from './DetailModalStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -25,12 +26,33 @@ import {
 import CustomerModal from '../../workorder/modals/customermodal/CustomerModal';
 import {shareFun} from '../../../services/WorkOrderService';
 import {SubNavigation} from '../../../navigation/SubNavigation';
-import {TAGSEARCH, SUPPORT_CHATS, Status} from '../../../utils/constants';
+import {
+  TAGSEARCH,
+  SUPPORT_CHATS,
+  Status,
+  notesTagsTypes,
+  DocumentPickerTabs,
+} from '../../../utils/constants';
+import MediaAddModal from './MediaAddModal';
+import {RNCamera} from 'react-native-camera';
 
 import CustomIcon from '../../../components/atoms/CustomIcon';
 import WoStatusUpdateModal from '../../workflow/WorkFlowModals/WoStatusUpdateModal';
 import {useFontSize} from '../../../components/FontSizeContext';
+import AttachPickerModal from '../../workflow/WorkFlowModals/AttachPickerModal';
+import CameraModal from '../../workflow/CameraModal';
+import VideoModal from '../../workflow/VideoModal';
+import {compressImagefun} from '../../../components/organisms/CompressFunction';
+import {getUserFromStorageAsync} from '../../../services/LocalStorage';
+import {storeLocalDeviceAttachments} from '../../../services/LocalDeviceStorage';
+import insertattachmentlistFn, {
+  getWorkOrderAttachments,
+} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
+import {PostAttachMediaAsync} from '../../../services/WorkFlowService';
 const GlobalSearchIcon = '../../../assets/Images/GlobalSearch.png';
+import RNFS from 'react-native-fs';
+import {Video} from 'react-native-compressor';
+import {EventRegister} from 'react-native-event-listeners';
 
 const DetailHeaderModal = ({
   handleWorkFlowHeaderModal,
@@ -47,8 +69,22 @@ const DetailHeaderModal = ({
   const [custName, setCustName] = React.useState('');
   const [custId, setCustId] = React.useState('');
   const [custDesc, setCustDesc] = React.useState('');
+  const [cameraSwitch, setcameraSwitch] = React.useState(false);
   const [workFlowStatusModalVisible, setWorkFlowStatusModalVisible] =
     React.useState(false);
+  const [addMediaModalVisible, setaddMediaModalVisible] = React.useState(false);
+  const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
+    React.useState(false);
+  const [attachpickerRoute, setattachpickerRoute] = React.useState({
+    params: {sono: route.sono, custNo: route.custNo},
+  });
+  const [cameraModalVisible, setcameraModalVisible] = React.useState(false);
+  const [RecVideo, setRecVideo] = React.useState(false);
+  const [videoModalVisible, setvideoModalVisible] = React.useState(false);
+  const [videoSwitch, setVideoSwitch] = React.useState(false);
+  const [contentState, setContentState] = React.useState(
+    item?.attachment_list?.length > 0 ? true : false,
+  );
   // Convert route into item
   const item = {
     id: route?.sono,
@@ -59,9 +95,288 @@ const DetailHeaderModal = ({
     setWorkFlowStatusModalVisible();
     handleWorkFlowHeaderModal();
   };
-  // React.useEffect(() => {
-  //   setCustomerModalVisible(false);
-  // }, [isFocused]);
+
+  const handleAttachModal = () => {
+    // Alert.alert('clicked');
+    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+    // item;
+  };
+  const handleAddMediaModal = () => {
+    setaddMediaModalVisible();
+    handleWorkFlowHeaderModal();
+  };
+
+  const handleTakeaPhoto = () => {
+    setcameraModalVisible(!cameraModalVisible);
+    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+  };
+
+  const handleTakeaVideo = () => {
+    setvideoModalVisible(!videoModalVisible);
+    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+  };
+
+  const Submit = async camera => {
+    if (camera) {
+      try {
+        setRecVideo(!RecVideo);
+        const options = {
+          maxFileSize: 20 * 1024 * 1024,
+          quality: RNCamera.Constants.VideoQuality['480p'],
+        };
+        const {uri} = await camera.current.recordAsync(options);
+
+        const fileInfo = await RNFS.stat(uri);
+        const fileSizeInBytes = fileInfo.size;
+
+        if (fileSizeInBytes > options.maxFileSize) {
+          Alert.alert(
+            'File Size Exceeded',
+            'Video file size exceeds the limit. Please record a shorter video.',
+            [{text: 'OK', onPress: () => setRecVideo(false)}],
+          );
+          return;
+        }
+
+        const base64Original = await RNFS.readFile(uri, 'base64');
+        const compressedUri = await Video.compress(uri, {
+          compressionMethod: 'manual',
+          // maxSize: 1080,
+        });
+        const base64Compressed = await RNFS.readFile(compressedUri, 'base64');
+
+        const data = {
+          base64Original: base64Original,
+          base64Compressed: base64Compressed,
+          base64: base64Original,
+          uri: uri,
+        };
+        // console.log(data, 'line15454');
+        const res = await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
+        // console.log(res, 'line1567');
+        // if (res) {
+        //   setvideoModalVisible(false);
+        // }
+        //Commented code required
+        // VESDK.openEditor(uri)
+        //   .then(async result => {
+        //     try {
+        //       setPhotoObj(result);
+        //       setvideoModalVisible(false);
+        //     } catch (error) {
+        //       setPhotoObj({});
+        //       setVideoObj({});
+        //       setcameraModalVisible(false);
+        //     }
+        //   })
+        //   .catch(error => {});
+      } catch (error) {}
+    }
+  };
+
+  const Stop = camera => {
+    setRecVideo(!RecVideo);
+    camera.current.stopRecording();
+  };
+
+  const handlenoteImageFun = async (
+    img,
+    // item,
+    localfileattachmentscompressed,
+    localfileattachmentsoriginal,
+    conpanyId,
+  ) => {
+    console.log(
+      img,
+      // item,
+      localfileattachmentscompressed,
+      localfileattachmentsoriginal,
+      conpanyId,
+      'sudheer',
+    );
+
+    // const res = await getWorkOrderAttachments(route.sono);
+    // console.log(res, 'line18787');
+    // // item?.attachment_list?.push(img);
+    // setWorkOrderAttachments(item?.attachment_list);
+    // item.resallowAttachment = true;
+    // setContentState(true);
+
+    executeInBackground(
+      {},
+      img,
+      localfileattachmentscompressed,
+      localfileattachmentsoriginal,
+      conpanyId,
+    );
+
+    // setcameraModalVisible(false);
+  };
+
+  const executeInBackground = async (
+    {},
+    inpObj,
+    localfileattachmentscompressed,
+    localfileattachmentsoriginal,
+    conpanyId,
+  ) => {
+    console.log(inpObj, 'inputong');
+    try {
+      setcameraModalVisible(false);
+      setvideoModalVisible(false);
+      handleWorkFlowHeaderModal();
+      EventRegister.emit('EventListener for Library add', inpObj);
+      let localAttachFun = await insertattachmentlistFn(
+        {},
+        inpObj,
+        localfileattachmentscompressed,
+        localfileattachmentsoriginal,
+        conpanyId,
+      );
+      console.log(localAttachFun, 'localAttachFun', inpObj);
+      const res = await PostAttachMediaAsync(inpObj);
+
+      console.log(res, 'resresres');
+
+      // if (checkStepRules(item)) {
+      //   updateStepComplete(item?.workorder_step_id, false);
+      //   item.step_complete = 1;
+      // }
+
+      if (res.success) {
+        // setcameraModalVisible(false);
+        // setvideoModalVisible(false);
+        // handleWorkFlowHeaderModal();
+
+        // Inside attachmentData called base64forpathUrl base64forOriginalpathUrl for offline
+        // const base64forpathUrl = await ReadFilesFromLocalStorage(
+        //   localAttachFun.path_url,
+        // );
+        // const base64forOriginalpathUrl = await ReadFilesFromLocalStorage(
+        //   localAttachFun.original_path_url,
+        // );
+
+        return true;
+      } else {
+        return false;
+      }
+    } catch (error) {
+      return false;
+    }
+  };
+  const PostAttachmentMedia = async (data, type) => {
+    // const user = await getUserFromStorageAsync(Strings.EMPID);
+    console.log(data, 'line87879');
+    const conpanyId = await getUserFromStorageAsync('companyId');
+    const fileName = data.uri.split('/').pop();
+    const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
+    const imageObj = {
+      base64: data.base64,
+      fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
+      fileName: fileName,
+    };
+    console.log(imageObj, 'line180');
+    const inpObj = {
+      file_type: imageObj.fileType,
+      filename: route.sono + '_' + imageObj.fileName,
+      content: imageObj.base64,
+      work_order_id: route.sono,
+      reference_id: route.sono,
+      reference_type: 100,
+      uuid: '',
+    };
+    console.log(inpObj, 'line190');
+    const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
+      'original_' + inpObj.filename,
+      inpObj.content,
+    );
+    const localfileattachmentscompressed = await storeLocalDeviceAttachments(
+      inpObj.filename,
+      data.base64Compressed,
+    );
+    let attachmentData = {
+      ...inpObj,
+      thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
+      'thumbnail-name': inpObj.filename,
+      thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
+      attachment_name: inpObj.filename,
+      file_path: localfileattachmentscompressed,
+      original_file_path: localfileattachmentsoriginal,
+    };
+    console.log(attachmentData, 'attachmentData', item);
+    handlenoteImageFun(
+      attachmentData,
+      // item,
+      localfileattachmentscompressed,
+      localfileattachmentsoriginal,
+      conpanyId,
+    );
+    // Execute in background
+  };
+  const takePicture = async function (camera) {
+    // setLoading(true);
+
+    const options = {quality: 0.1, base64: true};
+    const data = await camera.takePictureAsync(options);
+    console.log(data, 'line272');
+    // const metaDataaa = await RNFetchBlob.fs.stat(data.uri);
+    //  let metaDataaa = await getImageMetaData(data.uri);
+
+    const base64Compressed = await compressImagefun(data.uri);
+
+    const reqBody = {
+      ...data,
+      base64Original: data.base64,
+      base64Compressed: base64Compressed?.base64,
+      uri: data.uri,
+    };
+    const res = await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
+    console.log(res, 'line3064');
+    setcameraModalVisible(false);
+  };
+
+  const switchCameraFun = () => {
+    setcameraSwitch(!cameraSwitch);
+  };
+  const switchVideoFun = () => {
+    setVideoSwitch(!videoSwitch);
+  };
+  // const handleimgChange = async (
+  //   img,
+  //   inpObj,
+  //   selectedStep,
+  //   localinpObj,
+  //   companyId,
+  // ) => {
+  //   const newObj = {
+  //     ...inpObj,
+  //     created_by: localinpObj?.technician,
+  //     modified_by: localinpObj?.technician,
+  //     created_date: '',
+  //     modified_date: '',
+  //   };
+  //   item.resallowAttachment = true;
+  //   item?.attachment_list?.push(img);
+  //   setContentState(true);
+  //   setWorkOrderAttachments(item?.attachment_list);
+  //   setSelectedDocPickerModalVisible(false);
+  //   await insertattachmentlistFn(
+  //     selectedStep,
+  //     newObj,
+  //     localinpObj.file_path,
+  //     localinpObj.compressed_uri,
+  //     companyId,
+  //   );
+  //   await PostAttachMediaAsync(inpObj);
+  //   if (checkStepRules(item, true, replaceWorkflowStep, it)) {
+  //     updateStepComplete(item?.workorder_step_id, false);
+  //     item.step_complete = 1;
+  //   }
+  // };
+  React.useEffect(() => {
+    let routeObj = {params: {sono: route.sono, custNo: route.custNo}};
+    setattachpickerRoute(routeObj);
+  }, [route]);
   return (
     <View>
       <Modal
@@ -148,6 +463,8 @@ const DetailHeaderModal = ({
                   <View style={DetailModalStyles.headerModal}>
                     <TouchableOpacity
                       // onPress={() => shareFun(item)}
+                      // onPress={handleAddMediaModal}
+                      onPress={handleAttachModal}
                       style={DetailModalStyles.headerModal}>
                       <Icon
                         name={IconNames.Add}
@@ -201,6 +518,44 @@ const DetailHeaderModal = ({
         sono={route?.sono}
         handleNewStatusPush={handleNewStatusPush}
         handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
+      />
+      <MediaAddModal
+        mediamodalVisible={addMediaModalVisible}
+        handleCloseModal={() => setaddMediaModalVisible(false)}
+        navigation={navigation}
+        // status={route?.jobStatus}
+        // sono={route?.sono}
+        // handleNewStatusPush={handleNewStatusPush}
+        // handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
+      />
+      <AttachPickerModal
+        handleAttachPickerModal={() => setSelectedDocPickerModalVisible(false)}
+        handleAttachPickerCloseModal={selectedDocPickerModalVisible}
+        navigation={navigation}
+        route={attachpickerRoute}
+        // selectedStep={item}
+        // handleimg={handleimgChange}
+        handleNextPageNavigation={handleTakeaPhoto}
+        handleVideoPageNavigation={handleTakeaVideo}
+      />
+      <CameraModal
+        handleCameraModal={() => setcameraModalVisible(false)}
+        handleCameraCloseModal={cameraModalVisible}
+        navigation={navigation}
+        route={route}
+        takePicture={takePicture}
+        switchCameraFun={switchCameraFun}
+        cameraFlip={cameraSwitch}
+      />
+      <VideoModal
+        handleVideoModal={() => setvideoModalVisible(false)}
+        handleVideoCloseModal={videoModalVisible}
+        navigation={navigation}
+        route={route}
+        takeVideo={RecVideo === true ? Stop : Submit}
+        RecVideo={RecVideo}
+        switchCameraFun={switchVideoFun}
+        cameraFlip={videoSwitch}
       />
     </View>
   );

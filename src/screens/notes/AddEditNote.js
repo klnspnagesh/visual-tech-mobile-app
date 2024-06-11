@@ -87,7 +87,10 @@ const AddEditNote = ({navigation, route}) => {
     newFigmaScreens,
     isWorkflowsAdd,
     when,
+    identifier,
+    handleinstantNotePush,
   } = route.params;
+
   const {fontSize, iconSize} = useFontSize();
 
   const [NoteshistoryModal, setNoteshistoryModal] = React.useState(false);
@@ -204,6 +207,7 @@ const AddEditNote = ({navigation, route}) => {
             requestBody,
             isCustomerNotes,
             custNo,
+            identifier,
             uuid,
           );
 
@@ -541,25 +545,24 @@ const AddEditNote = ({navigation, route}) => {
   return (
     <SafeAreaView style={NotesStyles.mainView}>
       <View style={NotesStyles.addEditNoteHeader}>
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-          style={{width: '10%'}}>
-          <View style={NotesStyles.arrowMargin3}>
+        <View style={NotesStyles.arrowMargin3}>
+          <TouchableOpacity onPress={() => navigation.goBack()}>
             <Icon
               name={Strings.ARROWBACK}
               size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
               color={Colors.shadow}
             />
-          </View>
-        </TouchableOpacity>
+          </TouchableOpacity>
+        </View>
 
         {newFigmaScreens && <View style={styles.noViewDisplay(orientation)} />}
         <View
           style={{
-            width: '70%',
+            width: '60%',
             alignSelf: 'center',
             justifyContent: 'center',
             alignItems: 'center',
+            flexGrow: 1,
           }}>
           {route.params.isWorkflowsAdd ? (
             newFigmaScreens ? (
@@ -604,7 +607,7 @@ const AddEditNote = ({navigation, route}) => {
             width: '20%',
             alignSelf: 'center',
             justifyContent: 'center',
-            alignItems: 'center',
+            alignItems: 'flex-end',
           }}>
           {route?.params?.isdetailsDel ? (
             <View
@@ -626,7 +629,7 @@ const AddEditNote = ({navigation, route}) => {
                       <Icon
                         name={IconNames.BOOK}
                         size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-                        color={flag ? Colors.shadow : Colors.gray1}
+                        color={flag ? Colors.shadow : Colors.red}
                       />
                     </View>
                   </TouchableOpacity>
@@ -890,9 +893,13 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     marginTop: 5,
   }),
-  addIconNew: {marginTop: 10, marginRight: 10},
-  bookIcon: {marginTop: 11, marginRight: 22},
-  trashMainView: {flexDirection: FlexProps.DIRECTIONROW},
+  addIconNew: {marginTop: 10},
+  bookIcon: {marginTop: 11, paddingLeft: 15},
+  trashMainView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: 'space-between',
+    width: '100%',
+  },
   noteEditText: fontSize => ({
     marginTop: 10,
     color: Colors.black3,

@@ -220,11 +220,11 @@ const NotesStyles = StyleSheet.create({
   pencilIcon: {color: Colors.black3, marginTop: 2},
   addEditNoteHeader: {
     width: WINDOWWIDTH,
-    height: 40,
     flexDirection: FlexProps.DIRECTIONROW,
-    marginTop: 20,
+    marginTop: 30,
     justifyContent: alignProps.SPACEBETWEEN,
     alignItems: alignProps.ITEMSCENTER,
+    paddingHorizontal: 10,
   },
   headerView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -257,12 +257,12 @@ const NotesStyles = StyleSheet.create({
   arrowMargin: {marginTop: 10},
   arrowMargin2: {marginTop: 10, marginLeft: 12},
   arrowMargin3: {
+    width: '20%',
     marginTop: 10,
-    marginLeft: 10,
   },
   titleMargin: {marginTop: 10},
   saveMargin: {marginLeft: 15, marginTop: 7},
-  saveMargin2: {marginTop: 10, marginRight: 22},
+  saveMargin2: {marginTop: 12},
   statusInprgs: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontStyle: FontStyle.NORMAL,

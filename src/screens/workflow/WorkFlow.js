@@ -249,18 +249,18 @@ const WorkFlow = ({
     }));
   };
 
-  // React.useEffect(() => {
-  //   async function fetchData() {
-  //     try {
-  //       const LocalExpandedLabel = await getUserFromStorageAsync(
-  //         EquipmentWorkFlows_Values.ExpandedLabel,
-  //       );
-  //       setExpandedLabel(LocalExpandedLabel || []); // Set to an empty array if LocalExpandedLabel is undefined or null
-  //     } catch (error) {}
-  //   }
+  React.useEffect(() => {
+    async function fetchData() {
+      try {
+        const LocalExpandedLabel = await getUserFromStorageAsync(
+          EquipmentWorkFlows_Values.ExpandedLabel,
+        );
+        setExpandedLabel(LocalExpandedLabel || []); // Set to an empty array if LocalExpandedLabel is undefined or null
+      } catch (error) {}
+    }
 
-  //   fetchData();
-  // }, []);
+    fetchData();
+  }, []);
 
   const toggleIconExpand = async item => {
     let data = [...expandedLabel];
@@ -665,7 +665,7 @@ const WorkFlow = ({
       } else {
         updateAllStepCompleteAsOne(workflow.work_order_workflow_id);
         try {
-          await workflowUpDateStep(workflow.work_order_workflow_id, 0);
+          await workflowUpDateStep(workflow.work_order_workflow_id, 0, 1);
         } catch (error) {}
       }
 
@@ -770,7 +770,7 @@ const WorkFlow = ({
                   <TouchableOpacity onPress={() => toggleIconExpand(it)}>
                     <View style={WorkFlowStyles.wfnameStyle}>
                       <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
-                        <View style={styles.checkbox}>
+                        <View>
                           <TouchableOpacity
                             onPress={() => {
                               setRequiredStepExistModalVisible(true);
@@ -1285,5 +1285,5 @@ const styles = StyleSheet.create({
   }),
   addequipmentimg: {paddingRight: 10},
   addquipment: {marginTop: 2, flexDirection: 'row'},
-  checkbox: {marginBottom: 4},
+  checkbox: {backgroundColor: 'red'},
 });

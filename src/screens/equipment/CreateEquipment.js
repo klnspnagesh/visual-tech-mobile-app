@@ -140,9 +140,9 @@ const CreateEquipment = ({route, navigation}) => {
           route?.params?.type === 'Add'
             ? ADD_EQUIPMENT
             : getEquipType(route?.params?.equipObj?.equipment_type)
-                ?.equipment_description
+                ?.equipment_type_name
             ? getEquipType(route?.params?.equipObj?.equipment_type)
-                ?.equipment_description
+                ?.equipment_type_name
             : ''
         }
         route={route?.params}

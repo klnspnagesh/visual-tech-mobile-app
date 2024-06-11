@@ -177,6 +177,7 @@ export const VIDEOSCREEN = 'VideoScreen';
 export const VIDEOEDITORSCREEN = 'VideoEditorScreen';
 export const PHOTOVIDEOSCREEN = 'PhotoVideoScreen';
 export const TAGSEARCH = 'TagSearch';
+export const MEDIAADDMODAL = 'MediaAddModal';
 export const PDFVIEW = 'Pdfview';
 export const CREATEEQUIPMENT = 'CreateEquipment';
 export const ENTERPIN = 'EnterPin';
@@ -311,6 +312,7 @@ export const BottomTabValues = {
 };
 export let equipement_type = [];
 export const equipmentAssignArr = async data => {
+  console.log(data, 'selectAllEquipmentTypesselectAllEquipmentTypes');
   equipement_type = [...data];
 };
 
@@ -330,9 +332,9 @@ export const equipementUI_keys = {
   EquipName_Placeholder: 'Input Equipment Name',
   Equipment_Type: 'Type',
   EquipType_Placeholder: 'Select type.',
-  EquipDropdownlabel: 'equipment_description',
+  EquipDropdownlabel: 'equipment_type_name',
   EquipDropdownvalue: 'equipment_type_id',
-  Manufacturelabel: 'manufacturer_description',
+  Manufacturelabel: 'manufacturer_name',
   Manufacturevalue: 'manufacturer_id',
   Equipment_Loacation: 'Location',
   EquipLocation_Placeholder: 'Please enter Location.',

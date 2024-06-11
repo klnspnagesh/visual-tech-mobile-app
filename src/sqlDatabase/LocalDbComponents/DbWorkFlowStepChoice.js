@@ -3,21 +3,22 @@ import {getStepChoiceSummary} from '../../services/WorkFlowService';
 
 const localdbStepChoice = async () => {
   const StepChoiceSummary = await getStepChoiceSummary();
+  console.log(StepChoiceSummary, 'StepChoiceSummary');
   StepChoiceSummary.data.stepsChoiceSummary.map(item => {
     try {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM workflow_step_choice where choice_id=?',
-          [item.choice_id],
+          'SELECT * FROM workflow_step_choice where workflow_step_choice_id=?',
+          [item.workflow_step_choice_id],
           (txselect, results) => {
             if (results.rows.length === 0) {
               txselect.executeSql(
-                'INSERT INTO workflow_step_choice(sponsor_id,workflow_id,workflow_step_id,choice_id,response,contact_list,response_workflow_id,created_by,modified_by,created_date,modified_date) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+                'INSERT INTO workflow_step_choice(sponsor_id,workflow_id,workflow_step_id,workflow_step_choice_id,response,contact_list,response_workflow_id,created_by,modified_by,created_date,modified_date) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
                 [
                   item.sponsor_id ? item.sponsor_id : 0,
                   item.workflow_id ? item.workflow_id : 0,
                   item.workflow_step_id ? item.workflow_step_id : 0,
-                  item.choice_id,
+                  item.workflow_step_choice_id,
                   item.response,
                   item.contact_list,
                   item.response_workflow_id,
@@ -36,7 +37,9 @@ const localdbStepChoice = async () => {
           error => {},
         );
       });
-    } catch (error) {}
+    } catch (error) {
+      console.log(error, 'line411');
+    }
   });
 };
 export default localdbStepChoice;

@@ -59,7 +59,6 @@ const WoStatusUpdateModal = ({
 
   useEffect(() => {
     setPrvStatus(status);
-    console.log(status, 'line6222', prvStatus);
     let open = false;
     let inProgress = false;
     let hold = false;
@@ -139,6 +138,7 @@ const WoStatusUpdateModal = ({
   const handleChangeStatusFun = async (newstatus, action) => {
     if (action) {
       if (newstatus === 'Completed') {
+        handleCloseModal();
         handleWorkFlowHeaderModal();
         handleModal(!modalVisible);
         EventRegister.emit(
@@ -154,7 +154,7 @@ const WoStatusUpdateModal = ({
           handleWorkFlowModalOpen();
         }
       }
-
+      let res;
       if (newstatus !== 'Completed') {
         if (internetConnection) {
           await updateOfflineStatus(sono, newstatus);
@@ -252,7 +252,7 @@ const WoStatusUpdateModal = ({
                       <Icon
                         name={!openStatus ? 'ellipse-outline' : 'ellipse'}
                         size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                        color={Colors.grey35}
+                        color={Colors.black}
                         style={styles.iconStyle}
                       />
                       <Text>To Do</Text>
@@ -264,7 +264,7 @@ const WoStatusUpdateModal = ({
                       <Icon
                         name={!inProgressStatus ? 'ellipse-outline' : 'ellipse'}
                         size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                        color={Colors.grey35}
+                        color={Colors.black}
                         style={styles.iconStyle}
                       />
                       <Text>In Progress</Text>
@@ -276,7 +276,7 @@ const WoStatusUpdateModal = ({
                       <Icon
                         name={!holdStatus ? 'ellipse-outline' : 'ellipse'}
                         size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                        color={Colors.grey35}
+                        color={Colors.black}
                         style={styles.iconStyle}
                       />
                       <Text>Hold</Text>
@@ -288,7 +288,7 @@ const WoStatusUpdateModal = ({
                       <Icon
                         name={!completedStatus ? 'ellipse-outline' : 'ellipse'}
                         size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                        color={Colors.grey35}
+                        color={Colors.black}
                         style={styles.iconStyle}
                       />
                       <Text>Completed</Text>
@@ -398,7 +398,7 @@ const styles = StyleSheet.create({
   settingstxtView: {
     padding: 8,
   },
-  cancelTxt: {fontWeight: 'bold', fontSize: 14},
+  cancelTxt: {fontWeight: 'bold', fontSize: 14, color: Colors.grey35},
   statusupdatemodalView: {
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
@@ -412,7 +412,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
 
-  changeStatusText: {fontWeight: 'bold', fontSize: 14},
+  changeStatusText: {fontWeight: 'bold', fontSize: 14, color: Colors.grey35},
   centeredView: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,

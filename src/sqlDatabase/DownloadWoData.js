@@ -29,6 +29,7 @@ const insertOrReplaceBulkObjects = async tableData => {
             if (tableName !== 'attachment') {
               await executeSql(insertOrReplaceQuery, Object.values(object));
             }
+            console.log(insertOrReplaceQuery, 'insertOrReplaceQuery');
           } catch (executionError) {
             console.error(
               'lOGGERR777 executionError BULKDATA ERROR',
@@ -45,6 +46,7 @@ const insertOrReplaceBulkObjects = async tableData => {
     // Commit the transaction
     await executeSql('COMMIT');
   } catch (error) {
+    console.log(error, 'Error occurred');
     // Alert.alert('Error occurred', error.message);
   }
 };
@@ -59,6 +61,7 @@ const executeSql = (query, params = []) => {
           resolve(result);
         },
         (_, error) => {
+          console.log(error, 'executionerror', query, params);
           reject(error);
         },
       );

@@ -49,6 +49,7 @@ export const addWorkFlowNotesAsync = async (
   inpObj,
   cutomerFlag,
   customerId,
+  identifier,
   uuid
 ) => {
   try {
@@ -85,7 +86,8 @@ export const addWorkFlowNotesAsync = async (
             transaction_id: resJson?.data?.transaction_id,
             uuid_id: resJson?.data?.uuid_id,
             workorder_id: resJson?.data?.work_order_id,
-            // created_date: new Date(),
+            created_date: resJson.data.created_date,
+
             // technician_id: user,
             // notes: inpObj.content,
             // title: inpObj.title,
@@ -94,7 +96,7 @@ export const addWorkFlowNotesAsync = async (
             // customer_id: custNo,
           },
         ];
-        await insertnotestoDb(InputNoteitem);
+        await insertnotestoDb(InputNoteitem, identifier, customerId);
       }
 
       return resJson;

@@ -101,6 +101,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const [spinnerSave, setSpinnerSave] = React.useState(false);
   const [indicatorLoad, setIndicatorLoad] = React.useState(false);
   const [inputHeights, setInputHeights] = React.useState({}); // State to store heights of each TextInput
+  const [isScrollDown, setIsScrollDown] = React.useState(false);
 
   const handleContentSizeChange = (key, contentWidth, contentHeight) => {
     setInputHeights(prevState => ({
@@ -410,7 +411,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                       }
 
                       tx.executeSql(
-                        'SELECT * FROM workflow_step WHERE workflow_id=?',
+                        'SELECT * FROM workflow_step WHERE workflow_id=? ORDER BY workflow_step_id ASC ',
                         [it.workflow_id],
                         (_txres, workflowstepresults) => {
                           const workflowsteparray = [];
@@ -920,6 +921,21 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       workflow => workflow.workflow_id === workflowId,
     );
   };
+  const scrollViewRef = React.useRef(null);
+  const [isArrowDown, setIsArrowDown] = React.useState(false);
+
+  const handleEndReached = () => {
+    setIsArrowDown(true);
+  };
+
+  const handleScroll = event => {
+    const currentOffset = event.nativeEvent.contentOffset.y;
+    const isScrollingUp = currentOffset > previousOffset;
+    isArrowDown && setIsArrowDown(isScrollingUp);
+    previousOffset = currentOffset;
+  };
+
+  let previousOffset = 0;
 
   return (
     <SafeAreaView style={styles.mainView}>
@@ -986,38 +1002,49 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               </View>
             </View>
 
-            <ScrollView nestedScrollEnabled={true} style={{flex: 1}}>
+            <ScrollView
+              ref={scrollViewRef}
+              nestedScrollEnabled={true}
+              style={{flex: 1}}
+              scrollEventThrottle={16} // Adjust the throttle to get smoother scroll events
+            >
               <View
                 style={{
                   height: (WINDOWHEIGHT * 38) / 100,
                   position: 'relative',
                 }}>
                 <FlatList
+                  ref={scrollViewRef}
                   data={filteredWorkflows}
                   renderItem={renderWoAddItem}
                   keyExtractor={item => item?.workflow_id?.toString()}
+                  onEndReached={handleEndReached}
+                  onEndReachedThreshold={0} // Adjust this value based on when you want to trigger the event (0.5 means halfway through the last item)
+                  onScroll={handleScroll}
                 />
               </View>
             </ScrollView>
-            {/* <ActionButton
-              buttonColor="white"
-              offsetY={(WINDOWHEIGHT * 39) / 100}
-              onPress={() => {
-                // Handle Action Button press
-              }}
-              icon={
-                <Image
-                  source={require('../../assets/Images/BackArrow.png')} // Replace with your image path
-                  style={{
-                    transform: [{rotate: '-90deg'}],
-                    marginBottom: 20,
-                    height: 25,
-                    width: 25,
-                    marginRight: 15,
-                  }}
-                />
-              }
-            /> */}
+            {!isArrowDown && (
+              <ActionButton
+                buttonColor="white"
+                offsetY={(WINDOWHEIGHT * 39) / 100}
+                onPress={() => {
+                  // Handle Action Button press
+                }}
+                icon={
+                  <Image
+                    source={require('../../assets/Images/BackArrow.png')} // Replace with your image path
+                    style={{
+                      transform: [{rotate: '-90deg'}],
+                      marginBottom: 20,
+                      height: 25,
+                      width: 25,
+                      marginRight: 15,
+                    }}
+                  />
+                }
+              />
+            )}
 
             {/* Display added workflows */}
             <View
