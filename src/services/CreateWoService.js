@@ -121,7 +121,10 @@ export const getcustomerWoAdditionalFieldsAync = async () => {
             const AdditionalFields = sponsorArray[0]?.customer_extra_mapping;
 
             const customerAdditionalField = JSON.parse(
-              AdditionalFields || '[]',
+              // AdditionalFields || '[]',
+              //after enable this
+              // AdditionalFields || '[]',
+              '[]',
             ).map(field => ({
               field_id: field.field_id,
               control_type: field.control_type,
