@@ -52,7 +52,6 @@ export const addEquipmentFun = async (
       data:updatedRest,
     };
 
-    console.log(obj,'res99t',isConnected,technician,workOrderWorkflowid,workorder);
 
     await insertTransactionFun(
       'equipment',
@@ -65,9 +64,6 @@ export const addEquipmentFun = async (
 
     // Fetch TransactionId from DB
     const transId = await getTransactionIdFun(obj.uuid);
-    console.log(transId[0].transaction_id,'id999kat');
-    console.log('#AddEquipmentCheckPoint', transId[0].transaction_id);
-
 
     if (isConnected) {
       res = await RNFetchBlob.config({
@@ -88,7 +84,6 @@ export const addEquipmentFun = async (
         .then(resp => resp.json())
         .then(async (resJson) => {
           const isSuccess = resJson != null && resJson?.success;
-         console.log('#AddEquipmentCheckPoint', resJson);
 
           if (isSuccess){
             // Update Transaction if Success
@@ -107,7 +102,6 @@ export const addEquipmentFun = async (
           } else {
             // TODO : Ideally we should Update Transactions table for failure case also with error msg
           }
-          console.log('#AddEquipmentCheckPoint', 'end of API call');
           return resJson;
         })
         .catch(_err => {
@@ -165,7 +159,6 @@ export const addEquipmentFun = async (
       equipmentAdditionalField,
     };
 
-    console.log('#AddEquipmentCheckPoint', 'Before insert or update Equipment');
     if (inpObj?.equipment_id === 0 ) {
       const resp = await insertEquipment(
         offlineinpObj,

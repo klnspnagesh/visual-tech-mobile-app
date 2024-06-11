@@ -73,7 +73,6 @@ const CreateEquipment = ({route, navigation}) => {
   }, []);
 
   const handleSaveFun = async () => {
-    //  console.log('#AddEquipmentCheckPoint',route?.params);
     setSpinnerSave(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const {sono, work_order_workflow_id} = route?.params;

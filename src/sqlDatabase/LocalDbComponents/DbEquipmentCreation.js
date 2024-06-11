@@ -89,7 +89,6 @@ export const insertEquipment = async (
   workorder,
   workOrderWorkflowid,
 ) => {
-  console.log('#AddEquipmentCheckPoint', 'Before insert Equipment');
   const network = await InternetConnectionCheck();
   const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);
   try {
@@ -208,10 +207,7 @@ export const insertEquipment = async (
                     success: true,
                   };
 
-            
-                console.log('#AddEquipmentCheckPoint', 'Before  insertWorkorderEquipment');
                   await insertWorkorderEquipment(item, workorder);
-                  console.log('#updateWorkFlowEquipment', workOrderWorkflowid ,workorder,item?.equipment_id);
                   if (workOrderWorkflowid > 0) {
                     await updateWorkFlowEquipment(
                       item.equipment_id,
@@ -223,7 +219,6 @@ export const insertEquipment = async (
                   // TO DO: Update UUID Table with server UUID info, based on Client-UUID
 
                   UpdateTransactionInUUID(JSON.stringify(item));
-                  console.log('#AddEquipmentCheckPoint', 'After  UpdateTransactionInUUID');
                   resolve(dataObj);
                 },
               );

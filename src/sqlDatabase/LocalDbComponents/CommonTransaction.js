@@ -12,7 +12,6 @@ export const getTransactionIdFun = (
         [severId],
         (_, { rows }) => {
           const data = rows.raw();
-          console.log(data,'getTransactionIdFun');
           resolve(data);
         },
         (_, error) => {
@@ -53,7 +52,6 @@ export const UpdateTransactionFun = (
   serversync,
   severId,
   transId) => {
-  console.log('#AddEquipmentCheckPoint', serversync, severId, );
   return new Promise((resolve, reject) => {
     db.transaction(
       (tx) => {
@@ -62,7 +60,6 @@ export const UpdateTransactionFun = (
           [severId, serversync, severId, transId],
           (_, results) => {
             console.error('Transactions Update Successfull:', results);
-            console.log('#AddEquipmentCheckPoint',results);
             resolve(results);
           },
           (_, error) => {

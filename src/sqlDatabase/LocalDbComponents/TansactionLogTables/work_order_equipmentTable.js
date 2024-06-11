@@ -67,13 +67,13 @@ const work_order_equipmentTable  = ({context}) => {
             <View style={styles.detailsContainer}>
               <View style={styles.decBody}>
                 <Text style={styles.subHeddingText(fontSize)}>
-                  WorkOrder ID:
+                  WorkOrder ID :
                 </Text>
                 <Text style={styles.decText(fontSize)}>{item?.work_order_id}</Text>
               </View>
               <View style={styles.decBody}>
                 <Text style={styles.subHeddingText(fontSize)}>
-                  Created By
+                  Created By :
                 </Text>
                 <Text style={styles.decText(fontSize)}>
                   {item?.created_by}
@@ -87,7 +87,7 @@ const work_order_equipmentTable  = ({context}) => {
               </View>
               <View style={styles.decBody}>
                 <Text style={styles.subHeddingText(fontSize)}>
-                  Equipment ID:
+                  Equipment ID :
                 </Text>
                 <Text style={styles.decText(fontSize)}>{item?.equipment_id}</Text>
               </View>

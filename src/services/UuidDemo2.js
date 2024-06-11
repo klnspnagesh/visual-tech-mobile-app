@@ -19,7 +19,7 @@ export const addTransactionInUUID = (items) => {
     ...items,
     created_date:new Date().toISOString(),
   };
-  console.log('#AddEquipmentCheckPointUUID',item);
+
 
   return new Promise((resolve, reject) => {
     db.transaction(
@@ -54,8 +54,6 @@ export const addTransactionInUUID = (items) => {
             item?.uuid_id || '',
           ],
           (_, results) => {
-            console.log('added trancation in uuid',results);
-            console.log('#AddEquipmentCheckPoint',results);
             resolve(results);
           },
           (_, error) => {
@@ -75,7 +73,6 @@ export const addTransactionInUUID = (items) => {
 // Update Columns sponsor_id,uuid_uuid, created_date, modified_date, created_by, modified_by,  reference_id, reference_type,interface_number,interface_sub_number,transaction_id
 // Based Server UUID Data received
 export const UpdateTransactionIdInUUID = (transId, clientUUID) => {
-  console.log('#AddEquipmentCheckPointUUID2',transId,clientUUID);
   return new Promise((resolve, reject) => {
     db.transaction(
       (tx) => {
@@ -87,7 +84,6 @@ export const UpdateTransactionIdInUUID = (transId, clientUUID) => {
           ],
           (_, results) => {
             console.error('UUID Update Successfull:', results);
-            console.log('#AddEquipmentCheckPoint',results);
             resolve(results);
           },
           (_, error) => {
@@ -108,7 +104,6 @@ export const UpdateTransactionIdInUUID = (transId, clientUUID) => {
 // Update Columns sponsor_id,uuid_uuid, created_date, modified_date, created_by, modified_by,  reference_id, reference_type,interface_number,interface_sub_number,transaction_id
 // Based Server UUID Data received
 export const UpdateTransactionInUUID = (item, transId, clientUUID) => {
-  console.log('#AddEquipmentCheckPointUUID2',item,transId,clientUUID);
   return new Promise((resolve, reject) => {
     db.transaction(
       (tx) => {
@@ -129,7 +124,6 @@ export const UpdateTransactionInUUID = (item, transId, clientUUID) => {
           ],
           (_, results) => {
             console.error('UUID Update Successfull:', results);
-            console.log('#AddEquipmentCheckPoint',results);
             resolve(results);
           },
           (_, error) => {

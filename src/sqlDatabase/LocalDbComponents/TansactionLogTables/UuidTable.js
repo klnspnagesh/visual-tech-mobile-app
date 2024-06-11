@@ -20,11 +20,9 @@ import {
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import moment from 'moment';
-import {TransactionTable_Values} from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
 
 const UuidTable = ({context}) => {
-    console.log(context,'UUid999');
   const {fontSize, iconSize} = useFontSize();
   const [expandedId, setExpandedId] = React.useState(null);
   const toggleAccordion = id => {
@@ -66,13 +64,13 @@ const UuidTable = ({context}) => {
             <View style={styles.detailsContainer}>
               <View style={styles.decBody}>
                 <Text style={styles.subHeddingText(fontSize)}>
-                  Transaction ID(server):
+                  Transaction ID:
                 </Text>
                 <Text style={styles.decText(fontSize)}>{item?.transaction_id}</Text>
               </View>
               <View style={styles.decBody}>
                 <Text style={styles.subHeddingText(fontSize)}>
-                  uuid(server):
+                  uuid:
                 </Text>
                 <Text style={styles.decText(fontSize)}>
                   {item?.uuid_id}
@@ -80,7 +78,7 @@ const UuidTable = ({context}) => {
               </View>
               <View style={styles.decBody}>
                 <Text style={styles.subHeddingText(fontSize)}>
-                uuid(client):
+                uuid_uuid:
                 </Text>
                 <Text style={styles.decText(fontSize)}>{item?.uuid_uuid}</Text>
               </View>
