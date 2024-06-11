@@ -45,7 +45,7 @@ import {FilterDate, PDFVIEW} from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import ImageFilled from '../../assets/Images/Galleryimg.png';
 import DocFilled from '../../assets/Images/docImg.png';
-import PdfIcon from '../../assets/Images/pdfIcon.png';
+import PdfIcon from '../../assets/Images/pdfimg.jpg';
 import {useFontSize} from '../../components/FontSizeContext';
 import EllipseHorizontal from '../../assets/Images/elipsehorizontal.png';
 import {EventRegister} from 'react-native-event-listeners';

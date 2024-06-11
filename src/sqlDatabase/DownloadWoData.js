@@ -23,13 +23,16 @@ const insertOrReplaceBulkObjects = async tableData => {
 
           // Prepare the INSERT OR REPLACE statement
           const insertOrReplaceQuery = `INSERT OR REPLACE INTO ${tableName} (${columns}) VALUES (${placeholders})`;
-
+          // console.log(
+          //   insertOrReplaceQuery,
+          //   'insertOrReplaceQueryinsertOrReplaceQuery',
+          // );
           // Execute the INSERT OR REPLACE statement with the object values
           try {
             if (tableName !== 'attachment') {
               await executeSql(insertOrReplaceQuery, Object.values(object));
             }
-            console.log(insertOrReplaceQuery, 'insertOrReplaceQuery');
+            console.log(insertOrReplaceQuery, 'line3545');
           } catch (executionError) {
             console.error(
               'lOGGERR777 executionError BULKDATA ERROR',
@@ -52,6 +55,7 @@ const insertOrReplaceBulkObjects = async tableData => {
 };
 
 const executeSql = (query, params = []) => {
+  console.log(query, 'query', params);
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(

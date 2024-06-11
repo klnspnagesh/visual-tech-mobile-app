@@ -23,7 +23,7 @@ const WoListAttachments = ({data}) => {
             {data?.file_type?.includes(PICK_MEDIA.PDF) && (
               <TouchableOpacity key={data.ID} onPress={() => showPdfFun(data)}>
                 <Image
-                  source={require('../../../assets/Images/pdfIcon.png')}
+                  source={require('../../../assets/Images/pdfimg.jpg')}
                   style={styles.pdfwordIcon(iconSize)}
                 />
               </TouchableOpacity>
@@ -101,8 +101,8 @@ const styles = StyleSheet.create({
   mainView: {flexDirection: FlexProps.DIRECTIONROW},
   pdfwordIcon: iconSize => ({
     marginLeft: 3,
-    height: increaseIconSize(IconSizes.SIZE45, iconSize),
-    width: increaseIconSize(IconSizes.SIZE45, iconSize),
+    height: increaseIconSize(IconSizes.SIZE48, iconSize),
+    width: increaseIconSize(IconSizes.SIZE48, iconSize),
   }),
   excelandText: iconSize => ({
     height: increaseIconSize(IconSizes.SIZE45, iconSize),

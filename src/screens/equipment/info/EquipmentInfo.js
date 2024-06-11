@@ -156,7 +156,6 @@ const EquipmentInfo = ({route, navigation}) => {
                     )}
                   </View>
                   <Text
-                    numberOfLines={2}
                     style={{
                       width: 100,
                       fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -168,7 +167,6 @@ const EquipmentInfo = ({route, navigation}) => {
                 <View style={{flexDirection: 'row'}}>
                   <Text>:</Text>
                   <Text
-                    numberOfLines={2}
                     style={{
                       width: '75%',
                       fontFamily: FontsFamily.SOFIAPRO,
