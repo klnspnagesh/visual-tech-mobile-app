@@ -956,11 +956,20 @@ const WorkFlowSteps = ({
   };
   function formatDateUnit(numeric_unit) {
     if (numeric_unit === 'Month/Day/Year') {
-      return 'M/D/Y';
+      return 'M/d/Y';
     } else if (numeric_unit === 'Day/Month/Year') {
-      return 'D/M/Y';
+      return 'd/M/Y';
+    }
+  }
+  function formatDateUnit2(numeric_unit) {
+    if (numeric_unit === 'Month') {
+      return 'MMMM';
+    } else if (numeric_unit === 'Day') {
+      return 'dddd';
+    } else if (numeric_unit === 'Year') {
+      return 'YYYY';
     } else if (numeric_unit === 'Month/Year') {
-      return 'M/Y';
+      return 'MMMM/YYYY';
     }
   }
   return (
@@ -1506,8 +1515,7 @@ const WorkFlowSteps = ({
               {(item?.numeric_type === 'Date/Time' ||
                 item?.numeric_type === 'Date') &&
                 (item?.numeric_unit === 'Month/Day/Year' ||
-                  item?.numeric_unit === 'Day/Month/Year' ||
-                  item?.numeric_unit === 'Month/Year') && (
+                  item?.numeric_unit === 'Day/Month/Year') && (
                   <View>
                     <View>
                       <View
@@ -1552,8 +1560,7 @@ const WorkFlowSteps = ({
                                   letterSpacing: 0.5,
                                   fontFamily: FontsFamily.SOFIAPROMEDIUM,
                                 }}>
-                                Input Date ({formatDateUnit(item?.numeric_unit)}
-                                )
+                                Input Date ({item?.numeric_unit})
                               </Text>
                             )}
                           </View>
@@ -1568,10 +1575,70 @@ const WorkFlowSteps = ({
 
               {(item?.numeric_type === 'Date/Time' ||
                 item?.numeric_type === 'Date') &&
-                (item?.numeric_unit === 'Day of the week selection' ||
-                  item?.numeric_unit === 'Month' ||
+                (item?.numeric_unit === 'Month' ||
                   item?.numeric_unit === 'Day' ||
-                  item?.numeric_unit === 'Year') && (
+                  item?.numeric_unit === 'Year' ||
+                  item?.numeric_unit === 'Month/Year') && (
+                  <View>
+                    <View>
+                      <View
+                        style={{
+                          flexDirection: 'row',
+
+                          // justifyContent: 'center',
+                          alignItems: 'center',
+                          marginTop: 3,
+                        }}>
+                        <TouchableOpacity
+                          onPress={() => setStartDateModalIsVisible(true)}>
+                          <View
+                            style={{
+                              height: 37,
+                              width: (WINDOWWIDTH * 90) / 100,
+                              borderWidth: 1,
+                              backgroundColor: 'white',
+                              justifyContent: 'center',
+                              // alignItems: 'center',
+
+                              borderRadius: 8,
+                            }}>
+                            {localDateAndTime?.selectedStartDate ? (
+                              <Text
+                                style={{
+                                  marginHorizontal: 10,
+                                  fontSize: 15,
+                                  letterSpacing: 0.5,
+                                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                }}>
+                                {moment(
+                                  localDateAndTime?.selectedStartDate,
+                                  'M/D/Y',
+                                ).format(formatDateUnit2(item?.numeric_unit))}
+                              </Text>
+                            ) : (
+                              <Text
+                                style={{
+                                  marginHorizontal: 10,
+                                  fontSize: 15,
+                                  letterSpacing: 0.5,
+                                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                }}>
+                                Input Date ({item?.numeric_unit})
+                              </Text>
+                            )}
+                          </View>
+                        </TouchableOpacity>
+                      </View>
+                      {/* Second Line */}
+
+                      {/* Third Line */}
+                    </View>
+                  </View>
+                )}
+
+              {(item?.numeric_type === 'Date/Time' ||
+                item?.numeric_type === 'Date') &&
+                item?.numeric_unit === 'Day of the week selection' && (
                   <View>
                     <View>
                       <View
