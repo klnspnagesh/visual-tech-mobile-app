@@ -188,6 +188,8 @@ const EnterPin = ({navigation, route}) => {
           await localdbStepSummary();
           await localdbStepChoice();
           await localEquipAndManufactureTypes();
+          await localdbSponsor();
+          await localdbSponsorMaintanance();
           // Continue with the rest of your code here
         }
       }
