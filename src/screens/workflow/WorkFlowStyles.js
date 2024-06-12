@@ -305,11 +305,11 @@ export const WorkFlowStyles = StyleSheet.create({
   customtxtinptView: {marginLeft: 2},
   customTextInput: {
     height: 30,
-    width: (WINDOWWIDTH * 21) / 100,
+    width: (WINDOWWIDTH * 16) / 100,
     borderWidth: 1,
     borderColor: Colors.bgColor,
     borderRadius: 8,
-    marginLeft: 1,
+    marginLeft: 3,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   customTextInputsec: {
