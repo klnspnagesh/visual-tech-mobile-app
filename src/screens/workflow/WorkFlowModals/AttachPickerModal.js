@@ -99,7 +99,6 @@ const AttachPickerModal = ({
   };
 
   const PostAttachmentMedia = async (item, companyId) => {
-    Alert.alert('inside function');
     console.log(item, 'lineItem');
     setLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
