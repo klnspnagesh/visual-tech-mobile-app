@@ -16,6 +16,7 @@ import InternetConnectionCheck from '../components/molecules/InternetConnectionC
 import db from '../sqlDatabase/SqliteMainDb';
 
 export const createWorkOrderasync = async createWorkOrderData => {
+  console.log('createWorkOrderasync', createWorkOrderData);
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     if (!isConnected) {
@@ -58,6 +59,7 @@ export const createWorkOrderasync = async createWorkOrderData => {
         throw new Error('line36');
       }
       const responseData = await response.json();
+      console.log('createWorkOrderasync responseData', responseData);
 
       return responseData;
     }
@@ -82,8 +84,8 @@ export const getWoAdditionalFieldsAync = async () => {
             const AdditionalFields = sponsorArray[0]?.wo_extra_mapping;
             const workordersAdditionalField = JSON.parse(
               //after enable this
-              // AdditionalFields || '[]',
-              '[]',
+              AdditionalFields || '[]',
+              // '[]',
             ).map(field => ({
               field_id: field.field_id,
               control_type: field.control_type,
@@ -123,8 +125,8 @@ export const getcustomerWoAdditionalFieldsAync = async () => {
             const customerAdditionalField = JSON.parse(
               // AdditionalFields || '[]',
               //after enable this
-              // AdditionalFields || '[]',
-              '[]',
+              AdditionalFields || '[]',
+              // '[]',
             ).map(field => ({
               field_id: field.field_id,
               control_type: field.control_type,

@@ -135,7 +135,7 @@ const WorkFlowSteps = ({
   const [endDateModalIsVisible, setEndDateModalIsVisible] =
     React.useState(false);
   const [localDateAndTime, setLocalDateAndTime] = React.useState(
-    item?.numeric_type === 'Date/Time' &&
+    (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
       item?.content_note &&
       JSON.parse(item?.content_note),
   );
@@ -954,7 +954,24 @@ const WorkFlowSteps = ({
     item.content_note = stringify;
     addinputFunction(item, stringify, '');
   };
-
+  function formatDateUnit(numeric_unit) {
+    if (numeric_unit === 'Month/Day/Year') {
+      return 'M/d/Y';
+    } else if (numeric_unit === 'Day/Month/Year') {
+      return 'd/M/Y';
+    }
+  }
+  function formatDateUnit2(numeric_unit) {
+    if (numeric_unit === 'Month') {
+      return 'MMMM';
+    } else if (numeric_unit === 'Day') {
+      return 'dddd';
+    } else if (numeric_unit === 'Year') {
+      return 'YYYY';
+    } else if (numeric_unit === 'Month/Year') {
+      return 'MMMM/YYYY';
+    }
+  }
   return (
     <View
       key={item.name}
@@ -1495,12 +1512,133 @@ const WorkFlowSteps = ({
               <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
                 Content :
               </Text>
+              {(item?.numeric_type === 'Date/Time' ||
+                item?.numeric_type === 'Date') &&
+                (item?.numeric_unit === 'Month/Day/Year' ||
+                  item?.numeric_unit === 'Day/Month/Year') && (
+                  <View>
+                    <View>
+                      <View
+                        style={{
+                          flexDirection: 'row',
 
-              {item?.numeric_type === 'Date/Time' &&
-                (item?.numeric_unit === 'Day of the week selection' ||
-                  item?.numeric_unit === 'Month' ||
+                          // justifyContent: 'center',
+                          alignItems: 'center',
+                          marginTop: 3,
+                        }}>
+                        <TouchableOpacity
+                          onPress={() => setStartDateModalIsVisible(true)}>
+                          <View
+                            style={{
+                              height: 37,
+                              width: (WINDOWWIDTH * 90) / 100,
+                              borderWidth: 1,
+                              backgroundColor: 'white',
+                              justifyContent: 'center',
+                              // alignItems: 'center',
+
+                              borderRadius: 8,
+                            }}>
+                            {localDateAndTime?.selectedStartDate ? (
+                              <Text
+                                style={{
+                                  marginHorizontal: 10,
+                                  fontSize: 15,
+                                  letterSpacing: 0.5,
+                                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                }}>
+                                {moment(
+                                  localDateAndTime?.selectedStartDate,
+                                  'M/D/Y',
+                                ).format(formatDateUnit(item?.numeric_unit))}
+                              </Text>
+                            ) : (
+                              <Text
+                                style={{
+                                  marginHorizontal: 10,
+                                  fontSize: 15,
+                                  letterSpacing: 0.5,
+                                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                }}>
+                                Input Date ({item?.numeric_unit})
+                              </Text>
+                            )}
+                          </View>
+                        </TouchableOpacity>
+                      </View>
+                      {/* Second Line */}
+
+                      {/* Third Line */}
+                    </View>
+                  </View>
+                )}
+
+              {(item?.numeric_type === 'Date/Time' ||
+                item?.numeric_type === 'Date') &&
+                (item?.numeric_unit === 'Month' ||
                   item?.numeric_unit === 'Day' ||
-                  item?.numeric_unit === 'Year') && (
+                  item?.numeric_unit === 'Year' ||
+                  item?.numeric_unit === 'Month/Year') && (
+                  <View>
+                    <View>
+                      <View
+                        style={{
+                          flexDirection: 'row',
+
+                          // justifyContent: 'center',
+                          alignItems: 'center',
+                          marginTop: 3,
+                        }}>
+                        <TouchableOpacity
+                          onPress={() => setStartDateModalIsVisible(true)}>
+                          <View
+                            style={{
+                              height: 37,
+                              width: (WINDOWWIDTH * 90) / 100,
+                              borderWidth: 1,
+                              backgroundColor: 'white',
+                              justifyContent: 'center',
+                              // alignItems: 'center',
+
+                              borderRadius: 8,
+                            }}>
+                            {localDateAndTime?.selectedStartDate ? (
+                              <Text
+                                style={{
+                                  marginHorizontal: 10,
+                                  fontSize: 15,
+                                  letterSpacing: 0.5,
+                                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                }}>
+                                {moment(
+                                  localDateAndTime?.selectedStartDate,
+                                  'M/D/Y',
+                                ).format(formatDateUnit2(item?.numeric_unit))}
+                              </Text>
+                            ) : (
+                              <Text
+                                style={{
+                                  marginHorizontal: 10,
+                                  fontSize: 15,
+                                  letterSpacing: 0.5,
+                                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                                }}>
+                                Input Date ({item?.numeric_unit})
+                              </Text>
+                            )}
+                          </View>
+                        </TouchableOpacity>
+                      </View>
+                      {/* Second Line */}
+
+                      {/* Third Line */}
+                    </View>
+                  </View>
+                )}
+
+              {(item?.numeric_type === 'Date/Time' ||
+                item?.numeric_type === 'Date') &&
+                item?.numeric_unit === 'Day of the week selection' && (
                   <View>
                     <View>
                       <View
@@ -1906,10 +2044,7 @@ const WorkFlowSteps = ({
                   </View>
                 )}
               {item?.numeric_type === 'Date/Time' &&
-                (item?.numeric_unit === 'Date Range' ||
-                  item?.numeric_unit === 'Month/Day/Year' ||
-                  item?.numeric_unit === 'Day/Month/Year' ||
-                  item?.numeric_unit === 'Month/Year') && (
+                item?.numeric_unit === 'Date Range' && (
                   <View>
                     <View
                       style={{
@@ -2205,140 +2340,6 @@ const WorkFlowSteps = ({
                 )}
             </View>
 
-            <View
-              style={{
-                display: item?.numeric_type === 'Date/Time' ? 'none' : 'flex',
-              }}>
-              {item?.numeric_type === 'Date' && (
-                <TouchableOpacity
-                  onPress={() => setIsLocalDateTimeVisible(true)}>
-                  <View style={CreateWoUiStyles.custdateInputView2()}>
-                    <View style={CreateWoUiStyles.textinputIcon}>
-                      <View style={CreateWoUiStyles.edgeiconStyle}>
-                        <Icon name={'calendar'} size={15} color={'gray'} />
-                      </View>
-                      <TextInput
-                        style={CreateWoUiStyles.custEquipNbrInput2}
-                        editable={false}
-                        placeholder={
-                          createworkorderUI_keys.customer_Placeholder
-                        }
-                        value={item.content_note}
-                        // onEndEditing={() => addinputFunction(item, text, '')}
-                        onBlur={() => addinputFunction(item, text, '')}
-                      />
-                    </View>
-                  </View>
-                </TouchableOpacity>
-              )}
-            </View>
-
-            <View
-              style={{
-                display: item?.numeric_type === 'Date/Time' ? 'none' : 'flex',
-              }}>
-              {item?.numeric_type === 'Date' && (
-                <DateTimePickerModal
-                  isVisible={isLocalDateTimeVisible}
-                  mode="date"
-                  onConfirm={handleDateConfirm}
-                  onCancel={handleDateClear}
-                  // onCancel={item => {
-                  //   console.log(item, 'cancelledITEM');
-                  //   // Alert.alert('Cancel event');
-                  //   // setSelectedDateField(null);
-                  //   // item.content_note = '';
-                  //   // addinputFunction(item, '', '');
-                  //   // setText('');
-                  //   // setIsLocalDateTimeVisible(!isLocalDateTimeVisible);
-                  //   // setText('');
-                  // }}
-                />
-              )}
-            </View>
-            {/* SUDHEER STYLING */}
-
-            {/* <View>
-              <Text>hiiii</Text>
-            </View> */}
-            <View
-              style={{
-                display:
-                  item?.numeric_type === 'Date/Time' ||
-                  item?.numeric_type === 'Date'
-                    ? 'none'
-                    : 'flex',
-              }}>
-              <View
-                style={{flexDirection: 'row', justifyContent: 'space-between'}}>
-                <View
-                  style={{
-                    flex: 1,
-                    // backgroundColor: 'red',
-                    height: 30,
-                    // width: (WINDOWWIDTH * 38) / 100,
-                    borderWidth: 1,
-                    borderColor: Colors.bgColor,
-                    borderRadius: 8,
-                    // marginLeft: 10,
-                    // padding: 5,
-                    justifyContent: JustifyContentProps.CONTENTCENTER,
-                  }}>
-                  {/* <TextInput
-                style={{width: WINDOWWIDTH, paddingVertical: 0}}
-                placeholder="enter name"
-              /> */}
-                  {/* {error ? <Text style={{color: 'red'}}>{error}</Text> : null} */}
-
-                  <TextInput
-                    style={WorkFlowStyles.txtInptStylenew(
-                      item?.numeric_type === 'Text Field',
-                    )}
-                    maxLength={10}
-                    editable={true}
-                    onChangeText={Inpttext =>
-                      handleTextChange(
-                        Inpttext,
-                        item,
-                        // getShorterForm(item?.numeric_type, item?.numeric_unit),
-                        determineInputType(item?.numeric_unit),
-                      )
-                    }
-                    value={item.content_note}
-                    onBlur={() => addinputFunction(item, text, '')}
-                    placeholder={determineInputType(item?.numeric_unit)}
-                    placeholderTextColor="#CCCCCC"
-                    keyboardType={
-                      item.numeric_type === 'General Fields'
-                        ? // determineInputType(item?.numeric_unit) !== 'Enter Phone'
-                          'default'
-                        : 'numeric'
-                    }
-                  />
-                </View>
-                {(item?.numeric_type === 'Area' ||
-                  item?.numeric_type === 'Volume') && (
-                  <View style={{marginLeft: 8}}>
-                    <Text style={WorkFlowStyles.customTextPer(fontSize)}>
-                      Per
-                    </Text>
-                  </View>
-                )}
-                <View
-                  style={{
-                    height: 30,
-                    // width: (WINDOWWIDTH * 38) / 100,
-                    borderWidth: 1,
-                    borderColor: Colors.bgColor,
-                    borderRadius: 8,
-                    marginLeft: 10,
-                    padding: 5,
-                    justifyContent: JustifyContentProps.CONTENTCENTER,
-                  }}>
-                  <Text>{item.numeric_unit}</Text>
-                </View>
-              </View>
-            </View>
             {error ? <Text style={{color: 'red'}}>{error}</Text> : null}
 
             {item?.numeric_type !== 'Date' && (
