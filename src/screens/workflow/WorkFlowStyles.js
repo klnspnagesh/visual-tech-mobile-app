@@ -321,6 +321,16 @@ export const WorkFlowStyles = StyleSheet.create({
     marginLeft: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
+  customTextInputsecsound: {
+    height: 30,
+    paddingHorizontal: 5,
+    // width: (WINDOWWIDTH * 40) / 100,
+    borderWidth: 1,
+    borderColor: Colors.bgColor,
+    borderRadius: 8,
+    marginLeft: 1,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+  },
   customText: {
     textAlign: alignProps.ITEMSCENTER,
     color: Colors.detailsSearch,

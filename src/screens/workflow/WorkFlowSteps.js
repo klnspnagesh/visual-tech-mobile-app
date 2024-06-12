@@ -1535,6 +1535,8 @@ const WorkFlowSteps = ({
                               borderWidth: 1,
                               backgroundColor: 'white',
                               justifyContent: 'center',
+                              borderColor: Colors.bgColor,
+
                               // alignItems: 'center',
 
                               borderRadius: 8,
@@ -1598,6 +1600,7 @@ const WorkFlowSteps = ({
                               borderWidth: 1,
                               backgroundColor: 'white',
                               justifyContent: 'center',
+                              borderColor: Colors.bgColor,
                               // alignItems: 'center',
 
                               borderRadius: 8,
@@ -1658,6 +1661,7 @@ const WorkFlowSteps = ({
                               borderWidth: 1,
                               backgroundColor: 'white',
                               justifyContent: 'center',
+                              borderColor: Colors.bgColor,
                               // alignItems: 'center',
 
                               borderRadius: 8,
@@ -1720,6 +1724,7 @@ const WorkFlowSteps = ({
                               justifyContent: 'center',
                               alignItems: 'center',
                               borderRadius: 8,
+                              borderColor: Colors.bgColor,
                             }}>
                             {localDateAndTime?.selectedStartTime &&
                             localDateAndTime?.selectedStartTime.length === 2 ? (
@@ -1814,6 +1819,7 @@ const WorkFlowSteps = ({
                                 justifyContent: 'center',
                                 alignItems: 'center',
                                 borderRadius: 10,
+                                borderColor: Colors.bgColor,
                               }}>
                               {localDateAndTime?.selectedStartDate ? (
                                 <Text
@@ -1962,6 +1968,7 @@ const WorkFlowSteps = ({
                               justifyContent: 'center',
                               alignItems: 'center',
                               borderRadius: 10,
+                              borderColor: Colors.bgColor,
                             }}>
                             {localDateAndTime?.selectedStartDate ? (
                               <Text
@@ -2016,6 +2023,7 @@ const WorkFlowSteps = ({
                               justifyContent: 'center',
                               alignItems: 'center',
                               borderRadius: 10,
+                              borderColor: Colors.bgColor,
                             }}>
                             {localDateAndTime?.selectedEndDate ? (
                               <Text
@@ -2249,6 +2257,7 @@ const WorkFlowSteps = ({
                             justifyContent: 'center',
                             alignItems: 'center',
                             borderRadius: 10,
+                            borderColor: Colors.bgColor,
                           }}>
                           {localDateAndTime?.selectedStartDate ? (
                             <Text
@@ -2313,6 +2322,7 @@ const WorkFlowSteps = ({
                             justifyContent: 'center',
                             alignItems: 'center',
                             borderRadius: 10,
+                            borderColor: Colors.bgColor,
                           }}>
                           {localDateAndTime?.selectedEndDate ? (
                             <Text
@@ -2435,10 +2445,11 @@ const WorkFlowSteps = ({
                           </Text>
                         </View>
                       ) : (
-                        <View style={WorkFlowStyles.customTextInputsec}>
+                        <View style={WorkFlowStyles.customTextInputsecsound}>
                           <Text
                             style={{
                               textAlign: 'center',
+                              letterSpacing: 0.5,
                               fontSize: increaseFontSize(
                                 FontsValues.SEMISMALL,
                                 fontSize,
