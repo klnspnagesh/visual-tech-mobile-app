@@ -111,8 +111,8 @@ export const addEquipmentFun = async (
 
       // Update Client TransactionId based on Client UUID
       await UpdateTransactionIdInUUID(
-        obj.uuid,
         transId[0].transaction_id, // Client-TransactionId
+        obj.uuid,
         );
     }
     const getEquipType = key => {
