@@ -54,6 +54,7 @@ import {
   getNotesCountBasedOnWorkOrderStepId,
   getNotesCountBasedOnWorkOrderWorkflowId,
   insertAndStepForWorkflow,
+  updateWorkflowNote,
 } from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import WorningCancelDeleteModal from './WorkFlowModals/WorningCancelDeleteModal';
 import WorningNotSelectedModal from './WorkFlowModals/WorningNotSelectedModal';
@@ -567,6 +568,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     }
     return;
   };
+  console.log('performActionIfRecordsFound', route?.params?.sono);
 
   const performActionIfRecordsFound = () => {
     const foundRecords = previousSelecetedWorkflows?.filter(workflow =>
@@ -579,6 +581,12 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         if (noteValue !== null && noteValue !== undefined && noteValue !== '') {
           try {
             editNotesByWorkOrderWorkflowIdAtWorkflowLevel(
+              workflow.work_order_workflow_id,
+              noteValue,
+              route?.params?.sono,
+            );
+            updateWorkflowNote(
+              route?.params?.sono,
               workflow.work_order_workflow_id,
               noteValue,
             );

@@ -4658,6 +4658,7 @@ const WorkFlowSteps = ({
         mode={'time'}
         onConfirm={selectedStartTimeFun}
         display="spinner"
+        themeVariant="light"
         onCancel={() => {
           removeLocalDateAndTimeKey('selectedStartTime');
           setStartTimeModalIsVisible(false);
@@ -4668,6 +4669,7 @@ const WorkFlowSteps = ({
         mode={'time'}
         onConfirm={selectedEndTimeFun}
         display="spinner"
+        themeVariant="light"
         onCancel={() => {
           removeLocalDateAndTimeKey('selectedEndTime');
           setEndTimeModalIsVisible(false);
@@ -4678,6 +4680,7 @@ const WorkFlowSteps = ({
         mode={'date'}
         onConfirm={selectedStartDateFun}
         display="spinner"
+        themeVariant="light"
         onCancel={() => {
           removeLocalDateAndTimeKey('selectedStartDate');
 
@@ -4689,6 +4692,7 @@ const WorkFlowSteps = ({
         mode={'date'}
         onConfirm={selectedEndDateFun}
         display="spinner"
+        themeVariant="light"
         onCancel={() => {
           removeLocalDateAndTimeKey('selectedEndDate');
 
