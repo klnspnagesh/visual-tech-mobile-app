@@ -326,10 +326,14 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                 });
 
                 setgetAddFields(updatedFields);
-
+                console.log(
+                  workOrderDetails,
+                  'workOrderDetailsworkOrderDetails',
+                );
                 const technicianId = await getTechniciansList(
                   workOrderDetails.technician_id,
                 );
+                console.log(technicianId, 'technicianId');
                 setWorkOrderData(prevWorkOrderData => ({
                   ...prevWorkOrderData,
                   work_order_id: workOrderDetails.work_order_id,
@@ -435,6 +439,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   };
 
   const getTechFromStorage = item => {
+    console.log(item, 'storagetech');
     setTechnicianName(item.name);
     setvalidationErrors(prevState => ({
       ...prevState,
