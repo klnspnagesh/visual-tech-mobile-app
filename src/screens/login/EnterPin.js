@@ -46,6 +46,8 @@ import InternetConnectionCheck from '../../components/molecules/InternetConnecti
 import {localdbAllCustomers} from '../../sqlDatabase/LocalDbComponents/DbAllCustomers';
 import {localEquipAndManufactureTypes} from '../equipment/components/EquipDropDownAPI';
 import {useFontSize} from '../../components/FontSizeContext';
+import {localdbSponsor} from '../../sqlDatabase/LocalDbComponents/DbSponsor';
+import {localdbSponsorMaintanance} from '../../sqlDatabase/LocalDbComponents/DbSponsorMaintenance';
 
 const EnterPin = ({navigation, route}) => {
   const {
