@@ -64,6 +64,7 @@ const DetailHeaderModal = ({
   handleNewStatusPush,
   title,
 }) => {
+  console.log(route, 'routeroute');
   const {fontSize, iconSize} = useFontSize();
   const [CustomerModalVisible, setCustomerModalVisible] = React.useState(false);
   const [custName, setCustName] = React.useState('');
@@ -395,9 +396,9 @@ const DetailHeaderModal = ({
                   <View style={DetailModalStyles.headerModal}>
                     <Image
                       source={require('../../../assets/Images/update.png')}
-                      style={styles.updateImage(iconSize)}
+                      style={styles.updateImagecomplete(iconSize)}
                     />
-                    <Text style={DetailModalStyles.sharetxt(fontSize)}>
+                    <Text style={DetailModalStyles.sharetxtcomplete(fontSize)}>
                       Update Status
                     </Text>
                   </View>
@@ -570,6 +571,15 @@ const styles = StyleSheet.create({
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     resizeMode: AttachmentDimensions.RESIZEMODE,
   }),
+  updateImagecomplete: iconSize => ({
+    // marginTop: 10,
+    marginLeft: 3,
+    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    resizeMode: AttachmentDimensions.RESIZEMODE,
+    tintColor: '#979797',
+  }),
+  // #979797
   iconStyle: {
     width: '10%',
     justifyContent: JustifyContentProps.FLEXEND,
