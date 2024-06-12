@@ -38,15 +38,11 @@ const Field = ({field}) => {
               )}
             </View>
             {/* { <Text style={EquipmentInfoStyles.required}>* </Text>} */}
-            <Text style={styles.subTitle(fontSize)} numberOfLines={3}>
-              {field?.name}
-            </Text>
+            <Text style={styles.subTitle(fontSize)}>{field?.name}</Text>
           </View>
           <View style={styles.selfTextField}>
-            <Text>: </Text>
-            <Text
-              style={styles.keyFieldInput(orientation, fontSize)}
-              numberOfLines={2}>
+            <Text> : </Text>
+            <Text style={styles.keyFieldInput(orientation, fontSize)}>
               {field?.value}
             </Text>
             {/* <TextInput
@@ -104,6 +100,7 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     // marginTop: 2,
     letterSpacing: 0.01,
+
     // paddingLeft: 12,
     width:
       orientation === Varaitions.LANDSCAPE ? SearchDimensions.WIDTH75 : '75%',

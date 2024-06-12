@@ -401,7 +401,7 @@ const Communication = ({route, navigation}) => {
           onChange={handleConfirm}
           neutralButton={{
             label: Communications_Values.neutralButton_label,
-            textColor: Communications_Values.neutralButton_textColor,
+            textColor: '#008577',
           }}
         />
       )}

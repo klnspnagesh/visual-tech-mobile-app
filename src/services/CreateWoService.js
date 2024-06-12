@@ -81,9 +81,9 @@ export const getWoAdditionalFieldsAync = async () => {
 
             const AdditionalFields = sponsorArray[0]?.wo_extra_mapping;
             const workordersAdditionalField = JSON.parse(
-              // AdditionalFields || '[]'
-              '[]'
-              ,
+              //after enable this
+              // AdditionalFields || '[]',
+              '[]',
             ).map(field => ({
               field_id: field.field_id,
               control_type: field.control_type,
@@ -122,7 +122,9 @@ export const getcustomerWoAdditionalFieldsAync = async () => {
 
             const customerAdditionalField = JSON.parse(
               // AdditionalFields || '[]',
-              '[]'
+              //after enable this
+              // AdditionalFields || '[]',
+              '[]',
             ).map(field => ({
               field_id: field.field_id,
               control_type: field.control_type,

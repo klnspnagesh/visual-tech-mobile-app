@@ -30,7 +30,7 @@ import {
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import {insertTransactionFun} from '../../sqlDatabase/LocalDbComponents/CommonTransaction';
-import {WINDOWHEIGHT, notesTagsTypes} from '../../utils/constants';
+import {WINDOWHEIGHT, WINDOWWIDTH, notesTagsTypes} from '../../utils/constants';
 import {WorkFlowModalStyles} from './WorkFlowModals/WorkFlowModalStyles';
 import Colors from '../../utils/Colors';
 import DeleteWorkFlowModal from './WorkFlowModals/DeleteWorkFlowModal';
@@ -946,7 +946,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               onPress={() => {
                 navigation.goBack();
               }}>
-              <View>
+              <View style={{width: 30}}>
                 <Image
                   source={EMAIL_ICON}
                   style={{
@@ -960,11 +960,11 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               <Text style={styles.addworkflowtext(fontSize)}>Add Workflow</Text>
             </View>
             {!spinnerSave ? (
-              <View>
+              <View style={{width: 20}}>
                 <TouchableOpacity onPress={handleButtonClick}>
                   <Icon
                     name={'save'}
-                    size={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
+                    size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                     color={'black'}
                   />
                 </TouchableOpacity>
@@ -1224,8 +1224,9 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: 'black',
+    // width: 160,
   }),
-  addworkflowView: {marginTop: 1},
+  addworkflowView: {marginTop: 1, width: 130},
   subView: {flexDirection: 'row', justifyContent: 'space-between', padding: 5},
   mainView: {flex: 1, backgroundColor: Colors.white},
 });

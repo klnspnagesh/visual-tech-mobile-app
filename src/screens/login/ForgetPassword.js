@@ -32,58 +32,57 @@ const ForgetPassword = ({navigation}) => {
           backgroundColor={Colors.blue7}
           barStyle={Strings.DARKCONTENT}
         />
-        <View style={LoginStyles.container}>
-          <LoginHeader />
 
-          <View style={LoginStyles.bodyContainer}>
-            <CustomText
-              txtStyle={LoginStyles.welcomeText(fontSize)}
-              text={Strings.WELCOME}
-            />
-            <CustomText
-              txtStyle={LoginStyles.signintocontinue(fontSize)}
-              text={Strings.PLEASEFILLYOUREMAILBELOW}
-            />
-            <View />
-            <View>
-              <View style={LoginStyles.loginInputBox}>
-                <CustomTextInput
-                  style={LoginStyles.customTIstyle(fontSize)}
-                  placeholder={Strings.USERNAMEEMAIL}
-                  value={username}
-                  inputStyle={LoginStyles.inputStyle(fontSize)}
-                  onChangeText={text => {
-                    setUsername(text);
-                  }}
-                  imageurl={require('../../assets/Images/user.png')}
-                />
-              </View>
+        <LoginHeader />
 
-              <CustomButton
-                btnStyle={LoginStyles.resetPasswordButton}
-                text={Strings.RESETPASSWORD}
-                textStyle={LoginStyles.text(orientation, fontSize)}
-                onClick={() => setchangePswdModalVisible(true)}
-              />
-              <TouchableOpacity onPress={() => navigation.goBack()}>
-                <CustomText
-                  txtStyle={LoginStyles.cancelButton(orientation, fontSize)}
-                  text={Strings.CANCEL}
-                />
-              </TouchableOpacity>
-              <CustomText
-                txtStyle={LoginStyles.copyRight(orientation, fontSize)}
-                text={Strings.COPYRIGHT}
+        <View style={LoginStyles.bodyContainer}>
+          <CustomText
+            txtStyle={LoginStyles.welcomeText(fontSize)}
+            text={Strings.WELCOME}
+          />
+          <CustomText
+            txtStyle={LoginStyles.signintocontinue(fontSize)}
+            text={Strings.PLEASEFILLYOUREMAILBELOW}
+          />
+          <View />
+          <View>
+            <View style={LoginStyles.loginInputBox}>
+              <CustomTextInput
+                style={LoginStyles.customTIstyle(fontSize)}
+                placeholder={Strings.USERNAMEEMAIL}
+                value={username}
+                inputStyle={LoginStyles.inputStyle(fontSize)}
+                onChangeText={text => {
+                  setUsername(text);
+                }}
+                imageurl={require('../../assets/Images/user.png')}
               />
             </View>
+
+            <CustomButton
+              btnStyle={LoginStyles.resetPasswordButton}
+              text={Strings.RESETPASSWORD}
+              textStyle={LoginStyles.text(orientation, fontSize)}
+              onClick={() => setchangePswdModalVisible(true)}
+            />
+            <TouchableOpacity onPress={() => navigation.goBack()}>
+              <CustomText
+                txtStyle={LoginStyles.cancelButton(orientation, fontSize)}
+                text={Strings.CANCEL}
+              />
+            </TouchableOpacity>
+            <CustomText
+              txtStyle={LoginStyles.copyRight(orientation, fontSize)}
+              text={Strings.COPYRIGHT}
+            />
           </View>
-          <ChangePasswordModal
-            handlePswdModal={() => setchangePswdModalVisible(false)}
-            handleModal={changePswdModalVisible}
-            navigation={navigation}
-            when={Strings.FORGETPASSWORD}
-          />
         </View>
+        <ChangePasswordModal
+          handlePswdModal={() => setchangePswdModalVisible(false)}
+          handleModal={changePswdModalVisible}
+          navigation={navigation}
+          when={Strings.FORGETPASSWORD}
+        />
       </KeyboardAvoidingView>
     </ScrollView>
   );
