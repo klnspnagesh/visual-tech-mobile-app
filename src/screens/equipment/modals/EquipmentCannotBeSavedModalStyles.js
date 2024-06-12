@@ -44,7 +44,7 @@ export const EquipmentCannotBeSavedModalStyles = StyleSheet.create({
   modalViewfornewDesign: {
     // margin: 20,
     backgroundColor: Colors.white,
-    marginTop: 10,
+    // marginTop: 10,
     shadowColor: Colors.shadow,
     height: (WINDOWHEIGHT * 18) / 100,
     width: (WINDOWWIDTH * 95) / 100,

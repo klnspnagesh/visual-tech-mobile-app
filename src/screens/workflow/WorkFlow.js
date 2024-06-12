@@ -87,6 +87,7 @@ const WorkFlow = ({
   handleNewStatusPush,
   EsLintIssues,
 }) => {
+  console.log(route, 'workflowspage');
   const [softRefersh, setSoftRefersh] = React.useState(true);
   const sono = route?.params?.sono;
   const {fontSize, iconSize} = useFontSize();
@@ -862,6 +863,10 @@ const WorkFlow = ({
                                     work_order_workflow_id:
                                       it?.work_order_workflow_id,
                                     workorder_step_id: 0,
+                                    pageName: 'workflows',
+                                    interfacenumber:
+                                      route.params.interfacenumber,
+                                    customerDesc: route.params.customerDesc,
                                     // type: 'Add',
                                     // screenName: 'workflows',
                                     // refreshnewEquipment: refreshnewEquipment,

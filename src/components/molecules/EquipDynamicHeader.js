@@ -23,7 +23,9 @@ import {
 import {
   CREATEEQUIPMENT,
   Status,
+  TOP_TABS_NAVIGATION,
   WINDOWWIDTH,
+  WORK_FLOW,
   equipement_type,
   equipmentHeader_values,
 } from '../../utils/constants';
@@ -36,8 +38,10 @@ import LibraryFilterModal from '../../screens/library/modals/LibraryFilterModal'
 import {useIsFocused} from '@react-navigation/native';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {useFontSize} from '../FontSizeContext';
+import Strings from '../../utils/Strings';
 
 const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
+  console.log(route, 'afdadfadfEE');
   const {fontSize, iconSize} = useFontSize();
   const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(
@@ -92,15 +96,54 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
     });
   };
 
+  const handleBackButton = () => {
+    if (route?.params?.pageName) {
+      console.log(route?.params?.pageName, 'pageName');
+      if (route?.params?.pageName === 'workorder') {
+        SubNavigation({
+          to: TOP_TABS_NAVIGATION,
+          screen: Strings.DETAILS,
+          params: {
+            sono: route?.params?.route?.params?.sono,
+            interfacenumber: route?.params?.route?.params?.interfacenumber,
+            custNo: route?.params?.route?.params?.custNo,
+            customerName: route?.params?.route?.params?.customerName,
+            customerDesc: route?.params?.route?.params?.customerDesc,
+            jobStatus: route?.params?.route?.params?.jobStatus,
+            // cookies: params?.cookies,
+            // attachment: route?.params?.custItem?.attachments,
+            // woObject: route?.params?.custItem,
+          },
+          navigation: navigation,
+        });
+      } else if (route?.params?.pageName === 'workflows') {
+        SubNavigation({
+          to: TOP_TABS_NAVIGATION,
+          params: {
+            sono: route?.params?.route?.params?.sono,
+            interfacenumber: route?.params?.route?.params?.interfacenumber,
+            custNo: route?.params?.route?.params?.custNo,
+            customerName: route?.params?.route?.params?.customerName,
+            customerDesc: route?.params?.route?.params?.customerDesc,
+            jobStatus: route?.params?.route?.params?.jobStatus,
+            screen: WORK_FLOW,
+            // cookies: params?.cookies,
+            // attachment: route?.params?.custItem?.attachments,
+            // woObject: route?.params?.custItem,
+          },
+          navigation: navigation,
+        });
+      }
+    } else {
+      navigation.goBack();
+    }
+  };
   return (
     <SafeAreaView>
       <View style={styles.headerDetails}>
         <View style={styles.threeViews}>
           <View style={styles.backButtonView}>
-            <TouchableOpacity
-              onPress={() => {
-                navigation.goBack();
-              }}>
+            <TouchableOpacity onPress={handleBackButton}>
               <Image
                 source={require('../../assets/Images/BackArrow.png')}
                 style={styles.backButtonIcon(iconSize)}
