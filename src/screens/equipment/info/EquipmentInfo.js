@@ -136,7 +136,7 @@ const EquipmentInfo = ({route, navigation}) => {
   const renderItemFun = ({item, index}) => {
     return (
       <View style={styles.EquipView}>
-        {item.value.length > 0 && (
+        {item?.value?.length > 0 && (
           <View>
             {eqptAdditionalFields === true && (
               // <Text style={styles.headingText(fontSize)}>
