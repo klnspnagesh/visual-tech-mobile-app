@@ -750,7 +750,7 @@ const AddEditNote = ({navigation, route}) => {
                 )
               ) : !noteLoading ? (
                 <TouchableOpacity onPress={addEditNoteFun}>
-                  <View style={styles.addIconNew}>
+                  <View>
                     <Icon
                       name={Strings.ADD}
                       size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -850,8 +850,8 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     // marginTop: 5,
   }),
-  addIconNew: {marginTop: 10},
-  bookIcon: {marginTop: 11, paddingLeft: 15},
+  addIconNew: {marginTop: 1},
+  bookIcon: {paddingLeft: 15},
   trashMainView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: 'space-between',
