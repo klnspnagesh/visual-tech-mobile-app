@@ -7,6 +7,7 @@ import {
   IconSizes,
   SearchDimensions,
   increaseFontSize,
+  increaseIconSize,
 } from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import {CommunicationsStyles} from './CommunicationStyles';
@@ -279,8 +280,8 @@ const Communication = ({route, navigation}) => {
   return (
     <SafeAreaView style={CommunicationsStyles.mainView}>
       <Header
-        IconWidth={IconSizes.SMALL}
-        IconHeight={IconSizes.SMALL}
+        IconWidth={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
+        IconHeight={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
         headerText={Strings.COMMUNICATION}
         headerStyle={CommunicationsStyles.headerStyle}
         textColor={Colors.shadow}

@@ -221,7 +221,7 @@ const NotesStyles = StyleSheet.create({
   addEditNoteHeader: {
     width: WINDOWWIDTH,
     flexDirection: FlexProps.DIRECTIONROW,
-    marginTop: 30,
+    // marginTop: 30,
     justifyContent: alignProps.SPACEBETWEEN,
     alignItems: alignProps.ITEMSCENTER,
     paddingHorizontal: 10,
@@ -258,7 +258,7 @@ const NotesStyles = StyleSheet.create({
   arrowMargin2: {marginTop: 10, marginLeft: 12},
   arrowMargin3: {
     width: '20%',
-    marginTop: 10,
+    // marginTop: 10,
   },
   titleMargin: {marginTop: 10},
   saveMargin: {marginLeft: 15, marginTop: 7},

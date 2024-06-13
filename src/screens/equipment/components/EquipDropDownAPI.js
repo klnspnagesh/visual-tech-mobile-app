@@ -57,7 +57,6 @@ export const selectAllEquipmentTypes = () => {
             equipmentTypes.push(results.rows.item(i));
           }
           await equipmentAssignArr(equipmentTypes);
-          console.log(equipmentTypes, 'equipmentTypes');
           resolve(equipmentTypes);
         },
         error => {
@@ -82,7 +81,6 @@ export const selectAllManufactureTypes = () => {
             manufactureTypes.push(results.rows.item(i));
           }
           await manufactureAssignArr(manufactureTypes);
-          console.log(manufactureTypes, 'manufactureTypes');
           resolve(manufactureTypes);
         },
         error => {

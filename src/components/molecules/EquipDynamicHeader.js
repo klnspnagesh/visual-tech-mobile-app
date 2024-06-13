@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  SafeAreaView,
+  // SafeAreaView,
   View,
   Text,
   TouchableOpacity,
@@ -39,6 +39,7 @@ import {useIsFocused} from '@react-navigation/native';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {useFontSize} from '../FontSizeContext';
 import Strings from '../../utils/Strings';
+import {SafeAreaView} from 'react-native-safe-area-context';
 
 const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
   console.log(route, 'afdadfadfEE');
@@ -140,7 +141,7 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
   };
   return (
     <SafeAreaView>
-      <View style={styles.headerDetails}>
+      <View>
         <View style={styles.threeViews}>
           <View style={styles.backButtonView}>
             <TouchableOpacity onPress={handleBackButton}>

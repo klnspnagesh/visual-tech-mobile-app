@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
     height: increaseIconSize(IconSizes.MEDIUM, iconSize),
     // marginRight: 20,
   }),
-  headerDetails: {marginTop: 40, width: WINDOWWIDTH},
+  headerDetails: {marginTop: 25, width: WINDOWWIDTH},
   threeViews: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
