@@ -99,119 +99,129 @@ const AttachPickerModal = ({
   };
 
   const PostAttachmentMedia = async (item, companyId) => {
-    setLoading(true);
-    const user = await getUserFromStorageAsync(Strings.EMPID);
-    const internet = await InternetConnectionCheck();
-    let base64Content = '';
-    let base64Content_original = '';
-    let compressedUri = '';
-    let Original_compressedUri = '';
-    if (item.type.includes('image/')) {
-      base64Content = await compressImagefun(item.fileCopyUri);
-      base64Content_original = await originalImageCompressFun(item.fileCopyUri);
-    } else if (item.type.includes('video/')) {
-      base64Content = await compressVideoFun(item.fileCopyUri);
-      base64Content_original = await originalVideoCompressFun(item.fileCopyUri);
-    } else {
-      try {
-        base64Content = await RNFS.readFile(item.uri, 'base64');
-        // base64Content_original = await RNFS.readFile(item.uri, 'base64');
-      } catch (error) {}
-    }
-
-    const localinpObj = {
-      file_type: item.type,
-      filename: selectedStep.workorder_step_id + '_' + item.name,
-      content:
-        item.fileCopyUri.includes('.doc') ||
-        item.fileCopyUri.includes('.xls') ||
-        item.fileCopyUri.includes('.txt')
-          ? item.fileCopyUri
-          : item.uri,
-      technician: JSON.parse(user),
-      customer: custNo,
-      workorder: sono,
-      equipment: 0,
-      workorder_workflow: selectedStep?.work_order_workflow_id,
-      workorder_step: selectedStep?.workorder_step_id,
-      file_path: item.fileCopyUri,
-      compressed_uri:
-        !item.type.includes('application/') && base64Content?.compressedUri,
-    };
-
-    let localfileattachmentscompressed = '';
-    if (!item.type.includes('application/')) {
-      localfileattachmentscompressed = await storeLocalDeviceAttachments(
-        localinpObj.filename,
-        base64Content?.compressedUri,
-      );
-    }
-
-    // await insertattachmentlistFn(
-    //   selectedStep,
-    //   localinpObj,
-    //   localinpObj.file_path,
-    //   localinpObj.compressed_uri,
-    //   companyId,
-    // );
-
-    // const inpObj = {
-    //   file_type: item?.type,
-    //   filename: selectedStep.workorder_step_id + '_' + item.name,
-    //   content: base64Content?.base64 ? base64Content?.base64 : base64Content,
-    //   technician: JSON.parse(user),
-    //   customer: custNo,
-    //   workorder: sono,
-    //   equipment: 0,
-    //   workorder_workflow: selectedStep?.work_order_workflow_id,
-    //   workorder_step: selectedStep?.workorder_step_id,
-    //   content_original: base64Content_original?.base64_original
-    //     ? base64Content_original?.base64_original
-    //     : '',
-    // };
-    const inpObj = {
-      file_type: item?.type,
-      filename: selectedStep.workorder_step_id + '_' + item.name,
-      content: base64Content?.base64 ? base64Content?.base64 : base64Content,
-      work_order_id: sono,
-      reference_id: selectedStep?.workorder_step_id,
-      reference_type: notesTagsTypes.work_order_step,
-      uuid: '',
-      content_original: base64Content_original?.base64_original
-        ? base64Content_original?.base64_original
-        : '',
-    };
-
-    let img = {
-      thumbnail: `data:${inpObj.file_type};base64,${inpObj.content}`,
-      thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content_original}`,
-      'thumbnail-name': inpObj.filename,
-      filename: inpObj.filename,
-      file_path: item.fileCopyUri,
-      original_file_path: item.fileCopyUri,
-      file_type: inpObj?.file_type,
-    };
-    if (internet) {
-      const res = await PostAttachMediaAsync(inpObj);
-      if (res.success) {
-        mediapicker === 'true' && handleMediaImg(inpObj);
-        handleimg(
-          img,
-          {...inpObj, ...img},
-          selectedStep,
-          localinpObj,
-          companyId,
+    console.log(item, 'lineItem');
+    try {
+      setLoading(true);
+      const user = await getUserFromStorageAsync(Strings.EMPID);
+      const internet = await InternetConnectionCheck();
+      let base64Content = '';
+      let base64Content_original = '';
+      let compressedUri = '';
+      let Original_compressedUri = '';
+      if (item.type.includes('image/')) {
+        base64Content = await compressImagefun(item.fileCopyUri);
+        base64Content_original = await originalImageCompressFun(
+          item.fileCopyUri,
         );
+      } else if (item.type.includes('video/')) {
+        base64Content = await compressVideoFun(item.fileCopyUri);
+        base64Content_original = await originalVideoCompressFun(
+          item.fileCopyUri,
+        );
+      } else {
+        try {
+          base64Content = await RNFS.readFile(item.uri, 'base64');
+          // base64Content_original = await RNFS.readFile(item.uri, 'base64');
+        } catch (error) {}
+      }
+
+      const localinpObj = {
+        file_type: item.type,
+        filename: selectedStep?.workorder_step_id + '_' + item.name,
+        content:
+          item.fileCopyUri.includes('.doc') ||
+          item.fileCopyUri.includes('.xls') ||
+          item.fileCopyUri.includes('.txt')
+            ? item.fileCopyUri
+            : item.uri,
+        technician: JSON.parse(user),
+        customer: custNo,
+        workorder: sono,
+        equipment: 0,
+        workorder_workflow: selectedStep?.work_order_workflow_id,
+        workorder_step: selectedStep?.workorder_step_id,
+        file_path: item.fileCopyUri,
+        compressed_uri:
+          !item.type.includes('application/') && base64Content?.compressedUri,
+      };
+
+      console.log(localinpObj, 'localinpObjlocalinpObj');
+      let localfileattachmentscompressed = '';
+      if (!item.type.includes('application/')) {
+        localfileattachmentscompressed = await storeLocalDeviceAttachments(
+          localinpObj.filename,
+          base64Content?.compressedUri,
+        );
+      }
+
+      // await insertattachmentlistFn(
+      //   selectedStep,
+      //   localinpObj,
+      //   localinpObj.file_path,
+      //   localinpObj.compressed_uri,
+      //   companyId,
+      // );
+
+      // const inpObj = {
+      //   file_type: item?.type,
+      //   filename: selectedStep.workorder_step_id + '_' + item.name,
+      //   content: base64Content?.base64 ? base64Content?.base64 : base64Content,
+      //   technician: JSON.parse(user),
+      //   customer: custNo,
+      //   workorder: sono,
+      //   equipment: 0,
+      //   workorder_workflow: selectedStep?.work_order_workflow_id,
+      //   workorder_step: selectedStep?.workorder_step_id,
+      //   content_original: base64Content_original?.base64_original
+      //     ? base64Content_original?.base64_original
+      //     : '',
+      // };
+      const inpObj = {
+        file_type: item?.type,
+        filename: selectedStep?.workorder_step_id + '_' + item.name,
+        content: base64Content?.base64 ? base64Content?.base64 : base64Content,
+        work_order_id: sono,
+        reference_id: selectedStep?.workorder_step_id,
+        reference_type: notesTagsTypes.work_order_step,
+        uuid: '',
+        content_original: base64Content_original?.base64_original
+          ? base64Content_original?.base64_original
+          : '',
+      };
+
+      let img = {
+        thumbnail: `data:${inpObj.file_type};base64,${inpObj.content}`,
+        thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content_original}`,
+        'thumbnail-name': inpObj.filename,
+        filename: inpObj.filename,
+        file_path: item.fileCopyUri,
+        original_file_path: item.fileCopyUri,
+        file_type: inpObj?.file_type,
+      };
+      if (internet) {
+        const res = await PostAttachMediaAsync(inpObj);
+        if (res.success) {
+          mediapicker === 'true' && handleMediaImg(inpObj);
+          handleimg(
+            img,
+            {...inpObj, ...img},
+            selectedStep,
+            localinpObj,
+            companyId,
+          );
+          setLoading(false);
+          handleAttachPickerModal();
+          closeModal();
+        }
+      } else {
+        mediapicker === 'true' && handleMediaImg(inpObj);
+        handleimg(handleimg(img, inpObj, selectedStep, localinpObj, companyId));
         setLoading(false);
         handleAttachPickerModal();
         closeModal();
       }
-    } else {
-      mediapicker === 'true' && handleMediaImg(inpObj);
-      handleimg(handleimg(img, inpObj, selectedStep, localinpObj, companyId));
-      setLoading(false);
-      handleAttachPickerModal();
-      closeModal();
+    } catch (error) {
+      console.log(error, 'Error coming');
     }
   };
 

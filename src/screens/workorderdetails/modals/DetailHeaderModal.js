@@ -339,38 +339,32 @@ const DetailHeaderModal = ({
   const switchVideoFun = () => {
     setVideoSwitch(!videoSwitch);
   };
-  // const handleimgChange = async (
-  //   img,
-  //   inpObj,
-  //   selectedStep,
-  //   localinpObj,
-  //   companyId,
-  // ) => {
-  //   const newObj = {
-  //     ...inpObj,
-  //     created_by: localinpObj?.technician,
-  //     modified_by: localinpObj?.technician,
-  //     created_date: '',
-  //     modified_date: '',
-  //   };
-  //   item.resallowAttachment = true;
-  //   item?.attachment_list?.push(img);
-  //   setContentState(true);
-  //   setWorkOrderAttachments(item?.attachment_list);
-  //   setSelectedDocPickerModalVisible(false);
-  //   await insertattachmentlistFn(
-  //     selectedStep,
-  //     newObj,
-  //     localinpObj.file_path,
-  //     localinpObj.compressed_uri,
-  //     companyId,
-  //   );
-  //   await PostAttachMediaAsync(inpObj);
-  //   if (checkStepRules(item, true, replaceWorkflowStep, it)) {
-  //     updateStepComplete(item?.workorder_step_id, false);
-  //     item.step_complete = 1;
-  //   }
-  // };
+  const handleimgChange = async (
+    img,
+    inpObj,
+    selectedStep,
+    localinpObj,
+    companyId,
+  ) => {
+    const newObj = {
+      ...inpObj,
+      created_by: localinpObj?.technician,
+      modified_by: localinpObj?.technician,
+      created_date: '',
+      modified_date: '',
+    };
+    EventRegister.emit('EventListener for Library add', inpObj);
+    setSelectedDocPickerModalVisible(false);
+    handleWorkFlowHeaderModal();
+    await insertattachmentlistFn(
+      selectedStep,
+      newObj,
+      localinpObj.file_path,
+      localinpObj.compressed_uri,
+      companyId,
+    );
+    await PostAttachMediaAsync(inpObj);
+  };
   React.useEffect(() => {
     let routeObj = {params: {sono: route.sono, custNo: route.custNo}};
     setattachpickerRoute(routeObj);
@@ -531,8 +525,8 @@ const DetailHeaderModal = ({
         handleAttachPickerCloseModal={selectedDocPickerModalVisible}
         navigation={navigation}
         route={attachpickerRoute}
-        // selectedStep={item}
-        // handleimg={handleimgChange}
+        selectedStep={''}
+        handleimg={handleimgChange}
         handleNextPageNavigation={handleTakeaPhoto}
         handleVideoPageNavigation={handleTakeaVideo}
       />
