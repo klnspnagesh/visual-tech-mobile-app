@@ -918,7 +918,11 @@ const WorkFlowSteps = ({
     addinputFunction(item, stringify, '');
     setEndTimeModalIsVisible(false);
   };
+  console.log('selectedStartDateFun localDateTime2', localDateAndTime);
+
   const selectedStartDateFun = date => {
+    console.log('selectedStartDateFun date', date);
+    console.log('selectedStartDateFun localDateTime', localDateAndTime);
     const formattedDate = moment(date).format('M/D/Y');
     setLocalDateAndTime({
       ...localDateAndTime,
@@ -956,9 +960,9 @@ const WorkFlowSteps = ({
   };
   function formatDateUnit(numeric_unit) {
     if (numeric_unit === 'Month/Day/Year') {
-      return 'M/d/Y';
+      return 'MM/DD/YYYY';
     } else if (numeric_unit === 'Day/Month/Year') {
-      return 'd/M/Y';
+      return 'DD/MM/YYYY';
     }
   }
   function formatDateUnit2(numeric_unit) {
@@ -2257,7 +2261,7 @@ const WorkFlowSteps = ({
                             justifyContent: 'center',
                             alignItems: 'center',
                             borderRadius: 10,
-                            borderColor: Colors.bgColor,
+                            // borderColor: Colors.bgColor,
                           }}>
                           {localDateAndTime?.selectedStartDate ? (
                             <Text
@@ -2322,7 +2326,7 @@ const WorkFlowSteps = ({
                             justifyContent: 'center',
                             alignItems: 'center',
                             borderRadius: 10,
-                            borderColor: Colors.bgColor,
+                            // borderColor: Colors.bgColor,
                           }}>
                           {localDateAndTime?.selectedEndDate ? (
                             <Text
