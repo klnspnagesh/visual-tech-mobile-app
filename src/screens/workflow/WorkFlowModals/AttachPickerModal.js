@@ -99,7 +99,6 @@ const AttachPickerModal = ({
   };
 
   const PostAttachmentMedia = async (item, companyId) => {
-    console.log(item, 'lineItem');
     setLoading(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const internet = await InternetConnectionCheck();
@@ -140,7 +139,6 @@ const AttachPickerModal = ({
         !item.type.includes('application/') && base64Content?.compressedUri,
     };
 
-    console.log(localinpObj, 'localinpObjlocalinpObj');
     let localfileattachmentscompressed = '';
     if (!item.type.includes('application/')) {
       localfileattachmentscompressed = await storeLocalDeviceAttachments(

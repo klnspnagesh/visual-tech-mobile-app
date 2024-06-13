@@ -221,7 +221,6 @@ const DetailHeaderModal = ({
     localfileattachmentsoriginal,
     conpanyId,
   ) => {
-    console.log(inpObj, 'inputong');
     try {
       setcameraModalVisible(false);
       setvideoModalVisible(false);
@@ -234,10 +233,8 @@ const DetailHeaderModal = ({
         localfileattachmentsoriginal,
         conpanyId,
       );
-      console.log(localAttachFun, 'localAttachFun', inpObj);
-      const res = await PostAttachMediaAsync(inpObj);
 
-      console.log(res, 'resresres');
+      const res = await PostAttachMediaAsync(inpObj);
 
       // if (checkStepRules(item)) {
       //   updateStepComplete(item?.workorder_step_id, false);
@@ -267,7 +264,7 @@ const DetailHeaderModal = ({
   };
   const PostAttachmentMedia = async (data, type) => {
     // const user = await getUserFromStorageAsync(Strings.EMPID);
-    console.log(data, 'line87879');
+
     const conpanyId = await getUserFromStorageAsync('companyId');
     const fileName = data.uri.split('/').pop();
     const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
@@ -276,7 +273,7 @@ const DetailHeaderModal = ({
       fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
       fileName: fileName,
     };
-    console.log(imageObj, 'line180');
+
     const inpObj = {
       file_type: imageObj.fileType,
       filename: route.sono + '_' + imageObj.fileName,
@@ -286,7 +283,7 @@ const DetailHeaderModal = ({
       reference_type: 100,
       uuid: '',
     };
-    console.log(inpObj, 'line190');
+
     const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
       'original_' + inpObj.filename,
       inpObj.content,
@@ -304,7 +301,7 @@ const DetailHeaderModal = ({
       file_path: localfileattachmentscompressed,
       original_file_path: localfileattachmentsoriginal,
     };
-    console.log(attachmentData, 'attachmentData', item);
+
     handlenoteImageFun(
       attachmentData,
       // item,
@@ -319,7 +316,7 @@ const DetailHeaderModal = ({
 
     const options = {quality: 0.1, base64: true};
     const data = await camera.takePictureAsync(options);
-    console.log(data, 'line272');
+
     // const metaDataaa = await RNFetchBlob.fs.stat(data.uri);
     //  let metaDataaa = await getImageMetaData(data.uri);
 

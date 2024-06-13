@@ -248,10 +248,10 @@ const EquipementUI = ({
     return (
       <View style={styles.addItemViewStyle}>
         <Text style={styles.addItemTextStyle(fontSize)}>
-          {item?.name}
           {item?.required && (
             <Text style={EquipmentUiStyles.requiredStyles(fontSize)}> *</Text>
           )}
+          {item?.name} :
         </Text>
         <TextInput
           style={styles.addInputStyle(
@@ -625,9 +625,9 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: 0.14,
     color: Colors.details,
-    marginLeft: 4,
+    marginLeft: 8,
     width: '35%',
-    textAlign: 'center',
+    // textAlign: 'center',
   }),
   addInputStyle: (emptyRequiredFields, field, fontSize) => ({
     fontFamily: FontsFamily.SOFIAPROREGULAR,

@@ -32,7 +32,6 @@ const insertOrReplaceBulkObjects = async tableData => {
             if (tableName !== 'attachment') {
               await executeSql(insertOrReplaceQuery, Object.values(object));
             }
-            console.log(insertOrReplaceQuery, 'line3545');
           } catch (executionError) {
             console.error(
               'lOGGERR777 executionError BULKDATA ERROR',
