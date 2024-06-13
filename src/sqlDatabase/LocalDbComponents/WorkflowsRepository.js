@@ -1,7 +1,16 @@
 import {Alert} from 'react-native';
-import {equipement_type, notesTagsTypes} from '../../utils/constants';
+import {
+  ACCEPT,
+  APIMETHODS,
+  CONTENT_TYPE,
+  TOKEN,
+  equipement_type,
+  notesTagsTypes,
+} from '../../utils/constants';
 import db from '../SqliteMainDb';
 import {workflowUpDateStep} from '../../services/WorkFlowService';
+import RNFetchBlob from 'rn-fetch-blob';
+import {getUserFromStorageAsync} from '../../services/LocalStorage';
 
 export const countByServiceOrderId = async id => {
   try {
@@ -454,9 +463,46 @@ export const getRequiredNonCompletedWorkflowSteps = (
   });
 };
 
+export const updateWorkflowNote = async (workOrderId, woWorkflowId, note) => {
+  console.log('loggerr55555', workOrderId, woWorkflowId, note);
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const requestBody = {
+      workOrderId: workOrderId,
+      woWorkflowId: woWorkflowId,
+      note: note,
+    };
+    const res = await RNFetchBlob.config({trusty: true})
+      .fetch(
+        APIMETHODS.POST,
+        'https://dev-api.9packsoftware.com/workorder_workflow/upDateWorkflowNote',
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${token}`,
+        },
+        JSON.stringify(requestBody),
+      )
+
+      .then(resp => {
+        console.log('loggerr55555 res', resp.json());
+        resp.json();
+      })
+      .catch(err => {
+        console.error('Error in fetch:', err);
+        throw err;
+      });
+
+    return res;
+  } catch (error) {
+    console.error('Error in updateWorkflowNote:', error);
+    throw error;
+  }
+};
 export function editNotesByWorkOrderWorkflowIdAtWorkflowLevel(
   workOrderWorkflowId,
   newNotes,
+  sono,
 ) {
   return new Promise((resolve, reject) => {
     db.transaction(
@@ -478,6 +524,7 @@ export function editNotesByWorkOrderWorkflowIdAtWorkflowLevel(
     );
   });
 }
+
 export const insertAttachmentIfNeeded = async attachment => {
   return new Promise((resolve, reject) => {
     db.transaction(

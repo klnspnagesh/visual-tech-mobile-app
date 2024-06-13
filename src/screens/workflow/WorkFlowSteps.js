@@ -1535,6 +1535,8 @@ const WorkFlowSteps = ({
                               borderWidth: 1,
                               backgroundColor: 'white',
                               justifyContent: 'center',
+                              borderColor: Colors.bgColor,
+
                               // alignItems: 'center',
 
                               borderRadius: 8,
@@ -1598,6 +1600,7 @@ const WorkFlowSteps = ({
                               borderWidth: 1,
                               backgroundColor: 'white',
                               justifyContent: 'center',
+                              borderColor: Colors.bgColor,
                               // alignItems: 'center',
 
                               borderRadius: 8,
@@ -1658,6 +1661,7 @@ const WorkFlowSteps = ({
                               borderWidth: 1,
                               backgroundColor: 'white',
                               justifyContent: 'center',
+                              borderColor: Colors.bgColor,
                               // alignItems: 'center',
 
                               borderRadius: 8,
@@ -1720,6 +1724,7 @@ const WorkFlowSteps = ({
                               justifyContent: 'center',
                               alignItems: 'center',
                               borderRadius: 8,
+                              borderColor: Colors.bgColor,
                             }}>
                             {localDateAndTime?.selectedStartTime &&
                             localDateAndTime?.selectedStartTime.length === 2 ? (
@@ -1814,6 +1819,7 @@ const WorkFlowSteps = ({
                                 justifyContent: 'center',
                                 alignItems: 'center',
                                 borderRadius: 10,
+                                borderColor: Colors.bgColor,
                               }}>
                               {localDateAndTime?.selectedStartDate ? (
                                 <Text
@@ -1962,6 +1968,7 @@ const WorkFlowSteps = ({
                               justifyContent: 'center',
                               alignItems: 'center',
                               borderRadius: 10,
+                              borderColor: Colors.bgColor,
                             }}>
                             {localDateAndTime?.selectedStartDate ? (
                               <Text
@@ -2016,6 +2023,7 @@ const WorkFlowSteps = ({
                               justifyContent: 'center',
                               alignItems: 'center',
                               borderRadius: 10,
+                              borderColor: Colors.bgColor,
                             }}>
                             {localDateAndTime?.selectedEndDate ? (
                               <Text
@@ -2249,6 +2257,7 @@ const WorkFlowSteps = ({
                             justifyContent: 'center',
                             alignItems: 'center',
                             borderRadius: 10,
+                            borderColor: Colors.bgColor,
                           }}>
                           {localDateAndTime?.selectedStartDate ? (
                             <Text
@@ -2313,6 +2322,7 @@ const WorkFlowSteps = ({
                             justifyContent: 'center',
                             alignItems: 'center',
                             borderRadius: 10,
+                            borderColor: Colors.bgColor,
                           }}>
                           {localDateAndTime?.selectedEndDate ? (
                             <Text
@@ -2342,155 +2352,175 @@ const WorkFlowSteps = ({
 
             {error ? <Text style={{color: 'red'}}>{error}</Text> : null}
 
-            {item?.numeric_type !== 'Date' && (
-              <View style={WorkFlowStyles.textInptStyle}>
+            {(item?.numeric_type !== 'Date' ||
+              item?.numeric_type !== 'Date/Time') && (
+              <View
+                style={[
+                  WorkFlowStyles.textInptStyle,
+                  {
+                    display:
+                      item?.numeric_type === 'Date' ||
+                      item?.numeric_type === 'Date/Time'
+                        ? 'none'
+                        : 'flex',
+                  },
+                ]}>
                 <View style={WorkFlowStyles.searchandtextView}>
-                  {/* <View>
-                  <TextInput
-                    style={WorkFlowStyles.txtInptStyle3(
-                      item?.numeric_type === 'Text Field',
-                    )}
-                    editable={true}
-                    onChangeText={Inpttext =>
-                      handleTextChange(
-                        Inpttext,
-                        item,
-                        getShorterForm(
-                          item?.numeric_type,
-                          item?.numeric_unit,
-                        ),
-                      )
-                    }
-                    value={item.content_note}
-                    onBlur={() => addinputFunction(item, text, '')}
-                    placeholder="Enter value"
-                    placeholderTextColor="#CCCCCC"
-                  />
-                </View> */}
-                  {/* <View style={WorkFlowStyles.customtxtinptView}> */}
-                  {/* {(item?.numeric_type === 'Area' ||
-                  item?.numeric_type === 'Volume') && (
-                  <TouchableOpacity>
-                    <View style={WorkFlowStyles.customTextInput}>
-                      <Text
-                        style={{
-                          fontSize: increaseFontSize(
-                            FontsValues.SEMISMALL,
-                            fontSize,
+                  <View>
+                    <TextInput
+                      style={WorkFlowStyles.txtInptStyle3(
+                        item?.numeric_type === 'Text Field',
+                      )}
+                      editable={true}
+                      onChangeText={Inpttext =>
+                        handleTextChange(
+                          Inpttext,
+                          item,
+                          getShorterForm(
+                            item?.numeric_type,
+                            item?.numeric_unit,
                           ),
-                          textAlign: 'center',
-                        }}>
-                        {item?.numeric_type}
+                        )
+                      }
+                      value={item.content_note}
+                      onBlur={() => addinputFunction(item, text, '')}
+                      placeholder="Enter value"
+                      placeholderTextColor="#CCCCCC"
+                    />
+                  </View>
+                  {/* <View style={WorkFlowStyles.customtxtinptView}> */}
+                  {(item?.numeric_type === 'Area' ||
+                    item?.numeric_type === 'Volume') && (
+                    <TouchableOpacity>
+                      <View style={WorkFlowStyles.customTextInput}>
+                        <Text
+                          style={{
+                            fontSize: increaseFontSize(
+                              FontsValues.SEMISMALL,
+                              fontSize,
+                            ),
+                            textAlign: 'center',
+                          }}>
+                          {item?.numeric_type}
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+                  )}
+
+                  {(item?.numeric_type === 'Area' ||
+                    item?.numeric_type === 'Volume') && (
+                    <View style={{marginLeft: 4}}>
+                      <Text style={WorkFlowStyles.customTextPer(fontSize)}>
+                        Per
                       </Text>
                     </View>
-                  </TouchableOpacity>
-                )} */}
+                  )}
 
-                  {/* {(item?.numeric_type === 'Area' ||
-                  item?.numeric_type === 'Volume') && (
-                  <View style={{marginLeft: 8}}>
-                    <Text style={WorkFlowStyles.customTextPer(fontSize)}>
-                      Per
-                    </Text>
+                  <View style={WorkFlowStyles.customtxtinptView}>
+                    <TouchableOpacity
+                      style={{
+                        marginLeft: item?.numeric_type === 'Text Field' ? 5 : 0,
+                      }}>
+                      {item?.numeric_type === 'Area' ||
+                      item?.numeric_type === 'Volume' ? (
+                        <View
+                          style={{
+                            height: 30,
+                            width: (WINDOWWIDTH * 27) / 100,
+                            borderWidth: 1,
+                            borderColor: Colors.bgColor,
+                            borderRadius: 8,
+                            marginLeft: 1,
+                            justifyContent: JustifyContentProps.CONTENTCENTER,
+                          }}>
+                          <Text
+                            style={{
+                              textAlign: 'center',
+                              fontSize: increaseFontSize(
+                                FontsValues.SEMISMALL,
+                                fontSize,
+                              ),
+                            }}>
+                            {item.numeric_unit}
+                          </Text>
+                        </View>
+                      ) : (
+                        <View style={WorkFlowStyles.customTextInputsecsound}>
+                          <Text
+                            style={{
+                              textAlign: 'center',
+                              letterSpacing: 0.5,
+                              fontSize: increaseFontSize(
+                                FontsValues.SEMISMALL,
+                                fontSize,
+                              ),
+                            }}>
+                            {item.numeric_unit}
+                          </Text>
+                        </View>
+                      )}
+                    </TouchableOpacity>
                   </View>
-                )} */}
-
-                  {/* <View style={WorkFlowStyles.customtxtinptView}>
-                  <TouchableOpacity
-                    style={{
-                      marginLeft: item?.numeric_type === 'Text Field' ? 5 : 0,
-                    }}>
-                    {item?.numeric_type === 'Area' ||
-                    item?.numeric_type === 'Volume' ? (
-                      <View
-                        style={WorkFlowStyles.customTextareavolumeInputsec}>
-                        <Text
-                          style={{
-                            textAlign: 'center',
-                            fontSize: increaseFontSize(
-                              FontsValues.SEMISMALL,
-                              fontSize,
-                            ),
-                          }}>
-                          {item.numeric_unit}
-                        </Text>
-                      </View>
-                    ) : (
-                      <View style={WorkFlowStyles.customTextInputsec}>
-                        <Text
-                          style={{
-                            textAlign: 'center',
-                            fontSize: increaseFontSize(
-                              FontsValues.SEMISMALL,
-                              fontSize,
-                            ),
-                          }}>
-                          {item.numeric_unit}
-                        </Text>
-                      </View>
-                    )}
-                  </TouchableOpacity>
-                </View> */}
                 </View>
               </View>
             )}
 
-            {/* {contentState && (
-            <View>
-              <Text style={WorkflowLatestStyles.instructionStyle}>
-                Content :
-              </Text>
-              <ScrollView>
-                <View style={WorkFlowStyles.attachmentView}>
-                  <View key={item.attachment_list}>
-                    <WorkFlowAttachments
-                      key={item.attachment_list}
-                      media={item.attachment_list}
-                      route={route}
-                      // data={imageget}
-                      showPdfFun={showPdfFun}
-                    />
+            {contentState && (
+              <View>
+                <Text style={WorkflowLatestStyles.instructionStyle}>
+                  Content :
+                </Text>
+                <ScrollView>
+                  <View style={WorkFlowStyles.attachmentView}>
+                    <View key={item.attachment_list}>
+                      <WorkFlowAttachments
+                        key={item.attachment_list}
+                        media={item.attachment_list}
+                        route={route}
+                        // data={imageget}
+                        showPdfFun={showPdfFun}
+                      />
+                    </View>
                   </View>
-                </View>
-                {imageViewExpanded && item.attachment_list.length > 1 && (
-                  <View style={Workorderstyles.mainexpandimagetagView}>
-                    {chunkArray(item.attachment_list.slice(5), 5).map(
-                      (chunk, rowIndex) => (
-                        <View
-                          key={rowIndex}
-                          style={Workorderstyles.secondimgExpanded}>
-                          {chunk.map(it => (
-                            <View
-                              style={Workorderstyles.specificImg}
-                              key={it.ID}>
-                              <TouchableOpacity
-                                onPress={() => NavigateToImage(it)}>
-                                <Image
-                                  source={{ uri: it.thumbnail }}
-                                  style={Workorderstyles.imageStyle(iconSize)}
-                                />
-                              </TouchableOpacity>
-                            </View>
-                          ))}
-                        </View>
-                      ),
-                    )}
-                    {imageViewExpanded === true && (
-                      <TouchableOpacity
-                        onPress={() => setimageViewExpanded(false)}>
-                        <Icon
-                          name={IconNames.CHEVRONUPOUTLINE}
-                          size={increaseIconSize(IconSizes.MEDIUM,iconSize)}
-                          color={Colors.black2}
-                          style={Workorderstyles.imgLstIcon}
-                        />
-                      </TouchableOpacity>
-                    )}
-                  </View>
-                )}
-              </ScrollView>
-            </View>
-          )} */}
+                  {imageViewExpanded && item.attachment_list.length > 1 && (
+                    <View style={Workorderstyles.mainexpandimagetagView}>
+                      {chunkArray(item.attachment_list.slice(5), 5).map(
+                        (chunk, rowIndex) => (
+                          <View
+                            key={rowIndex}
+                            style={Workorderstyles.secondimgExpanded}>
+                            {chunk.map(it => (
+                              <View
+                                style={Workorderstyles.specificImg}
+                                key={it.ID}>
+                                <TouchableOpacity
+                                  onPress={() => NavigateToImage(it)}>
+                                  <Image
+                                    source={{uri: it.thumbnail}}
+                                    style={Workorderstyles.imageStyle(iconSize)}
+                                  />
+                                </TouchableOpacity>
+                              </View>
+                            ))}
+                          </View>
+                        ),
+                      )}
+                      {imageViewExpanded === true && (
+                        <TouchableOpacity
+                          onPress={() => setimageViewExpanded(false)}>
+                          <Icon
+                            name={IconNames.CHEVRONUPOUTLINE}
+                            size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                            color={Colors.black2}
+                            style={Workorderstyles.imgLstIcon}
+                          />
+                        </TouchableOpacity>
+                      )}
+                    </View>
+                  )}
+                </ScrollView>
+              </View>
+            )}
             {localdbnotes?.length > 0 && (
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
@@ -4658,6 +4688,7 @@ const WorkFlowSteps = ({
         mode={'time'}
         onConfirm={selectedStartTimeFun}
         display="spinner"
+        themeVariant="light"
         onCancel={() => {
           removeLocalDateAndTimeKey('selectedStartTime');
           setStartTimeModalIsVisible(false);
@@ -4668,6 +4699,7 @@ const WorkFlowSteps = ({
         mode={'time'}
         onConfirm={selectedEndTimeFun}
         display="spinner"
+        themeVariant="light"
         onCancel={() => {
           removeLocalDateAndTimeKey('selectedEndTime');
           setEndTimeModalIsVisible(false);
@@ -4678,6 +4710,7 @@ const WorkFlowSteps = ({
         mode={'date'}
         onConfirm={selectedStartDateFun}
         display="spinner"
+        themeVariant="light"
         onCancel={() => {
           removeLocalDateAndTimeKey('selectedStartDate');
 
@@ -4689,6 +4722,7 @@ const WorkFlowSteps = ({
         mode={'date'}
         onConfirm={selectedEndDateFun}
         display="spinner"
+        themeVariant="light"
         onCancel={() => {
           removeLocalDateAndTimeKey('selectedEndDate');
 
