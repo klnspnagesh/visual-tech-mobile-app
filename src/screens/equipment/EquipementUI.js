@@ -247,12 +247,27 @@ const EquipementUI = ({
   const renderItemFun = ({item, index}) => {
     return (
       <View style={styles.addItemViewStyle}>
-        <Text style={styles.addItemTextStyle(fontSize)}>
+        <View style={{flexDirection: 'row', paddingHorizontal: 10}}>
+          <View>
+            {item?.required ? (
+              <Text style={{color: 'red'}}>*</Text>
+            ) : (
+              <Text>{'  '}</Text>
+            )}
+          </View>
+          <View style={{width: 100, marginLeft: 4}}>
+            <Text>{item?.name} </Text>
+          </View>
+          {/* <View>
+            <Text style={{textAlign: 'center'}}>:</Text>
+          </View> */}
+        </View>
+        {/* <Text style={styles.addItemTextStyle(fontSize)}>
           {item?.required && (
             <Text style={EquipmentUiStyles.requiredStyles(fontSize)}> *</Text>
           )}
           {item?.name} :
-        </Text>
+        </Text> */}
         <TextInput
           style={styles.addInputStyle(
             emptyRequiredFields,

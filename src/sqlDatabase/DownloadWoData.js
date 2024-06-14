@@ -61,6 +61,7 @@ const executeSql = (query, params = []) => {
         query,
         params,
         (_, result) => {
+          console.log(result, 'line6565');
           resolve(result);
         },
         (_, error) => {

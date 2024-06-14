@@ -42,7 +42,6 @@ import Strings from '../../utils/Strings';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
 const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
-  console.log(route, 'afdadfadfEE');
   const {fontSize, iconSize} = useFontSize();
   const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(
@@ -99,7 +98,6 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
 
   const handleBackButton = () => {
     if (route?.params?.pageName) {
-      console.log(route?.params?.pageName, 'pageName');
       if (route?.params?.pageName === 'workorder') {
         SubNavigation({
           to: TOP_TABS_NAVIGATION,

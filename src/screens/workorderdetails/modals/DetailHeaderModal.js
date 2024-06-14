@@ -314,7 +314,8 @@ const DetailHeaderModal = ({
   const takePicture = async function (camera) {
     // setLoading(true);
 
-    const options = {quality: 0.1, base64: true};
+    // const options = {quality: 0.1, base64: true};
+    const options = {quality: 0.1, base64: true, fixOrientation: true};
     const data = await camera.takePictureAsync(options);
 
     // const metaDataaa = await RNFetchBlob.fs.stat(data.uri);

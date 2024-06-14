@@ -18,7 +18,6 @@ import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 
 const CreateEquipment = ({route, navigation}) => {
-  console.log(route, 'CreateEquipment');
   const [equipObj, setEquipObj] = React.useState({});
   const [highlightedFields, setHighlightedFields] = React.useState([]);
   const [isVisible, setVisible] = React.useState(false);

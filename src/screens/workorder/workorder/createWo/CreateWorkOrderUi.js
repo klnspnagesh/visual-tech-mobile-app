@@ -1316,7 +1316,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                       style={CreateWoUiStyles.extrafieldText(
                                         fontSize,
                                       )}>
-                                      {item?.name} :{' '}
+                                      {/* {item?.name} :{' '} */}
+                                      {item?.name}
                                     </Text>
                                   )}
                                 </View>
