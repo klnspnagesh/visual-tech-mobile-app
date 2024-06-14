@@ -108,12 +108,12 @@ const CreateEquipment = ({route, navigation}) => {
               interfacenumber: route?.params?.interfacenumber,
               customerDesc: route?.params?.customerDesc,
               // mBoardProps,
-              // status: route?.params?.jobStatus
-              //   ? route?.params?.jobStatus
-              //   : route?.params?.status,
-              // custName: route?.params?.custName
-              //   ? route?.params?.custName
-              //   : route.params.customerName,
+              status: route?.params?.jobStatus
+                ? route?.params?.jobStatus
+                : route?.params?.status,
+              custName: route?.params?.custName
+                ? route?.params?.custName
+                : route.params.customerName,
             },
           });
           setSpinnerSave(false);

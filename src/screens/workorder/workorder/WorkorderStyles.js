@@ -497,6 +497,7 @@ const Workorderstyles = StyleSheet.create({
     paddingHorizontal: 8,
     marginTop: 2,
     flexDirection: FlexProps.DIRECTIONROW,
+    flexWrap: 'wrap',
     // height:60
   },
   imageStyle: iconSize => ({
