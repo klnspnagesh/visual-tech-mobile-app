@@ -80,7 +80,10 @@ const AttachPickerModal = ({
         case PickerTypes.PICKERAUDIO:
           res = await DocumentPicker.pick({
             type: [DocumentPicker.types.audio],
+            copyTo: 'documentDirectory',
           });
+          console.log(res, 'line879');
+          PostAttachmentMedia(res[0], companyId);
           break;
         case PickerTypes.PICKERVIDEO:
           handleVideoPageNavigation();
@@ -188,7 +191,7 @@ const AttachPickerModal = ({
           ? base64Content_original?.base64_original
           : '',
       };
-
+      console.log(inpObj, 'line1944');
       let img = {
         thumbnail: `data:${inpObj.file_type};base64,${inpObj.content}`,
         thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content_original}`,

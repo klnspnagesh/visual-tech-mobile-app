@@ -159,7 +159,6 @@ const Header = ({
                 height: increaseIconSize(IconSizes.SIZE17, iconSize),
                 width: increaseIconSize(IconSizes.SIZE17, iconSize),
                 marginRight: 4,
-                marginTop: 3,
               }}
             />
           </View>
@@ -289,7 +288,7 @@ const styles = StyleSheet.create({
   }),
   iconStyle: orientation => ({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    marginTop: orientation === Varaitions.LANDSCAPE ? '5%' : '5%',
+    marginTop: orientation === Varaitions.LANDSCAPE ? '2%' : 16,
   }),
   headerTextStyle: (textColor, textSize, textWeight) => ({
     color: textColor,

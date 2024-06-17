@@ -229,6 +229,7 @@ const Library = ({route, navigation}) => {
     const zoneWoStatusListener = EventRegister.addEventListener(
       'EventListener for Library add',
       inpObj => {
+        console.log(inpObj, 'line454');
         !inpObj?.file_type?.includes('application')
           ? setGalleryAttachments(prevState => [...prevState, inpObj])
           : setDocAttachments(prevState => [...prevState, inpObj]);
@@ -284,6 +285,12 @@ const Library = ({route, navigation}) => {
                                       uri: `data:${data.file_type};base64,${data.thumbnail}`,
                                     }
                               }
+                              style={Workorderstyles.mediaImageStyle(iconSize)}
+                            />
+                          ) : data.file_type.startsWith('audio/') ? (
+                            <Image
+                              key={data.id}
+                              source={require('../../assets/Images/audio.png')}
                               style={Workorderstyles.mediaImageStyle(iconSize)}
                             />
                           ) : (
