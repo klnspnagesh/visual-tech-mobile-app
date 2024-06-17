@@ -12,7 +12,7 @@ import {
   ToggleSwitchPositions,
   increaseFontSize,
 } from '../../../utils/Values';
-import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
+import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 
 export const EquipmentCannotBeSavedModalStyles = StyleSheet.create({
   mainView: {
@@ -46,11 +46,7 @@ export const EquipmentCannotBeSavedModalStyles = StyleSheet.create({
     backgroundColor: Colors.white,
     // marginTop: 10,
     shadowColor: Colors.shadow,
-    // backgroundColor: 'red',
-    height:
-      orientation === Varaitions.LANDSCAPE
-        ? WINDOWWIDTH
-        : (WINDOWHEIGHT * 18) / 100,
+    height: (WINDOWHEIGHT * 18) / 100,
     width: (WINDOWWIDTH * 95) / 100,
     shadowOffset: {
       width: 0,

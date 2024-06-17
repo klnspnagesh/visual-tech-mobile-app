@@ -15,7 +15,7 @@ import {
 } from '../../../utils/Values';
 import Strings from '../../../utils/Strings';
 import {HandleModeChange} from '../../../utils/OrientationChange';
-import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
+import {Varaitions} from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
 
 const Field = ({field}) => {
@@ -28,19 +28,7 @@ const Field = ({field}) => {
   return (
     <View style={styles.autoLayout}>
       {field?.value?.length > 0 && (
-        <View
-          style={{
-            flexDirection: 'row',
-            paddingHorizontal:
-              orientation === Varaitions.LANDSCAPE
-                ? (WINDOWHEIGHT * 2) / 100
-                : (WINDOWWIDTH * 2) / 100,
-            // backgroundColor: 'red',
-            width:
-              orientation === Varaitions.LANDSCAPE
-                ? (WINDOWHEIGHT * 50) / 100
-                : WINDOWWIDTH,
-          }}>
+        <View style={{flexDirection: 'row', paddingHorizontal: 4}}>
           <View style={styles.extraField(orientation)}>
             <View>
               {field.required === true ? (
@@ -73,15 +61,12 @@ const Field = ({field}) => {
 const styles = StyleSheet.create({
   autoLayout: {
     flexDirection: FlexProps.DIRECTIONROW,
-    // paddingHorizontal: 20,
+    paddingHorizontal: 20,
     alignItems: alignProps.ITEMSCENTER,
     // marginLeft: 20,
 
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    width:
-      orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 50) / 100
-        : WINDOWWIDTH,
+    width: SearchDimensions.WIDTH100,
     // height: 40,
   },
   extraField: orientation => ({
@@ -90,10 +75,8 @@ const styles = StyleSheet.create({
     // justifyContent: JustifyContentProps.CONTENTCENTER,
     width:
       orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 25) / 100
-        : (WINDOWWIDTH * 50) / 100,
-    // alignItems: 'center',
-    // justifyContent: 'center',
+        ? SearchDimensions.WIDTH25
+        : SearchDimensions.WIDTHORIENTATION,
     // height: 64,
     fontFamily: FontsFamily.SOFIAPRO,
     fontWeight: FontWeight.WEIGHT_400,
@@ -103,10 +86,6 @@ const styles = StyleSheet.create({
   }),
   selfTextField: {
     flexDirection: FlexProps.DIRECTIONROW,
-    width:
-      orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 25) / 100
-        : (WINDOWWIDTH * 50) / 100,
     // gap: 10,
     // height: 33,
     // backgroundColor: Colors.AddFields,
@@ -123,8 +102,8 @@ const styles = StyleSheet.create({
     letterSpacing: 0.01,
 
     // paddingLeft: 12,
-    // width:
-    //   orientation === Varaitions.LANDSCAPE ? SearchDimensions.WIDTH75 : '75%',
+    width:
+      orientation === Varaitions.LANDSCAPE ? SearchDimensions.WIDTH75 : '75%',
     // height: 33,
     // textAlign: UpdateAppModal.LEFT,
   }),
