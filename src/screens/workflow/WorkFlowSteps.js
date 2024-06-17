@@ -13,6 +13,7 @@ import {
 import {useIsFocused} from '@react-navigation/native';
 import {WorkFlowStyles} from './WorkFlowStyles';
 import Strings from '../../utils/Strings';
+import {Dropdown} from 'react-native-element-dropdown';
 import {
   FlexProps,
   FontWeight,
@@ -96,6 +97,7 @@ import {
 import {NonRequiredStepRules} from './NonRequiredStepRules';
 import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
 import moment from 'moment';
+import EquipmentInfoStyles from '../equipment/info/EquipmentInfoStyles';
 const USER_ICON = require('../../assets/Images/image_add_overlay.png');
 const GALLERY = require('../../assets/Images/gallery.png');
 const REQ_IMG = require('../../assets/Images/Req_Img.png');
@@ -136,8 +138,15 @@ const WorkFlowSteps = ({
     React.useState(false);
   const [localDateAndTime, setLocalDateAndTime] = React.useState(
     (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
+      item?.numeric_unit !== 'Day' &&
       item?.content_note &&
       JSON.parse(item?.content_note),
+  );
+  const [selectedDay, setSelectedDay] = useState(
+    (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
+      item?.numeric_unit === 'Day' &&
+      item?.content_note &&
+      item?.content_note,
   );
   const [selectedNoteId2, setSelectedNoteId2] = React.useState(null);
   const [userId, setUserId] = React.useState('');
@@ -676,6 +685,12 @@ const WorkFlowSteps = ({
   }, []);
 
   const addinputFunction = async (inputitem, addInput, inputFrom) => {
+    console.log(
+      'newLoggerrrr55555 addinputFunction',
+      inputitem,
+      addInput,
+      inputFrom,
+    );
     try {
       if (inputFrom === 'dropdown') {
         inputitem.choice_result = addInput;
@@ -725,6 +740,7 @@ const WorkFlowSteps = ({
       });
     } catch (error) {}
   };
+
   //commented code may required for future
   // const openDocumentPicker = async (type, pickeritem) => {
   //   try {
@@ -976,6 +992,40 @@ const WorkFlowSteps = ({
       return 'MMMM/YYYY';
     }
   }
+
+  const days = [
+    {label: 'Select day', value: 'Select day'},
+    {label: 'Sunday', value: 'Sunday'},
+    {label: 'Monday', value: 'Monday'},
+    {label: 'Tuesday', value: 'Tuesday'},
+    {label: 'Wednesday', value: 'Wednesday'},
+    {label: 'Thursday', value: 'Thursday'},
+    {label: 'Friday', value: 'Friday'},
+    {label: 'Saturday', value: 'Saturday'},
+  ];
+  (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
+    item?.numeric_unit === 'Day' &&
+    item?.content_note &&
+    console.log(
+      'newLoggerrrr55555',
+      (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
+        item?.numeric_unit === 'Day' &&
+        item?.content_note &&
+        item?.content_note,
+    );
+
+  const renderDay = (i, index) => {
+    // console.log('newLoggerrrr55555iii i', i.label);
+    // item.content_note = i.label;
+    // addinputFunction(item, i.label, '');
+    return (
+      <View key={index} style={EquipmentInfoStyles.dropdownItem}>
+        <Text>{i.label}</Text>
+      </View>
+    );
+  };
+  console.log('newLoggerrrr55555state state', selectedDay);
+
   return (
     <View
       key={item.name}
@@ -1581,8 +1631,53 @@ const WorkFlowSteps = ({
 
               {(item?.numeric_type === 'Date/Time' ||
                 item?.numeric_type === 'Date') &&
+                item?.numeric_unit === 'Day' && (
+                  <View>
+                    <View>
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          // marginTop: 3,
+                        }}></View>
+                      <Dropdown
+                        data={days}
+                        labelField="label"
+                        valueField="value"
+                        placeholder="Select day"
+                        value={selectedDay}
+                        onChange={i => {
+                          setSelectedDay(i.value);
+                          addinputFunction(item, i.value, '');
+                        }}
+                        style={{
+                          width: (WINDOWWIDTH * 90) / 100,
+                          borderWidth: 1,
+                          borderColor: Colors.bgColor,
+                          borderRadius: 8,
+                          // backgroundColor: 'red',
+                          // marginTop: 5,
+                        }}
+                        placeholderStyle={{
+                          marginHorizontal: 10,
+                          fontSize: 15,
+                          letterSpacing: 0.5,
+                          fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                        }}
+                        selectedTextStyle={{
+                          marginHorizontal: 10,
+                          fontSize: 15,
+                          letterSpacing: 0.5,
+                          fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                        }}
+                        renderItem={renderDay}
+                      />
+                    </View>
+                  </View>
+                )}
+              {(item?.numeric_type === 'Date/Time' ||
+                item?.numeric_type === 'Date') &&
                 (item?.numeric_unit === 'Month' ||
-                  item?.numeric_unit === 'Day' ||
                   item?.numeric_unit === 'Year' ||
                   item?.numeric_unit === 'Month/Year') && (
                   <View>
