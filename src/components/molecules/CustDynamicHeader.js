@@ -1,12 +1,5 @@
 import React from 'react';
-import {
-  SafeAreaView,
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  Alert,
-} from 'react-native';
+import {View, Text, TouchableOpacity, StyleSheet, Alert} from 'react-native';
 import {
   FontsValues,
   FontsFamily,
@@ -34,6 +27,7 @@ import {WoDetailsStyles} from '../../screens/workorderdetails/WoDetailsStyles';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {useFontSize} from '../FontSizeContext';
+import {SafeAreaView} from 'react-native-safe-area-context';
 
 const FilterMain = '../../assets/Images/FilterIcon.png';
 const BackArrow = '../../assets/Images/backArroweimg.png';
@@ -77,7 +71,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
 
   return (
     <SafeAreaView>
-      <View style={styles.mainView}>
+      <View>
         <View style={styles.subView}>
           <View style={styles.backButtonView}>
             <TouchableOpacity
@@ -202,9 +196,9 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     paddingHorizontal: paddingValues.PADDING_10,
-    marginTop: 2,
+    // marginTop: 2,
     width: WINDOWWIDTH,
-    height: 35,
+    height: 30,
     alignItems: 'center',
   },
   borderLine: orientation => ({
@@ -216,7 +210,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.blue7,
     marginVertical: 5,
   }),
-  mainView: {marginTop: 35},
+  mainView: {marginTop: 20},
   pencilIconView: iconSize => ({
     width: increaseIconSize(IconSizes.MEDIUM, iconSize),
     height: increaseIconSize(IconSizes.MEDIUM, iconSize),

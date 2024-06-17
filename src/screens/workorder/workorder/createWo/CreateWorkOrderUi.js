@@ -328,14 +328,11 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                 });
 
                 setgetAddFields(updatedFields);
-                console.log(
-                  workOrderDetails,
-                  'workOrderDetailsworkOrderDetails',
-                );
+
                 const technicianId = await getTechniciansList(
                   workOrderDetails.technician_id,
                 );
-                console.log(technicianId, 'technicianId');
+
                 setWorkOrderData(prevWorkOrderData => ({
                   ...prevWorkOrderData,
                   work_order_id: workOrderDetails.work_order_id,
@@ -441,7 +438,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   };
 
   const getTechFromStorage = item => {
-    console.log(item, 'storagetech');
     setTechnicianName(item.name);
     setvalidationErrors(prevState => ({
       ...prevState,
@@ -1328,7 +1324,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                       style={CreateWoUiStyles.extrafieldText(
                                         fontSize,
                                       )}>
-                                      {item?.name} :{' '}
+                                      {/* {item?.name} :{' '} */}
+                                      {item?.name}
                                     </Text>
                                   )}
                                 </View>
@@ -1378,6 +1375,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           ))}
                         </View>
                       )}
+                      <View style={{marginTop: 30}}></View>
                     </View>
                   </TouchableWithoutFeedback>
                 </ScrollView>

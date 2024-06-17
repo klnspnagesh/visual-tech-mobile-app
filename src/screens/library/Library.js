@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Image,
   StyleSheet,
+  Alert,
 } from 'react-native';
 import {
   Collapse,
@@ -228,7 +229,9 @@ const Library = ({route, navigation}) => {
     const zoneWoStatusListener = EventRegister.addEventListener(
       'EventListener for Library add',
       inpObj => {
-        setGalleryAttachments(prevState => [...prevState, inpObj]);
+        !inpObj?.file_type?.includes('application')
+          ? setGalleryAttachments(prevState => [...prevState, inpObj])
+          : setDocAttachments(prevState => [...prevState, inpObj]);
       },
     );
     return () => {
@@ -267,7 +270,7 @@ const Library = ({route, navigation}) => {
               <View style={Workorderstyles.newViewTop}>
                 {GalleryExpanded && (
                   <View style={Workorderstyles.imagesView}>
-                    {galleryAttachments?.slice(0, 5).map((data, index) => (
+                    {galleryAttachments?.map((data, index) => (
                       <View style={Workorderstyles.mediaimageLeft} key={index}>
                         <TouchableOpacity
                           onPress={() => NavigateToImage(data, index)}>
@@ -294,7 +297,7 @@ const Library = ({route, navigation}) => {
                     ))}
                     {/* Render three dots if the number of images is greater than five */}
 
-                    {galleryAttachments.length > 5 && !imageViewExpanded && (
+                    {/* {galleryAttachments.length > 5 && !imageViewExpanded && (
                       <TouchableOpacity
                         onPress={() => setimageViewExpanded(true)}>
                         <Image
@@ -302,7 +305,7 @@ const Library = ({route, navigation}) => {
                           style={Workorderstyles.imgthreedots(iconSize)}
                         />
                       </TouchableOpacity>
-                    )}
+                    )} */}
                   </View>
                 )}
                 {imageViewExpanded && galleryAttachments?.length > 5 && (

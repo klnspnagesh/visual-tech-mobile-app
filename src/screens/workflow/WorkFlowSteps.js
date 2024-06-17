@@ -329,7 +329,8 @@ const WorkFlowSteps = ({
 
   const takePicture = async function (camera) {
     // setLoading(true);
-    const options = {quality: 0.1, base64: true};
+    // const options = {quality: 0.1, base64: true};
+    const options = {quality: 0.1, base64: true, fixOrientation: true};
     const data = await camera.takePictureAsync(options);
     // const metaDataaa = await RNFetchBlob.fs.stat(data.uri);
     //  let metaDataaa = await getImageMetaData(data.uri);
@@ -918,7 +919,11 @@ const WorkFlowSteps = ({
     addinputFunction(item, stringify, '');
     setEndTimeModalIsVisible(false);
   };
+  console.log('selectedStartDateFun localDateTime2', localDateAndTime);
+
   const selectedStartDateFun = date => {
+    console.log('selectedStartDateFun date', date);
+    console.log('selectedStartDateFun localDateTime', localDateAndTime);
     const formattedDate = moment(date).format('M/D/Y');
     setLocalDateAndTime({
       ...localDateAndTime,
@@ -956,9 +961,9 @@ const WorkFlowSteps = ({
   };
   function formatDateUnit(numeric_unit) {
     if (numeric_unit === 'Month/Day/Year') {
-      return 'M/d/Y';
+      return 'MM/DD/YYYY';
     } else if (numeric_unit === 'Day/Month/Year') {
-      return 'd/M/Y';
+      return 'DD/MM/YYYY';
     }
   }
   function formatDateUnit2(numeric_unit) {
@@ -2257,7 +2262,7 @@ const WorkFlowSteps = ({
                             justifyContent: 'center',
                             alignItems: 'center',
                             borderRadius: 10,
-                            borderColor: Colors.bgColor,
+                            // borderColor: Colors.bgColor,
                           }}>
                           {localDateAndTime?.selectedStartDate ? (
                             <Text
@@ -2322,7 +2327,7 @@ const WorkFlowSteps = ({
                             justifyContent: 'center',
                             alignItems: 'center',
                             borderRadius: 10,
-                            borderColor: Colors.bgColor,
+                            // borderColor: Colors.bgColor,
                           }}>
                           {localDateAndTime?.selectedEndDate ? (
                             <Text
@@ -2465,7 +2470,7 @@ const WorkFlowSteps = ({
               </View>
             )}
 
-            {contentState && (
+            {/* {contentState && (
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle}>
                   Content :
@@ -2520,7 +2525,7 @@ const WorkFlowSteps = ({
                   )}
                 </ScrollView>
               </View>
-            )}
+            )} */}
             {localdbnotes?.length > 0 && (
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
@@ -3990,6 +3995,9 @@ const WorkFlowSteps = ({
                           jobStatus: route.params.jobStatus,
                           custNo: route.params.custNo,
                           customerName: route.params.customerName,
+                          pageName: 'workflows',
+                          interfacenumber: route.params.interfacenumber,
+                          customerDesc: route.params.customerDesc,
                           work_order_workflow_id: item.work_order_workflow_id,
                           workorder_step_id: item.workorder_step_id,
                           type: 'Add',
@@ -4328,6 +4336,9 @@ const WorkFlowSteps = ({
                             jobStatus: route.params.jobStatus,
                             custNo: route.params.custNo,
                             customerName: route.params.customerName,
+                            pageName: 'workflows',
+                            interfacenumber: route.params.interfacenumber,
+                            customerDesc: route.params.customerDesc,
                             work_order_workflow_id: item.work_order_workflow_id,
                             workorder_step_id: item.workorder_step_id,
                             type: 'Add',

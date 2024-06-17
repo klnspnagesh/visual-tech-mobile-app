@@ -3,7 +3,7 @@ import {getStepChoiceSummary} from '../../services/WorkFlowService';
 
 const localdbStepChoice = async () => {
   const StepChoiceSummary = await getStepChoiceSummary();
-  console.log(StepChoiceSummary, 'StepChoiceSummary');
+
   StepChoiceSummary.data.stepsChoiceSummary.map(item => {
     try {
       db.transaction(tx => {
@@ -37,9 +37,7 @@ const localdbStepChoice = async () => {
           error => {},
         );
       });
-    } catch (error) {
-      console.log(error, 'line411');
-    }
+    } catch (error) {}
   });
 };
 export default localdbStepChoice;

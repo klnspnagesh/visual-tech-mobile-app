@@ -4,7 +4,7 @@ import {
   Text,
   TouchableOpacity,
   TextInput,
-  SafeAreaView,
+  // SafeAreaView,
   StyleSheet,
   Dimensions,
   Alert,
@@ -63,6 +63,7 @@ import {
 import { Uuid } from '../../services/Uuid';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {useFontSize} from '../../components/FontSizeContext';
+import {SafeAreaView} from 'react-native-safe-area-context';
 
 const AddEditNote = ({navigation, route}) => {
   const {
@@ -652,7 +653,7 @@ const AddEditNote = ({navigation, route}) => {
                 route.params.isWorkflows ? (
                   !noteLoading ? (
                     <TouchableOpacity onPress={forWorkflowAddNote}>
-                      <View style={styles.addIconNew}>
+                      <View>
                         <Icon
                           name={Strings.ADD}
                           size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -665,7 +666,7 @@ const AddEditNote = ({navigation, route}) => {
                   )
                 ) : !noteLoading ? (
                   <TouchableOpacity onPress={addEditNoteFun}>
-                    <View style={styles.addIconNew}>
+                    <View>
                       <Icon
                         name={Strings.ADD}
                         size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -679,7 +680,7 @@ const AddEditNote = ({navigation, route}) => {
               ) : route.params.isWorkflows ? (
                 !noteLoading ? (
                   <TouchableOpacity onPress={forWorkflowEditNote}>
-                    <View style={styles.addIconNew}>
+                    <View>
                       <Icon
                         name={Strings.ADD}
                         size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -692,7 +693,7 @@ const AddEditNote = ({navigation, route}) => {
                 )
               ) : !noteLoading ? (
                 <TouchableOpacity onPress={addEditNoteFun}>
-                  <View style={styles.addIconNew}>
+                  <View>
                     <Icon
                       name={Strings.ADD}
                       size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -753,7 +754,7 @@ const AddEditNote = ({navigation, route}) => {
                 route.params.isWorkflows ? (
                   !noteLoading ? (
                     <TouchableOpacity onPress={forWorkflowAddNote}>
-                      <View style={styles.addIconNew}>
+                      <View>
                         <Icon
                           name={Strings.ADD}
                           size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -766,7 +767,7 @@ const AddEditNote = ({navigation, route}) => {
                   )
                 ) : !noteLoading ? (
                   <TouchableOpacity onPress={addEditNoteFun}>
-                    <View style={styles.addIconNew}>
+                    <View>
                       <Icon
                         name={Strings.ADD}
                         size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -780,7 +781,7 @@ const AddEditNote = ({navigation, route}) => {
               ) : route.params.isWorkflows ? (
                 !noteLoading ? (
                   <TouchableOpacity onPress={forWorkflowEditNote}>
-                    <View style={styles.addIconNew}>
+                    <View>
                       <Icon
                         name={Strings.ADD}
                         size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -793,7 +794,7 @@ const AddEditNote = ({navigation, route}) => {
                 )
               ) : !noteLoading ? (
                 <TouchableOpacity onPress={addEditNoteFun}>
-                  <View style={styles.addIconNew}>
+                  <View>
                     <Icon
                       name={Strings.ADD}
                       size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -872,7 +873,7 @@ const styles = StyleSheet.create({
   jobStatusStyle: fontSize => ({
     alignSelf: alignProps.FLEXEND,
     marginRight: 1,
-    marginTop: 8,
+    // marginTop: 8,
   }),
   bottomLine: orientation => ({
     borderBottomWidth: 2,
@@ -891,17 +892,17 @@ const styles = StyleSheet.create({
     flex: 0,
     flexGrow: 0,
     alignItems: alignProps.ITEMSCENTER,
-    marginTop: 5,
+    // marginTop: 5,
   }),
-  addIconNew: {marginTop: 10},
-  bookIcon: {marginTop: 11, paddingLeft: 15},
+  addIconNew: {marginTop: 1},
+  bookIcon: {paddingLeft: 15},
   trashMainView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: 'space-between',
     width: '100%',
   },
   noteEditText: fontSize => ({
-    marginTop: 10,
+    // marginTop: 10,
     color: Colors.black3,
     fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,

@@ -38,7 +38,8 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import NetInfo from '@react-native-community/netinfo';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {useFontSize} from '../../components/FontSizeContext';
- 
+import {SafeAreaView} from 'react-native-safe-area-context';
+
 const Notes = ({route, navigation}) => {
   const {
     sono,
@@ -52,12 +53,12 @@ const Notes = ({route, navigation}) => {
     custnotes,
     isCustomerNotes,
   } = route.params;
- 
+
   const {fontSize, iconSize} = useFontSize();
   const [WoData, setWoData] = useState(null);
- 
+
   const isFocused = useIsFocused();
- 
+
   const [notesSearchModalVisible, setNotesSearchModalVisible] = useState(false);
   const [iconPosition, setIconPosition] = useState(0);
   // const [initialLoad, setInitialLoad] = useState(false);
@@ -71,23 +72,23 @@ const Notes = ({route, navigation}) => {
   const [workorder_step_id, setWorkOrderStepId] = React.useState(0);
   const [allnoteList, setallNoteList] = React.useState([]);
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
- 
+
   const handleOpenModal = position => {
     setIconPosition(position);
     setNotesSearchModalVisible(false);
   };
   EsLintIssue && handleOpenModal(null);
- 
+
   const handleCloseModal = () => {
     setNotesSearchModalVisible(false);
   };
- 
+
   const handleDeletedNotePush = deletedNoteId => {
     setallNoteList(prevNotes =>
       prevNotes.filter(note => note.note_id !== deletedNoteId),
     );
   };
- 
+
   const handleinstantNotePush = (instantnote, isEdited, isCustomerNotes) => {
     if (isEdited) {
       setSelectedNoteId2(instantnote?.data?.id);
@@ -107,7 +108,7 @@ const Notes = ({route, navigation}) => {
       ]);
     }
   };
- 
+
   function mapSourceToTarget(sourceObj) {
     const targetObj = {
       work_order_id: sourceObj.data.work_order_id,
@@ -126,7 +127,7 @@ const Notes = ({route, navigation}) => {
     };
     return targetObj;
   }
- 
+
   function mapSourceToTargetEdit(sourceObj, refType) {
     const targetObj = {
       work_order_id: sourceObj.data.workorder_id,
@@ -143,17 +144,17 @@ const Notes = ({route, navigation}) => {
       type: '', // Assuming type is always an empty string
       note_id: sourceObj.data.id, // Assuming id corresponds to note_id
     };
- 
+
     return targetObj;
   }
- 
+
   // Example source object
- 
+
   const getWorkOrdersDetails = useCallback(async () => {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const res = await getWorkorderDetailsasync(sono, user, custNo);
- 
+
     const responseWorkFlows = await getWorkFlowsAsync(sono);
     if (action === NoteDifferentiation.WONOTE) {
       // setWoData(!isConnected ? res?.WorkOrderDetails?.notes : res?.notes);
@@ -174,7 +175,7 @@ const Notes = ({route, navigation}) => {
     }
     setId(user);
     setPrevStatus(res?.WorkOrderDetails?.status);
- 
+
     const source =
       responseWorkFlows?.data?.workorder_workflow
         .find(
@@ -185,7 +186,7 @@ const Notes = ({route, navigation}) => {
         ?.Workflows_steps.find(
           step => step?.workorder_step_id === route?.params?.workorder_step_id,
         )?.notes?.workorder_workflow_step_notes || [];
- 
+
     // mappingProperties source to target optimized
     const mappingProperties = [
       {sourceKey: Strings.ID, targetKey: Strings.ID},
@@ -197,7 +198,7 @@ const Notes = ({route, navigation}) => {
       {sourceKey: Strings.WOWFID, targetKey: Strings.WOWFID},
       {sourceKey: Strings.TYPE, targetKey: Strings.TYPE},
     ];
- 
+
     const target = source.map(item =>
       mappingProperties.reduce((acc, {sourceKey, targetKey}) => {
         acc[targetKey] = item[sourceKey];
@@ -211,16 +212,16 @@ const Notes = ({route, navigation}) => {
     route?.params?.work_order_workflow_id,
     route?.params?.workorder_step_id,
   ]);
- 
+
   const getColor = () => {
     const color = getStatusColor(prevStatus);
     return color;
   };
- 
+
   const searchFilterFunction = text => {
     searchNotesFilter(text, noteListforFilter, setNoteList, setSearch);
   };
- 
+
   const getdetailspageNotes = React.useCallback(() => {
     // setLoading(true);
     db.transaction(tx => {
@@ -233,7 +234,7 @@ const Notes = ({route, navigation}) => {
             for (let i = 0; i < results.rows.length; i++) {
               detailnotes.push(results.rows.item(i));
             }
- 
+
             setallNoteList(detailnotes);
             // setLoading(false);
           } else {
@@ -245,7 +246,7 @@ const Notes = ({route, navigation}) => {
       );
     });
   }, [sono]);
- 
+
   const getcustomerpageNotes = React.useCallback(() => {
     // setLoading(true);
     db.transaction(tx => {
@@ -258,7 +259,7 @@ const Notes = ({route, navigation}) => {
             for (let i = 0; i < results.rows.length; i++) {
               detailnotes.push(results.rows.item(i));
             }
- 
+
             setallNoteList(detailnotes);
             // setLoading(false);
           } else {
@@ -270,15 +271,15 @@ const Notes = ({route, navigation}) => {
       );
     });
   }, [custNo]);
- 
+
   React.useEffect(() => {
     custnotes === true ? getcustomerpageNotes() : getdetailspageNotes();
     // getdetailspageNotes();
   }, [getcustomerpageNotes, getdetailspageNotes]);
- 
+
   return (
-    <View style={NotesStyles.mainView}>
-      <View style={NotesStyles.marginViewTop}>
+    <SafeAreaView style={NotesStyles.mainView}>
+      <View>
         <View style={NotesStyles.iconMainView}>
           {navigateTwoStop ? (
             <TouchableOpacity onPress={() => navigation.goBack()}>
@@ -304,7 +305,7 @@ const Notes = ({route, navigation}) => {
               Notes ({allnoteList?.length})
             </Text>
           </View>
- 
+
           <TouchableOpacity
             onPress={() => {
               // SubNavigation({
@@ -327,12 +328,12 @@ const Notes = ({route, navigation}) => {
                   jobStatus: jobStatus,
                   interfacenumber: sono,
                   custNo: custNo,
- 
+
                   // customerName:
                   //   route?.params?.custItem?.Customer?.name,
                   // work_order_workflow_id: 0,
                   // workorder_step_id: 0,
- 
+
                   action: Strings.WORKORDERNOTE,
                   flag: true,
                   isCustomerNotes: false,
@@ -355,7 +356,7 @@ const Notes = ({route, navigation}) => {
             </View>
           </TouchableOpacity>
         </View>
- 
+
         <View style={NotesStyles.woView}>
           <View style={NotesStyles.direction}>
             <Text numberOfLines={1} style={styles.workOrderText(fontSize)}>
@@ -415,7 +416,7 @@ const Notes = ({route, navigation}) => {
         />
         {/* ) : (
           // Display Loader when WoData is null
- 
+
           <View style={NotesStyles.loaderView}>
             <Loader />
           </View>
@@ -429,12 +430,12 @@ const Notes = ({route, navigation}) => {
         iconPosition={iconPosition}
         screenName={action}
       />
-    </View>
+    </SafeAreaView>
   );
 };
- 
+
 export default Notes;
- 
+
 const styles = StyleSheet.create({
   workOrderText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROBOLD,

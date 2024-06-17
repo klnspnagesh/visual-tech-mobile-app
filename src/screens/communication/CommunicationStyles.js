@@ -9,10 +9,12 @@ export const CommunicationsStyles = StyleSheet.create({
   },
   headerStyle: {
     width: '95%',
-    height: 50,
+    height: 45,
     flexDirection: 'row',
     alignSelf: 'center',
     justifyContent: 'space-between',
+    // alignItems: 'center',
+    // backgroundColor: 'red',
   },
   noCovStyle: fontSize => ({
     flex: 1,

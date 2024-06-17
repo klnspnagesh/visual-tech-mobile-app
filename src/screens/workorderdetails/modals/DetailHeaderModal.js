@@ -221,7 +221,6 @@ const DetailHeaderModal = ({
     localfileattachmentsoriginal,
     conpanyId,
   ) => {
-    console.log(inpObj, 'inputong');
     try {
       setcameraModalVisible(false);
       setvideoModalVisible(false);
@@ -234,10 +233,8 @@ const DetailHeaderModal = ({
         localfileattachmentsoriginal,
         conpanyId,
       );
-      console.log(localAttachFun, 'localAttachFun', inpObj);
-      const res = await PostAttachMediaAsync(inpObj);
 
-      console.log(res, 'resresres');
+      const res = await PostAttachMediaAsync(inpObj);
 
       // if (checkStepRules(item)) {
       //   updateStepComplete(item?.workorder_step_id, false);
@@ -267,7 +264,7 @@ const DetailHeaderModal = ({
   };
   const PostAttachmentMedia = async (data, type) => {
     // const user = await getUserFromStorageAsync(Strings.EMPID);
-    console.log(data, 'line87879');
+
     const conpanyId = await getUserFromStorageAsync('companyId');
     const fileName = data.uri.split('/').pop();
     const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
@@ -276,7 +273,7 @@ const DetailHeaderModal = ({
       fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
       fileName: fileName,
     };
-    console.log(imageObj, 'line180');
+
     const inpObj = {
       file_type: imageObj.fileType,
       filename: route.sono + '_' + imageObj.fileName,
@@ -286,7 +283,7 @@ const DetailHeaderModal = ({
       reference_type: 100,
       uuid: '',
     };
-    console.log(inpObj, 'line190');
+
     const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
       'original_' + inpObj.filename,
       inpObj.content,
@@ -304,7 +301,7 @@ const DetailHeaderModal = ({
       file_path: localfileattachmentscompressed,
       original_file_path: localfileattachmentsoriginal,
     };
-    console.log(attachmentData, 'attachmentData', item);
+
     handlenoteImageFun(
       attachmentData,
       // item,
@@ -317,9 +314,10 @@ const DetailHeaderModal = ({
   const takePicture = async function (camera) {
     // setLoading(true);
 
-    const options = {quality: 0.1, base64: true};
+    // const options = {quality: 0.1, base64: true};
+    const options = {quality: 0.1, base64: true, fixOrientation: true};
     const data = await camera.takePictureAsync(options);
-    console.log(data, 'line272');
+
     // const metaDataaa = await RNFetchBlob.fs.stat(data.uri);
     //  let metaDataaa = await getImageMetaData(data.uri);
 
@@ -342,38 +340,32 @@ const DetailHeaderModal = ({
   const switchVideoFun = () => {
     setVideoSwitch(!videoSwitch);
   };
-  // const handleimgChange = async (
-  //   img,
-  //   inpObj,
-  //   selectedStep,
-  //   localinpObj,
-  //   companyId,
-  // ) => {
-  //   const newObj = {
-  //     ...inpObj,
-  //     created_by: localinpObj?.technician,
-  //     modified_by: localinpObj?.technician,
-  //     created_date: '',
-  //     modified_date: '',
-  //   };
-  //   item.resallowAttachment = true;
-  //   item?.attachment_list?.push(img);
-  //   setContentState(true);
-  //   setWorkOrderAttachments(item?.attachment_list);
-  //   setSelectedDocPickerModalVisible(false);
-  //   await insertattachmentlistFn(
-  //     selectedStep,
-  //     newObj,
-  //     localinpObj.file_path,
-  //     localinpObj.compressed_uri,
-  //     companyId,
-  //   );
-  //   await PostAttachMediaAsync(inpObj);
-  //   if (checkStepRules(item, true, replaceWorkflowStep, it)) {
-  //     updateStepComplete(item?.workorder_step_id, false);
-  //     item.step_complete = 1;
-  //   }
-  // };
+  const handleimgChange = async (
+    img,
+    inpObj,
+    selectedStep,
+    localinpObj,
+    companyId,
+  ) => {
+    const newObj = {
+      ...inpObj,
+      created_by: localinpObj?.technician,
+      modified_by: localinpObj?.technician,
+      created_date: '',
+      modified_date: '',
+    };
+    EventRegister.emit('EventListener for Library add', inpObj);
+    setSelectedDocPickerModalVisible(false);
+    handleWorkFlowHeaderModal();
+    await insertattachmentlistFn(
+      selectedStep,
+      newObj,
+      localinpObj.file_path,
+      localinpObj.compressed_uri,
+      companyId,
+    );
+    await PostAttachMediaAsync(inpObj);
+  };
   React.useEffect(() => {
     let routeObj = {params: {sono: route.sono, custNo: route.custNo}};
     setattachpickerRoute(routeObj);
@@ -534,8 +526,8 @@ const DetailHeaderModal = ({
         handleAttachPickerCloseModal={selectedDocPickerModalVisible}
         navigation={navigation}
         route={attachpickerRoute}
-        // selectedStep={item}
-        // handleimg={handleimgChange}
+        selectedStep={''}
+        handleimg={handleimgChange}
         handleNextPageNavigation={handleTakeaPhoto}
         handleVideoPageNavigation={handleTakeaVideo}
       />

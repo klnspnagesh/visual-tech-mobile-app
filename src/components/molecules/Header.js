@@ -265,13 +265,18 @@ const Header = ({
 };
 
 const styles = StyleSheet.create({
-  mainView: {flexDirection: FlexProps.DIRECTIONROW},
+  mainView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   container: orientation => ({
     width:
       orientation === Varaitions.PORTRAIT
         ? HeaderValues.WIDTH
         : Dimensions.get(Varaitions.WINDOW).width,
     height: HeaderValues.HEIGHT,
+    // backgroundColor: 'orange',
   }),
   borderLine: orientation => ({
     width:
@@ -280,7 +285,7 @@ const styles = StyleSheet.create({
         : WINDOWWIDTH,
     height: 2,
     backgroundColor: Colors.blue7,
-    marginVertical: 5,
+    // marginVertical: 5,
   }),
   iconStyle: orientation => ({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
@@ -291,10 +296,15 @@ const styles = StyleSheet.create({
     fontSize: textSize,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: LettersSpacing.NORMAL,
+    // color: 'white',
   }),
   headerVTStyle: {
     alignItems: alignProps.ITEMSCENTER,
-    justifyContent: JustifyContentProps.FLEXEND,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    height: 50,
+    marginTop: 2,
+    // marginBottom: 3,
+    // backgroundColor: 'green',
   },
   settingsIcon: (IconWidth, IconHeight) => ({
     width: IconWidth,

@@ -38,7 +38,7 @@ import {Varaitions} from '../../utils/constants';
 import SoStatusModal from './SoStatusModal';
 import WorkFlowHeaderModal from '../../screens/workflow/WorkFlowModals/WorkFlowHeaderModal';
 import DetailHeaderModal from '../../screens/workorderdetails/modals/DetailHeaderModal';
-const FilterMain = '../../assets/Images/AddMain.png';
+const FilterMain = '../../assets/Images/Addimg.png';
 import LibraryFilterModal from '../../screens/library/modals/LibraryFilterModal';
 import {useIsFocused} from '@react-navigation/native';
 import {HandleModeChange} from '../../utils/OrientationChange';
@@ -426,11 +426,11 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   filterMain: (iconSize, flag) => ({
-    marginTop: 2,
+    marginTop: 4,
     marginRight: 3,
     resizeMode: AttachmentDimensions.AttachmentDimensions,
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.LITTLESMALL, iconSize),
+    height: increaseIconSize(IconSizes.LITTLESMALL, iconSize),
     tintColor: flag && Colors.G979797,
   }),
   filterMainTop: {

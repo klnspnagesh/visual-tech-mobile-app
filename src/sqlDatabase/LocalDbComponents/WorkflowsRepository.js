@@ -151,7 +151,6 @@ export const updateNoteByIdsInLocal = async (
 };
 
 export const addNoteByIdsInLocal = async res => {
-  console.log(res, 'line145');
   return new Promise(async (resolve, reject) => {
     try {
       db.transaction(async txnotes => {
@@ -464,7 +463,6 @@ export const getRequiredNonCompletedWorkflowSteps = (
 };
 
 export const updateWorkflowNote = async (workOrderId, woWorkflowId, note) => {
-  console.log('loggerr55555', workOrderId, woWorkflowId, note);
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const requestBody = {
@@ -485,7 +483,6 @@ export const updateWorkflowNote = async (workOrderId, woWorkflowId, note) => {
       )
 
       .then(resp => {
-        console.log('loggerr55555 res', resp.json());
         resp.json();
       })
       .catch(err => {
