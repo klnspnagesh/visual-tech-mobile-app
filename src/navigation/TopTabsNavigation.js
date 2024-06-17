@@ -24,6 +24,7 @@ import {
   WORKFLOWS,
   MEDIA_CENTER,
   WINDOWWIDTH,
+  WINDOWHEIGHT,
 } from '../utils/constants';
 import DynamicHeader from '../components/molecules/DynamicHeader';
 import Colors from '../utils/Colors';
@@ -210,14 +211,17 @@ const TopTabsNavigation = ({route, navigation}) => {
             letterSpacing: LettersSpacing.NORMAL,
             fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
             height: 40,
-            width: (WINDOWWIDTH * 33) / 100,
+            width:
+              orientation === Varaitions.LANDSCAPE
+                ? (WINDOWHEIGHT * 33) / 100
+                : (WINDOWWIDTH * 33) / 100,
             // paddingTop: 4,
           },
           tabBarScrollEnabled: true,
           tabBarItemStyle: {
             width:
               orientation === Varaitions.LANDSCAPE
-                ? Dimensions.get(Varaitions.WINDOW).width / 3
+                ? (WINDOWHEIGHT * 33) / 100
                 : (WINDOWWIDTH * 33) / 100,
 
             flexDirection: FlexProps.DIRECTIONROW,
@@ -229,8 +233,8 @@ const TopTabsNavigation = ({route, navigation}) => {
             backgroundColor: Colors.LibText,
             width:
               orientation === Varaitions.LANDSCAPE
-                ? 200
-                : (WINDOWWIDTH * 33.3) / 100,
+                ? (WINDOWHEIGHT * 33) / 100
+                : (WINDOWWIDTH * 33) / 100,
             // marginLeft: 8,
             justifyContent: JustifyContentProps.CONTENTCENTER,
             alignItems: 'center',
@@ -238,7 +242,12 @@ const TopTabsNavigation = ({route, navigation}) => {
           tabBarStyle: {
             elevation: 0,
             shadowOpacity: 0,
+            flexDirection: 'row',
             justifyContent: alignProps.SPACEBETWEEN,
+            width:
+              orientation === Varaitions.LANDSCAPE ? WINDOWHEIGHT : WINDOWWIDTH,
+            alignSelf: 'center',
+            // alignItems: 'stretch',
           },
           tabBarIconStyle: {
             height: 40,
