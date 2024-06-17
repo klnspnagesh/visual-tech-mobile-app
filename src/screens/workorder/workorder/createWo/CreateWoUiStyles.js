@@ -62,6 +62,8 @@ const CreateWoUiStyles = StyleSheet.create({
   mainView: {
     flexDirection: 'row',
     paddingHorizontal: 6,
+    // width: WINDOWHEIGHT,
+    // backgroundColor: 'red',
   },
   custEditmainView: {
     flexDirection: 'row',
@@ -673,7 +675,7 @@ const CreateWoUiStyles = StyleSheet.create({
     letterSpacing: 0.5,
     height: 36,
     color: Colors.black,
-    paddingVertical: 10,
+    paddingVertical: 0,
   }),
   descText: {
     flex: 1,
@@ -1311,7 +1313,7 @@ const CreateWoUiStyles = StyleSheet.create({
     fontWeight: FontWeight.WEIGHT_800,
   },
   verticalLine: {
-    width: WINDOWWIDTH,
+    width: windowHeight,
     height: 2,
     backgroundColor: Colors.blue7,
     marginVertical: 3,

@@ -1233,7 +1233,12 @@ const styles = StyleSheet.create({
     color: 'black',
     // width: 160,
   }),
-  addworkflowView: {marginTop: 1, width: 130},
+  addworkflowView: {
+    marginTop: 1,
+    width: (WINDOWWIDTH * 50) / 100,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   subView: {flexDirection: 'row', justifyContent: 'space-between', padding: 5},
   mainView: {flex: 1, backgroundColor: Colors.white},
 });
