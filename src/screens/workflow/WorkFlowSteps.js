@@ -2635,7 +2635,7 @@ const WorkFlowSteps = ({
               </View>
             )}
 
-            {contentState && (
+            {/* {contentState && (
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle}>
                   Content :
@@ -2690,7 +2690,7 @@ const WorkFlowSteps = ({
                   )}
                 </ScrollView>
               </View>
-            )}
+            )} */}
             {localdbnotes?.length > 0 && (
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
