@@ -4668,6 +4668,11 @@ event-target-shim@^5.0.0, event-target-shim@^5.0.1:
   resolved "https://registry.npmjs.org/event-target-shim/-/event-target-shim-5.0.1.tgz"
   integrity sha512-i/2XbnSz/uxRCU6+NdVJgKWDTM427+MqYbkQzD321DuCQJUqOuJKIA0IM2+W2xtYHdKOmZ4dR6fExsd4SXL+WQ==
 
+eventemitter3@^4.0.7:
+  version "4.0.7"
+  resolved "https://registry.npmjs.org/eventemitter3/-/eventemitter3-4.0.7.tgz"
+  integrity sha512-8guHBZCwKnFhYdHr2ysuRWErTwhoN2X8XELRlrRwpmfeY2jjuUN4taQMsULKUVo1K4DvZl+0pgfyoysHxvmvEw==
+
 exec-async@^2.2.0:
   version "2.2.0"
   resolved "https://registry.npmjs.org/exec-async/-/exec-async-2.2.0.tgz"
@@ -8452,6 +8457,18 @@ react-native-action-button@^2.8.5:
   dependencies:
     prop-types "^15.5.10"
 
+react-native-background-actions@^4.0.0:
+  version "4.0.0"
+  resolved "https://registry.npmjs.org/react-native-background-actions/-/react-native-background-actions-4.0.0.tgz"
+  integrity sha512-buNghh6B9HHpN+gtw1RMo3FIpxtL2ltxaOia5MN6pGQP4jcz4e9MyKEaAv9gUKQrTExPpQgQpp2J3vzjh/YR+Q==
+  dependencies:
+    eventemitter3 "^4.0.7"
+
+react-native-background-timer@^2.4.1:
+  version "2.4.1"
+  resolved "https://registry.npmjs.org/react-native-background-timer/-/react-native-background-timer-2.4.1.tgz"
+  integrity sha512-TE4Kiy7jUyv+hugxDxitzu38sW1NqjCk4uE5IgU2WevLv7sZacaBc6PZKOShNRPGirLl1NWkaG3LDEkdb9Um5g==
+
 react-native-bitmap-color-picker@^1.0.3:
   version "1.0.3"
   resolved "https://registry.npmjs.org/react-native-bitmap-color-picker/-/react-native-bitmap-color-picker-1.0.3.tgz"
@@ -8799,7 +8816,7 @@ react-native-webview@^13.2.2:
     escape-string-regexp "2.0.0"
     invariant "2.2.4"
 
-react-native@*, "react-native@^0.0.0-0 || 0.60 - 0.72 || 1000.0.0", "react-native@>= 0.60.2", "react-native@>= 0.62", react-native@>=0.11, react-native@>=0.14.0, react-native@>=0.33, react-native@>=0.40.0, react-native@>=0.47, react-native@>=0.57.0, react-native@>=0.58.4, react-native@>=0.59, react-native@>=0.60.0, "react-native@>=0.60.0-rc.0 <1.0.x", react-native@>=0.61.5, react-native@>=0.63.3, react-native@>=0.65.0, react-native@0.71.7:
+react-native@*, "react-native@^0.0.0-0 || 0.60 - 0.72 || 1000.0.0", "react-native@>= 0.60.2", "react-native@>= 0.62", react-native@>=0.11, react-native@>=0.14.0, react-native@>=0.33, react-native@>=0.40.0, react-native@>=0.47, react-native@>=0.47.0, react-native@>=0.57.0, react-native@>=0.58.4, react-native@>=0.59, react-native@>=0.60.0, "react-native@>=0.60.0-rc.0 <1.0.x", react-native@>=0.61.5, react-native@>=0.63.3, react-native@>=0.65.0, react-native@0.71.7:
   version "0.71.7"
   resolved "https://registry.npmjs.org/react-native/-/react-native-0.71.7.tgz"
   integrity sha512-Id6iRLS581fJMFGbBl1jP5uSmjExtGOvw5Gvh7694zISXjsRAsFMmU+izs0pyCLqDBoHK7y4BT7WGPGw693nYw==
