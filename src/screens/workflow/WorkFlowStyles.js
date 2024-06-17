@@ -641,6 +641,8 @@ export const WorkFlowStyles = StyleSheet.create({
     backgroundColor: Colors.bgColor,
     borderRadius: 4,
     width:
-      orientation === Varaitions.LANDSCAPE ? 400 : SearchDimensions.WIDTHAUTO,
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWWIDTH * 70) / 100
+        : SearchDimensions.WIDTHAUTO,
   }),
 });

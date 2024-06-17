@@ -22,7 +22,7 @@ import {
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
-import {Status} from '../../utils/constants';
+import {Status, WINDOWHEIGHT} from '../../utils/constants';
 
 import {Image} from 'react-native';
 import {
@@ -82,7 +82,7 @@ const DynamicHeader = ({
 
   EsLintIssue && CustName;
   const isFocused = useIsFocused();
-  let orientation = HandleModeChange();
+  orientation = HandleModeChange();
   const BACK_ICON = require('../../assets/Images/Backimg.png');
 
   const handleNewStatusPush = newStatus => {
@@ -140,7 +140,7 @@ const DynamicHeader = ({
   return (
     <SafeAreaView>
       <View>
-        <View style={styles.threeViews}>
+        <View style={styles.threeViews(orientation)}>
           <View style={styles.backButtonView}>
             <TouchableOpacity
               onPress={() => {
@@ -418,13 +418,17 @@ const styles = StyleSheet.create({
     height: increaseIconSize(IconSizes.MEDIUM, iconSize),
   }),
   headerDetails: {marginTop: 45},
-  threeViews: {
-    width: WINDOWWIDTH,
+
+  threeViews: orientation => ({
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 90) / 100
+        : WINDOWWIDTH,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     paddingHorizontal: paddingValues.PADDING_10,
     marginTop: 2,
-  },
+  }),
   filterMain: (iconSize, flag) => ({
     marginTop: 4,
     marginRight: 3,

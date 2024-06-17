@@ -255,6 +255,7 @@ export const WoListImageModal = ({
       setShowControls(false);
     }, 5000);
   };
+  console.log(activeObject, 'workOrderAttachImage');
   return (
     <Modal
       animationType={ModalPositions.FADE}
@@ -462,7 +463,8 @@ export const WoListImageModal = ({
                       PICK_MEDIA.AUDIOMP3,
                     ) ? (
                     <TouchableOpacity>
-                      <View style={styles.webViewaudioStyle}>
+                      <Text>hiiii</Text>
+                      {/* <View style={styles.webViewaudioStyle}>
                         <WebView
                           ref={webviewRef}
                           source={{uri: workOrderAttachImage?.attachment}}
@@ -470,7 +472,7 @@ export const WoListImageModal = ({
                                 document.getElementsByTagName("audio")[0].removeAttribute("autoplay"); // this one was the key for me!
                             `}
                         />
-                      </View>
+                      </View> */}
                     </TouchableOpacity>
                   ) : (
                     <View>
