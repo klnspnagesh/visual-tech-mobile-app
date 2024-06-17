@@ -139,12 +139,19 @@ const WorkFlowSteps = ({
   const [localDateAndTime, setLocalDateAndTime] = React.useState(
     (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
       item?.numeric_unit !== 'Day' &&
+      item?.numeric_unit !== 'Month' &&
       item?.content_note &&
       JSON.parse(item?.content_note),
   );
   const [selectedDay, setSelectedDay] = useState(
     (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
       item?.numeric_unit === 'Day' &&
+      item?.content_note &&
+      item?.content_note,
+  );
+  const [selectedMonth, setSelectedMonth] = useState(
+    (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
+      item?.numeric_unit === 'Month' &&
       item?.content_note &&
       item?.content_note,
   );
@@ -338,8 +345,7 @@ const WorkFlowSteps = ({
 
   const takePicture = async function (camera) {
     // setLoading(true);
-    // const options = {quality: 0.1, base64: true};
-    const options = {quality: 0.1, base64: true, fixOrientation: true};
+    const options = {quality: 0.1, base64: true};
     const data = await camera.takePictureAsync(options);
     // const metaDataaa = await RNFetchBlob.fs.stat(data.uri);
     //  let metaDataaa = await getImageMetaData(data.uri);
@@ -1004,18 +1010,34 @@ const WorkFlowSteps = ({
     {label: 'Friday', value: 'Friday'},
     {label: 'Saturday', value: 'Saturday'},
   ];
-  (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
-    item?.numeric_unit === 'Day' &&
-    item?.content_note &&
-    console.log(
-      'newLoggerrrr55555',
-      (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
-        item?.numeric_unit === 'Day' &&
-        item?.content_note &&
-        item?.content_note,
-    );
+
+  const months = [
+    {label: 'Select month', value: 'Select month'},
+    {label: 'January', value: 'January'},
+    {label: 'February', value: 'February'},
+    {label: 'March', value: 'March'},
+    {label: 'April', value: 'April'},
+    {label: 'May', value: 'May'},
+    {label: 'June', value: 'June'},
+    {label: 'July', value: 'July'},
+    {label: 'August', value: 'August'},
+    {label: 'September', value: 'September'},
+    {label: 'October', value: 'October'},
+    {label: 'November', value: 'November'},
+    {label: 'December', value: 'December'},
+  ];
 
   const renderDay = (i, index) => {
+    // console.log('newLoggerrrr55555iii i', i.label);
+    // item.content_note = i.label;
+    // addinputFunction(item, i.label, '');
+    return (
+      <View key={index} style={EquipmentInfoStyles.dropdownItem}>
+        <Text>{i.label}</Text>
+      </View>
+    );
+  };
+  const renderMonth = (i, index) => {
     // console.log('newLoggerrrr55555iii i', i.label);
     // item.content_note = i.label;
     // addinputFunction(item, i.label, '');
@@ -1641,6 +1663,7 @@ const WorkFlowSteps = ({
                           alignItems: 'center',
                           // marginTop: 3,
                         }}></View>
+                      {console.log('Dropdownlogerrday', selectedDay)}
                       <Dropdown
                         data={days}
                         labelField="label"
@@ -1676,10 +1699,57 @@ const WorkFlowSteps = ({
                     </View>
                   </View>
                 )}
+
               {(item?.numeric_type === 'Date/Time' ||
                 item?.numeric_type === 'Date') &&
-                (item?.numeric_unit === 'Month' ||
-                  item?.numeric_unit === 'Year' ||
+                item?.numeric_unit === 'Month' && (
+                  <View>
+                    <View>
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          // marginTop: 3,
+                        }}></View>
+                      {console.log('Dropdownlogerrday', selectedDay)}
+                      <Dropdown
+                        data={months}
+                        labelField="label"
+                        valueField="value"
+                        placeholder="Select month"
+                        value={selectedMonth}
+                        onChange={i => {
+                          setSelectedMonth(i.value);
+                          addinputFunction(item, i.value, '');
+                        }}
+                        style={{
+                          width: (WINDOWWIDTH * 90) / 100,
+                          borderWidth: 1,
+                          borderColor: Colors.bgColor,
+                          borderRadius: 8,
+                          // backgroundColor: 'red',
+                          // marginTop: 5,
+                        }}
+                        placeholderStyle={{
+                          marginHorizontal: 10,
+                          fontSize: 15,
+                          letterSpacing: 0.5,
+                          fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                        }}
+                        selectedTextStyle={{
+                          marginHorizontal: 10,
+                          fontSize: 15,
+                          letterSpacing: 0.5,
+                          fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                        }}
+                        renderItem={renderMonth}
+                      />
+                    </View>
+                  </View>
+                )}
+              {(item?.numeric_type === 'Date/Time' ||
+                item?.numeric_type === 'Date') &&
+                (item?.numeric_unit === 'Year' ||
                   item?.numeric_unit === 'Month/Year') && (
                   <View>
                     <View>
@@ -2565,7 +2635,7 @@ const WorkFlowSteps = ({
               </View>
             )}
 
-            {/* {contentState && (
+            {contentState && (
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle}>
                   Content :
@@ -2620,7 +2690,7 @@ const WorkFlowSteps = ({
                   )}
                 </ScrollView>
               </View>
-            )} */}
+            )}
             {localdbnotes?.length > 0 && (
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
@@ -4090,9 +4160,6 @@ const WorkFlowSteps = ({
                           jobStatus: route.params.jobStatus,
                           custNo: route.params.custNo,
                           customerName: route.params.customerName,
-                          pageName: 'workflows',
-                          interfacenumber: route.params.interfacenumber,
-                          customerDesc: route.params.customerDesc,
                           work_order_workflow_id: item.work_order_workflow_id,
                           workorder_step_id: item.workorder_step_id,
                           type: 'Add',
@@ -4431,9 +4498,6 @@ const WorkFlowSteps = ({
                             jobStatus: route.params.jobStatus,
                             custNo: route.params.custNo,
                             customerName: route.params.customerName,
-                            pageName: 'workflows',
-                            interfacenumber: route.params.interfacenumber,
-                            customerDesc: route.params.customerDesc,
                             work_order_workflow_id: item.work_order_workflow_id,
                             workorder_step_id: item.workorder_step_id,
                             type: 'Add',
