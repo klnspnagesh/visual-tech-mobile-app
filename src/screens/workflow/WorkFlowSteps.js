@@ -138,20 +138,28 @@ const WorkFlowSteps = ({
     React.useState(false);
   const [localDateAndTime, setLocalDateAndTime] = React.useState(
     (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
-      item?.numeric_unit !== 'Day' &&
+      item?.numeric_unit !== 'Day of the week selection' &&
       item?.numeric_unit !== 'Month' &&
+      item?.numeric_unit !== 'Day' &&
       item?.content_note &&
       JSON.parse(item?.content_note),
   );
   const [selectedDay, setSelectedDay] = useState(
     (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
-      item?.numeric_unit === 'Day' &&
+      item?.numeric_unit === 'Day of the week selection' &&
       item?.content_note &&
       item?.content_note,
   );
   const [selectedMonth, setSelectedMonth] = useState(
     (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
       item?.numeric_unit === 'Month' &&
+      item?.content_note &&
+      item?.content_note,
+  );
+
+  const [selectedDaysOfMonth, setSelectedDaysOfMonth] = useState(
+    (item?.numeric_type === 'Date/Time' || item?.numeric_type === 'Date') &&
+      item?.numeric_unit === 'Day' &&
       item?.content_note &&
       item?.content_note,
   );
@@ -1001,7 +1009,7 @@ const WorkFlowSteps = ({
   }
 
   const days = [
-    {label: 'Select day', value: 'Select day'},
+    {label: 'Input Date (Weekday)', value: 'Input Date (Weekday)'},
     {label: 'Sunday', value: 'Sunday'},
     {label: 'Monday', value: 'Monday'},
     {label: 'Tuesday', value: 'Tuesday'},
@@ -1027,7 +1035,53 @@ const WorkFlowSteps = ({
     {label: 'December', value: 'December'},
   ];
 
+  const daysOfMonth = [
+    {label: 'Select day', value: 'Select day'},
+    {label: '1', value: '1'},
+    {label: '2', value: '2'},
+    {label: '3', value: '3'},
+    {label: '4', value: '4'},
+    {label: '5', value: '5'},
+    {label: '6', value: '6'},
+    {label: '7', value: '7'},
+    {label: '8', value: '8'},
+    {label: '9', value: '9'},
+    {label: '10', value: '10'},
+    {label: '11', value: '11'},
+    {label: '12', value: '12'},
+    {label: '13', value: '13'},
+    {label: '14', value: '14'},
+    {label: '15', value: '15'},
+    {label: '16', value: '16'},
+    {label: '17', value: '17'},
+    {label: '18', value: '18'},
+    {label: '19', value: '19'},
+    {label: '20', value: '20'},
+    {label: '21', value: '21'},
+    {label: '22', value: '22'},
+    {label: '23', value: '23'},
+    {label: '24', value: '24'},
+    {label: '25', value: '25'},
+    {label: '26', value: '26'},
+    {label: '27', value: '27'},
+    {label: '28', value: '28'},
+    {label: '29', value: '29'},
+    {label: '30', value: '30'},
+    {label: '31', value: '31'},
+  ];
+
   const renderDay = (i, index) => {
+    // console.log('newLoggerrrr55555iii i', i.label);
+    // item.content_note = i.label;
+    // addinputFunction(item, i.label, '');
+    return (
+      <View key={index} style={EquipmentInfoStyles.dropdownItem}>
+        <Text>{i.label}</Text>
+      </View>
+    );
+  };
+
+  const renderDaysOfMonth = (i, index) => {
     // console.log('newLoggerrrr55555iii i', i.label);
     // item.content_note = i.label;
     // addinputFunction(item, i.label, '');
@@ -1654,7 +1708,7 @@ const WorkFlowSteps = ({
 
               {(item?.numeric_type === 'Date/Time' ||
                 item?.numeric_type === 'Date') &&
-                item?.numeric_unit === 'Day' && (
+                item?.numeric_unit === 'Day of the week selection' && (
                   <View>
                     <View>
                       <View
@@ -1668,7 +1722,7 @@ const WorkFlowSteps = ({
                         data={days}
                         labelField="label"
                         valueField="value"
-                        placeholder="Select day"
+                        placeholder="Input Date (Weekday)"
                         value={selectedDay}
                         onChange={i => {
                           setSelectedDay(i.value);
@@ -1811,63 +1865,48 @@ const WorkFlowSteps = ({
 
               {(item?.numeric_type === 'Date/Time' ||
                 item?.numeric_type === 'Date') &&
-                item?.numeric_unit === 'Day of the week selection' && (
+                item?.numeric_unit === 'Day' && (
                   <View>
                     <View>
                       <View
                         style={{
                           flexDirection: 'row',
-
-                          // justifyContent: 'center',
                           alignItems: 'center',
-                          marginTop: 3,
-                        }}>
-                        <TouchableOpacity
-                          onPress={() => setStartDateModalIsVisible(true)}>
-                          <View
-                            style={{
-                              height: 37,
-                              width: (WINDOWWIDTH * 90) / 100,
-                              borderWidth: 1,
-                              backgroundColor: 'white',
-                              justifyContent: 'center',
-                              borderColor: Colors.bgColor,
-                              // alignItems: 'center',
-
-                              borderRadius: 8,
-                            }}>
-                            {localDateAndTime?.selectedStartDate ? (
-                              <Text
-                                style={{
-                                  marginHorizontal: 10,
-                                  fontSize: 15,
-                                  letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                                }}>
-                                {localDateAndTime?.selectedStartDate} (
-                                {moment(
-                                  localDateAndTime?.selectedStartDate,
-                                  'M/D/Y',
-                                ).format('dddd')}
-                                )
-                              </Text>
-                            ) : (
-                              <Text
-                                style={{
-                                  marginHorizontal: 10,
-                                  fontSize: 15,
-                                  letterSpacing: 0.5,
-                                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                                }}>
-                                Input Date (Weekday)
-                              </Text>
-                            )}
-                          </View>
-                        </TouchableOpacity>
-                      </View>
-                      {/* Second Line */}
-
-                      {/* Third Line */}
+                          // marginTop: 3,
+                        }}></View>
+                      {console.log('Dropdownlogerrday', selectedDay)}
+                      <Dropdown
+                        data={daysOfMonth}
+                        labelField="label"
+                        valueField="value"
+                        placeholder="Select day"
+                        value={selectedDaysOfMonth}
+                        onChange={i => {
+                          setSelectedDaysOfMonth(i.value);
+                          addinputFunction(item, i.value, '');
+                        }}
+                        style={{
+                          width: (WINDOWWIDTH * 90) / 100,
+                          borderWidth: 1,
+                          borderColor: Colors.bgColor,
+                          borderRadius: 8,
+                          // backgroundColor: 'red',
+                          // marginTop: 5,
+                        }}
+                        placeholderStyle={{
+                          marginHorizontal: 10,
+                          fontSize: 15,
+                          letterSpacing: 0.5,
+                          fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                        }}
+                        selectedTextStyle={{
+                          marginHorizontal: 10,
+                          fontSize: 15,
+                          letterSpacing: 0.5,
+                          fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                        }}
+                        renderItem={renderDaysOfMonth}
+                      />
                     </View>
                   </View>
                 )}
