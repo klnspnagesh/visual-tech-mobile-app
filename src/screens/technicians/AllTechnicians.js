@@ -155,7 +155,6 @@ const AllTechnicians = ({route, navigation}) => {
                 ),
             )
           )}
-          <View style={{marginBottom: 100}}></View>
         </ScrollView>
       </View>
     </SafeAreaView>

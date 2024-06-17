@@ -13,7 +13,6 @@ import EquipmentInfoStyles from './info/EquipmentInfoStyles';
 import moment from 'moment';
 import {
   FilterDate,
-  WINDOWWIDTH,
   equipRequiredFields,
   equipementUI_keys,
   equipement_type,
@@ -661,12 +660,11 @@ const styles = StyleSheet.create({
       : Colors.TXTINPT,
   }),
   dropdown: (highlightedFields, field) => ({
-    width: (WINDOWWIDTH * 93) / 100,
+    width: '100%',
     height: 40,
     justifyContent: JustifyContentProps.FLEXSTART,
     borderRadius: 7,
     alignItems: alignProps.ITEMSCENTER,
-    alignSelf: 'center',
     marginTop: 5,
     borderWidth: 1,
     borderColor: highlightedFields?.includes(field)

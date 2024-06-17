@@ -93,7 +93,7 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
           </TouchableOpacity>
         </View>
 
-        <View style={styles.headerView(orientation)}>
+        <View style={styles.headerView}>
           <Text style={styles.headerTextView(fontSize)}>
             {Strings.CREATE_WO}
           </Text>
@@ -101,7 +101,7 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
       </View>
       <View
         style={{
-          width: WINDOWHEIGHT,
+          width: WINDOWWIDTH,
           height: 2,
           backgroundColor: Colors.blue7,
           marginVertical: 5,
@@ -223,18 +223,14 @@ const styles = StyleSheet.create({
     // paddingVertical: 4,
     paddingHorizontal: 10,
   },
-  headerView: orientation => ({
+  headerView: {
     // flex: 1,
-    width:
-      orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 90) / 100
-        : (WINDOWWIDTH * 90) / 100,
+    width: (WINDOWWIDTH * 90) / 100,
     // marginTop: 1,
     // height: 40,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    // backgroundColor: 'red',
-  }),
+  },
   backbtn: {paddingHorizontal: 10},
   headerTextView: fontSize => ({
     fontSize: increaseFontSize(FontsValues.LARGEMEDIUM, fontSize),
