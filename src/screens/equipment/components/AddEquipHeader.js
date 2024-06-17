@@ -9,7 +9,7 @@ import {
   increaseFontSize,
   increaseIconSize,
 } from '../../../utils/Values';
-import {Status} from '../../../utils/constants';
+import {Status, WINDOWWIDTH} from '../../../utils/constants';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
 
@@ -57,9 +57,11 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   titleView: {
-    marginRight: '35%',
+    // marginRight: '35%',
     // marginLeft: 15,
-    // width: '75%',
+    width: '98%',
+    justifyContent: 'center',
+    alignItems: 'center',
     // alignSelf: Status.AUTO,
   },
   backbutton: iconSize => ({

@@ -22,12 +22,18 @@ import {
   increaseFontSize,
 } from '../../utils/Values';
 import {Image} from 'react-native';
-import {Status, WINDOWWIDTH} from '../../utils/constants';
+import {
+  Status,
+  Varaitions,
+  WINDOWHEIGHT,
+  WINDOWWIDTH,
+} from '../../utils/constants';
 import Colors from '../../utils/Colors';
 import {useFontSize} from '../../components/FontSizeContext';
 import WorkflowSaveLoader from '../workflow/WorkFlowModals/WorkflowSaveLoader';
 import {backgroundUpload} from 'react-native-compressor';
 import {SafeAreaView} from 'react-native-safe-area-context';
+import {HandleModeChange} from '../../utils/OrientationChange';
 
 const CreateEQHeader = ({
   route,
@@ -37,10 +43,11 @@ const CreateEQHeader = ({
   spinnerSave,
 }) => {
   const {fontSize, iconSize} = useFontSize();
+  let orientation = HandleModeChange();
   return (
     <SafeAreaView>
-      <View style={styles.headerDetails}>
-        <View style={styles.threeViews}>
+      <View style={styles.headerDetails(orientation)}>
+        <View style={styles.threeViews(orientation)}>
           <View style={styles.leftSideView}>
             <TouchableOpacity onPress={handleBackFun}>
               <Image
@@ -87,7 +94,7 @@ const CreateEQHeader = ({
             {route?.customerName}
           </Text>
         </View>
-        <View style={[styles.bottomLine, {borderBottomColor: Colors.blue7}]} />
+        <View style={styles.bottomLine(orientation)} />
       </View>
     </SafeAreaView>
   );
@@ -105,11 +112,12 @@ const styles = StyleSheet.create({
     width: (WINDOWWIDTH * 6) / 100,
   },
   rightSideViewStyle: {marginRight: 0},
-  bottomLine: {
+  bottomLine: orientation => ({
     borderBottomWidth: 2,
-    width: WINDOWWIDTH,
+    width: orientation === Varaitions.LANDSCAPE ? WINDOWHEIGHT : WINDOWWIDTH,
     marginTop: 2,
-  },
+    borderBottomColor: Colors.blue7,
+  }),
   jobStatusStyle: {
     alignSelf: alignProps.FLEXEND,
     marginRight: 1,
@@ -156,16 +164,18 @@ const styles = StyleSheet.create({
     height: increaseIconSize(IconSizes.MEDIUM, iconSize),
     // marginRight: 20,
   }),
-  headerDetails: {width: WINDOWWIDTH},
-  threeViews: {
+  headerDetails: orientation => ({
+    width: orientation === Varaitions.LANDSCAPE ? WINDOWHEIGHT : WINDOWWIDTH,
+  }),
+  threeViews: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     marginTop: 1,
-    width: WINDOWWIDTH,
+    width: orientation === Varaitions.LANDSCAPE ? WINDOWHEIGHT : WINDOWWIDTH,
     alignSelf: 'center',
     alignItems: 'center',
     paddingHorizontal: 10,
-  },
+  }),
   filterMain: {
     marginTop: 2,
     marginRight: 3,
