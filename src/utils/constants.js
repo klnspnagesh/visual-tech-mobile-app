@@ -312,7 +312,6 @@ export const BottomTabValues = {
 };
 export let equipement_type = [];
 export const equipmentAssignArr = async data => {
-  console.log(data, 'selectAllEquipmentTypesselectAllEquipmentTypes');
   equipement_type = [...data];
 };
 
@@ -356,7 +355,7 @@ export const equipementUI_keys = {
   Note: 'Note',
   Note_Placeholder: 'Please enter any notes.',
   Additional_Field: 'Additional Field',
-  AdditionalField_Placeholder: 'Input Additional Field',
+  AdditionalField_Placeholder: 'Input data for the additional Field',
   Created_Date: 'Created Date',
   Created_By: 'Created By',
 };

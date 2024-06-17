@@ -338,7 +338,8 @@ const WorkFlowSteps = ({
 
   const takePicture = async function (camera) {
     // setLoading(true);
-    const options = {quality: 0.1, base64: true};
+    // const options = {quality: 0.1, base64: true};
+    const options = {quality: 0.1, base64: true, fixOrientation: true};
     const data = await camera.takePictureAsync(options);
     // const metaDataaa = await RNFetchBlob.fs.stat(data.uri);
     //  let metaDataaa = await getImageMetaData(data.uri);
@@ -2564,7 +2565,7 @@ const WorkFlowSteps = ({
               </View>
             )}
 
-            {contentState && (
+            {/* {contentState && (
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle}>
                   Content :
@@ -2619,7 +2620,7 @@ const WorkFlowSteps = ({
                   )}
                 </ScrollView>
               </View>
-            )}
+            )} */}
             {localdbnotes?.length > 0 && (
               <View>
                 <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
@@ -4089,6 +4090,9 @@ const WorkFlowSteps = ({
                           jobStatus: route.params.jobStatus,
                           custNo: route.params.custNo,
                           customerName: route.params.customerName,
+                          pageName: 'workflows',
+                          interfacenumber: route.params.interfacenumber,
+                          customerDesc: route.params.customerDesc,
                           work_order_workflow_id: item.work_order_workflow_id,
                           workorder_step_id: item.workorder_step_id,
                           type: 'Add',
@@ -4427,6 +4431,9 @@ const WorkFlowSteps = ({
                             jobStatus: route.params.jobStatus,
                             custNo: route.params.custNo,
                             customerName: route.params.customerName,
+                            pageName: 'workflows',
+                            interfacenumber: route.params.interfacenumber,
+                            customerDesc: route.params.customerDesc,
                             work_order_workflow_id: item.work_order_workflow_id,
                             workorder_step_id: item.workorder_step_id,
                             type: 'Add',

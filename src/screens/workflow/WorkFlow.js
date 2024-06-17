@@ -743,6 +743,9 @@ const WorkFlow = ({
         jobStatus: route?.params?.jobStatus,
         custNo: route?.params?.custNo,
         customerName: route?.params?.customerName,
+        pageName: 'workflows',
+        interfacenumber: route.params.interfacenumber,
+        customerDesc: route.params.customerDesc,
         work_order_workflow_id: 0,
         workorder_step_id: 0,
         equipObj: item[0],
@@ -862,6 +865,10 @@ const WorkFlow = ({
                                     work_order_workflow_id:
                                       it?.work_order_workflow_id,
                                     workorder_step_id: 0,
+                                    pageName: 'workflows',
+                                    interfacenumber:
+                                      route.params.interfacenumber,
+                                    customerDesc: route.params.customerDesc,
                                     // type: 'Add',
                                     // screenName: 'workflows',
                                     // refreshnewEquipment: refreshnewEquipment,

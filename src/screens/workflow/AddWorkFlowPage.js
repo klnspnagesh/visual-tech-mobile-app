@@ -568,7 +568,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     }
     return;
   };
-  console.log('performActionIfRecordsFound', route?.params?.sono);
 
   const performActionIfRecordsFound = () => {
     const foundRecords = previousSelecetedWorkflows?.filter(workflow =>

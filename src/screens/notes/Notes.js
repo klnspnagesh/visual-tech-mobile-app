@@ -38,6 +38,7 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import NetInfo from '@react-native-community/netinfo';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {useFontSize} from '../../components/FontSizeContext';
+import {SafeAreaView} from 'react-native-safe-area-context';
 
 const Notes = ({route, navigation}) => {
   const {
@@ -277,8 +278,8 @@ const Notes = ({route, navigation}) => {
   }, [getcustomerpageNotes, getdetailspageNotes]);
 
   return (
-    <View style={NotesStyles.mainView}>
-      <View style={NotesStyles.marginViewTop}>
+    <SafeAreaView style={NotesStyles.mainView}>
+      <View>
         <View style={NotesStyles.iconMainView}>
           {navigateTwoStop ? (
             <TouchableOpacity onPress={() => navigation.goBack()}>
@@ -429,7 +430,7 @@ const Notes = ({route, navigation}) => {
         iconPosition={iconPosition}
         screenName={action}
       />
-    </View>
+    </SafeAreaView>
   );
 };
 

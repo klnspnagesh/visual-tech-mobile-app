@@ -66,7 +66,6 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
   };
 
   const PostAttachmentMedia = async (data, type) => {
-    console.log(data, type, 'line287');
     // const user = await getUserFromStorageAsync(Strings.EMPID);
 
     const conpanyId = await getUserFromStorageAsync('companyId');
@@ -140,7 +139,7 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
       const result = await DocumentPicker.pick({
         type: [DocumentPicker.types.allFiles],
       });
-      console.log(result);
+
       // Do something with the selected document
     } catch (err) {
       if (DocumentPicker.isCancel(err)) {

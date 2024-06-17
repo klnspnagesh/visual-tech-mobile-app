@@ -61,7 +61,7 @@ export const getwoworkflowstep = (sono, work_order_workflow_id) => {
           for (let i = 0; i < RES.rows.length; i++) {
             workordersteparray.push(RES.rows.item(i));
           }
-          console.log('workordersteparray', workordersteparray);
+
           resolve(workordersteparray); // Resolve the promise with the data
         },
         (_tx, error) => {

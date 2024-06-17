@@ -470,6 +470,8 @@ const Workorderstyles = StyleSheet.create({
     height: 45,
     // backgroundColor: 'green',
     flexDirection: FlexProps.DIRECTIONROW,
+    // alignItems: 'center',
+    // marginBottom: 10,
     alignSelf: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
@@ -495,6 +497,7 @@ const Workorderstyles = StyleSheet.create({
     paddingHorizontal: 8,
     marginTop: 2,
     flexDirection: FlexProps.DIRECTIONROW,
+    flexWrap: 'wrap',
     // height:60
   },
   imageStyle: iconSize => ({

@@ -27,7 +27,6 @@ export const searchNotesFilter = (
   setNoteList,
   setSearch,
 ) => {
-  console.log(text, noteListforFilter, setNoteList, setSearch, 'line3000');
   const searchResults = text
     ? [...noteListforFilter].filter(item => {
         const searchKeys = [Strings.CONTENT, Strings.TITLE];

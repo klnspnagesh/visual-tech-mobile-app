@@ -197,7 +197,7 @@ const TopTabsNavigation = ({route, navigation}) => {
             letterSpacing: LettersSpacing.NORMAL,
             fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
             height: 40,
-            paddingTop: 4,
+            // paddingTop: 4,
           },
           tabBarScrollEnabled: true,
           tabBarItemStyle: {
@@ -207,7 +207,7 @@ const TopTabsNavigation = ({route, navigation}) => {
                 : (screenWidth * 32) / 100,
 
             flexDirection: FlexProps.DIRECTIONROW,
-            height: 32,
+            height: 30,
             justifyContent: 'center',
             alignItems: 'center',
           },
@@ -291,11 +291,13 @@ const styles = StyleSheet.create({
   detailsView: {
     width: 48,
     height: 40,
-    justifyContent: alignProps.ITEMSCENTER,
+    // backgroundColor: 'red',
+
+    justifyContent: 'flex-start',
     alignItems: alignProps.ITEMSCENTER,
   },
   iconStyles: {
-    height: 40,
+    // height: 50,
     justifyContent: alignProps.ITEMSCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
@@ -309,9 +311,10 @@ const styles = StyleSheet.create({
   workflowView: {
     width: 80,
     height: 40,
-    justifyContent: alignProps.ITEMSCENTER,
+    // justifyContent: alignProps.ITEMSCENTER,
+    justifyContent: 'flex-start',
     alignItems: alignProps.ITEMSCENTER,
-    marginRight: 20,
+    marginRight: 10,
   },
   workflowText: (focused, fontSize) => ({
     fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
@@ -322,7 +325,7 @@ const styles = StyleSheet.create({
   }),
   mediacenter: {
     width: 95,
-    justifyContent: alignProps.ITEMSCENTER,
+    justifyContent: 'flex-start',
     alignItems: alignProps.ITEMSCENTER,
     height: 40,
   },

@@ -16,7 +16,6 @@ import InternetConnectionCheck from '../components/molecules/InternetConnectionC
 import db from '../sqlDatabase/SqliteMainDb';
 
 export const createWorkOrderasync = async createWorkOrderData => {
-  console.log('createWorkOrderasync', createWorkOrderData);
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     if (!isConnected) {
@@ -59,7 +58,6 @@ export const createWorkOrderasync = async createWorkOrderData => {
         throw new Error('line36');
       }
       const responseData = await response.json();
-      console.log('createWorkOrderasync responseData', responseData);
 
       return responseData;
     }

@@ -484,10 +484,12 @@ const WoList = ({item, params, navigation}) => {
                           custId: item?.Customer.id,
                           orderAttachments: item?.attachments,
                           sono: item?.id,
+                          interfacenumber: item?.interfacenumber,
                           custNo: item?.Customer?.id,
                           customerName: item?.Customer?.name,
                           customerDesc: item?.Customer?.description,
                           jobStatus: item?.status,
+                          pageName: 'equipment',
                           params: {
                             // equipmentName: Strings.ACUNIT,
                             route: {

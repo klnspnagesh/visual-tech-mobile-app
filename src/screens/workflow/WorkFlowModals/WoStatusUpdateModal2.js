@@ -396,7 +396,7 @@ const styles = StyleSheet.create({
 
   settingstxtView: {
     // padding: 8,
-    flex: 1,
+    // flex: 1,
     marginTop: 5,
     paddingHorizontal: 10,
   },
@@ -404,7 +404,7 @@ const styles = StyleSheet.create({
   statusupdatemodalView: {
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
-    height: 200,
+    height: 'auto',
     width: 260,
     borderRadius: 3,
   },
@@ -448,7 +448,7 @@ const styles = StyleSheet.create({
     height: 20,
   },
   filterIconView: {
-    flex: 1,
+    // flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: 'space-between',
   },

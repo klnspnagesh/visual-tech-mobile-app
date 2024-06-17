@@ -49,7 +49,7 @@ export const getCustomersOnlineAsync = async () => {
       throw new Error('Failed to fetch contacts');
     }
     const resJson = await response.json();
-    console.log(resJson, 'line52');
+
     return resJson;
   } catch (error) {
     throw error;

@@ -1,4 +1,4 @@
-import {Image} from 'react-native-compressor';
+import {Image, Video} from 'react-native-compressor';
 import RNFS from 'react-native-fs';
 
 export const compressImagefun = async filepath => {
@@ -22,7 +22,7 @@ export const originalImageCompressFun = async filepath => {
 };
 
 export const compressVideoFun = async filepath => {
-  const result = await Image.compress(filepath, {
+  const result = await Video.compress(filepath, {
     compressionMethod: 'manual',
     bitrate: 64000,
   });
@@ -32,7 +32,7 @@ export const compressVideoFun = async filepath => {
 };
 
 export const originalVideoCompressFun = async filepath => {
-  const result = await Image.compress(filepath, {
+  const result = await Video.compress(filepath, {
     compressionMethod: 'auto',
   });
 

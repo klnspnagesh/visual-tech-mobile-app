@@ -5,7 +5,7 @@ import {
   Text,
   TouchableOpacity,
   StyleSheet,
-  SafeAreaView,
+  // SafeAreaView,
   StatusBar,
   ToastAndroid,
 } from 'react-native';
@@ -27,6 +27,7 @@ import Colors from '../../utils/Colors';
 import {useFontSize} from '../../components/FontSizeContext';
 import WorkflowSaveLoader from '../workflow/WorkFlowModals/WorkflowSaveLoader';
 import {backgroundUpload} from 'react-native-compressor';
+import {SafeAreaView} from 'react-native-safe-area-context';
 
 const CreateEQHeader = ({
   route,
@@ -155,7 +156,7 @@ const styles = StyleSheet.create({
     height: increaseIconSize(IconSizes.MEDIUM, iconSize),
     // marginRight: 20,
   }),
-  headerDetails: {marginTop: 40, width: WINDOWWIDTH},
+  headerDetails: {width: WINDOWWIDTH},
   threeViews: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,

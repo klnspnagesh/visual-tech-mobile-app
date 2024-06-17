@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
     // textAlign: UpdateAppModal.LEFT,
   }),
   subTitle: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: FontsFamily.SOFIAPRO,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.details,
   }),

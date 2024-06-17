@@ -402,9 +402,11 @@ const styles = StyleSheet.create({
   statusupdatemodalView: {
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
-    height: 180,
-    width: 250,
-    // borderRadius: 5,
+    height: 'auto',
+    paddingBottom: 10,
+    width: 260,
+    // margin: 25,
+    borderRadius: 5,
   },
   closebtn: {
     borderRadius: 5,
