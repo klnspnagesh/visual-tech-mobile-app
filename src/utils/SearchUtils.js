@@ -29,7 +29,7 @@ export const searchNotesFilter = (
 ) => {
   const searchResults = text
     ? [...noteListforFilter].filter(item => {
-        const searchKeys = [Strings.CONTENT, Strings.TITLE];
+        const searchKeys = [Strings.CONTENT, Strings.TITLE, Strings.NOTES1];
         return searchKeys.some(key => {
           const itemValue =
             item[key] != null ? item[key].toString().toLowerCase() : '';
@@ -37,7 +37,6 @@ export const searchNotesFilter = (
         });
       })
     : noteListforFilter;
-
   setallNoteList(searchResults);
   setSearch(text);
 };

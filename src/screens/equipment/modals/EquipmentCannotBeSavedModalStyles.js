@@ -49,8 +49,8 @@ export const EquipmentCannotBeSavedModalStyles = StyleSheet.create({
     // backgroundColor: 'red',
     height:
       orientation === Varaitions.LANDSCAPE
-        ? (WINDOWWIDTH * 18) / 100
-        : (WINDOWHEIGHT * 14) / 100,
+        ? (WINDOWHEIGHT * 20) / 100
+        : (WINDOWHEIGHT * 20) / 100,
     width: (WINDOWWIDTH * 95) / 100,
     shadowOffset: {
       width: 0,
