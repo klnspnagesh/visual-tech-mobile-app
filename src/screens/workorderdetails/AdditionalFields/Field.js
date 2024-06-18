@@ -26,7 +26,7 @@ const Field = ({field}) => {
   }
 
   return (
-    <View style={styles.autoLayout}>
+    <View style={styles.autoLayout(orientation)}>
       {field?.value?.length > 0 && (
         <View style={{flexDirection: 'row', paddingHorizontal: 4}}>
           <View style={styles.extraField(orientation)}>
@@ -40,7 +40,7 @@ const Field = ({field}) => {
             {/* { <Text style={EquipmentInfoStyles.required}>* </Text>} */}
             <Text style={styles.subTitle(fontSize)}>{field?.name}</Text>
           </View>
-          <View style={styles.selfTextField}>
+          <View style={styles.selfTextField(orientation)}>
             <Text> : </Text>
             <Text style={styles.keyFieldInput(orientation, fontSize)}>
               {field?.value}
@@ -59,7 +59,7 @@ const Field = ({field}) => {
 };
 
 const styles = StyleSheet.create({
-  autoLayout: {
+  autoLayout: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
     paddingHorizontal: 20,
     alignItems: alignProps.ITEMSCENTER,
@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     width: SearchDimensions.WIDTH100,
     // height: 40,
-  },
+  }),
   extraField: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
     // alignItems: alignProps.ITEMSCENTER,
@@ -84,14 +84,14 @@ const styles = StyleSheet.create({
     letterSpacing: 0.01,
     color: Colors.details,
   }),
-  selfTextField: {
+  selfTextField: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
     // gap: 10,
     // height: 33,
     // backgroundColor: Colors.AddFields,
     borderRadius: 5,
     // justifyContent: 'center',
-  },
+  }),
   keyFieldInput: (orientation, fontSize) => ({
     fontFamily: FontsFamily.SOFIAPRO,
     fontWeight: FontWeight.WEIGHT_500,

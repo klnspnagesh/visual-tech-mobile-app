@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   }),
   createView: orientation => ({
-    marginTop: 10,
+    marginTop: orientation === Varaitions.LANDSCAPE ? 35 : 15,
     marginLeft: 10,
     height: 'auto',
     width: orientation === Varaitions.LANDSCAPE ? '25%' : '50%',
