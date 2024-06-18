@@ -991,9 +991,9 @@ const WorkFlowSteps = ({
   };
   function formatDateUnit(numeric_unit) {
     if (numeric_unit === 'Month/Day/Year') {
-      return 'MM/DD/YYYY';
+      return 'MMMM Do, YYYY';
     } else if (numeric_unit === 'Day/Month/Year') {
-      return 'DD/MM/YYYY';
+      return 'Do, MMMM YYYY';
     }
   }
   function formatDateUnit2(numeric_unit) {
@@ -1004,7 +1004,7 @@ const WorkFlowSteps = ({
     } else if (numeric_unit === 'Year') {
       return 'YYYY';
     } else if (numeric_unit === 'Month/Year') {
-      return 'MMMM/YYYY';
+      return 'MMMM, YYYY';
     }
   }
 

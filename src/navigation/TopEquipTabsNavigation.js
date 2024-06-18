@@ -52,7 +52,6 @@ const renderEquipmentWorkFlows = (route, navigation) => (
   />
 );
 const TopEquipTabsNavigation = ({route, navigation}) => {
-  console.log(route, 'afdadfadf');
   const {fontSize, iconSize} = useFontSize();
   const _title =
     typeof route?.params?.params?.equipmentName === 'number'
