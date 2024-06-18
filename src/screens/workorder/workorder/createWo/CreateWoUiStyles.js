@@ -62,6 +62,8 @@ const CreateWoUiStyles = StyleSheet.create({
   mainView: {
     flexDirection: 'row',
     paddingHorizontal: 6,
+    // width: WINDOWHEIGHT,
+    // backgroundColor: 'red',
   },
   custEditmainView: {
     flexDirection: 'row',
@@ -596,7 +598,8 @@ const CreateWoUiStyles = StyleSheet.create({
     marginTop: 4,
     paddingHorizontal: FontsValues.SMALLSEMI,
     paddingLeft: 5,
-    height: Math.max(40, inputHeights['0000'] || 36),
+    // height: Math.max(40, inputHeights['0000'] || 36),
+    height: 'auto',
     width: (windowWidth * 93) / 100,
     borderWidth: 1,
     borderColor: discriptionErr ? Colors.requiredRed : Colors.TXTINPT,
@@ -670,9 +673,9 @@ const CreateWoUiStyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     letterSpacing: 0.5,
-    // height: 36,
+    height: 36,
     color: Colors.black,
-    paddingVertical: 2,
+    paddingVertical: 0,
   }),
   descText: {
     flex: 1,
@@ -1310,7 +1313,7 @@ const CreateWoUiStyles = StyleSheet.create({
     fontWeight: FontWeight.WEIGHT_800,
   },
   verticalLine: {
-    width: WINDOWWIDTH,
+    width: windowHeight,
     height: 2,
     backgroundColor: Colors.blue7,
     marginVertical: 3,

@@ -1090,8 +1090,11 @@ const WorkOrderDetails = ({route, navigation}) => {
                               jobStatus: route.params.jobStatus,
                               custNo: route.params.custNo,
                               customerName: route.params.customerName,
+                              interfacenumber: route.params.interfacenumber,
+                              customerDesc: route.params.customerDesc,
                               work_order_workflow_id: 0,
                               workorder_step_id: 0,
+                              pageName: 'workorder',
                             },
                           })
                         }>

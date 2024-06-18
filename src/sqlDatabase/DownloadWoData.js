@@ -23,7 +23,10 @@ const insertOrReplaceBulkObjects = async tableData => {
 
           // Prepare the INSERT OR REPLACE statement
           const insertOrReplaceQuery = `INSERT OR REPLACE INTO ${tableName} (${columns}) VALUES (${placeholders})`;
-
+          // console.log(
+          //   insertOrReplaceQuery,
+          //   'insertOrReplaceQueryinsertOrReplaceQuery',
+          // );
           // Execute the INSERT OR REPLACE statement with the object values
           try {
             if (tableName !== 'attachment') {
@@ -45,20 +48,24 @@ const insertOrReplaceBulkObjects = async tableData => {
     // Commit the transaction
     await executeSql('COMMIT');
   } catch (error) {
+    console.log(error, 'Error occurred');
     // Alert.alert('Error occurred', error.message);
   }
 };
 
 const executeSql = (query, params = []) => {
+  console.log(query, 'query', params);
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
         query,
         params,
         (_, result) => {
+          console.log(result, 'line6565');
           resolve(result);
         },
         (_, error) => {
+          console.log(error, 'executionerror', query, params);
           reject(error);
         },
       );

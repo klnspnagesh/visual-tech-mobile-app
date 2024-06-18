@@ -136,7 +136,7 @@ const EquipmentInfo = ({route, navigation}) => {
   const renderItemFun = ({item, index}) => {
     return (
       <View style={styles.EquipView}>
-        {item.value.length > 0 && (
+        {item?.value?.length > 0 && (
           <View>
             {eqptAdditionalFields === true && (
               // <Text style={styles.headingText(fontSize)}>
@@ -156,7 +156,6 @@ const EquipmentInfo = ({route, navigation}) => {
                     )}
                   </View>
                   <Text
-                    numberOfLines={2}
                     style={{
                       width: 100,
                       fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -168,7 +167,6 @@ const EquipmentInfo = ({route, navigation}) => {
                 <View style={{flexDirection: 'row'}}>
                   <Text>:</Text>
                   <Text
-                    numberOfLines={2}
                     style={{
                       width: '75%',
                       fontFamily: FontsFamily.SOFIAPRO,
@@ -284,7 +282,7 @@ const EquipmentInfo = ({route, navigation}) => {
 
                     <View>
                       <Text style={styles.custnameInputView(fontSize)}>
-                        {equiObject?.name?.equipment_description}
+                        {equiObject?.name?.equipment_type_name}
                       </Text>
                     </View>
                   </View>
@@ -301,7 +299,7 @@ const EquipmentInfo = ({route, navigation}) => {
                     </View>
                     <View>
                       <Text style={styles.custnameInputView(fontSize)}>
-                        {equiObject?.manufacturer?.manufacturer_description}
+                        {equiObject?.manufacturer?.manufacturer_name}
                       </Text>
                     </View>
                   </View>

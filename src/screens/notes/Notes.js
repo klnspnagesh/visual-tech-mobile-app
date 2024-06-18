@@ -38,6 +38,7 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import NetInfo from '@react-native-community/netinfo';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {useFontSize} from '../../components/FontSizeContext';
+import {SafeAreaView} from 'react-native-safe-area-context';
 
 const Notes = ({route, navigation}) => {
   const {
@@ -50,7 +51,9 @@ const Notes = ({route, navigation}) => {
     action,
     EsLintIssue,
     custnotes,
+    isCustomerNotes,
   } = route.params;
+
   const {fontSize, iconSize} = useFontSize();
   const [WoData, setWoData] = useState(null);
 
@@ -63,7 +66,7 @@ const Notes = ({route, navigation}) => {
   const [prevStatus, setPrevStatus] = React.useState(jobStatus);
   const [search, setSearch] = React.useState('');
   const [noteList, setNoteList] = React.useState([]);
-  const [noteListforFilter, setNoteListforFilter] = React.useState(null);
+  const [noteListforFilter, setNoteListforFilter] = React.useState([]);
   const [id, setId] = React.useState(null);
   const [work_order_workflow_id, setWorkOrderWorkFlowId] = React.useState(0);
   const [workorder_step_id, setWorkOrderStepId] = React.useState(0);
@@ -275,8 +278,8 @@ const Notes = ({route, navigation}) => {
   }, [getcustomerpageNotes, getdetailspageNotes]);
 
   return (
-    <View style={NotesStyles.mainView}>
-      <View style={NotesStyles.marginViewTop}>
+    <SafeAreaView style={NotesStyles.mainView}>
+      <View>
         <View style={NotesStyles.iconMainView}>
           {navigateTwoStop ? (
             <TouchableOpacity onPress={() => navigation.goBack()}>
@@ -338,6 +341,7 @@ const Notes = ({route, navigation}) => {
                   newFigmaScreens: true,
                   isdetailsDel: true,
                   handleinstantNotePush: handleinstantNotePush,
+                  identifier: isCustomerNotes,
                   // handleCustomerSelectedNoteId: handleCustomerSelectedNoteId,
                 },
                 navigation: navigation,
@@ -412,7 +416,7 @@ const Notes = ({route, navigation}) => {
         />
         {/* ) : (
           // Display Loader when WoData is null
-
+ 
           <View style={NotesStyles.loaderView}>
             <Loader />
           </View>
@@ -426,7 +430,7 @@ const Notes = ({route, navigation}) => {
         iconPosition={iconPosition}
         screenName={action}
       />
-    </View>
+    </SafeAreaView>
   );
 };
 

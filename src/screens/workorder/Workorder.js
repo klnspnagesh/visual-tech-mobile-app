@@ -145,6 +145,7 @@ const Workorder = ({navigation, route}) => {
       if (network && (downloadcount < 1 || downloadcount === undefined)) {
         const res = await workorderListAsync();
         await insertOrReplaceBulkObjects(res.data);
+
         const date = new Date();
         const formattedToDate = moment(date, 'MM-DD-YYYY').format('MM-DD-YYYY');
         const formattedFromDate = moment(date, 'MM-DD-YYYY').format(

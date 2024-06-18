@@ -9,7 +9,7 @@ import {
 import NoteDelete2Styles from '../../screens/notes/modals/NoteDeleteModalStyles';
 import CustomText from '../../components/atoms/CustomText';
 import Strings from '../../utils/Strings';
-import {Status} from '../../utils/constants';
+import {Status, WINDOWWIDTH} from '../../utils/constants';
 import {wostatusasync} from '../../services/WorkOrderService';
 import {ModalPositions} from '../../utils/Values';
 import {useFontSize} from '../FontSizeContext';
@@ -35,7 +35,7 @@ const SoStatusModal = ({handleNewStatusPush, ...props}) => {
         onPress={props.props}>
         <TouchableWithoutFeedback>
           <View style={NoteDelete2Styles.modalView3}>
-            <View style={NoteDelete2Styles.button4Text}>
+            <View>
               <View>
                 <View style={NoteDelete2Styles.textViewAlert}>
                   <CustomText
@@ -54,7 +54,28 @@ const SoStatusModal = ({handleNewStatusPush, ...props}) => {
               </View>
             </View>
 
-            <View style={NoteDelete2Styles.buttonsMainView}>
+            <View
+              style={{flexDirection: 'row', justifyContent: 'space-around'}}>
+              <TouchableOpacity onPress={props.props}>
+                <View style={NoteDelete2Styles.button1View}>
+                  <Text style={NoteDelete2Styles.button1Text(fontSize)}>
+                    No
+                  </Text>
+                </View>
+              </TouchableOpacity>
+
+              <View>
+                <TouchableOpacity onPress={() => handleNewStatus()}>
+                  <View style={NoteDelete2Styles.button2View}>
+                    <Text style={NoteDelete2Styles.button2Text(fontSize)}>
+                      Yes
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            {/* <View style={NoteDelete2Styles.buttonsMainView}>
               <TouchableOpacity onPress={props.props}>
                 <View style={NoteDelete2Styles.button1View}>
                   <Text style={NoteDelete2Styles.button1Text(fontSize)}>
@@ -69,7 +90,7 @@ const SoStatusModal = ({handleNewStatusPush, ...props}) => {
                   </Text>
                 </View>
               </TouchableOpacity>
-            </View>
+            </View> */}
           </View>
         </TouchableWithoutFeedback>
       </TouchableOpacity>

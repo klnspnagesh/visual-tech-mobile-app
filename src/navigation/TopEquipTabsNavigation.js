@@ -52,6 +52,7 @@ const renderEquipmentWorkFlows = (route, navigation) => (
   />
 );
 const TopEquipTabsNavigation = ({route, navigation}) => {
+  console.log(route, 'afdadfadf');
   const {fontSize, iconSize} = useFontSize();
   const _title =
     typeof route?.params?.params?.equipmentName === 'number'
@@ -137,22 +138,26 @@ const TopEquipTabsNavigation = ({route, navigation}) => {
             letterSpacing: LettersSpacing.NORMAL,
             fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
             height: 40,
+            marginHorizontal: 0,
           },
           tabBarScrollEnabled: false,
           tabBarItemStyle: {
-            width: Dimensions.get(Varaitions.WINDOW).width / 3.5,
+            width: Dimensions.get(Varaitions.WINDOW).width / 3.2,
             flexDirection: FlexProps.DIRECTIONROW,
             height: 34,
+            // justifyContent: 'flex-start',
+            marginHorizontal: 0,
           },
           tabBarIndicatorStyle: {
             backgroundColor: Colors.LibText,
-            width: Dimensions.get(Varaitions.WINDOW).width / 3.5,
+            width: Dimensions.get(Varaitions.WINDOW).width / 3.2,
             justifyContent: JustifyContentProps.CONTENTCENTER,
+            marginHorizontal: 2,
           },
           tabBarStyle: {
             elevation: 0,
             shadowOpacity: 0,
-            marginHorizontal: (WINDOWWIDTH * 8) / 100,
+            marginHorizontal: (WINDOWWIDTH * 5) / 100,
           },
           tabBarIconStyle: {
             height: 40,

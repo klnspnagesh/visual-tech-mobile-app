@@ -68,7 +68,7 @@ export const PICK_MEDIA = {
   IMAGE: 'image/',
   AUDIO: 'audio/',
   TEXT: 'text/',
-  AUDIOMP3: 'audio/mp3',
+  AUDIOMP3: 'audio/',
 };
 export const BEGINCHATERROR = 'Please select at least one participant.';
 export const FORMDATAFILE = 'file';
@@ -177,6 +177,7 @@ export const VIDEOSCREEN = 'VideoScreen';
 export const VIDEOEDITORSCREEN = 'VideoEditorScreen';
 export const PHOTOVIDEOSCREEN = 'PhotoVideoScreen';
 export const TAGSEARCH = 'TagSearch';
+export const MEDIAADDMODAL = 'MediaAddModal';
 export const PDFVIEW = 'Pdfview';
 export const CREATEEQUIPMENT = 'CreateEquipment';
 export const ENTERPIN = 'EnterPin';
@@ -330,9 +331,9 @@ export const equipementUI_keys = {
   EquipName_Placeholder: 'Input Equipment Name',
   Equipment_Type: 'Type',
   EquipType_Placeholder: 'Select type.',
-  EquipDropdownlabel: 'equipment_description',
+  EquipDropdownlabel: 'equipment_type_name',
   EquipDropdownvalue: 'equipment_type_id',
-  Manufacturelabel: 'manufacturer_description',
+  Manufacturelabel: 'manufacturer_name',
   Manufacturevalue: 'manufacturer_id',
   Equipment_Loacation: 'Location',
   EquipLocation_Placeholder: 'Please enter Location.',
@@ -354,7 +355,7 @@ export const equipementUI_keys = {
   Note: 'Note',
   Note_Placeholder: 'Please enter any notes.',
   Additional_Field: 'Additional Field',
-  AdditionalField_Placeholder: 'Input Additional Field',
+  AdditionalField_Placeholder: 'Input data for the additional Field',
   Created_Date: 'Created Date',
   Created_By: 'Created By',
 };

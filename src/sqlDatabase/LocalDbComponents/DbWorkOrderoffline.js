@@ -616,7 +616,9 @@ const customerContactDetail = contactId => {
 export async function fetchDetails(techcode, workorder, customer) {
   try {
     const woDetails = await fetchWorkOrders(workorder);
+
     const customers = await fetchCustomerDetails(customer);
+
     const tags = await fetchTagDetails(workorder);
     let equipments = [];
     equipments = await fetchEquipmentDetails(workorder);
@@ -632,10 +634,8 @@ export async function fetchDetails(techcode, workorder, customer) {
     //need to get from select
     // const additionalFields = await getadditionalFields(workorder);
     const resAddFields = await getWoAdditionalFieldsAync(workorder);
-
     // const res = await getWoAdditionalFieldsAync();
     const resAdditional = await getadditionalFields(workorder, resAddFields);
-
     let equipments_no = equipments.length || 0;
     let library_no = attachmentsResponse.length || 0;
     let workoflow_no = woWorkflowResponse.length || 0;

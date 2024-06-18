@@ -78,9 +78,12 @@ export const getWoAdditionalFieldsAync = async () => {
             for (let i = 0; i < result.rows.length; i++) {
               sponsorArray.push(result.rows.item(i));
             }
+
             const AdditionalFields = sponsorArray[0]?.wo_extra_mapping;
             const workordersAdditionalField = JSON.parse(
+              //after enable this
               AdditionalFields || '[]',
+              // '[]',
             ).map(field => ({
               field_id: field.field_id,
               control_type: field.control_type,
@@ -118,7 +121,10 @@ export const getcustomerWoAdditionalFieldsAync = async () => {
             const AdditionalFields = sponsorArray[0]?.customer_extra_mapping;
 
             const customerAdditionalField = JSON.parse(
+              // AdditionalFields || '[]',
+              //after enable this
               AdditionalFields || '[]',
+              // '[]',
             ).map(field => ({
               field_id: field.field_id,
               control_type: field.control_type,
@@ -291,8 +297,8 @@ export const getContactList = async cusID => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM contact WHERE customer_id = ?',
-          [cusID],
+          'SELECT * FROM contact',
+          [],
           (_, {rows}) => {
             const data = rows.raw();
 

@@ -30,7 +30,7 @@ import {
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import {insertTransactionFun} from '../../sqlDatabase/LocalDbComponents/CommonTransaction';
-import {WINDOWHEIGHT, notesTagsTypes} from '../../utils/constants';
+import {WINDOWHEIGHT, WINDOWWIDTH, notesTagsTypes} from '../../utils/constants';
 import {WorkFlowModalStyles} from './WorkFlowModals/WorkFlowModalStyles';
 import Colors from '../../utils/Colors';
 import DeleteWorkFlowModal from './WorkFlowModals/DeleteWorkFlowModal';
@@ -54,6 +54,7 @@ import {
   getNotesCountBasedOnWorkOrderStepId,
   getNotesCountBasedOnWorkOrderWorkflowId,
   insertAndStepForWorkflow,
+  updateWorkflowNote,
 } from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import WorningCancelDeleteModal from './WorkFlowModals/WorningCancelDeleteModal';
 import WorningNotSelectedModal from './WorkFlowModals/WorningNotSelectedModal';
@@ -101,6 +102,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const [spinnerSave, setSpinnerSave] = React.useState(false);
   const [indicatorLoad, setIndicatorLoad] = React.useState(false);
   const [inputHeights, setInputHeights] = React.useState({}); // State to store heights of each TextInput
+  const [isScrollDown, setIsScrollDown] = React.useState(false);
 
   const handleContentSizeChange = (key, contentWidth, contentHeight) => {
     setInputHeights(prevState => ({
@@ -410,7 +412,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                       }
 
                       tx.executeSql(
-                        'SELECT * FROM workflow_step WHERE workflow_id=?',
+                        'SELECT * FROM workflow_step WHERE workflow_id=? ORDER BY workflow_step_id ASC ',
                         [it.workflow_id],
                         (_txres, workflowstepresults) => {
                           const workflowsteparray = [];
@@ -578,6 +580,12 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         if (noteValue !== null && noteValue !== undefined && noteValue !== '') {
           try {
             editNotesByWorkOrderWorkflowIdAtWorkflowLevel(
+              workflow.work_order_workflow_id,
+              noteValue,
+              route?.params?.sono,
+            );
+            updateWorkflowNote(
+              route?.params?.sono,
               workflow.work_order_workflow_id,
               noteValue,
             );
@@ -920,6 +928,21 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       workflow => workflow.workflow_id === workflowId,
     );
   };
+  const scrollViewRef = React.useRef(null);
+  const [isArrowDown, setIsArrowDown] = React.useState(false);
+
+  const handleEndReached = () => {
+    setIsArrowDown(true);
+  };
+
+  const handleScroll = event => {
+    const currentOffset = event.nativeEvent.contentOffset.y;
+    const isScrollingUp = currentOffset > previousOffset;
+    isArrowDown && setIsArrowDown(isScrollingUp);
+    previousOffset = currentOffset;
+  };
+
+  let previousOffset = 0;
 
   return (
     <SafeAreaView style={styles.mainView}>
@@ -930,7 +953,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               onPress={() => {
                 navigation.goBack();
               }}>
-              <View>
+              <View style={{width: 30}}>
                 <Image
                   source={EMAIL_ICON}
                   style={{
@@ -944,11 +967,11 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               <Text style={styles.addworkflowtext(fontSize)}>Add Workflow</Text>
             </View>
             {!spinnerSave ? (
-              <View>
+              <View style={{width: 20}}>
                 <TouchableOpacity onPress={handleButtonClick}>
                   <Icon
                     name={'save'}
-                    size={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
+                    size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                     color={'black'}
                   />
                 </TouchableOpacity>
@@ -986,38 +1009,49 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               </View>
             </View>
 
-            <ScrollView nestedScrollEnabled={true} style={{flex: 1}}>
+            <ScrollView
+              ref={scrollViewRef}
+              nestedScrollEnabled={true}
+              style={{flex: 1}}
+              scrollEventThrottle={16} // Adjust the throttle to get smoother scroll events
+            >
               <View
                 style={{
                   height: (WINDOWHEIGHT * 38) / 100,
                   position: 'relative',
                 }}>
                 <FlatList
+                  ref={scrollViewRef}
                   data={filteredWorkflows}
                   renderItem={renderWoAddItem}
                   keyExtractor={item => item?.workflow_id?.toString()}
+                  onEndReached={handleEndReached}
+                  onEndReachedThreshold={0} // Adjust this value based on when you want to trigger the event (0.5 means halfway through the last item)
+                  onScroll={handleScroll}
                 />
               </View>
             </ScrollView>
-            {/* <ActionButton
-              buttonColor="white"
-              offsetY={(WINDOWHEIGHT * 39) / 100}
-              onPress={() => {
-                // Handle Action Button press
-              }}
-              icon={
-                <Image
-                  source={require('../../assets/Images/BackArrow.png')} // Replace with your image path
-                  style={{
-                    transform: [{rotate: '-90deg'}],
-                    marginBottom: 20,
-                    height: 25,
-                    width: 25,
-                    marginRight: 15,
-                  }}
-                />
-              }
-            /> */}
+            {!isArrowDown && (
+              <ActionButton
+                buttonColor="white"
+                offsetY={(WINDOWHEIGHT * 39) / 100}
+                onPress={() => {
+                  // Handle Action Button press
+                }}
+                icon={
+                  <Image
+                    source={require('../../assets/Images/BackArrow.png')} // Replace with your image path
+                    style={{
+                      transform: [{rotate: '-90deg'}],
+                      marginBottom: 20,
+                      height: 25,
+                      width: 25,
+                      marginRight: 15,
+                    }}
+                  />
+                }
+              />
+            )}
 
             {/* Display added workflows */}
             <View
@@ -1197,8 +1231,14 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: 'black',
+    // width: 160,
   }),
-  addworkflowView: {marginTop: 1},
+  addworkflowView: {
+    marginTop: 1,
+    width: (WINDOWWIDTH * 50) / 100,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   subView: {flexDirection: 'row', justifyContent: 'space-between', padding: 5},
   mainView: {flex: 1, backgroundColor: Colors.white},
 });

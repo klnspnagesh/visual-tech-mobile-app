@@ -23,6 +23,7 @@ import {
   FontsValues,
   FontsFamily,
   increaseFontSize,
+  increaseIconSize,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import Loader from '../../utils/Loader';
@@ -196,15 +197,15 @@ const Mediacenter = ({route, navigation}) => {
   return (
     <View style={MediacenterStyles.mainView}>
       <Header
-        IconWidth={IconSizes.SMALL}
-        IconHeight={IconSizes.SMALL}
+        IconWidth={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
+        IconHeight={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
         headerText={Strings.FILEROOM}
         headerStyle={CommunicationsStyles.headerStyle}
         textColor={Colors.shadow}
         textSize={increaseFontSize(FontsValues.SEMILARGE, fontSize)}
         navigation={navigation}
       />
-      <View style={MediacenterStyles.subView} />
+      {/* <View style={MediacenterStyles.subView} /> */}
       {/* {!loading ? ( */}
       <ScrollView>
         <Collapse

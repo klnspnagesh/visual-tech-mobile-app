@@ -52,7 +52,7 @@ const MediacenterStyles = StyleSheet.create({
   icon: {marginTop: 2, marginLeft: 4},
   collapseView: {marginTop: 5},
   mainView: {flex: 1, backgroundColor: Colors.INWHITE},
-  subView: {marginTop: 8, padding: 5},
+  subView: {marginTop: 8, padding: 5, backgroundColor: 'red'},
   innerView: {marginTop: 8},
   secondView: {marginTop: 12},
 });

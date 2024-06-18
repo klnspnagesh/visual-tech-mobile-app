@@ -3,7 +3,7 @@ import {notesTagsTypes} from '../../utils/constants';
 import db from '../SqliteMainDb';
 import {insertTransactionFun} from './CommonTransaction';
 
-export const insertnotestoDb = async item => {
+export const insertnotestoDb = async (item, identifier, customerId) => {
   const network = await InternetConnectionCheck();
 
   const insertionPromises = item.map(it => {
@@ -11,15 +11,16 @@ export const insertnotestoDb = async item => {
       try {
         db.transaction(tx => {
           tx.executeSql(
-            'INSERT INTO note(note_id,work_order_id,type,notes,title,reference_type,reference_id,transaction_id,uuid_id) VALUES (?,?,?,?,?,?,?,?,?)',
+            'INSERT INTO note(note_id,work_order_id,type,notes,title,reference_type,reference_id,created_date,transaction_id,uuid_id) VALUES (?,?,?,?,?,?,?,?,?,?)',
             [
               it.id,
               it.workorder_id,
               it.type,
               it.notes,
               it.title,
-              it.reference_type,
-              it.reference_id,
+              identifier ? 10 : it.reference_type,
+              identifier ? customerId : it.reference_id,
+              it.created_date,
               it.transaction_id,
               '',
             ],

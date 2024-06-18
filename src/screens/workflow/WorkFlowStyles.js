@@ -276,7 +276,7 @@ export const WorkFlowStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.3,
     paddingHorizontal: 10,
-    marginTop: 6,
+    marginTop: 8,
   }),
   workflowDateView: {
     fontSize: 14,
@@ -305,16 +305,26 @@ export const WorkFlowStyles = StyleSheet.create({
   customtxtinptView: {marginLeft: 2},
   customTextInput: {
     height: 30,
-    width: (WINDOWWIDTH * 21) / 100,
+    width: (WINDOWWIDTH * 16) / 100,
+    borderWidth: 1,
+    borderColor: Colors.bgColor,
+    borderRadius: 8,
+    marginLeft: 3,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+  },
+  customTextInputsec: {
+    height: 30,
+    width: (WINDOWWIDTH * 23) / 100,
     borderWidth: 1,
     borderColor: Colors.bgColor,
     borderRadius: 8,
     marginLeft: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
-  customTextInputsec: {
+  customTextInputsecsound: {
     height: 30,
-    width: (WINDOWWIDTH * 23) / 100,
+    paddingHorizontal: 5,
+    // width: (WINDOWWIDTH * 40) / 100,
     borderWidth: 1,
     borderColor: Colors.bgColor,
     borderRadius: 8,
@@ -353,10 +363,11 @@ export const WorkFlowStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    height: 20,
-    width: 20,
+    height: 24,
+    width: 22,
     borderWidth: 1,
     marginTop: 8,
+    // marginVertical: 5,
   },
   stepcheckmarkView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -630,6 +641,8 @@ export const WorkFlowStyles = StyleSheet.create({
     backgroundColor: Colors.bgColor,
     borderRadius: 4,
     width:
-      orientation === Varaitions.LANDSCAPE ? 400 : SearchDimensions.WIDTHAUTO,
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWWIDTH * 70) / 100
+        : SearchDimensions.WIDTHAUTO,
   }),
 });

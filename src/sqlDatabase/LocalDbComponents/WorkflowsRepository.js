@@ -1,7 +1,16 @@
 import {Alert} from 'react-native';
-import {equipement_type, notesTagsTypes} from '../../utils/constants';
+import {
+  ACCEPT,
+  APIMETHODS,
+  CONTENT_TYPE,
+  TOKEN,
+  equipement_type,
+  notesTagsTypes,
+} from '../../utils/constants';
 import db from '../SqliteMainDb';
 import {workflowUpDateStep} from '../../services/WorkFlowService';
+import RNFetchBlob from 'rn-fetch-blob';
+import {getUserFromStorageAsync} from '../../services/LocalStorage';
 
 export const countByServiceOrderId = async id => {
   try {
@@ -146,7 +155,7 @@ export const addNoteByIdsInLocal = async res => {
     try {
       db.transaction(async txnotes => {
         txnotes.executeSql(
-          'INSERT INTO note(note_id,work_order_id,type,notes,title,reference_type,reference_id,transaction_id,uuid_id) VALUES (?,?,?,?,?,?,?,?,?)',
+          'INSERT INTO note(note_id,work_order_id,type,notes,title,reference_type,reference_id,created_date,transaction_id,uuid_id) VALUES (?,?,?,?,?,?,?,?,?,?)',
 
           [
             res?.id,
@@ -156,6 +165,7 @@ export const addNoteByIdsInLocal = async res => {
             res?.title,
             res?.reference_type,
             res?.reference_id,
+            res?.date_created,
             '',
             '',
           ],
@@ -284,7 +294,7 @@ export const getWorkOrderStepsBasedOnWorkflowId2 =
   };
 
 export const updateStepComplete = async (work_order_step_id, flag) => {
-  !flag && (await workflowUpDateStep(0, work_order_step_id));
+  await workflowUpDateStep(0, work_order_step_id, flag ? 0 : 1);
 
   return new Promise((resolve, reject) => {
     db.transaction(
@@ -452,9 +462,44 @@ export const getRequiredNonCompletedWorkflowSteps = (
   });
 };
 
+export const updateWorkflowNote = async (workOrderId, woWorkflowId, note) => {
+  try {
+    const token = await getUserFromStorageAsync(TOKEN);
+    const requestBody = {
+      workOrderId: workOrderId,
+      woWorkflowId: woWorkflowId,
+      note: note,
+    };
+    const res = await RNFetchBlob.config({trusty: true})
+      .fetch(
+        APIMETHODS.POST,
+        'https://dev-api.9packsoftware.com/workorder_workflow/upDateWorkflowNote',
+        {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${token}`,
+        },
+        JSON.stringify(requestBody),
+      )
+
+      .then(resp => {
+        resp.json();
+      })
+      .catch(err => {
+        console.error('Error in fetch:', err);
+        throw err;
+      });
+
+    return res;
+  } catch (error) {
+    console.error('Error in updateWorkflowNote:', error);
+    throw error;
+  }
+};
 export function editNotesByWorkOrderWorkflowIdAtWorkflowLevel(
   workOrderWorkflowId,
   newNotes,
+  sono,
 ) {
   return new Promise((resolve, reject) => {
     db.transaction(
@@ -476,6 +521,7 @@ export function editNotesByWorkOrderWorkflowIdAtWorkflowLevel(
     );
   });
 }
+
 export const insertAttachmentIfNeeded = async attachment => {
   return new Promise((resolve, reject) => {
     db.transaction(
@@ -494,23 +540,23 @@ export const insertAttachmentIfNeeded = async attachment => {
             )
           `,
           [
-            attachment.work_order_id,
-            attachment.file_path,
-            attachment.original_file_path,
-            attachment.file_type,
-            attachment.filename,
-            attachment.file_type,
-            attachment.created_by,
-            attachment.modified_by,
-            attachment.created_date,
-            attachment.modified_date,
-            attachment.reference_type,
-            attachment.reference_id,
-            attachment.uuid,
-            attachment.work_order_id,
-            attachment.reference_id,
-            attachment.reference_type,
-            attachment.filename,
+            attachment?.work_order_id,
+            attachment?.file_path,
+            attachment?.original_file_path,
+            attachment?.file_type,
+            attachment?.filename,
+            attachment?.file_type,
+            attachment?.created_by,
+            attachment?.modified_by,
+            attachment?.created_date,
+            attachment?.modified_date,
+            attachment?.reference_type,
+            attachment?.reference_id,
+            attachment?.uuid,
+            attachment?.work_order_id,
+            attachment?.reference_id,
+            attachment?.reference_type,
+            attachment?.filename,
           ],
           (_, resultSetInsert) => {
             if (resultSetInsert.rowsAffected > 0) {

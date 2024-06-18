@@ -11,22 +11,9 @@ const WoListAttachments = ({data}) => {
   const {fontSize, iconSize} = useFontSize();
 
   const showPdfFun = async data => {
-    //Commented Code Required
-    // if (data.file_path.includes('.pdf')) {
-    //   // SubNavigation({
-    //   //   to: PDFVIEW,
-    //   //   params: {
-    //   //     uri: data?.thumbnail,
-    //   //     file_path: data?.file_path,
-    //   //     attachment_name: data?.attachment_name,
-    //   //   },
-    //   //   navigation: navigation,
-    //   // });
-    // } else {
-    FileViewer.open(data.file_path)
+    FileViewer.open(data.original_file_path)
       .then(() => {})
       .catch(error => {});
-    // }
   };
   return (
     <View>
@@ -36,7 +23,7 @@ const WoListAttachments = ({data}) => {
             {data?.file_type?.includes(PICK_MEDIA.PDF) && (
               <TouchableOpacity key={data.ID} onPress={() => showPdfFun(data)}>
                 <Image
-                  source={require('../../../assets/Images/pdfIcon.png')}
+                  source={require('../../../assets/Images/pdfimg.jpg')}
                   style={styles.pdfwordIcon(iconSize)}
                 />
               </TouchableOpacity>
@@ -114,8 +101,8 @@ const styles = StyleSheet.create({
   mainView: {flexDirection: FlexProps.DIRECTIONROW},
   pdfwordIcon: iconSize => ({
     marginLeft: 3,
-    height: increaseIconSize(IconSizes.SIZE45, iconSize),
-    width: increaseIconSize(IconSizes.SIZE45, iconSize),
+    height: increaseIconSize(IconSizes.SIZE48, iconSize),
+    width: increaseIconSize(IconSizes.SIZE48, iconSize),
   }),
   excelandText: iconSize => ({
     height: increaseIconSize(IconSizes.SIZE45, iconSize),

@@ -31,7 +31,7 @@ import {WINDOWWIDTH} from '../../../utils/constants';
 import {postTagsAsync} from '../../../services/TagService';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import {useFontSize} from '../../../components/FontSizeContext';
-const FilterMain = '../../../assets/Images/FilterIcon.png';
+const FilterMain = '../../../assets/Images/Calender.png';
 const BackArrow = '../../../assets/Images/BackArrow.png';
 
 const TagSearch = ({navigation, route}) => {
