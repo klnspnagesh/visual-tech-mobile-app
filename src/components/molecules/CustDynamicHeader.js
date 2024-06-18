@@ -66,7 +66,9 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   };
   React.useEffect(() => {
     custData();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
   return (
     <SafeAreaView>
       <View>

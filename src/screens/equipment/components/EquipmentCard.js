@@ -26,6 +26,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
     ? route?.params?.params?.route
     : route?.params;
   const eqItem = CommonEquipObj(item);
+  console.log(eqItem, 'eqItemeqItem');
   const navigation = useNavigation();
   const [tagViewExpanded, settagViewExpanded] = React.useState(false);
   const [tagsArr, setTagsArr] = React.useState([]);

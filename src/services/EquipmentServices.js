@@ -5,7 +5,6 @@ import {
   BEARER_VALUE,
   CONTENT_TYPE,
   DEV_NINEPACK_URL,
-  EQUIPADDFIELDS_API,
   TOKEN,
   equipement_type,
   manufacture_type,
@@ -17,6 +16,9 @@ import {
   updateEquipment,
 } from '../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import db from '../sqlDatabase/SqliteMainDb';
+import { UpdateTransactionIdInUUID, UpdateTransactionInUUID, addTransactionInUUID } from './UuidDemo2';
+import { UpdateTransactionFun, getTransactionIdFun, insertTransactionFun } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
+
 
 export const addEquipmentFun = async (
   technician,
@@ -25,123 +27,159 @@ export const addEquipmentFun = async (
   inpObj,
 ) => {
   try {
+    addTransactionInUUID(inpObj);
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     let res = {};
+
+    const token = await getUserFromStorageAsync(TOKEN);
+    let onlineInpObj = {...inpObj};
+    const {equipmentAdditionalFields, ...rest} = onlineInpObj;
+
+    const additionalFieldsObj = inpObj?.equipmentAdditionalField?.reduce(
+      (acc, field) => {
+        acc[`extra_field_${field?.field_id}`] = field?.value || '';
+        return acc;
+      },
+      {},
+    );
+
+    const updatedRest = {...rest, ...additionalFieldsObj};
+    const obj  = {
+      device_local_db_id: 2, //client side transaction id
+      device_id: 12,
+      action: 'post',
+      uuid: updatedRest?.uuid_id,
+      data:updatedRest,
+    };
+
+
+    await insertTransactionFun(
+      'equipment',
+      'add',
+      0, // Zero
+      false,
+      obj.uuid, // Client-UUID
+      JSON.stringify(obj),
+    );
+
+    // Fetch TransactionId from DB
+    const transId = await getTransactionIdFun(obj.uuid);
+
     if (isConnected) {
-      // } else {
-      const token = await getUserFromStorageAsync(TOKEN);
-      let onlineInpObj = {...inpObj};
-      const {equipmentAdditionalField, ...rest} = onlineInpObj;
-
-      const additionalFieldsObj = inpObj?.equipmentAdditionalField?.reduce(
-        (acc, field) => {
-          acc[`extra_field_${field?.field_id}`] = field?.value || '';
-          return acc;
-        },
-        {},
-      );
-
-      const updatedRest = {...rest, ...additionalFieldsObj};
-
       res = await RNFetchBlob.config({
         trusty: true,
       })
         .fetch(
           APIMETHODS.POST,
           DEV_NINEPACK_URL +
-            `/equipment/add/${technician}/${workorder}/${workOrderWorkflowid}`,
+            `/equipment/trans/add/${technician}/${workorder}/${workOrderWorkflowid}`,
           {
             'Content-Type': CONTENT_TYPE,
             Accept: ACCEPT,
             Authorization: `${BEARER_VALUE} ${token}`,
           },
 
-          JSON.stringify(updatedRest),
+          JSON.stringify(obj),
         )
         .then(resp => resp.json())
-        .then(resJson => {
+        .then(async (resJson) => {
+          const isSuccess = resJson != null && resJson?.success;
+
+          if (isSuccess){
+            // Update Transaction if Success
+            await UpdateTransactionFun(
+              resJson.data != null ? true : false,
+              (resJson.data != null && resJson.data?.equipmentResponse?.equipment_id != null ? Number(resJson.data?.equipmentResponse?.equipment_id) : 0), // zero
+              transId[0].transaction_id, // Client-TransactionId
+            );
+
+            // Update Server UUID details based on Client UUID
+            await UpdateTransactionInUUID(
+              resJson?.data,
+              transId[0].transaction_id, // Client-TransactionId
+              obj.uuid,
+              );
+          } else {
+            // TODO : Ideally we should Update Transactions table for failure case also with error msg
+          }
           return resJson;
         })
-        .catch(_err => {});
-    }
+        .catch(_err => {
+          console.log(_err, 'resJson_err');
+        });
+    } else {
 
-    // return res;
+      // Update Client TransactionId based on Client UUID
+      await UpdateTransactionIdInUUID(
+        transId[0].transaction_id, // Client-TransactionId
+        obj.uuid,
+        );
+    }
     const getEquipType = key => {
       return equipement_type.find(item => item.equipment_type_id === key);
     };
-
     const getManufType = key => {
       return manufacture_type.find(item => item.manufacturer_id === key);
     };
-    return new Promise((resolve, reject) => {
-      let maxNoteId = 0;
-      //getmax Id
-      db.transaction(tx => {
-        tx.executeSql(
-          'SELECT MAX(equipment_id) AS maxId FROM equipment',
-          [],
-          async (_tx, result) => {
-            maxNoteId =
-              inpObj?.equipment_id === 0
-                ? result.rows.item(0).maxId + 1
-                : inpObj.equipment_id;
 
-            const offlineinpObj = {
-              equipment_id: res?.data?.equipment_id
-                ? Number(res?.data?.equipment_id)
-                : maxNoteId,
-              customer_id: res?.data?.customer_id || inpObj.customer_id,
-              equipment_type:
-                res?.data?.equipment_type || inpObj.equipment_type,
-              location: res?.data?.location || inpObj.location,
-              manufacturer_id:
-                res?.data?.manufacturer_id || inpObj.manufacturer_id,
-              model_number: res?.data?.model_number || inpObj.model_number,
-              note: inpObj.note,
-              sequence_id: res?.data?.sequence_id || inpObj.sequence_id,
-              serial_number: res?.data?.serial_number || inpObj.serial_number,
-              installed_date:
-                res?.data?.installed_date || inpObj.installed_date,
-              warranty_date: res?.data?.warranty_date || inpObj.warranty_date,
-              active: res?.data?.active || inpObj.active,
-              unit_reference:
-                res?.data?.unit_reference || inpObj.unit_reference,
-              equip_name: getEquipType(inpObj?.equipment_type)?.equipment_code,
-              manufacture: getManufType(inpObj?.manufacturer_id)
-                ?.manufacturer_code,
-              equipmentAdditionalField: inpObj?.equipmentAdditionalField,
-            };
-            if (inpObj?.equipment_id === 0) {
-              const resp = await insertEquipment(
-                offlineinpObj,
-                technician,
-                workorder,
-                workOrderWorkflowid,
-              );
+    const { equipmentResponse } = res?.data || {};
+    const {
+      uuid_id,
+      customer_id,
+      equipment_type,
+      location,
+      manufacturer_id,
+      model_number,
+      note,
+      sequence_id,
+      serial_number,
+      installed_date,
+      warranty_date,
+      active,
+      unit_reference,
+      equipmentAdditionalField,
+    } = inpObj || {};
 
-              resolve(resp);
-            } else {
-              const resp = await updateEquipment(
-                offlineinpObj,
-                technician,
-                workorder,
-                workOrderWorkflowid,
-              );
+    const offlineinpObj = {
+      equipment_id: equipmentResponse?.equipment_id ? Number(equipmentResponse.equipment_id) : uuid_id,
+      customer_id: equipmentResponse?.customer_id || customer_id,
+      equipment_type: equipmentResponse?.equipment_type || equipment_type,
+      location: equipmentResponse?.location || location,
+      manufacturer_id: equipmentResponse?.manufacturer_id || manufacturer_id,
+      model_number: equipmentResponse?.model_number || model_number,
+      note,
+      sequence_id: equipmentResponse?.sequence_id || sequence_id,
+      serial_number: equipmentResponse?.serial_number || serial_number,
+      installed_date: equipmentResponse?.installed_date || installed_date,
+      warranty_date: equipmentResponse?.warranty_date || warranty_date,
+      active: equipmentResponse?.active || active,
+      unit_reference: equipmentResponse?.unit_reference || unit_reference,
+      equip_name: getEquipType(equipment_type)?.equipment_code,
+      manufacture: getManufType(manufacturer_id)?.manufacturer_code,
+      equipmentAdditionalField,
+    };
 
-              resolve(resp);
-            }
-            // Resolve with the result
-          },
-          error => {
-            reject(error); // Reject if there's an error in the SQL execution
-          },
-        );
-      });
-    });
-    // }
-  } catch (error) {
-    throw error;
-  }
+    if (inpObj?.equipment_id === 0 ) {
+      const resp = await insertEquipment(
+        offlineinpObj,
+        technician,
+        workorder,
+        workOrderWorkflowid,
+      );
+      return resp;
+    } else {
+      const resp = await updateEquipment(
+        offlineinpObj,
+        technician,
+        workorder,
+        workOrderWorkflowid,
+      );
+      return resp;
+    }
+    // Resolve with the result
+} catch (error) {
+  throw error;
+}
 };
 
 // export const addEquipmentFun = async (
@@ -188,10 +226,10 @@ export const equipAdditionalFieldFun = async () => {
               sponsorArray.push(result.rows.item(i));
             }
             let AdditionalFields = sponsorArray[0]?.equipment_extra_mapping;
-            let equipmentAdditionalField = [];
+            let n = [];
             const dataArray = JSON.parse(AdditionalFields);
             dataArray.forEach(field => {
-              equipmentAdditionalField.push({
+              n.push({
                 field_id: field.field_id,
                 control_type: field.control_type,
                 name: field.name,
@@ -200,8 +238,7 @@ export const equipAdditionalFieldFun = async () => {
                 order: field.order,
               });
             });
-
-            resolve(equipmentAdditionalField);
+            resolve(n);
           },
           error => {
             reject(error);
@@ -291,3 +328,6 @@ export const equipAdditionalFieldFun = async () => {
 //     throw error;
 //   }
 // };
+
+
+

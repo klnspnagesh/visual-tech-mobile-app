@@ -79,6 +79,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const [cidNo, setCIdNo] = React.useState(null);
   const [dynamicFieldErrors, setDynamicFieldErrors] = React.useState({});
   const [contData, setContData] = useState([]);
+  const [customerAllContactsList, setcustomerAllContactsList] = React.useState('');
+  const [editContactModal, setEditContactModal] = React.useState(false);
   const [contactObj, setContactObj] = React.useState({});
   const ContextData = WorkOrderUseContext();
   const [inputHeights, setInputHeights] = React.useState(
@@ -613,6 +615,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     };
     fetchData();
   }, []);
+
+  const setNewContact = item => {
+    setcustomerAllContactsList(contactList => [item, ...contactList]);
+  };
 
   return (
     <SafeAreaView>
@@ -1201,83 +1207,85 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                             </View>
                           </View>
 
-                          <View style={CreateWoUiStyles.marginView}>
-                            {customerContact ? (
-                              <View style={CreateWoUiStyles.custContact}>
-                                <View
-                                  style={
-                                    CreateWoUiStyles.custContactBorderView
-                                  }>
-                                  <View>
-                                    <View style={CreateWoUiStyles.contactRow}>
-                                      <View style={CreateWoUiStyles.rowView}>
-                                        <TouchableOpacity
-                                          onPress={() =>
-                                            contactModalOpen(customerContact)
-                                          }>
+                            <View style={CreateWoUiStyles.marginView}>
+                              {customerContact ? (
+                                <View style={CreateWoUiStyles.custContact}>
+                                  <View
+                                    style={
+                                      CreateWoUiStyles.custContactBorderView
+                                    }>
+                                    <View>
+                                      <View style={CreateWoUiStyles.contactRow}>
+                                        <View style={CreateWoUiStyles.rowView}>
+                                          <TouchableOpacity
+                                            onPress={() =>{                                              // contactModalOpen(customerContact)
+                                              contactModalOpen(customerContact);
+                                              setNewContact(customerContact);
+                                               setEditContactModal(!editContactModal);
+                                            }}>
+                                            <View
+                                              style={CreateWoUiStyles.iconImg}>
+                                              <Image
+                                                source={require('../../../../assets/Images/ChatUser.png')}
+                                                style={WoDetailsStyles.contactUserImg(
+                                                  iconSize,
+                                                )}
+                                              />
+                                            </View>
+                                          </TouchableOpacity>
                                           <View
-                                            style={CreateWoUiStyles.iconImg}>
-                                            <Image
-                                              source={require('../../../../assets/Images/ChatUser.png')}
-                                              style={WoDetailsStyles.contactUserImg(
-                                                iconSize,
-                                              )}
-                                            />
+                                            style={
+                                              CreateWoUiStyles.customerNameView
+                                            }>
+                                            <Text
+                                              style={CreateWoUiStyles.headingTextNAME(
+                                                fontSize,
+                                              )}>
+                                              {customerContact?.name}
+                                            </Text>
+                                            <Text
+                                              style={CreateWoUiStyles.headingPhoneText(
+                                                fontSize,
+                                              )}>
+                                              {customerContact?.telephone}
+                                            </Text>
+                                            <Text
+                                              style={CreateWoUiStyles.headingEmailText(
+                                                fontSize,
+                                              )}>
+                                              {customerContact?.email}
+                                            </Text>
                                           </View>
-                                        </TouchableOpacity>
+                                        </View>
                                         <View
                                           style={
-                                            CreateWoUiStyles.customerNameView
+                                            CreateWoUiStyles.mainContactView
                                           }>
-                                          <Text
-                                            style={CreateWoUiStyles.headingTextNAME(
-                                              fontSize,
-                                            )}>
-                                            {customerContact?.name}
-                                          </Text>
-                                          <Text
-                                            style={CreateWoUiStyles.headingPhoneText(
-                                              fontSize,
-                                            )}>
-                                            {customerContact?.telephone}
-                                          </Text>
-                                          <Text
-                                            style={CreateWoUiStyles.headingEmailText(
-                                              fontSize,
-                                            )}>
-                                            {customerContact?.email}
-                                          </Text>
+                                          <Image
+                                            resizeMode="contain"
+                                            source={require('../../../../assets/Images/Callimg.png')}
+                                            style={CreateWoUiStyles.callImg(
+                                              iconSize,
+                                            )}
+                                          />
+                                          <Image
+                                            resizeMode="contain"
+                                            source={require('../../../../assets/Images/Chatbubbleimg.png')}
+                                            style={CreateWoUiStyles.chatIcon(
+                                              iconSize,
+                                            )}
+                                          />
                                         </View>
-                                      </View>
-                                      <View
-                                        style={
-                                          CreateWoUiStyles.mainContactView
-                                        }>
-                                        <Image
-                                          resizeMode="contain"
-                                          source={require('../../../../assets/Images/Callimg.png')}
-                                          style={CreateWoUiStyles.callImg(
-                                            iconSize,
-                                          )}
-                                        />
-                                        <Image
-                                          resizeMode="contain"
-                                          source={require('../../../../assets/Images/Chatbubbleimg.png')}
-                                          style={CreateWoUiStyles.chatIcon(
-                                            iconSize,
-                                          )}
-                                        />
                                       </View>
                                     </View>
                                   </View>
                                 </View>
-                              </View>
-                            ) : (
-                              ''
-                            )}
+                              ) : (
+                                ''
+                              )}
+                            </View>
                           </View>
-                        </View>
-                      )}
+                        )}
 
                       <TouchableOpacity
                         onPress={() =>
@@ -1406,11 +1414,16 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         />
 
         <CreateContactModal
-          handleModalContact={() => setCreateContactModal(false)}
-          handleModal={createContactModal}
+           handleModalContact={() => {
+            setCreateContactModal(false);
+            setEditContactModal(false);
+          }}
+          handleModal={createContactModal || editContactModal}
           cidNo={cidNo}
           contactObj={contactObj}
           setNewContact={setcustomerContact}
+          editContactModal={editContactModal}
+          editData={contactObj}
         />
       </View>
     </SafeAreaView>

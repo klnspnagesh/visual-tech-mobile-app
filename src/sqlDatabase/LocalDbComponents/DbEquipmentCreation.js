@@ -1,5 +1,6 @@
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import { UpdateTransactionInUUID } from '../../services/UuidDemo2';
 import Strings from '../../utils/Strings';
 import db from '../SqliteMainDb';
 import {insertTransactionFun} from './CommonTransaction';
@@ -24,6 +25,7 @@ export const insertWorkorderEquipment = async (dataObj, workorder) => {
           0,
         ],
         async (_tx, results) => {
+
           if (results.rowsAffected > 0) {
             const wequipmentdata = {
               equipment_id: dataObj?.equipment_id,
@@ -34,14 +36,14 @@ export const insertWorkorderEquipment = async (dataObj, workorder) => {
               created_by: userId,
               modified_by: 0,
             };
-            await insertTransactionFun(
-              'work_order_equipment',
-              'add',
-              wequipmentdata.equipment_id,
-              network ? true : false,
-              wequipmentdata.equipment_id,
-              JSON.stringify(wequipmentdata),
-            );
+            // await insertTransactionFun(
+            //   'work_order_equipment',
+            //   'add',
+            //   wequipmentdata.equipment_id,
+            //   network ? true : false,
+            //   wequipmentdata.equipment_id,
+            //   JSON.stringify(wequipmentdata),
+            // );
           }
         },
         (_err, error) => console.error('Error inserting data: ', error.message),
@@ -59,7 +61,6 @@ export const updateWorkFlowEquipment = async (
   workOrder,
 ) => {
   const network = await InternetConnectionCheck();
-
   try {
     await new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -67,16 +68,6 @@ export const updateWorkFlowEquipment = async (
           'UPDATE work_order_workflow SET equipment_id=? WHERE work_order_workflow_id=? AND work_order_id=?',
           [equipmentId, woWorkflowId, workOrder],
           async (_, results) => {
-            if (results.rowsAffected > 0) {
-              await insertTransactionFun(
-                'work_order_workflow',
-                'update',
-                woWorkflowId,
-                network ? true : false,
-                woWorkflowId,
-                JSON.stringify(''),
-              );
-            }
             resolve(); // Resolve the Promise when the transaction is successful
           },
           (_, error) => {
@@ -100,8 +91,6 @@ export const insertEquipment = async (
 ) => {
   const network = await InternetConnectionCheck();
   const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);
-  // await Promise.all(
-  // item.map(async it => {
   try {
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -217,16 +206,7 @@ export const insertEquipment = async (
                     data: tes.rows.item(tes.rows.length - 1),
                     success: true,
                   };
-                  if (results.rowsAffected > 0) {
-                    await insertTransactionFun(
-                      'equipment',
-                      'add',
-                      item.equipment_id,
-                      network ? true : false,
-                      item.equipment_id,
-                      JSON.stringify(item),
-                    );
-                  }
+
                   await insertWorkorderEquipment(item, workorder);
                   if (workOrderWorkflowid > 0) {
                     await updateWorkFlowEquipment(
@@ -235,6 +215,10 @@ export const insertEquipment = async (
                       workorder,
                     );
                   }
+
+                  // TO DO: Update UUID Table with server UUID info, based on Client-UUID
+
+                  UpdateTransactionInUUID(JSON.stringify(item));
                   resolve(dataObj);
                 },
               );

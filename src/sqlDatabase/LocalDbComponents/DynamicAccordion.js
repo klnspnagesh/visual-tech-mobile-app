@@ -37,7 +37,9 @@ import WorkFlowStepChoiceTables from './TansactionLogTables/WorkFlowStepChoiceTa
 import SponsorTables from './TansactionLogTables/SponsorTables';
 import WorkflowStepTables from './TansactionLogTables/WorkflowStepTables';
 import ContactTables from './TansactionLogTables/ContactTables';
+import work_order_equipmentTable from './TansactionLogTables/work_order_equipmentTable';
 import {useFontSize} from '../../components/FontSizeContext';
+import UuidTable from './TansactionLogTables/UuidTable';
 
 const DynamicAccordion = ({allTablesData}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -120,6 +122,18 @@ const DynamicAccordion = ({allTablesData}) => {
       title: 'Contact',
       component: ContactTables,
       content: allTablesData.Contact,
+    },
+    {
+      id: 15,
+      title: 'WorkOrder Equipment',
+      component: work_order_equipmentTable,
+      content: allTablesData.Work_order_equipment,
+    },
+    {
+      id: 16,
+      title: 'UUID',
+      component: UuidTable,
+      content: allTablesData.UUID,
     },
   ];
 

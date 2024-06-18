@@ -416,7 +416,7 @@ const Notes = ({route, navigation}) => {
         />
         {/* ) : (
           // Display Loader when WoData is null
- 
+
           <View style={NotesStyles.loaderView}>
             <Loader />
           </View>

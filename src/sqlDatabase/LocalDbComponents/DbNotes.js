@@ -1,5 +1,5 @@
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
-import {notesTagsTypes} from '../../utils/constants';
+
 import db from '../SqliteMainDb';
 import {insertTransactionFun} from './CommonTransaction';
 
@@ -22,7 +22,7 @@ export const insertnotestoDb = async (item, identifier, customerId) => {
               identifier ? customerId : it.reference_id,
               it.created_date,
               it.transaction_id,
-              '',
+              it.uuid_id,
             ],
             async (txinsert, results) => {
               if (results.rowsAffected > 0) {

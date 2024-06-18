@@ -1,9 +1,9 @@
-import React from 'react';
+import React, { useEffect ,useState} from 'react';
 import {BackHandler, View} from 'react-native';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
 import CreateEQHeader from './CreateEQHeader';
 import EquipementUI from './EquipementUI';
-import {addEquipmentFun} from '../../services/EquipmentServices';
+import {addEquipmentFun, handleEqpDataDbApi, handleEqpDataDbSave, saveEquipment, saveEquipmentData} from '../../services/EquipmentServices';
 import {
   ADD_EQUIPMENT,
   CREATE_EQUIPMENT,
@@ -16,6 +16,9 @@ import {
 import EquipmentCannotBeSavedModal from './modals/EquipmentCannotBeSavedModal';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
+import { Uuid } from '../../services/Uuid';
+import { addTransactionInUUID, insertUUIDTransactionFunc } from '../../services/UuidDemo2';
+import { insertEquipment } from '../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 
 const CreateEquipment = ({route, navigation}) => {
   const [equipObj, setEquipObj] = React.useState({});
@@ -23,6 +26,10 @@ const CreateEquipment = ({route, navigation}) => {
   const [isVisible, setVisible] = React.useState(false);
   const [emptyRequiredFields, setEmptyRequiredFields] = React.useState([]);
   const [spinnerSave, setSpinnerSave] = React.useState(false);
+  const uuid = Uuid();
+ 
+
+
 
   React.useEffect(() => {
     const backHandler = BackHandler.addEventListener(
@@ -71,24 +78,31 @@ const CreateEquipment = ({route, navigation}) => {
     const {sono, work_order_workflow_id} = route?.params;
     let inpObj = {...equipObj};
     if (route?.params?.type === 'Add') {
-      inpObj = {...equipObj, equipment_id: 0};
+      inpObj = {...equipObj, equipment_id: 0,uuid_id:uuid};
     } else {
       inpObj = {...equipObj, equipment_id: equipObj?.equipment_id};
     }
     createEquipFun(inpObj, user, sono, work_order_workflow_id);
+
   };
+
+
 
   const createEquipFun = React.useCallback(
     async (inpObj, user, sono, work_order_workflow_id) => {
       const isValidationPassed = validateNotNull(inpObj, equipRequiredFields);
-      if (isValidationPassed) {
+      if (!isValidationPassed) {
+        setSpinnerSave(false);
+        return;
+      }
+
+        // addTransactionInUUID(inpObj);
         const resOfAddEquip = await addEquipmentFun(
           user,
           sono,
           work_order_workflow_id,
           inpObj,
         );
-
         if (resOfAddEquip.success) {
           // route?.params?.screenName !== 'workflows' &&
           //   route?.params?.refreshnewEquipment(resOfAddEquip);
@@ -118,9 +132,6 @@ const CreateEquipment = ({route, navigation}) => {
           });
           setSpinnerSave(false);
         }
-      } else {
-        setSpinnerSave(false);
-      }
     },
     [navigation, route, validateNotNull],
   );

@@ -108,7 +108,7 @@ const EquipmentInfo = ({route, navigation}) => {
 
   const getAdditionalFieldsFun = React.useCallback(async () => {
     const res = await equipAdditionalFieldFun();
-
+    console.log(equipement_type, 'beforeforEach', manufacture_type);
     if (Object.keys(data).length > 0) {
       res.forEach(field => {
         const fieldNumber = field.field_id;
@@ -117,7 +117,7 @@ const EquipmentInfo = ({route, navigation}) => {
           field.value = data[key];
         }
       });
-
+      console.log(res, 'afterforEach');
       const filteredRes = res.filter(item => item.name.length > 0);
       setAdditionalFields(filteredRes);
     } else {
@@ -385,7 +385,7 @@ const EquipmentInfo = ({route, navigation}) => {
                 </Text>
               </View>
             </TouchableOpacity>
-
+            {console.log(additionalFields, 'adsfasdfsd')}
             <FlatList
               data={additionalFields}
               initialNumToRender={additionalFields.length}

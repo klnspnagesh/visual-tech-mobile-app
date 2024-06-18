@@ -74,6 +74,7 @@ const CustInfo = ({route, navigation, data}) => {
   const [customerAdditionalFields, setcustomerAdditionalFields] =
     React.useState([]);
   const [createContactModal, setCreateContactModal] = React.useState(false);
+  const [editContactModal, setEditContactModal] = React.useState(false);
   const [customerAllContactsList, setcustomerAllContactsList] =
     React.useState('');
   const [serviceId, setServiceId] = React.useState('');
@@ -87,6 +88,7 @@ const CustInfo = ({route, navigation, data}) => {
     useState(false);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
+  const [editData,setEditData] = useState();
 
   const handleCustomerSelectedNoteId = noteId => {
     setSelectedNoteId2(noteId);
@@ -117,45 +119,6 @@ const CustInfo = ({route, navigation, data}) => {
         break;
     }
   };
-
-  const handleinstantNotePush = (instantnote, isEdited, isCustomerNotes) => {
-    if (isEdited) {
-      setSelectedNoteId2(instantnote?.data?.id);
-      const updatedNoteList = customerNotesData.map(note => {
-        if (note.note_id === instantnote?.data?.id) {
-          return {...note, notes: instantnote?.data?.notes}; // Replace the old note with the edited instantNote
-        } else {
-          return note; // Keep the note unchanged
-        }
-      });
-      setCustomerNotesData(updatedNoteList);
-    } else {
-      setSelectedNoteId2(instantnote?.data?.note_id);
-      setCustomerNotesData(prevNotes => [
-        ...prevNotes,
-        mapSourceToTarget(instantnote),
-      ]);
-    }
-  };
-
-  function mapSourceToTarget(sourceObj) {
-    const targetObj = {
-      work_order_id: sourceObj.data.work_order_id,
-      reference_id: sourceObj.data.reference_id,
-      reference_type: sourceObj.data.reference_type,
-      uuid_id: sourceObj.data.uuid_id,
-      created_date: sourceObj.data.created_date,
-      title: sourceObj.data.title,
-      modified_date: sourceObj.data.modified_date,
-      modified_by: sourceObj.data.modified_by,
-      transaction_id: sourceObj.data.transaction_id,
-      created_by: sourceObj.data.created_by,
-      notes: sourceObj.data.notes,
-      type: sourceObj.data.type,
-      note_id: sourceObj.data.note_id,
-    };
-    return targetObj;
-  }
 
   const getCustomerInfo = React.useCallback(async () => {
     setLoading(true);
@@ -308,6 +271,11 @@ const CustInfo = ({route, navigation, data}) => {
     setCustomerNotesData(prevNotes =>
       prevNotes.filter(note => note.note_id !== deletedNoteId),
     );
+  };
+
+ 
+  const handleEditDetails = (data) =>{
+    setEditData(data);
   };
 
   return (
@@ -583,7 +551,8 @@ const CustInfo = ({route, navigation, data}) => {
                     customerAllContactsList
                       // ?.reverse()
                       .slice(0, 3)
-                      .map((it, index) => (
+                      .map((it, index) => {
+                        return (
                         <View
                           style={WoDetailsStyles.flexAdddetails}
                           key={index}>
@@ -600,7 +569,6 @@ const CustInfo = ({route, navigation, data}) => {
                                   style={{
                                     flex: 1,
                                     padding: 2,
-                                    // paddingHorizontal: 5,
                                     height: 'auto',
                                     width: (WINDOWWIDTH * 95) / 100,
                                     borderWidth: 1,
@@ -613,13 +581,12 @@ const CustInfo = ({route, navigation, data}) => {
                                       justifyContent: 'space-between',
                                     }}>
                                     <View style={{flexDirection: 'row'}}>
-                                      <View
-                                        style={
-                                          {
-                                            // justifyContent: 'center',
-                                            // alignItems: 'center',
-                                          }
-                                        }>
+                                      <TouchableOpacity
+                                      onPress={()=>{
+                                        setEditContactModal(!editContactModal);
+                                        handleEditDetails(it);
+                                      }}
+                                      >
                                         <Image
                                           resizeMode="contain"
                                           source={require('../../../assets/Images/ChatUser.png')}
@@ -627,7 +594,7 @@ const CustInfo = ({route, navigation, data}) => {
                                             iconSize,
                                           )}
                                         />
-                                      </View>
+                                      </TouchableOpacity>
 
                                       <View>
                                         <View>
@@ -685,7 +652,7 @@ const CustInfo = ({route, navigation, data}) => {
                             </View>
                           </View>
                         </View>
-                      ))}
+                      )})}
                 </View>
               )}
             </View>
@@ -757,7 +724,6 @@ const CustInfo = ({route, navigation, data}) => {
                             isdetailsDel: true,
                             handleCustomerSelectedNoteId:
                               handleCustomerSelectedNoteId,
-                            handleinstantNotePush: handleinstantNotePush,
                           },
                           navigation: navigation,
                         });
@@ -797,7 +763,7 @@ const CustInfo = ({route, navigation, data}) => {
                         params={route.params}
                         action={false}
                         // refresh={isFocused}
-                        selectedNoteId={selectedNoteId2}
+                        // selectedNoteId={selectedNoteId2}
                         // id={item.note_id}
                         when={handleDeletedCustomerNotePush}
                         isDetailsNotes={true}
@@ -807,7 +773,6 @@ const CustInfo = ({route, navigation, data}) => {
                         // }
                         postEditGoBack={true}
                         numberOfLinesTwo={true}
-                        handleinstantNotePush={handleinstantNotePush}
                       />
                     )}
                   />
@@ -824,11 +789,18 @@ const CustInfo = ({route, navigation, data}) => {
             />
 
             <CreateContactModal
-              handleModalContact={() => setCreateContactModal(false)}
-              handleModal={createContactModal}
+              handleModalContact={() => {
+                setCreateContactModal(false);
+                setEditContactModal(false);
+              }}
+              handleModal={createContactModal || editContactModal}
               cidNo={route?.params?.custItem}
               setNewContact={setNewContact}
+              editContactModal={editContactModal}
+              editData={editData}
             />
+
+
 
             {/* <TagModal
             handlecolorModal={() => setColorModalVisible(!ColorModalVisible)}
