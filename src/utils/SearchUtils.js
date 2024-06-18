@@ -24,7 +24,7 @@ export const searchEquipmentFilter = (
 export const searchNotesFilter = (
   text,
   noteListforFilter,
-  setNoteList,
+  setallNoteList,
   setSearch,
 ) => {
   const searchResults = text
@@ -38,6 +38,6 @@ export const searchNotesFilter = (
       })
     : noteListforFilter;
 
-  setNoteList(searchResults);
+  setallNoteList(searchResults);
   setSearch(text);
 };

@@ -219,7 +219,7 @@ const Notes = ({route, navigation}) => {
   };
 
   const searchFilterFunction = text => {
-    searchNotesFilter(text, noteListforFilter, setNoteList, setSearch);
+    searchNotesFilter(text, noteListforFilter, setallNoteList, setSearch);
   };
 
   const getdetailspageNotes = React.useCallback(() => {
@@ -234,7 +234,7 @@ const Notes = ({route, navigation}) => {
             for (let i = 0; i < results.rows.length; i++) {
               detailnotes.push(results.rows.item(i));
             }
-
+            setNoteListforFilter(detailnotes);
             setallNoteList(detailnotes);
             // setLoading(false);
           } else {
@@ -259,7 +259,7 @@ const Notes = ({route, navigation}) => {
             for (let i = 0; i < results.rows.length; i++) {
               detailnotes.push(results.rows.item(i));
             }
-
+            setNoteListforFilter(detailnotes);
             setallNoteList(detailnotes);
             // setLoading(false);
           } else {
