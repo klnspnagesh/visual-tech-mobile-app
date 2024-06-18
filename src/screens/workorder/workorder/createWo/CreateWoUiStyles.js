@@ -234,10 +234,10 @@ const CreateWoUiStyles = StyleSheet.create({
   placeholderStyle: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     alignSelf: alignProps.SELFCENTER,
-    color: Colors.black,
+    color: Colors.gray3,
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPRO,
-    marginHorizontal: 15,
+    marginHorizontal: 10,
   }),
   iconStyle: {
     width: 23,
@@ -502,7 +502,7 @@ const CreateWoUiStyles = StyleSheet.create({
     marginTop: 10,
     // paddingHorizontal: 10,
     marginHorizontal: FontsValues.SMALLSEMI,
-    width: '92%',
+    // width: '92%',
   },
   InfoView: {
     flexDirection: 'row',
@@ -1313,7 +1313,7 @@ const CreateWoUiStyles = StyleSheet.create({
     fontWeight: FontWeight.WEIGHT_800,
   },
   verticalLine: {
-    width: windowHeight,
+    width: '100%',
     height: 2,
     backgroundColor: Colors.blue7,
     marginVertical: 3,

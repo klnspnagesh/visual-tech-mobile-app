@@ -19,6 +19,7 @@ import Strings from '../../../utils/Strings';
 import {Image} from 'react-native';
 import EquipmentLibraryStyles from '../library/EquipmentLibraryStyles';
 import {useFontSize} from '../../../components/FontSizeContext';
+import {HandleModeChange} from '../../../utils/OrientationChange';
 
 const EquipmentCannotBeSavedModal = ({
   isVisible,
@@ -30,6 +31,7 @@ const EquipmentCannotBeSavedModal = ({
   navigation,
 }) => {
   const {fontSize, iconSize} = useFontSize();
+  let orientation = HandleModeChange();
   return (
     <View>
       <Modal
@@ -43,7 +45,9 @@ const EquipmentCannotBeSavedModal = ({
           <View>
             <TouchableWithoutFeedback>
               <View
-                style={EquipmentCannotBeSavedModalStyles.modalViewfornewDesign}>
+                style={EquipmentCannotBeSavedModalStyles.modalViewfornewDesign(
+                  orientation,
+                )}>
                 <View
                   style={EquipmentCannotBeSavedModalStyles.ImageGalleryView}>
                   <View>

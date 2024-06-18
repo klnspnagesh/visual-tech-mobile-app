@@ -314,7 +314,7 @@ const Library = ({route, navigation}) => {
                     )} */}
                   </View>
                 )}
-
+                {console.log(galleryAttachments, 'galleryAttachments')}
                 {imageViewExpanded && galleryAttachments?.length > 5 && (
                   <View style={Workorderstyles.expandimagetagView}>
                     {chunkArray(galleryAttachments?.slice(5), 5).map(
@@ -347,6 +347,11 @@ const Library = ({route, navigation}) => {
                                       style={Workorderstyles.mediaImageStyle(
                                         iconSize,
                                       )}
+                                    />
+                                  ) : it?.file_type?.startsWith('audio/') ? (
+                                    <Image
+                                      source={require('../../assets/Images/audio.png')}
+                                      style={styles.audioImg(iconSize)}
                                     />
                                   ) : (
                                     <Image
@@ -494,4 +499,8 @@ export default Library;
 
 const styles = StyleSheet.create({
   funLnline: {flexDirection: FlexProps.DIRECTIONROW},
+  audioImg: iconSize => ({
+    height: increaseIconSize(IconSizes.SIZE38, iconSize),
+    width: increaseIconSize(IconSizes.SIZE38, iconSize),
+  }),
 });

@@ -101,7 +101,7 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
       </View>
       <View
         style={{
-          width: WINDOWHEIGHT,
+          width: '100%',
           height: 2,
           backgroundColor: Colors.blue7,
           marginVertical: 5,
@@ -227,13 +227,12 @@ const styles = StyleSheet.create({
     // flex: 1,
     width:
       orientation === Varaitions.LANDSCAPE
-        ? (WINDOWHEIGHT * 90) / 100
+        ? (WINDOWHEIGHT * 95) / 100
         : (WINDOWWIDTH * 90) / 100,
     // marginTop: 1,
     // height: 40,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    // backgroundColor: 'red',
   }),
   backbtn: {paddingHorizontal: 10},
   headerTextView: fontSize => ({

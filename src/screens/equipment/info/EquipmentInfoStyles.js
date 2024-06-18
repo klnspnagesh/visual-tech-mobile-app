@@ -34,7 +34,9 @@ const EquipmentInfoStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     marginTop: 5,
     borderWidth: 1,
+    width: (windowWidth * 93) / 100,
     borderColor: dropdownError ? Colors.requiredRed : Colors.TXTINPT,
+    alignSelf: alignProps.SELFCENTER,
   }),
   textItem: {
     fontSize: 14,

@@ -105,7 +105,7 @@ const AllCustomers = ({route, navigation}) => {
         </View>
         {/* Separator */}
         <View
-          style={{width: WINDOWWIDTH, height: 2, backgroundColor: Colors.blue7}}
+          style={{width: '100%', height: 2, backgroundColor: Colors.blue7}}
         />
         {/* Search input */}
         <View style={WoDetailsStyles.searchTop}>

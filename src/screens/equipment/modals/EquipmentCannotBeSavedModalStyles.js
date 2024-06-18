@@ -41,7 +41,7 @@ export const EquipmentCannotBeSavedModalStyles = StyleSheet.create({
     elevation: 5,
     borderRadius: 3,
   },
-  modalViewfornewDesign: {
+  modalViewfornewDesign: orientation => ({
     // margin: 20,
     backgroundColor: Colors.white,
     // marginTop: 10,
@@ -49,8 +49,8 @@ export const EquipmentCannotBeSavedModalStyles = StyleSheet.create({
     // backgroundColor: 'red',
     height:
       orientation === Varaitions.LANDSCAPE
-        ? WINDOWWIDTH
-        : (WINDOWHEIGHT * 18) / 100,
+        ? (WINDOWWIDTH * 18) / 100
+        : (WINDOWHEIGHT * 14) / 100,
     width: (WINDOWWIDTH * 95) / 100,
     shadowOffset: {
       width: 0,
@@ -62,7 +62,7 @@ export const EquipmentCannotBeSavedModalStyles = StyleSheet.create({
     borderRadius: 10,
     paddingVertical: 10,
     justifyContent: 'space-between',
-  },
+  }),
   ImageGalleryView: {
     paddingHorizontal: paddingValues.PADDING_5,
     flexDirection: FlexProps.DIRECTIONROW,
