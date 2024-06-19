@@ -16,6 +16,7 @@ import {
   ENTERPIN,
   settingsTechName,
   Varaitions,
+  WINDOWHEIGHT,
 } from '../../utils/constants';
 import ChangePasswordModal from './ChangePasswordModal';
 import UpdateModal from './UpdateModal';
@@ -150,85 +151,92 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                   scrollEnabled={
                     orientation === Varaitions.LANDSCAPE ? true : false
                   }>
-                  <TouchableOpacity
-                    onPress={() => setchangePswdModalVisible(true)}>
-                    <View style={styles.firstView}>
-                      <CustomText
-                        txtStyle={styles.innerTextView(fontSize)}
-                        text={Strings.CHANGEPSWD}
-                      />
-                      {/* <Icon
+                  <View
+                    style={{
+                      height: (WINDOWHEIGHT * 33) / 100,
+                      justifyContent: 'space-between',
+                      // marginTop: 15,
+                    }}>
+                    <TouchableOpacity
+                      onPress={() => setchangePswdModalVisible(true)}>
+                      <View style={styles.firstView}>
+                        <CustomText
+                          txtStyle={styles.innerTextView(fontSize)}
+                          text={Strings.CHANGEPSWD}
+                        />
+                        {/* <Icon
                         name={Strings.ICONAFO}
                         size={IconSizes.SMALL}
                         style={styles.iconSize}
                         color={Colors.shadow}
                       /> */}
-                    </View>
-                  </TouchableOpacity>
-                  <TouchableOpacity onPress={transactionFun}>
-                    <View style={styles.firstView}>
-                      <CustomText
-                        txtStyle={styles.innerTextView(fontSize)}
-                        text={Strings.TRANSACTIONLOG}
-                      />
-                      {/* <Icon
+                      </View>
+                    </TouchableOpacity>
+                    <TouchableOpacity onPress={transactionFun}>
+                      <View style={styles.firstView}>
+                        <CustomText
+                          txtStyle={styles.innerTextView(fontSize)}
+                          text={Strings.TRANSACTIONLOG}
+                        />
+                        {/* <Icon
                         name={IconNames.ARROWFORWARD}
                         size={IconSizes.SMALL}
                         style={styles.iconSize}
                         color={Colors.shadow}
                       /> */}
-                    </View>
-                  </TouchableOpacity>
-                  <TouchableOpacity onPress={() => setTextManagerModal(true)}>
-                    <View style={styles.firstView}>
-                      <CustomText
-                        txtStyle={styles.innerTextView(fontSize)}
-                        text={Strings.TEXT_ICON_SETTING}
-                      />
-                      {/* <Icon
+                      </View>
+                    </TouchableOpacity>
+                    <TouchableOpacity onPress={() => setTextManagerModal(true)}>
+                      <View style={styles.firstView}>
+                        <CustomText
+                          txtStyle={styles.innerTextView(fontSize)}
+                          text={Strings.TEXT_ICON_SETTING}
+                        />
+                        {/* <Icon
                         name={Strings.ICONAFO}
                         size={IconSizes.SMALL}
                         style={styles.iconSize}
                         color={Colors.shadow}
                       /> */}
-                    </View>
-                  </TouchableOpacity>
+                      </View>
+                    </TouchableOpacity>
 
-                  <TouchableOpacity
-                    onPress={() => {
-                      handlePinManager();
-                    }}>
-                    <View style={styles.firstView}>
-                      <CustomText
-                        txtStyle={styles.innerTextView(fontSize)}
-                        text={Strings.PIN_MANAGER_MODAL}
-                      />
-                      {/* <Icon
+                    <TouchableOpacity
+                      onPress={() => {
+                        handlePinManager();
+                      }}>
+                      <View style={styles.firstView}>
+                        <CustomText
+                          txtStyle={styles.innerTextView(fontSize)}
+                          text={Strings.PIN_MANAGER_MODAL}
+                        />
+                        {/* <Icon
                         name={IconNames.ARROWFORWARD}
                         size={IconSizes.SMALL}
                         style={styles.iconSize}
                         color={Colors.shadow}
                       /> */}
-                    </View>
-                  </TouchableOpacity>
+                      </View>
+                    </TouchableOpacity>
 
-                  <TouchableOpacity
-                    onPress={() => {
-                      handleLogoutModal();
-                    }}>
-                    <View style={styles.firstView}>
-                      <CustomText
-                        txtStyle={styles.innerTextView(fontSize)}
-                        text={Strings.LOGOUT}
-                      />
-                      {/* <Icon
+                    <TouchableOpacity
+                      onPress={() => {
+                        handleLogoutModal();
+                      }}>
+                      <View style={styles.firstView}>
+                        <CustomText
+                          txtStyle={styles.innerTextView(fontSize)}
+                          text={Strings.LOGOUT}
+                        />
+                        {/* <Icon
                         name={IconNames.ARROWFORWARD}
                         size={IconSizes.SMALL}
                         style={styles.iconSize}
                         color={Colors.shadow}
                       /> */}
-                    </View>
-                  </TouchableOpacity>
+                      </View>
+                    </TouchableOpacity>
+                  </View>
                 </ScrollView>
 
                 <View style={styles.versionView}>

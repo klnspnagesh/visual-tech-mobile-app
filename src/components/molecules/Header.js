@@ -236,7 +236,7 @@ const Header = ({
         <View
           style={[
             styles.headerVTStyle,
-            workOder ? {marginLeft: '10%'} : {marginLeft: 0},
+            workOder ? {marginLeft: 10} : {marginLeft: 0},
           ]}>
           <TouchableOpacity onPress={() => expandAllWorkOrdersHandle()}>
             <CustomText

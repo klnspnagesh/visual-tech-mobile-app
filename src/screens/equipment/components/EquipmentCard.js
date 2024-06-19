@@ -198,7 +198,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
               <Text
                 numberOfLines={1}
                 style={EquipmentStyles.modelTextVal(fontSize)}>
-                {eqItem?.model_number}
+                jhgjhgjhgkukuhgh
               </Text>
             </View>
             <View style={EquipmentStyles.eqSnoView}>
@@ -208,7 +208,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
               <Text
                 numberOfLines={1}
                 style={EquipmentStyles.serNoValText(fontSize)}>
-                {eqItem?.serial_number}
+                hghghgjhgjhgjfjyd
               </Text>
             </View>
           </View>

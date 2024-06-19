@@ -100,7 +100,8 @@ const CustomerModal = ({
                     <View
                       style={{
                         flexDirection: 'row',
-                        justifyContent: 'center',
+                        justifyContent: 'space-evenly',
+                        marginTop: 10,
                       }}>
                       <TouchableOpacity
                         onPress={() => {
@@ -109,7 +110,8 @@ const CustomerModal = ({
                         <View
                           style={{
                             height: 30,
-                            width: 70,
+                            // width: 70,
+                            paddingHorizontal: 10,
                             borderWidth: 1,
                             borderRadius: 6,
                             borderColor: 'black',
@@ -157,7 +159,8 @@ const CustomerModal = ({
                         <View
                           style={{
                             height: 30,
-                            width: 100,
+                            // width: 100,
+                            paddingHorizontal: 10,
                             borderWidth: 1,
                             borderColor: 'black',
                             marginBottom: 8,
@@ -221,7 +224,8 @@ const CustomerModal = ({
                         <View
                           style={{
                             height: 30,
-                            width: 120,
+                            // width: 130,
+                            paddingHorizontal: 10,
                             borderWidth: 1,
                             borderRadius: 6,
                             borderColor: 'black',
@@ -268,7 +272,7 @@ const CustomerModal = ({
                           text={Strings.CALL}
                         />
                       </TouchableOpacity>
-
+ 
                       <TouchableOpacity
                         onPress={() =>
                           navigation.navigate(BOTTOM_TAB_NAVIGATION, {

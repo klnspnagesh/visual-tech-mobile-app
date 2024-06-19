@@ -353,7 +353,7 @@ const CreateWoUiStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     // letterSpacing: 0.5,
     color: Colors.black,
-    marginTop: 3,
+    // marginTop: 3,
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
   }),
   headingText: fontSize => ({
@@ -1289,6 +1289,8 @@ const CreateWoUiStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
     borderRadius: 8,
+    justifyContent: 'center',
+    // alignItems: 'center',
   },
   customerNameView: {marginLeft: 5},
   mainContactView: {

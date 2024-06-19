@@ -428,14 +428,14 @@ const styles = StyleSheet.create({
   }),
   filterMainTop: {
     flexDirection: FlexProps.DIRECTIONROW,
-    width: (WINDOWWIDTH * 12) / 100,
+    width: '10%',
     justifyContent: 'flex-end',
   },
   backButtonView: {
-    width: (WINDOWWIDTH * 5) / 100,
+    width: '10%',
   },
   titileView: {
-    width: (WINDOWWIDTH * 80) / 100,
+    width: '80%',
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',

@@ -209,7 +209,7 @@ export const WorkFlowStyles = StyleSheet.create({
   },
   cmpltBtnSubView: {
     height: 35,
-    width: (WINDOWWIDTH * 50) / 100,
+    width: (WINDOWWIDTH * 53) / 100,
     backgroundColor: Colors.bgColor,
     borderRadius: 6,
     borderWidth: 1,

@@ -251,7 +251,7 @@ export const WoListImageModal = ({
           height: 100vh;
           background-color: #f0f0f0;
         }
-
+ 
         audio {
           width: 100%;
           height: 40px;
@@ -379,7 +379,7 @@ export const WoListImageModal = ({
                           position: 'absolute',
                           zIndex: 1,
                           top: '50%',
-                          left: (WINDOWWIDTH * 3) / 100,
+                          left: '3%',
                         }}>
                         {Index > 0 && (
                           <TouchableOpacity
@@ -414,20 +414,19 @@ export const WoListImageModal = ({
                         style={{
                           height:
                             orientation === Varaitions.LANDSCAPE
-                              ? SearchDimensions.WIDTH50
-                              : 80,
-                          width: WINDOWWIDTH,
+                              ? '100%'
+                              : '60%',
+                          width: '90%',
                           alignSelf: 'center',
                           justifyContent: 'center',
                           position: 'relative',
-                          // backgroundColor: 'orange',
                         }}>
                         <ImageZoom
-                          cropWidth={WINDOWWIDTH}
-                          cropHeight={(WINDOWHEIGHT * 60) / 100}
-                          imageWidth={WINDOWWIDTH}
-                          imageHeight={(WINDOWHEIGHT * 60) / 100}
-                          centerOn={{x: 0, y: 0, scale: 1, duration: 0}}>
+                          cropWidth={'100%'}
+                          cropHeight={'100%'}
+                          imageWidth={'100%'}
+                          imageHeight={'100%'}
+                          centerOn={{x: 45, y: 0, scale: 1, duration: 0}}>
                           <FastImage
                             source={{
                               priority: FastImage.priority.normal,
@@ -449,7 +448,7 @@ export const WoListImageModal = ({
                             style={{
                               height:
                                 orientation === Varaitions.LANDSCAPE
-                                  ? SearchDimensions.WIDTH50
+                                  ? '100%'
                                   : (WINDOWHEIGHT * 60) / 100,
                               width: WINDOWWIDTH,
 
@@ -464,7 +463,7 @@ export const WoListImageModal = ({
                           position: 'absolute',
                           zIndex: 1,
                           top: '50%',
-                          left: (WINDOWWIDTH * 90) / 100,
+                          left: '92%',
                         }}>
                         {Index < lastIndex && (
                           <TouchableOpacity

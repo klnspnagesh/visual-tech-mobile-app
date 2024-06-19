@@ -1215,8 +1215,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                           onPress={() =>
                                             contactModalOpen(customerContact)
                                           }>
-                                          <View
-                                            style={CreateWoUiStyles.iconImg}>
+                                          <View>
                                             <Image
                                               source={require('../../../../assets/Images/ChatUser.png')}
                                               style={WoDetailsStyles.contactUserImg(

@@ -60,9 +60,12 @@ export const addEquipmentFun = async (
         )
         .then(resp => resp.json())
         .then(resJson => {
+          console.log(resJson, 'onlineres');
           return resJson;
         })
-        .catch(_err => {});
+        .catch(_err => {
+          console.log(_err, 'lineerror');
+        });
     }
 
     // return res;
