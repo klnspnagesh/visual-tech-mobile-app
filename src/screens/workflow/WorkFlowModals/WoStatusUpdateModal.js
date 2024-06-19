@@ -27,7 +27,7 @@ import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
 import {ToggleSwitchStyles} from '../ToggleSwitchStyles';
 import {wostatusasync} from '../../../services/WorkOrderService';
-const FilterMain = '../../../assets/Images/FilterAltFill.png';
+const FilterMain = '../../../assets/Images/Overlay_Close.png';
 import {EventRegister} from 'react-native-event-listeners';
 import {updateOfflineStatus} from '../../../sqlDatabase/LocalDbComponents/WorkOrderRepository';
 import NetInfo from '@react-native-community/netinfo';
@@ -224,15 +224,14 @@ const WoStatusUpdateModal = ({
                         text={Strings.WORKORDERSTATUS}
                       />
                     </View>
-                    <View style={styles.handleModalstyle}>
+                    <View>
                       <TouchableOpacity style={{}} onPress={handleCloseModal}>
-                        <Icon
-                          name={IconNames.CLOSE}
-                          size={increaseIconSize(
-                            IconSizes.LITTLESMALL,
-                            iconSize,
-                          )}
-                          style={styles.closeIcon}
+                        <Image
+                          style={{
+                            height: increaseIconSize(IconSizes.SMALL, iconSize),
+                            width: increaseIconSize(IconSizes.SMALL, iconSize),
+                          }}
+                          source={require(FilterMain)}
                           color={Colors.shadow}
                         />
                       </TouchableOpacity>
@@ -374,7 +373,7 @@ const styles = StyleSheet.create({
   rowStyle: {flexDirection: FlexProps.DIRECTIONROW},
   handleModalstyle: {
     // marginRight: 40,
-    backgroundColor: '#d2d6d3',
+    // backgroundColor: '#d2d6d3',
     borderRadius: 250,
     width: 22,
     height: 22,

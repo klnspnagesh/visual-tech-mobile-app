@@ -1284,7 +1284,7 @@ const CreateWoUiStyles = StyleSheet.create({
   marginView: {marginTop: 4},
   custContactBorderView: {
     paddingHorizontal: 5,
-    height: 70,
+    height: 80,
     width: (WINDOWWIDTH * 93) / 100,
     borderWidth: 1,
     borderColor: Colors.TXTINPT,

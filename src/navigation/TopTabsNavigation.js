@@ -102,7 +102,7 @@ const TopTabsNavigation = ({route, navigation}) => {
   const handleLabel = (focused, tabLabel, fontSize) => {
     if (tabLabel === WORK_ORDER_DETAILS) {
       return (
-        <View style={styles.detailsView}>
+        <View style={styles.detailsView(fontSize)}>
           <Image
             source={focused ? require(FilledDoc) : require(UnFilledDoc)}
             style={styles.iconTop(iconSize)}
@@ -205,24 +205,24 @@ const TopTabsNavigation = ({route, navigation}) => {
         unmountOnBlur={true}
         screenOptions={{
           useNativeDriver: true,
-          tabBarLabelStyle: {
-            textTransform: Strings.NONE,
-            fontFamily: FontsFamily.SOFIAPROBOLD,
-            letterSpacing: LettersSpacing.NORMAL,
-            fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-            height: 40,
-            width:
-              orientation === Varaitions.LANDSCAPE
-                ? (WINDOWHEIGHT * 33) / 100
-                : (WINDOWWIDTH * 33) / 100,
-            // paddingTop: 4,
-          },
+          // tabBarLabelStyle: {
+          //   textTransform: Strings.NONE,
+          //   fontFamily: FontsFamily.SOFIAPROBOLD,
+          //   letterSpacing: LettersSpacing.NORMAL,
+          //   fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+          //   height: 40,
+          //   width:
+          //     orientation === Varaitions.LANDSCAPE
+          //       ? (WINDOWHEIGHT * 33) / 100 - fontSize
+          //       : (WINDOWWIDTH * 33) / 100 - fontSize,
+          //   // paddingTop: 4,
+          // },
           tabBarScrollEnabled: true,
           tabBarItemStyle: {
             width:
               orientation === Varaitions.LANDSCAPE
-                ? (WINDOWHEIGHT * 33) / 100
-                : (WINDOWWIDTH * 33) / 100,
+                ? (WINDOWHEIGHT * 33) / 100 - fontSize
+                : (WINDOWWIDTH * 33) / 100 - fontSize,
 
             flexDirection: FlexProps.DIRECTIONROW,
             height: 30,
@@ -233,8 +233,8 @@ const TopTabsNavigation = ({route, navigation}) => {
             backgroundColor: Colors.LibText,
             width:
               orientation === Varaitions.LANDSCAPE
-                ? (WINDOWHEIGHT * 33) / 100
-                : (WINDOWWIDTH * 33) / 100,
+                ? (WINDOWHEIGHT * 33) / 100 - fontSize
+                : (WINDOWWIDTH * 33) / 100 - fontSize,
             // marginLeft: 8,
             justifyContent: JustifyContentProps.CONTENTCENTER,
             alignItems: 'center',
@@ -315,7 +315,7 @@ const styles = StyleSheet.create({
     // marginBottom: 14,
     marginRight: 5,
   }),
-  detailsView: {
+  detailsView: fontSize => ({
     flexDirection: 'row',
     width: (WINDOWWIDTH * 33) / 100,
     height: 40,
@@ -325,7 +325,7 @@ const styles = StyleSheet.create({
 
     justifyContent: 'center',
     alignItems: 'flex-start',
-  },
+  }),
   iconStyles: {
     // height: 50,
     justifyContent: alignProps.ITEMSCENTER,
@@ -334,8 +334,9 @@ const styles = StyleSheet.create({
   detailsText: (focused, fontSize) => ({
     fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
     marginBottom: 10,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     letterSpacing: 0.3,
+    marginTop: 2,
     color: focused ? Colors.black : Colors.grey35,
   }),
   workflowView: {
@@ -360,8 +361,9 @@ const styles = StyleSheet.create({
     fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
     marginBottom: 10,
     color: focused ? Colors.black : Colors.grey35,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     letterSpacing: 0.3,
+    marginTop: 2,
   }),
   mediacenter: {
     flexDirection: 'row',
@@ -381,8 +383,9 @@ const styles = StyleSheet.create({
   mediatext: (focused, fontSize) => ({
     fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
     marginBottom: 10,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     letterSpacing: 0.3,
     color: focused ? Colors.black : Colors.grey35,
+    marginTop: 1,
   }),
 });

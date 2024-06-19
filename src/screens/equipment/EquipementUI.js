@@ -536,7 +536,7 @@ const EquipementUI = ({
                     <View style={EquipmentUiStyles.textinputIcon}>
                       <TextInput
                         style={[
-                          EquipmentUiStyles.eqptIdView(fontSize),
+                          EquipmentUiStyles.eqptIdnoteView(fontSize),
                           {height: inputHeight},
                         ]}
                         placeholder={equipementUI_keys.Note_Placeholder}
@@ -650,7 +650,7 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: 0.14,
     color: Colors.details,
-    width: '60%',
+    width: '64%',
     height: 36,
     borderRadius: 8,
     paddingLeft: 10,
