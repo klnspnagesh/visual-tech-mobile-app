@@ -419,6 +419,7 @@ export const WoListImageModal = ({
                           width: '90%',
                           alignSelf: 'center',
                           justifyContent: 'center',
+                          // alignItems: 'center',
                           position: 'relative',
                         }}>
                         <ImageZoom
@@ -451,7 +452,6 @@ export const WoListImageModal = ({
                                   ? '100%'
                                   : (WINDOWHEIGHT * 60) / 100,
                               width: WINDOWWIDTH,
-
                               alignSelf: 'center',
                               justifyContent: 'center',
                             }}

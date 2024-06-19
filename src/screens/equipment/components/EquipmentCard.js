@@ -190,7 +190,11 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
               </TouchableOpacity>
             </View>
           </View>
-          <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+            }}>
             <View style={EquipmentStyles.modelView}>
               <Text style={EquipmentStyles.modelText(fontSize)}>
                 Model No # :

@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
     height: orientation === Varaitions.LANDSCAPE ? '30%' : '17%',
     width: (WINDOWWIDTH * 84) / 100,
     borderRadius: 15,
-    justifyContent: 'space-between',
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
   }),
   viewTxt: {
     padding: paddingValues.PADDING_10,
@@ -210,6 +210,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     width: '100%',
     bottom: 3,
+    flex: 1,
   },
 
   CancelView: {

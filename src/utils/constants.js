@@ -257,7 +257,7 @@ export const DYNAMICHEADER = 'dynamicheader';
 export const FONTINCREASERANGE = 3;
 export const FONTDECREASERANGE = -3;
 export const CustomTextInput_Values = {
-  width80: '80%',
+  width80: '82%',
   width90: '90%',
   imagestyle_heigth: 20,
   imagestyle_width: 20,
