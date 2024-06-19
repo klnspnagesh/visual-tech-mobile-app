@@ -620,17 +620,15 @@ const WorkFlowSteps = ({
   const handleTextChange = (inpttext, newitem, inputType) => {
     newitem.content_note = inpttext;
     setText(inpttext);
-
-    if (inputType === 'Enter Email') {
+    if (inputType === 'email') {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
       if (inpttext.trim() !== '' && !emailRegex.test(inpttext)) {
         setError('Please enter a valid email address');
       } else {
         setError('');
       }
     }
-    if (inputType === 'Enter Phone') {
+    if (inputType === 'tel') {
       const phoneRegex =
         /^(?:\+\d{1,2}\s?)?(?:\d{1,3}[-\s]?)?(?:\(\d{3}\)|\d{3})[-\s]?\d{3}[-\s]?\d{4}$/;
 
