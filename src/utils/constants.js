@@ -661,7 +661,7 @@ export const mappingsMeasurement = {
     Month: 'MM',
     Year: 'YYYY',
   },
-  'Text Field': {
+  'General Fields': {
     'Text Input': 'text',
     'Numeric Input': 'number',
     'Email input': 'email',

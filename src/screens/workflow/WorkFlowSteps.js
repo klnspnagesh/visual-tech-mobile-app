@@ -95,7 +95,6 @@ import {
   updateStepComplete,
 } from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {NonRequiredStepRules} from './NonRequiredStepRules';
-import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
 import moment from 'moment';
 import EquipmentInfoStyles from '../equipment/info/EquipmentInfoStyles';
 const USER_ICON = require('../../assets/Images/image_add_overlay.png');
@@ -2717,7 +2716,7 @@ const WorkFlowSteps = ({
                     }}>
                     <TextInput
                       style={WorkFlowStyles.txtInptStyle3(
-                        item?.numeric_type === 'Text Field',
+                        item?.numeric_type === 'General Fields',
                       )}
                       editable={true}
                       onChangeText={Inpttext =>
@@ -2734,7 +2733,15 @@ const WorkFlowSteps = ({
                       onBlur={() => addinputFunction(item, text, '')}
                       placeholder="Enter value"
                       placeholderTextColor="#CCCCCC"
+                      keyboardType={
+                        item?.numeric_type === 'Date' ||
+                        item?.numeric_type === 'Time' ||
+                        item?.numeric_type !== 'General Fields'
+                          ? 'numeric'
+                          : 'default'
+                      }
                     />
+                    {console.log('NewLogger5555', item)}
                   </View>
                   {/* <View style={WorkFlowStyles.customtxtinptView}> */}
                   {(item?.numeric_type === 'Area' ||
