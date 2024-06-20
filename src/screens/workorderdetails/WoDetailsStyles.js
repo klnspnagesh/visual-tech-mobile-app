@@ -93,7 +93,7 @@ export const WoDetailsStyles = StyleSheet.create({
   },
   custText: {paddingHorizontal: 2, padding: 5},
   contactUserImg: iconSize => ({
-    // marginTop: 3,
+    marginTop: 3,
     height: increaseIconSize(IconSizes.LARGE, iconSize),
     width: increaseIconSize(IconSizes.LARGE, iconSize),
   }),

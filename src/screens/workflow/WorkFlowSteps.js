@@ -1346,7 +1346,7 @@ const WorkFlowSteps = ({
                     </Text>
 
                     <Image
-                      source={require('../../assets/Images/new-plus.png')}
+                      source={require('../../assets/Images/AddMain.png')}
                       style={styles.newplusImg(iconSize)}
                     />
                   </View>
@@ -5298,9 +5298,20 @@ const styles = StyleSheet.create({
   newplusImg: iconSize => ({
     height: increaseIconSize(15, iconSize),
     width: increaseIconSize(15, iconSize),
-    marginTop: 2,
-    marginLeft: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 2.5,
+    marginLeft: 8,
     resizeMode: 'contain',
+  }),
+  newplusImgADD: iconSize => ({
+    height: increaseIconSize(15, iconSize),
+    width: increaseIconSize(15, iconSize),
+    justifyContent: 'center',
+    // marginBottom: 10,
+    marginTop: 2,
+    // marginLeft: 12,
+    // resizeMode: 'contain',
   }),
   attachContentFlex: {flexDirection: 'row'},
   attachContentSub: {

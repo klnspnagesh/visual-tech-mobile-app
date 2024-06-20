@@ -274,6 +274,9 @@ const styles = StyleSheet.create({
   }),
   iconStyle: orientation => ({
     marginTop: 5,
-    width: orientation === Strings.LANDSCAPE ? 22 : SearchDimensions.WIDTHAUTO,
+    width:
+      orientation === Strings.LANDSCAPE
+        ? SearchDimensions.WIDTHAUTO
+        : SearchDimensions.WIDTHAUTO,
   }),
 });

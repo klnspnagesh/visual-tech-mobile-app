@@ -27,17 +27,20 @@ export const NoteCannotBeSavedModalStyles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   modalView: {
-    margin: 20,
+    // margin: 20,
     backgroundColor: Colors.white,
-    marginTop: 10,
+    // marginTop: 10,
     shadowColor: Colors.shadow,
-    height: (WINDOWHEIGHT * 20) / 100,
+    height: (WINDOWHEIGHT * 22) / 100,
     width: (WINDOWWIDTH * 90) / 100,
     elevation: 5,
     borderRadius: 8,
+    justifyContent: 'space-between',
+    paddingVertical: 10,
   },
   ImageGalleryView: {
-    padding: paddingValues.PADDING_5,
+    // padding: paddingValues.PADDING_5,
+    paddingHorizontal: 5,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
@@ -126,7 +129,7 @@ export const NoteCannotBeSavedModalStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
 
-  iconTop: {marginTop: 15},
+  iconTop: {marginTop: 1},
   button1: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,

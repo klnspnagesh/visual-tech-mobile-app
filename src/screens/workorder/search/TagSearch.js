@@ -1,12 +1,5 @@
 import React, {useCallback, useEffect, useState} from 'react';
-import {
-  SafeAreaView,
-  TouchableOpacity,
-  View,
-  Text,
-  Image,
-  ScrollView,
-} from 'react-native';
+import {TouchableOpacity, View, Text, Image, ScrollView} from 'react-native';
 import Workorderstyles from '../workorder/WorkorderStyles';
 import WorkorderList from '../workorder/WorkorderList';
 import Search from './Search';
@@ -31,6 +24,7 @@ import {WINDOWWIDTH} from '../../../utils/constants';
 import {postTagsAsync} from '../../../services/TagService';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import {useFontSize} from '../../../components/FontSizeContext';
+import {SafeAreaView} from 'react-native-safe-area-context';
 const FilterMain = '../../../assets/Images/Calender.png';
 const BackArrow = '../../../assets/Images/BackArrow.png';
 
@@ -213,7 +207,7 @@ const TagSearch = ({navigation, route}) => {
       />
       {search ? (
         loading === false ? (
-          <ScrollView>
+          <ScrollView style={{backgroundColor: 'white'}}>
             <View
               style={{
                 justifyContent: 'center',

@@ -319,7 +319,7 @@ export const WoListImageModal = ({
                     PICK_MEDIA.VIDEO,
                   ) || activeObject?.file_type?.includes(PICK_MEDIA.VIDEO) ? (
                     <View style={styles.videoView}>
-                      <View style={styles.webViewStyle}>
+                      <View style={styles.webViewStyle(orientation)}>
                         <Video
                           source={{
                             uri: activeObject?.original_file_path,
@@ -682,17 +682,19 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
   },
   videoView: {
+    flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
-  webViewStyle: {
-    height: (WINDOWHEIGHT * 70) / 100,
+  webViewStyle: orientation => ({
+    height:
+      orientation === Varaitions.LANDSCAPE ? '100%' : (WINDOWHEIGHT * 60) / 100,
     width: WINDOWWIDTH,
     justifyContent: 'center',
     alignItems: 'center',
     // paddingHorizontal: 15,
     // marginTop: 30,
-  },
+  }),
   webViewaudioStyle: {
     height: (WINDOWHEIGHT * 40) / 100,
     width: (WINDOWWIDTH * 95) / 100,

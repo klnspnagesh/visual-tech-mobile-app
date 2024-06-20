@@ -401,6 +401,8 @@ export const WoDetailsStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: 'center',
     alignItems: 'center',
+    alignSelf: 'center',
+    width: '96%',
   },
   text9: {width: (WINDOWWIDTH * 60) / 100, marginRight: 5},
   textView9: {width: (WINDOWWIDTH * 60) / 100, marginRight: 5},

@@ -675,7 +675,7 @@ const CreateWoUiStyles = StyleSheet.create({
     letterSpacing: 0.5,
     height: 36,
     color: Colors.black,
-    paddingVertical: 5,
+    paddingVertical: 4,
   }),
   descText: {
     flex: 1,

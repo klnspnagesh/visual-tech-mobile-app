@@ -1,5 +1,5 @@
 import React from 'react';
-import {BackHandler, View} from 'react-native';
+import {Alert, BackHandler, View} from 'react-native';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
 import CreateEQHeader from './CreateEQHeader';
 import EquipementUI from './EquipementUI';
@@ -119,6 +119,7 @@ const CreateEquipment = ({route, navigation}) => {
           setSpinnerSave(false);
         }
       } else {
+        Alert.alert(resOfAddEquip.reason);
         setSpinnerSave(false);
       }
     },
