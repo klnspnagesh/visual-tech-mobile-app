@@ -241,7 +241,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : 12.06.2024 V3
+                    App Version : 20.06.2024 V3
                   </Text>
                 </View>
               </View>
@@ -341,7 +341,7 @@ const styles = StyleSheet.create({
   }),
   centeredView: {
     display: 'flex',
-    height: '53%',
+    height: '54%',
     width: '95%',
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,

@@ -268,6 +268,10 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: 'center',
     alignItems: 'center',
+    marginTop: 4,
+    height: 50,
+
+    // backgroundColor: 'red',
   },
   container: orientation => ({
     width:
@@ -288,7 +292,7 @@ const styles = StyleSheet.create({
   }),
   iconStyle: orientation => ({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    marginTop: orientation === Varaitions.LANDSCAPE ? '1.5%' : 16,
+    // marginTop: orientation === Varaitions.LANDSCAPE ? '1.5%' : 16,
   }),
   headerTextStyle: (textColor, textSize, textWeight) => ({
     color: textColor,

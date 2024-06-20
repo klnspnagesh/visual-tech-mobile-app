@@ -75,7 +75,8 @@ const CustomerModal = ({
                       />
                     </View>
 
-                    <View>
+                    <View
+                      style={{alignItems: 'center', justifyContent: 'center'}}>
                       <TouchableOpacity onPress={closeCustomerModal}>
                         <Image
                           source={require(Close)}
