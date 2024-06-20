@@ -44,6 +44,7 @@ import {HandleModeChange} from '../../utils/OrientationChange';
 import {hasUserSetPinCode} from '@haskkor/react-native-pincode';
 import Settingstyles from './Orientation';
 import {useFontSize} from '../FontSizeContext';
+import { uploadTransactions } from '../../services/TransactionUploader';
 // import db from '../../utils/SqliteDb';
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
@@ -101,6 +102,13 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
         navigation: navigation,
       });
     }
+  };
+
+  const handleSyncOfflineTransactionsButtonClick  = () => {
+    // Run uploadTransactions in the background
+    setTimeout(async () => {
+      await uploadTransactions();
+    }, 0);
   };
 
   return (
@@ -202,6 +210,24 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                       <CustomText
                         txtStyle={styles.innerTextView(fontSize)}
                         text={Strings.PIN_MANAGER_MODAL}
+                      />
+                      {/* <Icon
+                        name={IconNames.ARROWFORWARD}
+                        size={IconSizes.SMALL}
+                        style={styles.iconSize}
+                        color={Colors.shadow}
+                      /> */}
+                    </View>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    onPress={() => {
+                     handleSyncOfflineTransactionsButtonClick()
+                    }}>
+                    <View style={styles.firstView}>
+                      <CustomText
+                        txtStyle={styles.innerTextView(fontSize)}
+                        text='Sync Offline Transactions'
                       />
                       {/* <Icon
                         name={IconNames.ARROWFORWARD}

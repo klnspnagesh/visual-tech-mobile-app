@@ -52,6 +52,7 @@ export const addEquipmentFun = async (
       data:updatedRest,
     };
 
+ const requestUrl = `${DEV_NINEPACK_URL}/equipment/trans/add/${technician}/${workorder}/${workOrderWorkflowid}`;
 
     await insertTransactionFun(
       'equipment',
@@ -59,6 +60,7 @@ export const addEquipmentFun = async (
       0, // Zero
       false,
       obj.uuid, // Client-UUID
+      requestUrl,
       JSON.stringify(obj),
     );
 
@@ -71,8 +73,7 @@ export const addEquipmentFun = async (
       })
         .fetch(
           APIMETHODS.POST,
-          DEV_NINEPACK_URL +
-            `/equipment/trans/add/${technician}/${workorder}/${workOrderWorkflowid}`,
+           requestUrl,
           {
             'Content-Type': CONTENT_TYPE,
             Accept: ACCEPT,

@@ -34,6 +34,7 @@ import {
   CreateEquipPage_values,
   DAYS,
   FilterDate,
+  TransactionTable_Values,
   equipement_type,
   manufacture_type,
 } from '../../utils/constants';
@@ -44,10 +45,12 @@ import {fetchWoList} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderofflin
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import {insertAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
-import {
-  getEquipmentTypesAsync,
-  getManufactorTypesAsync,
-} from '../equipment/components/EquipDropDownAPI';
+import db from '../../sqlDatabase/SqliteMainDb';
+import { uploadTransactions } from '../../services/TransactionUploader';
+import { configureBackgroundFetch } from '../../services/BackGroundService';
+import BackgroundFetch from 'react-native-background-fetch';
+
+
 
 const Workorder = ({navigation, route}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -64,7 +67,8 @@ const Workorder = ({navigation, route}) => {
   const [selectDateModalVisible, setSelectDateModalVisible] =
     React.useState(false);
   const [isRefreshing, setisRefreshing] = React.useState(false);
-
+  const [transactionData,SetTransactionData] = useState([]);
+  const [processedTransactions, setProcessedTransactions] = useState(new Set());
   const [start, setStart] = React.useState(
     moment().subtract(7, DAYS).format(FilterDate),
   );
@@ -75,16 +79,26 @@ const Workorder = ({navigation, route}) => {
     setSelectDateModalVisible(false);
   };
 
-  // React.useEffect(() => {
-  //   const backAction = () => {
-  //     return true;
-  //   };
-  //   const backHandler = BackHandler.addEventListener(
-  //     CreateEquipPage_values.hardwareBackPress,
-  //     backAction,
-  //   );
-  //   return () => backHandler.remove();
-  // }, []);
+
+
+  // Register the headless task
+const backgroundFetchHeadlessTask = async (event) => {
+  console.log('[BackgroundFetch HeadlessTask] event:', event);
+  if (event.taskId) {
+    await uploadTransactions();
+    BackgroundFetch.finish(event.taskId); // Finish the background task
+  }
+};
+
+BackgroundFetch.registerHeadlessTask(backgroundFetchHeadlessTask);
+
+// Configure and start background fetch on app startup
+configureBackgroundFetch();
+
+
+
+
+
 
   NetInfo.fetch().then(state => {
     setinternetConnection(state.isConnected);
