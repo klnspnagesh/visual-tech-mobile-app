@@ -99,10 +99,15 @@ const Notes = ({route, navigation}) => {
           return note; // Keep the note unchanged
         }
       });
+      setNoteListforFilter(updatedNoteList);
       setallNoteList(updatedNoteList);
     } else {
       setSelectedNoteId2(instantnote?.data?.note_id);
       setallNoteList(prevNotes => [
+        ...prevNotes,
+        mapSourceToTarget(instantnote),
+      ]);
+      setNoteListforFilter(prevNotes => [
         ...prevNotes,
         mapSourceToTarget(instantnote),
       ]);
