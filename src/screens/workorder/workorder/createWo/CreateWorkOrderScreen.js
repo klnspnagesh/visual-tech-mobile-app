@@ -136,54 +136,56 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
           </View>
         ) : (
           <View>
-            {data?.map((item, index) => (
-              <TouchableOpacity
-                key={item.id}
-                style={[styles.centeredView]}
-                onPress={() => {
-                  handleDuplicateModal();
-                  setCID(item?.work_order_id);
-                }}>
-                <View style={styles.woViewcreate(orientation)}>
-                  <View>
+            {data
+              ?.sort((a, b) => b.work_order_id - a.work_order_id)
+              .map((item, index) => (
+                <TouchableOpacity
+                  key={item.id}
+                  style={[styles.centeredView]}
+                  onPress={() => {
+                    handleDuplicateModal();
+                    setCID(item?.work_order_id);
+                  }}>
+                  <View style={styles.woViewcreate(orientation)}>
                     <View>
-                      <CustomText
-                        txtStyle={styles.woNameText(fontSize)}
-                        text={Strings.WORKORDERNAME + item?.work_order_id}
-                      />
+                      <View>
+                        <CustomText
+                          txtStyle={styles.woNameText(fontSize)}
+                          text={Strings.WORKORDERNAME + item?.work_order_id}
+                        />
+                      </View>
                     </View>
-                  </View>
 
-                  <View style={styles.woCustNameandstatusView}>
-                    <View style={styles.wocustNameView}>
-                      <Text
-                        numberOfLines={1}
-                        style={styles.customerTextHeading(fontSize)}>
-                        Customer Name :
-                      </Text>
-                      <Text
-                        numberOfLines={1}
-                        style={styles.customerText(fontSize)}>
-                        {''}
-                        {item?.name}
-                      </Text>
-                    </View>
-                  </View>
-                  <View style={styles.woCustNameandstatusView}>
-                    <View style={styles.wocustNameView}>
-                      <Text style={styles.customerTextHeading(fontSize)}>
-                        Note :
+                    <View style={styles.woCustNameandstatusView}>
+                      <View style={styles.wocustNameView}>
                         <Text
-                          style={styles.customerText(fontSize)}
-                          numberOfLines={2}>
-                          {item?.description}
+                          numberOfLines={1}
+                          style={styles.customerTextHeading(fontSize)}>
+                          Customer Name :
                         </Text>
-                      </Text>
+                        <Text
+                          numberOfLines={1}
+                          style={styles.customerText(fontSize)}>
+                          {''}
+                          {item?.name}
+                        </Text>
+                      </View>
+                    </View>
+                    <View style={styles.woCustNameandstatusView}>
+                      <View style={styles.wocustNameView}>
+                        <Text style={styles.customerTextHeading(fontSize)}>
+                          Note :
+                          <Text
+                            style={styles.customerText(fontSize)}
+                            numberOfLines={2}>
+                            {item?.description}
+                          </Text>
+                        </Text>
+                      </View>
                     </View>
                   </View>
-                </View>
-              </TouchableOpacity>
-            ))}
+                </TouchableOpacity>
+              ))}
           </View>
         )}
       </ScrollView>

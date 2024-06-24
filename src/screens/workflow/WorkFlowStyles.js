@@ -138,7 +138,8 @@ export const WorkFlowStyles = StyleSheet.create({
   tagImg: iconSize => ({
     height: increaseIconSize(13, iconSize),
     width: increaseIconSize(13, iconSize),
-    // justifyContent: 'center',
+    marginLeft: 3,
+    // justifyContent: 'flex-end',
     // alignItems: 'center',
     // marginTop: 4,
     // marginLeft: 4,
@@ -415,7 +416,7 @@ export const WorkFlowStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  addTagView: {flexDirection: FlexProps.DIRECTIONROW, marginRight: 10},
+  addTagView: {flexDirection: FlexProps.DIRECTIONROW, marginRight: 8},
   addTagsecondView: {marginRight: 5},
   delIconView: {marginTop: 9},
   tagsexpand: {paddingHorizontal: 13},

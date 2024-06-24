@@ -684,11 +684,16 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                       {InfoViewExpanded === true && (
                         <View>
                           <View style={CreateWoUiStyles.custEquipNbrView}>
-                            <View>
+                            <View style={{flexDirection: 'row'}}>
                               <Text
                                 style={CreateWoUiStyles.headingText(fontSize)}>
                                 {createworkorderUI_keys.Customer_Name}
                               </Text>
+                              <View style={CreateWoUiStyles.MarginProp}>
+                                <Text style={CreateWoUiStyles.starfields}>
+                                  *
+                                </Text>
+                              </View>
                             </View>
                             <TouchableOpacity
                               onPress={() => {
@@ -735,11 +740,16 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
                           {/* Workorder name view/ */}
                           <View style={CreateWoUiStyles.custEquipNbrView}>
-                            <View>
+                            <View style={{flexDirection: 'row'}}>
                               <Text
                                 style={CreateWoUiStyles.headingText(fontSize)}>
                                 {createworkorderUI_keys.Name}
                               </Text>
+                              <View style={CreateWoUiStyles.MarginProp}>
+                                <Text style={CreateWoUiStyles.starfields}>
+                                  *
+                                </Text>
+                              </View>
                             </View>
                             <View
                               style={CreateWoUiStyles.wonameInputView(
@@ -775,12 +785,15 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           {/* address View */}
 
                           <View style={CreateWoUiStyles.custEquipNbrView}>
-                            <View>
+                            <View style={{flexDirection: 'row'}}>
                               <Text
                                 style={CreateWoUiStyles.headingText(fontSize)}>
                                 {createworkorderUI_keys.Address}
                               </Text>
+
+                              <Text style={CreateWoUiStyles.starfields}>*</Text>
                             </View>
+
                             <View
                               style={CreateWoUiStyles.wocreateInputView(
                                 validationErrors.address_Err,
@@ -814,12 +827,18 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
                           {/* //Date View  */}
                           <View style={CreateWoUiStyles.custEquipNbrView}>
-                            <View>
+                            <View style={{flexDirection: 'row'}}>
                               <Text
                                 style={CreateWoUiStyles.headingText(fontSize)}>
                                 {createworkorderUI_keys.Date}
                               </Text>
+                              <View style={CreateWoUiStyles.MarginProp}>
+                                <Text style={CreateWoUiStyles.starfields}>
+                                  *
+                                </Text>
+                              </View>
                             </View>
+
                             <TouchableOpacity
                               onPress={() => {
                                 handleDatePickerModal();
@@ -859,11 +878,16 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           {/* time errr */}
 
                           <View style={CreateWoUiStyles.custEquipNbrView}>
-                            <View>
+                            <View style={{flexDirection: 'row'}}>
                               <Text
                                 style={CreateWoUiStyles.headingText(fontSize)}>
                                 {createworkorderUI_keys.Time}
                               </Text>
+                              <View style={CreateWoUiStyles.MarginProp}>
+                                <Text style={CreateWoUiStyles.starfields}>
+                                  *
+                                </Text>
+                              </View>
                             </View>
                             <TouchableOpacity
                               onPress={() => {
@@ -904,11 +928,16 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           {/* type view */}
 
                           <View style={CreateWoUiStyles.custDropdown}>
-                            <View>
+                            <View style={{flexDirection: 'row'}}>
                               <Text
                                 style={CreateWoUiStyles.headingText(fontSize)}>
                                 {createworkorderUI_keys.WorkOrder_Type}
                               </Text>
+                              <View style={CreateWoUiStyles.MarginProp}>
+                                <Text style={CreateWoUiStyles.starfields}>
+                                  *
+                                </Text>
+                              </View>
                             </View>
                             <Dropdown
                               style={EquipmentInfoStyles.dropdown(
@@ -971,12 +1000,18 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                     </View> */}
 
                           <View style={CreateWoUiStyles.custEquipNbrView}>
-                            <View>
+                            <View style={{flexDirection: 'row'}}>
                               <Text
                                 style={CreateWoUiStyles.headingText(fontSize)}>
                                 {createworkorderUI_keys.Description}
                               </Text>
+                              <View style={CreateWoUiStyles.MarginProp}>
+                                <Text style={CreateWoUiStyles.starfields}>
+                                  *
+                                </Text>
+                              </View>
                             </View>
+
                             {console.log('GrowCheckingInAction', inputHeights)}
                             <View
                               style={CreateWoUiStyles.custdiscInputView(
@@ -1027,11 +1062,16 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           {/* {reason view} */}
 
                           <View style={CreateWoUiStyles.custEquipNbrView}>
-                            <View>
+                            <View style={{flexDirection: 'row'}}>
                               <Text
                                 style={CreateWoUiStyles.headingText(fontSize)}>
                                 {createworkorderUI_keys.Reason}
                               </Text>
+                              <View style={CreateWoUiStyles.MarginProp}>
+                                <Text style={CreateWoUiStyles.starfields}>
+                                  *
+                                </Text>
+                              </View>
                             </View>
                             <View
                               style={CreateWoUiStyles.custReasonView(
@@ -1068,11 +1108,16 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           {/* technician err */}
 
                           <View style={CreateWoUiStyles.custEquipNbrView}>
-                            <View>
+                            <View style={{flexDirection: 'row'}}>
                               <Text
                                 style={CreateWoUiStyles.headingText(fontSize)}>
                                 {createworkorderUI_keys.Technicians}
                               </Text>
+                              <View style={CreateWoUiStyles.MarginProp}>
+                                <Text style={CreateWoUiStyles.starfields}>
+                                  *
+                                </Text>
+                              </View>
                             </View>
                             <TouchableOpacity
                               onPress={() => {
@@ -1298,17 +1343,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                               key={item?.field_id}
                               style={CreateWoUiStyles.addFields}>
                               <View style={CreateWoUiStyles.addFieldsSubView}>
-                                {item?.required === true ? (
-                                  <View style={CreateWoUiStyles.MarginProp}>
-                                    <Text style={CreateWoUiStyles.StarMandate}>
-                                      *
-                                    </Text>
-                                  </View>
-                                ) : (
-                                  <View>
-                                    <Text>{'   '}</Text>
-                                  </View>
-                                )}
                                 <View style={CreateWoUiStyles.extraFields}>
                                   {item?.name && (
                                     <Text
@@ -1318,6 +1352,17 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                       {/* {item?.name} :{' '} */}
                                       {item?.name}
                                     </Text>
+                                  )}
+                                  {item?.required === true ? (
+                                    <View style={CreateWoUiStyles.MarginProp}>
+                                      <Text style={CreateWoUiStyles.starfields}>
+                                        *
+                                      </Text>
+                                    </View>
+                                  ) : (
+                                    <View>
+                                      <Text>{'   '}</Text>
+                                    </View>
                                   )}
                                 </View>
                               </View>

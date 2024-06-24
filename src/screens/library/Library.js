@@ -314,7 +314,7 @@ const Library = ({route, navigation}) => {
                     )} */}
                   </View>
                 )}
-                {console.log(galleryAttachments, 'galleryAttachments')}
+
                 {imageViewExpanded && galleryAttachments?.length > 5 && (
                   <View style={Workorderstyles.expandimagetagView}>
                     {chunkArray(galleryAttachments?.slice(5), 5).map(

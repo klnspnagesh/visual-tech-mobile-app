@@ -232,12 +232,12 @@ const CreateWoUiStyles = StyleSheet.create({
       : Colors.TXTINPT,
   }),
   placeholderStyle: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     alignSelf: alignProps.SELFCENTER,
-    color: Colors.gray3,
+    color: Colors.gray10,
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPRO,
-    marginHorizontal: 10,
+    marginHorizontal: 8,
   }),
   iconStyle: {
     width: 23,
@@ -259,6 +259,10 @@ const CreateWoUiStyles = StyleSheet.create({
   StarMandate: {
     color: 'red',
     marginTop: 3,
+  },
+  starfields: {
+    color: 'red',
+    marginLeft: 2,
   },
 
   StarMandateaddfields: {

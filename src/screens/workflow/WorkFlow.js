@@ -928,7 +928,7 @@ const WorkFlow = ({
                           : Status.AUTO
                       }
                       style={WorkFlowStyles.addTagView}>
-                      <View style={WorkFlowStyles.addTagsecondView}>
+                      <View>
                         <TouchableOpacity
                           onPress={() => {
                             setColorModalVisible(true);
@@ -938,7 +938,7 @@ const WorkFlow = ({
                           }}>
                           <View style={WorkFlowStyles.descTag}>
                             <Text style={WorkFlowStyles.descTagTxt(fontSize)}>
-                              {Strings.TAGS}
+                              {Strings.TAGSWorkflows}
                             </Text>
                             <Image
                               source={require('../../assets/Images/addround.png')}
