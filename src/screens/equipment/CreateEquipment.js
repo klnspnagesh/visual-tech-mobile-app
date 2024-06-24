@@ -117,9 +117,12 @@ const CreateEquipment = ({route, navigation}) => {
             },
           });
           setSpinnerSave(false);
+        } else {
+          Alert.alert(resOfAddEquip.reason);
+          setSpinnerSave(false);
         }
       } else {
-        Alert.alert(resOfAddEquip.reason);
+        // Alert.alert(resOfAddEquip.reason);
         setSpinnerSave(false);
       }
     },

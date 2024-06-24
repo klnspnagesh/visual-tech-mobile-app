@@ -21,6 +21,7 @@ import TagModal from '../../workorderdetails/TagModal';
 import {useFontSize} from '../../../components/FontSizeContext';
 
 const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
+  console.log(item, 'line24');
   const {fontSize, iconSize} = useFontSize();
   const newBuildRoute = route?.params?.params?.route
     ? route?.params?.params?.route
@@ -202,7 +203,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
               <Text
                 numberOfLines={1}
                 style={EquipmentStyles.modelTextVal(fontSize)}>
-                jhgjhgjhgkukuhgh
+                {item?.model_number}
               </Text>
             </View>
             <View style={EquipmentStyles.eqSnoView}>
@@ -212,7 +213,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
               <Text
                 numberOfLines={1}
                 style={EquipmentStyles.serNoValText(fontSize)}>
-                hghghgjhgjhgjfjyd
+                {item?.serial_number}
               </Text>
             </View>
           </View>
