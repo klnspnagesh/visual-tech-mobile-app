@@ -82,7 +82,7 @@ const DynamicHeader = ({
 
   EsLintIssue && CustName;
   const isFocused = useIsFocused();
-  let orientation = HandleModeChange();
+  orientation = HandleModeChange();
   const BACK_ICON = require('../../assets/Images/Backimg.png');
 
   const handleNewStatusPush = newStatus => {
@@ -139,208 +139,212 @@ const DynamicHeader = ({
 
   return (
     <SafeAreaView>
-      <View style={styles.threeViews(orientation)}>
-        <View style={styles.backButtonView}>
-          <TouchableOpacity
-            onPress={() => {
-              // navigation.goBack();
-              SubNavigation({
-                to: Strings.WORKORDERS,
-                screen: Strings.WORKORDERS,
-                params: {},
-                navigation: navigation,
-              });
-            }}>
-            <Image source={BACK_ICON} style={styles.backbutton(iconSize)} />
-          </TouchableOpacity>
-        </View>
-        <View style={styles.titileView}>
-          {isWorkflowTitleOpacity ? (
-            <TouchableOpacity onPress={() => expandAllWorkflowsHandle()}>
-              <Text
-                style={[
-                  styles.titleColor(fontSize),
-                  nam === 'Media Center' ? {marginLeft: 0} : {marginLeft: 0},
-                  nam === 'Workflow' ? {marginLeft: 0} : {marginLeft: 0},
-                ]}>
-                {Strings.WORKORDER3}
-                {route?.interfacenumber}
-              </Text>
+      <View>
+        <View style={styles.threeViews(orientation)}>
+          <View style={styles.backButtonView}>
+            <TouchableOpacity
+              onPress={() => {
+                // navigation.goBack();
+                SubNavigation({
+                  to: Strings.WORKORDERS,
+                  screen: Strings.WORKORDERS,
+                  params: {},
+                  navigation: navigation,
+                });
+              }}>
+              <Image source={BACK_ICON} style={styles.backbutton(iconSize)} />
             </TouchableOpacity>
-          ) : (
-            <TouchableOpacity onPress={() => expandAllWorkOrderDetailsHandle()}>
-              <Text
-                style={[
-                  styles.titleColor(fontSize),
-                  nam === Strings.DETAILS ? {marginLeft: 0} : {marginLeft: 0},
-                ]}>
-                {Strings.WORKORDER3}
-                {route?.interfacenumber}
-              </Text>
-            </TouchableOpacity>
-          )}
-        </View>
-        <View style={styles.filterMainTop}>
-          {filterIconVisable && (
-            <View
-              pointerEvents={
-                route?.jobStatus === Status.COMPLETED ? 'none' : 'auto'
-              }>
-              <TouchableOpacity
-                onPress={() => {
-                  SubNavigation({
-                    to: ADD_WORKFLOW_PAGE,
-                    params: route,
-                    navigation: navigation,
-                  });
-                }}
-                style={{paddingRight: 7}}>
-                <Image
-                  style={styles.filterMain(
-                    iconSize,
-                    route?.jobStatus === Status.COMPLETED ? true : false,
-                  )}
-                  source={filterIconVisable && require(FilterMain)}
-                  color={Colors.shadow}
-                />
+          </View>
+          <View style={styles.titileView}>
+            {isWorkflowTitleOpacity ? (
+              <TouchableOpacity onPress={() => expandAllWorkflowsHandle()}>
+                <Text
+                  style={[
+                    styles.titleColor(fontSize),
+                    nam === 'Media Center' ? {marginLeft: 0} : {marginLeft: 0},
+                    nam === 'Workflow' ? {marginLeft: 0} : {marginLeft: 0},
+                  ]}>
+                  {Strings.WORKORDER3}
+                  {route?.interfacenumber}
+                </Text>
               </TouchableOpacity>
-            </View>
-          )}
-          {title === Strings.WODETAIL ? (
-            <View style={{flexDirection: 'row', marginRight: 10}}>
-              {route?.jobStatus === Status.COMPLETED ? (
-                ''
-              ) : (
+            ) : (
+              <TouchableOpacity
+                onPress={() => expandAllWorkOrderDetailsHandle()}>
+                <Text
+                  style={[
+                    styles.titleColor(fontSize),
+                    nam === Strings.DETAILS ? {marginLeft: 0} : {marginLeft: 0},
+                  ]}>
+                  {Strings.WORKORDER3}
+                  {route?.interfacenumber}
+                </Text>
+              </TouchableOpacity>
+            )}
+          </View>
+          <View style={styles.filterMainTop}>
+            {filterIconVisable && (
+              <View
+                pointerEvents={
+                  route?.jobStatus === Status.COMPLETED ? 'none' : 'auto'
+                }>
                 <TouchableOpacity
                   onPress={() => {
                     SubNavigation({
-                      to: 'CreateWorkOrderUi',
-                      params: {...route, editable: true},
+                      to: ADD_WORKFLOW_PAGE,
+                      params: route,
                       navigation: navigation,
                     });
-                  }}>
-                  <Icon
-                    name={IconNames.PENCIL}
-                    size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                    style={styles.ellipsStyle(iconSize)}
+                  }}
+                  style={{paddingRight: 7}}>
+                  <Image
+                    style={styles.filterMain(
+                      iconSize,
+                      route?.jobStatus === Status.COMPLETED ? true : false,
+                    )}
+                    source={filterIconVisable && require(FilterMain)}
+                    color={Colors.shadow}
                   />
                 </TouchableOpacity>
-              )}
-            </View>
-          ) : (
-            <View>
-              {/* //Commented Code is required for future */}
-              {/* <TouchableOpacity onPress={() => getActionOnHeader()}>
+              </View>
+            )}
+            {title === Strings.WODETAIL ? (
+              <View style={{flexDirection: 'row', marginRight: 10}}>
+                {route?.jobStatus === Status.COMPLETED ? (
+                  ''
+                ) : (
+                  <TouchableOpacity
+                    onPress={() => {
+                      SubNavigation({
+                        to: 'CreateWorkOrderUi',
+                        params: {...route, editable: true},
+                        navigation: navigation,
+                      });
+                    }}>
+                    <Icon
+                      name={IconNames.PENCIL}
+                      size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                      style={styles.ellipsStyle(iconSize)}
+                    />
+                  </TouchableOpacity>
+                )}
+              </View>
+            ) : (
+              <View>
+                {/* //Commented Code is required for future */}
+                {/* <TouchableOpacity onPress={() => getActionOnHeader()}>
                   <Image
                     style={styles.filterMain}
                     source={require(FilterMain)}
                     color={Colors.shadow}
                   />
                 </TouchableOpacity> */}
-            </View>
+              </View>
+            )}
+            <TouchableOpacity onPress={() => getActionOnHeader()}>
+              <Icon
+                name={IconNames.ELLIPSISVERTICAL}
+                size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                style={{color: Colors.black}}
+              />
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        <View style={styles.woView}>
+          <View style={styles.direction}>
+            <TouchableOpacity
+              onPress={() => {
+                navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
+                  screen: 'INFO_CUSTOMER',
+                  custItem: route?.custNo,
+                  wonum: route.sono,
+                  status: route.jobStatus,
+                  interfacenumber: route.interfacenumber,
+                  custName: route.customerName,
+
+                  // setCustName(route?.Customer?.name),
+                  //    setCustDesc(route?.Customer?.description)
+                  //    setcustPhone(route?.Customer?.phone)
+                  //   setLatitude(route?.Customer?.latitude || '38.8951')
+                  //    setLongitude(route?.Customer?.longitude || '-77.0364')
+                  // params: {
+                  //   ...props,
+                  // },
+                });
+              }}
+              // onPress={() => {
+              //   setCustomerModalVisible(true);
+              //   setCustName(route?.Customer?.name);
+              //   setCustDesc(route?.Customer?.description);
+              //   setcustPhone(route?.Customer?.phone);
+              //   setLatitude(route?.Customer?.latitude || '38.8951');
+              //   setLongitude(route?.Customer?.longitude || '-77.0364');
+              // }}
+            >
+              <Text
+                numberOfLines={1}
+                style={styles.custName(orientation, fontSize)}>
+                {route?.customerName}
+              </Text>
+            </TouchableOpacity>
+          </View>
+          {action ? (
+            <TouchableOpacity onPress={() => setIsInSelection(true)}>
+              <Text
+                style={[styles.jobStatusStyle(fontSize), {color: getColor()}]}>
+                {route?.jobStatus}
+              </Text>
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity>
+              <Text
+                style={[styles.jobStatusStyle(fontSize), {color: getColor()}]}>
+                {route?.jobStatus}
+              </Text>
+            </TouchableOpacity>
           )}
-          <TouchableOpacity onPress={() => getActionOnHeader()}>
-            <Icon
-              name={IconNames.ELLIPSISVERTICAL}
-              size={increaseIconSize(IconSizes.SMALL, iconSize)}
-              style={{color: Colors.black}}
-            />
-          </TouchableOpacity>
         </View>
-      </View>
-
-      <View style={styles.woView}>
-        <View style={styles.direction}>
-          <TouchableOpacity
-            onPress={() => {
-              navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
-                screen: 'INFO_CUSTOMER',
-                custItem: route?.custNo,
-                wonum: route.sono,
-                status: route.jobStatus,
-                interfacenumber: route.interfacenumber,
-                custName: route.customerName,
-
-                // setCustName(route?.Customer?.name),
-                //    setCustDesc(route?.Customer?.description)
-                //    setcustPhone(route?.Customer?.phone)
-                //   setLatitude(route?.Customer?.latitude || '38.8951')
-                //    setLongitude(route?.Customer?.longitude || '-77.0364')
-                // params: {
-                //   ...props,
-                // },
-              });
-            }}
-            // onPress={() => {
-            //   setCustomerModalVisible(true);
-            //   setCustName(route?.Customer?.name);
-            //   setCustDesc(route?.Customer?.description);
-            //   setcustPhone(route?.Customer?.phone);
-            //   setLatitude(route?.Customer?.latitude || '38.8951');
-            //   setLongitude(route?.Customer?.longitude || '-77.0364');
-            // }}
-          >
-            <Text
-              numberOfLines={1}
-              style={styles.custName(orientation, fontSize)}>
-              {route?.customerName}
-            </Text>
-          </TouchableOpacity>
-        </View>
-        {action ? (
-          // <TouchableOpacity onPress={() => setIsInSelection(true)}>
-          <View>
-            <Text
-              style={[styles.jobStatusStyle(fontSize), {color: getColor()}]}>
-              {route?.jobStatus}
-            </Text>
-          </View>
-        ) : (
-          <View>
-            <Text
-              style={[styles.jobStatusStyle(fontSize), {color: getColor()}]}>
-              {route?.jobStatus}
-            </Text>
-          </View>
-        )}
-      </View>
-      <View
-        style={[
-          styles.bottomLine(orientation),
-          {borderBottomColor: getColor()},
-        ]}
-      />
-      <WorkFlowHeaderModal
-        handleWorkFlowHeaderModal={() => setWorkFlowsHeaderModalVisable(false)}
-        handleWorkflowHeaderCloseModal={workFlowsHeaderModalVisable}
-        navigation={navigation}
-        route={route}
-        status={route?.jobStatus}
-        sono={route?.sono}
-        title={title}
-        handleNewStatusPush={handleNewStatusPush}
-      />
-      <DetailHeaderModal
-        handleWorkFlowHeaderModal={() => setDetailsHeaderModalVisable(false)}
-        handleWorkflowHeaderCloseModal={detailsHeaderModalVisable}
-        navigation={navigation}
-        route={route}
-        isFocused={isFocused}
-        isSearch={Strings.GLOBALSEARCH}
-        handleNewStatusPush={handleNewStatusPush}
-        title={title}
-      />
-      {/* This code is required for future
+        <View
+          style={[
+            styles.bottomLine(orientation),
+            {borderBottomColor: getColor()},
+          ]}
+        />
+        <WorkFlowHeaderModal
+          handleWorkFlowHeaderModal={() =>
+            setWorkFlowsHeaderModalVisable(false)
+          }
+          handleWorkflowHeaderCloseModal={workFlowsHeaderModalVisable}
+          navigation={navigation}
+          route={route}
+          status={route?.jobStatus}
+          sono={route?.sono}
+          title={title}
+          handleNewStatusPush={handleNewStatusPush}
+        />
+        <DetailHeaderModal
+          handleWorkFlowHeaderModal={() => setDetailsHeaderModalVisable(false)}
+          handleWorkflowHeaderCloseModal={detailsHeaderModalVisable}
+          navigation={navigation}
+          route={route}
+          isFocused={isFocused}
+          isSearch={Strings.GLOBALSEARCH}
+          handleNewStatusPush={handleNewStatusPush}
+          title={title}
+        />
+        {/* This code is required for future
         <WorkFlowFilterModal
           modalVisible={filterHeaderModalVisable}
           handleModal={() => setFilterHeaderModalVisable(false)}
           navigation={navigation}
         /> */}
-      {/* <LibraryFilterModal
+        {/* <LibraryFilterModal
           ModalVisible={() => setLibraryHeaderModalVisable(false)}
           handleModal={libraryHeaderModalVisable}
           navigation={navigation}
         /> */}
+      </View>
       <SoStatusModal
         props={() => setIsInSelection(false)}
         props3={isInSelection}
@@ -374,7 +378,10 @@ const styles = StyleSheet.create({
   }),
   bottomLine: orientation => ({
     borderBottomWidth: 2,
-    width: orientation === Varaitions.LANDSCAPE ? '100%' : WINDOWWIDTH,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? Dimensions.get(Varaitions.WINDOW).width
+        : WINDOWWIDTH,
   }),
   jobStatusStyle: fontSize => ({
     alignSelf: alignProps.FLEXEND,
@@ -413,7 +420,7 @@ const styles = StyleSheet.create({
   headerDetails: {marginTop: 45},
 
   threeViews: orientation => ({
-    width: orientation === Varaitions.LANDSCAPE ? '100%' : WINDOWWIDTH,
+    width: orientation === Varaitions.LANDSCAPE ? WINDOWHEIGHT : WINDOWWIDTH,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     paddingHorizontal: paddingValues.PADDING_10,
@@ -429,14 +436,14 @@ const styles = StyleSheet.create({
   }),
   filterMainTop: {
     flexDirection: FlexProps.DIRECTIONROW,
-    width: '10%',
+    width: (WINDOWWIDTH * 12) / 100,
     justifyContent: 'flex-end',
   },
   backButtonView: {
-    width: '10%',
+    width: (WINDOWWIDTH * 5) / 100,
   },
   titileView: {
-    width: '80%',
+    width: (WINDOWWIDTH * 80) / 100,
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',

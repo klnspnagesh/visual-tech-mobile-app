@@ -9,7 +9,6 @@ import {
   StyleSheet,
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import Icon from 'react-native-vector-icons/Ionicons';
 import {
   increaseFontSize,
   FontsFamily,
@@ -106,7 +105,7 @@ const AllCustomers = ({route, navigation}) => {
         </View>
         {/* Separator */}
         <View
-          style={{width: '100%', height: 2, backgroundColor: Colors.blue7}}
+          style={{width: WINDOWWIDTH, height: 2, backgroundColor: Colors.blue7}}
         />
         {/* Search input */}
         <View style={WoDetailsStyles.searchTop}>
@@ -139,35 +138,15 @@ const AllCustomers = ({route, navigation}) => {
                 <TouchableOpacity onPress={() => handleCustomerPress(item)}>
                   <View style={styles.second}>
                     <View style={styles.imageText}>
-                      <View
-                        style={{
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          // backgroundColor: 'red',
-                          width: (WINDOWWIDTH * 90) / 100,
-                        }}>
-                        <View>
-                          <Image
-                            source={CHAT_USER}
-                            style={styles.imageline(iconSize)}
-                          />
-                        </View>
-                        <Text style={styles.nameText(fontSize)}>
-                          {item?.name}
-                        </Text>
-                      </View>
-                      {/* <View
-                        style={{
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                        }}>
-                        <Icon
-                          name={'trash'}
-                          size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                          color={Colors.black}
-                          style={{paddingRight: 5}}
+                      <View>
+                        <Image
+                          source={CHAT_USER}
+                          style={styles.imageline(iconSize)}
                         />
-                      </View> */}
+                      </View>
+                      <Text style={styles.nameText(fontSize)}>
+                        {item?.name}
+                      </Text>
                     </View>
                   </View>
                 </TouchableOpacity>
@@ -215,9 +194,7 @@ const styles = StyleSheet.create({
   },
   imageText: {
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: 'space-between',
-    // justifyContent: 'flex-end',
-    //  alignItems: alignProps.ITEMSCENTER,
+    alignItems: alignProps.ITEMSCENTER,
   },
   nameText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),

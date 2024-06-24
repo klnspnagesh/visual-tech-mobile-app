@@ -175,97 +175,67 @@ export const WoListImageModal = ({
   //   [openLibraryScreen],
   // );
 
-  //   const htmlContent = `
-  //   <html lang="en">
-  //   <head>
-  //   <meta charset="UTF-8">
-  //   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  //   <style>
-  //         body {
-  //           margin: 0;
-  //           padding: 0;
-  //         }
-
-  //         video {
-  //           width: 100%;
-  //           height: 100%;
-  //         }
-
-  //         /* Style the play button */
-  //         video::-webkit-media-controls-play-button {
-  //           background-color: #yourBackgroundColor; /* Set your desired background color */
-  //           border: 1px solid #yourBorderColor; /* Set your desired border color */
-  //           border-radius: 5px; /* Set your desired border radius */
-  //           width: 30px; /* Set your desired width */
-  //           height: 30px; /* Set your desired height */
-  //         }
-
-  //         /* Additional styles for better visibility */
-  //         video::-webkit-media-controls {
-  //           background-color: transparent; /* Set background color for the control bar */
-  //           color: #yourButtonColor; /* Set color for other control buttons */
-  //         }
-  //   </style>
-  //   </head>
-  //   <body>
-  //   <video id="myVideo" controls style="object-fit: contain;">
-  //   <source src="${
-  //     activeObject?.original_file_path?.includes('storage')
-  //       ? `file://${activeObject?.original_file_path}`
-  //       : activeObject?.original_file_path
-  //   }" type="video/mp4">
-  //         Your browser does not support the video tag.
-  //   </video>
-
-  //       <script>
-  //         document.getElementById('myVideo').addEventListener('loadedmetadata', function() {
-  //           document.getElementById('myVideo').addEventListener('click', function() {
-  //             if (this.requestFullscreen) {
-  //               this.requestFullscreen();
-  //             } else if (this.mozRequestFullScreen) { /* Firefox */
-  //               this.mozRequestFullScreen();
-  //             } else if (this.webkitRequestFullscreen) { /* Chrome, Safari and Opera */
-  //               this.webkitRequestFullscreen();
-  //             } else if (this.msRequestFullscreen) { /* IE/Edge */
-  //               this.msRequestFullscreen();
-  //             }
-  //           });
-  //         });
-  //   </script>
-  //   </body>
-  //   </html>
-  // `;
-
   const htmlContent = `
   <html lang="en">
-    <head>
-      <meta charset="UTF-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <style>
+  <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
         body {
           margin: 0;
           padding: 0;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          height: 100vh;
-          background-color: #f0f0f0;
         }
- 
-        audio {
+   
+        video {
           width: 100%;
-          height: 40px;
+          height: 100%;
         }
-      </style>
-    </head>
-    <body>
-      <audio id="myAudio" controls autoplay>
-        <source src="${activeObject?.thumbnail}" type="audio/mp3">
-        Your browser does not support the audio tag.
-      </audio>
-    </body>
+   
+        /* Style the play button */
+        video::-webkit-media-controls-play-button {
+          background-color: #yourBackgroundColor; /* Set your desired background color */
+          border: 1px solid #yourBorderColor; /* Set your desired border color */
+          border-radius: 5px; /* Set your desired border radius */
+          width: 30px; /* Set your desired width */
+          height: 30px; /* Set your desired height */
+        }
+   
+        /* Additional styles for better visibility */
+        video::-webkit-media-controls {
+          background-color: transparent; /* Set background color for the control bar */
+          color: #yourButtonColor; /* Set color for other control buttons */
+        }
+  </style>
+  </head>
+  <body>
+  <video id="myVideo" controls style="object-fit: contain;">
+  <source src="${
+    activeObject?.original_file_path?.includes('storage')
+      ? `file://${activeObject?.original_file_path}`
+      : activeObject?.original_file_path
+  }" type="video/mp4">
+        Your browser does not support the video tag.
+  </video>
+   
+      <script>
+        document.getElementById('myVideo').addEventListener('loadedmetadata', function() {
+          document.getElementById('myVideo').addEventListener('click', function() {
+            if (this.requestFullscreen) {
+              this.requestFullscreen();
+            } else if (this.mozRequestFullScreen) { /* Firefox */
+              this.mozRequestFullScreen();
+            } else if (this.webkitRequestFullscreen) { /* Chrome, Safari and Opera */
+              this.webkitRequestFullscreen();
+            } else if (this.msRequestFullscreen) { /* IE/Edge */
+              this.msRequestFullscreen();
+            }
+          });
+        });
+  </script>
+  </body>
   </html>
 `;
+
   const videoPlayFun = () => {
     setIsVideoPlay(!isVideoPlay);
     setShowControls(true);
@@ -292,7 +262,7 @@ export const WoListImageModal = ({
       transparent={true}
       // propagateSwipe={true}
       visible={handleImage}>
-      <TouchableWithoutFeedback>
+      <TouchableWithoutFeedback onPress={ImageModal}>
         <View style={WoListImgModalStyles.mainView}>
           <View style={WoListImgModalStyles.modalView(orientation)}>
             <View style={WoListImgModalStyles.ImageGalleryView}>
@@ -319,7 +289,7 @@ export const WoListImageModal = ({
                     PICK_MEDIA.VIDEO,
                   ) || activeObject?.file_type?.includes(PICK_MEDIA.VIDEO) ? (
                     <View style={styles.videoView}>
-                      <View style={styles.webViewStyle(orientation)}>
+                      <View style={styles.webViewStyle}>
                         <Video
                           source={{
                             uri: activeObject?.original_file_path,
@@ -379,7 +349,7 @@ export const WoListImageModal = ({
                           position: 'absolute',
                           zIndex: 1,
                           top: '50%',
-                          left: '3%',
+                          left: (WINDOWWIDTH * 3) / 100,
                         }}>
                         {Index > 0 && (
                           <TouchableOpacity
@@ -414,20 +384,20 @@ export const WoListImageModal = ({
                         style={{
                           height:
                             orientation === Varaitions.LANDSCAPE
-                              ? '100%'
-                              : '60%',
-                          width: '90%',
+                              ? SearchDimensions.WIDTH50
+                              : 80,
+                          width: WINDOWWIDTH,
                           alignSelf: 'center',
                           justifyContent: 'center',
-                          // alignItems: 'center',
                           position: 'relative',
+                          // backgroundColor: 'orange',
                         }}>
                         <ImageZoom
-                          cropWidth={'100%'}
-                          cropHeight={'100%'}
-                          imageWidth={'100%'}
-                          imageHeight={'100%'}
-                          centerOn={{x: 45, y: 0, scale: 1, duration: 0}}>
+                          cropWidth={WINDOWWIDTH}
+                          cropHeight={(WINDOWHEIGHT * 60) / 100}
+                          imageWidth={WINDOWWIDTH}
+                          imageHeight={(WINDOWHEIGHT * 60) / 100}
+                          centerOn={{x: 0, y: 0, scale: 1, duration: 0}}>
                           <FastImage
                             source={{
                               priority: FastImage.priority.normal,
@@ -449,9 +419,10 @@ export const WoListImageModal = ({
                             style={{
                               height:
                                 orientation === Varaitions.LANDSCAPE
-                                  ? '100%'
+                                  ? SearchDimensions.WIDTH50
                                   : (WINDOWHEIGHT * 60) / 100,
                               width: WINDOWWIDTH,
+
                               alignSelf: 'center',
                               justifyContent: 'center',
                             }}
@@ -463,7 +434,7 @@ export const WoListImageModal = ({
                           position: 'absolute',
                           zIndex: 1,
                           top: '50%',
-                          left: '92%',
+                          left: (WINDOWWIDTH * 90) / 100,
                         }}>
                         {Index < lastIndex && (
                           <TouchableOpacity
@@ -490,18 +461,19 @@ export const WoListImageModal = ({
                   ) : // </View>
                   workOrderAttachImage?.file_type?.startsWith(
                       PICK_MEDIA.AUDIOMP3,
-                    ) ||
-                    activeObject?.file_type?.includes(PICK_MEDIA.AUDIOMP3) ? (
-                    <View style={styles.webViewaudioStyle}>
-                      <WebView
-                        originWhitelist={['*']}
-                        source={{html: htmlContent}}
-                        style={{flex: 1}}
-                        javaScriptEnabled={true}
-                        domStorageEnabled={true}
-                        mediaPlaybackRequiresUserAction={false} // Ensure media playback doesn't require user action
-                      />
-                    </View>
+                    ) ? (
+                    <TouchableOpacity>
+                      <Text>hiiii</Text>
+                      {/* <View style={styles.webViewaudioStyle}>
+                        <WebView
+                          ref={webviewRef}
+                          source={{uri: workOrderAttachImage?.attachment}}
+                          injectedJavaScript={`
+                                document.getElementsByTagName("audio")[0].removeAttribute("autoplay"); // this one was the key for me!
+                            `}
+                        />
+                      </View> */}
+                    </TouchableOpacity>
                   ) : (
                     <View>
                       <Text>{Strings.UNKNOWNFILE}</Text>
@@ -510,7 +482,7 @@ export const WoListImageModal = ({
                 </>
               )}
             </View>
-            {console.log(workOrderAttachImage, 'audioFile', activeObject)}
+
             <View
               style={{
                 marginBottom: 20,
@@ -682,19 +654,17 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
   },
   videoView: {
-    flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
-  webViewStyle: orientation => ({
-    height:
-      orientation === Varaitions.LANDSCAPE ? '100%' : (WINDOWHEIGHT * 60) / 100,
+  webViewStyle: {
+    height: (WINDOWHEIGHT * 70) / 100,
     width: WINDOWWIDTH,
     justifyContent: 'center',
     alignItems: 'center',
     // paddingHorizontal: 15,
     // marginTop: 30,
-  }),
+  },
   webViewaudioStyle: {
     height: (WINDOWHEIGHT * 40) / 100,
     width: (WINDOWWIDTH * 95) / 100,

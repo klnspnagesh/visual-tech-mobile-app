@@ -108,7 +108,6 @@ export default {
   DETAILS: 'Details',
   TAG: 'tag',
   TAGS: 'TAG',
-  TAGSWorkflows: 'Tag',
   EQUIPMENTS: 'Equipment',
   SEARCHEQUIPMENT: 'Search Equipment',
   NOTES: 'Notes',

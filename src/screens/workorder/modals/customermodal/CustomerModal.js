@@ -75,8 +75,7 @@ const CustomerModal = ({
                       />
                     </View>
 
-                    <View
-                      style={{alignItems: 'center', justifyContent: 'center'}}>
+                    <View>
                       <TouchableOpacity onPress={closeCustomerModal}>
                         <Image
                           source={require(Close)}
@@ -101,8 +100,7 @@ const CustomerModal = ({
                     <View
                       style={{
                         flexDirection: 'row',
-                        justifyContent: 'space-evenly',
-                        marginTop: 10,
+                        justifyContent: 'center',
                       }}>
                       <TouchableOpacity
                         onPress={() => {
@@ -111,8 +109,7 @@ const CustomerModal = ({
                         <View
                           style={{
                             height: 30,
-                            // width: 70,
-                            paddingHorizontal: 10,
+                            width: 70,
                             borderWidth: 1,
                             borderRadius: 6,
                             borderColor: 'black',
@@ -160,8 +157,7 @@ const CustomerModal = ({
                         <View
                           style={{
                             height: 30,
-                            // width: 100,
-                            paddingHorizontal: 10,
+                            width: 100,
                             borderWidth: 1,
                             borderColor: 'black',
                             marginBottom: 8,
@@ -225,8 +221,7 @@ const CustomerModal = ({
                         <View
                           style={{
                             height: 30,
-                            // width: 130,
-                            paddingHorizontal: 10,
+                            width: 120,
                             borderWidth: 1,
                             borderRadius: 6,
                             borderColor: 'black',
@@ -273,7 +268,7 @@ const CustomerModal = ({
                           text={Strings.CALL}
                         />
                       </TouchableOpacity>
- 
+
                       <TouchableOpacity
                         onPress={() =>
                           navigation.navigate(BOTTOM_TAB_NAVIGATION, {

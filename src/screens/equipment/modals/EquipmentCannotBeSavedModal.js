@@ -11,10 +11,6 @@ import {EquipmentCannotBeSavedModalStyles} from './EquipmentCannotBeSavedModalSt
 import {IconNames, ModalPositions, IconSizes} from '../../../utils/Values';
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
-import {Image} from 'react-native';
-import EquipmentLibraryStyles from '../library/EquipmentLibraryStyles';
-import {useFontSize} from '../../../components/FontSizeContext';
-import {HandleModeChange} from '../../../utils/OrientationChange';
 
 const EquipmentCannotBeSavedModal = ({
   isVisible,
@@ -26,8 +22,6 @@ const EquipmentCannotBeSavedModal = ({
   route,
   navigation,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
-  let orientation = HandleModeChange();
   return (
     <View>
       <Modal
@@ -40,10 +34,7 @@ const EquipmentCannotBeSavedModal = ({
           onPress={onClose}>
           <View>
             <TouchableWithoutFeedback>
-              <View
-                style={EquipmentCannotBeSavedModalStyles.modalViewfornewDesign(
-                  orientation,
-                )}>
+              <View style={EquipmentCannotBeSavedModalStyles.modalView}>
                 <View
                   style={EquipmentCannotBeSavedModalStyles.ImageGalleryView}>
                   <View style={EquipmentCannotBeSavedModalStyles.fisrtView}>

@@ -57,7 +57,6 @@ export const ToggleSwitchStyles = StyleSheet.create({
     borderRadius: 10,
     // marginTop: '2.5%',
     justifyContent: 'center',
-    // width: (WINDOWWIDTH * 60) / 100,
   },
   addworkflowHeadermodalView: {
     backgroundColor: Colors.white,
@@ -401,7 +400,7 @@ export const ToggleSwitchStyles = StyleSheet.create({
     height: 30,
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
-    width: '71%',
+    width: '70%',
   },
   woheadericon: {marginLeft: 4},
   woheaderupdateicon: {marginLeft: 4},

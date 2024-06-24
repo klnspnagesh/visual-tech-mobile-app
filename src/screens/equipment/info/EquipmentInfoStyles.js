@@ -28,15 +28,13 @@ const EquipmentInfoStyles = StyleSheet.create({
     color: Colors.black,
   },
   dropdown: dropdownError => ({
-    height: 36,
+    height: 40,
     justifyContent: JustifyContentProps.FLEXSTART,
     borderRadius: 7,
     alignItems: alignProps.ITEMSCENTER,
     marginTop: 5,
     borderWidth: 1,
-    width: (windowWidth * 93) / 100,
     borderColor: dropdownError ? Colors.requiredRed : Colors.TXTINPT,
-    alignSelf: alignProps.SELFCENTER,
   }),
   textItem: {
     fontSize: 14,

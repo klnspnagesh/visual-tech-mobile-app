@@ -253,10 +253,11 @@ const WoList = ({item, params, navigation}) => {
               <View style={Workorderstyles.mBordView}>
                 {isInMemoryBoard ? (
                   <TouchableOpacity
-                    onPress={() => {
-                      setMemoryBoardPreview(!MemoryBoardPreview);
-                      setSelectedItem(item);
-                    }}>
+                  // onPress={() => {
+                  //   setMemoryBoardPreview(!MemoryBoardPreview);
+                  //   setSelectedItem(item);
+                  // }}
+                  >
                     <Image
                       source={require('../../../assets/Images/MBoardBlue.png')}
                       style={Workorderstyles.unCollapseIconFigma(iconSize)}
@@ -713,11 +714,11 @@ const WoList = ({item, params, navigation}) => {
           navigation={navigation}
           preview={selectedItem}
           // removeItem={removeItem}
-          mBoardProps={{
-            sono: item.id,
-            custNo: item?.Customer?.id,
-            customerName: item?.Customer?.name,
-          }}
+          // mBoardProps={{
+          //   sono: item.id,
+          //   custNo: item?.Customer?.id,
+          //   customerName: item?.Customer?.name,
+          // }}
         />
       )}
       <AddMemoryBoardNote
