@@ -104,6 +104,7 @@ export const UpdateTransactionIdInUUID = (transId, clientUUID) => {
 // Update Columns sponsor_id,uuid_uuid, created_date, modified_date, created_by, modified_by,  reference_id, reference_type,interface_number,interface_sub_number,transaction_id
 // Based Server UUID Data received
 export const UpdateTransactionInUUID = (item, transId, clientUUID) => {
+  console.log(item,transId,clientUUID,'uuidpara');
   return new Promise((resolve, reject) => {
     db.transaction(
       (tx) => {

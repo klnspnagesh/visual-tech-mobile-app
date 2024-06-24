@@ -49,6 +49,7 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import { uploadTransactions } from '../../services/TransactionUploader';
 import { configureBackgroundFetch } from '../../services/BackGroundService';
 import BackgroundFetch from 'react-native-background-fetch';
+import { WorkOrderUseContext } from './workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 
 
 
@@ -67,7 +68,8 @@ const Workorder = ({navigation, route}) => {
   const [selectDateModalVisible, setSelectDateModalVisible] =
     React.useState(false);
   const [isRefreshing, setisRefreshing] = React.useState(false);
-  const [transactionData,SetTransactionData] = useState([]);
+  const workOrderState = WorkOrderUseContext();
+  const {handleSyncComplete,handleSyncInProgress} = workOrderState;
   const [processedTransactions, setProcessedTransactions] = useState(new Set());
   const [start, setStart] = React.useState(
     moment().subtract(7, DAYS).format(FilterDate),
@@ -78,14 +80,14 @@ const Workorder = ({navigation, route}) => {
     filterWorkOrdersByDateRange(startDate, endDate);
     setSelectDateModalVisible(false);
   };
-
-
+ 
+console.log(handleSyncComplete,handleSyncInProgress,'handle999t');
 
   // Register the headless task
 const backgroundFetchHeadlessTask = async (event) => {
   console.log('[BackgroundFetch HeadlessTask] event:', event);
   if (event.taskId) {
-    await uploadTransactions();
+    await uploadTransactions(handleSyncComplete);
     BackgroundFetch.finish(event.taskId); // Finish the background task
   }
 };
@@ -96,6 +98,29 @@ BackgroundFetch.registerHeadlessTask(backgroundFetchHeadlessTask);
 configureBackgroundFetch();
 
 
+const getTransactions = () => {
+  return new Promise((resolve, reject) => {
+    db.transaction((tx) => {
+      tx.executeSql(
+        'SELECT * FROM equipment',
+        [],
+        (_tx, results) => {
+          const transactions = [];
+          for (let i = 0; i < results.rows.length; i++) {
+            transactions.push(results.rows.item(i));
+          }
+          console.log(transactions,'eqp999t');
+          resolve(transactions);
+        },
+        (error) => {
+          reject(error);
+        }
+      );
+    });
+  });
+};
+
+getTransactions();
 
 
 

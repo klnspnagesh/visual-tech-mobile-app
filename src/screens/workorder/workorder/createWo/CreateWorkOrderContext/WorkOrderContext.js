@@ -15,6 +15,7 @@ const initialState = {
   workFlowModal:false,
   workFlowStatus:false,
   WfConformClick:false,
+  transactionProcess:false,
 };
 
 const WorkOrderProvider = ({children}) => {
@@ -98,6 +99,20 @@ const WorkOrderProvider = ({children}) => {
     });
   };
 
+  const handleSyncInProgress = () => {
+    dispatch({
+      type: 'TRANSACTION_STATUS_INPROGRESSION',
+    });
+  };
+
+  const handleSyncComplete = () => {
+    dispatch({
+      type: 'TRANSACTION_STATUS_COMPLETE',
+    });
+  };
+
+console.log(state.transactionProcess,"mianchk")
+
 
 
   return (
@@ -111,6 +126,8 @@ const WorkOrderProvider = ({children}) => {
         handleDuplicateModal,
         handleWorkFlowModalOpen,
         handleWorkFlowModalClose,
+        handleSyncInProgress,
+        handleSyncComplete,
         dispatch,
       }}>
       {children}

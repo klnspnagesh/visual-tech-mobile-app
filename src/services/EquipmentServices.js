@@ -163,6 +163,7 @@ export const addEquipmentFun = async (
     if (inpObj?.equipment_id === 0 ) {
       const resp = await insertEquipment(
         offlineinpObj,
+        transId,
         technician,
         workorder,
         workOrderWorkflowid,

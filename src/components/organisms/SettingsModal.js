@@ -8,8 +8,8 @@ import {
   StyleSheet,
   ScrollView,
   Image,
+  ActivityIndicator,
 } from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
 
 import {
   EMP_NAME,
@@ -45,6 +45,7 @@ import {hasUserSetPinCode} from '@haskkor/react-native-pincode';
 import Settingstyles from './Orientation';
 import {useFontSize} from '../FontSizeContext';
 import { uploadTransactions } from '../../services/TransactionUploader';
+import { WorkOrderUseContext } from '../../screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 // import db from '../../utils/SqliteDb';
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
@@ -59,6 +60,8 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const [phone, setPhone] = React.useState('');
   const [email, setEmail] = React.useState('');
   const state = UseAppContext();
+  const workOrderState = WorkOrderUseContext();
+  const { handleSyncInProgress,handleSyncComplete} = workOrderState;
   const {logoutModalStatus, handleOpenLogoutModal, handleUsePasswordLogin} =
     state;
 
@@ -107,7 +110,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const handleSyncOfflineTransactionsButtonClick  = () => {
     // Run uploadTransactions in the background
     setTimeout(async () => {
-      await uploadTransactions();
+      await uploadTransactions(handleSyncComplete,handleSyncInProgress);
     }, 0);
   };
 
@@ -220,23 +223,40 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                     </View>
                   </TouchableOpacity>
 
-                  <TouchableOpacity
-                    onPress={() => {
-                     handleSyncOfflineTransactionsButtonClick()
-                    }}>
+
+              { workOrderState.transactionProcess === false ?
+                 <TouchableOpacity
+                 onPress={async() => {
+                  handleSyncOfflineTransactionsButtonClick();
+                  handleSyncInProgress();
+                 }}>
+                 <View style={styles.firstView}>
+                   <CustomText
+                     txtStyle={styles.innerTextView(fontSize)}
+                     text="Sync Offline Transactions"
+                   />
+                 </View>
+               </TouchableOpacity> :
+
+                <TouchableOpacity
+                  disabled={true}
+                    >
                     <View style={styles.firstView}>
+
                       <CustomText
                         txtStyle={styles.innerTextView(fontSize)}
-                        text='Sync Offline Transactions'
+                        text="Sync Offline in Progression"
                       />
-                      {/* <Icon
-                        name={IconNames.ARROWFORWARD}
-                        size={IconSizes.SMALL}
-                        style={styles.iconSize}
-                        color={Colors.shadow}
-                      /> */}
+
+                        <View style={{marginTop: 2}}>
+                        <ActivityIndicator size="small" />
+                      </View>
+
                     </View>
                   </TouchableOpacity>
+
+                }
+               
 
                   <TouchableOpacity
                     onPress={() => {

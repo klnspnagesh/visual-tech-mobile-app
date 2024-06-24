@@ -670,3 +670,9 @@ export const mappingsMeasurement = {
     'Phone number input': 'tel',
   },
 };
+
+
+export const transactionType = {
+  TYPE_ADD_EQUIPMENT:'Add Equipment',
+};
+
