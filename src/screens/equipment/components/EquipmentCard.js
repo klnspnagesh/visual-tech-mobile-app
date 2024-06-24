@@ -191,7 +191,11 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
               </TouchableOpacity>
             </View>
           </View>
-          <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+            }}>
             <View style={EquipmentStyles.modelView}>
               <Text style={EquipmentStyles.modelText(fontSize)}>
                 Model No # :
@@ -199,7 +203,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
               <Text
                 numberOfLines={1}
                 style={EquipmentStyles.modelTextVal(fontSize)}>
-                {eqItem?.model_number}
+                jhgjhgjhgkukuhgh
               </Text>
             </View>
             <View style={EquipmentStyles.eqSnoView}>
@@ -209,7 +213,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
               <Text
                 numberOfLines={1}
                 style={EquipmentStyles.serNoValText(fontSize)}>
-                {eqItem?.serial_number}
+                hghghgjhgjhgjfjyd
               </Text>
             </View>
           </View>

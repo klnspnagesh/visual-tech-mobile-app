@@ -65,7 +65,7 @@ export const TagSearchStyles = StyleSheet.create({
   }),
   searchHeaderView: {
     backgroundColor: Colors.white,
-    marginTop: 40,
+    // marginTop: 36,
   },
   searchIsEmptyView: {
     justifyContent: JustifyContentProps.CONTENTCENTER,

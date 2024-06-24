@@ -27,7 +27,8 @@ export const VC_ROOM_CONNECT = 'connected';
 export const VC_ROOM_CONNECTING = 'connecting';
 export const WINDOWWIDTH = Dimensions.get('window').width;
 export const SCREENHEIGHT = Dimensions.get('screen').width;
-export const WINDOWHEIGHT = Dimensions.get('screen').height;
+export const WINDOWHEIGHT = Dimensions.get('window').height;
+export const SCREENWIDTH = Dimensions.get('screen').height;
 export const CHANNEL_ID = 'VISUAL_TECH';
 export const CHANNEL_NAME = 'NINE_PACK';
 export const CHANNEL_DES = 'A channel to categorise your notifications';
@@ -256,7 +257,7 @@ export const DYNAMICHEADER = 'dynamicheader';
 export const FONTINCREASERANGE = 3;
 export const FONTDECREASERANGE = -3;
 export const CustomTextInput_Values = {
-  width80: '80%',
+  width80: '82%',
   width90: '90%',
   imagestyle_heigth: 20,
   imagestyle_width: 20,
@@ -663,7 +664,7 @@ export const mappingsMeasurement = {
     Month: 'MM',
     Year: 'YYYY',
   },
-  'Text Field': {
+  'General Fields': {
     'Text Input': 'text',
     'Numeric Input': 'number',
     'Email input': 'email',

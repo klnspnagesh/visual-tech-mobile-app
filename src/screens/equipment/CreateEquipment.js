@@ -1,9 +1,9 @@
-import React, { useEffect ,useState} from 'react';
-import {BackHandler, View} from 'react-native';
+import React from 'react';
+import {Alert, BackHandler, View} from 'react-native';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
 import CreateEQHeader from './CreateEQHeader';
 import EquipementUI from './EquipementUI';
-import {addEquipmentFun, handleEqpDataDbApi, handleEqpDataDbSave, saveEquipment, saveEquipmentData} from '../../services/EquipmentServices';
+import {addEquipmentFun} from '../../services/EquipmentServices';
 import {
   ADD_EQUIPMENT,
   CREATE_EQUIPMENT,
@@ -16,51 +16,44 @@ import {
 import EquipmentCannotBeSavedModal from './modals/EquipmentCannotBeSavedModal';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
-import { Uuid } from '../../services/Uuid';
-import { addTransactionInUUID, insertUUIDTransactionFunc } from '../../services/UuidDemo2';
-import { insertEquipment } from '../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
-
+ 
 const CreateEquipment = ({route, navigation}) => {
   const [equipObj, setEquipObj] = React.useState({});
   const [highlightedFields, setHighlightedFields] = React.useState([]);
   const [isVisible, setVisible] = React.useState(false);
   const [emptyRequiredFields, setEmptyRequiredFields] = React.useState([]);
   const [spinnerSave, setSpinnerSave] = React.useState(false);
-  const uuid = Uuid();
  
-
-
-
   React.useEffect(() => {
     const backHandler = BackHandler.addEventListener(
       CreateEquipPage_values.hardwareBackPress,
       hardwareBackPressHandler,
     );
-
+ 
     return () => backHandler.remove();
   }, [hardwareBackPressHandler]);
-
+ 
   const equipmentTypeFun = async () => {
     try {
     } catch (err) {}
   };
-
+ 
   const getPartsNoFun = async () => {
     try {
     } catch (err) {}
   };
-
+ 
   const getManufacturDataFun = async () => {
     try {
     } catch (err) {}
   };
-
+ 
   const validateNotNull = React.useCallback((obj, requiredFields) => {
     const missingFields = requiredFields.filter(field => !obj[field]);
     const emptyFields = obj?.equipmentAdditionalField?.filter(
       field => field.required && !field.value,
     );
-
+ 
     if (missingFields?.length > 0 || emptyFields?.length > 0) {
       const missingFieldNames = missingFields.map(
         field => fieldDisplayNames[field] || field,
@@ -71,38 +64,31 @@ const CreateEquipment = ({route, navigation}) => {
     }
     return true;
   }, []);
-
+ 
   const handleSaveFun = async () => {
     setSpinnerSave(true);
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const {sono, work_order_workflow_id} = route?.params;
     let inpObj = {...equipObj};
     if (route?.params?.type === 'Add') {
-      inpObj = {...equipObj, equipment_id: 0,uuid_id:uuid};
+      inpObj = {...equipObj, equipment_id: 0};
     } else {
       inpObj = {...equipObj, equipment_id: equipObj?.equipment_id};
     }
     createEquipFun(inpObj, user, sono, work_order_workflow_id);
-
   };
-
-
-
+ 
   const createEquipFun = React.useCallback(
     async (inpObj, user, sono, work_order_workflow_id) => {
       const isValidationPassed = validateNotNull(inpObj, equipRequiredFields);
-      if (!isValidationPassed) {
-        setSpinnerSave(false);
-        return;
-      }
-
-        // addTransactionInUUID(inpObj);
+      if (isValidationPassed) {
         const resOfAddEquip = await addEquipmentFun(
           user,
           sono,
           work_order_workflow_id,
           inpObj,
         );
+        console.log(resOfAddEquip, 'line9111');
         if (resOfAddEquip.success) {
           // route?.params?.screenName !== 'workflows' &&
           //   route?.params?.refreshnewEquipment(resOfAddEquip);
@@ -132,27 +118,31 @@ const CreateEquipment = ({route, navigation}) => {
           });
           setSpinnerSave(false);
         }
+      } else {
+        // Alert.alert(resOfAddEquip.reason);
+        setSpinnerSave(false);
+      }
     },
     [navigation, route, validateNotNull],
   );
-
+ 
   const parametersFun = React.useCallback(inpObj => {
     setEquipObj(inpObj);
   }, []);
-
+ 
   const backBtnFun = selected => {};
-
+ 
   const hardwareBackPressHandler = React.useCallback(() => {
     setVisible(true);
     return true;
   }, []);
-
+ 
   React.useEffect(() => {
     equipmentTypeFun();
     getManufacturDataFun();
     getPartsNoFun();
   }, []);
-
+ 
   const getEquipType = key => {
     return equipement_type.find(item => item.equipment_type_id === key);
   };
@@ -202,5 +192,5 @@ const CreateEquipment = ({route, navigation}) => {
     </View>
   );
 };
-
+ 
 export default CreateEquipment;

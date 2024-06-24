@@ -27,7 +27,7 @@ import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
 import {ToggleSwitchStyles} from '../ToggleSwitchStyles';
 import {wostatusasync} from '../../../services/WorkOrderService';
-const FilterMain = '../../../assets/Images/FilterAltFill.png';
+const FilterMain = '../../../assets/Images/Overlay_Close.png';
 import {EventRegister} from 'react-native-event-listeners';
 import {updateOfflineStatus} from '../../../sqlDatabase/LocalDbComponents/WorkOrderRepository';
 import NetInfo from '@react-native-community/netinfo';
@@ -224,15 +224,14 @@ const WoStatusUpdateModal = ({
                         text={Strings.WORKORDERSTATUS}
                       />
                     </View>
-                    <View style={styles.handleModalstyle}>
+                    <View>
                       <TouchableOpacity style={{}} onPress={handleCloseModal}>
-                        <Icon
-                          name={IconNames.CLOSE}
-                          size={increaseIconSize(
-                            IconSizes.LITTLESMALL,
-                            iconSize,
-                          )}
-                          style={styles.closeIcon}
+                        <Image
+                          style={{
+                            height: increaseIconSize(IconSizes.SMALL, iconSize),
+                            width: increaseIconSize(IconSizes.SMALL, iconSize),
+                          }}
+                          source={require(FilterMain)}
                           color={Colors.shadow}
                         />
                       </TouchableOpacity>
@@ -255,7 +254,7 @@ const WoStatusUpdateModal = ({
                         color={Colors.black}
                         style={styles.iconStyle}
                       />
-                      <Text>To Do</Text>
+                      <Text style={styles.textStyle(fontSize)}>To Do</Text>
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity
@@ -267,7 +266,9 @@ const WoStatusUpdateModal = ({
                         color={Colors.black}
                         style={styles.iconStyle}
                       />
-                      <Text>In Progress</Text>
+                      <Text style={styles.textStyle(fontSize)}>
+                        In Progress
+                      </Text>
                     </View>
                   </TouchableOpacity>
 
@@ -279,7 +280,7 @@ const WoStatusUpdateModal = ({
                         color={Colors.black}
                         style={styles.iconStyle}
                       />
-                      <Text>Hold</Text>
+                      <Text style={styles.textStyle(fontSize)}>Hold</Text>
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity
@@ -291,7 +292,7 @@ const WoStatusUpdateModal = ({
                         color={Colors.black}
                         style={styles.iconStyle}
                       />
-                      <Text>Completed</Text>
+                      <Text style={styles.textStyle(fontSize)}>Completed</Text>
                     </View>
                   </TouchableOpacity>
                 </View>
@@ -302,8 +303,25 @@ const WoStatusUpdateModal = ({
                       <View>
                         <View style={styles.cancelView}>
                           <View style={styles.rowStyle}>
-                            <Text style={styles.cancelTxt}>Cancel</Text>
-                            <Icon
+                            <Text style={styles.cancelTxt(fontSize)}>
+                              Cancel
+                            </Text>
+                            <View
+                              style={{
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                              }}>
+                              <Icon
+                                name={IconNames.CLOSE}
+                                size={increaseIconSize(
+                                  IconSizes.SEMISMALL,
+                                  iconSize,
+                                )}
+                                style={styles.closebtn}
+                                // color={Colors.gray4}
+                              />
+                            </View>
+                            {/* <Icon
                               name={IconNames.CLOSE}
                               size={increaseIconSize(
                                 IconSizes.LITTLESMALL,
@@ -311,7 +329,7 @@ const WoStatusUpdateModal = ({
                               )}
                               style={styles.closebtn}
                               // color={Colors.gray4}
-                            />
+                            /> */}
                           </View>
                         </View>
                       </View>
@@ -322,15 +340,21 @@ const WoStatusUpdateModal = ({
                       }>
                       <View style={styles.changestatussubview}>
                         <View style={styles.rowStyle}>
-                          <Text style={styles.changeStatusText}>
+                          <Text style={styles.changeStatusText(fontSize)}>
                             Change Status
                           </Text>
                           <Image
                             source={require('../../../assets/Images/update.png')}
                             style={{
-                              height: 15,
-                              width: 15,
-                              marginTop: 3,
+                              height: increaseIconSize(
+                                IconSizes.SMALL,
+                                iconSize,
+                              ),
+                              width: increaseIconSize(
+                                IconSizes.SMALL,
+                                iconSize,
+                              ),
+                              marginTop: 2,
                               marginLeft: 4,
                             }}
                           />
@@ -355,6 +379,7 @@ const styles = StyleSheet.create({
     // alignItems: 'flex-end',
     justifyContent: JustifyContentProps.CONTENTCENTER,
     marginLeft: (WINDOWWIDTH * 10) / 100,
+
     // alignItems: alignProps.ITEMSCENTER,
     // marginRight: 60,
   },
@@ -363,7 +388,7 @@ const styles = StyleSheet.create({
   rowStyle: {flexDirection: FlexProps.DIRECTIONROW},
   handleModalstyle: {
     // marginRight: 40,
-    backgroundColor: '#d2d6d3',
+    // backgroundColor: '#d2d6d3',
     borderRadius: 250,
     width: 22,
     height: 22,
@@ -398,23 +423,32 @@ const styles = StyleSheet.create({
   settingstxtView: {
     padding: 8,
   },
-  cancelTxt: {fontWeight: 'bold', fontSize: 14, color: Colors.grey35},
+  cancelTxt: fontSize => ({
+    fontWeight: 'bold',
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    color: Colors.grey35,
+  }),
   statusupdatemodalView: {
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
     height: 'auto',
     paddingBottom: 10,
-    width: 260,
+    width: 280,
     // margin: 25,
     borderRadius: 5,
   },
   closebtn: {
     borderRadius: 5,
-    marginLeft: 8,
-    marginTop: 2,
+    paddingHorizontal: 4,
+    // marginLeft: 8,
+    marginTop: 3,
   },
 
-  changeStatusText: {fontWeight: 'bold', fontSize: 14, color: Colors.grey35},
+  changeStatusText: fontSize => ({
+    fontWeight: 'bold',
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    color: Colors.grey35,
+  }),
   centeredView: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -464,11 +498,15 @@ const styles = StyleSheet.create({
   changestatussubview: {
     backgroundColor: Colors.bgColor,
     height: 40,
-    width: 138,
+    width: 153,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
     borderWidth: 1,
     borderColor: Colors.black,
   },
+  textStyle: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontFamily: FontsFamily.SOFIAPRO,
+  }),
 });

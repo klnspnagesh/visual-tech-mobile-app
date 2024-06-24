@@ -873,7 +873,7 @@ const styles = StyleSheet.create({
   jobStatusStyle: fontSize => ({
     alignSelf: alignProps.FLEXEND,
     marginRight: 1,
-    // marginTop: 8,
+    // marginTop: 5,
   }),
   bottomLine: orientation => ({
     borderBottomWidth: 2,

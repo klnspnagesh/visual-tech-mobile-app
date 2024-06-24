@@ -362,7 +362,16 @@ const EquipmentUiStyles = StyleSheet.create({
     letterSpacing: 0.5,
     height: 36,
     color: Colors.black,
-    paddingVertical: 10,
+    paddingVertical: 0,
+  }),
+  eqptIdnoteView: fontSize => ({
+    flex: 1,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPRO,
+    letterSpacing: 0.5,
+    height: 36,
+    color: Colors.black,
+    paddingVertical: 8,
   }),
 
   saveTxt: {color: Colors.white, fontWeight: FontWeight.BOLD},

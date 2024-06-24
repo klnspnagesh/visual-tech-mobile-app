@@ -370,7 +370,7 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
   },
   blueLine: {
-    width: WINDOWWIDTH,
+    width: '100%',
     height: 2,
     backgroundColor: Colors.blue7,
     marginVertical: 2,

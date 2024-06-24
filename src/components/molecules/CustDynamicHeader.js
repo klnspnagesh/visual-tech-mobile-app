@@ -96,7 +96,9 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                 style={{
                   flex: 1,
                   flexDirection: FlexProps.DIRECTIONROW,
-                  justifyContent: 'space-between',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  // justifyContent: 'space-between',
                 }}>
                 <View style={styles.custTitleView}>
                   <TouchableOpacity>
@@ -111,29 +113,35 @@ const CustDynamicHeader = ({route, navigation, title}) => {
                     </View>
                   </TouchableOpacity>
                 </View>
-                <View style={styles.rightSideView}>
-                  {/* required code */}
-                  {route?.custItem?.status === Status.COMPLETED ? (
-                    ''
-                  ) : (
-                    <View>
-                      {title === Strings.TITLECUSTINFO ? (
-                        <TouchableOpacity onPress={handleIconPress}>
-                          <Icon
-                            name={'pencil'}
-                            size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                            color={Colors.shadow}
-                            style={{height: 24, width: 24}}
-                          />
-                        </TouchableOpacity>
-                      ) : (
-                        ''
-                      )}
-                    </View>
-                  )}
-                </View>
               </View>
             ))}
+          </View>
+          <View
+            style={{
+              // flex: 1,
+              // alignSelf: 'flex-end',
+              width: '5%',
+              alignItems: 'center',
+            }}>
+            {/* required code */}
+            {route?.custItem?.status === Status.COMPLETED ? (
+              ''
+            ) : (
+              <View>
+                {title === Strings.TITLECUSTINFO ? (
+                  <TouchableOpacity onPress={handleIconPress}>
+                    <Icon
+                      name={'pencil'}
+                      size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                      color={Colors.shadow}
+                      style={{height: 24, width: 24}}
+                    />
+                  </TouchableOpacity>
+                ) : (
+                  ''
+                )}
+              </View>
+            )}
           </View>
           {/* <View style={styles.flexDir}>
             {title === Strings.TITLELIBRARY && (
@@ -158,7 +166,7 @@ export default CustDynamicHeader;
 
 const styles = StyleSheet.create({
   custTitleView: {
-    width: (WINDOWWIDTH * 85) / 100,
+    width: '85%',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -191,14 +199,15 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.4,
+    justifyContent: 'center',
   }),
   subView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    // justifyContent: JustifyContentProps.SPACEBETWEEN,
     paddingHorizontal: paddingValues.PADDING_10,
     // marginTop: 2,
-    width: WINDOWWIDTH,
-    height: 30,
+    // width: WINDOWWIDTH,
+    height: 36,
     alignItems: 'center',
   },
   borderLine: orientation => ({
@@ -208,7 +217,7 @@ const styles = StyleSheet.create({
         : WINDOWWIDTH,
     height: 2,
     backgroundColor: Colors.blue7,
-    marginVertical: 5,
+    // marginVertical: 5,
   }),
   mainView: {marginTop: 20},
   pencilIconView: iconSize => ({
@@ -220,15 +229,18 @@ const styles = StyleSheet.create({
     height: increaseIconSize(IconSizes.MEDIUM, iconSize),
   }),
   titileView: {
-    width: (WINDOWWIDTH * 95) / 100,
-    justifyContent: 'space-between',
+    // paddingHorizontal: 10,
+    // width: (WINDOWWIDTH * 95) / 100,
+    width: '90%',
+    // justifyContent: 'space-between',
   },
   backButtonView: {
-    width: (WINDOWWIDTH * 5) / 100,
+    width: '5%',
+    alignItems: 'center',
   },
   rightSideView: {
-    width: (WINDOWWIDTH * 10) / 100,
-    justifyContent: 'center',
-    alignItems: 'center',
+    // width: (WINDOWWIDTH * 10) / 100,
+    // justifyContent: 'center',
+    // alignItems: 'center',
   },
 });

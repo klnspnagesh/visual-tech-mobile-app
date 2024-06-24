@@ -232,12 +232,12 @@ const CreateWoUiStyles = StyleSheet.create({
       : Colors.TXTINPT,
   }),
   placeholderStyle: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     alignSelf: alignProps.SELFCENTER,
-    color: Colors.black,
+    color: Colors.gray10,
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPRO,
-    marginHorizontal: 15,
+    marginHorizontal: 8,
   }),
   iconStyle: {
     width: 23,
@@ -259,6 +259,10 @@ const CreateWoUiStyles = StyleSheet.create({
   StarMandate: {
     color: 'red',
     marginTop: 3,
+  },
+  starfields: {
+    color: 'red',
+    marginLeft: 2,
   },
 
   StarMandateaddfields: {
@@ -353,7 +357,7 @@ const CreateWoUiStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     // letterSpacing: 0.5,
     color: Colors.black,
-    marginTop: 3,
+    // marginTop: 3,
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
   }),
   headingText: fontSize => ({
@@ -502,7 +506,7 @@ const CreateWoUiStyles = StyleSheet.create({
     marginTop: 10,
     // paddingHorizontal: 10,
     marginHorizontal: FontsValues.SMALLSEMI,
-    width: '92%',
+    // width: '92%',
   },
   InfoView: {
     flexDirection: 'row',
@@ -675,7 +679,7 @@ const CreateWoUiStyles = StyleSheet.create({
     letterSpacing: 0.5,
     height: 36,
     color: Colors.black,
-    paddingVertical: 0,
+    paddingVertical: 4,
   }),
   descText: {
     flex: 1,
@@ -1284,11 +1288,13 @@ const CreateWoUiStyles = StyleSheet.create({
   marginView: {marginTop: 4},
   custContactBorderView: {
     paddingHorizontal: 5,
-    height: 70,
+    height: 80,
     width: (WINDOWWIDTH * 93) / 100,
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
     borderRadius: 8,
+    justifyContent: 'center',
+    // alignItems: 'center',
   },
   customerNameView: {marginLeft: 5},
   mainContactView: {
@@ -1313,7 +1319,7 @@ const CreateWoUiStyles = StyleSheet.create({
     fontWeight: FontWeight.WEIGHT_800,
   },
   verticalLine: {
-    width: windowHeight,
+    width: '100%',
     height: 2,
     backgroundColor: Colors.blue7,
     marginVertical: 3,

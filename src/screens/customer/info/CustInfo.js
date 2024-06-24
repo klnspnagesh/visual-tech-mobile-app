@@ -434,8 +434,14 @@ const CustInfo = ({route, navigation, data}) => {
                             )}
                           </View>
 
-                          <View style={{flexDirection: 'row'}}>
-                            <View style={{width: (WINDOWWIDTH * 80) / 100}}>
+                          <View
+                            style={{
+                              flexDirection: 'row',
+
+                              justifyContent: 'space-between',
+                              width: '100%',
+                            }}>
+                            <View style={{width: '80%'}}>
                               {item?.email && (
                                 <View>
                                   <Text style={styles.addressView(fontSize)}>
@@ -444,7 +450,11 @@ const CustInfo = ({route, navigation, data}) => {
                                 </View>
                               )}
                             </View>
-                            <View>
+                            <View
+                              style={{
+                                width: '20%',
+                                alignItems: 'flex-end',
+                              }}>
                               <TouchableOpacity
                                 onPress={() => {
                                   setColorModalVisible(true);
@@ -556,98 +566,86 @@ const CustInfo = ({route, navigation, data}) => {
                         <View
                           style={WoDetailsStyles.flexAdddetails}
                           key={index}>
-                          <View>
+                          <View
+                            style={{
+                              flex: 1,
+                              padding: 2,
+                              marginTop: 5,
+                              // paddingHorizontal: 5,
+                              height: 'auto',
+                              width: '95%',
+
+                              borderWidth: 1,
+                              borderColor: Colors.TXTINPT,
+                              borderRadius: 8,
+                            }}>
                             <View
                               style={{
-                                marginTop: 4,
+                                flexDirection: 'row',
+                                justifyContent: 'space-between',
                               }}>
-                              <View
-                                style={{
-                                  flex: 1,
-                                }}>
+                              <View style={{flexDirection: 'row'}}>
                                 <View
-                                  style={{
-                                    flex: 1,
-                                    padding: 2,
-                                    height: 'auto',
-                                    width: (WINDOWWIDTH * 95) / 100,
-                                    borderWidth: 1,
-                                    borderColor: Colors.TXTINPT,
-                                    borderRadius: 8,
-                                  }}>
-                                  <View
-                                    style={{
-                                      flexDirection: 'row',
-                                      justifyContent: 'space-between',
-                                    }}>
-                                    <View style={{flexDirection: 'row'}}>
-                                      <TouchableOpacity
-                                      onPress={()=>{
-                                        setEditContactModal(!editContactModal);
-                                        handleEditDetails(it);
-                                      }}
-                                      >
-                                        <Image
-                                          resizeMode="contain"
-                                          source={require('../../../assets/Images/ChatUser.png')}
-                                          style={styles.chatUserImageStyle(
-                                            iconSize,
-                                          )}
-                                        />
-                                      </TouchableOpacity>
+                                  style={
+                                    {
+                                      // justifyContent: 'center',
+                                      // alignItems: 'center',
+                                    }
+                                  }>
+                                  <Image
+                                    resizeMode="contain"
+                                    source={require('../../../assets/Images/ChatUser.png')}
+                                    style={styles.chatUserImageStyle(iconSize)}
+                                  />
+                                </View>
 
+                                <View>
+                                  <View>
+                                    {it?.name && (
                                       <View>
-                                        <View>
-                                          {it?.name && (
-                                            <View>
-                                              <Text
-                                                style={CreateWoUiStyles.headingTextNAME(
-                                                  fontSize,
-                                                )}>
-                                                {it?.name}
-                                              </Text>
-                                            </View>
-                                          )}
-                                        </View>
-                                        <View>
-                                          <Text
-                                            style={CreateWoUiStyles.headingPhoneText(
-                                              fontSize,
-                                            )}>
-                                            {it?.telephone}
-                                          </Text>
-                                        </View>
-                                        <View>
-                                          <Text
-                                            style={CreateWoUiStyles.headingEmailText(
-                                              fontSize,
-                                            )}>
-                                            {it?.email}
-                                          </Text>
-                                        </View>
+                                        <Text
+                                          style={CreateWoUiStyles.headingTextNAME(
+                                            fontSize,
+                                          )}>
+                                          {it?.name}
+                                        </Text>
                                       </View>
-                                    </View>
-                                    <View
-                                      style={{
-                                        justifyContent: 'center',
-                                        alignItems: 'center',
-                                        flexDirection: 'row',
-                                      }}>
-                                      <Image
-                                        resizeMode="contain"
-                                        source={require('../../../assets/Images/Callimg.png')}
-                                        style={styles.callimageStyle(iconSize)}
-                                      />
-                                      <Image
-                                        resizeMode="contain"
-                                        source={require('../../../assets/Images/Chatbubbleimg.png')}
-                                        style={styles.chatbubbleImageStyle(
-                                          iconSize,
-                                        )}
-                                      />
-                                    </View>
+                                    )}
+                                  </View>
+                                  <View>
+                                    <Text
+                                      style={CreateWoUiStyles.headingPhoneText(
+                                        fontSize,
+                                      )}>
+                                      {it?.telephone}
+                                    </Text>
+                                  </View>
+                                  <View>
+                                    <Text
+                                      style={CreateWoUiStyles.headingEmailText(
+                                        fontSize,
+                                      )}>
+                                      {it?.email}
+                                    </Text>
                                   </View>
                                 </View>
+                              </View>
+                              <View
+                                style={{
+                                  justifyContent: 'center',
+                                  alignItems: 'center',
+                                  flexDirection: 'row',
+                                }}>
+                                <Image
+                                  resizeMode="contain"
+                                  source={require('../../../assets/Images/Callimg.png')}
+                                  style={styles.callimageStyle(iconSize)}
+                                />
+                                <Image
+                                  resizeMode="contain"
+                                  source={require('../../../assets/Images/Chatbubbleimg.png')}
+                                  style={styles.chatbubbleImageStyle(iconSize)}
+                                />
                               </View>
                             </View>
                           </View>
@@ -856,6 +854,7 @@ const styles = StyleSheet.create({
     height: increaseIconSize(IconSizes.VERYSMALL, iconSize),
     width: increaseIconSize(IconSizes.VERYSMALL, iconSize),
     marginRight: 9,
+    marginTop: 3,
   }),
   chatUserImageStyle: iconSize => ({
     height: increaseIconSize(IconSizes.SIZE30, iconSize),
