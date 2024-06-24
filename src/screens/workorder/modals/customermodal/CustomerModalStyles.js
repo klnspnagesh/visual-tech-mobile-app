@@ -38,7 +38,7 @@ export const CustomerModalStyles = StyleSheet.create({
     justifyContent: 'space-between',
     flexDirection: 'row',
     width: '100%',
-    alignSelf: 'center',
+    // alignSelf: 'center',
 
     // padding: 6,
   },
@@ -93,8 +93,7 @@ export const CustomerModalStyles = StyleSheet.create({
     height: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
     width: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
     // marginTop: 8,
-    position: 'absolute',
-    right: -40,
+    // position: 'absolute',
   }),
   locationIcon: {
     height: 15,

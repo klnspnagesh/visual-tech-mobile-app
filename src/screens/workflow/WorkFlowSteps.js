@@ -2409,6 +2409,7 @@ const WorkFlowSteps = ({
                             justifyContent: 'center',
                             alignItems: 'center',
                             borderRadius: 8,
+                            borderColor: Colors.bgColor,
                           }}>
                           {localDateAndTime?.selectedStartTime &&
                           localDateAndTime?.selectedStartTime.length === 2 ? (
@@ -2434,14 +2435,16 @@ const WorkFlowSteps = ({
                       </TouchableOpacity>
                       <View
                         style={{
-                          marginLeft: 10,
+                          // marginLeft: 10,
                           height: 45,
                           width: 90,
                           borderWidth: 1,
+
                           backgroundColor: 'white',
                           justifyContent: 'center',
                           alignItems: 'center',
                           borderRadius: 10,
+                          borderColor: Colors.bgColor,
                         }}>
                         {localDateAndTime?.selectedStartTime &&
                         localDateAndTime?.selectedStartTime.length === 2 ? (
@@ -2496,6 +2499,7 @@ const WorkFlowSteps = ({
                             justifyContent: 'center',
                             alignItems: 'center',
                             borderRadius: 10,
+                            borderColor: Colors.bgColor,
                           }}>
                           {localDateAndTime?.selectedEndTime &&
                           localDateAndTime?.selectedEndTime.length === 2 ? (
@@ -2538,6 +2542,7 @@ const WorkFlowSteps = ({
                           justifyContent: 'center',
                           alignItems: 'center',
                           borderRadius: 10,
+                          borderColor: Colors.bgColor,
                         }}>
                         {localDateAndTime?.selectedEndTime &&
                         localDateAndTime?.selectedEndTime.length === 2 ? (
@@ -2594,7 +2599,7 @@ const WorkFlowSteps = ({
                             justifyContent: 'center',
                             alignItems: 'center',
                             borderRadius: 10,
-                            // borderColor: Colors.bgColor,
+                            borderColor: Colors.bgColor,
                           }}>
                           {localDateAndTime?.selectedStartDate ? (
                             <Text
@@ -2659,7 +2664,7 @@ const WorkFlowSteps = ({
                             justifyContent: 'center',
                             alignItems: 'center',
                             borderRadius: 10,
-                            // borderColor: Colors.bgColor,
+                            borderColor: Colors.bgColor,
                           }}>
                           {localDateAndTime?.selectedEndDate ? (
                             <Text
@@ -2769,7 +2774,7 @@ const WorkFlowSteps = ({
                     </View>
                   )}
 
-                  <View style={WorkFlowStyles.customtxtinptView}>
+                  <View>
                     <TouchableOpacity
                       style={{
                         marginLeft: item?.numeric_type === 'Text Field' ? 5 : 0,
@@ -2816,10 +2821,12 @@ const WorkFlowSteps = ({
                         <View>
                           <View
                             style={{
+                              flex: 1,
+                              width: (WINDOWWIDTH * 95) / 100,
                               flexDirection: 'row',
-                              justifyContent: 'center',
-                              alignItems: 'center',
-
+                              // justifyContent: 'space-around',
+                              // alignItems: 'center',
+                              // backgroundColor: 'red',
                               marginTop: 3,
                             }}>
                             <TouchableOpacity
@@ -2827,12 +2834,14 @@ const WorkFlowSteps = ({
                               <View
                                 style={{
                                   height: 40,
-                                  width: 85,
+                                  width: (WINDOWWIDTH * 22) / 100,
+
                                   borderWidth: 1,
                                   backgroundColor: 'white',
                                   justifyContent: 'center',
                                   alignItems: 'center',
                                   borderColor: Colors.bgColor,
+
                                   borderRadius: 8,
                                 }}>
                                 {localDateAndTime?.selectedStartTime &&
@@ -2842,6 +2851,7 @@ const WorkFlowSteps = ({
                                     style={{
                                       fontSize: 15,
                                       letterSpacing: 0.5,
+                                      // paddingHorizontal: 5,
                                       fontFamily: FontsFamily.SOFIAPROMEDIUM,
                                     }}>
                                     {localDateAndTime?.selectedStartTime[0]}
@@ -2860,9 +2870,10 @@ const WorkFlowSteps = ({
                             </TouchableOpacity>
                             <View
                               style={{
-                                marginLeft: 10,
+                                marginLeft: 8,
                                 height: 40,
-                                width: 70,
+                                // paddingHorizontal: 15,
+                                width: (WINDOWWIDTH * 16) / 100,
                                 borderWidth: 1,
                                 backgroundColor: 'white',
                                 justifyContent: 'center',
@@ -2894,11 +2905,11 @@ const WorkFlowSteps = ({
                             </View>
                             <View
                               style={{
-                                marginLeft: 10,
+                                marginLeft: 8,
                                 // height: 36,
                                 // width: 80,
                                 // borderWidth: 1,
-                                // backgroundColor: 'red',
+                                backgroundColor: 'white',
                                 justifyContent: 'center',
                                 alignItems: 'center',
 
@@ -2917,9 +2928,10 @@ const WorkFlowSteps = ({
                               onPress={() => setEndTimeModalIsVisible(true)}>
                               <View
                                 style={{
-                                  marginLeft: 10,
                                   height: 40,
-                                  width: 85,
+                                  marginLeft: 8,
+                                  // paddingHorizontal: 20,
+                                  width: (WINDOWWIDTH * 22) / 100,
                                   borderWidth: 1,
                                   backgroundColor: 'white',
                                   justifyContent: 'center',
@@ -2954,13 +2966,14 @@ const WorkFlowSteps = ({
                               style={{
                                 marginLeft: 10,
                                 height: 40,
-                                width: 70,
+                                // paddingHorizontal: 15,
+                                width: (WINDOWWIDTH * 17) / 100,
                                 borderWidth: 1,
                                 backgroundColor: 'white',
                                 justifyContent: 'center',
                                 alignItems: 'center',
-                                borderRadius: 10,
                                 borderColor: Colors.bgColor,
+                                borderRadius: 10,
                               }}>
                               {localDateAndTime?.selectedEndTime &&
                               localDateAndTime?.selectedEndTime.length === 2 ? (

@@ -289,7 +289,22 @@ const WoStatusUpdateModal2 = ({
                             <Text style={styles.cancelTxt(fontSize)}>
                               Cancel
                             </Text>
-                            <Icon
+                            <View
+                              style={{
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                              }}>
+                              <Icon
+                                name={IconNames.CLOSE}
+                                size={increaseIconSize(
+                                  IconSizes.SEMISMALL,
+                                  iconSize,
+                                )}
+                                style={styles.closebtn}
+                                // color={Colors.gray4}
+                              />
+                            </View>
+                            {/* <Icon
                               name={IconNames.CLOSE}
                               size={increaseIconSize(
                                 IconSizes.LITTLESMALL,
@@ -297,7 +312,7 @@ const WoStatusUpdateModal2 = ({
                               )}
                               style={styles.closebtn}
                               // color={Colors.gray4}
-                            />
+                            /> */}
                           </View>
                         </View>
                       </View>
@@ -425,8 +440,9 @@ const styles = StyleSheet.create({
   },
   closebtn: {
     borderRadius: 5,
-    marginLeft: 8,
-    marginTop: 2,
+    paddingHorizontal: 3,
+    // marginLeft: 8,
+    marginTop: 3,
   },
 
   changeStatusText: fontSize => ({

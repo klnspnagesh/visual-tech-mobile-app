@@ -25,7 +25,7 @@ export const WorkFlowStyles = StyleSheet.create({
     height: 28,
     borderColor: Colors.bgColor,
     borderWidth: 1,
-    width: flag ? (WINDOWWIDTH * 60) / 100 : (WINDOWWIDTH * 40) / 100,
+    width: flag ? (WINDOWWIDTH * 60) / 100 : (WINDOWWIDTH * 38) / 100,
     borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 0,
@@ -332,7 +332,7 @@ export const WorkFlowStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.bgColor,
     borderRadius: 8,
-    marginLeft: 1,
+    marginLeft: 5,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   customText: {
