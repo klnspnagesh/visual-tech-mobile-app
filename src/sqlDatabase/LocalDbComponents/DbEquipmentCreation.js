@@ -11,20 +11,19 @@ export const insertWorkorderEquipment = async (dataObj, workorder,transID) => {
   try {
     db.transaction(tx => {
       tx.executeSql(
-        `INSERT INTO work_order_equipment (equipment_id, work_order_id, sponsor_id, created_date, modified_date, created_by, modified_by ,transaction_id INT)
+        `INSERT INTO work_order_equipment (equipment_id, work_order_id, sponsor_id, created_date, modified_date, created_by, modified_by ,transaction_id)
           VALUES (?, ?, ?, ?, ?, ?, ? , ?)`,
         [
           dataObj?.equipment_id,
           Number(workorder),
           sponcer_id,
-          dataObj?.created_date,
+          dataObj?.created_date || 'not available',
           '',
           userId,
           0,
           transID,
         ],
         async (_tx, results) => {
-
           if (results.rowsAffected > 0) {
             const wequipmentdata = {
               equipment_id: dataObj?.equipment_id,
@@ -50,12 +49,13 @@ export const insertWorkorderEquipment = async (dataObj, workorder,transID) => {
     });
   } catch (error) {
     // Handle any unexpected errors during insertion
-
+    console.log('Error in work_order_equipment table insert',error);
     throw error; // Rethrow the error to propagate it upwards
   }
 };
 
 export const updateWorkorderEquipment = async (item,transID) => {
+  console.log(item,transID,"UPDATE work_order_equipment");
   try {
     db.transaction(tx => {
       tx.executeSql(
@@ -65,7 +65,7 @@ export const updateWorkorderEquipment = async (item,transID) => {
           transID,
         ],
         async (_tx, results) => {
-
+          console.log(results,"done9994")
           if (results.rowsAffected > 0) {
           console.log(results,'updateWorkorderEquipment');
           }
@@ -75,7 +75,7 @@ export const updateWorkorderEquipment = async (item,transID) => {
     });
   } catch (error) {
     // Handle any unexpected errors during insertion
-
+    console.error('Error in updateWorkorderEquipment:', error)
     throw error; // Rethrow the error to propagate it upwards
   }
 };
@@ -115,9 +115,9 @@ export const insertEquipment = async (
   workorder,
   workOrderWorkflowid,
 ) => {
+  console.log(item,"insert item")
   const network = await InternetConnectionCheck();
   const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);
-  console.log(transID,"uu99")
   try {
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -226,6 +226,7 @@ export const insertEquipment = async (
             item.note || '', // assuming item object has a note property
           ],
           async (txx, results) => {
+            console.log(results,'eqpcreate');
             if (results && results.insertId) {
               txx.executeSql(
                 'select * from equipment',
@@ -376,7 +377,6 @@ export const updateEquipment = async (
 export const updateEquipmentAfterSync = async (
   item,transID
 ) => {
-  console.log(item,transID,"ani999t")
   const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);
   const userId = await getUserFromStorageAsync(Strings.TECH_ID);
   try {
@@ -435,6 +435,8 @@ export const updateEquipmentAfterSync = async (
           ],
           async (ttx, results) => {
             if (results.rowsAffected > 0) {
+            console.log(results,"done3")
+
               // await insertTransactionFun(
               //   'equipment',
               //   'update',

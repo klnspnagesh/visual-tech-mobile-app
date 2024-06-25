@@ -218,11 +218,11 @@ export const UpdateTransactionFun = (
 //       // Mark transaction as processed
 //       // export const UpdateTransactionInUUID = (item, transId, clientUUID) => {
 //       processedTransactionIds.add(transaction?.transaction_id);
-//       const updateMobileClientOnSuccessfulServerRequest(transaction,transactionType.TYPE_ADD_EQUIPMENT)
-//       UpdateTransactionFun(transaction?.transaction_id);
-//       UpdateTransactionInUUID(result?.data,transaction?.transaction_id,server_id);
-//       updateEquipmentAfterSync(result?.data?.equipmentResponse,transaction?.transaction_id);
-//       updateWorkorderEquipment(result?.data?.equipmentResponse,transaction?.transaction_id);
+//       updateMobileClientOnSuccessfulServerRequest(transaction,result,server_id,transactionType.TYPE_ADD_EQUIPMENT)
+//       // UpdateTransactionFun(transaction?.transaction_id);
+//       // UpdateTransactionInUUID(result?.data,transaction?.transaction_id,server_id);
+//       // updateEquipmentAfterSync(result?.data?.equipmentResponse,transaction?.transaction_id);
+//       // updateWorkorderEquipment(result?.data?.equipmentResponse,transaction?.transaction_id);
 //     }
 
 //   } catch (error) {
@@ -266,6 +266,7 @@ export const UpdateTransactionFun = (
 //           'UPDATE Transactions SET  server_sync=? WHERE transaction_id = ?',
 //           [true,transId],
 //           (_, results) => {
+//             console.log(results,"done9991")
 //             console.error('Transactions Update Successfull:', results);
 //             resolve(results);
 //           },
@@ -285,11 +286,14 @@ export const UpdateTransactionFun = (
 
 
 
-// export const updateMobileClientOnSuccessfulServerRequest = (res,type) =>{
-//   UpdateTransactionFun(transaction?.transaction_id);
-//   UpdateTransactionInUUID(result?.data,transaction?.transaction_id,server_id);
-//     switch(action){
-//       case'transactionType.TYPE_ADD_EQUIPMENT':
+// export const updateMobileClientOnSuccessfulServerRequest = (transaction,result,type) =>{
+//   console.log(transaction,"switch1");
+//   console.log(result,"switch2");
+//   console.log(type,"switch4");
+//     switch (type){
+//       case transactionType.TYPE_ADD_EQUIPMENT:
+//       UpdateTransactionFun(transaction?.transaction_id);
+//       UpdateTransactionInUUID(result?.data,transaction?.transaction_id);
 //       updateEquipmentAfterSync(result?.data?.equipmentResponse,transaction?.transaction_id);
 //       updateWorkorderEquipment(result?.data?.equipmentResponse,transaction?.transaction_id);
 //       break;
@@ -297,4 +301,4 @@ export const UpdateTransactionFun = (
 //       default:
 //         break;
 //     }
-// }
+// };
