@@ -24,6 +24,7 @@ export const uploadTransactions = async (transactionProcessFunctionComplete) => 
 
     if (!isConnected){
       console.log('No Internet Connection');
+      return;
     }
 
     if (newTransactions.length === 0) {
