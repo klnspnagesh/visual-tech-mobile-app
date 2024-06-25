@@ -23,7 +23,6 @@ import {
 } from '../../utils/Values';
 import {Image} from 'react-native';
 import {
-  SCREENWIDTH,
   Status,
   Varaitions,
   WINDOWHEIGHT,
@@ -115,7 +114,7 @@ const styles = StyleSheet.create({
   rightSideViewStyle: {marginRight: 0},
   bottomLine: orientation => ({
     borderBottomWidth: 2,
-    width: orientation === Varaitions.LANDSCAPE ? SCREENWIDTH : WINDOWWIDTH,
+    width: orientation === Varaitions.LANDSCAPE ? WINDOWHEIGHT : WINDOWWIDTH,
     marginTop: 2,
     borderBottomColor: Colors.blue7,
   }),

@@ -19,6 +19,7 @@ import {Varaitions, WINDOWHEIGHT} from '../../utils/constants';
 const Loginstyles = StyleSheet.create({
   mainView: {
     flex: 1,
+    backgroundColor: Colors.white,
     height: WINDOWHEIGHT,
   },
   checkboxStyle: {

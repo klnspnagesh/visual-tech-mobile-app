@@ -40,8 +40,6 @@ export const WoListImgModalStyles = StyleSheet.create({
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
     flex: 1,
-    height: orientation === Varaitions.LANDSCAPE ? '100%' : WINDOWHEIGHT,
-    width: orientation === Varaitions.LANDSCAPE ? '100%' : WINDOWWIDTH,
     // height:
     //   orientation === Varaitions.LANDSCAPE ? 300 : (WINDOWHEIGHT * 45) / 100,
     // width: (WINDOWWIDTH * 90) / 100,

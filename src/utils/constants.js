@@ -27,8 +27,7 @@ export const VC_ROOM_CONNECT = 'connected';
 export const VC_ROOM_CONNECTING = 'connecting';
 export const WINDOWWIDTH = Dimensions.get('window').width;
 export const SCREENHEIGHT = Dimensions.get('screen').width;
-export const WINDOWHEIGHT = Dimensions.get('window').height;
-export const SCREENWIDTH = Dimensions.get('screen').height;
+export const WINDOWHEIGHT = Dimensions.get('screen').height;
 export const CHANNEL_ID = 'VISUAL_TECH';
 export const CHANNEL_NAME = 'NINE_PACK';
 export const CHANNEL_DES = 'A channel to categorise your notifications';
@@ -257,7 +256,7 @@ export const DYNAMICHEADER = 'dynamicheader';
 export const FONTINCREASERANGE = 3;
 export const FONTDECREASERANGE = -3;
 export const CustomTextInput_Values = {
-  width80: '82%',
+  width80: '80%',
   width90: '90%',
   imagestyle_heigth: 20,
   imagestyle_width: 20,
@@ -505,6 +504,9 @@ export const TransactionTable_Values = {
   SELECT_Sponsor: 'SELECT * from sponsor',
   SELECT_Workflow_step: 'SELECT * from workflow_step',
   SELECT_Contact: 'SELECT * from Contact',
+  SELECT_Work_order_equipment : 'SELECT * from work_order_equipment ',
+  SELECT_UUID: 'SELECT * from uuid',
+
 };
 
 export const dropdownOptions = [
@@ -661,10 +663,16 @@ export const mappingsMeasurement = {
     Month: 'MM',
     Year: 'YYYY',
   },
-  'General Fields': {
+  'Text Field': {
     'Text Input': 'text',
     'Numeric Input': 'number',
     'Email input': 'email',
     'Phone number input': 'tel',
   },
 };
+
+
+export const transactionType = {
+  TYPE_ADD_EQUIPMENT:'Add Equipment',
+};
+

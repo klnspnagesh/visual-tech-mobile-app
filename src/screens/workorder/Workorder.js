@@ -34,6 +34,7 @@ import {
   CreateEquipPage_values,
   DAYS,
   FilterDate,
+  TransactionTable_Values,
   equipement_type,
   manufacture_type,
 } from '../../utils/constants';
@@ -44,10 +45,13 @@ import {fetchWoList} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderofflin
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import {insertAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
-import {
-  getEquipmentTypesAsync,
-  getManufactorTypesAsync,
-} from '../equipment/components/EquipDropDownAPI';
+import db from '../../sqlDatabase/SqliteMainDb';
+import { uploadTransactions } from '../../services/TransactionUploader';
+import { configureBackgroundFetch } from '../../services/BackGroundService';
+import BackgroundFetch from 'react-native-background-fetch';
+import { WorkOrderUseContext } from './workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+
+
 
 const Workorder = ({navigation, route}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -64,7 +68,9 @@ const Workorder = ({navigation, route}) => {
   const [selectDateModalVisible, setSelectDateModalVisible] =
     React.useState(false);
   const [isRefreshing, setisRefreshing] = React.useState(false);
-
+  const workOrderState = WorkOrderUseContext();
+  const {handleSyncComplete,handleSyncInProgress} = workOrderState;
+  const [processedTransactions, setProcessedTransactions] = useState(new Set());
   const [start, setStart] = React.useState(
     moment().subtract(7, DAYS).format(FilterDate),
   );
@@ -74,17 +80,50 @@ const Workorder = ({navigation, route}) => {
     filterWorkOrdersByDateRange(startDate, endDate);
     setSelectDateModalVisible(false);
   };
+ 
+console.log(handleSyncComplete,handleSyncInProgress,'handle999t');
 
-  // React.useEffect(() => {
-  //   const backAction = () => {
-  //     return true;
-  //   };
-  //   const backHandler = BackHandler.addEventListener(
-  //     CreateEquipPage_values.hardwareBackPress,
-  //     backAction,
-  //   );
-  //   return () => backHandler.remove();
-  // }, []);
+  // Register the headless task
+const backgroundFetchHeadlessTask = async (event) => {
+  console.log('[BackgroundFetch HeadlessTask] event:', event);
+  if (event.taskId) {
+    await uploadTransactions(handleSyncComplete);
+    BackgroundFetch.finish(event.taskId); // Finish the background task
+  }
+};
+
+BackgroundFetch.registerHeadlessTask(backgroundFetchHeadlessTask);
+
+// Configure and start background fetch on app startup
+configureBackgroundFetch();
+
+
+const getTransactions = () => {
+  return new Promise((resolve, reject) => {
+    db.transaction((tx) => {
+      tx.executeSql(
+        'SELECT * FROM equipment',
+        [],
+        (_tx, results) => {
+          const transactions = [];
+          for (let i = 0; i < results.rows.length; i++) {
+            transactions.push(results.rows.item(i));
+          }
+          console.log(transactions,'eqp999t');
+          resolve(transactions);
+        },
+        (error) => {
+          reject(error);
+        }
+      );
+    });
+  });
+};
+
+getTransactions();
+
+
+
 
   NetInfo.fetch().then(state => {
     setinternetConnection(state.isConnected);
@@ -166,7 +205,11 @@ const Workorder = ({navigation, route}) => {
       }
       const techId = await getUserFromStorageAsync(Strings.TECH_ID);
       const Wores = await fetchWoList(techId);
-
+      console.log(
+        equipement_type,
+        manufacture_type,
+        'equipement_typemanufacture_type',
+      );
       setWorkOrderList(Wores.WorkOrderList);
       if (Wores.WorkOrderList.length > 0) {
         await saveUserInLocalStorageAsync(1, 'DownloadCount');

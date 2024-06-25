@@ -314,6 +314,7 @@ const DetailHeaderModal = ({
   const takePicture = async function (camera) {
     // setLoading(true);
 
+    // const options = {quality: 0.1, base64: true};
     const options = {quality: 0.1, base64: true, fixOrientation: true};
     const data = await camera.takePictureAsync(options);
 
@@ -478,7 +479,6 @@ const DetailHeaderModal = ({
                       params: {route, ...{isSearch: isSearch}},
                       navigation: navigation,
                     });
-                    handleWorkFlowHeaderModal();
                   }}>
                   <View style={DetailModalStyles.headerModal}>
                     <CustomIcon

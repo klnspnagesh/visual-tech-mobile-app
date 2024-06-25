@@ -260,8 +260,7 @@ const styles = StyleSheet.create({
   },
   fontTextView: {
     width: '80%',
-    alignItems: 'center',
-    paddingLeft: '22%',
+    alignItems: 'flex-end',
   },
   headerView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -367,6 +366,5 @@ const styles = StyleSheet.create({
     color: Colors?.black,
     fontSize: FontsValues.MEDIUM,
     textAlign: 'left',
-    marginTop: 14,
   },
 });

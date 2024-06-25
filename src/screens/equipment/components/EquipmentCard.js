@@ -27,6 +27,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
     ? route?.params?.params?.route
     : route?.params;
   const eqItem = CommonEquipObj(item);
+  console.log(eqItem, 'eqItemeqItem');
   const navigation = useNavigation();
   const [tagViewExpanded, settagViewExpanded] = React.useState(false);
   const [tagsArr, setTagsArr] = React.useState([]);
@@ -191,11 +192,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
               </TouchableOpacity>
             </View>
           </View>
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-            }}>
+          <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
             <View style={EquipmentStyles.modelView}>
               <Text style={EquipmentStyles.modelText(fontSize)}>
                 Model No # :

@@ -46,10 +46,10 @@ export const DetailModalStyles = StyleSheet.create({
   },
   wfHeadermodalView: {
     backgroundColor: Colors.white,
-    paddingVertical: 12,
+    paddingVertical: '2%',
     // height: '1%',
     width: '50%',
-    paddingHorizontal: 12,
+    paddingHorizontal: '3%',
     borderRadius: 10,
   },
   addworkflowHeadermodalView: {

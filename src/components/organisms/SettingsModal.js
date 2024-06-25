@@ -8,15 +8,14 @@ import {
   StyleSheet,
   ScrollView,
   Image,
+  ActivityIndicator,
 } from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
 
 import {
   EMP_NAME,
   ENTERPIN,
   settingsTechName,
   Varaitions,
-  WINDOWHEIGHT,
 } from '../../utils/constants';
 import ChangePasswordModal from './ChangePasswordModal';
 import UpdateModal from './UpdateModal';
@@ -45,6 +44,8 @@ import {HandleModeChange} from '../../utils/OrientationChange';
 import {hasUserSetPinCode} from '@haskkor/react-native-pincode';
 import Settingstyles from './Orientation';
 import {useFontSize} from '../FontSizeContext';
+import { uploadTransactions } from '../../services/TransactionUploader';
+import { WorkOrderUseContext } from '../../screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 // import db from '../../utils/SqliteDb';
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
@@ -59,6 +60,8 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const [phone, setPhone] = React.useState('');
   const [email, setEmail] = React.useState('');
   const state = UseAppContext();
+  const workOrderState = WorkOrderUseContext();
+  const { handleSyncInProgress,handleSyncComplete} = workOrderState;
   const {logoutModalStatus, handleOpenLogoutModal, handleUsePasswordLogin} =
     state;
 
@@ -102,6 +105,13 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
         navigation: navigation,
       });
     }
+  };
+
+  const handleSyncOfflineTransactionsButtonClick  = () => {
+    // Run uploadTransactions in the background
+    setTimeout(async () => {
+      await uploadTransactions(handleSyncComplete,handleSyncInProgress);
+    }, 0);
   };
 
   return (
@@ -151,97 +161,125 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                   scrollEnabled={
                     orientation === Varaitions.LANDSCAPE ? true : false
                   }>
-                  <View
-                    style={{
-                      height: (WINDOWHEIGHT * 33) / 100,
-                      justifyContent: 'space-between',
-                      // marginTop: 15,
+                  <TouchableOpacity
+                    onPress={() => setchangePswdModalVisible(true)}>
+                    <View style={styles.firstView}>
+                      <CustomText
+                        txtStyle={styles.innerTextView(fontSize)}
+                        text={Strings.CHANGEPSWD}
+                      />
+                      {/* <Icon
+                        name={Strings.ICONAFO}
+                        size={IconSizes.SMALL}
+                        style={styles.iconSize}
+                        color={Colors.shadow}
+                      /> */}
+                    </View>
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={transactionFun}>
+                    <View style={styles.firstView}>
+                      <CustomText
+                        txtStyle={styles.innerTextView(fontSize)}
+                        text={Strings.TRANSACTIONLOG}
+                      />
+                      {/* <Icon
+                        name={IconNames.ARROWFORWARD}
+                        size={IconSizes.SMALL}
+                        style={styles.iconSize}
+                        color={Colors.shadow}
+                      /> */}
+                    </View>
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={() => setTextManagerModal(true)}>
+                    <View style={styles.firstView}>
+                      <CustomText
+                        txtStyle={styles.innerTextView(fontSize)}
+                        text={Strings.TEXT_ICON_SETTING}
+                      />
+                      {/* <Icon
+                        name={Strings.ICONAFO}
+                        size={IconSizes.SMALL}
+                        style={styles.iconSize}
+                        color={Colors.shadow}
+                      /> */}
+                    </View>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    onPress={() => {
+                      handlePinManager();
                     }}>
-                    <TouchableOpacity
-                      onPress={() => setchangePswdModalVisible(true)}>
-                      <View style={styles.firstView}>
-                        <CustomText
-                          txtStyle={styles.innerTextView(fontSize)}
-                          text={Strings.CHANGEPSWD}
-                        />
-                        {/* <Icon
-                        name={Strings.ICONAFO}
-                        size={IconSizes.SMALL}
-                        style={styles.iconSize}
-                        color={Colors.shadow}
-                      /> */}
-                      </View>
-                    </TouchableOpacity>
-                    <TouchableOpacity onPress={transactionFun}>
-                      <View style={styles.firstView}>
-                        <CustomText
-                          txtStyle={styles.innerTextView(fontSize)}
-                          text={Strings.TRANSACTIONLOG}
-                        />
-                        {/* <Icon
+                    <View style={styles.firstView}>
+                      <CustomText
+                        txtStyle={styles.innerTextView(fontSize)}
+                        text={Strings.PIN_MANAGER_MODAL}
+                      />
+                      {/* <Icon
                         name={IconNames.ARROWFORWARD}
                         size={IconSizes.SMALL}
                         style={styles.iconSize}
                         color={Colors.shadow}
                       /> */}
-                      </View>
-                    </TouchableOpacity>
-                    <TouchableOpacity onPress={() => setTextManagerModal(true)}>
-                      <View style={styles.firstView}>
-                        <CustomText
-                          txtStyle={styles.innerTextView(fontSize)}
-                          text={Strings.TEXT_ICON_SETTING}
-                        />
-                        {/* <Icon
-                        name={Strings.ICONAFO}
-                        size={IconSizes.SMALL}
-                        style={styles.iconSize}
-                        color={Colors.shadow}
-                      /> */}
-                      </View>
-                    </TouchableOpacity>
+                    </View>
+                  </TouchableOpacity>
 
-                    <TouchableOpacity
-                      onPress={() => {
-                        handlePinManager();
-                      }}>
-                      <View style={styles.firstView}>
-                        <CustomText
-                          txtStyle={styles.innerTextView(fontSize)}
-                          text={Strings.PIN_MANAGER_MODAL}
-                        />
-                        {/* <Icon
-                        name={IconNames.ARROWFORWARD}
-                        size={IconSizes.SMALL}
-                        style={styles.iconSize}
-                        color={Colors.shadow}
-                      /> */}
-                      </View>
-                    </TouchableOpacity>
 
-                    <TouchableOpacity
-                      onPress={() => {
-                        handleLogoutModal();
-                      }}>
-                      <View style={styles.firstView}>
-                        <CustomText
-                          txtStyle={styles.innerTextView(fontSize)}
-                          text={Strings.LOGOUT}
-                        />
-                        {/* <Icon
+              { workOrderState.transactionProcess === false ?
+                 <TouchableOpacity
+                 onPress={async() => {
+                  handleSyncOfflineTransactionsButtonClick();
+                  handleSyncInProgress();
+                 }}>
+                 <View style={styles.firstView}>
+                   <CustomText
+                     txtStyle={styles.innerTextView(fontSize)}
+                     text="Sync Offline Transactions"
+                   />
+                 </View>
+               </TouchableOpacity> :
+
+                <TouchableOpacity
+                  disabled={true}
+                    >
+                    <View style={styles.firstView}>
+
+                      <CustomText
+                        txtStyle={styles.innerTextView(fontSize)}
+                        text="Sync Offline in Progression"
+                      />
+
+                        <View style={{marginTop: 2}}>
+                        <ActivityIndicator size="small" />
+                      </View>
+
+                    </View>
+                  </TouchableOpacity>
+
+                }
+               
+
+                  <TouchableOpacity
+                    onPress={() => {
+                      handleLogoutModal();
+                    }}>
+                    <View style={styles.firstView}>
+                      <CustomText
+                        txtStyle={styles.innerTextView(fontSize)}
+                        text={Strings.LOGOUT}
+                      />
+                      {/* <Icon
                         name={IconNames.ARROWFORWARD}
                         size={IconSizes.SMALL}
                         style={styles.iconSize}
                         color={Colors.shadow}
                       /> */}
-                      </View>
-                    </TouchableOpacity>
-                  </View>
+                    </View>
+                  </TouchableOpacity>
                 </ScrollView>
 
                 <View style={styles.versionView}>
                   <Text style={styles.profileInfo(fontSize)}>
-                    App Version : 20.06.2024 V3
+                    App Version : 12.06.2024 V3
                   </Text>
                 </View>
               </View>
@@ -341,7 +379,7 @@ const styles = StyleSheet.create({
   }),
   centeredView: {
     display: 'flex',
-    height: '54%',
+    height: '53%',
     width: '95%',
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
