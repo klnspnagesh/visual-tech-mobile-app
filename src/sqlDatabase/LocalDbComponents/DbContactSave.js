@@ -2,8 +2,11 @@ import {Alert} from 'react-native';
 import db from '../SqliteMainDb';
 import NetInfo from '@react-native-community/netinfo';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
+import Strings from '../../utils/Strings';
+import {getUserFromStorageAsync} from '../../services/LocalStorage';
 
 export const DbContactSave = async (custContact, onlineContact_id, Type) => {
+  const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
@@ -11,7 +14,7 @@ export const DbContactSave = async (custContact, onlineContact_id, Type) => {
           tx.executeSql(
             'UPDATE contact SET sponsor_id=?, name=?, address=?, address_2=?, city=?, state=?, zip_code=?, modified_date=?, modified_by=?, telephone=?, email=?, note=?, email_unsubscribe=?, telephone_2=?, active=?, picture=?, customer_id=?, country=? WHERE contact_id=?',
             [
-              custContact?.sponsor_id || 0,
+              custContact?.sponsor_id || sponsor_id,
               custContact?.name || '',
               custContact?.address || '',
               custContact?.address_2 || '',
@@ -42,7 +45,7 @@ export const DbContactSave = async (custContact, onlineContact_id, Type) => {
           tx.executeSql(
             'INSERT INTO contact(sponsor_id, contact_id, name, address, address_2, city, state, zip_code, created_date, modified_date, created_by, modified_by, telephone, email, note, email_unsubscribe, telephone_2, active, picture, customer_id, country) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
             [
-              custContact?.sponsor_id || 0,
+              custContact?.sponsor_id || sponsor_id,
               onlineContact_id,
               custContact?.name || '',
               custContact?.address || '',

@@ -7,6 +7,7 @@ import {
   TouchableWithoutFeedback,
   Image,
   StyleSheet,
+  Button,
 } from 'react-native';
 import {
   Status,
@@ -52,6 +53,8 @@ import {HandleModeChange} from '../../../../utils/OrientationChange';
 import Video from 'react-native-video';
 import {WorkFlowStyles} from '../../../workflow/WorkFlowStyles';
 import {useFontSize} from '../../../../components/FontSizeContext';
+import SoundPlayer from 'react-native-sound-player';
+import RNFetchBlob from 'rn-fetch-blob';
 
 const closeImg = '../../../../assets/Images/close.png';
 const bookImg = '../../../../assets/Images/bookmark.png';
@@ -147,6 +150,7 @@ export const WoListImageModal = ({
       setAttachmentsLoaded(true);
       handleImageIndex(Index);
     }
+    return SoundPlayer.stop();
   }, [loading, Index, handleImageIndex]);
 
   const handleNext = () => {
@@ -285,7 +289,17 @@ export const WoListImageModal = ({
       setShowControls(false);
     }, 5000);
   };
-  console.log(activeObject, 'workOrderAttachImage');
+
+  const playSound = async () => {
+    try {
+      if (activeObject?.original_file_path) {
+        SoundPlayer.playUrl(activeObject?.original_file_path);
+      }
+    } catch (error) {
+      console.error('Error playing sound:', error);
+    }
+  };
+
   return (
     <Modal
       animationType={ModalPositions.FADE}
@@ -419,7 +433,6 @@ export const WoListImageModal = ({
                           width: '90%',
                           alignSelf: 'center',
                           justifyContent: 'center',
-                          // alignItems: 'center',
                           position: 'relative',
                         }}>
                         <ImageZoom
@@ -452,6 +465,7 @@ export const WoListImageModal = ({
                                   ? '100%'
                                   : (WINDOWHEIGHT * 60) / 100,
                               width: WINDOWWIDTH,
+
                               alignSelf: 'center',
                               justifyContent: 'center',
                             }}
@@ -493,14 +507,15 @@ export const WoListImageModal = ({
                     ) ||
                     activeObject?.file_type?.includes(PICK_MEDIA.AUDIOMP3) ? (
                     <View style={styles.webViewaudioStyle}>
-                      <WebView
+                      {/* <WebView
                         originWhitelist={['*']}
                         source={{html: htmlContent}}
                         style={{flex: 1}}
                         javaScriptEnabled={true}
                         domStorageEnabled={true}
                         mediaPlaybackRequiresUserAction={false} // Ensure media playback doesn't require user action
-                      />
+                      /> */}
+                      <Button title="Play Sound" onPress={playSound} />
                     </View>
                   ) : (
                     <View>

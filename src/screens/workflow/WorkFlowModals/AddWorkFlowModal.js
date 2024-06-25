@@ -135,13 +135,15 @@ const AddWorkFlowModal = ({
     user,
     Today,
   ) => {
+    const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+
     try {
       db.transaction(tx => {
         tx.executeSql(
           'INSERT INTO work_order_workflow_step(choice_result,sponsor_id, work_order_workflow_step_id, work_order_id, workflow_step_id, content_note,attachment_id_list,work_order_workflow_id, created_by,created_date,line_number) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
           [
             '',
-            1,
+            sponsor_id,
             workorder_step_id,
             sono,
             workflowstepitem.step_id,
@@ -228,6 +230,8 @@ const AddWorkFlowModal = ({
             );
           });
         }
+        const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+
         try {
           db.transaction(tx => {
             tx.executeSql(
@@ -236,7 +240,7 @@ const AddWorkFlowModal = ({
                 it.workflow_id,
                 workorder_workflow_id,
                 sono,
-                1,
+                sponsor_id,
                 it.workflow_name,
                 it.workflow_name,
                 user,

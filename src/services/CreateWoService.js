@@ -14,6 +14,7 @@ import {
 import createandUpdateWoFn from '../sqlDatabase/LocalDbComponents/DbCreateUpdatewo';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import db from '../sqlDatabase/SqliteMainDb';
+import Strings from '../utils/Strings';
 
 export const createWorkOrderasync = async createWorkOrderData => {
   try {
@@ -67,12 +68,14 @@ export const createWorkOrderasync = async createWorkOrderData => {
 };
 
 export const getWoAdditionalFieldsAync = async () => {
+  const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+
   try {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM sponsor WHERE sponsor_id = ?',
-          [1],
+          [sponsor_id],
           async (_, result) => {
             const sponsorArray = [];
             for (let i = 0; i < result.rows.length; i++) {
@@ -107,12 +110,14 @@ export const getWoAdditionalFieldsAync = async () => {
 };
 
 export const getcustomerWoAdditionalFieldsAync = async () => {
+  const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+
   try {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM sponsor WHERE sponsor_id = ?',
-          [1],
+          [sponsor_id],
           async (_, result) => {
             const sponsorArray = [];
             for (let i = 0; i < result.rows.length; i++) {
@@ -148,12 +153,14 @@ export const getcustomerWoAdditionalFieldsAync = async () => {
 };
 
 export const geteqptAdditionalFieldsAync = async () => {
+  const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+
   try {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM sponsor WHERE sponsor_id = ?',
-          [1],
+          [sponsor_id],
           async (_, result) => {
             const sponsorArray = [];
             for (let i = 0; i < result.rows.length; i++) {
@@ -186,6 +193,8 @@ export const geteqptAdditionalFieldsAync = async () => {
 };
 
 // export const getWoAdditionalFieldsAync = async () => {
+// const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+
 //   try {
 //     // const isConnected = await NetInfo.fetch().then(state => state.isConnected);
 //     // if () {
@@ -193,7 +202,7 @@ export const geteqptAdditionalFieldsAync = async () => {
 //       db.transaction(tx => {
 //         tx.executeSql(
 //           'SELECT * FROM sponsor WHERE sponsor_id = ?',
-//           [1],
+//           [sponsor_id],
 //           async (_tx, result) => {
 
 //             const sponsorArray = [];
