@@ -74,6 +74,7 @@
     "react-native-screens": "^3.20.0",
     "react-native-shimmer-placeholder": "^2.0.9",
     "react-native-simple-radio-button": "^2.7.4",
+    "react-native-sound-player": "^0.14.3",
     "react-native-sqlite-storage": "^6.0.1",
     "react-native-tab-view": "^3.5.2",
     "react-native-table-component": "^1.2.2",

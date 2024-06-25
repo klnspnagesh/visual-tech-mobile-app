@@ -19,6 +19,7 @@ import db from '../sqlDatabase/SqliteMainDb';
 import { UpdateTransactionIdInUUID, UpdateTransactionInUUID, addTransactionInUUID } from './UuidDemo2';
 import { UpdateTransactionFun, getTransactionIdFun, insertTransactionFun } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 
+import Strings from '../utils/Strings';
 
 export const addEquipmentFun = async (
   technician,
@@ -214,6 +215,7 @@ export const addEquipmentFun = async (
 // };
 
 export const equipAdditionalFieldFun = async () => {
+  const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
   try {
     // const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     // if () {
@@ -221,7 +223,7 @@ export const equipAdditionalFieldFun = async () => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM sponsor WHERE sponsor_id =?',
-          [1],
+          [sponsor_id],
           async (_tx, result) => {
             const sponsorArray = [];
             for (let i = 0; i < result.rows.length; i++) {

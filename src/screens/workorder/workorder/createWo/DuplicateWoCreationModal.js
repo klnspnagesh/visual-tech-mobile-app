@@ -231,6 +231,8 @@ const DuplicateWoCreationModal = ({
   ) => {
     const network = await InternetConnectionCheck();
     insertAndStepForWorkflow(workflowstepitem, workorder_workflow_id, user);
+    const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+
     try {
       db.transaction(tx => {
         tx.executeSql(
@@ -245,7 +247,7 @@ const DuplicateWoCreationModal = ({
             user,
             Today,
             Today,
-            1,
+            sponsor_id,
             workorder_workflow_id,
             '',
             0,
@@ -305,6 +307,7 @@ const DuplicateWoCreationModal = ({
           } else {
             workorder_workflow_id = getMaxWoworkflowId();
           }
+          const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
 
           promises.push(
             new Promise((resolve, reject) => {
@@ -316,7 +319,7 @@ const DuplicateWoCreationModal = ({
                       it.workflow_id,
                       workorder_workflow_id,
                       wono,
-                      1,
+                      sponsor_id,
                       it.workflow_name,
                       it?.note || null,
                       user,

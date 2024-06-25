@@ -1,4 +1,6 @@
 import {getCustomersOnlineAsync} from '../../services/CustomerService';
+import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import Strings from '../../utils/Strings';
 import db from '../SqliteMainDb';
 
 export const localdbAllCustomers = async () => {
