@@ -69,6 +69,7 @@ export const createWorkOrderasync = async createWorkOrderData => {
 
 export const getWoAdditionalFieldsAync = async () => {
   const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+  console.log(sponsor_id, 'woDetailswoDetails');
 
   try {
     return new Promise((resolve, reject) => {
@@ -78,24 +79,31 @@ export const getWoAdditionalFieldsAync = async () => {
           [sponsor_id],
           async (_, result) => {
             const sponsorArray = [];
+
             for (let i = 0; i < result.rows.length; i++) {
               sponsorArray.push(result.rows.item(i));
             }
 
-            const AdditionalFields = sponsorArray[0]?.wo_extra_mapping;
-            const workordersAdditionalField = JSON.parse(
-              //after enable this
-              AdditionalFields || '[]',
-              // '[]',
-            ).map(field => ({
-              field_id: field.field_id,
-              control_type: field.control_type,
-              name: field.name,
-              value: '',
-              required: field.required,
-              order: field.order,
-            }));
-
+            const AdditionalFields =
+              sponsorArray[0]?.wo_extra_mapping !== 'null'
+                ? sponsorArray[0]?.wo_extra_mapping
+                : [];
+            const workordersAdditionalField =
+              AdditionalFields.length > 0
+                ? JSON.parse(
+                    //after enable this
+                    AdditionalFields || [],
+                    // '[]',
+                  ).map(field => ({
+                    field_id: field.field_id,
+                    control_type: field.control_type,
+                    name: field.name,
+                    value: '',
+                    required: field.required,
+                    order: field.order,
+                  }))
+                : [];
+            console.log(workordersAdditionalField, 'woDetailswoDetailsresult');
             resolve(workordersAdditionalField);
           },
           error => {
@@ -303,11 +311,13 @@ export const getContactList = async cusID => {
     //   return resJson;
     // } else {
 
-    return new Promise((resolve, reject) => {
+    return new Promise(async (resolve, reject) => {
+      const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM contact',
-          [],
+          'SELECT * FROM contact where sponsor_id = ?',
+          [sponsor_id],
           (_, {rows}) => {
             const data = rows.raw();
 
@@ -325,12 +335,14 @@ export const getContactList = async cusID => {
   }
 };
 
-export const getWODuplicateList = () => {
+export const getWODuplicateList = async () => {
+  const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+  console.log(sponsor_id, 'sponsor_id');
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * FROM work_order',
-        [],
+        'SELECT * FROM work_order where sponsor_id = ?',
+        [sponsor_id],
         (_, {rows}) => {
           const data = rows.raw();
 
