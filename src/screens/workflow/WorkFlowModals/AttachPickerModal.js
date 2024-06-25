@@ -82,7 +82,7 @@ const AttachPickerModal = ({
             type: [DocumentPicker.types.audio],
             copyTo: 'documentDirectory',
           });
-          console.log(res, 'line879');
+
           PostAttachmentMedia(res[0], companyId);
           break;
         case PickerTypes.PICKERVIDEO:
@@ -102,7 +102,6 @@ const AttachPickerModal = ({
   };
 
   const PostAttachmentMedia = async (item, companyId) => {
-    console.log(item, 'lineItem');
     try {
       setLoading(true);
       const user = await getUserFromStorageAsync(Strings.EMPID);
@@ -148,7 +147,6 @@ const AttachPickerModal = ({
           !item.type.includes('application/') && base64Content?.compressedUri,
       };
 
-      console.log(localinpObj, 'localinpObjlocalinpObj');
       let localfileattachmentscompressed = '';
       if (!item.type.includes('application/')) {
         localfileattachmentscompressed = await storeLocalDeviceAttachments(
@@ -191,7 +189,7 @@ const AttachPickerModal = ({
           ? base64Content_original?.base64_original
           : '',
       };
-      console.log(inpObj, 'line1944');
+
       let img = {
         thumbnail: `data:${inpObj.file_type};base64,${inpObj.content}`,
         thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content_original}`,
@@ -223,9 +221,7 @@ const AttachPickerModal = ({
         handleAttachPickerModal();
         closeModal();
       }
-    } catch (error) {
-      console.log(error, 'Error coming');
-    }
+    } catch (error) {}
   };
 
   return (

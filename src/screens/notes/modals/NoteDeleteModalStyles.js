@@ -178,7 +178,7 @@ export const NoteDeleteStyles = StyleSheet.create({
   },
   pswdmodalView: {
     backgroundColor: Colors.white,
-    maxHeight: '30%',
+    // maxHeight: '30%',
     borderRadius: 10,
     width: '95%',
   },

@@ -21,7 +21,6 @@ import TagModal from '../../workorderdetails/TagModal';
 import {useFontSize} from '../../../components/FontSizeContext';
 
 const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
-  console.log(item, 'line24');
   const {fontSize, iconSize} = useFontSize();
   const newBuildRoute = route?.params?.params?.route
     ? route?.params?.params?.route

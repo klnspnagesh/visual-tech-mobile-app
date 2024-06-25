@@ -234,7 +234,7 @@ const CreateWoUiStyles = StyleSheet.create({
   placeholderStyle: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     alignSelf: alignProps.SELFCENTER,
-    color: Colors.gray10,
+    // color: Colors.black,
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPRO,
     marginHorizontal: 8,
