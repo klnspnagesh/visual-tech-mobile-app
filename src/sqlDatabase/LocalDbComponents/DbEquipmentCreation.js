@@ -1,9 +1,8 @@
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
-import { UpdateTransactionInUUID } from '../../services/UuidDemo2';
+import { UpdateTransactionInUUID } from '../../services/uuidOperations';
 import Strings from '../../utils/Strings';
 import db from '../SqliteMainDb';
-import {insertTransactionFun} from './CommonTransaction';
 
 export const insertWorkorderEquipment = async (dataObj, workorder,transID) => {
   const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);

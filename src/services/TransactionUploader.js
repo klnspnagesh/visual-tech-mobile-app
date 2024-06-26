@@ -1,8 +1,9 @@
+import { GconsoleError, GconsoleLog, GconsoleWarning } from '../Helpers/Helpers';
 import { updateEquipmentAfterSync, updateWorkorderEquipment } from '../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import db from '../sqlDatabase/SqliteMainDb';
 import { ACCEPT, APIMETHODS, BEARER_VALUE, CONTENT_TYPE, TOKEN, transactionType } from '../utils/constants';
 import { getUserFromStorageAsync } from './LocalStorage';
-import { UpdateTransactionInUUID } from './UuidDemo2';
+import { UpdateTransactionInUUID } from './uuidOperations';
 import NetInfo from '@react-native-community/netinfo';
 
 // Set to keep track of processed transaction IDs
@@ -14,7 +15,7 @@ export const uploadTransactions = async (transactionProcessFunctionComplete) => 
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
 
     if (!isConnected){
-      console.log('No Internet Connection');
+      GconsoleLog('No Internet Connection',isConnected);
       return;
     }
 
@@ -26,13 +27,13 @@ export const uploadTransactions = async (transactionProcessFunctionComplete) => 
       (data) => !processedTransactionIds.has(data?.transaction_id)
     );
 
-    if(newTransactions == null){
-      console.log('There are repeated transaction IDs.');
+    if (newTransactions === null){
+      GconsoleLog('There are repeated transaction IDs.');
       return;
     }
 
     if (newTransactions.length === 0) {
-      console.log('No new transactions to upload.',new Date());
+      GconsoleLog('No new transactions to upload.',new Date());
       return;
     }
 
@@ -40,7 +41,7 @@ export const uploadTransactions = async (transactionProcessFunctionComplete) => 
     const uniqueIdsSet = new Set(processedIdsArray);
 
     if (uniqueIdsSet.size !== processedIdsArray.length) {
-      console.log('There are repeated transaction IDs.');
+      GconsoleLog('There are repeated transaction IDs.');
       return;
     }
 
@@ -75,7 +76,8 @@ export const uploadTransactions = async (transactionProcessFunctionComplete) => 
       }
 
       const result = await response.json();
-      console.log('Transaction uploaded successfully:', result);
+      GconsoleLog('Transaction uploaded successfully:',result);
+
 
       // Mark transaction as processed
       processedTransactionIds.add(transaction?.transaction_id);
@@ -87,12 +89,13 @@ export const uploadTransactions = async (transactionProcessFunctionComplete) => 
     }
 
   } catch (error) {
-    console.error('Error uploading transactions:', error);
+    GconsoleLog('Error uploading transactions:',error);
+
   } finally {
     if (transactionProcessFunctionComplete !== undefined){
       transactionProcessFunctionComplete();
     } else {
-      console.log('finished transaction upload');
+      GconsoleLog('finished transaction upload');
     }
   }
 };
@@ -127,17 +130,17 @@ export const UpdateTransactionFun = (
           'UPDATE Transactions SET  server_sync=? WHERE transaction_id = ?',
           [true,transId],
           (_, results) => {
-            console.error('Transactions Update Successfull:', results);
+            GconsoleLog('Transactions Update Successfull:', results);
             resolve(results);
           },
           (_, error) => {
-            console.error('Transactions Update error:', error);
+            GconsoleError('Transactions Update error:', error);
             reject(error);
           }
         );
       },
       (error) => {
-        console.error('Transaction error:', error);
+        GconsoleError('Transaction error:', error);
         reject(error);
       }
     );
@@ -147,14 +150,15 @@ export const UpdateTransactionFun = (
 export const updateMobileClientOnSuccessfulServerRequest = async (transID,data,serverID,type) =>{
   await UpdateTransactionFun(transID);
   await UpdateTransactionInUUID(data,transID,serverID);
-    switch (type){
+  switch (type){
       case transactionType.TYPE_ADD_EQUIPMENT:
-        await updateEquipmentAfterSync(data?.equipmentResponse,transID);
-        await updateWorkorderEquipment(data?.equipmentResponse,transID);
+      await updateEquipmentAfterSync(data?.equipmentResponse,transID);
+      await updateWorkorderEquipment(data?.equipmentResponse,transID);
       break;
 
       default:
-        console.warn('No Switch Type Matched:', type);
+      GconsoleWarning('No Switch Type Matched:', type);
+
       break;
     }
 };

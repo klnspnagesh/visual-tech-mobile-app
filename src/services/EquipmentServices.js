@@ -16,7 +16,7 @@ import {
   updateEquipment,
 } from '../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import db from '../sqlDatabase/SqliteMainDb';
-import { UpdateTransactionIdInUUID, UpdateTransactionInUUID, addTransactionInUUID } from './UuidDemo2';
+import { UpdateTransactionIdInUUID, UpdateTransactionInUUID, addTransactionInUUID } from './uuidOperations';
 import { UpdateTransactionFun, getTransactionIdFun, insertTransactionFun } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 
 import Strings from '../utils/Strings';

@@ -310,7 +310,7 @@ getTransactions();
         borderBottomColor={Colors.shadowColor}
         isIconVisible={true}
       />
-      {loading === false ? (
+      { !loading  ? (
         <WorkorderList
           workorderList={workOrderList}
           params={route.params}
