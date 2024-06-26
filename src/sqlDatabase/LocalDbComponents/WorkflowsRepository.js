@@ -32,6 +32,33 @@ export const countByServiceOrderId = async id => {
   } catch (error) {}
 };
 
+export const getContentNoteBasedOnWOrderWorkflowId = async id => {
+  console.log(id, 'concontentNoteRes');
+  try {
+    return await new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT content_note FROM work_order_workflow_step WHERE work_order_workflow_id = ?',
+          [id],
+          (tx2, results) => {
+            let contentNoteRes = false;
+            for (let i = 0; i < results.rows.length; i++) {
+              if (results.rows.item(i)?.content_note?.length > 0) {
+                contentNoteRes = true;
+              }
+            }
+            console.log(contentNoteRes, 'concontentNoteRes');
+            resolve(contentNoteRes);
+          },
+          error => {
+            reject(error);
+          },
+        );
+      });
+    });
+  } catch (error) {}
+};
+
 export function fetchBasicWorkflowsInfoByServiceOrderId(id) {
   return new Promise((resolve, reject) => {
     db.transaction(

@@ -50,6 +50,7 @@ import {
   fetchBasicWorkflowsInfoByServiceOrderId,
   getAttachmentsCountBasedOnWorkOrderWorkflowId,
   getAttachmentsCountBasedOnWorkOrderWorkflowId2,
+  getContentNoteBasedOnWOrderWorkflowId,
   getContentNoteLengthBasedOnWorkOrderWorkflowId,
   getNoteCountBasedOnWorkOrderWorkflowId,
   getNotesCountBasedOnWorkOrderStepId,
@@ -135,11 +136,18 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       previousSeleceted.map(async item => {
         console.log(item, 'notesdsd');
         const {label, work_order_workflow_id, notes, workflow_id} = item;
-        const [notesCount, attachmentsCount] = await Promise.all([
-          getNoteCountBasedOnWorkOrderWorkflowId(work_order_workflow_id),
-          getAttachmentsCountBasedOnWorkOrderWorkflowId(work_order_workflow_id),
-        ]);
-        const isAttachContent = notesCount > 0 || attachmentsCount > 0;
+        const [notesCount, attachmentsCount, contentNoteValue] =
+          await Promise.all([
+            getNoteCountBasedOnWorkOrderWorkflowId(work_order_workflow_id),
+            getAttachmentsCountBasedOnWorkOrderWorkflowId(
+              work_order_workflow_id,
+            ),
+            getContentNoteBasedOnWOrderWorkflowId(work_order_workflow_id),
+          ]);
+
+        console.log(contentNoteValue, 'contentNoteValuecontentNoteValue');
+        const isAttachContent =
+          notesCount > 0 || attachmentsCount > 0 || contentNoteValue;
 
         return {
           label,
