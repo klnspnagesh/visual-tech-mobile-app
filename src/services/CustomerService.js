@@ -12,13 +12,16 @@ import db from '../sqlDatabase/SqliteMainDb';
 import RNFetchBlob from 'rn-fetch-blob';
 import NetInfo from '@react-native-community/netinfo';
 import {updateCustomerInLocal} from '../sqlDatabase/LocalDbComponents/DbCustomer';
+import Strings from '../utils/Strings';
 
 export const getCustomersAsync = async () => {
+  const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * FROM customer',
-        [],
+        'SELECT * FROM customer where sponsor_id=?',
+        [sponsor_id],
         (_, {rows}) => {
           const customersArray = [];
           for (let i = 0; i < rows.length; i++) {
