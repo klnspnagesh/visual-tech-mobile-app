@@ -42,15 +42,15 @@ const Field = ({field}) => {
                 : WINDOWWIDTH,
           }}>
           <View style={styles.extraField(orientation)}>
+            {/* { <Text style={EquipmentInfoStyles.required}>* </Text>} */}
+            <Text style={styles.subTitle(fontSize)}>{field?.name}</Text>
             <View>
               {field.required === true ? (
-                <Text style={{color: 'red', marginRight: 2}}>*</Text>
+                <Text style={{color: 'red', marginLeft: 3}}>*</Text>
               ) : (
                 <Text>{'  '}</Text>
               )}
             </View>
-            {/* { <Text style={EquipmentInfoStyles.required}>* </Text>} */}
-            <Text style={styles.subTitle(fontSize)}>{field?.name}</Text>
           </View>
           <View style={styles.selfTextField(orientation)}>
             <Text> : </Text>
