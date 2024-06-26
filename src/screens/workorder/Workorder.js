@@ -81,7 +81,6 @@ const Workorder = ({navigation, route}) => {
     setSelectDateModalVisible(false);
   };
  
-console.log(handleSyncComplete,handleSyncInProgress,'handle999t');
 
   // Register the headless task
 const backgroundFetchHeadlessTask = async (event) => {
@@ -102,14 +101,13 @@ const getTransactions = () => {
   return new Promise((resolve, reject) => {
     db.transaction((tx) => {
       tx.executeSql(
-        'SELECT * FROM equipment',
+        'SELECT * FROM uuid',
         [],
         (_tx, results) => {
           const transactions = [];
           for (let i = 0; i < results.rows.length; i++) {
             transactions.push(results.rows.item(i));
           }
-          console.log(transactions,'eqp999t');
           resolve(transactions);
         },
         (error) => {

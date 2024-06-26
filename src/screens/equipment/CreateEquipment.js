@@ -17,8 +17,7 @@ import EquipmentCannotBeSavedModal from './modals/EquipmentCannotBeSavedModal';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import { Uuid } from '../../services/Uuid';
-import { addTransactionInUUID, insertUUIDTransactionFunc } from '../../services/UuidDemo2';
-import { insertEquipment } from '../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
+
 
 const CreateEquipment = ({route, navigation}) => {
   const [equipObj, setEquipObj] = React.useState({});

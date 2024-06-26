@@ -65,7 +65,6 @@ export const updateWorkorderEquipment = async (item,transID) => {
           transID,
         ],
         async (_tx, results) => {
-          console.log(results,"done9994")
           if (results.rowsAffected > 0) {
           console.log(results,'updateWorkorderEquipment');
           }
@@ -115,7 +114,6 @@ export const insertEquipment = async (
   workorder,
   workOrderWorkflowid,
 ) => {
-  console.log(item,"insert item")
   const network = await InternetConnectionCheck();
   const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);
   try {
@@ -435,8 +433,6 @@ export const updateEquipmentAfterSync = async (
           ],
           async (ttx, results) => {
             if (results.rowsAffected > 0) {
-            console.log(results,"done3")
-
               // await insertTransactionFun(
               //   'equipment',
               //   'update',
