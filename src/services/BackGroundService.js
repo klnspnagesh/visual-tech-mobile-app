@@ -1,7 +1,6 @@
 import BackgroundFetch from 'react-native-background-fetch';
 import { uploadTransactions } from './TransactionUploader';
 
-
 export const configureBackgroundFetch = async () => {
   try {
     // Configure background fetch

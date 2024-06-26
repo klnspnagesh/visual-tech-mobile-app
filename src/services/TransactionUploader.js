@@ -5,25 +5,30 @@ import { getUserFromStorageAsync } from './LocalStorage';
 import { UpdateTransactionInUUID } from './UuidDemo2';
 import NetInfo from '@react-native-community/netinfo';
 
-
 // Set to keep track of processed transaction IDs
 const processedTransactionIds = new Set();
 
 export const uploadTransactions = async (transactionProcessFunctionComplete) => {
-  // const user = await getUserFromStorageAsync(Strings.EMPID);
   const token = await getUserFromStorageAsync(TOKEN);
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-    // Fetch transactions to be uploaded from your local storage or state
-    const transactions = await getTransactions();
-    // Filter out transactions that have already been processed
-    const newTransactions = transactions.filter(
-      (data) => !processedTransactionIds.has(data?.transaction_id)
-    );
-
 
     if (!isConnected){
       console.log('No Internet Connection');
+      return;
+    }
+
+    // Fetch transactions to be uploaded from your local storage or state
+    const transactions = await getTransactions();
+
+    // Filter out transactions that have already been processed
+    const newTransactions = transactions?.filter(
+      (data) => !processedTransactionIds.has(data?.transaction_id)
+    );
+
+    if(newTransactions == null){
+      console.log('There are repeated transaction IDs.');
+      return;
     }
 
     if (newTransactions.length === 0) {
@@ -44,12 +49,12 @@ export const uploadTransactions = async (transactionProcessFunctionComplete) => 
       const jsonData = JSON.parse(transaction_data);
 
       const obj = {
-      device_local_db_id: 2, //client side transaction id
-      device_id: 12,
-      action: 'post',
-      uuid:server_id,
-      data:jsonData.data,
-                 };
+        device_local_db_id: 2, //client side transaction id
+        device_id: 12,
+        action: 'post',
+        uuid:server_id,
+        data:jsonData.data,
+        };
 
       // Replace with your API endpoint and transaction data
       const response = await fetch(
@@ -73,7 +78,6 @@ export const uploadTransactions = async (transactionProcessFunctionComplete) => 
       console.log('Transaction uploaded successfully:', result);
 
       // Mark transaction as processed
-      // export const UpdateTransactionInUUID = (item, transId, clientUUID) => {
       processedTransactionIds.add(transaction?.transaction_id);
       updateMobileClientOnSuccessfulServerRequest(
         transaction?.transaction_id,
@@ -140,18 +144,17 @@ export const UpdateTransactionFun = (
   });
 };
 
-
-
 export const updateMobileClientOnSuccessfulServerRequest = async (transID,data,serverID,type) =>{
   await UpdateTransactionFun(transID);
   await UpdateTransactionInUUID(data,transID,serverID);
     switch (type){
       case transactionType.TYPE_ADD_EQUIPMENT:
-     await updateEquipmentAfterSync(data?.equipmentResponse,transID);
-     await updateWorkorderEquipment(data?.equipmentResponse,transID);
+        await updateEquipmentAfterSync(data?.equipmentResponse,transID);
+        await updateWorkorderEquipment(data?.equipmentResponse,transID);
       break;
 
       default:
-        break;
+        console.warn('No Switch Type Matched:', type);
+      break;
     }
 };

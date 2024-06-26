@@ -80,7 +80,6 @@ const Workorder = ({navigation, route}) => {
     filterWorkOrdersByDateRange(startDate, endDate);
     setSelectDateModalVisible(false);
   };
- 
 
   // Register the headless task
 const backgroundFetchHeadlessTask = async (event) => {
