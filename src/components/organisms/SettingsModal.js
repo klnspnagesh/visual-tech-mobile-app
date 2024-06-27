@@ -231,6 +231,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                   handleSyncInProgress();
                  }}>
                  <View style={styles.firstView}>
+                  {/* place a icon to show green or red such transaction syc status */}
                    <CustomText
                      txtStyle={styles.innerTextView(fontSize)}
                      text="Sync Offline Transactions"
@@ -242,7 +243,6 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                   disabled={true}
                     >
                     <View style={styles.firstView}>
-
                       <CustomText
                         txtStyle={styles.innerTextView(fontSize)}
                         text="Sync Offline in Progression"

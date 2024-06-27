@@ -122,13 +122,13 @@ export const getTransactions = () => {
 };
 
 export const UpdateTransactionFun = (
-  transId) => {
+  transId,data) => {
   return new Promise((resolve, reject) => {
     db.transaction(
       (tx) => {
         tx.executeSql(
-          'UPDATE Transactions SET  server_sync=? WHERE transaction_id = ?',
-          [true,transId],
+          'UPDATE Transactions SET  server_sync = ? , transaction_data = ? WHERE transaction_id = ?',
+          [true,data,transId],
           (_, results) => {
             GconsoleLog('Transactions Update Successfull:', results);
             resolve(results);
@@ -148,7 +148,7 @@ export const UpdateTransactionFun = (
 };
 
 export const updateMobileClientOnSuccessfulServerRequest = async (transID,data,serverID,type) =>{
-  await UpdateTransactionFun(transID);
+  await UpdateTransactionFun(transID,JSON.stringify(data));
   await UpdateTransactionInUUID(data,transID,serverID);
   switch (type){
       case transactionType.TYPE_ADD_EQUIPMENT:
@@ -162,3 +162,16 @@ export const updateMobileClientOnSuccessfulServerRequest = async (transID,data,s
       break;
     }
 };
+
+
+
+// await insertTransactionFun(
+//   'equipment',
+//   'add',
+//   0, // Zero
+//   false,
+//   obj.uuid, // Client-UUID
+//   requestUrl,
+//   JSON.stringify(obj),
+// );
+

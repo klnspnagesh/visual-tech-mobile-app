@@ -15,6 +15,7 @@ export const generateUUID = async () => {
 };
 
 export const addTransactionInUUID = (items) => {
+  console.log(items,"hiiii2222")
   const item = {
     ...items,
     created_date:new Date().toISOString(),
@@ -41,7 +42,7 @@ export const addTransactionInUUID = (items) => {
           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           [
             item?.sponsor_id || 0,
-            item?.uuid_uuid || 0,
+            item?.uuid_id || '',
             item?.created_date || '',
             item?.modified_date || '',
             item?.created_by || '',
@@ -51,7 +52,7 @@ export const addTransactionInUUID = (items) => {
             item?.interface_number || 0 ,
             item?.interface_sub_number || 0,
             item?.transaction_id || 0,
-            item?.uuid_id || '',
+            item?.uuid_uuid || 0,
           ],
           (_, results) => {
             resolve(results);
@@ -108,7 +109,7 @@ export const UpdateTransactionInUUID = (item, transId, clientUUID) => {
     db.transaction(
       (tx) => {
         tx.executeSql(
-          'UPDATE uuid SET uuid_id = ? ,sponsor_id = ?, uuid_uuid = ?, modified_date = ?, modified_by = ?, reference_id = ?, reference_type = ?, interface_number = ?, interface_sub_number = ?, transaction_id = ? WHERE uuid_id = ?',
+          'UPDATE uuid SET uuid_id = ? ,sponsor_id = ?, uuid_uuid = ?, modified_date = ?, modified_by = ?, reference_id = ?, reference_type = ?, interface_number = ?, interface_sub_number = ?, transaction_id = ? WHERE uuid_uuid = ?',
           [
             item?.uuidResponse?.uuid_id ,
             item?.uuidResponse?.sponsor_id ,
