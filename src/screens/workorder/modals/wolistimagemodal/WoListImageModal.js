@@ -148,14 +148,22 @@ export const WoListImageModal = ({
   React.useEffect(() => {
     if (!loading) {
       setAttachmentsLoaded(true);
-      handleImageIndex(Index);
+      if (activeObject?.file_type?.startsWith('application')) {
+        handleImageIndex(Index + 1);
+      } else {
+        handleImageIndex(Index);
+      }
     }
     return SoundPlayer.stop();
   }, [loading, Index, handleImageIndex]);
 
   const handleNext = () => {
     if (Index < lastIndex) {
-      handleImageIndex(Index + 1);
+      if (activeObject?.file_type?.startsWith('application')) {
+        handleImageIndex(Index + 2);
+      } else {
+        handleImageIndex(Index + 1);
+      }
     }
   };
 

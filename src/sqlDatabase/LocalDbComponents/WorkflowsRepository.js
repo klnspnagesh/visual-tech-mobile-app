@@ -59,6 +59,33 @@ export const getContentNoteBasedOnWOrderWorkflowId = async id => {
   } catch (error) {}
 };
 
+export const getChoiceResultBasedOnWOrderWorkflowId = async id => {
+  console.log(id, 'concontentNoteRes');
+  try {
+    return await new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT choice_result FROM work_order_workflow_step WHERE work_order_workflow_id = ?',
+          [id],
+          (tx2, results) => {
+            let choiceResult = false;
+            for (let i = 0; i < results.rows.length; i++) {
+              if (results.rows.item(i)?.choice_result?.length > 0) {
+                choiceResult = true;
+              }
+            }
+            console.log(choiceResult, 'concontentNoteRes');
+            resolve(choiceResult);
+          },
+          error => {
+            reject(error);
+          },
+        );
+      });
+    });
+  } catch (error) {}
+};
+
 export function fetchBasicWorkflowsInfoByServiceOrderId(id) {
   return new Promise((resolve, reject) => {
     db.transaction(
@@ -183,7 +210,6 @@ export const addNoteByIdsInLocal = async res => {
       db.transaction(async txnotes => {
         txnotes.executeSql(
           'INSERT INTO note(note_id,work_order_id,type,notes,title,reference_type,reference_id,created_date,transaction_id,uuid_id) VALUES (?,?,?,?,?,?,?,?,?,?)',
-
           [
             res?.id,
             res?.wrk_ord_nbr,

@@ -322,6 +322,7 @@ const WorkFlow = ({
     if (ifExist > 0) {
       await woresponse(sono)
         .then(woresult => {
+          console.log(woresult[0], 'line326656');
           setworkflows(woresult[0]);
           setWWflowsMain(woresult[0]);
           setLoading(false);
@@ -588,6 +589,7 @@ const WorkFlow = ({
   };
 
   function areAllCompeted(workflow) {
+    console.log(workflow, 'workflow');
     if (softRefersh) {
       return (
         workflow.Workflows_steps.filter(step => step?.step_complete === 1)
