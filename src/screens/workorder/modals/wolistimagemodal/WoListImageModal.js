@@ -54,7 +54,7 @@ import Video from 'react-native-video';
 import {WorkFlowStyles} from '../../../workflow/WorkFlowStyles';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import SoundPlayer from 'react-native-sound-player';
-import RNFetchBlob from 'rn-fetch-blob';
+import {ProgressBar} from '@react-native-community/progress-bar-android';
 
 const closeImg = '../../../../assets/Images/close.png';
 const bookImg = '../../../../assets/Images/bookmark.png';
@@ -88,6 +88,9 @@ export const WoListImageModal = ({
   const wowf_id =
     activeObject?.workorder_workflow_id || activeObject?.woworkflowid;
   const wos_id = activeObject?.workorder_step_id || activeObject?.wostepid;
+  const [isPlaying, setIsPlaying] = React.useState(false);
+  const [currentPosition, setCurrentPosition] = React.useState(0);
+  const [duration, setDuration] = React.useState(0);
   let orientation = HandleModeChange();
 
   // const getWoAttachments = React.useCallback(async () => {
@@ -240,36 +243,6 @@ export const WoListImageModal = ({
   //   </html>
   // `;
 
-  const htmlContent = `
-  <html lang="en">
-    <head>
-      <meta charset="UTF-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <style>
-        body {
-          margin: 0;
-          padding: 0;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          height: 100vh;
-          background-color: #f0f0f0;
-        }
- 
-        audio {
-          width: 100%;
-          height: 40px;
-        }
-      </style>
-    </head>
-    <body>
-      <audio id="myAudio" controls autoplay>
-        <source src="${activeObject?.thumbnail}" type="audio/mp3">
-        Your browser does not support the audio tag.
-      </audio>
-    </body>
-  </html>
-`;
   const videoPlayFun = () => {
     setIsVideoPlay(!isVideoPlay);
     setShowControls(true);
@@ -299,6 +272,50 @@ export const WoListImageModal = ({
       console.error('Error playing sound:', error);
     }
   };
+
+  React.useEffect(() => {
+    const onFinishedPlayingSubscription = SoundPlayer.addEventListener(
+      'FinishedPlaying',
+      () => {
+        setIsPlaying(false);
+      },
+    );
+
+    return () => {
+      onFinishedPlayingSubscription.remove();
+    };
+  }, []);
+
+  React.useEffect(() => {
+    let interval;
+    if (isPlaying) {
+      interval = setInterval(async () => {
+        try {
+          const info = await SoundPlayer.getInfo();
+          console.log(info, 'activeObject?.original_file_path');
+          setCurrentPosition(Math.round(info.currentTime));
+          setDuration(Math.round(info.duration));
+        } catch (e) {
+          console.log('There is no song playing', e);
+        }
+      }, 1000);
+    } else {
+      clearInterval(interval);
+    }
+
+    return () => clearInterval(interval);
+  }, [isPlaying]);
+
+  const playPauseToggle = () => {
+    if (isPlaying) {
+      SoundPlayer.pause();
+    } else {
+      SoundPlayer.playUrl(activeObject?.original_file_path);
+    }
+    setIsPlaying(!isPlaying);
+  };
+
+  const progress = duration > 0 ? currentPosition / duration : 0;
 
   return (
     <Modal
@@ -364,13 +381,6 @@ export const WoListImageModal = ({
                             {/* Add other controls as needed */}
                           </View>
                         )}
-                        {/* <WebView
-                          source={{html: htmlContent}}
-                          style={styles.webview}
-                          javaScriptEnabled={true}
-                          domStorageEnabled={true}
-                          allowsFullscreenVideo={true}
-                        /> */}
                       </View>
                     </View>
                   ) : workOrderAttachImage?.file_type?.startsWith(
@@ -506,16 +516,32 @@ export const WoListImageModal = ({
                       PICK_MEDIA.AUDIOMP3,
                     ) ||
                     activeObject?.file_type?.includes(PICK_MEDIA.AUDIOMP3) ? (
-                    <View style={styles.webViewaudioStyle}>
-                      {/* <WebView
-                        originWhitelist={['*']}
-                        source={{html: htmlContent}}
-                        style={{flex: 1}}
-                        javaScriptEnabled={true}
-                        domStorageEnabled={true}
-                        mediaPlaybackRequiresUserAction={false} // Ensure media playback doesn't require user action
-                      /> */}
-                      <Button title="Play Sound" onPress={playSound} />
+                    <View style={styles.webViewaudioStyle(orientation)}>
+                      <View style={styles.audiocontainer(orientation)}>
+                        <View style={styles.controls}>
+                          <TouchableOpacity
+                            onPress={playPauseToggle}
+                            style={styles.controlButton}>
+                            <Icon
+                              name={isPlaying ? 'pause-circle' : 'play-circle'}
+                              size={30}
+                              color="#fff"
+                            />
+                          </TouchableOpacity>
+                        </View>
+                        <View style={styles.progressView}>
+                          <ProgressBar
+                            styleAttr="Horizontal"
+                            indeterminate={false}
+                            progress={progress}
+                            color="#ffffff"
+                            style={styles.progressBar}
+                          />
+                          <Text style={styles.time}>
+                            {currentPosition}s / {duration}s
+                          </Text>
+                        </View>
+                      </View>
                     </View>
                   ) : (
                     <View>
@@ -692,6 +718,43 @@ export const WoListImageModal = ({
 };
 
 const styles = StyleSheet.create({
+  audiocontainer: orientation => ({
+    width: '100%',
+    height: orientation === Varaitions.LANDSCAPE ? '80%' : '50%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#282c34',
+  }),
+  title: {
+    fontSize: 24,
+    color: '#fff',
+    marginBottom: 20,
+  },
+  controls: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    position: 'absolute',
+    zIndex: 1,
+  },
+  controlButton: {
+    marginHorizontal: 20,
+  },
+  progressView: {
+    flex: 1,
+    width: '90%',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+    marginVertical: 10,
+  },
+  progressBar: {
+    width: '90%',
+    height: 10,
+  },
+  time: {
+    fontSize: 18,
+    color: '#fff',
+  },
   container: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
@@ -710,12 +773,20 @@ const styles = StyleSheet.create({
     // paddingHorizontal: 15,
     // marginTop: 30,
   }),
-  webViewaudioStyle: {
-    height: (WINDOWHEIGHT * 40) / 100,
-    width: (WINDOWWIDTH * 95) / 100,
+  webViewaudioStyle: orientation => ({
+    height:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWWIDTH * 70) / 100
+        : (WINDOWHEIGHT * 80) / 100,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 40) / 100
+        : (WINDOWWIDTH * 95) / 100,
     paddingHorizontal: 15,
-    marginTop: 30,
-  },
+    // marginTop: 30,
+    justifyContent: 'center',
+    alignSelf: 'center',
+  }),
   imageView: {
     paddingHorizontal: 18,
     alignItems: alignProps.ITEMSCENTER,

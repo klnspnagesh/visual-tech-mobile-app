@@ -20,6 +20,7 @@
     "@react-native-community/cli-platform-android": "^11.3.1",
     "@react-native-community/datetimepicker": "^7.6.2",
     "@react-native-community/netinfo": "^9.4.1",
+    "@react-native-community/progress-bar-android": "^1.0.5",
     "@react-native-firebase/app": "^18.2.0",
     "@react-native-firebase/messaging": "^18.2.0",
     "@react-native-ml-kit/text-recognition": "^1.2.1",
