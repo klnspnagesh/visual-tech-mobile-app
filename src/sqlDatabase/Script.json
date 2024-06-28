@@ -40,7 +40,7 @@
 
     "CREATE TABLE IF NOT EXISTS sponsor_maintenance(sponsor_maintenance_id INTEGER PRIMARY KEY,sponsor_id INTEGER, package_id integer, field_name character varying,browse_data TEXT)",
 
-    "CREATE TABLE IF NOT EXISTS Transactions(transaction_id INTEGER PRIMARY KEY AUTOINCREMENT,table_name VARCHAR(30),transaction_type VARCHAR(20),index_id INT,server_sync BOOLEAN,server_id INT,request_uri VARCHAR(200),transaction_data json)",
+    "CREATE TABLE IF NOT EXISTS Transactions(transaction_id INTEGER PRIMARY KEY AUTOINCREMENT,table_name VARCHAR(30),transaction_type VARCHAR(20),index_id VARCHAR (200),server_sync BOOLEAN,server_id INT,request_uri VARCHAR(200),transaction_data json)",
 
     "CREATE TABLE IF NOT EXISTS equipment_type (sponsor_id INTEGER, equipment_type_id INTEGER PRIMARY KEY, created_date TIMESTAMP, modified_date TIMESTAMP, created_by INTEGER, modified_by INTEGER, equipment_code TEXT, equipment_description TEXT,equipment_type_name VARCHAR(30));",
 

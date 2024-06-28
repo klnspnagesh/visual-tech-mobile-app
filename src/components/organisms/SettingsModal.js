@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -46,6 +46,7 @@ import Settingstyles from './Orientation';
 import {useFontSize} from '../FontSizeContext';
 import { uploadTransactions } from '../../services/TransactionUploader';
 import { WorkOrderUseContext } from '../../screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import { getTransactions } from '../../services/DbInteractor';
 // import db from '../../utils/SqliteDb';
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
@@ -59,6 +60,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const [techid, settechid] = React.useState('');
   const [phone, setPhone] = React.useState('');
   const [email, setEmail] = React.useState('');
+  const [transData,setTransData] = useState([]);
   const state = UseAppContext();
   const workOrderState = WorkOrderUseContext();
   const { handleSyncInProgress,handleSyncComplete} = workOrderState;
@@ -113,6 +115,16 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
       await uploadTransactions(handleSyncComplete,handleSyncInProgress);
     }, 0);
   };
+
+  useEffect(()=>{
+   getTransData();
+  },[ModalVisible]);
+
+  const getTransData = async () =>{
+    const data = await getTransactions();
+    setTransData(data);
+  };
+
 
   return (
     <ScrollView
@@ -230,7 +242,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                   handleSyncOfflineTransactionsButtonClick();
                   handleSyncInProgress();
                  }}>
-                 <View style={styles.firstView}>
+                 <View style={[styles.firstView, transData.length > 0 ? {borderColor:'red'} : {borderColor:'#CCCCCC'}]}>
                   {/* place a icon to show green or red such transaction syc status */}
                    <CustomText
                      txtStyle={styles.innerTextView(fontSize)}
@@ -369,7 +381,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
 
-  innerTextView: fontSize => ({
+  innerTextView: (fontSize) => ({
     letterSpacing: LettersSpacing.EMSMALLWide,
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,

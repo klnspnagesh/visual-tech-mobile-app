@@ -15,7 +15,6 @@ export const generateUUID = async () => {
 };
 
 export const addTransactionInUUID = (items) => {
-  console.log(items,"hiiii2222")
   const item = {
     ...items,
     created_date:new Date().toISOString(),

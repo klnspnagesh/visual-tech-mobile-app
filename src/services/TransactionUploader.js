@@ -1,9 +1,7 @@
-import { GconsoleError, GconsoleLog, GconsoleWarning } from '../Helpers/Helpers';
-import { updateEquipmentAfterSync, updateWorkorderEquipment } from '../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
-import db from '../sqlDatabase/SqliteMainDb';
+import { GconsoleLog } from '../Helpers/Helpers';
 import { ACCEPT, APIMETHODS, BEARER_VALUE, CONTENT_TYPE, TOKEN, transactionType } from '../utils/constants';
+import { getTransactions, updateMobileClientOnSuccessfulServerRequest } from './DbInteractor';
 import { getUserFromStorageAsync } from './LocalStorage';
-import { UpdateTransactionInUUID } from './uuidOperations';
 import NetInfo from '@react-native-community/netinfo';
 
 // Set to keep track of processed transaction IDs
@@ -100,78 +98,6 @@ export const uploadTransactions = async (transactionProcessFunctionComplete) => 
   }
 };
 
-export const getTransactions = () => {
-  return new Promise((resolve, reject) => {
-    db.transaction((tx) => {
-      tx.executeSql(
-        'SELECT * FROM transactions WHERE server_sync=0',
-        [],
-        (_tx, results) => {
-          const transactions = [];
-          for (let i = 0; i < results.rows.length; i++) {
-            transactions.push(results.rows.item(i));
-          }
-          resolve(transactions);
-        },
-        (error) => {
-          reject(error);
-        }
-      );
-    });
-  });
-};
-
-export const UpdateTransactionFun = (
-  transId,data) => {
-  return new Promise((resolve, reject) => {
-    db.transaction(
-      (tx) => {
-        tx.executeSql(
-          'UPDATE Transactions SET  server_sync = ? , transaction_data = ? WHERE transaction_id = ?',
-          [true,data,transId],
-          (_, results) => {
-            GconsoleLog('Transactions Update Successfull:', results);
-            resolve(results);
-          },
-          (_, error) => {
-            GconsoleError('Transactions Update error:', error);
-            reject(error);
-          }
-        );
-      },
-      (error) => {
-        GconsoleError('Transaction error:', error);
-        reject(error);
-      }
-    );
-  });
-};
-
-export const updateMobileClientOnSuccessfulServerRequest = async (transID,data,serverID,type) =>{
-  await UpdateTransactionFun(transID,JSON.stringify(data));
-  await UpdateTransactionInUUID(data,transID,serverID);
-  switch (type){
-      case transactionType.TYPE_ADD_EQUIPMENT:
-      await updateEquipmentAfterSync(data?.equipmentResponse,transID);
-      await updateWorkorderEquipment(data?.equipmentResponse,transID);
-      break;
-
-      default:
-      GconsoleWarning('No Switch Type Matched:', type);
-
-      break;
-    }
-};
 
 
-
-// await insertTransactionFun(
-//   'equipment',
-//   'add',
-//   0, // Zero
-//   false,
-//   obj.uuid, // Client-UUID
-//   requestUrl,
-//   JSON.stringify(obj),
-// );
 
