@@ -157,9 +157,15 @@ const WoList = ({item, params, navigation}) => {
   };
 
   const handleImageIndex = activeIndex => {
-    setImageindex(activeIndex);
-    SetWoImage(workOrderAttachments[activeIndex]);
-    setWorkOrderAttachments(item?.attachments);
+    if (workOrderAttachments[activeIndex]?.file_type?.includes('application')) {
+      setImageModalVisible(false);
+      showPdfFun(workOrderAttachments[activeIndex]);
+    } else {
+      setImageindex(activeIndex);
+      console.log(workOrderAttachments[activeIndex], 'india');
+      SetWoImage(workOrderAttachments[activeIndex]);
+      setWorkOrderAttachments(item?.attachments);
+    }
   };
   function chunkArray(arr, size) {
     const chunkedArr = [];

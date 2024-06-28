@@ -252,6 +252,7 @@ export const APPLICATIONSLASH = 'application/';
 export const TEXTPLAIN = 'text/plain';
 export const SMALLIMAGE = 'image';
 export const SMALLVIDEO = 'video';
+export const SMALLAUDIO = 'audio';
 export const DYNAMICHEADER = 'dynamicheader';
 export const FONTINCREASERANGE = 3;
 export const FONTDECREASERANGE = -3;

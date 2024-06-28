@@ -249,16 +249,17 @@ const EquipementUI = ({
     return (
       <View style={styles.addItemViewStyle}>
         <View style={{flexDirection: 'row', paddingHorizontal: 10}}>
-          <View>
-            {item?.required ? (
-              <Text style={{color: 'red'}}>*</Text>
-            ) : (
-              <Text>{'  '}</Text>
-            )}
-          </View>
-          <View style={{width: 100, marginLeft: 4}}>
+          <View style={{width: 100, marginLeft: 4, flexDirection: 'row'}}>
             <Text>{item?.name} </Text>
+            <View>
+              {item?.required ? (
+                <Text style={{color: 'red'}}>*</Text>
+              ) : (
+                <Text>{'  '}</Text>
+              )}
+            </View>
           </View>
+
           {/* <View>
             <Text style={{textAlign: 'center'}}>:</Text>
           </View> */}

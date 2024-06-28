@@ -454,8 +454,13 @@ const EquipmentWorkFlows = ({
                     <View style={styles.nameanddate}>
                       <View>
                         <CustomText
+                          txtStyle={styles.woNameTextmain(fontSize)}
+                          numberOfLines={1}
+                          text={it.name}
+                        />
+                        <CustomText
                           txtStyle={styles.woNameText(fontSize)}
-                          text={it.name + '#' + it?.interface_number}
+                          text={'#' + it?.interface_number}
                         />
                       </View>
 
@@ -569,6 +574,14 @@ const styles = StyleSheet.create({
     marginLeft: 5,
     fontFamily: FontsFamily.SOFIAPROBOLD,
   }),
+  woNameTextmain: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
+    color: Colors.black2,
+    letterSpacing: LettersSpacing.NORMAL,
+    marginLeft: 5,
+    width: (WINDOWWIDTH * 55) / 100,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+  }),
   woCustNameandstatusView: {
     paddingHorizontal: 5,
     flexDirection: FlexProps.DIRECTIONROW,
@@ -608,6 +621,6 @@ const styles = StyleSheet.create({
   dateView: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
-    marginTop: 2,
+    marginTop: 4,
   }),
 });

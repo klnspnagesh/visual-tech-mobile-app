@@ -54,11 +54,11 @@ import Video from 'react-native-video';
 import {WorkFlowStyles} from '../../../workflow/WorkFlowStyles';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import SoundPlayer from 'react-native-sound-player';
-import RNFetchBlob from 'rn-fetch-blob';
-
+import {ProgressBar} from '@react-native-community/progress-bar-android';
+ 
 const closeImg = '../../../../assets/Images/close.png';
 const bookImg = '../../../../assets/Images/bookmark.png';
-
+ 
 export const WoListImageModal = ({
   ImageModal,
   handleImage,
@@ -88,11 +88,14 @@ export const WoListImageModal = ({
   const wowf_id =
     activeObject?.workorder_workflow_id || activeObject?.woworkflowid;
   const wos_id = activeObject?.workorder_step_id || activeObject?.wostepid;
+  const [isPlaying, setIsPlaying] = React.useState(false);
+  const [currentPosition, setCurrentPosition] = React.useState(0);
+  const [duration, setDuration] = React.useState(0);
   let orientation = HandleModeChange();
-
+ 
   // const getWoAttachments = React.useCallback(async () => {
   //   setLoading(true);
-
+ 
   //   const isConnected = await NetInfo.fetch().then(state => state.isConnected);
   //   let res = [];
   //   if (!isConnected) {
@@ -118,7 +121,7 @@ export const WoListImageModal = ({
   //     );
   //   }
   //   setWorkOrderAttachImage(res.data);
-
+ 
   //   setLoading(false);
   // }, [
   //   activeObject?.Original,
@@ -133,18 +136,18 @@ export const WoListImageModal = ({
   //   eqptId,
   //   user,
   // ]);
-
+ 
   React.useEffect(() => {
     if (handleImage) {
       setAttachmentsLoaded(false);
       setLoading(false);
     }
   }, [handleImage]);
-
+ 
   // React.useEffect(() => {
-
+ 
   // }, [handleImage]);
-
+ 
   React.useEffect(() => {
     if (!loading) {
       setAttachmentsLoaded(true);
@@ -152,19 +155,19 @@ export const WoListImageModal = ({
     }
     return SoundPlayer.stop();
   }, [loading, Index, handleImageIndex]);
-
+ 
   const handleNext = () => {
     if (Index < lastIndex) {
       handleImageIndex(Index + 1);
     }
   };
-
+ 
   const handlePrevious = () => {
     if (Index > 0) {
       handleImageIndex(Index - 1);
     }
   };
-
+ 
   // const openLibraryScreen = React.useCallback(async () => {
   //   await SubNavigation({
   //     to: TOP_TABS_NAVIGATION,
@@ -173,73 +176,73 @@ export const WoListImageModal = ({
   //     navigation: navigation,
   //   });
   // }, [libProps, navigation]);
-
+ 
   // const onPressOpenLibrary = React.useMemo(
   //   () => openLibraryScreen,
   //   [openLibraryScreen],
   // );
-
-  const htmlContent = `
-  <html lang="en">
-  <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <style>
-        body {
-          margin: 0;
-          padding: 0;
-        }
-   
-        video {
-          width: 100%;
-          height: 100%;
-        }
-   
-        /* Style the play button */
-        video::-webkit-media-controls-play-button {
-          background-color: #yourBackgroundColor; /* Set your desired background color */
-          border: 1px solid #yourBorderColor; /* Set your desired border color */
-          border-radius: 5px; /* Set your desired border radius */
-          width: 30px; /* Set your desired width */
-          height: 30px; /* Set your desired height */
-        }
-   
-        /* Additional styles for better visibility */
-        video::-webkit-media-controls {
-          background-color: transparent; /* Set background color for the control bar */
-          color: #yourButtonColor; /* Set color for other control buttons */
-        }
-  </style>
-  </head>
-  <body>
-  <video id="myVideo" controls style="object-fit: contain;">
-  <source src="${
-    activeObject?.original_file_path?.includes('storage')
-      ? `file://${activeObject?.original_file_path}`
-      : activeObject?.original_file_path
-  }" type="video/mp4">
-        Your browser does not support the video tag.
-  </video>
-   
-      <script>
-        document.getElementById('myVideo').addEventListener('loadedmetadata', function() {
-          document.getElementById('myVideo').addEventListener('click', function() {
-            if (this.requestFullscreen) {
-              this.requestFullscreen();
-            } else if (this.mozRequestFullScreen) { /* Firefox */
-              this.mozRequestFullScreen();
-            } else if (this.webkitRequestFullscreen) { /* Chrome, Safari and Opera */
-              this.webkitRequestFullscreen();
-            } else if (this.msRequestFullscreen) { /* IE/Edge */
-              this.msRequestFullscreen();
-            }
-          });
-        });
-  </script>
-  </body>
-  </html>
-`;
-
+ 
+  //   const htmlContent = `
+  //   <html lang="en">
+  //   <head>
+  //   <meta charset="UTF-8">
+  //   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  //   <style>
+  //         body {
+  //           margin: 0;
+  //           padding: 0;
+  //         }
+ 
+  //         video {
+  //           width: 100%;
+  //           height: 100%;
+  //         }
+ 
+  //         /* Style the play button */
+  //         video::-webkit-media-controls-play-button {
+  //           background-color: #yourBackgroundColor; /* Set your desired background color */
+  //           border: 1px solid #yourBorderColor; /* Set your desired border color */
+  //           border-radius: 5px; /* Set your desired border radius */
+  //           width: 30px; /* Set your desired width */
+  //           height: 30px; /* Set your desired height */
+  //         }
+ 
+  //         /* Additional styles for better visibility */
+  //         video::-webkit-media-controls {
+  //           background-color: transparent; /* Set background color for the control bar */
+  //           color: #yourButtonColor; /* Set color for other control buttons */
+  //         }
+  //   </style>
+  //   </head>
+  //   <body>
+  //   <video id="myVideo" controls style="object-fit: contain;">
+  //   <source src="${
+  //     activeObject?.original_file_path?.includes('storage')
+  //       ? `file://${activeObject?.original_file_path}`
+  //       : activeObject?.original_file_path
+  //   }" type="video/mp4">
+  //         Your browser does not support the video tag.
+  //   </video>
+ 
+  //       <script>
+  //         document.getElementById('myVideo').addEventListener('loadedmetadata', function() {
+  //           document.getElementById('myVideo').addEventListener('click', function() {
+  //             if (this.requestFullscreen) {
+  //               this.requestFullscreen();
+  //             } else if (this.mozRequestFullScreen) { /* Firefox */
+  //               this.mozRequestFullScreen();
+  //             } else if (this.webkitRequestFullscreen) { /* Chrome, Safari and Opera */
+  //               this.webkitRequestFullscreen();
+  //             } else if (this.msRequestFullscreen) { /* IE/Edge */
+  //               this.msRequestFullscreen();
+  //             }
+  //           });
+  //         });
+  //   </script>
+  //   </body>
+  //   </html>
+  // `;
+ 
   const videoPlayFun = () => {
     setIsVideoPlay(!isVideoPlay);
     setShowControls(true);
@@ -259,7 +262,7 @@ export const WoListImageModal = ({
       setShowControls(false);
     }, 5000);
   };
-
+ 
   const playSound = async () => {
     try {
       if (activeObject?.original_file_path) {
@@ -269,14 +272,58 @@ export const WoListImageModal = ({
       console.error('Error playing sound:', error);
     }
   };
-
+ 
+  React.useEffect(() => {
+    const onFinishedPlayingSubscription = SoundPlayer.addEventListener(
+      'FinishedPlaying',
+      () => {
+        setIsPlaying(false);
+      },
+    );
+ 
+    return () => {
+      onFinishedPlayingSubscription.remove();
+    };
+  }, []);
+ 
+  React.useEffect(() => {
+    let interval;
+    if (isPlaying) {
+      interval = setInterval(async () => {
+        try {
+          const info = await SoundPlayer.getInfo();
+          console.log(info, 'activeObject?.original_file_path');
+          setCurrentPosition(Math.round(info.currentTime));
+          setDuration(Math.round(info.duration));
+        } catch (e) {
+          console.log('There is no song playing', e);
+        }
+      }, 1000);
+    } else {
+      clearInterval(interval);
+    }
+ 
+    return () => clearInterval(interval);
+  }, [isPlaying]);
+ 
+  const playPauseToggle = () => {
+    if (isPlaying) {
+      SoundPlayer.pause();
+    } else {
+      SoundPlayer.playUrl(activeObject?.original_file_path);
+    }
+    setIsPlaying(!isPlaying);
+  };
+ 
+  const progress = duration > 0 ? currentPosition / duration : 0;
+ 
   return (
     <Modal
       animationType={ModalPositions.FADE}
       transparent={true}
       // propagateSwipe={true}
       visible={handleImage}>
-      <TouchableWithoutFeedback onPress={ImageModal}>
+      <TouchableWithoutFeedback>
         <View style={WoListImgModalStyles.mainView}>
           <View style={WoListImgModalStyles.modalView(orientation)}>
             <View style={WoListImgModalStyles.ImageGalleryView}>
@@ -285,7 +332,7 @@ export const WoListImageModal = ({
                   {Strings.IMAGEGALLERY}
                 </Text>
               </View>
-
+ 
               <TouchableOpacity onPress={ImageModal}>
                 <Image
                   source={require(closeImg)}
@@ -303,7 +350,7 @@ export const WoListImageModal = ({
                     PICK_MEDIA.VIDEO,
                   ) || activeObject?.file_type?.includes(PICK_MEDIA.VIDEO) ? (
                     <View style={styles.videoView}>
-                      <View style={styles.webViewStyle}>
+                      <View style={styles.webViewStyle(orientation)}>
                         <Video
                           source={{
                             uri: activeObject?.original_file_path,
@@ -314,7 +361,7 @@ export const WoListImageModal = ({
                           paused={isVideoPlay}
                           onTouchStart={onVideoTouch}
                         />
-
+ 
                         {showControls && (
                           <View style={styles.controlsContainer}>
                             {/* Your custom video controls */}
@@ -334,13 +381,6 @@ export const WoListImageModal = ({
                             {/* Add other controls as needed */}
                           </View>
                         )}
-                        {/* <WebView
-                          source={{html: htmlContent}}
-                          style={styles.webview}
-                          javaScriptEnabled={true}
-                          domStorageEnabled={true}
-                          allowsFullscreenVideo={true}
-                        /> */}
                       </View>
                     </View>
                   ) : workOrderAttachImage?.file_type?.startsWith(
@@ -363,7 +403,7 @@ export const WoListImageModal = ({
                           position: 'absolute',
                           zIndex: 1,
                           top: '50%',
-                          left: (WINDOWWIDTH * 3) / 100,
+                          left: '3%',
                         }}>
                         {Index > 0 && (
                           <TouchableOpacity
@@ -398,20 +438,19 @@ export const WoListImageModal = ({
                         style={{
                           height:
                             orientation === Varaitions.LANDSCAPE
-                              ? SearchDimensions.WIDTH50
-                              : 80,
-                          width: WINDOWWIDTH,
+                              ? '100%'
+                              : '60%',
+                          width: '90%',
                           alignSelf: 'center',
                           justifyContent: 'center',
                           position: 'relative',
-                          // backgroundColor: 'orange',
                         }}>
                         <ImageZoom
-                          cropWidth={WINDOWWIDTH}
-                          cropHeight={(WINDOWHEIGHT * 60) / 100}
-                          imageWidth={WINDOWWIDTH}
-                          imageHeight={(WINDOWHEIGHT * 60) / 100}
-                          centerOn={{x: 0, y: 0, scale: 1, duration: 0}}>
+                          cropWidth={'100%'}
+                          cropHeight={'100%'}
+                          imageWidth={'100%'}
+                          imageHeight={'100%'}
+                          centerOn={{x: 45, y: 0, scale: 1, duration: 0}}>
                           <FastImage
                             source={{
                               priority: FastImage.priority.normal,
@@ -420,7 +459,7 @@ export const WoListImageModal = ({
                               )
                                 ? `file://${activeObject?.original_file_path}`
                                 : activeObject?.original_file_path,
-
+ 
                               //   activeObject?.thumbnail?.includes(
                               //     Strings.BASE64,
                               //   )
@@ -433,10 +472,10 @@ export const WoListImageModal = ({
                             style={{
                               height:
                                 orientation === Varaitions.LANDSCAPE
-                                  ? SearchDimensions.WIDTH50
+                                  ? '100%'
                                   : (WINDOWHEIGHT * 60) / 100,
                               width: WINDOWWIDTH,
-
+ 
                               alignSelf: 'center',
                               justifyContent: 'center',
                             }}
@@ -448,7 +487,7 @@ export const WoListImageModal = ({
                           position: 'absolute',
                           zIndex: 1,
                           top: '50%',
-                          left: (WINDOWWIDTH * 90) / 100,
+                          left: '92%',
                         }}>
                         {Index < lastIndex && (
                           <TouchableOpacity
@@ -477,16 +516,32 @@ export const WoListImageModal = ({
                       PICK_MEDIA.AUDIOMP3,
                     ) ||
                     activeObject?.file_type?.includes(PICK_MEDIA.AUDIOMP3) ? (
-                    <View style={styles.webViewaudioStyle}>
-                      {/* <WebView
-                        originWhitelist={['*']}
-                        source={{html: htmlContent}}
-                        style={{flex: 1}}
-                        javaScriptEnabled={true}
-                        domStorageEnabled={true}
-                        mediaPlaybackRequiresUserAction={false} // Ensure media playback doesn't require user action
-                      /> */}
-                      <Button title="Play Sound" onPress={playSound} />
+                    <View style={styles.webViewaudioStyle(orientation)}>
+                      <View style={styles.audiocontainer(orientation)}>
+                        <View style={styles.controls}>
+                          <TouchableOpacity
+                            onPress={playPauseToggle}
+                            style={styles.controlButton}>
+                            <Icon
+                              name={isPlaying ? 'pause-circle' : 'play-circle'}
+                              size={30}
+                              color="#fff"
+                            />
+                          </TouchableOpacity>
+                        </View>
+                        <View style={styles.progressView}>
+                          <ProgressBar
+                            styleAttr="Horizontal"
+                            indeterminate={false}
+                            progress={progress}
+                            color="#ffffff"
+                            style={styles.progressBar}
+                          />
+                          <Text style={styles.time}>
+                            {currentPosition}s / {duration}s
+                          </Text>
+                        </View>
+                      </View>
                     </View>
                   ) : (
                     <View>
@@ -496,7 +551,7 @@ export const WoListImageModal = ({
                 </>
               )}
             </View>
-
+            {console.log(workOrderAttachImage, 'audioFile', activeObject)}
             <View
               style={{
                 marginBottom: 20,
@@ -596,7 +651,7 @@ export const WoListImageModal = ({
                 ''
               )}
             </View>
-
+ 
             {/* <View style={WoListImgModalStyles.bottomView}>
               {!loading && Index > 0 && attachmentsLoaded && (
                 <View>
@@ -661,30 +716,77 @@ export const WoListImageModal = ({
     </Modal>
   );
 };
-
+ 
 const styles = StyleSheet.create({
+  audiocontainer: orientation => ({
+    width: '100%',
+    height: orientation === Varaitions.LANDSCAPE ? '80%' : '50%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#282c34',
+  }),
+  title: {
+    fontSize: 24,
+    color: '#fff',
+    marginBottom: 20,
+  },
+  controls: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    position: 'absolute',
+    zIndex: 1,
+  },
+  controlButton: {
+    marginHorizontal: 20,
+  },
+  progressView: {
+    flex: 1,
+    width: '90%',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+    marginVertical: 10,
+  },
+  progressBar: {
+    width: '90%',
+    height: 10,
+  },
+  time: {
+    fontSize: 18,
+    color: '#fff',
+  },
   container: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
   },
   videoView: {
+    flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
-  webViewStyle: {
-    height: (WINDOWHEIGHT * 70) / 100,
+  webViewStyle: orientation => ({
+    height:
+      orientation === Varaitions.LANDSCAPE ? '100%' : (WINDOWHEIGHT * 60) / 100,
     width: WINDOWWIDTH,
     justifyContent: 'center',
     alignItems: 'center',
     // paddingHorizontal: 15,
     // marginTop: 30,
-  },
-  webViewaudioStyle: {
-    height: (WINDOWHEIGHT * 40) / 100,
-    width: (WINDOWWIDTH * 95) / 100,
+  }),
+  webViewaudioStyle: orientation => ({
+    height:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWWIDTH * 70) / 100
+        : (WINDOWHEIGHT * 80) / 100,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 40) / 100
+        : (WINDOWWIDTH * 95) / 100,
     paddingHorizontal: 15,
-    marginTop: 30,
-  },
+    // marginTop: 30,
+    justifyContent: 'center',
+    alignSelf: 'center',
+  }),
   imageView: {
     paddingHorizontal: 18,
     alignItems: alignProps.ITEMSCENTER,

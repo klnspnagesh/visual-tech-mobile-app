@@ -11,6 +11,7 @@ import EquipmentInfoStyles from './EquipmentInfoStyles';
 import {Image} from 'react-native';
 import {
   Varaitions,
+  WINDOWWIDTH,
   equipement_type,
   manufacture_type,
 } from '../../../utils/constants';
@@ -148,21 +149,32 @@ const EquipmentInfo = ({route, navigation}) => {
 
               <View style={{flexDirection: 'row'}}>
                 <View style={{flexDirection: 'row'}}>
-                  <View>
-                    {item.required === true ? (
-                      <Text style={{color: 'red', marginRight: 2}}>*</Text>
-                    ) : (
-                      <Text>{'  '}</Text>
-                    )}
-                  </View>
                   <Text
                     style={{
-                      width: 100,
+                      // width: 100,
+                      width:
+                        orientation === Varaitions.LANDSCAPE
+                          ? (WINDOWHEIGHT * 25) / 100
+                          : (WINDOWWIDTH * 50) / 100,
                       fontFamily: FontsFamily.SOFIAPROMEDIUM,
                       fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
                     }}>
                     {item?.name}
+                    {item.required === true ? (
+                      <View style={{paddingHorizontal: 3}}>
+                        <Text style={{color: 'red'}}>*</Text>
+                      </View>
+                    ) : (
+                      <Text>{'  '}</Text>
+                    )}
                   </Text>
+                  {/* <View>
+                    {item.required === true ? (
+                      <Text style={{color: 'red'}}>*</Text>
+                    ) : (
+                      <Text>{'  '}</Text>
+                    )}
+                  </View> */}
                 </View>
                 <View style={{flexDirection: 'row'}}>
                   <Text>:</Text>

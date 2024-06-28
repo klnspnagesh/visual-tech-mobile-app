@@ -57,6 +57,7 @@ export const CommunicationTypeModalStyle = StyleSheet.create({
     height: ChangePswdModal.HEIGHT35,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignSelf: alignProps.SELFCENTER,
+    marginTop: 5,
   },
   container: {flex: 1, backgroundColor: Colors.modalbgColor},
   filterIcon: iconSize => ({

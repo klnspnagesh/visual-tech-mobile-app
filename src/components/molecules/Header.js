@@ -128,10 +128,24 @@ const Header = ({
               navigation: navigation,
             });
           }}>
-          <CustomIcon
-            imageUrl={GlobalSearchIcon}
-            imageStyle={{height: IconHeight, width: IconWidth}}
-          />
+          <View
+            style={{
+              justifyContent: 'center',
+              alignItems: 'center',
+              marginTop: 4,
+              height: 50,
+            }}>
+            <CustomIcon
+              imageUrl={GlobalSearchIcon}
+              imageStyle={{
+                height: IconHeight,
+                width: IconWidth,
+
+                // alignItems: 'center',
+                // marginTop: 18,
+              }}
+            />
+          </View>
         </TouchableOpacity>
       );
     }

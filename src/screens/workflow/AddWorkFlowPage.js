@@ -50,6 +50,8 @@ import {
   fetchBasicWorkflowsInfoByServiceOrderId,
   getAttachmentsCountBasedOnWorkOrderWorkflowId,
   getAttachmentsCountBasedOnWorkOrderWorkflowId2,
+  getContentNoteBasedOnWOrderWorkflowId,
+  getChoiceResultBasedOnWOrderWorkflowId,
   getContentNoteLengthBasedOnWorkOrderWorkflowId,
   getNoteCountBasedOnWorkOrderWorkflowId,
   getNotesCountBasedOnWorkOrderStepId,
@@ -122,6 +124,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     const fetchData = async () => {
       let basicInfo = await fetchBasicWorkflowsInfoByServiceOrderId(sono);
       const prev = await getNotesAndAttachmentsInfo(basicInfo);
+      console.log(prev, 'prevprev');
       setPreviousSelecetedWorkflows(prev);
       setPreviousSelecetedWorkflows2(prev);
     };
@@ -135,11 +138,24 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       previousSeleceted.map(async item => {
         console.log(item, 'notesdsd');
         const {label, work_order_workflow_id, notes, workflow_id} = item;
-        const [notesCount, attachmentsCount] = await Promise.all([
+        const [
+          notesCount,
+          attachmentsCount,
+          contentNoteValue,
+          choiceResultValue,
+        ] = await Promise.all([
           getNoteCountBasedOnWorkOrderWorkflowId(work_order_workflow_id),
           getAttachmentsCountBasedOnWorkOrderWorkflowId(work_order_workflow_id),
+          getContentNoteBasedOnWOrderWorkflowId(work_order_workflow_id),
+          getChoiceResultBasedOnWOrderWorkflowId(work_order_workflow_id),
         ]);
-        const isAttachContent = notesCount > 0 || attachmentsCount > 0;
+
+        console.log(choiceResultValue, 'contentNoteValuecontentNoteValue');
+        const isAttachContent =
+          notesCount > 0 ||
+          attachmentsCount > 0 ||
+          contentNoteValue ||
+          choiceResultValue;
 
         return {
           label,
@@ -705,6 +721,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   //   });
   // };
   const addNoteToWorkflow2 = (workflowId, note, flag) => {
+    Alert.alert(workflowId, note, flag);
+    console.log(note, 'line72333');
     const updater = flag ? setPreviousSelecetedWorkflows : setselectedWorkFlow;
     updater(prevWorkflows => {
       return prevWorkflows.map(workflow => {
@@ -732,6 +750,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   }
 
   function updateNotesByWorkflowId(workOrderWorkflowId, newNotes) {
+    console.log(workOrderWorkflowId, newNotes, 'line7878787');
     updateNotes(workOrderWorkflowId, newNotes);
     setPreviousSelecetedWorkflows(prevWorkflows =>
       prevWorkflows.map(workflow =>
@@ -740,6 +759,12 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           : workflow,
       ),
     );
+    editNotesByWorkOrderWorkflowIdAtWorkflowLevel(
+      workOrderWorkflowId,
+      newNotes,
+      sono,
+    );
+    updateWorkflowNote(sono, workOrderWorkflowId, newNotes);
   }
 
   // const workflowItems = sortedWorkflows.map(option => (
@@ -893,7 +918,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               marginRight: 10,
               borderRadius: 7,
               borderWidth: 0.5,
-
               height: Math.max(
                 40,
                 inputHeights[item.work_order_workflow_id] || 40,
