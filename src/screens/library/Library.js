@@ -32,6 +32,7 @@ import {
   TEXTPLAIN,
   SMALLIMAGE,
   SMALLVIDEO,
+  SMALLAUDIO,
 } from '../../utils/constants';
 //the code is required for api call
 // import {getWorkorderAttachments} from '../../services/WorkOrderService';
@@ -179,7 +180,8 @@ const Library = ({route, navigation}) => {
     let galleryAttach = attachmentList?.filter(
       attachment =>
         attachment.file_type?.includes(SMALLIMAGE) ||
-        attachment.file_type?.includes(SMALLVIDEO),
+        attachment.file_type?.includes(SMALLVIDEO) ||
+        attachment.file_type?.includes(SMALLAUDIO),
     );
 
     let docAttach = attachmentList?.filter(
@@ -241,6 +243,7 @@ const Library = ({route, navigation}) => {
 
   return (
     <View style={LibraryStyles.mainView}>
+      {console.log(galleryAttachments, 'galleryAttachments')}
       <View style={LibraryStyles.subView} />
       {!loading ? (
         <ScrollView>
