@@ -242,7 +242,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                   handleSyncOfflineTransactionsButtonClick();
                   handleSyncInProgress();
                  }}>
-                 <View style={[styles.firstView, transData.length > 0 ? {borderColor:'red'} : {borderColor:'#CCCCCC'}]}>
+                 <View style={[styles.firstView, transData.length > 0 ? {backgroundColor:'#ffcccb'} : {backgroundColor:'#CAF7B7'}]}>
                   {/* place a icon to show green or red such transaction syc status */}
                    <CustomText
                      txtStyle={styles.innerTextView(fontSize)}

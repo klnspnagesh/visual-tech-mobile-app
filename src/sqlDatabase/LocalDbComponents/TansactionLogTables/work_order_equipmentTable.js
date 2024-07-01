@@ -13,13 +13,11 @@ import {
   FontsFamily,
   FontsValues,
   IconSizes,
-  YEARMONTHDATE,
   alignProps,
   increaseFontSize,
   increaseIconSize,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
-import moment from 'moment';
 import {TransactionTable_Values} from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
 
@@ -31,6 +29,7 @@ const work_order_equipmentTable  = ({context}) => {
   const toggleAccordion = id => {
     setExpandedId(prevId => (prevId === id ? null : id));
   };
+
   return (
     <View style={styles.container}>
       {context?.map(item => (
@@ -46,7 +45,7 @@ const work_order_equipmentTable  = ({context}) => {
                 <View style={WoDetailsStyles.contactView}>
                   <View style={styles.collpaseHedView}>
                     <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                      {item.name}
+                      WO Equipment name
                     </Text>
                     <Icon
                       name={
