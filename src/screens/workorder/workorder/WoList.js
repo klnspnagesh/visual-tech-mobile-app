@@ -162,7 +162,7 @@ const WoList = ({item, params, navigation}) => {
       showPdfFun(workOrderAttachments[activeIndex]);
     } else {
       setImageindex(activeIndex);
-      console.log(workOrderAttachments[activeIndex], 'india');
+
       SetWoImage(workOrderAttachments[activeIndex]);
       setWorkOrderAttachments(item?.attachments);
     }

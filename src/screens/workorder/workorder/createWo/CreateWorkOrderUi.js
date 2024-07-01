@@ -1012,7 +1012,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                               </View>
                             </View>
 
-                            {console.log('GrowCheckingInAction', inputHeights)}
+                            {/* {console.log('GrowCheckingInAction', inputHeights)} */}
                             <View
                               style={CreateWoUiStyles.custdiscInputView(
                                 validationErrors.note_Err,

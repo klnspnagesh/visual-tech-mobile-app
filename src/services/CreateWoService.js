@@ -69,7 +69,6 @@ export const createWorkOrderasync = async createWorkOrderData => {
 
 export const getWoAdditionalFieldsAync = async () => {
   const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
-  console.log(sponsor_id, 'woDetailswoDetails');
 
   try {
     return new Promise((resolve, reject) => {
@@ -103,7 +102,7 @@ export const getWoAdditionalFieldsAync = async () => {
                     order: field.order,
                   }))
                 : [];
-            console.log(workordersAdditionalField, 'woDetailswoDetailsresult');
+
             resolve(workordersAdditionalField);
           },
           error => {
@@ -337,7 +336,7 @@ export const getContactList = async cusID => {
 
 export const getWODuplicateList = async () => {
   const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
-  console.log(sponsor_id, 'sponsor_id');
+
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(

@@ -88,7 +88,7 @@ const CreateEquipment = ({route, navigation}) => {
           work_order_workflow_id,
           inpObj,
         );
-        console.log(resOfAddEquip, 'line9111');
+
         if (resOfAddEquip.success) {
           // route?.params?.screenName !== 'workflows' &&
           //   route?.params?.refreshnewEquipment(resOfAddEquip);
