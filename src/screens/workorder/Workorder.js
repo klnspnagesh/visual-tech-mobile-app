@@ -85,7 +85,7 @@ const Workorder = ({navigation, route}) => {
 const backgroundFetchHeadlessTask = async (event) => {
   console.log('[BackgroundFetch HeadlessTask] event:', event);
   if (event.taskId) {
-    await uploadTransactions(handleSyncComplete);
+    await uploadTransactions();
     BackgroundFetch.finish(event.taskId); // Finish the background task
   }
 };
@@ -292,6 +292,7 @@ getTransactions();
         navigation={navigation}
         loading={loading}
         workOder={true}
+        isFocused={isFocused}
       />
       {/* <Filters
         handleWOnumberfilter={handleWOFilter}

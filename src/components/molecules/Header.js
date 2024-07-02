@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {StyleSheet, TouchableOpacity, View, Dimensions} from 'react-native';
+import {StyleSheet, TouchableOpacity, View, Dimensions , ActivityIndicator} from 'react-native';
 import CustomText from '../atoms/CustomText';
 import CustomIcon from '../atoms/CustomIcon';
 import {
@@ -33,6 +33,9 @@ import {Image} from 'react-native';
 import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
 import {WoDetailsStyles} from '../../screens/workorderdetails/WoDetailsStyles';
 import {useFontSize} from '../FontSizeContext';
+import { getTransactions } from '../../services/DbInteractor';
+import NetInfo from '@react-native-community/netinfo';
+import useIsConnected from '../atoms/useIsConnected';
 const SettingsIcon = require('../../assets/Images/settings.png');
 const SyncImg = require('../../assets/Images/syncImg.png');
 const GlobalSearchIcon = require('../../assets/Images/Gsearchimg.png');
@@ -66,20 +69,45 @@ const Header = ({
   const [isConnected, setIsConnected] = useState(true);
   const {iconStatus, handleIconStatusHide} = UseAppContext();
   const [details, setDetails] = useState(null);
+  const [transData,setTransData] = useState([]);
+  const IsConnected = useIsConnected();
+
 
   useEffect(() => {
     setDetails(data);
   }, [isFocused, data]);
 
+  const getTransData = async () =>{
+     const data = await getTransactions();
+     setTransData(data);
+   };
+
+
+   useEffect(() => {
+    const timer = setTimeout(async() => {
+      await getTransData();
+    }, 10000);
+
+    // Cleanup function
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [IsConnected, isFocused]);
+
+
+
+
+
   React.useEffect(() => {
     const checkInternetConnection = async () => {
       const internet = await InternetConnectionCheck();
-
       setIsConnected(internet);
     };
 
     checkInternetConnection();
   }, []);
+
+
   //This code is required for offline sync
   // const [iconSource, setIconSource] = useState(LightDownload);
   // const [shouldChangeIcons, setShouldChangeIcons] = useState(loading);
@@ -163,8 +191,16 @@ const Header = ({
       });
     };
 
+
     return (
       <View style={styles.mainView}>
+
+         {transData.length > 0  && (
+         <View style={{marginTop: 2,marginRight:2}}>
+         <ActivityIndicator size="small" />
+         </View>
+         )}
+
         <TouchableOpacity onPress={handlePress}>
           <View style={styles.addWoImg}>
             <Image
@@ -195,8 +231,11 @@ const Header = ({
     );
   };
 
+
+
   return (
-    <View style={styles.container(orientation)}>
+    <View
+    style={styles.container(orientation)}>
       <View style={headerStyle}>
         <View style={styles.iconStyle(orientation)}>
           {hideSettings || tracker || iconStatus ? (

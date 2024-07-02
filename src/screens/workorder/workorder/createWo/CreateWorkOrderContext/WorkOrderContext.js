@@ -1,7 +1,6 @@
 import React, {createContext, useContext, useEffect, useReducer} from 'react';
 import reducer from './Reducer';
 import {getUserFromStorageAsync} from '../../../../../services/LocalStorage';
-import { WORKFLOW } from '../../../../../utils/constants';
 
 const WorkOrderContext = createContext();
 
@@ -110,9 +109,6 @@ const WorkOrderProvider = ({children}) => {
       type: 'TRANSACTION_STATUS_COMPLETE',
     });
   };
-
-console.log(state.transactionProcess,"mianchk")
-
 
 
   return (
