@@ -340,7 +340,13 @@ const WorkOrderDetails = ({route, navigation}) => {
 
     setAdditionalFieldsRes(res?.WorkOrderDetails?.additional_fields);
     setId(user);
-    setWorkOrderList(res?.WorkOrderDetails?.equipments);
+    const data = res?.WorkOrderDetails?.equipments;
+    const sortedWList = [...data].sort(function (a, b) {
+      const dateA = new Date(a.created_date);
+      const dateB = new Date(b.created_date);
+      return dateB - dateA;
+    });
+    setWorkOrderList(sortedWList);
     // setWorkOrderTechnician(res?.WorkOrderDetails?.Technician);
 
     setworkodrDetailsTags(res?.WorkOrderDetails?.tags);

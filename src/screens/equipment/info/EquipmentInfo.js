@@ -11,6 +11,7 @@ import EquipmentInfoStyles from './EquipmentInfoStyles';
 import {Image} from 'react-native';
 import {
   Varaitions,
+  WINDOWHEIGHT,
   WINDOWWIDTH,
   equipement_type,
   manufacture_type,
