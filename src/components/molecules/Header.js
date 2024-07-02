@@ -86,7 +86,7 @@ const Header = ({
    useEffect(() => {
     const timer = setTimeout(async() => {
       await getTransData();
-    }, 5000);
+    }, 10000);
 
     // Cleanup function
     return () => {
