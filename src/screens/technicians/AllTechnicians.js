@@ -33,7 +33,7 @@ import {useFontSize} from '../../components/FontSizeContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
 
 const EMAIL_ICON = require('../../assets/Images/Backimg.png');
-const CHAT_USER = require('../../assets/Images/ChatUser.png');
+const CHAT_USER = require('../../assets/Images/UserCircle.png');
 
 const AllTechnicians = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -44,16 +44,43 @@ const AllTechnicians = ({route, navigation}) => {
     [],
   );
 
+  // const getTechniciansList = React.useCallback(async () => {
+  //   setLoading(true);
+  //   try {
+  //     const network = await InternetConnectionCheck();
+  //     const res = await getTechnicianAync();
+  //     network ? setTechnicianList(res.data) : setTechnicianList(res);
+  //   } catch (error) {}
+  //   setLoading(false);
+  // }, []);
   const getTechniciansList = React.useCallback(async () => {
     setLoading(true);
     try {
       const network = await InternetConnectionCheck();
-      const res = await getTechnicianAync();
-      network ? setTechnicianList(res.data) : setTechnicianList(res);
-    } catch (error) {}
-    setLoading(false);
-  }, []);
+      let res = await getTechnicianAync();
+
+      // Extract the data from the response if needed
+      if (res.data) {
+        res = res.data;
+      }
+
+      // Sort the technicians alphabetically by name
+      const sortedTechnicians = res.sort((a, b) =>
+        a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
+      );
+
+      // Set the technician list based on network status
+      network ? setTechnicianList(sortedTechnicians) : setTechnicianList(res);
+    } catch (error) {
+      console.error('Error fetching technicians:', error);
+      // Handle error fetching technicians
+    } finally {
+      setLoading(false);
+    }
+  }, [setLoading, setTechnicianList]);
+
   let orientation = HandleModeChange();
+
   React.useEffect(() => {
     getTechniciansList();
   }, [getTechniciansList]);

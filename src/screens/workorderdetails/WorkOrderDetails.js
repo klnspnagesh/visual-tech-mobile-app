@@ -66,7 +66,7 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import {WorkOrderUseContext} from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import {useIsFocused} from '@react-navigation/native';
 
-const CONTACT_USER = require('../../assets/Images/ChatUser.png');
+const CONTACT_USER = require('../../assets/Images/UserCircle.png');
 const CALL_USER = require('../../assets/Images/Callimg.png');
 const CHAT_DETAILS = require('../../assets/Images/Chatbubbleimg.png');
 const CUSTOMER_DETAILS = require('../../assets/Images/contactsimg.png');

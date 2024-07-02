@@ -148,8 +148,8 @@ const NotesItem = ({
                 <Image
                   source={
                     notesViewExpanded
-                      ? require('../../assets/Images/ChatUser.png')
-                      : require('../../assets/Images/ChatUser.png')
+                      ? require('../../assets/Images/UserCircle.png')
+                      : require('../../assets/Images/UserCircle.png')
                   }
                   // size={10}
                   style={styles.chatUserImage(iconSize)}

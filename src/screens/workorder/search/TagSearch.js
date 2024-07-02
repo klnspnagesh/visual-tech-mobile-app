@@ -25,6 +25,7 @@ import {postTagsAsync} from '../../../services/TagService';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {SafeAreaView} from 'react-native-safe-area-context';
+import DateTimePickerModal from 'react-native-modal-datetime-picker';
 const FilterMain = '../../../assets/Images/Calender.png';
 const BackArrow = '../../../assets/Images/BackArrow.png';
 
@@ -42,6 +43,21 @@ const TagSearch = ({navigation, route}) => {
   const [loading, setLoading] = React.useState(true);
   const [search, setSearch] = useState('');
   const isFocused = useIsFocused();
+  const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
+  const [selectedDate, setSelectedDate] = useState('');
+
+  const showDatePicker = () => {
+    setDatePickerVisibility(true);
+  };
+
+  const hideDatePicker = () => {
+    setDatePickerVisibility(false);
+  };
+
+  const handleConfirm = date => {
+    setSelectedDate(date.toLocaleDateString());
+    hideDatePicker();
+  };
 
   let orientation = HandleModeChange();
   // const searchFilterFunction = text => {
@@ -178,14 +194,21 @@ const TagSearch = ({navigation, route}) => {
             {Strings.TAGSEARCH}
           </Text>
           <View style={[TagSearchStyles.imgView2]}>
-            <View>
-              <TouchableOpacity>
+            <View
+              style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
+              <TouchableOpacity onPress={showDatePicker}>
                 <Image
                   style={TagSearchStyles.img2(iconSize)}
                   source={require(FilterMain)}
                   color={Colors.shadow}
                 />
               </TouchableOpacity>
+              <DateTimePickerModal
+                isVisible={isDatePickerVisible}
+                mode="date"
+                onConfirm={handleConfirm}
+                onCancel={hideDatePicker}
+              />
             </View>
           </View>
         </View>
