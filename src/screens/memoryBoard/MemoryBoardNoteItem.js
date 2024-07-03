@@ -47,8 +47,8 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
               }}>
               <Image
                 style={{
-                  height: increaseIconSize(IconSizes.SMALL, iconSize),
-                  width: increaseIconSize(IconSizes.SMALL, iconSize),
+                  height: increaseIconSize(IconSizes.LARGE, iconSize),
+                  width: increaseIconSize(IconSizes.LARGE, iconSize),
                 }}
                 source={
                   reference_type.find(it => it?.id === item?.reference_type)
@@ -57,7 +57,7 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
               />
               <Text
                 style={{
-                  fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+                  fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
                   fontFamily: FontsFamily.SOFIAPROBOLD,
                   color: 'black',
                   paddingHorizontal: 5,
