@@ -113,7 +113,6 @@ export const insertEquipment = async (
   workorder,
   workOrderWorkflowid,
 ) => {
-  const network = await InternetConnectionCheck();
   const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);
   try {
     return await new Promise((resolve, reject) => {
@@ -277,8 +276,6 @@ export const updateEquipment = async (
   workorder,
   workOrderWorkflowid,
 ) => {
-  const network = await InternetConnectionCheck();
-
   const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);
   const userId = await getUserFromStorageAsync(Strings.TECH_ID);
   try {

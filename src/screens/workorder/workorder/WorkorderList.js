@@ -22,9 +22,6 @@ const WorkorderList = ({
       ? workorderList.filter(order => selectedStatus.includes(order.status))
       : workorderList;
 
-
-
-
   return (
     <View style={styles.container}>
       {filteredWorkOrders?.length > 0 ? (

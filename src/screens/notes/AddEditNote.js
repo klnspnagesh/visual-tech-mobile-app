@@ -110,34 +110,6 @@ const AddEditNote = ({navigation, route}) => {
   const uuid = Uuid();
 
 
-  useEffect(()=>{
-    getUUIDs()
-  .then(data => {
-    console.log('UUID data:', data);
-  })
-  .catch(error => {
-    console.error('Error fetching UUID data:', error);
-  });
-  },[]);
-
-  const  getUUIDs = () => {
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          'SELECT uuid FROM uuid',
-          [],
-          (_, { rows }) => {
-            const data = rows.raw();
-            resolve(data);
-          },
-          (_, error) => {
-            reject(error);
-            return true;
-          }
-        );
-      });
-    });
-  };
 
 
   NetInfo.fetch().then(state => {
@@ -227,7 +199,7 @@ const AddEditNote = ({navigation, route}) => {
               // "reference_type": 100,
               // "reference_id": 650,
               // "transaction_id": 0,
-              // "uuid_id": ""
+              // "uuid_id": "",
               note: {
                 // content: data?.notes,
                 // date_created: data?.modified_date,

@@ -92,6 +92,7 @@ const backgroundFetchHeadlessTask = async (event) => {
 
 BackgroundFetch.registerHeadlessTask(backgroundFetchHeadlessTask);
 
+
 // Configure and start background fetch on app startup
 configureBackgroundFetch();
 

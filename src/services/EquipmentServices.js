@@ -53,6 +53,175 @@ export const addEquipmentFun = async (
       data:updatedRest,
     };
 
+
+ const requestUrl = `${DEV_NINEPACK_URL}/equipment/trans/add/${technician}/${workorder}/${workOrderWorkflowid}`;
+
+    await insertTransactionFun(
+      'equipment',
+      'add',
+      0, // Zero
+      false,
+      obj.uuid, // Client-UUID
+      requestUrl,
+      JSON.stringify(obj),
+    );
+
+    // Fetch TransactionId from DB
+    const transId = await getTransactionIdFun(obj.uuid);
+
+    if (isConnected) {
+      res = await RNFetchBlob.config({
+        trusty: true,
+      })
+        .fetch(
+          APIMETHODS.POST,
+           requestUrl,
+          {
+            'Content-Type': CONTENT_TYPE,
+            Accept: ACCEPT,
+            Authorization: `${BEARER_VALUE} ${token}`,
+          },
+
+          JSON.stringify(obj),
+        )
+        .then(resp => resp.json())
+        .then(async (resJson) => {
+          const isSuccess = resJson != null && resJson?.success;
+
+          if (isSuccess){
+            // Update Transaction if Success
+            await UpdateTransactionFun(
+              resJson.data != null ? true : false,
+              (resJson.data != null && resJson.data?.equipmentResponse?.equipment_id != null ? Number(resJson.data?.equipmentResponse?.equipment_id) : 0), // zero
+              transId[0].transaction_id, // Client-TransactionId
+            );
+
+            // Update Server UUID details based on Client UUID
+            await UpdateTransactionInUUID(
+              resJson?.data,
+              transId[0].transaction_id, // Client-TransactionId
+              obj.uuid,
+              );
+          } else {
+            // TODO : Ideally we should Update Transactions table for failure case also with error msg
+          }
+          return resJson;
+        })
+        .catch(_err => {
+          console.log(_err, 'resJson_err');
+        });
+    } else {
+
+      // Update Client TransactionId based on Client UUID
+      await UpdateTransactionIdInUUID(
+        transId[0].transaction_id, // Client-TransactionId
+        obj.uuid,
+        );
+    }
+    const getEquipType = key => {
+      return equipement_type.find(item => item.equipment_type_id === key);
+    };
+    const getManufType = key => {
+      return manufacture_type.find(item => item.manufacturer_id === key);
+    };
+
+    const { equipmentResponse } = res?.data || {};
+    const {
+      uuid_id,
+      customer_id,
+      equipment_type,
+      location,
+      manufacturer_id,
+      model_number,
+      note,
+      sequence_id,
+      serial_number,
+      installed_date,
+      warranty_date,
+      active,
+      unit_reference,
+      equipmentAdditionalField,
+      equipment_id,
+    } = inpObj || {};
+
+
+    const offlineinpObj = {
+      equipment_id: equipmentResponse?.equipment_id ? Number(equipmentResponse.equipment_id) : equipment_id ? equipment_id : uuid_id,
+      customer_id: equipmentResponse?.customer_id || customer_id,
+      equipment_type: equipmentResponse?.equipment_type || equipment_type,
+      location: equipmentResponse?.location || location,
+      manufacturer_id: equipmentResponse?.manufacturer_id || manufacturer_id,
+      model_number: equipmentResponse?.model_number || model_number,
+      note,
+      sequence_id: equipmentResponse?.sequence_id || sequence_id,
+      serial_number: equipmentResponse?.serial_number || serial_number,
+      installed_date: equipmentResponse?.installed_date || installed_date,
+      warranty_date: equipmentResponse?.warranty_date || warranty_date,
+      active: equipmentResponse?.active || active,
+      unit_reference: equipmentResponse?.unit_reference || unit_reference,
+      equip_name: getEquipType(equipment_type)?.equipment_code,
+      manufacture: getManufType(manufacturer_id)?.manufacturer_code,
+      equipmentAdditionalField,
+    };
+
+    if (inpObj?.equipment_id === 0 ) {
+      const resp = await insertEquipment(
+        offlineinpObj,
+        transId,
+        technician,
+        workorder,
+        workOrderWorkflowid,
+      );
+      return resp;
+    } else {
+      const resp = await updateEquipment(
+        offlineinpObj,
+        technician,
+        workorder,
+        workOrderWorkflowid,
+      );
+      return resp;
+    }
+    // Resolve with the result
+} catch (error) {
+  throw error;
+}
+};
+
+
+export const editEquipmentFun = async (
+  technician,
+  workorder,
+  workOrderWorkflowid,
+  inpObj,
+) => {
+  try {
+    addTransactionInUUID(inpObj);
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+    let res = {};
+
+    const token = await getUserFromStorageAsync(TOKEN);
+    let onlineInpObj = {...inpObj};
+    const {equipmentAdditionalFields, ...rest} = onlineInpObj;
+
+    const additionalFieldsObj = inpObj?.equipmentAdditionalField?.reduce(
+      (acc, field) => {
+        acc[`extra_field_${field?.field_id}`] = field?.value || '';
+        return acc;
+      },
+      {},
+    );
+
+    const updatedRest = {...rest, ...additionalFieldsObj};
+    const obj  = {
+      device_local_db_id: 2, //client side transaction id
+      device_id: 12,
+      action: 'post',
+      uuid: updatedRest?.uuid_id,
+      data:updatedRest,
+    };
+
+
  const requestUrl = `${DEV_NINEPACK_URL}/equipment/trans/add/${technician}/${workorder}/${workOrderWorkflowid}`;
 
     await insertTransactionFun(

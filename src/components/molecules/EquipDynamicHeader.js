@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   // SafeAreaView,
   View,
@@ -40,10 +40,13 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import {useFontSize} from '../FontSizeContext';
 import Strings from '../../utils/Strings';
 import {SafeAreaView} from 'react-native-safe-area-context';
+import db from '../../sqlDatabase/SqliteMainDb';
+import { Uuid } from '../../services/Uuid';
 
 const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
   const {fontSize, iconSize} = useFontSize();
   const [isInSelection, setIsInSelection] = React.useState(false);
+  const [eqUuid,setEqUuid] = useState([]);
   const [prevStatus, setPrevStatus] = React.useState(
     route?.jobStatus ? route?.jobStatus : route.params.status,
   );
@@ -57,6 +60,7 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
   const [filterHeaderModalVisable, setFilterHeaderModalVisable] =
     React.useState(false);
   const isFocused = useIsFocused();
+  const uuid = Uuid();
   const handleNewStatusPush = newStatus => {
     setPrevStatus(newStatus);
   };
@@ -77,6 +81,36 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
   const refreshnewEquipment = equipement => {
     navigation.goBack();
   };
+
+//   useEffect(()=>{
+//     selectUUID();
+//   // eslint-disable-next-line react-hooks/exhaustive-deps
+//   },[]);
+  
+//  console.log(route,'nane');
+//   const selectUUID = () => {
+//    return new Promise((resolve, reject) => {
+//      db.transaction(tx => {
+//        tx.executeSql(
+//          'SELECT uuid_uuid FROM uuid where reference_id = ?'
+//          ,
+//          [route?.params?.equipmentId],
+//          (_, { rows }) => {
+//            const data = rows.raw();
+//            setEqUuid(data);
+//            console.log(data,'eveid999t2');
+//            resolve(data);
+//          },
+//          (_, error) => {
+//            reject(error);
+//            return true;
+//          }
+//        );
+//      });
+//    });
+//   };
+
+
   const handleCreateButton = () => {
     SubNavigation({
       to: CREATEEQUIPMENT,
@@ -92,9 +126,13 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
         workorder_step_id: 0,
         equipObj: route?.params?.equipObj,
         refreshnewEquipment: refreshnewEquipment,
+        uuid:uuid,
       },
     });
   };
+
+ 
+
 
   const handleBackButton = () => {
     if (route?.params?.pageName) {

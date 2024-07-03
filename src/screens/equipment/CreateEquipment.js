@@ -29,7 +29,6 @@ const CreateEquipment = ({route, navigation}) => {
  
 
 
-
   React.useEffect(() => {
     const backHandler = BackHandler.addEventListener(
       CreateEquipPage_values.hardwareBackPress,
@@ -79,7 +78,7 @@ const CreateEquipment = ({route, navigation}) => {
     if (route?.params?.type === 'Add') {
       inpObj = {...equipObj, equipment_id: 0,uuid_id:uuid};
     } else {
-      inpObj = {...equipObj, equipment_id: equipObj?.equipment_id};
+      inpObj = {...equipObj, equipment_id: equipObj?.equipment_id,uuid_id:route?.params?.uuid};
     }
     createEquipFun(inpObj, user, sono, work_order_workflow_id);
 
