@@ -196,7 +196,7 @@ export const equipAdditionalFieldFun = async () => {
               equipmentAdditionalField.push({
                 field_id: field.field_id,
                 control_type: field.control_type,
-                name: field.name,
+                name: field.packcolumn,
                 value: '',
                 required: field.required,
                 order: field.order,
