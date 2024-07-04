@@ -45,7 +45,7 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
   const {fontSize, iconSize} = useFontSize();
   const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(
-    route?.jobStatus ? route?.jobStatus : route.params.status,
+    route.jobStatus ? route?.jobStatus : route.params.status,
   );
   const [action, setAction] = React.useState(false ? action : true);
   const [detailsHeaderModalVisable, setDetailsHeaderModalVisable] =
@@ -92,11 +92,13 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
         workorder_step_id: 0,
         equipObj: route?.params?.equipObj,
         refreshnewEquipment: refreshnewEquipment,
+        pageName: route?.params?.pageName,
       },
     });
   };
 
   const handleBackButton = () => {
+    console.log(route?.params, 'route?.params?.pageName');
     if (route?.params?.pageName) {
       if (route?.params?.pageName === 'workorder') {
         SubNavigation({
