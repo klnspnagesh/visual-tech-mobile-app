@@ -20,6 +20,8 @@ import {Image} from 'react-native';
 import EquipmentLibraryStyles from '../library/EquipmentLibraryStyles';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {HandleModeChange} from '../../../utils/OrientationChange';
+import {SubNavigation} from '../../../navigation/SubNavigation';
+import {TOP_TABS_NAVIGATION, WORK_FLOW} from '../../../utils/constants';
 
 const EquipmentCannotBeSavedModal = ({
   isVisible,
@@ -32,6 +34,51 @@ const EquipmentCannotBeSavedModal = ({
 }) => {
   const {fontSize, iconSize} = useFontSize();
   let orientation = HandleModeChange();
+
+  const handleDiscard = () => {
+    setEquipObj(equipObj);
+    console.log(route?.params, 'route?.params?.pageName');
+    // if (route?.params?.pageName) {
+    //   if (route?.params?.pageName === 'workorder') {
+    //     SubNavigation({
+    //       to: TOP_TABS_NAVIGATION,
+    //       screen: Strings.DETAILS,
+    //       params: {
+    //         sono: route?.params?.route?.params?.sono,
+    //         interfacenumber: route?.params?.route?.params?.interfacenumber,
+    //         custNo: route?.params?.route?.params?.custNo,
+    //         customerName: route?.params?.route?.params?.customerName,
+    //         customerDesc: route?.params?.route?.params?.customerDesc,
+    //         jobStatus: route?.params?.route?.params?.jobStatus,
+    //         // cookies: params?.cookies,
+    //         // attachment: route?.params?.custItem?.attachments,
+    //         // woObject: route?.params?.custItem,
+    //       },
+    //       navigation: navigation,
+    //     });
+    //   } else if (route?.params?.pageName === 'workflows') {
+    //     SubNavigation({
+    //       to: TOP_TABS_NAVIGATION,
+    //       params: {
+    //         sono: route?.params?.route?.params?.sono,
+    //         interfacenumber: route?.params?.route?.params?.interfacenumber,
+    //         custNo: route?.params?.route?.params?.custNo,
+    //         customerName: route?.params?.route?.params?.customerName,
+    //         customerDesc: route?.params?.route?.params?.customerDesc,
+    //         jobStatus: route?.params?.route?.params?.jobStatus,
+    //         screen: WORK_FLOW,
+    //         // cookies: params?.cookies,
+    //         // attachment: route?.params?.custItem?.attachments,
+    //         // woObject: route?.params?.custItem,
+    //       },
+    //       navigation: navigation,
+    //     });
+    //   }
+    // } else {
+    navigation.goBack();
+    // }
+  };
+
   return (
     <View>
       <Modal
@@ -151,11 +198,7 @@ const EquipmentCannotBeSavedModal = ({
                           />
                         </View>
                       </TouchableOpacity>
-                      <TouchableOpacity
-                        onPress={() => {
-                          setEquipObj(equipObj);
-                          navigation.goBack();
-                        }}>
+                      <TouchableOpacity onPress={handleDiscard}>
                         <View
                           style={
                             EquipmentCannotBeSavedModalStyles.buttonDiscard
