@@ -244,7 +244,6 @@ const Library = ({route, navigation}) => {
 
   return (
     <View style={LibraryStyles.mainView}>
-      {console.log(galleryAttachments, 'galleryAttachments')}
       <View style={LibraryStyles.subView} />
       {!loading ? (
         <ScrollView>

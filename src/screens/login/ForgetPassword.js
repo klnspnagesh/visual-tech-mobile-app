@@ -25,6 +25,7 @@ const ForgetPassword = ({navigation}) => {
   let orientation = HandleModeChange();
   return (
     <ScrollView
+      style={{backgroundColor: Colors.white}}
       scrollEnabled={orientation === Varaitions.LANDSCAPE ? true : false}>
       <KeyboardAvoidingView style={LoginStyles.mainView}>
         <StatusBar
@@ -48,7 +49,7 @@ const ForgetPassword = ({navigation}) => {
           <View>
             <View style={LoginStyles.loginInputBox}>
               <CustomTextInput
-                style={LoginStyles.customTIstyle(fontSize)}
+                style={LoginStyles.customTInputstyle(fontSize)}
                 placeholder={Strings.USERNAMEEMAIL}
                 value={username}
                 inputStyle={LoginStyles.inputStyle(fontSize)}

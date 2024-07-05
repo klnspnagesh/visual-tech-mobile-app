@@ -69,7 +69,7 @@ import {useIsFocused} from '@react-navigation/native';
 import { Uuid } from '../../services/Uuid';
 
 
-const CONTACT_USER = require('../../assets/Images/ChatUser.png');
+const CONTACT_USER = require('../../assets/Images/UserCircle.png');
 const CALL_USER = require('../../assets/Images/Callimg.png');
 const CHAT_DETAILS = require('../../assets/Images/Chatbubbleimg.png');
 const CUSTOMER_DETAILS = require('../../assets/Images/contactsimg.png');
@@ -290,7 +290,13 @@ const WorkOrderDetails = ({route, navigation}) => {
 
     setAdditionalFieldsRes(res?.WorkOrderDetails?.additional_fields);
     setId(user);
-    setWorkOrderList(res?.WorkOrderDetails?.equipments);
+    const data = res?.WorkOrderDetails?.equipments;
+    const sortedWList = [...data].sort(function (a, b) {
+      const dateA = new Date(a.created_date);
+      const dateB = new Date(b.created_date);
+      return dateB - dateA;
+    });
+    setWorkOrderList(sortedWList);
     // setWorkOrderTechnician(res?.WorkOrderDetails?.Technician);
 
 

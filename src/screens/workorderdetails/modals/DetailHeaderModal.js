@@ -64,7 +64,6 @@ const DetailHeaderModal = ({
   handleNewStatusPush,
   title,
 }) => {
-  console.log(route, 'routeroute');
   const {fontSize, iconSize} = useFontSize();
   const [CustomerModalVisible, setCustomerModalVisible] = React.useState(false);
   const [custName, setCustName] = React.useState('');
@@ -152,9 +151,9 @@ const DetailHeaderModal = ({
           base64: base64Original,
           uri: uri,
         };
-        // console.log(data, 'line15454');
+
         const res = await PostAttachmentMedia(data, DocumentPickerTabs.VIDEO);
-        // console.log(res, 'line1567');
+
         // if (res) {
         //   setvideoModalVisible(false);
         // }
@@ -187,17 +186,8 @@ const DetailHeaderModal = ({
     localfileattachmentsoriginal,
     conpanyId,
   ) => {
-    console.log(
-      img,
-      // item,
-      localfileattachmentscompressed,
-      localfileattachmentsoriginal,
-      conpanyId,
-      'sudheer',
-    );
-
     // const res = await getWorkOrderAttachments(route.sono);
-    // console.log(res, 'line18787');
+
     // // item?.attachment_list?.push(img);
     // setWorkOrderAttachments(item?.attachment_list);
     // item.resallowAttachment = true;
@@ -330,7 +320,7 @@ const DetailHeaderModal = ({
       uri: data.uri,
     };
     const res = await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
-    console.log(res, 'line3064');
+
     setcameraModalVisible(false);
   };
 
@@ -454,7 +444,31 @@ const DetailHeaderModal = ({
                 </View>
                 {title === 'Media Center' ? (
                   <View style={DetailModalStyles.headerModal}>
-                    <TouchableOpacity
+                    {route?.jobStatus === Status.COMPLETED ? (
+                      <View style={DetailModalStyles.headerModal}>
+                        <Image
+                          source={require('../../../assets/Images/AddMain.png')}
+                          style={styles.updateImagecomplete(iconSize)}
+                        />
+                        <Text
+                          style={DetailModalStyles.sharetxtcomplete(fontSize)}>
+                          Add Media
+                        </Text>
+                      </View>
+                    ) : (
+                      <TouchableOpacity onPress={handleAttachModal}>
+                        <View style={DetailModalStyles.headerModal}>
+                          <Image
+                            source={require('../../../assets/Images/AddMain.png')}
+                            style={styles.updateImage(iconSize)}
+                          />
+                          <Text style={DetailModalStyles.sharetxt(fontSize)}>
+                            Add Media
+                          </Text>
+                        </View>
+                      </TouchableOpacity>
+                    )}
+                    {/* <TouchableOpacity
                       // onPress={() => shareFun(item)}
                       // onPress={handleAddMediaModal}
                       onPress={handleAttachModal}
@@ -464,10 +478,11 @@ const DetailHeaderModal = ({
                         size={increaseIconSize(IconSizes.SMALL, iconSize)}
                         style={DetailModalStyles.addIcon}
                       />
+
                       <Text style={DetailModalStyles.sharetxt(fontSize)}>
                         Add Media
                       </Text>
-                    </TouchableOpacity>
+                    </TouchableOpacity> */}
                   </View>
                 ) : (
                   ''

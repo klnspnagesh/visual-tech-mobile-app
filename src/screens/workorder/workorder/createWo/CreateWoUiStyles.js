@@ -1417,7 +1417,7 @@ const CreateWoUiStyles = StyleSheet.create({
   contactMainText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    lineHeight: 16,
+    // lineHeight: 16,
   }),
 
   contactSubText: fontSize => ({

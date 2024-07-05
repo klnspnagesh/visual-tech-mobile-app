@@ -982,8 +982,14 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                 style={CreateWoUiStyles.headingText(fontSize)}>
                                 {createworkorderUI_keys.Description}
                               </Text>
+                              <View style={CreateWoUiStyles.MarginProp}>
+                                <Text style={CreateWoUiStyles.starfields}>
+                                  *
+                                </Text>
+                              </View>
                             </View>
-                            {console.log('GrowCheckingInAction', inputHeights)}
+
+                            {/* {console.log('GrowCheckingInAction', inputHeights)} */}
                             <View
                               style={CreateWoUiStyles.custdiscInputView(
                                 validationErrors.note_Err,

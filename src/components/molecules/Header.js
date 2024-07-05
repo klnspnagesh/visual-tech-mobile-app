@@ -362,6 +362,7 @@ const styles = StyleSheet.create({
     width: IconWidth,
     height: IconHeight,
     resizeMode: AttachmentDimensions.RESIZEMODE,
+    marginTop: 15,
   }),
   syncIcon: (IconWidth, IconHeight) => ({
     width: IconWidth,
