@@ -44,9 +44,9 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import { Uuid } from '../../services/Uuid';
 
 const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
+  console.log(route,"route999t",route?.params?.custNo);
   const {fontSize, iconSize} = useFontSize();
   const [isInSelection, setIsInSelection] = React.useState(false);
-  const [eqUuid,setEqUuid] = useState([]);
   const [prevStatus, setPrevStatus] = React.useState(
     route?.jobStatus ? route?.jobStatus : route.params.status,
   );
@@ -118,6 +118,7 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
       params: {
         sono: route?.params?.sono,
         jobStatus: route?.params?.jobStatus,
+        interfacenumber: route?.params?.interfacenumber,
         custNo: route?.params?.custNo,
         customerName: route?.params?.customerName
           ? route?.params?.customerName
@@ -126,12 +127,12 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
         workorder_step_id: 0,
         equipObj: route?.params?.equipObj,
         refreshnewEquipment: refreshnewEquipment,
-        uuid:uuid,
+        type:'Edit',
       },
     });
   };
 
- 
+
 
 
   const handleBackButton = () => {

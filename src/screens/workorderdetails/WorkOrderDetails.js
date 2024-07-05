@@ -75,7 +75,6 @@ const CHAT_DETAILS = require('../../assets/Images/Chatbubbleimg.png');
 const CUSTOMER_DETAILS = require('../../assets/Images/contactsimg.png');
 
 const WorkOrderDetails = ({route, navigation}) => {
-  console.log(route,"ani999t")
   const {
     sono,
     custNo,

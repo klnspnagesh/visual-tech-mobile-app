@@ -24,6 +24,7 @@ import {TransactionTable_Values} from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
 
 const NoteTables = ({context}) => {
+  console.log(context,"ani999t")
   const {fontSize, iconSize} = useFontSize();
   const [expandedId, setExpandedId] = React.useState(null);
   const toggleAccordion = id => {
@@ -33,7 +34,7 @@ const NoteTables = ({context}) => {
     <View style={styles.container}>
       {context?.map(item => (
         <Collapse
-          key={item.id}
+          key={item.note_id}
           isExpanded={expandedId === item.id}
           onToggle={() => toggleAccordion(item.id)}>
           <CollapseHeader>
@@ -44,7 +45,7 @@ const NoteTables = ({context}) => {
                 <View style={WoDetailsStyles.contactView}>
                   <View style={styles.collpaseHedView}>
                     <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                      {item.title}
+                      {item.title ? item.title : 'Title Name'}
                     </Text>
                     <Icon
                       name={
@@ -67,7 +68,7 @@ const NoteTables = ({context}) => {
                 <Text style={styles.subHeddingText(fontSize)}>
                   {TransactionTable_Values.Id}
                 </Text>
-                <Text style={styles.decText(fontSize)}>{item.id}</Text>
+                <Text style={styles.decText(fontSize)}>{item.note_id}</Text>
               </View>
               <View style={styles.decBody}>
                 <Text style={styles.subHeddingText(fontSize)}>
@@ -79,23 +80,23 @@ const NoteTables = ({context}) => {
               </View>
               <View style={styles.decBody}>
                 <Text style={styles.subHeddingText(fontSize)}>
-                  {TransactionTable_Values.Title}
+                  {TransactionTable_Values.uuid}
                 </Text>
-                <Text style={styles.decText(fontSize)}>{item.title}</Text>
+                <Text style={styles.decText(fontSize)}>{item.uuid_id}</Text>
               </View>
               <View style={styles.decBody}>
                 <Text style={styles.subHeddingText(fontSize)}>
                   {TransactionTable_Values.Content}
                 </Text>
                 <Text style={styles.decText(fontSize)} numberOfLines={1}>
-                  {item.content}
+                  {item.notes}
                 </Text>
               </View>
               <View style={styles.decBody}>
                 <Text style={styles.subHeddingText(fontSize)}>
                   {TransactionTable_Values.Work_Order_Id}
                 </Text>
-                <Text style={styles.decText(fontSize)}>{item.wrk_ord_nbr}</Text>
+                <Text style={styles.decText(fontSize)}>{item.work_order_id}</Text>
               </View>
             </View>
           </CollapseBody>

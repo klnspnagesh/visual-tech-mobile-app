@@ -58,8 +58,8 @@ export const addEquipmentFun = async (
 
     await insertTransactionFun(
       'equipment',
-      'add',
-      0, // Zero
+      inpObj.type === 'Add' ? 'add' : 'edit',
+      inpObj.type === 'Add' ? 0 : inpObj.equipment_id, // Zero
       false,
       obj.uuid, // Client-UUID
       requestUrl,
@@ -146,7 +146,7 @@ export const addEquipmentFun = async (
 
 
     const offlineinpObj = {
-      equipment_id: equipmentResponse?.equipment_id ? Number(equipmentResponse.equipment_id) : equipment_id ? equipment_id : uuid_id,
+      equipment_id:inpObj.type === 'Add' ? (equipmentResponse?.equipment_id ? Number(equipmentResponse.equipment_id) : equipment_id ? equipment_id : uuid_id) : inpObj.equipment_id,
       customer_id: equipmentResponse?.customer_id || customer_id,
       equipment_type: equipmentResponse?.equipment_type || equipment_type,
       location: equipmentResponse?.location || location,

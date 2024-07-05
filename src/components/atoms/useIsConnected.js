@@ -1,4 +1,3 @@
-import { StyleSheet, Text, View } from 'react-native';
 import React, { useState , useEffect } from 'react';
 import NetInfo from '@react-native-community/netinfo';
 

@@ -41,6 +41,8 @@ import {
   getEquipmentTypesAsync,
   getManufactorTypesAsync,
 } from './components/EquipDropDownAPI';
+import useIsConnected from '../../components/atoms/useIsConnected';
+import { Uuid } from '../../services/Uuid';
 
 const EquipementUI = ({
   data,
@@ -84,6 +86,9 @@ const EquipementUI = ({
   const [equipType, setEquipType] = useState({});
   const [manufactureID, setManfactureID] = useState({});
   const [inputHeight, setInputHeight] = useState(36); // initial height
+  const IsConnected = useIsConnected();
+  const uuid = Uuid();
+  console.log(IsConnected,"int999t")
   const showDatePickerEW = () => {
     setDatePickerVisibilityEW(true);
   };
@@ -332,7 +337,7 @@ const EquipementUI = ({
                         style={EquipmentUiStyles.eqptIdView(fontSize)}
                         editable={false}
                         placeholder={equipementUI_keys.EquipID_Placeholder}
-                        value={String(equipID)}
+                        value={IsConnected ? String(equipID) : uuid}
                         onChangeText={text => setEquipID(text)}
                       />
                     </View>

@@ -476,6 +476,7 @@ export const TransactionTable_Values = {
   Id: 'Id : ',
   Date: 'Date : ',
   Title: 'Title : ',
+  uuid:'uuid :',
   Content: 'Content : ',
   Work_Order_Id: 'Work Order Id : ',
   Created_By: 'Created By : ',

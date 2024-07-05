@@ -26,14 +26,14 @@ export const insertnotestoDb = async (item, identifier, customerId) => {
             ],
             async (txinsert, results) => {
               if (results.rowsAffected > 0) {
-                await insertTransactionFun(
-                  'note',
-                  'add',
-                  it.id,
-                  network ? true : false,
-                  it.id,
-                  JSON.stringify(it),
-                );
+                // await insertTransactionFun(
+                //   'note',
+                //   'add',
+                //   it.id,
+                //   network ? true : false,
+                //   it.id,
+                //   JSON.stringify(it),
+                // );
               }
 
               resolve(it);

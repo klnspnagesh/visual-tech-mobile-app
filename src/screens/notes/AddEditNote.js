@@ -166,6 +166,7 @@ const AddEditNote = ({navigation, route}) => {
           const requestBody = {
             content: discription,
             title: '',
+            uuid_id:uuid,
             // technician: user,
           };
           const response = await addWorkFlowNotesAsync(

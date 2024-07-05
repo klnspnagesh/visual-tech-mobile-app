@@ -15,6 +15,8 @@ import {
 } from '../sqlDatabase/LocalDbComponents/DbNotes';
 import db from '../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
+import { addTransactionInUUID } from './uuidOperations';
+import { insertTransactionFun } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 
 export const addWONotesAsync = async (user, sono, inpObj) => {
   try {
@@ -53,6 +55,17 @@ export const addWorkFlowNotesAsync = async (
   uuid
 ) => {
   try {
+    addTransactionInUUID(inpObj);
+    const requestUrl = DEV_NINEPACK_URL + `/notes?woId=${sono}&id=${id}&referenceId=${wo}&referenceType=${type}&Uuid=${uuid}`;
+    await insertTransactionFun(
+      'Notes',
+      'add',
+      0, // Zero
+      false,
+      inpObj.uuid_id, // Client-UUID
+      requestUrl,
+      JSON.stringify(inpObj),
+    );
     // Check internet connection
     const network = await InternetConnectionCheck();
 
@@ -65,9 +78,7 @@ export const addWorkFlowNotesAsync = async (
         Authorization: `Bearer ${token}`,
       };
 
-      const url =
-        DEV_NINEPACK_URL +
-        `/notes?woId=${sono}&id=${id}&referenceId=${wo}&referenceType=${type}&Uuid=${uuid}`;
+      const url = requestUrl;
 
       const response = await RNFetchBlob.config({
         trusty: true,
