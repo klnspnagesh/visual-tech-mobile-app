@@ -21,7 +21,6 @@ import { types } from 'react-native-document-picker';
 
 
 const CreateEquipment = ({route, navigation}) => {
-  console.log(route,'i000')
   const [equipObj, setEquipObj] = React.useState({});
   const [highlightedFields, setHighlightedFields] = React.useState([]);
   const [isVisible, setVisible] = React.useState(false);
@@ -79,7 +78,6 @@ const CreateEquipment = ({route, navigation}) => {
     return true;
   }, []);
 
-  console.log(route?.params,'ro99t',cusNo,interFaceNo);
 
   const handleSaveFun = async () => {
     setSpinnerSave(true);

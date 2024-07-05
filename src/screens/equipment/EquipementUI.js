@@ -88,7 +88,6 @@ const EquipementUI = ({
   const [inputHeight, setInputHeight] = useState(36); // initial height
   const IsConnected = useIsConnected();
   const uuid = Uuid();
-  console.log(IsConnected,"int999t")
   const showDatePickerEW = () => {
     setDatePickerVisibilityEW(true);
   };

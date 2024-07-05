@@ -54,7 +54,6 @@ export const insertWorkorderEquipment = async (dataObj, workorder,transID) => {
 };
 
 export const updateWorkorderEquipment = async (item,transID) => {
-  console.log(item,transID,"UPDATE work_order_equipment");
   try {
     db.transaction(tx => {
       tx.executeSql(
@@ -222,7 +221,6 @@ export const insertEquipment = async (
             item.note || '', // assuming item object has a note property
           ],
           async (txx, results) => {
-            console.log(results,'eqpcreate');
             if (results && results.insertId) {
               txx.executeSql(
                 'select * from equipment',

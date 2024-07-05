@@ -44,7 +44,6 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import { Uuid } from '../../services/Uuid';
 
 const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
-  console.log(route,"route999t",route?.params?.custNo);
   const {fontSize, iconSize} = useFontSize();
   const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(
