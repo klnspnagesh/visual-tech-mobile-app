@@ -21,6 +21,7 @@ import TagModal from '../../workorderdetails/TagModal';
 import {useFontSize} from '../../../components/FontSizeContext';
 
 const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
+  console.log(route, 'routeroutewerwer');
   const {fontSize, iconSize} = useFontSize();
   const newBuildRoute = route?.params?.params?.route
     ? route?.params?.params?.route
@@ -136,6 +137,13 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
               custName: route?.params?.custName
                 ? route?.params?.custName
                 : route.params.customerName,
+              pageName: route?.params?.pageName,
+              interfacenumber: route?.params?.interfacenumber,
+              customerDesc: route?.params?.customerDesc,
+              // mBoardProps,
+              jobStatus: route?.params?.jobStatus
+                ? route?.params?.jobStatus
+                : route?.params?.status,
             },
           });
         }}>

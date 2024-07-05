@@ -42,10 +42,11 @@ import Strings from '../../utils/Strings';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
 const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
+  console.log(route, 'routeroute');
   const {fontSize, iconSize} = useFontSize();
   const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(
-    route.jobStatus ? route?.jobStatus : route.params.status,
+    route?.jobStatus ? route?.jobStatus : route.params.status,
   );
   const [action, setAction] = React.useState(false ? action : true);
   const [detailsHeaderModalVisable, setDetailsHeaderModalVisable] =
@@ -78,62 +79,68 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
     navigation.goBack();
   };
   const handleCreateButton = () => {
+    const params = route?.route ? route?.route?.params : route?.params;
+    console.log(route, 'routeroute');
     SubNavigation({
       to: CREATEEQUIPMENT,
       navigation: navigation,
       params: {
-        sono: route?.params?.sono,
-        jobStatus: route?.params?.jobStatus,
-        custNo: route?.params?.custNo,
-        customerName: route?.params?.customerName
-          ? route?.params?.customerName
-          : route?.params?.custName,
+        sono: params?.sono,
+        jobStatus: params?.jobStatus,
+        custNo: params?.custNo,
+        customerName: params?.customerName
+          ? params?.customerName
+          : params?.custName,
         work_order_workflow_id: 0,
         workorder_step_id: 0,
-        equipObj: route?.params?.equipObj,
+        equipObj: route?.equipObj ? route?.equipObj : route?.params?.equipObj,
+        type: 'Edit',
         refreshnewEquipment: refreshnewEquipment,
-        pageName: route?.params?.pageName,
+        pageName: params?.pageName,
       },
     });
   };
 
   const handleBackButton = () => {
-    console.log(route?.params, 'route?.params?.pageName');
-    if (route?.params?.pageName) {
-      if (route?.params?.pageName === 'workorder') {
+    const params = route?.route ? route?.route?.params : route?.params;
+    console.log(params, 'handleBackButtonhandleBackButton');
+    if (params?.pageName) {
+      if (params?.pageName === 'workorder') {
         SubNavigation({
           to: TOP_TABS_NAVIGATION,
           screen: Strings.DETAILS,
           params: {
-            sono: route?.params?.route?.params?.sono,
-            interfacenumber: route?.params?.route?.params?.interfacenumber,
-            custNo: route?.params?.route?.params?.custNo,
-            customerName: route?.params?.route?.params?.customerName,
-            customerDesc: route?.params?.route?.params?.customerDesc,
-            jobStatus: route?.params?.route?.params?.jobStatus,
+            sono: params?.sono,
+            interfacenumber: params?.interfacenumber,
+            custNo: params?.custNo,
+            customerName: params?.customerName,
+            customerDesc: params?.customerDesc,
+            jobStatus: params?.jobStatus,
             // cookies: params?.cookies,
-            // attachment: route?.params?.custItem?.attachments,
-            // woObject: route?.params?.custItem,
+            // attachment: params?.custItem?.attachments,
+            // woObject: params?.custItem,
           },
           navigation: navigation,
         });
-      } else if (route?.params?.pageName === 'workflows') {
+      } else if (params?.pageName === 'workflows') {
         SubNavigation({
           to: TOP_TABS_NAVIGATION,
           params: {
-            sono: route?.params?.route?.params?.sono,
-            interfacenumber: route?.params?.route?.params?.interfacenumber,
-            custNo: route?.params?.route?.params?.custNo,
-            customerName: route?.params?.route?.params?.customerName,
-            customerDesc: route?.params?.route?.params?.customerDesc,
-            jobStatus: route?.params?.route?.params?.jobStatus,
+            sono: params?.sono,
+            interfacenumber: params?.interfacenumber,
+            custNo: params?.custNo,
+            customerName: params?.customerName,
+            customerDesc: params?.customerDesc,
+            jobStatus: params?.jobStatus,
             screen: WORK_FLOW,
             // cookies: params?.cookies,
-            // attachment: route?.params?.custItem?.attachments,
-            // woObject: route?.params?.custItem,
+            // attachment: params?.custItem?.attachments,
+            // woObject: params?.custItem,
           },
           navigation: navigation,
         });
+      } else {
+        navigation.goBack();
       }
     } else {
       navigation.goBack();

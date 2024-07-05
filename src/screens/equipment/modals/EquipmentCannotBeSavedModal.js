@@ -37,46 +37,36 @@ const EquipmentCannotBeSavedModal = ({
 
   const handleDiscard = () => {
     setEquipObj(equipObj);
-    console.log(route?.params, 'route?.params?.pageName');
-    // if (route?.params?.pageName) {
-    //   if (route?.params?.pageName === 'workorder') {
-    //     SubNavigation({
-    //       to: TOP_TABS_NAVIGATION,
-    //       screen: Strings.DETAILS,
-    //       params: {
-    //         sono: route?.params?.route?.params?.sono,
-    //         interfacenumber: route?.params?.route?.params?.interfacenumber,
-    //         custNo: route?.params?.route?.params?.custNo,
-    //         customerName: route?.params?.route?.params?.customerName,
-    //         customerDesc: route?.params?.route?.params?.customerDesc,
-    //         jobStatus: route?.params?.route?.params?.jobStatus,
-    //         // cookies: params?.cookies,
-    //         // attachment: route?.params?.custItem?.attachments,
-    //         // woObject: route?.params?.custItem,
-    //       },
-    //       navigation: navigation,
-    //     });
-    //   } else if (route?.params?.pageName === 'workflows') {
-    //     SubNavigation({
-    //       to: TOP_TABS_NAVIGATION,
-    //       params: {
-    //         sono: route?.params?.route?.params?.sono,
-    //         interfacenumber: route?.params?.route?.params?.interfacenumber,
-    //         custNo: route?.params?.route?.params?.custNo,
-    //         customerName: route?.params?.route?.params?.customerName,
-    //         customerDesc: route?.params?.route?.params?.customerDesc,
-    //         jobStatus: route?.params?.route?.params?.jobStatus,
-    //         screen: WORK_FLOW,
-    //         // cookies: params?.cookies,
-    //         // attachment: route?.params?.custItem?.attachments,
-    //         // woObject: route?.params?.custItem,
-    //       },
-    //       navigation: navigation,
-    //     });
-    //   }
-    // } else {
-    navigation.goBack();
-    // }
+    onClose();
+    console.log(route?.params, 'route?.params?.pageName', equipObj);
+    if (route?.params?.type === 'Edit') {
+      SubNavigation({
+        to: Strings.TOP_EQUIP_TABS_NAVIGATION,
+        screen: Strings.EQUIPMENT_INFO,
+        navigation: navigation,
+        params: {
+          equipmentName: equipObj?.equipment_type,
+          equipmentId: equipObj?.equipment_id,
+          id: equipObj?.id,
+          route: route,
+          equipObj: equipObj,
+          editable: false,
+          sono: route?.params?.sono,
+          pageName: route?.params?.pageName,
+          interfacenumber: route?.params?.interfacenumber,
+          customerDesc: route?.params?.customerDesc,
+          // mBoardProps,
+          jobStatus: route?.params?.jobStatus
+            ? route?.params?.jobStatus
+            : route?.params?.status,
+          custName: route?.params?.custName
+            ? route?.params?.custName
+            : route.params.customerName,
+        },
+      });
+    } else {
+      navigation.goBack();
+    }
   };
 
   return (

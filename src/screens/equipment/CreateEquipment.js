@@ -16,6 +16,7 @@ import {
 import EquipmentCannotBeSavedModal from './modals/EquipmentCannotBeSavedModal';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
+import {SubNavigation} from '../../navigation/SubNavigation';
 
 const CreateEquipment = ({route, navigation}) => {
   const [equipObj, setEquipObj] = React.useState({});
@@ -94,8 +95,10 @@ const CreateEquipment = ({route, navigation}) => {
           //   route?.params?.refreshnewEquipment(resOfAddEquip);
           // navigation.goBack({resOfAddEquip});
           const item = resOfAddEquip?.data;
-          navigation.navigate(Strings.TOP_EQUIP_TABS_NAVIGATION, {
+          SubNavigation({
+            to: Strings.TOP_EQUIP_TABS_NAVIGATION,
             screen: Strings.EQUIPMENT_INFO,
+            navigation: navigation,
             params: {
               equipmentName: item?.equipment_type,
               equipmentId: item?.equipment_id,
@@ -108,7 +111,7 @@ const CreateEquipment = ({route, navigation}) => {
               interfacenumber: route?.params?.interfacenumber,
               customerDesc: route?.params?.customerDesc,
               // mBoardProps,
-              status: route?.params?.jobStatus
+              jobStatus: route?.params?.jobStatus
                 ? route?.params?.jobStatus
                 : route?.params?.status,
               custName: route?.params?.custName
@@ -116,6 +119,28 @@ const CreateEquipment = ({route, navigation}) => {
                 : route.params.customerName,
             },
           });
+          // navigation.navigate(Strings.TOP_EQUIP_TABS_NAVIGATION, {
+          //   screen: Strings.EQUIPMENT_INFO,
+          //   params: {
+          //     equipmentName: item?.equipment_type,
+          //     equipmentId: item?.equipment_id,
+          //     id: item?.id,
+          //     route: route,
+          //     equipObj: item,
+          //     editable: false,
+          //     sono: route?.params?.sono,
+          //     pageName: route?.params?.pageName,
+          //     interfacenumber: route?.params?.interfacenumber,
+          //     customerDesc: route?.params?.customerDesc,
+          //     // mBoardProps,
+          //     status: route?.params?.jobStatus
+          //       ? route?.params?.jobStatus
+          //       : route?.params?.status,
+          //     custName: route?.params?.custName
+          //       ? route?.params?.custName
+          //       : route.params.customerName,
+          //   },
+          // });
           setSpinnerSave(false);
         } else {
           Alert.alert(resOfAddEquip.reason);
