@@ -33,7 +33,6 @@ import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWork
 const Close = '../../../assets/Images/CloseOverlay.png';
 
 const RequiredStepsExistModal = ({...props}) => {
-  console.log(props, 'lineprops');
   const {fontSize, iconSize} = useFontSize();
 
   const [internetConnection, setinternetConnection] = React.useState(true);
@@ -42,18 +41,6 @@ const RequiredStepsExistModal = ({...props}) => {
   NetInfo.fetch().then(state => {
     setinternetConnection(!state.isConnected);
   });
-
-  // function areAllCompeted(workflow) {
-  //   console.log(workflow, 'workflow');
-  //   if (softRefersh) {
-  //     return (
-  //       workflow.Workflows_steps.filter(step => step?.step_complete === 1)
-  //         .length === workflow.Workflows_steps.length
-  //     );
-  //   } else {
-  //     return false;
-  //   }
-  // }
 
   return (
     <View>

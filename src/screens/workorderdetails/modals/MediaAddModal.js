@@ -120,9 +120,9 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
     setcameraModalVisible(false);
     Alert.alert('captured');
     setSelectedImage(prevList => [...prevList, data]);
-
+    // console.log(data, 'line3456');
     // const base64Compressed = await compressImagefun(data.uri);
-
+    // console.log(base64Compressed, 'line348787');
     // const reqBody = {
     //   ...data,
     //   base64Original: data.base64,
@@ -130,6 +130,7 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
     //   uri: data.uri,
     // };
     // const res = await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
+    // console.log(res, 'apicall');
   };
   const [selectedItem, setSelectedItem] = useState(null);
 

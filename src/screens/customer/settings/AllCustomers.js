@@ -32,7 +32,7 @@ import {WINDOWWIDTH} from '../../../utils/constants';
 
 // Define the icons
 const EMAIL_ICON = require('../../../assets/Images/Backimg.png');
-const CHAT_USER = require('../../../assets/Images/UserCircle.png');
+const CHAT_USER = require('../../../assets/Images/ChatUser.png');
 
 // Define the component
 const AllCustomers = ({route, navigation}) => {
@@ -61,24 +61,13 @@ const AllCustomers = ({route, navigation}) => {
     getCustomersList();
   }, [getCustomersList]);
 
-  React.useEffect(() => {
-    // Filter and sort customerList based on searchTerm
-    const filteredAndSorted = customerList
-      .filter(item =>
-        item?.name?.toLowerCase().includes(searchTerm.toLowerCase()),
-      )
-      .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
-
-    setFilteredCustomerList(filteredAndSorted);
-  }, [customerList, searchTerm]);
-
   // Filter customer list based on search term
-  // React.useEffect(() => {
-  //   const filteredList = customerList.filter(item =>
-  //     item?.name?.toLowerCase().includes(searchTerm.toLowerCase()),
-  //   );
-  //   setFilteredCustomerList(filteredList);
-  // }, [customerList, searchTerm]);
+  React.useEffect(() => {
+    const filteredList = customerList.filter(item =>
+      item?.name?.toLowerCase().includes(searchTerm.toLowerCase()),
+    );
+    setFilteredCustomerList(filteredList);
+  }, [customerList, searchTerm]);
 
   // Handle search input change
   const handleSearchChange = text => {
@@ -149,42 +138,20 @@ const AllCustomers = ({route, navigation}) => {
                 <TouchableOpacity onPress={() => handleCustomerPress(item)}>
                   <View style={styles.second}>
                     <View style={styles.imageText}>
-                      <View
-                        style={{
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          // backgroundColor: 'red',
-                          width: (WINDOWWIDTH * 90) / 100,
-                        }}>
-                        <View>
-                          <Image
-                            source={CHAT_USER}
-                            style={styles.imageline(iconSize)}
-                          />
-                        </View>
-                        <Text style={styles.nameText(fontSize)}>
-                          {item?.name}
-                        </Text>
-                      </View>
-
-                      {/* <View
-                        style={{
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                        }}>
-                        <Icon
-                          name={'trash'}
-                          size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                          color={Colors.black}
-                          style={{paddingRight: 5}}
+                      <View>
+                        <Image
+                          source={CHAT_USER}
+                          style={styles.imageline(iconSize)}
                         />
-                      </View> */}
+                      </View>
+                      <Text style={styles.nameText(fontSize)}>
+                        {item?.name}
+                      </Text>
                     </View>
                   </View>
                 </TouchableOpacity>
               </View>
             ))}
-          <View style={{marginBottom: 100}}></View>
         </ScrollView>
       </View>
     </SafeAreaView>
@@ -203,7 +170,6 @@ const styles = StyleSheet.create({
   iconView: {
     justifyContent: 'center',
     alignItems: 'center',
-    // paddingHorizontal: 10,
   },
   addcust: {
     flex: 1,

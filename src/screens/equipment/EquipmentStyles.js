@@ -307,7 +307,7 @@ export const EquipmentStyles = StyleSheet.create({
   },
   equipImgView: {paddingLeft: 7},
   iconView: {marginTop: 28, marginLeft: 5},
-  bottomStyle: {marginBottom: 100},
+  bottomStyle: {marginBottom: 300},
 });
 
 export default EquipmentStyles;

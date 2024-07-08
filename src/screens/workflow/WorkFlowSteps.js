@@ -748,12 +748,10 @@ const WorkFlowSteps = ({
           updateStepComplete(item?.workorder_step_id, false);
           item.step_complete = 1;
           setSoftRelaodCheck(!softRelaodCheck);
-          forwardworkflowfun(it);
         } else {
           updateStepComplete(item?.workorder_step_id, true);
           item.step_complete = 0;
           setSoftRelaodCheck(!softRelaodCheck);
-          forwardworkflowfun(it);
         }
       });
     } catch (error) {}
@@ -863,8 +861,6 @@ const WorkFlowSteps = ({
       item.step_complete = 1;
     }
     await addNoteByIdsInLocal(res);
-    forwardworkflowfun(it);
-    // setIsNoteDeleteState(false);
   };
 
   React.useEffect(() => {

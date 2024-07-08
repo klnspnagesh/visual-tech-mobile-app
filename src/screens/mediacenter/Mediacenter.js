@@ -183,14 +183,13 @@ const Mediacenter = ({route, navigation}) => {
     setGalleryAttachments(galleryAttachments);
   };
 
-  const removeItem = (viewType, referenceId, referenceType, recentViewId) => {
+  const removeItem = (viewType, referenceId, referenceType) => {
     setmemoryBoardNote(prevNotes => {
       return prevNotes.filter(
         note =>
           note.view_type !== viewType ||
           note.reference_id !== referenceId ||
-          note.reference_type !== referenceType ||
-          note.recent_view_id !== recentViewId,
+          note.reference_type !== referenceType,
       );
     });
   };
@@ -222,7 +221,7 @@ const Mediacenter = ({route, navigation}) => {
                     style={MediacenterStyles.forwardIcon(iconSize)}
                   />
                   <Text style={MediacenterStyles.typeText(fontSize)}>
-                    Memory Board ({memoryBoardNote?.length})
+                    Memory Board
                   </Text>
                 </View>
               </View>

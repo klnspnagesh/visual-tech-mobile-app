@@ -152,21 +152,19 @@ export const findAndRemoveIfExists = async (
   viewType,
   referenceId,
   referenceType,
-  recentViewId,
 ) => {
-  console.log(recentViewId, 'recentViewId');
   try {
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT COUNT(*) AS count FROM recent_view WHERE view_type = ? AND reference_id = ? AND reference_type = ? AND recent_view_id=?',
-          [viewType, referenceId, referenceType, recentViewId],
+          'SELECT COUNT(*) AS count FROM recent_view WHERE view_type = ? AND reference_id = ? AND reference_type = ?',
+          [viewType, referenceId, referenceType],
           (tx2, results) => {
             const count = results.rows.item(0).count;
             if (count > 0) {
               tx.executeSql(
-                'DELETE FROM recent_view WHERE view_type = ? AND reference_id = ? AND reference_type = ? AND recent_view_id = ?',
-                [viewType, referenceId, referenceType, recentViewId],
+                'DELETE FROM recent_view WHERE view_type = ? AND reference_id = ? AND reference_type = ?',
+                [viewType, referenceId, referenceType],
                 () => {
                   resolve(true);
                 },

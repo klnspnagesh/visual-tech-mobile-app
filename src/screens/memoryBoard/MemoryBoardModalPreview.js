@@ -36,10 +36,7 @@ import CustomText from '../../components/atoms/CustomText';
 import Strings from '../../utils/Strings';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import CustomIcon from '../../components/atoms/CustomIcon';
-import {
-  addMemoryBoardNoteAsync,
-  deleteMemoryBoardNoteAsync,
-} from '../../services/MemoryBoardNoteService';
+import {addMemoryBoardNoteAsync} from '../../services/MemoryBoardNoteService';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {localdbAllMemoryBoardData} from '../../sqlDatabase/LocalDbComponents/DbMemoryBoard';
 import {SubNavigation} from '../../navigation/SubNavigation';
@@ -48,7 +45,6 @@ import {
   findByRecordeRcentViewExists,
 } from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import {useFontSize} from '../../components/FontSizeContext';
-import db from '../../sqlDatabase/SqliteMainDb';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 
 const MemoryBoardModalPreview = ({
@@ -60,114 +56,33 @@ const MemoryBoardModalPreview = ({
   equipment,
   preview,
   removeItem,
-  setIsInMemoryBoardState,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const [description, setDescription] = React.useState('');
   const [descriptionError, setDescriptionError] = React.useState(false);
-  const [memoryBoardNote, setmemoryBoardNote] = React.useState({});
-  console.log(preview, 'item6767');
+
   const handleChange = text => {
     setDescription(text);
     setDescriptionError(false);
   };
-
-  const getMemoryInfoPreview = React.useCallback(async () => {
-    db.transaction(tx => {
-      tx.executeSql(
-        'SELECT * FROM recent_view where reference_id=? and reference_type=?',
-        [preview.id, 20],
-        async (_, results) => {
-          if (results.rows.length > 0) {
-            let memoryNoteDataPreview = [];
-            for (let i = 0; i < results.rows.length; i++) {
-              memoryNoteDataPreview.push(results.rows.item(i));
-            }
-            console.log(memoryNoteDataPreview, 'memoryNoteDataPreview');
-            // Filter memoryNoteData to remove items with reference_type equal to 100
-            // const filteredData = memoryNoteData.filter(
-            //   item => item.reference_type !== 100,
-            // );
-
-            // let res = await fetchSingeResultSet(filteredData);
-            let mNote = memoryNoteDataPreview[0];
-            // setSingeEntity(res);
-            setmemoryBoardNote(mNote);
-          } else {
-            // Handle case when there are no results
-          }
-        },
-        (_, error) => {
-          // Handle SQL error
-        },
-      );
-    });
-  }, []);
-
-  React.useEffect(() => {
-    getMemoryInfoPreview();
-  }, [getMemoryInfoPreview]);
 
   const clearDescription = () => {
     setDescription('');
   };
 
   let orientation = HandleModeChange();
-  // const handlePress = React.useCallback(
-  //   async (viewType, referenceId, refType, recentViewId) => {
-  //     console.log(viewType, referenceId, refType, recentViewId, 'line114');
-  //     try {
-  //       // Call the database function to find and remove if exists
-  //       let res = await findAndRemoveIfExists(
-  //         viewType,
-  //         referenceId,
-  //         refType,
-  //         recentViewId,
-  //       );
-  //       console.log(res, 'delrecords');
-  //       res && removeItem(viewType, referenceId, refType, recentViewId);
-  //       !res && Alert.alert('Record not exist');
-  //       ModalVisible();
-  //     } catch (error) {}
-  //   },
-  //   [ModalVisible, removeItem],
-  // );
-
   const handlePress = React.useCallback(
-    async (viewType, referenceId, refType, recentViewId) => {
-      console.log(viewType, referenceId, refType, recentViewId, 'line114');
+    async (viewType, referenceId, refType) => {
       try {
         // Call the database function to find and remove if exists
-        let res = await findAndRemoveIfExists(
-          viewType,
-          referenceId,
-          refType,
-          recentViewId,
-        );
-        console.log(res, 'delrecords');
-
-        // If record was deleted locally, call the API
-        if (res) {
-          // Call your API here
-          let apiRes = await deleteMemoryBoardNoteAsync(
-            referenceId,
-            recentViewId,
-          );
-          console.log(apiRes, 'apiResponse');
-        } else {
-          Alert.alert('Record not exist');
-        }
-
+        let res = await findAndRemoveIfExists(viewType, referenceId, refType);
+        res && removeItem(viewType, referenceId, refType);
+        !res && Alert.alert('Record not exist');
         ModalVisible();
-        setIsInMemoryBoardState();
-      } catch (error) {
-        console.error('Error occurred:', error);
-        // Handle errors as needed
-      }
+      } catch (error) {}
     },
-    [ModalVisible],
+    [ModalVisible, removeItem],
   );
-
   return (
     <View>
       <Modal
@@ -185,17 +100,8 @@ const MemoryBoardModalPreview = ({
                   <View style={{flexDirection: 'row'}}>
                     <CustomText
                       txtStyle={styles.headertext(fontSize)}
-                      text={preview?.label ? preview?.label : preview.name}
+                      text={preview?.label}
                     />
-                    <CustomText
-                      txtStyle={styles.headertextid(fontSize)}
-                      text={`# ${
-                        preview?.work_order_id
-                          ? preview?.work_order_id
-                          : preview.id
-                      }`}
-                    />
-                    {/* work_order_id */}
                   </View>
 
                   <TouchableOpacity onPress={ModalVisible}>
@@ -215,11 +121,9 @@ const MemoryBoardModalPreview = ({
                       letterSpacing: LettersSpacing.NORMAL,
                       color: Colors.Icon_black,
                     }}>
-                    Description :{' '}
-                    {preview?.desc ? preview?.desc : preview?.description}
+                    Description : {preview?.desc}
                   </Text>
                 </View>
-
                 {/* <View
                   style={[
                     styles.memorycontainer,
@@ -230,9 +134,7 @@ const MemoryBoardModalPreview = ({
                     <TextInput
                       multiline={true}
                       placeholder="Please enter description."
-                      value={
-                        preview?.note ? preview?.note : memoryBoardNote?.note
-                      }
+                      value={preview?.note}
                       editable={false}
                       style={{marginTop: -10}}
                     />
@@ -240,20 +142,7 @@ const MemoryBoardModalPreview = ({
                 </View>
                 <View style={styles.btnsView}>
                   <TouchableOpacity
-                    onPress={() =>
-                      handlePress(
-                        10,
-                        preview?.reference_id
-                          ? preview?.reference_id
-                          : memoryBoardNote.reference_id,
-                        preview?.reference_type
-                          ? preview?.reference_type
-                          : memoryBoardNote.reference_type,
-                        preview?.recent_view_id
-                          ? preview?.recent_view_id
-                          : memoryBoardNote?.recent_view_id,
-                      )
-                    }
+                    onPress={() => handlePress(10, preview?.reference_id, 40)}
                     style={styles.secondbtn3}>
                     <View style={{flexDirection: 'row'}}>
                       <Image
@@ -312,21 +201,11 @@ const MemoryBoardModalPreview = ({
                           to: TOP_TABS_NAVIGATION,
                           screen: Strings.DETAILS,
                           params: {
-                            sono: preview?.work_order_id
-                              ? preview?.work_order_id
-                              : preview.id,
-                            interfacenumber: preview.interface_number
-                              ? preview.interface_number
-                              : preview?.interfacenumber,
-                            custNo: preview.customer_id
-                              ? preview?.customer_id
-                              : preview?.Customer?.id,
-                            customerName: preview.customer_name
-                              ? preview.customer_name
-                              : preview.Customer?.name,
-                            customerDesc: preview?.note
-                              ? preview?.note
-                              : preview?.description,
+                            sono: preview?.work_order_id,
+                            interfacenumber: preview.interface_number,
+                            custNo: preview.customer_id,
+                            customerName: preview.customer_name,
+                            customerDesc: preview?.note,
                             jobStatus: preview?.status,
                           },
                           navigation: navigation,
@@ -382,13 +261,6 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.black3,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-  }),
-  headertextid: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    color: Colors.black3,
-    paddingHorizontal: 3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
   }),
   settingstxtView: {
