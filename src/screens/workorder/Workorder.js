@@ -54,7 +54,6 @@ import { WorkOrderUseContext } from './workorder/createWo/CreateWorkOrderContext
 
 
 const Workorder = ({navigation, route}) => {
-  console.log(route,"r999t")
   const {fontSize, iconSize} = useFontSize();
   const [selectedStatus, setSelectedStatus] = useState([]);
   const [internetConnection, setinternetConnection] = React.useState(true);
@@ -96,34 +95,6 @@ BackgroundFetch.registerHeadlessTask(backgroundFetchHeadlessTask);
 
 // Configure and start background fetch on app startup
 configureBackgroundFetch();
-
-
-const getTransactions = () => {
-  return new Promise((resolve, reject) => {
-    db.transaction((tx) => {
-      tx.executeSql(
-        'SELECT * FROM Transactions',
-        [],
-        (_tx, results) => {
-          const transactions = [];
-          for (let i = 0; i < results.rows.length; i++) {
-            transactions.push(results.rows.item(i));
-          }
-          console.log(transactions,"noteuuid999t")
-          resolve(transactions);
-        },
-        (error) => {
-          reject(error);
-        }
-      );
-    });
-  });
-};
-
-getTransactions();
-
-
-
 
   NetInfo.fetch().then(state => {
     setinternetConnection(state.isConnected);

@@ -89,7 +89,7 @@ const CreateEquipment = ({route, navigation}) => {
     // } else {
     //   inpObj = {...equipObj, equipment_id: equipObj?.equipment_id,uuid_id:route?.params?.uuid};
     // }
-    inpObj = {...equipObj, type:route?.params?.type, equipment_id:(  route?.params?.type === 'Add' ? 0 : equipObj?.equipment_id ),uuid_id:uuid};
+    inpObj = {...equipObj, type:route?.params?.type, equipment_id:( (route?.params?.type === 'Add' && equipObj?.IsConnected) ? 0 : (route?.params?.type === 'Edit' && !equipObj?.IsConnected) ? equipObj?.equipment_id : equipObj?.equipment_id ),uuid_id:uuid};
     if (route?.params?.type === 'Edit' && (equipObj?.equipment_id === null || equipObj?.equipment_id === '')){
       console.log('Cannot edit Equipment with invalid Id');
       return;

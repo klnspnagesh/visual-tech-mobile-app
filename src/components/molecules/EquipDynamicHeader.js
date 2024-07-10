@@ -81,33 +81,7 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
     navigation.goBack();
   };
 
-//   useEffect(()=>{
-//     selectUUID();
-//   // eslint-disable-next-line react-hooks/exhaustive-deps
-//   },[]);
-  
-//  console.log(route,'nane');
-//   const selectUUID = () => {
-//    return new Promise((resolve, reject) => {
-//      db.transaction(tx => {
-//        tx.executeSql(
-//          'SELECT uuid_uuid FROM uuid where reference_id = ?'
-//          ,
-//          [route?.params?.equipmentId],
-//          (_, { rows }) => {
-//            const data = rows.raw();
-//            setEqUuid(data);
-//            console.log(data,'eveid999t2');
-//            resolve(data);
-//          },
-//          (_, error) => {
-//            reject(error);
-//            return true;
-//          }
-//        );
-//      });
-//    });
-//   };
+
 
 
   const handleCreateButton = () => {

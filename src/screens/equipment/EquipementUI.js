@@ -126,7 +126,7 @@ const EquipementUI = ({
     if (paramsObj !== undefined) {
       const {custNo} = paramsObj;
       const inpObj = {
-        equipment_id: equipObject?.equipment_id || 0,
+        equipment_id: IsConnected ? equipObject?.equipment_id : uuid || 0,
         customer_id: custNo !== undefined ? custNo : equipObject?.customer_id,
         equipment_type: equipType?.equipment_type_id || 0,
         location: equipLoc,
@@ -140,24 +140,12 @@ const EquipementUI = ({
         active: 1,
         unit_reference: '1',
         equipmentAdditionalField: addtionalFields,
+        IsConnected:IsConnected,
       };
 
       parametersFun(inpObj);
     }
-  }, [
-    EWDate,
-    addtionalFields,
-    equipLoc,
-    equipModel,
-    equipNote,
-    equipObject?.customer_id,
-    equipObject?.equipment_id,
-    equipSeqNo,
-    equipType?.equipment_type_id,
-    manufactureID?.manufacturer_id,
-    parametersFun,
-    paramsObj,
-  ]);
+  }, [EWDate, IsConnected, addtionalFields, equipLoc, equipModel, equipNote, equipObject?.customer_id, equipObject?.equipment_id, equipSeqNo, equipType?.equipment_type_id, manufactureID?.manufacturer_id, parametersFun, paramsObj, uuid]);
 
   React.useEffect(() => {
     setInputObject();

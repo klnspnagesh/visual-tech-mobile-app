@@ -53,7 +53,6 @@ export const addEquipmentFun = async (
       data:updatedRest,
     };
 
-
  const requestUrl = `${DEV_NINEPACK_URL}/equipment/trans/add/${technician}/${workorder}/${workOrderWorkflowid}`;
 
     await insertTransactionFun(
@@ -163,8 +162,8 @@ export const addEquipmentFun = async (
       manufacture: getManufType(manufacturer_id)?.manufacturer_code,
       equipmentAdditionalField,
     };
-
-    if (inpObj?.equipment_id === 0 ) {
+    
+    if ( (inpObj?.equipment_id === 0 || (!inpObj?.IsConnected && inpObj?.equipment_id !== null && inpObj?.type  === 'Add'))) {
       const resp = await insertEquipment(
         offlineinpObj,
         transId,

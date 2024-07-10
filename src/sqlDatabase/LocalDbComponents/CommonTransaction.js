@@ -39,7 +39,7 @@ export const insertTransactionFun = (
       'INSERT INTO Transactions(table_name, transaction_type, index_id, server_sync, server_id,request_uri,transaction_data) VALUES (?, ?, ?, ?, ?, ? , ? )',
       [tablename, type, indexId, serversync, severId,requestUri, transaction_data],
       (tx, results) => {
-     console.log('#AddEquipmentCheckPoint','#Transactions',results);
+        console.log('#AddEquipmentCheckPoint','#Transactions',results);
       },
       error => {},
     );

@@ -77,7 +77,7 @@ export const UpdateTransactionIdInUUID = (transId, clientUUID) => {
     db.transaction(
       (tx) => {
         tx.executeSql(
-          'UPDATE uuid SET transaction_id = ? WHERE uuid_id = ?',
+          'UPDATE uuid SET transaction_id = ? WHERE uuid_uuid = ?',
           [
             transId, // Client-TransactionId // item?.mobileTranslog?.transaction_id,
             clientUUID,

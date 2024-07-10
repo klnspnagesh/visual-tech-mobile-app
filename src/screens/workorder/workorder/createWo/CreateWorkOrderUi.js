@@ -165,6 +165,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       EventRegister.removeEventListener(showInst);
     };
   }, [showWorkOrderSectionsHandle]);
+
+
   const CreateWoFun = async () => {
     const combinedDateTime = moment(
       `${workOrderData.selectedDate} ${workOrderData.selectedTime}`,

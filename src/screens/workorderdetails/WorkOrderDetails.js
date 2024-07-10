@@ -144,7 +144,6 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [completeCountStatus, setCompleteCountStatus] = useState(0);
   const [editContactModal, setEditContactModal] = React.useState(false);
   const [customerAllContactsList, setcustomerAllContactsList] = React.useState('');
- 
   const {handleIconStatusShow} = UseAppContext();
    const {dispatch} = WorkOrderUseContext();
    const state = WorkOrderUseContext();

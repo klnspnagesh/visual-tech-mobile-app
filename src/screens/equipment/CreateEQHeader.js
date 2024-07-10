@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 
 import {
   View,
@@ -34,6 +34,7 @@ import WorkflowSaveLoader from '../workflow/WorkFlowModals/WorkflowSaveLoader';
 import {backgroundUpload} from 'react-native-compressor';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {HandleModeChange} from '../../utils/OrientationChange';
+import db from '../../sqlDatabase/SqliteMainDb';
 
 const CreateEQHeader = ({
   route,
@@ -44,6 +45,8 @@ const CreateEQHeader = ({
 }) => {
   const {fontSize, iconSize} = useFontSize();
   let orientation = HandleModeChange();
+
+
   return (
     <SafeAreaView>
       <View style={styles.headerDetails(orientation)}>

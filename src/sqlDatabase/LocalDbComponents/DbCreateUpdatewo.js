@@ -12,6 +12,7 @@ const createandUpdateWoFn = async woitem => {
       tx.executeSql(
         'SELECT * FROM work_order WHERE work_order_id = ?',
         [woitem.work_order_id],
+        // eslint-disable-next-line no-shadow
         async (tx, results) => {
           if (results.rows.length > 0) {
             tx.executeSql(
@@ -136,6 +137,7 @@ const createandUpdateWoFn = async woitem => {
                     woitem.work_order_id,
                     network ? true : false,
                     woitem.work_order_id,
+                    'https://dev-api.9packsoftware.com/workorder/add/workorder',
                     JSON.stringify(woitem),
                   );
                 }

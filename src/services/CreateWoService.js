@@ -59,14 +59,14 @@ export const createWorkOrderasync = async createWorkOrderData => {
         throw new Error('line36');
       }
       const responseData = await response.json();
- 
+
       return responseData;
     }
   } catch (error) {
     throw error;
   }
 };
- 
+
 export const getWoAdditionalFieldsAync = async () => {
   const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
   console.log(sponsor_id, 'woDetailswoDetails');
