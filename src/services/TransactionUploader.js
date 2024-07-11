@@ -44,17 +44,23 @@ export const uploadTransactions = async (transactionProcessFunctionComplete) => 
     }
 
     for (let transaction of transactions) {
-      const { request_uri, transaction_data ,server_id} = transaction;
-      const jsonData = JSON.parse(transaction_data);
-
-      const obj = {
-        device_local_db_id: 2, //client side transaction id
-        device_id: 12,
-        action: 'post',
-        uuid:server_id,
-        data:jsonData.data,
+      const { request_uri, transaction_data ,server_id,table_name} = transaction;
+      let bodyData;
+      let transType;
+      if (table_name === 'Notes') {
+        bodyData = JSON.parse(transaction_data);
+        transType = transactionType.TYPE_ADD_NOTES;
+      } else {
+        const jsonData = JSON.parse(transaction_data);
+        bodyData = {
+          device_local_db_id: 2, // client side transaction id
+          device_id: 12,
+          action: 'post',
+          uuid: server_id,
+          data: jsonData.data,
         };
-
+        transType = transactionType.TYPE_ADD_EQUIPMENT;
+      }
       // Replace with your API endpoint and transaction data
       const response = await fetch(
         request_uri,
@@ -65,7 +71,7 @@ export const uploadTransactions = async (transactionProcessFunctionComplete) => 
             Accept: ACCEPT,
             Authorization: `${BEARER_VALUE} ${token}`,
           },
-          body: JSON.stringify(obj),
+          body: JSON.stringify(bodyData),
         }
       );
 
@@ -83,7 +89,7 @@ export const uploadTransactions = async (transactionProcessFunctionComplete) => 
         transaction?.transaction_id,
         result?.data,
         server_id,
-        transactionType.TYPE_ADD_EQUIPMENT);
+        transType);
     }
 
   } catch (error) {

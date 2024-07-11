@@ -93,6 +93,7 @@ export const addEquipmentFun = async (
               resJson.data != null ? true : false,
               (resJson.data != null && resJson.data?.equipmentResponse?.equipment_id != null ? Number(resJson.data?.equipmentResponse?.equipment_id) : 0), // zero
               transId[0].transaction_id, // Client-TransactionId
+              resJson.data?.equipmentResponse ? JSON.stringify(resJson.data?.equipmentResponse) : null
             );
 
             // Update Server UUID details based on Client UUID
@@ -162,7 +163,7 @@ export const addEquipmentFun = async (
       manufacture: getManufType(manufacturer_id)?.manufacturer_code,
       equipmentAdditionalField,
     };
-    
+
     if ( (inpObj?.equipment_id === 0 || (!inpObj?.IsConnected && inpObj?.equipment_id !== null && inpObj?.type  === 'Add'))) {
       const resp = await insertEquipment(
         offlineinpObj,

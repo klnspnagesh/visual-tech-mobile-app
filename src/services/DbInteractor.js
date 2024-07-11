@@ -1,5 +1,6 @@
 import { GconsoleError, GconsoleLog, GconsoleWarning } from '../Helpers/Helpers';
 import { updateEquipmentAfterSync, updateWorkorderEquipment } from '../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
+import { upDateNotesAfterAsyn } from '../sqlDatabase/LocalDbComponents/DbNotes';
 import db from '../sqlDatabase/SqliteMainDb';
 import { transactionType } from '../utils/constants';
 import { UpdateTransactionInUUID } from './uuidOperations';
@@ -12,6 +13,12 @@ export const updateMobileClientOnSuccessfulServerRequest = async (transID,data,s
         case transactionType.TYPE_ADD_EQUIPMENT:
         await updateEquipmentAfterSync(data?.equipmentResponse,transID);
         await updateWorkorderEquipment(data?.equipmentResponse,transID);
+        break;
+
+        case transactionType.TYPE_ADD_NOTES:
+        await UpdateTransactionFun(transID,data?.data?.note_id,JSON.stringify(data));
+        await UpdateTransactionInUUID(data,transID,serverID);
+        await upDateNotesAfterAsyn(transID,data,serverID,type);
         break;
 
         default:

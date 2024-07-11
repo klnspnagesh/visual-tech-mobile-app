@@ -14,7 +14,7 @@ export const generateUUID = async () => {
   return `${deviceId}${day}${month}${year}${hours}${minutes}${seconds}`;
 };
 
-export const addTransactionInUUID = (items) => {
+export const addTransactionInUUID = (items,uuid) => {
   const item = {
     ...items,
     created_date:new Date().toISOString(),
@@ -41,7 +41,7 @@ export const addTransactionInUUID = (items) => {
           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           [
             item?.sponsor_id || 0,
-            item?.uuid_id || '',
+            uuid || '',
             item?.created_date || '',
             item?.modified_date || '',
             item?.created_by || '',
@@ -51,7 +51,7 @@ export const addTransactionInUUID = (items) => {
             item?.interface_number || 0 ,
             item?.interface_sub_number || 0,
             item?.transaction_id || 0,
-            item?.uuid_uuid || 0,
+            uuid || 0,
           ],
           (_, results) => {
             resolve(results);

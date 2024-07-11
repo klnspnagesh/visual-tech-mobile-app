@@ -52,13 +52,15 @@ export const insertTransactionFun = (
 export const UpdateTransactionFun = (
   serversync,
   severId,
-  transId) => {
+  transId,
+  transData
+) => {
   return new Promise((resolve, reject) => {
     db.transaction(
       (tx) => {
         tx.executeSql(
-          'UPDATE Transactions SET index_id=?, server_sync=?, server_id=? WHERE transaction_id = ?',
-          [severId, serversync, severId, transId],
+          'UPDATE Transactions SET index_id=?, server_sync=?, server_id=? , transaction_data = ? WHERE transaction_id = ?',
+          [severId, serversync, severId,transData ,transId],
           (_, results) => {
             console.error('Transactions Update Successfull:', results);
             resolve(results);

@@ -15,8 +15,8 @@ import {
 } from '../sqlDatabase/LocalDbComponents/DbNotes';
 import db from '../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
-import { addTransactionInUUID } from './uuidOperations';
-import { insertTransactionFun } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
+import { addTransactionInUUID, UpdateTransactionInUUID } from './uuidOperations';
+import { getTransactionIdFun, insertTransactionFun, UpdateTransactionFun } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 
 export const addWONotesAsync = async (user, sono, inpObj) => {
   try {
@@ -55,19 +55,20 @@ export const addWorkFlowNotesAsync = async (
   uuid
 ) => {
   try {
-    addTransactionInUUID(inpObj);
+    addTransactionInUUID(inpObj,uuid);
     const requestUrl = DEV_NINEPACK_URL + `/notes?woId=${sono}&id=${id}&referenceId=${wo}&referenceType=${type}&Uuid=${uuid}`;
     await insertTransactionFun(
       'Notes',
       'add',
       0, // Zero
       false,
-      inpObj.uuid_id, // Client-UUID
+      uuid, // Client-UUID
       requestUrl,
       JSON.stringify(inpObj),
     );
     // Check internet connection
     const network = await InternetConnectionCheck();
+    const transId = await getTransactionIdFun(uuid);
 
     if (network) {
       // Online mode
@@ -88,16 +89,17 @@ export const addWorkFlowNotesAsync = async (
       if (resJson.success) {
         const InputNoteitem = [
           {
-            id: resJson.data.note_id,
-            type: resJson?.data?.type,
-            notes: resJson?.data?.notes,
-            title: resJson?.data?.title,
-            reference_type: resJson?.data?.reference_type,
-            reference_id: cutomerFlag ? customerId : sono,
-            transaction_id: resJson?.data?.transaction_id,
-            uuid_id: resJson?.data?.uuid_id,
-            workorder_id: resJson?.data?.work_order_id,
-            created_date: resJson.data.created_date,
+            id: resJson?.data?.data?.note_id,
+            type: resJson?.data?.data?.type,
+            notes: resJson?.data?.data?.notes,
+            title: resJson?.data?.dara?.title,
+            reference_type: resJson?.data?.data?.reference_type,
+            reference_id: resJson?.data?.data?.reference_id,
+            transaction_id: resJson?.data?.data?.transaction_id,
+            uuid_id: resJson?.data?.data?.uuid_id,
+            workorder_id: resJson?.data?.data?.work_order_id,
+            created_date: resJson?.data?.data?.created_date,
+            transId:transId[0]?.transaction_id,
 
             // technician_id: user,
             // notes: inpObj.content,
@@ -108,23 +110,32 @@ export const addWorkFlowNotesAsync = async (
           },
         ];
         await insertnotestoDb(InputNoteitem, identifier, customerId);
+        await UpdateTransactionFun(
+          resJson.data != null ? true : false,
+          (resJson.data != null && resJson.data?.data?.note_id != null ? Number(resJson.data?.data?.note_id) : null), // zero
+          transId[0].transaction_id, // Client-TransactionId
+          resJson.data?.data ? JSON.stringify(resJson.data?.data) : null
+        );
+
+        await UpdateTransactionInUUID(
+          resJson?.data,
+          transId[0].transaction_id, // Client-TransactionId
+          uuid,
+          );
       }
 
       return resJson;
     } else {
       // Offline mode
-      await offlinenote(
-        id,
-        // equipmentId,
-        // user,
+     const res =  await offlinenote(
         sono,
-        // workordworkFlowId,
-        // workordStepId,
-        // workflowid,
-        // custNo,
-        // company,
         inpObj,
+        transId,
+        identifier,
+        customerId,
+        uuid,
       );
+      return res;
     }
   } catch (error) {
     // throw error;
@@ -133,65 +144,45 @@ export const addWorkFlowNotesAsync = async (
 };
 
 export const offlinenote = async (
-  id,
-  equipmentId,
-  user,
   sono,
-  workordworkFlowId,
-  workordStepId,
-  workflowid,
-  custNo,
-  company,
   inpObj,
+  transId,
+  identifier,
+  customer_id,
+  uuid
 ) => {
-  return new Promise((resolve, reject) => {
-    let maxNoteId = 0;
-    //getmax Id
-    db.transaction(tx => {
-      tx.executeSql(
-        'SELECT MAX(id) AS maxId FROM notes',
-        [],
-        async (_tx, result) => {
-          maxNoteId = result.rows.item(0).maxId + 1;
-
-          const InputNoteitem = [
-            {
-              id: maxNoteId,
-              workorder_id: sono,
-              created_date: new Date(),
-              technician_id: user,
-              notes: inpObj.content,
-              title: inpObj.title,
-              workorder_workflow_id: workordworkFlowId,
-              workorder_step_id: workordStepId,
-            },
-          ];
-          const res = await insertnotestoDb(InputNoteitem);
-
-          const response = {
-            data: {
-              notes: res[0]?.notes,
-              modified_date: res[0]?.created_date,
-              id: res[0]?.id,
-              created_by: Number(res[0]?.technician_id),
-              title: res[0]?.title,
-              owner_avatar: null,
-              workorder_id: res[0]?.workorder_id,
-              equipment_id: equipmentId,
-            },
-          };
-          // You may implement local storage or other offline handling logic here
-          resolve(response);
+  return new Promise(async (resolve, reject) => {
+    try {
+      const InputNoteitem = [
+        {
+          id:uuid,
+          workorder_id: sono,
+          created_date: new Date().toDateString(),
+          notes: inpObj.content,
+          title: inpObj.title,
+          transId:transId[0]?.transaction_id,
+          uuid_id:uuid,
         },
-        error => {
-          reject(error);
+      ];
+      const res = await insertnotestoDb(InputNoteitem,identifier,customer_id);
+      const response = {
+        data: {
+          notes: res[0]?.notes,
+          id: res[0]?.id,
+          created_date: res[0]?.created_date,
+          title: res[0]?.title,
+          uuid_id:res[0]?.uuid_id,
+          workorder_id: res[0]?.workorder_id,
         },
-      );
-    });
-
-    // Handle offline mode
+      };
+      // You may implement local storage or other offline handling logic here
+      resolve(response);
+    } catch (error) {
+      reject(error);
+    }
   });
 };
+
 
 export const editWONotesAsync = async (noteId, sono, wo, type, inpObj) => {
   try {

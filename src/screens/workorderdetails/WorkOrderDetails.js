@@ -150,8 +150,6 @@ const WorkOrderDetails = ({route, navigation}) => {
    const isFocused = useIsFocused();
 
 
-
-
   useEffect(()=>{
 
     const checkStepCompletion = async (workOrderId) => {
