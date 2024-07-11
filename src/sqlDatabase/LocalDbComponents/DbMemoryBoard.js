@@ -3,6 +3,7 @@ import {getTechnicianAync} from '../../services/TechnicianService';
 import {Alert} from 'react-native';
 
 export const localdbAllMemoryBoardData = async result => {
+  console.log(result, 'line0999');
   let item = result.data.message;
 
   try {
@@ -51,7 +52,7 @@ export const localdbAllMemoryBoardData = async result => {
           } else {
             // If record doesn't exist, perform insert
             tx.executeSql(
-              'INSERT INTO recent_view (recent_view_id, created_date, modified_date, created_by, modified_by, sponsor_id, user_id, view_type, reference_type, reference_id, resolve, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+              'INSERT INTO recent_view (recent_view_id, created_date, modified_date, created_by, modified_by, sponsor_id, user_id, view_type, reference_type, reference_id, resolve, note,work_order_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)',
               [
                 item.recent_view_id,
                 item.created_date,
@@ -65,6 +66,7 @@ export const localdbAllMemoryBoardData = async result => {
                 item.reference_id,
                 item.resolve,
                 item.note,
+                item.work_order_id,
               ],
               (_tx, insertResults) => {
                 if (insertResults.rowsAffected > 0) {

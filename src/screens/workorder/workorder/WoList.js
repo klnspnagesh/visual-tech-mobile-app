@@ -209,7 +209,13 @@ const WoList = ({item, params, navigation}) => {
 
   React.useEffect(() => {
     const checkMemoryBoard = async () => {
-      const flag = await findByRecordeRcentViewExists(10, item?.id, 20);
+      const flag = await findByRecordeRcentViewExists(
+        10,
+        item?.id,
+        20,
+        item.id,
+      );
+      console.log(flag, 'blue');
       setIsInMemoryBoard(flag);
     };
     checkMemoryBoard();
@@ -731,6 +737,7 @@ const WoList = ({item, params, navigation}) => {
         ModalVisible={() => setAddMemoryBoardModalVisible(false)}
         handleModal={AddMemoryBoardModalVisible}
         navigation={navigation}
+        WORKORDER={true}
         mBoardProps={{
           sono: item.id,
           custNo: item?.Customer?.id,

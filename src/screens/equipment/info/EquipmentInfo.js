@@ -42,8 +42,10 @@ import {findByRecordeRcentViewExists} from '../../../sqlDatabase/LocalDbComponen
 import AdditionalFields from '../../workorderdetails/AdditionalFields/AdditionalFields';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
+import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 
 const EquipmentInfo = ({route, navigation}) => {
+  console.log(route, 'line787');
   let orientation = HandleModeChange();
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
   const [additionalFields, setAdditionalFields] = React.useState([]);
@@ -57,8 +59,10 @@ const EquipmentInfo = ({route, navigation}) => {
   const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
   const [TagFullName, SetTagFullName] = React.useState({});
   const [DeleteTag, SetDeleteTag] = React.useState({});
+  const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
 
   const [serviceId, setServiceId] = React.useState('');
+  const [selectedItem, setSelectedItem] = React.useState(null);
   const {sono} = route?.params;
   const [data, setData] = React.useState(
     route?.params?.params
@@ -129,6 +133,20 @@ const EquipmentInfo = ({route, navigation}) => {
       } catch (error) {}
     }
   }, [data]);
+
+  // React.useEffect(() => {
+  //   const checkMemoryBoard = async () => {
+  //     const flag = await findByRecordeRcentViewExists(
+  //       10,
+  //       item?.id,
+  //       20,
+  //       item.id,
+  //     );
+  //     console.log(flag, 'blue');
+  //     setIsInMemoryBoard(flag);
+  //   };
+  //   checkMemoryBoard();
+  // }, []);
 
   React.useEffect(() => {
     getAdditionalFieldsFun();
@@ -213,6 +231,7 @@ const EquipmentInfo = ({route, navigation}) => {
         10,
         route?.params?.equipmentId,
         30,
+        sono,
       );
 
       setIsInMemoryBoard(flag);
@@ -258,8 +277,12 @@ const EquipmentInfo = ({route, navigation}) => {
                 {isInMemoryBoard ? (
                   <TouchableOpacity
                     onPress={() => {
-                      setAddMemoryBoardModalVisible(true);
+                      setMemoryBoardPreview(!MemoryBoardPreview);
+                      setSelectedItem(equiObject);
                     }}
+                    // onPress={() => {
+                    //   setAddMemoryBoardModalVisible(true);
+                    // }}
                     style={{marginRight: 10, marginTop: 10}}>
                     <Image
                       source={require('../../../assets/Images/MBoardBlue.png')}
@@ -446,6 +469,21 @@ const EquipmentInfo = ({route, navigation}) => {
         tagname={DeleteTag}
         tagupdate={value => tagUpdated(value)}
       />
+      {MemoryBoardPreview && (
+        <MemoryBoardModalPreview
+          ModalVisible={() => setMemoryBoardPreview(false)}
+          handleModal={MemoryBoardPreview}
+          navigation={navigation}
+          preview={selectedItem}
+          // removeItem={removeItem}
+          // mBoardProps={{
+          //   sono: item.id,
+          //   custNo: item?.Customer?.id,
+          //   customerName: item?.Customer?.name,
+          // }}
+          setIsInMemoryBoardState={() => setIsInMemoryBoard(false)}
+        />
+      )}
 
       <View style={EquipmentInfoStyles.buttonSubView2} />
     </View>

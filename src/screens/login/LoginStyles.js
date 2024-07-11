@@ -49,6 +49,7 @@ const Loginstyles = StyleSheet.create({
     marginTop: 5,
     borderBottomColor: Colors.shadowColor,
   }),
+
   customTInputstyle: fontSize => ({
     height: 40,
     backgroundColor: Colors.customTxInpt,

@@ -59,7 +59,7 @@ export const createWorkOrderasync = async createWorkOrderData => {
         throw new Error('line36');
       }
       const responseData = await response.json();
-
+      console.log(responseData, 'line645');
       return responseData;
     }
   } catch (error) {

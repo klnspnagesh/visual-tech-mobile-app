@@ -219,7 +219,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       };
       const res = await createWorkOrderasync(createWorkOrderData);
       createandUpdateWoFn(res.data);
-
+      console.log(res, 'line222');
       return res;
     } catch (error) {
       Alert.alert('Error creating work order. Please try again.');
@@ -1375,6 +1375,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                     )}>
                                     <View
                                       style={CreateWoUiStyles.textinputIcon}>
+                                      {console.log(item, 'line1378')}
                                       <TextInput
                                         multiline={true}
                                         maxLength={50}

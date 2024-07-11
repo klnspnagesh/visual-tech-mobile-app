@@ -9,6 +9,7 @@ import {
 } from '../utils/constants';
 
 export const addMemoryBoardNoteAsync = async InpObj => {
+  console.log(InpObj, 'line12');
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const res = await RNFetchBlob.config({
@@ -33,7 +34,8 @@ export const addMemoryBoardNoteAsync = async InpObj => {
   } catch (error) {}
 };
 
-export const deleteMemoryBoardNoteAsync = async (refId, recViewId) => {
+export const deleteMemoryBoardNoteAsync = async (woId, recViewId) => {
+  console.log(woId, recViewId, 'apiinput');
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
@@ -43,9 +45,9 @@ export const deleteMemoryBoardNoteAsync = async (refId, recViewId) => {
     };
     const url =
       DEV_NINEPACK_URL +
-      `/customer/delete/recent/view/${recViewId}?workorder=${refId}`;
+      `/customer/delete/recent/view/${recViewId}?workorder=${woId}`;
 
-    await RNFetchBlob.config({
+    const response = await RNFetchBlob.config({
       trusty: true,
     })
       .fetch(APIMETHODS.DELETE, url, headers)
@@ -55,6 +57,7 @@ export const deleteMemoryBoardNoteAsync = async (refId, recViewId) => {
         return resJson;
       })
       .catch(_err => {});
+    return response;
   } catch (error) {
     throw error;
   }

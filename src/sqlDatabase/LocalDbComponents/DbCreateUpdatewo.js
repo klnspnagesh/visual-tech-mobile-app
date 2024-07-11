@@ -6,6 +6,7 @@ import moment from 'moment';
 import NetInfo from '@react-native-community/netinfo';
 import {insertTransactionFun} from './CommonTransaction';
 const createandUpdateWoFn = async woitem => {
+  console.log(woitem, 'line0980');
   const network = await InternetConnectionCheck();
   try {
     db.transaction(async tx => {

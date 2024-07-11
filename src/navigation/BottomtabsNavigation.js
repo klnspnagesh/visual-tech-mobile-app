@@ -251,6 +251,19 @@ const BottomtabsNavigation = ({navigation, route}) => {
             headerShown: false,
             tabBarIcon: ({focused}) =>
               handleBIcon(focused, MEDIA_FILE, iconSize),
+            tabBarButton: props => (
+              <TouchableOpacity
+                {...props}
+                onPress={() => {
+                  SubNavigation({
+                    to: Strings.MEDIACENTER,
+                    params: {},
+                    navigation: navigation,
+                  });
+                  handleIconStatusHide();
+                }}
+              />
+            ),
           }}
         />
       </Tab.Navigator>

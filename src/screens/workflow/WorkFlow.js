@@ -75,6 +75,7 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import AddMemoryBoardNote from '../memoryBoard/AddMemoryBoardNote';
 import TagModal from '../workorderdetails/TagModal';
 import {WorkOrderUseContext} from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import {findByRecordeRcentViewExists} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 // const USER_ICON = require('../../assets/Images/filledEqpt.png');
 const MBOARD_ICON = require('../../assets/Images/MBoardimg.png');
 
@@ -87,6 +88,7 @@ const WorkFlow = ({
   handleNewStatusPush,
   EsLintIssues,
 }) => {
+  console.log(route, 'line989ff');
   const [softRefersh, setSoftRefersh] = React.useState(true);
   const sono = route?.params?.sono;
   const {fontSize, iconSize} = useFontSize();
@@ -99,6 +101,7 @@ const WorkFlow = ({
   const [workflows, setworkflows] = React.useState([]);
   const [wWflows, setWWflowsMain] = React.useState([]);
   const [expandedLabel, setExpandedLabel] = React.useState([]);
+  const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
 
   const [loading, setLoading] = React.useState(true);
   const [equipmentId, setEquipmentId] = React.useState('');
@@ -156,6 +159,7 @@ const WorkFlow = ({
   const [wfId, setWfId] = useState(null);
   const [isAllStepsComplited, setisAllStepsComplited] = React.useState(false);
   const {workFlowModal, handleWorkFlowModalClose} = WorkOrderUseContext();
+  const [memoryBoardObject, SetmemoryBoardObject] = React.useState({});
   NetInfo.fetch().then(state => {
     setinternetConnection(!state.isConnected);
   });
@@ -361,6 +365,20 @@ const WorkFlow = ({
       // route?.params?.isRefresh ? getWoResponse() : getWoResponse();
     }, [getWoResponse, softRefersh]),
   );
+
+  React.useEffect(() => {
+    const checkMemoryBoard = async () => {
+      const flag = await findByRecordeRcentViewExists(
+        10,
+        wfId,
+        40,
+        route?.params?.sono,
+      );
+      console.log(flag, 'line371');
+      setIsInMemoryBoard(flag);
+    };
+    checkMemoryBoard();
+  }, []);
 
   function chunkArray(arr, size) {
     const chunkedArr = [];
@@ -698,6 +716,10 @@ const WorkFlow = ({
   const savePushInMemoryBoard = workflowIdToUpdate => {
     const updatedWorkflows = workflows.map(workflow => {
       if (workflow.work_order_workflow_id === workflowIdToUpdate) {
+        SetmemoryBoardObject({
+          ...workflow,
+          isInMemoryBoard: true,
+        });
         return {
           ...workflow,
           isInMemoryBoard: true,
@@ -706,6 +728,8 @@ const WorkFlow = ({
         return workflow;
       }
     });
+    console.log(updatedWorkflows, 'workflowIdToUpdate');
+
     setworkflows(updatedWorkflows);
   };
 
@@ -757,6 +781,7 @@ const WorkFlow = ({
 
   return (
     <ScrollView style={WorkFlowStyles.mainView}>
+      {console.log(workflows, 'line768')}
       {loading ? (
         <View style={WorkFlowStyles.loaderStyle}>
           <Loader />
@@ -883,12 +908,14 @@ const WorkFlow = ({
                             </TouchableOpacity>
                           )}
                         </View>
-
+                        {console.log(it.work_order_workflow_id, 'line897')}
                         {it?.isInMemoryBoard ? (
-                          <Image
-                            source={require('../../assets/Images/MBoardBlue.png')}
-                            style={WorkFlowStyles.usericon(iconSize)}
-                          />
+                          <TouchableOpacity>
+                            <Image
+                              source={require('../../assets/Images/MBoardBlue.png')}
+                              style={WorkFlowStyles.usericon(iconSize)}
+                            />
+                          </TouchableOpacity>
                         ) : (
                           <TouchableOpacity
                             onPress={() => {
@@ -1252,7 +1279,8 @@ const WorkFlow = ({
               handleModal={AddMemoryBoardModalVisible}
               navigation={navigation}
               mBoardProps={{
-                sono: wfId,
+                sono: route.params.sono,
+                workflowId: wfId,
                 custNo: route?.params?.custNo,
                 customerName: route?.params?.customerName,
                 customerDesc: route?.params?.woObject?.description,

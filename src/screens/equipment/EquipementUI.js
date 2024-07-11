@@ -246,6 +246,7 @@ const EquipementUI = ({
   };
 
   const renderItemFun = ({item, index}) => {
+    console.log(item, 'line249');
     return (
       <View style={styles.addItemViewStyle}>
         <View style={{flexDirection: 'row', paddingHorizontal: 10}}>

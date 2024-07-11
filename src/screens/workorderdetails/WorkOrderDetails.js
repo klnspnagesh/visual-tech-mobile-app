@@ -65,6 +65,7 @@ import ColorModal from './ColorModal';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {WorkOrderUseContext} from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import {useIsFocused} from '@react-navigation/native';
+import MemoryBoardModalPreview from '../memoryBoard/MemoryBoardModalPreview';
 
 const CONTACT_USER = require('../../assets/Images/UserCircle.png');
 const CALL_USER = require('../../assets/Images/Callimg.png');
@@ -126,6 +127,8 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [createContactModal, setCreateContactModal] = React.useState(false);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
   const [contactDisplayObj, setcontactDisplayObj] = React.useState({});
+  const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
+  const [selectedItem, setSelectedItem] = React.useState(null);
 
   const [contactObj, setContactObj] = React.useState({});
   const handleDetailsSelectedNoteId = noteId => {
@@ -360,10 +363,11 @@ const WorkOrderDetails = ({route, navigation}) => {
     );
 
     setWoData(res);
-    const flag = await findByRecordeRcentViewExists(10, sono, 20);
+    console.log(res, 'line3666');
+    const flag = await findByRecordeRcentViewExists(10, sono, 20, sono);
     setIsInMemoryBoard(flag);
     setLoading(false);
-  }, [custNo, sono]);
+  }, []);
   const handlerLongClick = tag => {
     setDeleteTagModalVisible(true);
     SetDeleteTag(tag);
@@ -576,10 +580,17 @@ const WorkOrderDetails = ({route, navigation}) => {
                       </TouchableOpacity>
 
                       {isInMemoryBoard ? (
-                        <Image
-                          source={require('../../assets/Images/MBoardBlue.png')}
-                          style={WoDetailsStyles.mboardblue(iconSize)}
-                        />
+                        <TouchableOpacity
+                          onPress={() => {
+                            console.log(WoData, 'total');
+                            setMemoryBoardPreview(!MemoryBoardPreview);
+                            setSelectedItem(WoData.WorkOrderDetails);
+                          }}>
+                          <Image
+                            source={require('../../assets/Images/MBoardBlue.png')}
+                            style={WoDetailsStyles.mboardblue(iconSize)}
+                          />
+                        </TouchableOpacity>
                       ) : (
                         <TouchableOpacity
                           onPress={() => {
@@ -1423,6 +1434,21 @@ const WorkOrderDetails = ({route, navigation}) => {
             handleModal={selComTypeModal}
             handleComModal={() => setSelComTypeModal(false)}
           />
+          {MemoryBoardPreview && (
+            <MemoryBoardModalPreview
+              ModalVisible={() => setMemoryBoardPreview(false)}
+              handleModal={MemoryBoardPreview}
+              navigation={navigation}
+              preview={selectedItem}
+              // removeItem={removeItem}
+              mBoardProps={{
+                sono: WoData?.id,
+                custNo: WoData?.Customer?.id,
+                customerName: WoData?.Customer?.name,
+              }}
+              setIsInMemoryBoardState={() => setIsInMemoryBoard(false)}
+            />
+          )}
           <TechnicianModal
             props={() => setTechnicianModalVisible(false)}
             props3={TechnicianModalVisible}
