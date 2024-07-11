@@ -236,7 +236,7 @@ const Header = ({
   return (
     <View
     style={styles.container(orientation)}>
-      <View style={headerStyle}>
+      <View style={[headerStyle,{top:5}]}>
         <View style={styles.iconStyle(orientation)}>
           {hideSettings || tracker || iconStatus ? (
             <TouchableOpacity

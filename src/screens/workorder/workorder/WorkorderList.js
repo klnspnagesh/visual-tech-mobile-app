@@ -57,7 +57,7 @@ const WorkorderList = ({
 export default WorkorderList;
 
 const styles = StyleSheet.create({
-  container: {flex: 1, marginBottom: 10},
+  container: {flex: 1, marginTop:7},
 });
 
 
