@@ -146,7 +146,14 @@ const Workorder = ({navigation, route}) => {
 
       if (network && (downloadcount < 1 || downloadcount === undefined)) {
         const res = await workorderListAsync();
-        await insertOrReplaceBulkObjects(res.data);
+        console.log(res, 'line8979');
+        console.log(JSON.parse(res), 'resdata');
+        const item = JSON.parse(res);
+        await insertOrReplaceBulkObjects(item.data);
+        // res.forEach(async item => {
+        //   console.log(item, 'itemdata');
+        //   await insertOrReplaceBulkObjects(item.data);
+        // });
 
         const date = new Date();
         const formattedToDate = moment(date, 'MM-DD-YYYY').format('MM-DD-YYYY');

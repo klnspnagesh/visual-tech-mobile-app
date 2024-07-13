@@ -162,40 +162,79 @@ async function findByUserName(userName, password) {
 }
 
 export const workorderListAsync = async () => {
-  const date = new Date();
+  const token =
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJDTGllbnRDb2RlIjoiQU5EMTAwMCIsIkludGVncmF0aW9uQ29kZSI6IkFORCIsImV4cCI6MTcyMDk2MDcwMSwiaXNzIjoiOXBhY2siLCJhdWQiOiI5cGFjayJ9.00dRb3QKmzdC8iuiZSPh3XzQD_4WHqNM_sE5kk1prC0';
 
-  //const formattedToDate = moment(date, 'MM-DD-YYYY').format('MM-DD-YYYY');
-
-  const formattedToDate = moment(date, 'MM-DD-YYYY').format('MM-DD-YYYY');
-
-  const formattedFromDate = moment(date, 'MM-DD-YYYY').format('MM-DD-YYYY');
+  const inpObj = {
+    TechCode: '0128',
+    TechDate: '01/05/2023',
+    CallingType: 'TechCall',
+    WorkOrderNo: '',
+    SponsorId: 1,
+  };
 
   try {
-    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-    const token = await getUserFromStorageAsync(TOKEN);
-    const headers = {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `Bearer ${token}`,
-    };
-    // let url = DEV_NINEPACK_URL + `/workorder/list/${userId}`;
-    let url = DEV_NINEPACK_URL + `/workorder/downLoadData`;
-    url += `?toDate=${formattedToDate}&fromDate=${formattedFromDate}`;
-    const response = await fetch(url, {
-      method: APIMETHODS.GET,
-      headers: headers,
-    });
+    const response = await fetch(
+      'https://vt-script-middleware.azurewebsites.net/api/CommonData/GetCommonData', // Replace with your API endpoint
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(inpObj), // Convert input object to JSON string
+      },
+    );
 
     if (!response.ok) {
-      throw new Error(Req_Failed_Status + response.status);
+      throw new Error('Network response was not ok');
     }
-    const responseJson = await response.json();
 
-    return responseJson;
+    const responseData = await response.json(); // Parse response data
+    console.log(responseData, 'Response Data'); // Log response data
+    return responseData; // Return parsed data
   } catch (error) {
-    throw error;
+    console.error('Error fetching work orders:', error);
+    throw error; // Propagate the error
   }
 };
+//recently commented
+// export const workorderListAsync = async () => {
+//   const date = new Date();
+
+//   //const formattedToDate = moment(date, 'MM-DD-YYYY').format('MM-DD-YYYY');
+
+//   const formattedToDate = moment(date, 'MM-DD-YYYY').format('MM-DD-YYYY');
+
+//   const formattedFromDate = moment(date, 'MM-DD-YYYY').format('MM-DD-YYYY');
+
+//   try {
+//     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+//     const token = await getUserFromStorageAsync(TOKEN);
+//     const headers = {
+//       'Content-Type': CONTENT_TYPE,
+//       Accept: ACCEPT,
+//       Authorization: `Bearer ${token}`,
+//     };
+//     // let url = DEV_NINEPACK_URL + `/workorder/list/${userId}`;
+//     let url = DEV_NINEPACK_URL + `/workorder/downLoadData`;
+//     url += `?toDate=${formattedToDate}&fromDate=${formattedFromDate}`;
+//     const response = await fetch(url, {
+//       method: APIMETHODS.GET,
+//       headers: headers,
+//     });
+
+//     if (!response.ok) {
+//       throw new Error(Req_Failed_Status + response.status);
+//     }
+//     const responseJson = await response.json();
+
+//     return responseJson;
+//   } catch (error) {
+//     throw error;
+//   }
+// };
 
 // export const workorderListAsync = async (userId, toDate, fromDate) => {
 //   try {
