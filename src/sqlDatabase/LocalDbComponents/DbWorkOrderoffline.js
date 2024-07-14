@@ -19,7 +19,7 @@ function fetchWorkOrders(workorder) {
             for (let i = 0; i < res.rows.length; i++) {
               woDetails.push(res.rows.item(i));
             }
-
+            console.log(woDetails, 'woDetails');
             resolve(woDetails);
           },
           (_, error) => {
@@ -333,10 +333,12 @@ export const getwoAttachmentDetails = async work_order_id => {
 // }
 
 async function fetchWoListBasedOnTech(techcode, userId) {
+  console.log(techcode, 'line336');
   try {
     const results = await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
+          //remove techId it will work
           'SELECT * FROM work_order WHERE technician_id =? ORDER BY work_order_id DESC',
           [techcode],
           (techtx, woresults) => {
@@ -344,7 +346,7 @@ async function fetchWoListBasedOnTech(techcode, userId) {
             for (let i = 0; i < woresults.rows.length; i++) {
               wolist.push(woresults.rows.item(i));
             }
-
+            console.log(wolist, 'line347');
             resolve(wolist);
           },
           error => {
@@ -548,6 +550,7 @@ export async function fetchWoList(techcode, userId) {
           wo.work_order_id,
           wo.customer_id,
         );
+        console.log(workorder, 'line551');
         await selectAllEquipmentTypes();
         await selectAllManufactureTypes();
         workorders.push(workorder);
