@@ -231,7 +231,7 @@ const Notes = ({route, navigation}) => {
     // setLoading(true);
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * FROM note WHERE work_order_id =?',
+        'SELECT * FROM note WHERE reference_id =?',
         [sono],
         (_, results) => {
           if (results.rows.length > 0) {
@@ -239,6 +239,7 @@ const Notes = ({route, navigation}) => {
             for (let i = 0; i < results.rows.length; i++) {
               detailnotes.push(results.rows.item(i));
             }
+            console.log(detailnotes, 'dljaflkasjdfl');
             setNoteListforFilter(detailnotes);
             setallNoteList(detailnotes);
             // setLoading(false);

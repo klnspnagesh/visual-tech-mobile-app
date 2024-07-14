@@ -32,6 +32,7 @@
     "@react-navigation/stack": "^6.3.17",
     "@twilio/conversations": "^2.4.0",
     "accordion-collapse-react-native": "^1.1.1",
+    "axios": "^1.7.2",
     "buffer": "^6.0.3",
     "crypto-js": "^3.1.9-1",
     "moment": "^2.29.4",

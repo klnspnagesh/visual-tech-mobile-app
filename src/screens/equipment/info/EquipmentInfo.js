@@ -1,5 +1,6 @@
 import React, {useState} from 'react';
 import {
+  Alert,
   FlatList,
   ScrollView,
   StyleSheet,
@@ -43,6 +44,7 @@ import AdditionalFields from '../../workorderdetails/AdditionalFields/Additional
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
+import db from '../../../sqlDatabase/SqliteMainDb';
 
 const EquipmentInfo = ({route, navigation}) => {
   console.log(route, 'line787');
@@ -60,7 +62,8 @@ const EquipmentInfo = ({route, navigation}) => {
   const [TagFullName, SetTagFullName] = React.useState({});
   const [DeleteTag, SetDeleteTag] = React.useState({});
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
-
+  const [MemoryBoardEqpt, setMemoryBoardEqpt] = React.useState([]);
+  const [equipmentObject, setEquipmentObject] = useState([]);
   const [serviceId, setServiceId] = React.useState('');
   const [selectedItem, setSelectedItem] = React.useState(null);
   const {sono} = route?.params;
@@ -70,7 +73,7 @@ const EquipmentInfo = ({route, navigation}) => {
       : route?.params?.equipObj,
   );
   const equiObject = CommonEquipObj(data);
-
+  console.log(equiObject, 'line7897');
   const funExpand = item => {
     switch (item) {
       case 'Info':
@@ -148,10 +151,53 @@ const EquipmentInfo = ({route, navigation}) => {
   //   checkMemoryBoard();
   // }, []);
 
+  const getEquipmentMemoryBoard = React.useCallback(async () => {
+    Alert.alert('entersd');
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM recent_view WHERE reference_id = ? AND work_order_id = ?',
+        [route.params.equipmentId, route.params.sono],
+        async (_, results) => {
+          Alert.alert('sd');
+          if (results.rows.length > 0) {
+            let memoryNoteEqipmentData = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              memoryNoteEqipmentData.push(results.rows.item(i));
+            }
+            console.log(memoryNoteEqipmentData, 'line1767');
+
+            // Update equiObject state with memoryNoteEquipmentData
+            setEquipmentObject(prevState => [
+              ...prevState,
+              ...memoryNoteEqipmentData,
+            ]);
+            console.log(equipmentObject, 'line175');
+            // setMemoryBoardEqpt(memoryNoteEqipmentData);
+            // console.log(MemoryBoardEqpt, 'mbnote');
+            // console.log(equipmentObject, 'line898');
+          } else {
+          }
+        },
+        (_, error) => {},
+      );
+    });
+  }, []);
+
+  // const pushToEquiObject = () => {
+  //   // Assuming you have memoryNoteEquipmentData available
+  //   let newData = [];
+
+  //   // Update equiObject state with newData
+  //   setEquipmentObject(prevState => [...prevState, ...newData]);
+
+  //   console.log(equiObject); // Log equiObject after pushing newData
+  // };
+
   React.useEffect(() => {
     getAdditionalFieldsFun();
     getEquipmentTags();
-  }, [getAdditionalFieldsFun, getEquipmentTags]);
+    getEquipmentMemoryBoard();
+  }, [getAdditionalFieldsFun, getEquipmentTags, getEquipmentMemoryBoard]);
 
   const renderItemFun = ({item, index}) => {
     return (

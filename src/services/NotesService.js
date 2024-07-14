@@ -54,6 +54,17 @@ export const addWorkFlowNotesAsync = async (
   identifier,
 ) => {
   try {
+    console.log(
+      id,
+      wo,
+      sono,
+      type,
+      inpObj,
+      // cutomerFlag,
+      // customerId,
+      // identifier,
+      'line67867',
+    );
     // Check internet connection
     const network = await InternetConnectionCheck();
 
@@ -77,7 +88,7 @@ export const addWorkFlowNotesAsync = async (
       }).fetch(APIMETHODS.POST, url, headers, JSON.stringify(inpObj));
 
       const resJson = await response.json();
-
+      console.log(resJson, 'line98987767');
       if (resJson.success) {
         const InputNoteitem = [
           {
@@ -103,86 +114,87 @@ export const addWorkFlowNotesAsync = async (
 
         await insertnotestoDb(InputNoteitem, identifier, customerId);
       }
-
+      console.log(resJson, 'line117');
       return resJson;
     } else {
       // Offline mode
-      await offlinenote(
-        id,
-        // equipmentId,
-        // user,
-        sono,
-        // workordworkFlowId,
-        // workordStepId,
-        // workflowid,
-        // custNo,
-        // company,
-        inpObj,
-      );
+      const res = await offlinenote(id, wo, sono, type, inpObj);
+      console.log(res, 'line1222');
+      return res;
     }
   } catch (error) {
     throw error;
   }
 };
 
-export const offlinenote = async (
-  id,
-  equipmentId,
-  user,
-  sono,
-  workordworkFlowId,
-  workordStepId,
-  workflowid,
-  custNo,
-  company,
-  inpObj,
-) => {
+export const offlinenote = async (id, wo, sono, type, inpObj) => {
+  console.log(id, wo, sono, type, inpObj, 'line141');
+
   return new Promise((resolve, reject) => {
     let maxNoteId = 0;
-    //getmax Id
+
     db.transaction(tx => {
+      // Fetch max note_id
       tx.executeSql(
-        'SELECT MAX(id) AS maxId FROM notes',
+        'SELECT MAX(note_id) AS maxId FROM note',
         [],
         async (_tx, result) => {
-          maxNoteId = result.rows.item(0).maxId + 1;
-
-          const InputNoteitem = [
-            {
-              id: maxNoteId,
-              workorder_id: sono,
-              created_date: new Date(),
-              technician_id: user,
+          // maxNoteId++; // Increment maxNoteId
+          console.log(result.rows.item(0), 'newItem');
+          try {
+            maxNoteId = result?.rows?.item(0)?.maxId || 0;
+            maxNoteId++; // Increment maxNoteId
+            console.log(maxNoteId, 'line14343');
+            // Prepare new note object
+            const currentDate = new Date().toISOString();
+            const InputNoteitem = {
+              note_id: maxNoteId,
+              type: type,
               notes: inpObj.content,
               title: inpObj.title,
-              workorder_workflow_id: workordworkFlowId,
-              workorder_step_id: workordStepId,
-            },
-          ];
-          const res = await insertnotestoDb(InputNoteitem);
+              reference_type: type,
+              reference_id: wo,
+              transaction_id: 0,
+              uuid_id: 'test',
+              work_order_id: wo,
+              created_date: currentDate,
+              technician_id: 124,
+            };
 
-          const response = {
-            data: {
-              notes: res[0]?.notes,
-              modified_date: res[0]?.created_date,
-              id: res[0]?.id,
-              created_by: Number(res[0]?.technician_id),
-              title: res[0]?.title,
-              owner_avatar: null,
-              workorder_id: res[0]?.workorder_id,
-              equipment_id: equipmentId,
-            },
-          };
-          // You may implement local storage or other offline handling logic here
-          resolve(response);
+            console.log('InputNoteitem:', InputNoteitem);
+
+            // Insert new note into database
+            const res = await insertnotestoDb([InputNoteitem]);
+            console.log('Inserted note:', res);
+
+            // Prepare response object
+            const response = {
+              data: {
+                notes: res[0]?.notes,
+                modified_date: res[0]?.created_date,
+                id: res[0]?.note_id,
+                created_by: '',
+                title: res[0]?.title,
+                owner_avatar: '',
+                workorder_id: res[0]?.work_order_id,
+              },
+            };
+
+            console.log('Response:', response);
+
+            // Resolve the promise with the response object
+            resolve(response);
+          } catch (error) {
+            console.error('Error in transaction:', error);
+            reject(error);
+          }
         },
         error => {
+          console.error('SQL Error:', error);
           reject(error);
         },
       );
     });
-
-    // Handle offline mode
   });
 };
 
@@ -234,6 +246,7 @@ export const editWONotesAsync = async (noteId, sono, wo, type, inpObj) => {
         // workorder_step_id: 0,
       },
     ];
+    console.log(InputNoteitem, 'line24666');
     const res = await upDateNotes(InputNoteitem);
 
     const response = {
@@ -260,6 +273,7 @@ export const editWONotesAsync = async (noteId, sono, wo, type, inpObj) => {
 // Import your internet connection library
 
 export const deleteNoteAsync = async noteId => {
+  console.log(noteId, 'delpage');
   try {
     // Check for internet connection
     const isConnected = await InternetConnectionCheck(); // Replace checkInternetConnection with the approprisate function from your library
@@ -287,7 +301,9 @@ export const deleteNoteAsync = async noteId => {
         tx.executeSql(
           'DELETE FROM note WHERE note_id = ?',
           [noteId],
+
           async (innertx, results) => {
+            console.log(noteId, 'line390'), console.log(results, 'line308');
             if (results && results.rowsAffected > 0) {
               resolve(true);
             } else {

@@ -389,7 +389,7 @@ const CreateContactModal = ({
                 <View style={styles.headerView}>
                   <View>
                     <Text style={styles.headerText(fontSize)}>
-                      Create Contact
+                      Edit Contact
                     </Text>
                   </View>
 

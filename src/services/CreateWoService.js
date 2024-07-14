@@ -34,7 +34,7 @@ export const createWorkOrderasync = async createWorkOrderData => {
               createWorkOrderData.interface_id = maxWoId;
 
               createandUpdateWoFn(createWorkOrderData);
-              resolve({success: true});
+              resolve({success: true, data: createWorkOrderData});
             },
             error => {
               reject(error); // Reject if there's an error in the SQL execution

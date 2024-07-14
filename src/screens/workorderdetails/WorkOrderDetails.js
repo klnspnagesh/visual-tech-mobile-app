@@ -338,6 +338,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     const res =
       // woObject === undefined
       await getWorkorderDetailsasync(sono, user, custNo);
+    console.log(res, 'line34242');
     // : {WorkOrderDetails: woObject};
     // const res = {WorkOrderDetails: woObject};
 
@@ -353,6 +354,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     // setWorkOrderTechnician(res?.WorkOrderDetails?.Technician);
 
     setworkodrDetailsTags(res?.WorkOrderDetails?.tags);
+    console.log(res?.WorkOrderDetails?.notes, 'line356');
     setServiceOrderNotes(res?.WorkOrderDetails?.notes);
     setWoDetails(res?.WorkOrderDetails);
     setPrevStatus(res?.WorkOrderDetails?.status);

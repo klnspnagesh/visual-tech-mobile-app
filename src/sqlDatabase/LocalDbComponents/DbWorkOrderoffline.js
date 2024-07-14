@@ -68,19 +68,19 @@ function fetchCustomerDetails(customerId) {
 }
 
 function fetchDetailsPageNotes(workorder) {
+  console.log(workorder, 'lineoffline');
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
         tx.executeSql(
-          // 'SELECT * FROM note WHERE reference_type=? AND reference_id=?',
-          'SELECT * FROM note WHERE work_order_id=?',
+          'SELECT * FROM note WHERE  reference_id=?',
           [workorder],
           (_, res) => {
             const detailsPageNotes = [];
             for (let i = 0; i < res.rows.length; i++) {
               detailsPageNotes.push(res.rows.item(i));
             }
-
+            console.log(detailsPageNotes, 'offlinenotes');
             resolve(detailsPageNotes); // Resolve with the array of notes
           },
           (_, error) => {

@@ -7,13 +7,14 @@ export const insertnotestoDb = async (item, identifier, customerId) => {
   const network = await InternetConnectionCheck();
 
   const insertionPromises = item.map(it => {
+    console.log(item, 'line19808');
     return new Promise((resolve, reject) => {
       try {
         db.transaction(tx => {
           tx.executeSql(
             'INSERT INTO note(note_id,work_order_id,type,notes,title,reference_type,reference_id,created_date,transaction_id,uuid_id) VALUES (?,?,?,?,?,?,?,?,?,?)',
             [
-              it.id,
+              it.note_id,
               it.workorder_id,
               it.type,
               it.notes,
@@ -29,9 +30,9 @@ export const insertnotestoDb = async (item, identifier, customerId) => {
                 await insertTransactionFun(
                   'note',
                   'add',
-                  it.id,
+                  it.note_id,
                   network ? true : false,
-                  it.id,
+                  it.note_id,
                   JSON.stringify(it),
                 );
               }
@@ -58,7 +59,7 @@ export const insertnotestoDb = async (item, identifier, customerId) => {
 };
 export const upDateNotes = async item => {
   const network = await InternetConnectionCheck();
-
+  console.log(item, 'line878');
   return new Promise((resolve, reject) => {
     try {
       db.transaction(tx => {
