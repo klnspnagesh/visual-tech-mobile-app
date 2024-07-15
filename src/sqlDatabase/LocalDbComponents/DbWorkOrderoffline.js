@@ -340,6 +340,7 @@ async function fetchWoListBasedOnTech(techcode, userId) {
         tx.executeSql(
           //remove techId it will work
           'SELECT * FROM work_order WHERE technician_id =? ORDER BY work_order_id DESC',
+          // 'SELECT * FROM work_order',
           [techcode],
           (techtx, woresults) => {
             const wolist = [];

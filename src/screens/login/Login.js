@@ -227,6 +227,7 @@ const Login = ({navigation, EsLintIssues}) => {
           const timestamp = Date.now();
           const timestampString = timestamp.toString();
           if (res.success === true) {
+            console.log(res, 'loginsuccess');
             await saveUserInLocalStorageAsync(true, Strings.PREAUTH);
             await saveUserInLocalStorageAsync(
               res?.data?.tokenExpTime,
@@ -234,6 +235,11 @@ const Login = ({navigation, EsLintIssues}) => {
             );
             await saveUserInLocalStorageAsync(password, Strings.PASWD);
             await saveUserInLocalStorageAsync(companyId, Strings.COMPANYID2);
+            //keep tech date
+            await saveUserInLocalStorageAsync(
+              res?.data?.viewLimit,
+              Strings.VIEWLIMIT,
+            );
             await saveUserInLocalStorageAsync(
               res?.data?.sponsor,
               Strings.SPONSOR,

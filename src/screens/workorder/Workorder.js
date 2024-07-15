@@ -140,7 +140,6 @@ const Workorder = ({navigation, route}) => {
     setLoading(true);
     try {
       const user = await getUserFromStorageAsync(Strings.EMPID);
-
       const downloadcount = await getUserFromStorageAsync('DownloadCount');
       const network = await InternetConnectionCheck();
 
