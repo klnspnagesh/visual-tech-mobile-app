@@ -48,6 +48,7 @@ import {findByRecordeRcentViewExists} from '../../../sqlDatabase/LocalDbComponen
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 
 const WoList = ({item, params, navigation}) => {
+  console.log(item, 'wollll');
   const {fontSize, iconSize} = useFontSize();
   const CustNo = item?.Customer?.id;
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);

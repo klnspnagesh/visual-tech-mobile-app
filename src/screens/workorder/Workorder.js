@@ -140,13 +140,19 @@ const Workorder = ({navigation, route}) => {
     setLoading(true);
     try {
       const user = await getUserFromStorageAsync(Strings.EMPID);
-
       const downloadcount = await getUserFromStorageAsync('DownloadCount');
       const network = await InternetConnectionCheck();
 
       if (network && (downloadcount < 1 || downloadcount === undefined)) {
         const res = await workorderListAsync();
-        await insertOrReplaceBulkObjects(res.data);
+        console.log(res, 'line8979');
+        console.log(JSON.parse(res), 'resdata');
+        const item = JSON.parse(res);
+        await insertOrReplaceBulkObjects(item.data);
+        // res.forEach(async item => {
+        //   console.log(item, 'itemdata');
+        //   await insertOrReplaceBulkObjects(item.data);
+        // });
 
         const date = new Date();
         const formattedToDate = moment(date, 'MM-DD-YYYY').format('MM-DD-YYYY');
@@ -168,7 +174,7 @@ const Workorder = ({navigation, route}) => {
       }
       const techId = await getUserFromStorageAsync(Strings.TECH_ID);
       const Wores = await fetchWoList(techId);
-
+      console.log(Wores, 'Wores');
       setWorkOrderList(Wores.WorkOrderList);
       if (Wores.WorkOrderList.length > 0) {
         await saveUserInLocalStorageAsync(1, 'DownloadCount');
