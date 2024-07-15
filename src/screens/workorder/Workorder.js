@@ -96,6 +96,34 @@ BackgroundFetch.registerHeadlessTask(backgroundFetchHeadlessTask);
 // Configure and start background fetch on app startup
 configureBackgroundFetch();
 
+useEffect(()=>{
+  selectUUID();
+// eslint-disable-next-line react-hooks/exhaustive-deps
+},[]);
+
+const selectUUID = () => {
+ return new Promise((resolve, reject) => {
+   db.transaction(tx => {
+     tx.executeSql(
+       'SELECT transaction_id FROM Transactions WHERE transaction_id = (SELECT MAX(transaction_id) FROM Transactions)'
+       ,
+       [],
+       (_, { rows }) => {
+         const data = rows.raw();
+         console.log(data[0].transaction_id,'chk999t',);
+         resolve(data);
+       },
+       (_, error) => {
+         reject(error);
+          console.log('error in all activity');
+       }
+     );
+   });
+ });
+};
+
+
+
   NetInfo.fetch().then(state => {
     setinternetConnection(state.isConnected);
   });

@@ -50,6 +50,9 @@ export const uploadTransactions = async (transactionProcessFunctionComplete) => 
       if (table_name === 'Notes') {
         bodyData = JSON.parse(transaction_data);
         transType = transactionType.TYPE_ADD_NOTES;
+      } else if (table_name === 'work_order') {
+        bodyData = JSON.parse(transaction_data);
+        transType = transactionType.TYPE_ADD_WORK_ORDER;
       } else {
         const jsonData = JSON.parse(transaction_data);
         bodyData = {

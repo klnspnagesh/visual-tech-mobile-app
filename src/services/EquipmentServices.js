@@ -28,7 +28,7 @@ export const addEquipmentFun = async (
   inpObj,
 ) => {
   try {
-    addTransactionInUUID(inpObj);
+    addTransactionInUUID(inpObj,inpObj?.uuid_id);
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     let res = {};
 
@@ -338,6 +338,9 @@ export const equipAdditionalFieldFun = async () => {
 //     throw error;
 //   }
 // };
+
+
+
 
 
 

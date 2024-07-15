@@ -48,12 +48,15 @@ import WorkflowSaveLoader from '../../../workflow/WorkFlowModals/WorkflowSaveLoa
 import {FontsFamily} from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
 import {IconSizes, increaseIconSize} from '../../../../utils/Values';
+import { Uuid } from '../../../../services/Uuid';
+import useIsConnected from '../../../../components/atoms/useIsConnected';
 // import {getSponsorMaintenanceData} from '../../../../sqlDatabase/LocalDbComponents/DbSponsorMaintenance';
 const EMAIL_ICON = require('../../../../assets/Images/backArroweimg.png');
 const INFO_ICON = require('../../../../assets/Images/detailsImg.png');
 const FIELD_ICON = require('../../../../assets/Images/Left_Icon.png');
 const CONTACT_ICON = require('../../../../assets/Images/contactsimg.png');
 const ADD_MAIN = require('../../../../assets/Images/Addimg.png');
+
 
 const CreateWorkOrderUi = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -83,6 +86,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const [editContactModal, setEditContactModal] = React.useState(false);
   const [contactObj, setContactObj] = React.useState({});
   const ContextData = WorkOrderUseContext();
+  const uuid = Uuid();
+  const IsConnected = useIsConnected();
   const [inputHeights, setInputHeights] = React.useState(
     workOrderData?.description?.length > 0
       ? workOrderData?.description?.length
@@ -181,7 +186,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       const createWorkOrderData = {
         customer_id: CustomerId,
         technician_id: workOrderData.technician_id,
-        work_order_id: route?.params?.sono ? route?.params?.sono : 0,
+        work_order_id: route?.params?.sono ? route?.params?.sono : IsConnected === false ? uuid : 0,
         status: workOrderData?.status,
         name: workOrderData.name,
         call_type_id: workOrderData.call_type_id,
@@ -220,10 +225,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         extra_field_28: getAddFields[27]?.value ? getAddFields[27]?.value : '',
         extra_field_29: getAddFields[28]?.value ? getAddFields[28]?.value : '',
         extra_field_30: getAddFields[29]?.value ? getAddFields[29]?.value : '',
+        uuid_id:uuid,
+        type:'Add',
       };
       const res = await createWorkOrderasync(createWorkOrderData);
-      createandUpdateWoFn(res.data);
-
       return res;
     } catch (error) {
       Alert.alert('Error creating work order. Please try again.');
@@ -1433,3 +1438,5 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 };
 
 export default CreateWorkOrderUi;
+
+

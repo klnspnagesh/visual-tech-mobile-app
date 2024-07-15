@@ -677,5 +677,6 @@ export const mappingsMeasurement = {
 export const transactionType = {
   TYPE_ADD_EQUIPMENT:'Add Equipment',
   TYPE_ADD_NOTES:'Add Notes',
+  TYPE_ADD_WORK_ORDER:'Add WORK ORDER',
 };
 

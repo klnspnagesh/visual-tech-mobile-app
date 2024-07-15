@@ -1,4 +1,5 @@
 import { GconsoleError, GconsoleLog, GconsoleWarning } from '../Helpers/Helpers';
+import { createandUpdateWoFn } from '../sqlDatabase/LocalDbComponents/DbCreateUpdatewo';
 import { updateEquipmentAfterSync, updateWorkorderEquipment } from '../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import { upDateNotesAfterAsyn } from '../sqlDatabase/LocalDbComponents/DbNotes';
 import db from '../sqlDatabase/SqliteMainDb';
@@ -19,6 +20,12 @@ export const updateMobileClientOnSuccessfulServerRequest = async (transID,data,s
         await UpdateTransactionFun(transID,data?.data?.note_id,JSON.stringify(data));
         await UpdateTransactionInUUID(data,transID,serverID);
         await upDateNotesAfterAsyn(transID,data,serverID,type);
+        break;
+
+        case  transactionType.TYPE_ADD_WORK_ORDER:
+        await UpdateTransactionFun(transID,data?.createdWO?.work_order_id,JSON.stringify(data));
+        await UpdateTransactionInUUID(data,transID,serverID);
+        await createandUpdateWoFn(data?.createdWO,transID);
         break;
 
         default:

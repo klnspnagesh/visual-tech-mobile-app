@@ -79,9 +79,7 @@ const WorkOrderTables = ({context}) => {
                   {TransactionTable_Values.Date}
                 </Text>
                 <Text style={styles.decText(fontSize)}>
-                  {moment(item.work_order_date).format(
-                    YEARMONTHDATE.DisplayDate,
-                  )}
+                  {item.work_order_date}
                 </Text>
               </View>
               <View style={styles.decBody}>

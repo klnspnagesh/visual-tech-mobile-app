@@ -23,8 +23,6 @@ export const getTransactionIdFun = (
   });
 };
 
-
-
 export const insertTransactionFun = (
   tablename,
   type,
@@ -32,19 +30,26 @@ export const insertTransactionFun = (
   serversync,
   severId,
   requestUri,
-  transaction_data,
+  transaction_data
 ) => {
-  db.transaction(tx => {
-    tx.executeSql(
-      'INSERT INTO Transactions(table_name, transaction_type, index_id, server_sync, server_id,request_uri,transaction_data) VALUES (?, ?, ?, ?, ?, ? , ? )',
-      [tablename, type, indexId, serversync, severId,requestUri, transaction_data],
-      (tx, results) => {
-        console.log('#AddEquipmentCheckPoint','#Transactions',results);
-      },
-      error => {},
-    );
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'INSERT INTO Transactions(table_name, transaction_type, index_id, server_sync, server_id, request_uri, transaction_data) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        [tablename, type, indexId, serversync, severId, requestUri, transaction_data],
+        (tx, results) => {
+          console.log('#AddEquipmentCheckPoint', '#Transactions', results);
+          resolve(results); // Resolve the promise with the results
+        },
+        error => {
+          console.error('Error inserting transaction:', error);
+          reject(error); // Reject the promise with the error
+        }
+      );
+    });
   });
 };
+
 
 
 // Update Columns sponsor_id,uuid_uuid, created_date, modified_date, created_by, modified_by,  reference_id, reference_type,interface_number,interface_sub_number,transaction_id
