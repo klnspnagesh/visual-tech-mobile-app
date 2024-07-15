@@ -152,13 +152,11 @@ const EquipmentInfo = ({route, navigation}) => {
   // }, []);
 
   const getEquipmentMemoryBoard = React.useCallback(async () => {
-    Alert.alert('entersd');
     db.transaction(tx => {
       tx.executeSql(
         'SELECT * FROM recent_view WHERE reference_id = ? AND work_order_id = ?',
         [route.params.equipmentId, route.params.sono],
         async (_, results) => {
-          Alert.alert('sd');
           if (results.rows.length > 0) {
             let memoryNoteEqipmentData = [];
             for (let i = 0; i < results.rows.length; i++) {

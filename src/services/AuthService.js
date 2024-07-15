@@ -224,24 +224,24 @@ async function findByUserName(userName, password) {
 
 export const workorderListAsync = async () => {
   const date = new Date();
-  Alert.alert('called');
-
   const token =
-    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJDTGllbnRDb2RlIjoiQU5EMTAwMCIsIkludGVncmF0aW9uQ29kZSI6IkFORCIsImV4cCI6MTcyMTExMjk0OCwiaXNzIjoiOXBhY2siLCJhdWQiOiI5cGFjayJ9.oEkIfZp9D1O8BrBMWlNIhn1fGvV7ule-5KYcsjkD6xE';
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJDTGllbnRDb2RlIjoiQU5EMTAwMCIsIkludGVncmF0aW9uQ29kZSI6IkFORCIsImV4cCI6MTcyMTEzNDA3MywiaXNzIjoiOXBhY2siLCJhdWQiOiI5cGFjayJ9.6hH75bLGRYyjdiYtuSIPZPHj9VCIvxysRiwytMg2CZo';
 
   const ViewLimitStatus = await getUserFromStorageAsync(Strings.VIEWLIMIT);
   const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
   const Sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+  const CompanyID = await getUserFromStorageAsync(Strings.COMPANYID2);
 
   // const ViewLimitStatus = await getUserFromStorageAsync(Strings.VIEWLIMIT);
-  console.log(ViewLimitStatus, 'line175');
+  console.log(Tech_Id, ViewLimitStatus, CompanyID, Sponsor, 'line175');
 
   const inpObj = {
     TechCode: Tech_Id,
-    TechDate: 'Today',
+    TechDate: '01/05/2023',
     CallingType: 'TechCall',
     WorkOrderNo: '',
     SponsorId: Sponsor,
+    CompanyId: CompanyID,
   };
   console.log(inpObj, 'line25666');
   try {

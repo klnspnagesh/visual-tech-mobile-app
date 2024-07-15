@@ -217,6 +217,7 @@ const Login = ({navigation, EsLintIssues}) => {
     } else {
       try {
         setIsLoading(true);
+        console.log(companyId, username, password, 'line220');
         const res = await LoginValidation(
           internetConnection ? username : storedUser,
           internetConnection ? password : storedPswd,

@@ -168,7 +168,7 @@ export function fetchEquipmentDetails(workorderId) {
             for (let i = 0; i < res.rows.length; i++) {
               equipments.push(res.rows.item(i));
             }
-
+            console.log(equipments, 'eqptsline181');
             resolve(equipments);
           },
           (_, error) => {
