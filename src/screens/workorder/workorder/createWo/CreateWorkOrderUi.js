@@ -172,7 +172,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     const utcDateTime = combinedDateTime.utcOffset(0);
     const formattedDateTime =
       utcDateTime.format('YYYY-MM-DDTHH:mm:ss.SSS') + 'Z';
-
+    console.log(workOrderData, 'line17887');
     try {
       const createWorkOrderData = {
         customer_id: CustomerId,
@@ -436,6 +436,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   };
 
   const getTechFromStorage = item => {
+    console.log(item, 'line4364');
     setTechnicianName(item.name);
     setvalidationErrors(prevState => ({
       ...prevState,
@@ -564,7 +565,9 @@ const CreateWorkOrderUi = ({route, navigation}) => {
           screen: Strings.DETAILS,
           params: {
             sono: res?.data?.work_order_id,
-            interfacenumber: res?.data?.interface_number,
+            interfacenumber: res?.data?.interface_number
+              ? res?.data?.interface_number
+              : res?.data?.interface_id,
             custNo: res?.data?.customer_id,
             customerName: customername,
             customerDesc: res?.data?.note,

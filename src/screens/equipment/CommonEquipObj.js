@@ -1,7 +1,9 @@
 import {equipement_type, manufacture_type} from '../../utils/constants';
 
 export const CommonEquipObj = EObject => {
+  console.log(EObject.equipment_type, 'keyline0909');
   const getEquipType = key => {
+    console.log(equipement_type, key, 'lineiuiui');
     return equipement_type.find(item => item.equipment_type_id === key);
   };
 
@@ -26,6 +28,7 @@ export const CommonEquipObj = EObject => {
     unit_reference: '1',
     warranty_date: EObject?.warranty_start_date || EObject?.warranty_date,
   };
+  console.log(equipObject, 'equipObject');
   return equipObject;
 };
 

@@ -254,6 +254,7 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.INBLACK,
     letterSpacing: 0.14,
+    paddingHorizontal: 10,
   }),
   eqinfoDetailsText2: {
     fontWeight: FontWeight.BOLD,

@@ -237,7 +237,7 @@ export const workorderListAsync = async () => {
 
   const inpObj = {
     TechCode: Tech_Id,
-    TechDate: '01/05/2023',
+    TechDate: 'Today',
     CallingType: 'TechCall',
     WorkOrderNo: '',
     SponsorId: Sponsor,

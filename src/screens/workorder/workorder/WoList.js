@@ -561,13 +561,16 @@ const WoList = ({item, params, navigation}) => {
                     </View>
                   </TouchableOpacity>
                 </View>
-
-                <View style={Workorderstyles.descriptionView}>
-                  <CustomText
-                    txtStyle={Workorderstyles.reqDate(fontSize)}
-                    text={item.description}
-                  />
-                </View>
+                {item?.description ? (
+                  <View style={Workorderstyles.descriptionView}>
+                    <CustomText
+                      txtStyle={Workorderstyles.reqDate(fontSize)}
+                      text={item.description}
+                    />
+                  </View>
+                ) : (
+                  ''
+                )}
 
                 <View style={Workorderstyles.imagesView}>
                   <View style={Workorderstyles.apiImage}>

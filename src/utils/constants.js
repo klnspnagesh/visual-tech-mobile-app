@@ -550,6 +550,15 @@ export const referenceType = {
   WORK_FLOW: 40,
 };
 
+// export const viewLimitType = {
+//   Todayand Future: 1,
+//   Today: 0,
+//   'Today and Tomorrow': 2,
+//   'Current and Next Call': 3,
+//   'Current and Next Two Upcoming Calls': 4,
+//   'Current and Next Three Upcoming Calls': 5,
+// };
+
 export const notesTagsTypes = {
   company: 1,
   technician: 2,

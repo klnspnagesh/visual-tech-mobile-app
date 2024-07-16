@@ -130,6 +130,7 @@ const createandUpdateWoFn = async woitem => {
                 woitem.reason,
               ],
               async (innertx, results) => {
+                console.log(results, 'line133333');
                 if (results.rowsAffected > 0) {
                   await insertTransactionFun(
                     'work_order',

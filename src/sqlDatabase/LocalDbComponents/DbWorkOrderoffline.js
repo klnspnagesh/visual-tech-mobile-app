@@ -38,6 +38,7 @@ function fetchWorkOrders(workorder) {
 }
 
 function fetchCustomerDetails(customerId) {
+  console.log(customerId, 'line41');
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
@@ -49,7 +50,7 @@ function fetchCustomerDetails(customerId) {
             for (let i = 0; i < res.rows.length; i++) {
               customers.push(res.rows.item(i));
             }
-
+            console.log(customers[0], 'line533');
             resolve(customers[0]);
           },
           (_, error) => {
@@ -620,7 +621,7 @@ const customerContactDetail = contactId => {
 export async function fetchDetails(techcode, workorder, customer) {
   try {
     const woDetails = await fetchWorkOrders(workorder);
-
+    console.log(woDetails, 'line6245');
     const customers = await fetchCustomerDetails(customer);
 
     const tags = await fetchTagDetails(workorder);

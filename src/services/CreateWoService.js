@@ -31,7 +31,8 @@ export const createWorkOrderasync = async createWorkOrderData => {
             async (_tx, result) => {
               maxWoId = result.rows.item(0).maxId + 1;
               createWorkOrderData.work_order_id = maxWoId;
-              createWorkOrderData.interface_id = maxWoId;
+              // createWorkOrderData.interface_id = maxWoId;
+              createWorkOrderData.interface_number = maxWoId;
 
               createandUpdateWoFn(createWorkOrderData);
               resolve({success: true, data: createWorkOrderData});

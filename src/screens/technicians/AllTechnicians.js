@@ -86,6 +86,7 @@ const AllTechnicians = ({route, navigation}) => {
   }, [getTechniciansList]);
 
   const handleCustomerPress = item => {
+    console.log(item, 'line89898');
     route.params.getTechFromStorage(item);
     navigation.goBack();
   };

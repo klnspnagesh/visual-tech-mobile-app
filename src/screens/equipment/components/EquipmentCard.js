@@ -22,7 +22,7 @@ import {useFontSize} from '../../../components/FontSizeContext';
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 
 const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
-  console.log(route, 'routeroutewerwer');
+  console.log(item, 'routeroutewerwer');
   const {fontSize, iconSize} = useFontSize();
   const newBuildRoute = route?.params?.params?.route
     ? route?.params?.params?.route
@@ -160,7 +160,8 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
                 <Text
                   numberofLines={1}
                   style={EquipmentStyles.EqHeaderText(fontSize)}>
-                  {eqItem?.name?.equipment_type_name}
+                  {/* {eqItem?.name?.equipment_type_name} */}
+                  {eqItem?.equipment_type}
                 </Text>
               </View>
             </TouchableOpacity>
