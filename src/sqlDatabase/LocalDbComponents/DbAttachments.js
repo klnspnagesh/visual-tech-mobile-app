@@ -27,6 +27,7 @@ const insertattachmentlistFn = async (
 ) => {
   try {
     const success = await insertAttachmentIfNeeded(inpObj);
+    console.log(success, 'successsuccess');
     if (success) {
       // The attachment was inserted successfully or already existed
       // Now you can proceed with your logic here
@@ -59,6 +60,12 @@ export const getAttachmentDetails = async (
           selectAttachmentByWoId,
           [work_order_id, notesTagsTypes.work_order_step, work_order_step_id],
           async (txsel, results) => {
+            console.log(
+              work_order_id,
+              work_order_step_id,
+              'jashfkjsdhf',
+              results,
+            );
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
                 const content_type_compressed = await ReadFilesFromLocalStorage(

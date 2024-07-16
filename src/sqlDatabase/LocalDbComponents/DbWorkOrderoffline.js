@@ -621,7 +621,7 @@ const customerContactDetail = contactId => {
 export async function fetchDetails(techcode, workorder, customer) {
   try {
     const woDetails = await fetchWorkOrders(workorder);
-    console.log(woDetails, 'line6245');
+    console.log(woDetails, 'afhsadjfhjsadf');
     const customers = await fetchCustomerDetails(customer);
 
     const tags = await fetchTagDetails(workorder);

@@ -365,11 +365,11 @@ const WorkOrderDetails = ({route, navigation}) => {
     );
 
     setWoData(res);
-    console.log(res, 'line3666');
     const flag = await findByRecordeRcentViewExists(10, sono, 20, sono);
+    console.log(res, 'line3666');
     setIsInMemoryBoard(flag);
     setLoading(false);
-  }, []);
+  }, [custNo, sono]);
   const handlerLongClick = tag => {
     setDeleteTagModalVisible(true);
     SetDeleteTag(tag);

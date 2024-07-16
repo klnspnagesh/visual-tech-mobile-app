@@ -20,6 +20,7 @@ import {
   MEDIA,
   WORK_FLOW,
   APPLICATIONSLASH,
+  DEV_NINEPACK_URL_SHARE,
 } from '../../../utils/constants';
 import CustomText from '../../../components/atoms/CustomText';
 import Colors from '../../../utils/Colors';
@@ -46,9 +47,12 @@ import UserMainFill from '../../../assets/Images/Userimg.png';
 import {EventRegister} from 'react-native-event-listeners';
 import {findByRecordeRcentViewExists} from '../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
+import SharingOptionsModal from './modals/SharingOptionsModal';
+import {getUserFromStorageAsync} from '../../../services/LocalStorage';
+import CryptoJS from 'crypto-js';
 
 const WoList = ({item, params, navigation}) => {
-  console.log(item, 'wollll');
+  console.log(item, 'ajflsdkjf');
   const {fontSize, iconSize} = useFontSize();
   const CustNo = item?.Customer?.id;
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
@@ -77,7 +81,8 @@ const WoList = ({item, params, navigation}) => {
   const [setinternetconnection] = React.useState('');
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
   const [selectedItem, setSelectedItem] = React.useState(null);
-
+  const [sharingModal, setSharingModal] = React.useState(false);
+  const [shareURL, setShareURL] = React.useState('');
   // const isInMemoryBoardExist = async wId => {
   //   let flag = await findByRecordeRcentViewExists(10, wId, 20);
   //   return flag;
@@ -222,6 +227,24 @@ const WoList = ({item, params, navigation}) => {
     checkMemoryBoard();
   }, [item?.id]);
 
+  const shareOptionModalFun = async item => {
+    const User = await getUserFromStorageAsync('EmpID');
+    const Password = await getUserFromStorageAsync('pswd');
+    const Company = await getUserFromStorageAsync('companyId');
+    const secretKeyforPin = '1234';
+    const encryptedPin = CryptoJS.AES.encrypt(
+      Password,
+      secretKeyforPin,
+    ).toString();
+
+    const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
+    console.log(item, 'jdhfijsdhf', User, encodedPass, Company);
+    const Url =
+      DEV_NINEPACK_URL_SHARE +
+      `#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/${Company}`;
+    setShareURL(Url);
+    setSharingModal(!sharingModal);
+  };
   return (
     <View style={Workorderstyles.listPageMainView}>
       <TouchableHighlight
@@ -384,7 +407,7 @@ const WoList = ({item, params, navigation}) => {
                     />
                   </TouchableOpacity>
                 )}
-                <TouchableOpacity onPress={() => shareFun(item)}>
+                <TouchableOpacity onPress={() => shareOptionModalFun(item)}>
                   <Image
                     source={ShareImage}
                     style={Workorderstyles.shareIconFigma(iconSize)}
@@ -533,7 +556,9 @@ const WoList = ({item, params, navigation}) => {
                         to: TOP_TABS_NAVIGATION,
                         params: {
                           sono: item?.id,
-                          interfacenumber: item?.interfacenumber,
+                          interfacenumber: item?.interfacenumber
+                            ? item?.interfacenumber
+                            : item?.interface_id,
                           custNo: item?.Customer?.id,
                           customerName: item?.Customer?.name,
                           customerDesc: item?.Customer?.description
@@ -721,6 +746,12 @@ const WoList = ({item, params, navigation}) => {
         navigation={navigation}
         tagfullname={TagFullName}
         workordernum={Wonum}
+      />
+      <SharingOptionsModal
+        visible={sharingModal}
+        close={() => setSharingModal(false)}
+        url={shareURL}
+        item={item}
       />
       {MemoryBoardPreview && (
         <MemoryBoardModalPreview

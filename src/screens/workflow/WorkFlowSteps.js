@@ -527,6 +527,14 @@ const WorkFlowSteps = ({
     localinpObj,
     companyId,
   ) => {
+    console.log(
+      'handleimgChange',
+      img,
+      inpObj,
+      selectedStep,
+      localinpObj,
+      companyId,
+    );
     const newObj = {
       ...inpObj,
       created_by: localinpObj?.technician,
