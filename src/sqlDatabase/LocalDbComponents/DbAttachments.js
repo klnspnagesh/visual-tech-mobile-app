@@ -25,9 +25,10 @@ const insertattachmentlistFn = async (
   original_path_url,
   conpanyId,
 ) => {
+  console.log(inpObj, 'successsuccess');
+
   try {
     const success = await insertAttachmentIfNeeded(inpObj);
-    console.log(success, 'successsuccess');
     if (success) {
       // The attachment was inserted successfully or already existed
       // Now you can proceed with your logic here
@@ -90,6 +91,7 @@ export const getAttachmentDetails = async (
                 }
               }
             }
+            console.log(attachmentArray, 'jajsdfdasfnjd');
             resolve(attachmentArray);
           },
           error => {

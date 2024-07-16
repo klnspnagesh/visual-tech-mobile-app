@@ -230,8 +230,9 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const maxDate = today;
 
   const getTypeName = (id, resType) => {
+    console.log(JSON.parse(resType[0]?.browse_data), 'sjdkjsdhf', id);
     const typeObj = JSON.parse(resType[0]?.browse_data).find(
-      item => item?.id === id,
+      item => item?.id === Number(id),
     );
     setWorkOrderTypeObj(typeObj);
     return typeObj?.id;
@@ -352,10 +353,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                       ? ''
                       : workOrderDetails.reason,
                   work_order_additional_fields: updatedFields,
-                  selectedDate: moment(workOrderDetails.modified_date).format(
+                  selectedDate: moment(workOrderDetails?.created_date).format(
                     'YYYY-MM-DD',
                   ),
-                  selectedTime: moment(workOrderDetails.modified_date).format(
+                  selectedTime: moment(workOrderDetails.created_date).format(
                     'hh:mm A',
                   ),
                   contact_id:
@@ -386,6 +387,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
   const getWorkorderType = async () => {
     const res = await getWoTypeAync();
+    console.log(res, 'afjdfjshdgjf');
     setgetWoType(JSON.parse(res[0].browse_data));
   };
 

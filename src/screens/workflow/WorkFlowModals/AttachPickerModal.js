@@ -216,7 +216,13 @@ const AttachPickerModal = ({
         }
       } else {
         mediapicker === 'true' && handleMediaImg(inpObj);
-        handleimg(img, inpObj, selectedStep, localinpObj, companyId);
+        handleimg(
+          img,
+          {...inpObj, ...img},
+          selectedStep,
+          localinpObj,
+          companyId,
+        );
         setLoading(false);
         handleAttachPickerModal();
         closeModal();
