@@ -203,6 +203,7 @@ export const updateNoteByIdsInLocal = async (
 };
 
 export const addNoteByIdsInLocal = async res => {
+  console.log(res, 'jhfasdjfh');
   return new Promise(async (resolve, reject) => {
     try {
       db.transaction(async txnotes => {
@@ -214,8 +215,10 @@ export const addNoteByIdsInLocal = async res => {
             '',
             res?.content,
             res?.title,
-            res?.reference_type,
-            res?.reference_id,
+            res?.reference_type
+              ? res?.reference_type
+              : notesTagsTypes.work_flow,
+            res?.reference_id ? res?.reference_id : res?.workorder_step_id,
             res?.date_created,
             '',
             '',
