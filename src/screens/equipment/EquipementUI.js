@@ -126,7 +126,7 @@ const EquipementUI = ({
         customer_id: custNo !== undefined ? custNo : equipObject?.customer_id,
         equipment_type: equipType?.equipment_type_id || 0,
         location: equipLoc,
-        manufacturer_id: manufactureID?.manufacturer_id || 0,
+        manufacturer_code: manufactureID?.manufacturer_code || 0,
         model_number: equipModel,
         note: equipNote,
         sequence_id: 0,
@@ -150,7 +150,7 @@ const EquipementUI = ({
     equipObject?.equipment_id,
     equipSeqNo,
     equipType?.equipment_type_id,
-    manufactureID?.manufacturer_id,
+    manufactureID?.manufacturer_code,
     parametersFun,
     paramsObj,
   ]);

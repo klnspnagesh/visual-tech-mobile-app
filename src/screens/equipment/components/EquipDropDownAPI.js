@@ -83,6 +83,7 @@ export const selectAllManufactureTypes = () => {
             manufactureTypes.push(results.rows.item(i));
           }
           await manufactureAssignArr(manufactureTypes);
+          console.log(manufactureTypes, 'manufactureTypesmanufactureTypes');
           resolve(manufactureTypes);
         },
         error => {

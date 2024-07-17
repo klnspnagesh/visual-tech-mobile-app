@@ -8892,6 +8892,11 @@ react-native-simple-radio-button@^2.7.4:
   resolved "https://registry.npmjs.org/react-native-simple-radio-button/-/react-native-simple-radio-button-2.7.4.tgz"
   integrity sha512-QOZNmJUn0ViBGU+at7wAG/uGzd5PfXi0kMHr9lfTCLXknW/f9f2fOVjxjdHvOCdf/zA/eMJBjGjtusSDzQf1+w==
 
+react-native-simple-toast@^3.3.1:
+  version "3.3.1"
+  resolved "https://registry.npmjs.org/react-native-simple-toast/-/react-native-simple-toast-3.3.1.tgz"
+  integrity sha512-5SbAvZpzjSHNkMGbO1cr/7kg/oHZEVZbgeqC+6FtYTtvBbkRMbEaUIfiD1rvghbxZrJB783Y/mHRDUab2ogTqA==
+
 react-native-sound-player@^0.14.3:
   version "0.14.3"
   resolved "https://registry.npmjs.org/react-native-sound-player/-/react-native-sound-player-0.14.3.tgz"
@@ -8995,7 +9000,7 @@ react-native-webview@^13.2.2:
     escape-string-regexp "2.0.0"
     invariant "2.2.4"
 
-react-native@*, "react-native@^0.0.0-0 || 0.60 - 0.72 || 1000.0.0", "react-native@>= 0.60.2", "react-native@>= 0.62", react-native@>=0.11, react-native@>=0.14.0, react-native@>=0.33, react-native@>=0.40.0, react-native@>=0.47, react-native@>=0.57.0, react-native@>=0.58.4, react-native@>=0.59, react-native@>=0.60.0, "react-native@>=0.60.0-rc.0 <1.0.x", react-native@>=0.61.5, react-native@>=0.63.3, react-native@>=0.63.4, react-native@>=0.65.0, react-native@0.71.7:
+react-native@*, "react-native@^0.0.0-0 || 0.60 - 0.72 || 1000.0.0", "react-native@>= 0.60.2", "react-native@>= 0.62", react-native@>=0.11, react-native@>=0.14.0, react-native@>=0.33, react-native@>=0.40.0, react-native@>=0.47, react-native@>=0.57.0, react-native@>=0.58.4, react-native@>=0.59, react-native@>=0.60.0, "react-native@>=0.60.0-rc.0 <1.0.x", react-native@>=0.61.5, react-native@>=0.63.3, react-native@>=0.63.4, react-native@>=0.65.0, react-native@>=0.71.0, react-native@0.71.7:
   version "0.71.7"
   resolved "https://registry.npmjs.org/react-native/-/react-native-0.71.7.tgz"
   integrity sha512-Id6iRLS581fJMFGbBl1jP5uSmjExtGOvw5Gvh7694zISXjsRAsFMmU+izs0pyCLqDBoHK7y4BT7WGPGw693nYw==

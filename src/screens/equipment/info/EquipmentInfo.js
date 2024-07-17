@@ -73,7 +73,7 @@ const EquipmentInfo = ({route, navigation}) => {
       : route?.params?.equipObj,
   );
   const equiObject = CommonEquipObj(data);
-  console.log(equiObject, 'line7897');
+  console.log(data, 'line7897');
   const funExpand = item => {
     switch (item) {
       case 'Info':
@@ -179,7 +179,7 @@ const EquipmentInfo = ({route, navigation}) => {
         (_, error) => {},
       );
     });
-  }, []);
+  }, [equipmentObject, route.params.equipmentId, route.params.sono]);
 
   // const pushToEquiObject = () => {
   //   // Assuming you have memoryNoteEquipmentData available
@@ -282,7 +282,7 @@ const EquipmentInfo = ({route, navigation}) => {
     };
 
     checkMemoryBoard();
-  }, [route?.params?.equipmentId]);
+  }, [route?.params?.equipmentId, sono]);
 
   const handlerLongClick = tag => {
     setDeleteTagModalVisible(true);

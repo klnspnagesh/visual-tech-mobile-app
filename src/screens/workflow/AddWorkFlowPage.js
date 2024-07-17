@@ -206,23 +206,24 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   };
 
   const DeleteWorkFlows = React.useCallback(async () => {
-    const response = await deleteWorkFlowAsync(
-      delworkflowId,
-      delworkordWrkflowId,
-      sono,
-    );
-    if (response.success) {
-      const res = await deleteWorkorderWorkflows(delworkordWrkflowId);
-      if (res) {
-        Alert.alert(Strings.DELETESUCCESS);
-        // const deletedWFArr = workflows.filter(
-        //   item => item.work_order_workflow_id !== delworkordWrkflowId,
-        // );
-        // setworkflows(deletedWFArr);
-        SetDeleteWorkFlowModalVisible(false);
-      }
+    if (internetConnection) {
+      const response = await deleteWorkFlowAsync(
+        delworkflowId,
+        delworkordWrkflowId,
+        sono,
+      );
     }
-  }, [delworkflowId, delworkordWrkflowId, sono]);
+    const res = await deleteWorkorderWorkflowsData(delworkordWrkflowId);
+    console.log(res, 'kajdfkjsdlkfj');
+    if (res) {
+      Alert.alert(Strings.DELETESUCCESS);
+      // const deletedWFArr = workflows.filter(
+      //   item => item.work_order_workflow_id !== delworkordWrkflowId,
+      // );
+      // setworkflows(deletedWFArr);
+      SetDeleteWorkFlowModalVisible(false);
+    }
+  }, [delworkflowId, delworkordWrkflowId, internetConnection, sono]);
 
   const getSpecificWorkFlows = React.useCallback(async () => {
     setIndicatorLoad(true);
@@ -525,30 +526,29 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         if (!workflow_id || !work_order_workflow_id) {
           return;
         }
-
-        const response = await deleteWorkFlowAsync(
-          workflow_id,
-          work_order_workflow_id,
-          sono,
-        );
-
-        if (response?.success) {
-          deleteAttachmentsBasedOnWorkOrderWorkflowId(
+        if (internetConnection) {
+          const response = await deleteWorkFlowAsync(
+            workflow_id,
             work_order_workflow_id,
-            notesTagsTypes.work_order_step,
+            sono,
           );
-          deleteNotesBasedOnWorkOrderWorkflowId(
-            work_order_workflow_id,
-            notesTagsTypes.work_order_step,
-          );
-          deleteWorkOrderStepsBasedOnWorkOrderWorkflowId(
-            work_order_workflow_id,
-          );
-          deleteWorkorderWorkflowBasedOnId(work_order_workflow_id);
         }
-      } catch (error) {}
+
+        deleteAttachmentsBasedOnWorkOrderWorkflowId(
+          work_order_workflow_id,
+          notesTagsTypes.work_order_step,
+        );
+        deleteNotesBasedOnWorkOrderWorkflowId(
+          work_order_workflow_id,
+          notesTagsTypes.work_order_step,
+        );
+        deleteWorkOrderStepsBasedOnWorkOrderWorkflowId(work_order_workflow_id);
+        deleteWorkorderWorkflowBasedOnId(work_order_workflow_id);
+      } catch (error) {
+        console.log(error, 'djafkjsdkfj');
+      }
     },
-    [sono],
+    [internetConnection, sono],
   );
 
   const handleButtonClick = async () => {

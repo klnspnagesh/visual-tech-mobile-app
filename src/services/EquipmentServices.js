@@ -95,8 +95,8 @@ export const addEquipmentFun = async (
               equipment_type:
                 res?.data?.equipment_type || inpObj.equipment_type,
               location: res?.data?.location || inpObj.location,
-              manufacturer_id:
-                res?.data?.manufacturer_id || inpObj.manufacturer_id,
+              manufacturer_code:
+                res?.data?.manufacturer_code || inpObj.manufacturer_code,
               model_number: res?.data?.model_number || inpObj.model_number,
               note: inpObj.note,
               sequence_id: res?.data?.sequence_id || inpObj.sequence_id,
@@ -108,7 +108,7 @@ export const addEquipmentFun = async (
               unit_reference:
                 res?.data?.unit_reference || inpObj.unit_reference,
               equip_name: getEquipType(inpObj?.equipment_type)?.equipment_code,
-              manufacture: getManufType(inpObj?.manufacturer_id)
+              manufacture: getManufType(inpObj?.manufacturer_code)
                 ?.manufacturer_code,
               equipmentAdditionalField: inpObj?.equipmentAdditionalField,
             };

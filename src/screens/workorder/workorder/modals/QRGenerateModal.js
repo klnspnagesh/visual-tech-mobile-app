@@ -18,6 +18,7 @@ import RNFS from 'react-native-fs';
 import Colors from '../../../../utils/Colors';
 import {WINDOWWIDTH} from '../../../../utils/constants';
 import RNFetchBlob from 'rn-fetch-blob';
+import Toast from 'react-native-simple-toast';
 
 const QRGenerateModal = ({isVisible, requestClose, url, close}) => {
   const qrRef = React.useRef();
@@ -41,7 +42,14 @@ const QRGenerateModal = ({isVisible, requestClose, url, close}) => {
         RNFetchBlob.fs
           .scanFile([{path: path, mime: 'image/png'}])
           .then(() => {
-            console.log('File scanned successfully');
+            Toast.showWithGravity(
+              'File downloaded successfully.',
+              Toast.LONG,
+              Toast.TOP,
+            );
+            console.log('File downloaded successfully');
+            requestClose();
+            close();
           })
           .catch(err => {
             console.error('File scan error:', err);
@@ -49,6 +57,8 @@ const QRGenerateModal = ({isVisible, requestClose, url, close}) => {
       }
     } catch (error) {
       console.error('Error downloading QR code:', error);
+      Toast.showWithGravity('Download falied.', Toast.LONG, Toast.TOP);
+      requestClose();
     }
   };
 
