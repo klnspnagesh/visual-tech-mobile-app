@@ -331,6 +331,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   };
 
   const getMaxWoworkflowId = async () => {
+    let maxWoId = 0;
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
@@ -338,8 +339,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           [],
           (_tx, result) => {
             if (result.rows.length > 0) {
-              const maxWoId = result.rows.item(0).maxId + 1;
-              console.log(maxWoId, 'line878709');
+              maxWoId = result.rows.item(0).maxId + 1;
               resolve(maxWoId);
             } else {
               resolve(1); // If the table is empty, start with ID 1
@@ -396,7 +396,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               }
             } catch (error) {}
           } else {
-            workorder_workflow_id = getMaxWoworkflowId();
+            workorder_workflow_id = await getMaxWoworkflowId();
           }
           const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
           promises.push(

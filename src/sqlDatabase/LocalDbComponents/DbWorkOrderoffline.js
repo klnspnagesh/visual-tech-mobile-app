@@ -139,7 +139,6 @@ function fetchTechnicians(techId) {
             for (let i = 0; i < res.rows.length; i++) {
               techs.push(res.rows.item(i));
             }
-
             resolve(techs);
           },
           (_, error) => {

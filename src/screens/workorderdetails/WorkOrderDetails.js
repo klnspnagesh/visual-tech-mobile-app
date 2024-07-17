@@ -907,6 +907,7 @@ const WorkOrderDetails = ({route, navigation}) => {
               <View style={WoDetailsStyles.descriptionView}>
                 <Text style={WoDetailsStyles.descView(fontSize)}>Techs :</Text>
               </View>
+
               {woDetails !== undefined &&
                 woDetails?.Technician?.map((item, index) => (
                   <View style={WoDetailsStyles.techsView}>

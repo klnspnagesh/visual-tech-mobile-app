@@ -142,6 +142,7 @@ const ColorModal = ({
           if (res?.success) {
             await handleSuccessCase(res);
           } else {
+            await handleSuccessCase(Input);
           }
         }
       } catch (err) {}

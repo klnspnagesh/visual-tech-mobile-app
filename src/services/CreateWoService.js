@@ -29,11 +29,18 @@ export const createWorkOrderasync = async createWorkOrderData => {
             'SELECT MAX(work_order_id) AS maxId FROM work_order',
             [],
             async (_tx, result) => {
-              maxWoId = result.rows.item(0).maxId + 1;
-              createWorkOrderData.work_order_id = maxWoId;
-              // createWorkOrderData.interface_id = maxWoId;
-              createWorkOrderData.interface_number = maxWoId;
-
+              if (
+                createWorkOrderData.work_order_id.length === 0 ||
+                createWorkOrderData.work_order_id === undefined
+              ) {
+                maxWoId = result.rows.item(0).maxId + 1;
+                createWorkOrderData.work_order_id = maxWoId;
+                // createWorkOrderData.interface_id = maxWoId;
+                createWorkOrderData.interface_number = maxWoId;
+              } else {
+                createWorkOrderData.interface_number =
+                  createWorkOrderData.work_order_id;
+              }
               createandUpdateWoFn(createWorkOrderData);
               resolve({success: true, data: createWorkOrderData});
             },
