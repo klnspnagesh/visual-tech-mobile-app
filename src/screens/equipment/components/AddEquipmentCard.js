@@ -11,6 +11,7 @@ import {
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
+import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 
 const AddEquipmentCard = ({item, handleEqipCard}) => {
   const eqItem = CommonEquipObj(item);
@@ -22,7 +23,21 @@ const AddEquipmentCard = ({item, handleEqipCard}) => {
       <Text style={styles.equipName(fontSize)}>
         {eqItem?.name?.equipment_type_name}
       </Text>
-      <View style={styles.secondLine}>
+      <View
+        style={{
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          paddingHorizontal: 5,
+        }}>
+        <View style={{width: (WINDOWWIDTH * 47) / 100}}>
+          <Text numberOfLines={1}>Model: {eqItem?.model_number}</Text>
+        </View>
+        <View style={{width: (WINDOWWIDTH * 47) / 100, flexDirection: 'row'}}>
+          <Text> Serial No: </Text>
+          <Text style={{color: ''}}>{eqItem?.serial_number}</Text>
+        </View>
+      </View>
+      {/* <View style={styles.secondLine}>
         <Text style={styles.modalNoKey(fontSize)}>
           Model:
           <Text style={styles.modalNoValue(fontSize)}>
@@ -35,7 +50,7 @@ const AddEquipmentCard = ({item, handleEqipCard}) => {
             {eqItem?.serial_number}
           </Text>
         </Text>
-      </View>
+      </View> */}
     </TouchableOpacity>
   );
 };
@@ -57,7 +72,9 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: 'center',
     justifyContent: JustifyContentProps.FLEXSTART,
-    paddingLeft: 40,
+    paddingLeft: 4,
+    backgroundColor: 'red',
+    width: (WINDOWWIDTH * 50) / 100,
   },
   equipName: fontSize => ({
     color: Colors.black3,
@@ -77,12 +94,15 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     letterSpacing: 0.18,
+    width: 30,
   }),
   serialKey: fontSize => ({
     color: Colors.black3,
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     letterSpacing: 0.18,
-    marginLeft: 20,
+    backgroundColor: 'green',
+    width: (WINDOWWIDTH * 50) / 100,
+    // marginLeft: 20,
   }),
 });
