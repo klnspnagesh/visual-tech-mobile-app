@@ -167,14 +167,14 @@ const Library = ({route, navigation}) => {
     const EWDateL = await getUserFromStorageAsync(Strings.EWWWDATE);
     const LSDateL = await getUserFromStorageAsync(Strings.LASTDATE);
     let attachmentList = await getWorkOrderAttachments(route.params.sono);
-    const response = await workorderListAsync(
-      user,
-      LSDateL ? LSDateL : moment().format(FilterDate),
-      EWDateL ? EWDateL : moment().format(FilterDate),
-    );
-    let attachments = response?.WorkOrderList?.find(
-      order => order?.id === route?.params?.sono,
-    )?.attachments;
+    // const response = await workorderListAsync(
+    //   user,
+    //   LSDateL ? LSDateL : moment().format(FilterDate),
+    //   EWDateL ? EWDateL : moment().format(FilterDate),
+    // );
+    // let attachments = response?.WorkOrderList?.find(
+    //   order => order?.id === route?.params?.sono,
+    // )?.attachments;
     /* above attachments variable is required when api is enabled */
 
     let galleryAttach = attachmentList?.filter(

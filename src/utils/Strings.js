@@ -37,6 +37,7 @@ export default {
   PLEASEENTERVALIDCREDENTIALS: 'Please Enter Valid Credentials',
   COMPANYID: 'Company ID',
   COMPANYID2: 'companyId',
+  MIDDLEWARETOKEN2: 'MiddlewareToken',
   VIEWLIMIT: 'viewLimit',
   //keep techdate
   LOGIN_TIME_STAMP: 'LOGIN_TIME_STAMP',

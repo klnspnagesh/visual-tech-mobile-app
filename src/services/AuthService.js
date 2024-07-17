@@ -82,62 +82,53 @@ export const loginAsync = async (username, password, companyId) => {
   } catch (error) {}
 };
 
-//MIDDLEWARELOGIN
-// export const loginMiddlewareAsync = async (username, password, companyId) => {
-// const inpObj = {
-//   TechCode: '0128',
-//   TechDate: '01/05/2023',
-//   CallingType: 'TechCall',
-//   WorkOrderNo: '',
-//   SponsorId: 1,
-// };
+export const middlewareloginAsync = async (clientCode, integrationCode) => {
+  console.log(clientCode, integrationCode, 'line878login');
+  try {
+    const response = await fetch(
+      'https://vt-script-middleware.azurewebsites.net/api/Login',
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          ClientCode: clientCode,
+          IntegrationCode: integrationCode,
+        }),
+      },
+      // {
+      //   method: 'POST',
+      //   headers: {
+      //     'Content-Type': 'application/json',
+      //     accept: 'text/plain',
+      //     // Add additional headers if needed
+      //   },
+      //   body: JSON.stringify({
+      //     ClientCode: clientCode,
+      //     IntegrationCode: integrationCode,
+      //   }),
+      // },
+    );
 
-//   console.log(username, password, companyId, 'inputdatalogin');
-//   const network = await InternetConnectionCheck();
-//   try {
-//     if (network) {
-//       const res = await RNFetchBlob.config({
-//         trusty: true,
-//       })
-//         .fetch(
-//           APIMETHODS.POST,
-//           DEV_NINEPACK_URL +
-//             `/auth/${username}/${password}/company/${companyId}?sponsor_id=12&ip_address=12&os=12&device=12&app_type=virtual tech mobile`,
-//           {
-//             'Content-Type': CONTENT_TYPE,
-//             Accept: ACCEPT,
-//           },
-//         )
+    if (!response.ok) {
+      throw new Error('Login failed');
+    }
 
-// body: JSON.stringify(inpObj),
-//         .then(resp => resp.json())
-//         .then(async resJson => {
-//           if (resJson.success) {
-//             await saveUserInLocalStorageAsync(
-//               resJson.data.technician_name,
-//               EMP_NAME,
-//             );
-//             await saveUserInLocalStorageAsync(resJson?.data.token, TOKEN);
-//             await saveUserInLocalStorageAsync(
-//               resJson?.data?.contact_number,
-//               'PHONENBR',
-//             );
-//             await saveUserInLocalStorageAsync(resJson?.data?.email, 'EMAIL');
-//           }
-//           console.log(resJson, 'loginsuccess');
-//           return resJson;
-//         })
-//         .catch(err => {
-//           return err;
-//         });
+    const resJson = await response.json();
+    console.log(resJson, 'linemiddleware7');
+    // if (resJson.success) {
+    //   // Example of saving data to local storage if login is successful
+    //   await saveUserInLocalStorageAsync(resJson.data.token, MIDDLEWARETOKEN);
+    // }
 
-//       return res;
-//     } else {
-//       const success = await findByUserName(username, password);
-//       return success;
-//     }
-//   } catch (error) {}
-// };
+    return resJson;
+  } catch (error) {
+    console.error('Error during login:', error);
+    throw error;
+  }
+};
 
 export const loginUserDataAsync = async () => {
   try {
@@ -222,22 +213,84 @@ async function findByUserName(userName, password) {
   }
 }
 
-export const workorderListAsync = async () => {
-  const date = new Date();
-  const token =
-    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJDTGllbnRDb2RlIjoiQU5EMTAwMCIsIkludGVncmF0aW9uQ29kZSI6IkFORCIsImV4cCI6MTcyMTIyMjM4OSwiaXNzIjoiOXBhY2siLCJhdWQiOiI5cGFjayJ9.iYg7VSPLftEqPc-0FGuj3IY8yi69iELuYvQ0GBioz3E';
+// export const mmidlewareloginAsync = async () => {
+//   try {
+//     // Replace with your actual login logic
+//     const username = await getUserFromStorageAsync(Strings.USERNAME);
+//     const password = await getUserFromStorageAsync(Strings.PASSWORD);
 
+//     const response = await fetch('https://your-authentication-endpoint', {
+//       method: 'POST',
+//       headers: {
+//         'Content-Type': 'application/json',
+//       },
+//       body: JSON.stringify({ username, password }),
+//     });
+
+//     if (!response.ok) {
+//       throw new Error('Login failed');
+//     }
+
+//     const data = await response.json();
+//     return data.token; // Assuming your token is returned in the response
+//   } catch (error) {
+//     console.error('Login error:', error);
+//     throw error;
+//   }
+// };
+
+const getDateRelativeToToday = viewLimitStatus => {
+  switch (viewLimitStatus) {
+    case 1:
+      return 'Today';
+    case 2:
+      return 'Today and Tomorrow'; // Format as YYYY-MM-DD
+    case 3:
+      return 'Today and Future';
+    case 4:
+      return 'Today and Next Call';
+    case 5:
+      return 'Today and Next Two Upcoming Calls';
+    case 6:
+      return 'Today and Next Three Upcoming Calls';
+    default:
+      return 'Today'; // Default to Today if unexpected value
+  }
+};
+
+export const workorderListAsync = async () => {
   const ViewLimitStatus = await getUserFromStorageAsync(Strings.VIEWLIMIT);
   const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
   const Sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
   const CompanyID = await getUserFromStorageAsync(Strings.COMPANYID2);
+  const Middleware_Token = await getUserFromStorageAsync(
+    Strings.MIDDLEWARETOKEN2,
+  );
+  console.log(Middleware_Token, 'line245');
 
   // const ViewLimitStatus = await getUserFromStorageAsync(Strings.VIEWLIMIT);
   console.log(Tech_Id, ViewLimitStatus, CompanyID, Sponsor, 'line175');
+  //call login here
+
+  const clientCode = 'AND100'; // Static client code
+  const integrationCode = 'AND';
+
+  let middlewaretoken = await middlewareloginAsync(clientCode, integrationCode);
+  console.log(middlewaretoken, 'line787878787'); // Call login function to get token
+  const date = new Date();
+
+  const TechncianDate = getDateRelativeToToday(ViewLimitStatus);
+
+  // "Today and Future  1",
+  // "Today 2 ",
+  // "Today and Tomorrow",
+  // "Current and Next Call",
+  // "Current and Next Two Upcoming Calls",
+  // "Current and Next Three Upcoming Calls",
 
   const inpObj = {
     TechCode: Tech_Id,
-    TechDate: 'Today',
+    TechDate: TechncianDate,
     CallingType: 'TechCall',
     WorkOrderNo: '',
     SponsorId: Sponsor,
@@ -246,7 +299,7 @@ export const workorderListAsync = async () => {
   console.log(inpObj, 'line25666');
   try {
     // const token = await getUserFromStorageAsync(TOKEN);
-    console.log(token, 'token');
+
     const response = await fetch(
       'https://vt-script-middleware.azurewebsites.net/api/CommonData/GetCommonData', // Replace with your API endpoint
       {
@@ -254,7 +307,7 @@ export const workorderListAsync = async () => {
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${middlewaretoken}`,
         },
 
         body: JSON.stringify(inpObj), // Convert input object to JSON string
