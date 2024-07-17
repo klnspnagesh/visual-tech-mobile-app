@@ -339,6 +339,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           (_tx, result) => {
             if (result.rows.length > 0) {
               const maxWoId = result.rows.item(0).maxId + 1;
+              console.log(maxWoId, 'line878709');
               resolve(maxWoId);
             } else {
               resolve(1); // If the table is empty, start with ID 1

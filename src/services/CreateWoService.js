@@ -313,14 +313,14 @@ export const getContactList = async cusID => {
 
     return new Promise(async (resolve, reject) => {
       const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
-
+      console.log(sponsor_id, 'linecontact');
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM contact where sponsor_id = ?',
           [sponsor_id],
           (_, {rows}) => {
             const data = rows.raw();
-
+            console.log(data, 'line90898');
             resolve(data);
           },
           (_, error) => {

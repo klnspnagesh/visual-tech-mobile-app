@@ -88,9 +88,7 @@ const EquipementUI = ({
     setDatePickerVisibilityEW(true);
   };
   const handleDropdownChange = value => {
-    const higlitField = highlightedFields.filter(
-      it => it !== equipementUI_keys.Equipment_Type,
-    );
+    const higlitField = highlightedFields.filter(it => it !== equipment_code);
     setHighlightedFields(higlitField);
     setEquipType(value);
   };
@@ -124,7 +122,7 @@ const EquipementUI = ({
       const inpObj = {
         equipment_id: equipObject?.equipment_id || 0,
         customer_id: custNo !== undefined ? custNo : equipObject?.customer_id,
-        equipment_type: equipType?.equipment_type_id || 0,
+        equipment_type: equipType?.equipment_code || 0,
         location: equipLoc,
         manufacturer_code: manufactureID?.manufacturer_code || 0,
         model_number: equipModel,
@@ -137,7 +135,7 @@ const EquipementUI = ({
         unit_reference: '1',
         equipmentAdditionalField: addtionalFields,
       };
-
+      console.log(inpObj, 'line17878787574');
       parametersFun(inpObj);
     }
   }, [

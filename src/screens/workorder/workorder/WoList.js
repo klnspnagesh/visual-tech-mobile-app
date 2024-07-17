@@ -5,6 +5,7 @@ import {
   Image,
   TouchableHighlight,
   Text,
+  Alert,
 } from 'react-native';
 import React from 'react';
 import Icon from 'react-native-vector-icons/Ionicons';

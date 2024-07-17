@@ -161,3 +161,35 @@ export const customerEditFunAsync = async (customerData, addtionalFields) => {
     return {success: true, data: updateCustomerInLDB};
   } catch (error) {}
 };
+
+export const getContactId = async () => {
+  try {
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+    if (!isConnected) {
+      return new Promise((resolve, reject) => {
+        let maxContactId = 0;
+
+        // Fetch max contact_id from SQLite database
+        db.transaction(tx => {
+          tx.executeSql(
+            'SELECT MAX(contact_id) AS maxId FROM contact',
+            [],
+            (_tx, result) => {
+              maxContactId = result.rows.item(0).maxId || 0;
+              const newContactId = maxContactId + 1;
+
+              resolve({data: newContactId});
+            },
+            error => {
+              reject(error); // Reject if there's an error in the SQL execution
+            },
+          );
+        });
+      });
+    } else {
+      throw new Error('No network connection');
+    }
+  } catch (error) {
+    throw error;
+  }
+};

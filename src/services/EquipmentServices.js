@@ -68,7 +68,7 @@ export const addEquipmentFun = async (
 
     // return res;
     const getEquipType = key => {
-      return equipement_type.find(item => item.equipment_type_id === key);
+      return equipement_type.find(item => item.equipment_code === key);
     };
 
     const getManufType = key => {
@@ -112,6 +112,7 @@ export const addEquipmentFun = async (
                 ?.manufacturer_code,
               equipmentAdditionalField: inpObj?.equipmentAdditionalField,
             };
+            console.log(offlineinpObj, 'line11555');
             if (inpObj?.equipment_id === 0) {
               const resp = await insertEquipment(
                 offlineinpObj,
@@ -128,7 +129,7 @@ export const addEquipmentFun = async (
                 workorder,
                 workOrderWorkflowid,
               );
-
+              console.log(resp, 'linieiu');
               resolve(resp);
             }
             // Resolve with the result

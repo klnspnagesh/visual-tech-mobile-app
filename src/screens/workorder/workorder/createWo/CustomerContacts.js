@@ -96,6 +96,7 @@ const CustomerContacts = ({route, navigation}) => {
   }, [getCustomerContactsList, createContactModal]);
 
   const setNewContact = item => {
+    console.log(item, 'line45645item');
     // setLoading(true);
     setcustomerAllContactsList(contactList => [item, ...contactList]);
     // setLoading(false);

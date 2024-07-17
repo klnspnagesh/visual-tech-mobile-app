@@ -89,7 +89,7 @@ const CreateEquipment = ({route, navigation}) => {
           work_order_workflow_id,
           inpObj,
         );
-
+        console.log(inpObj, 'line34test');
         if (resOfAddEquip.success) {
           // route?.params?.screenName !== 'workflows' &&
           //   route?.params?.refreshnewEquipment(resOfAddEquip);
@@ -155,6 +155,7 @@ const CreateEquipment = ({route, navigation}) => {
   );
 
   const parametersFun = React.useCallback(inpObj => {
+    console.log(inpObj, 'line1599999');
     setEquipObj(inpObj);
   }, []);
 

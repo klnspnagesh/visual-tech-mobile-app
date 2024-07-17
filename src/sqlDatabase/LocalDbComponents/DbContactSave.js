@@ -6,6 +6,7 @@ import Strings from '../../utils/Strings';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 
 export const DbContactSave = async (custContact, onlineContact_id, Type) => {
+  console.log(Type, 'line090dbcontact');
   const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
   return new Promise((resolve, reject) => {
     db.transaction(
@@ -14,7 +15,7 @@ export const DbContactSave = async (custContact, onlineContact_id, Type) => {
           tx.executeSql(
             'UPDATE contact SET sponsor_id=?, name=?, address=?, address_2=?, city=?, state=?, zip_code=?, modified_date=?, modified_by=?, telephone=?, email=?, note=?, email_unsubscribe=?, telephone_2=?, active=?, picture=?, customer_id=?, country=? WHERE contact_id=?',
             [
-              custContact?.sponsor_id || sponsor_id,
+              sponsor_id,
               custContact?.name || '',
               custContact?.address || '',
               custContact?.address_2 || '',
@@ -68,6 +69,7 @@ export const DbContactSave = async (custContact, onlineContact_id, Type) => {
               custContact?.country || 0,
             ],
             (_, results) => {
+              console.log(results, 'line8787675');
               resolve(results);
             },
             (_, error) => {
