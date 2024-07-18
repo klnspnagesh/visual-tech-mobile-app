@@ -4,7 +4,11 @@ import {
   getEquipmentTypesAsync,
   getManufactorTypesAsync,
 } from '../screens/equipment/components/EquipDropDownAPI';
-export const DEV_NINEPACK_URL = 'https://dev-api.9packsoftware.com';
+export const DEV_NINEPACK_URL = 'https://vtapi-dev.azurewebsites.net';
+// https://dev-api.9packsoftware.com
+export const DEV_AZUREMIDDLEWARENINEPACK_URL =
+  'https://vt-script-middleware.azurewebsites.net';
+// https://dev-api.9packsoftware.com
 export const DEV_NINEPACK_URL_SHARE = 'https://qa-app.9packsoftware.com';
 export const FIREBASE_PUSH_NOTIFICATION = 'https://fcm.googleapis.com/fcm/send';
 export const DEVICE_DETAILS_LIST = '/maintenance/device/details/fetch';
@@ -14,6 +18,7 @@ export const CONTENT_TYPE = 'application/json';
 export const ACCEPT = 'application/json';
 export const EMP_NAME = 'EmpName';
 export const TOKEN = 'Token';
+export const MIDDLEWARETOKEN = 'MiddlewareToken';
 export const ADD_WORKFLOW_PAGE = 'AddWorkFlowPage';
 export const TOKEN_EXP_TIME = 'Token_EPX,TIME';
 export const COFIRMATION_COMMUNICATION_TYPE =
@@ -548,6 +553,15 @@ export const referenceType = {
   EQUIPMENT: 30,
   WORK_FLOW: 40,
 };
+
+// export const viewLimitType = {
+//   Todayand Future: 1,
+//   Today: 0,
+//   'Today and Tomorrow': 2,
+//   'Current and Next Call': 3,
+//   'Current and Next Two Upcoming Calls': 4,
+//   'Current and Next Three Upcoming Calls': 5,
+// };
 
 export const notesTagsTypes = {
   company: 1,
