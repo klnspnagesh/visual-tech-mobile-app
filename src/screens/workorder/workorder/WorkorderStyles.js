@@ -421,6 +421,7 @@ const Workorderstyles = StyleSheet.create({
     flex: 0,
     flexGrow: 0,
     right: '3.88%',
+    marginTop: 1,
   }),
   location: {
     height: 22,

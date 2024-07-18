@@ -65,7 +65,7 @@ export const addEquipmentFun = async (
         const resJson = await response.json();
         console.log(resJson, 'line64equipmentd');
 
-        return resJson; // Assuming this is returned to handle further processing
+        // return resJson; // Assuming this is returned to handle further processing
       } catch (error) {
         console.error('Error during equipment data POST request:', error);
         throw error; // Rethrow or handle as per your application's error handling strategy
@@ -87,6 +87,7 @@ export const addEquipmentFun = async (
           'SELECT MAX(equipment_id) AS maxId FROM equipment',
           [],
           async (_tx, result) => {
+            console.log(result, 'line9000');
             maxNoteId =
               inpObj?.equipment_id === 0
                 ? result.rows.item(0).maxId + 1
