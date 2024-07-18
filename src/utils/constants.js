@@ -678,5 +678,12 @@ export const transactionType = {
   TYPE_ADD_EQUIPMENT:'Add Equipment',
   TYPE_ADD_NOTES:'Add Notes',
   TYPE_ADD_WORK_ORDER:'Add WORK ORDER',
+  TYPE_EDIT_EQUIPMENT:'Edit Equipment',
+};
+
+export const transactionTypePriority = {
+  Add:1,
+  Edit:2,
+  Delete:3,
 };
 

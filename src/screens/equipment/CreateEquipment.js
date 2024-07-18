@@ -84,20 +84,19 @@ const CreateEquipment = ({route, navigation}) => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const {sono, work_order_workflow_id} = route?.params;
     let inpObj = {...equipObj};
-    // if (route?.params?.type === 'Add') {
-    //   inpObj = {...equipObj, equipment_id: 0,uuid_id:uuid};
-    // } else {
-    //   inpObj = {...equipObj, equipment_id: equipObj?.equipment_id,uuid_id:route?.params?.uuid};
-    // }
-    inpObj = {...equipObj, type:route?.params?.type, equipment_id:( (route?.params?.type === 'Add' && equipObj?.IsConnected) ? 0 : (route?.params?.type === 'Edit' && !equipObj?.IsConnected) ? equipObj?.equipment_id : equipObj?.equipment_id ),uuid_id:uuid};
-    if (route?.params?.type === 'Edit' && (equipObj?.equipment_id === null || equipObj?.equipment_id === '')){
+    inpObj = {...equipObj, type:route?.params?.type, equipment_id:((route?.params?.type === 'Add') ? 0 : equipObj?.equipment_id ),uuid_id:uuid};
+    if (route?.params?.type !== 'Add' && (equipObj?.equipment_id === null || equipObj?.equipment_id === '')){
       console.log('Cannot edit Equipment with invalid Id');
       return;
     }
-    createEquipFun(inpObj, user, sono, work_order_workflow_id);
+
+    if (route?.params?.type === 'Add'){
+      //TODO: change below method name to addEditEquipmentFun
+      createEquipFun(inpObj, user, sono, work_order_workflow_id);
+    } else {
+      // TODO:implement method for delete
+    }
   };
-
-
 
   const createEquipFun = React.useCallback(
     async (inpObj, user, sono, work_order_workflow_id) => {
@@ -107,13 +106,13 @@ const CreateEquipment = ({route, navigation}) => {
         return;
       }
 
-        const resOfAddEquip = await addEquipmentFun(
+      const resOfAddEquip = await addEquipmentFun(
           user,
           sono,
           work_order_workflow_id,
           inpObj,
         );
-        if (resOfAddEquip.success) {
+      if (resOfAddEquip.success) {
           const item = resOfAddEquip?.data;
           navigation.navigate(Strings.TOP_EQUIP_TABS_NAVIGATION, {
             screen: Strings.EQUIPMENT_INFO,

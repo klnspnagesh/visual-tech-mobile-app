@@ -44,7 +44,7 @@ export const uploadTransactions = async (transactionProcessFunctionComplete) => 
     }
 
     for (let transaction of transactions) {
-      const { request_uri, transaction_data ,server_id,table_name} = transaction;
+      const { request_uri, transaction_data , server_id, table_name, client_id} = transaction;
       let bodyData;
       let transType;
       if (table_name === 'Notes') {
@@ -90,6 +90,7 @@ export const uploadTransactions = async (transactionProcessFunctionComplete) => 
       processedTransactionIds.add(transaction?.transaction_id);
       updateMobileClientOnSuccessfulServerRequest(
         transaction?.transaction_id,
+        client_id,
         result?.data,
         server_id,
         transType);

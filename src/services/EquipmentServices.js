@@ -45,6 +45,7 @@ export const addEquipmentFun = async (
     );
 
     const updatedRest = {...rest, ...additionalFieldsObj};
+
     const obj  = {
       device_local_db_id: 2, //client side transaction id
       device_id: 12,
@@ -58,7 +59,7 @@ export const addEquipmentFun = async (
     await insertTransactionFun(
       'equipment',
       inpObj.type === 'Add' ? 'add' : 'edit',
-      inpObj.type === 'Add' ? 0 : inpObj.equipment_id, // Zero
+      0,       //TODO: index id must  decide based on future requirement
       false,
       obj.uuid, // Client-UUID
       requestUrl,
@@ -146,7 +147,10 @@ export const addEquipmentFun = async (
 
 
     const offlineinpObj = {
-      equipment_id:inpObj.type === 'Add' ? (equipmentResponse?.equipment_id ? Number(equipmentResponse.equipment_id) : equipment_id ? equipment_id : uuid_id) : inpObj.equipment_id,
+      equipment_id:
+        (equipmentResponse !== null && equipmentResponse.equipment_id !== null && equipmentResponse.equipment_id !== '') 
+          ? Number(equipmentResponse.equipment_id)
+          : equipment_id,
       customer_id: equipmentResponse?.customer_id || customer_id,
       equipment_type: equipmentResponse?.equipment_type || equipment_type,
       location: equipmentResponse?.location || location,

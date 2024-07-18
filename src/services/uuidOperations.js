@@ -27,7 +27,7 @@ export const addTransactionInUUID = (items,uuid) => {
         tx.executeSql(
           `INSERT INTO uuid (
             sponsor_id ,
-            uuid_uuid,
+            uuid_id,
             created_date,
             modified_date,
             created_by,
@@ -37,11 +37,11 @@ export const addTransactionInUUID = (items,uuid) => {
             interface_number,
             interface_sub_number,
             transaction_id,
-            uuid_id
+            uuid_uuid
           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           [
             item?.sponsor_id || 0,
-            uuid || '',
+            uuid || '0',
             item?.created_date || '',
             item?.modified_date || '',
             item?.created_by || '',
@@ -51,7 +51,7 @@ export const addTransactionInUUID = (items,uuid) => {
             item?.interface_number || 0 ,
             item?.interface_sub_number || 0,
             item?.transaction_id || 0,
-            uuid || 0,
+            '0',
           ],
           (_, results) => {
             resolve(results);
@@ -77,7 +77,7 @@ export const UpdateTransactionIdInUUID = (transId, clientUUID) => {
     db.transaction(
       (tx) => {
         tx.executeSql(
-          'UPDATE uuid SET transaction_id = ? WHERE uuid_uuid = ?',
+          'UPDATE uuid SET transaction_id = ? WHERE uuid_id = ?',
           [
             transId, // Client-TransactionId // item?.mobileTranslog?.transaction_id,
             clientUUID,
@@ -108,11 +108,10 @@ export const UpdateTransactionInUUID = (item, transId, clientUUID) => {
     db.transaction(
       (tx) => {
         tx.executeSql(
-          'UPDATE uuid SET uuid_id = ? ,sponsor_id = ?, uuid_uuid = ?, modified_date = ?, modified_by = ?, reference_id = ?, reference_type = ?, interface_number = ?, interface_sub_number = ?, transaction_id = ? WHERE uuid_uuid = ?',
+          'UPDATE uuid SET uuid_uuid = ? ,sponsor_id = ?, modified_date = ?, modified_by = ?, reference_id = ?, reference_type = ?, interface_number = ?, interface_sub_number = ?, transaction_id = ? WHERE uuid_id = ?',
           [
-            item?.uuidResponse?.uuid_id ,
+            item?.uuidResponse?.uuid_id ,  // updated server side uuid
             item?.uuidResponse?.sponsor_id ,
-            item?.uuidResponse?.uuid_uuid ,
             item?.uuidResponse?.modified_date,
             item?.uuidResponse?.modified_by,
             item?.uuidResponse?.reference_id,
