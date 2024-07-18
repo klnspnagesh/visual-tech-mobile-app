@@ -10,6 +10,8 @@ export const DEV_AZUREMIDDLEWARENINEPACK_URL =
   'https://vt-script-middleware.azurewebsites.net';
 // https://dev-api.9packsoftware.com
 export const DEV_NINEPACK_URL_SHARE = 'https://qa-app.9packsoftware.com';
+export const AZURE_SHAREURL =
+  'https://ambitious-mushroom-06bb6a80f.5.azurestaticapps.net/';
 export const FIREBASE_PUSH_NOTIFICATION = 'https://fcm.googleapis.com/fcm/send';
 export const DEVICE_DETAILS_LIST = '/maintenance/device/details/fetch';
 export const DEVICE_DETAIL_ADD = '/maintenance/device/details/add';

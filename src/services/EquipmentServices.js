@@ -69,7 +69,6 @@ export const addEquipmentFun = async (
           console.log(_err, 'equiperror');
         });
     }
-
     // return res;
     const getEquipType = key => {
       return equipement_type.find(item => item.equipment_code === key);

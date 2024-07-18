@@ -88,7 +88,7 @@ export const addWorkFlowNotesAsync = async (
       }).fetch(APIMETHODS.POST, url, headers, JSON.stringify(inpObj));
 
       const resJson = await response.json();
-      console.log(resJson, 'line98987767');
+      console.log(resJson, 'line98987767', inpObj);
       if (resJson.success) {
         const InputNoteitem = [
           {
@@ -119,7 +119,6 @@ export const addWorkFlowNotesAsync = async (
     } else {
       // Offline mode
       const res = await offlinenote(id, wo, sono, type, inpObj);
-      console.log(res, 'line1222');
       return res;
     }
   } catch (error) {
@@ -172,7 +171,7 @@ export const offlinenote = async (id, wo, sono, type, inpObj) => {
               data: {
                 notes: res[0]?.notes,
                 modified_date: res[0]?.created_date,
-                id: res[0]?.note_id,
+                note_id: res[0]?.note_id,
                 created_by: '',
                 title: res[0]?.title,
                 owner_avatar: '',
@@ -253,7 +252,7 @@ export const editWONotesAsync = async (noteId, sono, wo, type, inpObj) => {
       data: {
         notes: res[0]?.notes,
         modified_date: res[0]?.created_date,
-        id: res[0]?.id,
+        note_id: res[0]?.id,
         created_by: Number(res[0]?.technician_id),
         title: res[0]?.title,
         owner_avatar: null,

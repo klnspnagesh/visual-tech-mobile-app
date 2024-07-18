@@ -7,6 +7,7 @@ import {
   DEV_NINEPACK_URL_SHARE,
   APIMETHODS,
   TOKEN,
+  AZURE_SHAREURL,
 } from '../utils/constants';
 import {getUserFromStorageAsync} from '../services/LocalStorage';
 import CryptoJS from 'crypto-js';
@@ -99,7 +100,7 @@ export const shareFun = async item => {
 
   Share.share({
     message:
-      DEV_NINEPACK_URL_SHARE +
+      AZURE_SHAREURL +
       `#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/${Company}`,
   }).catch();
 };

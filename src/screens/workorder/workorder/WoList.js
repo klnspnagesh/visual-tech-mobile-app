@@ -22,6 +22,7 @@ import {
   WORK_FLOW,
   APPLICATIONSLASH,
   DEV_NINEPACK_URL_SHARE,
+  AZURE_SHAREURL,
 } from '../../../utils/constants';
 import CustomText from '../../../components/atoms/CustomText';
 import Colors from '../../../utils/Colors';
@@ -241,8 +242,9 @@ const WoList = ({item, params, navigation}) => {
     const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
     console.log(item, 'jdhfijsdhf', User, encodedPass, Company);
     const Url =
-      DEV_NINEPACK_URL_SHARE +
-      `#/WoDetails/${item.id}/${item.Customer.id}/${User}/${encodedPass}/${Company}`;
+      AZURE_SHAREURL +
+      `#/WoDetails/${item.interfacenumber}/${item.Customer.id}/${User}/${encodedPass}/${Company}`;
+    console.log(Url, 'klajsdkfjlksdfj');
     setShareURL(Url);
     setSharingModal(!sharingModal);
   };

@@ -91,9 +91,9 @@ const Notes = ({route, navigation}) => {
 
   const handleinstantNotePush = (instantnote, isEdited, isCustomerNotes) => {
     if (isEdited) {
-      setSelectedNoteId2(instantnote?.data?.id);
+      setSelectedNoteId2(instantnote?.data?.note_id);
       const updatedNoteList = allnoteList.map(note => {
-        if (note.note_id === instantnote?.data?.id) {
+        if (note.note_id === instantnote?.data?.note_id) {
           return {...note, notes: instantnote?.data?.notes}; // Replace the old note with the edited instantNote
         } else {
           return note; // Keep the note unchanged
