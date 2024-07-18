@@ -25,6 +25,7 @@ export const addEquipmentFun = async (
   workOrderWorkflowid,
   inpObj,
 ) => {
+  console.log(inpObj, 'line289898', technician, workorder);
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     let res = {};
@@ -56,14 +57,17 @@ export const addEquipmentFun = async (
             Accept: ACCEPT,
             Authorization: `${BEARER_VALUE} ${token}`,
           },
-
+          console.log(updatedRest, 'line60eqptt'),
           JSON.stringify(updatedRest),
         )
         .then(resp => resp.json())
         .then(resJson => {
+          console.log(resJson, 'line64equipmentd');
           return resJson;
         })
-        .catch(_err => {});
+        .catch(_err => {
+          console.log(_err, 'equiperror');
+        });
     }
 
     // return res;

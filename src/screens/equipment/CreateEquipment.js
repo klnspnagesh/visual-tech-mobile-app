@@ -68,9 +68,10 @@ const CreateEquipment = ({route, navigation}) => {
 
   const handleSaveFun = async () => {
     setSpinnerSave(true);
-    const user = await getUserFromStorageAsync(Strings.EMPID);
+    const user = await getUserFromStorageAsync(Strings.TECH_ID);
     const {sono, work_order_workflow_id} = route?.params;
     let inpObj = {...equipObj};
+    console.log(inpObj, 'eqptInpobjjjj');
     if (route?.params?.type === 'Add') {
       inpObj = {...equipObj, equipment_id: 0};
     } else {
@@ -89,12 +90,13 @@ const CreateEquipment = ({route, navigation}) => {
           work_order_workflow_id,
           inpObj,
         );
-        console.log(inpObj, 'line34test');
+        console.log(resOfAddEquip, 'line34test');
         if (resOfAddEquip.success) {
           // route?.params?.screenName !== 'workflows' &&
           //   route?.params?.refreshnewEquipment(resOfAddEquip);
           // navigation.goBack({resOfAddEquip});
           const item = resOfAddEquip?.data;
+          console.log(item, 'linenavigation');
           SubNavigation({
             to: Strings.TOP_EQUIP_TABS_NAVIGATION,
             screen: Strings.EQUIPMENT_INFO,

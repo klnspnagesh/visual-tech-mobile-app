@@ -42,7 +42,7 @@ import Strings from '../../utils/Strings';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
 const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
-  console.log(route, 'routeroute');
+  console.log(route, 'line565');
   const {fontSize, iconSize} = useFontSize();
   const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(

@@ -132,13 +132,14 @@ function fetchTechnicians(techId) {
     db.transaction(
       tx => {
         tx.executeSql(
-          'SELECT * FROM user WHERE user_id=?',
+          'SELECT * FROM technician WHERE id=?',
           [techId],
           async (_, res) => {
             const techs = [];
             for (let i = 0; i < res.rows.length; i++) {
               techs.push(res.rows.item(i));
             }
+            console.log(techs, 'line142');
             resolve(techs);
           },
           (_, error) => {
@@ -339,7 +340,7 @@ async function fetchWoListBasedOnTech(techcode, userId) {
       db.transaction(tx => {
         tx.executeSql(
           //remove techId it will work
-          'SELECT * FROM work_order WHERE technician_id =? ORDER BY work_order_id DESC',
+          'SELECT * FROM work_order WHERE technician_code =? ORDER BY work_order_id DESC',
           // 'SELECT * FROM work_order',
           [techcode],
           (techtx, woresults) => {
@@ -629,7 +630,7 @@ export async function fetchDetails(techcode, workorder, customer) {
 
     let wotechnician = []; // Declare using let instead of const
     if (woDetails.length > 0) {
-      wotechnician = await fetchTechnicians(woDetails[0].technician_id);
+      wotechnician = await fetchTechnicians(woDetails[0].technician_code);
     }
     const notesres = await fetchDetailsPageNotes(workorder);
     const woWorkflowResponse = await fetchWorkOrderWorkflowDetails(workorder);

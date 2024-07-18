@@ -30,9 +30,10 @@ export const createWorkOrderasync = async createWorkOrderData => {
             [],
             async (_tx, result) => {
               if (
-                createWorkOrderData.work_order_id.length === 0 ||
+                createWorkOrderData.work_order_id === 0 ||
                 createWorkOrderData.work_order_id === undefined
               ) {
+                console.log(createWorkOrderData.work_order_id, 'line897');
                 maxWoId = result.rows.item(0).maxId + 1;
                 createWorkOrderData.work_order_id = maxWoId;
                 // createWorkOrderData.interface_id = maxWoId;
@@ -71,6 +72,7 @@ export const createWorkOrderasync = async createWorkOrderData => {
       return responseData;
     }
   } catch (error) {
+    console.log(error, 'errorcreation');
     throw error;
   }
 };

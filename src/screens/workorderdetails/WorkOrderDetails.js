@@ -924,7 +924,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                         <Text
                           numberOfLines={1}
                           style={WoDetailsStyles.WOtypeTxttech(fontSize)}>
-                          {item?.first_name} {item?.last_name}
+                          {item?.name}
                         </Text>
                       </View>
                     </TouchableOpacity>

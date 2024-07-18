@@ -98,18 +98,6 @@ export const middlewareloginAsync = async (clientCode, integrationCode) => {
           IntegrationCode: integrationCode,
         }),
       },
-      // {
-      //   method: 'POST',
-      //   headers: {
-      //     'Content-Type': 'application/json',
-      //     accept: 'text/plain',
-      //     // Add additional headers if needed
-      //   },
-      //   body: JSON.stringify({
-      //     ClientCode: clientCode,
-      //     IntegrationCode: integrationCode,
-      //   }),
-      // },
     );
 
     if (!response.ok) {
@@ -118,10 +106,6 @@ export const middlewareloginAsync = async (clientCode, integrationCode) => {
 
     const resJson = await response.json();
     console.log(resJson, 'linemiddleware7');
-    // if (resJson.success) {
-    //   // Example of saving data to local storage if login is successful
-    //   await saveUserInLocalStorageAsync(resJson.data.token, MIDDLEWARETOKEN);
-    // }
 
     return resJson;
   } catch (error) {
@@ -274,13 +258,18 @@ export const workorderListAsync = async () => {
 
   const clientCode = 'AND100'; // Static client code
   const integrationCode = 'AND';
+  const sponsor_id = 1;
 
-  let middlewaretoken = await middlewareloginAsync(clientCode, integrationCode);
+  let middlewaretoken = await middlewareloginAsync(
+    clientCode,
+    integrationCode,
+    sponsor_id,
+  );
   console.log(middlewaretoken, 'line787878787'); // Call login function to get token
   const date = new Date();
 
   const TechncianDate = getDateRelativeToToday(ViewLimitStatus);
-
+  console.log(TechncianDate, 'line2872');
   // "Today and Future  1",
   // "Today 2 ",
   // "Today and Tomorrow",

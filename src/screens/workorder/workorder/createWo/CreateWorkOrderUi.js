@@ -116,7 +116,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     status: 'To Do',
     description: '',
     created_by: 0,
-    technician_id: 0,
+    technician_code: 0,
     call_type_id: WorkOrderTypeObj?.id || 0,
     customer_id: CustomerId,
     telephone: '',
@@ -176,7 +176,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     try {
       const createWorkOrderData = {
         customer_id: CustomerId,
-        technician_id: workOrderData.technician_id,
+        technician_code: workOrderData.technician_code,
         work_order_id: route?.params?.sono ? route?.params?.sono : 0,
         status: workOrderData?.status,
         name: workOrderData.name,
@@ -329,7 +329,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                 setgetAddFields(updatedFields);
 
                 const technicianId = await getTechniciansList(
-                  workOrderDetails.technician_id,
+                  workOrderDetails.technician_code,
                 );
 
                 setWorkOrderData(prevWorkOrderData => ({
@@ -340,7 +340,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                   status: workOrderDetails.status,
                   description: workOrderDetails.description,
                   created_by: techId,
-                  technician_id: technicianId,
+                  technician_code: technicianId,
                   call_type_id: getTypeName(
                     workOrderDetails.call_type_id,
                     resType,
@@ -444,7 +444,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       ...prevState,
       technician_Err: false,
     }));
-    setWorkOrderData({...workOrderData, technician_id: item.id});
+    setWorkOrderData({...workOrderData, technician_code: item.id});
   };
 
   const handleChangeText = (index, fieldId, value, item) => {
@@ -527,7 +527,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       Errormsg = Errormsg + 1;
     }
 
-    if (!workOrderData.technician_id) {
+    if (!workOrderData.technician_code) {
       setvalidationErrors(prevState => ({
         ...prevState,
         technician_Err: true,
