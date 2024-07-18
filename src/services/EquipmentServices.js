@@ -30,25 +30,27 @@ export const addEquipmentFun = async (
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     let res = {};
     if (isConnected) {
-      // } else {
-      const token = await getUserFromStorageAsync(TOKEN);
-      let onlineInpObj = {...inpObj};
-      const {equipmentAdditionalField, ...rest} = onlineInpObj;
+      try {
+        const token = await getUserFromStorageAsync(TOKEN);
+        let onlineInpObj = {...inpObj};
+        const {equipmentAdditionalField, ...rest} = onlineInpObj;
 
-      const additionalFieldsObj = inpObj?.equipmentAdditionalField?.reduce(
-        (acc, field) => {
-          acc[`extra_field_${field?.field_id}`] = field?.value || '';
-          return acc;
-        },
-        {},
-      );
+        const additionalFieldsObj = inpObj?.equipmentAdditionalField?.reduce(
+          (acc, field) => {
+            acc[`extra_field_${field?.field_id}`] = field?.value || '';
+            return acc;
+          },
+          {},
+        );
 
-      const updatedRest = {...rest, ...additionalFieldsObj};
+        const updatedRest = {...rest, ...additionalFieldsObj};
 
-      res = await RNFetchBlob.config({
-        trusty: true,
-      })
-        .fetch(
+        console.log(DEV_NINEPACK_URL, 'linerrr');
+        console.log(updatedRest, 'line60eqptt');
+
+        const response = await RNFetchBlob.config({
+          trusty: true,
+        }).fetch(
           APIMETHODS.POST,
           DEV_NINEPACK_URL +
             `/equipment/add/${technician}/${workorder}/${workOrderWorkflowid}`,
@@ -57,17 +59,17 @@ export const addEquipmentFun = async (
             Accept: ACCEPT,
             Authorization: `${BEARER_VALUE} ${token}`,
           },
-          console.log(updatedRest, 'line60eqptt'),
           JSON.stringify(updatedRest),
-        )
-        .then(resp => resp.json())
-        .then(resJson => {
-          console.log(resJson, 'line64equipmentd');
-          return resJson;
-        })
-        .catch(_err => {
-          console.log(_err, 'equiperror');
-        });
+        );
+
+        const resJson = await response.json();
+        console.log(resJson, 'line64equipmentd');
+
+        return resJson; // Assuming this is returned to handle further processing
+      } catch (error) {
+        console.error('Error during equipment data POST request:', error);
+        throw error; // Rethrow or handle as per your application's error handling strategy
+      }
     }
     // return res;
     const getEquipType = key => {
