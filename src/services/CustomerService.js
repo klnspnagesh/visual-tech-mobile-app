@@ -67,7 +67,7 @@ export const CustomerContactAsyn = async data => {
       Accept: 'application/json',
       Authorization: `Bearer ${token}`,
     };
-    const url = 'https://dev-api.9packsoftware.com/customer/contact/add';
+    const url = DEV_NINEPACK_URL + '/customer/contact/add';
     const response = await fetch(url, {
       method: 'POST',
       headers: headers,
