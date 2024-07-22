@@ -117,7 +117,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     description: '',
     created_by: 0,
     technician_code: 0,
-    call_type_id: WorkOrderTypeObj?.id || 0,
+    call_type_code: WorkOrderTypeObj?.field_setup || '',
     customer_id: CustomerId,
     telephone: '',
     address: '',
@@ -180,7 +180,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         work_order_id: route?.params?.sono ? route?.params?.sono : 0,
         status: workOrderData?.status,
         name: workOrderData.name,
-        call_type_id: workOrderData.call_type_id,
+        call_type_code: workOrderData.call_type_code,
         address: workOrderData.address,
         description: workOrderData.description,
         reason: workOrderData.reason,
@@ -229,13 +229,14 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const today = new Date();
   const maxDate = today;
 
-  const getTypeName = (id, resType) => {
-    console.log(JSON.parse(resType[0]?.browse_data), 'sjdkjsdhf', id);
+  const getTypeName = (field_setup, resType) => {
+    console.log(JSON.parse(resType[0]?.browse_data), 'sjdkjsdhf', field_setup);
     const typeObj = JSON.parse(resType[0]?.browse_data).find(
-      item => item?.id === Number(id),
+      item => item?.field_setup === field_setup,
     );
+    console.log(typeObj, 'line237gfgf');
     setWorkOrderTypeObj(typeObj);
-    return typeObj?.id;
+    return typeObj?.field_setup;
   };
 
   const getTechniciansList = React.useCallback(async id => {
@@ -341,8 +342,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                   description: workOrderDetails.description,
                   created_by: techId,
                   technician_code: technicianId,
-                  call_type_id: getTypeName(
-                    workOrderDetails.call_type_id,
+                  call_type_code: getTypeName(
+                    workOrderDetails.call_type_code,
                     resType,
                   ),
                   customer_id: custDetails.customer_id,
@@ -956,7 +957,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                 fontSize,
                               )}
                               labelField={'field_setup'}
-                              valueField={'id'}
+                              valueField={'field_setup'}
                               iconStyle={CreateWoUiStyles.iconStyle}
                               data={getWoType}
                               maxHeight={180}
@@ -968,7 +969,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                 setWorkOrderTypeObj(item);
                                 setWorkOrderData({
                                   ...workOrderData,
-                                  call_type_id: item.id,
+                                  call_type_code: item.field_setup,
                                 });
                                 setvalidationErrors({
                                   ...validationErrors,

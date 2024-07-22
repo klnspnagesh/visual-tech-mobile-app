@@ -16,14 +16,14 @@ const createandUpdateWoFn = async woitem => {
         async (tx, results) => {
           if (results.rows.length > 0) {
             tx.executeSql(
-              'UPDATE work_order SET  name = ?, status = ?, description = ?, technician_code = ?, call_type_id = ?, customer_id = ?, telephone = ?, interface_number = ?, contact_id = ?, extra_field_1 = ?, extra_field_2 = ?, extra_field_3 = ?, extra_field_4 = ?, extra_field_5 = ?, extra_field_6 = ?, extra_field_7 = ?, extra_field_8 = ?, extra_field_9 = ?, extra_field_10 = ?, extra_field_11 = ?, extra_field_12 = ?, extra_field_13 = ?, extra_field_14 = ?, extra_field_15 = ?, extra_field_16 = ?, extra_field_17 = ?, extra_field_18 = ?, extra_field_19 = ?, extra_field_20 = ?, extra_field_21 = ?, extra_field_22 = ?, extra_field_23 = ?, extra_field_24 = ?, extra_field_25 = ?, extra_field_26 = ?, extra_field_27 = ?, extra_field_28 = ?, extra_field_29 = ?, extra_field_30 = ?, modified_date = ?, modified_by = ?, reason = ? WHERE work_order_id = ?',
+              'UPDATE work_order SET  name = ?, status = ?, description = ?, technician_code = ?, call_type_code = ?, customer_id = ?, telephone = ?, interface_number = ?, contact_id = ?, extra_field_1 = ?, extra_field_2 = ?, extra_field_3 = ?, extra_field_4 = ?, extra_field_5 = ?, extra_field_6 = ?, extra_field_7 = ?, extra_field_8 = ?, extra_field_9 = ?, extra_field_10 = ?, extra_field_11 = ?, extra_field_12 = ?, extra_field_13 = ?, extra_field_14 = ?, extra_field_15 = ?, extra_field_16 = ?, extra_field_17 = ?, extra_field_18 = ?, extra_field_19 = ?, extra_field_20 = ?, extra_field_21 = ?, extra_field_22 = ?, extra_field_23 = ?, extra_field_24 = ?, extra_field_25 = ?, extra_field_26 = ?, extra_field_27 = ?, extra_field_28 = ?, extra_field_29 = ?, extra_field_30 = ?, modified_date = ?, modified_by = ?, reason = ? WHERE work_order_id = ?',
               [
                 woitem.name,
                 woitem.status,
                 woitem.description,
                 // woitem.user_id === null ? 0 : woitem.user_id,
                 woitem.technician_code === null ? 0 : woitem.technician_code,
-                woitem.call_type_id === null ? 0 : woitem.call_type_id,
+                woitem.call_type_code === null ? 0 : woitem.call_type_code,
                 woitem.customer_id === null ? 0 : woitem.customer_id,
                 woitem.telephone,
                 woitem.interface_number,
@@ -79,7 +79,7 @@ const createandUpdateWoFn = async woitem => {
             );
           } else {
             tx.executeSql(
-              'INSERT INTO work_order (work_order_id, sponsor_id, name, status, description, technician_code, call_type_id, customer_id, work_order_date, telephone, interface_number, contact_id, extra_field_1, extra_field_2, extra_field_3, extra_field_4, extra_field_5, extra_field_6, extra_field_7, extra_field_8, extra_field_9, extra_field_10, extra_field_11, extra_field_12, extra_field_13, extra_field_14, extra_field_15, extra_field_16, extra_field_17, extra_field_18, extra_field_19, extra_field_20, extra_field_21, extra_field_22, extra_field_23, extra_field_24, extra_field_25, extra_field_26, extra_field_27, extra_field_28, extra_field_29, extra_field_30, created_date, created_by, modified_by, modified_date, reason) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+              'INSERT INTO work_order (work_order_id, sponsor_id, name, status, description, technician_code, call_type_code, customer_id, work_order_date, telephone, interface_number, contact_id, extra_field_1, extra_field_2, extra_field_3, extra_field_4, extra_field_5, extra_field_6, extra_field_7, extra_field_8, extra_field_9, extra_field_10, extra_field_11, extra_field_12, extra_field_13, extra_field_14, extra_field_15, extra_field_16, extra_field_17, extra_field_18, extra_field_19, extra_field_20, extra_field_21, extra_field_22, extra_field_23, extra_field_24, extra_field_25, extra_field_26, extra_field_27, extra_field_28, extra_field_29, extra_field_30, created_date, created_by, modified_by, modified_date, reason) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
               [
                 woitem.work_order_id,
                 woitem.sponsor_id,
@@ -87,7 +87,7 @@ const createandUpdateWoFn = async woitem => {
                 woitem.status,
                 woitem.description,
                 woitem.technician_code === null ? 0 : woitem.technician_code,
-                woitem.call_type_id === null ? 0 : woitem.call_type_id,
+                woitem.call_type_code === null ? 0 : woitem.call_type_code,
                 woitem.customer_id === null ? 0 : woitem.customer_id,
                 woitem.created_date,
                 woitem.telephone,

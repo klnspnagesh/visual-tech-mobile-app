@@ -11,22 +11,22 @@ export const localdbAllTechnicians = async () => {
     try {
       db.transaction(tx => {
         tx.executeSql(
-          'INSERT INTO technician(id, name, email) VALUES (?, ?, ?)',
+          'INSERT OR REPLACE INTO technician(id, name, email) VALUES (?, ?, ?)',
           [item.id, item.name, item.email],
           (_tx, results) => {
             if (results.rowsAffected > 0) {
-              // Insert successful
+              console.log('Insert or update successful');
             } else {
-              // Insert failed
+              console.log('Insert or update failed');
             }
           },
           (_tx, error) => {
-            console.error('Error inserting technician:', error);
+            console.error('Error inserting or updating technician:', error);
           },
         );
       });
     } catch (error) {
-      console.error('Error inserting technician:', error);
+      console.error('Error inserting or updating technician:', error);
     }
   });
 

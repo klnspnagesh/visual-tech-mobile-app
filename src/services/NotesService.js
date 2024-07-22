@@ -92,7 +92,7 @@ export const addWorkFlowNotesAsync = async (
       if (resJson.success) {
         const InputNoteitem = [
           {
-            id: resJson.data.note_id,
+            note_id: resJson.data.note_id,
             type: resJson?.data?.type,
             notes: resJson?.data?.notes,
             title: resJson?.data?.title,
@@ -204,6 +204,7 @@ export const editWONotesAsync = async (noteId, sono, wo, type, inpObj) => {
     const token = await getUserFromStorageAsync(TOKEN);
 
     if (network) {
+      console.log(sono, noteId, wo, type, 'line207777');
       const response = await RNFetchBlob.config({
         trusty: true,
       }).fetch(

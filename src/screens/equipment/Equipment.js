@@ -95,9 +95,11 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
     setWoListforFilter(sortedWList);
 
     setWoData(res);
-    setLoading(false);
 
-    // Sort workOrderList in descending order by created_date
+    // Delay setLoading(false) for 500 milliseconds
+    setTimeout(() => {
+      setLoading(false);
+    }, 20); // Adjust the delay time as needed
   }, [woId, custId, dynamicHeader, eqptData]);
 
   const handleClearAction = () => {

@@ -6,6 +6,7 @@ import {
   Image,
   StyleSheet,
   Vibration,
+  Alert,
 } from 'react-native';
 
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -128,6 +129,10 @@ const NotesItem = ({
             onPressOut={handlePressOut}
             onPress={() => {
               const {date_created, ...newItem} = item;
+              // Alert.alert(item);
+              {
+                console.log(item, 'linenote');
+              }
               SubNavigation({
                 to: ADDEDITNOTE,
                 params: {

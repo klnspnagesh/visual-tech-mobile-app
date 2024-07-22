@@ -64,6 +64,7 @@ import {useFontSize} from '../../components/FontSizeContext';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
 const AddEditNote = ({navigation, route}) => {
+  console.log(item, 'lineedit');
   const {
     sono,
     item,
@@ -179,29 +180,21 @@ const AddEditNote = ({navigation, route}) => {
           );
 
           const {data} = response;
-
+          console.log(response, 'line184');
           handleinstantNotePush(response);
 
           res = {
             data: {
               note: {
-                // content: data?.notes,
-                // date_created: data?.modified_date,
                 id: data?.note_id,
                 type: '',
                 notes: data?.notes,
-                // owner: data?.created_by,
-                // owner_id: data?.created_by,
                 title: data?.title,
                 reference_type: data?.reference_type,
                 reference_id: data?.reference_id,
                 transaction_id: data?.transaction_id,
                 uuid_id: data?.uuid_id,
                 workorder_id: data?.work_order_id,
-
-                // owner_avatar: null,
-                // workorder_id: data?.workorder_id,
-                // equipment_id: data?.equipment_id,
               },
             },
 
@@ -215,7 +208,7 @@ const AddEditNote = ({navigation, route}) => {
               title: title,
               technician: user,
             };
-
+            console.log(item, 'line218');
             // res = await editWONotesAsync(user, sono, item.note_id, requestBody);
             res = await editWONotesAsync(
               item.note_id,
@@ -230,7 +223,7 @@ const AddEditNote = ({navigation, route}) => {
               isCustomerNotes,
               custNo,
             );
-
+            console.log(res, 'line223333');
             handleinstantNotePush(res, true, isCustomerNotes);
             if (route.params?.postEditGoBack) {
               navigation.goBack();
