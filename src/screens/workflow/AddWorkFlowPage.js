@@ -214,7 +214,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       );
     }
     const res = await deleteWorkorderWorkflowsData(delworkordWrkflowId);
-    console.log(res, 'kajdfkjsdlkfj');
+
     if (res) {
       Alert.alert(Strings.DELETESUCCESS);
       // const deletedWFArr = workflows.filter(
@@ -545,14 +545,13 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         );
         deleteWorkOrderStepsBasedOnWorkOrderWorkflowId(work_order_workflow_id);
         deleteWorkorderWorkflowBasedOnId(work_order_workflow_id);
-      } catch (error) {
-        console.log(error, 'djafkjsdkfj');
-      }
+      } catch (error) {}
     },
     [internetConnection, sono],
   );
 
   const handleButtonClick = async () => {
+    Alert.alert('clicked');
     setSpinnerSave(true);
     const foundRecords = previousSelecetedWorkflows?.filter(workflow =>
       preNotesEdit.hasOwnProperty(workflow.work_order_workflow_id.toString()),

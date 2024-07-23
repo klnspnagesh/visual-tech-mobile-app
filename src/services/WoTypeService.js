@@ -22,12 +22,11 @@ export const getWoTypeAync = async () => {
           'SELECT * FROM sponsor_maintenance',
           [],
           (tx, result) => {
-            console.log(result, 'sponsorline237676');
             const sponsorMaintenanceArray = [];
             for (let i = 0; i < result.rows.length; i++) {
               sponsorMaintenanceArray.push(result.rows.item(i));
             }
-            console.log(sponsorMaintenanceArray, 'line876');
+
             resolve(sponsorMaintenanceArray);
           },
           error => {
@@ -42,7 +41,7 @@ export const getWoTypeAync = async () => {
     // Usage
     // getSponsorMaintenanceData()
     //   .then(data => {
-    //     console.log(data, 'data retrieved successfully');
+
     //   })
     //   .catch(error => {
     //     console.error(error, 'error retrieving data');
@@ -54,12 +53,12 @@ export const getWoTypeAync = async () => {
     //       'SELECT * FROM sponsor_maintenance',
     //       [],
     //       (tx, result) => {
-    //         console.log(result, 'sponsorline237676');
+
     //         const sponsorMaintenanceArray = [];
     //         for (let i = 0; i < result.rows.length; i++) {
     //           sponsorMaintenanceArray.push(result.rows.item(i));
     //         }
-    //         console.log(sponsorMaintenanceArray, 'line876rtr');
+
     //         resolve(sponsorMaintenanceArray);
     //       },
     //       error => {

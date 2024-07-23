@@ -88,7 +88,6 @@ const WorkFlow = ({
   handleNewStatusPush,
   EsLintIssues,
 }) => {
-  console.log(route, 'line989ff');
   const [softRefersh, setSoftRefersh] = React.useState(true);
   const sono = route?.params?.sono;
   const {fontSize, iconSize} = useFontSize();
@@ -374,7 +373,7 @@ const WorkFlow = ({
         40,
         route?.params?.sono,
       );
-      console.log(flag, 'line371');
+
       setIsInMemoryBoard(flag);
     };
     checkMemoryBoard();
@@ -606,7 +605,6 @@ const WorkFlow = ({
   };
 
   function areAllCompeted(workflow) {
-    console.log(workflow, 'workflow');
     if (softRefersh) {
       return (
         workflow.Workflows_steps.filter(step => step?.step_complete === 1)
@@ -728,7 +726,6 @@ const WorkFlow = ({
         return workflow;
       }
     });
-    console.log(updatedWorkflows, 'workflowIdToUpdate');
 
     setworkflows(updatedWorkflows);
   };
@@ -781,7 +778,6 @@ const WorkFlow = ({
 
   return (
     <ScrollView style={WorkFlowStyles.mainView}>
-      {console.log(workflows, 'line768')}
       {loading ? (
         <View style={WorkFlowStyles.loaderStyle}>
           <Loader />
@@ -808,11 +804,7 @@ const WorkFlow = ({
                               setIsAllRequiredStepsAreDone(
                                 areAllRequiredStepsCompleted(it),
                               );
-                              // console.log(
-                              //   'setIsAllRequiredStepsAreDonesetIsAllRequiredStepsAreDone count',
-                              //   areAllRequiredStepsCompleted(it),
-                              //   it,
-                              // );
+
                               setIsAllNonRequiredStepsAreDone(
                                 areAllNonRequiredStepsCompleted(it),
                               );
@@ -908,7 +900,7 @@ const WorkFlow = ({
                             </TouchableOpacity>
                           )}
                         </View>
-                        {console.log(it.work_order_workflow_id, 'line897')}
+
                         {it?.isInMemoryBoard ? (
                           <TouchableOpacity>
                             <Image

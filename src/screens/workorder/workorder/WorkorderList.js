@@ -15,7 +15,6 @@ const WorkorderList = ({
   isRefreshing,
   onRefresh,
 }) => {
-  console.log(workorderList, 'workorderList');
   const {fontSize, iconSize} = useFontSize();
   const filteredWorkOrders =
     selectedStatus && selectedStatus?.length

@@ -239,7 +239,7 @@ const Notes = ({route, navigation}) => {
             for (let i = 0; i < results.rows.length; i++) {
               detailnotes.push(results.rows.item(i));
             }
-            console.log(detailnotes, 'dljaflkasjdfl');
+
             setNoteListforFilter(detailnotes);
             setallNoteList(detailnotes);
             // setLoading(false);

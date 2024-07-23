@@ -47,7 +47,6 @@ import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 import db from '../../../sqlDatabase/SqliteMainDb';
 
 const EquipmentInfo = ({route, navigation}) => {
-  console.log(route, 'line787');
   let orientation = HandleModeChange();
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
   const [additionalFields, setAdditionalFields] = React.useState([]);
@@ -73,7 +72,7 @@ const EquipmentInfo = ({route, navigation}) => {
       : route?.params?.equipObj,
   );
   const equiObject = CommonEquipObj(data);
-  console.log(data, 'line7897');
+
   const funExpand = item => {
     switch (item) {
       case 'Info':
@@ -145,7 +144,6 @@ const EquipmentInfo = ({route, navigation}) => {
   //       20,
   //       item.id,
   //     );
-  //     console.log(flag, 'blue');
   //     setIsInMemoryBoard(flag);
   //   };
   //   checkMemoryBoard();
@@ -162,17 +160,14 @@ const EquipmentInfo = ({route, navigation}) => {
             for (let i = 0; i < results.rows.length; i++) {
               memoryNoteEqipmentData.push(results.rows.item(i));
             }
-            console.log(memoryNoteEqipmentData, 'line1767');
 
             // Update equiObject state with memoryNoteEquipmentData
             setEquipmentObject(prevState => [
               ...prevState,
               ...memoryNoteEqipmentData,
             ]);
-            console.log(equipmentObject, 'line175');
+
             // setMemoryBoardEqpt(memoryNoteEqipmentData);
-            // console.log(MemoryBoardEqpt, 'mbnote');
-            // console.log(equipmentObject, 'line898');
           } else {
           }
         },
@@ -188,7 +183,6 @@ const EquipmentInfo = ({route, navigation}) => {
   //   // Update equiObject state with newData
   //   setEquipmentObject(prevState => [...prevState, ...newData]);
 
-  //   console.log(equiObject); // Log equiObject after pushing newData
   // };
 
   React.useEffect(() => {

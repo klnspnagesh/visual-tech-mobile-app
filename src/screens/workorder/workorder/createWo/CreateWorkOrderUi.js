@@ -172,7 +172,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     const utcDateTime = combinedDateTime.utcOffset(0);
     const formattedDateTime =
       utcDateTime.format('YYYY-MM-DDTHH:mm:ss.SSS') + 'Z';
-    console.log(workOrderData, 'line17887');
+
     try {
       const createWorkOrderData = {
         customer_id: CustomerId,
@@ -219,7 +219,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       };
       const res = await createWorkOrderasync(createWorkOrderData);
       createandUpdateWoFn(res.data);
-      console.log(res, 'line222');
+
       return res;
     } catch (error) {
       Alert.alert('Error creating work order. Please try again.');
@@ -230,11 +230,11 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const maxDate = today;
 
   const getTypeName = (field_setup, resType) => {
-    console.log(JSON.parse(resType[0]?.browse_data), 'sjdkjsdhf', field_setup);
+    // console.log(JSON.parse(resType[0]?.browse_data), 'sjdkjsdhf', field_setup);
     const typeObj = JSON.parse(resType[0]?.browse_data).find(
       item => item?.field_setup === field_setup,
     );
-    console.log(typeObj, 'line237gfgf');
+
     setWorkOrderTypeObj(typeObj);
     return typeObj?.field_setup;
   };
@@ -296,7 +296,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     // await getWoTypeAync()
     //   .then(data => {
     //     resType = data;
-    //     console.log(data, 'data retrieved successfully');
+
     //   })
     //   .catch(error => {
     //     console.error(error, 'error retrieving data');
@@ -388,7 +388,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
   const getWorkorderType = async () => {
     const res = await getWoTypeAync();
-    console.log(res, 'afjdfjshdgjf');
+
     setgetWoType(JSON.parse(res[0].browse_data));
   };
 
@@ -439,7 +439,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   };
 
   const getTechFromStorage = item => {
-    console.log(item, 'line4364');
     setTechnicianName(item.name);
     setvalidationErrors(prevState => ({
       ...prevState,
@@ -560,7 +559,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       return;
     } else {
       const res = await CreateWoFun();
-      console.log(res, 'line559');
 
       if (res.success) {
         SubNavigation({
@@ -1019,7 +1017,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                               </View>
                             </View>
 
-                            {/* {console.log('GrowCheckingInAction', inputHeights)} */}
                             <View
                               style={CreateWoUiStyles.custdiscInputView(
                                 validationErrors.note_Err,
@@ -1382,7 +1379,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                     )}>
                                     <View
                                       style={CreateWoUiStyles.textinputIcon}>
-                                      {console.log(item, 'line1378')}
                                       <TextInput
                                         multiline={true}
                                         maxLength={50}

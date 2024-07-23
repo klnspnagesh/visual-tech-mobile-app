@@ -25,7 +25,6 @@ export const addEquipmentFun = async (
   workOrderWorkflowid,
   inpObj,
 ) => {
-  console.log(inpObj, 'line289898', technician, workorder);
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     let res = {};
@@ -45,9 +44,6 @@ export const addEquipmentFun = async (
 
         const updatedRest = {...rest, ...additionalFieldsObj};
 
-        console.log(DEV_NINEPACK_URL, 'linerrr');
-        console.log(updatedRest, 'line60eqptt');
-
         const response = await RNFetchBlob.config({
           trusty: true,
         }).fetch(
@@ -63,7 +59,6 @@ export const addEquipmentFun = async (
         );
 
         const resJson = await response.json();
-        console.log(resJson, 'line64equipmentd');
 
         // return resJson; // Assuming this is returned to handle further processing
       } catch (error) {
@@ -87,7 +82,6 @@ export const addEquipmentFun = async (
           'SELECT MAX(equipment_id) AS maxId FROM equipment',
           [],
           async (_tx, result) => {
-            console.log(result, 'line9000');
             maxNoteId =
               inpObj?.equipment_id === 0
                 ? result.rows.item(0).maxId + 1
@@ -118,7 +112,7 @@ export const addEquipmentFun = async (
                 ?.manufacturer_code,
               equipmentAdditionalField: inpObj?.equipmentAdditionalField,
             };
-            console.log(offlineinpObj, 'line11555');
+
             if (inpObj?.equipment_id === 0) {
               const resp = await insertEquipment(
                 offlineinpObj,
@@ -135,7 +129,7 @@ export const addEquipmentFun = async (
                 workorder,
                 workOrderWorkflowid,
               );
-              console.log(resp, 'linieiu');
+
               resolve(resp);
             }
             // Resolve with the result

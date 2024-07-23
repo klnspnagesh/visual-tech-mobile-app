@@ -8,8 +8,6 @@ export const insertnotestoDb = async (item, identifier, customerId) => {
   const network = await InternetConnectionCheck();
 
   const insertionPromises = item.map(it => {
-    console.log(item, 'line19808');
-
     return new Promise((resolve, reject) => {
       try {
         db.transaction(tx => {
@@ -61,7 +59,6 @@ export const insertnotestoDb = async (item, identifier, customerId) => {
 };
 export const upDateNotes = async item => {
   const network = await InternetConnectionCheck();
-  console.log(item, 'line878');
 
   return new Promise((resolve, reject) => {
     try {

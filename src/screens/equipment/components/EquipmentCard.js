@@ -22,13 +22,12 @@ import {useFontSize} from '../../../components/FontSizeContext';
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 
 const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
-  console.log(item, 'routeroutewerwer');
   const {fontSize, iconSize} = useFontSize();
   const newBuildRoute = route?.params?.params?.route
     ? route?.params?.params?.route
     : route?.params;
   const eqItem = CommonEquipObj(item);
-  console.log(eqItem, 'eqItemSASAS');
+
   const navigation = useNavigation();
   const [tagViewExpanded, settagViewExpanded] = React.useState(false);
   const [tagsArr, setTagsArr] = React.useState([]);
@@ -170,7 +169,6 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
                 <View style={EquipmentStyles.memoView}>
                   <TouchableOpacity
                     onPress={() => {
-                      console.log(eqItem, 'eqitem');
                       setMemoryBoardPreview(!MemoryBoardPreview);
                       setSelectedItem(eqItem);
                     }}>

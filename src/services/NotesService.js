@@ -54,18 +54,6 @@ export const addWorkFlowNotesAsync = async (
   identifier,
 ) => {
   try {
-    console.log(
-      id,
-      wo,
-      sono,
-      type,
-      inpObj,
-      // cutomerFlag,
-      // customerId,
-      // identifier,
-      'line67867',
-    );
-    // Check internet connection
     const network = await InternetConnectionCheck();
 
     if (network) {
@@ -88,7 +76,7 @@ export const addWorkFlowNotesAsync = async (
       }).fetch(APIMETHODS.POST, url, headers, JSON.stringify(inpObj));
 
       const resJson = await response.json();
-      console.log(resJson, 'line98987767', inpObj);
+
       if (resJson.success) {
         const InputNoteitem = [
           {
@@ -114,7 +102,7 @@ export const addWorkFlowNotesAsync = async (
 
         await insertnotestoDb(InputNoteitem, identifier, customerId);
       }
-      console.log(resJson, 'line117');
+
       return resJson;
     } else {
       // Offline mode
@@ -127,8 +115,6 @@ export const addWorkFlowNotesAsync = async (
 };
 
 export const offlinenote = async (id, wo, sono, type, inpObj) => {
-  console.log(id, wo, sono, type, inpObj, 'line141');
-
   return new Promise((resolve, reject) => {
     let maxNoteId = 0;
 
@@ -139,11 +125,11 @@ export const offlinenote = async (id, wo, sono, type, inpObj) => {
         [],
         async (_tx, result) => {
           // maxNoteId++; // Increment maxNoteId
-          console.log(result.rows.item(0), 'newItem');
+
           try {
             maxNoteId = result?.rows?.item(0)?.maxId || 0;
             maxNoteId++; // Increment maxNoteId
-            console.log(maxNoteId, 'line14343');
+
             // Prepare new note object
             const currentDate = new Date().toISOString();
             const InputNoteitem = {
@@ -160,11 +146,8 @@ export const offlinenote = async (id, wo, sono, type, inpObj) => {
               technician_id: 124,
             };
 
-            console.log('InputNoteitem:', InputNoteitem);
-
             // Insert new note into database
             const res = await insertnotestoDb([InputNoteitem]);
-            console.log('Inserted note:', res);
 
             // Prepare response object
             const response = {
@@ -178,8 +161,6 @@ export const offlinenote = async (id, wo, sono, type, inpObj) => {
                 workorder_id: res[0]?.work_order_id,
               },
             };
-
-            console.log('Response:', response);
 
             // Resolve the promise with the response object
             resolve(response);
@@ -204,7 +185,6 @@ export const editWONotesAsync = async (noteId, sono, wo, type, inpObj) => {
     const token = await getUserFromStorageAsync(TOKEN);
 
     if (network) {
-      console.log(sono, noteId, wo, type, 'line207777');
       const response = await RNFetchBlob.config({
         trusty: true,
       }).fetch(
@@ -246,7 +226,7 @@ export const editWONotesAsync = async (noteId, sono, wo, type, inpObj) => {
         // workorder_step_id: 0,
       },
     ];
-    console.log(InputNoteitem, 'line24666');
+
     const res = await upDateNotes(InputNoteitem);
 
     const response = {
@@ -273,7 +253,6 @@ export const editWONotesAsync = async (noteId, sono, wo, type, inpObj) => {
 // Import your internet connection library
 
 export const deleteNoteAsync = async noteId => {
-  console.log(noteId, 'delpage');
   try {
     // Check for internet connection
     const isConnected = await InternetConnectionCheck(); // Replace checkInternetConnection with the approprisate function from your library
@@ -303,7 +282,6 @@ export const deleteNoteAsync = async noteId => {
           [noteId],
 
           async (innertx, results) => {
-            console.log(noteId, 'line390'), console.log(results, 'line308');
             if (results && results.rowsAffected > 0) {
               resolve(true);
             } else {

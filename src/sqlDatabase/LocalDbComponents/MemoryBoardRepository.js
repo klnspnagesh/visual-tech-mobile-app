@@ -8,7 +8,6 @@ const fetchSingeResultSet = request => {
     {id: 40, return: 'WORKFLOW'}, //workflow
   ];
   const getEquipType = value => {
-    console.log(equipement_type, 'linetype');
     return equipement_type.find(item => item.equipment_type_id === value);
   };
 
@@ -79,7 +78,6 @@ const fetchSingeResultSet = request => {
                     response.interface_number = rowItem.interface_number;
                     response.type = 'WORKFLOW';
                   } else if (referenceType === 'EQUIPMENT') {
-                    console.log(rowItem, 'line989');
                     response.equipment_name = getEquipType(
                       rowItem.equipment_type,
                     )?.equipment_type_name;
@@ -128,13 +126,6 @@ export const findByRecordeRcentViewExists = async (
   workorderId,
 ) => {
   try {
-    console.log(
-      viewType,
-      referenceId,
-      referenceType,
-      workorderId,
-      'line32dbcall',
-    );
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
@@ -142,12 +133,10 @@ export const findByRecordeRcentViewExists = async (
           [viewType, referenceId, referenceType, workorderId],
           (tx2, results) => {
             const count = results.rows.item(0).count;
-            console.log('Query executed successfully');
-            console.log('Result count:', count);
+
             resolve(count > 0);
           },
           error => {
-            console.log('Error executing SQL:', error);
             reject(error);
           },
         );
@@ -159,7 +148,6 @@ export const findByRecordeRcentViewExists = async (
 };
 
 export const findAndRemoveIfExists = async (woId, recentViewId) => {
-  console.log(recentViewId, 'recentViewId');
   try {
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -195,7 +183,7 @@ export const findAndRemoveIfExists = async (woId, recentViewId) => {
 };
 
 // export const findAndRemoveIfExists = async (woId, recentViewId) => {
-//   console.log(woId, recentViewId, 'line90909');
+
 //   try {
 //     return new Promise((resolve, reject) => {
 //       db.transaction(tx => {
@@ -203,10 +191,10 @@ export const findAndRemoveIfExists = async (woId, recentViewId) => {
 //           'SELECT * FROM recent_view WHERE work_order_id = ? AND recent_view_id = ?',
 //           [woId, recentViewId],
 //           (tx2, results) => {
-//             console.log('Total rows:', results.rows.length);
+
 //             for (let i = 0; i < results.rows.length; i++) {
 //               const row = results.rows.item(i);
-//               console.log('line176' + i + ': ', row);
+
 //             }
 
 //             if (results.rows.length > 0) {
@@ -214,7 +202,7 @@ export const findAndRemoveIfExists = async (woId, recentViewId) => {
 //                 'DELETE FROM recent_view WHERE work_order_id = ? AND recent_view_id = ?',
 //                 [woId, recentViewId],
 //                 () => {
-//                   console.log('Deleted rows:', tx2.rowsAffected);
+
 //                   resolve(true);
 //                 },
 //                 (tx3, error) => {
@@ -240,7 +228,7 @@ export const findAndRemoveIfExists = async (woId, recentViewId) => {
 // };
 
 // export const findAndRemoveIfExists = async (woId, recentViewId) => {
-//   console.log(woId, recentViewId, 'recentViewId');
+
 //   try {
 //     return await new Promise((resolve, reject) => {
 //       return new Promise((resolve, reject) => {
@@ -249,35 +237,34 @@ export const findAndRemoveIfExists = async (woId, recentViewId) => {
 //             'SELECT * FROM recent_view',
 //             [],
 //             (tx2, results) => {
-//               console.log(results, 'line171');
+
 //               for (let i = 0; i < results.rows.length; i++) {
 //                 const row = results.rows.item(i);
-//                 console.log('line215' + i + ': ', row);
+
 //               }
 //               resolve(results.rows);
 //               // const count = results.rows.item(0).count;
-//               // console.log(count, 'line167');
 
 //               // if (count > 0) {
 //               //   tx.executeSql(
 //               //     'DELETE FROM recent_view WHERE reference_id = ? AND recent_view_id = ?',
 //               //     [woId, recentViewId],
 //               //     () => {
-//               //       console.log('Record deleted successfully');
+
 //               //       resolve(true);
 //               //     },
 //               //     error => {
-//               //       console.log('Error deleting record:', error);
+
 //               //       reject(error);
 //               //     },
 //               //   );
 //               // } else {
-//               //   console.log('Record not found');
+
 //               //   resolve(false);
 //               // }
 //             },
 //             error => {
-//               console.log('Error executing SELECT query:', error);
+
 //               reject(error);
 //             },
 //           );

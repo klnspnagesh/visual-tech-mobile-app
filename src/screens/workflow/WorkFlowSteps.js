@@ -156,7 +156,6 @@ const WorkFlowSteps = ({
   wWfId,
   forwardworkflowfun,
 }) => {
-  console.log(item, 'line15999');
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] =
     React.useState(false);
   const [endTimeModalIsVisible, setEndTimeModalIsVisible] =
@@ -527,14 +526,6 @@ const WorkFlowSteps = ({
     localinpObj,
     companyId,
   ) => {
-    console.log(
-      'handleimgChange',
-      img,
-      inpObj,
-      selectedStep,
-      localinpObj,
-      companyId,
-    );
     const newObj = {
       ...inpObj,
       created_by: localinpObj?.technician,
@@ -731,12 +722,6 @@ const WorkFlowSteps = ({
   }, []);
 
   const addinputFunction = async (inputitem, addInput, inputFrom) => {
-    console.log(
-      'newLoggerrrr55555 addinputFunction',
-      inputitem,
-      addInput,
-      inputFrom,
-    );
     try {
       if (inputFrom === 'dropdown') {
         inputitem.choice_result = addInput;
@@ -984,11 +969,8 @@ const WorkFlowSteps = ({
     addinputFunction(item, stringify, '');
     setEndTimeModalIsVisible(false);
   };
-  console.log('selectedStartDateFun localDateTime2', localDateAndTime);
 
   const selectedStartDateFun = date => {
-    console.log('selectedStartDateFun date', date);
-    console.log('selectedStartDateFun localDateTime', localDateAndTime);
     const formattedDate = moment(date).format('M/D/Y');
     setLocalDateAndTime({
       ...localDateAndTime,
@@ -1106,7 +1088,6 @@ const WorkFlowSteps = ({
   ];
 
   const renderDay = (i, index) => {
-    // console.log('newLoggerrrr55555iii i', i.label);
     // item.content_note = i.label;
     // addinputFunction(item, i.label, '');
     return (
@@ -1117,7 +1098,6 @@ const WorkFlowSteps = ({
   };
 
   const renderDaysOfMonth = (i, index) => {
-    // console.log('newLoggerrrr55555iii i', i.label);
     // item.content_note = i.label;
     // addinputFunction(item, i.label, '');
     return (
@@ -1127,7 +1107,6 @@ const WorkFlowSteps = ({
     );
   };
   const renderMonth = (i, index) => {
-    // console.log('newLoggerrrr55555iii i', i.label);
     // item.content_note = i.label;
     // addinputFunction(item, i.label, '');
     return (
@@ -1751,7 +1730,7 @@ const WorkFlowSteps = ({
                           alignItems: 'center',
                           // marginTop: 3,
                         }}></View>
-                      {console.log('Dropdownlogerrday', selectedDay)}
+
                       <Dropdown
                         data={days}
                         labelField="label"
@@ -1799,7 +1778,7 @@ const WorkFlowSteps = ({
                           alignItems: 'center',
                           // marginTop: 3,
                         }}></View>
-                      {console.log('Dropdownlogerrday', selectedDay)}
+
                       <Dropdown
                         data={months}
                         labelField="label"
@@ -1908,7 +1887,7 @@ const WorkFlowSteps = ({
                           alignItems: 'center',
                           // marginTop: 3,
                         }}></View>
-                      {console.log('Dropdownlogerrday', selectedDay)}
+
                       <Dropdown
                         data={daysOfMonth}
                         labelField="label"
@@ -2757,7 +2736,6 @@ const WorkFlowSteps = ({
                           : 'default'
                       }
                     />
-                    {console.log('NewLogger5555', item)}
                   </View>
                   {/* <View style={WorkFlowStyles.customtxtinptView}> */}
                   {(item?.numeric_type === 'Area' ||

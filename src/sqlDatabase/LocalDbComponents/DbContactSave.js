@@ -6,7 +6,6 @@ import Strings from '../../utils/Strings';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 
 export const DbContactSave = async (custContact, onlineContact_id, Type) => {
-  console.log(Type, 'line090dbcontact');
   const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
   return new Promise((resolve, reject) => {
     db.transaction(
@@ -69,7 +68,6 @@ export const DbContactSave = async (custContact, onlineContact_id, Type) => {
               custContact?.country || 0,
             ],
             (_, results) => {
-              console.log(results, 'line8787675');
               resolve(results);
             },
             (_, error) => {

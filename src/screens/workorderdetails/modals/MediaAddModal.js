@@ -171,7 +171,6 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
 
   const handleSave = selectedItem => {
     // Alert.alert('called image');
-    console.log(selectedItem, 'onitem');
     // Alert.alert('selected clicked');
   };
   const renderItem = ({item}) => {

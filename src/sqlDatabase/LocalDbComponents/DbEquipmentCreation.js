@@ -208,7 +208,6 @@ export const insertEquipment = async (
             item.note || '', // assuming item object has a note property
           ],
           async (txx, results) => {
-            console.log(results, 'line21111');
             if (results && results.insertId) {
               txx.executeSql(
                 'select * from equipment',
@@ -218,7 +217,7 @@ export const insertEquipment = async (
                     data: tes.rows.item(tes.rows.length - 1),
                     success: true,
                   };
-                  console.log(tes, dataObj, 'line220');
+
                   if (results.rowsAffected > 0) {
                     await insertTransactionFun(
                       'equipment',
@@ -237,7 +236,7 @@ export const insertEquipment = async (
                       workorder,
                     );
                   }
-                  console.log(dataObj, 'line239fs');
+
                   resolve(dataObj);
                 },
               );
@@ -269,7 +268,6 @@ export const updateEquipment = async (
   workorder,
   workOrderWorkflowid,
 ) => {
-  console.log(item, 'updateEquipmentupdateEquipment');
   const network = await InternetConnectionCheck();
 
   const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);

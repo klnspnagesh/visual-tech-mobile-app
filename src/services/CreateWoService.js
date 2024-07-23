@@ -33,7 +33,6 @@ export const createWorkOrderasync = async createWorkOrderData => {
                 createWorkOrderData.work_order_id === 0 ||
                 createWorkOrderData.work_order_id === undefined
               ) {
-                console.log(createWorkOrderData.work_order_id, 'line897');
                 maxWoId = result.rows.item(0).maxId + 1;
                 createWorkOrderData.work_order_id = maxWoId;
                 // createWorkOrderData.interface_id = maxWoId;
@@ -68,11 +67,10 @@ export const createWorkOrderasync = async createWorkOrderData => {
         throw new Error('line36');
       }
       const responseData = await response.json();
-      console.log(responseData, 'line645');
+
       return responseData;
     }
   } catch (error) {
-    console.log(error, 'errorcreation');
     throw error;
   }
 };
@@ -322,14 +320,14 @@ export const getContactList = async cusID => {
 
     return new Promise(async (resolve, reject) => {
       const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
-      console.log(sponsor_id, 'linecontact');
+
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM contact where sponsor_id = ?',
           [sponsor_id],
           (_, {rows}) => {
             const data = rows.raw();
-            console.log(data, 'line90898');
+
             resolve(data);
           },
           (_, error) => {

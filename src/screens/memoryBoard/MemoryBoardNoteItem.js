@@ -16,7 +16,6 @@ import {useFontSize} from '../../components/FontSizeContext';
 import db from '../../sqlDatabase/SqliteMainDb';
 
 const MemoryBoardNoteItem = ({item, removeItem}) => {
-  console.log(item, 'line1888');
   const {fontSize, iconSize} = useFontSize();
   const navigation = useNavigation();
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
@@ -33,13 +32,11 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
   //        WHERE rv.reference_type = ?`,
   //         [30], // Assuming reference_type 20 is used to filter recent_view
   //         async (_, results) => {
-  //           console.log(results, 'line345');
   //           if (results.rows.length > 0) {
   //             let memoryNoteDataPreview = [];
   //             for (let i = 0; i < results.rows.length; i++) {
   //               memoryNoteDataPreview.push(results.rows.item(i));
   //             }
-  //             console.log(memoryNoteDataPreview, 'eqptdetail');
   //             let mNote = memoryNoteDataPreview[0];
   //             setMemoryBoardPreview(!MemoryBoardPreview);
   //             setSelectedItem(mNote);

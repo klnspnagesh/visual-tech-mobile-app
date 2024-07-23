@@ -9,7 +9,6 @@ import {
 } from '../utils/constants';
 
 export const addMemoryBoardNoteAsync = async InpObj => {
-  console.log(InpObj, 'line12');
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const res = await RNFetchBlob.config({
@@ -35,7 +34,6 @@ export const addMemoryBoardNoteAsync = async InpObj => {
 };
 
 export const deleteMemoryBoardNoteAsync = async (woId, recViewId) => {
-  console.log(woId, recViewId, 'apiinput');
   try {
     const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
@@ -53,7 +51,6 @@ export const deleteMemoryBoardNoteAsync = async (woId, recViewId) => {
       .fetch(APIMETHODS.DELETE, url, headers)
       .then(resp => resp.json())
       .then(resJson => {
-        console.log(resJson, 'LINE5665');
         return resJson;
       })
       .catch(_err => {});
@@ -64,7 +61,7 @@ export const deleteMemoryBoardNoteAsync = async (woId, recViewId) => {
 };
 
 // export const deleteMemoryBoardNoteAsync = async (refId, recViewId) => {
-//   console.log(refId, recViewId, 'line356');
+
 //   try {
 //     const token = await getUserFromStorageAsync(TOKEN); // Assuming getUserFromStorageAsync is defined elsewhere
 
@@ -81,8 +78,6 @@ export const deleteMemoryBoardNoteAsync = async (woId, recViewId) => {
 //     );
 
 //     const resJson = await response.json(); // Parse response JSON
-
-//     console.log(resJson, 'line555');
 
 //     return resJson; // Return parsed JSON response
 //   } catch (error) {

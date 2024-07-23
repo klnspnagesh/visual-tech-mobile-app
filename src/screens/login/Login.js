@@ -217,7 +217,7 @@ const Login = ({navigation, EsLintIssues}) => {
     } else {
       try {
         setIsLoading(true);
-        console.log(companyId, username, password, 'line220');
+
         const res = await LoginValidation(
           internetConnection ? username : storedUser,
           internetConnection ? password : storedPswd,
@@ -228,7 +228,6 @@ const Login = ({navigation, EsLintIssues}) => {
           const timestamp = Date.now();
           const timestampString = timestamp.toString();
           if (res.success === true) {
-            console.log(res, 'loginsuccess');
             await saveUserInLocalStorageAsync(true, Strings.PREAUTH);
             await saveUserInLocalStorageAsync(
               res?.data?.tokenExpTime,

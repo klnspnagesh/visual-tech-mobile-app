@@ -62,12 +62,11 @@ const MemoryBoardModalPreview = ({
   removeItem,
   setIsInMemoryBoardState,
 }) => {
-  console.log(preview, 'line6555');
   const {fontSize, iconSize} = useFontSize();
   const [description, setDescription] = React.useState('');
   const [descriptionError, setDescriptionError] = React.useState(false);
   const [memoryBoardNote, setmemoryBoardNote] = React.useState({});
-  console.log(preview, 'item6767');
+
   const handleChange = text => {
     setDescription(text);
     setDescriptionError(false);
@@ -85,7 +84,7 @@ const MemoryBoardModalPreview = ({
             for (let i = 0; i < results.rows.length; i++) {
               memoryNoteDataPreview.push(results.rows.item(i));
             }
-            console.log(memoryNoteDataPreview, 'memoryNoteDataPreview');
+
             // Filter memoryNoteData to remove items with reference_type equal to 100
             // const filteredData = memoryNoteData.filter(
             //   item => item.reference_type !== 100,
@@ -117,7 +116,6 @@ const MemoryBoardModalPreview = ({
   let orientation = HandleModeChange();
   // const handlePress = React.useCallback(
   //   async (viewType, referenceId, refType, recentViewId) => {
-  //     console.log(viewType, referenceId, refType, recentViewId, 'line114');
   //     try {
   //       // Call the database function to find and remove if exists
   //       let res = await findAndRemoveIfExists(
@@ -126,7 +124,6 @@ const MemoryBoardModalPreview = ({
   //         refType,
   //         recentViewId,
   //       );
-  //       console.log(res, 'delrecords');
   //       res && removeItem(viewType, referenceId, refType, recentViewId);
   //       !res && Alert.alert('Record not exist');
   //       ModalVisible();
@@ -136,21 +133,19 @@ const MemoryBoardModalPreview = ({
   // );
 
   const handlePress = React.useCallback(async (woId, recentViewId) => {
-    console.log(woId, recentViewId, 'line114');
     try {
       // Call the database function to find and remove if exists
       let res = await findAndRemoveIfExists(woId, recentViewId);
-      console.log(res, 'delrecords');
 
       // If record was deleted locally, call the API
       if (res) {
         // Call your API here
         let apiRes = await deleteMemoryBoardNoteAsync(woId, recentViewId);
-        console.log(apiRes, 'apiResponse');
+
         setIsInMemoryBoardState();
-        console.log(setIsInMemoryBoardState, 'stateresponse');
+
         ModalVisible();
-        console.log(ModalVisible, 'modalres');
+
         removeItem(woId, recentViewId);
       } else {
         Alert.alert('Record not exist');

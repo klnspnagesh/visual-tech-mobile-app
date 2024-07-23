@@ -35,7 +35,6 @@ import moment from 'moment';
 import {Alert} from 'react-native';
 
 export const loginAsync = async (username, password, companyId) => {
-  console.log(username, password, companyId, 'inputdatalogin');
   const network = await InternetConnectionCheck();
   try {
     if (network) {
@@ -55,7 +54,6 @@ export const loginAsync = async (username, password, companyId) => {
         .then(resp => resp.json())
         .then(async resJson => {
           if (resJson.success) {
-            console.log(resJson, 'line5777');
             await saveUserInLocalStorageAsync(
               resJson.data.technician_name,
               EMP_NAME,
@@ -67,7 +65,7 @@ export const loginAsync = async (username, password, companyId) => {
             );
             await saveUserInLocalStorageAsync(resJson?.data?.email, 'EMAIL');
           }
-          console.log(resJson, 'line67');
+
           return resJson;
         })
         .catch(err => {
@@ -83,7 +81,6 @@ export const loginAsync = async (username, password, companyId) => {
 };
 
 export const middlewareloginAsync = async (clientCode, integrationCode) => {
-  console.log(clientCode, integrationCode, 'line878login');
   try {
     const response = await fetch(
       'https://vt-script-middleware.azurewebsites.net/api/Login',
@@ -105,7 +102,6 @@ export const middlewareloginAsync = async (clientCode, integrationCode) => {
     }
 
     const resJson = await response.json();
-    console.log(resJson, 'linemiddleware7');
 
     return resJson;
   } catch (error) {
@@ -250,10 +246,9 @@ export const workorderListAsync = async () => {
   const Middleware_Token = await getUserFromStorageAsync(
     Strings.MIDDLEWARETOKEN2,
   );
-  console.log(Middleware_Token, 'line245');
 
   // const ViewLimitStatus = await getUserFromStorageAsync(Strings.VIEWLIMIT);
-  console.log(Tech_Id, ViewLimitStatus, CompanyID, Sponsor, 'line175');
+
   //call login here
 
   const clientCode = 'AND100'; // Static client code
@@ -265,11 +260,11 @@ export const workorderListAsync = async () => {
     integrationCode,
     sponsor_id,
   );
-  console.log(middlewaretoken, 'line787878787'); // Call login function to get token
+
   const date = new Date();
 
   const TechncianDate = getDateRelativeToToday(ViewLimitStatus);
-  console.log(TechncianDate, 'line2872');
+
   // "Today and Future  1",
   // "Today 2 ",
   // "Today and Tomorrow",
@@ -285,7 +280,7 @@ export const workorderListAsync = async () => {
     SponsorId: Sponsor,
     CompanyId: CompanyID,
   };
-  console.log(inpObj, 'line25666');
+
   try {
     // const token = await getUserFromStorageAsync(TOKEN);
 
@@ -308,7 +303,7 @@ export const workorderListAsync = async () => {
     }
 
     const responseData = await response.json(); // Parse response data
-    console.log(responseData, 'line269'); // Log response data
+
     return responseData; // Return parsed data
   } catch (error) {
     console.error('Error fetching work orders:', error);

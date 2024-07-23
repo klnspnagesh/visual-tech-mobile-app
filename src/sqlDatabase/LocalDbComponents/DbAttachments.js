@@ -25,8 +25,6 @@ const insertattachmentlistFn = async (
   original_path_url,
   conpanyId,
 ) => {
-  console.log(inpObj, 'successsuccess');
-
   try {
     const success = await insertAttachmentIfNeeded(inpObj);
     if (success) {
@@ -61,12 +59,6 @@ export const getAttachmentDetails = async (
           selectAttachmentByWoId,
           [work_order_id, notesTagsTypes.work_order_step, work_order_step_id],
           async (txsel, results) => {
-            console.log(
-              work_order_id,
-              work_order_step_id,
-              'jashfkjsdhf',
-              results,
-            );
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
                 const content_type_compressed = await ReadFilesFromLocalStorage(
@@ -91,7 +83,7 @@ export const getAttachmentDetails = async (
                 }
               }
             }
-            console.log(attachmentArray, 'jajsdfdasfnjd');
+
             resolve(attachmentArray);
           },
           error => {

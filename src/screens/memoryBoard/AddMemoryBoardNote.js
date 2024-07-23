@@ -49,7 +49,6 @@ const AddMemoryBoardNote = ({
   setIsInMemoryBoardState,
   savePushInMemoryBoard,
 }) => {
-  console.log(mBoardProps, 'linepropsk');
   const {fontSize, iconSize} = useFontSize();
   const [description, setDescription] = React.useState('');
   const [descriptionError, setDescriptionError] = React.useState(false);
@@ -58,7 +57,7 @@ const AddMemoryBoardNote = ({
     setDescription(text);
     setDescriptionError(false);
   };
-  console.log(mBoardProps, 'LINEU76');
+
   const saveMemoryBoardNote = async () => {
     try {
       const network = await InternetConnectionCheck();
@@ -124,7 +123,7 @@ const AddMemoryBoardNote = ({
         //     work_order_id: mBoardProps.sono,
         //   };
         // }
-        console.log(InpObj, 'line93');
+
         let flag = await findByRecordeRcentViewExists(
           InpObj?.view_type,
           InpObj?.reference_id,
@@ -134,7 +133,7 @@ const AddMemoryBoardNote = ({
 
         if (!flag) {
           const result = await addMemoryBoardNoteAsync(InpObj);
-          console.log(result.data, 'line98workflows');
+
           if (result?.data?.success) {
             !workflow && setIsInMemoryBoardState();
             workflow && savePushInMemoryBoard(InpObj?.reference_id);

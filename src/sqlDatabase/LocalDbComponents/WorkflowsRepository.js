@@ -203,7 +203,6 @@ export const updateNoteByIdsInLocal = async (
 };
 
 export const addNoteByIdsInLocal = async res => {
-  console.log(res, 'jhfasdjfh');
   return new Promise(async (resolve, reject) => {
     try {
       db.transaction(async txnotes => {
@@ -577,7 +576,6 @@ export function editNotesByWorkOrderWorkflowIdAtWorkflowLevel(
 }
 
 export const insertAttachmentIfNeeded = async attachment => {
-  console.log(attachment, 'attachmentattachment');
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {

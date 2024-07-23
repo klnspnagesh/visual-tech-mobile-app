@@ -58,7 +58,6 @@ import {fetchSingeResultSet} from '../../sqlDatabase/LocalDbComponents/MemoryBoa
 import {useFontSize} from '../../components/FontSizeContext';
 
 const Mediacenter = ({route, navigation}) => {
-  console.log(route, 'route');
   const {fontSize, iconSize} = useFontSize();
   const isFocused = useIsFocused();
   const [pExpanded, setpExpanded] = React.useState(false);
@@ -138,7 +137,7 @@ const Mediacenter = ({route, navigation}) => {
             );
 
             let res = await fetchSingeResultSet(filteredData);
-            console.log(res, 'line38');
+
             // setSingeEntity(res);
             setmemoryBoardNote(res);
           } else {
@@ -185,9 +184,7 @@ const Mediacenter = ({route, navigation}) => {
   };
 
   const removeItem = (woId, recentViewId) => {
-    console.log(woId, recentViewId, 'removeagdf');
     setmemoryBoardNote(prevNotes => {
-      console.log(prevNotes, 'line189');
       return prevNotes.filter(
         note =>
           // note.view_type !== viewType ||

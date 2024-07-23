@@ -33,7 +33,6 @@ export const localEquipAndManufactureTypes = async () => {
         })
         .then(resp => resp.json())
         .then(resJson => {
-          console.log(resJson, 'resJsonline787');
           return resJson;
         })
         .catch(_err => {});
@@ -58,7 +57,7 @@ export const selectAllEquipmentTypes = () => {
             equipmentTypes.push(results.rows.item(i));
           }
           await equipmentAssignArr(equipmentTypes);
-          console.log(equipmentTypes, 'equipmentTypesequipmentTypes');
+
           resolve(equipmentTypes);
         },
         error => {
@@ -83,7 +82,7 @@ export const selectAllManufactureTypes = () => {
             manufactureTypes.push(results.rows.item(i));
           }
           await manufactureAssignArr(manufactureTypes);
-          console.log(manufactureTypes, 'manufactureTypesmanufactureTypes');
+
           resolve(manufactureTypes);
         },
         error => {

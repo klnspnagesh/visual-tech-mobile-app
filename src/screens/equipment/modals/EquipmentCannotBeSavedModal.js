@@ -38,7 +38,7 @@ const EquipmentCannotBeSavedModal = ({
   const handleDiscard = () => {
     setEquipObj(equipObj);
     onClose();
-    console.log(route?.params, 'route?.params?.pageName', equipObj);
+
     if (route?.params?.type === 'Edit') {
       SubNavigation({
         to: Strings.TOP_EQUIP_TABS_NAVIGATION,

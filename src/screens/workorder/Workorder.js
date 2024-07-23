@@ -145,12 +145,10 @@ const Workorder = ({navigation, route}) => {
 
       if (network && (downloadcount < 1 || downloadcount === undefined)) {
         const res = await workorderListAsync();
-        console.log(res, 'line8979');
-        console.log(JSON.parse(res), 'resdata');
+
         const item = JSON.parse(res);
         await insertOrReplaceBulkObjects(item.data);
         // res.forEach(async item => {
-        //   console.log(item, 'itemdata');
         //   await insertOrReplaceBulkObjects(item.data);
         // });
 
@@ -174,8 +172,7 @@ const Workorder = ({navigation, route}) => {
       }
       const techId = await getUserFromStorageAsync(Strings.TECH_ID);
       const Wores = await fetchWoList(techId);
-      console.log(techId, 'line177');
-      console.log(Wores, 'Wores');
+
       setWorkOrderList(Wores.WorkOrderList);
       if (Wores.WorkOrderList.length > 0) {
         await saveUserInLocalStorageAsync(1, 'DownloadCount');

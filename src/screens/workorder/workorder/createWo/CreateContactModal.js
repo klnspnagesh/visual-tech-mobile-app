@@ -318,17 +318,16 @@ const CreateContactModal = ({
         // if (responseData.success) {
       } else {
         const getmaxContactId = await getContactId();
-        console.log(getmaxContactId, 'line23676');
+
         custdata.contact_id = getmaxContactId?.data;
 
-        console.log(custdata.contact_id, 'line8767676');
         const resContactSave = await DbContactSave(
           custdata,
           custdata.contact_id, //needmax contact id +1
           Type,
         );
       }
-      console.log(custdata, 'line3267');
+
       setNewContact(custdata);
       // // }
       setFirstName('');

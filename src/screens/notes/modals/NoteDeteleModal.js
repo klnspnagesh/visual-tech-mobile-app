@@ -19,12 +19,10 @@ import {useFontSize} from '../../../components/FontSizeContext';
 
 const NoteDeleteModal = ({when, onClose, ...props}) => {
   const {fontSize, iconSize} = useFontSize();
-  console.log(props, 'lineprops');
 
   const deleteNote = async noteId => {
-    console.log(noteId, 'line242');
     let res = await deleteNoteAsync(noteId);
-    console.log(res, 'line343');
+
     props?.navBack && props?.navigation.goBack();
 
     onClose(false);

@@ -292,12 +292,10 @@ export const WoListImageModal = ({
       interval = setInterval(async () => {
         try {
           const info = await SoundPlayer.getInfo();
-          console.log(info, 'activeObject?.original_file_path');
+
           setCurrentPosition(Math.round(info.currentTime));
           setDuration(Math.round(info.duration));
-        } catch (e) {
-          console.log('There is no song playing', e);
-        }
+        } catch (e) {}
       }, 1000);
     } else {
       clearInterval(interval);
@@ -551,7 +549,7 @@ export const WoListImageModal = ({
                 </>
               )}
             </View>
-            {console.log(workOrderAttachImage, 'audioFile', activeObject)}
+
             <View
               style={{
                 marginBottom: 20,

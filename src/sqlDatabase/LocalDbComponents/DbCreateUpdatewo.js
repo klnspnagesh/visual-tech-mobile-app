@@ -6,7 +6,6 @@ import moment from 'moment';
 import NetInfo from '@react-native-community/netinfo';
 import {insertTransactionFun} from './CommonTransaction';
 const createandUpdateWoFn = async woitem => {
-  console.log(woitem, 'line0980');
   const network = await InternetConnectionCheck();
   try {
     db.transaction(async tx => {
@@ -130,7 +129,6 @@ const createandUpdateWoFn = async woitem => {
                 woitem.reason,
               ],
               async (innertx, results) => {
-                console.log(results, 'line133333');
                 if (results.rowsAffected > 0) {
                   await insertTransactionFun(
                     'work_order',

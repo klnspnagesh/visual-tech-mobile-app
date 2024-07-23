@@ -54,7 +54,6 @@ import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import CryptoJS from 'crypto-js';
 
 const WoList = ({item, params, navigation}) => {
-  console.log(item, 'ajflsdkjf');
   const {fontSize, iconSize} = useFontSize();
   const CustNo = item?.Customer?.id;
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
@@ -223,7 +222,7 @@ const WoList = ({item, params, navigation}) => {
         20,
         item.id,
       );
-      console.log(flag, 'blue');
+
       setIsInMemoryBoard(flag);
     };
     checkMemoryBoard();
@@ -240,11 +239,11 @@ const WoList = ({item, params, navigation}) => {
     ).toString();
 
     const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
-    console.log(item, 'jdhfijsdhf', User, encodedPass, Company);
+
     const Url =
       AZURE_SHAREURL +
       `#/WoDetails/${item.interfacenumber}/${item.Customer.id}/${User}/${encodedPass}/${Company}`;
-    console.log(Url, 'klajsdkfjlksdfj');
+
     setShareURL(Url);
     setSharingModal(!sharingModal);
   };

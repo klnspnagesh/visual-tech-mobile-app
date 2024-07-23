@@ -58,9 +58,6 @@ const WoStatusUpdateModal2 = ({
   const [statusChangeAlertVisible, setStatusChangeAlertVisible] =
     React.useState(false);
   const [prvS, setPrvS] = useState(null);
-  // console.log('Logger99 prvS', prvS);
-  // console.log('Logger99 prvStatus', prvStatus);
-  // console.log('Logger99 params', params.jobStatus);
 
   React.useEffect(() => {
     setPrvStatus(prvS);

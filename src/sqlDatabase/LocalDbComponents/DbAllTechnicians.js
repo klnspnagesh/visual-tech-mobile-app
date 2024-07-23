@@ -15,9 +15,7 @@ export const localdbAllTechnicians = async () => {
           [item.id, item.name, item.email],
           (_tx, results) => {
             if (results.rowsAffected > 0) {
-              console.log('Insert or update successful');
             } else {
-              console.log('Insert or update failed');
             }
           },
           (_tx, error) => {
@@ -43,7 +41,7 @@ export const localdbAllTechnicians = async () => {
   //           let row = results.rows.item(i);
   //           technicians.push(row);
   //         }
-  //         console.log('Technicians:', technicians);
+
   //         // Process technicians array as needed
   //       },
   //       (_tx, error) => {

@@ -135,7 +135,7 @@ const EquipementUI = ({
         unit_reference: '1',
         equipmentAdditionalField: addtionalFields,
       };
-      console.log(inpObj, 'line17878787574');
+
       parametersFun(inpObj);
     }
   }, [
@@ -244,7 +244,6 @@ const EquipementUI = ({
   };
 
   const renderItemFun = ({item, index}) => {
-    console.log(item, 'line249');
     return (
       <View style={styles.addItemViewStyle}>
         <View style={{flexDirection: 'row', paddingHorizontal: 10}}>

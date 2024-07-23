@@ -5,7 +5,6 @@ import Colors from '../../../utils/Colors';
 import db from '../../../sqlDatabase/SqliteMainDb';
 
 const CustEquipments = ({route, navigation, data}) => {
-  console.log(route.params, 'linecusteqpt');
   const [eqptData, seteqptData] = React.useState([]);
 
   const getCustomerEquipmentList = React.useCallback(async () => {
@@ -29,21 +28,14 @@ const CustEquipments = ({route, navigation, data}) => {
                     for (let i = 0; i < results.rows.length; i++) {
                       eqptAllData.push(results.rows.item(i));
                     }
-                    console.log(eqptAllData, 'eqptAllData');
+
                     seteqptData(eqptAllData);
                   } else {
                   }
                 },
                 (_, error) => {},
               );
-              // console.log('Interface Number:', interfaceNumber);
-              // // Assuming you want to set state or return the interface number
-              // setInterfaceNumber(interfaceNumber); // Replace with your state setter function
             } else {
-              console.log(
-                'No interface number found for customer id:',
-                route.params.custItem,
-              );
               // Handle case where no interface number is found
             }
           },

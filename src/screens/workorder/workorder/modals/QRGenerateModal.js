@@ -35,8 +35,6 @@ const QRGenerateModal = ({isVisible, requestClose, url, close}) => {
       const path = `${RNFS.PicturesDirectoryPath}/${uniqueQRName}.png`;
       await RNFS.moveFile(uri, path);
 
-      console.log('QR code saved to:', path);
-
       // Trigger the media scanner
       if (Platform.OS === 'android') {
         RNFetchBlob.fs
@@ -47,7 +45,7 @@ const QRGenerateModal = ({isVisible, requestClose, url, close}) => {
               Toast.LONG,
               Toast.TOP,
             );
-            console.log('File downloaded successfully');
+
             requestClose();
             close();
           })
@@ -63,7 +61,6 @@ const QRGenerateModal = ({isVisible, requestClose, url, close}) => {
   };
 
   const closeModal = () => {
-    console.log('jdfjsdjdlfk');
     requestClose();
     close();
   };
