@@ -21,6 +21,9 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
   const generateQRFun = () => {
     setQRModal(!qrModal);
   };
+  const generateCustomQRFun = () => {
+    setQRModal(!qrModal);
+  };
 
   return (
     <View>
@@ -47,6 +50,15 @@ const SharingOptionsModal = ({visible, close, url, item}) => {
                     <Text style={styles.textStyle}>Generate QR Code</Text>
                   </TouchableOpacity>
                 </View>
+                {/* <View style={{marginTop: 5}}>
+                  <TouchableOpacity
+                    style={styles.btnView}
+                    onPress={generateCustomQRFun}>
+                    <Text style={styles.textStyle}>
+                      Generate custom QR Code
+                    </Text>
+                  </TouchableOpacity>
+                </View> */}
               </View>
             </View>
           </TouchableWithoutFeedback>
@@ -79,7 +91,7 @@ const styles = StyleSheet.create({
   },
   modalView: {
     width: (WINDOWWIDTH * 90) / 100,
-    height: 120,
+    height: 150,
     backgroundColor: Colors.white,
     borderRadius: 8,
     padding: 8,

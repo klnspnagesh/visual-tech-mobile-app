@@ -245,11 +245,11 @@ const CustomerContacts = ({route, navigation}) => {
         data={filteredData}
         renderItem={renderItem}
         keyExtractor={item => item.id}
-        ListEmptyComponent={() => (
-          <View style={styles.noResultsContainer}>
-            <Text>No results found</Text>
-          </View>
-        )}
+        // ListEmptyComponent={() => (
+        //   <View style={styles.noResultsContainer}>
+        //     <Text>No results found</Text>
+        //   </View>
+        // )}
       />
 
       <CreateContactModal

@@ -159,6 +159,7 @@ export const getworkflowsteps = step_id => {
           for (let i = 0; i < res.rows.length; i++) {
             workflowsteps.push(res.rows.item(i));
           }
+
           resolve(workflowsteps); // Resolve the promise with the data
         },
         (innerTx, error) => {

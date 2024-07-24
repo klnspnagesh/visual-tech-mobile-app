@@ -353,7 +353,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     });
   };
 
-  const getMaxWoworkstepId = async () => {
+  const getMaxWoworkstepId = async index => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
@@ -361,7 +361,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           [],
           (_tx, result) => {
             if (result.rows.length > 0) {
-              const maxWoId = result.rows.item(0).maxId + 1;
+              const maxWoId = result.rows.item(0).maxId + index + 1;
               resolve(maxWoId);
             } else {
               resolve(1); // If the table is empty, start with ID 1
@@ -442,9 +442,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                               workflowstepresults.rows.item(i),
                             );
                           }
-
                           const promises = workflowsteparray.map(
-                            async workflowstepitem => {
+                            async (workflowstepitem, index) => {
                               let workorder_step_id = 0;
 
                               if (internetConnection) {
@@ -465,7 +464,9 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                                   }
                                 } catch (ex) {}
                               } else {
-                                workorder_step_id = await getMaxWoworkstepId();
+                                workorder_step_id = await getMaxWoworkstepId(
+                                  index,
+                                );
                               }
 
                               const resultwostep = await insertworkorderstep(
@@ -551,7 +552,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   );
 
   const handleButtonClick = async () => {
-    Alert.alert('clicked');
     setSpinnerSave(true);
     const foundRecords = previousSelecetedWorkflows?.filter(workflow =>
       preNotesEdit.hasOwnProperty(workflow.work_order_workflow_id.toString()),

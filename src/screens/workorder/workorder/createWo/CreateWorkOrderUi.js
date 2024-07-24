@@ -1193,6 +1193,11 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                               <Text style={CreateWoUiStyles.InfoText(fontSize)}>
                                 Contacts
                               </Text>
+                              <View style={CreateWoUiStyles.MarginProp}>
+                                <Text style={CreateWoUiStyles.starfields}>
+                                  *
+                                </Text>
+                              </View>
                             </View>
                           </TouchableOpacity>
 
