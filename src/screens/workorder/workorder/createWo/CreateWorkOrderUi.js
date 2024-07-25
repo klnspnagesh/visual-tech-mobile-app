@@ -59,6 +59,7 @@ const ADD_MAIN = require('../../../../assets/Images/Addimg.png');
 
 
 const CreateWorkOrderUi = ({route, navigation}) => {
+  console.log(route,"ani888t")
   const {fontSize, iconSize} = useFontSize();
   const [InfoViewExpanded, setInfoViewExpanded] = React.useState(true);
   const [ContactsViewExpanded, setContactsViewExpanded] = React.useState(true);

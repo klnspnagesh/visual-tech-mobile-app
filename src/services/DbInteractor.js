@@ -1,5 +1,5 @@
 import { GconsoleError, GconsoleLog, GconsoleWarning } from '../Helpers/Helpers';
-import { createandUpdateWoFn } from '../sqlDatabase/LocalDbComponents/DbCreateUpdatewo';
+import { updateWorkOrderDb } from '../sqlDatabase/LocalDbComponents/DbCreateUpdatewo';
 import { updateEquipmentAfterSync, updateWorkorderEquipment } from '../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import { upDateNotesAfterAsyn } from '../sqlDatabase/LocalDbComponents/DbNotes';
 import db from '../sqlDatabase/SqliteMainDb';
@@ -8,7 +8,6 @@ import { UpdateTransactionInUUID } from './uuidOperations';
 
 
 export const updateMobileClientOnSuccessfulServerRequest = async (transID,clientId,data,serverID,type) =>{
-   console.log(transID,clientId,data,serverID,type,"fff999t")
     // await UpdateTransactionFun(transID,data?.equipmentResponse?.equipment_id,JSON.stringify(data));
     // await UpdateTransactionInUUID(data,transID,serverID);
     switch (type){
@@ -33,9 +32,9 @@ export const updateMobileClientOnSuccessfulServerRequest = async (transID,client
         break;
 
         case  transactionType.TYPE_ADD_WORK_ORDER:
-        await UpdateTransactionFun(transID,data?.workOrderResponse?.data?.work_order_id,JSON.stringify(data));
-        await UpdateTransactionInUUID(data,transID,serverID);
-        await createandUpdateWoFn(data?.workOrderResponse?.data,transID);
+        await UpdateTransactionFun(transID,data?.workOrderResponse?.data?.work_order_id,JSON.stringify(data?.workOrderResponse?.data),data?.workOrderResponse?.data?.work_order_id);
+        await UpdateTransactionInUUID(data,transID,clientId);
+        await updateWorkOrderDb(data?.workOrderResponse?.data,transID);
         break;
 
         default:
@@ -73,7 +72,7 @@ export const UpdateTransactionFun = (
         (tx) => {
           tx.executeSql(
             'UPDATE Transactions SET  server_sync = ? ,index_id = ? ,transaction_data = ? , server_id = ? WHERE transaction_id = ?',
-            [true,indexID,data,transId,serverId],
+            [true,indexID,data,serverId,transId],
             (_, results) => {
               GconsoleLog('Transactions Update Successfull:', results);
               resolve(results);

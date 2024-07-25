@@ -55,6 +55,7 @@ const DynamicHeader = ({
   handleWoStatusFun,
   EsLintIssue,
 }) => {
+  console.log(route,"225999t")
   const {fontSize, iconSize} = useFontSize();
   const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(route?.jobStatus);
@@ -75,6 +76,7 @@ const DynamicHeader = ({
   const [isWorkflowTitleOpacity, setIsWorkflowTitleOpacity] =
     React.useState(false);
   const [nam, setNam] = useState('');
+  let orientation;
 
   useEffect(() => {
     setNam(title);
