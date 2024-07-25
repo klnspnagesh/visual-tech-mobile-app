@@ -19,6 +19,7 @@ export const uploadTransactions = async (transactionProcessFunctionComplete) => 
 
     // Fetch transactions to be uploaded from your local storage or state
     const transactions = await getTransactions();
+    console.log(transactions,"imp999t")
 
     // Filter out transactions that have already been processed
     const newTransactions = transactions?.filter(
@@ -44,14 +45,22 @@ export const uploadTransactions = async (transactionProcessFunctionComplete) => 
     }
 
     for (let transaction of transactions) {
-      const { request_uri, transaction_data , server_id, table_name, client_id} = transaction;
+      const { request_uri, transaction_data , table_name, client_id} = transaction;
       let bodyData;
       let transType;
       if (table_name === 'Notes') {
         bodyData = JSON.parse(transaction_data);
         transType = transactionType.TYPE_ADD_NOTES;
       } else if (table_name === 'work_order') {
-        bodyData = JSON.parse(transaction_data);
+        const jsonData = JSON.parse(transaction_data);
+        bodyData  = {
+          device_local_db_id: 2, //client side transaction id
+          device_id: 12,
+          action: 'post',
+          uuid: client_id,
+          reference_type:100,
+          data:jsonData,
+        };
         transType = transactionType.TYPE_ADD_WORK_ORDER;
       } else {
         const jsonData = JSON.parse(transaction_data);
@@ -59,7 +68,7 @@ export const uploadTransactions = async (transactionProcessFunctionComplete) => 
           device_local_db_id: 2, // client side transaction id
           device_id: 12,
           action: 'post',
-          uuid: server_id,
+          uuid: client_id,
           data: jsonData.data,
         };
         transType = transactionType.TYPE_ADD_EQUIPMENT;
@@ -92,7 +101,7 @@ export const uploadTransactions = async (transactionProcessFunctionComplete) => 
         transaction?.transaction_id,
         client_id,
         result?.data,
-        server_id,
+        client_id,
         transType);
     }
 

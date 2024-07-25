@@ -33,8 +33,8 @@ export const insertTransactionFun = (
   requestUri,
   transaction_data,
 ) => {
-  const priorityValc = (type) =>{
-    switch (type){
+  const priorityValc = (typeData) =>{
+    switch (typeData){
       case 'Add':
       return transactionTypePriority.Add;
 
@@ -43,14 +43,17 @@ export const insertTransactionFun = (
 
       case 'Delete':
       return transactionTypePriority.Delete;
+
+      default:
+        return null;
     }
   };
-  
+
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
         'INSERT INTO Transactions(table_name, transaction_type, index_id, server_sync, client_id, request_uri, transaction_data , priority) VALUES (?, ?, ?, ?, ?, ?, ? , ?)',
-        [tablename, type, indexId, serversync, clientId, requestUri, transaction_data, priorityValc ],
+        [tablename, type, indexId, serversync, clientId, requestUri, transaction_data, priorityValc(type) ],
         (tx, results) => {
           console.log('#AddEquipmentCheckPoint', '#Transactions', results);
           resolve(results); // Resolve the promise with the results

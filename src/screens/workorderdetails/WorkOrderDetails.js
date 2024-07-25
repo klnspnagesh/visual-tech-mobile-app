@@ -83,6 +83,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     jobStatus,
     interfacenumber,
   } = route?.params;
+  console.log(route,"route999t")
 
   const {fontSize, iconSize} = useFontSize();
 

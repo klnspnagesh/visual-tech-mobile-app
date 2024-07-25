@@ -12,36 +12,42 @@ import {
 } from '../utils/constants';
  
 import  {insertWorkOrderOfflineDb ,createandUpdateWoFn} from '../sqlDatabase/LocalDbComponents/DbCreateUpdatewo';
-import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import db from '../sqlDatabase/SqliteMainDb';
 import Strings from '../utils/Strings';
 import { addTransactionInUUID, UpdateTransactionIdInUUID, UpdateTransactionInUUID } from './uuidOperations';
 import { getTransactionIdFun, insertTransactionFun, UpdateTransactionFun } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 
-export const createWorkOrderasync = async (createWorkOrderData) => {
-  
+export const createWorkOrderasync = async (createWorkOrderData,uuid,type) => {
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
 
-    addTransactionInUUID(createWorkOrderData,createWorkOrderData?.uuid_id);
+    addTransactionInUUID(createWorkOrderData,uuid);
 
-    const requestUrl = DEV_NINEPACK_URL + '/workorder/add/workorder';
+    const requestUrl = DEV_NINEPACK_URL + '/workorder/add/workorderwithuuid';
+    const obj  = {
+      device_local_db_id: 2, //client side transaction id
+      device_id: 12,
+      action: 'post',
+      uuid: uuid,
+      reference_type:100,
+      data:createWorkOrderData,
+    };
 
     await insertTransactionFun(
       'work_order',
-      createWorkOrderData.type === 'Add' ? 'add' : 'edit',
-      createWorkOrderData.type === 'Add' ? 0 : createWorkOrderData.work_order_id, // Zero
+      type === 'Add' ? 'Add' : 'Edit',
+      type === 'Add' ? 0 : createWorkOrderData.work_order_id, // Zero
       false,
-      createWorkOrderData?.uuid_id, // Client-UUID
+      uuid, // Client-UUID
       requestUrl,
-      JSON.stringify(createWorkOrderData),
+      JSON.stringify(createWorkOrderData)
     );
 
-    const transId = await getTransactionIdFun(createWorkOrderData?.uuid_id);
+    const transId = await getTransactionIdFun(uuid);
 
     await UpdateTransactionIdInUUID(
       transId[0].transaction_id, // Client-TransactionId
-      createWorkOrderData?.uuid_id,
+      uuid,
       );
 
     if (!isConnected) {
@@ -57,17 +63,16 @@ export const createWorkOrderasync = async (createWorkOrderData) => {
       const response = await fetch(requestUrl, {
         method: 'POST',
         headers: headers,
-        body: JSON.stringify(createWorkOrderData),
+        body: JSON.stringify(obj),
       });
-      if (!response.ok) {
-        throw new Error('line36');
-      }
+
       const responseData = await response.json();
+
       if (responseData?.success === true){
-        await createandUpdateWoFn(responseData?.data?.createdWO);
+        await createandUpdateWoFn(responseData?.data?.workOrderResponse?.data);
         await UpdateTransactionFun(
-          responseData?.data?.createdWO != null ? true : false,
-          (responseData?.data?.createdWO != null && responseData?.data?.createdWO?.work_order_id != null ? Number(responseData?.data?.createdWO?.work_order_id) : 0), // zero
+          responseData?.data?.workOrderResponse?.data != null ? true : false,
+          (responseData?.data?.workOrderResponse != null && responseData?.data?.workOrderResponse?.data?.work_order_id != null ? Number(responseData?.data?.workOrderResponse?.data?.work_order_id) : 0), // zero
           transId[0].transaction_id, // Client-TransactionId
           responseData?.data ? JSON.stringify(responseData?.data) : null
         );
@@ -75,7 +80,7 @@ export const createWorkOrderasync = async (createWorkOrderData) => {
         await UpdateTransactionInUUID(
           responseData?.data,
           transId[0].transaction_id, // Client-TransactionId
-          createWorkOrderData?.uuid_id,
+          uuid,
           );
 
       } else {
@@ -84,6 +89,7 @@ export const createWorkOrderasync = async (createWorkOrderData) => {
       return responseData;
     }
   } catch (error) {
+    console.log(error,'Work order Error');
     throw error;
   }
 };

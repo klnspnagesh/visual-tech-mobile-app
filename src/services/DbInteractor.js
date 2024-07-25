@@ -8,6 +8,7 @@ import { UpdateTransactionInUUID } from './uuidOperations';
 
 
 export const updateMobileClientOnSuccessfulServerRequest = async (transID,clientId,data,serverID,type) =>{
+   console.log(transID,clientId,data,serverID,type,"fff999t")
     // await UpdateTransactionFun(transID,data?.equipmentResponse?.equipment_id,JSON.stringify(data));
     // await UpdateTransactionInUUID(data,transID,serverID);
     switch (type){
@@ -15,7 +16,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (transID,client
           await updateEquipmentAfterSync(data?.equipmentResponse,transID);
           await updateWorkorderEquipment(data?.equipmentResponse,transID);
         //TODO: updateworkflowEquipment table with server side equipment id
-          await UpdateTransactionFun(transID,data?.equipmentResponse?.equipment_id,JSON.stringify(data),data?.server_id);
+          // await UpdateTransactionFun(transID,data?.equipmentResponse?.equipment_id,JSON.stringify(data),data?.server_id);
 
         //TODO: update transation log table for respective edit equipment record based on uuid
           await UpdateDependentTransactionFun(data?.server_id,clientId);
@@ -32,9 +33,9 @@ export const updateMobileClientOnSuccessfulServerRequest = async (transID,client
         break;
 
         case  transactionType.TYPE_ADD_WORK_ORDER:
-        await UpdateTransactionFun(transID,data?.createdWO?.work_order_id,JSON.stringify(data));
+        await UpdateTransactionFun(transID,data?.workOrderResponse?.data?.work_order_id,JSON.stringify(data));
         await UpdateTransactionInUUID(data,transID,serverID);
-        await createandUpdateWoFn(data?.createdWO,transID);
+        await createandUpdateWoFn(data?.workOrderResponse?.data,transID);
         break;
 
         default:
@@ -48,7 +49,7 @@ export const getTransactions = () => {
     return new Promise((resolve, reject) => {
       db.transaction((tx) => {
         tx.executeSql(
-          'SELECT * FROM transactions WHERE server_sync=0 order by priority',
+          'SELECT * FROM transactions WHERE server_sync=0 ORDER BY priority',
           [],
           (_tx, results) => {
             const transactions = [];

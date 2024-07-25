@@ -294,7 +294,11 @@ export const insertWorkOrderOfflineDb = (woitem,transID) =>{
                 [],
                 async (_tx, tes) => {
                   const dataObj = {
-                    data: tes.rows.item(tes.rows.length - 1),
+                    data:{
+                      workOrderResponse:{
+                        data: tes.rows.item(tes.rows.length - 1),
+                      },
+                    } ,
                     success: true,
                   };
                   resolve(dataObj);

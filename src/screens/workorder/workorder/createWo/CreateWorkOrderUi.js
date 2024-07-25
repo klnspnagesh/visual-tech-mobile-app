@@ -185,13 +185,13 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     try {
       const createWorkOrderData = {
         customer_id: CustomerId,
-        technician_id: workOrderData.technician_id,
+        technician_code: workOrderData.technician_id,
         work_order_id: route?.params?.sono ? route?.params?.sono : IsConnected === false ? uuid : 0,
         status: workOrderData?.status,
         name: workOrderData.name,
-        call_type_id: workOrderData.call_type_id,
+        note:'',
+        call_type_code: workOrderData.call_type_code,
         address: workOrderData.address,
-        description: workOrderData.description,
         reason: workOrderData.reason,
         created_date: formattedDateTime,
         contact_id: customerContact.contact_id,
@@ -225,10 +225,9 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         extra_field_28: getAddFields[27]?.value ? getAddFields[27]?.value : '',
         extra_field_29: getAddFields[28]?.value ? getAddFields[28]?.value : '',
         extra_field_30: getAddFields[29]?.value ? getAddFields[29]?.value : '',
-        uuid_id:uuid,
-        type:'Add',
+        "show_on_grid": true,
       };
-      const res = await createWorkOrderasync(createWorkOrderData);
+      const res = await createWorkOrderasync(createWorkOrderData,uuid,'Add');
       return res;
     } catch (error) {
       Alert.alert('Error creating work order. Please try again.');
@@ -571,13 +570,13 @@ const CreateWorkOrderUi = ({route, navigation}) => {
           to: TOP_TABS_NAVIGATION,
           screen: Strings.DETAILS,
           params: {
-            sono: res?.data?.work_order_id,
-            interfacenumber: res?.data?.interface_number,
-            custNo: res?.data?.customer_id,
+            sono: res?.data?.workOrderResponse?.data?.work_order_id || 0,
+            interfacenumber: res?.data?.workOrderResponse?.data?.interface_number || 0,
+            custNo: res?.data?.workOrderResponse?.data?.customer_id || 0,
             customerName: customername,
-            customerDesc: res?.data?.note,
-            jobStatus: res?.data?.status,
-            cookies: res?.data?.cookies,
+            customerDesc: res?.data?.workOrderResponse?.data?.note || '',
+            jobStatus: res?.data?.workOrderResponse?.data?.status || 'No Staus',
+            cookies: res?.data?.workOrderResponse?.data?.cookies || '',
             // attachment: workOrderData?.attachments,
             woObject: workOrderData,
           },
@@ -946,7 +945,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                 setWorkOrderTypeObj(item);
                                 setWorkOrderData({
                                   ...workOrderData,
-                                  call_type_id: item.id,
+                                  call_type_code: item.field_setup,
                                 });
                                 setvalidationErrors({
                                   ...validationErrors,
