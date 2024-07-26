@@ -242,7 +242,7 @@ const Notes = ({route, navigation}) => {
           }
         },
         (_, error) => {
-          setLoading(false);
+          // setLoading(false);
         },
       );
     });
@@ -267,7 +267,7 @@ const Notes = ({route, navigation}) => {
           }
         },
         (_, error) => {
-          setLoading(false);
+          // setLoading(false);
         },
       );
     });
@@ -276,7 +276,7 @@ const Notes = ({route, navigation}) => {
   React.useEffect(() => {
     custnotes === true ? getcustomerpageNotes() : getdetailspageNotes();
     // getdetailspageNotes();
-  }, [getcustomerpageNotes, getdetailspageNotes]);
+  }, [custnotes, getcustomerpageNotes, getdetailspageNotes]);
 
   return (
     <SafeAreaView style={NotesStyles.mainView}>
