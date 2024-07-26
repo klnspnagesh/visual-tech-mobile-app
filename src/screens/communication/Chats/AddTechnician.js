@@ -37,7 +37,7 @@ import Loader from '../../../utils/Loader';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import CheckPermissions from '../../../components/organisms/CheckPermissions';
 import Colors from '../../../utils/Colors';
-import {Importance} from 'react-native-push-notification';
+// import {Importance} from 'react-native-push-notification';
 import SelectedTechList from './TechnicianList/SelectedTechList';
 import {Client} from '@twilio/conversations';
 import {useFontSize} from '../../../components/FontSizeContext';
@@ -184,7 +184,7 @@ const AddTechnician = ({navigation, route}) => {
             title: userId,
             body: userId + PN_BODY,
             sound: CHANNEL_SOUND,
-            priority: Importance.HIGH,
+            // priority: Importance.HIGH,
             show_in_foreground: true,
             content_available: true,
           },

@@ -23,7 +23,7 @@ import {
   getLoginTimeStampStorageAsync,
 } from '../../services/LocalStorage';
 import {useIsFocused} from '@react-navigation/native';
-import {TOKEN} from '../../utils/constants';
+import {LOGIN, TOKEN} from '../../utils/constants';
 import {loginAsync} from '../../services/AuthService';
 import {insertWorkFlowlistFn} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import {localdbStepSummary} from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
@@ -231,7 +231,7 @@ const EnterPin = ({navigation, route}) => {
           navigation: navigation,
         });
       } else {
-        navigation.navigate('Login');
+        navigation.navigate(LOGIN);
       }
     }
   };
@@ -239,7 +239,7 @@ const EnterPin = ({navigation, route}) => {
   const clearPin = async () => {
     await deleteUserPinCode();
     await resetPinCodeInternalStates();
-    navigation.navigate('Login');
+    navigation.navigate(LOGIN);
     handleClearPassword();
   };
 
@@ -253,7 +253,7 @@ const EnterPin = ({navigation, route}) => {
       handleClearPassword();
       clearPin();
       SubNavigation({
-        to: 'Login',
+        to: LOGIN,
         params: storedUser,
         navigation: navigation,
       });

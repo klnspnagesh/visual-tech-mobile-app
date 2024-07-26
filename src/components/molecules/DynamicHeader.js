@@ -138,7 +138,7 @@ const DynamicHeader = ({
   };
 
   return (
-    <SafeAreaView>
+    <View>
       <View style={styles.threeViews(orientation)}>
         <View style={styles.backButtonView}>
           <TouchableOpacity
@@ -361,7 +361,7 @@ const DynamicHeader = ({
         longitude={longitude}
         params={DYNAMICHEADER}
       />
-    </SafeAreaView>
+    </View>
   );
 };
 export default DynamicHeader;

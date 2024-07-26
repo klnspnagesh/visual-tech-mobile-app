@@ -80,6 +80,8 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   }, [getUserFromStorage]);
 
   const handleLogoutModal = () => {
+    console.log('lsdjflksjdflkj');
+
     handleOpenLogoutModal();
     handleUsePasswordLogin();
   };
@@ -248,6 +250,12 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
             </TouchableWithoutFeedback>
           </View>
         </TouchableOpacity>
+        {logoutModalStatus && (
+        <LogoutModal
+          navigation={navigation}
+          handlePswdModal={() => setchangePswdModalVisible(false)}
+        />
+      )}
       </Modal>
 
       <ChangePasswordModal
@@ -272,12 +280,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
         navigation={navigation}
       />
 
-      {logoutModalStatus && (
-        <LogoutModal
-          navigation={navigation}
-          handlePswdModal={() => setchangePswdModalVisible(false)}
-        />
-      )}
+     
     </ScrollView>
   );
 };

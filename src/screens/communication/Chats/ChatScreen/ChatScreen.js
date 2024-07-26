@@ -38,7 +38,7 @@ import {
   getDeviceDetailsList,
   pushnotifcationasync,
 } from '../../../../services/AuthService';
-import {Importance} from 'react-native-push-notification';
+// import {Importance} from 'react-native-push-notification';
 import AttachLoader from './AttachLoader';
 import MessageLoader from './MessageLoader';
 
@@ -137,37 +137,38 @@ const ChatScreen = ({route, navigation}) => {
         ToastAndroid.SHORT,
         ToastAndroid.CENTER,
       );
-    } else {
-      setMsgLoading(true);
-      const body = {
-        registration_ids: participantsDeviceIds,
-        notification: {
-          title: userId,
-          body: message,
-          sound: CHANNEL_SOUND,
-          priority: Importance.HIGH,
-          show_in_foreground: true,
-          content_available: true,
-        },
-        data: {
-          type: CHATSCREEN,
-          sender: userId,
-          conversationId: conversationId.sid,
-        },
-      };
-      try {
-        const res = await pushnotifcationasync(body);
-        if (res.success >= 0) {
-          conversationId.sendMessage(message);
-          setMessage('');
-          setMsgLoading(false);
-        }
-      } catch (err) {
-        conversationId.sendMessage(message);
-        setMessage('');
-        setMsgLoading(false);
-      }
-    }
+    } 
+    // else {
+    //   setMsgLoading(true);
+    //   const body = {
+    //     registration_ids: participantsDeviceIds,
+    //     notification: {
+    //       title: userId,
+    //       body: message,
+    //       sound: CHANNEL_SOUND,
+    //       priority: Importance.HIGH,
+    //       show_in_foreground: true,
+    //       content_available: true,
+    //     },
+    //     data: {
+    //       type: CHATSCREEN,
+    //       sender: userId,
+    //       conversationId: conversationId.sid,
+    //     },
+    //   };
+    //   try {
+    //     const res = await pushnotifcationasync(body);
+    //     if (res.success >= 0) {
+    //       conversationId.sendMessage(message);
+    //       setMessage('');
+    //       setMsgLoading(false);
+    //     }
+    //   } catch (err) {
+    //     conversationId.sendMessage(message);
+    //     setMessage('');
+    //     setMsgLoading(false);
+    //   }
+    // }
   };
   const updateCoversation = useCallback(async () => {
     const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);

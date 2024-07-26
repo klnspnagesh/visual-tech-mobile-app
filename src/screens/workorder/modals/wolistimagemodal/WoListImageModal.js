@@ -54,7 +54,6 @@ import Video from 'react-native-video';
 import {WorkFlowStyles} from '../../../workflow/WorkFlowStyles';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import SoundPlayer from 'react-native-sound-player';
-import {ProgressBar} from '@react-native-community/progress-bar-android';
 
 const closeImg = '../../../../assets/Images/close.png';
 const bookImg = '../../../../assets/Images/bookmark.png';
@@ -528,13 +527,13 @@ export const WoListImageModal = ({
                           </TouchableOpacity>
                         </View>
                         <View style={styles.progressView}>
-                          <ProgressBar
+                          {/* <ProgressBar
                             styleAttr="Horizontal"
                             indeterminate={false}
                             progress={progress}
                             color="#ffffff"
                             style={styles.progressBar}
-                          />
+                          /> */}
                           <Text style={styles.time}>
                             {currentPosition}s / {duration}s
                           </Text>

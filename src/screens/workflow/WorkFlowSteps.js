@@ -53,7 +53,7 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
 import Voice from '@react-native-voice/voice';
 import ImagePicker from 'react-native-image-crop-picker';
-import TextRecognition from '@react-native-ml-kit/text-recognition';
+// import TextRecognition from '@react-native-ml-kit/text-recognition';
 // import DocumentPicker from 'react-native-document-picker';
 import {WorkflowLatestStyles} from './WorkflowLatestStyles';
 import RNFS from 'react-native-fs';
@@ -680,9 +680,9 @@ const WorkFlowSteps = ({
 
   const recognizeTextFromImage = async (path, item2) => {
     try {
-      const recognizedText2 = await TextRecognition.recognize(path);
-      setText(recognizedText2.text);
-      item2.content_note = recognizedText2.text;
+      // const recognizedText2 = await TextRecognition.recognize(path);
+      setText(path);
+      item2.content_note = path;
       addinputFunction(item2, item2.content_note, '');
     } catch (err) {
       setText('');

@@ -1,11 +1,11 @@
 import React from 'react';
 import {StyleSheet, View} from 'react-native';
-import Pdf from 'react-native-pdf';
+// import Pdf from 'react-native-pdf';
 
 const MyPDFViewer = ({navigation, route}) => {
   return (
     <View style={styles.container}>
-      <Pdf
+      {/* <Pdf
         trustAllCerts={false}
         source={{
           // uri: route.params.uri,
@@ -21,7 +21,7 @@ const MyPDFViewer = ({navigation, route}) => {
         onPageChanged={(page, numberOfPages) => {}}
         onError={error => {}}
         style={styles.pdfView}
-      />
+      /> */}
     </View>
   );
 };
