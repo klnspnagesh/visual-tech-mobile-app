@@ -99,15 +99,10 @@ const Notes = ({route, navigation}) => {
           return note; // Keep the note unchanged
         }
       });
-      setNoteListforFilter(updatedNoteList);
       setallNoteList(updatedNoteList);
     } else {
       setSelectedNoteId2(instantnote?.data?.note_id);
       setallNoteList(prevNotes => [
-        ...prevNotes,
-        mapSourceToTarget(instantnote),
-      ]);
-      setNoteListforFilter(prevNotes => [
         ...prevNotes,
         mapSourceToTarget(instantnote),
       ]);
@@ -224,7 +219,7 @@ const Notes = ({route, navigation}) => {
   };
 
   const searchFilterFunction = text => {
-    searchNotesFilter(text, noteListforFilter, setallNoteList, setSearch);
+    searchNotesFilter(text, noteListforFilter, setNoteList, setSearch);
   };
 
   const getdetailspageNotes = React.useCallback(() => {
@@ -265,7 +260,7 @@ const Notes = ({route, navigation}) => {
             for (let i = 0; i < results.rows.length; i++) {
               detailnotes.push(results.rows.item(i));
             }
-            setNoteListforFilter(detailnotes);
+
             setallNoteList(detailnotes);
             // setLoading(false);
           } else {
@@ -422,7 +417,7 @@ const Notes = ({route, navigation}) => {
         />
         {/* ) : (
           // Display Loader when WoData is null
- 
+
           <View style={NotesStyles.loaderView}>
             <Loader />
           </View>

@@ -21,7 +21,6 @@ import {useFocusEffect} from '@react-navigation/native';
 import TagModal from '../workorderdetails/TagModal';
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../components/FontSizeContext';
-import moment from 'moment';
 const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
   const {fontSize, iconSize} = useFontSize();
   const woId = route?.params?.custId
@@ -85,14 +84,13 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData}) => {
     const res = await getWorkorderDetailsasync(woId, user, custId);
     setUId(user);
 
-    const data = dynamicHeader ? eqptData : res?.WorkOrderDetails?.equipments;
-    const sortedWList = [...data].sort(function (a, b) {
-      const dateA = new Date(a.created_date);
-      const dateB = new Date(b.created_date);
-      return dateB - dateA;
-    });
-    setWorkOrderList(sortedWList);
-    setWoListforFilter(sortedWList);
+    dynamicHeader
+      ? setWorkOrderList(eqptData)
+      : setWorkOrderList(res?.WorkOrderDetails?.equipments);
+
+    dynamicHeader
+      ? setWoListforFilter(eqptData)
+      : setWoListforFilter(res?.WorkOrderDetails?.equipments);
 
     setWoData(res);
 

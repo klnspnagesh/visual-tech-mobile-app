@@ -36,10 +36,7 @@ import CustomText from '../../components/atoms/CustomText';
 import Strings from '../../utils/Strings';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import CustomIcon from '../../components/atoms/CustomIcon';
-import {
-  addMemoryBoardNoteAsync,
-  deleteMemoryBoardNoteAsync,
-} from '../../services/MemoryBoardNoteService';
+import {addMemoryBoardNoteAsync} from '../../services/MemoryBoardNoteService';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {localdbAllMemoryBoardData} from '../../sqlDatabase/LocalDbComponents/DbMemoryBoard';
 import {SubNavigation} from '../../navigation/SubNavigation';
@@ -48,7 +45,6 @@ import {
   findByRecordeRcentViewExists,
 } from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import {useFontSize} from '../../components/FontSizeContext';
-import db from '../../sqlDatabase/SqliteMainDb';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 
 const MemoryBoardModalPreview = ({
@@ -60,7 +56,6 @@ const MemoryBoardModalPreview = ({
   equipment,
   preview,
   removeItem,
-  setIsInMemoryBoardState,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const [description, setDescription] = React.useState('');
@@ -247,9 +242,7 @@ const MemoryBoardModalPreview = ({
                     <TextInput
                       multiline={true}
                       placeholder="Please enter description."
-                      value={
-                        preview?.note ? preview?.note : memoryBoardNote?.note
-                      }
+                      value={preview?.note}
                       editable={false}
                       style={{marginTop: -10}}
                     />
@@ -446,13 +439,6 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.black3,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-  }),
-  headertextid: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    color: Colors.black3,
-    paddingHorizontal: 3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
   }),
   settingstxtView: {

@@ -41,6 +41,8 @@ import {
   getEquipmentTypesAsync,
   getManufactorTypesAsync,
 } from './components/EquipDropDownAPI';
+import useIsConnected from '../../components/atoms/useIsConnected';
+import { Uuid } from '../../services/Uuid';
 
 const EquipementUI = ({
   data,
@@ -84,6 +86,8 @@ const EquipementUI = ({
   const [equipType, setEquipType] = useState({});
   const [manufactureID, setManfactureID] = useState({});
   const [inputHeight, setInputHeight] = useState(36); // initial height
+  const IsConnected = useIsConnected();
+  const uuid = Uuid();
   const showDatePickerEW = () => {
     setDatePickerVisibilityEW(true);
   };
@@ -120,7 +124,7 @@ const EquipementUI = ({
     if (paramsObj !== undefined) {
       const {custNo} = paramsObj;
       const inpObj = {
-        equipment_id: equipObject?.equipment_id || 0,
+        equipment_id: IsConnected ? equipObject?.equipment_id : uuid || 0,
         customer_id: custNo !== undefined ? custNo : equipObject?.customer_id,
         equipment_type: equipType?.equipment_code || 0,
         location: equipLoc,
@@ -134,24 +138,12 @@ const EquipementUI = ({
         active: 1,
         unit_reference: '1',
         equipmentAdditionalField: addtionalFields,
+        IsConnected:IsConnected,
       };
 
       parametersFun(inpObj);
     }
-  }, [
-    EWDate,
-    addtionalFields,
-    equipLoc,
-    equipModel,
-    equipNote,
-    equipObject?.customer_id,
-    equipObject?.equipment_id,
-    equipSeqNo,
-    equipType?.equipment_type_id,
-    manufactureID?.manufacturer_code,
-    parametersFun,
-    paramsObj,
-  ]);
+  }, [EWDate, IsConnected, addtionalFields, equipLoc, equipModel, equipNote, equipObject?.customer_id, equipObject?.equipment_id, equipSeqNo, equipType?.equipment_code, manufactureID?.manufacturer_code, parametersFun, paramsObj, uuid]);
 
   React.useEffect(() => {
     setInputObject();
@@ -330,7 +322,7 @@ const EquipementUI = ({
                         style={EquipmentUiStyles.eqptIdView(fontSize)}
                         editable={false}
                         placeholder={equipementUI_keys.EquipID_Placeholder}
-                        value={String(equipID)}
+                        value={IsConnected ? String(equipID) : uuid}
                         onChangeText={text => setEquipID(text)}
                       />
                     </View>
@@ -535,7 +527,7 @@ const EquipementUI = ({
                     <View style={EquipmentUiStyles.textinputIcon}>
                       <TextInput
                         style={[
-                          EquipmentUiStyles.eqptIdnoteView(fontSize),
+                          EquipmentUiStyles.eqptIdView(fontSize),
                           {height: inputHeight},
                         ]}
                         placeholder={equipementUI_keys.Note_Placeholder}
@@ -649,7 +641,7 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: 0.14,
     color: Colors.details,
-    width: '64%',
+    width: '60%',
     height: 36,
     borderRadius: 8,
     paddingLeft: 10,

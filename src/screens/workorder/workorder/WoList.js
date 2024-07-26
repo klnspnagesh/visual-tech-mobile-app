@@ -169,7 +169,7 @@ const WoList = ({item, params, navigation}) => {
       showPdfFun(workOrderAttachments[activeIndex]);
     } else {
       setImageindex(activeIndex);
-
+      console.log(workOrderAttachments[activeIndex], 'india');
       SetWoImage(workOrderAttachments[activeIndex]);
       setWorkOrderAttachments(item?.attachments);
     }
@@ -291,10 +291,11 @@ const WoList = ({item, params, navigation}) => {
               <View style={Workorderstyles.mBordView}>
                 {isInMemoryBoard ? (
                   <TouchableOpacity
-                    onPress={() => {
-                      setMemoryBoardPreview(!MemoryBoardPreview);
-                      setSelectedItem(item);
-                    }}>
+                  // onPress={() => {
+                  //   setMemoryBoardPreview(!MemoryBoardPreview);
+                  //   setSelectedItem(item);
+                  // }}
+                  >
                     <Image
                       source={require('../../../assets/Images/MBoardBlue.png')}
                       style={Workorderstyles.unCollapseIconFigma(iconSize)}
@@ -762,12 +763,11 @@ const WoList = ({item, params, navigation}) => {
           navigation={navigation}
           preview={selectedItem}
           // removeItem={removeItem}
-          mBoardProps={{
-            sono: item.id,
-            custNo: item?.Customer?.id,
-            customerName: item?.Customer?.name,
-          }}
-          setIsInMemoryBoardState={() => setIsInMemoryBoard(false)}
+          // mBoardProps={{
+          //   sono: item.id,
+          //   custNo: item?.Customer?.id,
+          //   customerName: item?.Customer?.name,
+          // }}
         />
       )}
       <AddMemoryBoardNote

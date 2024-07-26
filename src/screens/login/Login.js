@@ -54,7 +54,6 @@ import {localdbSponsorMaintanance} from '../../sqlDatabase/LocalDbComponents/DbS
 import {localEquipAndManufactureTypes} from '../equipment/components/EquipDropDownAPI';
 import {useFontSize} from '../../components/FontSizeContext';
 import {FontsFamily} from '../../utils/Values';
-import {SafeAreaView} from 'react-native-safe-area-context';
 
 const CompanyImg = '../../assets/Images/company1.png';
 
@@ -286,122 +285,114 @@ const Login = ({navigation, EsLintIssues}) => {
   };
 
   return (
-    <SafeAreaView style={{flex: 1, backgroundColor: 'white'}}>
-      <ScrollView
-        style={{flex: 1}}
-        scrollEnabled={orientation === Varaitions.LANDSCAPE ? true : false}>
-        <KeyboardAvoidingView
-          style={LoginStyles.mainView}
-          behavior={Strings.PADDINGS}>
-          <StatusBar
-            translucent={true}
-            backgroundColor={Colors.blue7}
-            barStyle={Strings.DARKCONTENT}
-          />
-          <LoginHeader />
-          <View style={LoginStyles.container}>
-            <View style={LoginStyles.bodyContainer}>
-              <View style={LoginStyles.Welcome_view}>
+    <ScrollView
+      scrollEnabled={orientation === Varaitions.LANDSCAPE ? true : false}>
+      <KeyboardAvoidingView
+        style={LoginStyles.mainView}
+        behavior={Strings.PADDINGS}>
+        <StatusBar
+          translucent={true}
+          backgroundColor={Colors.blue7}
+          barStyle={Strings.DARKCONTENT}
+        />
+        <LoginHeader />
+        <View style={LoginStyles.container}>
+          <View style={LoginStyles.bodyContainer}>
+            <View style={LoginStyles.Welcome_view}>
+              <CustomText
+                txtStyle={LoginStyles.welcomeText(fontSize)}
+                text={Strings.WELCOME}
+              />
+              <CustomText
+                txtStyle={LoginStyles.signintocontinue(fontSize)}
+                text={Strings.SIGININTOCONTINUE}
+              />
+            </View>
+            <View />
+            {isvalid === true &&
+            (companyId.length === 0 ||
+              username.length === 0 ||
+              password.length === 0) ? (
+              <View style={LoginStyles.errorTextView}>
                 <CustomText
-                  txtStyle={LoginStyles.welcomeText(fontSize)}
-                  text={Strings.WELCOME}
-                />
-                <CustomText
-                  txtStyle={LoginStyles.signintocontinue(fontSize)}
-                  text={Strings.SIGININTOCONTINUE}
+                  txtStyle={LoginStyles.errorText(fontSize)}
+                  text={Strings.PLEASEENTERVALIDCREDENTIALS}
                 />
               </View>
-              <View />
-              {isvalid === true &&
-              (companyId.length === 0 ||
-                username.length === 0 ||
-                password.length === 0) ? (
-                <View style={LoginStyles.errorTextView}>
-                  <CustomText
-                    txtStyle={LoginStyles.errorText(fontSize)}
-                    text={Strings.PLEASEENTERVALIDCREDENTIALS}
+            ) : (
+              <View style={LoginStyles.errorTextView}>
+                <CustomText
+                  txtStyle={LoginStyles.errorText(fontSize)}
+                  text={errTxt}
+                />
+              </View>
+            )}
+            <View>
+              <View style={LoginStyles.inputContainer}>
+                <View style={LoginStyles.inputContainerShadow}>
+                  <CustomTextInput
+                    style={LoginStyles.customTIstyle(fontSize)}
+                    placeholder={Strings.COMPANYID}
+                    isCompanyIcon={true}
+                    value={companyId}
+                    inputStyle={LoginStyles.inputStyle(fontSize)}
+                    onChangeText={text => {
+                      setCompanyId(text);
+                      setisvalid(false);
+                    }}
+                    imageurl={require(CompanyImg)}
+                  />
+                  <CustomTextInput
+                    style={LoginStyles.customTIstyle(fontSize)}
+                    placeholder={Strings.USERNAMEEMAIL}
+                    value={username}
+                    isUserIcon={true}
+                    inputStyle={LoginStyles.inputStyle(fontSize)}
+                    onChangeText={text => {
+                      setUsername(text);
+                      setisvalid(false);
+                    }}
+                    imageurl={require('../../assets/Images/User_main_fill.png')}
+                  />
+
+                  <CustomTextInput
+                    style={LoginStyles.customTIPswdstyle(orientation, fontSize)}
+                    placeholder={Strings.PASSWORD}
+                    value={password}
+                    inputStyle={LoginStyles.inputStyle(fontSize)}
+                    onChangeText={text => {
+                      setPassword(text);
+                      setisvalid(false);
+                    }}
+                    imageurl={require('../../assets/Images/lock1.png')}
+                    secureText={pwdEye}
+                    pwdIcon={pwdEye === false ? Strings.EYE : Strings.EYE_OFF}
+                    pwdSize={20}
+                    pwdIconColor={Colors.gray3}
+                    handlePwdSecure={handlePwdEyeIcon}
+                  />
+                </View>
+              </View>
+              {!isLoading ? (
+                <View style={LoginStyles.signinbutton}>
+                  <CustomButton
+                    btnStyle={LoginStyles.customButton}
+                    text={Strings.SIGNIN}
+                    textStyle={LoginStyles.buttonText(fontSize)}
+                    onClick={handleButton}
                   />
                 </View>
               ) : (
-                <View style={LoginStyles.errorTextView}>
-                  <CustomText
-                    txtStyle={LoginStyles.errorText(fontSize)}
-                    text={errTxt}
+                <View
+                  style={[LoginStyles.rememberView, LoginStyles.checkBoxView]}>
+                  <ActivityIndicator
+                    size={Strings.LARGE}
+                    color={Colors.blue7}
                   />
                 </View>
               )}
-              <View>
-                <View style={LoginStyles.inputContainer}>
-                  <View style={LoginStyles.inputContainerShadow}>
-                    <CustomTextInput
-                      style={LoginStyles.customTIstyle(fontSize)}
-                      placeholder={Strings.COMPANYID}
-                      isCompanyIcon={true}
-                      value={companyId}
-                      inputStyle={LoginStyles.inputStyle(fontSize)}
-                      onChangeText={text => {
-                        setCompanyId(text);
-                        setisvalid(false);
-                      }}
-                      imageurl={require(CompanyImg)}
-                    />
-                    <CustomTextInput
-                      style={LoginStyles.customTIstyle(fontSize)}
-                      placeholder={Strings.USERNAMEEMAIL}
-                      value={username}
-                      isUserIcon={true}
-                      inputStyle={LoginStyles.inputStyle(fontSize)}
-                      onChangeText={text => {
-                        setUsername(text);
-                        setisvalid(false);
-                      }}
-                      imageurl={require('../../assets/Images/User_main_fill.png')}
-                    />
 
-                    <CustomTextInput
-                      style={LoginStyles.customTIPswdstyle(
-                        orientation,
-                        fontSize,
-                      )}
-                      placeholder={Strings.PASSWORD}
-                      value={password}
-                      inputStyle={LoginStyles.inputStyle(fontSize)}
-                      onChangeText={text => {
-                        setPassword(text);
-                        setisvalid(false);
-                      }}
-                      imageurl={require('../../assets/Images/lock1.png')}
-                      secureText={pwdEye}
-                      pwdIcon={pwdEye === false ? Strings.EYE : Strings.EYE_OFF}
-                      pwdSize={20}
-                      pwdIconColor={Colors.gray3}
-                      handlePwdSecure={handlePwdEyeIcon}
-                    />
-                  </View>
-                </View>
-                {!isLoading ? (
-                  <View style={LoginStyles.signinbutton}>
-                    <CustomButton
-                      btnStyle={LoginStyles.customButton}
-                      text={Strings.SIGNIN}
-                      textStyle={LoginStyles.buttonText(fontSize)}
-                      onClick={handleButton}
-                    />
-                  </View>
-                ) : (
-                  <View
-                    style={[
-                      LoginStyles.rememberView,
-                      LoginStyles.checkBoxView,
-                    ]}>
-                    <ActivityIndicator
-                      size={Strings.LARGE}
-                      color={Colors.blue7}
-                    />
-                  </View>
-                )}
-
-                {/* <View style={[LoginStyles.rememberView, LoginStyles.checkBoxView]}>
+              {/* <View style={[LoginStyles.rememberView, LoginStyles.checkBoxView]}>
               <View
                 style={[LoginStyles.rememberView, LoginStyles.checkBoxView]}>
                 <CustomText
@@ -415,8 +406,8 @@ const Login = ({navigation, EsLintIssues}) => {
                 />
               </View> */}
 
-                <View style={LoginStyles.pinforgot}>
-                  {/* {storedPswd && storedCompanyId && storedUser && (<View>
+              <View style={LoginStyles.pinforgot}>
+                {/* {storedPswd && storedCompanyId && storedUser && (<View>
                   {hasPin ? <TouchableOpacity
                     onPress={() => {
                       SubNavigation({
@@ -442,52 +433,51 @@ const Login = ({navigation, EsLintIssues}) => {
                   }
                 </View>)} */}
 
-                  {usePasswordLogin && (
-                    <View>
-                      <TouchableOpacity
-                        onPress={() => {
-                          handleHideResetPin();
-                          SubNavigation({
-                            to: ENTERPIN,
-                            params: '',
-                            navigation: navigation,
-                          });
-                        }}>
-                        <CustomText
-                          txtStyle={LoginStyles.pin(fontSize)}
-                          text={Strings.PINLOGIN}
-                        />
-                      </TouchableOpacity>
-                    </View>
-                  )}
+                {usePasswordLogin && (
+                  <View>
+                    <TouchableOpacity
+                      onPress={() => {
+                        handleHideResetPin();
+                        SubNavigation({
+                          to: ENTERPIN,
+                          params: '',
+                          navigation: navigation,
+                        });
+                      }}>
+                      <CustomText
+                        txtStyle={LoginStyles.pin(fontSize)}
+                        text={Strings.PINLOGIN}
+                      />
+                    </TouchableOpacity>
+                  </View>
+                )}
 
-                  <TouchableOpacity
-                    onPress={() => {
-                      SubNavigation({
-                        to: FORGET_PASSWORD,
-                        params: '',
-                        navigation: navigation,
-                      });
-                    }}>
-                    <CustomText
-                      txtStyle={LoginStyles.fogotpasTxt(fontSize)}
-                      text={Strings.FORGOTPASSWORD}
-                    />
-                  </TouchableOpacity>
-                </View>
-              </View>
-
-              <View style={LoginStyles.copyrightView}>
-                <CustomText
-                  txtStyle={LoginStyles.copyright(fontSize)}
-                  text={Strings.COPYRIGHT}
-                />
+                <TouchableOpacity
+                  onPress={() => {
+                    SubNavigation({
+                      to: FORGET_PASSWORD,
+                      params: '',
+                      navigation: navigation,
+                    });
+                  }}>
+                  <CustomText
+                    txtStyle={LoginStyles.fogotpasTxt(fontSize)}
+                    text={Strings.FORGOTPASSWORD}
+                  />
+                </TouchableOpacity>
               </View>
             </View>
+
+            <View style={LoginStyles.copyrightView}>
+              <CustomText
+                txtStyle={LoginStyles.copyright(fontSize)}
+                text={Strings.COPYRIGHT}
+              />
+            </View>
           </View>
-        </KeyboardAvoidingView>
-      </ScrollView>
-    </SafeAreaView>
+        </View>
+      </KeyboardAvoidingView>
+    </ScrollView>
   );
 };
 

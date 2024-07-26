@@ -110,6 +110,7 @@ const BottomtabsNavigation = ({navigation, route}) => {
           BottomTabValues.DeviceId,
         );
       },
+
       onNotification: async function (notification) {
         if (notification.userInteraction === true) {
           if (notification.data.type === VIDEOROOM) {
@@ -147,6 +148,8 @@ const BottomtabsNavigation = ({navigation, route}) => {
       popInitialNotification: true,
       requestPermissions: true,
     });
+
+
     firebase.messaging().onMessage(async message => {
       PushNotification.localNotification({
         channelId: CHANNEL_ID,
@@ -287,9 +290,6 @@ const styles = StyleSheet.create({
   }),
   iconStyle: orientation => ({
     marginTop: 5,
-    width:
-      orientation === Strings.LANDSCAPE
-        ? SearchDimensions.WIDTHAUTO
-        : SearchDimensions.WIDTHAUTO,
+    width: orientation === Strings.LANDSCAPE ? 22 : SearchDimensions.WIDTHAUTO,
   }),
 });

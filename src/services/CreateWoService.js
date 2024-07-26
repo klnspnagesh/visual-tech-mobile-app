@@ -1,6 +1,6 @@
 import NetInfo from '@react-native-community/netinfo';
 import {Alert} from 'react-native';
-
+ 
 import {getUserFromStorageAsync} from './LocalStorage';
 import {
   ACCEPT,
@@ -10,46 +10,49 @@ import {
   DEV_NINEPACK_URL,
   TOKEN,
 } from '../utils/constants';
-
-import createandUpdateWoFn from '../sqlDatabase/LocalDbComponents/DbCreateUpdatewo';
-import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
+ 
+import  {insertWorkOrderOfflineDb ,createandUpdateWoFn} from '../sqlDatabase/LocalDbComponents/DbCreateUpdatewo';
 import db from '../sqlDatabase/SqliteMainDb';
 import Strings from '../utils/Strings';
+import { addTransactionInUUID, UpdateTransactionIdInUUID, UpdateTransactionInUUID } from './uuidOperations';
+import { getTransactionIdFun, insertTransactionFun, UpdateTransactionFun } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 
-export const createWorkOrderasync = async createWorkOrderData => {
+export const createWorkOrderasync = async (createWorkOrderData,uuid,type) => {
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-    if (!isConnected) {
-      return new Promise((resolve, reject) => {
-        let maxWoId = 0;
 
-        //getmax Id
-        db.transaction(tx => {
-          tx.executeSql(
-            'SELECT MAX(work_order_id) AS maxId FROM work_order',
-            [],
-            async (_tx, result) => {
-              if (
-                createWorkOrderData.work_order_id === 0 ||
-                createWorkOrderData.work_order_id === undefined
-              ) {
-                maxWoId = result.rows.item(0).maxId + 1;
-                createWorkOrderData.work_order_id = maxWoId;
-                // createWorkOrderData.interface_id = maxWoId;
-                createWorkOrderData.interface_number = maxWoId;
-              } else {
-                createWorkOrderData.interface_number =
-                  createWorkOrderData.work_order_id;
-              }
-              createandUpdateWoFn(createWorkOrderData);
-              resolve({success: true, data: createWorkOrderData});
-            },
-            error => {
-              reject(error); // Reject if there's an error in the SQL execution
-            },
-          );
-        });
-      });
+    addTransactionInUUID(createWorkOrderData,uuid);
+
+    const requestUrl = DEV_NINEPACK_URL + '/workorder/add/workorderwithuuid';
+    const obj  = {
+      device_local_db_id: 2, //client side transaction id
+      device_id: 12,
+      action: 'post',
+      uuid: uuid,
+      reference_type:100,
+      data:createWorkOrderData,
+    };
+
+    await insertTransactionFun(
+      'work_order',
+      type === 'Add' ? 'Add' : 'Edit',
+      type === 'Add' ? 0 : createWorkOrderData.work_order_id, // Zero
+      false,
+      uuid, // Client-UUID
+      requestUrl,
+      JSON.stringify(createWorkOrderData)
+    );
+
+    const transId = await getTransactionIdFun(uuid);
+
+    await UpdateTransactionIdInUUID(
+      transId[0].transaction_id, // Client-TransactionId
+      uuid,
+      );
+
+    if (!isConnected) {
+         const res =   await  insertWorkOrderOfflineDb(createWorkOrderData,transId[0].transaction_id);
+         return res;
     } else {
       const token = await getUserFromStorageAsync(TOKEN);
       const headers = {
@@ -57,26 +60,43 @@ export const createWorkOrderasync = async createWorkOrderData => {
         Accept: 'application/json',
         Authorization: `Bearer ${token}`,
       };
-      const url = DEV_NINEPACK_URL + '/workorder/add/workorder';
-      const response = await fetch(url, {
+      const response = await fetch(requestUrl, {
         method: 'POST',
         headers: headers,
-        body: JSON.stringify(createWorkOrderData),
+        body: JSON.stringify(obj),
       });
-      if (!response.ok) {
-        throw new Error('line36');
-      }
+
       const responseData = await response.json();
 
+      if (responseData?.success === true){
+        await createandUpdateWoFn(responseData?.data?.workOrderResponse?.data);
+        await UpdateTransactionFun(
+          responseData?.data?.workOrderResponse?.data != null ? true : false,
+          (responseData?.data?.workOrderResponse != null && responseData?.data?.workOrderResponse?.data?.work_order_id != null ? Number(responseData?.data?.workOrderResponse?.data?.work_order_id) : 0), // zero
+          transId[0].transaction_id, // Client-TransactionId
+          responseData?.data ? JSON.stringify(responseData?.data) : null
+        );
+
+        await UpdateTransactionInUUID(
+          responseData?.data,
+          transId[0].transaction_id, // Client-TransactionId
+          uuid,
+          );
+
+      } else {
+      console.log('Error in responseData Create Work Order');
+      }
       return responseData;
     }
   } catch (error) {
+    console.log(error,'Work order Error');
     throw error;
   }
 };
 
 export const getWoAdditionalFieldsAync = async () => {
   const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+  console.log(sponsor_id, 'woDetailswoDetails');
 
   try {
     return new Promise((resolve, reject) => {
@@ -110,7 +130,7 @@ export const getWoAdditionalFieldsAync = async () => {
                     order: field.order,
                   }))
                 : [];
-
+            console.log(workordersAdditionalField, 'woDetailswoDetailsresult');
             resolve(workordersAdditionalField);
           },
           error => {
@@ -123,10 +143,10 @@ export const getWoAdditionalFieldsAync = async () => {
     throw error;
   }
 };
-
+ 
 export const getcustomerWoAdditionalFieldsAync = async () => {
   const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
-
+ 
   try {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -139,7 +159,7 @@ export const getcustomerWoAdditionalFieldsAync = async () => {
               sponsorArray.push(result.rows.item(i));
             }
             const AdditionalFields = sponsorArray[0]?.customer_extra_mapping;
-
+ 
             const customerAdditionalField = JSON.parse(
               // AdditionalFields || '[]',
               //after enable this
@@ -153,7 +173,7 @@ export const getcustomerWoAdditionalFieldsAync = async () => {
               required: field.required,
               order: field.order,
             }));
-
+ 
             resolve(customerAdditionalField);
           },
           error => {
@@ -166,10 +186,10 @@ export const getcustomerWoAdditionalFieldsAync = async () => {
     throw error;
   }
 };
-
+ 
 export const geteqptAdditionalFieldsAync = async () => {
   const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
-
+ 
   try {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -193,7 +213,7 @@ export const geteqptAdditionalFieldsAync = async () => {
               required: field.required,
               order: field.order,
             }));
-
+ 
             resolve(AdditionalFieldForEqpt);
           },
           error => {
@@ -206,10 +226,10 @@ export const geteqptAdditionalFieldsAync = async () => {
     throw error;
   }
 };
-
+ 
 // export const getWoAdditionalFieldsAync = async () => {
 // const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
-
+ 
 //   try {
 //     // const isConnected = await NetInfo.fetch().then(state => state.isConnected);
 //     // if () {
@@ -219,7 +239,7 @@ export const geteqptAdditionalFieldsAync = async () => {
 //           'SELECT * FROM sponsor WHERE sponsor_id = ?',
 //           [sponsor_id],
 //           async (_tx, result) => {
-
+ 
 //             const sponsorArray = [];
 //             for (let i = 0; i < result.rows.length; i++) {
 //               sponsorArray.push(result.rows.item(i));
@@ -237,7 +257,7 @@ export const geteqptAdditionalFieldsAync = async () => {
 //                 order: field.order,
 //               });
 //             });
-
+ 
 //             resolve(workordersAdditionalField);
 //           },
 //           error => {
@@ -270,7 +290,7 @@ export const geteqptAdditionalFieldsAync = async () => {
 //     throw error;
 //   }
 // };
-
+ 
 // export const getContactList = async cusID => {
 //   try {
 //     const token = await getUserFromStorageAsync('Token');
@@ -284,20 +304,20 @@ export const geteqptAdditionalFieldsAync = async () => {
 //       method: 'GET',
 //       headers: headers,
 //     });
-
+ 
 //     if (!response.ok) {
 //       throw new Error('error create contact');
 //     }
 //     const responseData = await response.json();
-
+ 
 //     let res = responseData?.data.reverse();
 //     return res;
 //   } catch (error) {
-
+ 
 //     throw error;
 //   }
 // };
-
+ 
 export const getContactList = async cusID => {
   // const network = await InternetConnectionCheck();
   try {
@@ -317,17 +337,17 @@ export const getContactList = async cusID => {
     //   const resJson = await response.json();
     //   return resJson;
     // } else {
-
+ 
     return new Promise(async (resolve, reject) => {
       const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
-
+ 
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM contact where sponsor_id = ?',
           [sponsor_id],
           (_, {rows}) => {
             const data = rows.raw();
-
+ 
             resolve(data);
           },
           (_, error) => {
@@ -341,10 +361,10 @@ export const getContactList = async cusID => {
     throw error;
   }
 };
-
+ 
 export const getWODuplicateList = async () => {
   const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
-
+  console.log(sponsor_id, 'sponsor_id');
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -352,7 +372,7 @@ export const getWODuplicateList = async () => {
         [sponsor_id],
         (_, {rows}) => {
           const data = rows.raw();
-
+ 
           resolve(data);
         },
         (_, error) => {
@@ -362,7 +382,7 @@ export const getWODuplicateList = async () => {
     });
   });
 };
-
+ 
 export const getWorkOrderWorkFlow = sono => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
@@ -380,7 +400,7 @@ export const getWorkOrderWorkFlow = sono => {
     });
   });
 };
-
+ 
 export const getWorkOrderTech = sono => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
@@ -398,7 +418,7 @@ export const getWorkOrderTech = sono => {
     });
   });
 };
-
+ 
 export const getWorkOrderEquip = sono => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {

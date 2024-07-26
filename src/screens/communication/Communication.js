@@ -292,11 +292,11 @@ const Communication = ({route, navigation}) => {
         data={route?.params?.data}
         isFocused={isFocused}
       />
-      {/* <CommunicationFilters
+      <CommunicationFilters
         handleCTypefilter={handleCTypeFilter}
         handleCDatefilter={handleCDatefilter}
         handleCStatusFilter={handleCStatusFilter}
-      /> */}
+      />
       <Search
         value={search}
         placeholder={Strings.SEARCH}

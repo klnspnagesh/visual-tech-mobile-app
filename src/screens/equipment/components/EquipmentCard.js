@@ -141,13 +141,6 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
               custName: route?.params?.custName
                 ? route?.params?.custName
                 : route.params.customerName,
-              pageName: route?.params?.pageName,
-              interfacenumber: route?.params?.interfacenumber,
-              customerDesc: route?.params?.customerDesc,
-              // mBoardProps,
-              jobStatus: route?.params?.jobStatus
-                ? route?.params?.jobStatus
-                : route?.params?.status,
             },
           });
         }}>
@@ -209,11 +202,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
               </TouchableOpacity>
             </View>
           </View>
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-            }}>
+          <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
             <View style={EquipmentStyles.modelView}>
               <Text style={EquipmentStyles.modelText(fontSize)}>
                 Model No # :

@@ -1,0 +1,122 @@
+import { GconsoleLog } from '../Helpers/Helpers';
+import { ACCEPT, APIMETHODS, BEARER_VALUE, CONTENT_TYPE, TOKEN, transactionType } from '../utils/constants';
+import { getTransactions, updateMobileClientOnSuccessfulServerRequest } from './DbInteractor';
+import { getUserFromStorageAsync } from './LocalStorage';
+import NetInfo from '@react-native-community/netinfo';
+
+// Set to keep track of processed transaction IDs
+const processedTransactionIds = new Set();
+
+export const uploadTransactions = async (transactionProcessFunctionComplete) => {
+  const token = await getUserFromStorageAsync(TOKEN);
+  try {
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+
+    if (!isConnected){
+      GconsoleLog('No Internet Connection',isConnected);
+      return;
+    }
+
+    // Fetch transactions to be uploaded from your local storage or state
+    const transactions = await getTransactions();
+    console.log(transactions,"imp999t")
+
+    // Filter out transactions that have already been processed
+    const newTransactions = transactions?.filter(
+      (data) => !processedTransactionIds.has(data?.transaction_id)
+    );
+
+    if (newTransactions === null){
+      GconsoleLog('There are repeated transaction IDs.');
+      return;
+    }
+
+    if (newTransactions.length === 0) {
+      GconsoleLog('No new transactions to upload.',new Date());
+      return;
+    }
+
+    const processedIdsArray = Array.from(processedTransactionIds);
+    const uniqueIdsSet = new Set(processedIdsArray);
+
+    if (uniqueIdsSet.size !== processedIdsArray.length) {
+      GconsoleLog('There are repeated transaction IDs.');
+      return;
+    }
+
+    for (let transaction of transactions) {
+      const { request_uri, transaction_data , table_name, client_id} = transaction;
+      let bodyData;
+      let transType;
+      if (table_name === 'Notes') {
+        bodyData = JSON.parse(transaction_data);
+        transType = transactionType.TYPE_ADD_NOTES;
+      } else if (table_name === 'work_order') {
+        const jsonData = JSON.parse(transaction_data);
+        bodyData  = {
+          device_local_db_id: 2, //client side transaction id
+          device_id: 12,
+          action: 'post',
+          uuid: client_id,
+          reference_type:100,
+          data:jsonData,
+        };
+        transType = transactionType.TYPE_ADD_WORK_ORDER;
+      } else {
+        const jsonData = JSON.parse(transaction_data);
+        bodyData = {
+          device_local_db_id: 2, // client side transaction id
+          device_id: 12,
+          action: 'post',
+          uuid: client_id,
+          data: jsonData.data,
+        };
+        transType = transactionType.TYPE_ADD_EQUIPMENT;
+      }
+      // Replace with your API endpoint and transaction data
+      const response = await fetch(
+        request_uri,
+        {
+          method: APIMETHODS.POST,
+          headers: {
+            'Content-Type': CONTENT_TYPE,
+            Accept: ACCEPT,
+            Authorization: `${BEARER_VALUE} ${token}`,
+          },
+          body: JSON.stringify(bodyData),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Failed to upload transaction with ID: ${transaction.transaction_id}`);
+      }
+
+      const result = await response.json();
+      GconsoleLog('Transaction uploaded successfully:',result);
+
+
+      // Mark transaction as processed
+      processedTransactionIds.add(transaction?.transaction_id);
+      updateMobileClientOnSuccessfulServerRequest(
+        transaction?.transaction_id,
+        client_id,
+        result?.data,
+        client_id,
+        transType);
+    }
+
+  } catch (error) {
+    GconsoleLog('Error uploading transactions:',error);
+
+  } finally {
+    if (transactionProcessFunctionComplete !== undefined){
+      transactionProcessFunctionComplete();
+    } else {
+      GconsoleLog('finished transaction upload');
+    }
+  }
+};
+
+
+
+

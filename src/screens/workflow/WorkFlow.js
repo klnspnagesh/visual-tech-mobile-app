@@ -325,6 +325,7 @@ const WorkFlow = ({
     if (ifExist > 0) {
       await woresponse(sono)
         .then(woresult => {
+          console.log(woresult[0], 'line326656');
           setworkflows(woresult[0]);
           setWWflowsMain(woresult[0]);
           setLoading(false);
@@ -948,7 +949,7 @@ const WorkFlow = ({
                           : Status.AUTO
                       }
                       style={WorkFlowStyles.addTagView}>
-                      <View>
+                      <View style={WorkFlowStyles.addTagsecondView}>
                         <TouchableOpacity
                           onPress={() => {
                             setColorModalVisible(true);
@@ -958,7 +959,7 @@ const WorkFlow = ({
                           }}>
                           <View style={WorkFlowStyles.descTag}>
                             <Text style={WorkFlowStyles.descTagTxt(fontSize)}>
-                              {Strings.TAGSWorkflows}
+                              {Strings.TAGS}
                             </Text>
                             <Image
                               source={require('../../assets/Images/addround.png')}

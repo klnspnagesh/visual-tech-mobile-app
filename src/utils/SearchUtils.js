@@ -24,12 +24,12 @@ export const searchEquipmentFilter = (
 export const searchNotesFilter = (
   text,
   noteListforFilter,
-  setallNoteList,
+  setNoteList,
   setSearch,
 ) => {
   const searchResults = text
     ? [...noteListforFilter].filter(item => {
-        const searchKeys = [Strings.CONTENT, Strings.TITLE, Strings.NOTES1];
+        const searchKeys = [Strings.CONTENT, Strings.TITLE];
         return searchKeys.some(key => {
           const itemValue =
             item[key] != null ? item[key].toString().toLowerCase() : '';
@@ -37,6 +37,7 @@ export const searchNotesFilter = (
         });
       })
     : noteListforFilter;
-  setallNoteList(searchResults);
+
+  setNoteList(searchResults);
   setSearch(text);
 };

@@ -28,11 +28,6 @@ import {loginAsync} from '../../services/AuthService';
 import {insertWorkFlowlistFn} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import {localdbStepSummary} from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import localdbStepChoice from '../../sqlDatabase/LocalDbComponents/DbWorkFlowStepChoice';
-import db from '../../sqlDatabase/SqliteMainDb';
-import {
-  maintenancequeries,
-  transactionqueries,
-} from '../../sqlDatabase/Script.json';
 import EnterPinLeftComponent from './EnterPinLeftComponent';
 import {
   FontStyle,
@@ -43,7 +38,6 @@ import {
   increaseFontSize,
 } from '../../utils/Values';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
-import {localdbAllCustomers} from '../../sqlDatabase/LocalDbComponents/DbAllCustomers';
 import {localEquipAndManufactureTypes} from '../equipment/components/EquipDropDownAPI';
 import {useFontSize} from '../../components/FontSizeContext';
 import {localdbSponsor} from '../../sqlDatabase/LocalDbComponents/DbSponsor';
@@ -109,13 +103,6 @@ const EnterPin = ({navigation, route}) => {
     setAttempts(0);
   }, [isFocused]);
 
-  //   useEffect(() => {
-  //     const handleOrientationChange = () => {
-  //         setIsLandscape(Dimensions.get('window').width > Dimensions.get('window').height);
-  //     };
-
-  //     Dimensions.addEventListener('change', handleOrientationChange);
-  // }, [isLandscape]);
 
   useEffect(() => {
     const handleOrientationChange = () => {
@@ -130,52 +117,6 @@ const EnterPin = ({navigation, route}) => {
     };
   }, []);
 
-  // const createTable = async () => {
-  //   try {
-  //     await new Promise((resolve, reject) => {
-  //       db.transaction(tx => {
-  //         const executeQuery = query => {
-  //           return new Promise((resolveQuery, rejectQuery) => {
-  //             tx.executeSql(
-  //               query,
-  //               [],
-  //               (_, resultSet) => {
-  //                 resolveQuery();
-  //               },
-  //               (_, error) => {
-  //                 rejectQuery(error);
-  //               },
-  //             );
-  //           });
-  //         };
-
-  //         const queryPromises = [];
-
-  //         // Execute maintenance queries
-  //         maintenancequeries.forEach(query => {
-  //           queryPromises.push(executeQuery(query));
-  //         });
-
-  //         // Execute transaction queries
-  //         for (const query of transactionqueries) {
-  //           queryPromises.push(executeQuery(query));
-  //         }
-  //         // Wait for all queries to complete
-  //         Promise.all(queryPromises)
-  //           .then(() => {
-  //             insertWorkFlowlistFn();
-  //             localdbStepSummary();
-  //             localdbStepChoice();
-
-  //             resolve(); // Resolve the outer promise to indicate completion
-  //           })
-  //           .catch(error => {
-  //             reject(error); // Reject the outer promise if any query fails
-  //           });
-  //       });
-  //     });
-  //   } catch (error) {}
-  // };
 
   const refreshTokenFunction = async () => {
     const network = await InternetConnectionCheck();

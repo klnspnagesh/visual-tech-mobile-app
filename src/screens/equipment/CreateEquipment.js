@@ -1,9 +1,9 @@
-import React from 'react';
+import React, { useEffect ,useState} from 'react';
 import {Alert, BackHandler, View} from 'react-native';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
 import CreateEQHeader from './CreateEQHeader';
 import EquipementUI from './EquipementUI';
-import {addEquipmentFun} from '../../services/EquipmentServices';
+import {addEquipmentFun, handleEqpDataDbApi, handleEqpDataDbSave, saveEquipment, saveEquipmentData} from '../../services/EquipmentServices';
 import {
   ADD_EQUIPMENT,
   CREATE_EQUIPMENT,
@@ -16,7 +16,10 @@ import {
 import EquipmentCannotBeSavedModal from './modals/EquipmentCannotBeSavedModal';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
-import {SubNavigation} from '../../navigation/SubNavigation';
+import { Uuid } from '../../services/Uuid';
+import { types } from 'react-native-document-picker';
+import { SubNavigation } from '../../navigation/SubNavigation';
+
 
 const CreateEquipment = ({route, navigation}) => {
   const [equipObj, setEquipObj] = React.useState({});
@@ -24,6 +27,16 @@ const CreateEquipment = ({route, navigation}) => {
   const [isVisible, setVisible] = React.useState(false);
   const [emptyRequiredFields, setEmptyRequiredFields] = React.useState([]);
   const [spinnerSave, setSpinnerSave] = React.useState(false);
+  const [cusNo,setCusNo] = useState(null);
+  const [interFaceNo,setInterFaceNo] = useState(null);
+  const uuid = Uuid();
+
+  useEffect(()=>{
+    setCusNo(route?.params?.custNo);
+    setInterFaceNo(route?.params?.interfacenumber);
+  },[route]);
+
+
 
   React.useEffect(() => {
     const backHandler = BackHandler.addEventListener(
@@ -66,94 +79,72 @@ const CreateEquipment = ({route, navigation}) => {
     return true;
   }, []);
 
+
   const handleSaveFun = async () => {
     setSpinnerSave(true);
     const user = await getUserFromStorageAsync(Strings.TECH_ID);
     const {sono, work_order_workflow_id} = route?.params;
     let inpObj = {...equipObj};
-
-    if (route?.params?.type === 'Add') {
-      inpObj = {...equipObj, equipment_id: 0};
-    } else {
-      inpObj = {...equipObj, equipment_id: equipObj?.equipment_id};
+    inpObj = {...equipObj, type:route?.params?.type, equipment_id:((route?.params?.type === 'Add') ? 0 : equipObj?.equipment_id ),uuid_id:uuid};
+    if (route?.params?.type !== 'Add' && (equipObj?.equipment_id === null || equipObj?.equipment_id === '')){
+      console.log('Cannot edit Equipment with invalid Id');
+      return;
     }
-    createEquipFun(inpObj, user, sono, work_order_workflow_id);
+
+    if (route?.params?.type === 'Add'){
+      //TODO: change below method name to addEditEquipmentFun
+      createEquipFun(inpObj, user, sono, work_order_workflow_id);
+    } else {
+      // TODO:implement method for delete
+    }
   };
 
   const createEquipFun = React.useCallback(
     async (inpObj, user, sono, work_order_workflow_id) => {
       const isValidationPassed = validateNotNull(inpObj, equipRequiredFields);
-      if (isValidationPassed) {
-        const resOfAddEquip = await addEquipmentFun(
+      if (!isValidationPassed) {
+        setSpinnerSave(false);
+        return;
+      }
+
+      const resOfAddEquip = await addEquipmentFun(
           user,
           sono,
           work_order_workflow_id,
           inpObj,
         );
-
-        if (resOfAddEquip.success) {
-          // route?.params?.screenName !== 'workflows' &&
-          //   route?.params?.refreshnewEquipment(resOfAddEquip);
-          // navigation.goBack({resOfAddEquip});
+      if (resOfAddEquip.success) {
           const item = resOfAddEquip?.data;
 
           SubNavigation({
             to: Strings.TOP_EQUIP_TABS_NAVIGATION,
             screen: Strings.EQUIPMENT_INFO,
-            navigation: navigation,
             params: {
               equipmentName: item?.equipment_type,
               equipmentId: item?.equipment_id,
+              custNo: route?.params?.custNo ? route?.params?.custNo : cusNo,
               id: item?.id,
               route: route,
               equipObj: item,
               editable: false,
               sono: route?.params?.sono,
-              pageName: route?.params?.pageName,
-              interfacenumber: route?.params?.interfacenumber,
-              customerDesc: route?.params?.customerDesc,
+              pageName: route?.params?.pageName ? route?.params?.pageName : 'workorder',
+              interfacenumber: route?.params?.interfacenumber ? route?.params?.interfacenumber : interFaceNo ,
+              customerDesc: route?.params?.customerDesc ? route?.params?.customerDesc : '',
               // mBoardProps,
-              jobStatus: route?.params?.jobStatus
-                ? route?.params?.jobStatus
-                : route?.params?.status,
+              status: route?.params?.jobStatus ? route?.params?.jobStatus : 'TO DO',
               custName: route?.params?.custName
                 ? route?.params?.custName
                 : route.params.customerName,
             },
           });
-          // navigation.navigate(Strings.TOP_EQUIP_TABS_NAVIGATION, {
-          //   screen: Strings.EQUIPMENT_INFO,
-          //   params: {
-          //     equipmentName: item?.equipment_type,
-          //     equipmentId: item?.equipment_id,
-          //     id: item?.id,
-          //     route: route,
-          //     equipObj: item,
-          //     editable: false,
-          //     sono: route?.params?.sono,
-          //     pageName: route?.params?.pageName,
-          //     interfacenumber: route?.params?.interfacenumber,
-          //     customerDesc: route?.params?.customerDesc,
-          //     // mBoardProps,
-          //     status: route?.params?.jobStatus
-          //       ? route?.params?.jobStatus
-          //       : route?.params?.status,
-          //     custName: route?.params?.custName
-          //       ? route?.params?.custName
-          //       : route.params.customerName,
-          //   },
-          // });
           setSpinnerSave(false);
         } else {
           Alert.alert(resOfAddEquip.reason);
           setSpinnerSave(false);
         }
-      } else {
-        // Alert.alert(resOfAddEquip.reason);
-        setSpinnerSave(false);
-      }
     },
-    [navigation, route, validateNotNull],
+    [cusNo, interFaceNo, route, validateNotNull],
   );
 
   const parametersFun = React.useCallback(inpObj => {

@@ -31,6 +31,49 @@ const NoteDeleteModal = ({when, onClose, ...props}) => {
   };
 
   return (
+    // <Modal
+    //   animationType="fade"
+    //   transparent={true}
+    //   propagateSwipe={true}
+    //   visible={props.props3}>
+    //   <TouchableOpacity
+    //     style={NoteDelete2Styles.mainView}
+    //     onPress={props.props}>
+    //     <TouchableWithoutFeedback>
+    //       <View style={NoteDelete2Styles.modalView}>
+    //         <View style={NoteDelete2Styles.ImageGalleryView}>
+    //           <View style={NoteDelete2Styles.fisrtView}>
+    //             <CustomText
+    //               txtStyle={NoteDelete2Styles.ImageGallerytxt}
+    //               text={Strings.AREYOUSUREDELETE}
+    //             />
+    //           </View>
+    //         </View>
+    //         <View>
+    //           <Text
+    //             numberOfLines={2}
+    //             style={NoteDelete2Styles.custdescTxtStyle}>
+    //             {'    ' + props.content}
+    //           </Text>
+    //         </View>
+    //         <View style={styles.buttonContainerView4}>
+    //           <View style={styles.buttonContainer4}>
+    //             <TouchableOpacity onPress={() => deleteNote(props.noteId)}>
+    //               <View>
+    //                 <Text>Yes</Text>
+    //               </View>
+    //             </TouchableOpacity>
+    //             <TouchableOpacity onPress={props.props}>
+    //               <View>
+    //                 <Text>No</Text>
+    //               </View>
+    //             </TouchableOpacity>
+    //           </View>
+    //         </View>
+    //       </View>
+    //     </TouchableWithoutFeedback>
+    //   </TouchableOpacity>
+    // </Modal>
     <Modal
       animationType={ModalPositions.FADE}
       transparent={true}
