@@ -26,6 +26,7 @@ export const getTechnicianAync = async () => {
       if (!response.ok) {
         throw new Error('Failed to fetch contacts');
       }
+
       const resJson = await response.json();
 
       return resJson;
@@ -37,6 +38,7 @@ export const getTechnicianAync = async () => {
             [],
             (_, {rows}) => {
               const data = rows.raw();
+
               resolve(data);
             },
             (_, error) => {

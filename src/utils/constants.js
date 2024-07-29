@@ -4,8 +4,14 @@ import {
   getEquipmentTypesAsync,
   getManufactorTypesAsync,
 } from '../screens/equipment/components/EquipDropDownAPI';
-export const DEV_NINEPACK_URL = 'https://dev-api.9packsoftware.com';
+export const DEV_NINEPACK_URL = 'https://vtapi-dev.azurewebsites.net';
+// https://dev-api.9packsoftware.com
+export const DEV_AZUREMIDDLEWARENINEPACK_URL =
+  'https://vt-script-middleware.azurewebsites.net';
+// https://dev-api.9packsoftware.com
 export const DEV_NINEPACK_URL_SHARE = 'https://qa-app.9packsoftware.com';
+export const AZURE_SHAREURL =
+  'https://ambitious-mushroom-06bb6a80f.5.azurestaticapps.net/';
 export const FIREBASE_PUSH_NOTIFICATION = 'https://fcm.googleapis.com/fcm/send';
 export const DEVICE_DETAILS_LIST = '/maintenance/device/details/fetch';
 export const DEVICE_DETAIL_ADD = '/maintenance/device/details/add';
@@ -14,6 +20,7 @@ export const CONTENT_TYPE = 'application/json';
 export const ACCEPT = 'application/json';
 export const EMP_NAME = 'EmpName';
 export const TOKEN = 'Token';
+export const MIDDLEWARETOKEN = 'MiddlewareToken';
 export const ADD_WORKFLOW_PAGE = 'AddWorkFlowPage';
 export const TOKEN_EXP_TIME = 'Token_EPX,TIME';
 export const COFIRMATION_COMMUNICATION_TYPE =
@@ -27,7 +34,8 @@ export const VC_ROOM_CONNECT = 'connected';
 export const VC_ROOM_CONNECTING = 'connecting';
 export const WINDOWWIDTH = Dimensions.get('window').width;
 export const SCREENHEIGHT = Dimensions.get('screen').width;
-export const WINDOWHEIGHT = Dimensions.get('screen').height;
+export const WINDOWHEIGHT = Dimensions.get('window').height;
+export const SCREENWIDTH = Dimensions.get('screen').height;
 export const CHANNEL_ID = 'VISUAL_TECH';
 export const CHANNEL_NAME = 'NINE_PACK';
 export const CHANNEL_DES = 'A channel to categorise your notifications';
@@ -68,7 +76,7 @@ export const PICK_MEDIA = {
   IMAGE: 'image/',
   AUDIO: 'audio/',
   TEXT: 'text/',
-  AUDIOMP3: 'audio/mp3',
+  AUDIOMP3: 'audio/',
 };
 export const BEGINCHATERROR = 'Please select at least one participant.';
 export const FORMDATAFILE = 'file';
@@ -177,6 +185,7 @@ export const VIDEOSCREEN = 'VideoScreen';
 export const VIDEOEDITORSCREEN = 'VideoEditorScreen';
 export const PHOTOVIDEOSCREEN = 'PhotoVideoScreen';
 export const TAGSEARCH = 'TagSearch';
+export const MEDIAADDMODAL = 'MediaAddModal';
 export const PDFVIEW = 'Pdfview';
 export const CREATEEQUIPMENT = 'CreateEquipment';
 export const ENTERPIN = 'EnterPin';
@@ -251,11 +260,12 @@ export const APPLICATIONSLASH = 'application/';
 export const TEXTPLAIN = 'text/plain';
 export const SMALLIMAGE = 'image';
 export const SMALLVIDEO = 'video';
+export const SMALLAUDIO = 'audio';
 export const DYNAMICHEADER = 'dynamicheader';
 export const FONTINCREASERANGE = 3;
 export const FONTDECREASERANGE = -3;
 export const CustomTextInput_Values = {
-  width80: '80%',
+  width80: '82%',
   width90: '90%',
   imagestyle_heigth: 20,
   imagestyle_width: 20,
@@ -330,10 +340,10 @@ export const equipementUI_keys = {
   EquipName_Placeholder: 'Input Equipment Name',
   Equipment_Type: 'Type',
   EquipType_Placeholder: 'Select type.',
-  EquipDropdownlabel: 'equipment_description',
-  EquipDropdownvalue: 'equipment_type_id',
-  Manufacturelabel: 'manufacturer_description',
-  Manufacturevalue: 'manufacturer_id',
+  EquipDropdownlabel: 'equipment_type_name',
+  EquipDropdownvalue: 'equipment_code',
+  Manufacturelabel: 'manufacturer_name',
+  Manufacturevalue: 'manufacturer_code',
   Equipment_Loacation: 'Location',
   EquipLocation_Placeholder: 'Please enter Location.',
   Equipment_Manufacturer: 'Manufacturer',
@@ -354,7 +364,7 @@ export const equipementUI_keys = {
   Note: 'Note',
   Note_Placeholder: 'Please enter any notes.',
   Additional_Field: 'Additional Field',
-  AdditionalField_Placeholder: 'Input Additional Field',
+  AdditionalField_Placeholder: 'Input data for the additional Field',
   Created_Date: 'Created Date',
   Created_By: 'Created By',
 };
@@ -392,7 +402,7 @@ export const equipmentHeader_values = {
 export const equipRequiredFields = [
   'equipment_type',
   'location',
-  'manufacturer_id',
+  'manufacturer_code',
   'model_number',
   'serial_number',
   'note',
@@ -543,6 +553,15 @@ export const referenceType = {
   WORK_FLOW: 40,
 };
 
+// export const viewLimitType = {
+//   Todayand Future: 1,
+//   Today: 0,
+//   'Today and Tomorrow': 2,
+//   'Current and Next Call': 3,
+//   'Current and Next Two Upcoming Calls': 4,
+//   'Current and Next Three Upcoming Calls': 5,
+// };
+
 export const notesTagsTypes = {
   company: 1,
   technician: 2,
@@ -659,7 +678,7 @@ export const mappingsMeasurement = {
     Month: 'MM',
     Year: 'YYYY',
   },
-  'Text Field': {
+  'General Fields': {
     'Text Input': 'text',
     'Numeric Input': 'number',
     'Email input': 'email',

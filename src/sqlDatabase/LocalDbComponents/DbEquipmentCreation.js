@@ -111,7 +111,7 @@ export const insertEquipment = async (
       customer_id,
       equipment_type,
       install_date,
-      manufacturer_id,
+      manufacturer_code,
       model_number,
       serial_number,
       warranty_date,
@@ -162,7 +162,7 @@ export const insertEquipment = async (
             item.customer_id || 0, // assuming item object has a customer_id property
             item.equipment_type || 0, // assuming item object has an equipment_type property
             item.install_date || '', // assuming item object has an install_date property
-            item.manufacturer_id || 0, // assuming item object has a manufacturer_id property
+            item.manufacturer_code || 0, // assuming item object has a manufacturer_id property
             item.model_number || '', // assuming item object has a model_number property
             item.serial_number || '', // assuming item object has a serial_number property
             item.warranty_date || '', // assuming item object has a warranty_date property
@@ -217,6 +217,7 @@ export const insertEquipment = async (
                     data: tes.rows.item(tes.rows.length - 1),
                     success: true,
                   };
+
                   if (results.rowsAffected > 0) {
                     await insertTransactionFun(
                       'equipment',
@@ -235,6 +236,7 @@ export const insertEquipment = async (
                       workorder,
                     );
                   }
+
                   resolve(dataObj);
                 },
               );
@@ -274,7 +276,7 @@ export const updateEquipment = async (
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'UPDATE equipment SET location = ?, customer_id = ?, equipment_type = ?, install_date = ?, note = ?,warranty_date = ?,manufacturer_id = ?, model_number = ?,serial_number = ?,created_by = ?, modified_by = ?, created_date = ?, modified_date = ?, sequence_id = ?, sponsor_id = ?, extra_field_1 = ?, extra_field_2 = ?, extra_field_3 = ?, extra_field_4 = ?, extra_field_5 = ?, extra_field_6 = ?, extra_field_7 = ?, extra_field_8 = ?, extra_field_9 = ?, extra_field_10 = ?, extra_field_11 = ?, extra_field_12 = ?, extra_field_13 = ?, extra_field_14 = ?, extra_field_15 = ?, extra_field_16 = ?, extra_field_17 = ?, extra_field_18 = ?, extra_field_19 = ?, extra_field_20 = ?, extra_field_21 = ?, extra_field_22 = ?, extra_field_23 = ?, extra_field_24 = ?, extra_field_25 = ?, extra_field_26 = ?, extra_field_27 = ?, extra_field_28 = ?, extra_field_29 = ?, extra_field_30 = ? WHERE equipment_id = ?',
+          'UPDATE equipment SET location = ?, customer_id = ?, equipment_type = ?, install_date = ?, note = ?,warranty_date = ?,manufacturer_code = ?, model_number = ?,serial_number = ?,created_by = ?, modified_by = ?, created_date = ?, modified_date = ?, sequence_id = ?, sponsor_id = ?, extra_field_1 = ?, extra_field_2 = ?, extra_field_3 = ?, extra_field_4 = ?, extra_field_5 = ?, extra_field_6 = ?, extra_field_7 = ?, extra_field_8 = ?, extra_field_9 = ?, extra_field_10 = ?, extra_field_11 = ?, extra_field_12 = ?, extra_field_13 = ?, extra_field_14 = ?, extra_field_15 = ?, extra_field_16 = ?, extra_field_17 = ?, extra_field_18 = ?, extra_field_19 = ?, extra_field_20 = ?, extra_field_21 = ?, extra_field_22 = ?, extra_field_23 = ?, extra_field_24 = ?, extra_field_25 = ?, extra_field_26 = ?, extra_field_27 = ?, extra_field_28 = ?, extra_field_29 = ?, extra_field_30 = ? WHERE equipment_id = ?',
           [
             item.location,
             item.customer_id || 0,
@@ -282,7 +284,7 @@ export const updateEquipment = async (
             item.install_date || '', // installed_date
             item.note,
             item.warranty_date,
-            item.manufacturer_id,
+            item.manufacturer_code,
             item.model_number,
             item.serial_number,
             userId, // created_by

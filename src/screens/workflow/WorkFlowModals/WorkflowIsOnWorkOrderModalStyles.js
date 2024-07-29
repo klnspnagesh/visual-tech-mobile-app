@@ -29,7 +29,7 @@ export const WorkflowIsOnWorkOrderModalStyles = StyleSheet.create({
     backgroundColor: Colors.white,
     marginTop: 10,
     shadowColor: Colors.shadow,
-    height: (WINDOWHEIGHT * 16.5) / 100,
+    height: (WINDOWHEIGHT * 18.5) / 100,
     width: (WINDOWWIDTH * 95) / 100,
     shadowOffset: {
       width: 0,

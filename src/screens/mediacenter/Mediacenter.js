@@ -23,6 +23,7 @@ import {
   FontsValues,
   FontsFamily,
   increaseFontSize,
+  increaseIconSize,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import Loader from '../../utils/Loader';
@@ -182,13 +183,14 @@ const Mediacenter = ({route, navigation}) => {
     setGalleryAttachments(galleryAttachments);
   };
 
-  const removeItem = (viewType, referenceId, referenceType) => {
+  const removeItem = (woId, recentViewId) => {
     setmemoryBoardNote(prevNotes => {
       return prevNotes.filter(
         note =>
-          note.view_type !== viewType ||
-          note.reference_id !== referenceId ||
-          note.reference_type !== referenceType,
+          // note.view_type !== viewType ||
+          // note.reference_id !== referenceId ||
+          // note.reference_type !== referenceType ||
+          note.recent_view_id !== recentViewId || note.work_order_id !== woId,
       );
     });
   };
@@ -196,15 +198,15 @@ const Mediacenter = ({route, navigation}) => {
   return (
     <View style={MediacenterStyles.mainView}>
       <Header
-        IconWidth={IconSizes.SMALL}
-        IconHeight={IconSizes.SMALL}
+        IconWidth={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
+        IconHeight={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
         headerText={Strings.FILEROOM}
         headerStyle={CommunicationsStyles.headerStyle}
         textColor={Colors.shadow}
         textSize={increaseFontSize(FontsValues.SEMILARGE, fontSize)}
         navigation={navigation}
       />
-      <View style={MediacenterStyles.subView} />
+      {/* <View style={MediacenterStyles.subView} /> */}
       {/* {!loading ? ( */}
       <ScrollView>
         <Collapse
@@ -220,7 +222,7 @@ const Mediacenter = ({route, navigation}) => {
                     style={MediacenterStyles.forwardIcon(iconSize)}
                   />
                   <Text style={MediacenterStyles.typeText(fontSize)}>
-                    Memory Board
+                    Memory Board ({memoryBoardNote?.length})
                   </Text>
                 </View>
               </View>

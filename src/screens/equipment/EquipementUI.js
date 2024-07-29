@@ -13,6 +13,7 @@ import EquipmentInfoStyles from './info/EquipmentInfoStyles';
 import moment from 'moment';
 import {
   FilterDate,
+  WINDOWWIDTH,
   equipRequiredFields,
   equipementUI_keys,
   equipement_type,
@@ -87,9 +88,7 @@ const EquipementUI = ({
     setDatePickerVisibilityEW(true);
   };
   const handleDropdownChange = value => {
-    const higlitField = highlightedFields.filter(
-      it => it !== equipementUI_keys.Equipment_Type,
-    );
+    const higlitField = highlightedFields.filter(it => it !== equipment_code);
     setHighlightedFields(higlitField);
     setEquipType(value);
   };
@@ -123,9 +122,9 @@ const EquipementUI = ({
       const inpObj = {
         equipment_id: equipObject?.equipment_id || 0,
         customer_id: custNo !== undefined ? custNo : equipObject?.customer_id,
-        equipment_type: equipType?.equipment_type_id || 0,
+        equipment_type: equipType?.equipment_code || 0,
         location: equipLoc,
-        manufacturer_id: manufactureID?.manufacturer_id || 0,
+        manufacturer_code: manufactureID?.manufacturer_code || 0,
         model_number: equipModel,
         note: equipNote,
         sequence_id: 0,
@@ -149,7 +148,7 @@ const EquipementUI = ({
     equipObject?.equipment_id,
     equipSeqNo,
     equipType?.equipment_type_id,
-    manufactureID?.manufacturer_id,
+    manufactureID?.manufacturer_code,
     parametersFun,
     paramsObj,
   ]);
@@ -238,7 +237,7 @@ const EquipementUI = ({
               ? EquipmentInfoStyles.selectedItemText(fontSize)
               : EquipmentInfoStyles.itemText(fontSize)
           }>
-          {item.equipment_description}
+          {item.equipment_type_name}
         </Text>
       </View>
     );
@@ -247,12 +246,28 @@ const EquipementUI = ({
   const renderItemFun = ({item, index}) => {
     return (
       <View style={styles.addItemViewStyle}>
-        <Text style={styles.addItemTextStyle(fontSize)}>
-          {item?.name}
+        <View style={{flexDirection: 'row', paddingHorizontal: 10}}>
+          <View style={{width: 100, marginLeft: 4, flexDirection: 'row'}}>
+            <Text>{item?.name} </Text>
+            <View>
+              {item?.required ? (
+                <Text style={{color: 'red'}}>*</Text>
+              ) : (
+                <Text>{'  '}</Text>
+              )}
+            </View>
+          </View>
+
+          {/* <View>
+            <Text style={{textAlign: 'center'}}>:</Text>
+          </View> */}
+        </View>
+        {/* <Text style={styles.addItemTextStyle(fontSize)}>
           {item?.required && (
             <Text style={EquipmentUiStyles.requiredStyles(fontSize)}> *</Text>
           )}
-        </Text>
+          {item?.name} :
+        </Text> */}
         <TextInput
           style={styles.addInputStyle(
             emptyRequiredFields,
@@ -276,7 +291,7 @@ const EquipementUI = ({
               ? EquipmentInfoStyles.selectedItemText
               : EquipmentInfoStyles.itemText
           }>
-          {item.manufacturer_description}
+          {item.manufacturer_name}
         </Text>
       </View>
     );
@@ -520,7 +535,7 @@ const EquipementUI = ({
                     <View style={EquipmentUiStyles.textinputIcon}>
                       <TextInput
                         style={[
-                          EquipmentUiStyles.eqptIdView(fontSize),
+                          EquipmentUiStyles.eqptIdnoteView(fontSize),
                           {height: inputHeight},
                         ]}
                         placeholder={equipementUI_keys.Note_Placeholder}
@@ -625,16 +640,16 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: 0.14,
     color: Colors.details,
-    marginLeft: 4,
+    marginLeft: 8,
     width: '35%',
-    textAlign: 'center',
+    // textAlign: 'center',
   }),
   addInputStyle: (emptyRequiredFields, field, fontSize) => ({
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: 0.14,
     color: Colors.details,
-    width: '60%',
+    width: '64%',
     height: 36,
     borderRadius: 8,
     paddingLeft: 10,
@@ -645,11 +660,12 @@ const styles = StyleSheet.create({
       : Colors.TXTINPT,
   }),
   dropdown: (highlightedFields, field) => ({
-    width: '100%',
+    width: (WINDOWWIDTH * 93) / 100,
     height: 40,
     justifyContent: JustifyContentProps.FLEXSTART,
     borderRadius: 7,
     alignItems: alignProps.ITEMSCENTER,
+    alignSelf: 'center',
     marginTop: 5,
     borderWidth: 1,
     borderColor: highlightedFields?.includes(field)

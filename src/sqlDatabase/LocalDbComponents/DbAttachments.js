@@ -83,6 +83,7 @@ export const getAttachmentDetails = async (
                 }
               }
             }
+
             resolve(attachmentArray);
           },
           error => {

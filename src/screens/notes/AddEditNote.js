@@ -4,7 +4,7 @@ import {
   Text,
   TouchableOpacity,
   TextInput,
-  SafeAreaView,
+  // SafeAreaView,
   StyleSheet,
   Dimensions,
   Alert,
@@ -61,6 +61,7 @@ import {
   findLocalMaxNoteIdPlusOne,
 } from '../../sqlDatabase/LocalDbComponents/NotesRepository';
 import {useFontSize} from '../../components/FontSizeContext';
+import {SafeAreaView} from 'react-native-safe-area-context';
 
 const AddEditNote = ({navigation, route}) => {
   const {
@@ -85,8 +86,10 @@ const AddEditNote = ({navigation, route}) => {
     newFigmaScreens,
     isWorkflowsAdd,
     when,
+    identifier,
     handleinstantNotePush,
   } = route.params;
+
   const {fontSize, iconSize} = useFontSize();
 
   const [NoteshistoryModal, setNoteshistoryModal] = React.useState(false);
@@ -172,6 +175,7 @@ const AddEditNote = ({navigation, route}) => {
             requestBody,
             isCustomerNotes,
             custNo,
+            identifier,
           );
 
           const {data} = response;
@@ -181,23 +185,15 @@ const AddEditNote = ({navigation, route}) => {
           res = {
             data: {
               note: {
-                // content: data?.notes,
-                // date_created: data?.modified_date,
                 id: data?.note_id,
                 type: '',
                 notes: data?.notes,
-                // owner: data?.created_by,
-                // owner_id: data?.created_by,
                 title: data?.title,
                 reference_type: data?.reference_type,
                 reference_id: data?.reference_id,
                 transaction_id: data?.transaction_id,
                 uuid_id: data?.uuid_id,
                 workorder_id: data?.work_order_id,
-
-                // owner_avatar: null,
-                // workorder_id: data?.workorder_id,
-                // equipment_id: data?.equipment_id,
               },
             },
 
@@ -498,25 +494,24 @@ const AddEditNote = ({navigation, route}) => {
   return (
     <SafeAreaView style={NotesStyles.mainView}>
       <View style={NotesStyles.addEditNoteHeader}>
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-          style={{width: '10%'}}>
-          <View style={NotesStyles.arrowMargin3}>
+        <View style={NotesStyles.arrowMargin3}>
+          <TouchableOpacity onPress={() => navigation.goBack()}>
             <Icon
               name={Strings.ARROWBACK}
               size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
               color={Colors.shadow}
             />
-          </View>
-        </TouchableOpacity>
+          </TouchableOpacity>
+        </View>
 
         {newFigmaScreens && <View style={styles.noViewDisplay(orientation)} />}
         <View
           style={{
-            width: '70%',
+            width: '60%',
             alignSelf: 'center',
             justifyContent: 'center',
             alignItems: 'center',
+            flexGrow: 1,
           }}>
           {route.params.isWorkflowsAdd ? (
             newFigmaScreens ? (
@@ -561,7 +556,7 @@ const AddEditNote = ({navigation, route}) => {
             width: '20%',
             alignSelf: 'center',
             justifyContent: 'center',
-            alignItems: 'center',
+            alignItems: 'flex-end',
           }}>
           {route?.params?.isdetailsDel ? (
             <View
@@ -583,7 +578,7 @@ const AddEditNote = ({navigation, route}) => {
                       <Icon
                         name={IconNames.BOOK}
                         size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-                        color={flag ? Colors.shadow : Colors.gray1}
+                        color={flag ? Colors.shadow : Colors.red}
                       />
                     </View>
                   </TouchableOpacity>
@@ -606,7 +601,7 @@ const AddEditNote = ({navigation, route}) => {
                 route.params.isWorkflows ? (
                   !noteLoading ? (
                     <TouchableOpacity onPress={forWorkflowAddNote}>
-                      <View style={styles.addIconNew}>
+                      <View>
                         <Icon
                           name={Strings.ADD}
                           size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -619,7 +614,7 @@ const AddEditNote = ({navigation, route}) => {
                   )
                 ) : !noteLoading ? (
                   <TouchableOpacity onPress={addEditNoteFun}>
-                    <View style={styles.addIconNew}>
+                    <View>
                       <Icon
                         name={Strings.ADD}
                         size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -633,7 +628,7 @@ const AddEditNote = ({navigation, route}) => {
               ) : route.params.isWorkflows ? (
                 !noteLoading ? (
                   <TouchableOpacity onPress={forWorkflowEditNote}>
-                    <View style={styles.addIconNew}>
+                    <View>
                       <Icon
                         name={Strings.ADD}
                         size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -646,7 +641,7 @@ const AddEditNote = ({navigation, route}) => {
                 )
               ) : !noteLoading ? (
                 <TouchableOpacity onPress={addEditNoteFun}>
-                  <View style={styles.addIconNew}>
+                  <View>
                     <Icon
                       name={Strings.ADD}
                       size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -707,7 +702,7 @@ const AddEditNote = ({navigation, route}) => {
                 route.params.isWorkflows ? (
                   !noteLoading ? (
                     <TouchableOpacity onPress={forWorkflowAddNote}>
-                      <View style={styles.addIconNew}>
+                      <View>
                         <Icon
                           name={Strings.ADD}
                           size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -720,7 +715,7 @@ const AddEditNote = ({navigation, route}) => {
                   )
                 ) : !noteLoading ? (
                   <TouchableOpacity onPress={addEditNoteFun}>
-                    <View style={styles.addIconNew}>
+                    <View>
                       <Icon
                         name={Strings.ADD}
                         size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -734,7 +729,7 @@ const AddEditNote = ({navigation, route}) => {
               ) : route.params.isWorkflows ? (
                 !noteLoading ? (
                   <TouchableOpacity onPress={forWorkflowEditNote}>
-                    <View style={styles.addIconNew}>
+                    <View>
                       <Icon
                         name={Strings.ADD}
                         size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -747,7 +742,7 @@ const AddEditNote = ({navigation, route}) => {
                 )
               ) : !noteLoading ? (
                 <TouchableOpacity onPress={addEditNoteFun}>
-                  <View style={styles.addIconNew}>
+                  <View>
                     <Icon
                       name={Strings.ADD}
                       size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -826,7 +821,7 @@ const styles = StyleSheet.create({
   jobStatusStyle: fontSize => ({
     alignSelf: alignProps.FLEXEND,
     marginRight: 1,
-    marginTop: 8,
+    // marginTop: 5,
   }),
   bottomLine: orientation => ({
     borderBottomWidth: 2,
@@ -845,13 +840,17 @@ const styles = StyleSheet.create({
     flex: 0,
     flexGrow: 0,
     alignItems: alignProps.ITEMSCENTER,
-    marginTop: 5,
+    // marginTop: 5,
   }),
-  addIconNew: {marginTop: 10, marginRight: 10},
-  bookIcon: {marginTop: 11, marginRight: 22},
-  trashMainView: {flexDirection: FlexProps.DIRECTIONROW},
+  addIconNew: {marginTop: 1},
+  bookIcon: {paddingLeft: 15},
+  trashMainView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: 'space-between',
+    width: '100%',
+  },
   noteEditText: fontSize => ({
-    marginTop: 10,
+    // marginTop: 10,
     color: Colors.black3,
     fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,

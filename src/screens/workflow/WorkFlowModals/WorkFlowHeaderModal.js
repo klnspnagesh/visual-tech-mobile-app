@@ -69,6 +69,7 @@ const WorkFlowHeaderModal = ({
   const handleShowInst = async () => {
     EventRegister.emit('SHOW_INSTUCTIONS', true);
     setenableInstructions(!enableInstructions);
+    handleWorkFlowHeaderModal();
   };
 
   const handleShowOpenSteps = async () => {
@@ -136,15 +137,34 @@ const WorkFlowHeaderModal = ({
                     style={ToggleSwitchStyles.headerModal}
                     onPress={() => handleShowInst()}>
                     <CustomIcon
-                      imageUrl={require('../../../assets/Images/toggle-inst.png')}
-                      imageStyle={styles.toggleInstImg(iconSize)}
+                      imageUrl={
+                        enableInstructions
+                          ? require('../../../assets/Images/InstrImg.png')
+                          : require('../../../assets/Images/imgbook.png')
+                      }
+                      // filledInstr
+                      imageStyle={styles.showOpeninstStepsImg(iconSize)}
                     />
-
-                    <Text style={styles.toggleInstTxt(fontSize)}>
-                      {enableInstructions
-                        ? 'Enable Instructions'
-                        : 'Disable Instructions'}
-                    </Text>
+                    <View
+                      style={{
+                        width: 'auto',
+                        paddingVertical: 5,
+                      }}>
+                      {/* <Text style={styles.toggleInstTxt(fontSize)}>
+                        {enableInstructions
+                          ? 'Enable  Instructions'
+                          : 'Disable Instructions'}
+                      </Text> */}
+                      {enableInstructions ? (
+                        <Text style={styles.toggleInstTxt(fontSize)}>
+                          Enable Instructions
+                        </Text>
+                      ) : (
+                        <Text style={styles.toggleInstTxt(fontSize)}>
+                          Disable Instructions
+                        </Text>
+                      )}
+                    </View>
                   </TouchableOpacity>
                 </View>
 
@@ -170,7 +190,7 @@ const WorkFlowHeaderModal = ({
                   <View style={ToggleSwitchStyles.headerModal}>
                     <Icon
                       name={'share-social'}
-                      size={increaseIconSize(IconSizes.SEMISMALL, iconSize)}
+                      size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                       style={ToggleSwitchStyles.woheadericon}
                     />
 
@@ -227,8 +247,8 @@ const styles = StyleSheet.create({
   globalSearchIcon: iconSize => ({
     marginTop: 2,
     marginLeft: 5,
-    width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
-    height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
     resizeMode: AttachmentDimensions.RESIZEMODE,
   }),
   shareText: fontSize => ({
@@ -250,17 +270,27 @@ const styles = StyleSheet.create({
   showOpenStepsImg: iconSize => ({
     // marginTop: 10,
     marginLeft: 4,
-    width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
-    height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    resizeMode: AttachmentDimensions.RESIZEMODE,
+  }),
+  showOpeninstStepsImg: iconSize => ({
+    // marginTop: 10,
+    marginLeft: 4,
+    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
     resizeMode: AttachmentDimensions.RESIZEMODE,
   }),
   toggleInstTxt: fontSize => ({
     // marginTop: 10,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    marginLeft: 7,
+    marginLeft: 5,
     fontFamily: FontsFamily.SOFIAPRO,
     fontWeight: FontWeight.BOLD,
     letterSpacing: 0.5,
+
+    // backgroundColor: 'red',
+    paddingHorizontal: 5,
   }),
   toggleInstImg: iconSize => ({
     // marginTop: 10,
@@ -270,8 +300,8 @@ const styles = StyleSheet.create({
   updateStatusImg: (val, iconSize) => ({
     // marginTop: 10,
     marginLeft: 3,
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
     resizeMode: AttachmentDimensions.RESIZEMODE,
     tintColor: val && Colors.G979797,
   }),

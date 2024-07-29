@@ -50,16 +50,18 @@ export const WoDetailsStyles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    paddingHorizontal: 10,
     marginTop: 7,
   },
   contactsSubView: {
     flex: 1,
-    paddingHorizontal: 3,
+    paddingHorizontal: 5,
     flexDirection: 'row',
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
-    width: (WINDOWWIDTH * 93) / 100,
+    // width: (WINDOWWIDTH * 96) / 100,
     borderRadius: 3,
+    alignSelf: 'center',
   },
   iconView: {marginTop: 2},
   mainSub: {
@@ -91,7 +93,7 @@ export const WoDetailsStyles = StyleSheet.create({
   },
   custText: {paddingHorizontal: 2, padding: 5},
   contactUserImg: iconSize => ({
-    marginTop: 3,
+    marginTop: 4,
     height: increaseIconSize(IconSizes.LARGE, iconSize),
     width: increaseIconSize(IconSizes.LARGE, iconSize),
   }),
@@ -772,7 +774,7 @@ export const WoDetailsStyles = StyleSheet.create({
   },
   newVectorIcon: iconSize => ({
     marginTop: 5,
-    marginLeft: 5,
+    marginLeft: 8,
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     width: increaseIconSize(IconSizes.SMALL, iconSize),
   }),

@@ -40,6 +40,8 @@ export const WoListImgModalStyles = StyleSheet.create({
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
     flex: 1,
+    height: orientation === Varaitions.LANDSCAPE ? '100%' : WINDOWHEIGHT,
+    width: orientation === Varaitions.LANDSCAPE ? '100%' : WINDOWWIDTH,
     // height:
     //   orientation === Varaitions.LANDSCAPE ? 300 : (WINDOWHEIGHT * 45) / 100,
     // width: (WINDOWWIDTH * 90) / 100,
@@ -89,8 +91,10 @@ export const WoListImgModalStyles = StyleSheet.create({
   closeIconbtn: iconSize => ({
     height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
     width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
-    // marginTop: 7,
-    marginRight: 10,
+    marginTop: 2,
+    marginRight: 5,
+    // justifyContent: 'center',
+    // alignItems: 'center',
   }),
   bookIconbtn: iconSize => ({
     height: increaseIconSize(IconSizes.VERYSMALL, iconSize),

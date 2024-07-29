@@ -1,12 +1,5 @@
 import React from 'react';
-import {
-  SafeAreaView,
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  Alert,
-} from 'react-native';
+import {View, Text, TouchableOpacity, StyleSheet, Alert} from 'react-native';
 import {
   FontsValues,
   FontsFamily,
@@ -34,6 +27,7 @@ import {WoDetailsStyles} from '../../screens/workorderdetails/WoDetailsStyles';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {useFontSize} from '../FontSizeContext';
+import {SafeAreaView} from 'react-native-safe-area-context';
 
 const FilterMain = '../../assets/Images/FilterIcon.png';
 const BackArrow = '../../assets/Images/backArroweimg.png';
@@ -75,70 +69,78 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   }, []);
   return (
     <SafeAreaView>
-      <View style={styles.mainView}>
+      <View>
         <View style={styles.subView}>
-          <TouchableOpacity
-            onPress={() => {
-              navigation.goBack();
-              // SubNavigation({
-              //   to: BOTTOM_TAB_NAVIGATION,
-              //   params: '',
-              //   navigation: navigation,
-              //   custItem: route?.custItem,
-              // });
-            }}>
-            <Image
-              source={require(BackArrow)}
-              style={styles.backbutton(iconSize)}
-            />
-          </TouchableOpacity>
-          {customerTotalData?.map(item => (
-            <View
-              style={{
-                flex: 1,
-                flexDirection: FlexProps.DIRECTIONROW,
-                justifyContent: 'space-between',
+          <View style={styles.backButtonView}>
+            <TouchableOpacity
+              onPress={() => {
+                navigation.goBack();
+                // SubNavigation({
+                //   to: BOTTOM_TAB_NAVIGATION,
+                //   params: '',
+                //   navigation: navigation,
+                //   custItem: route?.custItem,
+                // });
               }}>
+              <Image
+                source={require(BackArrow)}
+                style={styles.backbutton(iconSize)}
+              />
+            </TouchableOpacity>
+          </View>
+          <View style={styles.titileView}>
+            {customerTotalData?.map(item => (
               <View
                 style={{
                   flex: 1,
-                  flexDirection: 'row',
+                  flexDirection: FlexProps.DIRECTIONROW,
                   justifyContent: 'center',
                   alignItems: 'center',
+                  // justifyContent: 'space-between',
                 }}>
-                <TouchableOpacity>
-                  <View style={{flexDirection: 'row'}}>
-                    <Text numberOfLines={1} style={styles.title1(fontSize)}>
-                      {item.name}
-                    </Text>
-                    <Text numberOfLines={1} style={styles.title2(fontSize)}>
-                      {' '}
-                      ({item.customer_id})
-                    </Text>
-                  </View>
-                </TouchableOpacity>
-              </View>
-              {/* required code */}
-              {route?.custItem?.status === Status.COMPLETED ? (
-                ''
-              ) : (
-                <View>
-                  {title === Strings.TITLECUSTINFO ? (
-                    <TouchableOpacity onPress={handleIconPress}>
-                      <Icon
-                        name={'pencil'}
-                        size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
-                        color={Colors.shadow}
-                        style={{height: 24, width: 24}}
-                      />
-                    </TouchableOpacity>
-                  ) : (
-                    ''
-                  )}
+                <View style={styles.custTitleView}>
+                  <TouchableOpacity>
+                    <View style={{flexDirection: 'row'}}>
+                      <Text numberOfLines={1} style={styles.title1(fontSize)}>
+                        {item.name}
+                      </Text>
+                      <Text numberOfLines={1} style={styles.title2(fontSize)}>
+                        {' '}
+                        ({item.customer_id})
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
                 </View>
-              )}
-            </View>
-          ))}
+              </View>
+            ))}
+          </View>
+          <View
+            style={{
+              // flex: 1,
+              // alignSelf: 'flex-end',
+              width: '5%',
+              alignItems: 'center',
+            }}>
+            {/* required code */}
+            {route?.custItem?.status === Status.COMPLETED ? (
+              ''
+            ) : (
+              <View>
+                {title === Strings.TITLECUSTINFO ? (
+                  <TouchableOpacity onPress={handleIconPress}>
+                    <Icon
+                      name={'pencil'}
+                      size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                      color={Colors.shadow}
+                      style={{height: 24, width: 24}}
+                    />
+                  </TouchableOpacity>
+                ) : (
+                  ''
+                )}
+              </View>
+            )}
+          </View>
           {/* <View style={styles.flexDir}>
             {title === Strings.TITLELIBRARY && (
               <View>
@@ -161,6 +163,11 @@ const CustDynamicHeader = ({route, navigation, title}) => {
 export default CustDynamicHeader;
 
 const styles = StyleSheet.create({
+  custTitleView: {
+    width: '85%',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   line: {
     borderBottomWidth: 2,
     width: WINDOWWIDTH,
@@ -183,19 +190,24 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    marginTop: 1,
+    marginTop: 4,
+    marginLeft: 3,
   }),
   title1: fontSize => ({
     color: Colors.black3,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.4,
+    justifyContent: 'center',
   }),
   subView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    // justifyContent: JustifyContentProps.SPACEBETWEEN,
     paddingHorizontal: paddingValues.PADDING_10,
-    marginTop: 2,
+    // marginTop: 2,
+    // width: WINDOWWIDTH,
+    height: 36,
+    alignItems: 'center',
   },
   borderLine: orientation => ({
     width:
@@ -204,15 +216,30 @@ const styles = StyleSheet.create({
         : WINDOWWIDTH,
     height: 2,
     backgroundColor: Colors.blue7,
-    marginVertical: 5,
+    // marginVertical: 5,
   }),
-  mainView: {marginTop: 45},
+  mainView: {marginTop: 20},
   pencilIconView: iconSize => ({
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
   }),
   backbutton: iconSize => ({
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
   }),
+  titileView: {
+    // paddingHorizontal: 10,
+    // width: (WINDOWWIDTH * 95) / 100,
+    width: '90%',
+    // justifyContent: 'space-between',
+  },
+  backButtonView: {
+    width: '5%',
+    alignItems: 'center',
+  },
+  rightSideView: {
+    // width: (WINDOWWIDTH * 10) / 100,
+    // justifyContent: 'center',
+    // alignItems: 'center',
+  },
 });

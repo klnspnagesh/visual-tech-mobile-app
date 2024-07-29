@@ -19,7 +19,6 @@ import {Varaitions, WINDOWHEIGHT} from '../../utils/constants';
 const Loginstyles = StyleSheet.create({
   mainView: {
     flex: 1,
-    backgroundColor: Colors.white,
     height: WINDOWHEIGHT,
   },
   checkboxStyle: {
@@ -48,6 +47,18 @@ const Loginstyles = StyleSheet.create({
     borderBottomWidth: 1,
     paddingHorizontal: 5,
     marginTop: 5,
+    borderBottomColor: Colors.shadowColor,
+  }),
+
+  customTInputstyle: fontSize => ({
+    height: 40,
+    backgroundColor: Colors.customTxInpt,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEEVENLY,
+    fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
+    // borderBottomWidth: 1,
+    paddingHorizontal: 5,
+    // marginTop: 5,
     borderBottomColor: Colors.shadowColor,
   }),
   customTIPswdstyle: (orientation, fontSize) => ({

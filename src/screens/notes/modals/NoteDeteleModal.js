@@ -22,6 +22,7 @@ const NoteDeleteModal = ({when, onClose, ...props}) => {
 
   const deleteNote = async noteId => {
     let res = await deleteNoteAsync(noteId);
+
     props?.navBack && props?.navigation.goBack();
 
     onClose(false);

@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Image,
   StyleSheet,
+  Alert,
 } from 'react-native';
 import {
   Collapse,
@@ -31,6 +32,7 @@ import {
   TEXTPLAIN,
   SMALLIMAGE,
   SMALLVIDEO,
+  SMALLAUDIO,
 } from '../../utils/constants';
 //the code is required for api call
 // import {getWorkorderAttachments} from '../../services/WorkOrderService';
@@ -45,9 +47,10 @@ import {FilterDate, PDFVIEW} from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import ImageFilled from '../../assets/Images/Galleryimg.png';
 import DocFilled from '../../assets/Images/docImg.png';
-import PdfIcon from '../../assets/Images/pdfIcon.png';
+import PdfIcon from '../../assets/Images/pdfimg.jpg';
 import {useFontSize} from '../../components/FontSizeContext';
 import EllipseHorizontal from '../../assets/Images/elipsehorizontal.png';
+import {EventRegister} from 'react-native-event-listeners';
 
 const Library = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -68,7 +71,7 @@ const Library = ({route, navigation}) => {
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
   const [imageindex, setImageindex] = React.useState(0);
-  const [galleryAttachments, setGalleryAttachments] = React.useState('');
+  const [galleryAttachments, setGalleryAttachments] = React.useState([]);
   const [docAttachments, setDocAttachments] = React.useState('');
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
 
@@ -164,20 +167,21 @@ const Library = ({route, navigation}) => {
     const EWDateL = await getUserFromStorageAsync(Strings.EWWWDATE);
     const LSDateL = await getUserFromStorageAsync(Strings.LASTDATE);
     let attachmentList = await getWorkOrderAttachments(route.params.sono);
-    const response = await workorderListAsync(
-      user,
-      LSDateL ? LSDateL : moment().format(FilterDate),
-      EWDateL ? EWDateL : moment().format(FilterDate),
-    );
-    let attachments = response?.WorkOrderList?.find(
-      order => order?.id === route?.params?.sono,
-    )?.attachments;
+    // const response = await workorderListAsync(
+    //   user,
+    //   LSDateL ? LSDateL : moment().format(FilterDate),
+    //   EWDateL ? EWDateL : moment().format(FilterDate),
+    // );
+    // let attachments = response?.WorkOrderList?.find(
+    //   order => order?.id === route?.params?.sono,
+    // )?.attachments;
     /* above attachments variable is required when api is enabled */
 
     let galleryAttach = attachmentList?.filter(
       attachment =>
         attachment.file_type?.includes(SMALLIMAGE) ||
-        attachment.file_type?.includes(SMALLVIDEO),
+        attachment.file_type?.includes(SMALLVIDEO) ||
+        attachment.file_type?.includes(SMALLAUDIO),
     );
 
     let docAttach = attachmentList?.filter(
@@ -223,6 +227,20 @@ const Library = ({route, navigation}) => {
     setGalleryAttachments(galleryAttachments);
   };
 
+  React.useEffect(() => {
+    const zoneWoStatusListener = EventRegister.addEventListener(
+      'EventListener for Library add',
+      inpObj => {
+        !inpObj?.file_type?.includes('application')
+          ? setGalleryAttachments(prevState => [...prevState, inpObj])
+          : setDocAttachments(prevState => [...prevState, inpObj]);
+      },
+    );
+    return () => {
+      EventRegister.removeEventListener(zoneWoStatusListener);
+    };
+  }, [galleryAttachments]);
+
   return (
     <View style={LibraryStyles.mainView}>
       <View style={LibraryStyles.subView} />
@@ -254,7 +272,7 @@ const Library = ({route, navigation}) => {
               <View style={Workorderstyles.newViewTop}>
                 {GalleryExpanded && (
                   <View style={Workorderstyles.imagesView}>
-                    {galleryAttachments?.slice(0, 5).map((data, index) => (
+                    {galleryAttachments?.map((data, index) => (
                       <View style={Workorderstyles.mediaimageLeft} key={index}>
                         <TouchableOpacity
                           onPress={() => NavigateToImage(data, index)}>
@@ -270,6 +288,12 @@ const Library = ({route, navigation}) => {
                               }
                               style={Workorderstyles.mediaImageStyle(iconSize)}
                             />
+                          ) : data.file_type.startsWith('audio/') ? (
+                            <Image
+                              key={data.id}
+                              source={require('../../assets/Images/audio.png')}
+                              style={Workorderstyles.mediaImageStyle(iconSize)}
+                            />
                           ) : (
                             <Image
                               source={require('../../assets/Images/videoimage.png')}
@@ -281,7 +305,7 @@ const Library = ({route, navigation}) => {
                     ))}
                     {/* Render three dots if the number of images is greater than five */}
 
-                    {galleryAttachments.length > 6 && !imageViewExpanded && (
+                    {/* {galleryAttachments.length > 5 && !imageViewExpanded && (
                       <TouchableOpacity
                         onPress={() => setimageViewExpanded(true)}>
                         <Image
@@ -289,59 +313,64 @@ const Library = ({route, navigation}) => {
                           style={Workorderstyles.imgthreedots(iconSize)}
                         />
                       </TouchableOpacity>
-                    )}
+                    )} */}
                   </View>
                 )}
 
                 {imageViewExpanded && galleryAttachments?.length > 5 && (
                   <View style={Workorderstyles.expandimagetagView}>
                     {chunkArray(galleryAttachments?.slice(5), 5).map(
-                      (chunk, rowIndex) => (
-                        <View
-                          key={rowIndex}
-                          style={Workorderstyles.secondimgExpanded}>
-                          {chunk.map((it, index) => (
-                            <View
-                              style={Workorderstyles.newSubView}
-                              key={it.ID}>
-                              <TouchableOpacity
-                                onPress={() => NavigateToImage(it, 5 + index)}>
-                                {it.file_type.startsWith('image/') ? ( // Check if the file type starts with 'image/'
-                                  <Image
-                                    key={it.id}
-                                    source={
-                                      it?.thumbnail.includes(Strings.BASE64)
-                                        ? {uri: it?.thumbnail}
-                                        : {
-                                            uri: `data:${it.file_type};base64,${it.thumbnail}`,
-                                          }
-                                    }
-                                    style={Workorderstyles.mediaImageStyle}
-                                  />
-                                ) : (
-                                  <Image
-                                    source={require('../../assets/Images/videoimage.png')}
-                                    style={Workorderstyles.mediaImageStyle}
-                                  />
-                                )}
-                                {/* <Image
-                                  source={
-                                    it?.thumbnail.includes(Strings.BASE64)
-                                      ? {uri: it?.thumbnail}
-                                      : {
-                                          uri: `data:${it.file_type};base64,${it.thumbnail}`,
-                                        }
-                                  }
-                                  style={Workorderstyles.mediaImageStyle(
-                                    iconSize,
+                      (chunk, rowIndex) => {
+                        // Calculate the starting index for the current row
+                        const startIndex = 5 + rowIndex * 5;
+
+                        return (
+                          <View
+                            key={rowIndex}
+                            style={Workorderstyles.secondimgExpanded}>
+                            {chunk.map((it, index) => (
+                              <View
+                                style={Workorderstyles.newSubView}
+                                key={it.ID}>
+                                <TouchableOpacity
+                                  onPress={() =>
+                                    NavigateToImage(it, startIndex + index)
+                                  }>
+                                  {it.file_type.startsWith('image/') ? ( // Check if the file type starts with 'image/'
+                                    <Image
+                                      key={it.id}
+                                      source={
+                                        it?.thumbnail.includes(Strings.BASE64)
+                                          ? {uri: it?.thumbnail}
+                                          : {
+                                              uri: `data:${it.file_type};base64,${it.thumbnail}`,
+                                            }
+                                      }
+                                      style={Workorderstyles.mediaImageStyle(
+                                        iconSize,
+                                      )}
+                                    />
+                                  ) : it?.file_type?.startsWith('audio/') ? (
+                                    <Image
+                                      source={require('../../assets/Images/audio.png')}
+                                      style={styles.audioImg(iconSize)}
+                                    />
+                                  ) : (
+                                    <Image
+                                      source={require('../../assets/Images/videoimage.png')}
+                                      style={Workorderstyles.mediaImageStyle(
+                                        iconSize,
+                                      )}
+                                    />
                                   )}
-                                /> */}
-                              </TouchableOpacity>
-                            </View>
-                          ))}
-                        </View>
-                      ),
+                                </TouchableOpacity>
+                              </View>
+                            ))}
+                          </View>
+                        );
+                      },
                     )}
+
                     {imageViewExpanded === true && (
                       <TouchableOpacity
                         onPress={() => setimageViewExpanded(false)}
@@ -472,4 +501,8 @@ export default Library;
 
 const styles = StyleSheet.create({
   funLnline: {flexDirection: FlexProps.DIRECTIONROW},
+  audioImg: iconSize => ({
+    height: increaseIconSize(IconSizes.SIZE38, iconSize),
+    width: increaseIconSize(IconSizes.SIZE38, iconSize),
+  }),
 });

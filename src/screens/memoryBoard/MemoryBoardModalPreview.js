@@ -36,7 +36,10 @@ import CustomText from '../../components/atoms/CustomText';
 import Strings from '../../utils/Strings';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import CustomIcon from '../../components/atoms/CustomIcon';
-import {addMemoryBoardNoteAsync} from '../../services/MemoryBoardNoteService';
+import {
+  addMemoryBoardNoteAsync,
+  deleteMemoryBoardNoteAsync,
+} from '../../services/MemoryBoardNoteService';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {localdbAllMemoryBoardData} from '../../sqlDatabase/LocalDbComponents/DbMemoryBoard';
 import {SubNavigation} from '../../navigation/SubNavigation';
@@ -45,6 +48,7 @@ import {
   findByRecordeRcentViewExists,
 } from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import {useFontSize} from '../../components/FontSizeContext';
+import db from '../../sqlDatabase/SqliteMainDb';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 
 const MemoryBoardModalPreview = ({
@@ -56,33 +60,102 @@ const MemoryBoardModalPreview = ({
   equipment,
   preview,
   removeItem,
+  setIsInMemoryBoardState,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const [description, setDescription] = React.useState('');
   const [descriptionError, setDescriptionError] = React.useState(false);
+  const [memoryBoardNote, setmemoryBoardNote] = React.useState({});
 
   const handleChange = text => {
     setDescription(text);
     setDescriptionError(false);
   };
 
+  const getMemoryInfoPreview = React.useCallback(async () => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM recent_view where reference_id=? and reference_type=?',
+        [preview.id, 20],
+        //reference need to get ref type
+        async (_, results) => {
+          if (results.rows.length > 0) {
+            let memoryNoteDataPreview = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              memoryNoteDataPreview.push(results.rows.item(i));
+            }
+
+            // Filter memoryNoteData to remove items with reference_type equal to 100
+            // const filteredData = memoryNoteData.filter(
+            //   item => item.reference_type !== 100,
+            // );
+
+            // let res = await fetchSingeResultSet(filteredData);
+            let mNote = memoryNoteDataPreview[0];
+            // setSingeEntity(res);
+            setmemoryBoardNote(mNote);
+          } else {
+            // Handle case when there are no results
+          }
+        },
+        (_, error) => {
+          // Handle SQL error
+        },
+      );
+    });
+  }, []);
+
+  React.useEffect(() => {
+    getMemoryInfoPreview();
+  }, [getMemoryInfoPreview]);
+
   const clearDescription = () => {
     setDescription('');
   };
 
   let orientation = HandleModeChange();
-  const handlePress = React.useCallback(
-    async (viewType, referenceId, refType) => {
-      try {
-        // Call the database function to find and remove if exists
-        let res = await findAndRemoveIfExists(viewType, referenceId, refType);
-        res && removeItem(viewType, referenceId, refType);
-        !res && Alert.alert('Record not exist');
+  // const handlePress = React.useCallback(
+  //   async (viewType, referenceId, refType, recentViewId) => {
+  //     try {
+  //       // Call the database function to find and remove if exists
+  //       let res = await findAndRemoveIfExists(
+  //         viewType,
+  //         referenceId,
+  //         refType,
+  //         recentViewId,
+  //       );
+  //       res && removeItem(viewType, referenceId, refType, recentViewId);
+  //       !res && Alert.alert('Record not exist');
+  //       ModalVisible();
+  //     } catch (error) {}
+  //   },
+  //   [ModalVisible, removeItem],
+  // );
+
+  const handlePress = React.useCallback(async (woId, recentViewId) => {
+    try {
+      // Call the database function to find and remove if exists
+      let res = await findAndRemoveIfExists(woId, recentViewId);
+
+      // If record was deleted locally, call the API
+      if (res) {
+        // Call your API here
+        let apiRes = await deleteMemoryBoardNoteAsync(woId, recentViewId);
+
+        setIsInMemoryBoardState();
+
         ModalVisible();
-      } catch (error) {}
-    },
-    [ModalVisible, removeItem],
-  );
+
+        removeItem(woId, recentViewId);
+      } else {
+        Alert.alert('Record not exist');
+      }
+    } catch (error) {
+      console.error('Error occurred:', error);
+      // Handle errors as needed
+    }
+  }, []);
+
   return (
     <View>
       <Modal
@@ -100,8 +173,23 @@ const MemoryBoardModalPreview = ({
                   <View style={{flexDirection: 'row'}}>
                     <CustomText
                       txtStyle={styles.headertext(fontSize)}
-                      text={preview?.label}
+                      text={
+                        preview?.equipment_type
+                          ? preview?.equipment_type
+                          : preview?.label
+                          ? preview?.label
+                          : preview?.name
+                      }
                     />
+                    <CustomText
+                      txtStyle={styles.headertextid(fontSize)}
+                      text={`# ${
+                        preview?.work_order_id
+                          ? preview?.work_order_id
+                          : preview?.id
+                      }`}
+                    />
+                    {/* work_order_id */}
                   </View>
 
                   <TouchableOpacity onPress={ModalVisible}>
@@ -111,19 +199,44 @@ const MemoryBoardModalPreview = ({
                     />
                   </TouchableOpacity>
                 </View>
-
-                <View>
-                  <Text
-                    style={{
-                      marginRight: 10,
-                      fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                      fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-                      letterSpacing: LettersSpacing.NORMAL,
-                      color: Colors.Icon_black,
-                    }}>
-                    Description : {preview?.desc}
-                  </Text>
-                </View>
+                {preview?.type === 'EQUIPMENT' ? (
+                  <View>
+                    <Text
+                      style={{
+                        marginRight: 10,
+                        fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                        fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+                        letterSpacing: LettersSpacing.NORMAL,
+                        color: Colors.Icon_black,
+                      }}>
+                      Model # : {preview?.model_number}
+                    </Text>
+                    <Text
+                      style={{
+                        marginRight: 10,
+                        fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                        fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+                        letterSpacing: LettersSpacing.NORMAL,
+                        color: Colors.Icon_black,
+                      }}>
+                      Serial # : {preview?.serial_number}
+                    </Text>
+                  </View>
+                ) : (
+                  <View>
+                    <Text
+                      style={{
+                        marginRight: 10,
+                        fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                        fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+                        letterSpacing: LettersSpacing.NORMAL,
+                        color: Colors.Icon_black,
+                      }}>
+                      Description :{' '}
+                      {preview?.desc ? preview?.desc : preview?.description}
+                    </Text>
+                  </View>
+                )}
                 {/* <View
                   style={[
                     styles.memorycontainer,
@@ -134,7 +247,9 @@ const MemoryBoardModalPreview = ({
                     <TextInput
                       multiline={true}
                       placeholder="Please enter description."
-                      value={preview?.note}
+                      value={
+                        preview?.note ? preview?.note : memoryBoardNote?.note
+                      }
                       editable={false}
                       style={{marginTop: -10}}
                     />
@@ -142,7 +257,20 @@ const MemoryBoardModalPreview = ({
                 </View>
                 <View style={styles.btnsView}>
                   <TouchableOpacity
-                    onPress={() => handlePress(10, preview?.reference_id, 40)}
+                    onPress={() =>
+                      handlePress(
+                        // 10,
+                        preview?.work_order_id
+                          ? preview?.work_order_id
+                          : preview?.id,
+                        // preview?.reference_type
+                        //   ? preview?.reference_type
+                        //   : memoryBoardNote.reference_type,
+                        preview?.recent_view_id
+                          ? preview?.recent_view_id
+                          : memoryBoardNote?.recent_view_id,
+                      )
+                    }
                     style={styles.secondbtn3}>
                     <View style={{flexDirection: 'row'}}>
                       <Image
@@ -194,48 +322,105 @@ const MemoryBoardModalPreview = ({
                         </Text>
                       </View>
                     </TouchableOpacity>
+                    {preview?.type === 'EQUIPMENT' ? (
+                      <TouchableOpacity
+                        style={styles.secondbtn}
+                        onPress={() => {
+                          // Navigate to the specified screen with the updated parameters
+                          navigation.navigate(
+                            Strings.TOP_EQUIP_TABS_NAVIGATION,
+                            {
+                              screen: Strings.EQUIPMENT_INFO,
+                              params: {
+                                equipmentName: preview?.equipment_name,
+                                equipmentId: preview?.equipment_id,
+                                id: preview?.equipment_id,
+                                // route: newBuildRoute,
+                                equipObj: preview,
+                                editable: false,
+                                sono: mBoardProps?.sono,
+                                mBoardProps,
+                                status: '',
+                              },
+                            },
+                          );
+                        }}>
+                        <View style={{flexDirection: 'row'}}>
+                          <Image
+                            style={{
+                              height: increaseIconSize(20, iconSize),
+                              width: increaseIconSize(20, iconSize),
 
-                    <TouchableOpacity
-                      onPress={() => {
-                        SubNavigation({
-                          to: TOP_TABS_NAVIGATION,
-                          screen: Strings.DETAILS,
-                          params: {
-                            sono: preview?.work_order_id,
-                            interfacenumber: preview.interface_number,
-                            custNo: preview.customer_id,
-                            customerName: preview.customer_name,
-                            customerDesc: preview?.note,
-                            jobStatus: preview?.status,
-                          },
-                          navigation: navigation,
-                        });
-                        ModalVisible();
-                      }}
-                      style={styles.secondbtn}>
-                      <View style={{flexDirection: 'row'}}>
-                        <Image
-                          style={{
-                            height: increaseIconSize(16, iconSize),
-                            width: increaseIconSize(16, iconSize),
-                            marginTop: 1,
-                            marginRight: 3,
-                          }}
-                          source={require('../../assets/Images/filerromdoc.png')}
-                        />
-                        <Text
-                          style={{
-                            fontSize: increaseFontSize(
-                              FontsValues.SEMISMALL13,
-                              fontSize,
-                            ),
-                            fontFamily: FontsFamily.SOFIAPRO,
-                            color: Colors.black3,
-                          }}>
-                          {'Open Work Order'}
-                        </Text>
-                      </View>
-                    </TouchableOpacity>
+                              marginRight: 3,
+                            }}
+                            source={require('../../assets/Images/filledEqpt.png')}
+                          />
+                          <Text
+                            style={{
+                              fontSize: increaseFontSize(
+                                FontsValues.SEMISMALL13,
+                                fontSize,
+                              ),
+                              fontFamily: FontsFamily.SOFIAPRO,
+                              color: Colors.black3,
+                            }}>
+                            {'Open Equipment'}
+                          </Text>
+                        </View>
+                      </TouchableOpacity>
+                    ) : (
+                      <TouchableOpacity
+                        onPress={() => {
+                          SubNavigation({
+                            to: TOP_TABS_NAVIGATION,
+                            screen: Strings.DETAILS,
+                            params: {
+                              sono: preview?.work_order_id
+                                ? preview?.work_order_id
+                                : preview.id,
+                              interfacenumber: preview.interface_number
+                                ? preview.interface_number
+                                : preview?.interfacenumber,
+                              custNo: preview.customer_id
+                                ? preview?.customer_id
+                                : preview?.Customer?.id,
+                              customerName: preview.customer_name
+                                ? preview.customer_name
+                                : preview.Customer?.name,
+                              customerDesc: preview?.note
+                                ? preview?.note
+                                : preview?.description,
+                              jobStatus: preview?.status,
+                            },
+                            navigation: navigation,
+                          });
+                          ModalVisible();
+                        }}
+                        style={styles.secondbtn}>
+                        <View style={{flexDirection: 'row'}}>
+                          <Image
+                            style={{
+                              height: increaseIconSize(16, iconSize),
+                              width: increaseIconSize(16, iconSize),
+                              marginTop: 1,
+                              marginRight: 3,
+                            }}
+                            source={require('../../assets/Images/filerromdoc.png')}
+                          />
+                          <Text
+                            style={{
+                              fontSize: increaseFontSize(
+                                FontsValues.SEMISMALL13,
+                                fontSize,
+                              ),
+                              fontFamily: FontsFamily.SOFIAPRO,
+                              color: Colors.black3,
+                            }}>
+                            {'Open Work Order'}
+                          </Text>
+                        </View>
+                      </TouchableOpacity>
+                    )}
                   </View>
                 </View>
               </View>
@@ -261,6 +446,13 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.black3,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+  }),
+  headertextid: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
+    letterSpacing: LettersSpacing.EMSMALLWide,
+    color: Colors.black3,
+    paddingHorizontal: 3,
     fontFamily: FontsFamily.SOFIAPROBOLD,
   }),
   settingstxtView: {

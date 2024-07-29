@@ -1,3 +1,4 @@
+import {Alert} from 'react-native';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import db from '../sqlDatabase/SqliteMainDb';
 import {
@@ -14,26 +15,85 @@ export const getWoTypeAync = async () => {
   // const network = await InternetConnectionCheck();
 
   try {
+    // function getSponsorMaintenanceData() {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM sponsor_maintenance',
           [],
-          async (_tx, result) => {
-            const sponsorMaintananceArray = [];
+          (tx, result) => {
+            const sponsorMaintenanceArray = [];
             for (let i = 0; i < result.rows.length; i++) {
-              sponsorMaintananceArray.push(result.rows.item(i));
+              sponsorMaintenanceArray.push(result.rows.item(i));
             }
-            resolve(sponsorMaintananceArray);
-          },
 
+            resolve(sponsorMaintenanceArray);
+          },
           error => {
+            console.error(error);
             reject(error);
           },
         );
       });
     });
+    // }
+
+    // Usage
+    // getSponsorMaintenanceData()
+    //   .then(data => {
+
+    //   })
+    //   .catch(error => {
+    //     console.error(error, 'error retrieving data');
+    //   });
+
+    // return new Promise((resolve, reject) => {
+    //   db.transaction(tx => {
+    //     tx.executeSql(
+    //       'SELECT * FROM sponsor_maintenance',
+    //       [],
+    //       (tx, result) => {
+
+    //         const sponsorMaintenanceArray = [];
+    //         for (let i = 0; i < result.rows.length; i++) {
+    //           sponsorMaintenanceArray.push(result.rows.item(i));
+    //         }
+
+    //         resolve(sponsorMaintenanceArray);
+    //       },
+    //       error => {
+    //         console.error(error);
+    //         reject(error);
+    //       },
+    //     );
+    //   });
+    // });
   } catch (error) {
     throw error;
   }
 };
+
+export const getSponsorMaintenanceData = async () => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM sponsor_maintenance',
+        [],
+        (tx, result) => {
+          const sponsorMaintenanceArray = [];
+          for (let i = 0; i < result.rows.length; i++) {
+            sponsorMaintenanceArray.push(result.rows.item(i));
+          }
+
+          resolve(sponsorMaintenanceArray);
+        },
+        error => {
+          console.error(error);
+          reject(error);
+        },
+      );
+    });
+  });
+};
+
+// Usage

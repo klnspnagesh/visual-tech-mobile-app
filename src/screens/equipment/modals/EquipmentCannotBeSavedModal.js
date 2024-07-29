@@ -19,6 +19,9 @@ import Strings from '../../../utils/Strings';
 import {Image} from 'react-native';
 import EquipmentLibraryStyles from '../library/EquipmentLibraryStyles';
 import {useFontSize} from '../../../components/FontSizeContext';
+import {HandleModeChange} from '../../../utils/OrientationChange';
+import {SubNavigation} from '../../../navigation/SubNavigation';
+import {TOP_TABS_NAVIGATION, WORK_FLOW} from '../../../utils/constants';
 
 const EquipmentCannotBeSavedModal = ({
   isVisible,
@@ -30,6 +33,42 @@ const EquipmentCannotBeSavedModal = ({
   navigation,
 }) => {
   const {fontSize, iconSize} = useFontSize();
+  let orientation = HandleModeChange();
+
+  const handleDiscard = () => {
+    setEquipObj(equipObj);
+    onClose();
+
+    if (route?.params?.type === 'Edit') {
+      SubNavigation({
+        to: Strings.TOP_EQUIP_TABS_NAVIGATION,
+        screen: Strings.EQUIPMENT_INFO,
+        navigation: navigation,
+        params: {
+          equipmentName: equipObj?.equipment_type,
+          equipmentId: equipObj?.equipment_id,
+          id: equipObj?.id,
+          route: route,
+          equipObj: equipObj,
+          editable: false,
+          sono: route?.params?.sono,
+          pageName: route?.params?.pageName,
+          interfacenumber: route?.params?.interfacenumber,
+          customerDesc: route?.params?.customerDesc,
+          // mBoardProps,
+          jobStatus: route?.params?.jobStatus
+            ? route?.params?.jobStatus
+            : route?.params?.status,
+          custName: route?.params?.custName
+            ? route?.params?.custName
+            : route.params.customerName,
+        },
+      });
+    } else {
+      navigation.goBack();
+    }
+  };
+
   return (
     <View>
       <Modal
@@ -43,7 +82,9 @@ const EquipmentCannotBeSavedModal = ({
           <View>
             <TouchableWithoutFeedback>
               <View
-                style={EquipmentCannotBeSavedModalStyles.modalViewfornewDesign}>
+                style={EquipmentCannotBeSavedModalStyles.modalViewfornewDesign(
+                  orientation,
+                )}>
                 <View
                   style={EquipmentCannotBeSavedModalStyles.ImageGalleryView}>
                   <View>
@@ -147,11 +188,7 @@ const EquipmentCannotBeSavedModal = ({
                           />
                         </View>
                       </TouchableOpacity>
-                      <TouchableOpacity
-                        onPress={() => {
-                          setEquipObj(equipObj);
-                          navigation.goBack();
-                        }}>
+                      <TouchableOpacity onPress={handleDiscard}>
                         <View
                           style={
                             EquipmentCannotBeSavedModalStyles.buttonDiscard

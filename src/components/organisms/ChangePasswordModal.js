@@ -20,8 +20,14 @@ import CustomText from '../atoms/CustomText';
 import Strings from '../../utils/Strings';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {LogoutNavigation} from '../../navigation/SubNavigation';
-import {LOGIN} from '../../utils/constants';
+import {
+  LOGIN,
+  Varaitions,
+  WINDOWHEIGHT,
+  WINDOWWIDTH,
+} from '../../utils/constants';
 import {useFontSize} from '../FontSizeContext';
+import {HandleModeChange} from '../../utils/OrientationChange';
 
 const logoutFun = navigation => {
   AsyncStorage.clear();
@@ -46,7 +52,7 @@ const ChangePasswordModal = ({
       navigation.goBack(); // Navigate back if 'FORGET_PASSWORD'
     }
   };
-
+  let orientation = HandleModeChange();
   return (
     <View>
       <Modal
@@ -58,8 +64,8 @@ const ChangePasswordModal = ({
           onPress={closeModalAndNavigateBack}
           style={styles.modalfirst}>
           <View style={styles.centeredView}>
-            <TouchableWithoutFeedback style={styles.pswdmodalView}>
-              <View style={styles.pswdmodalView}>
+            <TouchableWithoutFeedback style={styles.pswdmodalView(orientation)}>
+              <View style={styles.pswdmodalView(orientation)}>
                 <View>
                   <CustomText
                     txtStyle={styles.headertext(fontSize)}
@@ -107,13 +113,15 @@ const styles = StyleSheet.create({
     paddingTop: 5,
     textAlign: 'center',
   }),
-  pswdmodalView: {
-    margin: 20,
+  pswdmodalView: orientation => ({
+    // margin: 20,
     backgroundColor: Colors.white,
-    height: ChangePswdModal.HEIGHT,
-    width: ChangePswdModal.WIDTH,
+    height:
+      orientation === Varaitions.LANDSCAPE ? (WINDOWWIDTH * 40) / 100 : '23%',
+    width: '82%',
     borderRadius: 10,
-  },
+    justifyContent: 'space-around',
+  }),
   textdesc: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,

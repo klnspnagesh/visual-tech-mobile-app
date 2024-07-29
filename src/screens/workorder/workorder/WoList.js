@@ -5,6 +5,7 @@ import {
   Image,
   TouchableHighlight,
   Text,
+  Alert,
 } from 'react-native';
 import React from 'react';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -20,6 +21,8 @@ import {
   MEDIA,
   WORK_FLOW,
   APPLICATIONSLASH,
+  DEV_NINEPACK_URL_SHARE,
+  AZURE_SHAREURL,
 } from '../../../utils/constants';
 import CustomText from '../../../components/atoms/CustomText';
 import Colors from '../../../utils/Colors';
@@ -46,6 +49,9 @@ import UserMainFill from '../../../assets/Images/Userimg.png';
 import {EventRegister} from 'react-native-event-listeners';
 import {findByRecordeRcentViewExists} from '../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
+import SharingOptionsModal from './modals/SharingOptionsModal';
+import {getUserFromStorageAsync} from '../../../services/LocalStorage';
+import CryptoJS from 'crypto-js';
 
 const WoList = ({item, params, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -76,7 +82,8 @@ const WoList = ({item, params, navigation}) => {
   const [setinternetconnection] = React.useState('');
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
   const [selectedItem, setSelectedItem] = React.useState(null);
-
+  const [sharingModal, setSharingModal] = React.useState(false);
+  const [shareURL, setShareURL] = React.useState('');
   // const isInMemoryBoardExist = async wId => {
   //   let flag = await findByRecordeRcentViewExists(10, wId, 20);
   //   return flag;
@@ -157,9 +164,15 @@ const WoList = ({item, params, navigation}) => {
   };
 
   const handleImageIndex = activeIndex => {
-    setImageindex(activeIndex);
-    SetWoImage(workOrderAttachments[activeIndex]);
-    setWorkOrderAttachments(item?.attachments);
+    if (workOrderAttachments[activeIndex]?.file_type?.includes('application')) {
+      setImageModalVisible(false);
+      showPdfFun(workOrderAttachments[activeIndex]);
+    } else {
+      setImageindex(activeIndex);
+
+      SetWoImage(workOrderAttachments[activeIndex]);
+      setWorkOrderAttachments(item?.attachments);
+    }
   };
   function chunkArray(arr, size) {
     const chunkedArr = [];
@@ -203,12 +216,37 @@ const WoList = ({item, params, navigation}) => {
 
   React.useEffect(() => {
     const checkMemoryBoard = async () => {
-      const flag = await findByRecordeRcentViewExists(10, item?.id, 20);
+      const flag = await findByRecordeRcentViewExists(
+        10,
+        item?.id,
+        20,
+        item.id,
+      );
+
       setIsInMemoryBoard(flag);
     };
     checkMemoryBoard();
   }, [item?.id]);
 
+  const shareOptionModalFun = async item => {
+    const User = await getUserFromStorageAsync('EmpID');
+    const Password = await getUserFromStorageAsync('pswd');
+    const Company = await getUserFromStorageAsync('companyId');
+    const secretKeyforPin = '1234';
+    const encryptedPin = CryptoJS.AES.encrypt(
+      Password,
+      secretKeyforPin,
+    ).toString();
+
+    const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
+
+    const Url =
+      AZURE_SHAREURL +
+      `#/WoDetails/${item.interfacenumber}/${item.Customer.id}/${User}/${encodedPass}/${Company}`;
+
+    setShareURL(Url);
+    setSharingModal(!sharingModal);
+  };
   return (
     <View style={Workorderstyles.listPageMainView}>
       <TouchableHighlight
@@ -253,11 +291,10 @@ const WoList = ({item, params, navigation}) => {
               <View style={Workorderstyles.mBordView}>
                 {isInMemoryBoard ? (
                   <TouchableOpacity
-                  // onPress={() => {
-                  //   setMemoryBoardPreview(!MemoryBoardPreview);
-                  //   setSelectedItem(item);
-                  // }}
-                  >
+                    onPress={() => {
+                      setMemoryBoardPreview(!MemoryBoardPreview);
+                      setSelectedItem(item);
+                    }}>
                     <Image
                       source={require('../../../assets/Images/MBoardBlue.png')}
                       style={Workorderstyles.unCollapseIconFigma(iconSize)}
@@ -277,13 +314,15 @@ const WoList = ({item, params, navigation}) => {
             </TouchableOpacity>
 
             <View style={Workorderstyles.woCustNameandstatusView}>
-              <View style={Workorderstyles.custNameView}>
-                <CustomText
-                  txtStyle={Workorderstyles.customerText(fontSize)}
-                  text={item?.Customer?.name}
-                  numberOfLines={1}
-                />
-              </View>
+              {item?.Customer?.name && (
+                <View style={Workorderstyles.custNameView}>
+                  <CustomText
+                    txtStyle={Workorderstyles.customerText(fontSize)}
+                    text={item?.Customer?.name}
+                    numberOfLines={1}
+                  />
+                </View>
+              )}
 
               <View>
                 <View style={statusStyles()}>
@@ -326,11 +365,12 @@ const WoList = ({item, params, navigation}) => {
               </View>
               <View style={Workorderstyles.threeIconsRow}>
                 {item?.Customer?.id === undefined ||
-                item?.Customer?.id === 0 ? (
+                item?.Customer?.id === 0 ||
+                item?.Customer?.id === '' ? (
                   <TouchableOpacity>
                     <Image
                       source={UserMainFill}
-                      style={Workorderstyles.personIconFigma(iconSize)}
+                      style={Workorderstyles.personIconFigmablur(iconSize)}
                     />
                   </TouchableOpacity>
                 ) : (
@@ -369,7 +409,7 @@ const WoList = ({item, params, navigation}) => {
                     />
                   </TouchableOpacity>
                 )}
-                <TouchableOpacity onPress={() => shareFun(item)}>
+                <TouchableOpacity onPress={() => shareOptionModalFun(item)}>
                   <Image
                     source={ShareImage}
                     style={Workorderstyles.shareIconFigma(iconSize)}
@@ -481,10 +521,12 @@ const WoList = ({item, params, navigation}) => {
                           custId: item?.Customer.id,
                           orderAttachments: item?.attachments,
                           sono: item?.id,
+                          interfacenumber: item?.interfacenumber,
                           custNo: item?.Customer?.id,
                           customerName: item?.Customer?.name,
                           customerDesc: item?.Customer?.description,
                           jobStatus: item?.status,
+                          pageName: 'equipment',
                           params: {
                             // equipmentName: Strings.ACUNIT,
                             route: {
@@ -516,7 +558,9 @@ const WoList = ({item, params, navigation}) => {
                         to: TOP_TABS_NAVIGATION,
                         params: {
                           sono: item?.id,
-                          interfacenumber: item?.interfacenumber,
+                          interfacenumber: item?.interfacenumber
+                            ? item?.interfacenumber
+                            : item?.interface_id,
                           custNo: item?.Customer?.id,
                           customerName: item?.Customer?.name,
                           customerDesc: item?.Customer?.description
@@ -544,13 +588,16 @@ const WoList = ({item, params, navigation}) => {
                     </View>
                   </TouchableOpacity>
                 </View>
-
-                <View style={Workorderstyles.descriptionView}>
-                  <CustomText
-                    txtStyle={Workorderstyles.reqDate(fontSize)}
-                    text={item.description}
-                  />
-                </View>
+                {item?.description ? (
+                  <View style={Workorderstyles.descriptionView}>
+                    <CustomText
+                      txtStyle={Workorderstyles.reqDate(fontSize)}
+                      text={item.description}
+                    />
+                  </View>
+                ) : (
+                  ''
+                )}
 
                 <View style={Workorderstyles.imagesView}>
                   <View style={Workorderstyles.apiImage}>
@@ -580,36 +627,56 @@ const WoList = ({item, params, navigation}) => {
                   </View>
                 </View>
 
-                {imageViewExpanded && item?.attachments?.length > 1 && (
+                {imageViewExpanded && item?.attachments?.length > 6 && (
                   <View style={Workorderstyles.expandimagetagView}>
                     {chunkArray(item?.attachments?.slice(6), 6).map(
-                      (chunk, rowIndex) => (
-                        <View
-                          key={rowIndex}
-                          style={Workorderstyles.secondimgExpanded}>
-                          {chunk.map((it, index) => (
-                            <View
-                              style={Workorderstyles.specificImg}
-                              key={it?.ID}>
-                              <TouchableOpacity
-                                onPress={() => NavigateToImage(it, 6 + index)}>
-                                <Image
-                                  source={{
-                                    uri: it?.file_path.includes('storage')
-                                      ? `file://${it?.file_path}`
-                                      : it?.file_path,
-                                  }}
-                                  style={Workorderstyles.imageStyle(iconSize)}
-                                />
-                              </TouchableOpacity>
-                            </View>
-                          ))}
-                        </View>
-                      ),
+                      (chunk, rowIndex) => {
+                        // Calculate the starting index for the current row
+                        const startIndex = 6 + rowIndex * 6;
+
+                        return (
+                          <View
+                            key={rowIndex}
+                            style={Workorderstyles.secondimgExpanded}>
+                            {chunk.map((it, index) => (
+                              <View
+                                style={Workorderstyles.specificImg}
+                                key={it?.ID}>
+                                <TouchableOpacity
+                                  onPress={() =>
+                                    NavigateToImage(it, startIndex + index)
+                                  }>
+                                  {it.file_type.startsWith('image/') ? (
+                                    <Image
+                                      source={{
+                                        uri: it?.file_path.includes('storage')
+                                          ? `file://${it?.file_path}`
+                                          : it?.file_path,
+                                      }}
+                                      style={Workorderstyles.imageStyle(
+                                        iconSize,
+                                      )}
+                                    />
+                                  ) : (
+                                    <Image
+                                      source={require('../../../assets/Images/videoimage.png')}
+                                      style={Workorderstyles.imageStyle(
+                                        iconSize,
+                                      )}
+                                    />
+                                  )}
+                                </TouchableOpacity>
+                              </View>
+                            ))}
+                          </View>
+                        );
+                      },
                     )}
+
                     {imageViewExpanded === true && (
                       <TouchableOpacity
-                        onPress={() => setimageViewExpanded(false)}>
+                        onPress={() => setimageViewExpanded(false)}
+                        style={Workorderstyles.newView}>
                         <Icon
                           name={Strings.UPARROW}
                           size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -682,6 +749,12 @@ const WoList = ({item, params, navigation}) => {
         tagfullname={TagFullName}
         workordernum={Wonum}
       />
+      <SharingOptionsModal
+        visible={sharingModal}
+        close={() => setSharingModal(false)}
+        url={shareURL}
+        item={item}
+      />
       {MemoryBoardPreview && (
         <MemoryBoardModalPreview
           ModalVisible={() => setMemoryBoardPreview(false)}
@@ -689,17 +762,19 @@ const WoList = ({item, params, navigation}) => {
           navigation={navigation}
           preview={selectedItem}
           // removeItem={removeItem}
-          // mBoardProps={{
-          //   sono: item.id,
-          //   custNo: item?.Customer?.id,
-          //   customerName: item?.Customer?.name,
-          // }}
+          mBoardProps={{
+            sono: item.id,
+            custNo: item?.Customer?.id,
+            customerName: item?.Customer?.name,
+          }}
+          setIsInMemoryBoardState={() => setIsInMemoryBoard(false)}
         />
       )}
       <AddMemoryBoardNote
         ModalVisible={() => setAddMemoryBoardModalVisible(false)}
         handleModal={AddMemoryBoardModalVisible}
         navigation={navigation}
+        WORKORDER={true}
         mBoardProps={{
           sono: item.id,
           custNo: item?.Customer?.id,

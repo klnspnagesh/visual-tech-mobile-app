@@ -108,6 +108,8 @@ const Workorder = ({navigation, route}) => {
 
   const getWorkOrdersList = useCallback(async () => {
     setLoading(true);
+    const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+
     filterWorkOrdersByDateRange();
   }, [filterWorkOrdersByDateRange]);
 
@@ -138,13 +140,18 @@ const Workorder = ({navigation, route}) => {
     setLoading(true);
     try {
       const user = await getUserFromStorageAsync(Strings.EMPID);
-
       const downloadcount = await getUserFromStorageAsync('DownloadCount');
       const network = await InternetConnectionCheck();
 
       if (network && (downloadcount < 1 || downloadcount === undefined)) {
         const res = await workorderListAsync();
-        await insertOrReplaceBulkObjects(res.data);
+
+        const item = JSON.parse(res);
+        await insertOrReplaceBulkObjects(item.data);
+        // res.forEach(async item => {
+        //   await insertOrReplaceBulkObjects(item.data);
+        // });
+
         const date = new Date();
         const formattedToDate = moment(date, 'MM-DD-YYYY').format('MM-DD-YYYY');
         const formattedFromDate = moment(date, 'MM-DD-YYYY').format(

@@ -29,6 +29,7 @@ export const NoteDeleteStyles = StyleSheet.create({
   mainView3: {
     flex: 1,
     alignItems: alignProps.ITEMSCENTER,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
     backgroundColor: Colors.modalbgColor,
   },
   fisrtView: {flexDirection: FlexProps.DIRECTIONROW},
@@ -49,12 +50,13 @@ export const NoteDeleteStyles = StyleSheet.create({
     borderRadius: 2,
   },
   modalView3: {
-    margin: 20,
+    // margin: 20,
     backgroundColor: Colors.white,
-    marginTop: 90,
+    // marginTop: 90,
     shadowColor: Colors.shadow,
-    height: 200,
-    width: CustModal.WIDTH,
+    height: 'auto',
+    padding: 10,
+    width: (WINDOWWIDTH * 70) / 100,
     shadowOffset: {
       width: 0,
       height: 2,
@@ -79,8 +81,8 @@ export const NoteDeleteStyles = StyleSheet.create({
   }),
   ImageGallerytxt3: fontSize => ({
     color: Colors.black3,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     textAlign: alignProps.ITEMSCENTER,
   }),
   closeIcon: {
@@ -176,7 +178,7 @@ export const NoteDeleteStyles = StyleSheet.create({
   },
   pswdmodalView: {
     backgroundColor: Colors.white,
-    maxHeight: '30%',
+    // maxHeight: '30%',
     borderRadius: 10,
     width: '95%',
   },
@@ -279,9 +281,9 @@ export const NoteDeleteStyles = StyleSheet.create({
     alignContent: alignProps.ITEMSCENTER,
   },
   buttonsMainView: {
-    marginTop: 20,
+    marginTop: 10,
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEEVENLY,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   buttonsMainView5: {
     marginTop: 20,
@@ -289,10 +291,13 @@ export const NoteDeleteStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEEVENLY,
   },
   button1View: {
-    height: 40,
-    width: (windowWidth * 40) / 100,
+    marginTop: 4,
+    height: 30,
+    width: (windowWidth * 26) / 100,
     backgroundColor: Colors.inptContainerColor,
     borderRadius: 5,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   button1View5: {
     height: 40,
@@ -303,16 +308,20 @@ export const NoteDeleteStyles = StyleSheet.create({
   button1Text: fontSize => ({
     color: Colors.INBLACK,
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    fontWeight: FontWeight.BOLD,
-    marginTop: 8,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPRO,
+    // fontWeight: FontWeight.BOLD,
+    // marginTop: 8,
     borderRadius: 5,
   }),
   button2View: {
-    height: 40,
-    width: (windowWidth * 40) / 100,
+    marginTop: 4,
+    height: 30,
+    width: (windowWidth * 26) / 100,
     backgroundColor: Colors.INBLACK,
     borderRadius: 5,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   button2View5: {
     height: 40,
@@ -322,13 +331,15 @@ export const NoteDeleteStyles = StyleSheet.create({
     marginBottom: 5,
   },
   headertextnotes: fontSize => ({}),
-  contentheadertext: fontSize => ({}),
+  contentheadertext: fontSize => ({paddingHorizontal: 5}),
   button2Text: fontSize => ({
     color: Colors.INWHITE,
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    fontWeight: FontWeight.BOLD,
-    marginTop: 8,
+
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPRO,
+    // fontWeight: FontWeight.BOLD,
+    // marginTop: 8,
   }),
   button4Text: {marginTop: 30},
   textViewAlert: {

@@ -46,10 +46,10 @@ export const DetailModalStyles = StyleSheet.create({
   },
   wfHeadermodalView: {
     backgroundColor: Colors.white,
-    paddingVertical: '2%',
+    paddingVertical: 12,
     // height: '1%',
     width: '50%',
-    paddingHorizontal: '3%',
+    paddingHorizontal: 12,
     borderRadius: 10,
   },
   addworkflowHeadermodalView: {
@@ -404,6 +404,15 @@ export const DetailModalStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPRO,
     fontWeight: FontWeight.BOLD,
     letterSpacing: 0.5,
+  }),
+  sharetxtcomplete: fontSize => ({
+    // marginTop: 10,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    marginLeft: 6,
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontWeight: FontWeight.BOLD,
+    letterSpacing: 0.5,
+    color: '#ebe9e6',
   }),
   addIcon: {marginLeft: 4, color: '#585A5B'},
   headermodalsearchicon: {marginTop: 10, marginLeft: 6},

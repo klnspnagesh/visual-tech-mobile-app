@@ -1,45 +1,52 @@
 import {getCustomersOnlineAsync} from '../../services/CustomerService';
+import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import Strings from '../../utils/Strings';
 import db from '../SqliteMainDb';
 
 export const localdbAllCustomers = async () => {
-  const allCustomers = await getCustomersOnlineAsync();
-  const totalCustomers = allCustomers?.data[0].objects;
-
-  totalCustomers?.map(item => {
-    try {
+  try {
+    const allCustomers = await getCustomersOnlineAsync();
+    const totalCustomers = allCustomers?.data[0].objects;
+    totalCustomers?.forEach(item => {
       db.transaction(tx => {
-        // Check if customer_id already exists
         tx.executeSql(
-          'SELECT * FROM customer WHERE customer_id = ?',
-          [item.customer_id],
-          (_tx, results) => {
-            if (results.rows.length > 0) {
-              // Show alert or handle the situation accordingly
-            } else {
-              // If customer_id doesn't exist, insert the record
-              tx.executeSql(
-                'INSERT INTO customer(address,city,country,email,customer_id,latitude,longitude,name,sponsor_id,telephone,telephone_2) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
-                [
-                  item.address,
-                  item.city,
-                  item.country,
-                  item.email,
-                  item.customer_id,
-                  item.latitude,
-                  item.longitude,
-                  item.name,
-                  item.sponsor_id,
-                  item.telephone,
-                  item.telephone_2,
-                ],
-                (_tx, results) => {},
-              );
-            }
+          `INSERT INTO customer (address, city, country, email, customer_id, latitude, longitude, name, sponsor_id, telephone, telephone_2)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+           ON CONFLICT(customer_id) DO UPDATE SET
+             address = excluded.address,
+             city = excluded.city,
+             country = excluded.country,
+             email = excluded.email,
+             latitude = excluded.latitude,
+             longitude = excluded.longitude,
+             name = excluded.name,
+             sponsor_id = excluded.sponsor_id,
+             telephone = excluded.telephone,
+             telephone_2 = excluded.telephone_2`,
+          [
+            item.address,
+            item.city,
+            item.country,
+            item.email,
+            item.customer_id,
+            item.latitude,
+            item.longitude,
+            item.name,
+            item.sponsor_id,
+            item.telephone ? item.telephone : '',
+            item.telephone_2 ? item.telephone_2 : '',
+          ],
+          (_tx, results) => {},
+          (tx, error) => {
+            // Handle error
+            console.error('Error inserting or updating customer:', error);
+            return false; // Rollback the current transaction only
           },
         );
       });
-    } catch (error) {
-      // Handle errors
-    }
-  });
+    });
+  } catch (error) {
+    // Handle errors from getCustomersOnlineAsync
+    console.error('Error fetching customers:', error);
+  }
 };

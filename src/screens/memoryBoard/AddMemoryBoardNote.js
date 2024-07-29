@@ -71,26 +71,64 @@ const AddMemoryBoardNote = ({
             reference_id: EQUIPMENTID,
             resolve: 1,
             note: description,
+            work_order_id: mBoardProps.sono,
           };
-        } else {
+        } else if (workflow) {
           InpObj = {
             view_type: ViewType?.MEMORY_BOARD,
-            reference_type: customer
-              ? referenceType?.CUSTOMER
-              : equipment
-              ? referenceType?.EQUIPMENT
-              : workflow
-              ? referenceType?.WORK_FLOW
-              : referenceType?.WORK_ORDER,
+            reference_type: 40,
+            reference_id: mBoardProps.workflowId,
+            resolve: 1,
+            note: description,
+            work_order_id: mBoardProps.sono,
+          };
+        }
+        // else if (condition3) {
+        //   // Code to execute if both condition1 and condition2 are false and condition3 is true
+        // }
+        else {
+          InpObj = {
+            view_type: ViewType?.MEMORY_BOARD,
+            reference_type: 20,
             reference_id: mBoardProps.sono,
             resolve: 1,
             note: description,
+            work_order_id: mBoardProps.sono,
           };
+          // Code to execute if all conditions are false
         }
+
+        // if (EQUIPMENTINFO) {
+        //   InpObj = {
+        //     view_type: 10,
+        //     reference_type: 30,
+        //     reference_id: EQUIPMENTID,
+        //     resolve: 1,
+        //     note: description,
+        //     work_order_id: mBoardProps.sono,
+        //   };
+        // } else {
+        //   InpObj = {
+        //     view_type: ViewType?.MEMORY_BOARD,
+        //     reference_type: customer
+        //       ? referenceType?.CUSTOMER
+        //       : equipment
+        //       ? referenceType?.EQUIPMENT
+        //       : workflow
+        //       ? referenceType?.WORK_FLOW
+        //       : referenceType?.WORK_ORDER,
+        //     reference_id: mBoardProps.sono,
+        //     resolve: 1,
+        //     note: description,
+        //     work_order_id: mBoardProps.sono,
+        //   };
+        // }
+
         let flag = await findByRecordeRcentViewExists(
           InpObj?.view_type,
           InpObj?.reference_id,
           InpObj?.reference_type,
+          InpObj?.work_order_id,
         );
 
         if (!flag) {

@@ -82,7 +82,7 @@ const WorkFlowAttachments = ({media, data, route, showPdfFun}) => {
               {it?.thumbnail?.includes('application/pdf') && (
                 <TouchableOpacity key={it.ID} onPress={() => showPdfFun(it)}>
                   <Image
-                    source={require('../../assets/Images/pdfIcon.png')}
+                    source={require('../../assets/Images/pdfimg.jpg')}
                     style={styles.pdfwordIcon(iconSize)}
                   />
                 </TouchableOpacity>

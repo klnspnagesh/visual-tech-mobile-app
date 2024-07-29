@@ -10,7 +10,7 @@ export const getWoWorkFlow = sono => {
 
     db.transaction(function (tx) {
       tx.executeSql(
-        'SELECT * FROM work_order_workflow WHERE work_order_id=?',
+        'SELECT * FROM work_order_workflow WHERE work_order_id = ? ORDER BY work_order_workflow_id ASC',
         [sono],
         (_tx, res) => {
           for (let i = 0; i < res.rows.length; i++) {
@@ -33,7 +33,7 @@ export const getWoWorkFlowbasedonId = (sono, WoWorkflowId) => {
 
     db.transaction(function (tx) {
       tx.executeSql(
-        'SELECT * FROM work_order_workflow WHERE work_order_id=? and work_order_workflow_id=?',
+        'SELECT * FROM work_order_workflow WHERE work_order_id=? and work_order_workflow_id=? ORDER BY work_order_workflow_id ASC',
         [sono, WoWorkflowId],
         (_tx, res) => {
           for (let i = 0; i < res.rows.length; i++) {
@@ -54,7 +54,7 @@ export const getwoworkflowstep = (sono, work_order_workflow_id) => {
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {
       tx.executeSql(
-        'SELECT * FROM work_order_workflow_step WHERE work_order_id=? AND work_order_workflow_id=?',
+        'SELECT * FROM work_order_workflow_step WHERE work_order_id=? AND work_order_workflow_id=? ORDER BY workflow_step_id ASC',
         [sono, work_order_workflow_id],
         (_tx, RES) => {
           const workordersteparray = [];
@@ -80,7 +80,7 @@ export const getwoworkflowstepNon = (
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {
       tx.executeSql(
-        'SELECT * FROM work_order_workflow_step wostep inner join workflow_step step on wostep.workflow_step_id = step.workflow_step_id WHERE wostep.work_order_id=? AND wostep.work_order_workflow_id=? and wostep.step_complete=?',
+        'SELECT * FROM work_order_workflow_step wostep inner join workflow_step step on wostep.workflow_step_id = step.workflow_step_id WHERE wostep.work_order_id=? AND wostep.work_order_workflow_id=? and wostep.step_complete=? ORDER BY wostep.workflow_step_id ASC',
         [sono, work_order_workflow_id, stepChoice],
         (_tx, RES) => {
           const workordersteparray = [];
@@ -107,7 +107,7 @@ export const getRequiredNonCompletedWorkflowSteps = (
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {
       tx.executeSql(
-        'SELECT * FROM work_order_workflow_step wostep inner join workflow_step step on wostep.workflow_step_id = step.workflow_step_id WHERE wostep.work_order_id=? AND wostep.work_order_workflow_id=? and wostep.step_complete=? and step.step_required=?',
+        'SELECT * FROM work_order_workflow_step wostep inner join workflow_step step on wostep.workflow_step_id = step.workflow_step_id WHERE wostep.work_order_id=? AND wostep.work_order_workflow_id=? and wostep.step_complete=? and step.step_required=? ORDER BY wostep.work_order_workflow_step_id ASC',
         [sono, work_order_workflow_id, stepChoice, steprequired],
         (_tx, RES) => {
           const workordersteparray = [];
@@ -152,13 +152,14 @@ export const getworkflowsteps = step_id => {
   return new Promise((resolve, reject) => {
     db.transaction(function (tx) {
       tx.executeSql(
-        'SELECT * FROM workflow_step WHERE workflow_step_id=?',
+        'SELECT * FROM workflow_step WHERE workflow_step_id=? ORDER BY workflow_step_id ASC ',
         [step_id],
         (innerTx, res) => {
           const workflowsteps = [];
           for (let i = 0; i < res.rows.length; i++) {
             workflowsteps.push(res.rows.item(i));
           }
+
           resolve(workflowsteps); // Resolve the promise with the data
         },
         (innerTx, error) => {
@@ -291,7 +292,7 @@ const woresponse = async sono => {
 
           if (workflow_choice.length > 0) {
             step_choice = workflow_choice.map(choice => ({
-              choice_id: choice.choice_id,
+              choice_id: choice.workflow_step_choice_id,
               step_id: choice.workflow_step_id,
               response_workflow_id: choice.response_workflow_id,
               response: choice.response,
@@ -503,7 +504,7 @@ export const woresponseNonComplited = async (sono, stepCompleted) => {
 
             if (workflow_choice.length > 0) {
               step_choice = workflow_choice.map(choice => ({
-                choice_id: choice.choice_id,
+                choice_id: choice.workflow_step_choice_id,
                 step_id: choice.workflow_step_id,
                 response_workflow_id: choice.response_workflow_id,
                 response: choice.response,
@@ -711,7 +712,7 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
 
             if (workflow_choice.length > 0) {
               step_choice = workflow_choice.map(choice => ({
-                choice_id: choice.choice_id,
+                choice_id: choice.workflow_step_choice_id,
                 step_id: choice.workflow_step_id,
                 response_workflow_id: choice.response_workflow_id,
                 response: choice.response,

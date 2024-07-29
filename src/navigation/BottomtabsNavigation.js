@@ -251,6 +251,19 @@ const BottomtabsNavigation = ({navigation, route}) => {
             headerShown: false,
             tabBarIcon: ({focused}) =>
               handleBIcon(focused, MEDIA_FILE, iconSize),
+            tabBarButton: props => (
+              <TouchableOpacity
+                {...props}
+                onPress={() => {
+                  SubNavigation({
+                    to: Strings.MEDIACENTER,
+                    params: {},
+                    navigation: navigation,
+                  });
+                  handleIconStatusHide();
+                }}
+              />
+            ),
           }}
         />
       </Tab.Navigator>
@@ -274,6 +287,9 @@ const styles = StyleSheet.create({
   }),
   iconStyle: orientation => ({
     marginTop: 5,
-    width: orientation === Strings.LANDSCAPE ? 22 : SearchDimensions.WIDTHAUTO,
+    width:
+      orientation === Strings.LANDSCAPE
+        ? SearchDimensions.WIDTHAUTO
+        : SearchDimensions.WIDTHAUTO,
   }),
 });

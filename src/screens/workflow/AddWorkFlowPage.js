@@ -30,7 +30,7 @@ import {
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import {insertTransactionFun} from '../../sqlDatabase/LocalDbComponents/CommonTransaction';
-import {WINDOWHEIGHT, notesTagsTypes} from '../../utils/constants';
+import {WINDOWHEIGHT, WINDOWWIDTH, notesTagsTypes} from '../../utils/constants';
 import {WorkFlowModalStyles} from './WorkFlowModals/WorkFlowModalStyles';
 import Colors from '../../utils/Colors';
 import DeleteWorkFlowModal from './WorkFlowModals/DeleteWorkFlowModal';
@@ -50,10 +50,14 @@ import {
   fetchBasicWorkflowsInfoByServiceOrderId,
   getAttachmentsCountBasedOnWorkOrderWorkflowId,
   getAttachmentsCountBasedOnWorkOrderWorkflowId2,
+  getContentNoteBasedOnWOrderWorkflowId,
+  getChoiceResultBasedOnWOrderWorkflowId,
+  getContentNoteLengthBasedOnWorkOrderWorkflowId,
   getNoteCountBasedOnWorkOrderWorkflowId,
   getNotesCountBasedOnWorkOrderStepId,
   getNotesCountBasedOnWorkOrderWorkflowId,
   insertAndStepForWorkflow,
+  updateWorkflowNote,
 } from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import WorningCancelDeleteModal from './WorkFlowModals/WorningCancelDeleteModal';
 import WorningNotSelectedModal from './WorkFlowModals/WorningNotSelectedModal';
@@ -101,6 +105,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   const [spinnerSave, setSpinnerSave] = React.useState(false);
   const [indicatorLoad, setIndicatorLoad] = React.useState(false);
   const [inputHeights, setInputHeights] = React.useState({}); // State to store heights of each TextInput
+  const [isScrollDown, setIsScrollDown] = React.useState(false);
 
   const handleContentSizeChange = (key, contentWidth, contentHeight) => {
     setInputHeights(prevState => ({
@@ -131,12 +136,24 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     return await Promise.all(
       previousSeleceted.map(async item => {
         const {label, work_order_workflow_id, notes, workflow_id} = item;
-        const [notesCount, attachmentsCount] = await Promise.all([
+        const [
+          notesCount,
+          attachmentsCount,
+          contentNoteValue,
+          choiceResultValue,
+        ] = await Promise.all([
           getNoteCountBasedOnWorkOrderWorkflowId(work_order_workflow_id),
           getAttachmentsCountBasedOnWorkOrderWorkflowId(work_order_workflow_id),
+          getContentNoteBasedOnWOrderWorkflowId(work_order_workflow_id),
+          getChoiceResultBasedOnWOrderWorkflowId(work_order_workflow_id),
         ]);
 
-        const isAttachContent = notesCount > 0 || attachmentsCount > 0;
+        const isAttachContent =
+          notesCount > 0 ||
+          attachmentsCount > 0 ||
+          contentNoteValue ||
+          choiceResultValue;
+
         return {
           label,
           work_order_workflow_id,
@@ -189,23 +206,24 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   };
 
   const DeleteWorkFlows = React.useCallback(async () => {
-    const response = await deleteWorkFlowAsync(
-      delworkflowId,
-      delworkordWrkflowId,
-      sono,
-    );
-    if (response.success) {
-      const res = await deleteWorkorderWorkflows(delworkordWrkflowId);
-      if (res) {
-        Alert.alert(Strings.DELETESUCCESS);
-        // const deletedWFArr = workflows.filter(
-        //   item => item.work_order_workflow_id !== delworkordWrkflowId,
-        // );
-        // setworkflows(deletedWFArr);
-        SetDeleteWorkFlowModalVisible(false);
-      }
+    if (internetConnection) {
+      const response = await deleteWorkFlowAsync(
+        delworkflowId,
+        delworkordWrkflowId,
+        sono,
+      );
     }
-  }, [delworkflowId, delworkordWrkflowId, sono]);
+    const res = await deleteWorkorderWorkflowsData(delworkordWrkflowId);
+
+    if (res) {
+      Alert.alert(Strings.DELETESUCCESS);
+      // const deletedWFArr = workflows.filter(
+      //   item => item.work_order_workflow_id !== delworkordWrkflowId,
+      // );
+      // setworkflows(deletedWFArr);
+      SetDeleteWorkFlowModalVisible(false);
+    }
+  }, [delworkflowId, delworkordWrkflowId, internetConnection, sono]);
 
   const getSpecificWorkFlows = React.useCallback(async () => {
     setIndicatorLoad(true);
@@ -260,7 +278,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     Today,
   ) => {
     // insertAndStepForWorkflow(workflowstepitem, workorder_workflow_id, user);
-
+    const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
     try {
       db.transaction(tx => {
         tx.executeSql(
@@ -275,7 +293,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
             user,
             Today,
             Today,
-            1,
+            sponsor_id,
             workorder_workflow_id,
             '',
             0,
@@ -313,6 +331,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   };
 
   const getMaxWoworkflowId = async () => {
+    let maxWoId = 0;
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
@@ -320,7 +339,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           [],
           (_tx, result) => {
             if (result.rows.length > 0) {
-              const maxWoId = result.rows.item(0).maxId + 1;
+              maxWoId = result.rows.item(0).maxId + 1;
               resolve(maxWoId);
             } else {
               resolve(1); // If the table is empty, start with ID 1
@@ -334,7 +353,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
     });
   };
 
-  const getMaxWoworkstepId = async () => {
+  const getMaxWoworkstepId = async index => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
@@ -342,7 +361,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           [],
           (_tx, result) => {
             if (result.rows.length > 0) {
-              const maxWoId = result.rows.item(0).maxId + 1;
+              const maxWoId = result.rows.item(0).maxId + index + 1;
               resolve(maxWoId);
             } else {
               resolve(1); // If the table is empty, start with ID 1
@@ -377,9 +396,9 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               }
             } catch (error) {}
           } else {
-            workorder_workflow_id = getMaxWoworkflowId();
+            workorder_workflow_id = await getMaxWoworkflowId();
           }
-
+          const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
           promises.push(
             new Promise((resolve, reject) => {
               db.transaction(
@@ -390,7 +409,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                       it.workflow_id,
                       workorder_workflow_id,
                       sono,
-                      1,
+                      sponsor_id,
                       it.workflow_name,
                       it?.note || null,
                       user,
@@ -410,7 +429,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                       }
 
                       tx.executeSql(
-                        'SELECT * FROM workflow_step WHERE workflow_id=?',
+                        'SELECT * FROM workflow_step WHERE workflow_id=? ORDER BY workflow_step_id ASC ',
                         [it.workflow_id],
                         (_txres, workflowstepresults) => {
                           const workflowsteparray = [];
@@ -423,9 +442,8 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                               workflowstepresults.rows.item(i),
                             );
                           }
-
                           const promises = workflowsteparray.map(
-                            async workflowstepitem => {
+                            async (workflowstepitem, index) => {
                               let workorder_step_id = 0;
 
                               if (internetConnection) {
@@ -446,7 +464,9 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
                                   }
                                 } catch (ex) {}
                               } else {
-                                workorder_step_id = await getMaxWoworkstepId();
+                                workorder_step_id = await getMaxWoworkstepId(
+                                  index,
+                                );
                               }
 
                               const resultwostep = await insertworkorderstep(
@@ -508,30 +528,27 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         if (!workflow_id || !work_order_workflow_id) {
           return;
         }
-
-        const response = await deleteWorkFlowAsync(
-          workflow_id,
-          work_order_workflow_id,
-          sono,
-        );
-
-        if (response?.success) {
-          deleteAttachmentsBasedOnWorkOrderWorkflowId(
+        if (internetConnection) {
+          const response = await deleteWorkFlowAsync(
+            workflow_id,
             work_order_workflow_id,
-            notesTagsTypes.work_order_step,
+            sono,
           );
-          deleteNotesBasedOnWorkOrderWorkflowId(
-            work_order_workflow_id,
-            notesTagsTypes.work_order_step,
-          );
-          deleteWorkOrderStepsBasedOnWorkOrderWorkflowId(
-            work_order_workflow_id,
-          );
-          deleteWorkorderWorkflowBasedOnId(work_order_workflow_id);
         }
+
+        deleteAttachmentsBasedOnWorkOrderWorkflowId(
+          work_order_workflow_id,
+          notesTagsTypes.work_order_step,
+        );
+        deleteNotesBasedOnWorkOrderWorkflowId(
+          work_order_workflow_id,
+          notesTagsTypes.work_order_step,
+        );
+        deleteWorkOrderStepsBasedOnWorkOrderWorkflowId(work_order_workflow_id);
+        deleteWorkorderWorkflowBasedOnId(work_order_workflow_id);
       } catch (error) {}
     },
-    [sono],
+    [internetConnection, sono],
   );
 
   const handleButtonClick = async () => {
@@ -578,6 +595,12 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
         if (noteValue !== null && noteValue !== undefined && noteValue !== '') {
           try {
             editNotesByWorkOrderWorkflowIdAtWorkflowLevel(
+              workflow.work_order_workflow_id,
+              noteValue,
+              route?.params?.sono,
+            );
+            updateWorkflowNote(
+              route?.params?.sono,
               workflow.work_order_workflow_id,
               noteValue,
             );
@@ -695,6 +718,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
   //   });
   // };
   const addNoteToWorkflow2 = (workflowId, note, flag) => {
+    // Alert.alert(workflowId, note, flag);
     const updater = flag ? setPreviousSelecetedWorkflows : setselectedWorkFlow;
     updater(prevWorkflows => {
       return prevWorkflows.map(workflow => {
@@ -730,6 +754,12 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
           : workflow,
       ),
     );
+    editNotesByWorkOrderWorkflowIdAtWorkflowLevel(
+      workOrderWorkflowId,
+      newNotes,
+      sono,
+    );
+    updateWorkflowNote(sono, workOrderWorkflowId, newNotes);
   }
 
   // const workflowItems = sortedWorkflows.map(option => (
@@ -883,7 +913,6 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               marginRight: 10,
               borderRadius: 7,
               borderWidth: 0.5,
-
               height: Math.max(
                 40,
                 inputHeights[item.work_order_workflow_id] || 40,
@@ -920,6 +949,21 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
       workflow => workflow.workflow_id === workflowId,
     );
   };
+  const scrollViewRef = React.useRef(null);
+  const [isArrowDown, setIsArrowDown] = React.useState(false);
+
+  const handleEndReached = () => {
+    setIsArrowDown(true);
+  };
+
+  const handleScroll = event => {
+    const currentOffset = event.nativeEvent.contentOffset.y;
+    const isScrollingUp = currentOffset > previousOffset;
+    isArrowDown && setIsArrowDown(isScrollingUp);
+    previousOffset = currentOffset;
+  };
+
+  let previousOffset = 0;
 
   return (
     <SafeAreaView style={styles.mainView}>
@@ -930,7 +974,7 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               onPress={() => {
                 navigation.goBack();
               }}>
-              <View>
+              <View style={{width: 30}}>
                 <Image
                   source={EMAIL_ICON}
                   style={{
@@ -944,11 +988,11 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               <Text style={styles.addworkflowtext(fontSize)}>Add Workflow</Text>
             </View>
             {!spinnerSave ? (
-              <View>
+              <View style={{width: 20}}>
                 <TouchableOpacity onPress={handleButtonClick}>
                   <Icon
                     name={'save'}
-                    size={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
+                    size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                     color={'black'}
                   />
                 </TouchableOpacity>
@@ -986,38 +1030,49 @@ const AddWorkFlowPage = ({route, navigation, EslintIssues}) => {
               </View>
             </View>
 
-            <ScrollView nestedScrollEnabled={true} style={{flex: 1}}>
+            <ScrollView
+              ref={scrollViewRef}
+              nestedScrollEnabled={true}
+              style={{flex: 1}}
+              scrollEventThrottle={16} // Adjust the throttle to get smoother scroll events
+            >
               <View
                 style={{
                   height: (WINDOWHEIGHT * 38) / 100,
                   position: 'relative',
                 }}>
                 <FlatList
+                  ref={scrollViewRef}
                   data={filteredWorkflows}
                   renderItem={renderWoAddItem}
                   keyExtractor={item => item?.workflow_id?.toString()}
+                  onEndReached={handleEndReached}
+                  onEndReachedThreshold={0} // Adjust this value based on when you want to trigger the event (0.5 means halfway through the last item)
+                  onScroll={handleScroll}
                 />
               </View>
             </ScrollView>
-            {/* <ActionButton
-              buttonColor="white"
-              offsetY={(WINDOWHEIGHT * 39) / 100}
-              onPress={() => {
-                // Handle Action Button press
-              }}
-              icon={
-                <Image
-                  source={require('../../assets/Images/BackArrow.png')} // Replace with your image path
-                  style={{
-                    transform: [{rotate: '-90deg'}],
-                    marginBottom: 20,
-                    height: 25,
-                    width: 25,
-                    marginRight: 15,
-                  }}
-                />
-              }
-            /> */}
+            {!isArrowDown && (
+              <ActionButton
+                buttonColor="white"
+                offsetY={(WINDOWHEIGHT * 39) / 100}
+                onPress={() => {
+                  // Handle Action Button press
+                }}
+                icon={
+                  <Image
+                    source={require('../../assets/Images/BackArrow.png')} // Replace with your image path
+                    style={{
+                      transform: [{rotate: '-90deg'}],
+                      marginBottom: 20,
+                      height: 25,
+                      width: 25,
+                      marginRight: 15,
+                    }}
+                  />
+                }
+              />
+            )}
 
             {/* Display added workflows */}
             <View
@@ -1197,8 +1252,14 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: 'black',
+    // width: 160,
   }),
-  addworkflowView: {marginTop: 1},
+  addworkflowView: {
+    marginTop: 1,
+    width: (WINDOWWIDTH * 50) / 100,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   subView: {flexDirection: 'row', justifyContent: 'space-between', padding: 5},
   mainView: {flex: 1, backgroundColor: Colors.white},
 });

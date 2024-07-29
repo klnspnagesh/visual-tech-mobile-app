@@ -65,8 +65,9 @@ import ColorModal from './ColorModal';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {WorkOrderUseContext} from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import {useIsFocused} from '@react-navigation/native';
+import MemoryBoardModalPreview from '../memoryBoard/MemoryBoardModalPreview';
 
-const CONTACT_USER = require('../../assets/Images/ChatUser.png');
+const CONTACT_USER = require('../../assets/Images/UserCircle.png');
 const CALL_USER = require('../../assets/Images/Callimg.png');
 const CHAT_DETAILS = require('../../assets/Images/Chatbubbleimg.png');
 const CUSTOMER_DETAILS = require('../../assets/Images/contactsimg.png');
@@ -126,6 +127,8 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [createContactModal, setCreateContactModal] = React.useState(false);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
   const [contactDisplayObj, setcontactDisplayObj] = React.useState({});
+  const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
+  const [selectedItem, setSelectedItem] = React.useState(null);
 
   const [contactObj, setContactObj] = React.useState({});
   const handleDetailsSelectedNoteId = noteId => {
@@ -335,15 +338,23 @@ const WorkOrderDetails = ({route, navigation}) => {
     const res =
       // woObject === undefined
       await getWorkorderDetailsasync(sono, user, custNo);
+
     // : {WorkOrderDetails: woObject};
     // const res = {WorkOrderDetails: woObject};
 
     setAdditionalFieldsRes(res?.WorkOrderDetails?.additional_fields);
     setId(user);
-    setWorkOrderList(res?.WorkOrderDetails?.equipments);
+    const data = res?.WorkOrderDetails?.equipments;
+    const sortedWList = [...data].sort(function (a, b) {
+      const dateA = new Date(a.created_date);
+      const dateB = new Date(b.created_date);
+      return dateB - dateA;
+    });
+    setWorkOrderList(sortedWList);
     // setWorkOrderTechnician(res?.WorkOrderDetails?.Technician);
 
     setworkodrDetailsTags(res?.WorkOrderDetails?.tags);
+
     setServiceOrderNotes(res?.WorkOrderDetails?.notes);
     setWoDetails(res?.WorkOrderDetails);
     setPrevStatus(res?.WorkOrderDetails?.status);
@@ -354,7 +365,8 @@ const WorkOrderDetails = ({route, navigation}) => {
     );
 
     setWoData(res);
-    const flag = await findByRecordeRcentViewExists(10, sono, 20);
+    const flag = await findByRecordeRcentViewExists(10, sono, 20, sono);
+
     setIsInMemoryBoard(flag);
     setLoading(false);
   }, [custNo, sono]);
@@ -570,10 +582,16 @@ const WorkOrderDetails = ({route, navigation}) => {
                       </TouchableOpacity>
 
                       {isInMemoryBoard ? (
-                        <Image
-                          source={require('../../assets/Images/MBoardBlue.png')}
-                          style={WoDetailsStyles.mboardblue(iconSize)}
-                        />
+                        <TouchableOpacity
+                          onPress={() => {
+                            setMemoryBoardPreview(!MemoryBoardPreview);
+                            setSelectedItem(WoData.WorkOrderDetails);
+                          }}>
+                          <Image
+                            source={require('../../assets/Images/MBoardBlue.png')}
+                            style={WoDetailsStyles.mboardblue(iconSize)}
+                          />
+                        </TouchableOpacity>
                       ) : (
                         <TouchableOpacity
                           onPress={() => {
@@ -888,13 +906,14 @@ const WorkOrderDetails = ({route, navigation}) => {
               <View style={WoDetailsStyles.descriptionView}>
                 <Text style={WoDetailsStyles.descView(fontSize)}>Techs :</Text>
               </View>
+
               {woDetails !== undefined &&
                 woDetails?.Technician?.map((item, index) => (
                   <View style={WoDetailsStyles.techsView}>
                     <TouchableOpacity
                       onPress={() => {
                         setTechnicianModalVisible(true, item);
-                        setTechName(item?.first_name);
+                        setTechName(item?.name);
                       }}>
                       <View style={WoDetailsStyles.techsborderView}>
                         <Image
@@ -904,7 +923,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                         <Text
                           numberOfLines={1}
                           style={WoDetailsStyles.WOtypeTxttech(fontSize)}>
-                          {item?.first_name} {item?.last_name}
+                          {item?.name}
                         </Text>
                       </View>
                     </TouchableOpacity>
@@ -1090,8 +1109,11 @@ const WorkOrderDetails = ({route, navigation}) => {
                               jobStatus: route.params.jobStatus,
                               custNo: route.params.custNo,
                               customerName: route.params.customerName,
+                              interfacenumber: route.params.interfacenumber,
+                              customerDesc: route.params.customerDesc,
                               work_order_workflow_id: 0,
                               workorder_step_id: 0,
+                              pageName: 'workorder',
                             },
                           })
                         }>
@@ -1414,6 +1436,21 @@ const WorkOrderDetails = ({route, navigation}) => {
             handleModal={selComTypeModal}
             handleComModal={() => setSelComTypeModal(false)}
           />
+          {MemoryBoardPreview && (
+            <MemoryBoardModalPreview
+              ModalVisible={() => setMemoryBoardPreview(false)}
+              handleModal={MemoryBoardPreview}
+              navigation={navigation}
+              preview={selectedItem}
+              // removeItem={removeItem}
+              mBoardProps={{
+                sono: WoData?.id,
+                custNo: WoData?.Customer?.id,
+                customerName: WoData?.Customer?.name,
+              }}
+              setIsInMemoryBoardState={() => setIsInMemoryBoard(false)}
+            />
+          )}
           <TechnicianModal
             props={() => setTechnicianModalVisible(false)}
             props3={TechnicianModalVisible}

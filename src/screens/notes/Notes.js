@@ -38,6 +38,7 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import NetInfo from '@react-native-community/netinfo';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {useFontSize} from '../../components/FontSizeContext';
+import {SafeAreaView} from 'react-native-safe-area-context';
 
 const Notes = ({route, navigation}) => {
   const {
@@ -50,7 +51,9 @@ const Notes = ({route, navigation}) => {
     action,
     EsLintIssue,
     custnotes,
+    isCustomerNotes,
   } = route.params;
+
   const {fontSize, iconSize} = useFontSize();
   const [WoData, setWoData] = useState(null);
 
@@ -63,7 +66,7 @@ const Notes = ({route, navigation}) => {
   const [prevStatus, setPrevStatus] = React.useState(jobStatus);
   const [search, setSearch] = React.useState('');
   const [noteList, setNoteList] = React.useState([]);
-  const [noteListforFilter, setNoteListforFilter] = React.useState(null);
+  const [noteListforFilter, setNoteListforFilter] = React.useState([]);
   const [id, setId] = React.useState(null);
   const [work_order_workflow_id, setWorkOrderWorkFlowId] = React.useState(0);
   const [workorder_step_id, setWorkOrderStepId] = React.useState(0);
@@ -88,18 +91,23 @@ const Notes = ({route, navigation}) => {
 
   const handleinstantNotePush = (instantnote, isEdited, isCustomerNotes) => {
     if (isEdited) {
-      setSelectedNoteId2(instantnote?.data?.id);
+      setSelectedNoteId2(instantnote?.data?.note_id);
       const updatedNoteList = allnoteList.map(note => {
-        if (note.note_id === instantnote?.data?.id) {
+        if (note.note_id === instantnote?.data?.note_id) {
           return {...note, notes: instantnote?.data?.notes}; // Replace the old note with the edited instantNote
         } else {
           return note; // Keep the note unchanged
         }
       });
+      setNoteListforFilter(updatedNoteList);
       setallNoteList(updatedNoteList);
     } else {
       setSelectedNoteId2(instantnote?.data?.note_id);
       setallNoteList(prevNotes => [
+        ...prevNotes,
+        mapSourceToTarget(instantnote),
+      ]);
+      setNoteListforFilter(prevNotes => [
         ...prevNotes,
         mapSourceToTarget(instantnote),
       ]);
@@ -216,14 +224,14 @@ const Notes = ({route, navigation}) => {
   };
 
   const searchFilterFunction = text => {
-    searchNotesFilter(text, noteListforFilter, setNoteList, setSearch);
+    searchNotesFilter(text, noteListforFilter, setallNoteList, setSearch);
   };
 
   const getdetailspageNotes = React.useCallback(() => {
     // setLoading(true);
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * FROM note WHERE work_order_id =?',
+        'SELECT * FROM note WHERE reference_id =?',
         [sono],
         (_, results) => {
           if (results.rows.length > 0) {
@@ -232,6 +240,7 @@ const Notes = ({route, navigation}) => {
               detailnotes.push(results.rows.item(i));
             }
 
+            setNoteListforFilter(detailnotes);
             setallNoteList(detailnotes);
             // setLoading(false);
           } else {
@@ -256,7 +265,7 @@ const Notes = ({route, navigation}) => {
             for (let i = 0; i < results.rows.length; i++) {
               detailnotes.push(results.rows.item(i));
             }
-
+            setNoteListforFilter(detailnotes);
             setallNoteList(detailnotes);
             // setLoading(false);
           } else {
@@ -275,8 +284,8 @@ const Notes = ({route, navigation}) => {
   }, [getcustomerpageNotes, getdetailspageNotes]);
 
   return (
-    <View style={NotesStyles.mainView}>
-      <View style={NotesStyles.marginViewTop}>
+    <SafeAreaView style={NotesStyles.mainView}>
+      <View>
         <View style={NotesStyles.iconMainView}>
           {navigateTwoStop ? (
             <TouchableOpacity onPress={() => navigation.goBack()}>
@@ -338,6 +347,7 @@ const Notes = ({route, navigation}) => {
                   newFigmaScreens: true,
                   isdetailsDel: true,
                   handleinstantNotePush: handleinstantNotePush,
+                  identifier: isCustomerNotes,
                   // handleCustomerSelectedNoteId: handleCustomerSelectedNoteId,
                 },
                 navigation: navigation,
@@ -412,7 +422,7 @@ const Notes = ({route, navigation}) => {
         />
         {/* ) : (
           // Display Loader when WoData is null
-
+ 
           <View style={NotesStyles.loaderView}>
             <Loader />
           </View>
@@ -426,7 +436,7 @@ const Notes = ({route, navigation}) => {
         iconPosition={iconPosition}
         screenName={action}
       />
-    </View>
+    </SafeAreaView>
   );
 };
 

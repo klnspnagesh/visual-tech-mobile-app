@@ -37,6 +37,9 @@ export default {
   PLEASEENTERVALIDCREDENTIALS: 'Please Enter Valid Credentials',
   COMPANYID: 'Company ID',
   COMPANYID2: 'companyId',
+  MIDDLEWARETOKEN2: 'MiddlewareToken',
+  VIEWLIMIT: 'viewLimit',
+  //keep techdate
   LOGIN_TIME_STAMP: 'LOGIN_TIME_STAMP',
   TECH_ID: 'techid',
   ISCHECKED: 'isChecked',
@@ -108,6 +111,7 @@ export default {
   DETAILS: 'Details',
   TAG: 'tag',
   TAGS: 'TAG',
+  TAGSWorkflows: 'Tag',
   EQUIPMENTS: 'Equipment',
   SEARCHEQUIPMENT: 'Search Equipment',
   NOTES: 'Notes',
@@ -250,6 +254,7 @@ export default {
   CURRENTEQUIPMENT: 'CURRENT EQUIPMENT',
   WORKORDERFILTER: 'Work Flow Step Filter',
   WORKORDERSTATUS: 'Work Order Status',
+  MEDIAUPLOAD: 'Media Upload',
 
   ADDWORKFLOWMODALDESC: 'Please select which workflow you would like to use.',
   ATOZ: 'Sort A to Z',
@@ -291,7 +296,7 @@ export default {
   HOMEPAGE: 'Homepage',
   PREAUTH: 'preAuthTracker',
   PASWD: 'pswd',
-  TITLECUSTSETTINGS: 'Work Order',
+  TITLECUSTSETTINGS: 'Work Orders',
   TITLECUSTEQUIPMENTS: 'Equipment',
 
   //CAMERA PERMISSIONS

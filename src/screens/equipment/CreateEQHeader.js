@@ -5,7 +5,7 @@ import {
   Text,
   TouchableOpacity,
   StyleSheet,
-  SafeAreaView,
+  // SafeAreaView,
   StatusBar,
   ToastAndroid,
 } from 'react-native';
@@ -22,11 +22,19 @@ import {
   increaseFontSize,
 } from '../../utils/Values';
 import {Image} from 'react-native';
-import {Status, WINDOWWIDTH} from '../../utils/constants';
+import {
+  SCREENWIDTH,
+  Status,
+  Varaitions,
+  WINDOWHEIGHT,
+  WINDOWWIDTH,
+} from '../../utils/constants';
 import Colors from '../../utils/Colors';
 import {useFontSize} from '../../components/FontSizeContext';
 import WorkflowSaveLoader from '../workflow/WorkFlowModals/WorkflowSaveLoader';
 import {backgroundUpload} from 'react-native-compressor';
+import {SafeAreaView} from 'react-native-safe-area-context';
+import {HandleModeChange} from '../../utils/OrientationChange';
 
 const CreateEQHeader = ({
   route,
@@ -36,14 +44,13 @@ const CreateEQHeader = ({
   spinnerSave,
 }) => {
   const {fontSize, iconSize} = useFontSize();
+  let orientation = HandleModeChange();
   return (
     <SafeAreaView>
-      <View style={styles.headerDetails}>
-        <View style={styles.threeViews}>
+      <View style={styles.headerDetails(orientation)}>
+        <View style={styles.threeViews(orientation)}>
           <View style={styles.leftSideView}>
-            <TouchableOpacity
-              onPress={handleBackFun}
-              style={styles.leftSideView}>
+            <TouchableOpacity onPress={handleBackFun}>
               <Image
                 source={require('../../assets/Images/BackArrow.png')}
                 style={styles.backbutton(iconSize)}
@@ -88,7 +95,7 @@ const CreateEQHeader = ({
             {route?.customerName}
           </Text>
         </View>
-        <View style={[styles.bottomLine, {borderBottomColor: Colors.blue7}]} />
+        <View style={styles.bottomLine(orientation)} />
       </View>
     </SafeAreaView>
   );
@@ -97,20 +104,21 @@ export default CreateEQHeader;
 
 const styles = StyleSheet.create({
   rightSideButton: {
-    width: (WINDOWWIDTH * 8) / 100,
+    width: (WINDOWWIDTH * 5) / 100,
     alignSelf: 'center',
     justifyContent: 'center',
     alignItems: 'center',
   },
   leftSideView: {
-    width: (WINDOWWIDTH * 8) / 100,
+    width: (WINDOWWIDTH * 6) / 100,
   },
   rightSideViewStyle: {marginRight: 0},
-  bottomLine: {
+  bottomLine: orientation => ({
     borderBottomWidth: 2,
-    width: WINDOWWIDTH,
+    width: orientation === Varaitions.LANDSCAPE ? SCREENWIDTH : WINDOWWIDTH,
     marginTop: 2,
-  },
+    borderBottomColor: Colors.blue7,
+  }),
   jobStatusStyle: {
     alignSelf: alignProps.FLEXEND,
     marginRight: 1,
@@ -124,13 +132,12 @@ const styles = StyleSheet.create({
   },
   titleView: {
     // marginLeft: 15,
-    width: (WINDOWWIDTH * 70) / 100,
+    width: (WINDOWWIDTH * 75) / 100,
     alignItems: 'center',
-    alignSelf: Status.AUTO,
+    alignSelf: 'center',
     justifyContent: 'center',
   },
   cameraIcon: {
-    marginLeft: 20,
     flexDirection: FlexProps.DIRECTIONROW,
   },
   eqinfoDetailsText: fontSize => ({
@@ -142,6 +149,7 @@ const styles = StyleSheet.create({
     color: Colors.black3,
     fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
     fontWeight: FontWeight.BOLD,
+    marginLeft: 30,
   }),
   direction: {flexDirection: FlexProps.DIRECTIONROW},
   backbutton: iconSize => ({
@@ -157,14 +165,18 @@ const styles = StyleSheet.create({
     height: increaseIconSize(IconSizes.MEDIUM, iconSize),
     // marginRight: 20,
   }),
-  headerDetails: {marginTop: 40, width: WINDOWWIDTH},
-  threeViews: {
+  headerDetails: orientation => ({
+    width: orientation === Varaitions.LANDSCAPE ? WINDOWHEIGHT : WINDOWWIDTH,
+  }),
+  threeViews: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     marginTop: 1,
-    width: (WINDOWWIDTH * 95) / 100,
+    width: orientation === Varaitions.LANDSCAPE ? WINDOWHEIGHT : WINDOWWIDTH,
     alignSelf: 'center',
-  },
+    alignItems: 'center',
+    paddingHorizontal: 10,
+  }),
   filterMain: {
     marginTop: 2,
     marginRight: 3,
@@ -175,8 +187,8 @@ const styles = StyleSheet.create({
   filterMainTop: {flexDirection: FlexProps.DIRECTIONROW},
   rightSideView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    width: (WINDOWWIDTH * 20) / 100,
+    width: (WINDOWWIDTH * 14) / 100,
     alignSelf: 'center',
-    justifyContent: 'space-around',
+    justifyContent: 'space-between',
   },
 });

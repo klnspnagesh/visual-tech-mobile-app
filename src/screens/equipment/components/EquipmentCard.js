@@ -19,6 +19,7 @@ import AddMemoryBoardNote from '../../memoryBoard/AddMemoryBoardNote';
 import {findByRecordeRcentViewExists} from '../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import TagModal from '../../workorderdetails/TagModal';
 import {useFontSize} from '../../../components/FontSizeContext';
+import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 
 const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -26,6 +27,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
     ? route?.params?.params?.route
     : route?.params;
   const eqItem = CommonEquipObj(item);
+
   const navigation = useNavigation();
   const [tagViewExpanded, settagViewExpanded] = React.useState(false);
   const [tagsArr, setTagsArr] = React.useState([]);
@@ -41,6 +43,8 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
   const [imageViewExpanded, setimageViewExpanded] = React.useState(false);
   const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] =
     useState(false);
+  const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
+  const [selectedItem, setSelectedItem] = React.useState(null);
 
   const [cardViewExpanded, setcardViewExpanded] = React.useState(true);
   const [eqID, setEqID] = useState(null);
@@ -109,11 +113,12 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
         10,
         item?.equipment_id,
         30,
+        route?.params?.sono,
       );
       setIsInMemoryBoard(flag);
     };
     checkMemoryBoard();
-  }, [item?.equipment_id]);
+  }, [item?.equipment_id, route?.params?.sono]);
   return (
     <View style={EquipmentStyles.equipView}>
       <TouchableOpacity
@@ -136,6 +141,13 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
               custName: route?.params?.custName
                 ? route?.params?.custName
                 : route.params.customerName,
+              pageName: route?.params?.pageName,
+              interfacenumber: route?.params?.interfacenumber,
+              customerDesc: route?.params?.customerDesc,
+              // mBoardProps,
+              jobStatus: route?.params?.jobStatus
+                ? route?.params?.jobStatus
+                : route?.params?.status,
             },
           });
         }}>
@@ -147,17 +159,24 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
                 <Text
                   numberofLines={1}
                   style={EquipmentStyles.EqHeaderText(fontSize)}>
-                  {eqItem?.name?.equipment_description}
+                  {eqItem?.equipment_type}
+                  {/* {eqItem?.equipment_type} */}
                 </Text>
               </View>
             </TouchableOpacity>
             <View style={EquipmentStyles.srNoView}>
               {isInMemoryBoard ? (
                 <View style={EquipmentStyles.memoView}>
-                  <Image
-                    source={require('../../../assets/Images/MBoardBlue.png')}
-                    style={EquipmentStyles.memoImg(iconSize)}
-                  />
+                  <TouchableOpacity
+                    onPress={() => {
+                      setMemoryBoardPreview(!MemoryBoardPreview);
+                      setSelectedItem(eqItem);
+                    }}>
+                    <Image
+                      source={require('../../../assets/Images/MBoardBlue.png')}
+                      style={EquipmentStyles.memoImg(iconSize)}
+                    />
+                  </TouchableOpacity>
                 </View>
               ) : (
                 <TouchableOpacity
@@ -190,7 +209,11 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
               </TouchableOpacity>
             </View>
           </View>
-          <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+            }}>
             <View style={EquipmentStyles.modelView}>
               <Text style={EquipmentStyles.modelText(fontSize)}>
                 Model No # :
@@ -198,7 +221,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
               <Text
                 numberOfLines={1}
                 style={EquipmentStyles.modelTextVal(fontSize)}>
-                {eqItem?.model_number}
+                {item?.model_number}
               </Text>
             </View>
             <View style={EquipmentStyles.eqSnoView}>
@@ -208,7 +231,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
               <Text
                 numberOfLines={1}
                 style={EquipmentStyles.serNoValText(fontSize)}>
-                {eqItem?.serial_number}
+                {item?.serial_number}
               </Text>
             </View>
           </View>
@@ -349,6 +372,21 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
             handleClearAction={handleClearAction}
           /> */}
 
+          {MemoryBoardPreview && (
+            <MemoryBoardModalPreview
+              ModalVisible={() => setMemoryBoardPreview(false)}
+              handleModal={MemoryBoardPreview}
+              navigation={navigation}
+              preview={selectedItem}
+              // removeItem={removeItem}
+              // mBoardProps={{
+              //   sono: WoData?.id,
+              //   custNo: WoData?.Customer?.id,
+              //   customerName: WoData?.Customer?.name,
+              // }}
+              setIsInMemoryBoardState={() => setIsInMemoryBoard(false)}
+            />
+          )}
           <DeleteTagModal
             handleDeleteTagModal={() => setDeleteTagModalVisible(false)}
             handleDeleteTagCloseModal={DeleteTagModalVisible}
@@ -369,11 +407,24 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
             handleModal={AddMemoryBoardModalVisible}
             navigation={navigation}
             mBoardProps={{
-              sono: eqID,
+              sono: woId,
             }}
             equipment={true}
+            EQUIPMENTINFO={true}
+            EQUIPMENTID={eqItem.equipment_id}
             setIsInMemoryBoardState={() => setIsInMemoryBoard(true)}
           />
+
+          {/* <AddMemoryBoardNote
+        ModalVisible={() => setAddMemoryBoardModalVisible(false)}
+        handleModal={AddMemoryBoardModalVisible}
+        navigation={navigation}
+        mBoardProps={{sono: route?.params?.equipmentId}}
+        equipment={true}
+        EQUIPMENTINFO={true}
+        EQUIPMENTID={route?.params?.equipmentId}
+        setIsInMemoryBoardState={() => setIsInMemoryBoard(true)}
+      /> */}
         </View>
       </TouchableOpacity>
     </View>

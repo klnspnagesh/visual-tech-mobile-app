@@ -1,5 +1,6 @@
 import React, {useState} from 'react';
 import {
+  Alert,
   FlatList,
   ScrollView,
   StyleSheet,
@@ -11,6 +12,8 @@ import EquipmentInfoStyles from './EquipmentInfoStyles';
 import {Image} from 'react-native';
 import {
   Varaitions,
+  WINDOWHEIGHT,
+  WINDOWWIDTH,
   equipement_type,
   manufacture_type,
 } from '../../../utils/constants';
@@ -40,6 +43,8 @@ import {findByRecordeRcentViewExists} from '../../../sqlDatabase/LocalDbComponen
 import AdditionalFields from '../../workorderdetails/AdditionalFields/AdditionalFields';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
+import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
+import db from '../../../sqlDatabase/SqliteMainDb';
 
 const EquipmentInfo = ({route, navigation}) => {
   let orientation = HandleModeChange();
@@ -55,8 +60,11 @@ const EquipmentInfo = ({route, navigation}) => {
   const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
   const [TagFullName, SetTagFullName] = React.useState({});
   const [DeleteTag, SetDeleteTag] = React.useState({});
-
+  const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
+  const [MemoryBoardEqpt, setMemoryBoardEqpt] = React.useState([]);
+  const [equipmentObject, setEquipmentObject] = useState([]);
   const [serviceId, setServiceId] = React.useState('');
+  const [selectedItem, setSelectedItem] = React.useState(null);
   const {sono} = route?.params;
   const [data, setData] = React.useState(
     route?.params?.params
@@ -128,15 +136,65 @@ const EquipmentInfo = ({route, navigation}) => {
     }
   }, [data]);
 
+  // React.useEffect(() => {
+  //   const checkMemoryBoard = async () => {
+  //     const flag = await findByRecordeRcentViewExists(
+  //       10,
+  //       item?.id,
+  //       20,
+  //       item.id,
+  //     );
+  //     setIsInMemoryBoard(flag);
+  //   };
+  //   checkMemoryBoard();
+  // }, []);
+
+  const getEquipmentMemoryBoard = React.useCallback(async () => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM recent_view WHERE reference_id = ? AND work_order_id = ?',
+        [route.params.equipmentId, route.params.sono],
+        async (_, results) => {
+          if (results.rows.length > 0) {
+            let memoryNoteEqipmentData = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              memoryNoteEqipmentData.push(results.rows.item(i));
+            }
+
+            // Update equiObject state with memoryNoteEquipmentData
+            setEquipmentObject(prevState => [
+              ...prevState,
+              ...memoryNoteEqipmentData,
+            ]);
+
+            // setMemoryBoardEqpt(memoryNoteEqipmentData);
+          } else {
+          }
+        },
+        (_, error) => {},
+      );
+    });
+  }, [equipmentObject, route.params.equipmentId, route.params.sono]);
+
+  // const pushToEquiObject = () => {
+  //   // Assuming you have memoryNoteEquipmentData available
+  //   let newData = [];
+
+  //   // Update equiObject state with newData
+  //   setEquipmentObject(prevState => [...prevState, ...newData]);
+
+  // };
+
   React.useEffect(() => {
     getAdditionalFieldsFun();
     getEquipmentTags();
-  }, [getAdditionalFieldsFun, getEquipmentTags]);
+    getEquipmentMemoryBoard();
+  }, [getAdditionalFieldsFun, getEquipmentTags, getEquipmentMemoryBoard]);
 
   const renderItemFun = ({item, index}) => {
     return (
       <View style={styles.EquipView}>
-        {item.value.length > 0 && (
+        {item?.value?.length > 0 && (
           <View>
             {eqptAdditionalFields === true && (
               // <Text style={styles.headingText(fontSize)}>
@@ -148,27 +206,36 @@ const EquipmentInfo = ({route, navigation}) => {
 
               <View style={{flexDirection: 'row'}}>
                 <View style={{flexDirection: 'row'}}>
-                  <View>
-                    {item.required === true ? (
-                      <Text style={{color: 'red', marginRight: 2}}>*</Text>
-                    ) : (
-                      <Text>{'  '}</Text>
-                    )}
-                  </View>
                   <Text
-                    numberOfLines={2}
                     style={{
-                      width: 100,
+                      // width: 100,
+                      width:
+                        orientation === Varaitions.LANDSCAPE
+                          ? (WINDOWHEIGHT * 25) / 100
+                          : (WINDOWWIDTH * 50) / 100,
                       fontFamily: FontsFamily.SOFIAPROMEDIUM,
                       fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
                     }}>
                     {item?.name}
+                    {item.required === true ? (
+                      <View style={{paddingHorizontal: 3}}>
+                        <Text style={{color: 'red'}}>*</Text>
+                      </View>
+                    ) : (
+                      <Text>{'  '}</Text>
+                    )}
                   </Text>
+                  {/* <View>
+                    {item.required === true ? (
+                      <Text style={{color: 'red'}}>*</Text>
+                    ) : (
+                      <Text>{'  '}</Text>
+                    )}
+                  </View> */}
                 </View>
                 <View style={{flexDirection: 'row'}}>
                   <Text>:</Text>
                   <Text
-                    numberOfLines={2}
                     style={{
                       width: '75%',
                       fontFamily: FontsFamily.SOFIAPRO,
@@ -202,13 +269,14 @@ const EquipmentInfo = ({route, navigation}) => {
         10,
         route?.params?.equipmentId,
         30,
+        sono,
       );
 
       setIsInMemoryBoard(flag);
     };
 
     checkMemoryBoard();
-  }, [route?.params?.equipmentId]);
+  }, [route?.params?.equipmentId, sono]);
 
   const handlerLongClick = tag => {
     setDeleteTagModalVisible(true);
@@ -247,8 +315,12 @@ const EquipmentInfo = ({route, navigation}) => {
                 {isInMemoryBoard ? (
                   <TouchableOpacity
                     onPress={() => {
-                      setAddMemoryBoardModalVisible(true);
+                      setMemoryBoardPreview(!MemoryBoardPreview);
+                      setSelectedItem(equiObject);
                     }}
+                    // onPress={() => {
+                    //   setAddMemoryBoardModalVisible(true);
+                    // }}
                     style={{marginRight: 10, marginTop: 10}}>
                     <Image
                       source={require('../../../assets/Images/MBoardBlue.png')}
@@ -284,7 +356,7 @@ const EquipmentInfo = ({route, navigation}) => {
 
                     <View>
                       <Text style={styles.custnameInputView(fontSize)}>
-                        {equiObject?.name?.equipment_description}
+                        {equiObject?.name?.equipment_type_name}
                       </Text>
                     </View>
                   </View>
@@ -301,7 +373,7 @@ const EquipmentInfo = ({route, navigation}) => {
                     </View>
                     <View>
                       <Text style={styles.custnameInputView(fontSize)}>
-                        {equiObject?.manufacturer?.manufacturer_description}
+                        {equiObject?.manufacturer?.manufacturer_name}
                       </Text>
                     </View>
                   </View>
@@ -435,6 +507,21 @@ const EquipmentInfo = ({route, navigation}) => {
         tagname={DeleteTag}
         tagupdate={value => tagUpdated(value)}
       />
+      {MemoryBoardPreview && (
+        <MemoryBoardModalPreview
+          ModalVisible={() => setMemoryBoardPreview(false)}
+          handleModal={MemoryBoardPreview}
+          navigation={navigation}
+          preview={selectedItem}
+          // removeItem={removeItem}
+          // mBoardProps={{
+          //   sono: item.id,
+          //   custNo: item?.Customer?.id,
+          //   customerName: item?.Customer?.name,
+          // }}
+          setIsInMemoryBoardState={() => setIsInMemoryBoard(false)}
+        />
+      )}
 
       <View style={EquipmentInfoStyles.buttonSubView2} />
     </View>

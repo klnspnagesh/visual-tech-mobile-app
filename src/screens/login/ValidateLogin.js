@@ -10,6 +10,7 @@ export const LoginValidation = async (username, password, companyId) => {
   } else {
     try {
       const res = await loginAsync(username, password, companyId);
+
       return res;
     } catch (error) {
       return false;

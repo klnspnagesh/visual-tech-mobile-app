@@ -53,21 +53,21 @@ const WoStatusUpdateModal2 = ({
   const [inProgressStatus, setInProgressStatus] = useState(false);
   const [holdStatus, setHoldStatus] = useState(false);
   const [completedStatus, setCompletedStatus] = useState(false);
-  const [prvStatus, setPrvStatus] = useState(params?.jobStatus);
+  const [prvStatus, setPrvStatus] = useState('');
   const [internetConnection, setinternetConnection] = React.useState(true);
   const [statusChangeAlertVisible, setStatusChangeAlertVisible] =
     React.useState(false);
   const [prvS, setPrvS] = useState(null);
 
   React.useEffect(() => {
-    setPrvStatus(params?.jobStatus);
+    setPrvStatus(prvS);
 
     let open = false;
     let inProgress = false;
     let hold = false;
     let completed = false;
 
-    switch (params?.jobStatus) {
+    switch (prvS) {
       case 'To Do':
         setPrvStatus('To Do');
         open = !open;
@@ -92,7 +92,7 @@ const WoStatusUpdateModal2 = ({
     setInProgressStatus(inProgress);
     setHoldStatus(hold);
     setCompletedStatus(completed);
-  }, [params?.jobStatus]);
+  }, [prvS]);
 
   NetInfo.fetch().then(state => {
     setinternetConnection(!state.isConnected);
@@ -133,6 +133,7 @@ const WoStatusUpdateModal2 = ({
     if (action) {
       if (newstatus === 'Completed') {
         handleModal(!modalVisible);
+        handleCloseModal();
         EventRegister.emit(
           'EventListener for work order status change',
           newstatus,
@@ -167,14 +168,16 @@ const WoStatusUpdateModal2 = ({
       try {
         const flag = await getUserFromStorageAsync('GOBACKHOME');
         const status = await getUserFromStorageAsync('PrevS');
-        setPrvS(status ? status : prvS);
-        setStatusChangeAlertVisible(flag ? flag : statusChangeAlertVisible);
+        setPrvS(status ? status : params?.jobStatus);
+        if (status === 'Completed') {
+          setStatusChangeAlertVisible(flag ? flag : statusChangeAlertVisible);
+        }
       } catch (error) {}
     })();
-  }, [prvS, statusChangeAlertVisible]);
+  }, [params?.jobStatus, prvS, statusChangeAlertVisible]);
 
   const handleCloseModal = () => {
-    handleStatusChange(params?.jobStatus);
+    handleStatusChange(prvS);
     handleModal();
   };
 
@@ -227,7 +230,7 @@ const WoStatusUpdateModal2 = ({
                         color={Colors.black}
                         style={styles.iconStyle}
                       />
-                      <Text>To Do</Text>
+                      <Text style={styles.textStyle(fontSize)}>To Do</Text>
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity
@@ -240,7 +243,9 @@ const WoStatusUpdateModal2 = ({
                         color={Colors.black}
                         style={styles.iconStyle}
                       />
-                      <Text>In Progress</Text>
+                      <Text style={styles.textStyle(fontSize)}>
+                        In Progress
+                      </Text>
                     </View>
                   </TouchableOpacity>
 
@@ -254,7 +259,7 @@ const WoStatusUpdateModal2 = ({
                         color={Colors.black}
                         style={styles.iconStyle}
                       />
-                      <Text>Hold</Text>
+                      <Text style={styles.textStyle(fontSize)}>Hold</Text>
                     </View>
                   </TouchableOpacity>
                   <TouchableOpacity
@@ -267,7 +272,7 @@ const WoStatusUpdateModal2 = ({
                         color={Colors.black}
                         style={styles.iconStyle}
                       />
-                      <Text>Completed</Text>
+                      <Text style={styles.textStyle(fontSize)}>Completed</Text>
                     </View>
                   </TouchableOpacity>
                 </View>
@@ -278,8 +283,25 @@ const WoStatusUpdateModal2 = ({
                       <View>
                         <View style={styles.cancelView}>
                           <View style={styles.rowStyle}>
-                            <Text style={styles.cancelTxt}>Cancel</Text>
-                            <Icon
+                            <Text style={styles.cancelTxt(fontSize)}>
+                              Cancel
+                            </Text>
+                            <View
+                              style={{
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                              }}>
+                              <Icon
+                                name={IconNames.CLOSE}
+                                size={increaseIconSize(
+                                  IconSizes.SEMISMALL,
+                                  iconSize,
+                                )}
+                                style={styles.closebtn}
+                                // color={Colors.gray4}
+                              />
+                            </View>
+                            {/* <Icon
                               name={IconNames.CLOSE}
                               size={increaseIconSize(
                                 IconSizes.LITTLESMALL,
@@ -287,7 +309,7 @@ const WoStatusUpdateModal2 = ({
                               )}
                               style={styles.closebtn}
                               // color={Colors.gray4}
-                            />
+                            /> */}
                           </View>
                         </View>
                       </View>
@@ -296,12 +318,23 @@ const WoStatusUpdateModal2 = ({
                       onPress={() => handleStatusChange(prvStatus, true)}>
                       <View style={styles.changestatussubview}>
                         <View style={styles.rowStyle}>
-                          <Text style={styles.changeStatusText}>
+                          <Text style={styles.changeStatusText(fontSize)}>
                             Change Status
                           </Text>
                           <Image
                             source={require('../../../assets/Images/update.png')}
-                            style={ToggleSwitchStyles.statusChange(iconSize)}
+                            style={{
+                              height: increaseIconSize(
+                                IconSizes.SMALL,
+                                iconSize,
+                              ),
+                              width: increaseIconSize(
+                                IconSizes.SMALL,
+                                iconSize,
+                              ),
+                              marginTop: 2,
+                              marginLeft: 4,
+                            }}
                           />
                         </View>
                       </View>
@@ -334,6 +367,7 @@ export default WoStatusUpdateModal2;
 const styles = StyleSheet.create({
   statusView: {
     marginLeft: 40,
+    marginTop: 5,
     // marginTop: 5,
     // alignItems: 'center',
     // justifyContent: 'center',
@@ -375,7 +409,7 @@ const styles = StyleSheet.create({
   cancelView: {
     backgroundColor: Colors.bgColor,
     height: 40,
-    width: 80,
+    width: 90,
     borderRadius: 5,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
@@ -385,25 +419,34 @@ const styles = StyleSheet.create({
 
   settingstxtView: {
     // padding: 8,
-    flex: 1,
+    // flex: 1,
     marginTop: 5,
     paddingHorizontal: 10,
   },
-  cancelTxt: {fontWeight: 'bold', fontSize: 14, color: 'black'},
+  cancelTxt: fontSize => ({
+    fontWeight: 'bold',
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    color: Colors.grey35,
+  }),
   statusupdatemodalView: {
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
-    height: 200,
-    width: 260,
+    height: 'auto',
+    width: 280,
     borderRadius: 3,
   },
   closebtn: {
     borderRadius: 5,
-    marginLeft: 8,
-    marginTop: 2,
+    paddingHorizontal: 3,
+    // marginLeft: 8,
+    marginTop: 3,
   },
 
-  changeStatusText: {fontWeight: 'bold', fontSize: 14, color: 'black'},
+  changeStatusText: fontSize => ({
+    fontWeight: 'bold',
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    color: Colors.grey35,
+  }),
   centeredView: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -437,7 +480,7 @@ const styles = StyleSheet.create({
     height: 20,
   },
   filterIconView: {
-    flex: 1,
+    // flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: 'space-between',
   },
@@ -450,11 +493,15 @@ const styles = StyleSheet.create({
   changestatussubview: {
     backgroundColor: Colors.bgColor,
     height: 40,
-    width: 145,
+    width: 153,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    borderRadius: 5,
+    borderRadius: 8,
     borderWidth: 1,
     borderColor: Colors.black,
   },
+  textStyle: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontFamily: FontsFamily.SOFIAPRO,
+  }),
 });

@@ -3,6 +3,7 @@ export let FontsValues = {
   VERYSMALL: 10,
   MINISMALL: 11,
   SEMISMALL: 12,
+  MEDIUMSMALL: 12.9,
   FONTSIZE13: 13,
   SMALL: 14,
   SMALLSEMI: 15,

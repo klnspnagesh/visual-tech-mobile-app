@@ -63,7 +63,7 @@ export const findLocalMaxNoteIdPlusOne = () => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT MAX(id) AS maxId FROM note',
+        'SELECT MAX(note_id) AS maxId FROM note',
         [],
         (_tx, result) => {
           const maxNoteId = result.rows.item(0).maxId;

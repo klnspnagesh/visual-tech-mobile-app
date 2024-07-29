@@ -6,6 +6,7 @@ import {
   Image,
   StyleSheet,
   Vibration,
+  Alert,
 } from 'react-native';
 
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -125,6 +126,8 @@ const NotesItem = ({
           onPressOut={handlePressOut}
           onPress={() => {
             const {date_created, ...newItem} = item;
+            // Alert.alert(item);
+
             SubNavigation({
               to: ADDEDITNOTE,
               params: {
@@ -148,8 +151,8 @@ const NotesItem = ({
                 <Image
                   source={
                     notesViewExpanded
-                      ? require('../../assets/Images/ChatUser.png')
-                      : require('../../assets/Images/ChatUser.png')
+                      ? require('../../assets/Images/UserCircle.png')
+                      : require('../../assets/Images/UserCircle.png')
                   }
                   // size={10}
                   style={styles.chatUserImage(iconSize)}
@@ -175,13 +178,14 @@ const NotesItem = ({
               <View style={WoDetailsStyles.oneView}>
                 <View style={WoDetailsStyles.itemDateView}>
                   <Text style={WoDetailsStyles.reqDatesTxt(fontSize)}>
-                    {moment(item?.date_created).format(YEARMONTHDATE.MMDDYYYY)}-
-                    {moment(item?.date_created).format(YEARMONTHDATE.HHMMA)}
+                    {moment(item?.created_date).format(YEARMONTHDATE.MMDDYYYY)}-
+                    {moment(item?.created_date).format(YEARMONTHDATE.HHMMA)}
                   </Text>
                 </View>
 
                 {showDeleteIcon && (
-                  <TouchableOpacity onPress={() => handleDeletenote(item.id)}>
+                  <TouchableOpacity
+                    onPress={() => handleDeletenote(item.note_id)}>
                     <Icon
                       name={IconNames.TRASH}
                       size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}

@@ -1,5 +1,5 @@
 import React from 'react';
-import {BackHandler, View} from 'react-native';
+import {Alert, BackHandler, View} from 'react-native';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
 import CreateEQHeader from './CreateEQHeader';
 import EquipementUI from './EquipementUI';
@@ -16,6 +16,7 @@ import {
 import EquipmentCannotBeSavedModal from './modals/EquipmentCannotBeSavedModal';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
+import {SubNavigation} from '../../navigation/SubNavigation';
 
 const CreateEquipment = ({route, navigation}) => {
   const [equipObj, setEquipObj] = React.useState({});
@@ -67,9 +68,10 @@ const CreateEquipment = ({route, navigation}) => {
 
   const handleSaveFun = async () => {
     setSpinnerSave(true);
-    const user = await getUserFromStorageAsync(Strings.EMPID);
+    const user = await getUserFromStorageAsync(Strings.TECH_ID);
     const {sono, work_order_workflow_id} = route?.params;
     let inpObj = {...equipObj};
+
     if (route?.params?.type === 'Add') {
       inpObj = {...equipObj, equipment_id: 0};
     } else {
@@ -90,12 +92,64 @@ const CreateEquipment = ({route, navigation}) => {
         );
 
         if (resOfAddEquip.success) {
-          route?.params?.screenName !== 'workflows' &&
-            route?.params?.refreshnewEquipment(resOfAddEquip);
-          navigation.goBack({resOfAddEquip});
+          // route?.params?.screenName !== 'workflows' &&
+          //   route?.params?.refreshnewEquipment(resOfAddEquip);
+          // navigation.goBack({resOfAddEquip});
+          const item = resOfAddEquip?.data;
+
+          SubNavigation({
+            to: Strings.TOP_EQUIP_TABS_NAVIGATION,
+            screen: Strings.EQUIPMENT_INFO,
+            navigation: navigation,
+            params: {
+              equipmentName: item?.equipment_type,
+              equipmentId: item?.equipment_id,
+              id: item?.id,
+              route: route,
+              equipObj: item,
+              editable: false,
+              sono: route?.params?.sono,
+              pageName: route?.params?.pageName,
+              interfacenumber: route?.params?.interfacenumber,
+              customerDesc: route?.params?.customerDesc,
+              // mBoardProps,
+              jobStatus: route?.params?.jobStatus
+                ? route?.params?.jobStatus
+                : route?.params?.status,
+              custName: route?.params?.custName
+                ? route?.params?.custName
+                : route.params.customerName,
+            },
+          });
+          // navigation.navigate(Strings.TOP_EQUIP_TABS_NAVIGATION, {
+          //   screen: Strings.EQUIPMENT_INFO,
+          //   params: {
+          //     equipmentName: item?.equipment_type,
+          //     equipmentId: item?.equipment_id,
+          //     id: item?.id,
+          //     route: route,
+          //     equipObj: item,
+          //     editable: false,
+          //     sono: route?.params?.sono,
+          //     pageName: route?.params?.pageName,
+          //     interfacenumber: route?.params?.interfacenumber,
+          //     customerDesc: route?.params?.customerDesc,
+          //     // mBoardProps,
+          //     status: route?.params?.jobStatus
+          //       ? route?.params?.jobStatus
+          //       : route?.params?.status,
+          //     custName: route?.params?.custName
+          //       ? route?.params?.custName
+          //       : route.params.customerName,
+          //   },
+          // });
+          setSpinnerSave(false);
+        } else {
+          Alert.alert(resOfAddEquip.reason);
           setSpinnerSave(false);
         }
       } else {
+        // Alert.alert(resOfAddEquip.reason);
         setSpinnerSave(false);
       }
     },
@@ -129,9 +183,9 @@ const CreateEquipment = ({route, navigation}) => {
           route?.params?.type === 'Add'
             ? ADD_EQUIPMENT
             : getEquipType(route?.params?.equipObj?.equipment_type)
-                ?.equipment_description
+                ?.equipment_type_name
             ? getEquipType(route?.params?.equipObj?.equipment_type)
-                ?.equipment_description
+                ?.equipment_type_name
             : ''
         }
         route={route?.params}

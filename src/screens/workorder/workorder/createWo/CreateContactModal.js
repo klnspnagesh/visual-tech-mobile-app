@@ -27,7 +27,10 @@ import CreateWoUiStyles from './CreateWoUiStyles';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import CustomButton from '../../../../components/atoms/CustomButton';
 import Strings from '../../../../utils/Strings';
-import {CustomerContactAsyn} from '../../../../services/CustomerService';
+import {
+  CustomerContactAsyn,
+  getContactId,
+} from '../../../../services/CustomerService';
 import {WorkOrderUseContext} from './CreateWorkOrderContext/WorkOrderContext';
 import ImagePicker from 'react-native-image-crop-picker';
 import InternetConnectionCheck from '../../../../components/molecules/InternetConnectionCheck';
@@ -296,36 +299,41 @@ const CreateContactModal = ({
       const network = await InternetConnectionCheck();
       let responseData = {};
       let Type;
+      if (custdata.contact_id === 0) {
+        Type = 'Add';
+      } else {
+        Type = 'Edit';
+      }
       if (network) {
         responseData = await CustomerContactAsyn(custdata);
 
-        if (custdata.contact_id === 0) {
-          Type = 'Add';
-        } else {
-          Type = 'Edit';
-        }
         custdata.contact_id = responseData?.data?.contact_id;
 
+        const resContactSave = await DbContactSave(
+          custdata,
+          responseData?.data?.contact_id, //needmax contact id +1
+          Type,
+        );
         // setcustContacts(responseData?.data);
         // if (responseData.success) {
-      }
+      } else {
+        const getmaxContactId = await getContactId();
 
-      const resContactSave = await DbContactSave(
-        custdata,
-        responseData?.data?.contact_id,
-        Type,
-      );
+        custdata.contact_id = getmaxContactId?.data;
+
+        const resContactSave = await DbContactSave(
+          custdata,
+          custdata.contact_id, //needmax contact id +1
+          Type,
+        );
+      }
 
       setNewContact(custdata);
       // // }
-
-      // if (resContactSave) {
-      //   if (resContactSave.rowsAffected > 0) {
-      //     // Alert.alert('called');
-      //     setRowEffected(true);
-      //   }
-      // }
-
+      setFirstName('');
+      setLastName('');
+      setPhNum('');
+      setEmail('');
       closeModalAndNavigateBack();
       // handleReset();
     }

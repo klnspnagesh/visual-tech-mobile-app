@@ -87,10 +87,16 @@ const CommunicationTypeModal = ({Visible, closeModal, handleCommType}) => {
           <TouchableWithoutFeedback>
             <View style={CommunicationTypeModalStyle.modalView(orientation)}>
               <View style={CommunicationTypeModalStyle.modalParent}>
-                {renderStatusView(ComType.COM_TYPE)}
-                {renderStatusView(ComType.CHATS)}
-                {renderStatusView(ComType.CALLS)}
-                {renderStatusView(ComType.EMAIL)}
+                <View>{renderStatusView(ComType.COM_TYPE)}</View>
+                <View style={{marginTop: '30%'}}>
+                  {renderStatusView(ComType.CHATS)}
+                </View>
+                <View style={{marginTop: '30%'}}>
+                  {renderStatusView(ComType.CALLS)}
+                </View>
+                <View style={{marginTop: '30%'}}>
+                  {renderStatusView(ComType.EMAIL)}
+                </View>
               </View>
             </View>
           </TouchableWithoutFeedback>

@@ -72,8 +72,7 @@ function fetchDetailsPageNotes(workorder) {
     db.transaction(
       tx => {
         tx.executeSql(
-          // 'SELECT * FROM note WHERE reference_type=? AND reference_id=?',
-          'SELECT * FROM note WHERE work_order_id=?',
+          'SELECT * FROM note WHERE  reference_id=?',
           [workorder],
           (_, res) => {
             const detailsPageNotes = [];
@@ -131,7 +130,7 @@ function fetchTechnicians(techId) {
     db.transaction(
       tx => {
         tx.executeSql(
-          'SELECT * FROM user WHERE user_id=?',
+          'SELECT * FROM technician WHERE id=?',
           [techId],
           async (_, res) => {
             const techs = [];
@@ -337,7 +336,9 @@ async function fetchWoListBasedOnTech(techcode, userId) {
     const results = await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM work_order WHERE technician_id =? ORDER BY work_order_id DESC',
+          //remove techId it will work
+          'SELECT * FROM work_order WHERE technician_code =? ORDER BY work_order_id DESC',
+          // 'SELECT * FROM work_order',
           [techcode],
           (techtx, woresults) => {
             const wolist = [];
@@ -548,6 +549,7 @@ export async function fetchWoList(techcode, userId) {
           wo.work_order_id,
           wo.customer_id,
         );
+
         await selectAllEquipmentTypes();
         await selectAllManufactureTypes();
         workorders.push(workorder);
@@ -616,14 +618,16 @@ const customerContactDetail = contactId => {
 export async function fetchDetails(techcode, workorder, customer) {
   try {
     const woDetails = await fetchWorkOrders(workorder);
+
     const customers = await fetchCustomerDetails(customer);
+
     const tags = await fetchTagDetails(workorder);
     let equipments = [];
     equipments = await fetchEquipmentDetails(workorder);
 
     let wotechnician = []; // Declare using let instead of const
     if (woDetails.length > 0) {
-      wotechnician = await fetchTechnicians(woDetails[0].technician_id);
+      wotechnician = await fetchTechnicians(woDetails[0].technician_code);
     }
     const notesres = await fetchDetailsPageNotes(workorder);
     const woWorkflowResponse = await fetchWorkOrderWorkflowDetails(workorder);
@@ -632,10 +636,8 @@ export async function fetchDetails(techcode, workorder, customer) {
     //need to get from select
     // const additionalFields = await getadditionalFields(workorder);
     const resAddFields = await getWoAdditionalFieldsAync(workorder);
-
     // const res = await getWoAdditionalFieldsAync();
     const resAdditional = await getadditionalFields(workorder, resAddFields);
-
     let equipments_no = equipments.length || 0;
     let library_no = attachmentsResponse.length || 0;
     let workoflow_no = woWorkflowResponse.length || 0;
@@ -742,7 +744,7 @@ export async function fetchDetails(techcode, workorder, customer) {
       //   value: it.value,
       // })),
     }));
-    console.log(serviceOrder[0], 'workorders');
+
     return serviceOrder[0];
   } catch (error) {
     console.error('Error in fetchDetails:', error);

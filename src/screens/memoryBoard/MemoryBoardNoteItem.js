@@ -1,5 +1,5 @@
 import React from 'react';
-import {View, Text, Image, TouchableOpacity} from 'react-native';
+import {View, Text, Image, TouchableOpacity, Alert} from 'react-native';
 import {
   FontsFamily,
   FontsValues,
@@ -13,12 +13,52 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import Strings from '../../utils/Strings';
 import {useNavigation} from '@react-navigation/native';
 import {useFontSize} from '../../components/FontSizeContext';
+import db from '../../sqlDatabase/SqliteMainDb';
 
 const MemoryBoardNoteItem = ({item, removeItem}) => {
   const {fontSize, iconSize} = useFontSize();
   const navigation = useNavigation();
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [selectedItem, setSelectedItem] = React.useState(null);
+  const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
+
+  // const getMemoryBoardEqptPreview = async () => {
+  //   if (item?.type === 'EQUIPMENT') {
+  //     db.transaction(tx => {
+  //       tx.executeSql(
+  //         `SELECT rv.*, eq.*
+  //        FROM recent_view rv
+  //        INNER JOIN equipment eq ON rv.reference_id = eq.equipment_id
+  //        WHERE rv.reference_type = ?`,
+  //         [30], // Assuming reference_type 20 is used to filter recent_view
+  //         async (_, results) => {
+  //           if (results.rows.length > 0) {
+  //             let memoryNoteDataPreview = [];
+  //             for (let i = 0; i < results.rows.length; i++) {
+  //               memoryNoteDataPreview.push(results.rows.item(i));
+  //             }
+  //             let mNote = memoryNoteDataPreview[0];
+  //             setMemoryBoardPreview(!MemoryBoardPreview);
+  //             setSelectedItem(mNote);
+  //             // setmemoryBoardNote(mNote);
+  //           } else {
+  //             // Handle case when there are no results
+  //           }
+  //         },
+  //         (_, error) => {
+  //           // Handle SQL error
+  //         },
+  //       );
+  //     });
+  //   } else {
+  //     setSelectedItem(item);
+  //   }
+  // };
+
+  // React.useEffect(() => {
+  //   getMemoryBoardEqptPreview();
+  // }, [getMemoryBoardEqptPreview]);
+
   const renderNoteType = () => {
     if (item.type === 'WORKORDER') {
       return (
@@ -47,8 +87,8 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
               }}>
               <Image
                 style={{
-                  height: increaseIconSize(IconSizes.SMALL, iconSize),
-                  width: increaseIconSize(IconSizes.SMALL, iconSize),
+                  height: increaseIconSize(IconSizes.LARGE, iconSize),
+                  width: increaseIconSize(IconSizes.LARGE, iconSize),
                 }}
                 source={
                   reference_type.find(it => it?.id === item?.reference_type)
@@ -57,7 +97,7 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
               />
               <Text
                 style={{
-                  fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+                  fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
                   fontFamily: FontsFamily.SOFIAPROBOLD,
                   color: 'black',
                   paddingHorizontal: 5,
@@ -96,64 +136,73 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
       );
     } else if (item?.type === 'EQUIPMENT') {
       return (
-        <View>
-          <View
-            style={{paddingHorizontal: 7, flexDirection: 'row', marginTop: 5}}>
-            <Image
-              // style={{height: 2, width: 20}}
-              source={
-                reference_type.find(it => it?.id === item?.reference_type)
-                  ?.imageUrl
-              }
-            />
-
-            <Text
-              numberOfLines={1}
-              style={{
-                fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
-                fontFamily: FontsFamily.SOFIAPROBOLD,
-                color: 'black',
-                paddingHorizontal: 5,
-                // marginTop: 2,
-                width: '90%',
-              }}>
-              {item?.equipment_name}
-            </Text>
-          </View>
+        <TouchableOpacity
+          onPress={() => {
+            setMemoryBoardPreview(!MemoryBoardPreview);
+            setSelectedItem(item);
+          }}>
           <View>
             <View
               style={{
+                paddingHorizontal: 7,
                 flexDirection: 'row',
-                paddingHorizontal: 5,
-                justifyContent: 'space-between',
+                marginTop: 5,
               }}>
-              <View style={{flexDirection: 'row'}}>
-                <Text
-                  style={{
-                    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                    color: 'black',
-                    marginLeft: 3,
-                  }}>
-                  Model #:
-                </Text>
-                <Text numberOfLines={1} style={{marginLeft: 5}}>
-                  {item.model_number}
-                </Text>
-              </View>
+              <Image
+                // style={{height: 2, width: 20}}
+                source={
+                  reference_type.find(it => it?.id === item?.reference_type)
+                    ?.imageUrl
+                }
+              />
 
-              <View style={{flexDirection: 'row'}}>
-                <Text
-                  style={{
-                    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                    color: 'black',
-                  }}>
-                  serial #:
-                </Text>
-                <Text numberOfLines={1} style={{marginLeft: 5, width: 90}}>
-                  {item.serial_number}
-                </Text>
-              </View>
-              {/* <View
+              <Text
+                numberOfLines={1}
+                style={{
+                  fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+                  fontFamily: FontsFamily.SOFIAPROBOLD,
+                  color: 'black',
+                  paddingHorizontal: 5,
+                  // marginTop: 2,
+                  width: '90%',
+                }}>
+                {item?.equipment_name}
+              </Text>
+            </View>
+            <View>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  paddingHorizontal: 5,
+                  justifyContent: 'space-between',
+                }}>
+                <View style={{flexDirection: 'row'}}>
+                  <Text
+                    style={{
+                      fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                      color: 'black',
+                      marginLeft: 3,
+                    }}>
+                    Model #:
+                  </Text>
+                  <Text numberOfLines={1} style={{marginLeft: 5}}>
+                    {item.model_number}
+                  </Text>
+                </View>
+
+                <View style={{flexDirection: 'row'}}>
+                  <Text
+                    style={{
+                      fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                      color: 'black',
+                    }}>
+                    serial #:
+                  </Text>
+                  <Text numberOfLines={1} style={{marginLeft: 5, width: 90}}>
+                    {item.serial_number}
+                  </Text>
+                </View>
+                {/* <View
               style={{
                 flex: 1,
                 flexDirection: 'row',
@@ -170,22 +219,23 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
                 {item.address}
               </Text>
             </View> */}
+              </View>
             </View>
-          </View>
 
-          <View>
-            <View style={{flexDirection: 'row', paddingHorizontal: 9}}>
-              <Text
-                style={{
-                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                  color: 'black',
-                }}>
-                Note:
-              </Text>
-              <Text style={{marginLeft: 5, width: '90%'}}>{item.note}</Text>
+            <View>
+              <View style={{flexDirection: 'row', paddingHorizontal: 9}}>
+                <Text
+                  style={{
+                    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                    color: 'black',
+                  }}>
+                  Note:
+                </Text>
+                <Text style={{marginLeft: 5, width: '90%'}}>{item.note}</Text>
+              </View>
             </View>
           </View>
-        </View>
+        </TouchableOpacity>
       );
     } else if (item?.type === 'WORKFLOW') {
       return (
@@ -378,6 +428,8 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
           navigation={navigation}
           preview={selectedItem}
           removeItem={removeItem}
+          // setIsInMemoryBoardState={() => setMemoryBoardPreview(false)}
+          setIsInMemoryBoardState={() => setIsInMemoryBoard(false)}
           // mBoardProps={{
           //   sono: item.id,
           //   custNo: item?.Customer?.id,

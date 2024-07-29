@@ -42,6 +42,17 @@ const RequiredStepsExistModal = ({...props}) => {
     setinternetConnection(!state.isConnected);
   });
 
+  // function areAllCompeted(workflow) {
+  //   if (softRefersh) {
+  //     return (
+  //       workflow.Workflows_steps.filter(step => step?.step_complete === 1)
+  //         .length === workflow.Workflows_steps.length
+  //     );
+  //   } else {
+  //     return false;
+  //   }
+  // }
+
   return (
     <View>
       <Modal
@@ -146,6 +157,7 @@ const RequiredStepsExistModal = ({...props}) => {
                                 await workflowUpDateStep(
                                   props?.getIsReqWWID,
                                   0,
+                                  1,
                                 );
                               } catch (error) {}
                             }

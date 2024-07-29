@@ -75,6 +75,7 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import AddMemoryBoardNote from '../memoryBoard/AddMemoryBoardNote';
 import TagModal from '../workorderdetails/TagModal';
 import {WorkOrderUseContext} from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import {findByRecordeRcentViewExists} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 // const USER_ICON = require('../../assets/Images/filledEqpt.png');
 const MBOARD_ICON = require('../../assets/Images/MBoardimg.png');
 
@@ -99,6 +100,7 @@ const WorkFlow = ({
   const [workflows, setworkflows] = React.useState([]);
   const [wWflows, setWWflowsMain] = React.useState([]);
   const [expandedLabel, setExpandedLabel] = React.useState([]);
+  const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
 
   const [loading, setLoading] = React.useState(true);
   const [equipmentId, setEquipmentId] = React.useState('');
@@ -156,6 +158,7 @@ const WorkFlow = ({
   const [wfId, setWfId] = useState(null);
   const [isAllStepsComplited, setisAllStepsComplited] = React.useState(false);
   const {workFlowModal, handleWorkFlowModalClose} = WorkOrderUseContext();
+  const [memoryBoardObject, SetmemoryBoardObject] = React.useState({});
   NetInfo.fetch().then(state => {
     setinternetConnection(!state.isConnected);
   });
@@ -249,18 +252,18 @@ const WorkFlow = ({
     }));
   };
 
-  // React.useEffect(() => {
-  //   async function fetchData() {
-  //     try {
-  //       const LocalExpandedLabel = await getUserFromStorageAsync(
-  //         EquipmentWorkFlows_Values.ExpandedLabel,
-  //       );
-  //       setExpandedLabel(LocalExpandedLabel || []); // Set to an empty array if LocalExpandedLabel is undefined or null
-  //     } catch (error) {}
-  //   }
+  React.useEffect(() => {
+    async function fetchData() {
+      try {
+        const LocalExpandedLabel = await getUserFromStorageAsync(
+          EquipmentWorkFlows_Values.ExpandedLabel,
+        );
+        setExpandedLabel(LocalExpandedLabel || []); // Set to an empty array if LocalExpandedLabel is undefined or null
+      } catch (error) {}
+    }
 
-  //   fetchData();
-  // }, []);
+    fetchData();
+  }, []);
 
   const toggleIconExpand = async item => {
     let data = [...expandedLabel];
@@ -361,6 +364,20 @@ const WorkFlow = ({
       // route?.params?.isRefresh ? getWoResponse() : getWoResponse();
     }, [getWoResponse, softRefersh]),
   );
+
+  React.useEffect(() => {
+    const checkMemoryBoard = async () => {
+      const flag = await findByRecordeRcentViewExists(
+        10,
+        wfId,
+        40,
+        route?.params?.sono,
+      );
+
+      setIsInMemoryBoard(flag);
+    };
+    checkMemoryBoard();
+  }, []);
 
   function chunkArray(arr, size) {
     const chunkedArr = [];
@@ -665,7 +682,7 @@ const WorkFlow = ({
       } else {
         updateAllStepCompleteAsOne(workflow.work_order_workflow_id);
         try {
-          await workflowUpDateStep(workflow.work_order_workflow_id, 0);
+          await workflowUpDateStep(workflow.work_order_workflow_id, 0, 1);
         } catch (error) {}
       }
 
@@ -697,6 +714,10 @@ const WorkFlow = ({
   const savePushInMemoryBoard = workflowIdToUpdate => {
     const updatedWorkflows = workflows.map(workflow => {
       if (workflow.work_order_workflow_id === workflowIdToUpdate) {
+        SetmemoryBoardObject({
+          ...workflow,
+          isInMemoryBoard: true,
+        });
         return {
           ...workflow,
           isInMemoryBoard: true,
@@ -705,6 +726,7 @@ const WorkFlow = ({
         return workflow;
       }
     });
+
     setworkflows(updatedWorkflows);
   };
 
@@ -743,6 +765,9 @@ const WorkFlow = ({
         jobStatus: route?.params?.jobStatus,
         custNo: route?.params?.custNo,
         customerName: route?.params?.customerName,
+        pageName: 'workflows',
+        interfacenumber: route.params.interfacenumber,
+        customerDesc: route.params.customerDesc,
         work_order_workflow_id: 0,
         workorder_step_id: 0,
         equipObj: item[0],
@@ -770,7 +795,7 @@ const WorkFlow = ({
                   <TouchableOpacity onPress={() => toggleIconExpand(it)}>
                     <View style={WorkFlowStyles.wfnameStyle}>
                       <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
-                        <View style={styles.checkbox}>
+                        <View>
                           <TouchableOpacity
                             onPress={() => {
                               setRequiredStepExistModalVisible(true);
@@ -779,11 +804,7 @@ const WorkFlow = ({
                               setIsAllRequiredStepsAreDone(
                                 areAllRequiredStepsCompleted(it),
                               );
-                              // console.log(
-                              //   'setIsAllRequiredStepsAreDonesetIsAllRequiredStepsAreDone count',
-                              //   areAllRequiredStepsCompleted(it),
-                              //   it,
-                              // );
+
                               setIsAllNonRequiredStepsAreDone(
                                 areAllNonRequiredStepsCompleted(it),
                               );
@@ -862,6 +883,10 @@ const WorkFlow = ({
                                     work_order_workflow_id:
                                       it?.work_order_workflow_id,
                                     workorder_step_id: 0,
+                                    pageName: 'workflows',
+                                    interfacenumber:
+                                      route.params.interfacenumber,
+                                    customerDesc: route.params.customerDesc,
                                     // type: 'Add',
                                     // screenName: 'workflows',
                                     // refreshnewEquipment: refreshnewEquipment,
@@ -877,10 +902,12 @@ const WorkFlow = ({
                         </View>
 
                         {it?.isInMemoryBoard ? (
-                          <Image
-                            source={require('../../assets/Images/MBoardBlue.png')}
-                            style={WorkFlowStyles.usericon(iconSize)}
-                          />
+                          <TouchableOpacity>
+                            <Image
+                              source={require('../../assets/Images/MBoardBlue.png')}
+                              style={WorkFlowStyles.usericon(iconSize)}
+                            />
+                          </TouchableOpacity>
                         ) : (
                           <TouchableOpacity
                             onPress={() => {
@@ -921,7 +948,7 @@ const WorkFlow = ({
                           : Status.AUTO
                       }
                       style={WorkFlowStyles.addTagView}>
-                      <View style={WorkFlowStyles.addTagsecondView}>
+                      <View>
                         <TouchableOpacity
                           onPress={() => {
                             setColorModalVisible(true);
@@ -931,7 +958,7 @@ const WorkFlow = ({
                           }}>
                           <View style={WorkFlowStyles.descTag}>
                             <Text style={WorkFlowStyles.descTagTxt(fontSize)}>
-                              {Strings.TAGS}
+                              {Strings.TAGSWorkflows}
                             </Text>
                             <Image
                               source={require('../../assets/Images/addround.png')}
@@ -1244,7 +1271,8 @@ const WorkFlow = ({
               handleModal={AddMemoryBoardModalVisible}
               navigation={navigation}
               mBoardProps={{
-                sono: wfId,
+                sono: route.params.sono,
+                workflowId: wfId,
                 custNo: route?.params?.custNo,
                 customerName: route?.params?.customerName,
                 customerDesc: route?.params?.woObject?.description,
@@ -1285,5 +1313,5 @@ const styles = StyleSheet.create({
   }),
   addequipmentimg: {paddingRight: 10},
   addquipment: {marginTop: 2, flexDirection: 'row'},
-  checkbox: {marginBottom: 4},
+  checkbox: {backgroundColor: 'red'},
 });

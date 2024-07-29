@@ -12,13 +12,16 @@ import db from '../sqlDatabase/SqliteMainDb';
 import RNFetchBlob from 'rn-fetch-blob';
 import NetInfo from '@react-native-community/netinfo';
 import {updateCustomerInLocal} from '../sqlDatabase/LocalDbComponents/DbCustomer';
+import Strings from '../utils/Strings';
 
 export const getCustomersAsync = async () => {
+  const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * FROM customer',
-        [],
+        'SELECT * FROM customer where sponsor_id=?',
+        [sponsor_id],
         (_, {rows}) => {
           const customersArray = [];
           for (let i = 0; i < rows.length; i++) {
@@ -64,7 +67,7 @@ export const CustomerContactAsyn = async data => {
       Accept: 'application/json',
       Authorization: `Bearer ${token}`,
     };
-    const url = 'https://dev-api.9packsoftware.com/customer/contact/add';
+    const url = DEV_NINEPACK_URL + '/customer/contact/add';
     const response = await fetch(url, {
       method: 'POST',
       headers: headers,
@@ -157,4 +160,36 @@ export const customerEditFunAsync = async (customerData, addtionalFields) => {
     );
     return {success: true, data: updateCustomerInLDB};
   } catch (error) {}
+};
+
+export const getContactId = async () => {
+  try {
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+    if (!isConnected) {
+      return new Promise((resolve, reject) => {
+        let maxContactId = 0;
+
+        // Fetch max contact_id from SQLite database
+        db.transaction(tx => {
+          tx.executeSql(
+            'SELECT MAX(contact_id) AS maxId FROM contact',
+            [],
+            (_tx, result) => {
+              maxContactId = result.rows.item(0).maxId || 0;
+              const newContactId = maxContactId + 1;
+
+              resolve({data: newContactId});
+            },
+            error => {
+              reject(error); // Reject if there's an error in the SQL execution
+            },
+          );
+        });
+      });
+    } else {
+      throw new Error('No network connection');
+    }
+  } catch (error) {
+    throw error;
+  }
 };

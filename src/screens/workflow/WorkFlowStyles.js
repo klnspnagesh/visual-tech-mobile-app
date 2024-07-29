@@ -25,7 +25,7 @@ export const WorkFlowStyles = StyleSheet.create({
     height: 28,
     borderColor: Colors.bgColor,
     borderWidth: 1,
-    width: flag ? (WINDOWWIDTH * 60) / 100 : (WINDOWWIDTH * 40) / 100,
+    width: flag ? (WINDOWWIDTH * 60) / 100 : (WINDOWWIDTH * 38) / 100,
     borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 0,
@@ -126,18 +126,23 @@ export const WorkFlowStyles = StyleSheet.create({
     borderRadius: 20,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: 'center',
+    // alignSelf: 'center',
   },
   descTagTxt: fontSize => ({
     color: Colors.white,
     fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
-    marginTop: 4,
-    marginLeft: 3,
+    // justifyContent: 'center',
+    // alignItems: 'center',
   }),
   tagImg: iconSize => ({
     height: increaseIconSize(13, iconSize),
     width: increaseIconSize(13, iconSize),
-    marginTop: 4,
-    marginLeft: 4,
+    marginLeft: 3,
+    // justifyContent: 'flex-end',
+    // alignItems: 'center',
+    // marginTop: 4,
+    // marginLeft: 4,
   }),
   titlemainView: {
     marginTop: 10,
@@ -209,7 +214,7 @@ export const WorkFlowStyles = StyleSheet.create({
   },
   cmpltBtnSubView: {
     height: 35,
-    width: (WINDOWWIDTH * 50) / 100,
+    width: (WINDOWWIDTH * 53) / 100,
     backgroundColor: Colors.bgColor,
     borderRadius: 6,
     borderWidth: 1,
@@ -276,7 +281,7 @@ export const WorkFlowStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.3,
     paddingHorizontal: 10,
-    marginTop: 6,
+    marginTop: 8,
   }),
   workflowDateView: {
     fontSize: 14,
@@ -305,11 +310,11 @@ export const WorkFlowStyles = StyleSheet.create({
   customtxtinptView: {marginLeft: 2},
   customTextInput: {
     height: 30,
-    width: (WINDOWWIDTH * 21) / 100,
+    width: (WINDOWWIDTH * 16) / 100,
     borderWidth: 1,
     borderColor: Colors.bgColor,
     borderRadius: 8,
-    marginLeft: 1,
+    marginLeft: 3,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   customTextInputsec: {
@@ -319,6 +324,16 @@ export const WorkFlowStyles = StyleSheet.create({
     borderColor: Colors.bgColor,
     borderRadius: 8,
     marginLeft: 1,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+  },
+  customTextInputsecsound: {
+    height: 30,
+    paddingHorizontal: 5,
+    // width: (WINDOWWIDTH * 40) / 100,
+    borderWidth: 1,
+    borderColor: Colors.bgColor,
+    borderRadius: 8,
+    marginLeft: 5,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   customText: {
@@ -353,10 +368,11 @@ export const WorkFlowStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    height: 20,
-    width: 20,
+    height: 24,
+    width: 22,
     borderWidth: 1,
     marginTop: 8,
+    // marginVertical: 5,
   },
   stepcheckmarkView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -400,7 +416,7 @@ export const WorkFlowStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  addTagView: {flexDirection: FlexProps.DIRECTIONROW, marginRight: 10},
+  addTagView: {flexDirection: FlexProps.DIRECTIONROW, marginRight: 8},
   addTagsecondView: {marginRight: 5},
   delIconView: {marginTop: 9},
   tagsexpand: {paddingHorizontal: 13},
@@ -630,6 +646,8 @@ export const WorkFlowStyles = StyleSheet.create({
     backgroundColor: Colors.bgColor,
     borderRadius: 4,
     width:
-      orientation === Varaitions.LANDSCAPE ? 400 : SearchDimensions.WIDTHAUTO,
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWWIDTH * 70) / 100
+        : SearchDimensions.WIDTHAUTO,
   }),
 });
