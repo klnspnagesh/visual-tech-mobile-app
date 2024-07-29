@@ -11,6 +11,9 @@ import {EquipmentCannotBeSavedModalStyles} from './EquipmentCannotBeSavedModalSt
 import {IconNames, ModalPositions, IconSizes} from '../../../utils/Values';
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
+import { useFontSize } from '../../../components/FontSizeContext';
+import { HandleModeChange } from '../../../utils/OrientationChange';
+import { SubNavigation } from '../../../navigation/SubNavigation';
 
 const EquipmentCannotBeSavedModal = ({
   isVisible,

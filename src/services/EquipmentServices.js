@@ -51,10 +51,11 @@ export const addEquipmentFun = async (
       device_id: 12,
       action: 'post',
       uuid: updatedRest?.uuid_id,
+      reference_type: 0,
       data:updatedRest,
     };
 
- const requestUrl = `${DEV_NINEPACK_URL}/equipment/trans/add/${technician}/${workorder}/${workOrderWorkflowid}`;
+    const requestUrl = `${DEV_NINEPACK_URL}/equipment/trans/add/${technician}/${workorder}/${workOrderWorkflowid}`;
 
     await insertTransactionFun(
       'equipment',
