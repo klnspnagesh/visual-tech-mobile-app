@@ -147,7 +147,6 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
     }
   };
   return (
-    <SafeAreaView>
       <View>
         <View style={styles.threeViews}>
           <View style={styles.backButtonView}>
@@ -215,8 +214,7 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
           handleModal={libraryHeaderModalVisable}
           navigation={navigation}
         />
-      </View>
-      <SoStatusModal
+         <SoStatusModal
         props={() => setIsInSelection(false)}
         props3={isInSelection}
         status={route?.jobStatus}
@@ -224,7 +222,8 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
         sono={route?.sono}
         handleNewStatusPush={handleNewStatusPush}
       />
-    </SafeAreaView>
+      </View>
+     
   );
 };
 export default EquipDynamicHeader;

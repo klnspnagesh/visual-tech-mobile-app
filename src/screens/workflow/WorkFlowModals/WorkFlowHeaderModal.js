@@ -221,8 +221,7 @@ const WorkFlowHeaderModal = ({
             </TouchableWithoutFeedback>
           </View>
         </TouchableOpacity>
-      </Modal>
-      <WoStatusUpdateModal
+        <WoStatusUpdateModal
         modalVisible={workFlowStatusModalVisible}
         handleModal={() => setWorkFlowStatusModalVisible(false)}
         navigation={navigation}
@@ -238,6 +237,7 @@ const WorkFlowHeaderModal = ({
         navigation={navigation}
         route={route}
       /> */}
+      </Modal>     
     </View>
   );
 };

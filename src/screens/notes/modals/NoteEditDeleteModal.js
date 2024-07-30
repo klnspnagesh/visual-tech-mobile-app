@@ -119,8 +119,7 @@ const NoteEditDeleteModal = ({
             </TouchableOpacity>
           </View>
         </TouchableOpacity>
-      </Modal>
-      <NotesHistoryModal
+        <NotesHistoryModal
         handleNotesHistoryModal={() => {
           handleCloseFun();
           onClose;
@@ -143,6 +142,8 @@ const NoteEditDeleteModal = ({
         params={params}
         onClose={onClose}
       />
+      </Modal>
+    
     </View>
   );
 };

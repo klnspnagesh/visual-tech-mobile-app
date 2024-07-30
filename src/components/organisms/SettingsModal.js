@@ -256,14 +256,11 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
           handlePswdModal={() => setchangePswdModalVisible(false)}
         />
       )}
-      </Modal>
-
-      <ChangePasswordModal
+       <ChangePasswordModal
         handlePswdModal={() => setchangePswdModalVisible(false)}
         handleModal={changePswdModalVisible}
         navigation={navigation}
       />
-
       <TextManagerModal
         handlePswdModal={() => setTextManagerModal(false)}
         handleModal={textManagerModal}
@@ -279,8 +276,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
         onClose={() => setMessageDialogVisible(false)}
         navigation={navigation}
       />
-
-     
+      </Modal>     
     </ScrollView>
   );
 };

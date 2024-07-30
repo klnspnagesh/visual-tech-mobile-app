@@ -509,8 +509,7 @@ const DetailHeaderModal = ({
             </TouchableWithoutFeedback>
           </View>
         </TouchableOpacity>
-      </Modal>
-      {/* <CustomerModal
+         {/* <CustomerModal
         props={() => setCustomerModalVisible(false)}
         props3={CustomerModalVisible}
         customerName={custName}
@@ -565,6 +564,8 @@ const DetailHeaderModal = ({
         switchCameraFun={switchVideoFun}
         cameraFlip={videoSwitch}
       />
+      </Modal>
+     
     </View>
   );
 };

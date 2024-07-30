@@ -407,7 +407,6 @@ const AttachMediaModal = ({
             )}
           </View>
         </View>
-      </Modal>
 
       <AttachPickerModal
         handleAttachPickerModal={() => setSelectedDocPickerModalVisible(false)}
@@ -427,6 +426,8 @@ const AttachMediaModal = ({
         SetActiveObject={SetWoImage}
         Index={0}
       />
+      </Modal>
+
     </View>
   );
 };
