@@ -190,7 +190,8 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    // marginTop: 1,
+    marginTop: 4,
+    marginLeft: 3,
   }),
   title1: fontSize => ({
     color: Colors.black3,

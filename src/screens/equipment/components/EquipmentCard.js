@@ -118,7 +118,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
       setIsInMemoryBoard(flag);
     };
     checkMemoryBoard();
-  }, []);
+  }, [item?.equipment_id, route?.params?.sono]);
   return (
     <View style={EquipmentStyles.equipView}>
       <TouchableOpacity

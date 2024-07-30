@@ -132,7 +132,7 @@ const CustomerModal = ({
                               ),
                               fontFamily: FontsFamily.SOFIAPROMEDIUM,
                             }}>
-                            call
+                            Call
                           </Text>
                           <Image
                             source={require(CallImg)}

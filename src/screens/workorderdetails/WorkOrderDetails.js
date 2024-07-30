@@ -913,7 +913,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                     <TouchableOpacity
                       onPress={() => {
                         setTechnicianModalVisible(true, item);
-                        setTechName(item?.first_name);
+                        setTechName(item?.name);
                       }}>
                       <View style={WoDetailsStyles.techsborderView}>
                         <Image

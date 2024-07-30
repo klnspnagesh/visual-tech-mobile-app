@@ -83,6 +83,7 @@ const TechnicianModal = ({...props}) => {
                       style={{
                         flexDirection: 'row',
                         justifyContent: 'center',
+                        marginTop: 5,
                       }}>
                       <TouchableOpacity
                         onPress={() => {
@@ -111,7 +112,7 @@ const TechnicianModal = ({...props}) => {
                               ),
                               fontFamily: FontsFamily.SOFIAPROMEDIUM,
                             }}>
-                            call
+                            Call
                           </Text>
                           <Image
                             source={require(CallImg)}
@@ -169,7 +170,7 @@ const TechnicianModal = ({...props}) => {
                         <View
                           style={{
                             height: 30,
-                            width: 140,
+                            width: 155,
                             borderWidth: 1,
                             borderRadius: 6,
                             borderColor: 'black',

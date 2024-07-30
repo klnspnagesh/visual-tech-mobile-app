@@ -1,29 +1,30 @@
+import React, {useRef, useState} from 'react';
 import {
-  Modal,
-  PermissionsAndroid,
-  Platform,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  TouchableWithoutFeedback,
   View,
+  Modal,
+  TouchableOpacity,
+  Text,
+  StyleSheet,
+  Platform,
 } from 'react-native';
-import React from 'react';
-import {alignProps, ModalPositions} from '../../../../utils/Values';
-import {SelectDateModalStyles} from './SelectDateModalStyles';
 import SvgQRCode from 'react-native-qrcode-svg';
 import {captureRef} from 'react-native-view-shot';
 import RNFS from 'react-native-fs';
-import Colors from '../../../../utils/Colors';
-import {WINDOWWIDTH} from '../../../../utils/constants';
 import RNFetchBlob from 'rn-fetch-blob';
 import Toast from 'react-native-simple-toast';
 
-const QRGenerateModal = ({isVisible, requestClose, url, close}) => {
-  const qrRef = React.useRef();
-  const urlSplit = url.split('/');
-  const uniqueQRName = urlSplit[3] + urlSplit[4];
+// Adjust these imports based on your project structure
+import Colors from '../../../../utils/Colors';
+import {WINDOWWIDTH} from '../../../../utils/constants';
+
+// Define your static URL for QR code generation
+const staticURL = 'https://qa-app.9packsoftware.com/#/ImageShare'; // Replace with your actual static URL
+
+const QRGenerateModal = ({isVisible, requestClose, close}) => {
+  const qrRef = useRef(null);
+  const [qrCodeValue, setQRCodeValue] = useState(staticURL);
+  const [qrCodeCount, setQRCodeCount] = useState(1); // Initialize count state
+  const uniqueQRName = `staticURLQR_${qrCodeCount}`; // Generate unique name
 
   const downloadQRCode = async () => {
     try {
@@ -46,6 +47,9 @@ const QRGenerateModal = ({isVisible, requestClose, url, close}) => {
               Toast.TOP,
             );
 
+            // Increment count after successful download
+            setQRCodeCount(prevCount => prevCount + 1);
+
             requestClose();
             close();
           })
@@ -55,7 +59,7 @@ const QRGenerateModal = ({isVisible, requestClose, url, close}) => {
       }
     } catch (error) {
       console.error('Error downloading QR code:', error);
-      Toast.showWithGravity('Download falied.', Toast.LONG, Toast.TOP);
+      Toast.showWithGravity('Download failed.', Toast.LONG, Toast.TOP);
       requestClose();
     }
   };
@@ -64,50 +68,39 @@ const QRGenerateModal = ({isVisible, requestClose, url, close}) => {
     requestClose();
     close();
   };
+
   return (
-    <View>
-      <Modal
-        animationType={ModalPositions.FADE}
-        transparent={true}
-        propagateSwipe={true}
-        visible={isVisible}
-        onRequestClose={closeModal}>
-        <TouchableOpacity style={styles.maindateView} onPress={closeModal}>
-          <View>
-            <TouchableWithoutFeedback>
-              <View style={styles.mainView}>
-                <View style={styles.modalView}>
-                  <View ref={qrRef} style={styles.qrImageView}>
-                    <SvgQRCode value={url} size={200} />
-                  </View>
-                  <View style={styles.buttonsView}>
-                    <TouchableOpacity
-                      style={styles.btnView}
-                      onPress={closeModal}>
-                      <Text style={styles.textStyle}>Cancel</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      style={styles.btnView}
-                      onPress={downloadQRCode}>
-                      <Text style={styles.textStyle}>Download</Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
-              </View>
-            </TouchableWithoutFeedback>
+    <Modal
+      animationType="fade"
+      transparent={true}
+      visible={isVisible}
+      onRequestClose={closeModal}>
+      <TouchableOpacity style={styles.maindateView} onPress={closeModal}>
+        <View style={styles.mainView}>
+          <View style={styles.modalView}>
+            <View ref={qrRef} style={styles.qrImageView}>
+              {/* Display the QR code */}
+              <SvgQRCode value={qrCodeValue} size={200} />
+            </View>
+            <View style={styles.buttonsView}>
+              <TouchableOpacity style={styles.btnView} onPress={closeModal}>
+                <Text style={styles.textStyle}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.btnView} onPress={downloadQRCode}>
+                <Text style={styles.textStyle}>Download</Text>
+              </TouchableOpacity>
+            </View>
           </View>
-        </TouchableOpacity>
-      </Modal>
-    </View>
+        </View>
+      </TouchableOpacity>
+    </Modal>
   );
 };
-
-export default QRGenerateModal;
 
 const styles = StyleSheet.create({
   maindateView: {
     flex: 1,
-    alignItems: alignProps.ITEMSCENTER,
+    alignItems: 'center',
     backgroundColor: Colors.modalbgColor,
     justifyContent: 'center',
   },
@@ -124,16 +117,6 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 8,
     justifyContent: 'space-around',
-  },
-  SharelinkTextinput: {
-    borderColor: Colors.black2,
-    borderWidth: 1,
-    borderRadius: 8,
-    backgroundColor: Colors.bgColor,
-    width: '95%',
-    alignSelf: 'center',
-    height: 40,
-    paddingLeft: 10,
   },
   qrImageView: {
     width: '95%',
@@ -158,3 +141,5 @@ const styles = StyleSheet.create({
     color: Colors.white,
   },
 });
+
+export default QRGenerateModal;
