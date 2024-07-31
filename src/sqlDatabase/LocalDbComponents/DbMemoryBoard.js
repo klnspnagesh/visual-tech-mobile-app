@@ -4,7 +4,7 @@ import {Alert} from 'react-native';
 
 export const localdbAllMemoryBoardData = async result => {
   let item = result.data.message;
-
+  console.log(item, 'line99');
   try {
     db.transaction(tx => {
       tx.executeSql(

@@ -81,9 +81,9 @@ const styles = StyleSheet.create({
     width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 10,
+    // padding: 10,
     backgroundColor: Colors.white,
-    elevation: 5,
+    // elevation: 5,
     justifyContent: 'space-between',
   },
   subView: {

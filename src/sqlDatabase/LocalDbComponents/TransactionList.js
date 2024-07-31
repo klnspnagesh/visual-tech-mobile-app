@@ -1,214 +1,193 @@
-import {View, Text, StyleSheet, FlatList, TouchableOpacity} from 'react-native';
 import React from 'react';
 import {
-  Collapse,
-  CollapseHeader,
-  CollapseBody,
-} from 'accordion-collapse-react-native';
-import Strings from '../../utils/Strings';
-import {WoDetailsStyles} from '../../screens/workorderdetails/WoDetailsStyles';
-import Icon from 'react-native-vector-icons/Ionicons';
-import {
-  FontsFamily,
-  FontsValues,
-  IconSizes,
-  increaseFontSize,
-  increaseIconSize,
-  paddingValues,
-} from '../../utils/Values';
-import Colors from '../../utils/Colors';
-import {TEXTPLAIN, WINDOWWIDTH} from '../../utils/constants';
-import {useFontSize} from '../../components/FontSizeContext';
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  Modal,
+  Alert,
+  PermissionsAndroid,
+} from 'react-native';
+import JSONTree from 'react-native-json-tree';
+import RNFS from 'react-native-fs';
 
-export default function TransactionList({item}) {
-  const {fontSize, iconSize} = useFontSize();
-  const [DetailsExpanded, setDetailsExpanded] = React.useState(false);
+const TransactionList = ({item}) => {
+  const [modalVisible, setModalVisible] = React.useState(false);
+  const [modalData, setModalData] = React.useState(null);
 
-  const funExpand = expandname => {
-    if (expandname === Strings.WODETAILSDETAILS) {
-      setDetailsExpanded(!DetailsExpanded);
+  // Sample data for demonstration
+
+  const handleDataOpenModal = () => {
+    if (item.transaction_data) {
+      setModalData(item.transaction_data);
+      setModalVisible(true);
+    } else {
+      Alert.alert('There is no data to display.');
     }
   };
 
-  return (
-    <View>
-      <Collapse
-        isExpanded={DetailsExpanded}
-        onToggle={isExpanded => setDetailsExpanded(isExpanded)}>
-        <CollapseHeader>
-          <View style={{flex: 1, width: '100%'}}>
-            <TouchableOpacity
-              onPress={() => funExpand(Strings.WODETAILSDETAILS)}
-              style={{flex: 1, width: '100%'}}>
-              <View
-                style={{
-                  flex: 1,
-                  width: '98%',
-                  flexDirection: 'row',
-                  justifyContent: 'center',
-                }}>
-                <View style={WoDetailsStyles.iconTxtView}>
-                  <Icon
-                    name={
-                      DetailsExpanded
-                        ? Strings.CHEVRONDOWNOUTLINE
-                        : Strings.CHEVRONFORWARDOUTLINE
-                    }
-                    size={increaseIconSize(IconSizes.LARGE, iconSize)}
-                    color={Colors.shadow}
-                    style={WoDetailsStyles.iconStyle}
-                  />
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      flexWrap: 'wrap',
-                    }}>
-                    <Text style={styles.transactionIdText(fontSize)}>
-                      Transaction Id :
-                    </Text>
-                    <Text style={styles.transactionValue(fontSize)}>
-                      {item.transaction_id}
-                    </Text>
+  // Function to close the modal
+  const handleModalClose = () => {
+    setModalVisible(false);
+  };
 
-                    {/* <Text
-                      style={{
-                        fontFamily: FontsFamily.SOFIAPROBOLD,
-                        fontSize: increaseFontSize(FontsValues.MEDIUM,fontSize),
-                        color: Colors.grey12,
-                        paddingLeft: paddingValues.PADDING_5,
-                        marginTop: 1,
-                      }}>
-                      Transaction Data :
-                    </Text>
-                    <Text
-                      style={{
-                        fontFamily: FontsFamily.SOFIAPROBOLD,
-                        fontSize: increaseFontSize(FontsValues.MEDIUM,fontSize),
-                        color: Colors.blue7,
-                        paddingLeft: paddingValues.PADDING_5,
-                        marginTop: 1,
-                      }}>
-                      {item.transaction_data}
-                    </Text> */}
-                  </View>
-                </View>
-                <View
-                  style={{
-                    flexDirection: 'row',
-                  }}>
-                  <Text style={styles.transactionIdText(fontSize)}>
-                    Server_Sync :
-                  </Text>
-                  <Text
-                    style={styles.serverSyncValue(fontSize, item.server_sync)}>
-                    {item.server_sync === 1 ? 'true' : 'false'}
-                  </Text>
-                </View>
-              </View>
+  const handleDownload = async () => {
+    Alert.alert('inside');
+    try {
+      const granted = await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
+        {
+          title: 'Storage Permission Required',
+          message: 'This app needs access to your storage to download files.',
+          buttonNeutral: 'Ask Me Later',
+          buttonNegative: 'Cancel',
+          buttonPositive: 'OK',
+        },
+      );
+
+      if (granted === PermissionsAndroid.RESULTS.GRANTED) {
+        const path = RNFS.DownloadDirectoryPath + '/modalData.json';
+        await RNFS.writeFile(path, modalData, 'utf8');
+        Alert.alert('saved');
+        console.log('File saved successfully:', path);
+
+        // Optional: Log the contents of the saved file for verification
+        const fileContents = await RNFS.readFile(path, 'utf8');
+        console.log('Saved file contents:', fileContents);
+      } else {
+        console.log('Storage permission denied');
+      }
+    } catch (error) {
+      console.error('Error saving file:', error);
+    }
+  };
+  return (
+    <View style={[styles.row, styles.header]}>
+      <View style={styles.maincell}>
+        <Text>{item.transaction_id}</Text>
+      </View>
+      <View style={styles.maincell}>
+        <Text>{item.table_name}</Text>
+      </View>
+      <View style={styles.maincell}>
+        <Text>{item.server_sync}</Text>
+      </View>
+
+      <View style={styles.maincell}>
+        <Text>{item.transaction_type}</Text>
+      </View>
+      <View style={styles.maincell}>
+        <Text>{item.col4}</Text>
+      </View>
+      <TouchableOpacity onPress={handleDataOpenModal}>
+        <Text style={styles.maincelldata}>Data</Text>
+      </TouchableOpacity>
+      {/* <Text style={styles.maincell}>{item.transaction_data}</Text> */}
+
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={modalVisible}
+        onRequestClose={handleModalClose}>
+        <View style={{flex: 1}}>
+          <View style={styles.modalContainer}>
+            {/* <Text style={styles.modalText}>{modalData}</Text> */}
+            <JSONTree
+              data={JSON.parse(modalData)}
+              style={{
+                backgroundColor: 'red', // Set background color to red
+                padding: 10, // Optional: Add padding for better readability
+              }}
+            />
+            <TouchableOpacity
+              onPress={handleModalClose}
+              style={styles.closeButton}>
+              <Text style={styles.closeButtonText}>Close</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.closeButton}
+              onPress={handleDownload}>
+              <Text style={styles.closeButtonText}>Download</Text>
             </TouchableOpacity>
           </View>
-        </CollapseHeader>
-        <CollapseBody>
-          <View
-            style={{
-              flex: 1,
-              width: '98%',
-              alignSelf: 'center',
-              borderWidth: 1,
-              paddingHorizontal: 10,
-              paddingVertical: 10,
-            }}>
-            <View
-              style={{
-                flexDirection: 'row',
-              }}>
-              <Text style={styles.transactionIdText(fontSize)}>
-                Table_Name :
-              </Text>
-              <Text style={styles.transactionValue(fontSize)}>
-                {item.table_name}
-              </Text>
-            </View>
-            <View
-              style={{
-                flexDirection: 'row',
-              }}>
-              <Text style={styles.transactionIdText(fontSize)}>Index_Id :</Text>
-              <Text style={styles.transactionValue(fontSize)}>
-                {item.index_id}
-              </Text>
-            </View>
-            <View
-              style={{
-                flexDirection: 'row',
-              }}>
-              <Text style={styles.transactionIdText(fontSize)}>
-                Transaction_Type :
-              </Text>
-              <Text style={styles.transactionValue(fontSize)}>
-                {item.transaction_type}
-              </Text>
-            </View>
-            <View
-              style={{
-                flexDirection: 'row',
-              }}>
-              <Text style={styles.transactionIdText(fontSize)}>
-                Server_Id :
-              </Text>
-              <Text style={styles.transactionValue(fontSize)}>
-                {item.server_id}
-              </Text>
-            </View>
-            <View
-              style={{
-                flexDirection: 'row',
-              }}>
-              <Text style={styles.transactionIdText(fontSize)}>
-                Transaction Data :
-              </Text>
-            </View>
-            <View style={{justifyContent: 'center', alignItems: 'center'}}>
-              <Text style={styles.transactionDataValue(fontSize)}>
-                {item.transaction_data}
-              </Text>
-            </View>
-          </View>
-        </CollapseBody>
-      </Collapse>
+        </View>
+      </Modal>
     </View>
   );
-}
+};
 
 const styles = StyleSheet.create({
-  serverSyncValue: (fontSize, server_sync) => ({
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    color: server_sync === 1 ? 'green' : 'red',
-    paddingLeft: paddingValues.PADDING_5,
-    marginTop: 1,
-  }),
-  transactionDataValue: fontSize => ({
-    width: 250,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    color: Colors.blue7,
-    // letterSpacing: 1,
-    // paddingLeft: paddingValues.PADDING_5,
-    marginTop: 1,
-  }),
-  transactionValue: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    color: Colors.blue7,
-    paddingLeft: paddingValues.PADDING_5,
-    marginTop: 1,
-  }),
-  transactionIdText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    color: Colors.grey12,
-    paddingLeft: paddingValues.PADDING_5,
-    marginTop: 1,
-  }),
+  container: {
+    flex: 1,
+    padding: 10,
+    backgroundColor: '#fff',
+  },
+  row: {
+    flexDirection: 'row',
+    borderWidth: 0.5,
+    width: 120,
+    // borderColor: '#000',
+  },
+  cell: {
+    // flex: 1,
+    textAlign: 'center',
+    width: 120,
+
+    // padding: 4,
+    // borderWidth: 1,
+    // borderColor: '#000',
+  },
+  maincell: {
+    // flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: 120,
+    borderWidth: 0.5,
+
+    // padding: 4,
+    // borderWidth: 1,
+    // borderColor: '#000',
+  },
+  maincelldata: {
+    // flex: 1,
+    height: 40,
+    textAlign: 'center',
+    width: 120,
+    borderWidth: 0.5,
+
+    // padding: 4,
+    // borderWidth: 1,
+    // borderColor: '#000',
+  },
+  header: {
+    // backgroundColor: '#f0f0f0',
+    // borderTopWidth: 1,
+  },
+  modalContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    padding: 20,
+  },
+  modalText: {
+    textAlign: 'center',
+    fontSize: 18,
+    // backgroundColor: '#fff',
+    // padding: 10,
+  },
+  closeButton: {
+    marginTop: 20,
+    padding: 10,
+    backgroundColor: 'blue',
+    borderRadius: 5,
+  },
+  closeButtonText: {
+    fontSize: 16,
+    color: '#fff',
+    textAlign: 'center',
+  },
 });
+
+export default TransactionList;

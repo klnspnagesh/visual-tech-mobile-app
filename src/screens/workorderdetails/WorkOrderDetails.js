@@ -359,7 +359,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     setWoDetails(res?.WorkOrderDetails);
     setPrevStatus(res?.WorkOrderDetails?.status);
     setWoListforFilter(res?.WorkOrderDetails?.equipments);
-
+    console.log(res?.WorkOrderDetails?.equipments, 'lineeqpts');
     setcontactDisplayObj(
       res?.WorkOrderDetails?.contact ? res?.WorkOrderDetails?.contact : {},
     );
@@ -1442,6 +1442,7 @@ const WorkOrderDetails = ({route, navigation}) => {
               handleModal={MemoryBoardPreview}
               navigation={navigation}
               preview={selectedItem}
+              wolisttype={true}
               // removeItem={removeItem}
               mBoardProps={{
                 sono: WoData?.id,

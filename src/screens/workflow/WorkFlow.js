@@ -75,7 +75,12 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import AddMemoryBoardNote from '../memoryBoard/AddMemoryBoardNote';
 import TagModal from '../workorderdetails/TagModal';
 import {WorkOrderUseContext} from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
-import {findByRecordeRcentViewExists} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
+import {
+  fetchSingeResultSet,
+  findByRecordeRcentViewExists,
+} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
+import MemoryBoardModalPreview from '../memoryBoard/MemoryBoardModalPreview';
+import db from '../../sqlDatabase/SqliteMainDb';
 // const USER_ICON = require('../../assets/Images/filledEqpt.png');
 const MBOARD_ICON = require('../../assets/Images/MBoardimg.png');
 
@@ -101,6 +106,7 @@ const WorkFlow = ({
   const [wWflows, setWWflowsMain] = React.useState([]);
   const [expandedLabel, setExpandedLabel] = React.useState([]);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
+  const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
 
   const [loading, setLoading] = React.useState(true);
   const [equipmentId, setEquipmentId] = React.useState('');
@@ -114,6 +120,7 @@ const WorkFlow = ({
   const [workorderworkflowId, setWorkorderworkflowId] = React.useState('');
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
     React.useState(false);
+  const [selectedItem, setSelectedItem] = React.useState(null);
   const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
   const [RequiredStepExistModalVisible, setRequiredStepExistModalVisible] =
     React.useState(false);
@@ -159,6 +166,7 @@ const WorkFlow = ({
   const [isAllStepsComplited, setisAllStepsComplited] = React.useState(false);
   const {workFlowModal, handleWorkFlowModalClose} = WorkOrderUseContext();
   const [memoryBoardObject, SetmemoryBoardObject] = React.useState({});
+  const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   NetInfo.fetch().then(state => {
     setinternetConnection(!state.isConnected);
   });
@@ -265,6 +273,19 @@ const WorkFlow = ({
     fetchData();
   }, []);
 
+  const removeItem = (woId, recentViewId) => {
+    console.log(woId, recentViewId, 'LINE928dfdfd9');
+    setmemoryBoardNote(prevNotes => {
+      return prevNotes.filter(
+        note =>
+          // note.view_type !== viewType ||
+          // note.reference_id !== referenceId ||
+          // note.reference_type !== referenceType ||
+          note.recent_view_id !== recentViewId || note.work_order_id !== woId,
+      );
+    });
+  };
+
   const toggleIconExpand = async item => {
     let data = [...expandedLabel];
 
@@ -354,30 +375,66 @@ const WorkFlow = ({
 
   useFocusEffect(
     React.useCallback(() => {
+      checkMemoryBoard();
       setServiceId('');
       setEquipmentId('');
       setWorkflowId('');
+
       softRefersh && getWoResponse();
       return () => {};
       // getWorkFlows();
 
       // route?.params?.isRefresh ? getWoResponse() : getWoResponse();
-    }, [getWoResponse, softRefersh]),
+    }, [getWoResponse, softRefersh, checkMemoryBoard]),
   );
 
-  React.useEffect(() => {
-    const checkMemoryBoard = async () => {
+  const checkMemoryBoard = async () => {
+    workflows.map(async (it, index) => {
       const flag = await findByRecordeRcentViewExists(
         10,
-        wfId,
+        it.work_order_workflow_id,
         40,
         route?.params?.sono,
       );
-
+      // getMemoryBoardworkflowInfo(it);
       setIsInMemoryBoard(flag);
+    });
+  };
+
+  React.useEffect(() => {
+    const getMemoryBoardworkflowInfo = async () => {
+      workflows.map(async (it, index) => {
+        db.transaction(tx => {
+          tx.executeSql(
+            'SELECT * FROM recent_view where reference_id=?',
+            [it.work_order_workflow_id],
+            async (_, results) => {
+              if (results.rows.length > 0) {
+                let memoryNoteData = [];
+                for (let i = 0; i < results.rows.length; i++) {
+                  memoryNoteData.push(results.rows.item(i));
+                }
+                const filteredData = memoryNoteData.filter(
+                  item => item.reference_type !== 100,
+                );
+
+                let res = await fetchSingeResultSet(filteredData);
+                console.log(res, 'line405555');
+                // setSingeEntity(res);
+                setmemoryBoardNote(res);
+              } else {
+                // Handle case when there are no results
+              }
+            },
+            (_, error) => {
+              // Handle SQL error
+            },
+          );
+        });
+      });
     };
-    checkMemoryBoard();
-  }, []);
+    getMemoryBoardworkflowInfo();
+  }, []); // Add dependencies to ensure effect runs when these change
 
   function chunkArray(arr, size) {
     const chunkedArr = [];
@@ -730,6 +787,25 @@ const WorkFlow = ({
     setworkflows(updatedWorkflows);
   };
 
+  const removeInMemoryBoard = workflowIdToUpdate => {
+    const updatedWorkflows = workflows.map(workflow => {
+      if (workflow.work_order_workflow_id === workflowIdToUpdate) {
+        SetmemoryBoardObject({
+          ...workflow,
+          isInMemoryBoard: false,
+        });
+        return {
+          ...workflow,
+          isInMemoryBoard: false,
+        };
+      } else {
+        return workflow;
+      }
+    });
+
+    setworkflows(updatedWorkflows);
+  };
+
   const refreshnewEquipment = equipment => {
     setworkflows(prevWorkflows => {
       return prevWorkflows.map(workflow => {
@@ -900,9 +976,13 @@ const WorkFlow = ({
                             </TouchableOpacity>
                           )}
                         </View>
-
-                        {it?.isInMemoryBoard ? (
-                          <TouchableOpacity>
+                        {console.log(it, 'line904444')}
+                        {it.isInMemoryBoard ? (
+                          <TouchableOpacity
+                            onPress={() => {
+                              setMemoryBoardPreview(!MemoryBoardPreview);
+                              setSelectedItem(it);
+                            }}>
                             <Image
                               source={require('../../assets/Images/MBoardBlue.png')}
                               style={WorkFlowStyles.usericon(iconSize)}
@@ -1250,6 +1330,24 @@ const WorkFlow = ({
             onHandleTagDeletePush={handleTagDeletePush}
             action={'workflow'}
           />
+
+          {MemoryBoardPreview && (
+            <MemoryBoardModalPreview
+              ModalVisible={() => setMemoryBoardPreview(false)}
+              handleModal={MemoryBoardPreview}
+              navigation={navigation}
+              preview={selectedItem}
+              workflowpreview={true}
+              removeInMemoryBoard={removeInMemoryBoard}
+              // removeItem={removeItem}
+              mBoardProps={{
+                sono: route.params.sono,
+                custNo: customerNum,
+                customerName: route.params.customerName,
+              }}
+              setIsInMemoryBoardState={() => setIsInMemoryBoard(false)}
+            />
+          )}
           <ErrorMsgModal
             props={() => setErrorMsgVisible(false)}
             props3={ErrorMsgVisible}

@@ -184,6 +184,7 @@ const Mediacenter = ({route, navigation}) => {
   };
 
   const removeItem = (woId, recentViewId) => {
+    console.log(woId, recentViewId, 'LINE9289');
     setmemoryBoardNote(prevNotes => {
       return prevNotes.filter(
         note =>

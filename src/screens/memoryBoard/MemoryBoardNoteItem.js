@@ -428,13 +428,14 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
           navigation={navigation}
           preview={selectedItem}
           removeItem={removeItem}
+          workflowpreview={true}
           // setIsInMemoryBoardState={() => setMemoryBoardPreview(false)}
           setIsInMemoryBoardState={() => setIsInMemoryBoard(false)}
-          // mBoardProps={{
-          //   sono: item.id,
-          //   custNo: item?.Customer?.id,
-          //   customerName: item?.Customer?.name,
-          // }}
+          mBoardProps={{
+            sono: item.id,
+            custNo: item?.Customer?.id,
+            customerName: item?.Customer?.name,
+          }}
         />
       )}
     </View>

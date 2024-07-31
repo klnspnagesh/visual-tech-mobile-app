@@ -153,6 +153,7 @@ const CustSettings = ({route, navigation, data}) => {
                   <View style={styles.nameanddate}>
                     <View>
                       <CustomText
+                        numberOfLines={1}
                         txtStyle={styles.woNameText(fontSize)}
                         text={item.name + ' #' + item?.interface_number}
                       />
@@ -201,6 +202,7 @@ const styles = StyleSheet.create({
     letterSpacing: LettersSpacing.NORMAL,
     marginLeft: 5,
     fontFamily: FontsFamily.SOFIAPROBOLD,
+    width: (WINDOWWIDTH * 50) / 100,
   }),
   woCustNameandstatusView: {
     paddingHorizontal: 5,

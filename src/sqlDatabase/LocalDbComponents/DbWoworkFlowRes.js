@@ -379,12 +379,14 @@ const woresponse = async sono => {
           parseInt(sono),
           woworkflowitem.work_order_workflow_id,
         );
-        // const flag = await findByRecordeRcentViewExists(
-        //   10,
-        //   woworkflowitem.work_order_workflow_id,
-        //   40,
-        // );
-        const flag = false;
+
+        const flag = await findByRecordeRcentViewExists(
+          10,
+          woworkflowitem.work_order_workflow_id,
+          40,
+          sono,
+        );
+        // const flag = false;
 
         workorderWorkflowResponse.push({
           workflow_id: workflows.workflow_id,

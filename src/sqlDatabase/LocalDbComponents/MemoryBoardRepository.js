@@ -125,6 +125,13 @@ export const findByRecordeRcentViewExists = async (
   referenceType,
   workorderId,
 ) => {
+  console.log(
+    viewType,
+    referenceId,
+    referenceType,
+    workorderId,
+    'reacentrecords',
+  );
   try {
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -132,8 +139,9 @@ export const findByRecordeRcentViewExists = async (
           'SELECT COUNT(*) AS count FROM recent_view WHERE view_type = ? AND reference_id = ? AND reference_type = ? AND work_order_id = ?',
           [viewType, referenceId, referenceType, workorderId],
           (tx2, results) => {
+            console.log(results.rows.item(0), 'newitem');
             const count = results.rows.item(0).count;
-
+            console.log(count, 'line136');
             resolve(count > 0);
           },
           error => {
@@ -148,6 +156,7 @@ export const findByRecordeRcentViewExists = async (
 };
 
 export const findAndRemoveIfExists = async (woId, recentViewId) => {
+  console.log(woId, recentViewId, 'line15999');
   try {
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {
