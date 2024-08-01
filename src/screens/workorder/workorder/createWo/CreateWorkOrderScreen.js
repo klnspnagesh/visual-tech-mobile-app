@@ -111,6 +111,7 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
         onPress={() => {
           SubNavigation({
             to: 'CreateWorkOrderUi',
+            params: {type:'Add'},
             navigation: navigation,
           });
         }}>

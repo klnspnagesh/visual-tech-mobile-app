@@ -72,7 +72,7 @@ export const updateWorkorderEquipment = async (item,transID) => {
     });
   } catch (error) {
     // Handle any unexpected errors during insertion
-    console.error('Error in updateWorkorderEquipment:', error)
+    console.error('Error in updateWorkorderEquipment:', error);
     throw error; // Rethrow the error to propagate it upwards
   }
 };

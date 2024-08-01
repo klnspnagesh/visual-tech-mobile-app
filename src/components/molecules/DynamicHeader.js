@@ -219,7 +219,7 @@ const DynamicHeader = ({
                     onPress={() => {
                       SubNavigation({
                         to: 'CreateWorkOrderUi',
-                        params: {...route, editable: true},
+                        params: {...route, type:'Edit'},
                         navigation: navigation,
                       });
                     }}>

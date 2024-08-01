@@ -1,6 +1,6 @@
 import { GconsoleLog } from '../Helpers/Helpers';
 import { ACCEPT, APIMETHODS, BEARER_VALUE, CONTENT_TYPE, TOKEN, transactionType } from '../utils/constants';
-import { getTransactions, updateMobileClientOnSuccessfulServerRequest } from './DbInteractor';
+import { EditTransactionFun, getTransactions, UpdateDependentTransactionFun, updateMobileClientOnSuccessfulServerRequest } from './DbInteractor';
 import { getUserFromStorageAsync } from './LocalStorage';
 import NetInfo from '@react-native-community/netinfo';
 
@@ -12,40 +12,46 @@ export const uploadTransactions = async (transactionProcessFunctionComplete) => 
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
 
-    if (!isConnected){
-      GconsoleLog('No Internet Connection',isConnected);
-      return;
-    }
+    // if (!isConnected){
+    //   GconsoleLog('No Internet Connection',isConnected);
+    //   return;
+    // }
 
     // Fetch transactions to be uploaded from your local storage or state
     const transactions = await getTransactions();
     console.log(transactions,"imp999t")
 
+   
+
     // Filter out transactions that have already been processed
-    const newTransactions = transactions?.filter(
-      (data) => !processedTransactionIds.has(data?.transaction_id)
-    );
+    // const newTransactions = transactions?.filter(
+    //   (data) => !processedTransactionIds.has(data?.transaction_id)
+    // );
 
-    if (newTransactions === null){
-      GconsoleLog('There are repeated transaction IDs.');
-      return;
-    }
+    // if (newTransactions === null){
+    //   GconsoleLog('There are repeated transaction IDs.');
+    //   return;
+    // }
 
-    if (newTransactions.length === 0) {
-      GconsoleLog('No new transactions to upload.',new Date());
-      return;
-    }
+    // if (newTransactions.length === 0) {
+    //   GconsoleLog('No new transactions to upload.',new Date());
+    //   return;
+    // }
 
-    const processedIdsArray = Array.from(processedTransactionIds);
-    const uniqueIdsSet = new Set(processedIdsArray);
+    // const processedIdsArray = Array.from(processedTransactionIds);
+    // const uniqueIdsSet = new Set(processedIdsArray);
 
-    if (uniqueIdsSet.size !== processedIdsArray.length) {
-      GconsoleLog('There are repeated transaction IDs.');
-      return;
-    }
+    // if (uniqueIdsSet.size !== processedIdsArray.length) {
+    //   GconsoleLog('There are repeated transaction IDs.');
+    //   return;
+    // }
 
     for (let transaction of transactions) {
-      const { request_uri, transaction_data , table_name, client_id} = transaction;
+      console.log(transaction,";;;;")
+      const { request_uri, transaction_data , table_name, client_id ,transaction_type} = transaction;
+      if (transaction_type === 'Edit'){
+        await EditTransactionFun(client_id);
+      }
       let bodyData;
       let transType;
       if (table_name === 'Notes') {
@@ -61,7 +67,7 @@ export const uploadTransactions = async (transactionProcessFunctionComplete) => 
           reference_type:100,
           data:jsonData,
         };
-        transType = transactionType.TYPE_ADD_WORK_ORDER;
+        transType = transaction_type === 'Add' ? 'Add WORK ORDER' : 'Edit WORK ORDER';
       } else {
         const jsonData = JSON.parse(transaction_data);
         bodyData = {
@@ -102,7 +108,8 @@ export const uploadTransactions = async (transactionProcessFunctionComplete) => 
         client_id,
         result?.data,
         client_id,
-        transType);
+        transType,
+        table_name,);
     }
 
   } catch (error) {

@@ -124,7 +124,7 @@ const EquipementUI = ({
     if (paramsObj !== undefined) {
       const {custNo} = paramsObj;
       const inpObj = {
-        equipment_id: IsConnected ? equipObject?.equipment_id : uuid || 0,
+        equipment_id: equipObject?.equipment_id  ? equipObject?.equipment_id  : uuid || 0,
         customer_id: custNo !== undefined ? custNo : equipObject?.customer_id,
         equipment_type: equipType?.equipment_code || 0,
         location: equipLoc,

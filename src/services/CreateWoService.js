@@ -18,6 +18,7 @@ import { addTransactionInUUID, UpdateTransactionIdInUUID, UpdateTransactionInUUI
 import { getTransactionIdFun, insertTransactionFun, UpdateTransactionFun } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 
 export const createWorkOrderasync = async (createWorkOrderData,uuid,type) => {
+  console.log(createWorkOrderData,uuid,type,"jeeeeee")
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
 
@@ -37,7 +38,7 @@ export const createWorkOrderasync = async (createWorkOrderData,uuid,type) => {
       'work_order',
       type === 'Add' ? 'Add' : 'Edit',
       type === 'Add' ? 0 : createWorkOrderData.work_order_id, // Zero
-      false,
+      isConnected,
       uuid, // Client-UUID
       requestUrl,
       JSON.stringify(createWorkOrderData)
@@ -67,7 +68,6 @@ export const createWorkOrderasync = async (createWorkOrderData,uuid,type) => {
       });
 
       const responseData = await response.json();
-
       if (responseData?.success === true){
         await createandUpdateWoFn(responseData?.data?.workOrderResponse?.data);
         await UpdateTransactionFun(

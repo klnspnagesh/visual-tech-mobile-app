@@ -744,7 +744,7 @@ export async function fetchDetails(techcode, workorder, customer) {
       //   value: it.value,
       // })),
     }));
-
+   console.log(serviceOrder[0],"serviceOrder[0]999t")
     return serviceOrder[0];
   } catch (error) {
     console.error('Error in fetchDetails:', error);

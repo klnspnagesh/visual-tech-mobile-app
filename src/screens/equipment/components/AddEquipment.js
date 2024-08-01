@@ -53,6 +53,7 @@ const AddEquipment = ({route, navigation}) => {
       to: CREATEEQUIPMENT,
       navigation: navigation,
       params: {
+        equipment_id:0,
         sono: route?.params?.sono,
         jobStatus: route?.params?.jobStatus,
         custNo: route?.params?.custNo,

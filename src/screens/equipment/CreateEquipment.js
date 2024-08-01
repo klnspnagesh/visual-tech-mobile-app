@@ -63,6 +63,7 @@ const CreateEquipment = ({route, navigation}) => {
   };
 
   const validateNotNull = React.useCallback((obj, requiredFields) => {
+    console.log(obj,requiredFields,"line66")
     const missingFields = requiredFields.filter(field => !obj[field]);
     const emptyFields = obj?.equipmentAdditionalField?.filter(
       field => field.required && !field.value,
@@ -85,23 +86,19 @@ const CreateEquipment = ({route, navigation}) => {
     const user = await getUserFromStorageAsync(Strings.TECH_ID);
     const {sono, work_order_workflow_id} = route?.params;
     let inpObj = {...equipObj};
+    console.log(inpObj,route?.params?.type,user, sono, work_order_workflow_id)
     inpObj = {...equipObj, type:route?.params?.type, equipment_id:((route?.params?.type === 'Add') ? 0 : equipObj?.equipment_id ),uuid_id:uuid};
     if (route?.params?.type !== 'Add' && (equipObj?.equipment_id === null || equipObj?.equipment_id === '')){
       console.log('Cannot edit Equipment with invalid Id');
       return;
     }
-
-    if (route?.params?.type === 'Add'){
-      //TODO: change below method name to addEditEquipmentFun
-      createEquipFun(inpObj, user, sono, work_order_workflow_id);
-    } else {
-      // TODO:implement method for delete
-    }
+    createEquipFun(inpObj, user, sono, work_order_workflow_id);
   };
 
   const createEquipFun = React.useCallback(
     async (inpObj, user, sono, work_order_workflow_id) => {
       const isValidationPassed = validateNotNull(inpObj, equipRequiredFields);
+      console.log(isValidationPassed);
       if (!isValidationPassed) {
         setSpinnerSave(false);
         return;
@@ -113,11 +110,12 @@ const CreateEquipment = ({route, navigation}) => {
           work_order_workflow_id,
           inpObj,
         );
+
+
       if (resOfAddEquip.success) {
           const item = resOfAddEquip?.data;
 
-          SubNavigation({
-            to: Strings.TOP_EQUIP_TABS_NAVIGATION,
+          navigation.navigate(Strings.TOP_EQUIP_TABS_NAVIGATION, {
             screen: Strings.EQUIPMENT_INFO,
             params: {
               equipmentName: item?.equipment_type,
@@ -144,7 +142,7 @@ const CreateEquipment = ({route, navigation}) => {
           setSpinnerSave(false);
         }
     },
-    [cusNo, interFaceNo, route, validateNotNull],
+    [cusNo, interFaceNo, navigation, route, validateNotNull],
   );
 
   const parametersFun = React.useCallback(inpObj => {

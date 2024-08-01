@@ -82,7 +82,7 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
   };
 
 
-
+console.log(route?.params?.equipObj,"sssss")
 
   const handleCreateButton = () => {
     const params = route?.route ? route?.route?.params : route?.params;
@@ -153,6 +153,7 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
       navigation.goBack();
     }
   };
+
   return (
     <SafeAreaView>
       <View>
@@ -169,10 +170,11 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
           <View style={styles.titleView}>
             <Text style={styles.titleColor(fontSize)}>
               {route?.params?.equipmentName
-                ? getEquipType(route?.params?.equipmentName)
+                ? route?.params?.equipmentName
                 : 'Equipment'}
             </Text>
           </View>
+
           <View style={styles.cameraIcon}>
             {route?.params?.status !== 'Completed' && scrName && (
               <TouchableOpacity

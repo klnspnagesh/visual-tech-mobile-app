@@ -27,6 +27,7 @@ export const addEquipmentFun = async (
   workOrderWorkflowid,
   inpObj,
 ) => {
+  console.log('called')
   try {
     addTransactionInUUID(inpObj,inpObj?.uuid_id);
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
@@ -59,7 +60,7 @@ export const addEquipmentFun = async (
 
     await insertTransactionFun(
       'equipment',
-      inpObj.type === 'Add' ? 'add' : 'edit',
+      inpObj.type === 'Add' ? 'Add' : 'Edit',
       0,       //TODO: index id must  decide based on future requirement
       false,
       obj.uuid, // Client-UUID
@@ -148,10 +149,7 @@ export const addEquipmentFun = async (
 
 
     const offlineinpObj = {
-      equipment_id:
-        (equipmentResponse !== null && equipmentResponse.equipment_id !== null && equipmentResponse.equipment_id !== '') 
-          ? Number(equipmentResponse.equipment_id)
-          : equipment_id,
+      equipment_id:inpObj.type === 'Add' ? (equipmentResponse?.equipment_id ? Number(equipmentResponse.equipment_id) : equipment_id ? equipment_id : uuid_id) : inpObj.equipment_id,
       customer_id: equipmentResponse?.customer_id || customer_id,
       equipment_type: equipmentResponse?.equipment_type || equipment_type,
       location: equipmentResponse?.location || location,

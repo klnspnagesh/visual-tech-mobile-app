@@ -228,7 +228,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         extra_field_30: getAddFields[29]?.value ? getAddFields[29]?.value : '',
         "show_on_grid": true,
       };
-      const res = await createWorkOrderasync(createWorkOrderData,uuid,'Add');
+      const res = await createWorkOrderasync(createWorkOrderData,uuid,route.params.type);
+      console.log(res,"main999t")
       return res;
     } catch (error) {
       Alert.alert('Error creating work order. Please try again.');
@@ -317,7 +318,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM work_order WHERE work_order_id = ?',
-          [parseInt(route?.params?.sono, 10)],
+          [route?.params?.sono],
           async (txn, results) => {
             try {
               if (results.rows.length > 0) {
