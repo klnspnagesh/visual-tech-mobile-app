@@ -46,8 +46,7 @@ export const uploadTransactions = async (transactionProcessFunctionComplete) => 
     //   return;
     // }
 
-    for (let transaction of transactions) {
-      console.log(transaction,";;;;")
+    // for (let transaction of transactions) {
       const { request_uri, transaction_data , table_name, client_id ,transaction_type} = transaction;
       if (transaction_type === 'Edit'){
         await EditTransactionFun(client_id);
@@ -110,7 +109,9 @@ export const uploadTransactions = async (transactionProcessFunctionComplete) => 
         client_id,
         transType,
         table_name,);
-    }
+    // }
+
+
 
   } catch (error) {
     GconsoleLog('Error uploading transactions:',error);
