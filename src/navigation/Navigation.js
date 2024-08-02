@@ -82,35 +82,10 @@ const Stack = createNativeStackNavigator();
 const AuthStack = () => {
   const state = UseAppContext();
   const {hasPin, usePasswordLogin} = state;
-
+console.log(hasPin, usePasswordLogin,'AuthStackAuthStack')
   return (
     <Stack.Navigator>
-      {hasPin === true && usePasswordLogin === true ? (
-        <Stack.Screen
-          name={ENTERPIN}
-          component={EnterPin}
-          options={{
-            headerShown: false,
-          }}
-        />
-      ) : hasPin === false && usePasswordLogin === true ? (
-        <Stack.Screen
-          name={ENTERPIN}
-          component={EnterPin}
-          options={{
-            headerShown: false,
-          }}
-        />
-      ) : hasPin === true && usePasswordLogin === false ? (
-        <Stack.Screen
-          name={ENTERPIN}
-          component={EnterPin}
-          options={{
-            headerShown: false,
-          }}
-        />
-      ) : null}
-
+      
       {usePasswordLogin === true && hasPin === false ? (
         <Stack.Screen
           name={LOGIN}
@@ -128,6 +103,35 @@ const AuthStack = () => {
           }}
         />
       ) : null}
+      
+      {hasPin === true && usePasswordLogin === true ? (
+        <Stack.Screen
+          name={ENTERPIN}
+          component={EnterPin}
+          options={{
+            headerShown: false,
+          }}
+        />
+      ) : hasPin === false && usePasswordLogin === true ? (
+        <Stack.Screen
+          name={ENTERPIN}
+          component={EnterPin}
+          options={{
+            headerShown: false,
+          }}
+        />
+      ) 
+      : hasPin === true && usePasswordLogin === false ? (
+        <Stack.Screen
+          name={ENTERPIN}
+          component={EnterPin}
+          options={{
+            headerShown: false,
+          }}
+        />
+      ) 
+      : null}
+
 
       <Stack.Screen
         name={FORGET_PASSWORD}

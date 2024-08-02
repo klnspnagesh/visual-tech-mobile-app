@@ -328,50 +328,55 @@ const WorkFlowSteps = ({
 
   const PostAttachmentMedia = async (data, type) => {
     // const user = await getUserFromStorageAsync(Strings.EMPID);
+console.log('dlgjlkdfgjlkdfjgkjdfg')
+try{
+  const conpanyId = await getUserFromStorageAsync('companyId');
+  const fileName = data.uri.split('/').pop();
+  const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
+  const imageObj = {
+    base64: data.base64,
+    fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
+    fileName: fileName,
+  };
+  const inpObj = {
+    file_type: imageObj.fileType,
+    filename: item.workorder_step_id + '_' + imageObj.fileName,
+    content: imageObj.base64,
+    work_order_id: sono,
+    reference_id: item?.workorder_step_id,
+    reference_type: notesTagsTypes.work_order_step,
+    uuid: '',
+  };
 
-    const conpanyId = await getUserFromStorageAsync('companyId');
-    const fileName = data.uri.split('/').pop();
-    const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
-    const imageObj = {
-      base64: data.base64,
-      fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
-      fileName: fileName,
-    };
-    const inpObj = {
-      file_type: imageObj.fileType,
-      filename: item.workorder_step_id + '_' + imageObj.fileName,
-      content: imageObj.base64,
-      work_order_id: sono,
-      reference_id: item?.workorder_step_id,
-      reference_type: notesTagsTypes.work_order_step,
-      uuid: '',
-    };
+  const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
+    'original_' + inpObj.filename,
+    inpObj.content,
+  );
+  const localfileattachmentscompressed = await storeLocalDeviceAttachments(
+    inpObj.filename,
+    data.base64Compressed,
+  );
+  let attachmentData = {
+    ...inpObj,
+    thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
+    'thumbnail-name': inpObj.filename,
+    thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
+    attachment_name: inpObj.filename,
+    file_path: localfileattachmentscompressed,
+    original_file_path: localfileattachmentsoriginal,
+  };
 
-    const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
-      'original_' + inpObj.filename,
-      inpObj.content,
-    );
-    const localfileattachmentscompressed = await storeLocalDeviceAttachments(
-      inpObj.filename,
-      data.base64Compressed,
-    );
-    let attachmentData = {
-      ...inpObj,
-      thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
-      'thumbnail-name': inpObj.filename,
-      thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
-      attachment_name: inpObj.filename,
-      file_path: localfileattachmentscompressed,
-      original_file_path: localfileattachmentsoriginal,
-    };
-
-    handlenoteImageFun(
-      attachmentData,
-      item,
-      localfileattachmentscompressed,
-      localfileattachmentsoriginal,
-      conpanyId,
-    );
+  handlenoteImageFun(
+    attachmentData,
+    item,
+    localfileattachmentscompressed,
+    localfileattachmentsoriginal,
+    conpanyId,
+  );
+}catch (e) {
+  console.log(e,'sdfjlksdjflsdjfl')
+}
+   
     // Execute in background
   };
 

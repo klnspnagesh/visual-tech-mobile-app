@@ -94,12 +94,22 @@ const EnterPin = ({navigation, route}) => {
       const timeStampAsync = await getLoginTimeStampStorageAsync(
         Strings.LOGIN_TIME_STAMP,
       );
+      console.log(user,use_passcode,pswd,company_Id,token,timeStampAsync,'enterpinpage')
+      if(user !== undefined)
+        {     
+          console.log(user,'usererwerwe')
       setStoredPswd(pswd);
       setStoredCompanyId(company_Id);
       setStoredUser(user);
       setTimeStamp(timeStampAsync);
       setTokenAsync(token);
       setUsePswLogin(use_passcode);
+        }
+        else {
+          console.log(user,'elseelse')
+          await deleteUserPinCode();
+          navigation.navigate(LOGIN);
+         }
     };
     getUserId();
   }, []);
@@ -182,29 +192,31 @@ const EnterPin = ({navigation, route}) => {
     const user = await getUserFromStorageAsync(Strings.EMPID);
     const pswd = await getUserFromStorageAsync(Strings.PSWD);
     const company_Id = await getUserFromStorageAsync(Strings.COMPANY_ID);
-    if (user && pswd && company_Id) {
-      const res = await loginAsync(user, pswd, company_Id);
-      if (network) {
-        if (res.success === true) {
-          await insertWorkFlowlistFn();
-          await localdbStepSummary();
-          await localdbStepChoice();
-          await localEquipAndManufactureTypes();
-          await localdbSponsor();
-          await localdbSponsorMaintanance();
-          // Continue with the rest of your code here
+   
+      if (user && pswd && company_Id) {
+        const res = await loginAsync(user, pswd, company_Id);
+        if (network) {
+          if (res.success === true) {
+            await insertWorkFlowlistFn();
+            await localdbStepSummary();
+            await localdbStepChoice();
+            await localEquipAndManufactureTypes();
+            await localdbSponsor();
+            await localdbSponsorMaintanance();
+            // Continue with the rest of your code here
+          }
+        }
+  
+        // } else {
+        if (res.user_name === user && res.password === pswd) {
+          SubNavigation({
+            to: Strings.HOMEPAGE,
+            params: user,
+            navigation: navigation,
+          });
         }
       }
-
-      // } else {
-      if (res.user_name === user && res.password === pswd) {
-        SubNavigation({
-          to: Strings.HOMEPAGE,
-          params: user,
-          navigation: navigation,
-        });
-      }
-    }
+  
     // }
   };
 
