@@ -12,92 +12,96 @@ export const uploadTransactions = async (transactionProcessFunctionComplete) => 
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
 
-    // if (!isConnected){
-    //   GconsoleLog('No Internet Connection',isConnected);
-    //   return;
-    // }
+    if (!isConnected){
+      GconsoleLog('No Internet Connection',isConnected);
+      return;
+    }
 
     // Fetch transactions to be uploaded from your local storage or state
     const transactions = await getTransactions();
-    console.log(transactions,"imp999t")
+    console.log(transactions,'imp999t');
 
-   
+
 
     // Filter out transactions that have already been processed
-    // const newTransactions = transactions?.filter(
-    //   (data) => !processedTransactionIds.has(data?.transaction_id)
-    // );
+    const newTransactions = transactions?.filter(
+      (data) => !processedTransactionIds.has(data?.transaction_id)
+    );
 
-    // if (newTransactions === null){
-    //   GconsoleLog('There are repeated transaction IDs.');
-    //   return;
-    // }
+    if (newTransactions === null){
+      GconsoleLog('There are repeated transaction IDs.');
+      return;
+    }
 
-    // if (newTransactions.length === 0) {
-    //   GconsoleLog('No new transactions to upload.',new Date());
-    //   return;
-    // }
+    if (newTransactions.length === 0) {
+      GconsoleLog('No new transactions to upload.',new Date());
+      return;
+    }
 
-    // const processedIdsArray = Array.from(processedTransactionIds);
-    // const uniqueIdsSet = new Set(processedIdsArray);
+    const processedIdsArray = Array.from(processedTransactionIds);
+    const uniqueIdsSet = new Set(processedIdsArray);
 
-    // if (uniqueIdsSet.size !== processedIdsArray.length) {
-    //   GconsoleLog('There are repeated transaction IDs.');
-    //   return;
-    // }
+    if (uniqueIdsSet.size !== processedIdsArray.length) {
+      GconsoleLog('There are repeated transaction IDs.');
+      return;
+    }
 
-    // for (let transaction of transactions) {
-      const { request_uri, transaction_data , table_name, client_id ,transaction_type} = transaction;
-      if (transaction_type === 'Edit'){
+    for (let transaction of transactions) {
+      const { request_uri, transaction_data , table_name, client_id ,transaction_type , exchangeId} = transaction;
+      console.log(request_uri,"k99999")
+      console.log(table_name,"k99999")
+      console.log(client_id,"k99999")
+      console.log(transaction_type,"k99999")
+      console.log(exchangeId,"k99999")
+      if (transaction_type === 'Edit' && exchangeId === 0){
         await EditTransactionFun(client_id);
-      }
-      let bodyData;
-      let transType;
-      if (table_name === 'Notes') {
-        bodyData = JSON.parse(transaction_data);
-        transType = transactionType.TYPE_ADD_NOTES;
-      } else if (table_name === 'work_order') {
-        const jsonData = JSON.parse(transaction_data);
-        bodyData  = {
-          device_local_db_id: 2, //client side transaction id
-          device_id: 12,
-          action: 'post',
-          uuid: client_id,
-          reference_type:100,
-          data:jsonData,
-        };
-        transType = transaction_type === 'Add' ? 'Add WORK ORDER' : 'Edit WORK ORDER';
       } else {
-        const jsonData = JSON.parse(transaction_data);
-        bodyData = {
-          device_local_db_id: 2, // client side transaction id
-          device_id: 12,
-          action: 'post',
-          uuid: client_id,
-          data: jsonData.data,
-        };
-        transType = transactionType.TYPE_ADD_EQUIPMENT;
-      }
-      // Replace with your API endpoint and transaction data
-      const response = await fetch(
-        request_uri,
-        {
-          method: APIMETHODS.POST,
-          headers: {
-            'Content-Type': CONTENT_TYPE,
-            Accept: ACCEPT,
-            Authorization: `${BEARER_VALUE} ${token}`,
-          },
-          body: JSON.stringify(bodyData),
+        let bodyData;
+        let transType;
+        if (table_name === 'Notes') {
+          bodyData = JSON.parse(transaction_data);
+          transType = transactionType.TYPE_ADD_NOTES;
+        } else if (table_name === 'work_order') {
+          const jsonData = JSON.parse(transaction_data);
+          bodyData  = {
+            device_local_db_id: 2, //client side transaction id
+            device_id: 12,
+            action: 'post',
+            uuid: client_id,
+            reference_type:100,
+            data:jsonData,
+          };
+          transType = transaction_type === 'Add' ? 'Add WORK ORDER' : 'Edit WORK ORDER';
+        } else {
+          const jsonData = JSON.parse(transaction_data);
+          bodyData = {
+            device_local_db_id: 2, // client side transaction id
+            device_id: 12,
+            action: 'post',
+            uuid: client_id,
+            data: jsonData.data,
+          };
+          transType = transactionType.TYPE_ADD_EQUIPMENT;
         }
-      );
+        const response = await fetch(
+          request_uri,
+          {
+            method: APIMETHODS.POST,
+            headers: {
+              'Content-Type': CONTENT_TYPE,
+              Accept: ACCEPT,
+              Authorization: `${BEARER_VALUE} ${token}`,
+            },
+            body: JSON.stringify(bodyData),
+          }
+        );
 
-      if (!response.ok) {
-        throw new Error(`Failed to upload transaction with ID: ${transaction.transaction_id}`);
-      }
+        if (!response.ok) {
+          throw new Error(`Failed to upload transaction with ID: ${transaction.transaction_id}`);
+        }
 
-      const result = await response.json();
-      GconsoleLog('Transaction uploaded successfully:',result);
+        const result = await response.json();
+        GconsoleLog('Transaction uploaded successfully:',result);
 
 
       // Mark transaction as processed
@@ -109,10 +113,8 @@ export const uploadTransactions = async (transactionProcessFunctionComplete) => 
         client_id,
         transType,
         table_name,);
-    // }
-
-
-
+    }
+  }
   } catch (error) {
     GconsoleLog('Error uploading transactions:',error);
 
