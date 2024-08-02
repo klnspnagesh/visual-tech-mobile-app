@@ -1,5 +1,5 @@
 import { GconsoleError, GconsoleLog, GconsoleWarning } from '../Helpers/Helpers';
-import { updateWorkOrderDb } from '../sqlDatabase/LocalDbComponents/DbCreateUpdatewo';
+import { createandUpdateWoFn, updateWorkOrderDb } from '../sqlDatabase/LocalDbComponents/DbCreateUpdatewo';
 import { updateEquipmentAfterSync, updateWorkorderEquipment } from '../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import { upDateNotesAfterAsyn } from '../sqlDatabase/LocalDbComponents/DbNotes';
 import db from '../sqlDatabase/SqliteMainDb';
@@ -18,16 +18,22 @@ export const updateMobileClientOnSuccessfulServerRequest = async (transID,client
     switch (type){
         case transactionType.TYPE_ADD_EQUIPMENT:
           await updateEquipmentAfterSync(data?.equipmentResponse,transID);
-          await updateWorkorderEquipment(data?.equipmentResponse,transID);
+          await UpdateTransactionFun(transID,data?.equipmentResponse?.equipment_id,JSON.stringify(data),data?.server_id);
+          // await updateWorkorderEquipment(data?.equipmentResponse,transID);
+          await UpdateTransactionInUUID(data,transID,serverID);
+
+
         //TODO: updateworkflowEquipment table with server side equipment id
-          // await UpdateTransactionFun(transID,data?.equipmentResponse?.equipment_id,JSON.stringify(data),data?.server_id);
+
 
         //TODO: update transation log table for respective edit equipment record based on uuid
-          await UpdateDependentTransactionFun(data?.server_id,clientId,tableName);
+          // await UpdateDependentTransactionFun(data?.server_id,clientId,tableName);
         break;
 
         case transactionType.TYPE_EDIT_EQUIPMENT:
+          await updateEquipmentAfterSync(data?.equipmentResponse,transID);
           await UpdateTransactionFun(transID,data?.equipmentResponse?.equipment_id,JSON.stringify(data),data?.server_id);
+          await UpdateTransactionInUUID(data,transID,serverID);
         break;
 
         case transactionType.TYPE_ADD_NOTES:
@@ -39,24 +45,25 @@ export const updateMobileClientOnSuccessfulServerRequest = async (transID,client
         case  transactionType.TYPE_ADD_WORK_ORDER:
         await UpdateTransactionFun(transID,data?.workOrderResponse?.data?.work_order_id,JSON.stringify(data?.workOrderResponse?.data),data?.workOrderResponse?.data?.work_order_id);
         await UpdateTransactionInUUID(data,transID,clientId);
-        await updateWorkOrderDb(data?.workOrderResponse?.data,transID);
-        await UpdateDependentTransactionFun(data?.workOrderResponse?.data?.work_order_id,clientId);
+        await updateWorkOrderDb(data?.workOrderResponse?.data,clientId);
         break;
 
-        // case  transactionType.TYPE_EDIT_WORK_ORDER:
-        // await UpdateTransactionFun(transID,data?.workOrderResponse?.data?.work_order_id,JSON.stringify(data?.workOrderResponse?.data),data?.workOrderResponse?.data?.work_order_id);
-        // await UpdateTransactionInUUID(data,transID,clientId);
-        // await updateWorkOrderDb(data?.workOrderResponse?.data,transID);
-        // break;
+        case  transactionType.TYPE_EDIT_WORK_ORDER:
+        await UpdateTransactionFun(transID,data?.workOrderResponse?.data?.work_order_id,JSON.stringify(data?.workOrderResponse?.data),data?.workOrderResponse?.data?.work_order_id);
+        await UpdateTransactionInUUID(data,transID,clientId);
+        await createandUpdateWoFn(data?.workOrderResponse?.data);
+        break;
 
         default:
         GconsoleWarning('No Switch Type Matched:', type);
 
         break;
       }
+      // await uploadTransactions()
   };
 
 export const getTransactions = () => {
+  //TODO: select Top(1)
     return new Promise((resolve, reject) => {
       db.transaction((tx) => {
         tx.executeSql(
@@ -144,7 +151,7 @@ export const UpdateTransactionFun = (
 
 
     // TODO : parse transactionData column into modal object and update equp id to handle edit api call further
-    return new Promise((resolve, reject) => {
+       return new Promise((resolve, reject) => {
       db.transaction(
         (tx) => {
           tx.executeSql(
@@ -168,48 +175,79 @@ export const UpdateTransactionFun = (
     });
   };
 
-  export const EditTransactionFun = (clientId) => {
-    //TODO : fetch edit transaction record of respective add transaction processed
-    const res =   new Promise((resolve, reject) => {
-        db.transaction(tx => {
-          tx.executeSql(
-            `SELECT * FROM Transactions WHERE client_id = ? AND server_sync = 1`
-            ,
-            [clientId],
-            (_, { rows }) => {
-              let data = rows.raw();
 
-             data.forEach(data => {
-                let transactionData = JSON.parse(data.transaction_data);
-                data.transaction_data = JSON.stringify(transactionData);
-            });
-          console.log(data,"ggg999")
-          // console.log(woID,"ggg999")
-          console.log(clientId,"ggg999")
-         for (let transData of data){
-          let {transaction_id,transaction_data} = transData;
-          // UpdateTransactionFun(transaction_id,woID,transaction_data,woID);
-         }
-            resolve(data);
-            },
-            (_, error) => {
-              reject(error);
-              return true;
+  export const EditTransactionFun = async (clientId,tableName) => {
+    const res = await idForExchange(clientId);
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `SELECT * FROM Transactions WHERE client_id = ? AND server_sync = 0 AND transaction_type = 'Edit'`,
+          [clientId],
+          async (_, { rows }) => {
+            let data = rows.raw();
+
+            for (let dataItem of data) {
+              let transactionData = await JSON.parse(dataItem.transaction_data);
+              if (tableName === 'work_order'){
+                transactionData.work_order_id = res;
+              } else if (tableName === 'equipment'){
+                transactionData.data.equipment_id = res;
+              }
+
+              dataItem.transaction_data = JSON.stringify(transactionData);
             }
-          );
-        });
+
+            for (let transData of data) {
+              let { client_id, transaction_data } = transData;
+              console.log(res, transaction_data, res, 'llllllllllll');
+              await UpdateTransactionDataFun(client_id, transaction_data);
+            }
+
+            resolve(data); // Resolve promise after all operations are complete
+          },
+          (_, error) => {
+            reject(error); // Reject promise on error
+            return true;
+          }
+        );
       });
+    });
+  };
 
-      console.log(res,"res for tue")
 
+  const idForExchange = async(clientId) =>{
+    return  new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `SELECT * FROM Transactions WHERE client_id = ? AND server_sync = 1`
+          ,
+          [clientId],
+          (_, { rows }) => {
+            let data = rows.raw();
+            // eslint-disable-next-line no-shadow
+            data.forEach(data => {
+              let transactionData = JSON.parse(data.transaction_data);
+               let mapedID =  transactionData.work_order_id;
+               resolve(mapedID);
+          });
+          },
+          (_, error) => {
+            reject(error);
+            return true;
+          }
+        );
+      });
+    });
 
-    // TODO : parse transactionData column into modal object and update equp id to handle edit api call further
+  };
+
+  const  UpdateTransactionDataFun = (clientId,transactionData) =>{
     return new Promise((resolve, reject) => {
       db.transaction(
         (tx) => {
           tx.executeSql(
-            'UPDATE Transactions SET  server_id = ?  WHERE client_id = ?',
-            [clientId],
+            `UPDATE Transactions SET  transaction_data = ? , exchangeId = ? WHERE client_id = ? AND server_sync = 0 AND transaction_type = 'Edit'`,
+            [transactionData,true,clientId],
             (_, results) => {
               GconsoleLog('Transactions Update Successfull:', results);
               resolve(results);
