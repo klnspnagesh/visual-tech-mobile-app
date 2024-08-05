@@ -41,7 +41,8 @@ export const createWorkOrderasync = async (createWorkOrderData,uuid,type) => {
       isConnected,
       uuid, // Client-UUID
       requestUrl,
-      JSON.stringify(createWorkOrderData)
+      JSON.stringify(createWorkOrderData),
+      isConnected
     );
 
     const transId = await getTransactionIdFun(uuid);

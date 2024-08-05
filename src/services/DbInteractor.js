@@ -177,6 +177,7 @@ export const UpdateTransactionFun = (
 
 
   export const EditTransactionFun = async (clientId,tableName) => {
+    console.log(clientId,tableName,"anish999t")
     const res = await idForExchange(clientId);
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -187,22 +188,19 @@ export const UpdateTransactionFun = (
             let data = rows.raw();
 
             for (let dataItem of data) {
-              let transactionData = await JSON.parse(dataItem.transaction_data);
+              let transactionData;
               if (tableName === 'work_order'){
+                transactionData = await JSON.parse(dataItem.transaction_data);
                 transactionData.work_order_id = res;
+                console.log(transactionData,"neeee999t")
               } else if (tableName === 'equipment'){
                 transactionData.data.equipment_id = res;
+              } else {
+                console.log('no tableName');
               }
-
               dataItem.transaction_data = JSON.stringify(transactionData);
+              await UpdateTransactionDataFun(dataItem.client_id, dataItem.transaction_data);
             }
-
-            for (let transData of data) {
-              let { client_id, transaction_data } = transData;
-              console.log(res, transaction_data, res, 'llllllllllll');
-              await UpdateTransactionDataFun(client_id, transaction_data);
-            }
-
             resolve(data); // Resolve promise after all operations are complete
           },
           (_, error) => {
@@ -242,6 +240,7 @@ export const UpdateTransactionFun = (
   };
 
   const  UpdateTransactionDataFun = (clientId,transactionData) =>{
+    console.log(clientId,transactionData,'male999t');
     return new Promise((resolve, reject) => {
       db.transaction(
         (tx) => {

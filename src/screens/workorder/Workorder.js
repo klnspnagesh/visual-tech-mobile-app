@@ -101,6 +101,40 @@ useEffect(()=>{
 // eslint-disable-next-line react-hooks/exhaustive-deps
 },[]);
 
+useEffect(() => {
+  // Set up the interval
+  const intervalId = setInterval(async() => {
+    const res = await getUnSynchEditData();
+    if (res.length > 0){
+      await uploadTransactions();
+    }
+  }, 5000);
+
+  // Clean up the interval on component unmount
+  return () => clearInterval(intervalId);
+}, []);
+
+const getUnSynchEditData = () =>{
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT * FROM Transactions WHERE server_sync = 0 AND exchangeId = 1 AND transaction_type = 'Edit'`
+        ,
+        [],
+        (_, { rows }) => {
+          const data = rows.raw();
+          console.log(data,'chk999t',);
+          resolve(data);
+        },
+        (_, error) => {
+          reject(error);
+           console.log('error in all activity');
+        }
+      );
+    });
+  });
+}
+
 const selectUUID = () => {
  return new Promise((resolve, reject) => {
    db.transaction(tx => {

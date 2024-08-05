@@ -54,7 +54,7 @@ export const uploadTransactions = async (transactionProcessFunctionComplete) => 
       console.log(transaction_type,"k99999")
       console.log(exchangeId,"k99999")
       if (transaction_type === 'Edit' && exchangeId === 0){
-        await EditTransactionFun(client_id);
+        await EditTransactionFun(client_id,table_name);
       } else {
         let bodyData;
         let transType;
