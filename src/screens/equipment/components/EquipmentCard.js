@@ -16,17 +16,23 @@ import CommonEquipObj from '../CommonEquipObj';
 import {equipement_type} from '../../../utils/constants';
 import {getEquiptagDetails} from '../../../sqlDatabase/LocalDbComponents/DbTags';
 import AddMemoryBoardNote from '../../memoryBoard/AddMemoryBoardNote';
-import {findByRecordeRcentViewExists} from '../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
+import {
+  fetchSingeResultSet,
+  findByRecordeRcentViewExists,
+} from '../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import TagModal from '../../workorderdetails/TagModal';
 import {useFontSize} from '../../../components/FontSizeContext';
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
+import db from '../../../sqlDatabase/SqliteMainDb';
 
 const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
+  console.log(route, 'line24555');
   const {fontSize, iconSize} = useFontSize();
   const newBuildRoute = route?.params?.params?.route
     ? route?.params?.params?.route
     : route?.params;
   const eqItem = CommonEquipObj(item);
+  console.log(eqItem, 'line7676');
 
   const navigation = useNavigation();
   const [tagViewExpanded, settagViewExpanded] = React.useState(false);
@@ -48,6 +54,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
 
   const [cardViewExpanded, setcardViewExpanded] = React.useState(true);
   const [eqID, setEqID] = useState(null);
+  const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
   const handlerLongClick = tag => {
     setDeleteTagModalVisible(true);
@@ -105,6 +112,56 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
   const handleClearAction = () => {
     setServiceId('');
     setEquipmentId('');
+  };
+
+  const getMemoryInfo = React.useCallback(async () => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM recent_view',
+        [],
+        async (_, results) => {
+          if (results.rows.length > 0) {
+            let memoryNoteData = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              memoryNoteData.push(results.rows.item(i));
+            }
+
+            // Filter memoryNoteData to remove items with reference_type equal to 100
+            const filteredData = memoryNoteData.filter(
+              item => item.reference_type !== 100,
+            );
+
+            let res = await fetchSingeResultSet(filteredData);
+
+            // setSingeEntity(res);
+            setmemoryBoardNote(res);
+          } else {
+            // Handle case when there are no results
+          }
+        },
+        (_, error) => {
+          // Handle SQL error
+        },
+      );
+    });
+  }, []);
+
+  React.useEffect(() => {
+    getMemoryInfo();
+  }, [getMemoryInfo]);
+
+  const removeItem = (woId, recentViewId) => {
+    console.log(woId, recentViewId, 'LINE9289');
+    setmemoryBoardNote(prevNotes => {
+      return prevNotes.filter(
+        note =>
+          // note.view_type !== viewType ||
+          // note.reference_id !== referenceId ||
+          // note.reference_type !== referenceType ||
+          note.recent_view_id !== recentViewId || note.work_order_id !== woId,
+      );
+    });
+    setIsInMemoryBoard(false);
   };
 
   React.useEffect(() => {
@@ -378,12 +435,15 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
               handleModal={MemoryBoardPreview}
               navigation={navigation}
               preview={selectedItem}
-              // removeItem={removeItem}
-              // mBoardProps={{
-              //   sono: WoData?.id,
-              //   custNo: WoData?.Customer?.id,
-              //   customerName: WoData?.Customer?.name,
-              // }}
+              eqptType={true}
+              removeItem={removeItem}
+              mBoardProps={{
+                sono: mBoardProps?.sono
+                  ? mBoardProps?.sono
+                  : route?.params?.sono,
+                custNo: mBoardProps?.custNo,
+                customerName: mBoardProps?.customerName,
+              }}
               setIsInMemoryBoardState={() => setIsInMemoryBoard(false)}
             />
           )}
@@ -407,7 +467,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
             handleModal={AddMemoryBoardModalVisible}
             navigation={navigation}
             mBoardProps={{
-              sono: woId,
+              sono: woId ? woId : route?.params?.sono,
             }}
             equipment={true}
             EQUIPMENTINFO={true}

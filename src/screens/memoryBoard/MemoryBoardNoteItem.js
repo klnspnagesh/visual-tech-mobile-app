@@ -16,6 +16,7 @@ import {useFontSize} from '../../components/FontSizeContext';
 import db from '../../sqlDatabase/SqliteMainDb';
 
 const MemoryBoardNoteItem = ({item, removeItem}) => {
+  console.log(item, 'line1999');
   const {fontSize, iconSize} = useFontSize();
   const navigation = useNavigation();
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
@@ -308,63 +309,72 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
       );
     } else if (item?.type === 'CUSTOMER') {
       return (
-        <View>
-          <View
-            style={{paddingHorizontal: 7, flexDirection: 'row', marginTop: 5}}>
-            <Image
-              // style={{height: 20, width: 20, resizeMethod: 'contain'}}
-              source={
-                reference_type.find(it => it?.id === item?.reference_type)
-                  ?.imageUrl
-              }
-            />
-
-            <Text
-              numberOfLines={1}
+        <TouchableOpacity
+          onPress={() => {
+            setMemoryBoardPreview(!MemoryBoardPreview);
+            setSelectedItem(item);
+          }}>
+          <View>
+            <View
               style={{
-                fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
-                fontFamily: FontsFamily.SOFIAPROBOLD,
-                color: 'black',
-                paddingHorizontal: 5,
-                // marginTop: 2,
-                width: '90%',
+                paddingHorizontal: 7,
+                flexDirection: 'row',
+                marginTop: 5,
               }}>
-              {item.customer_name}
-            </Text>
-          </View>
-          <View
-            style={{
-              flexDirection: 'row',
-              paddingHorizontal: 5,
-              justifyContent: 'space-between',
-            }}>
-            <View style={{flexDirection: 'row'}}>
-              <Text
-                style={{
-                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                  color: 'black',
-                  marginLeft: 3,
-                }}>
-                Customer #:
-              </Text>
-              <Text numberOfLines={1} style={{marginLeft: 5}}>
-                {item.reference_id}
-              </Text>
-            </View>
+              <Image
+                // style={{height: 20, width: 20, resizeMethod: 'contain'}}
+                source={
+                  reference_type.find(it => it?.id === item?.reference_type)
+                    ?.imageUrl
+                }
+              />
 
-            <View style={{flexDirection: 'row'}}>
               <Text
+                numberOfLines={1}
                 style={{
-                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                  fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+                  fontFamily: FontsFamily.SOFIAPROBOLD,
                   color: 'black',
+                  paddingHorizontal: 5,
+                  // marginTop: 2,
+                  width: '90%',
                 }}>
-                Address #:
-              </Text>
-              <Text numberOfLines={1} style={{marginLeft: 5, width: 90}}>
-                {item.address}
+                {item.customer_name}
               </Text>
             </View>
-            {/* <View
+            <View
+              style={{
+                flexDirection: 'row',
+                paddingHorizontal: 5,
+                justifyContent: 'space-between',
+              }}>
+              <View style={{flexDirection: 'row'}}>
+                <Text
+                  style={{
+                    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                    color: 'black',
+                    marginLeft: 3,
+                  }}>
+                  Customer #:
+                </Text>
+                <Text numberOfLines={1} style={{marginLeft: 5}}>
+                  {item.reference_id}
+                </Text>
+              </View>
+
+              <View style={{flexDirection: 'row'}}>
+                <Text
+                  style={{
+                    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                    color: 'black',
+                  }}>
+                  Address #:
+                </Text>
+                <Text numberOfLines={1} style={{marginLeft: 5, width: 90}}>
+                  {item.address}
+                </Text>
+              </View>
+              {/* <View
               style={{
                 flex: 1,
                 flexDirection: 'row',
@@ -381,20 +391,21 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
                 {item.address}
               </Text>
             </View> */}
-          </View>
-          <View>
-            <View style={{flexDirection: 'row', paddingHorizontal: 9}}>
-              <Text
-                style={{
-                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                  color: 'black',
-                }}>
-                Note:
-              </Text>
-              <Text style={{marginLeft: 5, width: '90%'}}>{item.note}</Text>
+            </View>
+            <View>
+              <View style={{flexDirection: 'row', paddingHorizontal: 9}}>
+                <Text
+                  style={{
+                    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                    color: 'black',
+                  }}>
+                  Note:
+                </Text>
+                <Text style={{marginLeft: 5, width: '90%'}}>{item.note}</Text>
+              </View>
             </View>
           </View>
-        </View>
+        </TouchableOpacity>
       );
     } else {
       return null; // Handle other types if necessary
@@ -429,10 +440,12 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
           preview={selectedItem}
           removeItem={removeItem}
           workflowpreview={true}
+          eqptType={true}
+          customermbnote={true}
           // setIsInMemoryBoardState={() => setMemoryBoardPreview(false)}
           setIsInMemoryBoardState={() => setIsInMemoryBoard(false)}
           mBoardProps={{
-            sono: item.id,
+            sono: item.id ? item?.id : item?.work_order_id,
             custNo: item?.Customer?.id,
             customerName: item?.Customer?.name,
           }}

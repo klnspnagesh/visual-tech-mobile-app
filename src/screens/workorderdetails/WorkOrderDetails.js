@@ -1496,6 +1496,7 @@ const WorkOrderDetails = ({route, navigation}) => {
               navigation={navigation}
               preview={selectedItem}
               wolisttype={true}
+              wodetails={true}
               removeItem={removeItem}
               mBoardProps={{
                 sono: WoData?.id,

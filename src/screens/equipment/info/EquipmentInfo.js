@@ -39,7 +39,10 @@ import TagItems from '../../workorder/workorder/tags/TagItems';
 import {equipAdditionalFieldFun} from '../../../services/EquipmentServices';
 import {getEquiptagDetails} from '../../../sqlDatabase/LocalDbComponents/DbTags';
 import AddMemoryBoardNote from '../../memoryBoard/AddMemoryBoardNote';
-import {findByRecordeRcentViewExists} from '../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
+import {
+  fetchSingeResultSet,
+  findByRecordeRcentViewExists,
+} from '../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import AdditionalFields from '../../workorderdetails/AdditionalFields/AdditionalFields';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
@@ -47,6 +50,7 @@ import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 import db from '../../../sqlDatabase/SqliteMainDb';
 
 const EquipmentInfo = ({route, navigation}) => {
+  console.log(route, 'line8989898');
   let orientation = HandleModeChange();
   const [ColorModalVisible, setColorModalVisible] = React.useState(false);
   const [additionalFields, setAdditionalFields] = React.useState([]);
@@ -65,6 +69,7 @@ const EquipmentInfo = ({route, navigation}) => {
   const [equipmentObject, setEquipmentObject] = useState([]);
   const [serviceId, setServiceId] = React.useState('');
   const [selectedItem, setSelectedItem] = React.useState(null);
+  const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
   const {sono} = route?.params;
   const [data, setData] = React.useState(
     route?.params?.params
@@ -72,7 +77,7 @@ const EquipmentInfo = ({route, navigation}) => {
       : route?.params?.equipObj,
   );
   const equiObject = CommonEquipObj(data);
-
+  console.log(equiObject, 'line838');
   const funExpand = item => {
     switch (item) {
       case 'Info':
@@ -149,6 +154,56 @@ const EquipmentInfo = ({route, navigation}) => {
   //   checkMemoryBoard();
   // }, []);
 
+  const getMemoryInfo = React.useCallback(async () => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM recent_view',
+        [],
+        async (_, results) => {
+          if (results.rows.length > 0) {
+            let memoryNoteData = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              memoryNoteData.push(results.rows.item(i));
+            }
+
+            // Filter memoryNoteData to remove items with reference_type equal to 100
+            const filteredData = memoryNoteData.filter(
+              item => item.reference_type !== 100,
+            );
+
+            let res = await fetchSingeResultSet(filteredData);
+
+            // setSingeEntity(res);
+            setmemoryBoardNote(res);
+          } else {
+            // Handle case when there are no results
+          }
+        },
+        (_, error) => {
+          // Handle SQL error
+        },
+      );
+    });
+  }, []);
+
+  React.useEffect(() => {
+    getMemoryInfo();
+  }, [getMemoryInfo]);
+
+  const removeItem = (woId, recentViewId) => {
+    console.log(woId, recentViewId, 'LINE9289');
+    setmemoryBoardNote(prevNotes => {
+      return prevNotes.filter(
+        note =>
+          // note.view_type !== viewType ||
+          // note.reference_id !== referenceId ||
+          // note.reference_type !== referenceType ||
+          note.recent_view_id !== recentViewId || note.work_order_id !== woId,
+      );
+    });
+    setIsInMemoryBoard(false);
+  };
+
   const getEquipmentMemoryBoard = React.useCallback(async () => {
     db.transaction(tx => {
       tx.executeSql(
@@ -160,7 +215,7 @@ const EquipmentInfo = ({route, navigation}) => {
             for (let i = 0; i < results.rows.length; i++) {
               memoryNoteEqipmentData.push(results.rows.item(i));
             }
-
+            console.log(memoryNoteEqipmentData, 'line17665');
             // Update equiObject state with memoryNoteEquipmentData
             setEquipmentObject(prevState => [
               ...prevState,
@@ -271,7 +326,7 @@ const EquipmentInfo = ({route, navigation}) => {
         30,
         sono,
       );
-
+      console.log(flag, 'equipinfo');
       setIsInMemoryBoard(flag);
     };
 
@@ -494,7 +549,7 @@ const EquipmentInfo = ({route, navigation}) => {
         ModalVisible={() => setAddMemoryBoardModalVisible(false)}
         handleModal={AddMemoryBoardModalVisible}
         navigation={navigation}
-        mBoardProps={{sono: route?.params?.equipmentId}}
+        mBoardProps={{sono: route?.params?.sono}}
         equipment={true}
         EQUIPMENTINFO={true}
         EQUIPMENTID={route?.params?.equipmentId}
@@ -513,12 +568,14 @@ const EquipmentInfo = ({route, navigation}) => {
           handleModal={MemoryBoardPreview}
           navigation={navigation}
           preview={selectedItem}
-          // removeItem={removeItem}
-          // mBoardProps={{
-          //   sono: item.id,
-          //   custNo: item?.Customer?.id,
-          //   customerName: item?.Customer?.name,
-          // }}
+          eqptType={true}
+          removeItem={removeItem}
+          eqptinfo={true}
+          mBoardProps={{
+            sono: route?.params?.sono,
+            // custNo: item?.Customer?.id,
+            // customerName: item?.Customer?.name,
+          }}
           setIsInMemoryBoardState={() => setIsInMemoryBoard(false)}
         />
       )}

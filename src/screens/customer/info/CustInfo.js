@@ -47,14 +47,19 @@ import TagItems from '../../workorder/workorder/tags/TagItems';
 import {getCusttagDetails} from '../../../sqlDatabase/LocalDbComponents/DbTags';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import AddMemoryBoardNote from '../../memoryBoard/AddMemoryBoardNote';
-import {findByRecordeRcentViewExists} from '../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
+import {
+  fetchSingeResultSet,
+  findByRecordeRcentViewExists,
+} from '../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import {useFocusEffect} from '@react-navigation/native';
 import TagModal from '../../workorderdetails/TagModal';
 import {findByCustomerId} from '../../../sqlDatabase/LocalDbComponents/NotesRepository';
 import NotesItem from '../../workorderdetails/NotesItem';
 import ColorModal from '../../workorderdetails/ColorModal';
+import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 
 const CustInfo = ({route, navigation, data}) => {
+  console.log(route, 'line99999');
   const sono = route?.params?.custItem;
 
   // const custItem = route?.params.custNumber
@@ -87,6 +92,10 @@ const CustInfo = ({route, navigation, data}) => {
     useState(false);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
+  const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
+  const [selectedItem, setSelectedItem] = React.useState(null);
+
+  const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
 
   const handleCustomerSelectedNoteId = noteId => {
     setSelectedNoteId2(noteId);
@@ -170,6 +179,7 @@ const CustInfo = ({route, navigation, data}) => {
               customerData.push(results.rows.item(i));
             }
             setLoading(false);
+            console.log(customerData, 'line245555');
             setCustomerData(customerData);
 
             let customerNotesRes = await findByCustomerId(
@@ -184,13 +194,13 @@ const CustInfo = ({route, navigation, data}) => {
       );
     });
 
-    const flag = await findByRecordeRcentViewExists(
-      10,
-      route?.params?.custItem,
-      10,
-    );
+    // const flag = await findByRecordeRcentViewExists(
+    //   10,
+    //   route?.params?.custItem,
+    //   10,
+    // );
 
-    setIsInMemoryBoard(flag);
+    // setIsInMemoryBoard(flag);
 
     try {
       const res = await getContactList(route?.params?.custItem);
@@ -243,6 +253,76 @@ const CustInfo = ({route, navigation, data}) => {
 
     setLoading(false);
   }, [route?.params?.custItem]);
+  const getMemoryInfo = React.useCallback(async () => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM recent_view where reference_type=?',
+        [10],
+        async (_, results) => {
+          if (results.rows.length > 0) {
+            let memoryNoteData = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              memoryNoteData.push(results.rows.item(i));
+            }
+            console.log(memoryNoteData, 'line179999');
+            // Filter memoryNoteData to remove items with reference_type equal to 100
+            // const filteredData = memoryNoteData.filter(
+            //   item => item.reference_type !== 100,
+            // );
+
+            // let res = await fetchSingeResultSet(filteredData);
+
+            // setSingeEntity(res);
+            // console.log(res, 'line34ggg');
+            // const combinedData = [...memoryNoteData, ...customerData];
+
+            const combinedData = memoryNoteData.map((item, index) => {
+              return {...item, ...(customerData[index] || {})};
+            });
+            console.log(combinedData, 'CombinedData');
+
+            setmemoryBoardNote(combinedData);
+          } else {
+            // Handle case when there are no results
+          }
+        },
+        (_, error) => {
+          // Handle SQL error
+        },
+      );
+    });
+  }, []);
+
+  React.useEffect(() => {
+    getMemoryInfo();
+  }, [getMemoryInfo]);
+
+  const removeItem = (woId, recentViewId) => {
+    console.log(woId, recentViewId, 'LINE9289');
+    setmemoryBoardNote(prevNotes => {
+      return prevNotes.filter(
+        note =>
+          // note.view_type !== viewType ||
+          // note.reference_id !== referenceId ||
+          // note.reference_type !== referenceType ||
+          note.recent_view_id !== recentViewId || note.work_order_id !== woId,
+      );
+    });
+    setIsInMemoryBoard(false);
+  };
+  React.useEffect(() => {
+    const checkMemoryBoard = async () => {
+      const flag = await findByRecordeRcentViewExists(
+        10,
+        route?.params?.custItem,
+        10,
+        route?.params?.wonum,
+      );
+
+      setIsInMemoryBoard(flag);
+    };
+    checkMemoryBoard();
+  }, []);
 
   useFocusEffect(
     React.useCallback(async () => {
@@ -375,16 +455,22 @@ const CustInfo = ({route, navigation, data}) => {
                         </TouchableOpacity>
                         {isInMemoryBoard ? (
                           <View style={styles.imageicons}>
-                            <Image
-                              source={require('../../../assets/Images/MBoardBlue.png')}
-                              style={styles.MBoardBlueStyle(iconSize)}
-                            />
+                            <TouchableOpacity>
+                              {/* onPress={() => {
+                                setMemoryBoardPreview(!MemoryBoardPreview);
+                                setSelectedItem(customerData);
+                              }}> */}
+                              <Image
+                                source={require('../../../assets/Images/MBoardBlue.png')}
+                                style={styles.MBoardBlueStyle(iconSize)}
+                              />
+                            </TouchableOpacity>
                           </View>
                         ) : (
                           //
                           <TouchableOpacity
                             onPress={() => {
-                              setAddMemoryBoardModalVisible(true);
+                              setAddMemoryBoardModalVisible(true, customerData);
                             }}>
                             <View style={styles.imageicons}>
                               <Image
@@ -847,11 +933,29 @@ const CustInfo = ({route, navigation, data}) => {
               handleModal={AddMemoryBoardModalVisible}
               navigation={navigation}
               mBoardProps={{
-                sono: route?.custNo,
+                sono: route?.params?.custItem,
+                workordno: route?.params?.wonum,
               }}
               customer={true}
               setIsInMemoryBoardState={() => setIsInMemoryBoard(true)}
             />
+
+            {MemoryBoardPreview && (
+              <MemoryBoardModalPreview
+                ModalVisible={() => setMemoryBoardPreview(false)}
+                handleModal={MemoryBoardPreview}
+                navigation={navigation}
+                preview={memoryBoardNote}
+                customermbnote={true}
+                removeItem={removeItem}
+                mBoardProps={{
+                  sono: route?.params?.custItem, //sending custnum as sono
+                  custNo: route?.params?.custItem,
+                  // customerName: item?.Customer?.name,
+                }}
+                setIsInMemoryBoardState={() => setIsInMemoryBoard(false)}
+              />
+            )}
           </View>
         )}
       </View>

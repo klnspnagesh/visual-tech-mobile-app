@@ -164,7 +164,7 @@ const Login = ({navigation, EsLintIssues}) => {
 
           // Wait for all queries to complete
           Promise.all(queryPromises)
-            .then(() => {
+            .then(async () => {
               insertWorkFlowlistFn();
               localdbStepSummary();
               localdbStepChoice();
@@ -173,7 +173,7 @@ const Login = ({navigation, EsLintIssues}) => {
               localdbAllCustomers();
               localdbSponsor();
               localdbSponsorMaintanance();
-              localEquipAndManufactureTypes();
+              await localEquipAndManufactureTypes();
 
               if (!hasPin) {
                 SubNavigation({

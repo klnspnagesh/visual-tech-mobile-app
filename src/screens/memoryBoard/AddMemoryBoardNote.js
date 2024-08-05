@@ -49,6 +49,7 @@ const AddMemoryBoardNote = ({
   setIsInMemoryBoardState,
   savePushInMemoryBoard,
 }) => {
+  console.log(mBoardProps, 'line522');
   const {fontSize, iconSize} = useFontSize();
   const [description, setDescription] = React.useState('');
   const [descriptionError, setDescriptionError] = React.useState(false);
@@ -83,6 +84,15 @@ const AddMemoryBoardNote = ({
             resolve: 1,
             note: description,
             work_order_id: mBoardProps.sono,
+          };
+        } else if (customer) {
+          InpObj = {
+            view_type: ViewType?.MEMORY_BOARD,
+            reference_type: 10,
+            reference_id: mBoardProps.sono,
+            resolve: 1,
+            note: description,
+            work_order_id: mBoardProps.workordno,
           };
         } else {
           InpObj = {
@@ -131,6 +141,7 @@ const AddMemoryBoardNote = ({
 
         if (!flag) {
           // if (network) {
+          console.log(InpObj, 'line1444');
           const result = await addMemoryBoardNoteAsync(InpObj);
 
           console.log(result, 'line13666');

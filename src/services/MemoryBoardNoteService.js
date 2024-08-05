@@ -15,7 +15,7 @@ import InternetConnectionCheck from '../components/molecules/InternetConnectionC
 
 export const addMemoryBoardNoteAsync = async InpObj => {
   const network = await InternetConnectionCheck();
-  console.log(network, 'line187');
+  console.log(InpObj, 'line187');
 
   try {
     let response = {};
