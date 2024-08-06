@@ -8,7 +8,7 @@ import {
   StyleSheet,
   FlatList,
 } from 'react-native';
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
 import moment from 'moment';
 import {
@@ -54,6 +54,7 @@ const EquipementUI = ({
   setEmptyRequiredFields,
   editable,
 }) => {
+  console.log(params,"pra999t")
   const {fontSize, iconSize} = useFontSize();
   const [getData, setGetData] = React.useState({});
   const equipObject = data?.equipObj && CommonEquipObj(data?.equipObj);
@@ -91,9 +92,20 @@ const EquipementUI = ({
   const showDatePickerEW = () => {
     setDatePickerVisibilityEW(true);
   };
+
+  useEffect(()=>{
+    if (IsConnected === true && params.type === 'Add') {
+      return setEquipID(0);
+    } else if (IsConnected === false && params.type === 'Add') {
+      return setEquipID(uuid);
+    } else {
+      return setEquipID(params.equipment_id);
+    }
+  },[IsConnected, equipID, params, uuid]);
+
   const handleDropdownChange = value => {
-    const higlitField = highlightedFields.filter(it => it !== equipment_code);
-    setHighlightedFields(higlitField);
+    // const higlitField = highlightedFields.filter(it => it !== equipment_code);
+    // setHighlightedFields(higlitField);
     setEquipType(value);
   };
 
@@ -124,7 +136,7 @@ const EquipementUI = ({
     if (paramsObj !== undefined) {
       const {custNo} = paramsObj;
       const inpObj = {
-        equipment_id: equipObject?.equipment_id  ? equipObject?.equipment_id  : uuid || 0,
+        equipment_id:equipID,
         customer_id: custNo !== undefined ? custNo : equipObject?.customer_id,
         equipment_type: equipType?.equipment_code || 0,
         location: equipLoc,
@@ -143,7 +155,7 @@ const EquipementUI = ({
 
       parametersFun(inpObj);
     }
-  }, [EWDate, IsConnected, addtionalFields, equipLoc, equipModel, equipNote, equipObject?.customer_id, equipObject?.equipment_id, equipSeqNo, equipType?.equipment_code, manufactureID?.manufacturer_code, parametersFun, paramsObj, uuid]);
+  }, [EWDate, IsConnected, addtionalFields, equipID, equipLoc, equipModel, equipNote, equipObject?.customer_id, equipSeqNo, equipType?.equipment_code, manufactureID?.manufacturer_code, parametersFun, paramsObj]);
 
   React.useEffect(() => {
     setInputObject();
@@ -322,7 +334,7 @@ const EquipementUI = ({
                         style={EquipmentUiStyles.eqptIdView(fontSize)}
                         editable={false}
                         placeholder={equipementUI_keys.EquipID_Placeholder}
-                        value={IsConnected ? String(equipID) : uuid}
+                        value={String(equipID)}
                         onChangeText={text => setEquipID(text)}
                       />
                     </View>

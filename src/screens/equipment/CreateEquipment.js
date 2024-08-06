@@ -80,6 +80,7 @@ const CreateEquipment = ({route, navigation}) => {
     return true;
   }, []);
 
+  console.log(equipObj,route?.params?.type ,"dunklen")
 
   const handleSaveFun = async () => {
     setSpinnerSave(true);
@@ -87,7 +88,8 @@ const CreateEquipment = ({route, navigation}) => {
     const {sono, work_order_workflow_id} = route?.params;
     let inpObj = {...equipObj};
     console.log(inpObj,route?.params?.type,user, sono, work_order_workflow_id)
-    inpObj = {...equipObj, type:route?.params?.type, equipment_id:((route?.params?.type === 'Add') ? 0 : equipObj?.equipment_id ),uuid_id:uuid};
+    inpObj = {...equipObj, type:route?.params?.type,uuid_id:uuid};
+    console.log(inpObj,"mainobj")
     if (route?.params?.type !== 'Add' && (equipObj?.equipment_id === null || equipObj?.equipment_id === '')){
       console.log('Cannot edit Equipment with invalid Id');
       return;

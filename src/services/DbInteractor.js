@@ -1,9 +1,10 @@
 import { GconsoleError, GconsoleLog, GconsoleWarning } from '../Helpers/Helpers';
 import { createandUpdateWoFn, updateWorkOrderDb } from '../sqlDatabase/LocalDbComponents/DbCreateUpdatewo';
-import { updateEquipmentAfterSync, updateWorkorderEquipment } from '../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
+import { updateEquipmentAfterSync, updateEquipmentAfterSyncEdit, updateWorkorderEquipment } from '../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import { upDateNotesAfterAsyn } from '../sqlDatabase/LocalDbComponents/DbNotes';
 import db from '../sqlDatabase/SqliteMainDb';
 import { transactionType } from '../utils/constants';
+import { uploadTransactions } from './TransactionUploader';
 import { UpdateTransactionInUUID } from './uuidOperations';
 
 
@@ -16,36 +17,12 @@ export const updateMobileClientOnSuccessfulServerRequest = async (transID,client
     // await UpdateTransactionFun(transID,data?.equipmentResponse?.equipment_id,JSON.stringify(data));
     // await UpdateTransactionInUUID(data,transID,serverID);
     switch (type){
-        case transactionType.TYPE_ADD_EQUIPMENT:
-          await updateEquipmentAfterSync(data?.equipmentResponse,transID);
-          await UpdateTransactionFun(transID,data?.equipmentResponse?.equipment_id,JSON.stringify(data),data?.server_id);
-          // await updateWorkorderEquipment(data?.equipmentResponse,transID);
-          await UpdateTransactionInUUID(data,transID,serverID);
 
-
-        //TODO: updateworkflowEquipment table with server side equipment id
-
-
-        //TODO: update transation log table for respective edit equipment record based on uuid
-          // await UpdateDependentTransactionFun(data?.server_id,clientId,tableName);
-        break;
-
-        case transactionType.TYPE_EDIT_EQUIPMENT:
-          await updateEquipmentAfterSync(data?.equipmentResponse,transID);
-          await UpdateTransactionFun(transID,data?.equipmentResponse?.equipment_id,JSON.stringify(data),data?.server_id);
-          await UpdateTransactionInUUID(data,transID,serverID);
-        break;
-
-        case transactionType.TYPE_ADD_NOTES:
-          await UpdateTransactionFun(transID,data?.data?.note_id,JSON.stringify(data));
-          await UpdateTransactionInUUID(data,transID,serverID);
-          await upDateNotesAfterAsyn(transID,data,serverID,type);
-        break;
-
-        case  transactionType.TYPE_ADD_WORK_ORDER:
+      case  transactionType.TYPE_ADD_WORK_ORDER:
         await UpdateTransactionFun(transID,data?.workOrderResponse?.data?.work_order_id,JSON.stringify(data?.workOrderResponse?.data),data?.workOrderResponse?.data?.work_order_id);
         await UpdateTransactionInUUID(data,transID,clientId);
         await updateWorkOrderDb(data?.workOrderResponse?.data,clientId);
+        await EditTransactionFun(clientId,tableName,data?.workOrderResponse?.data?.work_order_id);
         break;
 
         case  transactionType.TYPE_EDIT_WORK_ORDER:
@@ -54,12 +31,34 @@ export const updateMobileClientOnSuccessfulServerRequest = async (transID,client
         await createandUpdateWoFn(data?.workOrderResponse?.data);
         break;
 
+        case transactionType.TYPE_ADD_EQUIPMENT:
+          await UpdateTransactionFun(transID,data?.equipmentResponse?.equipment_id,JSON.stringify(data),data?.server_id);
+          await UpdateTransactionInUUID(data,transID,serverID);
+          await updateEquipmentAfterSync(data?.equipmentResponse,clientId);
+          await EditTransactionFun(clientId,tableName,data?.equipmentResponse?.equipment_id);
+          // await updateWorkorderEquipment(data?.equipmentResponse,transID);
+          //TODO: updateworkflowEquipment table with server side equipment id
+        break;
+
+        case transactionType.TYPE_EDIT_EQUIPMENT:
+          await updateEquipmentAfterSyncEdit(data?.equipmentResponse);
+          await UpdateTransactionFun(transID,data?.equipmentResponse?.equipment_id,JSON.stringify(data),data?.server_id);
+          await UpdateTransactionInUUID(data,transID,serverID);
+        break;
+
+
+        case transactionType.TYPE_ADD_NOTES:
+          await UpdateTransactionFun(transID,data?.data?.note_id,JSON.stringify(data));
+          await UpdateTransactionInUUID(data,transID,serverID);
+          await upDateNotesAfterAsyn(transID,data,serverID,type);
+        break;
+
         default:
         GconsoleWarning('No Switch Type Matched:', type);
 
         break;
       }
-      // await uploadTransactions()
+      await uploadTransactions();
   };
 
 export const getTransactions = () => {
@@ -67,7 +66,7 @@ export const getTransactions = () => {
     return new Promise((resolve, reject) => {
       db.transaction((tx) => {
         tx.executeSql(
-          'SELECT * FROM transactions WHERE server_sync=0 ORDER BY priority ASC',
+          'SELECT * FROM transactions WHERE server_sync=0 ORDER BY priority ASC LIMIT 1',
           [],
           (_tx, results) => {
             const transactions = [];
@@ -176,9 +175,9 @@ export const UpdateTransactionFun = (
   };
 
 
-  export const EditTransactionFun = async (clientId,tableName) => {
+  export const EditTransactionFun = async (clientId,tableName,responseID) => {
     console.log(clientId,tableName,"anish999t")
-    const res = await idForExchange(clientId);
+    // const res = await idForExchange(clientId);
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
@@ -191,10 +190,11 @@ export const UpdateTransactionFun = (
               let transactionData;
               if (tableName === 'work_order'){
                 transactionData = await JSON.parse(dataItem.transaction_data);
-                transactionData.work_order_id = res;
-                console.log(transactionData,"neeee999t")
+                transactionData.work_order_id = responseID;
               } else if (tableName === 'equipment'){
-                transactionData.data.equipment_id = res;
+                transactionData = await JSON.parse(dataItem.transaction_data);
+                transactionData.data.equipment_id = responseID;
+                console.log(transactionData,'neeee999t')
               } else {
                 console.log('no tableName');
               }
@@ -213,31 +213,31 @@ export const UpdateTransactionFun = (
   };
 
 
-  const idForExchange = async(clientId) =>{
-    return  new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          `SELECT * FROM Transactions WHERE client_id = ? AND server_sync = 1`
-          ,
-          [clientId],
-          (_, { rows }) => {
-            let data = rows.raw();
-            // eslint-disable-next-line no-shadow
-            data.forEach(data => {
-              let transactionData = JSON.parse(data.transaction_data);
-               let mapedID =  transactionData.work_order_id;
-               resolve(mapedID);
-          });
-          },
-          (_, error) => {
-            reject(error);
-            return true;
-          }
-        );
-      });
-    });
+  // const idForExchange = async(clientId) =>{
+  //   return  new Promise((resolve, reject) => {
+  //     db.transaction(tx => {
+  //       tx.executeSql(
+  //         `SELECT * FROM Transactions WHERE client_id = ? AND server_sync = 1`
+  //         ,
+  //         [clientId],
+  //         (_, { rows }) => {
+  //           let data = rows.raw();
+  //           // eslint-disable-next-line no-shadow
+  //           data.forEach(data => {
+  //             let transactionData = JSON.parse(data.transaction_data);
+  //              let mapedID =  transactionData.work_order_id;
+  //              resolve(mapedID);
+  //         });
+  //         },
+  //         (_, error) => {
+  //           reject(error);
+  //           return true;
+  //         }
+  //       );
+  //     });
+  //   });
 
-  };
+  // };
 
   const  UpdateTransactionDataFun = (clientId,transactionData) =>{
     console.log(clientId,transactionData,'male999t');

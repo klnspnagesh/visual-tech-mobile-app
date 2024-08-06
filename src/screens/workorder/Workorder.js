@@ -101,18 +101,18 @@ useEffect(()=>{
 // eslint-disable-next-line react-hooks/exhaustive-deps
 },[]);
 
-useEffect(() => {
-  // Set up the interval
-  const intervalId = setInterval(async() => {
-    const res = await getUnSynchEditData();
-    if (res.length > 0){
-      await uploadTransactions();
-    }
-  }, 5000);
+// useEffect(() => {
+//   // Set up the interval
+//   const intervalId = setInterval(async() => {
+//     const res = await getUnSynchEditData();
+//     if (res.length > 0){
+//       await uploadTransactions();
+//     }
+//   }, 5000);
 
-  // Clean up the interval on component unmount
-  return () => clearInterval(intervalId);
-}, []);
+//   // Clean up the interval on component unmount
+//   return () => clearInterval(intervalId);
+// }, []);
 
 const getUnSynchEditData = () =>{
   return new Promise((resolve, reject) => {

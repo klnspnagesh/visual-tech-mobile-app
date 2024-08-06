@@ -367,7 +367,7 @@ export const updateEquipment = async (
 };
 
 export const updateEquipmentAfterSync = async (
-  item,transID
+  item,clientId
 ) => {
   const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);
   const userId = await getUserFromStorageAsync(Strings.TECH_ID);
@@ -375,7 +375,7 @@ export const updateEquipmentAfterSync = async (
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'UPDATE equipment SET equipment_id = ? , location = ?, customer_id = ?, equipment_type = ?, install_date = ?, note = ?,warranty_date = ?,manufacturer_id = ?, model_number = ?,serial_number = ?,created_by = ?, modified_by = ?, created_date = ?, modified_date = ?, sequence_id = ?, sponsor_id = ?, extra_field_1 = ?, extra_field_2 = ?, extra_field_3 = ?, extra_field_4 = ?, extra_field_5 = ?, extra_field_6 = ?, extra_field_7 = ?, extra_field_8 = ?, extra_field_9 = ?, extra_field_10 = ?, extra_field_11 = ?, extra_field_12 = ?, extra_field_13 = ?, extra_field_14 = ?, extra_field_15 = ?, extra_field_16 = ?, extra_field_17 = ?, extra_field_18 = ?, extra_field_19 = ?, extra_field_20 = ?, extra_field_21 = ?, extra_field_22 = ?, extra_field_23 = ?, extra_field_24 = ?, extra_field_25 = ?, extra_field_26 = ?, extra_field_27 = ?, extra_field_28 = ?, extra_field_29 = ?, extra_field_30 = ? WHERE transaction_id = ?',
+          'UPDATE equipment SET equipment_id = ? , location = ?, customer_id = ?, equipment_type = ?, install_date = ?, note = ?,warranty_date = ?,manufacturer_code = ?, model_number = ?,serial_number = ?,created_by = ?, modified_by = ?, created_date = ?, modified_date = ?, sequence_id = ?, sponsor_id = ?, extra_field_1 = ?, extra_field_2 = ?, extra_field_3 = ?, extra_field_4 = ?, extra_field_5 = ?, extra_field_6 = ?, extra_field_7 = ?, extra_field_8 = ?, extra_field_9 = ?, extra_field_10 = ?, extra_field_11 = ?, extra_field_12 = ?, extra_field_13 = ?, extra_field_14 = ?, extra_field_15 = ?, extra_field_16 = ?, extra_field_17 = ?, extra_field_18 = ?, extra_field_19 = ?, extra_field_20 = ?, extra_field_21 = ?, extra_field_22 = ?, extra_field_23 = ?, extra_field_24 = ?, extra_field_25 = ?, extra_field_26 = ?, extra_field_27 = ?, extra_field_28 = ?, extra_field_29 = ?, extra_field_30 = ? WHERE equipment_id = ?',
           [
             item.equipment_id,
             item.location,
@@ -384,7 +384,7 @@ export const updateEquipmentAfterSync = async (
             item.install_date || '', // installed_date
             item.note,
             item.warranty_date,
-            item.manufacturer_id,
+            item.manufacturer_code,
             item.model_number,
             item.serial_number,
             userId, // created_by
@@ -423,7 +423,103 @@ export const updateEquipmentAfterSync = async (
             item?.extra_field_28 || '', // extra_field_28
             item?.extra_field_29 || '', // extra_field_29
             item?.extra_field_30 || '', // extra_field_30
-            transID, // equipment_id for WHERE clause
+            clientId, // equipment_id for WHERE clause
+          ],
+          async (ttx, results) => {
+            if (results.rowsAffected > 0) {
+              // await insertTransactionFun(
+              //   'equipment',
+              //   'update',
+              //   item.equipment_id,
+              //   network ? true : false,
+              //   item.equipment_id,
+              //   JSON.stringify(item),
+              // );
+              ttx.executeSql(
+                'SELECT * FROM equipment WHERE equipment_id = ?',
+                [item.equipment_id],
+                (_tx, tes) => {
+                  const dataObj = {
+                    data: tes.rows.item(0),
+                    success: true,
+                  };
+                  resolve(dataObj);
+                },
+              );
+            } else {
+              const error = new Error('Equipment update failed');
+              reject(error);
+            }
+          },
+          error => {
+            reject(error);
+          },
+        );
+      });
+    });
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const updateEquipmentAfterSyncEdit = async (
+  item
+) => {
+  const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);
+  const userId = await getUserFromStorageAsync(Strings.TECH_ID);
+  try {
+    return await new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'UPDATE equipment SET equipment_id = ? , location = ?, customer_id = ?, equipment_type = ?, install_date = ?, note = ?,warranty_date = ?,manufacturer_code = ?, model_number = ?,serial_number = ?,created_by = ?, modified_by = ?, created_date = ?, modified_date = ?, sequence_id = ?, sponsor_id = ?, extra_field_1 = ?, extra_field_2 = ?, extra_field_3 = ?, extra_field_4 = ?, extra_field_5 = ?, extra_field_6 = ?, extra_field_7 = ?, extra_field_8 = ?, extra_field_9 = ?, extra_field_10 = ?, extra_field_11 = ?, extra_field_12 = ?, extra_field_13 = ?, extra_field_14 = ?, extra_field_15 = ?, extra_field_16 = ?, extra_field_17 = ?, extra_field_18 = ?, extra_field_19 = ?, extra_field_20 = ?, extra_field_21 = ?, extra_field_22 = ?, extra_field_23 = ?, extra_field_24 = ?, extra_field_25 = ?, extra_field_26 = ?, extra_field_27 = ?, extra_field_28 = ?, extra_field_29 = ?, extra_field_30 = ? WHERE equipment_id = ?',
+          [
+            item.equipment_id,
+            item.location,
+            item.customer_id || 0,
+            item.equipment_type,
+            item.install_date || '', // installed_date
+            item.note,
+            item.warranty_date,
+            item.manufacturer_code,
+            item.model_number,
+            item.serial_number,
+            userId, // created_by
+            0, // modified_by
+            item.created_date || '', // created_date
+            item.modified_date || '', // modified_date
+            item.sequence_id || 0, // local_id
+            sponcer_id || 0, // server_id
+            item?.extra_field_1 || '', // extra_field_1
+            item?.extra_field_2 || '', // extra_field_2
+            item?.extra_field_3 || '', // extra_field_3
+            item?.extra_field_4 || '', // extra_field_4
+            item?.extra_field_5 || '', // extra_field_5
+            item?.extra_field_6 || '', // extra_field_6
+            item?.extra_field_7 || '', // extra_field_7
+            item?.extra_field_8 || '', // extra_field_8
+            item?.extra_field_9 || '', // extra_field_9
+            item?.extra_field_10 || '', // extra_field_10
+            item?.extra_field_11 || '', // extra_field_11
+            item?.extra_field_12 || '', // extra_field_12
+            item?.extra_field_13 || '', // extra_field_13
+            item?.extra_field_14 || '', // extra_field_14
+            item?.extra_field_15 || '', // extra_field_15
+            item?.extra_field_16 || '', // extra_field_16
+            item?.extra_field_17 || '', // extra_field_17
+            item?.extra_field_18 || '', // extra_field_18
+            item?.extra_field_19 || '', // extra_field_19
+            item?.extra_field_20 || '', // extra_field_20
+            item?.extra_field_21 || '', // extra_field_21
+            item?.extra_field_22 || '', // extra_field_22
+            item?.extra_field_23 || '', // extra_field_23
+            item?.extra_field_24 || '', // extra_field_24
+            item?.extra_field_25 || '', // extra_field_25
+            item?.extra_field_26 || '', // extra_field_26
+            item?.extra_field_27 || '', // extra_field_27
+            item?.extra_field_28 || '', // extra_field_28
+            item?.extra_field_29 || '', // extra_field_29
+            item?.extra_field_30 || '', // extra_field_30
+            item.equipment_id,  // equipment_id for WHERE clause
           ],
           async (ttx, results) => {
             if (results.rowsAffected > 0) {

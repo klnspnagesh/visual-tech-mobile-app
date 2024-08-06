@@ -74,7 +74,7 @@ export const createWorkOrderasync = async (createWorkOrderData,uuid,type) => {
         await UpdateTransactionFun(
           responseData?.data?.workOrderResponse?.data != null ? true : false,
           (responseData?.data?.workOrderResponse != null && responseData?.data?.workOrderResponse?.data?.work_order_id != null ? Number(responseData?.data?.workOrderResponse?.data?.work_order_id) : 0), // zero
-          transId[0].transaction_id, // Client-TransactionId
+          uuid, // Client-TransactionId
           responseData?.data ? JSON.stringify(responseData?.data) : null
         );
 

@@ -27,7 +27,7 @@ export const addEquipmentFun = async (
   workOrderWorkflowid,
   inpObj,
 ) => {
-  console.log('called')
+  console.log('called',inpObj);
   try {
     addTransactionInUUID(inpObj,inpObj?.uuid_id);
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
@@ -52,7 +52,7 @@ export const addEquipmentFun = async (
       device_id: 12,
       action: 'post',
       uuid: updatedRest?.uuid_id,
-      reference_type: 0,
+      reference_type: 100,
       data:updatedRest,
     };
 
@@ -66,6 +66,7 @@ export const addEquipmentFun = async (
       obj.uuid, // Client-UUID
       requestUrl,
       JSON.stringify(obj),
+      isConnected
     );
 
     // Fetch TransactionId from DB
@@ -89,14 +90,13 @@ export const addEquipmentFun = async (
         .then(resp => resp.json())
         .then(async (resJson) => {
           const isSuccess = resJson != null && resJson?.success;
-
           if (isSuccess){
             // Update Transaction if Success
             await UpdateTransactionFun(
               resJson.data != null ? true : false,
               (resJson.data != null && resJson.data?.equipmentResponse?.equipment_id != null ? Number(resJson.data?.equipmentResponse?.equipment_id) : 0), // zero
-              transId[0].transaction_id, // Client-TransactionId
-              resJson.data?.equipmentResponse ? JSON.stringify(resJson.data?.equipmentResponse) : null
+              obj.uuid, // Client-TransactionId
+              resJson.data?.equipmentResponse ? JSON.stringify(resJson.data?.equipmentResponse) : null,
             );
 
             // Update Server UUID details based on Client UUID
@@ -149,7 +149,7 @@ export const addEquipmentFun = async (
 
 
     const offlineinpObj = {
-      equipment_id:inpObj.type === 'Add' ? (equipmentResponse?.equipment_id ? Number(equipmentResponse.equipment_id) : equipment_id ? equipment_id : uuid_id) : inpObj.equipment_id,
+      equipment_id:equipmentResponse?.equipment_id ? equipmentResponse?.equipment_id : equipment_id ,
       customer_id: equipmentResponse?.customer_id || customer_id,
       equipment_type: equipmentResponse?.equipment_type || equipment_type,
       location: equipmentResponse?.location || location,
