@@ -10,29 +10,33 @@ export const insertnotestoDb = async (item, identifier, customerId) => {
       try {
         db.transaction(tx => {
           tx.executeSql(
-            'INSERT INTO note (note_id,work_order_id,type,notes,title,reference_type,reference_id,created_date,uuid_id,transaction_id) VALUES (?,?,?,?,?,?,?,?,?,?)',
+            'INSERT INTO note (note_id,work_order_id,type,notes,title,reference_type,reference_id,created_by,created_date,modified_by,modified_date,uuid_id,transaction_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
             [
-              it.note_id,
+              it.id,
               it.workorder_id,
               it.type,
               it.notes,
               it.title,
               identifier ? 10 : it.reference_type,
               identifier ? customerId : it.reference_id,
-              it.created_date,
+              it.created_by || '',
+              it.created_date || '',
+              it.modified_by || '',
+              it.modified_date || '',
+              it.uuid_id,
               it.transaction_id,
-              '',
             ],
             async (txinsert, results) => {
               if (results.rowsAffected > 0) {
-                await insertTransactionFun(
-                  'note',
-                  'add',
-                  it.note_id,
-                  network ? true : false,
-                  it.note_id,
-                  JSON.stringify(it),
-                );
+                // await insertTransactionFun(
+                //   'note',
+                //   'add',
+                //   it.note_id,
+                //   true,
+                //   it.note_id,
+                //   JSON.stringify(it),
+                // );
+                console.log('note added in db notes successfully');
               }
 
               resolve(it);
@@ -103,16 +107,16 @@ export const upDateNotesAfterAsyn = async (transID,data,serverID,type) => {
         tx.executeSql(
           'UPDATE note SET note_id = ?, work_order_id = ?, type = ?, notes = ? , title = ? , reference_type = ? , reference_id = ? , created_date = ? , transaction_id = ? , uuid_id = ?  WHERE transaction_id=?',
           [
-            data?.data?.note_id,
-            data?.data?.work_order_id,
-            data?.data?.type,
-            data?.data?.notes,
-            data?.data?.title,
-            data?.data?.reference_type,
-            data?.data?.reference_id,
-            data?.data?.created_date,
-            data?.data?.transaction_id,
-            data?.data?.uuid_id,
+            data?.note_id,
+            data?.work_order_id,
+            data?.type,
+            data?.notes,
+            data?.title,
+            data?.reference_type,
+            data?.reference_id,
+            data?.created_date,
+            data?.transaction_id,
+            data?.uuid_id,
             transID,
           ],
           async (_, results) => {

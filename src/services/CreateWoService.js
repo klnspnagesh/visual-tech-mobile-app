@@ -18,7 +18,6 @@ import { addTransactionInUUID, UpdateTransactionIdInUUID, UpdateTransactionInUUI
 import { getTransactionIdFun, insertTransactionFun, UpdateTransactionFun } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 
 export const createWorkOrderasync = async (createWorkOrderData,uuid,type) => {
-  console.log(createWorkOrderData,uuid,type,"jeeeeee")
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
 

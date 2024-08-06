@@ -49,10 +49,6 @@ import NoteDeleteModal from './modals/NoteDeteleModal';
 import NotesHistoryModal from './modals/NotesHistoryModal';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {getStatusColor} from '../../utils/StatusColors';
-import {
-  addNoteByIdsInLocal,
-  updateNoteByIdsInLocal,
-} from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import NetInfo from '@react-native-community/netinfo';
 import {
   addWorkFlowNotesAsyncV2,
@@ -61,7 +57,7 @@ import {
   findLocalMaxNoteIdPlusOne,
 } from '../../sqlDatabase/LocalDbComponents/NotesRepository';
 import { Uuid } from '../../services/Uuid';
-import db from '../../sqlDatabase/SqliteMainDb';
+import useIsConnected from '../../components/atoms/useIsConnected';
 import {useFontSize} from '../../components/FontSizeContext';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
@@ -93,7 +89,7 @@ const AddEditNote = ({navigation, route}) => {
   } = route.params;
 
   const {fontSize, iconSize} = useFontSize();
-
+  const isConnected = useIsConnected();
   const [NoteshistoryModal, setNoteshistoryModal] = React.useState(false);
   const [noteDeleteModal, setNoteDeleteModal] = React.useState(false);
   const [discription, setDiscription] = useState('');
@@ -182,10 +178,10 @@ const AddEditNote = ({navigation, route}) => {
             custNo,
             identifier,
             uuid,
+            isConnected,
           );
 
           const {data} = response;
-
           res = {
             data: {
               // "id": 5,

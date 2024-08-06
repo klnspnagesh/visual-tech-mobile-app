@@ -227,7 +227,6 @@ export const updateWorkOrderDb = (woitem,clientId) =>{
 
 
 export const insertWorkOrderOfflineDb = (woitem, transID) => {
-  console.log(woitem,transID,'hahaha')
   try {
     return new Promise((resolve, reject) => {
       db.transaction(async (tx) => {

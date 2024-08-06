@@ -54,7 +54,6 @@ const EquipementUI = ({
   setEmptyRequiredFields,
   editable,
 }) => {
-  console.log(params,"pra999t")
   const {fontSize, iconSize} = useFontSize();
   const [getData, setGetData] = React.useState({});
   const equipObject = data?.equipObj && CommonEquipObj(data?.equipObj);

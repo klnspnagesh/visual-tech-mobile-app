@@ -48,7 +48,6 @@ const AllTechnicians = ({route, navigation}) => {
     try {
       const network = await InternetConnectionCheck();
       const res = await getTechnicianAync();
-      console.log(res,"techres999t")
       network ? setTechnicianList(res.data) : setTechnicianList(res);
     } catch (error) {}
     setLoading(false);

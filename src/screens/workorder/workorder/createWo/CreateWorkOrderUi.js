@@ -59,7 +59,6 @@ const ADD_MAIN = require('../../../../assets/Images/Addimg.png');
 
 
 const CreateWorkOrderUi = ({route, navigation}) => {
-  console.log(route,"ani888t")
   const {fontSize, iconSize} = useFontSize();
   const [InfoViewExpanded, setInfoViewExpanded] = React.useState(true);
   const [ContactsViewExpanded, setContactsViewExpanded] = React.useState(true);
@@ -229,7 +228,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         "show_on_grid": true,
       };
       const res = await createWorkOrderasync(createWorkOrderData,uuid,route.params.type);
-      console.log(res,"main999t")
       return res;
     } catch (error) {
       Alert.alert('Error creating work order. Please try again.');

@@ -18,7 +18,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (transID,client
     // await UpdateTransactionInUUID(data,transID,serverID);
     switch (type){
 
-      case  transactionType.TYPE_ADD_WORK_ORDER:
+        case  transactionType.TYPE_ADD_WORK_ORDER:
         await UpdateTransactionFun(transID,data?.workOrderResponse?.data?.work_order_id,JSON.stringify(data?.workOrderResponse?.data),data?.workOrderResponse?.data?.work_order_id);
         await UpdateTransactionInUUID(data,transID,clientId);
         await updateWorkOrderDb(data?.workOrderResponse?.data,clientId);
@@ -32,25 +32,25 @@ export const updateMobileClientOnSuccessfulServerRequest = async (transID,client
         break;
 
         case transactionType.TYPE_ADD_EQUIPMENT:
-          await UpdateTransactionFun(transID,data?.equipmentResponse?.equipment_id,JSON.stringify(data),data?.server_id);
-          await UpdateTransactionInUUID(data,transID,serverID);
-          await updateEquipmentAfterSync(data?.equipmentResponse,clientId);
-          await EditTransactionFun(clientId,tableName,data?.equipmentResponse?.equipment_id);
+        await UpdateTransactionFun(transID,data?.equipmentResponse?.equipment_id,JSON.stringify(data),data?.server_id);
+        await UpdateTransactionInUUID(data,transID,serverID);
+        await updateEquipmentAfterSync(data?.equipmentResponse,clientId);
+        await EditTransactionFun(clientId,tableName,data?.equipmentResponse?.equipment_id);
           // await updateWorkorderEquipment(data?.equipmentResponse,transID);
           //TODO: updateworkflowEquipment table with server side equipment id
         break;
 
         case transactionType.TYPE_EDIT_EQUIPMENT:
-          await updateEquipmentAfterSyncEdit(data?.equipmentResponse);
-          await UpdateTransactionFun(transID,data?.equipmentResponse?.equipment_id,JSON.stringify(data),data?.server_id);
-          await UpdateTransactionInUUID(data,transID,serverID);
+        await updateEquipmentAfterSyncEdit(data?.equipmentResponse);
+        await UpdateTransactionFun(transID,data?.equipmentResponse?.equipment_id,JSON.stringify(data),data?.server_id);
+        await UpdateTransactionInUUID(data,transID,serverID);
         break;
 
 
         case transactionType.TYPE_ADD_NOTES:
-          await UpdateTransactionFun(transID,data?.data?.note_id,JSON.stringify(data));
-          await UpdateTransactionInUUID(data,transID,serverID);
-          await upDateNotesAfterAsyn(transID,data,serverID,type);
+        await UpdateTransactionFun(transID,data?.notesResponse?.note_id,JSON.stringify(data));
+        await UpdateTransactionInUUID(data,transID,serverID);
+        await upDateNotesAfterAsyn(transID,data?.notesResponse,serverID,type);
         break;
 
         default:
@@ -92,7 +92,7 @@ export const UpdateTransactionFun = (
             'UPDATE Transactions SET  server_sync = ? ,index_id = ? ,transaction_data = ? , server_id = ? WHERE transaction_id = ?',
             [true,indexID,data,serverId,transId],
             (_, results) => {
-              GconsoleLog('Transactions Update Successfull: WO CHECK', results);
+              GconsoleLog('Transactions Update Successfull:', results);
               resolve(results);
             },
             (_, error) => {
@@ -176,7 +176,6 @@ export const UpdateTransactionFun = (
 
 
   export const EditTransactionFun = async (clientId,tableName,responseID) => {
-    console.log(clientId,tableName,"anish999t")
     // const res = await idForExchange(clientId);
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -194,7 +193,6 @@ export const UpdateTransactionFun = (
               } else if (tableName === 'equipment'){
                 transactionData = await JSON.parse(dataItem.transaction_data);
                 transactionData.data.equipment_id = responseID;
-                console.log(transactionData,'neeee999t')
               } else {
                 console.log('no tableName');
               }
@@ -240,7 +238,6 @@ export const UpdateTransactionFun = (
   // };
 
   const  UpdateTransactionDataFun = (clientId,transactionData) =>{
-    console.log(clientId,transactionData,'male999t');
     return new Promise((resolve, reject) => {
       db.transaction(
         (tx) => {

@@ -15,7 +15,6 @@ export const generateUUID = async () => {
 };
 
 export const addTransactionInUUID = (items,uuid) => {
-  console.log(items,uuid,"lenanu")
   const item = {
     ...items,
     created_date:new Date().toISOString(),
@@ -74,7 +73,6 @@ export const addTransactionInUUID = (items,uuid) => {
 // Update Columns sponsor_id,uuid_uuid, created_date, modified_date, created_by, modified_by,  reference_id, reference_type,interface_number,interface_sub_number,transaction_id
 // Based Server UUID Data received
 export const UpdateTransactionIdInUUID = (transId, clientUUID) => {
-  console.log(transId,clientUUID,"nane999t")
   return new Promise((resolve, reject) => {
     db.transaction(
       (tx) => {

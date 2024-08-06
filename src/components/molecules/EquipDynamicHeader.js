@@ -82,7 +82,6 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
   };
 
 
-console.log(route?.params?.equipObj,"sssss")
 
   const handleCreateButton = () => {
     const params = route?.route ? route?.route?.params : route?.params;

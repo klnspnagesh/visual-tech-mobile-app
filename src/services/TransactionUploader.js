@@ -144,39 +144,39 @@ export const uploadTransactions = async (transactionProcessFunctionComplete) => 
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
 
-    // if (!isConnected){
-    //   GconsoleLog('No Internet Connection',isConnected);
-    //   return;
-    // }
+    if (!isConnected){
+      GconsoleLog('No Internet Connection',isConnected);
+      return;
+    }
 
     // Fetch transactions to be uploaded from your local storage or state
     const transactions = await getTransactions();
-    console.log(transactions[0],'imp999t');
+
 
 
 
     // Filter out transactions that have already been processed
-    // const newTransactions = transactions?.filter(
-    //   (data) => !processedTransactionIds.has(data?.transaction_id)
-    // );
+    const newTransactions = transactions?.filter(
+      (data) => !processedTransactionIds.has(data?.transaction_id)
+    );
 
-    // if (newTransactions === null){
-    //   GconsoleLog('There are repeated transaction IDs.');
-    //   return;
-    // }
+    if (newTransactions === null){
+      GconsoleLog('There are repeated transaction IDs.');
+      return;
+    }
 
-    // if (newTransactions.length === 0) {
-    //   GconsoleLog('No new transactions to upload.',new Date());
-    //   return;
-    // }
+    if (newTransactions.length === 0) {
+      GconsoleLog('No new transactions to upload.',new Date());
+      return;
+    }
 
-    // const processedIdsArray = Array.from(processedTransactionIds);
-    // const uniqueIdsSet = new Set(processedIdsArray);
+    const processedIdsArray = Array.from(processedTransactionIds);
+    const uniqueIdsSet = new Set(processedIdsArray);
 
-    // if (uniqueIdsSet.size !== processedIdsArray.length) {
-    //   GconsoleLog('There are repeated transaction IDs.');
-    //   return;
-    // }
+    if (uniqueIdsSet.size !== processedIdsArray.length) {
+      GconsoleLog('There are repeated transaction IDs.');
+      return;
+    }
 
     // await EditTransactionFun(client_id,table_name);
 
@@ -189,11 +189,19 @@ export const uploadTransactions = async (transactionProcessFunctionComplete) => 
         let bodyData;
         let transType;
         if (transactions[0].table_name === 'Notes') {
-          bodyData = JSON.parse(transactions[0].transaction_data);
+          const jsonData = JSON.parse(transactions[0].transaction_data);
+            bodyData  = {
+            device_local_db_id: 2, //client side transaction id
+            device_id: 12,
+            action: 'post',
+            uuid: transactions[0].client_id,
+            reference_type:0,
+            data:jsonData,
+          };
           transType = transactionType.TYPE_ADD_NOTES;
         } else if (transactions[0].table_name === 'work_order') {
           const jsonData = JSON.parse(transactions[0].transaction_data);
-          bodyData  = {
+            bodyData  = {
             device_local_db_id: 2, //client side transaction id
             device_id: 12,
             action: 'post',
@@ -204,7 +212,7 @@ export const uploadTransactions = async (transactionProcessFunctionComplete) => 
           transType = transactions[0].transaction_type === 'Add' ? 'Add WORK ORDER' : 'Edit WORK ORDER';
         } else if (transactions[0].table_name === 'equipment') {
           const jsonData = JSON.parse(transactions[0].transaction_data);
-          bodyData = {
+            bodyData = {
             device_local_db_id: 2, // client side transaction id
             device_id: 12,
             action: 'post',
