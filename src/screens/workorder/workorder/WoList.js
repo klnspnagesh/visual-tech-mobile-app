@@ -348,7 +348,7 @@ const WoList = ({item, params, navigation}) => {
                   <TouchableOpacity
                     onPress={() => {
                       setMemoryBoardPreview(!MemoryBoardPreview);
-                      setSelectedItem(item);
+                      setSelectedItem({...item, type: 'WORKORDER'});
                     }}>
                     <Image
                       source={require('../../../assets/Images/MBoardBlue.png')}
@@ -816,7 +816,7 @@ const WoList = ({item, params, navigation}) => {
           handleModal={MemoryBoardPreview}
           navigation={navigation}
           preview={selectedItem}
-          wolisttype={true}
+          // wolisttype={true}
           removeItem={removeItem}
           mBoardProps={{
             sono: item.id,

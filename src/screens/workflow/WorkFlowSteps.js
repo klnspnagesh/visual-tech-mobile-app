@@ -722,6 +722,7 @@ const WorkFlowSteps = ({
   }, []);
 
   const addinputFunction = async (inputitem, addInput, inputFrom) => {
+    console.log(inputitem, 'line725');
     try {
       if (inputFrom === 'dropdown') {
         inputitem.choice_result = addInput;

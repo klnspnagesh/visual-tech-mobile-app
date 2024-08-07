@@ -227,7 +227,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
                   <TouchableOpacity
                     onPress={() => {
                       setMemoryBoardPreview(!MemoryBoardPreview);
-                      setSelectedItem(eqItem);
+                      setSelectedItem({...eqItem, type: 'EQUIPMENT'});
                     }}>
                     <Image
                       source={require('../../../assets/Images/MBoardBlue.png')}
@@ -435,7 +435,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
               handleModal={MemoryBoardPreview}
               navigation={navigation}
               preview={selectedItem}
-              eqptType={true}
+              // eqptType={true}
               removeItem={removeItem}
               mBoardProps={{
                 sono: mBoardProps?.sono

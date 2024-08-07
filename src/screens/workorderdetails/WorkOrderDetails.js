@@ -638,7 +638,10 @@ const WorkOrderDetails = ({route, navigation}) => {
                         <TouchableOpacity
                           onPress={() => {
                             setMemoryBoardPreview(!MemoryBoardPreview);
-                            setSelectedItem(WoData.WorkOrderDetails);
+                            setSelectedItem({
+                              ...WoData.WorkOrderDetails,
+                              type: 'WORKORDER',
+                            });
                           }}>
                           <Image
                             source={require('../../assets/Images/MBoardBlue.png')}
@@ -1495,7 +1498,7 @@ const WorkOrderDetails = ({route, navigation}) => {
               handleModal={MemoryBoardPreview}
               navigation={navigation}
               preview={selectedItem}
-              wolisttype={true}
+              // wolisttype={true}
               wodetails={true}
               removeItem={removeItem}
               mBoardProps={{

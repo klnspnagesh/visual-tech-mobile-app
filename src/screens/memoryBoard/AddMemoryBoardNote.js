@@ -61,9 +61,7 @@ const AddMemoryBoardNote = ({
 
   const saveMemoryBoardNote = async () => {
     console.log(EQUIPMENTID, 'line78878');
-
     try {
-      // const network = await InternetConnectionCheck();
       if (description.trim() !== '') {
         let InpObj = {};
 
@@ -89,7 +87,7 @@ const AddMemoryBoardNote = ({
           InpObj = {
             view_type: ViewType?.MEMORY_BOARD,
             reference_type: 10,
-            reference_id: mBoardProps.sono,
+            reference_id: mBoardProps.sono, //sono here is customernum
             resolve: 1,
             note: description,
             work_order_id: mBoardProps.workordno,
@@ -103,34 +101,7 @@ const AddMemoryBoardNote = ({
             note: description,
             work_order_id: mBoardProps.sono,
           };
-          // Code to execute if all conditions are false
         }
-
-        // if (EQUIPMENTINFO) {
-        //   InpObj = {
-        //     view_type: 10,
-        //     reference_type: 30,
-        //     reference_id: EQUIPMENTID,
-        //     resolve: 1,
-        //     note: description,
-        //     work_order_id: mBoardProps.sono,
-        //   };
-        // } else {
-        //   InpObj = {
-        //     view_type: ViewType?.MEMORY_BOARD,
-        //     reference_type: customer
-        //       ? referenceType?.CUSTOMER
-        //       : equipment
-        //       ? referenceType?.EQUIPMENT
-        //       : workflow
-        //       ? referenceType?.WORK_FLOW
-        //       : referenceType?.WORK_ORDER,
-        //     reference_id: mBoardProps.sono,
-        //     resolve: 1,
-        //     note: description,
-        //     work_order_id: mBoardProps.sono,
-        //   };
-        // }
 
         let flag = await findByRecordeRcentViewExists(
           InpObj?.view_type,
@@ -140,7 +111,6 @@ const AddMemoryBoardNote = ({
         );
 
         if (!flag) {
-          // if (network) {
           console.log(InpObj, 'line1444');
           const result = await addMemoryBoardNoteAsync(InpObj);
 
@@ -148,14 +118,8 @@ const AddMemoryBoardNote = ({
           if (result?.data?.success) {
             !workflow && setIsInMemoryBoardState();
             workflow && savePushInMemoryBoard(InpObj?.reference_id);
-            // Alert.alert('Success', 'Memory board note added successfully.');
-
-            // if (network) {
             await localdbAllMemoryBoardData(result);
-            // } else {
-            // await localdbAllMemoryBoardData(result);
-            // Handle offline scenario if needed
-            // }
+
             setDescription('');
             ModalVisible(false);
           } else {
@@ -164,139 +128,15 @@ const AddMemoryBoardNote = ({
               'Failed to add memory board note. Backend server return false.',
             );
           }
-          // } else {
-          //   Alert.alert(no);
-          // }
         } else {
           Alert.alert('Warning', 'This memory board note already exists.');
         }
       } else {
-        // Empty description
         setDescriptionError(true);
         Alert.alert('Error', 'Please enter a description.');
       }
-    } catch (error) {
-      // Error occurred
-      // Alert.alert(
-      //   'Error',
-      //   'Failed to add memory board note. Please try again later.',
-      // );
-    }
+    } catch (error) {}
   };
-
-  // const saveMemoryBoardNote = async () => {
-  //   console.log(EQUIPMENTID, 'line78878');
-
-  //   try {
-  //     const network = await InternetConnectionCheck();
-  //     if (description.trim() !== '') {
-  //       let InpObj = {};
-
-  //       if (EQUIPMENTINFO) {
-  //         InpObj = {
-  //           view_type: 10,
-  //           reference_type: 30,
-  //           reference_id: EQUIPMENTID,
-  //           resolve: 1,
-  //           note: description,
-  //           work_order_id: mBoardProps.sono,
-  //         };
-  //       } else if (workflow) {
-  //         InpObj = {
-  //           view_type: ViewType?.MEMORY_BOARD,
-  //           reference_type: 40,
-  //           reference_id: mBoardProps.workflowId,
-  //           resolve: 1,
-  //           note: description,
-  //           work_order_id: mBoardProps.sono,
-  //         };
-  //       }
-  //       // else if (condition3) {
-  //       //   // Code to execute if both condition1 and condition2 are false and condition3 is true
-  //       // }
-  //       else {
-  //         InpObj = {
-  //           view_type: ViewType?.MEMORY_BOARD,
-  //           reference_type: 20,
-  //           reference_id: mBoardProps.sono,
-  //           resolve: 1,
-  //           note: description,
-  //           work_order_id: mBoardProps.sono,
-  //         };
-  //         // Code to execute if all conditions are false
-  //       }
-
-  //       // if (EQUIPMENTINFO) {
-  //       //   InpObj = {
-  //       //     view_type: 10,
-  //       //     reference_type: 30,
-  //       //     reference_id: EQUIPMENTID,
-  //       //     resolve: 1,
-  //       //     note: description,
-  //       //     work_order_id: mBoardProps.sono,
-  //       //   };
-  //       // } else {
-  //       //   InpObj = {
-  //       //     view_type: ViewType?.MEMORY_BOARD,
-  //       //     reference_type: customer
-  //       //       ? referenceType?.CUSTOMER
-  //       //       : equipment
-  //       //       ? referenceType?.EQUIPMENT
-  //       //       : workflow
-  //       //       ? referenceType?.WORK_FLOW
-  //       //       : referenceType?.WORK_ORDER,
-  //       //     reference_id: mBoardProps.sono,
-  //       //     resolve: 1,
-  //       //     note: description,
-  //       //     work_order_id: mBoardProps.sono,
-  //       //   };
-  //       // }
-
-  //       let flag = await findByRecordeRcentViewExists(
-  //         InpObj?.view_type,
-  //         InpObj?.reference_id,
-  //         InpObj?.reference_type,
-  //         InpObj?.work_order_id,
-  //       );
-
-  //       if (!flag) {
-  //         const result = await addMemoryBoardNoteAsync(InpObj);
-  //         console.log(result, 'line13666');
-  //         if (result?.data?.success) {
-  //           !workflow && setIsInMemoryBoardState();
-  //           workflow && savePushInMemoryBoard(InpObj?.reference_id);
-  //           // Alert.alert('Success', 'Memory board note added successfully.');
-
-  //           if (network) {
-  //             await localdbAllMemoryBoardData(result);
-  //           } else {
-  //             await localdbAllMemoryBoardData(result);
-  //             // Handle offline scenario if needed
-  //           }
-  //           setDescription('');
-  //           ModalVisible(false);
-  //         } else {
-  //           Alert.alert(
-  //             'Error',
-  //             'Failed to add memory board note. Backend server return false.',
-  //           );
-  //         }
-  //       } else {
-  //         Alert.alert('Warning', 'This memory board note already exists.');
-  //       }
-  //     } else {
-  //       // Empty description
-  //       setDescriptionError(true);
-  //       Alert.alert('Error', 'Please enter a description.');
-  //     }
-  //   } catch (error) {
-  //     // Error occurred
-  //     Alert.alert(
-  //       'Error',
-  //       'Failed to add memory board note. Please try again later.',
-  //     );
-  //   }
-  // };
 
   const clearDescription = () => {
     setDescription('');

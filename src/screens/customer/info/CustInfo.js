@@ -57,6 +57,7 @@ import {findByCustomerId} from '../../../sqlDatabase/LocalDbComponents/NotesRepo
 import NotesItem from '../../workorderdetails/NotesItem';
 import ColorModal from '../../workorderdetails/ColorModal';
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
+import {CommunicationStatusModalStyle} from '../../communication/modals/CommunicationStatusModal/CommunicationStatusModalStyle';
 
 const CustInfo = ({route, navigation, data}) => {
   console.log(route, 'line99999');
@@ -92,7 +93,7 @@ const CustInfo = ({route, navigation, data}) => {
     useState(false);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
-  const [memoryBoardNote, setmemoryBoardNote] = React.useState([]);
+  const [memoryBoardNote, setmemoryBoardNote] = React.useState({});
   const [selectedItem, setSelectedItem] = React.useState(null);
 
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
@@ -178,9 +179,11 @@ const CustInfo = ({route, navigation, data}) => {
             for (let i = 0; i < results.rows.length; i++) {
               customerData.push(results.rows.item(i));
             }
+            await getMemoryInfo(customerData);
+            // console.log(getMemoryfun, 'infooooo');
             setLoading(false);
             console.log(customerData, 'line245555');
-            setCustomerData(customerData);
+            // setCustomerData(customerData);
 
             let customerNotesRes = await findByCustomerId(
               route?.params?.custItem,
@@ -253,11 +256,12 @@ const CustInfo = ({route, navigation, data}) => {
 
     setLoading(false);
   }, [route?.params?.custItem]);
-  const getMemoryInfo = React.useCallback(async () => {
+  const getMemoryInfo = async customerData => {
+    console.log(customerData, 'line257787');
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * FROM recent_view where reference_type=?',
-        [10],
+        'SELECT * FROM recent_view where reference_type=? and work_order_id=?',
+        [10, route?.params?.wonum],
         async (_, results) => {
           if (results.rows.length > 0) {
             let memoryNoteData = [];
@@ -276,12 +280,18 @@ const CustInfo = ({route, navigation, data}) => {
             // console.log(res, 'line34ggg');
             // const combinedData = [...memoryNoteData, ...customerData];
 
-            const combinedData = memoryNoteData.map((item, index) => {
-              return {...item, ...(customerData[index] || {})};
+            const combinedData = memoryNoteData.map(item => {
+              console.log(customerData, 'line28999');
+              return {...item, ...(customerData[0] || {})};
             });
-            console.log(combinedData, 'CombinedData');
+            console.log(combinedData[0], 'CombinedData');
+            let addedData = {...combinedData[0], type: 'CUSTOMER'};
+            console.log(addedData, 'addedData');
 
-            setmemoryBoardNote(combinedData);
+            setmemoryBoardNote(addedData);
+            // setCustomerData({...combinedData[0], type: 'CUSTOMER'});
+
+            console.log(memoryBoardNote, 'line2878');
           } else {
             // Handle case when there are no results
           }
@@ -291,22 +301,17 @@ const CustInfo = ({route, navigation, data}) => {
         },
       );
     });
-  }, []);
+  };
 
-  React.useEffect(() => {
-    getMemoryInfo();
-  }, [getMemoryInfo]);
+  // React.useEffect(() => {
+  //   getMemoryInfo();
+  // }, [getMemoryInfo]);
 
   const removeItem = (woId, recentViewId) => {
     console.log(woId, recentViewId, 'LINE9289');
     setmemoryBoardNote(prevNotes => {
-      return prevNotes.filter(
-        note =>
-          // note.view_type !== viewType ||
-          // note.reference_id !== referenceId ||
-          // note.reference_type !== referenceType ||
-          note.recent_view_id !== recentViewId || note.work_order_id !== woId,
-      );
+      console.log(prevNotes, 'line8927');
+      return prevNotes;
     });
     setIsInMemoryBoard(false);
   };
@@ -455,11 +460,21 @@ const CustInfo = ({route, navigation, data}) => {
                         </TouchableOpacity>
                         {isInMemoryBoard ? (
                           <View style={styles.imageicons}>
-                            <TouchableOpacity>
-                              {/* onPress={() => {
+                            <TouchableOpacity
+                              onPress={() => {
+                                // console.log(customerData, 'LINE478676');
+                                // // setSelectedItem(customerData);
+                                // const combinedData = {
+                                //   ...item,
+                                //   ...customerData[0],
+                                // };
+                                // console.log(combinedData, 'line345');
+                                // setmemoryBoardNote({
+                                //   ...combinedData[0],
+                                //   type: 'CUSTOMER',
+                                // });
                                 setMemoryBoardPreview(!MemoryBoardPreview);
-                                setSelectedItem(customerData);
-                              }}> */}
+                              }}>
                               <Image
                                 source={require('../../../assets/Images/MBoardBlue.png')}
                                 style={styles.MBoardBlueStyle(iconSize)}
@@ -508,7 +523,7 @@ const CustInfo = ({route, navigation, data}) => {
                 <View>
                   <View style={WoDetailsStyles.flexAdd}>
                     <View>
-                      {customerData.map((item, index) => (
+                      {customerData?.map((item, index) => (
                         <View>
                           <View>
                             {item?.name && (
@@ -939,18 +954,20 @@ const CustInfo = ({route, navigation, data}) => {
               customer={true}
               setIsInMemoryBoardState={() => setIsInMemoryBoard(true)}
             />
-
+            {console.log(memoryBoardNote, 'sjdfljsdlkfj')}
             {MemoryBoardPreview && (
               <MemoryBoardModalPreview
                 ModalVisible={() => setMemoryBoardPreview(false)}
                 handleModal={MemoryBoardPreview}
                 navigation={navigation}
                 preview={memoryBoardNote}
-                customermbnote={true}
+                // customermbnote={true}
+                custtype={true}
                 removeItem={removeItem}
                 mBoardProps={{
-                  sono: route?.params?.custItem, //sending custnum as sono
+                  sono: route?.params?.sono, //sending custnum as sono
                   custNo: route?.params?.custItem,
+                  wonumb: route?.params?.wonum,
                   // customerName: item?.Customer?.name,
                 }}
                 setIsInMemoryBoardState={() => setIsInMemoryBoard(false)}

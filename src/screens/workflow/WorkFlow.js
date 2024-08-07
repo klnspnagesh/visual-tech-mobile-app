@@ -981,7 +981,7 @@ const WorkFlow = ({
                           <TouchableOpacity
                             onPress={() => {
                               setMemoryBoardPreview(!MemoryBoardPreview);
-                              setSelectedItem(it);
+                              setSelectedItem({...it, type: 'WORKFLOW'});
                             }}>
                             <Image
                               source={require('../../assets/Images/MBoardBlue.png')}

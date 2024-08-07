@@ -23,6 +23,9 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
   const [selectedItem, setSelectedItem] = React.useState(null);
   const [isInMemoryBoard, setIsInMemoryBoard] = React.useState(false);
 
+  const [workflowflag, setworkflowflag] = React.useState(false);
+  const [eqptflag, seteqptflag] = React.useState(false);
+
   // const getMemoryBoardEqptPreview = async () => {
   //   if (item?.type === 'EQUIPMENT') {
   //     db.transaction(tx => {
@@ -140,6 +143,9 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
         <TouchableOpacity
           onPress={() => {
             setMemoryBoardPreview(!MemoryBoardPreview);
+            console.log(item, 'eqpttt');
+            // setworkflowflag(true);
+            // seteqptflag(true);
             setSelectedItem(item);
           }}>
           <View>
@@ -150,14 +156,28 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
                 marginTop: 5,
               }}>
               <Image
-                // style={{height: 2, width: 20}}
+                source={require('../../assets/Images/inkedEqpt.png')}
+                style={{height: 20, width: 22, marginTop: 2}}
+              />
+              {/* <Image
+                style={{height: 20, width: 22, marginTop: 2}}
                 source={
                   reference_type.find(it => it?.id === item?.reference_type)
                     ?.imageUrl
                 }
-              />
+              /> */}
 
               <Text
+                style={{
+                  fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+                  fontFamily: FontsFamily.SOFIAPROBOLD,
+                  color: 'black',
+                  paddingHorizontal: 5,
+                }}>
+                {item.equipment_type}
+              </Text>
+
+              {/* <Text
                 numberOfLines={1}
                 style={{
                   fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
@@ -167,8 +187,8 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
                   // marginTop: 2,
                   width: '90%',
                 }}>
-                {item?.equipment_name}
-              </Text>
+                {item?.equipment_type}
+              </Text> */}
             </View>
             <View>
               <View
@@ -243,6 +263,7 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
         <TouchableOpacity
           onPress={() => {
             setMemoryBoardPreview(!MemoryBoardPreview);
+            console.log(item, 'workflow25444');
             setSelectedItem(item);
           }}>
           <View>
@@ -264,14 +285,11 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
               />
 
               <Text
-                numberOfLines={1}
                 style={{
-                  fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+                  fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
                   fontFamily: FontsFamily.SOFIAPROBOLD,
                   color: 'black',
                   paddingHorizontal: 5,
-                  // marginTop: 2,
-                  width: '90%',
                 }}>
                 {item.label}
               </Text>
@@ -322,7 +340,7 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
                 marginTop: 5,
               }}>
               <Image
-                // style={{height: 20, width: 20, resizeMethod: 'contain'}}
+                style={{height: 20, width: 28, resizeMethod: 'contain'}}
                 source={
                   reference_type.find(it => it?.id === item?.reference_type)
                     ?.imageUrl
@@ -330,14 +348,11 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
               />
 
               <Text
-                numberOfLines={1}
                 style={{
-                  fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+                  fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
                   fontFamily: FontsFamily.SOFIAPROBOLD,
                   color: 'black',
                   paddingHorizontal: 5,
-                  // marginTop: 2,
-                  width: '90%',
                 }}>
                 {item.customer_name}
               </Text>
@@ -439,9 +454,11 @@ const MemoryBoardNoteItem = ({item, removeItem}) => {
           navigation={navigation}
           preview={selectedItem}
           removeItem={removeItem}
-          workflowpreview={true}
-          eqptType={true}
-          customermbnote={true}
+          // workflowpreview={true}
+          // // flag={workflowflag === true ? workflowpreview === true : ''}
+          // // flag={eqptflag === true ? eqptType === true : ''}
+          // eqptType={true}
+          // customermbnote={true}
           // setIsInMemoryBoardState={() => setMemoryBoardPreview(false)}
           setIsInMemoryBoardState={() => setIsInMemoryBoard(false)}
           mBoardProps={{

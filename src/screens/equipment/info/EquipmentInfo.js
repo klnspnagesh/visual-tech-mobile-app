@@ -371,7 +371,7 @@ const EquipmentInfo = ({route, navigation}) => {
                   <TouchableOpacity
                     onPress={() => {
                       setMemoryBoardPreview(!MemoryBoardPreview);
-                      setSelectedItem(equiObject);
+                      setSelectedItem({...equiObject, type: 'EQUIPMENT'});
                     }}
                     // onPress={() => {
                     //   setAddMemoryBoardModalVisible(true);
@@ -568,7 +568,7 @@ const EquipmentInfo = ({route, navigation}) => {
           handleModal={MemoryBoardPreview}
           navigation={navigation}
           preview={selectedItem}
-          eqptType={true}
+          // eqptType={true}
           removeItem={removeItem}
           eqptinfo={true}
           mBoardProps={{
