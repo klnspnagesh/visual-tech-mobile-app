@@ -47,6 +47,7 @@ import {EventRegister} from 'react-native-event-listeners';
 import {useFontSize} from '../FontSizeContext';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {saveUserInLocalStorageAsync} from '../../services/LocalStorage';
+import db from '../../sqlDatabase/SqliteMainDb';
 
 const DynamicHeader = ({
   route,
@@ -55,6 +56,7 @@ const DynamicHeader = ({
   handleWoStatusFun,
   EsLintIssue,
 }) => {
+  console.log(route,'nane999t')
   const {fontSize, iconSize} = useFontSize();
   const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(route?.jobStatus);
@@ -72,14 +74,39 @@ const DynamicHeader = ({
   const [custPhone, setcustPhone] = React.useState('');
   const [latitude, setLatitude] = React.useState('');
   const [longitude, setLongitude] = React.useState('');
+  const [sono,setSono] = useState();
   const [isWorkflowTitleOpacity, setIsWorkflowTitleOpacity] =
     React.useState(false);
   const [nam, setNam] = useState('');
   let orientation;
 
   useEffect(() => {
+   getClientID(route?.sono);
     setNam(title);
-  }, [isFocused, title]);
+    console.log(sono,"wednesday99t")
+  }, [isFocused, route, sono, title]);
+
+  const getClientID = async (sono) =>{
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `SELECT client_id FROM Transactions WHERE client_id =? AND transaction_type = 'Add' `
+          ,
+          [sono],
+          async (_, { rows }) => {
+            const data = await rows.raw();
+            console.log(data,"wednesday99t")
+            setSono(data[0]?.client_id);
+            resolve(data);
+          },
+          (_, error) => {
+            reject(error);
+             console.log('error in all activity');
+          }
+        );
+      });
+    });
+  };
 
   EsLintIssue && CustName;
   const isFocused = useIsFocused();
@@ -218,7 +245,7 @@ const DynamicHeader = ({
                     onPress={() => {
                       SubNavigation({
                         to: 'CreateWorkOrderUi',
-                        params: {...route, type:'Edit'},
+                        params: {...route, type:'Edit',uuid_id:sono},
                         navigation: navigation,
                       });
                     }}>

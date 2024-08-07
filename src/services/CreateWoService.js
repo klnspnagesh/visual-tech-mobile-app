@@ -17,38 +17,38 @@ import Strings from '../utils/Strings';
 import { addTransactionInUUID, UpdateTransactionIdInUUID, UpdateTransactionInUUID } from './uuidOperations';
 import { getTransactionIdFun, insertTransactionFun, UpdateTransactionFun } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 
-export const createWorkOrderasync = async (createWorkOrderData,uuid,type) => {
+export const createWorkOrderasync = async (createWorkOrderData,uuid,route) => {
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
 
-    addTransactionInUUID(createWorkOrderData,uuid);
+    addTransactionInUUID(createWorkOrderData,route.params.uuid_id ? route.params.uuid_id : uuid);
 
     const requestUrl = DEV_NINEPACK_URL + '/workorder/add/workorderwithuuid';
     const obj  = {
       device_local_db_id: 2, //client side transaction id
       device_id: 12,
       action: 'post',
-      uuid: uuid,
+      uuid: route.params.uuid_id  ? route.params.uuid_id : uuid,
       reference_type:100,
       data:createWorkOrderData,
     };
 
     await insertTransactionFun(
       'work_order',
-      type === 'Add' ? 'Add' : 'Edit',
-      type === 'Add' ? 0 : createWorkOrderData.work_order_id, // Zero
+      route.params.type === 'Add' ? 'Add' : 'Edit',
+      route.params.type === 'Add' ? 0 : createWorkOrderData.work_order_id, // Zero
       isConnected,
-      uuid, // Client-UUID
+      route.params.uuid_id  ? route.params.uuid_id : uuid, // Client-UUID
       requestUrl,
       JSON.stringify(createWorkOrderData),
       isConnected
     );
 
-    const transId = await getTransactionIdFun(uuid);
+    const transId = await getTransactionIdFun(route.params.uuid_id ? route.params.uuid_id : uuid);
 
     await UpdateTransactionIdInUUID(
       transId[0].transaction_id, // Client-TransactionId
-      uuid,
+      route.params.uuid_id  ? route.params.uuid_id : uuid,
       );
 
     if (!isConnected) {
@@ -73,14 +73,14 @@ export const createWorkOrderasync = async (createWorkOrderData,uuid,type) => {
         await UpdateTransactionFun(
           responseData?.data?.workOrderResponse?.data != null ? true : false,
           (responseData?.data?.workOrderResponse != null && responseData?.data?.workOrderResponse?.data?.work_order_id != null ? Number(responseData?.data?.workOrderResponse?.data?.work_order_id) : 0), // zero
-          uuid, // Client-TransactionId
+          route.params.uuid_id  ? route.params.uuid_id : uuid, // Client-TransactionId
           responseData?.data ? JSON.stringify(responseData?.data) : null
         );
 
         await UpdateTransactionInUUID(
           responseData?.data,
           transId[0].transaction_id, // Client-TransactionId
-          uuid,
+          route.params.uuid_id  ? route.params.uuid_id : uuid,
           );
 
       } else {

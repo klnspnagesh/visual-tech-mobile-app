@@ -107,11 +107,12 @@ const selectUUID = () => {
  return new Promise((resolve, reject) => {
    db.transaction(tx => {
      tx.executeSql(
-       'SELECT * FROM equipment'
+       'SELECT * FROM Transactions'
        ,
        [],
        (_, { rows }) => {
          const data = rows.raw();
+         console.log(data,"wed99t")
          resolve(data);
        },
        (_, error) => {

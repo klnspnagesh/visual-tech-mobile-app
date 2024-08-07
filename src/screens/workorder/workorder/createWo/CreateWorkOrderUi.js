@@ -227,7 +227,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         extra_field_30: getAddFields[29]?.value ? getAddFields[29]?.value : '',
         "show_on_grid": true,
       };
-      const res = await createWorkOrderasync(createWorkOrderData,uuid,route.params.type);
+      const res = await createWorkOrderasync(createWorkOrderData,uuid,route);
       return res;
     } catch (error) {
       Alert.alert('Error creating work order. Please try again.');

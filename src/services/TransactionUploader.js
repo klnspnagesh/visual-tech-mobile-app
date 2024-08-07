@@ -255,7 +255,6 @@ export const uploadTransactions = async (transactionProcessFunctionComplete) => 
         transactions[0].client_id,
         transType,
         transactions[0].table_name,);
-
   } catch (error) {
     GconsoleLog('Error uploading transactions:',error);
 
