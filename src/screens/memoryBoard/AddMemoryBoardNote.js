@@ -54,9 +54,33 @@ const AddMemoryBoardNote = ({
   const [description, setDescription] = React.useState('');
   const [descriptionError, setDescriptionError] = React.useState(false);
 
+  // const handleChange = text => {
+  //   console.log;
+  //   if (text.length > 200) {
+  //     Alert.alert(
+  //       'Character Limit Exceeded',
+  //       'You can only enter up to 200 characters.',
+  //     );
+  //     return; // Do not update the state if the limit is exceeded
+  //   }
+  //   setDescription(text);
+  //   setDescriptionError(false);
+  // };
+
   const handleChange = text => {
-    setDescription(text);
-    setDescriptionError(false);
+    if (text.length > 200) {
+      // Trim the text to 200 characters
+      text = text.slice(0, 200);
+      setDescription(text);
+      setDescriptionError(true); // Show error message
+      Alert.alert(
+        'Character Limit Exceeded',
+        'You can only enter up to 200 characters.',
+      );
+    } else {
+      setDescription(text);
+      setDescriptionError(false); // Hide error message
+    }
   };
 
   const saveMemoryBoardNote = async () => {
@@ -190,6 +214,11 @@ const AddMemoryBoardNote = ({
                       value={description}
                       onChangeText={handleChange}
                     />
+                    {descriptionError && (
+                      <Text style={{color: 'red'}}>
+                        Description exceeds 200 characters.
+                      </Text>
+                    )}
                   </View>
                 </View>
 

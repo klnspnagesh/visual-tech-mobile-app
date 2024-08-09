@@ -83,14 +83,20 @@ const MemoryBoardModalPreview = ({
   const [memoryBoardNote, setmemoryBoardNote] = React.useState({});
   const [InfoDetails, setInfoDetails] = React.useState({});
 
+  const [memoryBoardeditNote, setMemoryBoardeditNote] = React.useState({
+    note: preview?.note ? preview?.note : memoryBoardNote?.note,
+  });
   const handleChange = text => {
     setDescription(text);
     setDescriptionError(false);
   };
 
-  // React.useEffect(() => {
-  //   getMemoryInfoPreview();
-  // }, [getMemoryInfoPreview]);
+  const handlenoteChange = text => {
+    setMemoryBoardeditNote({
+      ...memoryBoardeditNote,
+      note: text,
+    });
+  };
 
   const getMemoryInfoPreview = React.useCallback(
     async (referenceId, referenceType) => {
@@ -108,6 +114,9 @@ const MemoryBoardModalPreview = ({
               // Handle the data according to your needs
               let mNote = memoryNoteDataPreview[0];
               console.log(mNote, 'line87');
+              const descText = preview?.note ? preview?.note : mNote?.note;
+              setDescription(descText);
+              console.log(descText, 'line109');
               setmemoryBoardNote(mNote);
             } else {
               console.log('No results found');
@@ -145,6 +154,10 @@ const MemoryBoardModalPreview = ({
     setDescription('');
   };
 
+  // React.useEffect(() => {
+
+  //   // setDescription(preview?.note ? preview?.note : memoryBoardNote?.note);
+  // }, [preview]);
   let orientation = HandleModeChange();
   // const handlePress = React.useCallback(
   //   async (viewType, referenceId, refType, recentViewId) => {
@@ -198,6 +211,45 @@ const MemoryBoardModalPreview = ({
       // Handle errors as needed
     }
   }, []);
+
+  // const editmbnote = memoryBoardNote => {
+  //   console.log(memoryBoardNote, 'line215');
+  //   // Alert.alert('clicked');
+  // };
+
+  const editmbnote = async memoryBoardNote => {
+    // try {
+    // Log the note data for debugging
+    console.log(memoryBoardNote, 'line215');
+
+    //   const apiEndpoint = 'https://your-api-url.com/notes';
+    //   const noteId = memoryBoardNote.id;
+    //   const updatedNoteData = {
+    //     title: memoryBoardNote.title,
+    //     content: memoryBoardNote.content,
+    //   };
+
+    //   // Send the PUT request to update the note
+    //   const response = await fetch(`${apiEndpoint}/${noteId}`, {
+    //     method: 'PUT',
+    //     headers: {
+    //       'Content-Type': 'application/json',
+    //       'Authorization': 'Bearer YOUR_ACCESS_TOKEN',
+    //     },
+    //     body: JSON.stringify(updatedNoteData),
+    //   });
+
+    //   if (!response.ok) {
+    //     throw new Error(`Error: ${response.statusText}`);
+    //   }
+
+    //   // Optionally, handle the response data
+    //   const responseData = await response.json();
+    //   console.log('Note updated successfully:', responseData);
+    // } catch (error) {
+    //   console.error('Failed to update the note:', error);
+    // }
+  };
 
   return (
     <View>
@@ -269,15 +321,18 @@ const MemoryBoardModalPreview = ({
                             style={{flex: 1}}
                             contentContainerStyle={{flexGrow: 1}}> */}
                           <View style={{flex: 1}}>
+                            {console.log(description, 'line28787')}
                             <TextInput
                               multiline={true}
                               placeholder="Please enter description."
                               value={
-                                preview?.note
-                                  ? preview?.note
-                                  : memoryBoardNote?.note
+                                description
+                                // preview?.note
+                                //   ? preview?.note
+                                //   : memoryBoardNote?.note
                               }
-                              editable={false}
+                              onChangeText={handleChange}
+                              editable={true}
                               style={{
                                 marginTop: -10,
                                 padding: 10,
@@ -333,32 +388,6 @@ const MemoryBoardModalPreview = ({
 
                         <View>
                           <View style={styles.btnsView}>
-                            <TouchableOpacity
-                              style={styles.firstBtn}
-                              onPress={ModalVisible}>
-                              <View style={{flexDirection: 'row'}}>
-                                <Icon
-                                  name={'close'}
-                                  color={Colors.INBLACK}
-                                  size={increaseIconSize(
-                                    IconSizes.VERYSMALL,
-                                    iconSize,
-                                  )}
-                                  style={styles.IconStyle}
-                                />
-                                <Text
-                                  style={{
-                                    fontSize: increaseFontSize(
-                                      FontsValues.SEMISMALL13,
-                                      fontSize,
-                                    ),
-                                    fontFamily: FontsFamily.SOFIAPRO,
-                                    color: Colors.black3,
-                                  }}>
-                                  {'Cancel'}
-                                </Text>
-                              </View>
-                            </TouchableOpacity>
                             {/* {preview?.type === 'EQUIPMENT' ? (
                               <TouchableOpacity
                                 style={styles.secondbtn}
@@ -462,6 +491,33 @@ const MemoryBoardModalPreview = ({
                               </TouchableOpacity>
                             )}
                             {/* )} */}
+
+                            <TouchableOpacity
+                              style={styles.firstBtn}
+                              onPress={editmbnote(memoryBoardNote)}>
+                              <View style={{flexDirection: 'row'}}>
+                                <Icon
+                                  name={'save'}
+                                  color={Colors.INBLACK}
+                                  size={increaseIconSize(
+                                    IconSizes.VERYSMALL,
+                                    iconSize,
+                                  )}
+                                  style={styles.IconStyle}
+                                />
+                                <Text
+                                  style={{
+                                    fontSize: increaseFontSize(
+                                      FontsValues.SEMISMALL13,
+                                      fontSize,
+                                    ),
+                                    fontFamily: FontsFamily.SOFIAPRO,
+                                    color: Colors.black3,
+                                  }}>
+                                  {'Save'}
+                                </Text>
+                              </View>
+                            </TouchableOpacity>
                           </View>
                         </View>
                       </View>

@@ -69,7 +69,7 @@ const ChatScreen = ({route, navigation}) => {
     const lastDeviceDetailsByTechnician = {};
     deviceDetailsList.forEach(device => {
       const matchingTechnician = technicianList.find(
-        tech => JSON.parse(tech.id) === device.technician_id,
+        tech => tech.id === device.technician_code,
       );
       if (matchingTechnician) {
         const deviceWithTechnician = {
@@ -78,7 +78,7 @@ const ChatScreen = ({route, navigation}) => {
           name: matchingTechnician.name,
           email: matchingTechnician.email,
         };
-        lastDeviceDetailsByTechnician[device.technician_id] =
+        lastDeviceDetailsByTechnician[device.technician_code] =
           deviceWithTechnician;
       }
     });
