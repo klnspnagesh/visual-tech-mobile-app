@@ -52,6 +52,7 @@ const EquipementUI = ({
   setHighlightedFields,
   emptyRequiredFields,
   setEmptyRequiredFields,
+  clientId,
   editable,
 }) => {
   const {fontSize, iconSize} = useFontSize();
@@ -92,15 +93,33 @@ const EquipementUI = ({
     setDatePickerVisibilityEW(true);
   };
 
+  // useEffect(()=>{
+  //   if (IsConnected === true && params.type === 'Add') {
+  //     setEquipID(0);
+  //   } else if (IsConnected === false && params.type === 'Add') {
+  //     setEquipID(uuid);
+  //   } else {
+  //     setEquipID(params.equipment_id);
+  //   }
+  // },[IsConnected, equipID, params, uuid]);
+
+  console.log(data,params,"iiii999t",IsConnected,params?.type,equipID,uuid);
+
   useEffect(()=>{
-    if (IsConnected === true && params.type === 'Add') {
-      return setEquipID(0);
-    } else if (IsConnected === false && params.type === 'Add') {
-      return setEquipID(uuid);
+    if (IsConnected === true && params?.type === 'Add') {
+      setEquipID(0);
+    } else if (IsConnected === false && params?.type === 'Add' && params?.equipObj?.equipment_id === undefined) {
+      setEquipID(uuid);
+    } else if (IsConnected === false && params?.equipObj?.equipment_id !== '')  {
+       setEquipID(params?.equipObj?.equipment_id);
+    }  else if (IsConnected === false && clientId !== '' && params?.type === 'Edit'){
+      setEquipID(clientId);
+    } else if (IsConnected === true && data?.equipObj?.equipment_id !== '' && params?.type === 'Edit'){
+      setEquipID(data?.equipObj?.equipment_id);
     } else {
-      return setEquipID(params.equipment_id);
+       setEquipID(params?.equipment_id);
     }
-  },[IsConnected, equipID, params, uuid]);
+  },[IsConnected, clientId, data?.equipObj?.equipment_id, equipID, params, uuid]);
 
   const handleDropdownChange = value => {
     // const higlitField = highlightedFields.filter(it => it !== equipment_code);

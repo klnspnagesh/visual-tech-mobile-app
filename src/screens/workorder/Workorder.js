@@ -99,7 +99,7 @@ configureBackgroundFetch();
 useEffect(()=>{
   selectUUID();
 // eslint-disable-next-line react-hooks/exhaustive-deps
-},[]);
+},[route]);
 
 
 
@@ -112,7 +112,7 @@ const selectUUID = () => {
        [],
        (_, { rows }) => {
          const data = rows.raw();
-         console.log(data,"wed99t")
+         console.log(data,"wed99t");
          resolve(data);
        },
        (_, error) => {

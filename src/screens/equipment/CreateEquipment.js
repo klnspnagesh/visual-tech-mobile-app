@@ -19,9 +19,12 @@ import Strings from '../../utils/Strings';
 import { Uuid } from '../../services/Uuid';
 import { types } from 'react-native-document-picker';
 import { SubNavigation } from '../../navigation/SubNavigation';
+import db from '../../sqlDatabase/SqliteMainDb';
+import useIsConnected from '../../components/atoms/useIsConnected';
 
 
 const CreateEquipment = ({route, navigation}) => {
+  console.log(route,"rou999t")
   const [equipObj, setEquipObj] = React.useState({});
   const [highlightedFields, setHighlightedFields] = React.useState([]);
   const [isVisible, setVisible] = React.useState(false);
@@ -29,7 +32,9 @@ const CreateEquipment = ({route, navigation}) => {
   const [spinnerSave, setSpinnerSave] = React.useState(false);
   const [cusNo,setCusNo] = useState(null);
   const [interFaceNo,setInterFaceNo] = useState(null);
+  const [clientID,setClientID] = useState('ani');
   const uuid = Uuid();
+  const isConnected = useIsConnected();
 
   useEffect(()=>{
     setCusNo(route?.params?.custNo);
@@ -80,14 +85,56 @@ const CreateEquipment = ({route, navigation}) => {
     return true;
   }, []);
 
+  useEffect(() => {
+    console.log('called 999t');
+    const getId = async () => {
+      try {
+        const res = await getClientID(route.params?.equipObj?.equipment_id);  // Passing data as an argument to getClientID
+        setClientID(res);
+        // setUuid(res);
+      } catch (error) {
+        console.error('Error fetching Client ID:', error);
+      }
+    };
 
+    getId();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route]);
+
+  const getClientID = async (equipmentData) => {
+    console.log(equipmentData,"data999t")
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `SELECT client_id FROM Transactions WHERE server_sync = 0 AND transaction_type = 'Add' AND client_id = ? `,
+          [equipmentData],
+          async (_, { rows }) => {
+            try {
+              const transactionClientId = await rows.item(0);
+              console.log(transactionClientId,"idddddddd")
+              resolve(transactionClientId?.client_id);
+            } catch (err) {
+              reject(err);
+            }
+          },
+          (_, error) => {
+            console.error('SQL Error:', error);
+            reject(error);
+          }
+        );
+      });
+    });
+  };
+
+console.log(clientID,"idd999")
 
   const handleSaveFun = async () => {
     setSpinnerSave(true);
     const user = await getUserFromStorageAsync(Strings.TECH_ID);
     const {sono, work_order_workflow_id} = route?.params;
     let inpObj = {...equipObj};
-    inpObj = {...equipObj, type:route?.params?.type,uuid_id:uuid};
+    // inpObj = {...equipObj, type:route?.params?.type,uuid_id: uuid};
+    inpObj = {...equipObj, type:route?.params?.type,uuid_id:(isConnected === false && clientID !== '' &&  clientID !== undefined &&  clientID !== null) ? clientID : uuid};
     if (route?.params?.type !== 'Add' && (equipObj?.equipment_id === null || equipObj?.equipment_id === '')){
       console.log('Cannot edit Equipment with invalid Id');
       return;
@@ -185,18 +232,18 @@ const CreateEquipment = ({route, navigation}) => {
         spinnerSave={spinnerSave}
       />
       <EquipementUI
-        showSaveBtn={true}
         data={
           route?.params?.equipObj ? {equipObj: route?.params?.equipObj} : {}
         }
         params={route?.params}
-        navigation={navigation}
-        createEquipFun={createEquipFun}
         parametersFun={parametersFun}
         highlightedFields={highlightedFields}
         setHighlightedFields={setHighlightedFields}
         emptyRequiredFields={emptyRequiredFields}
         setEmptyRequiredFields={setEmptyRequiredFields}
+        clientID={clientID}
+        navigation={navigation}
+        createEquipFun={createEquipFun}
       />
       <EquipmentCannotBeSavedModal
         isVisible={isVisible}

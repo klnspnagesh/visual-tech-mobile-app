@@ -80,33 +80,7 @@ const DynamicHeader = ({
   const [nam, setNam] = useState('');
   let orientation;
 
-  useEffect(() => {
-   getClientID(route?.sono);
-    setNam(title);
-    console.log(sono,"wednesday99t")
-  }, [isFocused, route, sono, title]);
 
-  const getClientID = async (sono) =>{
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          `SELECT client_id FROM Transactions WHERE client_id =? AND transaction_type = 'Add' `
-          ,
-          [sono],
-          async (_, { rows }) => {
-            const data = await rows.raw();
-            console.log(data,"wednesday99t")
-            setSono(data[0]?.client_id);
-            resolve(data);
-          },
-          (_, error) => {
-            reject(error);
-             console.log('error in all activity');
-          }
-        );
-      });
-    });
-  };
 
   EsLintIssue && CustName;
   const isFocused = useIsFocused();
@@ -173,9 +147,15 @@ const DynamicHeader = ({
             <TouchableOpacity
               onPress={() => {
                 // navigation.goBack();
-                SubNavigation({
-                  to: Strings.WORKORDERS,
-                  screen: Strings.WORKORDERS,
+                // SubNavigation({
+                //   to: Strings.WORKORDERS,
+                //   screen: Strings.WORKORDERS,
+                //   params: {},
+                //   navigation: navigation,
+                // });
+
+                navigation.navigate('BottomtabsNavigation', {
+                  screen: 'work order',
                   params: {},
                   navigation: navigation,
                 });
@@ -205,7 +185,7 @@ const DynamicHeader = ({
                     nam === Strings.DETAILS ? {marginLeft: 0} : {marginLeft: 0},
                   ]}>
                   {Strings.WORKORDER3}
-                  {route?.interfacenumber}
+                  {route?.interfacenumber ? route?.interfacenumber : route.sono }
                 </Text>
               </TouchableOpacity>
             )}
