@@ -237,7 +237,7 @@ const CreateWoUiStyles = StyleSheet.create({
     // color: Colors.black,
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPRO,
-    marginHorizontal: 15,
+    marginHorizontal: 8,
   }),
   iconStyle: {
     width: 23,
@@ -264,6 +264,11 @@ const CreateWoUiStyles = StyleSheet.create({
   StarMandateaddfields: {
     color: 'red',
     marginTop: 3,
+  },
+  starfields: {
+    color: 'red',
+    marginLeft: 2,
+    // marginTop: 3,
   },
   item: {
     borderColor: Colors.black,

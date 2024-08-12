@@ -1,5 +1,11 @@
 import React, {useEffect, useState} from 'react';
-import {StyleSheet, TouchableOpacity, View, Dimensions , ActivityIndicator} from 'react-native';
+import {
+  StyleSheet,
+  TouchableOpacity,
+  View,
+  Dimensions,
+  ActivityIndicator,
+} from 'react-native';
 import CustomText from '../atoms/CustomText';
 import CustomIcon from '../atoms/CustomIcon';
 import {
@@ -33,7 +39,7 @@ import {Image} from 'react-native';
 import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
 import {WoDetailsStyles} from '../../screens/workorderdetails/WoDetailsStyles';
 import {useFontSize} from '../FontSizeContext';
-import { getTransactions } from '../../services/DbInteractor';
+import {getTransactions} from '../../services/DbInteractor';
 import NetInfo from '@react-native-community/netinfo';
 import useIsConnected from '../atoms/useIsConnected';
 const SettingsIcon = require('../../assets/Images/settings.png');
@@ -69,22 +75,20 @@ const Header = ({
   const [isConnected, setIsConnected] = useState(true);
   const {iconStatus, handleIconStatusHide} = UseAppContext();
   const [details, setDetails] = useState(null);
-  const [transData,setTransData] = useState([]);
+  const [transData, setTransData] = useState([]);
   const IsConnected = useIsConnected();
-
 
   useEffect(() => {
     setDetails(data);
   }, [isFocused, data]);
 
-  const getTransData = async () =>{
-     const data = await getTransactions();
-     setTransData(data);
-   };
+  const getTransData = async () => {
+    const data = await getTransactions();
+    setTransData(data);
+  };
 
-
-   useEffect(() => {
-    const timer = setTimeout(async() => {
+  useEffect(() => {
+    const timer = setTimeout(async () => {
       await getTransData();
     }, 10000);
 
@@ -94,10 +98,6 @@ const Header = ({
     };
   }, [IsConnected, isFocused]);
 
-
-
-
-
   React.useEffect(() => {
     const checkInternetConnection = async () => {
       const internet = await InternetConnectionCheck();
@@ -106,7 +106,6 @@ const Header = ({
 
     checkInternetConnection();
   }, []);
-
 
   //This code is required for offline sync
   // const [iconSource, setIconSource] = useState(LightDownload);
@@ -191,15 +190,13 @@ const Header = ({
       });
     };
 
-
     return (
       <View style={styles.mainView}>
-
-         {transData.length > 0  && (
-         <View style={{marginTop: 2,marginRight:2}}>
-         <ActivityIndicator size="small" />
-         </View>
-         )}
+        {transData.length > 0 && (
+          <View style={{marginTop: 2, marginRight: 2}}>
+            <ActivityIndicator size="small" />
+          </View>
+        )}
 
         <TouchableOpacity onPress={handlePress}>
           <View style={styles.addWoImg}>
@@ -231,12 +228,9 @@ const Header = ({
     );
   };
 
-
-
   return (
-    <View
-    style={styles.container(orientation)}>
-      <View style={[headerStyle,{top:5}]}>
+    <View style={styles.container(orientation)}>
+      <View style={headerStyle}>
         <View style={styles.iconStyle(orientation)}>
           {hideSettings || tracker || iconStatus ? (
             <TouchableOpacity
@@ -321,6 +315,8 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: 'center',
     alignItems: 'center',
+    marginTop: 4,
+    height: 50,
   },
   container: orientation => ({
     width:
@@ -341,7 +337,7 @@ const styles = StyleSheet.create({
   }),
   iconStyle: orientation => ({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    marginTop: orientation === Varaitions.LANDSCAPE ? '1.5%' : 16,
+    // marginTop: orientation === Varaitions.LANDSCAPE ? '1.5%' : 16,
   }),
   headerTextStyle: (textColor, textSize, textWeight) => ({
     color: textColor,
@@ -362,6 +358,7 @@ const styles = StyleSheet.create({
     width: IconWidth,
     height: IconHeight,
     resizeMode: AttachmentDimensions.RESIZEMODE,
+    marginTop: 15,
   }),
   syncIcon: (IconWidth, IconHeight) => ({
     width: IconWidth,

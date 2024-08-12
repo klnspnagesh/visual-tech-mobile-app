@@ -30,9 +30,9 @@ import CreateContactModal from './CreateContactModal';
 import {getContactList} from '../../../../services/CreateWoService';
 import {WINDOWWIDTH} from '../../../../utils/constants';
 
-const CONTACT_USER = require('../../../../assets/Images/ChatUser.png');
-const CALL_USER = require('../../../../assets/Images/Call.png');
-const CHAT_DETAILS = require('../../../../assets/Images/chatdetails.png');
+const CONTACT_USER = require('../../../../assets/Images/UserCircle.png');
+const CALL_USER = require('../../../../assets/Images/Callimg.png');
+const CHAT_DETAILS = require('../../../../assets/Images/Chatbubbleimg.png');
 const EMAIL_ICON = require('../../../../assets/Images/Backimg.png');
 const ADD_MAIN = require('../../../../assets/Images/Addimg.png');
 
@@ -54,18 +54,27 @@ const CustomerContacts = ({route, navigation}) => {
   // }, [contextData, navigation]);
 
   useEffect(() => {
+    let sortedData = [];
+
     if (searchQuery.trim() === '') {
-      setFilteredData(customerAllContactsList);
+      // If search query is empty, sort all customerAllContactsList
+      sortedData = [...customerAllContactsList].sort((a, b) =>
+        a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
+      );
     } else {
-      setFilteredData(
-        customerAllContactsList.filter(
-          item =>
-            item.name &&
-            item.name.toLowerCase().includes(searchQuery.toLowerCase()),
-        ),
+      // If search query is not empty, filter and then sort the filtered data
+      const filtered = customerAllContactsList.filter(
+        item =>
+          item.name &&
+          item.name.toLowerCase().includes(searchQuery.toLowerCase()),
+      );
+      sortedData = [...filtered].sort((a, b) =>
+        a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
       );
     }
-  }, [searchQuery, data, customerAllContactsList]);
+
+    setFilteredData(sortedData);
+  }, [searchQuery, customerAllContactsList]);
 
   const getCustomerContactsList = React.useCallback(async () => {
     try {
@@ -121,79 +130,8 @@ const CustomerContacts = ({route, navigation}) => {
     // onItemSelected(selectedItem);
   };
 
-
-  const renderItem = ({item}) => {
-
-    return (
-     <>
-     {route?.params?.custinfoParam ?
-       <View
-       style={{
-        justifyContent: JustifyContentProps.CONTENTCENTER,
-        alignItems: alignProps.ITEMSCENTER,
-      }}
-       >
-       {/* onPress={handleContactPress} */}
-       <View
-         style={{
-           flex: 1,
-           padding: 5,
-           borderWidth: 1,
-           borderColor: 'black',
-           borderRadius: 4,
-           marginTop: 7,
-           marginBottom: 2,
-           width: (WINDOWWIDTH * 96) / 100,
-         }}>
-         <View style={{flexDirection: 'row'}}>
-           <View
-             style={{
-               flex: 1,
-               flexDirection: 'row',
-               justifyContent: 'space-between',
-             }}>
-             <View style={{flexDirection: 'row'}}>
-               <View>
-                 <Image source={CONTACT_USER} style={{height: 25, width: 25}} />
-               </View>
-               <View
-                 style={{
-                   marginLeft: 3,
-                   height: 40,
-                 }}>
-                 <Text style={CreateWoUiStyles.contactMainText}>
-                   {item.name}
-                 </Text>
-                 <Text style={CreateWoUiStyles.contactSubText}>
-                   {item.telephone}
-                 </Text>
-                 <Text style={CreateWoUiStyles.contactSubText}>
-                   {item.email}
-                 </Text>
-               </View>
-             </View>
-           </View>
-           <View
-             style={{
-               flexDirection: 'row',
-               marginTop: 3,
-             }}>
-             <Image
-               source={CALL_USER}
-               style={{height: 20, width: 20, marginRight: 10}}
-             />
-             <Image
-               source={CHAT_DETAILS}
-               style={{height: 20, width: 20, marginRight: 4}}
-             />
-           </View>
-         </View>
-       </View>
-     </View>
-
-     :
-
-     <TouchableOpacity
+  const renderItem = ({item}) => (
+    <TouchableOpacity
       onPress={() => handleContactPress(item)}
       style={{
         justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -204,11 +142,13 @@ const CustomerContacts = ({route, navigation}) => {
         style={{
           flex: 1,
           padding: 5,
+
+          // padding: 5,
           borderWidth: 1,
           borderColor: 'black',
           borderRadius: 4,
-          marginTop: 7,
-          marginBottom: 2,
+          marginTop: 9,
+          // marginBottom: 2,
           width: (WINDOWWIDTH * 96) / 100,
         }}>
         <View style={{flexDirection: 'row'}}>
@@ -228,7 +168,7 @@ const CustomerContacts = ({route, navigation}) => {
               <View
                 style={{
                   marginLeft: 3,
-                  height: 40,
+                  // height: 40,
                 }}>
                 <Text style={CreateWoUiStyles.contactMainText(fontSize)}>
                   {item.name}
@@ -245,7 +185,9 @@ const CustomerContacts = ({route, navigation}) => {
           <View
             style={{
               flexDirection: 'row',
-              marginTop: 3,
+              justifyContent: 'center',
+              alignItems: 'center',
+              // marginTop: 3,
             }}>
             <Image source={CALL_USER} style={styles.callUserImage(iconSize)} />
             <Image
@@ -256,11 +198,7 @@ const CustomerContacts = ({route, navigation}) => {
         </View>
       </View>
     </TouchableOpacity>
-
-    }
-     </>
-    )
-  };
+  );
 
   return (
     <SafeAreaView style={{flex: 1}}>
@@ -287,7 +225,7 @@ const CustomerContacts = ({route, navigation}) => {
       </View>
 
       <View style={styles.blueLine} />
-      <View style={WoDetailsStyles.searchTop}>
+      <View>
         <Search
           onChangeText={setSearchQuery}
           placeholder={Strings.SEARCHCUSTOMER}
@@ -304,6 +242,7 @@ const CustomerContacts = ({route, navigation}) => {
       </View>
 
       <FlatList
+        style={{marginTop: 15}}
         data={filteredData}
         renderItem={renderItem}
         keyExtractor={item => item.id}
@@ -320,6 +259,7 @@ const CustomerContacts = ({route, navigation}) => {
         cidNo={route?.params?.customerIdforContact}
         setNewContact={setNewContact}
       />
+      <View style={{marginTop: 10}}></View>
     </SafeAreaView>
   );
 };
@@ -328,18 +268,19 @@ export default CustomerContacts;
 
 const styles = StyleSheet.create({
   chatDetailsImage: iconSize => ({
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    height: increaseIconSize(IconSizes.SEMILARGE, iconSize),
+    width: increaseIconSize(IconSizes.SEMILARGE, iconSize),
     marginRight: 4,
   }),
   callUserImage: iconSize => ({
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+    width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
     marginRight: 10,
+    marginTop: 3,
   }),
   contactUser: iconSize => ({
-    height: increaseIconSize(IconSizes.LARGE, iconSize),
-    width: increaseIconSize(IconSizes.LARGE, iconSize),
+    height: increaseIconSize(IconSizes.LITTLELARGE, iconSize),
+    width: increaseIconSize(IconSizes.LITTLELARGE, iconSize),
   }),
   secondView: {
     display: 'flex',
@@ -370,7 +311,7 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
   },
   blueLine: {
-    width: WINDOWWIDTH,
+    width: '100%',
     height: 2,
     backgroundColor: Colors.blue7,
     marginVertical: 2,

@@ -32,7 +32,7 @@ import {WINDOWWIDTH} from '../../../utils/constants';
 
 // Define the icons
 const EMAIL_ICON = require('../../../assets/Images/Backimg.png');
-const CHAT_USER = require('../../../assets/Images/ChatUser.png');
+const CHAT_USER = require('../../../assets/Images/UserCircle.png');
 
 // Define the component
 const AllCustomers = ({route, navigation}) => {
@@ -61,13 +61,24 @@ const AllCustomers = ({route, navigation}) => {
     getCustomersList();
   }, [getCustomersList]);
 
-  // Filter customer list based on search term
   React.useEffect(() => {
-    const filteredList = customerList.filter(item =>
-      item?.name?.toLowerCase().includes(searchTerm.toLowerCase()),
-    );
-    setFilteredCustomerList(filteredList);
+    // Filter and sort customerList based on searchTerm
+    const filteredAndSorted = customerList
+      .filter(item =>
+        item?.name?.toLowerCase().includes(searchTerm.toLowerCase()),
+      )
+      .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+
+    setFilteredCustomerList(filteredAndSorted);
   }, [customerList, searchTerm]);
+
+  // // Filter customer list based on search term
+  // React.useEffect(() => {
+  //   const filteredList = customerList.filter(item =>
+  //     item?.name?.toLowerCase().includes(searchTerm.toLowerCase()),
+  //   );
+  //   setFilteredCustomerList(filteredList);
+  // }, [customerList, searchTerm]);
 
   // Handle search input change
   const handleSearchChange = text => {
@@ -218,5 +229,6 @@ const styles = StyleSheet.create({
   noResultsText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     color: Colors.black,
+    marginTop: 10,
   }),
 });

@@ -22,12 +22,13 @@ import {useFontSize} from '../../../components/FontSizeContext';
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 
 const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
+  console.log(item, 'linaksbkjg');
   const {fontSize, iconSize} = useFontSize();
   const newBuildRoute = route?.params?.params?.route
     ? route?.params?.params?.route
     : route?.params;
   const eqItem = CommonEquipObj(item);
-
+  console.log(eqItem, 'line879785');
   const navigation = useNavigation();
   const [tagViewExpanded, settagViewExpanded] = React.useState(false);
   const [tagsArr, setTagsArr] = React.useState([]);
@@ -152,7 +153,7 @@ const EquipmentCard = ({item, index, woId, uId, route, mBoardProps}) => {
                 <Text
                   numberofLines={1}
                   style={EquipmentStyles.EqHeaderText(fontSize)}>
-                  {eqItem?.equipment_type}
+                  {eqItem?.name?.equipment_type_name}
                   {/* {eqItem?.equipment_type} */}
                 </Text>
               </View>

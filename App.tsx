@@ -3,14 +3,14 @@ import Navigation from './src/navigation/Navigation';
 import {LogBox} from 'react-native';
 import {FontSizeProvider} from './src/components/FontSizeContext';
 import { WorkOrderProvider } from './src/screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
-import SplashScreen from 'react-native-splash-screen'
+// import SplashScreen from 'react-native-splash-screen'
 
 export default function App() {
   LogBox.ignoreAllLogs();
 
-  useEffect(()=>{
-    SplashScreen.hide();
-  },[]);
+  // useEffect(()=>{
+  //   SplashScreen.hide();
+  // },[]);
 
   return (
     <FontSizeProvider>

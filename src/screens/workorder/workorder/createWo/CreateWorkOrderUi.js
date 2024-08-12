@@ -48,7 +48,7 @@ import WorkflowSaveLoader from '../../../workflow/WorkFlowModals/WorkflowSaveLoa
 import {FontsFamily} from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
 import {IconSizes, increaseIconSize} from '../../../../utils/Values';
-import { Uuid } from '../../../../services/Uuid';
+import {Uuid} from '../../../../services/Uuid';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 // import {getSponsorMaintenanceData} from '../../../../sqlDatabase/LocalDbComponents/DbSponsorMaintenance';
 const EMAIL_ICON = require('../../../../assets/Images/backArroweimg.png');
@@ -57,8 +57,8 @@ const FIELD_ICON = require('../../../../assets/Images/Left_Icon.png');
 const CONTACT_ICON = require('../../../../assets/Images/contactsimg.png');
 const ADD_MAIN = require('../../../../assets/Images/Addimg.png');
 
-
 const CreateWorkOrderUi = ({route, navigation}) => {
+  console.log(route, 'line29797');
   const {fontSize, iconSize} = useFontSize();
   const [InfoViewExpanded, setInfoViewExpanded] = React.useState(true);
   const [ContactsViewExpanded, setContactsViewExpanded] = React.useState(true);
@@ -82,14 +82,16 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const [cidNo, setCIdNo] = React.useState(null);
   const [dynamicFieldErrors, setDynamicFieldErrors] = React.useState({});
   const [contData, setContData] = useState([]);
-  const [customerAllContactsList, setcustomerAllContactsList] = React.useState('');
+  const [customerAllContactsList, setcustomerAllContactsList] =
+    React.useState('');
   const [editContactModal, setEditContactModal] = React.useState(false);
   const [contactObj, setContactObj] = React.useState({});
   const ContextData = WorkOrderUseContext();
   const uuid = Uuid();
   const IsConnected = useIsConnected();
+  console.log(workOrderData?.description, 'line76567');
   const [inputHeights, setInputHeights] = React.useState(
-    workOrderData?.description?.length > 0
+    workOrderData?.description !== undefined
       ? workOrderData?.description?.length
       : 36,
   ); // State to store heights of each TextInput
@@ -135,18 +137,24 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     contact_id: 0,
   });
 
-  const handleContentSizeChange = (key, contentWidth, contentHeight) => {
-    setInputHeights(prevState => ({
-      ...prevState,
-      [key]: contentHeight,
-    }));
-  };
+  // const handleContentSizeChange = (key, contentWidth, contentHeight) => {
+  //   setInputHeights(prevState => ({
+  //     ...prevState,
+  //     [key]: contentHeight,
+  //   }));
+  // };
 
-  React.useEffect(() => {
-    if (inputRef.current) {
-      setInputHeights(inputRef.current.scrollHeight);
-    }
-  }, [workOrderData.description]);
+  // React.useEffect(() => {
+  //   if (inputRef.current) {
+  //     if (inputRef.current.scrollHeight !== undefined) {
+  //       console.log(inputRef.current.scrollHeight, 'line987868');
+  //       setInputHeights(inputRef.current.scrollHeight);
+  //     } else {
+  //       console.log(inputRef.current.scrollHeight, 'lineundefined');
+  //       setInputHeights(36);
+  //     }
+  //   }
+  // }, [workOrderData.description]);
 
   const expandAllWoSectionsHandle = async () => {
     EventRegister.emit('SHOW_OPEN_WORKORDER_SECTIONS', true);
@@ -171,6 +179,10 @@ const CreateWorkOrderUi = ({route, navigation}) => {
     };
   }, [showWorkOrderSectionsHandle]);
 
+  const title =
+    route?.params?.type === 'Add'
+      ? 'Create Work Order'
+      : `Work Order #${route?.params?.sono || ''}`;
 
   const CreateWoFun = async () => {
     const combinedDateTime = moment(
@@ -186,14 +198,19 @@ const CreateWorkOrderUi = ({route, navigation}) => {
       const createWorkOrderData = {
         customer_id: CustomerId,
         technician_code: workOrderData.technician_code,
-        work_order_id: route?.params?.sono ? route?.params?.sono : IsConnected === false ? uuid : 0,
+        work_order_id: route?.params?.sono
+          ? route?.params?.sono
+          : IsConnected === false
+          ? uuid
+          : 0,
         status: workOrderData?.status,
         name: workOrderData.name,
-        note:'',
+        note: '',
         call_type_code: workOrderData.call_type_code,
         address: workOrderData.address,
         reason: workOrderData.reason,
         created_date: formattedDateTime,
+        description: workOrderData.description,
         contact_id: customerContact.contact_id,
         extra_field_1: getAddFields[0]?.value ? getAddFields[0]?.value : '',
         extra_field_2: getAddFields[1]?.value ? getAddFields[1]?.value : '',
@@ -225,9 +242,9 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         extra_field_28: getAddFields[27]?.value ? getAddFields[27]?.value : '',
         extra_field_29: getAddFields[28]?.value ? getAddFields[28]?.value : '',
         extra_field_30: getAddFields[29]?.value ? getAddFields[29]?.value : '',
-        "show_on_grid": true,
+        show_on_grid: true,
       };
-      const res = await createWorkOrderasync(createWorkOrderData,uuid,route);
+      const res = await createWorkOrderasync(createWorkOrderData, uuid, route);
       return res;
     } catch (error) {
       Alert.alert('Error creating work order. Please try again.');
@@ -574,7 +591,8 @@ const CreateWorkOrderUi = ({route, navigation}) => {
           screen: Strings.DETAILS,
           params: {
             sono: res?.data?.workOrderResponse?.data?.work_order_id || 0,
-            interfacenumber: res?.data?.workOrderResponse?.data?.interface_number || 0,
+            interfacenumber:
+              res?.data?.workOrderResponse?.data?.interface_number || 0,
             custNo: res?.data?.workOrderResponse?.data?.customer_id || 0,
             customerName: customername,
             customerDesc: res?.data?.workOrderResponse?.data?.note || '',
@@ -596,7 +614,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
   const renderItemPartNum = (item, index, isSelected) => {
     return (
       <View key={index} style={EquipmentInfoStyles.dropdownItem}>
-        <Text>{item.field_setup}</Text>
+        <Text style={{color: 'black'}}>{item.field_setup}</Text>
       </View>
     );
   };
@@ -647,11 +665,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
           <View style={CreateWoUiStyles.woNumView}>
             <TouchableOpacity onPress={() => expandAllWoSectionsHandle()}>
-              <Text style={CreateWoUiStyles.woText(fontSize)}>
-                {route?.params
-                  ? 'Work Order #' + route?.params?.sono
-                  : 'Create Work Order'}
-              </Text>
+              <Text style={CreateWoUiStyles.woText(fontSize)}>{title}</Text>
             </TouchableOpacity>
           </View>
 
@@ -699,11 +713,16 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                       {InfoViewExpanded === true && (
                         <View>
                           <View style={CreateWoUiStyles.custEquipNbrView}>
-                            <View>
+                            <View style={{flexDirection: 'row'}}>
                               <Text
                                 style={CreateWoUiStyles.headingText(fontSize)}>
                                 {createworkorderUI_keys.Customer_Name}
                               </Text>
+                              <View style={CreateWoUiStyles.MarginProp}>
+                                <Text style={CreateWoUiStyles.starfields}>
+                                  *
+                                </Text>
+                              </View>
                             </View>
                             <TouchableOpacity
                               onPress={() => {
@@ -750,11 +769,16 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
                           {/* Workorder name view/ */}
                           <View style={CreateWoUiStyles.custEquipNbrView}>
-                            <View>
+                            <View style={{flexDirection: 'row'}}>
                               <Text
                                 style={CreateWoUiStyles.headingText(fontSize)}>
                                 {createworkorderUI_keys.Name}
                               </Text>
+                              <View style={CreateWoUiStyles.MarginProp}>
+                                <Text style={CreateWoUiStyles.starfields}>
+                                  *
+                                </Text>
+                              </View>
                             </View>
                             <View
                               style={CreateWoUiStyles.wonameInputView(
@@ -790,11 +814,16 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           {/* address View */}
 
                           <View style={CreateWoUiStyles.custEquipNbrView}>
-                            <View>
+                            <View style={{flexDirection: 'row'}}>
                               <Text
                                 style={CreateWoUiStyles.headingText(fontSize)}>
                                 {createworkorderUI_keys.Address}
                               </Text>
+                              <View style={CreateWoUiStyles.MarginProp}>
+                                <Text style={CreateWoUiStyles.starfields}>
+                                  *
+                                </Text>
+                              </View>
                             </View>
                             <View
                               style={CreateWoUiStyles.wocreateInputView(
@@ -829,11 +858,16 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 
                           {/* //Date View  */}
                           <View style={CreateWoUiStyles.custEquipNbrView}>
-                            <View>
+                            <View style={{flexDirection: 'row'}}>
                               <Text
                                 style={CreateWoUiStyles.headingText(fontSize)}>
                                 {createworkorderUI_keys.Date}
                               </Text>
+                              <View style={CreateWoUiStyles.MarginProp}>
+                                <Text style={CreateWoUiStyles.starfields}>
+                                  *
+                                </Text>
+                              </View>
                             </View>
                             <TouchableOpacity
                               onPress={() => {
@@ -874,11 +908,16 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           {/* time errr */}
 
                           <View style={CreateWoUiStyles.custEquipNbrView}>
-                            <View>
+                            <View style={{flexDirection: 'row'}}>
                               <Text
                                 style={CreateWoUiStyles.headingText(fontSize)}>
                                 {createworkorderUI_keys.Time}
                               </Text>
+                              <View style={CreateWoUiStyles.MarginProp}>
+                                <Text style={CreateWoUiStyles.starfields}>
+                                  *
+                                </Text>
+                              </View>
                             </View>
                             <TouchableOpacity
                               onPress={() => {
@@ -919,12 +958,18 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           {/* type view */}
 
                           <View style={CreateWoUiStyles.custDropdown}>
-                            <View>
+                            <View style={{flexDirection: 'row'}}>
                               <Text
                                 style={CreateWoUiStyles.headingText(fontSize)}>
                                 {createworkorderUI_keys.WorkOrder_Type}
                               </Text>
+                              <View style={CreateWoUiStyles.MarginProp}>
+                                <Text style={CreateWoUiStyles.starfields}>
+                                  *
+                                </Text>
+                              </View>
                             </View>
+
                             <Dropdown
                               style={EquipmentInfoStyles.dropdown(
                                 validationErrors.type_Err,
@@ -932,6 +977,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                               placeholderStyle={CreateWoUiStyles.placeholderStyle(
                                 fontSize,
                               )}
+                              // selectedTextStyle={{color: 'red'}}
                               selectedTextStyle={CreateWoUiStyles.selectedTextStyle(
                                 fontSize,
                               )}
@@ -986,7 +1032,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                     </View> */}
 
                           <View style={CreateWoUiStyles.custEquipNbrView}>
-                            <View>
+                            <View style={{flexDirection: 'row'}}>
                               <Text
                                 style={CreateWoUiStyles.headingText(fontSize)}>
                                 {createworkorderUI_keys.Description}
@@ -1004,8 +1050,9 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                 inputHeights,
                               )}>
                               <View style={CreateWoUiStyles.textinputIcon}>
+                                {console.log(inputHeights, 'lineinputheights')}
                                 <TextInput
-                                  ref={inputRef}
+                                  // ref={inputRef}
                                   style={[
                                     CreateWoUiStyles.custEquipNbrInput(
                                       fontSize,
@@ -1027,11 +1074,19 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                       note_Err: false,
                                     }));
                                   }}
-                                  onContentSizeChange={e =>
-                                    setInputHeights(
+                                  onContentSizeChange={e => {
+                                    console.log(
                                       e.nativeEvent.contentSize.height,
-                                    )
-                                  }
+                                      'lineheight',
+                                    );
+                                    if (workOrderData.description?.length > 0) {
+                                      setInputHeights(
+                                        17 + e.nativeEvent.contentSize.height,
+                                      );
+                                    } else {
+                                      setInputHeights(36);
+                                    }
+                                  }}
                                   // onContentSizeChange={e =>
                                   //   handleContentSizeChange(
                                   //     '0000',
@@ -1047,12 +1102,18 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           {/* {reason view} */}
 
                           <View style={CreateWoUiStyles.custEquipNbrView}>
-                            <View>
+                            <View style={{flexDirection: 'row'}}>
                               <Text
                                 style={CreateWoUiStyles.headingText(fontSize)}>
                                 {createworkorderUI_keys.Reason}
                               </Text>
+                              <View style={CreateWoUiStyles.MarginProp}>
+                                <Text style={CreateWoUiStyles.starfields}>
+                                  *
+                                </Text>
+                              </View>
                             </View>
+
                             <View
                               style={CreateWoUiStyles.custReasonView(
                                 validationErrors.reason_Err,
@@ -1088,12 +1149,18 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                           {/* technician err */}
 
                           <View style={CreateWoUiStyles.custEquipNbrView}>
-                            <View>
+                            <View style={{flexDirection: 'row'}}>
                               <Text
                                 style={CreateWoUiStyles.headingText(fontSize)}>
                                 {createworkorderUI_keys.Technicians}
                               </Text>
+                              <View style={CreateWoUiStyles.MarginProp}>
+                                <Text style={CreateWoUiStyles.starfields}>
+                                  *
+                                </Text>
+                              </View>
                             </View>
+
                             <TouchableOpacity
                               onPress={() => {
                                 SubNavigation({
@@ -1226,85 +1293,88 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                             </View>
                           </View>
 
-                            <View style={CreateWoUiStyles.marginView}>
-                              {customerContact ? (
-                                <View style={CreateWoUiStyles.custContact}>
-                                  <View
-                                    style={
-                                      CreateWoUiStyles.custContactBorderView
-                                    }>
-                                    <View>
-                                      <View style={CreateWoUiStyles.contactRow}>
-                                        <View style={CreateWoUiStyles.rowView}>
-                                          <TouchableOpacity
-                                            onPress={() =>{                                              // contactModalOpen(customerContact)
-                                              contactModalOpen(customerContact);
-                                              setNewContact(customerContact);
-                                               setEditContactModal(!editContactModal);
-                                            }}>
-                                            <View
-                                              style={CreateWoUiStyles.iconImg}>
-                                              <Image
-                                                source={require('../../../../assets/Images/ChatUser.png')}
-                                                style={WoDetailsStyles.contactUserImg(
-                                                  iconSize,
-                                                )}
-                                              />
-                                            </View>
-                                          </TouchableOpacity>
+                          <View style={CreateWoUiStyles.marginView}>
+                            {customerContact ? (
+                              <View style={CreateWoUiStyles.custContact}>
+                                <View
+                                  style={
+                                    CreateWoUiStyles.custContactBorderView
+                                  }>
+                                  <View>
+                                    <View style={CreateWoUiStyles.contactRow}>
+                                      <View style={CreateWoUiStyles.rowView}>
+                                        <TouchableOpacity
+                                          onPress={() => {
+                                            // contactModalOpen(customerContact)
+                                            contactModalOpen(customerContact);
+                                            setNewContact(customerContact);
+                                            setEditContactModal(
+                                              !editContactModal,
+                                            );
+                                          }}>
                                           <View
-                                            style={
-                                              CreateWoUiStyles.customerNameView
-                                            }>
-                                            <Text
-                                              style={CreateWoUiStyles.headingTextNAME(
-                                                fontSize,
-                                              )}>
-                                              {customerContact?.name}
-                                            </Text>
-                                            <Text
-                                              style={CreateWoUiStyles.headingPhoneText(
-                                                fontSize,
-                                              )}>
-                                              {customerContact?.telephone}
-                                            </Text>
-                                            <Text
-                                              style={CreateWoUiStyles.headingEmailText(
-                                                fontSize,
-                                              )}>
-                                              {customerContact?.email}
-                                            </Text>
+                                            style={CreateWoUiStyles.iconImg}>
+                                            <Image
+                                              source={require('../../../../assets/Images/ChatUser.png')}
+                                              style={WoDetailsStyles.contactUserImg(
+                                                iconSize,
+                                              )}
+                                            />
                                           </View>
-                                        </View>
+                                        </TouchableOpacity>
                                         <View
                                           style={
-                                            CreateWoUiStyles.mainContactView
+                                            CreateWoUiStyles.customerNameView
                                           }>
-                                          <Image
-                                            resizeMode="contain"
-                                            source={require('../../../../assets/Images/Callimg.png')}
-                                            style={CreateWoUiStyles.callImg(
-                                              iconSize,
-                                            )}
-                                          />
-                                          <Image
-                                            resizeMode="contain"
-                                            source={require('../../../../assets/Images/Chatbubbleimg.png')}
-                                            style={CreateWoUiStyles.chatIcon(
-                                              iconSize,
-                                            )}
-                                          />
+                                          <Text
+                                            style={CreateWoUiStyles.headingTextNAME(
+                                              fontSize,
+                                            )}>
+                                            {customerContact?.name}
+                                          </Text>
+                                          <Text
+                                            style={CreateWoUiStyles.headingPhoneText(
+                                              fontSize,
+                                            )}>
+                                            {customerContact?.telephone}
+                                          </Text>
+                                          <Text
+                                            style={CreateWoUiStyles.headingEmailText(
+                                              fontSize,
+                                            )}>
+                                            {customerContact?.email}
+                                          </Text>
                                         </View>
+                                      </View>
+                                      <View
+                                        style={
+                                          CreateWoUiStyles.mainContactView
+                                        }>
+                                        <Image
+                                          resizeMode="contain"
+                                          source={require('../../../../assets/Images/Callimg.png')}
+                                          style={CreateWoUiStyles.callImg(
+                                            iconSize,
+                                          )}
+                                        />
+                                        <Image
+                                          resizeMode="contain"
+                                          source={require('../../../../assets/Images/Chatbubbleimg.png')}
+                                          style={CreateWoUiStyles.chatIcon(
+                                            iconSize,
+                                          )}
+                                        />
                                       </View>
                                     </View>
                                   </View>
                                 </View>
-                              ) : (
-                                ''
-                              )}
-                            </View>
+                              </View>
+                            ) : (
+                              ''
+                            )}
                           </View>
-                        )}
+                        </View>
+                      )}
 
                       <TouchableOpacity
                         onPress={() =>
@@ -1326,17 +1396,6 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                               key={item?.field_id}
                               style={CreateWoUiStyles.addFields}>
                               <View style={CreateWoUiStyles.addFieldsSubView}>
-                                {item?.required === true ? (
-                                  <View style={CreateWoUiStyles.MarginProp}>
-                                    <Text style={CreateWoUiStyles.StarMandate}>
-                                      *
-                                    </Text>
-                                  </View>
-                                ) : (
-                                  <View>
-                                    <Text>{'   '}</Text>
-                                  </View>
-                                )}
                                 <View style={CreateWoUiStyles.extraFields}>
                                   {item?.name && (
                                     <Text
@@ -1347,6 +1406,21 @@ const CreateWorkOrderUi = ({route, navigation}) => {
                                       {item?.name}
                                     </Text>
                                   )}
+                                  <View
+                                    style={{marginBottom: 5, marginLeft: 3}}>
+                                    {item?.required === true ? (
+                                      <View style={CreateWoUiStyles.MarginProp}>
+                                        <Text
+                                          style={CreateWoUiStyles.StarMandate}>
+                                          *
+                                        </Text>
+                                      </View>
+                                    ) : (
+                                      <View>
+                                        <Text>{'   '}</Text>
+                                      </View>
+                                    )}
+                                  </View>
                                 </View>
                               </View>
 
@@ -1433,7 +1507,7 @@ const CreateWorkOrderUi = ({route, navigation}) => {
         />
 
         <CreateContactModal
-           handleModalContact={() => {
+          handleModalContact={() => {
             setCreateContactModal(false);
             setEditContactModal(false);
           }}
@@ -1450,5 +1524,3 @@ const CreateWorkOrderUi = ({route, navigation}) => {
 };
 
 export default CreateWorkOrderUi;
-
-

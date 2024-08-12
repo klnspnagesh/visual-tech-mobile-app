@@ -28,7 +28,7 @@ const EquipmentInfoStyles = StyleSheet.create({
     color: Colors.black,
   },
   dropdown: dropdownError => ({
-    height: 40,
+    height: 36,
     justifyContent: JustifyContentProps.FLEXSTART,
     borderRadius: 7,
     alignItems: alignProps.ITEMSCENTER,

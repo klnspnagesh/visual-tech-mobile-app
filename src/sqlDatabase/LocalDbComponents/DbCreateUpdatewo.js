@@ -1,7 +1,7 @@
 import db from '../SqliteMainDb';
 
-export const createandUpdateWoFn = async (woitem) => {
-  console.log(woitem,"CREATEWO999T")
+export const createandUpdateWoFn = async woitem => {
+  console.log(woitem, 'CREATEWO999T');
   try {
     db.transaction(async tx => {
       tx.executeSql(
@@ -60,7 +60,7 @@ export const createandUpdateWoFn = async (woitem) => {
               ],
               async (innertx, results) => {
                 if (results.rowsAffected > 0) {
-                 console.log(results,'update createandUpdateWoFn');
+                  console.log(results, 'update createandUpdateWoFn');
                 }
               },
               error => {},
@@ -128,7 +128,7 @@ export const createandUpdateWoFn = async (woitem) => {
                   //   'https://dev-api.9packsoftware.com/workorder/add/workorder',
                   //   JSON.stringify(woitem),
                   // );
-                  console.log(results,'INSERT createandUpdateWoFn');
+                  console.log(results, 'INSERT createandUpdateWoFn');
                 }
               },
               error => {},
@@ -143,12 +143,12 @@ export const createandUpdateWoFn = async (woitem) => {
   }
 };
 
-export const updateWorkOrderDb = (woitem,clientId) =>{
-  console.log(woitem,clientId,"addddddddddd")
+export const updateWorkOrderDb = (woitem, clientId) => {
+  console.log(woitem, clientId, 'addddddddddd');
   try {
-    return new Promise((resolve , reject)=>{
-       db.transaction(async tx => {
-         tx.executeSql(
+    return new Promise((resolve, reject) => {
+      db.transaction(async tx => {
+        tx.executeSql(
           'UPDATE work_order SET  work_order_id = ? , sponsor_id = ?, name = ?, status = ?, description = ?, technician_code = ?, call_type_code = ?, customer_id = ?, telephone = ?, interface_number = ?, contact_id = ?, extra_field_1 = ?, extra_field_2 = ?, extra_field_3 = ?, extra_field_4 = ?, extra_field_5 = ?, extra_field_6 = ?, extra_field_7 = ?, extra_field_8 = ?, extra_field_9 = ?, extra_field_10 = ?, extra_field_11 = ?, extra_field_12 = ?, extra_field_13 = ?, extra_field_14 = ?, extra_field_15 = ?, extra_field_16 = ?, extra_field_17 = ?, extra_field_18 = ?, extra_field_19 = ?, extra_field_20 = ?, extra_field_21 = ?, extra_field_22 = ?, extra_field_23 = ?, extra_field_24 = ?, extra_field_25 = ?, extra_field_26 = ?, extra_field_27 = ?, extra_field_28 = ?, extra_field_29 = ?, extra_field_30 = ?, modified_date = ?, modified_by = ?, reason = ? WHERE  work_order_id =  ?',
           [
             woitem.work_order_id,
@@ -196,10 +196,10 @@ export const updateWorkOrderDb = (woitem,clientId) =>{
             woitem.user_id === null ? 0 : woitem.user_id,
             woitem.reason,
             clientId,
-        ],
-        async (innertx, results) => {
-          if (results.rowsAffected > 0) {
-            innertx.executeSql(
+          ],
+          async (innertx, results) => {
+            if (results.rowsAffected > 0) {
+              innertx.executeSql(
                 'select * from work_order',
                 [],
                 async (_tx, tes) => {
@@ -210,33 +210,32 @@ export const updateWorkOrderDb = (woitem,clientId) =>{
                   resolve(dataObj);
                 },
               );
-          }
-        },
-        (error) => {
-          reject(error);
-         console.log(error,'Error in insert offline create work order');
-        },
-      );
+            }
+          },
+          error => {
+            reject(error);
+            console.log(error, 'Error in insert offline create work order');
+          },
+        );
+      });
     });
-    });
-  } catch (error){
-   console.log('Error in insertWorkOrderOfflineDb function',error);
+  } catch (error) {
+    console.log('Error in insertWorkOrderOfflineDb function', error);
   }
 };
 
-
-
 export const insertWorkOrderOfflineDb = (woitem, transID) => {
+  console.log(woitem, 'line230000');
   try {
     return new Promise((resolve, reject) => {
-      db.transaction(async (tx) => {
+      db.transaction(async tx => {
         // Step 1: Check if work_order_id exists
         tx.executeSql(
           'SELECT COUNT(*) AS count FROM work_order WHERE work_order_id = ?',
           [woitem.work_order_id],
           async (_tx, result) => {
             const count = result.rows.item(0).count;
-            
+
             if (count > 0) {
               // Step 2a: If exists, update the work order
               tx.executeSql(
@@ -306,28 +305,28 @@ export const insertWorkOrderOfflineDb = (woitem, transID) => {
                           success: true,
                         };
                         resolve(dataObj);
-                      }
+                      },
                     );
                   }
                 },
-                (error) => {
+                error => {
                   reject(error);
                   console.log('Error in updating offline work order', error);
-                }
+                },
               );
             } else {
               // Step 2b: If not exists, insert the work order
               tx.executeSql(
-              'INSERT INTO work_order (work_order_id, sponsor_id, name, status, description, technician_code, call_type_code, customer_id, work_order_date, telephone, interface_number, contact_id, extra_field_1, extra_field_2, extra_field_3, extra_field_4, extra_field_5, extra_field_6, extra_field_7, extra_field_8, extra_field_9, extra_field_10, extra_field_11, extra_field_12, extra_field_13, extra_field_14, extra_field_15, extra_field_16, extra_field_17, extra_field_18, extra_field_19, extra_field_20, extra_field_21, extra_field_22, extra_field_23, extra_field_24, extra_field_25, extra_field_26, extra_field_27, extra_field_28, extra_field_29, extra_field_30, created_date, created_by, modified_by, modified_date, reason , transaction_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? , ?)',
+                'INSERT INTO work_order (work_order_id, sponsor_id, name, status, description, technician_code, call_type_code, customer_id, work_order_date, telephone, interface_number, contact_id, extra_field_1, extra_field_2, extra_field_3, extra_field_4, extra_field_5, extra_field_6, extra_field_7, extra_field_8, extra_field_9, extra_field_10, extra_field_11, extra_field_12, extra_field_13, extra_field_14, extra_field_15, extra_field_16, extra_field_17, extra_field_18, extra_field_19, extra_field_20, extra_field_21, extra_field_22, extra_field_23, extra_field_24, extra_field_25, extra_field_26, extra_field_27, extra_field_28, extra_field_29, extra_field_30, created_date, created_by, modified_by, modified_date, reason , transaction_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? , ?)',
                 [
                   woitem.work_order_id,
                   woitem.sponsor_id,
                   woitem.name,
                   woitem.status,
                   woitem.description,
-                  woitem.technician_code ,
-                  woitem.call_type_code ,
-                  woitem.customer_id ,
+                  woitem.technician_code,
+                  woitem.call_type_code,
+                  woitem.customer_id,
                   woitem.created_date,
                   woitem.telephone,
                   woitem.work_order_id,
@@ -384,21 +383,21 @@ export const insertWorkOrderOfflineDb = (woitem, transID) => {
                           success: true,
                         };
                         resolve(dataObj);
-                      }
+                      },
                     );
                   }
                 },
-                (error) => {
+                error => {
                   reject(error);
                   console.log('Error in inserting offline work order', error);
-                }
+                },
               );
             }
           },
-          (error) => {
+          error => {
             reject(error);
             console.log('Error in checking work order existence', error);
-          }
+          },
         );
       });
     });
@@ -406,7 +405,6 @@ export const insertWorkOrderOfflineDb = (woitem, transID) => {
     console.log('Error in insertOrUpdateWorkOrderOfflineDb function', error);
   }
 };
-
 
 // export const insertWorkOrderOfflineDb = (woitem,transID) =>{
 //   try {
@@ -494,4 +492,3 @@ export const insertWorkOrderOfflineDb = (woitem, transID) => {
 //    console.log('Error in insertWorkOrderOfflineDb function',error);
 //   }
 // };
-

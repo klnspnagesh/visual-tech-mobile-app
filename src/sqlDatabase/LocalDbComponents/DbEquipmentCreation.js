@@ -1,10 +1,10 @@
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
-import { UpdateTransactionInUUID } from '../../services/uuidOperations';
+import {UpdateTransactionInUUID} from '../../services/uuidOperations';
 import Strings from '../../utils/Strings';
 import db from '../SqliteMainDb';
 
-export const insertWorkorderEquipment = async (dataObj, workorder,transID) => {
+export const insertWorkorderEquipment = async (dataObj, workorder, transID) => {
   const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);
   const userId = await getUserFromStorageAsync(Strings.TECH_ID);
   try {
@@ -48,23 +48,20 @@ export const insertWorkorderEquipment = async (dataObj, workorder,transID) => {
     });
   } catch (error) {
     // Handle any unexpected errors during insertion
-    console.log('Error in work_order_equipment table insert',error);
+    console.log('Error in work_order_equipment table insert', error);
     throw error; // Rethrow the error to propagate it upwards
   }
 };
 
-export const updateWorkorderEquipment = async (item,transID) => {
+export const updateWorkorderEquipment = async (item, transID) => {
   try {
     db.transaction(tx => {
       tx.executeSql(
-         'UPDATE work_order_equipment SET equipment_id=? WHERE transaction_id =?',
-        [
-          item?.equipment_id,
-          transID,
-        ],
+        'UPDATE work_order_equipment SET equipment_id=? WHERE transaction_id =?',
+        [item?.equipment_id, transID],
         async (_tx, results) => {
           if (results.rowsAffected > 0) {
-          console.log(results,'updateWorkorderEquipment');
+            console.log(results, 'updateWorkorderEquipment');
           }
         },
         (_err, error) => console.error('Error inserting data: ', error.message),
@@ -112,6 +109,7 @@ export const insertEquipment = async (
   workorder,
   workOrderWorkflowid,
 ) => {
+  console.log(item, 'linekhfjyf');
   const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);
   try {
     return await new Promise((resolve, reject) => {
@@ -171,7 +169,7 @@ export const insertEquipment = async (
   `,
           [
             item.equipment_id || 0, // assuming item object has an equipment_id
-            transID[0].transaction_id || 0,   // client transation id
+            transID[0].transaction_id || 0, // client transation id
             item.customer_id || 0, // assuming item object has a customer_id property
             item.equipment_type || 0, // assuming item object has an equipment_type property
             item.install_date || '', // assuming item object has an install_date property
@@ -231,7 +229,11 @@ export const insertEquipment = async (
                     success: true,
                   };
 
-                  await insertWorkorderEquipment(item, workorder ,transID[0].transaction_id);
+                  await insertWorkorderEquipment(
+                    item,
+                    workorder,
+                    transID[0].transaction_id,
+                  );
                   if (workOrderWorkflowid > 0) {
                     await updateWorkFlowEquipment(
                       item.equipment_id,
@@ -366,9 +368,7 @@ export const updateEquipment = async (
   }
 };
 
-export const updateEquipmentAfterSync = async (
-  item,clientId
-) => {
+export const updateEquipmentAfterSync = async (item, clientId) => {
   const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);
   const userId = await getUserFromStorageAsync(Strings.TECH_ID);
   try {
@@ -462,9 +462,7 @@ export const updateEquipmentAfterSync = async (
   }
 };
 
-export const updateEquipmentAfterSyncEdit = async (
-  item
-) => {
+export const updateEquipmentAfterSyncEdit = async item => {
   const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);
   const userId = await getUserFromStorageAsync(Strings.TECH_ID);
   try {
@@ -519,7 +517,7 @@ export const updateEquipmentAfterSyncEdit = async (
             item?.extra_field_28 || '', // extra_field_28
             item?.extra_field_29 || '', // extra_field_29
             item?.extra_field_30 || '', // extra_field_30
-            item.equipment_id,  // equipment_id for WHERE clause
+            item.equipment_id, // equipment_id for WHERE clause
           ],
           async (ttx, results) => {
             if (results.rowsAffected > 0) {

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   // SafeAreaView,
   View,
@@ -41,9 +41,10 @@ import {useFontSize} from '../FontSizeContext';
 import Strings from '../../utils/Strings';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import db from '../../sqlDatabase/SqliteMainDb';
-import { Uuid } from '../../services/Uuid';
+import {Uuid} from '../../services/Uuid';
 
 const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
+  console.log(route.params, 'lineojadh');
   const {fontSize, iconSize} = useFontSize();
   const [isInSelection, setIsInSelection] = React.useState(false);
   const [prevStatus, setPrevStatus] = React.useState(
@@ -81,8 +82,6 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
     navigation.goBack();
   };
 
-
-
   const handleCreateButton = () => {
     const params = route?.route ? route?.route?.params : route?.params;
 
@@ -101,13 +100,10 @@ const EquipDynamicHeader = ({route, navigation, title, onSave, scrName}) => {
         workorder_step_id: 0,
         equipObj: route?.params?.equipObj,
         refreshnewEquipment: refreshnewEquipment,
-        type:'Edit',
+        type: 'Edit',
       },
     });
   };
-
-
-
 
   const handleBackButton = () => {
     const params = route?.route ? route?.route?.params : route?.params;

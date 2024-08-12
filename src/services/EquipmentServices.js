@@ -16,8 +16,16 @@ import {
   updateEquipment,
 } from '../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import db from '../sqlDatabase/SqliteMainDb';
-import { UpdateTransactionIdInUUID, UpdateTransactionInUUID, addTransactionInUUID } from './uuidOperations';
-import { UpdateTransactionFun, getTransactionIdFun, insertTransactionFun } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
+import {
+  UpdateTransactionIdInUUID,
+  UpdateTransactionInUUID,
+  addTransactionInUUID,
+} from './uuidOperations';
+import {
+  UpdateTransactionFun,
+  getTransactionIdFun,
+  insertTransactionFun,
+} from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 
 import Strings from '../utils/Strings';
 
@@ -27,8 +35,9 @@ export const addEquipmentFun = async (
   workOrderWorkflowid,
   inpObj,
 ) => {
+  console.log(inpObj, 'eqptonb');
   try {
-    addTransactionInUUID(inpObj,inpObj?.uuid_id);
+    addTransactionInUUID(inpObj, inpObj?.uuid_id);
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     let res = {};
 
@@ -46,13 +55,13 @@ export const addEquipmentFun = async (
 
     const updatedRest = {...rest, ...additionalFieldsObj};
 
-    const obj  = {
+    const obj = {
       device_local_db_id: 2, //client side transaction id
       device_id: 12,
       action: 'post',
       uuid: updatedRest?.uuid_id,
       reference_type: 100,
-      data:updatedRest,
+      data: updatedRest,
     };
 
     const requestUrl = `${DEV_NINEPACK_URL}/equipment/trans/add/${technician}/${workorder}/${workOrderWorkflowid}`;
@@ -60,12 +69,12 @@ export const addEquipmentFun = async (
     await insertTransactionFun(
       'equipment',
       inpObj.type === 'Add' ? 'Add' : 'Edit',
-      0,       //TODO: index id must  decide based on future requirement
+      0, //TODO: index id must  decide based on future requirement
       false,
       obj.uuid, // Client-UUID
       requestUrl,
       JSON.stringify(obj),
-      isConnected
+      isConnected,
     );
 
     // Fetch TransactionId from DB
@@ -77,7 +86,7 @@ export const addEquipmentFun = async (
       })
         .fetch(
           APIMETHODS.POST,
-           requestUrl,
+          requestUrl,
           {
             'Content-Type': CONTENT_TYPE,
             Accept: ACCEPT,
@@ -87,15 +96,21 @@ export const addEquipmentFun = async (
           JSON.stringify(obj),
         )
         .then(resp => resp.json())
-        .then(async (resJson) => {
+        .then(async resJson => {
           const isSuccess = resJson != null && resJson?.success;
-          if (isSuccess){
+          if (isSuccess) {
+            console.log(resJson, 'linekdgfkjshgd');
             // Update Transaction if Success
             await UpdateTransactionFun(
               resJson.data != null ? true : false,
-              (resJson.data != null && resJson.data?.equipmentResponse?.equipment_id != null ? Number(resJson.data?.equipmentResponse?.equipment_id) : 0), // zero
+              resJson.data != null &&
+                resJson.data?.equipmentResponse?.equipment_id != null
+                ? Number(resJson.data?.equipmentResponse?.equipment_id)
+                : 0, // zero
               obj.uuid, // Client-TransactionId
-              resJson.data?.equipmentResponse ? JSON.stringify(resJson.data?.equipmentResponse) : null,
+              resJson.data?.equipmentResponse
+                ? JSON.stringify(resJson.data?.equipmentResponse)
+                : null,
             );
 
             // Update Server UUID details based on Client UUID
@@ -103,7 +118,7 @@ export const addEquipmentFun = async (
               resJson?.data,
               transId[0].transaction_id, // Client-TransactionId
               obj.uuid,
-              );
+            );
           } else {
             // TODO : Ideally we should Update Transactions table for failure case also with error msg
           }
@@ -113,12 +128,11 @@ export const addEquipmentFun = async (
           console.log(_err, 'resJson_err');
         });
     } else {
-
       // Update Client TransactionId based on Client UUID
       await UpdateTransactionIdInUUID(
         transId[0].transaction_id, // Client-TransactionId
         obj.uuid,
-        );
+      );
     }
     const getEquipType = key => {
       return equipement_type.find(item => item.equipment_code === key);
@@ -127,7 +141,7 @@ export const addEquipmentFun = async (
       return manufacture_type.find(item => item.manufacturer_id === key);
     };
 
-    const { equipmentResponse } = res?.data || {};
+    const {equipmentResponse} = res?.data || {};
     const {
       uuid_id,
       customer_id,
@@ -146,9 +160,11 @@ export const addEquipmentFun = async (
       equipment_id,
     } = inpObj || {};
 
-
+    console.log(equipmentResponse, 'lkinelkdb');
     const offlineinpObj = {
-      equipment_id:equipmentResponse?.equipment_id ? equipmentResponse?.equipment_id : equipment_id ,
+      equipment_id: equipmentResponse?.equipment_id
+        ? equipmentResponse?.equipment_id
+        : equipment_id,
       customer_id: equipmentResponse?.customer_id || customer_id,
       equipment_type: equipmentResponse?.equipment_type || equipment_type,
       location: equipmentResponse?.location || location,
@@ -166,7 +182,12 @@ export const addEquipmentFun = async (
       equipmentAdditionalField,
     };
 
-    if ( (inpObj?.equipment_id === 0 || (!inpObj?.IsConnected && inpObj?.equipment_id !== null && inpObj?.type  === 'Add'))) {
+    if (
+      inpObj?.equipment_id === 0 ||
+      (!inpObj?.IsConnected &&
+        inpObj?.equipment_id !== null &&
+        inpObj?.type === 'Add')
+    ) {
       const resp = await insertEquipment(
         offlineinpObj,
         transId,
@@ -185,13 +206,10 @@ export const addEquipmentFun = async (
       return resp;
     }
     // Resolve with the result
-} catch (error) {
-  throw error;
-}
+  } catch (error) {
+    throw error;
+  }
 };
-
-
-
 
 // export const addEquipmentFun = async (
 //   technician,
@@ -340,9 +358,3 @@ export const equipAdditionalFieldFun = async () => {
 //     throw error;
 //   }
 // };
-
-
-
-
-
-

@@ -27,12 +27,13 @@ import Colors from '../../utils/Colors';
 import Search from '../workorder/search/Search';
 import {getTechnicianAync} from '../../services/TechnicianService';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
-import {WINDOWWIDTH} from '../../utils/constants';
+import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../components/FontSizeContext';
+import {HandleModeChange} from '../../utils/OrientationChange';
 
 const EMAIL_ICON = require('../../assets/Images/Backimg.png');
-const CHAT_USER = require('../../assets/Images/ChatUser.png');
+const CHAT_USER = require('../../assets/Images/UserCircle.png');
 
 const AllTechnicians = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -43,15 +44,42 @@ const AllTechnicians = ({route, navigation}) => {
     [],
   );
 
+  // const getTechniciansList = React.useCallback(async () => {
+  //   setLoading(true);
+  //   try {
+  //     const network = await InternetConnectionCheck();
+  //     const res = await getTechnicianAync();
+  //     network ? setTechnicianList(res.data) : setTechnicianList(res);
+  //   } catch (error) {}
+  //   setLoading(false);
+  // }, []);
   const getTechniciansList = React.useCallback(async () => {
     setLoading(true);
     try {
       const network = await InternetConnectionCheck();
-      const res = await getTechnicianAync();
-      network ? setTechnicianList(res.data) : setTechnicianList(res);
-    } catch (error) {}
-    setLoading(false);
-  }, []);
+      let res = await getTechnicianAync();
+
+      // Extract the data from the response if needed
+      if (res.data) {
+        res = res.data;
+      }
+
+      // Sort the technicians alphabetically by name
+      const sortedTechnicians = res.sort((a, b) =>
+        a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
+      );
+
+      // Set the technician list based on network status
+      network ? setTechnicianList(sortedTechnicians) : setTechnicianList(res);
+    } catch (error) {
+      console.error('Error fetching technicians:', error);
+      // Handle error fetching technicians
+    } finally {
+      setLoading(false);
+    }
+  }, [setLoading, setTechnicianList]);
+
+  let orientation = HandleModeChange();
 
   React.useEffect(() => {
     getTechniciansList();
@@ -73,7 +101,7 @@ const AllTechnicians = ({route, navigation}) => {
   return (
     <SafeAreaView style={styles.safeView}>
       <View>
-        <View style={styles.secondView}>
+        <View style={styles.secondView(orientation)}>
           <View style={styles.iconView}>
             <TouchableOpacity
               onPress={() => {
@@ -89,20 +117,20 @@ const AllTechnicians = ({route, navigation}) => {
               />
             </TouchableOpacity>
           </View>
-          <View style={styles.addcust}>
+          <View style={styles.addcust(orientation)}>
             <Text style={styles.addcustText(fontSize)}>Add Technician</Text>
           </View>
         </View>
         <View
           style={{
-            width: WINDOWWIDTH,
+            width: '100%',
             height: 2,
             backgroundColor: Colors.blue7,
             // marginVertical: 5,
           }}
         />
         {/* <View style={styles.borderLine} /> */}
-        <View style={WoDetailsStyles.searchTop}>
+        <View>
           <Search
             onChangeText={filterTechnicians}
             placeholder={Strings.SEARCHCUSTOMER}
@@ -117,7 +145,7 @@ const AllTechnicians = ({route, navigation}) => {
             iconColor={Colors.iconColor}
           />
         </View>
-        <ScrollView>
+        <ScrollView style={{marginTop: 10}}>
           {loading ? (
             <View>
               <WorkOrderSkeleton />
@@ -166,19 +194,22 @@ export default AllTechnicians;
 
 const styles = StyleSheet.create({
   safeView: {flex: 1},
-  secondView: {
+  secondView: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
-    width: WINDOWWIDTH,
+    width: orientation === Varaitions.LANDSCAPE ? WINDOWHEIGHT : WINDOWWIDTH,
     paddingHorizontal: 10,
     paddingVertical: 4,
-  },
+  }),
   iconView: {width: (WINDOWWIDTH * 5) / 100},
-  addcust: {
-    width: (WINDOWWIDTH * 90) / 100,
+  addcust: orientation => ({
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWHEIGHT * 95) / 100
+        : (WINDOWWIDTH * 90) / 100,
     marginTop: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-  },
+  }),
   addcustText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     letterSpacing: 0.5,
@@ -219,5 +250,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   }),
-  noResultsContainer: {flex: 1, justifyContent: 'center', alignItems: 'center'},
+  noResultsContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 10,
+  },
 });

@@ -64,11 +64,10 @@ import {findByRecordeRcentViewExists} from '../../sqlDatabase/LocalDbComponents/
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import ColorModal from './ColorModal';
 import db from '../../sqlDatabase/SqliteMainDb';
-import { WorkOrderUseContext } from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import {WorkOrderUseContext} from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import {useIsFocused} from '@react-navigation/native';
 import MemoryBoardModalPreview from '../memoryBoard/MemoryBoardModalPreview';
-import { Uuid } from '../../services/Uuid';
-
+import {Uuid} from '../../services/Uuid';
 
 const CONTACT_USER = require('../../assets/Images/ChatUser.png');
 const CALL_USER = require('../../assets/Images/Callimg.png');
@@ -84,10 +83,9 @@ const WorkOrderDetails = ({route, navigation}) => {
     jobStatus,
     interfacenumber,
   } = route?.params;
-  console.log(route,"route999t")
+  console.log(route, 'route999t');
 
   const {fontSize, iconSize} = useFontSize();
-
 
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
   const [WoData, setWoData] = useState(null);
@@ -147,79 +145,94 @@ const WorkOrderDetails = ({route, navigation}) => {
   const [totalCountStatus, setTotalCountStatus] = useState(0);
   const [completeCountStatus, setCompleteCountStatus] = useState(0);
   const [editContactModal, setEditContactModal] = React.useState(false);
-  const [customerAllContactsList, setcustomerAllContactsList] = React.useState('');
+  const [customerAllContactsList, setcustomerAllContactsList] =
+    React.useState('');
   const {handleIconStatusShow} = UseAppContext();
-   const {dispatch} = WorkOrderUseContext();
-   const state = WorkOrderUseContext();
-   const isFocused = useIsFocused();
+  const {dispatch} = WorkOrderUseContext();
+  const state = WorkOrderUseContext();
+  const isFocused = useIsFocused();
 
+  useEffect(() => {
+    const checkStepCompletion = async workOrderId => {
+      try {
+        const totalCount = await getCount(workOrderId, false); // Count all steps
+        const completeCount = await getCount(workOrderId, true); // Count completed steps
+        setTotalCountStatus(totalCount);
+        setCompleteCountStatus(completeCount);
+        return totalCount === completeCount; // Return true if counts are the same
+      } catch (error) {
+        console.error('Error:', error);
+        return false;
+      }
+    };
 
-  useEffect(()=>{
-
-    const checkStepCompletion = async (workOrderId) => {
-         try {
-           const totalCount = await getCount(workOrderId, false); // Count all steps
-           const completeCount = await getCount(workOrderId, true); // Count completed steps
-           setTotalCountStatus(totalCount);
-           setCompleteCountStatus(completeCount);
-           return totalCount === completeCount; // Return true if counts are the same
-         } catch (error) {
-           console.error("Error:", error);
-           return false;
-         }
-       };
-
-     checkStepCompletion(sono).then((result) => {
-     if (result === true && totalCountStatus !== 0 && completeCountStatus !== 0 && state.WfConformClick === true){
-      dispatch({
-        type: 'WORK_FLOW_STATUS',
-        payload:true,
+    checkStepCompletion(sono)
+      .then(result => {
+        if (
+          result === true &&
+          totalCountStatus !== 0 &&
+          completeCountStatus !== 0 &&
+          state.WfConformClick === true
+        ) {
+          dispatch({
+            type: 'WORK_FLOW_STATUS',
+            payload: true,
+          });
+        } else if (
+          result === true &&
+          totalCountStatus === 0 &&
+          completeCountStatus === 0
+        ) {
+          dispatch({
+            type: 'WORK_FLOW_STATUS',
+            payload: false,
+          });
+        } else {
+          dispatch({
+            type: 'WORK_FLOW_STATUS',
+            payload: false,
+          });
+        }
+      })
+      .catch(error => {
+        console.error(error);
       });
-     } else if (result === true && totalCountStatus === 0 && completeCountStatus === 0) {
-      dispatch({
-        type: 'WORK_FLOW_STATUS',
-        payload: false,
+  }, [
+    dispatch,
+    sono,
+    isFocused,
+    totalCountStatus,
+    completeCountStatus,
+    state.WfConformClick,
+  ]);
+
+  const getCount = async (workOrderId, stepComplete) => {
+    return await new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        let sqlQuery =
+          'SELECT COUNT(*) AS count FROM work_order_step WHERE work_order_id = ?';
+        let params = [workOrderId];
+
+        // If stepComplete is true, add the condition to count only completed steps
+        if (stepComplete) {
+          sqlQuery += ' AND step_complete = ?';
+          params.push(1);
+        }
+
+        tx.executeSql(
+          sqlQuery,
+          params,
+          (tx2, results) => {
+            const count = results.rows.item(0).count;
+            resolve(count);
+          },
+          error => {
+            reject(error);
+          },
+        );
       });
-    }
-     else {
-      dispatch({
-        type: 'WORK_FLOW_STATUS',
-        payload:false,
-      });
-     }
-   }).catch((error) => {
-     console.error(error);
-   });
-     },[dispatch, sono, isFocused, totalCountStatus, completeCountStatus, state.WfConformClick]);
-
-
-     const getCount = async (workOrderId, stepComplete) => {
-
-       return await new Promise((resolve, reject) => {
-         db.transaction(tx => {
-           let sqlQuery = 'SELECT COUNT(*) AS count FROM work_order_step WHERE work_order_id = ?';
-           let params = [workOrderId];
-
-           // If stepComplete is true, add the condition to count only completed steps
-           if (stepComplete) {
-             sqlQuery += ' AND step_complete = ?';
-             params.push(1);
-           }
-
-           tx.executeSql(
-             sqlQuery,
-             params,
-             (tx2, results) => {
-               const count = results.rows.item(0).count;
-               resolve(count);
-             },
-             error => {
-               reject(error);
-             },
-           );
-         });
-       });
-     };
+    });
+  };
 
   const funExpand = item => {
     switch (item) {
@@ -275,9 +288,6 @@ const WorkOrderDetails = ({route, navigation}) => {
     setworkodrDetailsTags(updateTagArr);
   };
 
-
-
-
   const getWorkOrdersDetails = React.useCallback(async () => {
     setLoading(true);
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
@@ -301,7 +311,7 @@ const WorkOrderDetails = ({route, navigation}) => {
     setWoDetails(res?.WorkOrderDetails);
     setPrevStatus(res?.WorkOrderDetails?.status);
     setWoListforFilter(res?.WorkOrderDetails?.equipments);
-
+    console.log(res?.WorkOrderDetails?.equipments, 'line9698759765');
     setcontactDisplayObj(
       res?.WorkOrderDetails?.contact ? res?.WorkOrderDetails?.contact : {},
     );
@@ -410,13 +420,13 @@ const WorkOrderDetails = ({route, navigation}) => {
       setSelectedNoteId2(selectedNoteId);
 
       return () => {};
-    }, [getConverstaionList, getWorkOrdersDetails, selectedNoteId ]),
+    }, [getConverstaionList, getWorkOrdersDetails, selectedNoteId]),
   );
 
-  useEffect(()=>{
+  useEffect(() => {
     getWorkOrdersDetails();
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-  },[customerAllContactsList]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [customerAllContactsList]);
 
   function chunkArray(arr, size) {
     const chunkedArr = [];
@@ -943,7 +953,7 @@ const WorkOrderDetails = ({route, navigation}) => {
                             contactModalOpen(contactDisplayObj);
                             setNewContact(contactDisplayObj);
                             setEditContactModal(!editContactModal);
-                            }}>
+                          }}>
                           <View>
                             <Image
                               source={CONTACT_USER}
@@ -1006,7 +1016,7 @@ const WorkOrderDetails = ({route, navigation}) => {
             funExpand={funExpand}
             additionalFieldsRes={additionalFieldsRes}
           />
-          
+
           <Collapse
             isExpanded={!EquipmentsExpanded}
             onToggle={isExpanded => setEquipmentsExpanded(isExpanded)}>
@@ -1343,10 +1353,10 @@ const WorkOrderDetails = ({route, navigation}) => {
           <View style={WoDetailsStyles.spacingView} />
 
           <CreateContactModal
-                  handleModalContact={() => {
-                    setCreateContactModal(false);
-                    setEditContactModal(false);
-                  }}
+            handleModalContact={() => {
+              setCreateContactModal(false);
+              setEditContactModal(false);
+            }}
             handleModal={createContactModal || editContactModal}
             cidNo={route?.params?.custNo}
             contactObj={contactObj}
@@ -1354,8 +1364,6 @@ const WorkOrderDetails = ({route, navigation}) => {
             setNewContact={setNewContact}
             editContactModal={editContactModal}
           />
-
-
 
           {/* <TagModal
             handlecolorModal={() => setColorModalVisible(!ColorModalVisible)}
