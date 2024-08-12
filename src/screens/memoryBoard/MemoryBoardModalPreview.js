@@ -492,12 +492,11 @@ const MemoryBoardModalPreview = ({
                             )}
                             {/* )} */}
 
-                            <TouchableOpacity
-                              style={styles.firstBtn}
-                              onPress={editmbnote(memoryBoardNote)}>
+                            <TouchableOpacity style={styles.firstBtn}>
+                              {/* onPress={editmbnote(memoryBoardNote)}> */}
                               <View style={{flexDirection: 'row'}}>
                                 <Icon
-                                  name={'save'}
+                                  name={'cancel'}
                                   color={Colors.INBLACK}
                                   size={increaseIconSize(
                                     IconSizes.VERYSMALL,
@@ -514,7 +513,7 @@ const MemoryBoardModalPreview = ({
                                     fontFamily: FontsFamily.SOFIAPRO,
                                     color: Colors.black3,
                                   }}>
-                                  {'Save'}
+                                  {'Cancel'}
                                 </Text>
                               </View>
                             </TouchableOpacity>
